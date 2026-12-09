@@ -690,7 +690,7 @@ export function mountTimeline(doc, data, nav) {
     const count = timeline?.stages.length || 0;
     const decisionSelected = state.explicitRecord || state.scope.startsWith('record:') || choiceRecord === state.current;
     const defaultMode = decisionSelected && count > 1 ? 'progress' : 'native';
-    const mode = count ? (choiceRecord === state.current && choice) || defaultMode : 'native';
+    const mode = count > 1 ? (choiceRecord === state.current && choice) || defaultMode : 'native';
     // Older single-card links can suppress existing related cards in the native dashboard.
     if (mode === 'native' && state.single && state.hasRelated && count === 1
         && root.expandRelatedTimeline?.(state.current)) {
@@ -708,6 +708,8 @@ export function mountTimeline(doc, data, nav) {
     bar.hidden = !covered;
     body.replaceChildren();
     progress.hidden = !count;
+    progress.disabled = count < 2;
+    progress.title = count === 1 ? 'בציר זה יש החלטה אחת בלבד' : '';
     progressPanel.hidden = !covered || mode !== 'progress';
     progressPanel.inert = progressPanel.hidden;
     guide.hidden = !state.issue;
@@ -837,7 +839,7 @@ export function mountTimeline(doc, data, nav) {
     }
     geography.sync();
     header.restore(kind,id,state.city);
-    const showGuide = kind === 'questions' && state.issue?.id === id;
+    const showGuide = kind === 'questions' && state.issue?.id === id && !progress.disabled;
     if (showGuide && progressPanel.hidden && !progress.hidden) { setMode('progress'); return; }
     if (guide.open !== showGuide) guide.open = showGuide;
     const detail = kind && !showGuide && detailFor(kind,id);
@@ -866,7 +868,7 @@ export function mountTimeline(doc, data, nav) {
     // back to the search box or opened another control in the meantime.
     if (!doc.activeElement || doc.activeElement===doc.body || modal.contains(doc.activeElement)) {
       if (returnTo?.isConnected) returnTo.focus({preventScroll:true});
-      else if (!bar.hidden) (progress.hidden ? related : progress).focus({preventScroll:true});
+      else if (!bar.hidden) (progress.disabled ? related : progress).focus({preventScroll:true});
     }
     returnTo = null;
   });
