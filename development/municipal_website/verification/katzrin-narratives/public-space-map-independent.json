@@ -1,0 +1,218 @@
+{
+  "method": {
+    "review": "Independent blind examination of the additional source-only packet. P4 was the only item reviewed. No initial judgments or authored narrative were accessed. This is a Codex source review.",
+    "geography": "The versioned Over download was fetched again and matched the supplied national archive byte for byte. Filtered by requested original object IDs, checked authority, barcode, address, type, update date and exact geometry against the archived originals. Searched all national point geometries for exact coordinate matches. Compared the supplied city-copy rows with the national objects and checked the version metadata independently.",
+    "urls": "Converted the exported geographic longitude and latitude (OGC CRS84) to the Israel Transverse Mercator grid EPSG:2039 using pyproj with explicit axis order. Compared converted eastings and northings rounded to 0.001 m with c parameters. Checked layer and zoom parameters and fetched the supplied links as HTML. Distances use the WGS84 ellipsoid."
+  },
+  "source_bindings": {
+    "cardboard-layer": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=444",
+      "verified_http_status": 200,
+      "link_centre_itm_2039": [
+        264900.0,
+        766650.0
+      ],
+      "link_zoom": 7
+    },
+    "eitan-room": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=264734.387,766730.705&z=10&lay=444",
+      "verified_http_status": 200,
+      "link_centre_itm_2039": [
+        264734.387,
+        766730.705
+      ],
+      "link_zoom": 10
+    },
+    "sapir-cage": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=263891.019,766530.546&z=10&lay=444",
+      "verified_http_status": 200,
+      "link_centre_itm_2039": [
+        263891.019,
+        766530.546
+      ],
+      "link_zoom": 10
+    },
+    "national-444": {
+      "path": "/private/tmp/katzrin-public-space/national-444.geojson",
+      "original_govmap": "https://www.govmap.gov.il/?lay=444",
+      "url": "https://www.over.org.il/api/versions/dc7ec673-585e-47d2-9188-2f769dcee575/download/_geojson",
+      "version_metadata_url": "https://www.over.org.il/api/versions/dc7ec673-585e-47d2-9188-2f769dcee575",
+      "download_sha256": "dbae7fd351c3d7e3ee0026957b4ea65723babc3b8f6f2d277621b9e2f732d2ce",
+      "download_http_status": 200,
+      "fresh_download_byte_match": true,
+      "version": 5,
+      "detected_at_utc": "2026-11-09T19:01:42.527057+00:00",
+      "scraped_at_utc": "2026-11-09T19:01:34Z",
+      "crs": {
+        "type": "name",
+        "properties": {
+          "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+        }
+      }
+    }
+  },
+  "items": {
+    "P4": {
+      "label": "context",
+      "context_kind": "Dated cardboard-container inventory and map orientation",
+      "date": "2026-11-09",
+      "actor": "GovMap public cardboard-container layer 444 archived in Over version 5",
+      "excerpt_he": "מרכז איתן חדר אשפה | זוויתן 107 מתחם ספיר כלוב 1 | זוויתן 107 מתחם ספיר כלוב 2",
+      "english": "The national layer contains a mesh cardboard-container record labelled Eitan Centre refuse room (object 23845, barcode 31719). It separately lists two mesh cages at 107 Zavitan, Sapir complex, numbered cage 1 (23856, barcode 6697) and cage 2 (23864, barcode 6699). All three have the authority Katzrin and the row update date 1 November 2026. The archive was captured on 9 November 2026. The Eitan URL centres on the refuse-room record. The Sapir URL centres on cage 1. Cage 2 has a distinct neighbouring plotted point.",
+      "source_pages": {
+        "cardboard-layer": [],
+        "eitan-room": [],
+        "sapir-cage": []
+      },
+      "source_evidence": {
+        "cardboard-layer": {
+          "rows": {
+            "23845": {
+              "properties_from_archive": {
+                "objectId": 23845,
+                "city_name": "קצרין",
+                "barcode": "31719",
+                "kartoniot_type": "רשת",
+                "update_date": "2026-11-01T00:00:00.000Z",
+                "adress": "מרכז איתן חדר אשפה, קצרין, ישראל",
+                "y_coord": 35.68888,
+                "x_coord": 32.99468,
+                "kar_source": null
+              },
+              "english_address": "Eitan Centre, refuse room, Katzrin, Israel",
+              "english_type": "mesh",
+              "exported_geometry": {
+                "type": "MultiPoint",
+                "coordinates": [
+                  [
+                    35.68890380859375,
+                    32.99468994140626
+                  ]
+                ]
+              },
+              "exported_point_itm_2039": [
+                264734.3866934395,
+                766730.705346853
+              ],
+              "coordinate_attributes_lonlat": [
+                35.68888,
+                32.99468
+              ],
+              "attribute_vs_exported_distance_m": 2.48,
+              "ids_at_exact_exported_point_nationally": [
+                23845
+              ]
+            },
+            "23856": {
+              "properties_from_archive": {
+                "objectId": 23856,
+                "city_name": "קצרין",
+                "barcode": "6697",
+                "kartoniot_type": "רשת",
+                "update_date": "2026-11-01T00:00:00.000Z",
+                "adress": "זוויתן 107 מתחם ספיר כלוב 1, קצרין, ישראל",
+                "y_coord": 35.67994,
+                "x_coord": 32.99295,
+                "kar_source": null
+              },
+              "english_address": "107 Zavitan, Sapir complex, cage 1, Katzrin, Israel",
+              "english_type": "mesh",
+              "exported_geometry": {
+                "type": "MultiPoint",
+                "coordinates": [
+                  [
+                    35.67987060546875,
+                    32.99291992187501
+                  ]
+                ]
+              },
+              "exported_point_itm_2039": [
+                263891.0190326714,
+                766530.5459020498
+              ],
+              "coordinate_attributes_lonlat": [
+                35.67994,
+                32.99295
+              ],
+              "attribute_vs_exported_distance_m": 7.29,
+              "ids_at_exact_exported_point_nationally": [
+                23856
+              ]
+            },
+            "23864": {
+              "properties_from_archive": {
+                "objectId": 23864,
+                "city_name": "קצרין",
+                "barcode": "6699",
+                "kartoniot_type": "רשת",
+                "update_date": "2026-11-01T00:00:00.000Z",
+                "adress": "זוויתן 107 מתחם ספיר כלוב 2, קצרין, ישראל",
+                "y_coord": 35.6799,
+                "x_coord": 32.99298,
+                "kar_source": null
+              },
+              "english_address": "107 Zavitan, Sapir complex, cage 2, Katzrin, Israel",
+              "english_type": "mesh",
+              "exported_geometry": {
+                "type": "MultiPoint",
+                "coordinates": [
+                  [
+                    35.67987060546875,
+                    32.99310302734375
+                  ]
+                ]
+              },
+              "exported_point_itm_2039": [
+                263890.9272658474,
+                766550.8536234136
+              ],
+              "coordinate_attributes_lonlat": [
+                35.6799,
+                32.99298
+              ],
+              "attribute_vs_exported_distance_m": 13.92,
+              "ids_at_exact_exported_point_nationally": [
+                23864
+              ]
+            }
+          },
+          "exact_shared_point": "None of the three matches any other exported point across the national layer. The two Sapir rows share the street number and complex name, carry different barcodes and are separately numbered in the address text.",
+          "same_complex_exported_distance_m": 20.31,
+          "same_complex_attribute_distance_m": 5.0,
+          "row_update_date": "2026-11-01",
+          "city_overview_url": "GovMap layer 444, zoom 7, c=264900,766650 is a general view. It is not the coordinate of one of the selected rows."
+        },
+        "eitan-room": {
+          "objectId": 23845,
+          "link_centre_itm_2039": [
+            264734.387,
+            766730.705
+          ],
+          "layer": 444,
+          "zoom": 10
+        },
+        "sapir-cage": {
+          "objectId": 23856,
+          "link_centre_itm_2039": [
+            263891.019,
+            766530.546
+          ],
+          "layer": 444,
+          "zoom": 10,
+          "nearby_distinct_objectId": 23864,
+          "nearby_distinct_itm_2039_rounded": [
+            263890.927,
+            766550.854
+          ]
+        }
+      },
+      "uncertainty": "These are labelled inventory records and approximate map centres. Their long decimal values and grid links rounded to a millimetre do not establish millimetre positional accuracy. The separately recorded address-coordinate attributes disagree with the exported point by 2.48 m, 7.29 m and 13.92 m respectively. The two Sapir rows are 20.31 m apart in exported geometry but 5.00 m apart by coordinate attributes. These differences cannot determine physical cage spacing or the correct doorway. The Eitan label does not establish unrestricted public entry to a refuse room. None of the records establishes current access, operation, fullness or collection timing. The links set a view centre and request the layer; their query strings include no feature-selection parameter."
+    }
+  }
+}

@@ -1,0 +1,967 @@
+{
+  "date": "2026-12-09",
+  "scope": "Katzrin public-space stories in the research timeline preview",
+  "before": {
+    "city_decisions": 64,
+    "city_progress_topics": 30,
+    "city_native_stories": 3,
+    "city_question_menus": {
+      "decision": 161,
+      "resident": 192
+    },
+    "city_evidence_graph_edges": 1995,
+    "all_cities_preview_decisions": 518,
+    "all_cities_native_stories": 130
+  },
+  "after": {
+    "city_decisions": 71,
+    "city_progress_topics": 34,
+    "city_native_stories": 7,
+    "city_question_menus": {
+      "decision": 167,
+      "resident": 203
+    },
+    "city_evidence_graph_edges": 2165,
+    "all_cities_preview_decisions": 525,
+    "all_cities_native_stories": 134
+  },
+  "editions": {
+    "source_catalog_size": 26,
+    "separately_reviewed_items": 15,
+    "independent_results": {
+      "confirmed": 10,
+      "corrected": 5
+    },
+    "independent_adjudication": [
+      "D2",
+      "D5",
+      "O1",
+      "P3"
+    ],
+    "approved_records_only_from_minutes": true,
+    "distinct_decision_pairs": 4,
+    "prior_preview_decisions_preserved": 518,
+    "prior_native_stories_preserved": 130
+  },
+  "sources": [
+    {
+      "id": "minutes21",
+      "title": "מליאה 316 · ביטול תקציב שביל האופניים בדליות",
+      "publisher_url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+      "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+      "status": 200
+    },
+    {
+      "id": "bikeaward",
+      "title": "ועדת מכרזים · שיקום תשתיות בדליות, 39/2023",
+      "publisher_url": "https://katsrin.com/uploads/n/1719377587.1124.pdf",
+      "sha256": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+      "status": 200
+    },
+    {
+      "id": "audit23",
+      "title": "דוח ביקורת מפורט לשנת 2023 · שורת תקציב 506",
+      "publisher_url": "https://katsrin.com/uploads/n/1738488167.4452.pdf",
+      "sha256": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "status": 200
+    },
+    {
+      "id": "bikebid",
+      "title": "מכרז 39/2023 · תשתיות ושביל אופניים ברחוב דליות",
+      "publisher_url": "https://katsrin.com/bids/297/",
+      "sha256": "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8",
+      "status": 200
+    },
+    {
+      "id": "clean22",
+      "title": "ועדת מכרזים · ניקיון רחובות, 35/2022",
+      "publisher_url": "https://katsrin.com/uploads/n/1655363220.2433.pdf",
+      "sha256": "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b",
+      "status": 200
+    },
+    {
+      "id": "clean25",
+      "title": "ועדת מכרזים · ניקיון, טיאוט ומנוף, 35/2025",
+      "publisher_url": "https://katsrin.com/uploads/n/1764712364.8380.pdf",
+      "sha256": "e3c09d0002f1f4f0757409dbff9b4ee0385b481527d467cc63a5a048fe0577a9",
+      "status": 200
+    },
+    {
+      "id": "scope25",
+      "title": "מכרז 35/2025 · נספח ההסכם ותוכנית העבודה",
+      "publisher_url": "https://katsrin.com/uploads/n/1748433150.9094.pdf",
+      "sha256": "03677d143787193049e886be77776984a8cd4ac27fd6515dcfca414439f10919",
+      "status": 200
+    },
+    {
+      "id": "publicworks",
+      "title": "שירותים עירוניים · מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%A2%D7%99%D7%A8%D7%95%D7%A0%D7%99%D7%99%D7%9D/",
+      "sha256": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+      "status": 200
+    },
+    {
+      "id": "hotline",
+      "title": "קצרין · פתיחת פנייה למוקד 106",
+      "publisher_url": "https://katsrin.com/69/",
+      "sha256": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+      "status": 200
+    },
+    {
+      "id": "paper20",
+      "title": "ועדת מכרזים · פינוי קרטון ונייר, 13/20",
+      "publisher_url": "https://katsrin.com/uploads/n/1603101542.8988.pdf",
+      "sha256": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+      "status": 200
+    },
+    {
+      "id": "paper24",
+      "title": "מכרז 41/2024 · קרטון ונייר בקצרין",
+      "publisher_url": "https://katsrin.com/bids/352/",
+      "sha256": "b1a234ec59a9a38f43fcd92df4f936d3528ce2bb7574ac87a1c516d0eedd687f",
+      "status": 200
+    },
+    {
+      "id": "paperanswers",
+      "title": "תשובות המועצה · מכרז 41/2024",
+      "publisher_url": "https://katsrin.com/uploads/n/1734454729.1863.pdf",
+      "sha256": "cac8e57134cd7550544217c4e90bd3c8d7ab282284bf25eaed73657cb70b4ce6",
+      "status": 200
+    },
+    {
+      "id": "orange24",
+      "title": "ועדת מכרזים · פינוי תכולת הפחים הכתומים, 40/2024",
+      "publisher_url": "https://katsrin.com/uploads/n/1735288312.8226.pdf",
+      "sha256": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+      "status": 200
+    },
+    {
+      "id": "orangebid",
+      "title": "מכרז 40/2024 · לוח הזמנים לפינוי האריזות",
+      "publisher_url": "https://katsrin.com/bids/346/",
+      "sha256": "0462faa01716c2cc5f6626d0a0d9878566b0fe5f602e7fd1c830b079cd21ce29",
+      "status": 200
+    },
+    {
+      "id": "tamir",
+      "title": "תמיר · מה שמים בפח הכתום ולמי פונים",
+      "publisher_url": "https://www.tmir.org.il/faq",
+      "sha256": "a826174e1e9a256f1732f9c6919cd9aac07c0df3a65ed88426ea34bca6a9d413",
+      "status": 200
+    },
+    {
+      "id": "orange-authorities",
+      "title": "תמיר · רשויות בהסדר להפרדת אריזות",
+      "publisher_url": "https://www.tmir.org.il/Page/%D7%A8%D7%A9%D7%95%D7%99%D7%95%D7%AA-%D7%97%D7%AA%D7%95%D7%9E%D7%95%D7%AA?PageID=182",
+      "sha256": "9a76e02a66212edd2b5c221c06d360c72816894060c14e801464100169c7a6cd",
+      "status": 200
+    },
+    {
+      "id": "business",
+      "title": "המפרט הרשותי לעסקים · פסולת",
+      "publisher_url": "https://katsrin.com/%D7%A4%D7%A1%D7%95%D7%9C%D7%AA/",
+      "sha256": "01e6b0ddb27939740dd629c5579813aa93c8bbe8c4a1b2e9cdf940dd11f9d655",
+      "status": 200
+    },
+    {
+      "id": "clean-map",
+      "title": "GovMap · מרכז מסחרי איתן בקצרין",
+      "publisher_url": "https://www.govmap.gov.il/?c=264807.42,766753.674&z=10",
+      "sha256": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+      "status": 200
+    },
+    {
+      "id": "bike-map",
+      "title": "GovMap · נקודת הייחוס לרחוב דליות בקצרין",
+      "publisher_url": "https://www.govmap.gov.il/?c=264709.310,766097.203&z=9",
+      "sha256": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1",
+      "status": 200
+    },
+    {
+      "id": "cardboard-layer",
+      "title": "GovMap · קרטוניות ציבוריות בקצרין, שכבה 444",
+      "publisher_url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=444",
+      "sha256": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "status": 200
+    },
+    {
+      "id": "orange-layer",
+      "title": "GovMap · פחים כתומים במרחב הציבורי, שכבה 200718",
+      "publisher_url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=200718",
+      "sha256": "75a4be2e21ef4b4402a2384f5ee1e1bef13067627106334bbdb4fc59e1c157b1",
+      "status": 200
+    },
+    {
+      "id": "cardboard-locator",
+      "title": "תמיר · מפת הקרטוניות הציבוריות",
+      "publisher_url": "https://www.tmir.org.il/Page/%D7%9E%D7%99%D7%A7%D7%95%D7%9D-%D7%A7%D7%A8%D7%98%D7%95%D7%A0%D7%99%D7%95%D7%AA?PageID=388",
+      "sha256": "31aca1cb660d13692bff87dcedf2822aa4d5d1aad7e2469129e68f04b20811be",
+      "status": 200
+    },
+    {
+      "id": "eitan-room",
+      "title": "GovMap · קרטוניה · מרכז איתן · חדר האשפה",
+      "publisher_url": "https://www.govmap.gov.il/?c=264734.387,766730.705&z=10&lay=444",
+      "sha256": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "status": 200
+    },
+    {
+      "id": "bakery-cage",
+      "title": "GovMap · קרטוניה ברחוב הבאר מול המאפייה",
+      "publisher_url": "https://www.govmap.gov.il/?c=266584.309,766387.389&z=10&lay=444",
+      "sha256": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "status": 200
+    },
+    {
+      "id": "sapir-cage",
+      "title": "GovMap · קרטוניה · זוויתן 107 · מתחם ספיר, כלוב 1",
+      "publisher_url": "https://www.govmap.gov.il/?c=263891.019,766530.546&z=10&lay=444",
+      "sha256": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "status": 200
+    },
+    {
+      "id": "streetsbudget",
+      "title": "מליאה 340 · סדר העדיפויות בשיקום הרחובות",
+      "publisher_url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "sha256": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "status": 200
+    }
+  ],
+  "limited_cross_topic_comparisons": [
+    {
+      "records": [
+        "intake-kz-cardboard-paper-offer",
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "theme": "מיון האשפה לפי סוג האריזה",
+      "reason": "מכרז 13/20 עוסק בקרטון ונייר. מכרז 40/2024 עוסק באריזות במכלים הכתומים. שני השירותים מסבירים לתושב לאן להפנות סוגים שונים של אריזות.",
+      "limit": "אלה זרמי איסוף נפרדים. אפשר להשוות את חלוקת האחריות, בלי להסיק שספק אחד החליף את האחר."
+    },
+    {
+      "records": [
+        "intake-kz-street-cleaning-2025",
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "theme": "ריקון המכל הכתום וניקיון סביבו",
+      "reason": "מכרז 40/2024 עוסק בפינוי תכולת המכל. בנספח ה׳ למכרז ניקיון הרחובות מוזכר ניקוי סביב המכל הכתום לפני פינויו. כך אפשר להפריד בין שתי עבודות באותה פנייה.",
+      "limit": "לכל שירות מכרז נפרד. חלוקת האחריות אינה קובעת מה קרה בפנייה מסוימת."
+    },
+    {
+      "records": [
+        "intake-kz-daliyot-engineers-recommendation",
+        "intake-kz-veteran-infrastructure-2024"
+      ],
+      "theme": "תקציב הרחובות ועבודות דליות",
+      "reason": "ב־6 ביוני 2024 דנה המליאה בשינוי סדר העדיפות של דליות במסגרת שיקום התשתיות. ב־20 ביוני דנה ועדת המכרזים בהצעה לשיקום אותו רחוב.",
+      "limit": "החלטת התעדוף מתייחסת למספר רחובות. לא פורט בה איזה סכום עבר לשביל ולא נקבע בה שהמכרז בוטל."
+    }
+  ],
+  "financial_open_question": {
+    "account": 506,
+    "council_decision": "2021-07-29",
+    "audit_cutoff": "2023-12-31",
+    "original_budget_ils": 462000,
+    "cumulative_spending_ils": 21000,
+    "actual_2023_spending_inferred": false,
+    "disposition": "open. No project ledger or replacement transaction located."
+  },
+  "records": 71,
+  "story_routes": [
+    {
+      "id": "katzrin/daliyot-cycle",
+      "title": "שביל האופניים בדליות – מה בוטל ומה עדיין רשום בתקציב?",
+      "story_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fdaliyot-cycle&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fdaliyot-cycle",
+      "protocol_decisions": [
+        "intake-kz-daliyot-budget-cancellation",
+        "intake-kz-daliyot-engineers-recommendation",
+        "intake-kz-daliyot-head-acceptance"
+      ],
+      "question_ids": [
+        "katzrin/daliyot-cycle:cancel",
+        "katzrin/daliyot-cycle:account",
+        "katzrin/daliyot-cycle:price",
+        "katzrin/daliyot-cycle:reprioritised"
+      ],
+      "outstanding": "מה קושר בין חשבון 506 להרשאה החלופית, ואילו מקטעים נמסרו בפועל?"
+    },
+    {
+      "id": "katzrin/street-cleaning",
+      "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?",
+      "story_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreet-cleaning&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreet-cleaning",
+      "protocol_decisions": [
+        "intake-kz-street-cleaning-2022",
+        "intake-kz-street-cleaning-2025"
+      ],
+      "question_ids": [
+        "katzrin/street-cleaning:hotline",
+        "katzrin/street-cleaning:market",
+        "katzrin/street-cleaning:eitan",
+        "katzrin/street-cleaning:payment"
+      ],
+      "outstanding": "אילו עבודות בוצעו בפועל, כמה פניות נסגרו ובאיזה מועד, ומה שולם בכל חודש?"
+    },
+    {
+      "id": "katzrin/cardboard-collection",
+      "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?",
+      "story_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcardboard-collection&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcardboard-collection#summary=katzrin%2Fcardboard-collection",
+      "protocol_decisions": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "question_ids": [
+        "katzrin/cardboard-collection:eitan",
+        "katzrin/cardboard-collection:industry",
+        "katzrin/cardboard-collection:sapir",
+        "katzrin/cardboard-collection:office",
+        "katzrin/cardboard-collection:collections"
+      ],
+      "outstanding": "מה מספר הפינויים בפועל בכל מתקן, ומי זכה בסבב המכרז המאוחר?"
+    },
+    {
+      "id": "katzrin/orange-packaging",
+      "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?",
+      "story_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Forange-packaging&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Forange-packaging#summary=katzrin%2Forange-packaging",
+      "protocol_decisions": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "question_ids": [
+        "katzrin/orange-packaging:which",
+        "katzrin/orange-packaging:full",
+        "katzrin/orange-packaging:map",
+        "katzrin/orange-packaging:start"
+      ],
+      "outstanding": "מתי הוזמנה העבודה ומתי תועד הפינוי הראשון בפועל?"
+    }
+  ],
+  "source_crop_page_counts": {
+    "intake-kz-cardboard-paper-offer": 2,
+    "intake-kz-daliyot-budget-cancellation": 2,
+    "intake-kz-daliyot-engineers-recommendation": 2,
+    "intake-kz-daliyot-head-acceptance": 1,
+    "intake-kz-orange-packaging-acceptance": 2,
+    "intake-kz-street-cleaning-2022": 2,
+    "intake-kz-street-cleaning-2025": 2
+  },
+  "repeatability": {
+    "methods": [
+      "migration of current attached database",
+      "restore of previous edition in release checkout",
+      "full local rebuild"
+    ],
+    "verified": "Identical research snapshots and native story memberships across all three. Previous decision and question rows, links and map layers retained.",
+    "sqlite_integrity": "ok",
+    "foreign_key_violations": 0,
+    "review_receipts_in_db": {
+      "katzrin-narratives/public-space/edition.json": "462434f8b47aa247ecaba1925776e26e17b65991b8fb7d936ba68aa8e30099b5",
+      "katzrin-narratives/public-space/public-space-additional-initial.json": "80ff8a4bde9e09af8522ac941149e48b1927322c941a33aa62d728bfc6c89c5b",
+      "katzrin-narratives/public-space/public-space-adjudication.json": "d2ac9cacd5a2fcc13780420a19765f8886f6c2ae53301bdd33c171507037d872",
+      "katzrin-narratives/public-space/public-space-independent.json": "aed3e67293ff96bfda6fa7be710e5f94e953941e47577601a013b79342636d87",
+      "katzrin-narratives/public-space/public-space-initial.json": "ea0505df3e0b00e13318a11ce1ca5c6f876a3ec42272727a2ff44f8310b35c4a",
+      "katzrin-narratives/public-space/public-space-map-independent.json": "96ecad36a6b7ceb2eb2ee3055fb47de30210af6d24129d41fec2b51d45e0ecbb",
+      "katzrin-narratives/public-space/public-space-map-initial.json": "9feaea552720ab1a558009b8aa2b4d1baadc1d4f1af47c25b65f305250ac60df",
+      "katzrin-narratives/public-space/public-space-validation.json": "ca257964e793cae9f2a6a8268fc6b1ceea1c951e6b4c93e94f6a3cb46753d126",
+      "katzrin-narratives/public-space/source-registry.json": "7e59ea9f697f971e1c4aa33d89cbcbd64fdbd04fe52dfac9a0524418cde4ed10"
+    }
+  },
+  "public_checks": {
+    "non_preview_research_collection_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "non_preview_byte_identical": true,
+    "preview_collection_before_sha256": "8c164c8d6b136a234cd229a53430ccf591644402d6b171ce6e55b133beb6a91f",
+    "preview_collection_after_sha256": "99ed83aaf1588065f5369283dbc0e9dd808997a24edd660c8550769481ec20d1",
+    "public_snapshot_sha256": "14dbb6360ab7642abc094be0ba5e99f144c40bccdddda79ae0f4cb68780c4129",
+    "installed_db_sha256": "069dd43f11737b82ac9a10d9b354e59dbbf5253984cea20f3530d85e253da724",
+    "edition_sha256": "462434f8b47aa247ecaba1925776e26e17b65991b8fb7d936ba68aa8e30099b5",
+    "map_evidence": "Five displayed points matched the published source coordinates within 0.001 m of the projected values. Three container markers are unique exported geometries in the 22 Katzrin records. Two differently named records at a shared point were excluded from directions. The 2026-11-09 orange layer has zero Katzrin records and gives no local bin locations.",
+    "web_browser": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/daliyot-cycle",
+            "title": "שביל האופניים בדליות – מה בוטל ומה עדיין רשום בתקציב?"
+          },
+          {
+            "id": "research:progress:katzrin/street-cleaning",
+            "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/cardboard-collection",
+            "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?"
+          },
+          {
+            "id": "research:progress:katzrin/orange-packaging",
+            "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-daliyot-budget-cancellation",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-daliyot-engineers-recommendation",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-daliyot-head-acceptance",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-street-cleaning-2022",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-street-cleaning-2025",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-cardboard-paper-offer",
+            "chronology": 1,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-orange-packaging-acceptance",
+            "chronology": 1,
+            "source_crop": "opened"
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/daliyot-cycle:cancel",
+            "menu": "resident",
+            "selected": "intake-kz-daliyot-head-acceptance",
+            "decision_links": [
+              "intake-kz-daliyot-budget-cancellation",
+              "intake-kz-daliyot-engineers-recommendation",
+              "intake-kz-daliyot-head-acceptance"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/daliyot-cycle:account",
+            "menu": "decision",
+            "selected": "intake-kz-daliyot-budget-cancellation",
+            "decision_links": [
+              "intake-kz-daliyot-budget-cancellation",
+              "intake-kz-daliyot-engineers-recommendation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/daliyot-cycle:price",
+            "menu": "decision",
+            "selected": "intake-kz-daliyot-head-acceptance",
+            "decision_links": [
+              "intake-kz-daliyot-engineers-recommendation",
+              "intake-kz-daliyot-head-acceptance"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/daliyot-cycle:reprioritised",
+            "menu": "decision",
+            "selected": "intake-kz-daliyot-head-acceptance",
+            "decision_links": [
+              "intake-kz-daliyot-engineers-recommendation",
+              "intake-kz-daliyot-head-acceptance"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:hotline",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:market",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:eitan",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:payment",
+            "menu": "decision",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2022",
+              "intake-kz-street-cleaning-2025",
+              "intake-kz-street-cleaning-2022"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:eitan",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:industry",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:sapir",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:office",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:collections",
+            "menu": "decision",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:which",
+            "menu": "resident",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:full",
+            "menu": "resident",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:map",
+            "menu": "resident",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:start",
+            "menu": "decision",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [
+          {
+            "id": "daliyot-street-position",
+            "label": "רחוב דליות · נקודת ייחוס",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "eitan-cleaning-landmark",
+            "label": "מרכז מסחרי איתן · ניקיון",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "cardboard-eitan-point",
+            "label": "מרכז איתן · חדר האשפה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "cardboard-habeer-point",
+            "label": "רחוב הבאר · מול המאפייה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "cardboard-sapir-point",
+            "label": "זוויתן 107 · מתחם ספיר, כלוב 1",
+            "geometry": "point",
+            "status": "rendered"
+          }
+        ],
+        "graph": [
+          {
+            "issue": "katzrin/daliyot-cycle",
+            "source": "minutes21",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/street-cleaning",
+            "source": "clean25",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/cardboard-collection",
+            "source": "cardboard-layer",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/orange-packaging",
+            "source": "tamir",
+            "source_status": 200,
+            "source_links": 1
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/daliyot-cycle",
+            "title": "שביל האופניים בדליות – מה בוטל ומה עדיין רשום בתקציב?"
+          },
+          {
+            "id": "research:progress:katzrin/street-cleaning",
+            "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/cardboard-collection",
+            "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?"
+          },
+          {
+            "id": "research:progress:katzrin/orange-packaging",
+            "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-daliyot-budget-cancellation",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-daliyot-engineers-recommendation",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-daliyot-head-acceptance",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-street-cleaning-2022",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-street-cleaning-2025",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-cardboard-paper-offer",
+            "chronology": 1,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-orange-packaging-acceptance",
+            "chronology": 1,
+            "source_crop": "opened"
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/daliyot-cycle:cancel",
+            "menu": "resident",
+            "selected": "intake-kz-daliyot-head-acceptance",
+            "decision_links": [
+              "intake-kz-daliyot-budget-cancellation",
+              "intake-kz-daliyot-engineers-recommendation",
+              "intake-kz-daliyot-head-acceptance"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/daliyot-cycle:account",
+            "menu": "decision",
+            "selected": "intake-kz-daliyot-budget-cancellation",
+            "decision_links": [
+              "intake-kz-daliyot-budget-cancellation",
+              "intake-kz-daliyot-engineers-recommendation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/daliyot-cycle:price",
+            "menu": "decision",
+            "selected": "intake-kz-daliyot-head-acceptance",
+            "decision_links": [
+              "intake-kz-daliyot-engineers-recommendation",
+              "intake-kz-daliyot-head-acceptance"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/daliyot-cycle:reprioritised",
+            "menu": "decision",
+            "selected": "intake-kz-daliyot-head-acceptance",
+            "decision_links": [
+              "intake-kz-daliyot-engineers-recommendation",
+              "intake-kz-daliyot-head-acceptance"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:hotline",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:market",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:eitan",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:payment",
+            "menu": "decision",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2022",
+              "intake-kz-street-cleaning-2025",
+              "intake-kz-street-cleaning-2022"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:eitan",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:industry",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:sapir",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:office",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:collections",
+            "menu": "decision",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:which",
+            "menu": "resident",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:full",
+            "menu": "resident",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:map",
+            "menu": "resident",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:start",
+            "menu": "decision",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [
+          {
+            "id": "daliyot-street-position",
+            "label": "רחוב דליות · נקודת ייחוס",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "eitan-cleaning-landmark",
+            "label": "מרכז מסחרי איתן · ניקיון",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "cardboard-eitan-point",
+            "label": "מרכז איתן · חדר האשפה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "cardboard-habeer-point",
+            "label": "רחוב הבאר · מול המאפייה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "cardboard-sapir-point",
+            "label": "זוויתן 107 · מתחם ספיר, כלוב 1",
+            "geometry": "point",
+            "status": "rendered"
+          }
+        ],
+        "graph": [
+          {
+            "issue": "katzrin/daliyot-cycle",
+            "source": "minutes21",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/street-cleaning",
+            "source": "clean25",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/cardboard-collection",
+            "source": "cardboard-layer",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/orange-packaging",
+            "source": "tamir",
+            "source_status": 200,
+            "source_links": 1
+          }
+        ]
+      }
+    ]
+  }
+}

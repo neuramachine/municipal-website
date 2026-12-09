@@ -10,7 +10,6 @@ shared = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shared)
 CITY = shared.CITY
 REVIEW_FILE = 'community-validation.json'
-PREFIX = 'katzrin-narratives/community/'
 
 
 def catalog(db, edition, judgments):
@@ -38,7 +37,7 @@ def catalog(db, edition, judgments):
     return result
 
 
-def add_places(db, edition, sources):
+def add_places(db, edition, sources, prefix):
     pack = json.loads(db.execute('SELECT pack FROM resident_geography WHERE city=?', (CITY,)).fetchone()[0])
     maps = {m['features'][0]: m for m in edition['maps']}
     for key, place in edition['geo'].items():
@@ -55,11 +54,11 @@ def add_places(db, edition, sources):
             geometry = dict(crs=2039, type='point', wkts=[f'POINT ({x} {y})'], bounds=[x, y, x, y])
             kind = 'poi'
         source = sources[key]
-        pack['features'][key] = dict(id=key, name_he=place['name'], kind=kind, source=PREFIX + key, geometry=geometry)
+        pack['features'][key] = dict(id=key, name_he=place['name'], kind=kind, source=prefix + key, geometry=geometry)
         shared.node(db, place['provider_id'], 'place', place['name'])
         for ref in maps[key]['sources']:
             s = sources[ref]
-            pack['sources'][PREFIX + ref] = dict(title=s['title'], url=s['url'], origin=s['publisher'],
+            pack['sources'][prefix + ref] = dict(title=s['title'], url=s['url'], origin=s['publisher'],
                                         copy='http://127.0.0.1:8794/source?id=' + s['sha'])
         feature = dict(id=place['provider_id'], kind=kind, provider='GovMap', name_he=place['name'],
                        limit_he=place['limit'], source_sha=source['sha'], map_url=source['url'],
@@ -80,26 +79,52 @@ def add_places(db, edition, sources):
     for record in edition['office_records']:
         db.execute('INSERT INTO published_preview_locations VALUES(?,?)', (record, '[]'))
         db.execute('INSERT INTO preview_office_references VALUES(?,?,?)', (record, *office))
-    pack['questions'].extend(dict(row, sources=[PREFIX + ref for ref in row['sources']],
+    pack['questions'].extend(dict(row, sources=[prefix + ref for ref in row['sources']],
                                  layers=[], label_each_feature=True) for row in edition['maps'])
     db.execute('UPDATE resident_geography SET pack=? WHERE city=?', (shared.encode(pack), CITY))
 
 
-def add_connections(db, edition):
+def add_connections(db, edition, receipt):
     stages = {s['record']: s for s in edition['stages'] if s['record']}
     issues = {i['id']: i for i in edition['issues']}
-    for a, b, why in edition['decision_pairs']:
+    # A comparison can point back to an already published decision in the same municipality.
+    for record, sha in edition.get('comparison_anchors', {}).items():
+        source = db.execute('''SELECT r.milestone,r.issue FROM records r JOIN milestones m ON m.id=r.milestone
+            JOIN issues i ON i.id=r.issue WHERE r.id=? AND m.sha=? AND i.city=?
+            AND r.is_decision=1 AND r.original_live=1''', (record, sha, CITY)).fetchone()
+        if not source:
+            raise ValueError('Existing comparison decision differs from the reviewed source: ' + record)
+        stages[record] = dict(id=source[0], issue=source[1])
+
+    def relate(a, b, relation, reason, theme, limit):
+        if a == b or not reason.strip():
+            raise ValueError('Decision link needs two different decisions and a reason')
         for src, dst in ((a, b), (b, a)):
             source, target = stages[src], stages[dst]
-            issue = issues[source['issue']]
-            if target['issue'] != issue['id'] or not why.strip():
-                raise ValueError('Decision link lacks a reviewed common subject')
-            rank = 1 + db.execute('SELECT count(*) FROM preview_pairs WHERE src=?', (src,)).fetchone()[0]
+            issue = source['issue']
+            # A milestone can already have document links that are absent from the decision cards.
+            link_rank = db.execute('SELECT coalesce(max(rank),0)+1 FROM links WHERE src=?',
+                                   (source['id'],)).fetchone()[0]
+            card_rank = db.execute('SELECT coalesce(max(rank),0)+1 FROM preview_pairs WHERE src=?',
+                                   (src,)).fetchone()[0]
             db.execute('INSERT INTO links VALUES(?,?,?,?,?,?)',
-                       (issue['id'], source['id'], target['id'], rank, 'history', why))
+                       (issue, source['id'], target['id'], link_rank, relation, reason))
             db.execute('INSERT INTO preview_pairs VALUES(?,?,?,?,?,?,?)',
-                       (src, dst, rank, why, issue['gap'], issue['title'], PREFIX + REVIEW_FILE))
-            shared.edge(db, issue['id'], source['id'], target['id'], 'שלב באותו עניין', why)
+                       (src, dst, card_rank, reason, limit, theme, receipt))
+            shared.edge(db, issue, source['id'], target['id'],
+                        'שלב באותו עניין' if relation == 'history' else 'השוואה מוגבלת', reason)
+
+    for a, b, why in edition['decision_pairs']:
+        issue = issues[stages[a]['issue']]
+        if stages[b]['issue'] != issue['id']:
+            raise ValueError('History cannot cross reviewed topics')
+        relate(a, b, 'history', why, issue['title'], issue['gap'])
+    # Related services can explain each other without extending either decision timeline.
+    for row in edition.get('comparisons', []):
+        a, b = row['records']
+        if stages[a]['issue'] == stages[b]['issue']:
+            raise ValueError('A cross-topic comparison must identify two different stories')
+        relate(a, b, 'comparison', row['reason'], row['theme'], row['limit'])
     for rid, ids in edition['contexts'].items():
         for rank, sid in enumerate(ids, 1):
             reason, gap = db.execute('''SELECT m.body,i.gap FROM milestones m JOIN issues i ON i.id=m.issue
@@ -108,26 +133,27 @@ def add_connections(db, edition):
             shared.edge(db, stages[rid]['issue'], stages[rid]['id'], sid, 'מסמך משלים', reason)
 
 
-def apply(db):
-    edition = shared.load(HERE / 'edition.json')
-    validation = shared.load(shared.REVIEW / REVIEW_FILE)
+def apply(db, edition_dir=HERE, review_file=REVIEW_FILE):
+    prefix = 'katzrin-narratives/' + edition_dir.name + '/'
+    edition = shared.load(edition_dir / 'edition.json')
+    validation = shared.load(shared.REVIEW / review_file)
     checks = validation['items']
-    files = {REVIEW_FILE: shared.REVIEW / REVIEW_FILE, 'edition.json': HERE / 'edition.json',
-             'source-registry.json': HERE / 'source-registry.json'}
+    files = {review_file: shared.REVIEW / review_file, 'edition.json': edition_dir / 'edition.json',
+             'source-registry.json': edition_dir / 'source-registry.json'}
     for name in validation['reviews']:
         files[name] = shared.REVIEW / name
     for name, sha in (validation['reviews'] | validation['publication']).items():
         if shared.sha256(files[name]) != sha:
             raise ValueError('Changed validated artifact: ' + name)
-    if db.execute('SELECT 1 FROM research_results WHERE name=?', (PREFIX + 'edition.json',)).fetchone():
+    if db.execute('SELECT 1 FROM research_results WHERE name=?', (prefix + 'edition.json',)).fetchone():
         for name, path in files.items():
-            receipt = db.execute('SELECT sha256 FROM research_results WHERE name=?', (PREFIX + name,)).fetchone()
+            receipt = db.execute('SELECT sha256 FROM research_results WHERE name=?', (prefix + name,)).fetchone()
             if not receipt or receipt[0] != shared.sha256(path):
                 raise ValueError('Existing edition differs. Rebuild on a fresh copy.')
         return
 
     sources = catalog(db, edition, checks)
-    registry = HERE / 'source-registry.json'
+    registry = edition_dir / 'source-registry.json'
     prior_path = db.execute('SELECT registry_path FROM published_preview_cities WHERE city=?', (CITY,)).fetchone()[0]
     previous = shared.load(shared.asset(prior_path))['sources']
     combined = shared.load(registry)['sources']
@@ -145,7 +171,7 @@ def apply(db):
                    (issue['id'], CITY, *(issue[k] for k in fields)))
         shared.node(db, 'issue:' + issue['id'], 'issue', issue['title'])
     for stage in edition['stages']:
-        shared.publish_stage(db, stage, sources, docs, checks, REVIEW_FILE)
+        shared.publish_stage(db, stage, sources, docs, checks, review_file)
     db.execute('UPDATE published_preview_cities SET registry_path=? WHERE city=?', (str(registry), CITY))
     for issue, ordered in edition['decision_histories'].items():
         decisions = {s['id'] for s in edition['stages'] if s['issue'] == issue and s['record']}
@@ -155,8 +181,8 @@ def apply(db):
         if not ordered or db.execute('SELECT latest FROM issues WHERE id=?', (issue,)).fetchone()[0] != ordered[-1]:
             raise ValueError('A story must end on its last protocol decision: ' + issue)
         db.execute('INSERT INTO published_preview_histories VALUES(?,?)', (issue, shared.encode(ordered)))
-    add_connections(db, edition)
-    add_places(db, edition, sources)
+    add_connections(db, edition, prefix + review_file)
+    add_places(db, edition, sources, prefix)
     for q in edition['questions']:
         shared.publish_question(db, q, sources, {m['id']: m for m in edition['maps']}, edition['geo'])
         if q.get('year_stage'):
@@ -173,4 +199,4 @@ def apply(db):
                    (issue['id'], issue['summary'], issue['lead_question']))
     for key, path in files.items():
         db.execute('INSERT INTO research_results VALUES(?,?,?)',
-                   (PREFIX + key, shared.sha256(path), path.read_text()))
+                   (prefix + key, shared.sha256(path), path.read_text()))

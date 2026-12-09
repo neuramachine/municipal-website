@@ -1,0 +1,1744 @@
+{
+  "sources": {
+    "minutes21": {
+      "title": "מליאה 316 · ביטול תקציב שביל האופניים בדליות",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 316.pdf",
+      "sha": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+      "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+      "pages": [
+        10,
+        21
+      ],
+      "reviews": [
+        "D1"
+      ],
+      "corpus_id": "doc-f7bb510180d7ca4c861e"
+    },
+    "bikeaward": {
+      "title": "ועדת מכרזים · שיקום תשתיות בדליות, 39/2023",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 392023.pdf",
+      "sha": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+      "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "D2",
+        "D2H"
+      ],
+      "corpus_id": "doc-2f6461e258202fe2a2a4"
+    },
+    "audit23": {
+      "title": "דוח ביקורת מפורט לשנת 2023 · שורת תקציב 506",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2023.pdf",
+      "sha": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "url": "https://katsrin.com/uploads/n/1738488167.4452.pdf",
+      "pages": [
+        29
+      ],
+      "reviews": [
+        "D3"
+      ],
+      "corpus_id": "doc-c139b4364aaac5a5691e"
+    },
+    "bikebid": {
+      "title": "מכרז 39/2023 · תשתיות ושביל אופניים ברחוב דליות",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז מס'  39-2023  -  שיקום תשתיות והקמת שביל אופניים ברחוב דליות.html",
+      "sha": "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8",
+      "url": "https://katsrin.com/bids/297/",
+      "pages": [],
+      "reviews": [
+        "D4"
+      ],
+      "corpus_id": "doc-e12ecbb87cb0e4e03c56"
+    },
+    "clean22": {
+      "title": "ועדת מכרזים · ניקיון רחובות, 35/2022",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 352022.pdf",
+      "sha": "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b",
+      "url": "https://katsrin.com/uploads/n/1655363220.2433.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "S1"
+      ],
+      "corpus_id": "doc-8e6997dc4b5c8faae866"
+    },
+    "clean25": {
+      "title": "ועדת מכרזים · ניקיון, טיאוט ומנוף, 35/2025",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 352025.pdf",
+      "sha": "e3c09d0002f1f4f0757409dbff9b4ee0385b481527d467cc63a5a048fe0577a9",
+      "url": "https://katsrin.com/uploads/n/1764712364.8380.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "S2"
+      ],
+      "corpus_id": "doc-e3c09d0002f1f4f07574"
+    },
+    "scope25": {
+      "title": "מכרז 35/2025 · נספח ההסכם ותוכנית העבודה",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הסכם סופי מכרז ניקיון --.pdf",
+      "sha": "03677d143787193049e886be77776984a8cd4ac27fd6515dcfca414439f10919",
+      "url": "https://katsrin.com/uploads/n/1748433150.9094.pdf",
+      "pages": [
+        11,
+        12,
+        29
+      ],
+      "reviews": [
+        "S3"
+      ],
+      "corpus_id": "doc-03677d143787193049e8"
+    },
+    "publicworks": {
+      "title": "שירותים עירוניים · מועצה מקומית קצרין",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שירותים עירוניים.html",
+      "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+      "url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%A2%D7%99%D7%A8%D7%95%D7%A0%D7%99%D7%99%D7%9D/",
+      "pages": [],
+      "reviews": [
+        "S3"
+      ],
+      "corpus_id": "doc-60e61283e346d18c3cee"
+    },
+    "hotline": {
+      "title": "קצרין · פתיחת פנייה למוקד 106",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פניה למוקד 106.html",
+      "sha": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+      "url": "https://katsrin.com/69/",
+      "pages": [],
+      "reviews": [
+        "S3",
+        "O2"
+      ],
+      "corpus_id": "doc-7a0677e928566d630533"
+    },
+    "paper20": {
+      "title": "ועדת מכרזים · פינוי קרטון ונייר, 13/20",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 132020 · פרוטוקול ד.pdf",
+      "sha": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+      "url": "https://katsrin.com/uploads/n/1603101542.8988.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "P1"
+      ],
+      "corpus_id": "doc-68097d4c10c70f992090"
+    },
+    "paper24": {
+      "title": "מכרז 41/2024 · קרטון ונייר בקצרין",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי מס'  41-2024 לקבלת שירותים לטיפול בפסולת אריזות קרטון .html",
+      "sha": "b1a234ec59a9a38f43fcd92df4f936d3528ce2bb7574ac87a1c516d0eedd687f",
+      "url": "https://katsrin.com/bids/352/",
+      "pages": [],
+      "reviews": [
+        "P2"
+      ],
+      "corpus_id": "doc-b1a234ec59a9a38f43fc"
+    },
+    "paperanswers": {
+      "title": "תשובות המועצה · מכרז 41/2024",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/תשובות לשאלות הבהרה --.pdf",
+      "sha": "cac8e57134cd7550544217c4e90bd3c8d7ab282284bf25eaed73657cb70b4ce6",
+      "url": "https://katsrin.com/uploads/n/1734454729.1863.pdf",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "P2"
+      ],
+      "corpus_id": "doc-cac8e57134cd75505442"
+    },
+    "orange24": {
+      "title": "ועדת מכרזים · פינוי תכולת הפחים הכתומים, 40/2024",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 402024.pdf",
+      "sha": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+      "url": "https://katsrin.com/uploads/n/1735288312.8226.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "O1"
+      ],
+      "corpus_id": "doc-0d5873ab16788f71acc8"
+    },
+    "orangebid": {
+      "title": "מכרז 40/2024 · לוח הזמנים לפינוי האריזות",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 40-2024 - קבלת שירותים לטיפול בפסולת אריזות תכולת כלי אצירה .html",
+      "sha": "0462faa01716c2cc5f6626d0a0d9878566b0fe5f602e7fd1c830b079cd21ce29",
+      "url": "https://katsrin.com/bids/346/",
+      "pages": [],
+      "reviews": [
+        "O1"
+      ],
+      "corpus_id": "doc-0462faa01716c2cc5f66"
+    },
+    "tamir": {
+      "title": "תמיר · מה שמים בפח הכתום ולמי פונים",
+      "publisher": "תמיר · תאגיד מחזור האריזות",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/sorting-guide.html",
+      "sha": "a826174e1e9a256f1732f9c6919cd9aac07c0df3a65ed88426ea34bca6a9d413",
+      "url": "https://www.tmir.org.il/faq",
+      "pages": [],
+      "reviews": [
+        "O2"
+      ]
+    },
+    "orange-authorities": {
+      "title": "תמיר · רשויות בהסדר להפרדת אריזות",
+      "publisher": "תמיר · תאגיד מחזור האריזות",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/tamir-authorities.html",
+      "sha": "9a76e02a66212edd2b5c221c06d360c72816894060c14e801464100169c7a6cd",
+      "url": "https://www.tmir.org.il/Page/%D7%A8%D7%A9%D7%95%D7%99%D7%95%D7%AA-%D7%97%D7%AA%D7%95%D7%9E%D7%95%D7%AA?PageID=182",
+      "pages": [],
+      "reviews": [
+        "O2"
+      ]
+    },
+    "business": {
+      "title": "המפרט הרשותי לעסקים · פסולת",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/business-waste.html",
+      "sha": "01e6b0ddb27939740dd629c5579813aa93c8bbe8c4a1b2e9cdf940dd11f9d655",
+      "url": "https://katsrin.com/%D7%A4%D7%A1%D7%95%D7%9C%D7%AA/",
+      "pages": [],
+      "reviews": [
+        "P2"
+      ]
+    },
+    "clean-map": {
+      "title": "GovMap · מרכז מסחרי איתן בקצרין",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/eitan-center.json",
+      "sha": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+      "url": "https://www.govmap.gov.il/?c=264807.42,766753.674&z=10",
+      "pages": [],
+      "reviews": [
+        "S3"
+      ]
+    },
+    "bike-map": {
+      "title": "GovMap · נקודת הייחוס לרחוב דליות בקצרין",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/daliyot-govmap.json",
+      "sha": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1",
+      "url": "https://www.govmap.gov.il/?c=264709.310,766097.203&z=9",
+      "pages": [],
+      "reviews": [
+        "D4"
+      ]
+    },
+    "cardboard-layer": {
+      "title": "GovMap · קרטוניות ציבוריות בקצרין, שכבה 444",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=444",
+      "pages": [],
+      "reviews": [
+        "P3",
+        "P4"
+      ],
+      "copy_label": "הרשומות שסוננו לקצרין"
+    },
+    "orange-layer": {
+      "title": "GovMap · פחים כתומים במרחב הציבורי, שכבה 200718",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-200718-katzrin.json",
+      "sha": "75a4be2e21ef4b4402a2384f5ee1e1bef13067627106334bbdb4fc59e1c157b1",
+      "url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=200718",
+      "pages": [],
+      "reviews": [
+        "O2"
+      ],
+      "copy_label": "הרשומות שסוננו לקצרין"
+    },
+    "cardboard-locator": {
+      "title": "תמיר · מפת הקרטוניות הציבוריות",
+      "publisher": "תמיר · תאגיד מחזור האריזות",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/cardboard-locator.html",
+      "sha": "31aca1cb660d13692bff87dcedf2822aa4d5d1aad7e2469129e68f04b20811be",
+      "url": "https://www.tmir.org.il/Page/%D7%9E%D7%99%D7%A7%D7%95%D7%9D-%D7%A7%D7%A8%D7%98%D7%95%D7%A0%D7%99%D7%95%D7%AA?PageID=388",
+      "pages": [],
+      "reviews": [
+        "P3"
+      ]
+    },
+    "eitan-room": {
+      "title": "GovMap · קרטוניה · מרכז איתן · חדר האשפה",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=264734.387,766730.705&z=10&lay=444",
+      "pages": [],
+      "reviews": [
+        "P4"
+      ],
+      "copy_label": "הרשומות שסוננו לקצרין"
+    },
+    "bakery-cage": {
+      "title": "GovMap · קרטוניה ברחוב הבאר מול המאפייה",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=266584.309,766387.389&z=10&lay=444",
+      "pages": [],
+      "reviews": [
+        "P3"
+      ],
+      "copy_label": "הרשומות שסוננו לקצרין"
+    },
+    "sapir-cage": {
+      "title": "GovMap · קרטוניה · זוויתן 107 · מתחם ספיר, כלוב 1",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=263891.019,766530.546&z=10&lay=444",
+      "pages": [],
+      "reviews": [
+        "P4"
+      ],
+      "copy_label": "הרשומות שסוננו לקצרין"
+    },
+    "streetsbudget": {
+      "title": "מליאה 340 · סדר העדיפויות בשיקום הרחובות",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 340.pdf",
+      "sha": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "pages": [
+        4,
+        5,
+        6
+      ],
+      "reviews": [
+        "D5"
+      ],
+      "corpus_id": "doc-5843b47be4d87091ae2d"
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/daliyot-cycle",
+      "title": "שביל האופניים בדליות – מה בוטל ומה עדיין רשום בתקציב?",
+      "seed": "intake-kz-daliyot-head-acceptance",
+      "latest": "katzrin/daliyot-cycle#head",
+      "status": "ראש המועצה קיבל את המלצת ועדת המכרזים",
+      "place": "רחוב דליות, קצרין",
+      "affected": "רוכבים, הולכי רגל ותושבי הרחוב.",
+      "gap": "מה קושר בין חשבון 506 להרשאה החלופית, ואילו מקטעים נמסרו בפועל?",
+      "why": "החלטת המליאה ודוח הביקורת מציינים את אותו מספר תקציב, אותו סכום ואותו רחוב. מכרז השיקום כולל במפורש שביל אופניים באותו רחוב.",
+      "summary": "ביולי 2021 אישרה המליאה לבטל תקציב של 462 אלף ש״ח לשביל האופניים. בדוח הביקורת לסוף 2023 החשבון עוד מתואר כפעיל. ביוני 2024 התקבלה המלצה על הצעה לשיקום דליות ולהקמת השביל. כדי לדעת איך מומנו העבודות ואם השביל נפתח דרושים כרטסת התקציב ומסמכי מסירה.",
+      "lead_question": "katzrin/daliyot-cycle:cancel"
+    },
+    {
+      "id": "katzrin/street-cleaning",
+      "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?",
+      "seed": "intake-kz-street-cleaning-2025",
+      "latest": "katzrin/street-cleaning#second",
+      "status": "ראש המועצה קיבל את המלצת ועדת המכרזים",
+      "place": "קצרין, לרבות מרכז איתן ורחבת השוק",
+      "affected": "תושבים, קונים, סוחרים ומשתמשי המרחב הציבורי.",
+      "gap": "אילו עבודות בוצעו בפועל, כמה פניות נסגרו ובאיזה מועד, ומה שולם בכל חודש?",
+      "why": "שני המכרזים נוגעים לאותו שירות עירוני של ניקיון רחובות, טיאוט ומנוף בשנים שונות. מסמכי 2025 מפרטים את החובות במרכזי המסחר ובשטח הציבורי.",
+      "summary": "החלטות המכרזים מראות איך המועצה בחרה ספק בשני סבבים. תוכנית העבודה מוסיפה פרטים שתושב יכול לבדוק: ניקיון לאחר השוק, זמן טיפול בקריאה והדוח שצריך ללוות את החשבון החודשי.",
+      "lead_question": "katzrin/street-cleaning:hotline"
+    },
+    {
+      "id": "katzrin/cardboard-collection",
+      "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?",
+      "seed": "intake-kz-cardboard-paper-offer",
+      "latest": "katzrin/cardboard-collection#award",
+      "status": "קיימת החלטת מכרז ומפת מתקנים מעודכנת לנובמבר 2026",
+      "place": "קצרין, מרכזי המסחר והשכונות",
+      "affected": "דיירים אחרי מעבר דירה ובעלי עסקים שמקבלים משלוחים.",
+      "gap": "מה מספר הפינויים בפועל בכל מתקן, ומי זכה בסבב המכרז המאוחר?",
+      "why": "מכרז 13/20 ומכרז 41/2024 עוסקים במפורש באיסוף קרטון ונייר. תשובות ההבהרה מבדילות נייר משרדי, ושכבה 444 מזהה את הקרטוניות הציבוריות.",
+      "summary": "המועצה קיבלה המלצה על הצעת איסוף ב־2020 ופרסמה מכרז נוסף ב־2024. בשכבת הקרטוניות מנובמבר 2026 יש 22 רשומות בקצרין ו־21 נקודות שונות במפה. אפשר לראות איפה רשומים כלובים ליד מרכז איתן, מתחם ספיר ואזור התעשייה.",
+      "lead_question": "katzrin/cardboard-collection:eitan"
+    },
+    {
+      "id": "katzrin/orange-packaging",
+      "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?",
+      "seed": "intake-kz-orange-packaging-acceptance",
+      "latest": "katzrin/orange-packaging#selection",
+      "status": "ראש המועצה קיבל את המלצת הוועדה על ההצעה היחידה",
+      "place": "קצרין",
+      "affected": "משקי בית המשתמשים בפחים הכתומים.",
+      "gap": "מתי הוזמנה העבודה ומתי תועד הפינוי הראשון בפועל?",
+      "why": "החלטת ועדת המכרזים והפרסום של המועצה נושאים את המספר 40/2024 ואת אותו סוג מכל. תמיר מפרטת את הסדר ההפרדה בקצרין ואת מסלול הפנייה.",
+      "summary": "המכרז עוסק באיסוף האריזות מתוך הפחים הכתומים. תמיר מסבירה מה מתאים לפח, והמועצה מקבלת פניות על גלישה. בלוח המכרז ובהחלטה מופיעים שני תאריכים שונים שחשוב להבין.",
+      "lead_question": "katzrin/orange-packaging:which"
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/daliyot-cycle#account",
+      "issue": "katzrin/daliyot-cycle",
+      "kind": "vote",
+      "record": "intake-kz-daliyot-budget-cancellation",
+      "source": "minutes21",
+      "pages": [
+        21,
+        10
+      ],
+      "date": "2021-07-29",
+      "date_role": "ישיבת המליאה",
+      "title": "אישור ביטול תקציב 506 לשביל האופניים בדליות",
+      "body": "המליאה אישרה ברוב של שבעה מול שניים לבטל את חשבון הפיתוח בסך 462 אלף ש״ח. הגזבר הסביר שהתקבלה הרשאה רחבה יותר שכללה את השביל.",
+      "action": "approved",
+      "review_id": "D1",
+      "excerpt": "מליאת המועצה מאשרת את ביטול תב\"ר 506 ע\"ס 462 אלף ש\"ח.",
+      "topics": [
+        "capital_budgets",
+        "transport"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/daliyot-cycle#tender",
+      "issue": "katzrin/daliyot-cycle",
+      "kind": "vote",
+      "record": "intake-kz-daliyot-engineers-recommendation",
+      "source": "bikeaward",
+      "pages": [
+        2,
+        1
+      ],
+      "date": "2024-06-20",
+      "date_role": "דיון והמלצה בוועדת המכרזים",
+      "title": "המלצה לקבל את חוות דעת המהנדס במכרז לשיקום דליות",
+      "body": "ב־20 ביוני 2024 המליצה ועדת המכרזים לקבל את חוות דעת המהנדס לגבי מכרז 39/2023. בדיון תועד תיקון חשבוני שלא שינה איזו הצעה היא הזולה ביותר.",
+      "action": "recommended",
+      "review_id": "D2",
+      "excerpt": "ממליצים לקבל את החוות דעת של המהנדס",
+      "topics": [
+        "procurement",
+        "roads",
+        "transport"
+      ],
+      "role": "המלצת ועדת המכרזים",
+      "record_date_role": "committee_meeting_date"
+    },
+    {
+      "id": "katzrin/daliyot-cycle#head",
+      "issue": "katzrin/daliyot-cycle",
+      "kind": "vote",
+      "record": "intake-kz-daliyot-head-acceptance",
+      "source": "bikeaward",
+      "pages": [
+        2
+      ],
+      "date": "2024-06-25",
+      "date_role": "חתימת ראש המועצה על ההמלצה",
+      "title": "קבלת המלצת הוועדה במכרז שיקום התשתיות ושביל האופניים בדליות",
+      "body": "ב־25 ביוני 2024 סימן ראש המועצה שהוא מקבל את המלצת ועדת המכרזים וחתם. ההמלצה שניתנה ב־20 ביוני התייחסה לחוות דעת המהנדס על ההצעה הזולה במכרז 39/2023.",
+      "action": "accepted",
+      "review_id": "D2H",
+      "excerpt": "מקבל המלצת הועדה",
+      "topics": [
+        "procurement",
+        "roads",
+        "transport"
+      ],
+      "role": "החלטת ראש המועצה בעקבות המלצת ועדת המכרזים",
+      "record_date_role": "head_decision_date"
+    },
+    {
+      "id": "katzrin/daliyot-cycle#audit",
+      "issue": "katzrin/daliyot-cycle",
+      "kind": "document",
+      "record": null,
+      "source": "audit23",
+      "pages": [
+        29
+      ],
+      "date": "2023-12-31",
+      "date_role": "מועד חתך כספי",
+      "title": "דוח הביקורת מציג שוב את חשבון 506",
+      "body": "בטבלת החשבונות ללא תנועה במהלך 2023 רשומים תקציב של 462 אלף ש״ח, הוצאה מצטברת של 21 אלף וגירעון של 21 אלף. בהסבר הגזבר החשבון מתואר כפעיל."
+    },
+    {
+      "id": "katzrin/daliyot-cycle#notice",
+      "issue": "katzrin/daliyot-cycle",
+      "kind": "tender",
+      "record": null,
+      "source": "bikebid",
+      "pages": [],
+      "date": "2024-02-14",
+      "date_role": "פרסום המכרז",
+      "title": "שיקום הרחוב והשביל פורסמו במכרז אחד",
+      "body": "כותרת המכרז כוללת שיקום תשתיות והקמת שביל אופניים ברחוב דליות. פרסום המכרז אינו אסמכתה לפתיחת שביל או לעלות רכיב הרכיבה."
+    },
+    {
+      "id": "katzrin/daliyot-cycle#priorities",
+      "issue": "katzrin/daliyot-cycle",
+      "kind": "report",
+      "record": null,
+      "source": "streetsbudget",
+      "pages": [
+        4,
+        5,
+        6
+      ],
+      "date": "2024-06-06",
+      "date_role": "ישיבת המליאה",
+      "title": "דיון בפיזור תקציב שיקום הרחובות",
+      "body": "המליאה אישרה יחד ארבעה תקציבי פיתוח. הגזבר מנה תוספת הרשאה של 6.25 מיליון ש״ח לשיקום תשתיות ותיקות. ראש המועצה הסביר שהתוכנית שנועדה להתרכז בדליות תיפרס על כמה רחובות. לא נמסר כמה מהסכום מיועד לשביל."
+    },
+    {
+      "id": "katzrin/street-cleaning#first",
+      "issue": "katzrin/street-cleaning",
+      "kind": "vote",
+      "record": "intake-kz-street-cleaning-2022",
+      "source": "clean22",
+      "pages": [
+        2,
+        1
+      ],
+      "date": "2022-06-12",
+      "date_role": "קבלת המלצת הוועדה",
+      "title": "קבלת ההמלצה לבחור בהצעה הזולה במכרז ניקיון הרחובות של 2022",
+      "body": "ראש המועצה קיבל את ההמלצה לבחור בהצעה הזולה מבין שתיים. הוועדה ציינה 12,240 ש״ח לפני מע״מ. בפרוטוקול לא נקובה יחידת התמחור לסכום הזה.",
+      "action": "accepted",
+      "review_id": "S1",
+      "excerpt": "מקבל המלצת הועדה",
+      "topics": [
+        "waste",
+        "procurement"
+      ],
+      "role": "החלטת ראש המועצה בעקבות המלצת הוועדה",
+      "record_date_role": "head_decision_date"
+    },
+    {
+      "id": "katzrin/street-cleaning#second",
+      "issue": "katzrin/street-cleaning",
+      "kind": "vote",
+      "record": "intake-kz-street-cleaning-2025",
+      "source": "clean25",
+      "pages": [
+        2,
+        1
+      ],
+      "date": "2025-07-23",
+      "date_role": "חתימת ראש המועצה על ההמלצה",
+      "title": "קבלת ההמלצה במכרז לניקיון, טיאוט ומנוף של 2025",
+      "body": "ההצעות נפתחו ב־17 ביולי. הוועדה דנה בהן ב־21 ביולי, וראש המועצה קיבל את המלצתה ב־23 ביולי.",
+      "action": "accepted",
+      "review_id": "S2",
+      "excerpt": "מקבל המלצת הועדה",
+      "topics": [
+        "waste",
+        "procurement"
+      ],
+      "role": "החלטת ראש המועצה בעקבות המלצת הוועדה",
+      "record_date_role": "head_decision_date"
+    },
+    {
+      "id": "katzrin/street-cleaning#spec",
+      "issue": "katzrin/street-cleaning",
+      "kind": "document",
+      "record": null,
+      "source": "scope25",
+      "pages": [
+        11,
+        12,
+        29
+      ],
+      "date": "",
+      "date_role": "מסמכי מכרז 35/2025",
+      "title": "מה כולל שירות הניקיון שנדרש ב־2025?",
+      "body": "התוכנית מפרטת ניקיון במרכזי המסחר וברחבת השוק, טיפול בקריאות מוקד והגשת דוח ביצוע עם החשבון החודשי."
+    },
+    {
+      "id": "katzrin/street-cleaning#contact",
+      "issue": "katzrin/street-cleaning",
+      "kind": "document",
+      "record": null,
+      "source": "hotline",
+      "pages": [],
+      "date": "",
+      "date_role": "שירות המועצה",
+      "title": "טופס לפנייה על מפגע ברחוב",
+      "body": "בטופס העירוני מציינים את רחוב המפגע, מספר הבית ותיאורו. אפשר לצרף קובץ."
+    },
+    {
+      "id": "katzrin/cardboard-collection#award",
+      "issue": "katzrin/cardboard-collection",
+      "kind": "vote",
+      "record": "intake-kz-cardboard-paper-offer",
+      "source": "paper20",
+      "pages": [
+        2,
+        1
+      ],
+      "date": "2020-06-30",
+      "date_role": "חתימת ראש המועצה",
+      "title": "קבלת ההמלצה על ההצעה היחידה לפינוי קרטון ונייר",
+      "body": "הוועדה המליצה לקבל את הצעת אמניר תעשיות מיחזור, המציעה היחידה, וציינה שההצעה עמדה באומדן. ראש המועצה קיבל את ההמלצה ב־30 ביוני 2020.",
+      "action": "accepted",
+      "review_id": "P1",
+      "excerpt": "מקבל המלצת הועדה",
+      "topics": [
+        "waste",
+        "business",
+        "procurement"
+      ],
+      "role": "החלטת ראש המועצה בעקבות המלצת הוועדה",
+      "record_date_role": "head_decision_date"
+    },
+    {
+      "id": "katzrin/cardboard-collection#next",
+      "issue": "katzrin/cardboard-collection",
+      "kind": "tender",
+      "record": null,
+      "source": "paper24",
+      "pages": [],
+      "date": "2024-11-28",
+      "date_role": "פרסום המכרז",
+      "title": "פורסם מכרז נוסף לפינוי קרטון ונייר",
+      "body": "דף מכרז 41/2024 מציג את השירות ואת לוח הזמנים. הדף שנבדק אינו מפרסם תוצאת זכייה."
+    },
+    {
+      "id": "katzrin/cardboard-collection#answers",
+      "issue": "katzrin/cardboard-collection",
+      "kind": "document",
+      "record": null,
+      "source": "paperanswers",
+      "pages": [
+        1
+      ],
+      "date": "",
+      "date_role": "תשובות הבהרה למכרז",
+      "title": "המועצה הפרידה בין קרטון ונייר רגיל לבין נייר משרדי",
+      "body": "בהבהרה למציעים נקבע שאפשר להגיש הצעות בנפרד לשני זרמי הפסולת."
+    },
+    {
+      "id": "katzrin/cardboard-collection#inventory",
+      "issue": "katzrin/cardboard-collection",
+      "kind": "document",
+      "record": null,
+      "source": "cardboard-layer",
+      "pages": [],
+      "date": "2026-11-09",
+      "date_role": "מועד גרסת שכבת GovMap",
+      "title": "מפת הקרטוניות מציגה 22 רשומות לרשות קצרין",
+      "body": "בשכבה 444 נמצאו 22 רשומות בשדה הרשות קצרין, עם 22 ברקודים ו־21 נקודות שונות. לרשומה ליד השניצלייה במרכז איתן ולרשומה בסוסיתא 41 יש אותה נקודה אף שהכתובות שונות. לא ניתן לזהות בעזרתה את שתי הכניסות."
+    },
+    {
+      "id": "katzrin/orange-packaging#selection",
+      "issue": "katzrin/orange-packaging",
+      "kind": "vote",
+      "record": "intake-kz-orange-packaging-acceptance",
+      "source": "orange24",
+      "pages": [
+        2,
+        1
+      ],
+      "date": "2024-12-12",
+      "date_role": "קבלת המלצת הוועדה",
+      "title": "קבלת ההמלצה על ההצעה היחידה לפינוי אריזות מהפחים הכתומים",
+      "body": "ב־12 בדצמבר 2024 דנה הוועדה בהצעה יחידה. בפרוטוקול נכתב שהמסמכים נבדקו ואושרו. ראש המועצה קיבל את המלצת הוועדה באותו יום.",
+      "action": "accepted",
+      "review_id": "O1",
+      "excerpt": "מקבל המלצת הועדה",
+      "topics": [
+        "waste",
+        "procurement"
+      ],
+      "role": "החלטת ראש המועצה בעקבות המלצת הוועדה",
+      "record_date_role": "head_decision_date"
+    },
+    {
+      "id": "katzrin/orange-packaging#dates",
+      "issue": "katzrin/orange-packaging",
+      "kind": "document",
+      "record": null,
+      "source": "orangebid",
+      "pages": [],
+      "date": "2024-12-01",
+      "date_role": "תחילת עבודה מתוכננת בדף המכרז",
+      "title": "מועד תחילה שפורסם לפני החלטת הוועדה",
+      "body": "בדף ההארכה של מכרז 40/2024 נכתב 1 בדצמבר לתחילת העבודה. מועד ההחלטה החתומה הוא 12 בדצמבר."
+    },
+    {
+      "id": "katzrin/orange-packaging#sort",
+      "issue": "katzrin/orange-packaging",
+      "kind": "document",
+      "record": null,
+      "source": "tamir",
+      "pages": [],
+      "date": "",
+      "date_role": "הנחיות תמיר",
+      "title": "המיון בבית והטיפול בפח מלא",
+      "body": "תמיר מפרטת אילו אריזות מתאימות לפח הכתום ומפנה פניות על פח מלא או מיקום חדש למוקד הרשות."
+    },
+    {
+      "id": "katzrin/orange-packaging#mapped",
+      "issue": "katzrin/orange-packaging",
+      "kind": "document",
+      "record": null,
+      "source": "orange-layer",
+      "pages": [],
+      "date": "2026-11-09",
+      "date_role": "מועד גרסת שכבת GovMap",
+      "title": "לשכבת הפחים הכתומים חסר פירוט מקומי",
+      "body": "בגרסה שנבדקה אין רשומה ששדה הרשות שלה הוא קצרין. ברשימת הרשויות של תמיר קצרין מופיעה בהסדר פח כתום."
+    }
+  ],
+  "decision_histories": {
+    "katzrin/daliyot-cycle": [
+      "katzrin/daliyot-cycle#account",
+      "katzrin/daliyot-cycle#tender",
+      "katzrin/daliyot-cycle#head"
+    ],
+    "katzrin/street-cleaning": [
+      "katzrin/street-cleaning#first",
+      "katzrin/street-cleaning#second"
+    ],
+    "katzrin/cardboard-collection": [
+      "katzrin/cardboard-collection#award"
+    ],
+    "katzrin/orange-packaging": [
+      "katzrin/orange-packaging#selection"
+    ]
+  },
+  "decision_pairs": [
+    [
+      "intake-kz-daliyot-engineers-recommendation",
+      "intake-kz-daliyot-head-acceptance",
+      "באותו פרוטוקול למכרז 39/2023 הוועדה המליצה ב־20 ביוני לקבל את חוות דעת המהנדס. ב־25 ביוני ראש המועצה חתם על קבלת ההמלצה."
+    ],
+    [
+      "intake-kz-daliyot-budget-cancellation",
+      "intake-kz-daliyot-engineers-recommendation",
+      "המליאה דנה בחשבון לפיתוח שביל האופניים בדליות. לאחר מכן נבחנה ההצעה במכרז שנוקב באותו רחוב ובשביל. המסמכים קושרים את המיזם, בלי לזהות את התקציב החלופי כמקור התשלום."
+    ],
+    [
+      "intake-kz-street-cleaning-2022",
+      "intake-kz-street-cleaning-2025",
+      "שני הפרוטוקולים עוסקים בשירותי ניקיון רחובות, טיאוט ומנוף בקצרין בשני סבבי מכרז נפרדים. מסמכי 2025 מסבירים את היקף השירות בסבב המאוחר."
+    ],
+    [
+      "intake-kz-daliyot-budget-cancellation",
+      "intake-kz-daliyot-head-acceptance",
+      "שביל האופניים בדליות נזכר הן בהחלטה לבטל את חשבון הפיתוח הישן והן במכרז שראש המועצה קיבל בו את המלצת הוועדה. המקורות אינם מזהים מאיזה חשבון שולם לקבלן."
+    ]
+  ],
+  "comparisons": [
+    {
+      "records": [
+        "intake-kz-cardboard-paper-offer",
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "theme": "מיון האשפה לפי סוג האריזה",
+      "reason": "מכרז 13/20 עוסק בקרטון ונייר. מכרז 40/2024 עוסק באריזות במכלים הכתומים. שני השירותים מסבירים לתושב לאן להפנות סוגים שונים של אריזות.",
+      "limit": "אלה זרמי איסוף נפרדים. אפשר להשוות את חלוקת האחריות, בלי להסיק שספק אחד החליף את האחר."
+    },
+    {
+      "records": [
+        "intake-kz-street-cleaning-2025",
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "theme": "ריקון המכל הכתום וניקיון סביבו",
+      "reason": "מכרז 40/2024 עוסק בפינוי תכולת המכל. בנספח ה׳ למכרז ניקיון הרחובות מוזכר ניקוי סביב המכל הכתום לפני פינויו. כך אפשר להפריד בין שתי עבודות באותה פנייה.",
+      "limit": "לכל שירות מכרז נפרד. חלוקת האחריות אינה קובעת מה קרה בפנייה מסוימת."
+    },
+    {
+      "records": [
+        "intake-kz-daliyot-engineers-recommendation",
+        "intake-kz-veteran-infrastructure-2024"
+      ],
+      "theme": "תקציב הרחובות ועבודות דליות",
+      "reason": "ב־6 ביוני 2024 דנה המליאה בשינוי סדר העדיפות של דליות במסגרת שיקום התשתיות. ב־20 ביוני דנה ועדת המכרזים בהצעה לשיקום אותו רחוב.",
+      "limit": "החלטת התעדוף מתייחסת למספר רחובות. לא פורט בה איזה סכום עבר לשביל ולא נקבע בה שהמכרז בוטל."
+    }
+  ],
+  "comparison_anchors": {
+    "intake-kz-veteran-infrastructure-2024": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b"
+  },
+  "contexts": {
+    "intake-kz-daliyot-budget-cancellation": [
+      "katzrin/daliyot-cycle#audit",
+      "katzrin/daliyot-cycle#notice",
+      "katzrin/daliyot-cycle#priorities"
+    ],
+    "intake-kz-daliyot-engineers-recommendation": [
+      "katzrin/daliyot-cycle#audit",
+      "katzrin/daliyot-cycle#notice",
+      "katzrin/daliyot-cycle#priorities"
+    ],
+    "intake-kz-street-cleaning-2025": [
+      "katzrin/street-cleaning#spec",
+      "katzrin/street-cleaning#contact"
+    ],
+    "intake-kz-street-cleaning-2022": [
+      "katzrin/street-cleaning#contact"
+    ],
+    "intake-kz-cardboard-paper-offer": [
+      "katzrin/cardboard-collection#next",
+      "katzrin/cardboard-collection#answers",
+      "katzrin/cardboard-collection#inventory"
+    ],
+    "intake-kz-orange-packaging-acceptance": [
+      "katzrin/orange-packaging#dates",
+      "katzrin/orange-packaging#sort",
+      "katzrin/orange-packaging#mapped"
+    ],
+    "intake-kz-daliyot-head-acceptance": [
+      "katzrin/daliyot-cycle#audit",
+      "katzrin/daliyot-cycle#notice",
+      "katzrin/daliyot-cycle#priorities"
+    ]
+  },
+  "questions": [
+    {
+      "id": "katzrin/daliyot-cycle:cancel",
+      "issue": "katzrin/daliyot-cycle",
+      "audience": "resident",
+      "rank": 8.4,
+      "title": "כשביטלו את תקציב דליות, האם ויתרו גם על שביל האופניים?",
+      "terms": "אופניים הליכה דליות שביל בוטל מתי ייפתח התחילו עבודות 506",
+      "records": [
+        "intake-kz-daliyot-head-acceptance",
+        "intake-kz-daliyot-engineers-recommendation",
+        "intake-kz-daliyot-budget-cancellation"
+      ],
+      "parts": [
+        {
+          "basis": "החלטת המליאה",
+          "text": "ביולי 2021 אושר ביטול של חשבון פיתוח מסוים. הגזבר הסביר שמימון השביל נכלל בהרשאה אחרת. ההצבעה עסקה בחשבון הישן.",
+          "refs": [
+            "katzrin/daliyot-cycle#account"
+          ],
+          "cites": {
+            "minutes21": [
+              10,
+              21
+            ]
+          }
+        },
+        {
+          "basis": "מה קרה אחר כך",
+          "text": "בפברואר 2024 פורסם מכרז הכולל את השביל, וביוני הוועדה המליצה לקבל את חוות דעת המהנדס. ב־25 ביוני ראש המועצה קיבל את ההמלצה. כדי לדעת אם אפשר לרכוב בקטע מסוים דרושים אישור מסירה או הודעת פתיחה שמזהים אותו. המפה מסמנת את הרחוב.",
+          "refs": [
+            "katzrin/daliyot-cycle#tender",
+            "katzrin/daliyot-cycle#notice",
+            "katzrin/daliyot-cycle#head"
+          ],
+          "cites": {
+            "bikeaward": [
+              2
+            ],
+            "bikebid": [],
+            "bike-map": []
+          },
+          "map": "daliyot-street-position"
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/daliyot-cycle:cancel"
+    },
+    {
+      "id": "katzrin/daliyot-cycle:account",
+      "issue": "katzrin/daliyot-cycle",
+      "audience": "decision",
+      "rank": 1.4,
+      "title": "למה תקציב דליות עדיין הופיע כפעיל בדוח אחרי שהמליאה ביטלה אותו?",
+      "terms": "פער חשבונאי תקציב 506 ביקורת גירעון 21 אלף 462 אלף תב״ר",
+      "records": [
+        "intake-kz-daliyot-budget-cancellation",
+        "intake-kz-daliyot-engineers-recommendation"
+      ],
+      "parts": [
+        {
+          "basis": "ההחלטה בשנת 2021",
+          "text": "המליאה אישרה ברוב של שבעה מול שניים לבטל את תב״ר 506 בסך 462 אלף ש״ח. הגזבר הסביר שהרשאה אחרת כוללת את השביל.",
+          "refs": [
+            "katzrin/daliyot-cycle#account"
+          ],
+          "cites": {
+            "minutes21": [
+              10,
+              21
+            ]
+          }
+        },
+        {
+          "basis": "מה מראה הביקורת",
+          "text": "בטבלה ל־31 בדצמבר 2023 מופיעים אותו מספר, שם וסכום. לדברי הגזבר החשבון היה פעיל וצפוי להתחיל לפעול ב־2024. רשומים 21 אלף ש״ח בהוצאה מצטברת ובגירעון, בטבלה של חשבונות ללא תנועה בשנת 2023.",
+          "refs": [
+            "katzrin/daliyot-cycle#audit"
+          ],
+          "cites": {
+            "audit23": [
+              29
+            ]
+          }
+        },
+        {
+          "basis": "המסמך שיכול ליישב את הפער",
+          "text": "המלצת המכרז ביוני 2024 אינה מסבירה את הרישום. כדי ליישב אותו צריך את כרטסת 506, הרשאת המימון החלופית ופקודת הסגירה או הפתיחה מחדש.",
+          "refs": [
+            "katzrin/daliyot-cycle#tender"
+          ],
+          "cites": {
+            "bikeaward": [
+              2
+            ],
+            "audit23": [
+              29
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/daliyot-cycle:account"
+    },
+    {
+      "id": "katzrin/daliyot-cycle:price",
+      "issue": "katzrin/daliyot-cycle",
+      "audience": "decision",
+      "rank": 10.7,
+      "title": "כמה מתקציב המכרז בדליות נועד לשביל עצמו?",
+      "terms": "מחיר סלילה חשבון סופי מדידות תשתיות עלות שביל אופניים",
+      "records": [
+        "intake-kz-daliyot-head-acceptance",
+        "intake-kz-daliyot-engineers-recommendation"
+      ],
+      "parts": [
+        {
+          "basis": "היקף הרכש",
+          "text": "מכרז 39/2023 משלב שיקום תשתיות והקמת שביל אופניים. הוועדה המליצה לקבל את חוות דעת המהנדס בעקבות בדיקת ההצעות. ראש המועצה קיבל את ההמלצה ב־25 ביוני.",
+          "refs": [
+            "katzrin/daliyot-cycle#tender",
+            "katzrin/daliyot-cycle#notice",
+            "katzrin/daliyot-cycle#head"
+          ],
+          "cites": {
+            "bikeaward": [
+              1,
+              2
+            ],
+            "bikebid": []
+          }
+        },
+        {
+          "basis": "הסכום שחסר",
+          "text": "462 אלף ש״ח הוא התקציב שנרשם בחשבון 506. כדי לחשב מה עלה השביל עצמו צריך לזהות את סעיפי הרכיבה בכתב הכמויות, את המדידות ואת החשבון שאושר לתשלום.",
+          "refs": [
+            "katzrin/daliyot-cycle#audit"
+          ],
+          "cites": {
+            "audit23": [
+              29
+            ],
+            "bikebid": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/daliyot-cycle:price"
+    },
+    {
+      "id": "katzrin/daliyot-cycle:reprioritised",
+      "issue": "katzrin/daliyot-cycle",
+      "audience": "decision",
+      "rank": 8.3,
+      "title": "האם ההחלטה לפזר את תקציב הרחובות ביטלה את מכרז דליות?",
+      "terms": "רחובות ותיקים שיקום תעדוף דליות יוני ועדה מליאה",
+      "records": [
+        "intake-kz-daliyot-head-acceptance",
+        "intake-kz-daliyot-engineers-recommendation"
+      ],
+      "parts": [
+        {
+          "basis": "שתי החלטות ביוני 2024",
+          "text": "ב־6 ביוני אמר ראש המועצה שתקציב השיקום הוותיק יתחלק בין רחובות מרכזיים. ההצבעה אישרה חבילה של ארבעה תקציבים. ב־20 ביוני ועדת המכרזים עדיין דנה במכרז הספציפי לשיקום דליות והמליצה לקבל את חוות דעת המהנדס. ראש המועצה קיבל את ההמלצה ב־25 ביוני.",
+          "refs": [
+            "katzrin/daliyot-cycle#priorities",
+            "katzrin/daliyot-cycle#tender",
+            "katzrin/daliyot-cycle#head"
+          ],
+          "cites": {
+            "streetsbudget": [
+              4,
+              5,
+              6
+            ],
+            "bikeaward": [
+              2
+            ]
+          }
+        },
+        {
+          "basis": "מה עדיין צריך לבדוק",
+          "text": "אפשר לעקוב בנפרד אחרי תעדוף הכסף ואחרי בחירת ההצעה. השלב הבא בבדיקת הביצוע הוא לאתר הזמנת עבודה שמפרטת את המקטעים בדליות.",
+          "refs": [
+            "katzrin/daliyot-cycle#notice"
+          ],
+          "cites": {
+            "bikebid": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/daliyot-cycle:reprioritised"
+    },
+    {
+      "id": "katzrin/street-cleaning:hotline",
+      "issue": "katzrin/street-cleaning",
+      "audience": "resident",
+      "rank": 5.7,
+      "title": "דיווחתי על לכלוך ברחוב. מתי אמורים לטפל בפנייה?",
+      "terms": "רחוב מלוכלך מפגע 106 ארבע שעות פנייה תמונה מוקד תושב",
+      "records": [
+        "intake-kz-street-cleaning-2025"
+      ],
+      "parts": [
+        {
+          "basis": "ההתחייבות במכרז 2025",
+          "text": "תוכנית העבודה קובעת טיפול בתוך ארבע שעות בקריאה שהועברה לקבלן מהמוקד עד 15:30 ביום העבודה. לקבלן מוקצות עד 24 שעות לדווח למוקד כיצד טיפל. לאחר 15:30 מופעל כונן לקריאות דחופות לפי שיקול מנהל הרשות.",
+          "refs": [
+            "katzrin/street-cleaning#second",
+            "katzrin/street-cleaning#spec"
+          ],
+          "cites": {
+            "clean25": [
+              2
+            ],
+            "scope25": [
+              29
+            ]
+          }
+        },
+        {
+          "basis": "איך פונים",
+          "text": "אפשר לחייג ל־106 או ל־04-6962536, או לפתוח פנייה בטופס העירוני עם רחוב, מספר בית ותיאור. אפשר לצרף תמונה. כדי לבדוק את זמן הטיפול במקרה שלך בקשו את שעת העברת הקריאה לקבלן ואת שעת סגירתה.",
+          "refs": [
+            "katzrin/street-cleaning#contact"
+          ],
+          "cites": {
+            "publicworks": [],
+            "hotline": []
+          },
+          "action": [
+            "hotline",
+            "פתיחת פנייה למוקד קצרין"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-cleaning:hotline"
+    },
+    {
+      "id": "katzrin/street-cleaning:market",
+      "issue": "katzrin/street-cleaning",
+      "audience": "resident",
+      "rank": 12.6,
+      "title": "מי צריך לנקות את רחבת השוק אחרי שהדוכנים נסגרים?",
+      "terms": "שוק ניקיון דוכנים קרטונים שטיפה אחרי השוק עסקים",
+      "records": [
+        "intake-kz-street-cleaning-2025"
+      ],
+      "parts": [
+        {
+          "basis": "העבודה שנדרשה",
+          "text": "במסמכי מכרז 35/2025 נדרש ניקיון רחבת השוק פעם בשבוע, ביום שקובע המנהל ואחרי סגירת הדוכן האחרון. העבודה כוללת איסוף קרטונים ופסולת, טיאוט ושטיפת השטח.",
+          "refs": [
+            "katzrin/street-cleaning#second",
+            "katzrin/street-cleaning#spec"
+          ],
+          "cites": {
+            "clean25": [
+              2
+            ],
+            "scope25": [
+              12
+            ]
+          }
+        },
+        {
+          "basis": "אם נשאר מפגע",
+          "text": "המוקד העירוני מטפל בפניות ניקיון. ציינו את המקום והשעה כדי שאפשר יהיה להשוות את המקרה לדוח הביצוע של אותו יום.",
+          "refs": [
+            "katzrin/street-cleaning#contact"
+          ],
+          "cites": {
+            "publicworks": [],
+            "hotline": []
+          },
+          "action": [
+            "hotline",
+            "דיווח למוקד העירוני"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-cleaning:market"
+    },
+    {
+      "id": "katzrin/street-cleaning:eitan",
+      "issue": "katzrin/street-cleaning",
+      "audience": "resident",
+      "rank": 18.4,
+      "title": "מה כולל הניקיון שהובטח ליד החנויות במרכז איתן?",
+      "terms": "מרכז קניות איתן מסחר חנויות סוחרים פחים חניה ניקיון",
+      "records": [
+        "intake-kz-street-cleaning-2025"
+      ],
+      "parts": [
+        {
+          "basis": "מרכז איתן במפרט",
+          "text": "המכרז כולל ריקון אשפתונים, טיאוט, איסוף פסולת, טיפול בחדר האשפה ובחניה הציבורית ושטיפה בלחץ. ניקיון הרחבה נדרש פעמיים ביום וככל שיידרש. אלה דרישות השירות שנקבעו.",
+          "refs": [
+            "katzrin/street-cleaning#second",
+            "katzrin/street-cleaning#spec"
+          ],
+          "cites": {
+            "clean25": [
+              2
+            ],
+            "scope25": [
+              11,
+              12
+            ]
+          }
+        },
+        {
+          "basis": "איפה זה במפה",
+          "text": "GovMap מזהה את מרכז איתן כנקודת ציון. הפירוט בהסכם קובע אילו חלקים כלולים, והדוח החודשי יכול להראות מה בוצע.",
+          "refs": [
+            "katzrin/street-cleaning#spec"
+          ],
+          "cites": {
+            "clean-map": [],
+            "scope25": [
+              11
+            ]
+          },
+          "map": "eitan-cleaning-landmark"
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-cleaning:eitan"
+    },
+    {
+      "id": "katzrin/street-cleaning:payment",
+      "issue": "katzrin/street-cleaning",
+      "audience": "decision",
+      "rank": 4.8,
+      "title": "איך אפשר לבדוק שהמועצה שילמה על ניקיון שבוצע בפועל?",
+      "terms": "חשבון חודשי ביצוע קבלן טיאוט שכר פיקוח קנסות תשלום",
+      "records": [
+        "intake-kz-street-cleaning-2025",
+        "intake-kz-street-cleaning-2022",
+        "intake-kz-street-cleaning-2022"
+      ],
+      "parts": [
+        {
+          "basis": "מה הוחלט",
+          "text": "ב־2022 וב־2025 קיבל ראש המועצה את המלצת ועדת המכרזים לשירותי ניקיון. בחירת ספק כשלעצמה אינה מפרטת את מספר המשמרות שבוצעו.",
+          "refs": [
+            "katzrin/street-cleaning#first",
+            "katzrin/street-cleaning#second"
+          ],
+          "cites": {
+            "clean22": [
+              2
+            ],
+            "clean25": [
+              2
+            ]
+          }
+        },
+        {
+          "basis": "איך בודקים חשבון",
+          "text": "סעיף 5.29 במסמכי 2025 קושר את התמורה לעבודות שבוצעו ואושרו באותו חודש ודורש דוח ביצוע עם החשבון. השוואה בין הדוח, אישור המועצה ויומן קריאות 106 יכולה להראות היכן נדרש הסבר על טיפול חסר.",
+          "refs": [
+            "katzrin/street-cleaning#spec"
+          ],
+          "cites": {
+            "scope25": [
+              11,
+              29
+            ]
+          }
+        },
+        {
+          "basis": "מה ניתן להשוות למכרז הקודם",
+          "text": "ב־2022 נקבה הוועדה בסכום של 12,240 ש״ח לפני מע״מ. לא פורט לאיזו תקופה או יחידת שירות התייחס המחיר. מכאן אי אפשר לחשב כמה שילמה המועצה על ניקיון בשנה.",
+          "refs": [
+            "katzrin/street-cleaning#first"
+          ],
+          "cites": {
+            "clean22": [
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-cleaning:payment"
+    },
+    {
+      "id": "katzrin/cardboard-collection:eitan",
+      "issue": "katzrin/cardboard-collection",
+      "audience": "resident",
+      "rank": 7.2,
+      "title": "איפה במרכז איתן אפשר לפנות קרטונים גדולים?",
+      "terms": "קרטון קופסאות מרכז איתן שניצליה מעבר דירה קרטוניה",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "parts": [
+        {
+          "basis": "נקודה במפה",
+          "text": "בשכבת הקרטוניות של GovMap רשום מתקן בחדר האשפה של מרכז איתן. המפה ממקדת את הרשומה הזאת. מופיע גם מתקן ליד השירותים. אין במקור מידע על שעות גישה לחדר האשפה.",
+          "refs": [
+            "katzrin/cardboard-collection#inventory"
+          ],
+          "cites": {
+            "cardboard-layer": [],
+            "eitan-room": []
+          },
+          "map": "cardboard-eitan-point"
+        },
+        {
+          "basis": "לפני הפינוי",
+          "text": "תמיר מבקשת לשטח את הארגזים. לעסקים מפרסמת המועצה הוראה לקפל ולפנות קרטון לקרטוניה. פרוטוקול המכרז העירוני מזהה את שירות הפינוי. המפה אינה מדווחת אם הכלוב מלא כרגע.",
+          "refs": [
+            "katzrin/cardboard-collection#award"
+          ],
+          "cites": {
+            "paper20": [
+              2
+            ],
+            "business": [],
+            "cardboard-locator": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/cardboard-collection:eitan"
+    },
+    {
+      "id": "katzrin/cardboard-collection:industry",
+      "issue": "katzrin/cardboard-collection",
+      "audience": "resident",
+      "rank": 11.6,
+      "title": "קיבלתי סחורה באזור התעשייה. איפה יש קרטוניה ליד רחוב הבאר?",
+      "terms": "עסק מאפייה אזור תעשייה רחוב הבאר משלוחים קרטונים מסחרי אשפה",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "parts": [
+        {
+          "basis": "ליד העסק",
+          "text": "GovMap מציג מתקן ברחוב הבאר מול המאפייה. יש גם רשומות ברחוב סמדר וברחוב הכרם. המפה ממקדת מתקן אחד ברחוב הבאר.",
+          "refs": [
+            "katzrin/cardboard-collection#inventory"
+          ],
+          "cites": {
+            "cardboard-layer": [],
+            "bakery-cage": []
+          },
+          "map": "cardboard-habeer-point"
+        },
+        {
+          "basis": "לאן הקרטון שייך",
+          "text": "המועצה מנחה עסקים לשטח ולקפל אריזות קרטון לפני הפינוי לקרטוניה. קרטון ונייר נכללו במכרז האיסוף העירוני. אפשר לעיין בהנחיות המועצה לסוגי פסולת נוספים של עסק.",
+          "refs": [
+            "katzrin/cardboard-collection#award"
+          ],
+          "cites": {
+            "business": [],
+            "paper20": [
+              1,
+              2
+            ]
+          },
+          "action": [
+            "business",
+            "הנחיות הפסולת לעסקים בקצרין"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/cardboard-collection:industry"
+    },
+    {
+      "id": "katzrin/cardboard-collection:sapir",
+      "issue": "katzrin/cardboard-collection",
+      "audience": "resident",
+      "rank": 13.2,
+      "title": "איפה אפשר לפנות ארגזים ליד מתחם ספיר ברחוב זוויתן?",
+      "terms": "מעבר דירה ארגזים קרטון זוויתן 107 מתחם ספיר כלוב פינוי",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "parts": [
+        {
+          "basis": "נקודת הפינוי",
+          "text": "בזוויתן 107 רשומים שני כלובי רשת לקרטון במתחם ספיר. המפה ממקדת את כלוב 1, שברקוד המתקן שלו הוא 6697. כלוב 2 רשום באותה כתובת עם ברקוד 6699. תמיר מנחה לשטח את הארגזים לפני הפינוי.",
+          "refs": [
+            "katzrin/cardboard-collection#inventory"
+          ],
+          "cites": {
+            "sapir-cage": [],
+            "cardboard-layer": [],
+            "cardboard-locator": []
+          },
+          "map": "cardboard-sapir-point"
+        },
+        {
+          "basis": "כשאין מקום בכלוב",
+          "text": "לפי המועצה מוקד 106 מטפל בפניות בנושא פסולת. מסרו את המיקום המדויק. החלטת המכרז עסקה בפינוי קרטון ונייר; זמן הפינוי הבא לכלוב זה אינו מופיע בה.",
+          "refs": [
+            "katzrin/cardboard-collection#award"
+          ],
+          "cites": {
+            "hotline": [],
+            "paper20": [
+              2
+            ]
+          },
+          "action": [
+            "hotline",
+            "דיווח על מתקן מלא"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/cardboard-collection:sapir"
+    },
+    {
+      "id": "katzrin/cardboard-collection:office",
+      "issue": "katzrin/cardboard-collection",
+      "audience": "resident",
+      "rank": 19.6,
+      "title": "האם נייר מהמשרד וקרטוני המשלוחים נאספים באותו שירות?",
+      "terms": "עסקים בעלי משרד נייר מדפסת פינוי נייר משרדי קרטון משלוח עסק",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "parts": [
+        {
+          "basis": "תשובת קצרין לספקים",
+          "text": "בהבהרה למכרז 41/2024 המועצה כתבה שהפרידה בין קרטון ונייר רגיל לבין נייר משרדי, ואישרה אפשרות לתמחר בנפרד פינוי נייר משרדי. לעסק כדאי לברר איזה שירות חל עליו לפני שמוציאים חומר לאיסוף.",
+          "refs": [
+            "katzrin/cardboard-collection#next",
+            "katzrin/cardboard-collection#answers"
+          ],
+          "cites": {
+            "paper24": [],
+            "paperanswers": [
+              1
+            ]
+          }
+        },
+        {
+          "basis": "הקשר להחלטה המקורית",
+          "text": "החלטת המכרז משנת 2020 עסקה בפינוי קרטון ונייר. לבירור הסדר האיסוף של העסק אפשר לפנות לשירותים העירוניים.",
+          "refs": [
+            "katzrin/cardboard-collection#award"
+          ],
+          "cites": {
+            "paper20": [
+              1,
+              2
+            ],
+            "publicworks": []
+          },
+          "action": [
+            "publicworks",
+            "פרטי השירותים העירוניים"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/cardboard-collection:office"
+    },
+    {
+      "id": "katzrin/cardboard-collection:collections",
+      "issue": "katzrin/cardboard-collection",
+      "audience": "decision",
+      "rank": 9.2,
+      "title": "איך אפשר לבדוק אם הקרטוניות הרשומות בקצרין מפונות בזמן?",
+      "terms": "כמות קרטוניות נייר קרטון פינוי סדירות תדירות מכרז ברקודים בקרה",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "parts": [
+        {
+          "basis": "מה סופרת המפה",
+          "text": "בגרסת נובמבר 2026 יש 22 רשומות עם ברקודים שונים ו־21 נקודות שונות במפה. שני ברקודים מצביעים על אותה נקודה אף שבאחד רשום מרכז איתן ובשני סוסיתא 41. בספיר רשומים שני כלובים באותה כתובת. כדי לזהות מתקן בדוח פינוי כדאי להשתמש בברקוד שלו.",
+          "refs": [
+            "katzrin/cardboard-collection#inventory"
+          ],
+          "cites": {
+            "cardboard-layer": []
+          }
+        },
+        {
+          "basis": "מה לדרוש בבדיקה",
+          "text": "במכרז המאוחר הבהירה המועצה שתדירות הפינוי יכולה להשתנות באישור תמיר. כדי לבדוק שירות בפועל אפשר להצליב את ברקוד הכלוב עם תאריכי הפינוי ועם תלונות תושבים. בחירת הספק ב־2020 אינה קובעת מי מפנה כיום.",
+          "refs": [
+            "katzrin/cardboard-collection#award",
+            "katzrin/cardboard-collection#answers"
+          ],
+          "cites": {
+            "paper20": [
+              2
+            ],
+            "paperanswers": [
+              1
+            ],
+            "hotline": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/cardboard-collection:collections",
+      "year_stage": "katzrin/cardboard-collection#inventory"
+    },
+    {
+      "id": "katzrin/orange-packaging:which",
+      "issue": "katzrin/orange-packaging",
+      "audience": "resident",
+      "rank": 6.7,
+      "title": "קרטון חלב, קופסת שימורים או ארגז משלוח – מה הולך לפח הכתום?",
+      "terms": "אריזות פלסטיק מתכת פח כתום קרטון חלב קופסת שימורים קרטוניה",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "parts": [
+        {
+          "basis": "איך ממיינים",
+          "text": "לפי תמיר, אריזות פלסטיק ומתכת וקרטוני משקה מתאימים לפח הכתום. מרוקנים את התכולה ואפשר לוותר על שטיפה. ארגז משלוח מקרטון משטחים ומעבירים לקרטוניה.",
+          "refs": [
+            "katzrin/orange-packaging#sort"
+          ],
+          "cites": {
+            "tamir": [],
+            "cardboard-locator": []
+          },
+          "action": [
+            "tamir",
+            "מדריך המיון של תמיר"
+          ]
+        },
+        {
+          "basis": "ביישוב שלך",
+          "text": "קצרין מופיעה ברשימת הרשויות של תמיר בהסדר פח כתום. מכרז 40/2024 והחלטת הוועדה עוסקים באיסוף תכולת המכלים הכתומים.",
+          "refs": [
+            "katzrin/orange-packaging#selection"
+          ],
+          "cites": {
+            "orange-authorities": [],
+            "orange24": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/orange-packaging:which"
+    },
+    {
+      "id": "katzrin/orange-packaging:full",
+      "issue": "katzrin/orange-packaging",
+      "audience": "resident",
+      "rank": 9.1,
+      "title": "הפח הכתום מלא. למי לדווח אם גם מסביבו נערמה פסולת?",
+      "terms": "פח כתום מלא גלישה לכלוך מסביב לפח תלונה מוקד שכונה",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "parts": [
+        {
+          "basis": "כתובת אחת לדיווח",
+          "text": "תמיר מפנה פניות על פח כתום מלא למוקד הרשות. בקצרין אפשר לחייג 106 או 04-6962536 ולמלא טופס עם הרחוב ומספר הבית. כדאי לציין בנפרד שהפח מלא ושיש לכלוך מסביבו.",
+          "refs": [
+            "katzrin/orange-packaging#sort"
+          ],
+          "cites": {
+            "tamir": [],
+            "hotline": []
+          },
+          "action": [
+            "hotline",
+            "פנייה למוקד קצרין"
+          ]
+        },
+        {
+          "basis": "שני סוגי עבודה",
+          "text": "החלטה 40/2024 נוגעת לתכולת המכלים. תוכנית ניקיון הרחובות של 2025 כוללת גם ניקוי סביב הפחים הכתומים לפני ריקונם. שני המסמכים מאפשרים לברר איזו עבודה בוצעה בכל קריאה.",
+          "refs": [
+            "katzrin/orange-packaging#selection"
+          ],
+          "cites": {
+            "orange24": [
+              2
+            ],
+            "scope25": [
+              29
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/orange-packaging:full"
+    },
+    {
+      "id": "katzrin/orange-packaging:map",
+      "issue": "katzrin/orange-packaging",
+      "audience": "resident",
+      "rank": 22.5,
+      "title": "איך מוצאים פח כתום ליד הבית כשהשכבה במפה ריקה?",
+      "terms": "מפה פח כתום ליד הבית כתובת שכונה מחזור מיקום",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "parts": [
+        {
+          "basis": "מה מופיע במקורות",
+          "text": "ברשימת הרשויות של תמיר מפברואר 2026 קצרין מסומנת בהסדר פח כתום, ויש החלטת מכרז מקומית על פינוי התכולה. עם זאת, בגרסת 9 בנובמבר 2026 של שכבת הפחים הכתומים במרחב הציבורי לא מצאנו רשומה שהרשות שלה קצרין.",
+          "refs": [
+            "katzrin/orange-packaging#selection",
+            "katzrin/orange-packaging#mapped"
+          ],
+          "cites": {
+            "orange-authorities": [],
+            "orange24": [
+              2
+            ],
+            "orange-layer": []
+          }
+        },
+        {
+          "basis": "איך לברר כתובת",
+          "text": "תמיר מפנה בקשות למיקום פח או להצבת פח נוסף לרשות. מסרו למוקד את שם הרחוב ומספר הבית ובקשו את מקום הפח הקרוב.",
+          "refs": [
+            "katzrin/orange-packaging#sort"
+          ],
+          "cites": {
+            "tamir": [],
+            "hotline": []
+          },
+          "action": [
+            "hotline",
+            "בירור כתובת במוקד"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/orange-packaging:map"
+    },
+    {
+      "id": "katzrin/orange-packaging:start",
+      "issue": "katzrin/orange-packaging",
+      "audience": "decision",
+      "rank": 6.4,
+      "title": "מדוע מועד תחילת הפינוי במכרז קדם להחלטה על ההצעה?",
+      "terms": "מכרז פח כתום אי התאמה תאריכים תחילת עבודה בדיקת מסמכים הצעה יחידה",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "parts": [
+        {
+          "basis": "המועד שפורסם",
+          "text": "בדף ההארכה למכרז 40/2024 מופיע 1 בדצמבר 2024 כמועד תחילת עבודה.",
+          "refs": [
+            "katzrin/orange-packaging#dates"
+          ],
+          "cites": {
+            "orangebid": []
+          }
+        },
+        {
+          "basis": "ההחלטה החתומה",
+          "text": "ב־12 בדצמבר דנה הוועדה בהצעה יחידה וציינה שהמסמכים כבר נבדקו ואושרו. ראש המועצה קיבל את ההמלצה באותו יום. המועד שבו הפינוי החל בפועל אינו מופיע בהחלטה. הזמנת העבודה ויומן הפינוי הראשון יכולים לספק אותו.",
+          "refs": [
+            "katzrin/orange-packaging#selection"
+          ],
+          "cites": {
+            "orange24": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/orange-packaging:start"
+    }
+  ],
+  "geo": {
+    "bike-map": {
+      "provider_id": "street|STREET_MID_POINT|35856",
+      "name": "רחוב דליות · נקודת ייחוס",
+      "coords": [
+        264709.31,
+        766097.203
+      ],
+      "limit": "נקודת ייחוס לרחוב בלבד. היא אינה מסמנת את קצות השביל או מקטע שנפתח לרכיבה."
+    },
+    "clean-map": {
+      "provider_id": "poi|POI_MID_POINT|13917",
+      "name": "מרכז מסחרי איתן · ניקיון",
+      "coords": [
+        264807.42,
+        766753.674
+      ],
+      "limit": "סימון מרכז המסחר לצורך התמצאות. היקף עבודות הניקיון מפורט במכרז."
+    },
+    "eitan-room": {
+      "provider_id": "govmap:444:23845",
+      "name": "מרכז איתן · חדר האשפה",
+      "coords": [
+        264734.387,
+        766730.705
+      ],
+      "limit": "הנקודה מסמנת את חדר האשפה לפי המפה. שעות פתיחה וגישה חופשית לחדר לא פורסמו במקור."
+    },
+    "bakery-cage": {
+      "provider_id": "govmap:444:23846",
+      "name": "רחוב הבאר · מול המאפייה",
+      "coords": [
+        266584.309,
+        766387.389
+      ],
+      "limit": "נקודת המתקן במקור המפה. אין נתון בזמן אמת על התפוסה או על מועד הריקון."
+    },
+    "sapir-cage": {
+      "provider_id": "govmap:444:23856",
+      "name": "זוויתן 107 · מתחם ספיר, כלוב 1",
+      "coords": [
+        263891.019,
+        766530.546
+      ],
+      "limit": "הסימון מתייחס לכלוב 1 לפי המפה. באותה כתובת רשום גם כלוב 2. אין נתון בזמן אמת על תפוסת הכלובים."
+    }
+  },
+  "maps": [
+    {
+      "id": "daliyot-street-position",
+      "title": "איפה נמצא רחוב דליות במכרז?",
+      "answer": "GovMap מזהה את רחוב דליות בקצרין. המכרז לשיקום התשתיות ולשביל נוקב באותו רחוב.",
+      "limit": "נקודת ייחוס לרחוב בלבד. היא אינה מסמנת את קצות השביל או מקטע שנפתח לרכיבה.",
+      "features": [
+        "bike-map"
+      ],
+      "sources": [
+        "bike-map",
+        "bikebid"
+      ],
+      "story_question": "katzrin/daliyot-cycle:cancel"
+    },
+    {
+      "id": "eitan-cleaning-landmark",
+      "title": "איפה מרכז איתן שנכלל בשירותי הניקיון?",
+      "answer": "נקודת GovMap מזהה את מרכז איתן. במפרט המכרז נקרא המרכז במפורש.",
+      "limit": "סימון מרכז המסחר לצורך התמצאות. היקף עבודות הניקיון מפורט במכרז.",
+      "features": [
+        "clean-map"
+      ],
+      "sources": [
+        "clean-map",
+        "scope25"
+      ],
+      "story_question": "katzrin/street-cleaning:eitan"
+    },
+    {
+      "id": "cardboard-eitan-point",
+      "title": "איפה הקרטוניה בחדר האשפה במרכז איתן?",
+      "answer": "לפי שכבת הקרטוניות של GovMap מנובמבר 2026, כאן רשום המתקן בחדר האשפה במרכז איתן.",
+      "limit": "הנקודה מסמנת את חדר האשפה לפי המפה. שעות פתיחה וגישה חופשית לחדר לא פורסמו במקור.",
+      "features": [
+        "eitan-room"
+      ],
+      "sources": [
+        "eitan-room",
+        "cardboard-layer",
+        "cardboard-locator"
+      ],
+      "story_question": "katzrin/cardboard-collection:eitan"
+    },
+    {
+      "id": "cardboard-habeer-point",
+      "title": "איפה הקרטוניה מול המאפייה ברחוב הבאר?",
+      "answer": "מיקום המתקן לפי שכבה 444 בגרסת נובמבר 2026: רחוב הבאר · מול המאפייה.",
+      "limit": "נקודת המתקן במקור המפה. אין נתון בזמן אמת על התפוסה או על מועד הריקון.",
+      "features": [
+        "bakery-cage"
+      ],
+      "sources": [
+        "bakery-cage",
+        "cardboard-layer",
+        "cardboard-locator"
+      ],
+      "story_question": "katzrin/cardboard-collection:industry"
+    },
+    {
+      "id": "cardboard-sapir-point",
+      "title": "איפה רשום כלוב הקרטון במתחם ספיר?",
+      "answer": "לפי שכבת הקרטוניות של GovMap מנובמבר 2026, כאן רשום המתקן בזוויתן 107, מתחם ספיר, כלוב 1.",
+      "limit": "הסימון מתייחס לכלוב 1 לפי המפה. באותה כתובת רשום גם כלוב 2. אין נתון בזמן אמת על תפוסת הכלובים.",
+      "features": [
+        "sapir-cage"
+      ],
+      "sources": [
+        "sapir-cage",
+        "cardboard-layer",
+        "cardboard-locator"
+      ],
+      "story_question": "katzrin/cardboard-collection:sapir"
+    }
+  ],
+  "record_places": {
+    "intake-kz-daliyot-engineers-recommendation": [
+      "bike-map"
+    ],
+    "intake-kz-daliyot-budget-cancellation": [
+      "bike-map"
+    ],
+    "intake-kz-street-cleaning-2025": [
+      "clean-map"
+    ],
+    "intake-kz-daliyot-head-acceptance": [
+      "bike-map"
+    ]
+  },
+  "office_reference": "intake-kz-scholarship-study-hours",
+  "office_records": [
+    "intake-kz-street-cleaning-2022",
+    "intake-kz-cardboard-paper-offer",
+    "intake-kz-orange-packaging-acceptance"
+  ]
+}

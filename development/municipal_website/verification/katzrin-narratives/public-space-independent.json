@@ -1,0 +1,1173 @@
+{
+  "method": {
+    "review": "One independent blind Codex source review. The reviewer received stable IDs, original URLs and local copies, scoped PDF pages and the procedural definitions. The additional item D5 was supplied in a second source-only packet.",
+    "independence": "No authored labels, draft narratives, desired classifications or previous judgments were opened. All decisions were committed before any comparison. This is a Codex judgment and no human review was performed.",
+    "document_check": "The original PDFs were SHA-256 checked and freshly rendered directly from their bytes using PyMuPDF. All specified pages were read visually in Hebrew. Handwritten operative fields, individual votes and the audit row were inspected at increased size as needed. HTML passages and the Tamir table row were read from the saved source markup, including the headers and update role.",
+    "map_check": "Each listed national Over archive was independently downloaded over HTTPS and matched its supplied compressed file byte for byte. Version-specific API metadata and the original GovMap URLs were checked, archive headers were examined, and every national feature was independently filtered on city_name. The filtered feature arrays were compared element-for-element with the local evidence. GovMap projected search-result coordinates (EPSG:3857), CRS84 GeoJSON geographic longitude/latitude, and EPSG:2039 link centres were kept separate. Coordinate transformations used pyproj with longitude-first ordering. Distances were calculated on the WGS84 ellipsoid.",
+    "date_policy": "Date is the day of the identified actor’s action where applicable. The other date roles are stated separately. Context items can have a financial cutoff, notice date, archive date, register month, or no single date."
+  },
+  "items": {
+    "D1": {
+      "label": "approved",
+      "date": "2021-07-29",
+      "actor": "Katzrin Local Council plenary",
+      "excerpt_he": "מליאת המועצה מאשרת את ביטול תב\"ר 506 ע\"ס 462 אלף ש\"ח.",
+      "english": "The plenary approved cancelling special project budget 506, NIS 462,000. The treasurer, Maor Ohana, identified this as the Daliyot cycle path budget. He explained that the Transport Ministry had cancelled the old authorization and issued a larger, combined authorization under another project budget that already included the cycle path. The recorded motion passed by majority.",
+      "source_evidence": {
+        "minutes21": {
+          "p10": "The treasurer calls the account 506 at the start of the cycle-path passage. He says the previous authorization came from the Transport Ministry and the replacement is a broader, larger authorization. His last sentence about the requested cancellation instead says 586.",
+          "p21": "The boxed decision specifies account 506 and NIS 462,000. Seven rows say for and two say against. Shimi Namimi and Eli Mordechai are the two opposing councillors. The second vote on the page concerns another account."
+        }
+      },
+      "uncertainty": "The speaker's 586 conflicts with his preceding identification and the formal motion naming 506. The minutes do not name the replacement account in this passage or show the transfer, payment or permanent abandonment of the physical path.",
+      "source_pages": {
+        "minutes21": [
+          10,
+          21
+        ]
+      }
+    },
+    "D2": {
+      "label": "recommended",
+      "date": "2024-06-20",
+      "actor": "Katzrin tenders committee",
+      "excerpt_he": "ממליצים לקבל את החוות דעת של המהנדס",
+      "english": "The committee recommended adopting the engineer’s opinion on tender 39/2023. After the engineer checked the bids, the bid identified as Achim Oved was still the lowest even after an arithmetic correction. The committee gave the lower price as its reason.",
+      "source_evidence": {
+        "bikeaward": {
+          "p1": "Opening on 4 April 2024 at 11:30. Three envelopes are entered, one estimate and two bidder entries. This is a different procedural stage from the June discussion.",
+          "p2": "The discussion and recommendation are dated 20 June 2024. The separate council-head field is signed/stamped and dated 25 June 2024. An oval surrounds the right-hand accepts-the-committee-recommendation option. Its left edge and the signature pass very near the word לא of the next option."
+        }
+      },
+      "related_disposition": {
+        "actor": "Council head, Yehuda Doa",
+        "date": "2024-06-25",
+        "label": "accepted",
+        "evidence": "The right-hand option מקבל המלצת הועדה is encircled. The mark runs very close to adjacent printed text; the committee's own dated line is separately legible."
+      },
+      "uncertainty": "The committee's formal action was a recommendation. The head's field is a subsequent act. The handwritten company reference is a short name. Neither signature nor lowest price establishes contract execution, start, route alignment or completion.",
+      "source_pages": {
+        "bikeaward": [
+          1,
+          2
+        ]
+      }
+    },
+    "D3": {
+      "label": "context",
+      "context_kind": "Financial audit table, cumulative position and treasurer’s explanation",
+      "date": "2023-12-31",
+      "actor": "Katzrin detailed audit report for financial year 2023, with treasurer’s comment",
+      "excerpt_he": "רשימת התב\"רים שאין בהם תנועה בשנת 2023 והם בגרעון ליום 31/12/2023",
+      "english": "In the list of project budgets with no movement in 2023 and a deficit at 31 December, the Daliyot cycle path appears as account 506. In thousands of shekels the row shows a budget of 462, a dash under cumulative receipts, cumulative expenses of 21 and a deficit of 21. The treasurer's explanation says the account is active and will begin activity in 2024.",
+      "source_evidence": {
+        "audit23": {
+          "p29": {
+            "title": "Detailed audit report for 2023, Katzrin Local Council.",
+            "headings_rtl": [
+              "Project budget number",
+              "Project budget name",
+              "Budget in thousands of NIS",
+              "Cumulative execution, receipts through 31.12.23, thousands of NIS",
+              "Cumulative execution, expenses through 31.12.23, thousands of NIS",
+              "Deficit at 31.12.23, thousands of NIS",
+              "Treasurer’s explanation"
+            ],
+            "row_printed": [
+              "506",
+              "שביל אופניים דליות",
+              "462",
+              "–",
+              "21",
+              "21-",
+              "תב\"ר פעיל , יחל בפעילות בשנת 2024"
+            ],
+            "row_units": "Thousands of NIS. The deficit amount is NIS 21,000, or a negative balance of NIS 21,000."
+          }
+        }
+      },
+      "uncertainty": "The cumulative expenses are not a 2023 expenditure total. The 2024 note is prospective. The audit reuses the same number, amount and project name as the 2021 cancellation, but neither document explains a reinstatement, accounting reconciliation or an eventual construction outcome.",
+      "source_pages": {
+        "audit23": [
+          29
+        ]
+      }
+    },
+    "D4": {
+      "label": "context",
+      "context_kind": "Public tender notice and official street search",
+      "date": "2024-02-14",
+      "actor": "Katzrin Local Council, tender notice. GovMap, street search.",
+      "excerpt_he": "שיקום תשתיות והקמת שביל אופניים ברחוב דליות קצרין",
+      "english": "Katzrin public tender 39/2023 sought rehabilitation of infrastructure and construction of a cycle path on Daliyot Street. The tender notice was published on 14 February 2024 at 11:32 and gave 14 March 2024 at 15:00 as its closing time. GovMap identifies the street in Katzrin.",
+      "source_evidence": {
+        "bikebid": "The official heading names both infrastructure repair and construction of the cycle path. The listed bidder tour was 29 February 2024 at noon.",
+        "bike-map": {
+          "matched_text": "דליות קצרין",
+          "id": "street|STREET_MID_POINT|35856",
+          "type": "street",
+          "raw_xy_3857": [
+            3972837.259316433,
+            3893841.2153312094
+          ],
+          "itm_2039": [
+            264709.31,
+            766097.203
+          ],
+          "longitude_latitude": [
+            35.68860431363463,
+            32.988979105539784
+          ],
+          "scope": "This is the first result and the one street result. The response also reports forty addresses. The street result is a single midpoint."
+        }
+      },
+      "uncertainty": "The year in the tender number differs from the publication year. The point locates the named street. Neither the notice nor the point documents the cycle path’s endpoints, length, approved alignment, works performed or opening.",
+      "source_pages": {
+        "bikebid": [],
+        "bike-map": []
+      }
+    },
+    "D5": {
+      "label": "approved",
+      "date": "2024-06-06",
+      "actor": "Katzrin Local Council plenary",
+      "excerpt_he": "מליאת המועצה מאשרת פה אחד את התב\"רים כפי שהוצגו ע\"י הגזבר.",
+      "english": "The council unanimously approved the four project budgets as the treasurer presented them. One was the ongoing program for rehabilitating older infrastructure. The treasurer said it had NIS 21 million from the Housing Ministry to date and described an additional budget authorization of NIS 6.25 million. Council head Yehuda Doa said that nearly all the money had previously been intended for one area. He named Daliyot as the street that would have received the whole amount and described a working plan to spread the program across main streets where infrastructure also needed rehabilitation.",
+      "source_evidence": {
+        "streetsbudget": {
+          "p4": "The treasurer describes the second item as the ongoing rehabilitation of older infrastructure under a government decision, gives the Housing Ministry figures, and says work can already be seen on the ground. The head says the existing work plan was being revised for wider benefit.",
+          "p5": "After the councillor asks which street, the head names רחוב דליות. He says against the available budget, expected population growth and new entrance, the authority saw additional infrastructure requiring repair. Asked which neighbourhood would receive money, he says this is a work plan in progress and it will be spread over main streets. The treasurer describes remapping in coordination with the Housing Ministry.",
+          "p6": "The head asks to approve all four budgets. The boxed resolution records unanimous approval of the budgets as presented by the treasurer."
+        }
+      },
+      "uncertainty": "The scoped minutes supply no voted street-by-street allocation. NIS 6.25 million is the additional authorization for the wider program. The discussion establishes neither a transfer of special account 506 nor a vote to cancel, resize or complete the tender 39/2023 cycle-path contract. The treasurer’s general statement about a project in progress supplies no verified Daliyot site milestone.",
+      "source_pages": {
+        "streetsbudget": [
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "S1": {
+      "label": "accepted",
+      "date": "2022-06-12",
+      "actor": "Katzrin council head",
+      "excerpt_he": "מקבל המלצת הועדה",
+      "english": "The council head accepted the tenders committee’s recommendation on cleaning tender 35/2022 on 12 June 2022. The committee had compared two bidders, identified Rami Haovalot as the lower bidder, and recommended choosing the less expensive offer at NIS 12,240 before VAT. It described the bid as including street cleaning, crane work and sweeping.",
+      "source_evidence": {
+        "clean22": {
+          "p1": "Three envelopes are listed, including the estimate and two bidders. The date field for the opening is blank. It should not be assigned the date of the committee’s decision.",
+          "p2": "The committee's discussion is dated 12/6/22. Under the reason it writes ההצעה הזולה. The head’s acceptance option is circled, and the signature/date field reads 12/6/22."
+        }
+      },
+      "uncertainty": "The passage does not specify the period or unit for NIS 12,240. It is unsafe to describe it as the contract’s total value, annual spend or an invoice. Delivery is not independently established.",
+      "source_pages": {
+        "clean22": [
+          1,
+          2
+        ]
+      }
+    },
+    "S2": {
+      "label": "accepted",
+      "date": "2025-07-23",
+      "actor": "Katzrin council head, Yehuda Doa",
+      "excerpt_he": "מקבל המלצת הועדה",
+      "english": "On 23 July 2025 the council head accepted the committee’s recommendation for tender 35/2025 for cleaning, sweeping and crane services on Katzrin streets. On 21 July the committee had accepted the municipal public-space department's recommendation to take the cheaper offer.",
+      "source_evidence": {
+        "clean25": {
+          "p1": "Bids were opened 17 July 2025 at 10:00. The table contains an estimate and two bidder entries.",
+          "p2": "The top date on the discussion is 21.07.25. The recommendation from the public-space department (שפ״ע) is to take the low offer. The committee writes מקבלים את ההמלצה. The head’s circled acceptance and signature/stamp carry the later date 23/07/25."
+        }
+      },
+      "uncertainty": "The short handwritten supplier name is unnecessary to identify the operative decision. The supplied record does not establish the contract value, date of actual start, performance or cleaning standard achieved.",
+      "source_pages": {
+        "clean25": [
+          1,
+          2
+        ]
+      }
+    },
+    "S3": {
+      "label": "context",
+      "context_kind": "Published cleaning contract requirements, municipal reporting channels and an orientation point",
+      "date": null,
+      "actor": "Katzrin Local Council specifies contractor duties. Its municipal services department and hotline receive reports. GovMap supplies a place point.",
+      "excerpt_he": "הקבלן יטפל בכל קריאה שתועבר ממוקד 106 במשך יום העבודה עד השעה 15:30",
+      "english": "The 2025 cleaning contract gives Eitan commercial centre and the Lev Katzrin mall plaza their own provisions. Section 8.4.1 calls for a full shift on each day except Sabbaths and holidays, with bins emptied, bags replaced, pedestrian and road areas swept, waste collected, public parking areas cleaned, and the refuse room cleaned. The provision also calls for cleaning twice a day and as needed. Washing and steam/pressure cleaning take place each workday morning, with a 05:00 start for washing. The market plaza is to be cleaned once a week, in coordination with the manager, after the last stalls close. The work includes removing waste and cardboard, sweeping and washing, with cardboard sent for recycling. The general street-cleaning and sweeping shift in Appendix ה׳ (the fifth appendix) is 07:00–15:00, excluding Sabbaths and holidays. The appendix also names Eitan and Hutzot Katzrin as places of daily activity.",
+      "source_evidence": {
+        "scope25": {
+          "p11": "Section 7 gives an eight-hour cleaning/sweeping shift each operating day except Sabbaths and holidays, with mechanical sweeping three eight-hour shifts per week (2.5 in town and half a day in the industrial area). Section 8 is headed Eitan commercial centre and Lev Katzrin mall plaza. Section 8.4.1 covers shopping-centre areas, refuse room, perimeter road and specified parking areas.",
+          "p12": "8.4.2 requires cleaning with a steam cleaner and pressure each morning of the workdays. 8.4.9 specifies 05:00 for washing. 8.4.10 requires separation of different kinds of refuse. The next market-plaza clause requires cleaning once weekly after the last stalls close, cardboard to a recycling facility, and washing after sweeping. 8.8 requires redoing a cleaning job the council considers unsatisfactory within two hours of the manager’s notice.",
+          "p29": "Appendix ה׳, Work Plan. For calls from 106 during the working day up to 15:30 it specifies handling within four hours of receipt, treatment of calls up to 15:30 on the day received, and reporting to the hotline on how a case was handled within 24 hours. A driver must be on mobile standby from 15:30 until the next day for the manager and urgent hotline calls. The council manager determines urgency and activation. Section 2 gives the 07:00–15:00 shift and the daily-activity wording for Eitan and Hutzot Katzrin."
+        },
+        "publicworks": "The municipal services page lists waste, cleaning, maintenance and handling public calls via 106 among its areas of responsibility. The page directs enquiries to 04-6962536.",
+        "hotline": "The city lists 106 and 04-6962536 and offers an online reporting form with street, house number, incident details and an optional file.",
+        "clean-map": {
+          "label": "מרכז מסחרי - איתן קצרין",
+          "id": "poi|POI_MID_POINT|13917",
+          "raw_xy_3857": [
+            3972957.71180276,
+            3894626.246969092
+          ],
+          "itm_2039": [
+            264807.42,
+            766753.674
+          ],
+          "longitude_latitude": [
+            35.6896863567294,
+            32.99489400049474
+          ],
+          "scope": "One government search result for the Eitan commercial centre; place orientation only."
+        }
+      },
+      "uncertainty": "The contract’s daily-operation phrasing in Appendix ה׳ and its express Sabbath/holiday qualifications in the shift and section 8.4.1 should be attributed separately. Working hours, call response and on-call cover are contractual requirements. They supply no call receipts, completion records, guarantee for individual reports, real-time cleanliness or evidence the contractor attended any specific site. The map is a commercial-centre location, with no market boundary, sweeping route or container claim.",
+      "source_pages": {
+        "scope25": [
+          11,
+          12,
+          29
+        ],
+        "clean-map": [],
+        "publicworks": [],
+        "hotline": []
+      }
+    },
+    "P1": {
+      "label": "accepted",
+      "date": "2020-06-30",
+      "actor": "Katzrin council head",
+      "excerpt_he": "מקבל המלצת הועדה",
+      "english": "The council head accepted the committee’s recommendation on 30 June 2020 for the tender for cardboard and paper removal, 13/20. The committee recommended accepting the offer from Amnir Recycling Industries, the single bidder. The discussion says it met the estimate and the documents were in order.",
+      "source_evidence": {
+        "paper20": {
+          "p1": "Opened 22 June 2020 at 12:12. Its two envelopes were one estimate and one named bid. The subject is פינוי קרטון ונייר.",
+          "p2": "Discussion dated 30/6. The grounds say מציע יחיד. The decision names אמניר תעשיות מיחזור. The head’s accepts-the-committee-recommendation option is circled and signed with 30/6/20."
+        }
+      },
+      "uncertainty": "This acceptance belongs to the 2020 procurement. It does not establish the supplier, terms, price or outcome of the separate 2024 tender or current collections.",
+      "source_pages": {
+        "paper20": [
+          1,
+          2
+        ]
+      }
+    },
+    "P2": {
+      "label": "context",
+      "context_kind": "Invitation for bids, clarification and guidance to businesses",
+      "date": "2024-11-28",
+      "actor": "Katzrin Local Council, tender issuer and publisher of the business-waste guidance",
+      "excerpt_he": "הפרדנו בין זרם קרטון ונייר רגיל לבין נייר משרדי",
+      "english": "Tender 41/2024 invited bids for handling cardboard packaging waste and waste paper. The tender page records publication on 28 November 2024 at 08:00 and a 29 December 2024 noon deadline. In answer 1 to a bidder that requested separate streams, the authority specifically said cardboard and ordinary paper were grouped separately from office paper. The tender notice and clarification identify neither a successful bidder nor an awarded service price. The council’s business-waste guidance says to flatten and fold cardboard, reduce its volume and put it only into a cardboard collection cage. Non-cardboard material is prohibited in that cage and cardboard is prohibited in the green bin.",
+      "source_evidence": {
+        "paper24": "The official title names cardboard packaging and waste paper. The tender page identifies NIS 1,000 as the tender document purchase cost. It lists 17 December as the scheduled last date for answering questions, not a dated award.",
+        "paperanswers": "Page 1, first question and answer: the bidder asks for cardboard and paper streams to be separated for separate bids. The answer actually places cardboard and ordinary paper together and office paper separately. The bidder is Infinya Recycling Ltd, formerly Amnir Recycling; asking a clarification is not being selected. Answer 3 also distinguishes cardboard/ordinary paper from office-paper pickup.",
+        "business": "The instructions are addressed to business owners. They direct cardboard to the dedicated cardboard container after flattening and folding it. They also describe separate business arrangements for recyclable and industrial waste."
+      },
+      "uncertainty": "Questions, suggested prices, deadlines and the NIS 1,000 document fee do not establish an award or its contract price. The business guidance does not give collection times, prove performance or open every labelled site to every type of business waste.",
+      "source_pages": {
+        "paper24": [],
+        "paperanswers": [
+          1
+        ],
+        "business": []
+      }
+    },
+    "P3": {
+      "label": "context",
+      "context_kind": "Archived national cardboard-container map and Tamir locator",
+      "date": "2026-11-09",
+      "actor": "GovMap layer 444, archived by Over. Tamir publishes the address-search link.",
+      "excerpt_he": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+      "english": "The nationally archived GovMap layer for public cardboard collection containers has 8,276 features. Filtering the complete file on the authority name קצרין returns 22 records. All 22 have a different object ID, barcode and full address label. They occupy 21 distinct exported geographic positions. One position is shared by object 23857, Eitan Centre near the schnitzel shop, and object 23863, Susita 41 near the grocery. Both labels and barcodes must be kept. Object 23846 is HaBe’er Street opposite a bakery, a separate point. The 22 records all carry 1 November 2026 as their feature update date. The archive snapshot is dated 9 November 2026. Tamir’s cardboard locator links to GovMap’s KARTONIOT layer and asks users to flatten boxes before putting them in the collection facilities.",
+      "source_evidence": {
+        "cardboard-locator": {
+          "guidance_he": "לפני הכנסת אריזות הקרטון למתקן יש לשטח את הקרטונים.",
+          "linked_layer": "KARTONIOT",
+          "href": "https://www.govmap.gov.il/?c=179288,664863&z=2&lay=KARTONIOT"
+        },
+        "cardboard-layer": {
+          "title_he": "קרטוניות – מיכלי איסוף קרטון ציבוריים",
+          "records_national": 8276,
+          "matched_local_features": 22,
+          "distinct_exported_points": 21,
+          "distinct_object_ids": 22,
+          "distinct_barcode_values": 22,
+          "distinct_exact_address_strings": 22,
+          "duplicate_exported_geometries": [
+            [
+              23857,
+              23863
+            ]
+          ],
+          "counts_by_type_he": {
+            "אסכורית": 15,
+            "רשת": 7
+          },
+          "all_local_update_date": "2026-11-01T00:00:00.000Z",
+          "geometry": "The original declares OGC CRS84, WGS84 longitude then latitude in decimal degrees. Each matched geometry is a MultiPoint containing one point. The coordinates in the properties do not always equal the exported graphic; the attribute named y_coord is longitude and x_coord is latitude in these rows."
+        },
+        "bakery-cage": {
+          "id": 23846,
+          "barcode": "6735",
+          "address_he": "רח הבאר מול מאפיה, קצרין, ישראל",
+          "address_en": "HaBe’er Street opposite a bakery, Katzrin, Israel",
+          "exported_lonlat": [
+            35.70867919921875,
+            32.99151611328125
+          ],
+          "property_lonlat": [
+            35.70873,
+            32.99154
+          ],
+          "itm_xy_2039": [
+            266584.309,
+            766387.389
+          ]
+        },
+        "eitan-cage": {
+          "id": 23857,
+          "barcode": "6724",
+          "address_he": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+          "address_en": "Eitan Centre near a schnitzel shop, Katzrin, Israel",
+          "exported_lonlat": [
+            35.68212890624999,
+            32.99627685546876
+          ],
+          "property_lonlat": [
+            35.68199,
+            32.99613
+          ],
+          "itm_xy_2039": [
+            264100.396,
+            766903.81
+          ]
+        },
+        "susita-cage": {
+          "id": 23863,
+          "barcode": "32653",
+          "address_he": "סוסיתא 41 ליד מכולת, קצרין, ישראל",
+          "address_en": "41 Susita, near a grocery, Katzrin, Israel",
+          "exported_lonlat": [
+            35.68212890624999,
+            32.99627685546876
+          ],
+          "property_lonlat": [
+            35.68211,
+            32.99613
+          ],
+          "itm_xy_2039": [
+            264100.396,
+            766903.81
+          ]
+        }
+      },
+      "uncertainty": "Records and coordinates are map evidence. They do not demonstrate 22 accessible, functioning, physically distinct containers; nor does a shared exported point demonstrate a single container. The two records have distinct coordinate attributes approximately 11 metres apart, and the common plotted point is about 723 metres from the separate GovMap Eitan Centre place-search location. No physical position or cause for this variation is resolved from these sources. No field inspection, recent emptying or collection schedule is evidenced.",
+      "source_pages": {
+        "cardboard-layer": [],
+        "cardboard-locator": [],
+        "eitan-cage": [],
+        "bakery-cage": [],
+        "susita-cage": []
+      },
+      "verified_local_features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.70788574218749,
+                32.98712158203125
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23844,
+            "city_name": "קצרין",
+            "barcode": "6732",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "מבשלת הגולן, קצרין, ישראל",
+            "y_coord": 35.70795,
+            "x_coord": 32.98715,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.68890380859375,
+                32.99468994140626
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23845,
+            "city_name": "קצרין",
+            "barcode": "31719",
+            "kartoniot_type": "רשת",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "מרכז איתן חדר אשפה, קצרין, ישראל",
+            "y_coord": 35.68888,
+            "x_coord": 32.99468,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.70867919921875,
+                32.99151611328125
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23846,
+            "city_name": "קצרין",
+            "barcode": "6735",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "רח הבאר מול מאפיה, קצרין, ישראל",
+            "y_coord": 35.70873,
+            "x_coord": 32.99154,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.68652343749999,
+                32.9970703125
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23847,
+            "city_name": "קצרין",
+            "barcode": "6741",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "שוק חדש , קצרין, ישראל",
+            "y_coord": 35.68653,
+            "x_coord": 32.99698,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.71173095703125,
+                32.99169921874999
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23848,
+            "city_name": "קצרין",
+            "barcode": "6740",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "היובל מול ביג חומרי בינין, קצרין, ישראל",
+            "y_coord": 35.71162,
+            "x_coord": 32.99155,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.70831298828126,
+                32.98992919921874
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23849,
+            "city_name": "קצרין",
+            "barcode": "6739",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "רח סמדר ליד אנימל, קצרין, ישראל",
+            "y_coord": 35.70819,
+            "x_coord": 32.98978,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.70831298828126,
+                32.99188232421875
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23850,
+            "city_name": "קצרין",
+            "barcode": "6737",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "רחוב הנהר, קצרין, ישראל",
+            "y_coord": 35.70821,
+            "x_coord": 32.99195,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.7100830078125,
+                32.991088867187486
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23851,
+            "city_name": "קצרין",
+            "barcode": "6734",
+            "kartoniot_type": "רשת",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "1 היובל, קצרין",
+            "y_coord": 35.71003,
+            "x_coord": 32.9911,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.7091064453125,
+                32.99029541015625
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23852,
+            "city_name": "קצרין",
+            "barcode": "6733",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "רחוב הכרם, קצרין, ישראל",
+            "y_coord": 35.70906,
+            "x_coord": 32.99017,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.68988037109374,
+                32.99572753906249
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23853,
+            "city_name": "קצרין",
+            "barcode": "6727",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "סוסיתא כלוב 2, קצרין, ישראל",
+            "y_coord": 35.68973,
+            "x_coord": 32.99574,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.69390869140624,
+                32.99169921874999
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23854,
+            "city_name": "קצרין",
+            "barcode": "6726",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "תחנת משטרה, קצרין, ישראל",
+            "y_coord": 35.69377,
+            "x_coord": 32.99169,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.69049072265624,
+                32.99432373046875
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23855,
+            "city_name": "קצרין",
+            "barcode": "6725",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "קניון לב קצרין, קצרין, ישראל",
+            "y_coord": 35.69038,
+            "x_coord": 32.9942,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.67987060546875,
+                32.99291992187501
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23856,
+            "city_name": "קצרין",
+            "barcode": "6697",
+            "kartoniot_type": "רשת",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "זוויתן 107 מתחם ספיר כלוב 1, קצרין, ישראל",
+            "y_coord": 35.67994,
+            "x_coord": 32.99295,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.68212890624999,
+                32.99627685546876
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23857,
+            "city_name": "קצרין",
+            "barcode": "6724",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+            "y_coord": 35.68199,
+            "x_coord": 32.99613,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.70770263671874,
+                32.99127197265626
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23858,
+            "city_name": "קצרין",
+            "barcode": "31413",
+            "kartoniot_type": "רשת",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "רחוב בציר פינת גת, קצרין, ישראל",
+            "y_coord": 35.70768,
+            "x_coord": 32.9913,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.7081298828125,
+                32.99188232421875
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23859,
+            "city_name": "קצרין",
+            "barcode": "21214",
+            "kartoniot_type": "רשת",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "מרכז מיחזור חניית, חוצות גולן, ישראל",
+            "y_coord": 35.70812,
+            "x_coord": 32.99187,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.71307373046874,
+                32.98809814453125
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23860,
+            "city_name": "קצרין",
+            "barcode": "31231",
+            "kartoniot_type": "רשת",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "דרך המים, קצרין, ישראל",
+            "y_coord": 35.71309,
+            "x_coord": 32.98804,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.70867919921875,
+                32.99267578125
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23861,
+            "city_name": "קצרין",
+            "barcode": "32651",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "רחוב הגת, קצרין, קצרין, ישראל",
+            "y_coord": 35.70856,
+            "x_coord": 32.99276,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.69049072265624,
+                32.99511718750001
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23862,
+            "city_name": "קצרין",
+            "barcode": "32652",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "מרכז איתן ליד שירותים, קצרין, ישראל",
+            "y_coord": 35.69034,
+            "x_coord": 32.995,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.68212890624999,
+                32.99627685546876
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23863,
+            "city_name": "קצרין",
+            "barcode": "32653",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "סוסיתא 41 ליד מכולת, קצרין, ישראל",
+            "y_coord": 35.68211,
+            "x_coord": 32.99613,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.67987060546875,
+                32.99310302734375
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23864,
+            "city_name": "קצרין",
+            "barcode": "6699",
+            "kartoniot_type": "רשת",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "זוויתן 107 מתחם ספיר כלוב 2, קצרין, ישראל",
+            "y_coord": 35.6799,
+            "x_coord": 32.99298,
+            "kar_source": null
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "MultiPoint",
+            "coordinates": [
+              [
+                35.69970703125,
+                32.98809814453125
+              ]
+            ]
+          },
+          "properties": {
+            "objectId": 23865,
+            "city_name": "קצרין",
+            "barcode": "31718",
+            "kartoniot_type": "אסכורית",
+            "update_date": "2026-11-01T00:00:00.000Z",
+            "adress": "חאן זוויתן יציאה דרומית, קצרין, ישראל",
+            "y_coord": 35.69967,
+            "x_coord": 32.9881,
+            "kar_source": null
+          }
+        }
+      ]
+    },
+    "O1": {
+      "label": "accepted",
+      "date": "2024-12-12",
+      "actor": "Katzrin council head, Yehuda Doa",
+      "excerpt_he": "מקבל המלצת הועדה",
+      "english": "On 12 December 2024, the head accepted the committee’s recommendation for handling packaging waste from orange collection containers under tender 40/2024. The committee recorded a single bid and wrote that it would accept the bid after the documents were checked. Its note attributes the document check and approval to Sergei. The municipal tender notice listed 1 December 2024 as the planned start of work.",
+      "source_evidence": {
+        "orange24": {
+          "p1": "Opening on 27 November 2024 at 11:00. Two envelopes were an estimate and one supplier's offer, not two offers. The estimate field reads 3,600; the one bidding row reads 3,500.",
+          "p2": "Discussion and council-head acceptance both dated 12.12.24. The committee’s discussion says הצעת יחיד; the operative line begins לקבל את ההצעה לאחר בדיקת מסמכים and continues that the documents were checked by Sergei and approved by him. The head's acceptance option is circled and stamped."
+        },
+        "orangebid": "The notice records publication on 21 August 2024 and an extended closing date of 24 November 2024. Its line תחילת עבודה: 01.12.24 is in the tender timetable; the decision was recorded later."
+      },
+      "uncertainty": "The protocol records the committee’s document-check statement; the checked documents are not supplied here. The planned 1 December start is earlier than the dated acceptance. These sources do not verify actual start, dates of collections, current contractor performance, service coverage or deployment at any specific address.",
+      "source_pages": {
+        "orange24": [
+          1,
+          2
+        ],
+        "orangebid": []
+      }
+    },
+    "O2": {
+      "label": "context",
+      "context_kind": "Tamir’s actual-arrangement register, national sorting guidance, city hotline and archived orange-bin map",
+      "date": "2026-02",
+      "actor": "Tamir Packaging Recycling Corporation, Katzrin municipal hotline, and GovMap layer 200718 archived by Over",
+      "excerpt_he": "קצרין | פח כתום",
+      "english": "Tamir’s register, marked updated to February 2026, lists Katzrin under the heading 'actual arrangement' with 'orange bin'. Tamir’s FAQ directs residents to put empty plastic packaging, metal packaging and beverage cartons in the orange bin. Rinsing is unnecessary. The local authority decides bin placement and is responsible for emptying full orange bins. Tamir directs residents to the local hotline to log a full bin or request a bin. Katzrin supplies 106, 04-6962536 and an online reporting form. The November 2026 national archive for public-space orange bins contains 20,605 records but zero whose city field is Katzrin.",
+      "source_evidence": {
+        "orange-authorities": {
+          "heading_he": [
+            "שם רשות",
+            "הסדר בפועל"
+          ],
+          "update_he": "מעודכן לפברואר 2026",
+          "row_he": [
+            "קצרין",
+            "פח כתום"
+          ],
+          "date_role": "Publication marks the register as updated to the month of February 2026. No day is supplied."
+        },
+        "tamir": {
+          "sorting": "Empty the package first. Remaining contents go in regular waste. Rinsing is unnecessary. The target materials named are plastic and metal packaging and beverage cartons.",
+          "overflow_he": "האחריות לפינוי הפחים הכתומים היא של הרשות המקומית",
+          "placement": "For missing or requested additional bins, contact the local authority; it makes the siting decision."
+        },
+        "hotline": {
+          "phones": [
+            "106",
+            "04-6962536"
+          ],
+          "form": "https://katsrin.com/69/",
+          "locator_fields": "The form asks for street and house number, description, and has an attachment field."
+        },
+        "orange-layer": {
+          "title_he": "פח כתום במרחב ציבורי",
+          "national_features": 20605,
+          "municipal_name": "קצרין",
+          "filter_field": "city_name",
+          "local_matches": 0,
+          "dates": "Archive collected 9 November 2026. No record-level date or point exists for Katzrin in this export.",
+          "crs": "The national archive declares OGC CRS84, WGS84 longitude then latitude."
+        }
+      },
+      "uncertainty": "Municipality-level service arrangement and mapped public-space locations are different facts. The zero count cannot show there are no orange bins, no collection, or no household bins. The supplied material verifies no individual orange-bin address, current fill level, collection time or universal service coverage.",
+      "source_pages": {
+        "tamir": [],
+        "orange-authorities": [],
+        "orange-layer": [],
+        "hotline": []
+      }
+    }
+  },
+  "source_bindings": {
+    "minutes21": {
+      "id": "doc-f7bb510180d7ca4c861e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 316.pdf",
+      "sha": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+      "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf"
+    },
+    "bikeaward": {
+      "id": "doc-2f6461e258202fe2a2a4",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 392023.pdf",
+      "sha": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+      "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf"
+    },
+    "audit23": {
+      "id": "doc-c139b4364aaac5a5691e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2023.pdf",
+      "sha": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "url": "https://katsrin.com/uploads/n/1738488167.4452.pdf"
+    },
+    "bikebid": {
+      "id": "doc-e12ecbb87cb0e4e03c56",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז מס'  39-2023  -  שיקום תשתיות והקמת שביל אופניים ברחוב דליות.html",
+      "sha": "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8",
+      "url": "https://katsrin.com/bids/297/"
+    },
+    "clean22": {
+      "id": "doc-8e6997dc4b5c8faae866",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 352022.pdf",
+      "sha": "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b",
+      "url": "https://katsrin.com/uploads/n/1655363220.2433.pdf"
+    },
+    "clean25": {
+      "id": "doc-e3c09d0002f1f4f07574",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 352025.pdf",
+      "sha": "e3c09d0002f1f4f0757409dbff9b4ee0385b481527d467cc63a5a048fe0577a9",
+      "url": "https://katsrin.com/uploads/n/1764712364.8380.pdf"
+    },
+    "scope25": {
+      "id": "doc-03677d143787193049e8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הסכם סופי מכרז ניקיון --.pdf",
+      "sha": "03677d143787193049e886be77776984a8cd4ac27fd6515dcfca414439f10919",
+      "url": "https://katsrin.com/uploads/n/1748433150.9094.pdf"
+    },
+    "publicworks": {
+      "id": "doc-60e61283e346d18c3cee",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שירותים עירוניים.html",
+      "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+      "url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%A2%D7%99%D7%A8%D7%95%D7%A0%D7%99%D7%99%D7%9D/"
+    },
+    "hotline": {
+      "id": "doc-7a0677e928566d630533",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פניה למוקד 106.html",
+      "sha": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+      "url": "https://katsrin.com/69/"
+    },
+    "paper20": {
+      "id": "doc-68097d4c10c70f992090",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 132020 · פרוטוקול ד.pdf",
+      "sha": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+      "url": "https://katsrin.com/uploads/n/1603101542.8988.pdf"
+    },
+    "paper24": {
+      "id": "doc-b1a234ec59a9a38f43fc",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי מס'  41-2024 לקבלת שירותים לטיפול בפסולת אריזות קרטון .html",
+      "sha": "b1a234ec59a9a38f43fcd92df4f936d3528ce2bb7574ac87a1c516d0eedd687f",
+      "url": "https://katsrin.com/bids/352/"
+    },
+    "paperanswers": {
+      "id": "doc-cac8e57134cd75505442",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/תשובות לשאלות הבהרה --.pdf",
+      "sha": "cac8e57134cd7550544217c4e90bd3c8d7ab282284bf25eaed73657cb70b4ce6",
+      "url": "https://katsrin.com/uploads/n/1734454729.1863.pdf"
+    },
+    "orange24": {
+      "id": "doc-0d5873ab16788f71acc8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 402024.pdf",
+      "sha": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+      "url": "https://katsrin.com/uploads/n/1735288312.8226.pdf"
+    },
+    "orangebid": {
+      "id": "doc-0462faa01716c2cc5f66",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 40-2024 - קבלת שירותים לטיפול בפסולת אריזות תכולת כלי אצירה .html",
+      "sha": "0462faa01716c2cc5f6626d0a0d9878566b0fe5f602e7fd1c830b079cd21ce29",
+      "url": "https://katsrin.com/bids/346/"
+    },
+    "tamir": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/sorting-guide.html",
+      "sha": "a826174e1e9a256f1732f9c6919cd9aac07c0df3a65ed88426ea34bca6a9d413",
+      "url": "https://www.tmir.org.il/faq"
+    },
+    "orange-authorities": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/tamir-authorities.html",
+      "sha": "9a76e02a66212edd2b5c221c06d360c72816894060c14e801464100169c7a6cd",
+      "url": "https://www.tmir.org.il/Page/%D7%A8%D7%A9%D7%95%D7%99%D7%95%D7%AA-%D7%97%D7%AA%D7%95%D7%9E%D7%95%D7%AA?PageID=182"
+    },
+    "business": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/business-waste.html",
+      "sha": "01e6b0ddb27939740dd629c5579813aa93c8bbe8c4a1b2e9cdf940dd11f9d655",
+      "url": "https://katsrin.com/%D7%A4%D7%A1%D7%95%D7%9C%D7%AA/"
+    },
+    "clean-map": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/eitan-center.json",
+      "sha": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+      "url": "https://www.govmap.gov.il/?c=264807.42,766753.674&z=10"
+    },
+    "bike-map": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/daliyot-govmap.json",
+      "sha": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1",
+      "url": "https://www.govmap.gov.il/?c=264709.310,766097.203&z=9"
+    },
+    "cardboard-layer": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=444"
+    },
+    "orange-layer": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-200718-katzrin.json",
+      "sha": "75a4be2e21ef4b4402a2384f5ee1e1bef13067627106334bbdb4fc59e1c157b1",
+      "url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=200718"
+    },
+    "cardboard-locator": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/cardboard-locator.html",
+      "sha": "31aca1cb660d13692bff87dcedf2822aa4d5d1aad7e2469129e68f04b20811be",
+      "url": "https://www.tmir.org.il/Page/%D7%9E%D7%99%D7%A7%D7%95%D7%9D-%D7%A7%D7%A8%D7%98%D7%95%D7%A0%D7%99%D7%95%D7%AA?PageID=388"
+    },
+    "eitan-cage": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=264100.396,766903.810&z=10&lay=444"
+    },
+    "bakery-cage": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=266584.309,766387.389&z=10&lay=444"
+    },
+    "susita-cage": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/govmap-444-katzrin.json",
+      "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+      "url": "https://www.govmap.gov.il/?c=264100.396,766903.810&z=10&lay=444"
+    },
+    "streetsbudget": {
+      "id": "doc-5843b47be4d87091ae2d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 340.pdf",
+      "sha": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "url": "https://katsrin.com/uploads/n/1721547233.3081.pdf"
+    }
+  },
+  "national_archives": {
+    "cardboard-layer": {
+      "version": 5,
+      "version_metadata_url": "https://www.over.org.il/api/versions/dc7ec673-585e-47d2-9188-2f769dcee575",
+      "detected_at_utc": "2026-11-09T19:01:42.527057+00:00",
+      "scraped_at_utc": "2026-11-09T19:01:34Z",
+      "bbox_crs84": [
+        34.28411865234374,
+        29.501525878906254,
+        35.83929443359374,
+        33.28289794921875
+      ],
+      "collection_crs": {
+        "type": "name",
+        "properties": {
+          "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+        }
+      },
+      "original_govmap_source": "https://www.govmap.gov.il/?lay=444",
+      "national_archive_download": "https://www.over.org.il/api/versions/dc7ec673-585e-47d2-9188-2f769dcee575/download/_geojson",
+      "archived_source_path": "/private/tmp/katzrin-public-space/national-444.geojson",
+      "http_status_direct_download": 200,
+      "direct_download_byte_match": true,
+      "national_features": 8276,
+      "national_download_sha256": "dbae7fd351c3d7e3ee0026957b4ea65723babc3b8f6f2d277621b9e2f732d2ce",
+      "decompressed_json_sha256": "e63e5e360262acfaf2fdee49d9072aa2377ca2b20333287f2503476aba519928",
+      "locality_filter": {
+        "field": "city_name",
+        "value": "קצרין",
+        "type": "exact Unicode equality"
+      },
+      "local_matches": 22,
+      "exact_feature_list_matches_local_evidence": true
+    },
+    "orange-layer": {
+      "version": 4,
+      "version_metadata_url": "https://www.over.org.il/api/versions/63161112-e5fc-496e-8125-dd08b8c6be7a",
+      "detected_at_utc": "2026-11-09T19:02:23.649280+00:00",
+      "scraped_at_utc": "2026-11-09T19:02:15Z",
+      "bbox_crs84": [
+        34.54897934530521,
+        31.055927838663376,
+        35.59037945671209,
+        33.22902777989317
+      ],
+      "collection_crs": {
+        "type": "name",
+        "properties": {
+          "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+        }
+      },
+      "original_govmap_source": "https://www.govmap.gov.il/?lay=200718",
+      "national_archive_download": "https://www.over.org.il/api/versions/63161112-e5fc-496e-8125-dd08b8c6be7a/download/_geojson",
+      "archived_source_path": "/private/tmp/katzrin-public-space/national-200718.geojson",
+      "http_status_direct_download": 200,
+      "direct_download_byte_match": true,
+      "national_features": 20605,
+      "national_download_sha256": "2a86ee0a95e72a85f283da3c3373d4e5739d85868e65af8e57af502ac860c15e",
+      "decompressed_json_sha256": "800bb9f449fb285ad82a3317f158aa3cdd2c903a1d04feab5266002cb4f2188d",
+      "locality_filter": {
+        "field": "city_name",
+        "value": "קצרין",
+        "type": "exact Unicode equality"
+      },
+      "local_matches": 0,
+      "exact_feature_list_matches_local_evidence": true
+    }
+  }
+}

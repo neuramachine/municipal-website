@@ -1,0 +1,20 @@
+{
+  "provider": "GovMap",
+  "layer": 200718,
+  "govmap": "https://www.govmap.gov.il/?lay=200718",
+  "archive": "https://www.over.org.il/api/versions/63161112-e5fc-496e-8125-dd08b8c6be7a/download/_geojson",
+  "as_of": "2026-11-09T19:02:23.649280+00:00",
+  "version": 4,
+  "national_sha256": "2a86ee0a95e72a85f283da3c3373d4e5739d85868e65af8e57af502ac860c15e",
+  "national_features": 20605,
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "filter": {
+    "city_name": "קצרין"
+  },
+  "features": []
+}

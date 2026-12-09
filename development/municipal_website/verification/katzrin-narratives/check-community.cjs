@@ -2,7 +2,8 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/community/edition.json');
+const editionName = process.argv.includes('--public-space') ? 'public-space' : 'community';
+const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/edition.json');
 const city = 'municipality-katzrin';
 const base = 'http://127.0.0.1:8769/progress-timeline/';
 const phone = process.argv.includes('--phone');
@@ -36,7 +37,7 @@ async function checkMap(page, frame, modal, mapId) {
     request.requestId, {timeout:20000}).then(h => h.jsonValue());
   assert.equal(status.status, 'rendered');
   await frame.getByRole('button', {name:'סיום תצוגת השאלה'}).click();
-  result.maps.push({id:mapId, label:labels[0], geometry:place.coords ? 'library point' : 'district polygon', status:status.status});
+  result.maps.push({id:mapId, label:labels[0], geometry:place.coords ? 'point' : 'district polygon', status:status.status});
 }
 
 async function check() {
@@ -87,10 +88,18 @@ async function check() {
       const selected = frame.locator('#narrative-timeline-detail[data-episode-id="'+s.record+'"]');
       await selected.waitFor();
       const timeline = frame.getByRole('button',{name:'ציר התקדמות',exact:true});
-      assert.equal(await timeline.getAttribute('aria-pressed'),'true');
-      const stages = frame.locator('.pt-rail .pt-stage');
-      await stages.nth(edition.decision_histories[s.issue].length-1).waitFor();
-      assert.deepEqual(await stages.evaluateAll(ns=>ns.map(n=>n.dataset.stage)),edition.decision_histories[s.issue]);
+      const history = edition.decision_histories[s.issue];
+      await timeline.waitFor();
+      if (history.length === 1) {
+        assert.ok(await timeline.isDisabled());
+        assert.equal(await timeline.getAttribute('aria-pressed'),'false');
+        await frame.locator('.nTimelineEvent').first().waitFor();
+      } else {
+        const stages = frame.locator('.pt-rail .pt-stage');
+        await stages.nth(history.length-1).waitFor();
+        assert.equal(await timeline.getAttribute('aria-pressed'),'true');
+        assert.deepEqual(await stages.evaluateAll(ns=>ns.map(n=>n.dataset.stage)),history);
+      }
       const crop = selected.locator('button:enabled svg.nEvidenceCrop[data-loaded="true"]').first();
       await crop.click();
       const image = frame.locator('#source-snapshot-dialog[open] img:visible');
@@ -101,19 +110,28 @@ async function check() {
     }
     for (const i of edition.issues) {
       const storyId = 'research:progress:' + i.id;
-      await page.goto(route({view:'stories',history:storyId,scope:'history:'+storyId}),{waitUntil:'domcontentloaded'});
-      const heading = frame.getByRole('heading',{name:i.title,exact:true});
-      await heading.first().waitFor();
-      const stages = frame.locator('.pt-rail .pt-stage');
-      await stages.nth(edition.decision_histories[i.id].length - 1).waitFor();
-      assert.deepEqual(await stages.evaluateAll(ns=>ns.map(n=>n.dataset.stage)), edition.decision_histories[i.id]);
+      const storyUrl = route({view:'stories',history:storyId,scope:'history:'+storyId});
+      const history = edition.decision_histories[i.id];
+      await page.goto(history.length === 1 ? storyUrl+'#summary='+encodeURIComponent(i.id) : storyUrl,{waitUntil:'domcontentloaded'});
+      if (history.length === 1) {
+        await modal.getByRole('heading',{name:i.title,exact:true}).waitFor();
+        assert.ok((await modal.innerText()).includes(i.gap));
+        await page.keyboard.press('Escape');
+        assert.ok(await frame.getByRole('button',{name:'ציר התקדמות',exact:true}).isDisabled());
+      } else {
+        await frame.getByRole('heading',{name:i.title,exact:true}).first().waitFor();
+        const stages = frame.locator('.pt-rail .pt-stage');
+        await stages.nth(history.length-1).waitFor();
+        assert.deepEqual(await stages.evaluateAll(ns=>ns.map(n=>n.dataset.stage)), history);
+      }
       result.stories.push({id:storyId,title:i.title});
       const q = edition.questions.find(q=>q.id===i.lead_question);
       const graph = new URL('http://127.0.0.1:8794/');
       graph.search = new URLSearchParams({research:'1',municipality:city,view:'connections',issue:i.id,entity:q.graph_entity});
       await page.goto(graph.href);
       const source = Object.keys(q.parts[0].cites)[0];
-      await page.locator('#neighbors').getByRole('link',{name:edition.sources[source].title,exact:true}).click();
+      // The same archive can be cited under several map labels. Follow its source identity.
+      await page.locator('#neighbors a[href*="entity=doc%3A'+edition.sources[source].sha+'"]').first().click();
       const card = page.locator('main .card.tint');
       await card.getByRole('link',{name:'אצל המפרסם'}).waitFor();
       const copies = await card.locator('a[href*="/source?"]').evaluateAll(ns=>ns.map(n=>n.href));

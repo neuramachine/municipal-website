@@ -1,0 +1,20 @@
+{
+  "method": "Supplementary initial reading saved before independent review of a newly located cross-story source.",
+  "items": {
+    "D5": {
+      "item_id": "D5",
+      "label": "context",
+      "date": null,
+      "initial_english": "On June 6 2024 the treasurer presented the broader older-streets appropriation. The head said the plan formerly concentrated on Daliyot and was being redistributed among principal streets. The four project budget changes were approved together. No separate amount for cycling and no cancellation of tender 39/2023 is identified in this vote.",
+      "originals": {
+        "streetsbudget": [
+          4,
+          5,
+          6
+        ]
+      },
+      "independent_label": null,
+      "final_label": null
+    }
+  }
+}

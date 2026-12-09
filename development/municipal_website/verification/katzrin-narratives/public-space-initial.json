@@ -1,0 +1,177 @@
+{
+  "method": "Initial Codex English passage interpretations saved before blind review. Source excerpts and independent labels are separately retained.",
+  "items": {
+    "D1": {
+      "item_id": "D1",
+      "label": "approved",
+      "date": "2021-07-29",
+      "initial_english": "The treasurer identified Daliyot project account 506 and said a replacement authorization included cycling. The council approved cancelling account 506, NIS 462,000, by majority (7 for, 2 against). This disposition applies to the account.",
+      "originals": {
+        "minutes21": [
+          10,
+          21
+        ]
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "D2": {
+      "item_id": "D2",
+      "label": "recommended",
+      "date": "2024-06-20",
+      "initial_english": "Tender 39/2023 on Daliyot street reconstruction. Following the engineer review including an arithmetic correction, the committee recommended accepting the engineer’s opinion, citing the cheapest offer. The separate council head field bears June 25. No physical completion, final account or separately classified mayoral decision is claimed.",
+      "originals": {
+        "bikeaward": [
+          1,
+          2
+        ]
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "D3": {
+      "item_id": "D3",
+      "label": "context",
+      "date": null,
+      "initial_english": "2023 detailed audit, p.29, line 506: no activity in 2023, end-2023 budget 462 thousand, dash for cumulative revenue, cumulative expense 21 thousand and deficit 21 thousand. Treasurer explanation calls it active, expected to commence activity in 2024. Later document gives no reconciliation to the cancellation or completion certificate.",
+      "originals": {
+        "audit23": [
+          29
+        ]
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "D4": {
+      "item_id": "D4",
+      "label": "context",
+      "date": null,
+      "initial_english": "Daliyot infrastructure and cycle path tender 39/2023 published 14 February 2024, closing date 14 March. GovMap midpoint STREET_MID_POINT 35856 identifies the street, not a built route, alignment, safe ride or opening.",
+      "originals": {
+        "bikebid": [],
+        "bike-map": []
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "S1": {
+      "item_id": "S1",
+      "label": "accepted",
+      "date": "2022-06-12",
+      "initial_english": "Two bidders on the 2022 cleaning procedure. The committee recommended the lowest offer and the head circled acceptance. The sheet alone does not give comparable quantities for subsequent totals or actual expenditure.",
+      "originals": {
+        "clean22": [
+          1,
+          2
+        ]
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "S2": {
+      "item_id": "S2",
+      "label": "accepted",
+      "date": "2025-07-23",
+      "initial_english": "The committee considered street cleaning, sweeping and crane work on 21 July; the head accepted its recommendation on 23 July. The bid opening was 17 July. The record is a service procurement decision, not a performance report.",
+      "originals": {
+        "clean25": [
+          1,
+          2
+        ]
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "S3": {
+      "item_id": "S3",
+      "label": "context",
+      "date": null,
+      "initial_english": "Published service terms provide morning cleaning, pressure/steam work and a separate weekly market-square cleanup after the last stall on the designated day. Cleaning work at Eitan is specified including on active market/centre days as specified. Appendix E distinguishes handling of calls received by 15:30 within four hours from reporting to the hotline within 24 hours, then urgent standby at the manager’s discretion. The council lists 106 and 04-6962536 and an online form. The Eitan point is a centre landmark, not geographic service coverage.",
+      "originals": {
+        "scope25": [
+          11,
+          12,
+          29
+        ],
+        "clean-map": [],
+        "publicworks": [],
+        "hotline": []
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "P1": {
+      "item_id": "P1",
+      "label": "accepted",
+      "date": "2020-06-30",
+      "initial_english": "Tender 13/20 for cardboard/paper collection had one bidder within estimate. Committee recommended accepting Amnir Recycling Industries offer; the council head accepted the recommendation dated 30 June 2020. No claim it is still the contractor.",
+      "originals": {
+        "paper20": [
+          1,
+          2
+        ]
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "P2": {
+      "item_id": "P2",
+      "label": "context",
+      "date": null,
+      "initial_english": "Tender 41/2024 published 28 November 2024. Answer 1 separated regular cardboard/paper from office paper. The city instructs businesses to flatten cardboard in the designated cage. These tender sources alone do not identify the winner or ongoing charges.",
+      "originals": {
+        "paper24": [],
+        "paperanswers": [
+          1
+        ],
+        "business": []
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "P3": {
+      "item_id": "P3",
+      "label": "context",
+      "date": null,
+      "initial_english": "The 9 November 2026 version of official layer 444 has 22 features with city_name Katzrin, including separate container barcodes even at one address. Examples 23857 Eitan by schnitzel shop, 23846 HaBeer opposite bakery and 23863 Susita 41 by grocery. Source shows recorded locations, not fullness, exact access or emptying performance. Tamir links to the GovMap cage layer.",
+      "originals": {
+        "cardboard-layer": [],
+        "cardboard-locator": [],
+        "eitan-cage": [],
+        "bakery-cage": [],
+        "susita-cage": []
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "O1": {
+      "item_id": "O1",
+      "label": "accepted",
+      "date": "2024-12-12",
+      "initial_english": "One offer. Committee recommended accepting after check of documents for Tamir approval, and the council head accepted the recommendation. The municipal site lists 1 December as the intended start whereas this decision is 12 December. Actual start and subsequent approval are undocumented here.",
+      "originals": {
+        "orange24": [
+          1,
+          2
+        ],
+        "orangebid": []
+      },
+      "independent_label": null,
+      "final_label": null
+    },
+    "O2": {
+      "item_id": "O2",
+      "label": "context",
+      "date": null,
+      "initial_english": "Tamir lists Katzrin with orange bins; empty plastic and metal packaging and drink cartons may go in orange, no washing required. Overflow or location goes to municipal hotline; municipal form asks street and number. The 9 November 2026 public-space orange national map contains no city-name Katzrin rows; no inference that there are no bins.",
+      "originals": {
+        "tamir": [],
+        "orange-authorities": [],
+        "orange-layer": [],
+        "hotline": []
+      },
+      "independent_label": null,
+      "final_label": null
+    }
+  }
+}

@@ -17,7 +17,8 @@ def attach_progress(original, target):
     from development.municipal_intelligence_refresh.katzrin_narratives import prepare
     editions = {'katzrin-narratives/release.json': prepare.HERE / 'release.json',
                 'katzrin-narratives/services/edition.json': prepare.HERE / 'services/edition.json',
-                'katzrin-narratives/community/edition.json': prepare.HERE / 'community/edition.json'}
+                'katzrin-narratives/community/edition.json': prepare.HERE / 'community/edition.json',
+                'katzrin-narratives/public-space/edition.json': prepare.HERE / 'public-space/edition.json'}
     with closing(sqlite3.connect(original.as_uri() + '?mode=ro', uri=True)) as reader:
         slots = ','.join('?' for _ in editions)
         receipts = dict(reader.execute(f'SELECT name,sha256 FROM research_results WHERE name IN ({slots})', tuple(editions)))

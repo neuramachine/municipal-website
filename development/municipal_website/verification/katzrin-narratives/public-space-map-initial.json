@@ -1,0 +1,18 @@
+{
+  "method": "Initial reading of additional published map rows after a duplicate was found. The initial map choices from P3 remain recorded separately.",
+  "items": {
+    "P4": {
+      "item_id": "P4",
+      "label": "context",
+      "date": "2026-11-09",
+      "initial_english": "Object 23845 is the Eitan waste-room cage, bar code 31719. Object 23856 is Sapir compound cage 1, Zavit(e)an 107, bar code 6697. Object 23864 at the same named compound is cage 2, different bar code and different map point. The two selected geometries are unique among local rows. These locations are records of the map, with no live availability.",
+      "originals": {
+        "cardboard-layer": [],
+        "eitan-room": [],
+        "sapir-cage": []
+      },
+      "independent_label": null,
+      "final_label": null
+    }
+  }
+}

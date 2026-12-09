@@ -1,0 +1,527 @@
+{
+  "provider": "GovMap",
+  "layer": 444,
+  "govmap": "https://www.govmap.gov.il/?lay=444",
+  "archive": "https://www.over.org.il/api/versions/dc7ec673-585e-47d2-9188-2f769dcee575/download/_geojson",
+  "as_of": "2026-11-09T19:01:42.527057+00:00",
+  "version": 5,
+  "national_sha256": "dbae7fd351c3d7e3ee0026957b4ea65723babc3b8f6f2d277621b9e2f732d2ce",
+  "national_features": 8276,
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "filter": {
+    "city_name": "קצרין"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.70788574218749,
+            32.98712158203125
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23844,
+        "city_name": "קצרין",
+        "barcode": "6732",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "מבשלת הגולן, קצרין, ישראל",
+        "y_coord": 35.70795,
+        "x_coord": 32.98715,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.68890380859375,
+            32.99468994140626
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23845,
+        "city_name": "קצרין",
+        "barcode": "31719",
+        "kartoniot_type": "רשת",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "מרכז איתן חדר אשפה, קצרין, ישראל",
+        "y_coord": 35.68888,
+        "x_coord": 32.99468,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.70867919921875,
+            32.99151611328125
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23846,
+        "city_name": "קצרין",
+        "barcode": "6735",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "רח הבאר מול מאפיה, קצרין, ישראל",
+        "y_coord": 35.70873,
+        "x_coord": 32.99154,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.68652343749999,
+            32.9970703125
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23847,
+        "city_name": "קצרין",
+        "barcode": "6741",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "שוק חדש , קצרין, ישראל",
+        "y_coord": 35.68653,
+        "x_coord": 32.99698,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.71173095703125,
+            32.99169921874999
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23848,
+        "city_name": "קצרין",
+        "barcode": "6740",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "היובל מול ביג חומרי בינין, קצרין, ישראל",
+        "y_coord": 35.71162,
+        "x_coord": 32.99155,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.70831298828126,
+            32.98992919921874
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23849,
+        "city_name": "קצרין",
+        "barcode": "6739",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "רח סמדר ליד אנימל, קצרין, ישראל",
+        "y_coord": 35.70819,
+        "x_coord": 32.98978,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.70831298828126,
+            32.99188232421875
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23850,
+        "city_name": "קצרין",
+        "barcode": "6737",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "רחוב הנהר, קצרין, ישראל",
+        "y_coord": 35.70821,
+        "x_coord": 32.99195,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.7100830078125,
+            32.991088867187486
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23851,
+        "city_name": "קצרין",
+        "barcode": "6734",
+        "kartoniot_type": "רשת",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "1 היובל, קצרין",
+        "y_coord": 35.71003,
+        "x_coord": 32.9911,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.7091064453125,
+            32.99029541015625
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23852,
+        "city_name": "קצרין",
+        "barcode": "6733",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "רחוב הכרם, קצרין, ישראל",
+        "y_coord": 35.70906,
+        "x_coord": 32.99017,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.68988037109374,
+            32.99572753906249
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23853,
+        "city_name": "קצרין",
+        "barcode": "6727",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "סוסיתא כלוב 2, קצרין, ישראל",
+        "y_coord": 35.68973,
+        "x_coord": 32.99574,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.69390869140624,
+            32.99169921874999
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23854,
+        "city_name": "קצרין",
+        "barcode": "6726",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "תחנת משטרה, קצרין, ישראל",
+        "y_coord": 35.69377,
+        "x_coord": 32.99169,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.69049072265624,
+            32.99432373046875
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23855,
+        "city_name": "קצרין",
+        "barcode": "6725",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "קניון לב קצרין, קצרין, ישראל",
+        "y_coord": 35.69038,
+        "x_coord": 32.9942,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.67987060546875,
+            32.99291992187501
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23856,
+        "city_name": "קצרין",
+        "barcode": "6697",
+        "kartoniot_type": "רשת",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "זוויתן 107 מתחם ספיר כלוב 1, קצרין, ישראל",
+        "y_coord": 35.67994,
+        "x_coord": 32.99295,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.68212890624999,
+            32.99627685546876
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23857,
+        "city_name": "קצרין",
+        "barcode": "6724",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+        "y_coord": 35.68199,
+        "x_coord": 32.99613,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.70770263671874,
+            32.99127197265626
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23858,
+        "city_name": "קצרין",
+        "barcode": "31413",
+        "kartoniot_type": "רשת",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "רחוב בציר פינת גת, קצרין, ישראל",
+        "y_coord": 35.70768,
+        "x_coord": 32.9913,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.7081298828125,
+            32.99188232421875
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23859,
+        "city_name": "קצרין",
+        "barcode": "21214",
+        "kartoniot_type": "רשת",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "מרכז מיחזור חניית, חוצות גולן, ישראל",
+        "y_coord": 35.70812,
+        "x_coord": 32.99187,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.71307373046874,
+            32.98809814453125
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23860,
+        "city_name": "קצרין",
+        "barcode": "31231",
+        "kartoniot_type": "רשת",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "דרך המים, קצרין, ישראל",
+        "y_coord": 35.71309,
+        "x_coord": 32.98804,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.70867919921875,
+            32.99267578125
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23861,
+        "city_name": "קצרין",
+        "barcode": "32651",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "רחוב הגת, קצרין, קצרין, ישראל",
+        "y_coord": 35.70856,
+        "x_coord": 32.99276,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.69049072265624,
+            32.99511718750001
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23862,
+        "city_name": "קצרין",
+        "barcode": "32652",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "מרכז איתן ליד שירותים, קצרין, ישראל",
+        "y_coord": 35.69034,
+        "x_coord": 32.995,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.68212890624999,
+            32.99627685546876
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23863,
+        "city_name": "קצרין",
+        "barcode": "32653",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "סוסיתא 41 ליד מכולת, קצרין, ישראל",
+        "y_coord": 35.68211,
+        "x_coord": 32.99613,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.67987060546875,
+            32.99310302734375
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23864,
+        "city_name": "קצרין",
+        "barcode": "6699",
+        "kartoniot_type": "רשת",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "זוויתן 107 מתחם ספיר כלוב 2, קצרין, ישראל",
+        "y_coord": 35.6799,
+        "x_coord": 32.99298,
+        "kar_source": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPoint",
+        "coordinates": [
+          [
+            35.69970703125,
+            32.98809814453125
+          ]
+        ]
+      },
+      "properties": {
+        "objectId": 23865,
+        "city_name": "קצרין",
+        "barcode": "31718",
+        "kartoniot_type": "אסכורית",
+        "update_date": "2026-11-01T00:00:00.000Z",
+        "adress": "חאן זוויתן יציאה דרומית, קצרין, ישראל",
+        "y_coord": 35.69967,
+        "x_coord": 32.9881,
+        "kar_source": null
+      }
+    }
+  ]
+}

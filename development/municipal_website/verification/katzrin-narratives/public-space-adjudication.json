@@ -1,0 +1,120 @@
+{
+  "method": {
+    "review": "Independent Codex adjudication of four specified disagreements. I was given stable item IDs, competing interpretations, the two source packets and the same procedural classes. I did not inspect initial or validation records or any implementation.",
+    "pdf_check": "Verified each cited PDF against the SHA-256 in its packet. Read the full cited pages visually. Re-rendered the handwritten decision, discussion and marked council-head fields from the source PDF for closer reading.",
+    "map_check": "Read the entire compressed national GeoJSON for layer 444, checked its digest against the cited source, filtered on the exact locality field, compared all resulting feature objects to the supplied local extract, and counted distinct geometries, addresses and barcodes. Also checked the linked layer name on Tamir's locator.",
+    "status": "Completed for D2, D5, O1 and P3. These are source-based Codex judgments."
+  },
+  "items": {
+    "D2": {
+      "finding": "Two distinct actions are legible. The tenders committee recommended accepting the engineer's opinion. Council head Yehuda Doah accepted the committee recommendation five days later.",
+      "actions": [
+        {
+          "actor": "Katzrin tenders committee",
+          "date": "2024-06-20",
+          "class": "recommended",
+          "action": "Recommended acceptance of the engineer's opinion on the lower bid in the Daliyot infrastructure tender. The discussion says the bid remained the lowest after an arithmetic correction.",
+          "source": "doc-2f6461e258202fe2a2a4, PDF page 2, discussion date and handwritten committee decision",
+          "hebrew_excerpt": "ממליצים לקבל את החוות דעת של המהנדס."
+        },
+        {
+          "actor": "Katzrin council head Yehuda Doah (יהודה דואה)",
+          "date": "2024-06-25",
+          "class": "accepted",
+          "action": "Accepted the tenders committee recommendation.",
+          "source": "doc-2f6461e258202fe2a2a4, PDF page 2, bottom council-head disposition, signature/stamp and date 25.06.24",
+          "hebrew_excerpt": "מקבל המלצת הועדה"
+        }
+      ],
+      "mark_reading": "The blue oval encloses the complete rightmost positive option. Its left tip touches the word לא from the next option, and the diagonal signature runs across the area. The rest of the negative option lies outside the oval. The mark selects the positive option.",
+      "uncertainty": "The two dispositions are identifiable. Page 1 gives 4 April 2024 as the bid-opening date. These pages do not evidence execution of a contract or the start or completion of street or cycling works."
+    },
+    "D5": {
+      "finding": "The council formally approved four special project budgets together. The account about Daliyot was part of the discussion of the second budget, for the wider rehabilitation of older infrastructure.",
+      "actor": "Katzrin council plenum, on council head Yehuda Doah's motion",
+      "date": "2024-06-06",
+      "class": "approved",
+      "action": "Approved unanimously all four special project budgets as presented by the treasurer.",
+      "sources": [
+        {
+          "source": "doc-5843b47be4d87091ae2d, PDF page 4, treasurer Maor Ohana, second budget",
+          "hebrew_excerpts": ["שיקום תשתיות ותיקות", "עד עכשיו 21 מיליון שקל משרד השיכון. תוספת הרשאה תקציבית 6.250 מיליון."],
+          "reading": "The treasurer described a continuing government-decision program, with NIS 21 million from the Housing Ministry up to then and an additional NIS 6.250 million of budget authorization. Both numbers refer to the broader infrastructure program. The preceding NIS 12 million and NIS 1.8 million discussion concerns the preceding budget."
+        },
+        {
+          "source": "doc-5843b47be4d87091ae2d, PDF page 5, council head answering Nissim Azran",
+          "hebrew_excerpts": ["רחוב דליות", "אנחנו נעשה את זה מפוזר לרחובות מרכזיים"],
+          "reading": "The council head named Daliyot as the street that could absorb nearly all the money and said the work plan would spread work across central streets. He described a plan under development."
+        },
+        {
+          "source": "doc-5843b47be4d87091ae2d, PDF page 6, motion and boxed resolution",
+          "hebrew_excerpts": ["אני מציע לאשר את כל ארבעת התב״רים", "מליאת המועצה מאשרת פה אחד את התב״רים כפי שהוצגו ע״י הגזבר."],
+          "reading": "The motion counts four budgets and the boxed resolution records unanimous approval as presented."
+        }
+      ],
+      "uncertainty": "Daliyot Street is a named subject in both the wider budget discussion and the separate infrastructure tender. Pages 4–6 give no sum for Daliyot alone or for a cycle path, do not identify tender 39/2023 as a recipient of the money, and establish neither a separate cycling approval nor actual expenditure or completion."
+    },
+    "O1": {
+      "finding": "The committee recorded that Sergey checked and approved the documents. Its words describe completed checking. The committee linked acceptance of the single offer to that review, and the council head accepted its recommendation the same day.",
+      "date": "2024-12-12",
+      "actions": [
+        {
+          "actor": "Katzrin tenders committee",
+          "action": "Recommended acceptance of the single offer for services handling packaging waste from orange containers. The grammar of שנבדקו and ואושרו and the words על ידו identify completed checking and approval by Sergey.",
+          "source": "doc-0d5873ab16788f71acc8, PDF page 2, עיקרי הדיון, החלטת הועדה and נימוקים להחלטה",
+          "hebrew_excerpt": "לקבל את ההצעה לאחר בדיקת מסמכים שנבדקו ע״י סרגיי ואושרו על ידו."
+        },
+        {
+          "actor": "Katzrin council head Yehuda Doah",
+          "class": "accepted",
+          "action": "Accepted the committee recommendation.",
+          "source": "doc-0d5873ab16788f71acc8, PDF page 2, marked council-head option and date 12.12.24",
+          "hebrew_excerpt": "מקבל המלצת הועדה"
+        }
+      ],
+      "other_source_support": [
+        "Page 1 of the same PDF dates bid opening to 27 November 2024. Its table has one estimate and one bidder. Page 2 calls it הצעת יחיד.",
+        "Tender 40/2024 municipal notice, doc-0462faa01716c2cc5f66, extension details: the contact line names סרגיי קרפמן - איכות הסביבה קצרין and the schedule lists תחילת עבודה: 01.12.24. The handwriting on page 2 gives only the first name סרגיי."
+      ],
+      "uncertainty": "The scheduled work start was 1 December 2024, before the recorded 12 December recommendation and acceptance. Neither the solicitation nor these minutes confirms when collection began, whether a contract was signed or whether service took place."
+    },
+    "P3": {
+      "finding": "The Eitan and Susita addresses are two separately labelled records at one exported feature position. They can be listed by address and barcode, or shown together at one explicitly shared map marker.",
+      "source": "National GovMap layer 444, November 2026 archive version 5, SHA-256 dbae7fd351c3d7e3ee0026957b4ea65723babc3b8f6f2d277621b9e2f732d2ce. CRS84 geometry uses longitude, latitude. Tamir's cardboard-cage locator links to the named GovMap layer KARTONIOT.",
+      "archive_scraped_at": "2026-11-09T19:01:34Z",
+      "row_update_date": "2026-11-01",
+      "national_feature_count": 8276,
+      "locality_filter": {"city_name": "קצרין"},
+      "local_feature_count": 22,
+      "distinct_local_exported_points": 21,
+      "distinct_local_address_strings": 22,
+      "distinct_local_barcodes": 22,
+      "shared_feature_ids": [23857, 23863],
+      "shared_exported_point_lon_lat": [35.68212890624999, 32.99627685546876],
+      "features": [
+        {
+          "objectId": 23857,
+          "barcode": "6724",
+          "source_address": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+          "meaning": "Eitan Center by the schnitzel shop",
+          "raw_attribute_lon_lat": [35.68199, 32.99613]
+        },
+        {
+          "objectId": 23863,
+          "barcode": "32653",
+          "source_address": "סוסיתא 41 ליד מכולת, קצרין, ישראל",
+          "meaning": "41 Susita by the grocery",
+          "raw_attribute_lon_lat": [35.68211, 32.99613]
+        },
+        {
+          "objectId": 23846,
+          "barcode": "6735",
+          "source_address": "רח הבאר מול מאפיה, קצרין, ישראל",
+          "meaning": "HaBe'er Street opposite a bakery",
+          "exported_point_lon_lat": [35.70867919921875, 32.99151611328125]
+        }
+      ],
+      "uncertainty": "Only IDs 23857 and 23863 share this geometry in the complete national layer. Both have their own source address and barcode. The slightly different raw longitude attributes do not provide two distinct exported geometries or field verification. The archive alone cannot establish either physical entrance, the number of cages at that point or their current presence."
+    }
+  }
+}

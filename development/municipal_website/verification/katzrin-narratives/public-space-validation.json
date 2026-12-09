@@ -1,0 +1,518 @@
+{
+  "method": "Initial judgments were saved before review. A separate blinded Codex reviewer used original documents, rendered protocol pages, official websites and national map archives. The reviewer received no initial labels or drafted narrative. A separate adjudicator resolved four disagreements using original evidence. Two additional map points were checked under a new blinded item after two earlier labels were found to share one coordinate. D2H is the initially uncertain second act in D2. D5 reuses an existing published decision. These are Codex judgments.",
+  "reviews": {
+    "public-space-initial.json": "ea0505df3e0b00e13318a11ce1ca5c6f876a3ec42272727a2ff44f8310b35c4a",
+    "public-space-additional-initial.json": "80ff8a4bde9e09af8522ac941149e48b1927322c941a33aa62d728bfc6c89c5b",
+    "public-space-map-initial.json": "9feaea552720ab1a558009b8aa2b4d1baadc1d4f1af47c25b65f305250ac60df",
+    "public-space-independent.json": "aed3e67293ff96bfda6fa7be710e5f94e953941e47577601a013b79342636d87",
+    "public-space-map-independent.json": "96ecad36a6b7ceb2eb2ee3055fb47de30210af6d24129d41fec2b51d45e0ecbb",
+    "public-space-adjudication.json": "d2ac9cacd5a2fcc13780420a19765f8886f6c2ae53301bdd33c171507037d872"
+  },
+  "publication": {
+    "edition.json": "462434f8b47aa247ecaba1925776e26e17b65991b8fb7d936ba68aa8e30099b5",
+    "source-registry.json": "7e59ea9f697f971e1c4aa33d89cbcbd64fdbd04fe52dfac9a0524418cde4ed10"
+  },
+  "items": {
+    "D1": {
+      "initial": "approved",
+      "independent": "approved",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2021-07-29",
+      "excerpt": "מליאת המועצה מאשרת את ביטול תב\"ר 506 ע\"ס 462 אלף ש\"ח.",
+      "reason": "The plenary approved cancelling special project budget 506, NIS 462,000. The treasurer, Maor Ohana, identified this as the Daliyot cycle path budget. He explained that the Transport Ministry had cancelled the old authorization and issued a larger, combined authorization under another project budget that already included the cycle path. The recorded motion passed by majority.",
+      "source_hashes": {
+        "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5": [
+          10,
+          21
+        ]
+      },
+      "source_references": {
+        "minutes21": [
+          10,
+          21
+        ]
+      },
+      "uncertainty": "The speaker's 586 conflicts with his preceding identification and the formal motion naming 506. The minutes do not name the replacement account in this passage or show the transfer, payment or permanent abandonment of the physical path.",
+      "adjudication": null,
+      "validated_english": "The plenary approved cancelling special project budget 506, NIS 462,000. The treasurer, Maor Ohana, identified this as the Daliyot cycle path budget. He explained that the Transport Ministry had cancelled the old authorization and issued a larger, combined authorization under another project budget that already included the cycle path. The recorded motion passed by majority."
+    },
+    "D2": {
+      "initial": "recommended",
+      "independent": "recommended",
+      "result": "corrected",
+      "final": "recommended",
+      "date": "2024-06-20",
+      "excerpt": "ממליצים לקבל את החוות דעת של המהנדס",
+      "reason": "Two distinct actions are legible. The tenders committee recommended accepting the engineer's opinion. Council head Yehuda Doah accepted the committee recommendation five days later.",
+      "source_hashes": {
+        "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "bikeaward": [
+          1,
+          2
+        ]
+      },
+      "uncertainty": "The committee's formal action was a recommendation. The head's field is a subsequent act. The handwritten company reference is a short name. Neither signature nor lowest price establishes contract execution, start, route alignment or completion.",
+      "adjudication": {
+        "finding": "Two distinct actions are legible. The tenders committee recommended accepting the engineer's opinion. Council head Yehuda Doah accepted the committee recommendation five days later.",
+        "actions": [
+          {
+            "actor": "Katzrin tenders committee",
+            "date": "2024-06-20",
+            "class": "recommended",
+            "action": "Recommended acceptance of the engineer's opinion on the lower bid in the Daliyot infrastructure tender. The discussion says the bid remained the lowest after an arithmetic correction.",
+            "source": "doc-2f6461e258202fe2a2a4, PDF page 2, discussion date and handwritten committee decision",
+            "hebrew_excerpt": "ממליצים לקבל את החוות דעת של המהנדס."
+          },
+          {
+            "actor": "Katzrin council head Yehuda Doah (יהודה דואה)",
+            "date": "2024-06-25",
+            "class": "accepted",
+            "action": "Accepted the tenders committee recommendation.",
+            "source": "doc-2f6461e258202fe2a2a4, PDF page 2, bottom council-head disposition, signature/stamp and date 25.06.24",
+            "hebrew_excerpt": "מקבל המלצת הועדה"
+          }
+        ],
+        "mark_reading": "The blue oval encloses the complete rightmost positive option. Its left tip touches the word לא from the next option, and the diagonal signature runs across the area. The rest of the negative option lies outside the oval. The mark selects the positive option.",
+        "uncertainty": "The two dispositions are identifiable. Page 1 gives 4 April 2024 as the bid-opening date. These pages do not evidence execution of a contract or the start or completion of street or cycling works."
+      },
+      "validated_english": "The committee recommended adopting the engineer’s opinion on tender 39/2023. After the engineer checked the bids, the bid identified as Achim Oved was still the lowest even after an arithmetic correction. The committee gave the lower price as its reason."
+    },
+    "D3": {
+      "initial": "context",
+      "independent": "context",
+      "result": "confirmed",
+      "final": "context",
+      "date": "2023-12-31",
+      "excerpt": "רשימת התב\"רים שאין בהם תנועה בשנת 2023 והם בגרעון ליום 31/12/2023",
+      "reason": "In the list of project budgets with no movement in 2023 and a deficit at 31 December, the Daliyot cycle path appears as account 506. In thousands of shekels the row shows a budget of 462, a dash under cumulative receipts, cumulative expenses of 21 and a deficit of 21. The treasurer's explanation says the account is active and will begin activity in 2024.",
+      "source_hashes": {
+        "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911": [
+          29
+        ]
+      },
+      "source_references": {
+        "audit23": [
+          29
+        ]
+      },
+      "uncertainty": "The cumulative expenses are not a 2023 expenditure total. The 2024 note is prospective. The audit reuses the same number, amount and project name as the 2021 cancellation, but neither document explains a reinstatement, accounting reconciliation or an eventual construction outcome.",
+      "adjudication": null,
+      "validated_english": "In the list of project budgets with no movement in 2023 and a deficit at 31 December, the Daliyot cycle path appears as account 506. In thousands of shekels the row shows a budget of 462, a dash under cumulative receipts, cumulative expenses of 21 and a deficit of 21. The treasurer's explanation says the account is active and will begin activity in 2024."
+    },
+    "D4": {
+      "initial": "context",
+      "independent": "context",
+      "result": "confirmed",
+      "final": "context",
+      "date": "2024-02-14",
+      "excerpt": "שיקום תשתיות והקמת שביל אופניים ברחוב דליות קצרין",
+      "reason": "Katzrin public tender 39/2023 sought rehabilitation of infrastructure and construction of a cycle path on Daliyot Street. The tender notice was published on 14 February 2024 at 11:32 and gave 14 March 2024 at 15:00 as its closing time. GovMap identifies the street in Katzrin.",
+      "source_hashes": {
+        "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8": [],
+        "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1": []
+      },
+      "source_references": {
+        "bikebid": [],
+        "bike-map": []
+      },
+      "uncertainty": "The year in the tender number differs from the publication year. The point locates the named street. Neither the notice nor the point documents the cycle path’s endpoints, length, approved alignment, works performed or opening.",
+      "adjudication": null,
+      "validated_english": "Katzrin public tender 39/2023 sought rehabilitation of infrastructure and construction of a cycle path on Daliyot Street. The tender notice was published on 14 February 2024 at 11:32 and gave 14 March 2024 at 15:00 as its closing time. GovMap identifies the street in Katzrin."
+    },
+    "D5": {
+      "initial": "context",
+      "independent": "approved",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2024-06-06",
+      "excerpt": "מליאת המועצה מאשרת פה אחד את התב\"רים כפי שהוצגו ע\"י הגזבר.",
+      "reason": "The council formally approved four special project budgets together. The account about Daliyot was part of the discussion of the second budget, for the wider rehabilitation of older infrastructure.",
+      "source_hashes": {
+        "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b": [
+          4,
+          5,
+          6
+        ]
+      },
+      "source_references": {
+        "streetsbudget": [
+          4,
+          5,
+          6
+        ]
+      },
+      "uncertainty": "The scoped minutes supply no voted street-by-street allocation. NIS 6.25 million is the additional authorization for the wider program. The discussion establishes neither a transfer of special account 506 nor a vote to cancel, resize or complete the tender 39/2023 cycle-path contract. The treasurer’s general statement about a project in progress supplies no verified Daliyot site milestone.",
+      "adjudication": {
+        "finding": "The council formally approved four special project budgets together. The account about Daliyot was part of the discussion of the second budget, for the wider rehabilitation of older infrastructure.",
+        "actor": "Katzrin council plenum, on council head Yehuda Doah's motion",
+        "date": "2024-06-06",
+        "class": "approved",
+        "action": "Approved unanimously all four special project budgets as presented by the treasurer.",
+        "sources": [
+          {
+            "source": "doc-5843b47be4d87091ae2d, PDF page 4, treasurer Maor Ohana, second budget",
+            "hebrew_excerpts": [
+              "שיקום תשתיות ותיקות",
+              "עד עכשיו 21 מיליון שקל משרד השיכון. תוספת הרשאה תקציבית 6.250 מיליון."
+            ],
+            "reading": "The treasurer described a continuing government-decision program, with NIS 21 million from the Housing Ministry up to then and an additional NIS 6.250 million of budget authorization. Both numbers refer to the broader infrastructure program. The preceding NIS 12 million and NIS 1.8 million discussion concerns the preceding budget."
+          },
+          {
+            "source": "doc-5843b47be4d87091ae2d, PDF page 5, council head answering Nissim Azran",
+            "hebrew_excerpts": [
+              "רחוב דליות",
+              "אנחנו נעשה את זה מפוזר לרחובות מרכזיים"
+            ],
+            "reading": "The council head named Daliyot as the street that could absorb nearly all the money and said the work plan would spread work across central streets. He described a plan under development."
+          },
+          {
+            "source": "doc-5843b47be4d87091ae2d, PDF page 6, motion and boxed resolution",
+            "hebrew_excerpts": [
+              "אני מציע לאשר את כל ארבעת התב״רים",
+              "מליאת המועצה מאשרת פה אחד את התב״רים כפי שהוצגו ע״י הגזבר."
+            ],
+            "reading": "The motion counts four budgets and the boxed resolution records unanimous approval as presented."
+          }
+        ],
+        "uncertainty": "Daliyot Street is a named subject in both the wider budget discussion and the separate infrastructure tender. Pages 4–6 give no sum for Daliyot alone or for a cycle path, do not identify tender 39/2023 as a recipient of the money, and establish neither a separate cycling approval nor actual expenditure or completion."
+      },
+      "validated_english": "The council unanimously approved the four project budgets as the treasurer presented them. One was the ongoing program for rehabilitating older infrastructure. The treasurer said it had NIS 21 million from the Housing Ministry to date and described an additional budget authorization of NIS 6.25 million. Council head Yehuda Doa said that nearly all the money had previously been intended for one area. He named Daliyot as the street that would have received the whole amount and described a working plan to spread the program across main streets where infrastructure also needed rehabilitation."
+    },
+    "S1": {
+      "initial": "accepted",
+      "independent": "accepted",
+      "result": "confirmed",
+      "final": "accepted",
+      "date": "2022-06-12",
+      "excerpt": "מקבל המלצת הועדה",
+      "reason": "The council head accepted the tenders committee’s recommendation on cleaning tender 35/2022 on 12 June 2022. The committee had compared two bidders, identified Rami Haovalot as the lower bidder, and recommended choosing the less expensive offer at NIS 12,240 before VAT. It described the bid as including street cleaning, crane work and sweeping.",
+      "source_hashes": {
+        "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "clean22": [
+          1,
+          2
+        ]
+      },
+      "uncertainty": "The passage does not specify the period or unit for NIS 12,240. It is unsafe to describe it as the contract’s total value, annual spend or an invoice. Delivery is not independently established.",
+      "adjudication": null,
+      "validated_english": "The council head accepted the tenders committee’s recommendation on cleaning tender 35/2022 on 12 June 2022. The committee had compared two bidders, identified Rami Haovalot as the lower bidder, and recommended choosing the less expensive offer at NIS 12,240 before VAT. It described the bid as including street cleaning, crane work and sweeping."
+    },
+    "S2": {
+      "initial": "accepted",
+      "independent": "accepted",
+      "result": "confirmed",
+      "final": "accepted",
+      "date": "2025-07-23",
+      "excerpt": "מקבל המלצת הועדה",
+      "reason": "On 23 July 2025 the council head accepted the committee’s recommendation for tender 35/2025 for cleaning, sweeping and crane services on Katzrin streets. On 21 July the committee had accepted the municipal public-space department's recommendation to take the cheaper offer.",
+      "source_hashes": {
+        "e3c09d0002f1f4f0757409dbff9b4ee0385b481527d467cc63a5a048fe0577a9": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "clean25": [
+          1,
+          2
+        ]
+      },
+      "uncertainty": "The short handwritten supplier name is unnecessary to identify the operative decision. The supplied record does not establish the contract value, date of actual start, performance or cleaning standard achieved.",
+      "adjudication": null,
+      "validated_english": "On 23 July 2025 the council head accepted the committee’s recommendation for tender 35/2025 for cleaning, sweeping and crane services on Katzrin streets. On 21 July the committee had accepted the municipal public-space department's recommendation to take the cheaper offer."
+    },
+    "S3": {
+      "initial": "context",
+      "independent": "context",
+      "result": "confirmed",
+      "final": "context",
+      "date": null,
+      "excerpt": "הקבלן יטפל בכל קריאה שתועבר ממוקד 106 במשך יום העבודה עד השעה 15:30",
+      "reason": "The 2025 cleaning contract gives Eitan commercial centre and the Lev Katzrin mall plaza their own provisions. Section 8.4.1 calls for a full shift on each day except Sabbaths and holidays, with bins emptied, bags replaced, pedestrian and road areas swept, waste collected, public parking areas cleaned, and the refuse room cleaned. The provision also calls for cleaning twice a day and as needed. Washing and steam/pressure cleaning take place each workday morning, with a 05:00 start for washing. The market plaza is to be cleaned once a week, in coordination with the manager, after the last stalls close. The work includes removing waste and cardboard, sweeping and washing, with cardboard sent for recycling. The general street-cleaning and sweeping shift in Appendix ה׳ (the fifth appendix) is 07:00–15:00, excluding Sabbaths and holidays. The appendix also names Eitan and Hutzot Katzrin as places of daily activity.",
+      "source_hashes": {
+        "03677d143787193049e886be77776984a8cd4ac27fd6515dcfca414439f10919": [
+          11,
+          12,
+          29
+        ],
+        "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3": [],
+        "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1": [],
+        "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91": []
+      },
+      "source_references": {
+        "scope25": [
+          11,
+          12,
+          29
+        ],
+        "clean-map": [],
+        "publicworks": [],
+        "hotline": []
+      },
+      "uncertainty": "The contract’s daily-operation phrasing in Appendix ה׳ and its express Sabbath/holiday qualifications in the shift and section 8.4.1 should be attributed separately. Working hours, call response and on-call cover are contractual requirements. They supply no call receipts, completion records, guarantee for individual reports, real-time cleanliness or evidence the contractor attended any specific site. The map is a commercial-centre location, with no market boundary, sweeping route or container claim.",
+      "adjudication": null,
+      "validated_english": "The 2025 cleaning contract gives Eitan commercial centre and the Lev Katzrin mall plaza their own provisions. Section 8.4.1 calls for a full shift on each day except Sabbaths and holidays, with bins emptied, bags replaced, pedestrian and road areas swept, waste collected, public parking areas cleaned, and the refuse room cleaned. The provision also calls for cleaning twice a day and as needed. Washing and steam/pressure cleaning take place each workday morning, with a 05:00 start for washing. The market plaza is to be cleaned once a week, in coordination with the manager, after the last stalls close. The work includes removing waste and cardboard, sweeping and washing, with cardboard sent for recycling. The general street-cleaning and sweeping shift in Appendix ה׳ (the fifth appendix) is 07:00–15:00, excluding Sabbaths and holidays. The appendix also names Eitan and Hutzot Katzrin as places of daily activity."
+    },
+    "P1": {
+      "initial": "accepted",
+      "independent": "accepted",
+      "result": "confirmed",
+      "final": "accepted",
+      "date": "2020-06-30",
+      "excerpt": "מקבל המלצת הועדה",
+      "reason": "The council head accepted the committee’s recommendation on 30 June 2020 for the tender for cardboard and paper removal, 13/20. The committee recommended accepting the offer from Amnir Recycling Industries, the single bidder. The discussion says it met the estimate and the documents were in order.",
+      "source_hashes": {
+        "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "paper20": [
+          1,
+          2
+        ]
+      },
+      "uncertainty": "This acceptance belongs to the 2020 procurement. It does not establish the supplier, terms, price or outcome of the separate 2024 tender or current collections.",
+      "adjudication": null,
+      "validated_english": "The council head accepted the committee’s recommendation on 30 June 2020 for the tender for cardboard and paper removal, 13/20. The committee recommended accepting the offer from Amnir Recycling Industries, the single bidder. The discussion says it met the estimate and the documents were in order."
+    },
+    "P2": {
+      "initial": "context",
+      "independent": "context",
+      "result": "confirmed",
+      "final": "context",
+      "date": "2024-11-28",
+      "excerpt": "הפרדנו בין זרם קרטון ונייר רגיל לבין נייר משרדי",
+      "reason": "Tender 41/2024 invited bids for handling cardboard packaging waste and waste paper. The tender page records publication on 28 November 2024 at 08:00 and a 29 December 2024 noon deadline. In answer 1 to a bidder that requested separate streams, the authority specifically said cardboard and ordinary paper were grouped separately from office paper. The tender notice and clarification identify neither a successful bidder nor an awarded service price. The council’s business-waste guidance says to flatten and fold cardboard, reduce its volume and put it only into a cardboard collection cage. Non-cardboard material is prohibited in that cage and cardboard is prohibited in the green bin.",
+      "source_hashes": {
+        "b1a234ec59a9a38f43fcd92df4f936d3528ce2bb7574ac87a1c516d0eedd687f": [],
+        "cac8e57134cd7550544217c4e90bd3c8d7ab282284bf25eaed73657cb70b4ce6": [
+          1
+        ],
+        "01e6b0ddb27939740dd629c5579813aa93c8bbe8c4a1b2e9cdf940dd11f9d655": []
+      },
+      "source_references": {
+        "paper24": [],
+        "paperanswers": [
+          1
+        ],
+        "business": []
+      },
+      "uncertainty": "Questions, suggested prices, deadlines and the NIS 1,000 document fee do not establish an award or its contract price. The business guidance does not give collection times, prove performance or open every labelled site to every type of business waste.",
+      "adjudication": null,
+      "validated_english": "Tender 41/2024 invited bids for handling cardboard packaging waste and waste paper. The tender page records publication on 28 November 2024 at 08:00 and a 29 December 2024 noon deadline. In answer 1 to a bidder that requested separate streams, the authority specifically said cardboard and ordinary paper were grouped separately from office paper. The tender notice and clarification identify neither a successful bidder nor an awarded service price. The council’s business-waste guidance says to flatten and fold cardboard, reduce its volume and put it only into a cardboard collection cage. Non-cardboard material is prohibited in that cage and cardboard is prohibited in the green bin."
+    },
+    "P3": {
+      "initial": "context",
+      "independent": "context",
+      "result": "corrected",
+      "final": "context",
+      "date": "2026-11-09",
+      "excerpt": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+      "reason": "The Eitan and Susita addresses are two separately labelled records at one exported feature position. They can be listed by address and barcode, or shown together at one explicitly shared map marker.",
+      "source_hashes": {
+        "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a": [],
+        "31aca1cb660d13692bff87dcedf2822aa4d5d1aad7e2469129e68f04b20811be": []
+      },
+      "source_references": {
+        "cardboard-layer": [],
+        "cardboard-locator": [],
+        "eitan-cage": [],
+        "bakery-cage": [],
+        "susita-cage": []
+      },
+      "uncertainty": "Records and coordinates are map evidence. They do not demonstrate 22 accessible, functioning, physically distinct containers; nor does a shared exported point demonstrate a single container. The two records have distinct coordinate attributes approximately 11 metres apart, and the common plotted point is about 723 metres from the separate GovMap Eitan Centre place-search location. No physical position or cause for this variation is resolved from these sources. No field inspection, recent emptying or collection schedule is evidenced.",
+      "adjudication": {
+        "finding": "The Eitan and Susita addresses are two separately labelled records at one exported feature position. They can be listed by address and barcode, or shown together at one explicitly shared map marker.",
+        "source": "National GovMap layer 444, November 2026 archive version 5, SHA-256 dbae7fd351c3d7e3ee0026957b4ea65723babc3b8f6f2d277621b9e2f732d2ce. CRS84 geometry uses longitude, latitude. Tamir's cardboard-cage locator links to the named GovMap layer KARTONIOT.",
+        "archive_scraped_at": "2026-11-09T19:01:34Z",
+        "row_update_date": "2026-11-01",
+        "national_feature_count": 8276,
+        "locality_filter": {
+          "city_name": "קצרין"
+        },
+        "local_feature_count": 22,
+        "distinct_local_exported_points": 21,
+        "distinct_local_address_strings": 22,
+        "distinct_local_barcodes": 22,
+        "shared_feature_ids": [
+          23857,
+          23863
+        ],
+        "shared_exported_point_lon_lat": [
+          35.68212890624999,
+          32.99627685546876
+        ],
+        "features": [
+          {
+            "objectId": 23857,
+            "barcode": "6724",
+            "source_address": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+            "meaning": "Eitan Center by the schnitzel shop",
+            "raw_attribute_lon_lat": [
+              35.68199,
+              32.99613
+            ]
+          },
+          {
+            "objectId": 23863,
+            "barcode": "32653",
+            "source_address": "סוסיתא 41 ליד מכולת, קצרין, ישראל",
+            "meaning": "41 Susita by the grocery",
+            "raw_attribute_lon_lat": [
+              35.68211,
+              32.99613
+            ]
+          },
+          {
+            "objectId": 23846,
+            "barcode": "6735",
+            "source_address": "רח הבאר מול מאפיה, קצרין, ישראל",
+            "meaning": "HaBe'er Street opposite a bakery",
+            "exported_point_lon_lat": [
+              35.70867919921875,
+              32.99151611328125
+            ]
+          }
+        ],
+        "uncertainty": "Only IDs 23857 and 23863 share this geometry in the complete national layer. Both have their own source address and barcode. The slightly different raw longitude attributes do not provide two distinct exported geometries or field verification. The archive alone cannot establish either physical entrance, the number of cages at that point or their current presence."
+      },
+      "validated_english": "The nationally archived GovMap layer for public cardboard collection containers has 8,276 features. Filtering the complete file on the authority name קצרין returns 22 records. All 22 have a different object ID, barcode and full address label. They occupy 21 distinct exported geographic positions. One position is shared by object 23857, Eitan Centre near the schnitzel shop, and object 23863, Susita 41 near the grocery. Both labels and barcodes must be kept. Object 23846 is HaBe’er Street opposite a bakery, a separate point. The 22 records all carry 1 November 2026 as their feature update date. The archive snapshot is dated 9 November 2026. Tamir’s cardboard locator links to GovMap’s KARTONIOT layer and asks users to flatten boxes before putting them in the collection facilities."
+    },
+    "O1": {
+      "initial": "accepted",
+      "independent": "accepted",
+      "result": "corrected",
+      "final": "accepted",
+      "date": "2024-12-12",
+      "excerpt": "מקבל המלצת הועדה",
+      "reason": "The committee recorded that Sergey checked and approved the documents. Its words describe completed checking. The committee linked acceptance of the single offer to that review, and the council head accepted its recommendation the same day.",
+      "source_hashes": {
+        "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35": [
+          1,
+          2
+        ],
+        "0462faa01716c2cc5f6626d0a0d9878566b0fe5f602e7fd1c830b079cd21ce29": []
+      },
+      "source_references": {
+        "orange24": [
+          1,
+          2
+        ],
+        "orangebid": []
+      },
+      "uncertainty": "The protocol records the committee’s document-check statement; the checked documents are not supplied here. The planned 1 December start is earlier than the dated acceptance. These sources do not verify actual start, dates of collections, current contractor performance, service coverage or deployment at any specific address.",
+      "adjudication": {
+        "finding": "The committee recorded that Sergey checked and approved the documents. Its words describe completed checking. The committee linked acceptance of the single offer to that review, and the council head accepted its recommendation the same day.",
+        "date": "2024-12-12",
+        "actions": [
+          {
+            "actor": "Katzrin tenders committee",
+            "action": "Recommended acceptance of the single offer for services handling packaging waste from orange containers. The grammar of שנבדקו and ואושרו and the words על ידו identify completed checking and approval by Sergey.",
+            "source": "doc-0d5873ab16788f71acc8, PDF page 2, עיקרי הדיון, החלטת הועדה and נימוקים להחלטה",
+            "hebrew_excerpt": "לקבל את ההצעה לאחר בדיקת מסמכים שנבדקו ע״י סרגיי ואושרו על ידו."
+          },
+          {
+            "actor": "Katzrin council head Yehuda Doah",
+            "class": "accepted",
+            "action": "Accepted the committee recommendation.",
+            "source": "doc-0d5873ab16788f71acc8, PDF page 2, marked council-head option and date 12.12.24",
+            "hebrew_excerpt": "מקבל המלצת הועדה"
+          }
+        ],
+        "other_source_support": [
+          "Page 1 of the same PDF dates bid opening to 27 November 2024. Its table has one estimate and one bidder. Page 2 calls it הצעת יחיד.",
+          "Tender 40/2024 municipal notice, doc-0462faa01716c2cc5f66, extension details: the contact line names סרגיי קרפמן - איכות הסביבה קצרין and the schedule lists תחילת עבודה: 01.12.24. The handwriting on page 2 gives only the first name סרגיי."
+        ],
+        "uncertainty": "The scheduled work start was 1 December 2024, before the recorded 12 December recommendation and acceptance. Neither the solicitation nor these minutes confirms when collection began, whether a contract was signed or whether service took place."
+      },
+      "validated_english": "On 12 December 2024, the head accepted the committee’s recommendation for handling packaging waste from orange collection containers under tender 40/2024. The committee recorded a single bid and wrote that it would accept the bid after the documents were checked. Its note attributes the document check and approval to Sergei. The municipal tender notice listed 1 December 2024 as the planned start of work."
+    },
+    "O2": {
+      "initial": "context",
+      "independent": "context",
+      "result": "confirmed",
+      "final": "context",
+      "date": "2026-02",
+      "excerpt": "קצרין | פח כתום",
+      "reason": "Tamir’s register, marked updated to February 2026, lists Katzrin under the heading 'actual arrangement' with 'orange bin'. Tamir’s FAQ directs residents to put empty plastic packaging, metal packaging and beverage cartons in the orange bin. Rinsing is unnecessary. The local authority decides bin placement and is responsible for emptying full orange bins. Tamir directs residents to the local hotline to log a full bin or request a bin. Katzrin supplies 106, 04-6962536 and an online reporting form. The November 2026 national archive for public-space orange bins contains 20,605 records but zero whose city field is Katzrin.",
+      "source_hashes": {
+        "a826174e1e9a256f1732f9c6919cd9aac07c0df3a65ed88426ea34bca6a9d413": [],
+        "9a76e02a66212edd2b5c221c06d360c72816894060c14e801464100169c7a6cd": [],
+        "75a4be2e21ef4b4402a2384f5ee1e1bef13067627106334bbdb4fc59e1c157b1": [],
+        "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91": []
+      },
+      "source_references": {
+        "tamir": [],
+        "orange-authorities": [],
+        "orange-layer": [],
+        "hotline": []
+      },
+      "uncertainty": "Municipality-level service arrangement and mapped public-space locations are different facts. The zero count cannot show there are no orange bins, no collection, or no household bins. The supplied material verifies no individual orange-bin address, current fill level, collection time or universal service coverage.",
+      "adjudication": null,
+      "validated_english": "Tamir’s register, marked updated to February 2026, lists Katzrin under the heading 'actual arrangement' with 'orange bin'. Tamir’s FAQ directs residents to put empty plastic packaging, metal packaging and beverage cartons in the orange bin. Rinsing is unnecessary. The local authority decides bin placement and is responsible for emptying full orange bins. Tamir directs residents to the local hotline to log a full bin or request a bin. Katzrin supplies 106, 04-6962536 and an online reporting form. The November 2026 national archive for public-space orange bins contains 20,605 records but zero whose city field is Katzrin."
+    },
+    "P4": {
+      "initial": "context",
+      "independent": "context",
+      "result": "confirmed",
+      "final": "context",
+      "date": "2026-11-09",
+      "excerpt": "מרכז איתן חדר אשפה | זוויתן 107 מתחם ספיר כלוב 1 | זוויתן 107 מתחם ספיר כלוב 2",
+      "reason": "The national layer contains a mesh cardboard-container record labelled Eitan Centre refuse room (object 23845, barcode 31719). It separately lists two mesh cages at 107 Zavitan, Sapir complex, numbered cage 1 (23856, barcode 6697) and cage 2 (23864, barcode 6699). All three have the authority Katzrin and the row update date 1 November 2026. The archive was captured on 9 November 2026. The Eitan URL centres on the refuse-room record. The Sapir URL centres on cage 1. Cage 2 has a distinct neighbouring plotted point.",
+      "source_hashes": {
+        "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a": []
+      },
+      "source_references": {
+        "cardboard-layer": [],
+        "eitan-room": [],
+        "sapir-cage": []
+      },
+      "uncertainty": "These are labelled inventory records and approximate map centres. Their long decimal values and grid links rounded to a millimetre do not establish millimetre positional accuracy. The separately recorded address-coordinate attributes disagree with the exported point by 2.48 m, 7.29 m and 13.92 m respectively. The two Sapir rows are 20.31 m apart in exported geometry but 5.00 m apart by coordinate attributes. These differences cannot determine physical cage spacing or the correct doorway. The Eitan label does not establish unrestricted public entry to a refuse room. None of the records establishes current access, operation, fullness or collection timing. The links set a view centre and request the layer; their query strings include no feature-selection parameter.",
+      "adjudication": null,
+      "validated_english": "The national layer contains a mesh cardboard-container record labelled Eitan Centre refuse room (object 23845, barcode 31719). It separately lists two mesh cages at 107 Zavitan, Sapir complex, numbered cage 1 (23856, barcode 6697) and cage 2 (23864, barcode 6699). All three have the authority Katzrin and the row update date 1 November 2026. The archive was captured on 9 November 2026. The Eitan URL centres on the refuse-room record. The Sapir URL centres on cage 1. Cage 2 has a distinct neighbouring plotted point."
+    },
+    "D2H": {
+      "initial": "unable_to_judge",
+      "initial_reference": "public-space-initial.json#D2",
+      "independent": "accepted",
+      "result": "corrected",
+      "final": "accepted",
+      "date": "2024-06-25",
+      "excerpt": "מקבל המלצת הועדה",
+      "reason": "Accepted the tenders committee recommendation.",
+      "source_hashes": {
+        "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c": [
+          2
+        ]
+      },
+      "source_references": {
+        "bikeaward": [
+          2
+        ]
+      },
+      "uncertainty": "The two dispositions are identifiable. Page 1 gives 4 April 2024 as the bid-opening date. These pages do not evidence execution of a contract or the start or completion of street or cycling works.",
+      "adjudication": {
+        "actor": "Katzrin council head Yehuda Doah (יהודה דואה)",
+        "date": "2024-06-25",
+        "class": "accepted",
+        "action": "Accepted the tenders committee recommendation.",
+        "source": "doc-2f6461e258202fe2a2a4, PDF page 2, bottom council-head disposition, signature/stamp and date 25.06.24",
+        "hebrew_excerpt": "מקבל המלצת הועדה"
+      },
+      "validated_english": "Accepted the tenders committee recommendation."
+    }
+  }
+}
