@@ -1,0 +1,4382 @@
+{
+  "status": "source_reviewed",
+  "human_ground_truth": false,
+  "review_method": "Blind independent Codex review of original sources; bounded adjudication of disagreements.",
+  "bindings": {
+    "episode-a397bb107e25e811e9fc-2.1": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.1"
+      ],
+      "text_he": "נרשמה שאילתה 107 של דוד עציוני וזאב סוננזון על פערים בהשקעה העירונית במרכזים קהילתיים. התשובה אינה מופיעה בסיכום; טענת הפערים אינה מוצגת כאן כעובדה שנקבעה."
+    },
+    "episode-a397bb107e25e811e9fc-2.2": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.2"
+      ],
+      "text_he": "נרשמה שאילתה 109 של דוד עציוני וזאב סוננזון על ההתנהלות בתחום השימור בחיפה. הסיכום אינו מביא את התשובה לשאילתה."
+    },
+    "episode-a397bb107e25e811e9fc-2.3": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.3"
+      ],
+      "text_he": "נרשמה שאילתה 160 של יעל שנער על ההיערכות התחבורתית למשחקי כדורגל באצטדיון חיפה. התשובה אינה מובאת בסיכום."
+    },
+    "episode-a397bb107e25e811e9fc-2.4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.4"
+      ],
+      "text_he": "נרשמה שאילתה 161 של יעל שנער על המענה לתפקוד החינוך בבית הספר העלייה בבת גלים בתקופת הבנייה של תכנית 304-0540534. הסיכום אינו מביא תשובה."
+    },
+    "episode-a397bb107e25e811e9fc-2.5": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.5"
+      ],
+      "text_he": "נרשמה שאילתה 162 של קיריל קארטניק על המשך הטיפול העירוני בטענות להתעמרות, אלימות ואפליה כלפי תלמידים עולים בבית הספר היסודי ליאו בק. מדובר בטענות במסגרת שאילתה; התשובה אינה מופיעה בסיכום."
+    },
+    "episode-a397bb107e25e811e9fc-2.6": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.6"
+      ],
+      "text_he": "נרשמה שאילתה 166 של שרבל דכוואר על ביטול מסלול התמיכות בעמותות תרבות בחברה הערבית והעברת התקצוב לבית הגפן, כפי שהדברים מוצגים בשאילתה. הסיכום אינו מביא את התשובה."
+    },
+    "episode-a397bb107e25e811e9fc-2.7": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.7"
+      ],
+      "text_he": "נרשמה שאילתה 167 של קיריל קארטניק על הקמת גינת כלבים באזור הרחובות שימשון, יותם, אסיף, שוהם, כספרי ויוכבד. אין בסיכום תשובה או אישור להקמת הגינה."
+    },
+    "episode-a397bb107e25e811e9fc-2.8": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-2.8"
+      ],
+      "text_he": "נרשמה שאילתה 169 של שרבל דכוואר על יחידת עוז. תחום פעילות היחידה והתשובה אינם מתבררים מהכותרת שנרשמה."
+    },
+    "episode-a397bb107e25e811e9fc-3.1": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-3.1"
+      ],
+      "text_he": "הצעה לסדר 93 של סאלי עבד, בנושא שמירה, שיקום וניהול של השטחים הפתוחים בחיפה, הוסרה לבקשת המציעה."
+    },
+    "episode-a397bb107e25e811e9fc-3.2": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-3.2"
+      ],
+      "text_he": "הצעה לסדר 94 של דוד עציוני וזאב סוננזון, שכותרתה ״עיר אוכלת רוקדיה״, הוסרה. הסיכום מייחס את ההסרה להיעדרות; אין די בכותרת כדי לקבוע את תוכן ההצעה."
+    },
+    "episode-a397bb107e25e811e9fc-3.3": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-3.3"
+      ],
+      "text_he": "הצעה לסדר 96 של סאלי עבד בנושא ביוב במרחב הציבורי הוסרה לבקשת המציעה."
+    },
+    "episode-a397bb107e25e811e9fc-3.4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-3.4"
+      ],
+      "text_he": "נרשמה הצעה לסדר 115 של מוטי בליצבלאו ויעל שנער למסלול מהיר, חירום וירוק לאישור ממ״דים. הסיכום אינו מציין שההצעה אושרה."
+    },
+    "episode-a397bb107e25e811e9fc-4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-4"
+      ],
+      "text_he": "אושר חוק עזר לחיפה לתפיסת רכב, התשפ״ו–2026."
+    },
+    "episode-a397bb107e25e811e9fc-5": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-5"
+      ],
+      "text_he": "אושרה הארכת תוקף תחשיב היטל הסלילה מכוח חוק עזר לחיפה לסלילת מדרכות, התשס״ח–2008."
+    },
+    "episode-a397bb107e25e811e9fc-6": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-6"
+      ],
+      "text_he": "אושרה מסגרת תקציב לחירום בסך 3 מיליון ש״ח עקב המצב הביטחוני."
+    },
+    "episode-a397bb107e25e811e9fc-7": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-7"
+      ],
+      "text_he": "אושר סיכום הדיון וההחלטות של ועדת הכספים מס׳ 22 מיום 11.2.2026."
+    },
+    "episode-a397bb107e25e811e9fc-8": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-8"
+      ],
+      "text_he": "אושר סיכום החלטות ועדת הכספים מס׳ 23, שהתקבלו בסבב דואר אלקטרוני."
+    },
+    "episode-a397bb107e25e811e9fc-9": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-9"
+      ],
+      "text_he": "אושרה הארכת המבצע להפחתת חובות בגין קנסות חנייה, מ־1.4.2026 עד 31.5.2026, כולל."
+    },
+    "episode-a397bb107e25e811e9fc-10": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-10"
+      ],
+      "text_he": "אושר הסכם פיתוח עם חברת נמלי ישראל בהתאם לסעיף 198א לפקודת העיריות."
+    },
+    "episode-a397bb107e25e811e9fc-11": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-11"
+      ],
+      "text_he": "אושרה הסמכת מפקחים לעניין חוק למניעת העישון והחנייה."
+    },
+    "episode-a397bb107e25e811e9fc-12.1": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.1"
+      ],
+      "text_he": "אושר מינויה של טטיאנה ג׳ון ליו״ר העמותה לקליטת עלייה במקום יונה יהב."
+    },
+    "episode-a397bb107e25e811e9fc-12.2": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.2"
+      ],
+      "text_he": "אושר מינויו של ארטיום חרצ׳נקו לחבר באתו״ס במקום קיריל קארטניק."
+    },
+    "episode-a397bb107e25e811e9fc-12.3": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.3"
+      ],
+      "text_he": "אושר מינויה של שירלי שוחמן פוקס לחברה במיל״ב כנציגת העירייה, במקום אהובה וינוגרד."
+    },
+    "episode-a397bb107e25e811e9fc-12.4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.4"
+      ],
+      "text_he": "אושר מינויה של מיטל אדרי לחברה בפארק מדעי החיים כנציגת העירייה."
+    },
+    "episode-a397bb107e25e811e9fc-12.5": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.5"
+      ],
+      "text_he": "אושר מינויו של שון ג׳אן לחבר בקהילת הדר כנציג העירייה, במקום טלי שטיינברג."
+    },
+    "episode-a397bb107e25e811e9fc-12.6": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.6"
+      ],
+      "text_he": "במסגרת השינויים שאושרו נרשם שיוסי שלום חדל לכהן בשקמונה לבקשתו."
+    },
+    "episode-a397bb107e25e811e9fc-12.7": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.7"
+      ],
+      "text_he": "אושר מינויו של יהודה בן עזרא לחבר ברשות ניקוז קישון כנציג העירייה, במקום גולן גבעון."
+    },
+    "episode-a397bb107e25e811e9fc-12.8": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.8"
+      ],
+      "text_he": "אושר מינויו של יהודה בן עזרא לחבר באיגוד ערים לביוב כנציג העירייה, במקום גולן גבעון."
+    },
+    "episode-a397bb107e25e811e9fc-12.9": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.9"
+      ],
+      "text_he": "אושר מינויו של רפ״ק מופיד משלב, ראש משרד תנועה חיפה, לחבר בוועדה לבטיחות בדרכים במקום ניצב דני לוי."
+    },
+    "episode-a397bb107e25e811e9fc-12.10": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.10"
+      ],
+      "text_he": "אושר מינויו של ארטיום חרצ׳נקו ליו״ר הוועדה לקליטת העלייה."
+    },
+    "episode-a397bb107e25e811e9fc-12.11": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-03-10",
+      "evidence_ids": [
+        "evidence-a397bb107e25e811e9fc-12.11"
+      ],
+      "text_he": "אושר מינויו של ארטיום חרצ׳נקו ליו״ר הוועדה למאבק בנגע הסמים."
+    },
+    "episode-59691483eda744f9621c-2.1": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.1"
+      ],
+      "text_he": "נרשמה שאילתה 105 של זאב סוננזון ודוד עציוני על תקציב ריבוד הכבישים בחיפה לשנת 2025. השאילתה טוענת לפער מול התקציב שתוכנן ואושר בסוף 2024; התשובה אינה מובאת בסיכום."
+    },
+    "episode-59691483eda744f9621c-2.2": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.2"
+      ],
+      "text_he": "נרשמה שאילתה 106 של זאב סוננזון ודוד עציוני על הליך אישור כריתת עצים בחיפה, ובהם עצים ברחוב איינשטיין 50. הסיכום אינו מביא תשובה או ממצא בדבר תקינות ההליך."
+    },
+    "episode-59691483eda744f9621c-2.3": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.3"
+      ],
+      "text_he": "נרשמה שאילתה 136 של אברהם שטרן על אי־הגשת בקשות תקצוב להנגשת כיתות ועל פגיעה במוסדות מוכר שאינו רשמי, כפי שנטען בשאילתה. התשובה אינה מופיעה בסיכום."
+    },
+    "episode-59691483eda744f9621c-2.4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.4"
+      ],
+      "text_he": "נרשמה שאילתה 140 של שרבל דכוואר בנושא מדרגות הבוסתן. הסיכום אינו מביא את התשובה."
+    },
+    "episode-59691483eda744f9621c-2.5": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.5"
+      ],
+      "text_he": "נרשמה שאילתה 154 של קיריל קארטניק על הענקת תואר ״יקיר העיר חיפה״ לעולים ממדינות ברית המועצות לשעבר. הסיכום אינו מביא את התשובה."
+    },
+    "episode-59691483eda744f9621c-2.6": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.6"
+      ],
+      "text_he": "נרשמה שאילתה 157 של קיריל קארטניק על דוחות חנייה שהונפקו באמצעות מצלמות. הסיכום אינו מביא את התשובה."
+    },
+    "episode-59691483eda744f9621c-2.7": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.7"
+      ],
+      "text_he": "נרשמה שאילתה 158 של סאלי עבד על צואת כלבים במרחב הציבורי, שילוט, מתקני שקיות ואכיפה. הסיכום אינו מביא תשובה או אישור לפעולות המבוקשות."
+    },
+    "episode-59691483eda744f9621c-2.8": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-2.8"
+      ],
+      "text_he": "נרשמה שאילתה 159 של סאלי עבד שכותרתה ״סגירת מרכז הזדמנות״. התשובה ותחום פעילות המרכז אינם מתבררים מהסיכום; אין לראות בכותרת לבדה אישור לכך שהמרכז נסגר."
+    },
+    "episode-59691483eda744f9621c-3.1": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-3.1"
+      ],
+      "text_he": "נרשמה הצעה לסדר 88 של זאב סוננזון ודוד עציוני בשאלה איזו שכונה תהיה הראשונה בסקר הנכסים. הסיכום אינו מציין תוצאה להצעה."
+    },
+    "episode-59691483eda744f9621c-3.2": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-3.2"
+      ],
+      "text_he": "נרשמה הצעה לסדר 92 של זאב סוננזון ודוד עציוני, העוסקת במי כרמל ובהזרמת שפכים לנחל סעדיה. מדובר בשאלה במסגרת הצעה; הסיכום אינו קובע שהטענות נכונות או שהתקבלה החלטה בעניינן."
+    },
+    "episode-59691483eda744f9621c-3.3": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-3.3"
+      ],
+      "text_he": "נרשמה הצעה לסדר 105 של צביקה ברבי לשדרוג לוחות המודעות העירוניים ולהפיכתם למקור הכנסה לעירייה. הסיכום אינו מציין שההצעה אושרה."
+    },
+    "episode-59691483eda744f9621c-3.4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-3.4"
+      ],
+      "text_he": "נרשמה הצעה לסדר 111 של יעל שנער בנושא אכיפת חנייה על מדרכות בחיפה. הסיכום אינו מציין תוצאה להצעה."
+    },
+    "episode-59691483eda744f9621c-4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-4"
+      ],
+      "text_he": "אושרה לחברת כרמלי יוליעד בע״מ החדרת עוגנים קבועים לחלקות 105 ו־120 בגוש 10732 שבבעלות העירייה, במסגרת פרויקט מגדלי עופר במורדות לינקולן."
+    },
+    "episode-59691483eda744f9621c-5": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-5"
+      ],
+      "text_he": "אושר רישום שעבוד על תת־חלקה זמנית 10, חלקה 18 בגוש 10819, ברחוב הלל 20, במסגרת הסכם תמ״א 38 והסכם המימון הנלווה לו."
+    },
+    "episode-59691483eda744f9621c-6": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-6"
+      ],
+      "text_he": "אושר פרוטוקול ועדת הכספים מס׳ 21 מיום 18.1.2026."
+    },
+    "episode-59691483eda744f9621c-7": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-7"
+      ],
+      "text_he": "אושרו הצעותיה והמלצותיה של הוועדה לענייני ביקורת לדוח הביקורת המפורט של רואה החשבון מטעם משרד הפנים לשנת 2024."
+    },
+    "episode-59691483eda744f9621c-8": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-8"
+      ],
+      "text_he": "אושרו בקשות להיתר עבודה נוספת מחוץ לעירייה. הסיכום אינו מפרט את הבקשות."
+    },
+    "episode-59691483eda744f9621c-9": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-9"
+      ],
+      "text_he": "אושרה הארכת ההתקשרות עם החברה לאוטומציה, וואן סיטי."
+    },
+    "episode-59691483eda744f9621c-10.1": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-10.1"
+      ],
+      "text_he": "אושר מינויו של ישראל סביון ליו״ר מיל״ב במקום פיני ווגמן."
+    },
+    "episode-59691483eda744f9621c-10.2": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-10.2"
+      ],
+      "text_he": "אושר מינויה של לינדה כהן לחברה בפארק מדעי החיים כנציגת העירייה."
+    },
+    "episode-59691483eda744f9621c-10.3": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-10.3"
+      ],
+      "text_he": "אושר מינויה של יאירה כהן לחברה בעמותה לקליטת עלייה כנציגת העירייה."
+    },
+    "episode-59691483eda744f9621c-10.4": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-10.4"
+      ],
+      "text_he": "במסגרת השינויים שאושרו נרשם שגילה זמיר חדלה לכהן במתנ״ס הדר לבקשתה. התפקיד המסוים אינו מצוין."
+    },
+    "episode-59691483eda744f9621c-10.5": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-10.5"
+      ],
+      "text_he": "אושר מינויו של חבר המועצה יוסי הניג לחבר במרכז לקידום למידה."
+    },
+    "episode-59691483eda744f9621c-10.6": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-10.6"
+      ],
+      "text_he": "במסגרת השינויים שאושרו נרשם ששרית גולן שטיינברג חדלה לכהן בוועדה לבטיחות בדרכים לבקשתה."
+    },
+    "episode-59691483eda744f9621c-10.7": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-10.7"
+      ],
+      "text_he": "במסגרת השינויים שאושרו נרשם ששרית גולן שטיינברג חדלה לכהן בוועדת הספורט לבקשתה."
+    },
+    "episode-59691483eda744f9621c-11": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-11"
+      ],
+      "text_he": "ניתן דיווח על התכנסות ועדות חובה ורשות בחודשים יולי–דצמבר 2025. זהו דיווח, ולא אישור לביצוע פעולה חדשה."
+    },
+    "episode-59691483eda744f9621c-12": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-02-03",
+      "evidence_ids": [
+        "evidence-59691483eda744f9621c-12"
+      ],
+      "text_he": "ניתן דיווח על דוח ראש העיר לחודשים אוקטובר–דצמבר 2025."
+    },
+    "episode-70a028cd2f21c83ca70c-agenda-addition": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-agenda-addition"
+      ],
+      "text_he": "המועצה אישרה פה אחד להוסיף לסדר היום את התקציבים הבלתי רגילים 923, 755, 924 ו־925. זהו אישור להוספת הנושאים לדיון; האישורים לכל תקציב נרשמו בהמשך בנפרד."
+    },
+    "episode-70a028cd2f21c83ca70c-1": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-1"
+      ],
+      "text_he": "המועצה אישרה פה אחד את פרוטוקול ישיבת המליאה הקודמת. המקור אינו מזהה כאן את מועד הישיבה הקודמת."
+    },
+    "episode-70a028cd2f21c83ca70c-2": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-2"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 921 לשיקום כבישים ומדרכות, בסך 350,000 ש״ח, במימון משרד הפנים."
+    },
+    "episode-70a028cd2f21c83ca70c-3": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-3"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 922 להקמת מגרש שחב״ק, בסך 445,500 ש״ח, במימון מפעל הפיס."
+    },
+    "episode-70a028cd2f21c83ca70c-4": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-4"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 530 לאצטדיון הכדורגל ב־334,459 ש״ח: מ־15,322,390 ל־15,656,849 ש״ח. מקור המימון לתוספת הוא משרד התרבות והספורט."
+    },
+    "episode-70a028cd2f21c83ca70c-5": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-5"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 572 למקיף אלנור ב־400,000 ש״ח: מ־31,279,100 ל־31,679,100 ש״ח. מקור המימון לתוספת הוא משרד הבינוי והשיכון."
+    },
+    "episode-70a028cd2f21c83ca70c-6": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-6"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 599 למבנה רב־תכליתי ב־474,343 ש״ח: מ־13,500,000 ל־13,974,343 ש״ח. מקור המימון לתוספת הוא משרד הבינוי והשיכון."
+    },
+    "episode-70a028cd2f21c83ca70c-7": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-7"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 716 לבניית גני ילדים אבן חלדון ב־500,000 ש״ח: מ־2,472,597 ל־2,972,597 ש״ח. מקור המימון לתוספת הוא משרד הבינוי והשיכון."
+    },
+    "episode-70a028cd2f21c83ca70c-8": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-8"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 792 לבניית שתי כיתות גן בשכונה 2 ב־1,300,000 ש״ח: מ־1,671,100 ל־2,971,100 ש״ח. מקור המימון לתוספת הוא משרד הבינוי והשיכון."
+    },
+    "episode-70a028cd2f21c83ca70c-9": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-9"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 811 לבניית כיתות גן בשכונה 1 ב־700,000 ש״ח: מ־3,497,632 ל־4,197,632 ש״ח. מקור המימון לתוספת הוא משרד הבינוי והשיכון."
+    },
+    "episode-70a028cd2f21c83ca70c-10": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-10"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 923 לשיקום כבישים ומדרכות, בסך 971,000 ש״ח, במימון משרד הפנים."
+    },
+    "episode-70a028cd2f21c83ca70c-11": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-11"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 755 לרישוי עסקים ב־456,809 ש״ח: מ־513,064 ל־969,873 ש״ח. מקור המימון לתוספת הוא משרד הפנים."
+    },
+    "episode-70a028cd2f21c83ca70c-12": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-12"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 924 לפיתוח מבנה דת, בסך 148,802 ש״ח, במימון משרד הפנים. המבנה או מיקומו אינם מזוהים מעבר לכך."
+    },
+    "episode-70a028cd2f21c83ca70c-13": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-01-26",
+      "evidence_ids": [
+        "evidence-70a028cd2f21c83ca70c-13"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 925 לשיפוץ בית העלמין, בסך 180,634 ש״ח, במימון משרד הפנים."
+    },
+    "episode-d5b35f380414fa59415b-1": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-1"
+      ],
+      "text_he": "המועצה אישרה פה אחד את פרוטוקול ישיבת המליאה הקודמת. אין כאן זיהוי של הישיבה הקודמת, ולכן אין להסיק שהאישור מתייחס דווקא לפרוטוקול ינואר שבאוסף."
+    },
+    "episode-d5b35f380414fa59415b-2": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-2"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 937 לרכישת מחשבים לבית ספר לחינוך מיוחד, בסך 36,432 ש״ח, במימון מפעל הפיס."
+    },
+    "episode-d5b35f380414fa59415b-3": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-3"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 938 לתכנית הפעלת אולם ספורט בשכונה 9, בסך 306,000 ש״ח, במימון מפעל הפיס."
+    },
+    "episode-d5b35f380414fa59415b-4": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-4"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 939 לתכנית הפעלת אולם ספורט בשכונה 1, בסך 290,000 ש״ח, במימון מפעל הפיס."
+    },
+    "episode-d5b35f380414fa59415b-5": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-5"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 940 לתכנית הפעלת מצלמות במרחב הציבורי, בסך 886,738 ש״ח, במימון מפעל הפיס. בדיון העלה אחמד אבו סעלוק חשש לפגיעה בפרטיות; היועצת המשפטית ציינה כי גם השימוש בחומרי הצילום כפוף לדין המגן על הפרטיות."
+    },
+    "episode-d5b35f380414fa59415b-6": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-6"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 941 למימון משלים לתכנית 360, בסך 119,100 ש״ח, במימון מפעל הפיס."
+    },
+    "episode-d5b35f380414fa59415b-7": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-7"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 942 למבנים יבילים בבית ספר אלחיאת, בסך 120,000 ש״ח, במימון משרד החינוך."
+    },
+    "episode-d5b35f380414fa59415b-8": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-8"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 943 לדמי הקמה לתאגיד נווה מדבר, בסך 6,000,000 ש״ח. מקור המימון שנרשם הוא הלוואת הרשות."
+    },
+    "episode-d5b35f380414fa59415b-9": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-9"
+      ],
+      "text_he": "אושרה פה אחד הגדלת תב״ר 846 לשיפוצים בבית ספר אלחיאת ב־11,200 ש״ח: מ־160,000 ל־171,200 ש״ח. מקור התוספת הוא השתתפות הרשות בתקציב הבלתי רגיל."
+    },
+    "episode-d5b35f380414fa59415b-10": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-10"
+      ],
+      "text_he": "אושרה פה אחד סגירת תב״ר 834 לשיפוצים בבית ספר אלסלאם. נרשמו תקציב, הכנסות והוצאות בסך 200,000 ש״ח כל אחד. סגירת החשבון אינה מוכיחה כשלעצמה שהעבודות הושלמו."
+    },
+    "episode-d5b35f380414fa59415b-11": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-11"
+      ],
+      "text_he": "אושרה פה אחד סגירת תב״ר 872 לבינוי והקמת מבנה דת. נרשם תקציב של 68,897 ש״ח, לעומת הכנסות והוצאות של 68,892 ש״ח כל אחת. הפער נשמר כפי שנרשם במקור."
+    },
+    "episode-d5b35f380414fa59415b-12": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-12"
+      ],
+      "text_he": "אושרה פה אחד סגירת תב״ר 879 למימון משלים לתכנית 360. נרשמו תקציב, הכנסות והוצאות בסך 119,100 ש״ח כל אחד."
+    },
+    "episode-d5b35f380414fa59415b-13": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-13"
+      ],
+      "text_he": "אושרה פה אחד סגירת תב״ר 891 לתכנית הפעלת שלוחת המתנ״ס בשכונה 4. נרשמו תקציב, הכנסות והוצאות בסך 449,196 ש״ח כל אחד. אין להסיק מסגירת התקציב שהשלוחה עצמה נסגרה."
+    },
+    "episode-d5b35f380414fa59415b-14": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-14"
+      ],
+      "text_he": "אושרה פה אחד סגירת תב״ר 846 לשיפוצים בבית ספר אלחיאת. נרשמו תקציב, הכנסות והוצאות בסך 171,200 ש״ח כל אחד. זהו אותו מספר תקציב שהוגדל מוקדם יותר באותה ישיבה."
+    },
+    "episode-d5b35f380414fa59415b-15": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-15"
+      ],
+      "text_he": "אושרה פה אחד הקדמת מענקי מפעל הפיס לשנים 2026–2028 בסך 1,722,100 ש״ח. אחמד אלשאמי, כפי שנכתב בשמו בדיון, וראש המועצה אמרו כי ההקדמה לא תפגע במענקים בשנים הבאות; זהו דיווח על דבריהם, ולא אימות עצמאי של ההשפעה העתידית."
+    },
+    "episode-d5b35f380414fa59415b-16": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2026-06-22",
+      "evidence_ids": [
+        "evidence-d5b35f380414fa59415b-16"
+      ],
+      "text_he": "אושרה פה אחד תכנית 652-1562453 למגרש 282 למתקנים הנדסיים בשכונה 12. מטרתה המוצהרת היא החלפת שטחים לפי סעיף 62(א)(1) לחוק התכנון והבנייה. ראש המועצה אמר שתאגיד נווה מדבר מבקש להתאים את הקרקע למתקנים הנדסיים."
+    },
+    "episode-95ea7512b1cb11214d8d-1": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-1"
+      ],
+      "text_he": "המועצה אישרה פה אחד את רשימת התקציבים הבלתי רגילים, בסכום כולל שנרשם כ־1,732,483 ש״ח. סכום זה כולל את שורות התקציב המפורטות; אין להוסיף אותו שוב לסכומיהן."
+    },
+    "episode-95ea7512b1cb11214d8d-1.2003": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-1.2003"
+      ],
+      "text_he": "במסגרת חבילת התקציבים שאושרה נכללה הגדלה של 1,000,000 ש״ח למרכז ההפעלה, תב״ר 2003, במימון רשות החירום הלאומית."
+    },
+    "episode-95ea7512b1cb11214d8d-1.2527": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-1.2527"
+      ],
+      "text_he": "בחבילת התקציבים שאושרה נכללה הגדלה של 329,500 ש״ח לפעילות המגזר החרדי, תב״ר 2527: 263,600 ש״ח ממשרד ראש הממשלה ו־65,900 ש״ח מהרשות."
+    },
+    "episode-95ea7512b1cb11214d8d-1.2555": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-1.2555"
+      ],
+      "text_he": "בחבילת התקציבים שאושרה נכללה הגדלת מימון משלים בסך 332,143 ש״ח לתב״ר 2555 למערכת לאכיפת מפגעי רעש. מקור המימון שנרשם הוא הרשות, מהיטל שמירה."
+    },
+    "episode-95ea7512b1cb11214d8d-1.2596": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-1.2596"
+      ],
+      "text_he": "בחבילת התקציבים שאושרה נכלל תב״ר חדש 2596 לצמצום התרבות חתולים משוטטים. הסכום הכולל שנרשם הוא 70,840 ש״ח, ובאותה שורה מופיעים 54,436 ש״ח ממשרד החקלאות ו־16,500 ש״ח מהרשות. רכיבים אלה מסתכמים ב־70,936 ש״ח; אי־ההתאמה במקור לא תוקנה בהצגה."
+    },
+    "episode-95ea7512b1cb11214d8d-2": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-2"
+      ],
+      "text_he": "מבקרת העירייה ויקי בדריאן הציגה את דוח הממונה על תלונות הציבור לשנת 2025. בדוח נרשמו 11 תלונות: שש לא מוצדקות, ארבע מוצדקות ואחת מוצדקת חלקית, ונאמר שכולן טופלו והסתיימו. סיווג התלונות מיוחס לנציב תלונות הציבור, ולא לבעלי התפקידים בעירייה."
+    },
+    "episode-95ea7512b1cb11214d8d-3": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-3"
+      ],
+      "text_he": "אושר פה אחד הסכם הקצאה לאגודת קרן אורה, עמותה מספר 580013589. הפרוטוקול מזכיר החלטת מועצה מיום 7.5.2025 שאישרה את ההקצאה לצורך הקמת מקווה. המקור המוקדם לא נבדק בנפרד במסגרת אוסף זה."
+    },
+    "episode-95ea7512b1cb11214d8d-4.3.1": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-4.3.1"
+      ],
+      "text_he": "אושר פה אחד פרוטוקול ועדת המלגות לספורטאים מצטיינים תושבי כרמיאל מיום 12.4.2026."
+    },
+    "episode-95ea7512b1cb11214d8d-4.3.2": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-4.3.2"
+      ],
+      "text_he": "אושר פה אחד פרוטוקול ועדת מל״ח מיום 14.4.2026."
+    },
+    "episode-95ea7512b1cb11214d8d-4.3.3": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-4.3.3"
+      ],
+      "text_he": "אושרו פה אחד פרוטוקול ועדת המשנה לוועדת הכספים מיום 27.4.2026 והלוואה לעובדת עירייה בסך 7,500 ש״ח. ראשי התיבות של העובדת שונים בין הדיון לבין ההחלטה במקור, ולכן זהותה אינה נקבעת כאן."
+    },
+    "episode-95ea7512b1cb11214d8d-5": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-5"
+      ],
+      "text_he": "אושרה הארכת כהונתו של הרב הראשי אברהם צבי מרגלית: 11 חברים תמכו ותומר בן חמו נמנע."
+    },
+    "episode-95ea7512b1cb11214d8d-6": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-6"
+      ],
+      "text_he": "אושרה פה אחד הארכת כהונתו של אריאל בלוך כדירקטור חיצוני ונציג ציבור בתאגיד המים עין כרמים."
+    },
+    "episode-95ea7512b1cb11214d8d-7": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-7"
+      ],
+      "text_he": "אושרה הארכת כהונתו של עו״ד מאיר עובדיה כיועץ המשפטי לעירייה, מ־31.8.2026 עד 31.8.2027, בשמונה קולות בעד, שלושה נגד ונמנע אחד. בפרוטוקול נרשם שיצא מחדר הדיון בעת הצגת הארכת כהונתו."
+    },
+    "episode-95ea7512b1cb11214d8d-8": {
+      "municipality_id": "municipality-karmiel",
+      "date": "2026-05-06",
+      "evidence_ids": [
+        "evidence-95ea7512b1cb11214d8d-8"
+      ],
+      "text_he": "אושר פה אחד מינוין של מנהלת בית הספר שולמית עקריש ומזכירת בית הספר שרון וזאנה כמורשות חתימה בבית ספר אופק בכרמיאל."
+    },
+    "episode-4ba7897cf3e1bf73bda9-א": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-02-19",
+      "evidence_ids": [
+        "evidence-4ba7897cf3e1bf73bda9-א"
+      ],
+      "text_he": "ועדת המכרזים אישרה פה אחד לקבל את הצעות ברוך וינברגר ואמיר נגר מיזוג אוויר. המכרז עוסק באחזקה ובתיקון מזגנים במשרדי הרשות ובמקוואות העירוניים, עם אפשרות להרחבה למוסדות חינוך. נרשם כי חמש הצעות נפתחו בישיבה 46 וכי נמסר על צורך בשתי חברות."
+    },
+    "episode-4ba7897cf3e1bf73bda9-ב": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-02-19",
+      "evidence_ids": [
+        "evidence-4ba7897cf3e1bf73bda9-ב"
+      ],
+      "text_he": "ועדת המכרזים בחרה פה אחד במת״י ובבועז גרוס לייעוץ ולתכנון תנועה. בפרוטוקול דווח על שש הצעות; מת״י מזוהה בו כמערכות תחבורה ירושלים."
+    },
+    "episode-4ba7897cf3e1bf73bda9-ג": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-02-19",
+      "evidence_ids": [
+        "evidence-4ba7897cf3e1bf73bda9-ג"
+      ],
+      "text_he": "ההחלטה במכרז לשירותי ניהול, בקרה, ייעוץ ופיקוח על גינון ונוף עירוני נדחתה לישיבה הבאה. הפרוטוקול מזכיר פתיחת שלוש הצעות בישיבה 41, החלטה לזמן את המציעים לשימוע בישיבה 43 וזימון החברות לשימוע בישיבה 45. אלה דיווחים על שלבים קודמים בתוך הפרוטוקול הנוכחי."
+    },
+    "episode-4ba7897cf3e1bf73bda9-ד": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-02-19",
+      "evidence_ids": [
+        "evidence-4ba7897cf3e1bf73bda9-ד"
+      ],
+      "text_he": "ההחלטה במכרז להריסת מבנים נדחתה לישיבה הבאה. נרשם כי בישיבה 40 נפתחה הצעה יחידה של יעז — חברה לבנייה ופיתוח בע״מ, והיא הועברה לבדיקה. אין כאן הכרזה על זוכה."
+    },
+    "episode-4ba7897cf3e1bf73bda9-ה": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-02-19",
+      "evidence_ids": [
+        "evidence-4ba7897cf3e1bf73bda9-ה"
+      ],
+      "text_he": "ההחלטה במכרז להפעלת מועדון ופעילות פנאי לאזרחים ותיקים נדחתה לישיבה הבאה. נרשם כי שתי הצעות נפתחו בישיבה 46 והועברו לבדיקה. אין כאן הכרזה על זוכה."
+    },
+    "episode-4ba7897cf3e1bf73bda9-ו": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-02-19",
+      "evidence_ids": [
+        "evidence-4ba7897cf3e1bf73bda9-ו"
+      ],
+      "text_he": "ועדת המכרזים אישרה פה אחד לקבל את הצעות מט״י ולסט לייעוץ ולתכנון תחבורה ציבורית, המתוארות בהחלטה כזולות ביותר. שמות אלה נשמרו כפי שנרשמו; אין לזהות אוטומטית את מט״י עם מת״י ממכרז אחר."
+    },
+    "episode-88744c17010ebaebbedf-1": {
+      "municipality_id": "municipality-kefar-tavor",
+      "date": "2026-07-26",
+      "evidence_ids": [
+        "evidence-88744c17010ebaebbedf-1"
+      ],
+      "text_he": "נרשמו עדכונים על פאדל, שיפוצי קיץ, ריבוד הרחובות אודם, ברקת וקורנית, תנועת נוער, חגיגות 125 עם קק״ל ומתחם מול התבור. הרשימה אינה מפרטת החלטות, שלבי ביצוע או השלמה של כל פרויקט."
+    },
+    "episode-88744c17010ebaebbedf-2": {
+      "municipality_id": "municipality-kefar-tavor",
+      "date": "2026-07-26",
+      "evidence_ids": [
+        "evidence-88744c17010ebaebbedf-2"
+      ],
+      "text_he": "הוצג לחברי המועצה דף תב״רים. אין ברישום זה כשלעצמו אישור חדש לתקציבים."
+    },
+    "episode-88744c17010ebaebbedf-3": {
+      "municipality_id": "municipality-kefar-tavor",
+      "date": "2026-07-26",
+      "evidence_ids": [
+        "evidence-88744c17010ebaebbedf-3"
+      ],
+      "text_he": "הצעה 28/26 ביקשה דיון במליאה בהיתרי בנייה שאינם למגורים או למסחר, בשל השלכות על אופי היישוב, איכות החיים וסיכונים סביבתיים. בעקבות הדיון התקבלה בקשת האופוזיציה להעביר את הנושא לישיבה 02/26 באותו יום. הבקשה הייתה לישיבה שלא מן המניין; ניסוח סוג הישיבה בפרוטוקול אינו אחיד. זו החלטה על מסגרת הדיון, ולא אישור ההיתרים עצמם."
+    },
+    "episode-88744c17010ebaebbedf-4": {
+      "municipality_id": "municipality-kefar-tavor",
+      "date": "2026-07-26",
+      "evidence_ids": [
+        "evidence-88744c17010ebaebbedf-4"
+      ],
+      "text_he": "רואת החשבון עמליה פוטל הציגה את הדוחות הכספיים המבוקרים של המתנ״ס לשנת 2025 לידיעת חברי המועצה. לא נרשמה כאן הצבעה לאישורם."
+    },
+    "episode-88744c17010ebaebbedf-5": {
+      "municipality_id": "municipality-kefar-tavor",
+      "date": "2026-07-26",
+      "evidence_ids": [
+        "evidence-88744c17010ebaebbedf-5"
+      ],
+      "text_he": "הצעה 29/26 לעדכון מורשי החתימה בחשבון ניהול כספי ההורים של בית ספר שקד אושרה פה אחד בשמונת קולות חברי המליאה שנכחו בדיון."
+    },
+    "episode-88744c17010ebaebbedf-6": {
+      "municipality_id": "municipality-kefar-tavor",
+      "date": "2026-07-26",
+      "evidence_ids": [
+        "evidence-88744c17010ebaebbedf-6"
+      ],
+      "text_he": "הצעה 30/26 לסגירת תב״ר 721 למיזם כלכלי לפינוי גזם אושרה פה אחד בשמונת קולות החברים שנכחו בדיון. סגירת התקציב אינה מעידה כשלעצמה על הפסקת שירות פינוי הגזם."
+    },
+    "episode-88744c17010ebaebbedf-7": {
+      "municipality_id": "municipality-kefar-tavor",
+      "date": "2026-07-26",
+      "evidence_ids": [
+        "evidence-88744c17010ebaebbedf-7"
+      ],
+      "text_he": "הצעה 31/26 לפתיחת מסגרת תב״ר 737 לשיפוץ מוסדות חינוך בסך 426,000 ש״ח אושרה פה אחד בשמונת קולות חברי המליאה שנכחו בדיון."
+    },
+    "episode-0cc992a69fdb898e73af-1": {
+      "municipality_id": "municipality-raanana",
+      "date": "2026-01-28",
+      "evidence_ids": [
+        "evidence-0cc992a69fdb898e73af-1"
+      ],
+      "text_he": "מליאת הוועדה המקומית החליטה בתשעה קולות מול חמישה להשאיר על כנה את החלטת ועדת המשנה מ־17.12.2025, בבקשה 20250963 של בית חב״ד לובאויטש רעננה. הבקשה נוגעת לשימוש חורג מהיתר לבית ספר יסודי באחוזה 23, גוש 6587 חלקה 92, במבנה מוסדי ששימש את משרד החקלאות, לרבות שינויים פנימיים. תקופת השימוש המבוקשת היא חמש שנים; אין להסיק מכאן שהשימוש החל בפועל."
+    },
+    "episode-0cc992a69fdb898e73af-1.conditions": {
+      "municipality_id": "municipality-raanana",
+      "date": "2026-01-28",
+      "evidence_ids": [
+        "evidence-0cc992a69fdb898e73af-1.conditions"
+      ],
+      "text_he": "לבקשה 20250963 מצורפות דרישות לפי שלבים. בבקרת התכן נדרשים מסמכי סביבה, יציבות, תברואה, בטיחות אש ובריאות ואישור משרד החינוך. בשלב התשלומים נדרשים ערבות בנקאית ואישורי תשלום היטלי השבחה ואגרת בנייה. לתחילת עבודות נדרשים מינוי בעלי מקצוע אחראים וקבלן, מדידה, בדיקות מעבדה והסדר לפינוי פסולת בניין לאתר מורשה. לתעודת גמר נדרשים תכניות עדות, הצהרות מקצועיות, מענים בנושאי נגישות ואש, רישומי בדיקות ואישור פינוי פסולת. זו רשימת דרישות; היא אינה מוכיחה שהדרישות מולאו או שהעבודות הושלמו."
+    },
+    "episode-7bcbb7655bc54c234670-1": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-1"
+      ],
+      "text_he": "פרוטוקול ישיבת המועצה מן המניין 3/2026 אושר פה אחד בשבעה קולות."
+    },
+    "episode-7bcbb7655bc54c234670-2.1": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.1"
+      ],
+      "text_he": "בתשובה לשאילתה על מצב תיקון החניה מסר ראש המועצה כי המועצה נערכת לחידוש חניית מתחם שופרסל בקיץ הקרוב. זו תשובה על היערכות עתידית; אין בה אישור שהעבודה הושלמה."
+    },
+    "episode-7bcbb7655bc54c234670-2.2": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.2"
+      ],
+      "text_he": "בתשובה לשאילתה שתיארה מבנה לא חוקי ברחוב שקולניק מסר ראש המועצה כי ההסדרה הארעית תימשך עד סיום תהליך ההקצאה, וכי בוצעו 71 פעולות אכיפה. תיאור המבנה כלא חוקי מופיע בשאילתה."
+    },
+    "episode-7bcbb7655bc54c234670-2.3": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.3"
+      ],
+      "text_he": "בתשובת ראש המועצה דווח על כ־20 פעולות אכיפה בתקופת הבדיקה, מ־1.1.2025 עד 10.3.2026, ועל עוד 42 באזור בית קפה ״7״. נמסר כי אכיפת עבירות תנועה היא בסמכות המשטרה. הנתונים הם דיווח שנרשם בפרוטוקול."
+    },
+    "episode-7bcbb7655bc54c234670-2.4": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.4"
+      ],
+      "text_he": "ראש המועצה השיב כי הרכב הוועדה נקבע בהתאם לחוות דעת יועץ או יועצת התנועה, מהנדסת הרשות וקצין משטרה. השאילתה הזכירה את הרחובות הרשקוביץ ובגין."
+    },
+    "episode-7bcbb7655bc54c234670-2.5": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.5"
+      ],
+      "text_he": "ראש המועצה מסר כי המנהלת הוקמה כמה חודשים קודם לכן וכי פורסם מכרז לבחירת מנהל להכנת תכנית 1/500. אין בתשובה זו אישור שהתכנית הושלמה."
+    },
+    "episode-7bcbb7655bc54c234670-2.6": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.6"
+      ],
+      "text_he": "ראש המועצה מסר כי פקח וטרינרי עבד מפברואר עד אוגוסט 2025. בתשובה נרשמו 55 דוחות בשנת 2025 ושלושה בשנת 2026, וכן 116 פניות על בעלי חיים משוטטים מאז 1.1.2025. אלה נתונים שנמסרו בתשובה לשאילתה."
+    },
+    "episode-7bcbb7655bc54c234670-2.7": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.7"
+      ],
+      "text_he": "ראש המועצה מסר כי לסגנו הואצלו סמכויות לתפעול המושבה, ובהן ניקיון, גינון ותשתיות, וכי הסגן מדווח לו באופן שוטף."
+    },
+    "episode-7bcbb7655bc54c234670-2.8": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-2.8"
+      ],
+      "text_he": "ראש המועצה מסר כי מתבצעות פעולות אכיפה שוטפות וכי הן ממומנות מהתקציב הרגיל."
+    },
+    "episode-7bcbb7655bc54c234670-3": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-3"
+      ],
+      "text_he": "עדכון 1 לתקציב שנת 2026 אושר פה אחד בשבעה קולות."
+    },
+    "episode-7bcbb7655bc54c234670-4": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-4"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות פתיחת תב״ר 1195 להקמת מגרש קט־רגל בסך 790,000 ש״ח. אישור התקציב אינו מעיד על השלמת המגרש."
+    },
+    "episode-7bcbb7655bc54c234670-5": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-5"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות פתיחת תב״ר 1196 להסדרת חניון שופרסל בסך 446,000 ש״ח. אישור התקציב אינו מעיד שהעבודות בוצעו."
+    },
+    "episode-7bcbb7655bc54c234670-6": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-6"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות פתיחת תב״ר 1193 לקידום תכנית לבית משק הברון בסך 100,000 ש״ח."
+    },
+    "episode-7bcbb7655bc54c234670-7": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-7"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות פתיחת תב״ר 1190 להצטיידות בריהוט במוסדות חינוך בשנת 2026, בסך 150,000 ש״ח."
+    },
+    "episode-7bcbb7655bc54c234670-8": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-8"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות פתיחת תב״ר 1189 להצטיידות בתקשוב במוסדות חינוך בשנת 2026, בסך 150,000 ש״ח."
+    },
+    "episode-7bcbb7655bc54c234670-9": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-9"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות פתיחת תב״ר 1194 לקידום תכנית בינוי ופיתוח במזכרת בתיה מזרח, בסך 15,623,234 ש״ח."
+    },
+    "episode-7bcbb7655bc54c234670-10.1": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-10.1"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות הקצאת מבנה בשדרות אליהו 8 לעמותת בני עקיבא בישראל. בהחלטה נרשם שלא התקבלו התנגדויות."
+    },
+    "episode-7bcbb7655bc54c234670-10.2": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-10.2"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות הקצאת מבנה ברחוב שרשבסקי 8, גוש 5838 חלק מחלקה 50, להסתדרות הנוער העובד והלומד. בהחלטה נרשם שלא התקבלו התנגדויות."
+    },
+    "episode-7bcbb7655bc54c234670-10.3": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-10.3"
+      ],
+      "text_he": "אושר פה אחד בשבעה קולות ביטול הקצאת גן סיגלון ברחוב הרקפת 5, גוש 3898 חלק מחלקה 190, לעמותת ציוני דרך — מרכז סיור ולימוד מזכרת בתיה."
+    },
+    "episode-7bcbb7655bc54c234670-11": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-11"
+      ],
+      "text_he": "הסכם להקצאת מבנה לתנועת הנוער נוע״ם אושר פה אחד בשבעה קולות."
+    },
+    "episode-7bcbb7655bc54c234670-12": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-12"
+      ],
+      "text_he": "אושרה פה אחד בשבעה קולות סגירת תב״ר 1007 לפיתוח ולהסדרת זכויות בית העלמין. סגירת התקציב אינה מעידה כשלעצמה שהעבודות הושלמו."
+    },
+    "episode-7bcbb7655bc54c234670-13": {
+      "municipality_id": "municipality-mazkeret-batya",
+      "date": "2026-04-16",
+      "evidence_ids": [
+        "evidence-7bcbb7655bc54c234670-13"
+      ],
+      "text_he": "בפרוטוקול נרשם שהתקיים דיון בדוח הרבעוני לשנת 2025, רבעון 4. לא נרשמה כאן הצבעה לאישור הדוח."
+    },
+    "episode-dd61359d318be8053c9e-opening.transport": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-opening.transport"
+      ],
+      "text_he": "ראש העיר מסר כי הנושא יורד מסדר היום לצורך בדיקת סוגיות הפקעה עם הייעוץ המשפטי. לדבריו, כ־50 מסוחרי השדרה השתתפו בשיתוף הציבור, וצוות מצומצם עם נציגי הסוחרים יבחן אפשרויות חניה. אין כאן אישור לפרויקט או להפקעות."
+    },
+    "episode-dd61359d318be8053c9e-opening.terminus": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-opening.terminus"
+      ],
+      "text_he": "ראש העיר דיווח כי בעקבות התנגדויות תושבים ושיתוף ציבור הועבר מיקומו המתוכנן של מסוף האוטובוסים מרחוב חצב לרחוב האירוסים, במרחק כ־300 מטר. זהו דיווח על שינוי התכנון, ולא ראיה להשלמת בניית המסוף."
+    },
+    "episode-dd61359d318be8053c9e-1": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-1"
+      ],
+      "text_he": "אופיר בשן מחברת א. י. שטרן הציג את בניין העירייה המתוכנן מול בית הכנסת הגדול: חניה תת־קרקעית, כ־1,100 מ״ר למסחר, משרדי עירייה ומשרדים להשכרה. לדבריו נבחר קבלן זוכה, תחילת העבודות צפויה באוגוסט ומשך הביצוע כ־22 חודשים. נתנאל כהן מסר שנשקל מבנה חניה במקום בניין העירייה הנוכחי, והנושא יידון בהמשך. אלה תכנית ודיווחים, ולא תיעוד של השלמת הבנייה."
+    },
+    "episode-dd61359d318be8053c9e-2.01": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.01"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד הגדלת תב״ר 746 ב־150,000 ש״ח מכספי הרשות, מ־2,150,000 ל־2,300,000 ש״ח. התקציב מיועד להתאמת מבני ציבור לדרישות כיבוי אש."
+    },
+    "episode-dd61359d318be8053c9e-2.02": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.02"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד פתיחת תב״ר 1975 להנגשת ראייה באורט, בסך 42,445 ש״ח במימון משרד החינוך."
+    },
+    "episode-dd61359d318be8053c9e-2.03": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.03"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד פתיחת תב״ר 1976 להנגשה אקוסטית בדרך אמת, בסך 30,000 ש״ח במימון משרד החינוך."
+    },
+    "episode-dd61359d318be8053c9e-2.04": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.04"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד פתיחת תב״ר 1977 להנגשת ראייה באורט אלון, בסך 35,306 ש״ח במימון משרד החינוך."
+    },
+    "episode-dd61359d318be8053c9e-2.05": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.05"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד הגדלת תב״ר 670 למיפוי פוטוגרמטרי ב־300,000 ש״ח מכספי הרשות, מ־2,150,000 ל־2,450,000 ש״ח."
+    },
+    "episode-dd61359d318be8053c9e-2.06": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.06"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד הגדלת תב״ר 966 למתחם תיירות ונופש בגבעת המורה ב־100,000 ש״ח מכספי הרשות, מ־627,710 ל־727,710 ש״ח."
+    },
+    "episode-dd61359d318be8053c9e-2.07": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.07"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד פתיחת תב״ר 1978 ליום טבע ואורח חיים בריא, בסך 30,000 ש״ח במימון קק״ל."
+    },
+    "episode-dd61359d318be8053c9e-2.09": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.09"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד פתיחת תב״ר 1980 להאצת ענף הנדל״ן, בסך 2,170,000 ש״ח במימון רשות מקרקעי ישראל."
+    },
+    "episode-dd61359d318be8053c9e-2.10": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.10"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד הגדלת תב״ר 292 לתכנית לימודים נוספת בחינוך המיוחד ב־349,000 ש״ח ממשרד החינוך, מ־3,310,000 ל־3,659,000 ש״ח."
+    },
+    "episode-dd61359d318be8053c9e-2.11": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.11"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד הגדלת תב״ר 1658 לתכנון מתחם המסילאים ב־350,000 ש״ח מכספי הרשות, מ־544,037 ל־894,037 ש״ח."
+    },
+    "episode-dd61359d318be8053c9e-2.12": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.12"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד הגדלת תב״ר 1195 לשיפוצי קיץ במוסדות חינוך ב־700,000 ש״ח מכספי הרשות, מ־20,199,526 ל־20,899,526 ש״ח."
+    },
+    "episode-dd61359d318be8053c9e-2.13": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.13"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד הגדלת תב״ר 1098 לפיתוח ולתקן של מתקני משחקים ב־700,000 ש״ח מכספי הרשות, מ־5,806,000 ל־6,506,000 ש״ח."
+    },
+    "episode-dd61359d318be8053c9e-2.08": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.08"
+      ],
+      "text_he": "בהצבעה משותפת על התב״רים, בהחלטה 57/26, אושרה פה אחד פתיחת תב״ר 1979 לביטחון קהילתי בשנת 2026, בסך 647,725 ש״ח. בטבלה נרשמו 485,794 ש״ח מהמשרד לבט״פ ו־161,931 ש״ח מסעיף תקציבי 1761000780."
+    },
+    "episode-dd61359d318be8053c9e-2.future-schools": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-2.future-schools"
+      ],
+      "text_he": "ראש העיר דיווח על קבלת הרשאות לבניית אגף בבית ספר אוהל מאיר, ארבעה גנים בברקת, שניים בשמחוני וגן נוסף ברחוב החורש. לדבריו, ההרשאות יובאו לאישור בישיבת המועצה הבאה; הן לא אושרו בסעיף זה."
+    },
+    "episode-dd61359d318be8053c9e-3": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-3"
+      ],
+      "text_he": "בהחלטה 58/26 אושר פה אחד מינוי כפיר סרוסי לממלא מקום וסגן ראש העיר, לרבות הצמדת רכב, בכפוף לאישור היועצת המשפטית וגזבר העירייה. הצעת ראש העיר תיארה משרה בשכר של 100% מהמשכורת שקובע שר הפנים; תנאי האישור אינם מוצגים ככאלה שכבר מולאו."
+    },
+    "episode-dd61359d318be8053c9e-4": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-4"
+      ],
+      "text_he": "בהחלטה 59/26 אושר פה אחד מינוי משה אורי דיסלר לסגן ראש העיר, לרבות הצמדת רכב, בכפוף לאישור היועצת המשפטית וגזבר העירייה. הצעת ראש העיר תיארה משרה בשכר של 100% מהמשכורת שקובע שר הפנים; תנאי האישור אינם מוצגים ככאלה שכבר מולאו."
+    },
+    "episode-dd61359d318be8053c9e-5": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-5"
+      ],
+      "text_he": "בהחלטה 60/26 אושר פה אחד מינוים של יצחק טנג׳י וחביב פרץ למשנים לראש העיר. בהצעה הוגדר התפקיד כתואר של כבוד."
+    },
+    "episode-dd61359d318be8053c9e-6": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-6"
+      ],
+      "text_he": "בהחלטה 61/26 אושרה פה אחד האצלת סמכויות בענייני כספים ורישוי עסקים לכפיר סרוסי, ובענייני רווחה וגבייה למשה אורי דיסלר."
+    },
+    "episode-dd61359d318be8053c9e-7": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-7"
+      ],
+      "text_he": "בהחלטה 62/26 אושר מינוי מוטי ציטרינוביץ למשנה לראש העיר ולמחזיק תיק החינוך המיוחד. יוסף מימון נרשם כנמנע; אין לתאר את ההחלטה כפה אחד."
+    },
+    "episode-dd61359d318be8053c9e-8": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-8"
+      ],
+      "text_he": "בהחלטה 63/26 אושרה חתימה של אבי אלקבץ, כפיר סרוסי או משה אורי דיסלר, יחד עם הגזבר יצחק שריקי או מנכ״ל העירייה שלום שלמה. ההחלטה מתארת צירוף של חתימות משתי הקבוצות."
+    },
+    "episode-dd61359d318be8053c9e-9.director": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-9.director"
+      ],
+      "text_he": "בהחלטה 64/26 אושר פה אחד מינוי חבר המועצה מוטי ציטרינוביץ לדירקטור בחברת יזרעאל עפולה בע״מ."
+    },
+    "episode-dd61359d318be8053c9e-9.committees": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-9.committees"
+      ],
+      "text_he": "בהחלטה 65/26 אושר פה אחד הרכב ועדות העירייה. בין השינויים שהוצגו: שלמה מליחי בוועדת הכספים; משה דיסלר וכפיר סרוסי במקום חביב פרץ ואלונה חדד בוועדת המכרזים; מוטי ציטרינוביץ בוועדת החינוך; וכפיר סרוסי כיו״ר הוועדה לבטיחות בדרכים."
+    },
+    "episode-dd61359d318be8053c9e-10": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-10"
+      ],
+      "text_he": "בהחלטה 66/26 אושר פרוטוקול ועדת ההקצאות מ־9.7.2026, ודימה ברוק נרשם כמתנגד. המנכ״ל הציג בקשות להקצאת גנים ומקלטים וציין שבקשה להפוך גן פעיל לבית כנסת לא הומלצה לאישור. אין להסיק שכל בקשה שהוזכרה אושרה."
+    },
+    "episode-dd61359d318be8053c9e-11": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-11"
+      ],
+      "text_he": "בהחלטה 67/26 אושר פה אחד הסכם פיתוח וחכירה עם עמותת אוהל אלימלך בגוש 17762 חלקה 70. המנכ״ל דיווח על הקצאה קודמת של 1,500 מ״ר ועל אישור משרד הפנים להגדלה של עד 25%, שהם 375 מ״ר. הדיווח על השלבים הקודמים מופיע בפרוטוקול הנוכחי."
+    },
+    "episode-dd61359d318be8053c9e-12": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-12"
+      ],
+      "text_he": "בהחלטה 68/26 אושר פה אחד שימוש במגרש הריק ברחוב לוטם 27, גוש 16738 חלקה 104, כחניה ציבורית. ההצעה תיארה שימוש ארעי במגרש; אין בהחלטה ראיה שהחניון כבר נפתח."
+    },
+    "episode-dd61359d318be8053c9e-13": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-13"
+      ],
+      "text_he": "בהחלטה 69/26 אושרה פה אחד עבודה נוספת לעובדים. אין ברישום המוצג פירוט של כל עובד או של תנאי העבודה הנוספת."
+    },
+    "episode-dd61359d318be8053c9e-14": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-14"
+      ],
+      "text_he": "המנכ״ל דיווח על זכייה ב־2 מיליון ש״ח ממשרד הדתות למקווה ליד מעונות הסטודנטים, ועל הצעת תרומה לאחר פנייה לתרומה שלא תפחת מ־1.5 מיליון ש״ח. התרומה הוצעה בתמורה להנצחת בתו של התורם. לדבריו, הגזבר והיועצת המשפטית אישרו את התרומה, הנושא מובא לידיעת המועצה והתב״ר יעודכן כשהכסף יגיע. אין כאן ראיה שהתרומה התקבלה בפועל."
+    },
+    "episode-dd61359d318be8053c9e-closing.scholarships": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-closing.scholarships"
+      ],
+      "text_he": "ראש העיר דיווח שעפולה תקבל 74 מלגות, בסך 7,500 ש״ח כל אחת, לסטודנטים ממעמד חברתי־כלכלי נמוך במוסדות מוכרים להשכלה גבוהה. אין בדיווח ראיה שהמלגות כבר חולקו."
+    },
+    "episode-dd61359d318be8053c9e-closing.immigration": {
+      "municipality_id": "municipality-afula",
+      "date": "2026-07-20",
+      "evidence_ids": [
+        "evidence-dd61359d318be8053c9e-closing.immigration"
+      ],
+      "text_he": "ראש העיר דיווח על קבלת מיליון ש״ח לאגף הקליטה לתמיכה בעולים חדשים. הפרוטוקול אינו מתעד כאן כיצד הוצא הכסף."
+    },
+    "research:E01": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2025-12-03",
+      "evidence_ids": [
+        "research-source:bb43"
+      ],
+      "text_he": "בישיבה 43 הוחלט פה אחד לזמן לשימוע את שלוש החברות במכרז 110/25."
+    },
+    "research:E02": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-01-15",
+      "evidence_ids": [
+        "research-source:bb45",
+        "research-source:bb45",
+        "research-source:bb45"
+      ],
+      "text_he": "פרוטוקול ישיבה 45 מתעד שימוע לחברות דבש, פתילת המדבר וסופר ויז׳ן. בסיום הוחלט לדחות את ההחלטה לישיבה הבאה."
+    },
+    "research:E03": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-04-20",
+      "evidence_ids": [
+        "research-source:bb52"
+      ],
+      "text_he": "בישיבה 52 הוחלט לפסול את מכרז הגינון 110/25 ולצאת למכרז חדש."
+    },
+    "research:E04": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-01-15",
+      "evidence_ids": [
+        "research-source:bb45",
+        "research-source:bb45"
+      ],
+      "text_he": "בדיון במכרז ההריסה 113/25 הוצגה הצעה יחידה של יעז. הוחלט פה אחד לקבל מהייעוץ המשפטי אישור כיצד ניתן לקבל הצעות נוספות."
+    },
+    "research:E05": {
+      "municipality_id": "municipality-bnei-brak",
+      "date": "2026-04-20",
+      "evidence_ids": [
+        "research-source:bb52"
+      ],
+      "text_he": "בישיבה 52 הוחלט לפסול את מכרז 113/25 ולצאת למכרז חדש."
+    },
+    "research:E08": {
+      "municipality_id": "municipality-raanana",
+      "date": "2026-03-22",
+      "evidence_ids": [
+        "research-source:raanana-traffic"
+      ],
+      "text_he": "ועדת התנועה קבעה שבאחוזה 23 יתוכנן מפרץ להורדת תלמידים ויובא לאישורה."
+    },
+    "research:E09": {
+      "municipality_id": "municipality-raanana",
+      "date": "2026-08-05",
+      "evidence_ids": [
+        "research-source:raanana-august"
+      ],
+      "text_he": "בוועדת ההנהלה עדכן מהנדס העיר על בחינת נושא התנועה בעקבות החלטת ועדת ערר ועל בקשת חברי מועצה לדיון חוזר בבקשת השימוש החורג לבית ספר באחוזה 23."
+    },
+    "research:E10": {
+      "municipality_id": "municipality-afula",
+      "date": "2025-06-17",
+      "evidence_ids": [
+        "research-source:afula-accelerator"
+      ],
+      "text_he": "עיריית עפולה פרסמה תכנית לקידום נתיבי תחבורה ציבורית, שבילי אופניים ומרחבי הליכה במרכז העיר."
+    },
+    "context:haifa-january-5": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-01-06",
+      "evidence_ids": [
+        "context-source:haifa-january"
+      ],
+      "text_he": "מועצת חיפה אישרה מבצע להפחתת חובות בגין קנסות חניה, ב-20 קולות וללא מתנגדים או נמנעים. ההחלטה מפנה לנספח ב׳; פרטי ההנחה ותקופת המבצע אינם נקבעים כאן מתוך הקטע שנבדק."
+    },
+    "context:haifa-may-11": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-05-05",
+      "evidence_ids": [
+        "context-source:haifa-may"
+      ],
+      "text_he": "מועצת חיפה אישרה ב-22 קולות מול שלושה, ללא נמנעים, מכירת זכות חכירה במגרשים 3006 ו-3007 לפי תכנית חפ/1704/ג לחברה הכלכלית, בפטור ממכרז. זהו אישור עסקה במגרשים מסוימים, ואינו הוכחה לביצוע העסקה או לשינוי תוואי הנחל."
+    },
+    "context:haifa-july-2.6": {
+      "municipality_id": "municipality-haifa",
+      "date": "2026-07-07",
+      "evidence_ids": [
+        "context-source:haifa-july"
+      ],
+      "text_he": "בתשובת ראש העיר לשאילתה 202 של סאלי עבד נמסר כי תכנית חפ/1704/ג נמצאת בבחינה נוספת, במטרה לאזן בין פיתוח האזור ובין שיקום, שימור וטיפול בנחל סעדיה וסביבתו. נאמר כי התייחסות מפורטת יותר תימסר לאחר הבחינה וקידום החלופות. זו תשובה על בחינה מתנהלת, ולא אישור תכנית חדשה או הוכחת שינוי בתוואי הנחל."
+    },
+    "research:E06": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2025-02-20",
+      "evidence_ids": [
+        "research-source:arara-sports"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 876 להפעלת אולם הספורט בשכונה 9, בסך 306,000 ש״ח, במימון מפעל הפיס."
+    },
+    "research:E07": {
+      "municipality_id": "municipality-arara-banegev",
+      "date": "2025-02-20",
+      "evidence_ids": [
+        "research-source:arara-sports"
+      ],
+      "text_he": "אושרה פה אחד פתיחת תב״ר 877 להפעלת אולם הספורט בשכונה 1, בסך 290,000 ש״ח, במימון מפעל הפיס."
+    }
+  },
+  "stories": {
+    "karmiel-keren-ora": {
+      "id": "story:karmiel-keren-ora",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-3"
+      ],
+      "questions_he": [
+        "אילו תנאי שימוש, לוחות זמנים וחובות פיקוח נקבעו בהסכם להקמת המקווה?",
+        "האם ההסכם נחתם והנכס נמסר, ומהו מצב ההקמה והאישורים להפעלת המקווה?"
+      ],
+      "takeaway_he": "הפרוטוקול מתעד אישור פה אחד להסכם הקצאה לאגודת קרן אורה, ומדווח על אישור ההקצאה להקמת מקווה ב־7.5.2025. אלה שלבים נפרדים; אין בעמוד תיעוד לחתימה, למסירת הנכס או לפתיחת המקווה.",
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "event-C01-3-allocation",
+        "event-C01-3"
+      ]
+    },
+    "bnei-brak-air-conditioning": {
+      "id": "story:bnei-brak-air-conditioning",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-א"
+      ],
+      "questions_he": [
+        "האם נקבעה חלוקת העבודה בין ברוך וינברג לאמיר נגר מיזוג אוויר, ומהם זמני המענה שנקבעו?",
+        "האם מומשה האפשרות לכלול מוסדות חינוך, ואילו אתרים נכללו אם מומשה?"
+      ],
+      "takeaway_he": "הוועדה החליטה לקבל שתי הצעות לתחזוקה ולתיקוני מזגנים במשרדי הרשות ובמקוואות, עם אפשרות לכלול מוסדות חינוך. הפרוטוקול מדווח גם על פתיחת חמש הצעות בשלב קודם; הוא אינו מציג את חלוקת העבודה בפועל, מימוש האפשרות או נתוני השירות.",
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "event-P01-א-opening",
+        "event-P01-א"
+      ]
+    },
+    "bnei-brak-older-club": {
+      "id": "story:bnei-brak-older-club",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ה"
+      ],
+      "takeaway_he": "הפרוטוקול היחיד מציג הליך בחירה שטרם הוכרע בו: שתי הצעות נבדקות וההחלטה נדחית. אין בסיס לקבוע מי יפעיל את המועדון או שהדחייה שינתה את השירות לאזרחים הוותיקים.",
+      "questions_he": [
+        "איזה מידע חסר לבחירת מפעיל המועדון?",
+        "מהו המענה הזמין לאזרחים הוותיקים עד להכרעה, והאם הוא מושפע מההליך?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "event-P01-ה-opening",
+        "event-P01-ה"
+      ]
+    },
+    "arara-al-hayat-846": {
+      "id": "story:arara-al-hayat-846",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-9",
+        "episode-d5b35f380414fa59415b-14"
+      ],
+      "takeaway_he": "הגדלת התקציב וסגירתו באותה ישיבה מציגות התאמה חשבונאית לסכום הוצאות סופי. כדי לדעת מה השתנה בבית הספר נדרשים פירוט עבודות ואישור קבלתן, ולא רק יתרה מאוזנת.",
+      "questions_he": [
+        "מה מסביר את התוספת של 11,200 ש״ח לפני הסגירה?",
+        "אילו מסמכי ביצוע וקבלה תומכים בחשבון הסופי של 171,200 ש״ח?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "event-A03-9",
+        "event-A03-14"
+      ]
+    },
+    "mazkeret-shufersal": {
+      "id": "story:mazkeret-shufersal",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.1",
+        "episode-7bcbb7655bc54c234670-5"
+      ],
+      "takeaway_he": "התשובה לשאילתה והתקציב מתייחסים לאותו חניון באותה ישיבה: יש כוונת עבודה ומסגרת כספית. עדיין חסרים היקף מפורט, שלבי ביצוע והסדרי גישה בזמן העבודות.",
+      "questions_he": [
+        "מה כלול בחידוש החניון במסגרת 446,000 השקלים?",
+        "כיצד ניתן לעקוב אחר מועד הביצוע ואחר שמירת הגישה לעסקים?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "event-MB01-2.1",
+        "event-MB01-5"
+      ]
+    },
+    "afula-kfir-deputy-authorities": {
+      "id": "story:afula-kfir-deputy-authorities",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-3",
+        "episode-dd61359d318be8053c9e-6",
+        "episode-dd61359d318be8053c9e-8"
+      ],
+      "takeaway_he": "שלוש החלטות באותה ישיבה מגדירות רבדים שונים: מינוי ושכר, סמכות בכספים וברישוי עסקים, והרשאת חתימה משולבת עם הגזבר או המנכ״ל. המינוי לבדו אינו הרשאה לכל פעולה כספית.",
+      "questions_he": [
+        "אילו החלטות יכול כפיר סרוסי לקבל בעצמו ואילו דורשות אישור נוסף?",
+        "כיצד מתועדות סמכויותיו והחתימות הנדרשות על התחייבות עירונית?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-dd61359d318be8053c9e-3",
+        "record-episode-dd61359d318be8053c9e-6",
+        "record-episode-dd61359d318be8053c9e-8"
+      ]
+    },
+    "afula-disler-deputy-authorities": {
+      "id": "story:afula-disler-deputy-authorities",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-4",
+        "episode-dd61359d318be8053c9e-6",
+        "episode-dd61359d318be8053c9e-8"
+      ],
+      "takeaway_he": "המינוי, סמכויות הרווחה והגבייה והסדר החתימות נקבעו באותה ישיבה. יש להבחין בין אחריות על תחום לבין היכולת לחייב את הרשות, הדורשת גם חתימה מהקבוצה הכספית או הניהולית שנקבעה.",
+      "questions_he": [
+        "כיצד מחולקת האחריות ברווחה ובגבייה בין הסגן לבין מנהלי האגפים?",
+        "אילו בדיקות וחתימות נדרשות להחלטות בעלות משמעות כספית בתחומים אלה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-dd61359d318be8053c9e-4",
+        "record-episode-dd61359d318be8053c9e-6",
+        "record-episode-dd61359d318be8053c9e-8"
+      ]
+    },
+    "arara-budget-923": {
+      "id": "story:arara-budget-923",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-10"
+      ],
+      "takeaway_he": "הוספת תב״ר 923 לסדר היום והאישור הכספי הם שני צעדים באותה ישיבה, ולא תיעוד של עבודות שכבר בוצעו. כדי להעריך את התועלת דרושים מיקומים, סדרי עדיפות ותיחום מול תקציבי שיקום אחרים.",
+      "questions_he": [
+        "אילו כבישים ומדרכות מכוסים בתב״ר 923?",
+        "כיצד נבדל היקף העבודות מתב״ר 921 שאושר באותה ישיבה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+        "record-episode-70a028cd2f21c83ca70c-10"
+      ]
+    },
+    "arara-budget-755": {
+      "id": "story:arara-budget-755",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-11"
+      ],
+      "takeaway_he": "התקציב לרישוי עסקים הוגדל לאחר הוספת הסעיף לסדר היום. גודל התוספת אינו מלמד לבדו על שיפור בשירות; נדרשים פירוט הפעולות ונתוני זמני טיפול.",
+      "questions_he": [
+        "אילו פעולות ברישוי עסקים ימומנו בתוספת של 456,809 ש״ח?",
+        "אילו מדדים יראו אם השירות לבעלי עסקים השתפר?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+        "record-episode-70a028cd2f21c83ca70c-11"
+      ]
+    },
+    "arara-budget-924": {
+      "id": "story:arara-budget-924",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-12"
+      ],
+      "takeaway_he": "ההחלטה מספקת תקציב לפיתוח מבנה דת, אך אינה מזהה כאן את המבנה ואת היקף העבודות. הוספת הסעיף ואישורו באותו יום אינם מעידים על תחילת פיתוח.",
+      "questions_he": [
+        "באיזה מבנה מדובר ומה מיועד להתבצע ב־148,802 ש״ח?",
+        "מי אחראי לאישורים, לקבלת העבודות ולתחזוקה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+        "record-episode-70a028cd2f21c83ca70c-12"
+      ]
+    },
+    "arara-budget-925": {
+      "id": "story:arara-budget-925",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-13"
+      ],
+      "takeaway_he": "אושר תקציב לשיפוץ בית העלמין לאחר הוספת הנושא לדיון באותה ישיבה. המשמעות למבקרים תלויה בעבודות המדויקות, בנגישות ובהסדרי השימוש במהלך הביצוע.",
+      "questions_he": [
+        "אילו עבודות נכללות בשיפוץ בית העלמין?",
+        "כיצד יישמרו גישה מכבדת ונגישה ושימוש רציף במקום בזמן העבודות?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+        "record-episode-70a028cd2f21c83ca70c-13"
+      ]
+    },
+    "bnei-brak-gardening": {
+      "id": "story:bnei-brak-gardening",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "research:E01",
+        "research:E02",
+        "research:E03"
+      ],
+      "takeaway_he": "המקורות מראים מעבר מהזמנה לשימוע לבירור מקצועי, ובהמשך לפסילת המכרז בגלל ערבויות שפג תוקפן. השימוע לא הסתיים בזכייה מתועדת; הוא מדגיש צורך לעקוב גם אחר איכות ההצעות וגם אחר תוקפן המשפטי.",
+      "questions_he": [
+        "מדוע לא נשמר תוקף הערבויות עד להכרעה?",
+        "אילו דרישות ניהול, כוח אדם ודיווח יוגדרו בהליך החדש כדי לתת מענה לנושאים שעלו בשימוע?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-research:E01",
+        "record-research:E02",
+        "record-research:E03"
+      ]
+    },
+    "bnei-brak-demolition": {
+      "id": "story:bnei-brak-demolition",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "research:E04",
+        "episode-4ba7897cf3e1bf73bda9-ד",
+        "research:E05"
+      ],
+      "takeaway_he": "הצעה יחידה והצורך שהועלה בשני ספקים הובילו לבירור משפטי ולדחייה; בהמשך נפסל המכרז מחוסר ערבויות תקפות. אין כאן בחירת קבלן או תיעוד של הריסה שבוצעה.",
+      "questions_he": [
+        "מה הוחלט לגבי הדרך החוקית להרחיב את מספר הספקים?",
+        "כיצד יתועדו תוקף הערבויות והסדרי השירות בהליך החדש?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-research:E04",
+        "event-P01-ד",
+        "record-research:E05"
+      ]
+    },
+    "raanana-ahuza-school": {
+      "id": "story:raanana-ahuza-school",
+      "municipality_id": "municipality-raanana",
+      "record_ids": [
+        "episode-0cc992a69fdb898e73af-1",
+        "research:E08",
+        "research:E09"
+      ],
+      "takeaway_he": "אישור השימוש לבית ספר לא סיים את הדיון התחבורתי: בהמשך הוצע לתכנן מפרץ, ולאחר מכן דווח על בקשה לדיון חוזר בפתרון. המקורות אינם מראים שהדיון המאוחר התקיים או שהפתרון בוצע.",
+      "questions_he": [
+        "איזה פתרון תנועה קיבל בסופו של דבר אישור ומה נימוקיו?",
+        "אילו תנאים מגנים על התלמידים, הולכי הרגל והשכנים לפני הפעלת בית הספר?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-0cc992a69fdb898e73af-1",
+        "record-research:E08",
+        "record-research:E09"
+      ]
+    },
+    "research:mobility:accelerator": {
+      "id": "story:research:mobility:accelerator",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "research:E10",
+        "episode-dd61359d318be8053c9e-opening.transport"
+      ],
+      "takeaway_he": "ההודעה הציבורית מציגה מטרות תחבורה והליכה, והעדכון המאוחר חושף קושי סביב נגישות לעסקים וחניה. זו מחלוקת תכנונית שיש לבדוק באמצעות חלופות ונתונים; אין כאן הוכחה שהתכנית בוצעה או השיגה את מטרותיה.",
+      "questions_he": [
+        "אילו חלופות מאזנות בין נתיבי התחבורה הציבורית לבין גישה לעסקים?",
+        "אילו נתונים יאפשרו לבדוק את ההשפעה על זמן נסיעה, הליכה, חניה ופעילות מסחרית?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-research:E10",
+        "record-episode-dd61359d318be8053c9e-opening.transport"
+      ]
+    },
+    "haifa-parking-campaign": {
+      "id": "story:haifa-parking-campaign",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "context:haifa-january-5",
+        "episode-a397bb107e25e811e9fc-9"
+      ],
+      "takeaway_he": "המקורות מציגים אישור מבצע ולאחריו הארכת חלון הזמן עד סוף מאי. לתושב השאלה המעשית היא זכאות ואופן תשלום; עצם ההארכה אינה מלמדת כמה חובות הופחתו או נגבו.",
+      "questions_he": [
+        "האם תנאי הזכאות וההפחתה השתנו בהארכה?",
+        "מהו הדיווח על מספר המשתתפים והחובות שטופלו בתקופת המבצע?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-context:haifa-january-5",
+        "record-episode-a397bb107e25e811e9fc-9"
+      ]
+    },
+    "haifa-plan-1704": {
+      "id": "story:haifa-plan-1704",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "context:haifa-may-11",
+        "context:haifa-july-2.6"
+      ],
+      "takeaway_he": "יש שתי שכבות שונות: אישור עסקת זכויות במאי ותשובה ביולי על בחינה תכנונית סביב נחל סעדיה. הבחינה המאוחרת אינה מוכיחה ביטול העסקה, ולכן צריך לברר כיצד זכויות שכבר אושרו מושפעות מחלופות התכנון.",
+      "questions_he": [
+        "מהו מצב עסקת החכירה ומה נקבע בה לגבי שינויי תכנון?",
+        "כיצד נשקלת הגנת נחל סעדיה בחלופות ובתנאי העסקה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-context:haifa-may-11",
+        "record-context:haifa-july-2.6"
+      ]
+    },
+    "haifa-milav": {
+      "id": "story:haifa-milav",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.1",
+        "episode-a397bb107e25e811e9fc-12.3"
+      ],
+      "takeaway_he": "אלו שני שינויים שונים בהרכב מיל״ב: החלפת יו״ר ובהמשך החלפת נציגת העירייה. אין כאן החלפה של אותו תפקיד או הוכחה לשינוי בשירות, אך יש מקום לבדוק חלוקת אחריות ורציפות ניהול.",
+      "questions_he": [
+        "כיצד מתחלקת האחריות בין היו״ר לנציגת העירייה במיל״ב?",
+        "כיצד נשמר רצף הטיפול בנושאי השירות בעת חילופי התפקידים?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "event-H03-10.1",
+        "event-H01-12.3"
+      ]
+    },
+    "research:haifa-parking:questions": {
+      "id": "story:research:haifa-parking:questions",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.6",
+        "episode-59691483eda744f9621c-3.4"
+      ],
+      "questions_he": [
+        "האם פורסמה התשובה לשאילתה 157, ומה היא מסבירה על הפקת דוחות חניה באמצעות מצלמות?",
+        "האם נדונה הצעה 111 על חניה במדרכות, והאם פורסמה החלטה על אכיפה או על שמירת המעבר להולכי רגל?"
+      ],
+      "takeaway_he": "התקציר כולל שאילתה על דוחות חניה שהופקו באמצעות מצלמות והצעה על אכיפה במדרכות. אלה שני נושאים הקשורים למעקב אחר האכיפה, אך אין בו תשובה לשאילתה, תוצאת דיון בהצעה או החלטה על מדיניות משותפת.",
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-59691483eda744f9621c-2.6",
+        "record-episode-59691483eda744f9621c-3.4"
+      ]
+    },
+    "research:haifa-parking:debts": {
+      "id": "story:research:haifa-parking:debts",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-9"
+      ],
+      "questions_he": [
+        "אילו חובות ורכיבי חוב נכללו בהפחתה בתקופת ההארכה, ובאילו תנאים?",
+        "האם פורסמה לאחר 31.5.2026 החלטה על הארכה נוספת או תוצאות הגבייה בתקופת המבצע?"
+      ],
+      "takeaway_he": "אושרה הארכת מבצע להפחתת חובות בגין קנסות חניה מ־1.4.2026 עד 31.5.2026. התקופה המתועדת כבר הסתיימה; בלי החלטה מאוחרת אין במקור בסיס לקבוע שההסדר עדיין בתוקף או שחוב מסוים זכאי כיום להפחתה.",
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-a397bb107e25e811e9fc-9"
+      ]
+    },
+    "research:haifa-parking:inspectors": {
+      "id": "story:research:haifa-parking:inspectors",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-11"
+      ],
+      "takeaway_he": "אישור ההסמכה עוסק במי שמוסמך לאכוף, ולא בהוכחה שניתנו יותר דוחות או שהאכיפה השתפרה. כדי להבין את ההשלכה לתושב דרושים היקף הסמכות וכללי הפעלתה.",
+      "questions_he": [
+        "מה היקף הסמכויות שניתן לכל מפקח ומתי הן נכנסות לתוקף?",
+        "כיצד מזדהים המפקחים ומהי דרך ההשגה על פעולת אכיפה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-a397bb107e25e811e9fc-11"
+      ]
+    },
+    "research:alhayat:renovation": {
+      "id": "story:research:alhayat:renovation",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-14",
+        "episode-d5b35f380414fa59415b-9"
+      ],
+      "takeaway_he": "אותו תב״ר עודכן ונסגר באותו יום; סדר הסעיפים אינו לוח זמנים לעבודות. הסכום המאוזן מאפשר לשאול על החשבון הסופי, אך איכות השיפוץ והשלמתו דורשות ראיות נפרדות.",
+      "questions_he": [
+        "מה כולל חשבון השיפוץ הסופי של בית הספר?",
+        "איזה אישור קבלה או בדיקת ליקויים קיים לצד הסגירה החשבונאית?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-d5b35f380414fa59415b-14",
+        "record-episode-d5b35f380414fa59415b-9"
+      ]
+    },
+    "research:alhayat:portable": {
+      "id": "story:research:alhayat:portable",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-7"
+      ],
+      "takeaway_he": "התקציב ליבילים הוא החלטה נפרדת מתקציב השיפוצים בבית הספר. מן הפריט היחיד אי אפשר להסיק שהיבילים נמסרו או שהם המשך של אותן עבודות.",
+      "questions_he": [
+        "מהו הצורך החינוכי שהיבילים נועדו לתת לו מענה?",
+        "מהם התנאים להצבה ולשימוש בטוח ונגיש במבנים?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-d5b35f380414fa59415b-7"
+      ]
+    },
+    "research:sports:hall9": {
+      "id": "story:research:sports:hall9",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "research:E06",
+        "episode-d5b35f380414fa59415b-3"
+      ],
+      "takeaway_he": "בשנים 2025 ו־2026 אושרו סכומים שווים להפעלת אולם שכונה 9 תחת מספרי תקציב שונים. זה מצדיק בירור תקופות והיקפי פעילות, אך אינו מוכיח כפל מימון או רצף שירות; בדיון המאוחר עלתה גם נגישות תושבי שכונה 2.",
+      "questions_he": [
+        "לאילו תקופות ופעילויות מתייחסים תב״רים 876 ו־938?",
+        "כיצד נבחן המענה לתושבי שכונה 2 לצד הפעלת אולם שכונה 9?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-research:E06",
+        "record-episode-d5b35f380414fa59415b-3"
+      ]
+    },
+    "research:sports:hall1": {
+      "id": "story:research:sports:hall1",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "research:E07",
+        "episode-d5b35f380414fa59415b-4"
+      ],
+      "takeaway_he": "שתי החלטות בשנים שונות מקצות 290,000 ש״ח להפעלת אולם שכונה 1 באמצעות תב״רים שונים. בלי תקופות מימון ונתוני ביצוע אין להסיק מהסכום החוזר על כפל תשלום או על פעילות רצופה.",
+      "questions_he": [
+        "אילו תקופות ואילו הוצאות מכסים תב״רים 877 ו־939?",
+        "איזה דיווח מראה את שעות הפעילות, המשתתפים והשימוש בכסף בכל תקופה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-research:E07",
+        "record-episode-d5b35f380414fa59415b-4"
+      ]
+    },
+    "research:sports:field": {
+      "id": "story:research:sports:field",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-3"
+      ],
+      "takeaway_he": "הפריט היחיד פותח מסגרת להקמת מגרש שחב״ק; הוא אינו מאשר שהמגרש נבנה או זמין לציבור. התועלת תלויה במיקום, בנגישות ובהסדרי ההפעלה והתחזוקה.",
+      "questions_he": [
+        "מהם מיקום המגרש, שלבי ההקמה והאישורים שנותרו?",
+        "מה יהיו תנאי השימוש והאחריות לתחזוקה לאחר פתיחתו, אם יושלם?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-70a028cd2f21c83ca70c-3"
+      ]
+    },
+    "research:sports:stadium": {
+      "id": "story:research:sports:stadium",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-4"
+      ],
+      "takeaway_he": "העדכון מגדיל מסגרת קיימת לאצטדיון ולא מציג פרויקט חדש שהחל והסתיים. כדי לפרש את התוספת צריך לדעת איזה רכיב היא מממנת ומה כבר התחייב או בוצע.",
+      "questions_he": [
+        "מה מסביר את התוספת של 334,459 ש״ח?",
+        "מהו המעקב אחר עלות, השלמת עבודות וכשירות האצטדיון לשימוש?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-70a028cd2f21c83ca70c-4"
+      ]
+    },
+    "research:cameras": {
+      "id": "story:research:cameras",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-5"
+      ],
+      "takeaway_he": "הדיון מצביע על מתח מפורש בין סיוע למוקדים ובטיפול בוונדליזם לבין פרטיות. אישור תקציב והתייחסות משפטית כללית אינם מחליפים נוהל צילום, הרשאות צפייה ומדידת תועלת.",
+      "questions_he": [
+        "מהם כללי שמירת הצילומים והגישה אליהם?",
+        "כיצד תיבדק תרומת המצלמות למטרות שהוצגו בלי להסתפק במספר המצלמות?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-d5b35f380414fa59415b-5"
+      ]
+    },
+    "research:mobility:terminus": {
+      "id": "story:research:mobility:terminus",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-opening.terminus"
+      ],
+      "questions_he": [
+        "האם פורסמו מסמכי התכנון וההחלטה המעודכנים לתחנת הקצה ברחוב האירוסים?",
+        "האם נבחנה ההשפעה על תושבי אזור המיקום שאליו דווח שהתחנה הועברה, ומה תועד לגבי רעש, בטיחות ותנועת אוטובוסים?"
+      ],
+      "takeaway_he": "ראש העיר דיווח שלאחר התנגדות תושבים ושיתוף ציבור הוזז מיקום תחנת הקצה מרחוב חצב בנוף יזרעאל לרחוב האירוסים, כ־300 מטר משם. זהו דיווח על שינוי מיקום; העמוד אינו מציג מסמכי ביצוע או נתונים על הפעלת התחנה.",
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-dd61359d318be8053c9e-opening.terminus"
+      ]
+    },
+    "research:mobility:parking": {
+      "id": "story:research:mobility:parking",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-12"
+      ],
+      "takeaway_he": "האישור יוצר אפשרות לחניה ציבורית זמנית במגרש מסוים. הוא אינו מעיד שהחניון נפתח, ואינו הופך את השימוש הארעי לפתרון קבוע למחסור בחניה.",
+      "questions_he": [
+        "מה משך השימוש הארעי ומה יקרה בתום התקופה?",
+        "אילו תנאי בטיחות, נגישות והכשרת הקרקע נדרשים לפתיחה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-dd61359d318be8053c9e-12"
+      ]
+    },
+    "research:roles": {
+      "id": "story:research:roles",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-3",
+        "episode-dd61359d318be8053c9e-6",
+        "episode-dd61359d318be8053c9e-8"
+      ],
+      "takeaway_he": "המינוי אינו כולל אוטומטית את כל הסמכויות: הן פורטו בהחלטה נפרדת, והחתימה על מסמכי הרשות דורשת שילוב בעלי תפקידים. שלושת הסעיפים באותו יום מבהירים אחריות ובקרה, בלי להעיד על פעולות שכבר נעשו.",
+      "questions_he": [
+        "מהו הגבול בין סמכויות הסגן, ראש העיר והדרג המקצועי?",
+        "כיצד יכול תושב לברר מי אחראי להחלטה בתחום הכספים או רישוי העסקים?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-dd61359d318be8053c9e-3",
+        "record-episode-dd61359d318be8053c9e-6",
+        "record-episode-dd61359d318be8053c9e-8"
+      ]
+    },
+    "research:school-renovation:budget": {
+      "id": "story:research:school-renovation:budget",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-7"
+      ],
+      "takeaway_he": "המסגרת של 426,000 ש״ח אינה מפרטת אילו מוסדות ועבודות נכללים בה. כדי להבין את ההשפעה על התלמידים צריך רשימת צרכים, סדרי עדיפות ומעקב בטיחות וביצוע.",
+      "questions_he": [
+        "אילו מוסדות ועבודות קיבלו קדימות במסגרת התקציב?",
+        "כיצד ייבדקו השלמת העבודה והבטיחות לפני השימוש במוסדות?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-88744c17010ebaebbedf-7"
+      ]
+    },
+    "research:school-renovation:update": {
+      "id": "story:research:school-renovation:update",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-1"
+      ],
+      "takeaway_he": "כותרת שיפוצי הקיץ היא חלק מרשימת עדכונים קצרה, ללא פירוט מוסדות, עבודות או ביצוע. אין די במקור כדי לקשור את העדכון לתקציב שיפוץ מוסדות החינוך או לקבוע מה הושלם.",
+      "questions_he": [
+        "אילו אתרים ועבודות נכללו בעדכון שיפוצי הקיץ?",
+        "מהו מצב כל עבודה ומה הקשר שלה לתקציבים שאושרו, אם קיים קשר?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-88744c17010ebaebbedf-1"
+      ]
+    },
+    "research:youth-spaces:akiva": {
+      "id": "story:research:youth-spaces:akiva",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-10.1"
+      ],
+      "takeaway_he": "אישור הקצאה קובע יעד לשימוש בנכס ציבורי, אך אינו מוכיח מסירה או תחילת פעילות. היעדר התנגדויות מתועד בהליך זה; הוא אינו תחליף לבדיקת תנאי השימוש והשירות.",
+      "questions_he": [
+        "מהם תנאי השימוש במבנה בשדי אליהו 8 וחובות העמותה?",
+        "כיצד נבדקים בטיחות, נגישות ועמידה במטרות ההקצאה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-7bcbb7655bc54c234670-10.1"
+      ]
+    },
+    "research:youth-spaces:noar": {
+      "id": "story:research:youth-spaces:noar",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-10.2"
+      ],
+      "takeaway_he": "החלטת ההקצאה לנוער העובד והלומד מזהה מבנה ומקבל הקצאה. כדי לדעת מה יקבלו בני הנוער דרושים תנאי ההסכם, תכנית הפעילות ומועד מסירה; אלה אינם מוכחים בהחלטה לבדה.",
+      "questions_he": [
+        "אילו פעילויות מיועדות למבנה ברחוב שרשבסקי ובאילו תנאים?",
+        "מי מממן תחזוקה ובטיחות ואיך נבדקת עמידה בתנאי ההקצאה?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-7bcbb7655bc54c234670-10.2"
+      ]
+    },
+    "research:youth-spaces:sigalon": {
+      "id": "story:research:youth-spaces:sigalon",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-10.3"
+      ],
+      "takeaway_he": "ביטול ההקצאה משנה את ההרשאה לשימוש בגן סיגלון; הוא אינו מראה שהמבנה כבר פונה או הוקצה לאחר. המשמעות לציבור תלויה בסיבת הביטול ובהסדר המעבר.",
+      "questions_he": [
+        "מהי סיבת הביטול ומה נקבע לגבי סיום השימוש במבנה?",
+        "האם נקבע שימוש חדש במבנה וכיצד יכולים המשתמשים לברר את הסדר המעבר?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-7bcbb7655bc54c234670-10.3"
+      ]
+    },
+    "research:youth-spaces:noam": {
+      "id": "story:research:youth-spaces:noam",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-11"
+      ],
+      "takeaway_he": "כאן אושר הסכם הקצאה לנוע״ם, שהוא המסמך שאמור לפרט זכויות וחובות. מן ההחלטה הקצרה אי אפשר לדעת את תנאיו או אם המבנה כבר נמסר לפעילות.",
+      "questions_he": [
+        "מהם משך ההסכם, השימושים המותרים והאחריות לתחזוקה?",
+        "מהו מצב מסירת המבנה והאישורים הנדרשים לפעילות הנוער?"
+      ],
+      "validation_status": "source_reviewed",
+      "event_ids": [
+        "record-episode-7bcbb7655bc54c234670-11"
+      ]
+    }
+  },
+  "records": {
+    "episode-a397bb107e25e811e9fc-2.1": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.1",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.1"
+      ],
+      "questions_he": [
+        "מהם נתוני ההשקעה בכל אזור ביחס למספר התושבים?",
+        "מה השיבה העירייה לטענה על פערי ההשקעה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-2.2": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.2",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.2"
+      ],
+      "questions_he": [
+        "אילו מקרים בתחום השימור פורטו בשאילתה?",
+        "אילו תשובות ומסמכי פיקוח נמסרו לגביהם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-2.3": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.3",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.3"
+      ],
+      "questions_he": [
+        "מה כוללת ההיערכות בתחבורה הציבורית בימי משחק?",
+        "מי אחראי לבדיקת עומסי התנועה ולפרסום ההסדרים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-2.4": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.4"
+      ],
+      "questions_he": [
+        "מהו הסדר הלימודים והגישה לבית הספר בתקופת הבנייה?",
+        "אילו אמצעי בטיחות והפחתת רעש נבדקו ומי מפקח עליהם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-2.5": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.5",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.5"
+      ],
+      "questions_he": [
+        "האם פורסמה תשובת העירייה לשאילתה 162 על הטיפול בטענות לפגיעה בתלמידים עולים בליאו בק היסודי?",
+        "האם נמסר אם נערך בירור או ניתן מענה לתלמידים ולהורים, ומה ניתן לפרסם בלי לחשוף פרטים אישיים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-2.6": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.6",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.6"
+      ],
+      "questions_he": [
+        "מה הוחלט בפועל לגבי מסלול התמיכות ומהו מסמך ההחלטה?",
+        "כיצד יכולים גופי תרבות לקבל תמיכה בהסדר המתואר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-2.7": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.7",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.7"
+      ],
+      "questions_he": [
+        "האם נבחן מיקום לגינת כלבים באזור שמשון, יותם, אסיף, שוהם, כספרי ויוכבד, ומה נמסר בתשובה לשאילתה 167?",
+        "האם פורסמו חלופות מיקום ובדיקות נגישות, רעש ותחזוקה, ומה מלמדות הבדיקות אם נערכו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-2.8": {
+      "id": "record:episode-a397bb107e25e811e9fc-2.8",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-2.8"
+      ],
+      "questions_he": [
+        "מהן השאלות המפורטות שהועלו לגבי יחידת עוז?",
+        "מהם תפקידי היחידה ומה השיבה העירייה בעניינם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-3.1": {
+      "id": "record:episode-a397bb107e25e811e9fc-3.1",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-3.1"
+      ],
+      "questions_he": [
+        "מדוע ביקשה המציעה להסיר את ההצעה?",
+        "איזו מדיניות תקפה כיום לניהול השטחים הפתוחים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-3.2": {
+      "id": "record:episode-a397bb107e25e811e9fc-3.2",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-3.2"
+      ],
+      "questions_he": [
+        "האם פורסם הנוסח המלא של הצעה 94, שכותרתה בתקציר ״עיר אוכלת רוקדיה״, ומהו הנושא שהיא עוסקת בו?",
+        "האם ההצעה הובאה שוב לדיון לאחר שהוסרה, ואם כן מה תועד בדיון?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-3.3": {
+      "id": "record:episode-a397bb107e25e811e9fc-3.3",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-3.3"
+      ],
+      "questions_he": [
+        "אילו בעיות ביוב נכללו בהצעה שהוסרה?",
+        "איזה גורם מטפל בפניות ביוב במרחב הציבורי ואילו פעולות תועדו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-3.4": {
+      "id": "record:episode-a397bb107e25e811e9fc-3.4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-3.4"
+      ],
+      "questions_he": [
+        "מהם התנאים והשלבים שהוצעו למסלול אישור הממ״דים?",
+        "האם התקבלה החלטה על ההצעה והיכן נמצא נוסחה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-4": {
+      "id": "record:episode-a397bb107e25e811e9fc-4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-4"
+      ],
+      "questions_he": [
+        "באילו נסיבות מאפשר הנוסח המאושר תפיסת רכב?",
+        "מהם מנגנוני ההודעה, השחרור וההשגה לבעל הרכב?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-5": {
+      "id": "record:episode-a397bb107e25e811e9fc-5",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-5"
+      ],
+      "questions_he": [
+        "עד מתי הוארך תוקף התחשיב?",
+        "כיצד חושב ההיטל ובאילו מקרים תושב עשוי להיות מחויב בו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-6": {
+      "id": "record:episode-a397bb107e25e811e9fc-6",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-6"
+      ],
+      "questions_he": [
+        "לאילו פעולות מיועדת מסגרת החירום של 3 מיליון ש״ח?",
+        "כיצד ידווח לציבור על ההתחייבויות וההוצאות מתוך המסגרת?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-7": {
+      "id": "record:episode-a397bb107e25e811e9fc-7",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-7"
+      ],
+      "questions_he": [
+        "אילו סעיפים כלולים בהחלטות ועדת הכספים 22?",
+        "היכן ניתן לעיין בסיכום המלא ובמקורות המימון שאושרו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-8": {
+      "id": "record:episode-a397bb107e25e811e9fc-8",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-8"
+      ],
+      "questions_he": [
+        "אילו החלטות נכללו בסבב הדואר האלקטרוני?",
+        "מהו תיעוד ההצבעה והנימוקים להחלטות שאושרו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-9": {
+      "id": "record:episode-a397bb107e25e811e9fc-9",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-9"
+      ],
+      "questions_he": [
+        "מה היו תנאי הזכאות ושיעורי ההפחתה לחובות חניה בתקופת ההארכה מ־1.4.2026 עד 31.5.2026?",
+        "האם פורסמה החלטה מאוחרת שהאריכה את המבצע או שינתה את תנאיו לאחר 31.5.2026?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-10": {
+      "id": "record:episode-a397bb107e25e811e9fc-10",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-10"
+      ],
+      "questions_he": [
+        "אילו עבודות והתחייבויות כלולות בהסכם?",
+        "כיצד מחולקות עלויות הפיתוח ואחריות הפיקוח בין הצדדים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-11": {
+      "id": "record:episode-a397bb107e25e811e9fc-11",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-11"
+      ],
+      "questions_he": [
+        "אילו מפקחים וסמכויות נכללים בהסמכה?",
+        "כיצד יכול תושב לברר את סמכות המפקח ולהגיש השגה על פעולת אכיפה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.1": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.1",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.1"
+      ],
+      "questions_he": [
+        "ממתי חל מינוי היו״ר לעמותה לקליטת עלייה?",
+        "מהם תחומי האחריות ויעדי העבודה של העמותה בתקופת המינוי?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.2": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.2",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.2"
+      ],
+      "questions_he": [
+        "ממתי חל חילוף החברים באתו״ס?",
+        "כיצד מפורסמים דיוני אתו״ס והחלטותיה הנוגעות לתושבים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.3": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.3",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.3"
+      ],
+      "questions_he": [
+        "מהו מועד תחילת כהונתה של הנציגה במיל״ב?",
+        "כיצד מתבצעת העברת האחריות והמידע בין הנציגות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.4": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.4"
+      ],
+      "questions_he": [
+        "מה כולל תפקיד נציגת העירייה בפארק מדעי החיים?",
+        "כיצד מדווחת הנציגה לעירייה על החלטות הנוגעות לכספי ציבור?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.5": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.5",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.5"
+      ],
+      "questions_he": [
+        "אילו נושאים מטופלים באמצעות נציג העירייה בקהילת הדר?",
+        "כיצד יכולים תושבי הדר להעביר לנציג פניות או הצעות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.6": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.6",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.6"
+      ],
+      "questions_he": [
+        "מהו מועד סיום הכהונה בשקמונה?",
+        "כיצד נשמרת רציפות הייצוג והטיפול בנושאים שהיו באחריותו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.7": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.7",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.7"
+      ],
+      "questions_he": [
+        "מהם תחומי האחריות של נציג חיפה ברשות ניקוז קישון?",
+        "אילו דיווחים מקבלת העירייה על עבודות ניקוז הנוגעות לתושביה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.8": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.8",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.8"
+      ],
+      "questions_he": [
+        "כיצד מדווח נציג העירייה על פעילות איגוד הביוב?",
+        "מי מטפל בפניות כאשר הנושא משותף לעירייה ולאיגוד?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.9": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.9",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.9"
+      ],
+      "questions_he": [
+        "כיצד משתלב נציג המשטרה בעבודת הוועדה לבטיחות בדרכים?",
+        "היכן מפורסמות המלצות הוועדה ומעקב הטיפול במוקדי סיכון?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.10": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.10",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.10"
+      ],
+      "questions_he": [
+        "מהו סדר העבודה של הוועדה לקליטת העלייה בתקופת המינוי?",
+        "כיצד יכולים עולים לפנות לוועדה ולהעלות צורך בשירות עירוני?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-a397bb107e25e811e9fc-12.11": {
+      "id": "record:episode-a397bb107e25e811e9fc-12.11",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-a397bb107e25e811e9fc-12.11"
+      ],
+      "questions_he": [
+        "אילו פעולות ותכניות נמצאות באחריות הוועדה למאבק בסמים?",
+        "כיצד נמדד המענה לצורכי מניעה וטיפול ומפורסמים דיווחי הוועדה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.1": {
+      "id": "record:episode-59691483eda744f9621c-2.1",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.1"
+      ],
+      "questions_he": [
+        "מה היו סכומי התקציב שאושרו לריבוד כבישים ב־2025, וכיצד הם משתווים לתכנון בסוף 2024 שעליו נשאלה שאילתה 105?",
+        "האם פורסמו נתונים שמאשרים פער תקציבי, ואם כן האם תועד שינוי בעבודות הריבוד או בכבישים שנכללו בהן?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.2": {
+      "id": "record:episode-59691483eda744f9621c-2.2",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.2"
+      ],
+      "questions_he": [
+        "האם פורסמה תשובת העירייה לשאילתה 106, והאם ניתנו אישורים לכריתת עצים באיינשטיין 50?",
+        "האם נבחנו חלופות לכריתה ונמסרה הודעה לתושבים, ואילו מסמכים מתעדים זאת אם נעשה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.3": {
+      "id": "record:episode-59691483eda744f9621c-2.3",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.3"
+      ],
+      "questions_he": [
+        "אילו בקשות הנגשה הוגשו עבור המוסדות הנוגעים לשאילתה?",
+        "מי אחראי להגשת הבקשות ומה המענה לתלמידים עד להנגשה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.4": {
+      "id": "record:episode-59691483eda744f9621c-2.4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.4"
+      ],
+      "questions_he": [
+        "מהו הנושא המפורט שנשאל לגבי מדרגות הבוסתן?",
+        "מה נמסר על מצב המדרגות ועל האחריות לתחזוקתן?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.5": {
+      "id": "record:episode-59691483eda744f9621c-2.5",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.5"
+      ],
+      "questions_he": [
+        "מהם הקריטריונים והליך בחירת יקירי העיר?",
+        "אילו נתונים נמסרו בתשובה על ייצוג העולים בין מקבלי התואר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.6": {
+      "id": "record:episode-59691483eda744f9621c-2.6",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.6"
+      ],
+      "questions_he": [
+        "באילו מקומות ונסיבות הופקו דוחות החניה באמצעות מצלמות?",
+        "כיצד יכול מקבל דוח לעיין בתיעוד ולהגיש השגה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.7": {
+      "id": "record:episode-59691483eda744f9621c-2.7",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.7"
+      ],
+      "questions_he": [
+        "כיצד נקבע היכן להציב שילוט ומתקני שקיות?",
+        "אילו נתונים יש על טיפול בפניות ועל פעולות האכיפה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-2.8": {
+      "id": "record:episode-59691483eda744f9621c-2.8",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-2.8"
+      ],
+      "questions_he": [
+        "האם התקבלה החלטה על סגירת המרכז ומה נימוקיה?",
+        "איזה מענה זמין למשתמשי המרכז אם פעילותו השתנתה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-3.1": {
+      "id": "record:episode-59691483eda744f9621c-3.1",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-3.1"
+      ],
+      "questions_he": [
+        "כיצד נבחרת השכונה הראשונה לסקר הנכסים?",
+        "כיצד יעדכנו תושבים על ממצאי הסקר ועל דרך תיקון שגיאות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-3.2": {
+      "id": "record:episode-59691483eda744f9621c-3.2",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-3.2"
+      ],
+      "questions_he": [
+        "האם התקיים דיון בהצעה 92 על נחל סעדיה ומי כרמל, והאם פורסמו תגובות העירייה ומי כרמל או החלטה בעקבותיו?",
+        "האם פורסמו נתוני ניטור או ראיות שמאפשרים לבדוק את הטענות על הזרמת שפכים לנחל, ומה ניתן להסיק מהם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-3.3": {
+      "id": "record:episode-59691483eda744f9621c-3.3",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-3.3"
+      ],
+      "questions_he": [
+        "איזה שינוי הוצע בלוחות המודעות ומה עלותו?",
+        "כיצד תישמר אפשרות לפרסום קהילתי לצד שימוש מסחרי?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-3.4": {
+      "id": "record:episode-59691483eda744f9621c-3.4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-3.4"
+      ],
+      "questions_he": [
+        "האם נדונה הצעה 111 על אכיפת חניה על מדרכות חיפה, והאם התקבלה בעקבותיה החלטה?",
+        "האם פורסמו נתונים על מוקדי חסימת מדרכות ועל אופן האכיפה בהם, שיאפשרו לבדוק את המעבר להולכי רגל?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-4": {
+      "id": "record:episode-59691483eda744f9621c-4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-4"
+      ],
+      "questions_he": [
+        "אילו תנאים הנדסיים ובטוחות הוצמדו להחדרת העוגנים?",
+        "מה השפעת העוגנים על שימוש עתידי בקרקע העירונית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-5": {
+      "id": "record:episode-59691483eda744f9621c-5",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-5"
+      ],
+      "questions_he": [
+        "אילו זכויות ונכסים כפופים לשעבוד שאושר?",
+        "באילו תנאים יוסר השעבוד וכיצד מוגנות זכויות העירייה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-6": {
+      "id": "record:episode-59691483eda744f9621c-6",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-6"
+      ],
+      "questions_he": [
+        "אילו תקציבים ושינויים כוללים סעיפי פרוטוקול 21?",
+        "היכן מפורסמים הפרוטוקול המאושר והנספחים הכספיים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-7": {
+      "id": "record:episode-59691483eda744f9621c-7",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-7"
+      ],
+      "questions_he": [
+        "אילו ליקויים והמלצות נכללו בדוח הביקורת?",
+        "מי אחראי לכל תיקון ובאיזה מועד נדרש דיווח על התקדמותו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-8": {
+      "id": "record:episode-59691483eda744f9621c-8",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-8"
+      ],
+      "questions_he": [
+        "אילו סוגי עבודה נוספת נכללו בהיתרים?",
+        "אילו תנאים נקבעו למניעת ניגוד עניינים ופגיעה בעבודה העירונית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-9": {
+      "id": "record:episode-59691483eda744f9621c-9",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-9"
+      ],
+      "questions_he": [
+        "לאיזו תקופה ובאיזה היקף כספי הוארכה ההתקשרות?",
+        "אילו שירותים ומדדי שירות נכללים בהארכה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-10.1": {
+      "id": "record:episode-59691483eda744f9621c-10.1",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.1"
+      ],
+      "questions_he": [
+        "ממתי חל מינוי יו״ר מיל״ב?",
+        "מהם תחומי אחריות היו״ר ויעדי השירות לתושבים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-10.2": {
+      "id": "record:episode-59691483eda744f9621c-10.2",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.2"
+      ],
+      "questions_he": [
+        "מהו תחום האחריות של נציגת העירייה בפארק מדעי החיים?",
+        "כיצד מדווחת הנציגה על החלטות בעלות משמעות עירונית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-10.3": {
+      "id": "record:episode-59691483eda744f9621c-10.3",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.3"
+      ],
+      "questions_he": [
+        "אילו משימות נמצאות באחריות נציגת העירייה בעמותה?",
+        "כיצד יכול ציבור העולים להעלות צרכים בפני העמותה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-10.4": {
+      "id": "record:episode-59691483eda744f9621c-10.4",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.4"
+      ],
+      "questions_he": [
+        "מתי הסתיימה כהונתה במתנ״ס הדר?",
+        "כיצד נשמרת רציפות הטיפול בנושאים שהיו באחריותה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-10.5": {
+      "id": "record:episode-59691483eda744f9621c-10.5",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.5"
+      ],
+      "questions_he": [
+        "מה כולל תפקיד חבר המועצה במרכז לקידום למידה?",
+        "כיצד מדווח המרכז על נגישות השירות ותוצאות פעילותו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-10.6": {
+      "id": "record:episode-59691483eda744f9621c-10.6",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.6"
+      ],
+      "questions_he": [
+        "מתי הסתיימה הכהונה בוועדה לבטיחות בדרכים?",
+        "כיצד נשמר רצף עבודת הוועדה ומי ממלא את מקום הנציגה אם מונה מחליף?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-10.7": {
+      "id": "record:episode-59691483eda744f9621c-10.7",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-10.7"
+      ],
+      "questions_he": [
+        "מתי הסתיימה הכהונה בוועדת הספורט?",
+        "כיצד ממשיכה הוועדה לטפל בנושאים שהיו באחריות הנציגה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-11": {
+      "id": "record:episode-59691483eda744f9621c-11",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-11"
+      ],
+      "questions_he": [
+        "אילו ועדות התכנסו ובאיזו תדירות בתקופה המדווחת?",
+        "אילו נושאים או המלצות נותרו לטיפול בעקבות הישיבות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-59691483eda744f9621c-12": {
+      "id": "record:episode-59691483eda744f9621c-12",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "episode-59691483eda744f9621c-12"
+      ],
+      "questions_he": [
+        "אילו פעולות והתחייבויות נכללו בדוח ראש העיר?",
+        "אילו מסמכים ונתונים מאפשרים לבדוק את ההתקדמות המדווחת?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-agenda-addition": {
+      "id": "record:episode-70a028cd2f21c83ca70c-agenda-addition",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition"
+      ],
+      "questions_he": [
+        "מדוע התבקש להוסיף את ארבעת סעיפי התקציב במהלך הישיבה?",
+        "אילו מסמכים כספיים הוצגו לחברים לפני ההחלטה להוסיף אותם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-1": {
+      "id": "record:episode-70a028cd2f21c83ca70c-1",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-1"
+      ],
+      "questions_he": [
+        "לאיזו ישיבה מתייחס הפרוטוקול הקודם שאושר?",
+        "האם נרשמו תיקונים לפרוטוקול והיכן נמצא הנוסח המאושר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-2": {
+      "id": "record:episode-70a028cd2f21c83ca70c-2",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-2"
+      ],
+      "questions_he": [
+        "אילו כבישים ומדרכות מיועדים לטיפול בתב״ר 921?",
+        "כיצד ייבחרו המיקומים המתאימים לביצוע, כפי שהתבקש בדיון?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-3": {
+      "id": "record:episode-70a028cd2f21c83ca70c-3",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-3"
+      ],
+      "questions_he": [
+        "היכן מיועד לקום מגרש השחב״ק ומה כלול בתקציב?",
+        "מהם תנאי המימון ושלבי התכנון והביצוע הנדרשים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-4": {
+      "id": "record:episode-70a028cd2f21c83ca70c-4",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-4"
+      ],
+      "questions_he": [
+        "לאיזה רכיב באצטדיון מיועדת התוספת?",
+        "מהו מצב הביצוע וההתחייבויות מול התקציב המעודכן?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-5": {
+      "id": "record:episode-70a028cd2f21c83ca70c-5",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-5"
+      ],
+      "questions_he": [
+        "איזה צורך במקיף אלנור מכסה התוספת של 400,000 ש״ח?",
+        "מה נותר לביצוע במסגרת התב״ר ומה לוח הזמנים המעודכן?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-6": {
+      "id": "record:episode-70a028cd2f21c83ca70c-6",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-6"
+      ],
+      "questions_he": [
+        "אילו עבודות או ציוד כלולים בתוספת למבנה הרב־תכליתי?",
+        "כיצד מיועדים התושבים להשתמש במבנה ומה נדרש לפני פתיחתו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-7": {
+      "id": "record:episode-70a028cd2f21c83ca70c-7",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-7"
+      ],
+      "questions_he": [
+        "למה מיועדת התוספת לבניית גני אבן ח׳לדון?",
+        "אילו שלבי בנייה ואישורי שימוש נותרו לפי דיווח הביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-8": {
+      "id": "record:episode-70a028cd2f21c83ca70c-8",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-8"
+      ],
+      "questions_he": [
+        "מה כולל השינוי התקציבי לשתי כיתות הגן בשכונה 2?",
+        "כמה ילדים מיועדים לקבל שירות ומה נדרש לפני הפעלת הכיתות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-9": {
+      "id": "record:episode-70a028cd2f21c83ca70c-9",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-9"
+      ],
+      "questions_he": [
+        "אילו מרכיבי בינוי בכיתות הגן ממומנים בתוספת?",
+        "מהו מצב העבודות והאישורים ביחס לתקציב המעודכן?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-10": {
+      "id": "record:episode-70a028cd2f21c83ca70c-10",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-10"
+      ],
+      "questions_he": [
+        "אילו רחובות ועבודות כלולים בתב״ר 923?",
+        "כיצד מוגדר תחום העבודות ביחס לתב״ר 921 שאושר באותה ישיבה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-11": {
+      "id": "record:episode-70a028cd2f21c83ca70c-11",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-11"
+      ],
+      "questions_he": [
+        "אילו שירותים או פעולות ברישוי עסקים ימומנו בתוספת?",
+        "כיצד תימדד השפעת התקציב על זמני הטיפול ופניות בעלי עסקים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-12": {
+      "id": "record:episode-70a028cd2f21c83ca70c-12",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-12"
+      ],
+      "questions_he": [
+        "באיזה מבנה דת מדובר ואילו עבודות כלולות בפיתוח?",
+        "מי אחראי לתכנון, לביצוע ולתחזוקה של העבודות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-70a028cd2f21c83ca70c-13": {
+      "id": "record:episode-70a028cd2f21c83ca70c-13",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-70a028cd2f21c83ca70c-13"
+      ],
+      "questions_he": [
+        "אילו חלקים בבית העלמין מיועדים לשיפוץ?",
+        "כיצד יישמרו הגישה והשימוש במקום במהלך העבודות אם יבוצעו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-1": {
+      "id": "record:episode-d5b35f380414fa59415b-1",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-1"
+      ],
+      "questions_he": [
+        "איזו ישיבה מתועדת בפרוטוקול שאושר?",
+        "האם נערכו תיקונים ומהו הנוסח הסופי הזמין לציבור?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-2": {
+      "id": "record:episode-d5b35f380414fa59415b-2",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-2"
+      ],
+      "questions_he": [
+        "האם פורסם מפרט לרכישת המחשבים בתב״ר 937, וכיצד הוא מתייחס לצורכי תלמידי החינוך המיוחד?",
+        "האם המחשבים נרכשו ונמסרו לבית הספר, ואיזה תיעוד מציג את השימוש בתקציב של 36,432 ש״ח?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-3": {
+      "id": "record:episode-d5b35f380414fa59415b-3",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-3"
+      ],
+      "questions_he": [
+        "אילו שעות, חוגים וקבוצות תושבים מכסה תקציב הפעלת האולם?",
+        "כיצד מטופל הקושי של תושבי שכונה 2 להגיע לפעילות שהועלה בדיון?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-4": {
+      "id": "record:episode-d5b35f380414fa59415b-4",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-4"
+      ],
+      "questions_he": [
+        "אילו פעילויות ושעות פתיחה מתוכננות באולם שבשכונה 1?",
+        "מי מפעיל את האולם וכיצד נקבעים דמי השתתפות ונגישות לציבור?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-5": {
+      "id": "record:episode-d5b35f380414fa59415b-5",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-5"
+      ],
+      "questions_he": [
+        "היכן פעלו המצלמות שעליהן דיווח ראש המועצה, ואילו פעולות נועד התקציב שאושר בתב״ר 940 לממן?",
+        "האם פורסמו נהלים המגדירים מי רשאי לצפות בצילומים, כמה זמן נשמרים הצילומים וכיצד נבדק השימוש בהם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-6": {
+      "id": "record:episode-d5b35f380414fa59415b-6",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-6"
+      ],
+      "questions_he": [
+        "אילו שירותים או פעולות בתכנית 360 מממן המצ׳ינג?",
+        "מהו המימון המשלים ומהם תנאי השימוש בכסף?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-7": {
+      "id": "record:episode-d5b35f380414fa59415b-7",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-7"
+      ],
+      "questions_he": [
+        "כמה מבנים יבילים נכללים בתקציב ומה ייעודם בבית הספר?",
+        "אילו אישורי בטיחות ונגישות נדרשים לפני שימוש בהם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-8": {
+      "id": "record:episode-d5b35f380414fa59415b-8",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-8"
+      ],
+      "questions_he": [
+        "כיצד חושבו דמי ההקמה לתאגיד נווה מדבר?",
+        "מהם תנאי ההלוואה, ההחזרים וההשפעה על תקציבי המועצה הבאים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-9": {
+      "id": "record:episode-d5b35f380414fa59415b-9",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-9"
+      ],
+      "questions_he": [
+        "אילו עבודות או התאמות הצריכו את התוספת של 11,200 ש״ח?",
+        "איזה מסמך מפרט את ההוצאות שהובילו לעדכון ולסגירת אותו תב״ר בהמשך הישיבה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-10": {
+      "id": "record:episode-d5b35f380414fa59415b-10",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-10"
+      ],
+      "questions_he": [
+        "אילו עבודות ממומנות משתקפות בהוצאות תב״ר 834?",
+        "האם קיים אישור קבלת עבודות או מסמך ביצוע מעבר לסגירה החשבונאית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-11": {
+      "id": "record:episode-d5b35f380414fa59415b-11",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-11"
+      ],
+      "questions_he": [
+        "כיצד מוסבר הפער של 5 ש״ח בין התקציב לבין ההכנסות וההוצאות הרשומות?",
+        "אילו עבודות בוצעו ומהו מסמך הקבלה שלהן?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-12": {
+      "id": "record:episode-d5b35f380414fa59415b-12",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-12"
+      ],
+      "questions_he": [
+        "אילו פעולות מומנו בתב״ר 879 שנסגר?",
+        "כיצד מוגדר הקשר בין תב״ר זה לבין תב״ר 941 שנפתח באותה ישיבה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-13": {
+      "id": "record:episode-d5b35f380414fa59415b-13",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-13"
+      ],
+      "questions_he": [
+        "לאילו פעילויות ותקופה מתייחסות הוצאות שלב 4?",
+        "איזה תקציב או הסדר חל על פעילות השלוחה לאחר סגירת התב״ר, אם היא נמשכת?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-14": {
+      "id": "record:episode-d5b35f380414fa59415b-14",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-14"
+      ],
+      "questions_he": [
+        "מה כולל חשבון ההוצאות הסופי של השיפוצים?",
+        "איזו אסמכתה נפרדת מעידה על איכות והשלמת העבודות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-15": {
+      "id": "record:episode-d5b35f380414fa59415b-15",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-15"
+      ],
+      "questions_he": [
+        "כיצד מחולקת הקדמת המענקים בין השנים והפרויקטים?",
+        "מהו החישוב התומך באמירה שלא תהיה פגיעה במענקים בשנים הבאות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-d5b35f380414fa59415b-16": {
+      "id": "record:episode-d5b35f380414fa59415b-16",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "episode-d5b35f380414fa59415b-16"
+      ],
+      "questions_he": [
+        "אילו שטחים מוחלפים ומה משתנה בייעודם או בשימוש בהם?",
+        "אילו אישורי תכנון ותנאים נדרשים מעבר להחלטת המועצה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-1": {
+      "id": "record:episode-95ea7512b1cb11214d8d-1",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-1"
+      ],
+      "questions_he": [
+        "כיצד מחולקים יעדי הביצוע והאחריות בין ארבעת התב״רים?",
+        "היכן ניתן לעיין בתנאי המימון ובפירוט ההוצאות לכל תב״ר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-1.2003": {
+      "id": "record:episode-95ea7512b1cb11214d8d-1.2003",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-1.2003"
+      ],
+      "questions_he": [
+        "אילו שדרוגים במרכז ההפעלה נכללים במיליון השקלים?",
+        "כיצד תיבדק מוכנות המרכז לשימוש בחירום לאחר השדרוגים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-1.2527": {
+      "id": "record:episode-95ea7512b1cb11214d8d-1.2527",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-1.2527"
+      ],
+      "questions_he": [
+        "אילו פעילויות וקבוצות יעד נכללות בתוספת?",
+        "כיצד נקבעים תנאי ההשתתפות ואיך מדווח השימוש בכסף?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-1.2555": {
+      "id": "record:episode-95ea7512b1cb11214d8d-1.2555",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-1.2555"
+      ],
+      "questions_he": [
+        "מהו מערך האכיפה או הציוד שהתקציב נועד לממן?",
+        "כיצד נבדקים מפגעי רעש וכיצד תושב עוקב אחר הטיפול בתלונתו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-1.2596": {
+      "id": "record:episode-95ea7512b1cb11214d8d-1.2596",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-1.2596"
+      ],
+      "questions_he": [
+        "מהם היקף הפעילות ודרך תיעדוף האזורים לטיפול בחתולים משוטטים?",
+        "כיצד מוסבר ההפרש בין סכום התב״ר לבין סכום מקורות המימון הרשומים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-2": {
+      "id": "record:episode-95ea7512b1cb11214d8d-2",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-2"
+      ],
+      "questions_he": [
+        "האם פורסם דוח תלונות הציבור המלא ל־2025, ובו פירוט הטיפול בתלונות שנמצאו מוצדקות או מוצדקות חלקית בלי לחשוף פרטים אישיים?",
+        "האם תועדו שינויים בשירות בעקבות התלונות האלה, ואם כן מה השתנה ואיך נבדקה התוצאה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-3": {
+      "id": "record:episode-95ea7512b1cb11214d8d-3",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-3"
+      ],
+      "questions_he": [
+        "מהם תנאי השימוש, משך ההקצאה וחובות אגודת קרן אורה לפי ההסכם שאושר להקמת המקווה?",
+        "האם ההסכם נחתם והנכס נמסר, ואיזה מסמך מתעד את השלב שאליו הגיע ההליך?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-4.3.1": {
+      "id": "record:episode-95ea7512b1cb11214d8d-4.3.1",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-4.3.1"
+      ],
+      "questions_he": [
+        "מהם הקריטריונים והסכומים שאושרו למלגות הספורטאים?",
+        "כיצד יכול ספורטאי תושב העיר לבדוק זכאות ולהגיש בקשה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-4.3.2": {
+      "id": "record:episode-95ea7512b1cb11214d8d-4.3.2",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-4.3.2"
+      ],
+      "questions_he": [
+        "אילו החלטות מוכנות לחירום נכללות בפרוטוקול ועדת מל״ח?",
+        "מי אחראי לביצוען וכיצד נבדקת השלמת המשימות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-4.3.3": {
+      "id": "record:episode-95ea7512b1cb11214d8d-4.3.3",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-4.3.3"
+      ],
+      "questions_he": [
+        "מהם תנאי הזכאות וההחזר החלים על הלוואות לעובדים?",
+        "כיצד מתועדים האישור והמעקב אחר החזר ההלוואה תוך שמירת הפרטיות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-5": {
+      "id": "record:episode-95ea7512b1cb11214d8d-5",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-5"
+      ],
+      "questions_he": [
+        "לאיזו תקופה הוארכה הכהונה ומהם תנאי ההארכה?",
+        "אילו אישורים נדרשים להשלמת ההליך מעבר להצבעת המועצה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-6": {
+      "id": "record:episode-95ea7512b1cb11214d8d-6",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-6"
+      ],
+      "questions_he": [
+        "מה משך הכהונה הנוספת ואילו בדיקות כשירות וניגוד עניינים נעשו?",
+        "כיצד מדווח נציג הציבור על פיקוחו על שירותי המים והביוב?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-7": {
+      "id": "record:episode-95ea7512b1cb11214d8d-7",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-7"
+      ],
+      "questions_he": [
+        "מה היו הנימוקים בעד ונגד הארכת הכהונה?",
+        "אילו תנאי העסקה והליך אישור חלים על שנת ההארכה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-95ea7512b1cb11214d8d-8": {
+      "id": "record:episode-95ea7512b1cb11214d8d-8",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-8"
+      ],
+      "questions_he": [
+        "לאילו פעולות וחשבונות מתייחסת הרשאת החתימה?",
+        "האם נדרשות חתימות משותפות ומהם מנגנוני הבקרה על תשלומי בית הספר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-4ba7897cf3e1bf73bda9-א": {
+      "id": "record:episode-4ba7897cf3e1bf73bda9-א",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-א"
+      ],
+      "questions_he": [
+        "כיצד נבחרו שתי ההצעות ומהו פירוט השוואת המחירים והכשירות?",
+        "כיצד תחולק העבודה בין שני הספקים ומהם זמני המענה לתקלות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-4ba7897cf3e1bf73bda9-ב": {
+      "id": "record:episode-4ba7897cf3e1bf73bda9-ב",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ב"
+      ],
+      "questions_he": [
+        "כיצד הושוו ההצעות ונבחרו מת״י ובועז גרוס?",
+        "לאילו משימות ותוצרים מיועדת ההתקשרות ומהי חלוקת האחריות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-4ba7897cf3e1bf73bda9-ג": {
+      "id": "record:episode-4ba7897cf3e1bf73bda9-ג",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ג"
+      ],
+      "questions_he": [
+        "אילו שאלות נותרו לאחר השימוע והבדיקה המקצועית?",
+        "האם התקבלה החלטה בישיבה מאוחרת יותר ומה הנימוקים שנרשמו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-4ba7897cf3e1bf73bda9-ד": {
+      "id": "record:episode-4ba7897cf3e1bf73bda9-ד",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ד"
+      ],
+      "questions_he": [
+        "מה נדרש להשלמת בדיקת ההצעה היחידה?",
+        "אילו תנאי בטיחות, פיקוח ואישורים נדרשים להזמנת הריסה במסגרת המכרז?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-4ba7897cf3e1bf73bda9-ה": {
+      "id": "record:episode-4ba7897cf3e1bf73bda9-ה",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ה"
+      ],
+      "questions_he": [
+        "אילו נושאים בבדיקת שתי ההצעות נותרו להכרעה?",
+        "כיצד מובטחת רציפות השירות לאזרחים הוותיקים בזמן שההחלטה נדחית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-4ba7897cf3e1bf73bda9-ו": {
+      "id": "record:episode-4ba7897cf3e1bf73bda9-ו",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ו"
+      ],
+      "questions_he": [
+        "מהם השירותים והמחירים שאושרו לכל אחד מהספקים?",
+        "כיצד יחולקו משימות תכנון התחבורה הציבורית וכיצד ייבדקו התוצרים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-88744c17010ebaebbedf-1": {
+      "id": "record:episode-88744c17010ebaebbedf-1",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-1"
+      ],
+      "questions_he": [
+        "אילו עבודות נכללות בעדכון על שיפוצי הקיץ ומה מצבן?",
+        "מה נמסר על לוחות הזמנים וההפרעות האפשריות בריבוד אודם, ברקת וקורנית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-88744c17010ebaebbedf-2": {
+      "id": "record:episode-88744c17010ebaebbedf-2",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-2"
+      ],
+      "questions_he": [
+        "אילו תב״רים ויתרות נכללו בדף שהוצג?",
+        "היכן יכול הציבור לעיין בדף ובנתוני ההתחייבויות והביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-88744c17010ebaebbedf-3": {
+      "id": "record:episode-88744c17010ebaebbedf-3",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-3"
+      ],
+      "questions_he": [
+        "מה בדיוק מבקשת ההצעה לשנות באופן דיון המועצה בהיתרים?",
+        "מה תועד בישיבה שלא מן המניין שאליה הועברה ההצעה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-88744c17010ebaebbedf-4": {
+      "id": "record:episode-88744c17010ebaebbedf-4",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-4"
+      ],
+      "questions_he": [
+        "מהם הממצאים העיקריים וההערות בדוחות המתנ״ס?",
+        "האם הוצגו צעדי טיפול בממצאים ומי אחראי למעקב?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-88744c17010ebaebbedf-5": {
+      "id": "record:episode-88744c17010ebaebbedf-5",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-5"
+      ],
+      "questions_he": [
+        "מי מורשה לחתום בחשבון ההורים לפי הנספח המאושר?",
+        "מהן דרישות החתימה והדיווח המגנות על כספי ההורים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-88744c17010ebaebbedf-6": {
+      "id": "record:episode-88744c17010ebaebbedf-6",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-6"
+      ],
+      "questions_he": [
+        "מהן ההכנסות, ההוצאות והיתרה הסופית בתב״ר פינוי הגזם?",
+        "באיזה הסדר ניתן שירות פינוי הגזם לאחר הסגירה, אם הוא נמשך?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-88744c17010ebaebbedf-7": {
+      "id": "record:episode-88744c17010ebaebbedf-7",
+      "municipality_id": "municipality-kefar-tavor",
+      "record_ids": [
+        "episode-88744c17010ebaebbedf-7"
+      ],
+      "questions_he": [
+        "אילו מוסדות ואילו עבודות נכללים בתב״ר השיפוץ?",
+        "מהם מקורות המימון, סדרי העדיפות ולוח הזמנים לביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-0cc992a69fdb898e73af-1": {
+      "id": "record:episode-0cc992a69fdb898e73af-1",
+      "municipality_id": "municipality-raanana",
+      "record_ids": [
+        "episode-0cc992a69fdb898e73af-1"
+      ],
+      "questions_he": [
+        "מהם התנאים שנקבעו להפעלת בית הספר באחוזה 23 למשך חמש השנים?",
+        "כיצד נבדקו השפעות התחבורה, החניה והבטיחות על תלמידים ושכנים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-0cc992a69fdb898e73af-1.conditions": {
+      "id": "record:episode-0cc992a69fdb898e73af-1.conditions",
+      "municipality_id": "municipality-raanana",
+      "record_ids": [
+        "episode-0cc992a69fdb898e73af-1.conditions"
+      ],
+      "questions_he": [
+        "אילו מהאישורים הנדרשים להפעלת בית הספר התקבלו ומה עדיין חסר?",
+        "מי בודק עמידה בתנאי הבטיחות והנגישות לפני שימוש במבנה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-1": {
+      "id": "record:episode-7bcbb7655bc54c234670-1",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-1"
+      ],
+      "questions_he": [
+        "אילו החלטות נכללות בפרוטוקול 3/2026 שאושר?",
+        "האם אושרו תיקונים ומהו הנוסח המלא הזמין לציבור?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.1": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.1",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.1"
+      ],
+      "questions_he": [
+        "אילו עבודות כלולות בחידוש חניית שופרסל המתוכנן לקיץ?",
+        "כיצד יישמרו הגישה לחנויות, החניה והנגישות בזמן העבודות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.2": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.2",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.2"
+      ],
+      "questions_he": [
+        "מהו הבסיס והיקף ההסדרה הארעית המתוארת?",
+        "מה כללו פעולות האכיפה ומה מצב הליך ההקצאה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.3": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.3",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.3"
+      ],
+      "questions_he": [
+        "כיצד נבחרו מוקדי האכיפה ומה עלה מנתוני התקופה שנבדקה?",
+        "כיצד מתואם הטיפול בסיכוני תנועה בין הפיקוח העירוני למשטרה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.4": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.4",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.4"
+      ],
+      "questions_he": [
+        "מה כוללות חוות הדעת לגבי ההסדרים ברחובות האלה?",
+        "כיצד נבחנו צורכי הולכי רגל, ילדים ונגישות בהחלטות התנועה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.5": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.5",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.5"
+      ],
+      "questions_he": [
+        "מהם תפקידי המנהלת ודרכי הפנייה של תושבים אליה?",
+        "מה מצב בחירת מנהל התכנית ומהם התוצרים והשלבים שנקבעו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.6": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.6",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.6"
+      ],
+      "questions_he": [
+        "כיצד ניתן המענה לפיקוח וטרינרי לאחר סיום עבודת הפקח?",
+        "מהם זמני הטיפול בפניות וכיצד נבדקת השלמת הטיפול במפגעים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.7": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.7",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.7"
+      ],
+      "questions_he": [
+        "מהו כתב האצלת הסמכויות לסגן ראש המועצה?",
+        "אילו יעדים ודיווחי ביצוע נקבעו לניקיון, לגינון ולתשתיות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-2.8": {
+      "id": "record:episode-7bcbb7655bc54c234670-2.8",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-2.8"
+      ],
+      "questions_he": [
+        "מה כולל הטיפול בגרפיטי לצד פעולות האכיפה?",
+        "כיצד נקבעות קדימויות הטיפול ומהם זמני המענה לפניות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-3": {
+      "id": "record:episode-7bcbb7655bc54c234670-3",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-3"
+      ],
+      "questions_he": [
+        "אילו סעיפים גדלו או קטנו בעדכון התקציב?",
+        "מה מקור המימון לשינויים ומה משמעותם לשירותים לתושבים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-4": {
+      "id": "record:episode-7bcbb7655bc54c234670-4",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-4"
+      ],
+      "questions_he": [
+        "היכן מיועד לקום מגרש הקט־רגל ואילו מתקנים כלולים?",
+        "מי אחראי להפעלה ולתחזוקה ומהם מקורות המימון והשלבים לביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-5": {
+      "id": "record:episode-7bcbb7655bc54c234670-5",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-5"
+      ],
+      "questions_he": [
+        "כיצד מתחלקים 446,000 השקלים בין רכיבי הסדרת החניון?",
+        "מהם לוח הזמנים והסדרי הגישה הזמניים המתוכננים לציבור?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-6": {
+      "id": "record:episode-7bcbb7655bc54c234670-6",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-6"
+      ],
+      "questions_he": [
+        "אילו תוצרי תכנון מיועדים לבית משק הברון?",
+        "אילו אישורים ושיתוף ציבור נדרשים לפני ביצוע שינוי במקום?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-7": {
+      "id": "record:episode-7bcbb7655bc54c234670-7",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-7"
+      ],
+      "questions_he": [
+        "אילו מוסדות וריהוט נכללים בתכנית ההצטיידות?",
+        "כיצד מתועדפים הצרכים וכיצד נבדקת קבלת הציוד בפועל?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-8": {
+      "id": "record:episode-7bcbb7655bc54c234670-8",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-8"
+      ],
+      "questions_he": [
+        "איזה ציוד ושירותי תקשוב מיועדים להירכש ולאילו מוסדות?",
+        "כיצד מכוסים תחזוקה, תמיכה והגנת מידע במסגרת הרכישה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-9": {
+      "id": "record:episode-7bcbb7655bc54c234670-9",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-9"
+      ],
+      "questions_he": [
+        "אילו שלבי תכנון ופיתוח ממומנים במסגרת התקציב?",
+        "מהם מקורות המימון ואילו הזדמנויות ניתנות לציבור לעיין בתכנית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-10.1": {
+      "id": "record:episode-7bcbb7655bc54c234670-10.1",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-10.1"
+      ],
+      "questions_he": [
+        "מהם תנאי השימוש ומשך ההקצאה לבני עקיבא?",
+        "כיצד נבדקים נגישות המבנה, תחזוקתו ועמידה בתנאי ההקצאה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-10.2": {
+      "id": "record:episode-7bcbb7655bc54c234670-10.2",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-10.2"
+      ],
+      "questions_he": [
+        "אילו שימושים ופעילויות מותר לקיים במבנה שהוקצה?",
+        "מהם תנאי ההקצאה וחובות התחזוקה והבטיחות של המפעיל?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-10.3": {
+      "id": "record:episode-7bcbb7655bc54c234670-10.3",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-10.3"
+      ],
+      "questions_he": [
+        "מדוע בוטלה הקצאת גן סיגלון ומהם תנאי סיום השימוש?",
+        "מהו השימוש המתוכנן במבנה וכיצד יימסר מידע למשתמשים הנוגעים בדבר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-11": {
+      "id": "record:episode-7bcbb7655bc54c234670-11",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-11"
+      ],
+      "questions_he": [
+        "מהם מיקום המבנה, משך ההסכם והשימושים המותרים?",
+        "אילו חובות תחזוקה, בטיחות ודיווח חלות על תנועת הנוער?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-12": {
+      "id": "record:episode-7bcbb7655bc54c234670-12",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-12"
+      ],
+      "questions_he": [
+        "מהן ההוצאות והיתרות הסופיות בתב״ר בית העלמין?",
+        "אילו מסמכים מעידים בנפרד על הסדרת הזכויות ועל העבודות שנכללו בו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-7bcbb7655bc54c234670-13": {
+      "id": "record:episode-7bcbb7655bc54c234670-13",
+      "municipality_id": "municipality-mazkeret-batya",
+      "record_ids": [
+        "episode-7bcbb7655bc54c234670-13"
+      ],
+      "questions_he": [
+        "מהם הפערים העיקריים בין התקציב לביצוע בדוח הרבעוני?",
+        "אילו צעדי המשך נקבעו בדיון ומי אחראי לבדיקתם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-opening.transport": {
+      "id": "record:episode-dd61359d318be8053c9e-opening.transport",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-opening.transport"
+      ],
+      "questions_he": [
+        "אילו חלופות נבחנות בעקבות טענות הסוחרים על החניה?",
+        "כיצד יימדדו השפעת התכנית על הנוסעים, ההליכה לעסקים והמסחר המקומי?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-opening.terminus": {
+      "id": "record:episode-dd61359d318be8053c9e-opening.terminus",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-opening.terminus"
+      ],
+      "questions_he": [
+        "האם פורסמו מסמכים המתעדים את שינוי המיקום מרחוב חצב לרחוב האירוסים שעליו דיווח ראש העיר?",
+        "מהו מצב ההקמה וההפעלה של תחנת הקצה, והאם פורסמו בדיקות השפעתה על תושבי האזור?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-1": {
+      "id": "record:episode-dd61359d318be8053c9e-1",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-1"
+      ],
+      "questions_he": [
+        "כיצד יינתן שירות לציבור ותוסדר החניה במהלך הקמת בניין העירייה?",
+        "מהם עלות הפרויקט, מקורות המימון ואבני הדרך למעקב אחר הביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.01": {
+      "id": "record:episode-dd61359d318be8053c9e-2.01",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.01"
+      ],
+      "questions_he": [
+        "אילו מבני ציבור ועבודות בטיחות נכללים בתוספת?",
+        "מי מאשר עמידה בדרישות כיבוי אש לאחר ביצוע ההתאמות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.02": {
+      "id": "record:episode-dd61359d318be8053c9e-2.02",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.02"
+      ],
+      "questions_he": [
+        "איזו התאמת ראייה נדרשת באורט ומה כוללת הרכישה?",
+        "כיצד נבדקת התאמת הפתרון לצורכי התלמידים לפני מסירתו?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.03": {
+      "id": "record:episode-dd61359d318be8053c9e-2.03",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.03"
+      ],
+      "questions_he": [
+        "אילו חללים בדרך אמת מיועדים להנגשה אקוסטית?",
+        "כיצד נמדדת איכות ההנגשה לאחר הביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.04": {
+      "id": "record:episode-dd61359d318be8053c9e-2.04",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.04"
+      ],
+      "questions_he": [
+        "אילו התאמות ראייה מיועדות לאורט אלון?",
+        "מי אחראי להתקנה, לבדיקה ולהתאמה לצורכי המשתמשים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.05": {
+      "id": "record:episode-dd61359d318be8053c9e-2.05",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.05"
+      ],
+      "questions_he": [
+        "אילו שטחים ושכבות מידע יעודכנו במיפוי?",
+        "כיצד נבדק דיוק המפות וכיצד מתוקנת טעות שתושב מזהה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.06": {
+      "id": "record:episode-dd61359d318be8053c9e-2.06",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.06"
+      ],
+      "questions_he": [
+        "אילו פעולות תכנון או פיתוח נכללות בתוספת למתחם בגבעת המורה?",
+        "מהם השימושים המתוכננים ומהו מצב התכנית והמכרז שדווח עליהם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.07": {
+      "id": "record:episode-dd61359d318be8053c9e-2.07",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.07"
+      ],
+      "questions_he": [
+        "אילו פעילויות וקבוצות גיל נכללות ביום הטבע?",
+        "כיצד יפורסמו מועד הפעילות, הנגישות ותנאי ההשתתפות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.09": {
+      "id": "record:episode-dd61359d318be8053c9e-2.09",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.09"
+      ],
+      "questions_he": [
+        "לאילו פעולות בענף הנדל״ן מיועד התקציב?",
+        "מהם תנאי המימון ומדדי ההתקדמות שנקבעו לתכנית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.10": {
+      "id": "record:episode-dd61359d318be8053c9e-2.10",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.10"
+      ],
+      "questions_he": [
+        "אילו פעילויות ושעות בתל״ן בחינוך המיוחד מכסה התוספת?",
+        "כיצד נקבעים צורכי התלמידים וכיצד מתועד מתן הפעילות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.11": {
+      "id": "record:episode-dd61359d318be8053c9e-2.11",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.11"
+      ],
+      "questions_he": [
+        "אילו מסמכי תכנון נכללים בתוספת למתחם המסילאים?",
+        "כיצד משולבים התושבים ובעלי הזכויות בתכנון ההתחדשות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.12": {
+      "id": "record:episode-dd61359d318be8053c9e-2.12",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.12"
+      ],
+      "questions_he": [
+        "אילו מוסדות ועבודות נוספו לתכנית שיפוצי הקיץ?",
+        "כיצד מוודאים שהעבודות הנחוצות לשנת הלימודים יושלמו במועד?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.13": {
+      "id": "record:episode-dd61359d318be8053c9e-2.13",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.13"
+      ],
+      "questions_he": [
+        "אילו מתקני משחקים ייבדקו או ישודרגו במסגרת התוספת?",
+        "מי מבצע את בדיקות התקן וכיצד מדווחים לציבור על מתקן שאינו כשיר לשימוש?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.08": {
+      "id": "record:episode-dd61359d318be8053c9e-2.08",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.08"
+      ],
+      "questions_he": [
+        "אילו תכניות ביטחון קהילתי ימומנו בתקציב שאושר?",
+        "מה השתנה בעקבות החזרת הקיצוץ וכיצד יימדדו התוצאות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-2.future-schools": {
+      "id": "record:episode-dd61359d318be8053c9e-2.future-schools",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-2.future-schools"
+      ],
+      "questions_he": [
+        "אילו מסמכי הרשאה התקבלו ומה הם מאפשרים לממן?",
+        "מה עוד נדרש לאישור כל פרויקט ומהו לוח הזמנים המוצע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-3": {
+      "id": "record:episode-dd61359d318be8053c9e-3",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-3"
+      ],
+      "questions_he": [
+        "מתי נכנס המינוי לתוקף ואילו אישורים משלימים ניתנו?",
+        "מהם תחומי האחריות, תנאי השכר והדיווח של ממלא המקום?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-4": {
+      "id": "record:episode-dd61359d318be8053c9e-4",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-4"
+      ],
+      "questions_he": [
+        "מתי נכנס המינוי לתוקף ומהם האישורים המשלימים?",
+        "כיצד מוגדרים יעדי התפקיד והיקף האחריות של סגן ראש העיר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-5": {
+      "id": "record:episode-dd61359d318be8053c9e-5",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-5"
+      ],
+      "questions_he": [
+        "אילו סמכויות, אם בכלל, נלוות לתואר המשנה לראש העיר?",
+        "כיצד מתבצעת העברת האחריות מהתפקידים הקודמים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-6": {
+      "id": "record:episode-dd61359d318be8053c9e-6",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-6"
+      ],
+      "questions_he": [
+        "מה היקף הסמכות שהועבר לכל סגן ומה נשאר בידי ראש העיר והדרג המקצועי?",
+        "כיצד מתועדות החלטות הסגנים בתחומי הכספים, הרווחה והגבייה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-7": {
+      "id": "record:episode-dd61359d318be8053c9e-7",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-7"
+      ],
+      "questions_he": [
+        "מה כוללת אחריות מחזיק תיק החינוך המיוחד ביחס לאגף החינוך?",
+        "כיצד יכולים הורים להעלות צרכים וכיצד יימדד הטיפול בהם?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-8": {
+      "id": "record:episode-dd61359d318be8053c9e-8",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-8"
+      ],
+      "questions_he": [
+        "על אילו מסמכים חל הסדר החתימות ובאילו מגבלות?",
+        "כיצד נבדק שכל מסמך כולל את שילוב החתימות הנדרש?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-9.director": {
+      "id": "record:episode-dd61359d318be8053c9e-9.director",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-9.director"
+      ],
+      "questions_he": [
+        "אילו בדיקות כשירות וניגוד עניינים נדרשות למינוי הדירקטור?",
+        "מהם תחומי פעילות החברה וחובות הדיווח שלו למועצה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-9.committees": {
+      "id": "record:episode-dd61359d318be8053c9e-9.committees",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-9.committees"
+      ],
+      "questions_he": [
+        "מהו ההרכב המאושר של כל ועדה לאחר העדכון?",
+        "כיצד נשמרים דרישות הייצוג ותנאי הכשירות לראשות הוועדות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-10": {
+      "id": "record:episode-dd61359d318be8053c9e-10",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-10"
+      ],
+      "questions_he": [
+        "מהי ההחלטה המדויקת לגבי כל בקשת הקצאה בפרוטוקול המאושר?",
+        "אילו בקשות פתוחות עדיין לפרסום ולהתנגדויות ומהם המועדים להגשתן?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-11": {
+      "id": "record:episode-dd61359d318be8053c9e-11",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-11"
+      ],
+      "questions_he": [
+        "מהם השימושים ותנאי הפיתוח והחכירה בשטח המוגדל?",
+        "אילו תנאים ואישורים דרושים לפני שימוש במלוא השטח?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-12": {
+      "id": "record:episode-dd61359d318be8053c9e-12",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-12"
+      ],
+      "questions_he": [
+        "לכמה זמן נועד השימוש הארעי ומהם תנאי סיומו?",
+        "אילו עבודות והסדרי בטיחות ונגישות נדרשים לפני פתיחת החניה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-13": {
+      "id": "record:episode-dd61359d318be8053c9e-13",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-13"
+      ],
+      "questions_he": [
+        "אילו סוגי עבודה ותקופות נכללים בהיתר?",
+        "אילו בדיקות ותנאים נקבעו למניעת ניגוד עניינים ופגיעה בעבודה העירונית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-14": {
+      "id": "record:episode-dd61359d318be8053c9e-14",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-14"
+      ],
+      "questions_he": [
+        "מהם תנאי התרומה והתחייבויות התורם לעומת המימון הממשלתי?",
+        "האם התקבל הכסף ומהו התקציב המאושר לפני התחייבות לביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-closing.scholarships": {
+      "id": "record:episode-dd61359d318be8053c9e-closing.scholarships",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-closing.scholarships"
+      ],
+      "questions_he": [
+        "מהם הקריטריונים, הליך ההגשה ומועד הפרסום למלגות?",
+        "מי בוחר את הזכאים וכיצד נבדקת חלוקה לפי הקריטריונים?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "episode-dd61359d318be8053c9e-closing.immigration": {
+      "id": "record:episode-dd61359d318be8053c9e-closing.immigration",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "episode-dd61359d318be8053c9e-closing.immigration"
+      ],
+      "questions_he": [
+        "לאילו שירותי קליטה מיועדים 500,000 השקלים הנוספים?",
+        "כיצד נמדדים הצרכים והמענה לעולים במסגרת התוספת?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E01": {
+      "id": "record:research:E01",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "research:E01"
+      ],
+      "questions_he": [
+        "אילו נושאים בבדיקת ההצעות נועד השימוע לברר?",
+        "אילו מסמכים ודוחות נדרשו מהחברות כדי להעריך ניסיון ויכולת ביצוע?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E02": {
+      "id": "record:research:E02",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "research:E02"
+      ],
+      "questions_he": [
+        "איך הושוו יכולות הניהול, כוח האדם והדיווח של שלוש החברות?",
+        "איזה מידע מקצועי נדרש לפני ההחלטה שנדחתה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E03": {
+      "id": "record:research:E03",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "research:E03"
+      ],
+      "questions_he": [
+        "כיצד נוהלו מועדי הערבויות ומדוע לא נותרו ערבויות בתוקף?",
+        "כיצד יינתנו שירותי הניהול והפיקוח על הגינון עד להשלמת הליך חדש?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E04": {
+      "id": "record:research:E04",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "research:E04"
+      ],
+      "questions_he": [
+        "מהו ההסדר החוקי שנבחן לקבלת הצעות נוספות?",
+        "כיצד הוערך הצורך בשני ספקי הריסה לעומת הצעה יחידה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E05": {
+      "id": "record:research:E05",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "research:E05"
+      ],
+      "questions_he": [
+        "מה נעשה כדי לשמור על תוקף הערבויות במהלך הבדיקה?",
+        "כיצד יטופלו צורכי הריסה דחופים בתקופה שעד להשלמת הליך חדש?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E08": {
+      "id": "record:research:E08",
+      "municipality_id": "municipality-raanana",
+      "record_ids": [
+        "research:E08"
+      ],
+      "questions_he": [
+        "מהו תכנון מפרץ ההורדה וההעלאה ומי אחראי להכנתו?",
+        "כיצד נבחנים בטיחות התלמידים, רצף המדרכה והפרעות לתנועה?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E09": {
+      "id": "record:research:E09",
+      "municipality_id": "municipality-raanana",
+      "record_ids": [
+        "research:E09"
+      ],
+      "questions_he": [
+        "מהם ההבדלים בין הפתרון התחבורתי שנבחן לבין החלופות שהוצעו?",
+        "מהי תוצאת הדיון החוזר, אם התקיים, והאם שונו התנאים להפעלת בית הספר?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E10": {
+      "id": "record:research:E10",
+      "municipality_id": "municipality-afula",
+      "record_ids": [
+        "research:E10"
+      ],
+      "questions_he": [
+        "אילו מקטעים בתכנית קיבלו תכנון, תקציב ולוח זמנים מאושרים?",
+        "כיצד ייבחנו השפעות התכנית על זמן נסיעה, הליכה, רכיבה, חניה וצל?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "context:haifa-january-5": {
+      "id": "record:context:haifa-january-5",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "context:haifa-january-5"
+      ],
+      "questions_he": [
+        "מהם תנאי הזכאות וההפחתה המפורטים בנספח ב׳?",
+        "מהי תקופת המבצע המקורית וכיצד נמסרה הודעה לבעלי החובות?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "context:haifa-may-11": {
+      "id": "record:context:haifa-may-11",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "context:haifa-may-11"
+      ],
+      "questions_he": [
+        "מהם השווי, תקופת החכירה ותנאי המכירה שאושרו?",
+        "כיצד נבחנה השפעת העסקה על השימושים הציבוריים ועל התכנון באזור?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "context:haifa-july-2.6": {
+      "id": "record:context:haifa-july-2.6",
+      "municipality_id": "municipality-haifa",
+      "record_ids": [
+        "context:haifa-july-2.6"
+      ],
+      "questions_he": [
+        "אילו חלופות נבחנות ואיך נשקלים צורכי הפיתוח מול שיקום הנחל?",
+        "כיצד מתיישבת הבחינה המחודשת עם החלטות קודמות לגבי זכויות במגרשים בתכנית?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E06": {
+      "id": "record:research:E06",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "research:E06"
+      ],
+      "questions_he": [
+        "לאיזו תקופה ולפי איזו תכנית פעילות מיועד תקציב האולם?",
+        "מהן שעות השימוש, מי קהל היעד ומהן חובות הדיווח של המפעיל?"
+      ],
+      "validation_status": "source_reviewed"
+    },
+    "research:E07": {
+      "id": "record:research:E07",
+      "municipality_id": "municipality-arara-banegev",
+      "record_ids": [
+        "research:E07"
+      ],
+      "questions_he": [
+        "אילו פעילויות ותקופת הפעלה מכסה תב״ר 877?",
+        "כיצד יכולים התושבים לברר את שעות הפתיחה, העלויות והנגישות?"
+      ],
+      "validation_status": "source_reviewed"
+    }
+  },
+  "events": {
+    "event-C01-3-allocation": {
+      "id": "event:event-C01-3-allocation",
+      "municipality_id": "municipality-karmiel",
+      "record_ids": [
+        "episode-95ea7512b1cb11214d8d-3"
+      ],
+      "questions_he": [
+        "האם פורסם פרוטוקול 7.5.2025 שאליו מפנה הפרוטוקול המאוחר, ומהם תנאי ההקצאה להקמת המקווה?",
+        "מה נדרש לאחר אישור ההקצאה המוקדם כדי להשלים את הסכם ההקצאה, ומה תועד לגבי השלמת הדרישות?"
+      ],
+      "validation_status": "source_reviewed",
+      "source_text_he": "פרוטוקול מאי 2026 מדווח על אישור המועצה להקצאה לקרן אורה לצורך מקווה ב־7.5.2025."
+    },
+    "event-P01-א-opening": {
+      "id": "event:event-P01-א-opening",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-א"
+      ],
+      "questions_he": [
+        "מה היו תנאי הסף והמחירים בהצעות שנפתחו?",
+        "איזו בדיקת כשירות והשוואה נדרשה לפני בחירת ספקי המזגנים?"
+      ],
+      "validation_status": "source_reviewed",
+      "source_text_he": "לפי הפרוטוקול המאוחר, בישיבה 46 נפתחו חמש הצעות במכרז."
+    },
+    "event-P01-ה-opening": {
+      "id": "event:event-P01-ה-opening",
+      "municipality_id": "municipality-bnei-brak",
+      "record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ה"
+      ],
+      "questions_he": [
+        "מה הציע כל גוף לגבי שעות הפעילות ושירותי המועדון?",
+        "אילו בדיקות נדרשו לאחר פתיחת ההצעות ולפני החלטה על מפעיל?"
+      ],
+      "validation_status": "source_reviewed",
+      "source_text_he": "לפי הפרוטוקול המאוחר, בישיבה 46 נפתחו שתי הצעות והועברו לבדיקה."
+    }
+  }
+}

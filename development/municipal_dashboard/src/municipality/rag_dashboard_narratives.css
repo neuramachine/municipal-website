@@ -1,0 +1,222 @@
+/* Preserve the original /ask geography: reading on the left, a central map,
+   discovery on the right. No provider or network request backs the empty map. */
+.narrativeMode {font-size:16px;line-height:1.65;background:#f1f4f9;color:#26354a;direction:rtl;margin:0}
+.narrativeMode .appShell {padding:10px;max-width:2200px;margin:auto}
+.narrativeMode .SearchHeader {display:flex;gap:16px;align-items:center;margin-bottom:10px;min-height:66px;direction:rtl}
+.narrativeMode .municipalityBrand {display:flex;text-decoration:none;font-size:17px;min-width:190px;gap:9px;color:#26354a}
+.brandMark {display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e9e4f7;font-size:27px;font-weight:850;color:#7151ab}
+.municipalityBrand small {display:block;font-size:10px;color:var(--muted);margin-top:2px;font-weight:500}
+.narrativeMode .questionSearch {flex:1;min-width:150px}
+.narrativeMode .questionSearch input {direction:rtl;text-align:right;font-size:15px;padding-inline-start:15px;padding-inline-end:42px}
+.narrativeMode .searchSubmit {left:5px;right:auto}
+.narrativeMode .headerButton {font-size:13px;white-space:nowrap;min-width:0}
+.narrativeMode .nCitySelect {margin:0;min-width:155px;font-size:11px;color:var(--muted)}
+.nCitySelect span {display:block}
+.nLayoutTools {display:flex;gap:5px;flex-shrink:0}
+.nLayoutTools button {border:1px solid #d6c9e7;background:#f6f1fc;color:#624492;border-radius:7px;padding:7px 12px;font:inherit;font-size:13px;min-height:38px}
+.nLayoutTools button[aria-expanded="false"] {background:#fff;color:#65758a;border-color:var(--line)}
+.narrativeMode .dashboardGrid {display:grid;grid-template-columns:minmax(320px,.9fr) minmax(280px,1.45fr) 300px;height:calc(100dvh - 96px);min-height:0;gap:10px;direction:ltr}
+.narrativeMode .endDetailDrawer,.narrativeMode .mainCivicWorkspace,.narrativeMode .startDiscoveryPanel {direction:rtl;min-width:0;min-height:0}
+.narrativeMode .endDetailDrawer {grid-column:1}
+.narrativeMode .mainCivicWorkspace {grid-column:2;display:grid;grid-template-rows:minmax(180px,1fr) 288px;gap:10px}
+.narrativeMode .startDiscoveryPanel {grid-column:3;padding:18px;overflow:auto}
+.narrativeMode .panelCard {border:1px solid #dfe5ef;border-radius:12px;background:white;box-shadow:0 3px 12px #29395105}
+.narrativeMode .isReadingCollapsed .dashboardGrid {grid-template-columns:0 minmax(280px,1fr) 300px}
+.narrativeMode .isDiscoveryCollapsed .dashboardGrid {grid-template-columns:minmax(330px,.8fr) minmax(280px,1.5fr) 0}
+.narrativeMode .isReadingCollapsed.isDiscoveryCollapsed .dashboardGrid {grid-template-columns:0 1fr 0}
+.isReadingCollapsed .narrativeReading,.isDiscoveryCollapsed .startDiscoveryPanel {display:none!important}
+.narrativeMode h1 {font-size:26px;line-height:1.35;margin:10px 0 16px;letter-spacing:0}
+.narrativeMode h2 {font-size:20px;line-height:1.4;margin:5px 0 12px}
+.narrativeMode h3 {font-size:17px;line-height:1.45;margin:20px 0 9px}
+.narrativeMode p {margin:8px 0 14px}
+.narrativeMode button {cursor:pointer;font-family:inherit}
+.narrativeMode [hidden] {display:none!important}
+.narrativeMode button:focus-visible,.narrativeMode a:focus-visible,.narrativeMode summary:focus-visible,.narrativeMode input:focus-visible,.narrativeMode select:focus-visible {outline:3px solid #9b7de5;outline-offset:3px}
+.narrativeReading {padding:21px;overflow:auto;scroll-behavior:auto}
+.nReadingTop {display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.nEyebrow {font-size:12px;font-weight:750;color:#7151ab;margin:0!important}
+.nMuted {font-size:13px;color:#65758a}
+.nBadge {display:inline-block;border-radius:5px;background:#f1ebfa;color:#654593;font-size:12px;font-weight:650;padding:3px 8px}
+.nNotice {font-size:14px;border-inline-start:3px solid #b99be5;background:#f8f5fc;padding:11px 13px;line-height:1.65;margin:16px 0}
+.nBrief {padding:14px 16px;background:#f3f8fb;border:1px solid #dae8ed;border-radius:9px;margin:14px 0 20px;font-size:16px;line-height:1.8}
+.nQuestion {font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.nPassage {border-inline-start:2px solid #e8e2f3;padding-inline-start:14px;margin:20px 0;scroll-margin-top:18px}
+.nPassage.active {border-color:var(--purple)}
+.nPassage p {margin:6px 0}
+.nPassage .nDate {font-size:13px;color:#65758a;font-weight:600}
+.nDecisionRow {display:flex;align-items:baseline;gap:10px}
+.nDecisionRow p {flex:1;min-width:0;line-height:1.85}
+.nSourceButton,.nTextButton {border:0;background:none;color:#305ea7;padding:4px 0;text-align:start;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.nSourceButton {flex:0 0 auto;white-space:nowrap;align-self:baseline}
+.nChips {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.nTopicChip {border:1px solid #e0d6f3;background:#faf8fd;color:#654593;border-radius:6px;font-size:13px;padding:5px 9px;text-align:start}
+.nTopicChip.active {background:#7654ae;color:white;border-color:#7654ae}
+.nStoryChoice {text-align:start;display:block;width:100%;border:1px solid var(--line);border-radius:9px;background:white;padding:12px;font-size:14px;color:var(--text);margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
+.nStoryChoice:hover {background:#faf8fd;border-color:#c5b2e7}
+.nStoryChoice[aria-pressed="true"] {background:#f5f1fc;border-color:#ae90de;box-shadow:inset -3px 0 #7654ae}
+.nStoryChoice strong {font-size:15px;display:block;margin:4px 0}
+.nStoryChoice small {display:block;font-size:12px;color:#65758a;margin-top:4px}
+.nStoryChoice .nBadge {font-size:11px;padding:2px 6px}
+.nCounts {display:flex;gap:13px;margin:10px 0;flex-wrap:wrap}
+.nCounts>div {display:flex;align-items:baseline;gap:5px}
+.nCounts strong {font-size:18px;color:#43536a}
+.nCounts span {font-size:11px;color:#65758a}
+#narrative-context>p {font-size:12px;margin:4px 0 8px}
+#narrative-context>h2 {margin:8px 0 4px}
+.nMore {font-size:13px;margin-top:10px;color:#65758a}
+.nMore summary {cursor:pointer;color:#305ea7}
+.nMore p {font-size:14px;color:var(--text)}
+#narrative-related {margin-top:26px;padding-top:12px;border-top:1px solid var(--line)}
+.nConnectionRow {padding:10px 0;border-bottom:1px solid var(--line)}
+.nConnectionRow button {font-size:14px}
+.nConnectionRow p {font-size:13px;color:#65758a;margin:4px 0 8px}
+.nConnectionWhy {font-size:14px;line-height:1.75;margin:12px 0;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.nConnectionWhy .nSourceButton {margin-inline-end:10px}
+.nMapPanel {position:relative;overflow:hidden;display:flex;flex-direction:column;background:#f5f6f8!important}
+.nMapHeading {display:flex;justify-content:space-between;gap:8px;padding:12px 16px;color:#6f7d8d;font-size:13px;background:#fcfcfd;border-bottom:1px solid #e6eaf0}
+.nEmptyMap {flex:1;min-height:120px}
+.narrativeMode .timelinePanel {padding:14px;overflow:hidden}
+.narrativeMode .timelineHeader {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.narrativeMode .timelineHeader h2 {font-size:16px;margin:0}
+.nTimelineScroll {display:flex;gap:5px}
+.nTimelineScroll button {border:1px solid var(--line);border-radius:5px;background:#fff;color:#654593;min-width:32px;min-height:27px;font-size:17px}
+#timeline-note {font-size:12px;line-height:1.4;min-height:32px;margin:6px 0}
+.nTimelineModes {display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.nTimelineModes .nTopicChip {font-size:12px;padding:4px 7px}
+.nTimeline {display:flex;gap:8px;overflow:auto;height:146px;padding:5px 0 8px;scrollbar-width:thin}
+.nTimelineEvent {min-width:170px;max-width:220px;flex:1 0 170px;text-align:start;padding:9px 11px;border:1px solid var(--line);border-top:3px solid #c8b5f2;border-radius:7px;background:white;overflow:hidden}
+.nTimelineEvent.active {border-color:#7654ae;background:#f4eefb}
+.nTimelineEvent[data-timeline-scope="related"] {border-top-color:#4d9484;background:#f7fbfa}
+.nTimelineEvent[data-timeline-scope="browse"] {border-top-color:#afbac8}
+.nTimelineEvent[data-timeline-scope="related"].active {border-color:#377b6c;background:#eef8f4}
+.nTimelineEvent .nTimelineRelation {color:#376c61;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#narrative-timeline-detail {border:1px solid #afd0c6;border-radius:9px;padding:14px;margin-top:24px;background:#f7fbfa;scroll-margin-top:10px}
+.nTimelineEvent strong,.nTimelineEvent span {display:block;font-size:12px}
+.nTimelineEvent span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nTimelineEvent small {font-size:11px;color:#65758a;display:block;margin-top:4px}
+.narrativeMode label {display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.narrativeMode select,#narrative-topic-search {width:100%;min-height:38px;padding:7px;border:1px solid var(--line-strong);border-radius:7px;background:white;font:inherit;font-size:13px;direction:rtl}
+.nTopicSection {border-block:1px solid var(--line);margin:14px 0;padding:10px 0}
+.nTopicSection>summary {cursor:pointer;font-size:15px;font-weight:650;color:#654593}
+#narrative-tree {max-height:300px;overflow:auto;margin:8px 0}
+.nTreeBranch {margin:3px 0}
+.nTreeBranch summary {display:flex;align-items:baseline;gap:3px;font-size:13px;padding:2px 0;list-style:none}
+.nTreeBranch summary::before {content:'‹';color:#65758a;cursor:pointer;padding:4px}
+.nTreeBranch[open]>summary::before {content:'⌄'}
+.nTreeChildren {border-inline-start:1px solid var(--line);padding-inline-start:9px;margin-inline-start:4px}
+.nTreeButton {flex:1;text-align:start;display:flex;gap:6px;justify-content:space-between;align-items:baseline;border:0;background:none;border-radius:5px;padding:5px;font-size:14px;line-height:1.4;color:var(--text);width:100%}
+.nTreeButton.active {background:#f1ebfa;color:#654593;font-weight:700}
+.nTreeButton small {color:#65758a;font-size:11px}
+.nBreadcrumbs {font-size:11px;color:#65758a;margin-top:10px}
+.nBreadcrumbs button {font-size:12px}
+.nResearchNote {border-top:1px solid var(--line);padding-top:14px;margin-top:18px;font-size:12px;color:#65758a}
+.nResearchNote summary {cursor:pointer;font-weight:650}
+.nSourceQuote {direction:rtl;font-size:17px;line-height:1.9;background:#f8fafc;border-inline-start:3px solid #c9d9e8;padding:14px;margin:14px 0;white-space:pre-wrap}
+.narrativeMode dialog {direction:rtl;border:1px solid var(--line);border-radius:12px;max-width:1100px;width:92vw;max-height:94dvh;padding:20px;overflow:auto}
+.narrativeMode dialog::backdrop {background:#182d45a6}
+.nDialogTop {display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:-20px;background:white;padding:10px 0;z-index:1}
+.nDialogTop h2 {margin:0;font-size:20px}
+.nDialogTop button {border:0;background:#f3f0f8;font-size:27px;width:40px;height:40px;border-radius:50%;flex-shrink:0}
+#narrative-evidence-image {display:block;width:100%;height:auto}
+.narrativeSkip {position:fixed;top:-90px;background:white;z-index:20;padding:12px;color:#654593}
+.narrativeSkip:focus {top:10px;right:10px}
+#rag-dashboard[data-has-city="false"] .dashboardGrid {display:block}
+#rag-dashboard[data-has-city="false"] .narrativeReading {display:block!important;max-width:900px;margin:35px auto;padding:32px;max-height:calc(100dvh - 155px)}
+#rag-dashboard[data-has-city="false"] .mainCivicWorkspace,#rag-dashboard[data-has-city="false"] .startDiscoveryPanel,#rag-dashboard[data-has-city="false"] .nLayoutTools {display:none!important}
+.nCityChoices {display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
+.nCityChoices .nStoryChoice {margin:0}
+.nRole {font-size:14px;font-weight:650;color:#65469a}
+#narrative-profile-filters {padding-bottom:8px;border-bottom:1px solid var(--line)}
+@media(max-width:1250px) {
+ .narrativeMode .SearchHeader {gap:9px}
+ .narrativeMode .municipalityBrand {min-width:165px;font-size:15px}
+ .municipalityBrand small {font-size:9px}
+ .narrativeMode .dashboardGrid {grid-template-columns:310px minmax(220px,1fr) 275px}
+ .narrativeMode .isReadingCollapsed .dashboardGrid {grid-template-columns:0 minmax(220px,1fr) 275px}
+ .narrativeMode .nCitySelect {min-width:145px}
+ .narrativeReading,.narrativeMode .startDiscoveryPanel {padding:16px}
+ .nLayoutTools button {padding:7px 9px}
+}
+@media(max-width:900px) {
+ .narrativeMode,.narrativeMode .appShell {height:auto;overflow:auto}
+ .narrativeMode .SearchHeader {flex-wrap:wrap}
+ .narrativeMode .questionSearch {order:4;flex-basis:100%;width:100%}
+ .narrativeMode .municipalityBrand {margin-inline-end:auto}
+ .narrativeMode .dashboardGrid {height:auto;display:flex;flex-direction:column;gap:10px}
+ .narrativeMode .mainCivicWorkspace {order:1;grid-template-rows:240px 310px}
+ .narrativeMode .startDiscoveryPanel {order:2;max-height:570px}
+ .narrativeMode .narrativeReading {order:3;max-height:none;overflow:visible}
+ #rag-dashboard[data-has-city="false"] .narrativeReading {margin:10px auto;max-height:none}
+}
+@media(max-width:540px) {
+ .narrativeMode .appShell {padding:8px}
+ .narrativeMode .municipalityBrand {width:100%;margin:0}
+ .narrativeMode .nCitySelect {flex:1;min-width:140px}
+ .narrativeMode .headerButton {font-size:12px;padding:7px;height:38px}
+ .narrativeMode h1 {font-size:24px}
+ .narrativeReading {padding:18px 14px}
+ .narrativeMode .mainCivicWorkspace {grid-template-rows:200px 310px}
+ .nCityChoices {grid-template-columns:1fr}
+ .narrativeMode dialog {width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:14px}
+ .nDialogTop {top:-14px}
+}
+
+/* Compact reading requested for the evidence-heavy resident workspace. */
+.narrativeMode {font-size:14px;line-height:1.6}
+.narrativeMode .narrativeReading {padding:16px;font-size:14px}
+.narrativeMode .narrativeReading h1 {font-size:21px;line-height:1.4;margin:8px 0 12px}
+.narrativeMode .narrativeReading h2 {font-size:17px}
+.narrativeMode .narrativeReading h3 {font-size:15px;margin:16px 0 7px}
+.narrativeReading .nBrief {font-size:14px;line-height:1.65;padding:11px 12px}
+.narrativeReading .nNotice,.narrativeReading .nMore p,.narrativeReading .nConnectionWhy {font-size:13px;line-height:1.6}
+.narrativeReading .nDecisionRow p {line-height:1.65}
+.narrativeReading .nSourceButton,.narrativeReading .nTextButton {font-size:13px}
+.narrativeMode .mainCivicWorkspace {grid-template-rows:minmax(180px,1fr) 310px}
+.narrativeMode .timelinePanel {display:flex;flex-direction:column;padding:12px}
+.nTimeline {height:auto;min-height:115px;flex:1}
+.nTimelineModes {max-height:88px;overflow:auto;flex-shrink:0}
+.nTimelineModes select {width:auto;min-height:28px;font-size:12px;max-width:100%;padding:3px 8px}
+.nTimelineScroll {align-items:center}
+.nTimelineScroll button:disabled {opacity:.35;cursor:default}
+#timeline-position {font-size:11px;white-space:nowrap;color:#65758a}
+.nSearchLinks {display:grid;gap:5px;max-height:210px;overflow:auto;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.nSearchResult {display:block;color:#36578b;border:1px solid #dde4ef;border-radius:6px;padding:7px 9px;text-decoration:none;font-size:13px}
+.nSearchResult:hover {background:#f4effb;border-color:#ad90dc}
+.nSearchResult strong,.nSearchResult small {display:block}
+.nSearchResult small {font-size:11px;color:#65758a}
+.nSourceQuote {font-size:14px;line-height:1.7}
+@media(max-width:900px){.narrativeMode .mainCivicWorkspace {grid-template-rows:220px 330px}}
+
+.nEvidenceCrop {display:block;width:100%;height:auto;max-height:none;border:1px solid #d8e0e9;border-radius:5px;margin:10px auto;background:white}
+#narrative-evidence-pages button[aria-pressed="true"] {background:#7654ae;color:white}
+#narrative-full-page {margin-top:18px}
+.narrativeMode dialog {max-width:980px}
+.nDialogTop h2 {font-size:18px}
+
+/* A single reviewed story, separated into dated chapters. The map keeps the
+   centre of the workspace; the story strip scrolls within its own panel. */
+.narrativeMode .mainCivicWorkspace {grid-template-rows:minmax(180px,1fr) 390px}
+.nTimelineModes {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;max-height:none;overflow:visible}
+.nTimelineModes label {margin:0;font-size:11px;font-weight:500;white-space:nowrap}
+.nTimelineModes select {width:100%;min-width:0;font-size:12px}
+.nTimelineSummary {flex-shrink:0;margin-top:7px;max-height:100px;overflow:auto;font-size:13px}
+.narrativeMode .nStoryBrief {font-size:12px;line-height:1.5;margin:4px 0}
+.nStoryExplanation {font-size:12px;margin-top:3px}
+.nStoryExplanation summary {cursor:pointer;color:#305ea7}
+.narrativeMode .nStoryExplanation p {font-size:12px;line-height:1.5;margin:5px 0}
+#timeline-note {min-height:0;flex-shrink:0;font-size:11px}
+.nTimeline {min-height:160px;align-items:stretch;gap:14px;overflow:auto}
+.nTimelineChapter {flex:0 0 auto;display:flex;flex-direction:column;max-width:none;border-inline-start:2px solid #ded6eb;padding-inline-start:9px}
+.narrativeMode .nTimelineChapter h3 {font-size:12px;line-height:1.4;margin:0 0 6px;color:#624492}
+.nChapterItems {display:flex;flex:1;gap:7px;min-height:0}
+.nTimelineEvent {width:206px;min-width:206px;max-width:206px;flex:0 0 206px;overflow:auto;padding:8px 10px}
+.nTimelineEvent span {font-weight:650;font-size:12px;line-height:1.45;-webkit-line-clamp:3}
+.narrativeMode .nTimelineExcerpt {font-size:11px;line-height:1.5;margin:6px 0 0;color:#43536a;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#narrative-timeline-detail {background:white;border:0;padding:0;margin:0}
+#narrative-timeline-detail>.nTextButton {margin-bottom:10px}
+.nEvidenceHeading {display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px}
+.nEvidencePassage {padding:13px 0;border-top:1px solid var(--line)}
+.nSourceTarget {font-size:14px;line-height:1.65;padding:12px;background:#f3f7fb;border-inline-start:3px solid #b6c7dd}
+@media(max-width:900px){.narrativeMode .mainCivicWorkspace {grid-template-rows:220px 400px}}
+@media(max-width:900px){.narrativeMode .isItemFocused .narrativeReading {order:2}.narrativeMode .isItemFocused .startDiscoveryPanel {order:3}}
+@media(max-width:540px){.narrativeMode .mainCivicWorkspace {grid-template-rows:200px 410px}.narrativeMode .timelineHeader h2 {font-size:14px}}

@@ -1,0 +1,661 @@
+/* Layout reference: the June 28 /ask page. All content remains owned by the
+   original applications; selectors below change presentation only. */
+.narrativeMode.juneLayout {
+  background: #f7f9fc;
+  color: #141925;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.narrativeMode.juneLayout #rag-dashboard {
+  --side-width: min(288px, 22vw);
+  --reading-width: var(--side-width);
+  --discovery-width: var(--side-width);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100dvh;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.narrativeMode.juneLayout .SearchHeader {
+  --header-control-height: 34px;
+  display: grid;
+  /* The outer controls share the side panels' width. The search field
+     then lines up exactly with the centre workspace on desktop. */
+  grid-template-areas: "brand city search questions";
+  grid-template-columns: 104px calc(var(--side-width) - 114px) minmax(180px, 1fr) var(--side-width);
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: var(--header-control-height);
+  margin: 0;
+  gap: 6px 10px;
+}
+.narrativeMode.juneLayout .municipalityBrand { grid-area: brand; color: #1265c9; min-width: 0; min-height: var(--header-control-height); align-items: center; font-size: 14px; gap: 6px; white-space: nowrap; }
+.juneLayout .municipalityBrand small { display:none; }
+.juneLayout .brandMark { display: none; }
+.narrativeMode.juneLayout .nCitySelect { grid-area: city; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; }
+.juneLayout .nCitySelect > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.narrativeMode.juneLayout #narrative-municipality { width: 100%; height: var(--header-control-height); min-height: var(--header-control-height); padding: 5px 8px; font-size: 13px; min-width: 0; border-radius: 6px; }
+.narrativeMode.juneLayout .questionSearch { grid-area: search; height: var(--header-control-height); min-width: 0; width: 100%; margin: 0; }
+.narrativeMode.juneLayout .questionSearch input { height: var(--header-control-height); font-size: 13px; padding-inline: 10px; border-radius: 6px; }
+.juneLayout .searchMatchText { display: none; }
+.narrativeMode.juneLayout .questionSearch.hasSearchMatch { height: auto; min-height: var(--header-control-height); }
+.narrativeMode.juneLayout .questionSearch.hasSearchMatch input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  color: transparent;
+  caret-color: transparent;
+}
+.juneLayout .hasSearchMatch input:not(:placeholder-shown) + .searchMatchText {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 11px;
+  font-size: .8125rem;
+  line-height: 1.45;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+/* Retain the original node for its existing event bindings, but remove the
+   clear-filter control from the visible layout and keyboard navigation. */
+.narrativeMode.juneLayout #narrative-reset { display: none !important; }
+.juneLayout .nLayoutTools { display: none; }
+
+.narrativeMode.juneLayout #rag-dashboard .dashboardGrid {
+  display: grid;
+  grid-template-columns: var(--reading-width) minmax(0, 1fr) var(--discovery-width);
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  gap: 10px;
+}
+
+/* Each closed panel gives its own space to the center. Only the clickable
+   reopen rail remains; reopening restores that panel's original width. */
+.juneLayout #rag-dashboard.isReadingCollapsed { --reading-width: 48px; }
+.juneLayout #rag-dashboard.isDiscoveryCollapsed { --discovery-width: 48px; }
+.juneLayout .layoutReading { grid-column: 1; justify-self: start; }
+.juneLayout .layoutDiscovery { grid-column: 3; justify-self: end; }
+.narrativeMode.juneLayout .panelCard {
+  border-radius: 6px;
+  border-color: #dfe7ef;
+  box-shadow: 0 4px 14px rgba(26, 39, 61, 0.06);
+}
+.juneLayout .layoutSidePanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  direction: rtl;
+}
+.juneLayout .layoutPanelToggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 0;
+  border-bottom: 1px solid #dfe7ef;
+  background: #fff;
+  color: #24334a;
+  text-align: start;
+  cursor: pointer;
+}
+.juneLayout .layoutPanelToggle:hover { background: #f4f0fb; }
+.juneLayout .layoutPanelToggle svg { flex: 0 0 22px; width: 22px; height: 22px; color: #6f46d9; }
+.juneLayout .layoutPanelToggle .nReadingTop {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 4px;
+}
+.juneLayout .layoutPanelToggle .nEyebrow { font-size: 13px; color: #24334a; }
+.juneLayout .layoutReading #narrative-coverage { display:none; }
+.juneLayout .layoutSidePanel > .narrativeReading,
+.juneLayout .layoutSidePanel > .startDiscoveryPanel {
+  flex: 1;
+  min-height: 0;
+  padding: 9px;
+  overflow: auto;
+}
+.juneLayout .isReadingCollapsed .layoutReading,
+.juneLayout .isDiscoveryCollapsed .layoutDiscovery { width: 48px; }
+.juneLayout .layoutPanelToggle[aria-expanded="false"] {
+  flex: 1;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14px 8px;
+  border: 0;
+  background: #fbfaff;
+}
+.juneLayout .layoutPanelToggle[aria-expanded="false"] > :not(svg) { display: none; }
+.juneLayout .layoutPanelToggle[aria-expanded="false"] svg { margin-top: 2px; }
+
+.narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace {
+  --timeline-height: clamp(150px, 18dvh, 180px);
+  /* Keep the desktop center in the same row when the source UI changes order. */
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: minmax(100px, 1fr) var(--timeline-height);
+  gap: 8px;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  justify-self: center;
+  overflow: visible;
+}
+.narrativeMode.juneLayout .nMapPanel {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  aspect-ratio: auto;
+  display: block;
+  background: #f3f6fa !important;
+}
+.juneLayout .nEmptyMap { width: 100%; height: 100%; min-height: 0; }
+.juneLayout .nMapHeading {
+  position: static;
+  border-bottom: 1px solid #dfe7ef;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.97);
+  color: #465873;
+}
+.narrativeMode.juneLayout .nMapPanel { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.juneLayout .nMapHeading #narrative-map-city { display: none; }
+.juneLayout .nMapHeading a { color: #1265c9; font-size: 12px; }
+.juneLayout .layoutGovMapFrame { display: block; width: 100%; height: 100%; min-height: 0; border: 0; }
+.narrativeMode.juneLayout .timelinePanel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 6px 8px;
+  overflow: visible;
+}
+.juneLayout .nTimelineScroll { display: none !important; }
+.narrativeMode.juneLayout .timelineHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; min-width: 0; }
+.narrativeMode.juneLayout .timelineHeader h2 { font-size: 12px; line-height: 1.3; margin: 0; }
+.juneLayout .nTimelineModes { grid-column: 1 / -1; margin: 0; display: block; min-width: 0; }
+.juneLayout .nTimelineModes[hidden] { display: none !important; }
+.juneLayout .nTimelineModes label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.narrativeMode.juneLayout .nTimelineModes select { width: 100%; height: 30px; min-height: 30px; padding: 3px 7px; font-size: 12px; }
+.juneLayout .layoutTimelineStrip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.juneLayout .layoutTimelineStrip.hasTimelineArrows {
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
+  gap: 3px;
+}
+.narrativeMode.juneLayout .layoutTimelineArrow {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #62429c;
+  cursor: pointer;
+}
+.juneLayout .layoutTimelineArrow[hidden] { display: none !important; }
+.juneLayout .layoutTimelineArrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  transform: translateX(1px) rotate(-135deg);
+}
+.juneLayout .layoutTimelineArrow[data-direction="previous"]::before { transform: translateX(-1px) rotate(45deg); }
+.juneLayout .layoutTimelineArrow:not([aria-disabled="true"]):hover { background: #f1ebfb; }
+.juneLayout .layoutTimelineArrow:focus-visible { outline: 2px solid #8060b5; outline-offset: 1px; }
+.juneLayout .layoutTimelineArrow[aria-disabled="true"] { opacity: .45; cursor: default; }
+.juneLayout .layoutTimelineStatus { font-size: 10px; color: #65758a; }
+.juneLayout .layoutTimelineStatus:not(.isEmpty) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.narrativeMode.juneLayout #narrative-timeline {
+  display: grid;
+  grid-template-columns: repeat(var(--timeline-columns, 1), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: clip;
+}
+.juneLayout .nTimelineChapter, .juneLayout .nChapterItems { display: contents; }
+.juneLayout .nTimelineChapter > h3 { display: none; }
+.narrativeMode.juneLayout .nTimelineEvent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  padding: 6px 8px;
+  overflow: hidden;
+}
+.juneLayout .nTimelineEvent > span:not(.layoutEventDate) { font-size: 13px; line-height: 1.3; -webkit-line-clamp: 2; flex-shrink: 0; }
+.juneLayout .layoutEventMeta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 8px; width:100%; min-width:0; flex:0 0 auto; }
+.narrativeMode.juneLayout .nTimelineEvent .layoutEventDate { display: block; font-size: 12px; font-weight: 500; color: #62429c; line-height: 1.3; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.juneLayout .nTimelineEvent small { font-size: 11px; line-height: 1.3; margin: 0; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.narrativeMode.juneLayout .nTimelineExcerpt { font-size: 12px; line-height: 1.35; margin: 3px 0 0; -webkit-line-clamp: var(--excerpt-lines, 1); flex:0 1 auto; min-height:0; }
+.narrativeMode.juneLayout .nStoryChoice { padding: 8px; border-radius: 6px; margin-block: 5px; font-size: 13px; }
+.juneLayout .nStoryChoice strong { font-size: 13px; margin: 2px 0; line-height: 1.4; }
+.narrativeMode.juneLayout h1 { font-size: 17px; margin: 6px 0 9px; line-height: 1.35; }
+.narrativeMode.juneLayout h2 { font-size: 14px; }
+.narrativeMode.juneLayout h3 { font-size: 13px; margin: 10px 0 6px; }
+.narrativeMode.juneLayout .nBrief { font-size: 13px; line-height: 1.5; padding: 8px 10px; margin: 8px 0 10px; }
+.narrativeMode.juneLayout .nNotice { font-size: 12px; padding: 8px 10px; margin: 9px 0; }
+.juneLayout .nDecisionRow p { line-height: 1.65; }
+.juneLayout .nPassage { margin-block: 10px; }
+.juneLayout .nCounts { gap: 5px 10px; }
+.juneLayout .nCounts strong { font-size: 13px; }
+.juneLayout .layoutCollectionOverview { margin-top: 0; border-top: 0; }
+.juneLayout .layoutCollectionOverview + .nTopicSection { margin-top: 0; border-top: 0; }
+.juneLayout .layoutCollectionOverview > summary,
+.juneLayout #narrative-topics-panel > summary { font-size: 13px; line-height: 1.4; }
+.juneLayout #narrative-modes { gap: 4px; margin-block: 6px 2px; }
+.juneLayout .layoutOutcomeLabel { flex: 0 0 100%; color: #65758a; font-size: 12px; margin-bottom: 2px; }
+.juneLayout #narrative-modes .nTopicChip { font-size: 12px; padding: 3px 6px; }
+.juneLayout #narrative-profile-filters { display: none !important; }
+
+/* One scrollbar owns the whole right panel. Opening either disclosure pushes
+   the cards down in normal flow instead of creating nested scroll regions. */
+.juneLayout .layoutSidePanel > .startDiscoveryPanel { display:block; overflow:auto; }
+.juneLayout .layoutDiscoveryControls { display:flex; flex-direction:column; max-height:none; overflow:visible; }
+.juneLayout .layoutDiscoveryControls > details { flex:0 0 auto; max-height:none; overflow:visible; }
+.juneLayout #narrative-tree,
+.juneLayout .layoutCollectionOverview .protocolArchiveResults { max-height:none; overflow:visible; }
+.juneLayout .layoutDocumentBrowser { font-size:12px; margin-block:6px; }
+.juneLayout .layoutDocumentBrowser form > label { display:block; font-size:12px; margin-bottom:4px; }
+.narrativeMode.juneLayout .layoutDocumentBrowser input { width:100%; min-width:0; min-height:30px; font:inherit; font-size:12px; padding:5px 7px; border:1px solid #ccd6e3; border-radius:6px; }
+.juneLayout :is(.layoutDocumentDates,.layoutDocumentOutcomes) { margin-block:5px; }
+.juneLayout :is(.layoutDocumentDates,.layoutDocumentOutcomes) > summary { cursor:pointer; color:#62429c; font-size:12px; line-height:1.45; padding-block:3px; }
+.juneLayout .layoutDocumentOutcomes .layoutOutcomeLabel { display:none; }
+.juneLayout .layoutDocumentDates label { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:11px; margin-block:5px; }
+.narrativeMode.juneLayout .layoutDocumentDates input { width:150px; }
+.juneLayout .layoutDocumentHelp { display:block; font-size:10px; color:#65758a; margin-block:6px; }
+.juneLayout .layoutDocumentResults { max-height:none; overflow:visible; }
+.juneLayout .layoutDocumentCount { font-size:11px; color:#65758a; margin-block:5px; }
+.juneLayout .layoutDocumentLink { display:flex; flex-direction:column; gap:3px; padding:8px; margin-block:5px; border:1px solid #d9ccef; border-radius:6px; color:#53338e; text-decoration:none; }
+.juneLayout .layoutDocumentLink:hover { background:#f5efff; }
+.juneLayout .layoutDocumentLink span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:11px; }
+.juneLayout .layoutDocumentLink small { font-size:10px; }
+.juneLayout .layoutDecisionBrowser { overflow:visible; }
+.juneLayout .layoutDecisionBrowser > header { padding-block:4px 8px; }
+.narrativeMode.juneLayout .layoutDecisionBrowser h3 { margin:0 0 3px; font-size:13px; }
+.juneLayout .layoutDecisionBrowser > header small { display:block; font-size:10px; line-height:1.4; color:#65758a; }
+.juneLayout .layoutDecisionCards { display:flex; flex-direction:column; gap:5px; overflow:visible; }
+.narrativeMode.juneLayout .layoutDecisionCards .nStoryChoice { flex:0 0 auto; margin:0; }
+.juneLayout .layoutDecisionCards .nStoryChoice strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+
+/* Compact the existing information and topic controls without hiding data. */
+.juneLayout .layoutDiscoveryControls > .nTopicSection { margin-block:0 6px; padding-block:7px; }
+.juneLayout #narrative-context { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; margin-block:8px; padding-bottom:8px; border-bottom:1px solid #edf1f6; text-align:start; }
+.narrativeMode.juneLayout #narrative-context > h2 { font-size:13px; line-height:1.4; margin:0; }
+.juneLayout #narrative-context > p { margin:0; font-size:11px; line-height:1.5; }
+.juneLayout #narrative-context > p:first-of-type { text-align:start; font-variant-numeric:tabular-nums; }
+/* Static counts share the tabs' visual language, without looking actionable.
+   Labels line up on the right and values on the left; longer labels get a row. */
+.juneLayout #narrative-context > .nCounts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin:3px 0; }
+.juneLayout #narrative-context .nCounts > div { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; min-height:28px; padding:4px 7px; border:1px solid #e0d6f3; border-radius:6px; background:#faf8fd; }
+.juneLayout #narrative-context .nCounts > div:last-child:nth-child(odd) { grid-column:1 / -1; }
+.juneLayout #narrative-context .nCounts span { order:0; color:#62429c; font-size:11px; line-height:1.4; }
+.juneLayout #narrative-context .nCounts strong { order:1; flex:0 0 auto; min-width:2ch; color:#62429c; font-size:13px; font-weight:650; line-height:1.4; font-variant-numeric:tabular-nums; text-align:end; }
+.juneLayout .nCounts > div { gap:4px; }
+.juneLayout #narrative-tree { margin-block:4px; }
+.juneLayout .nTreeBranch { margin:0; }
+.juneLayout .nTreeBranch summary { align-items:center; padding:0; gap:2px; }
+.juneLayout .nTreeBranch summary::before { padding:2px; line-height:16px; }
+.juneLayout .nTreeButton { font-size:12px; line-height:1.35; min-height:26px; padding:3px 5px; gap:4px; }
+.juneLayout .nTreeChildren { padding-inline-start:7px; margin-inline-start:3px; }
+.juneLayout #narrative-all-topics { font-size:12px; padding-block:2px; }
+.juneLayout #narrative-topics-panel label { font-size:11px; margin-block:6px 3px; }
+.narrativeMode.juneLayout #narrative-topic-search { font-size:12px; min-height:28px; height:28px; padding:4px 6px; }
+.juneLayout .nChips { gap:4px; margin-block:7px; }
+.juneLayout .nTopicChip { font-size:12px; padding:4px 7px; }
+.juneLayout :is(.nSourceButton,.nTextButton,.nMore p,.nConnectionRow button,.nConnectionWhy) { font-size:12px; }
+.juneLayout #narrative-related { margin-top:16px; padding-top:8px; }
+/* Keep the original nodes for renderer bindings, but remove these requested
+   controls and sections from both the layout and keyboard navigation. */
+.juneLayout :is(#municipal-document-clear,.layoutDocumentHelp,.layoutDocumentCount,.nResearchNote,.protocolArchive) { display:none !important; }
+
+/* The centre owns chronology and whole-story questions. The left panel shows
+   the takeaway, or evidence and questions for the selected individual item. */
+.juneLayout .layoutStoryOnly > .nPassage,
+.juneLayout .layoutStoryOnly > .nBrief,
+.juneLayout .layoutRepeatedChronology,
+.juneLayout .layoutEvidenceOnly .nDecisionRow > p,
+.juneLayout .layoutEvidenceOnly > .nEyebrow,
+.juneLayout .isItemFocused .protocolCitizenQuestion { display:none; }
+.juneLayout .layoutStoryGuidance { font-size:12px; line-height:1.6; }
+/* Reveal the existing full passage when several items share the timeline.
+   Put it before the source crop; the whole reading panel owns the scrolling. */
+.juneLayout .layoutMultipleDecisions .layoutEvidenceOnly .nDecisionRow > p { display:block; }
+.juneLayout .layoutMultipleDecisions .layoutEvidenceOnly .nPassage { display:flex; flex-direction:column; }
+.juneLayout .layoutMultipleDecisions .layoutEvidenceOnly .nPassage > .nDate { order:-2; }
+.juneLayout .layoutMultipleDecisions .layoutEvidenceOnly .nDecisionRow { order:-1; display:block; }
+.juneLayout .layoutStoryGuidance h2 { font-size:13px; margin:8px 0 6px; }
+.juneLayout .layoutStoryTakeaway { background:#f3f7fc; border:1px solid #d8e5f2; border-radius:7px; padding:8px; }
+.juneLayout .layoutStoryQuestions { position:relative; grid-column:2; grid-row:1; z-index:5; min-width:0; font-size:12px; line-height:1.5; }
+.juneLayout .layoutStoryQuestions > summary { width:max-content; max-width:100%; }
+.juneLayout .timelineResearchControls { grid-column:2;grid-row:1;display:flex;align-items:center;gap:7px; }
+.qaDialog .qaMetadata>a { display:block; }
+.juneLayout .layoutContextDocuments { position:relative;z-index:6;font-size:12px;flex-shrink:0; }
+.juneLayout .layoutContextDocuments > summary {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  border:1px solid #d9ccef;
+  border-radius:6px;
+  list-style:none;
+  color:#62429c;
+  cursor:pointer;
+}
+.juneLayout .layoutContextDocuments > summary::-webkit-details-marker { display:none; }
+.juneLayout .layoutContextDocuments > summary::before {
+  content:'';
+  width:10px;
+  height:13px;
+  border:1px solid currentColor;
+  border-radius:2px;
+  background:
+    linear-gradient(currentColor,currentColor) center 40% / 5px 1px no-repeat,
+    linear-gradient(currentColor,currentColor) center 65% / 5px 1px no-repeat;
+}
+.juneLayout .layoutContextDocuments[open] > summary,
+.juneLayout .layoutContextDocuments > summary:hover { background:#f5efff; }
+.juneLayout .layoutContextDocuments > summary:focus-visible { outline:2px solid #8060b5; outline-offset:1px; }
+.juneLayout .layoutContextDocuments :is(h3,h4,p) { margin:5px 0; }
+.juneLayout .layoutContextDocuments section + section,
+.juneLayout .layoutContextReason + .layoutContextReason { border-top:1px solid #ddd;padding-top:6px;margin-top:9px; }
+/* This control sits near the bottom of the page. Open above it so the
+   questions remain readable without moving the map or timeline cards. */
+.juneLayout .layoutStoryQuestionMenu {
+  position:absolute;
+  inset-block-end:calc(100% + 8px);
+  inset-inline-end:0;
+  width:min(440px,calc(100vw - 40px));
+  max-height:min(50dvh,360px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:14px;
+  border:1px solid #d9ccef;
+  border-radius:8px;
+  background:#fff;
+  box-shadow:0 10px 28px rgba(26,39,61,.16);
+}
+.juneLayout .layoutStoryQuestions ul { padding-inline-start:19px; margin:0; }
+.juneLayout .layoutStoryQuestions li { margin-block:8px; }
+.juneLayout .layoutStoryQuestions .layoutGuidanceNote { margin:4px 0 0; }
+.juneLayout .layoutGuidanceQuestions .layoutQuestionList { padding-inline-start:0; }
+.juneLayout .layoutGuidanceQuestions .layoutGuidanceQuestion:focus-visible { outline:2px solid #8060b5; outline-offset:2px; }
+.juneLayout .layoutQuestionIcon { font-size:16px; line-height:1; font-weight:400; }
+.juneLayout .layoutGuidanceNote { color:#66758a; font-size:10px; line-height:1.45; }
+.juneLayout .layoutStorySources { margin-block:12px; font-size:11px; }
+.juneLayout .layoutStorySources > summary { color:#245b94; cursor:pointer; }
+.juneLayout .layoutStorySourceRow { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid #edf1f6; }
+.juneLayout .layoutInlineEvidence h3 { margin-top:8px; }
+.juneLayout .layoutInlinePassage { margin-block:8px; }
+.juneLayout .layoutInlinePassage > small { display:block; font-size:10px; color:#66758a; }
+.juneLayout .layoutSnapshotZoom { position:relative; display:block; width:100%; margin:4px 0; padding:0; border:0; background:none; cursor:zoom-in; }
+.juneLayout .layoutSnapshotZoom[hidden] { display:none; }
+.juneLayout .layoutSnapshotZoom .nEvidenceCrop { display:block; width:100%; height:auto; margin:0; border:1px solid #dde4eb; background:white; }
+.juneLayout .layoutSnapshotZoom .nEvidenceCrop[data-loaded=false] { visibility:hidden; }
+.juneLayout .layoutSnapshotIcon {
+  position:absolute; inset:0; width:36px; height:36px; margin:auto; display:grid; place-items:center;
+  color:#fff; background:#36254e; border-radius:8px; opacity:0; pointer-events:none;
+}
+.juneLayout .layoutSnapshotIcon svg { width:20px; height:20px; }
+.juneLayout .layoutSnapshotZoom:enabled:is(:hover,:focus-visible) .layoutSnapshotIcon { opacity:1; }
+@media (hover:none) {
+  .juneLayout .layoutSnapshotZoom:enabled .layoutSnapshotIcon { opacity:1; }
+}
+.juneLayout .layoutSourcePreview {
+  box-sizing:border-box; width:min(920px, calc(100vw - 24px)); max-width:none;
+  max-height:calc(100dvh - 24px); padding:0; overflow:hidden;
+  color:#172333; background:#fff; border:1px solid #d9ccef; border-radius:10px;
+}
+.juneLayout .layoutSourcePreview[open] { display:flex; flex-direction:column; }
+.juneLayout .layoutSourcePreview::backdrop { background:#182536a6; }
+.juneLayout .layoutSourcePreview > header {
+  display:flex; flex:none; align-items:center; justify-content:space-between;
+  gap:12px; padding:10px 14px; border-bottom:1px solid #e9e4f1;
+}
+.juneLayout .layoutSourcePreview h2 { font-size:15px; margin:0; }
+.juneLayout .layoutSourcePreviewBody { min-height:0; overflow:auto; overscroll-behavior:contain; padding:8px; }
+.juneLayout .layoutSourcePreviewBody img { display:block; max-width:100%; height:auto; margin-inline:auto; }
+.juneLayout .layoutSourcePreviewBody img[hidden] { display:none; }
+.juneLayout .layoutSourcePreviewBody p { margin:8px; }
+
+/* Search results belong to the input, with a single bounded scroll area. */
+.narrativeMode.juneLayout .questionSearch { position: relative; z-index: 20; }
+.juneLayout .layoutSearchDropdown {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  max-height: min(380px, 60dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #cbb8e8;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 28px #26364d26;
+  text-align: start;
+}
+.juneLayout .layoutSearchDropdown #narrative-search-results { margin: 0; padding: 0; }
+.narrativeMode.juneLayout .layoutSearchDropdown h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e7e0f1;
+  background: #faf8fd;
+  color: #53338e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.juneLayout .layoutSearchDropdown .protocolPlaceOptions {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.juneLayout .layoutSearchDropdown .protocolPlaceOptions button { padding: 8px 10px; color: #24334a; font-size: 13px; line-height: 1.4; }
+.juneLayout .layoutSearchDropdown .protocolPlaceOptions small { margin-top: 3px; color: #65758a; font-size: 12px; }
+.juneLayout .layoutSearchDropdown .nSearchLinks { display: grid; gap: 0; max-height: none; overflow: visible; border: 0; margin: 0; padding: 0; }
+.juneLayout .layoutSearchDropdown .nSearchResult { padding: 10px 12px; border: 0; border-bottom: 1px solid #edf0f5; border-radius: 0; color: #24334a; font-size: 13px; line-height: 1.4; }
+.juneLayout .layoutSearchDropdown .nSearchResult:last-child { border-bottom: 0; }
+.juneLayout .layoutSearchDropdown .nSearchResult strong { font-weight: 650; }
+.juneLayout .layoutSearchDropdown .nSearchResult small { margin-top: 3px; color: #65758a; font-size: 12px; }
+.juneLayout .layoutSearchDropdown .nSearchResult:hover,
+.juneLayout .layoutSearchDropdown .nSearchResult.isSearchActive { background: #f3edfc; box-shadow: inset -3px 0 #8060b5; }
+.juneLayout .layoutSearchDropdown .nMuted { padding: 12px; margin: 0; font-size: 13px; }
+.juneLayout .layoutSearchDropdown .nMore { margin: 0; padding: 0; border-top: 1px solid #e7e0f1; }
+.juneLayout .layoutSearchDropdown .nMore > summary { padding: 10px 12px; color: #53338e; background: #faf8fd; font-size: 13px; }
+
+.juneLayout .layoutRelatedConnections { margin-block: 14px 0; border: 1px solid #dfe7ef; border-radius: 6px; background: #fff; }
+.juneLayout .layoutRelatedConnections > summary { display: flex; align-items: center; gap: 8px; padding: 10px; cursor: pointer; list-style: none; background: #faf8fd; border-radius: 6px; }
+.juneLayout .layoutRelatedConnections > summary::-webkit-details-marker { display: none; }
+.juneLayout .layoutRelatedConnections > summary::before { content: ''; flex: 0 0 6px; height: 6px; border-right: 1.5px solid #7550b3; border-bottom: 1.5px solid #7550b3; transform: rotate(45deg); }
+.juneLayout .layoutRelatedConnections[open] > summary::before { transform: rotate(225deg); }
+.narrativeMode.juneLayout .layoutRelatedConnections > summary h3 { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.5; }
+.juneLayout .layoutRelatedCount { flex: 0 0 auto; padding: 1px 6px; border-radius: 12px; background: #eee6fa; color: #62429c; font-size: 12px; }
+.juneLayout .layoutRelatedConnections > .nConnectionRow { margin-inline: 10px; padding-block: 8px; }
+.juneLayout .layoutRelatedConnections > .nMore { margin: 10px; }
+
+.juneLayout .layoutQuestions { grid-area: questions; position: relative; flex: 0 0 auto; min-width: 0; z-index: 10; }
+.juneLayout :is(.layoutQuestions,.layoutStoryQuestions) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: var(--header-control-height, 30px);
+  min-height: var(--header-control-height, 30px);
+  padding: 5px 8px;
+  border: 1px solid #b99be5;
+  border-radius: 6px;
+  color: #62429c;
+  background: #fff;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+.juneLayout :is(.layoutQuestions,.layoutStoryQuestions) > summary::-webkit-details-marker { display: none; }
+.juneLayout :is(.layoutQuestions,.layoutStoryQuestions) > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.juneLayout :is(.layoutQuestions,.layoutStoryQuestions)[open] > summary::after { transform: rotate(225deg); }
+.juneLayout :is(.layoutQuestions,.layoutStoryQuestions)[open] > summary,
+.juneLayout :is(.layoutQuestions,.layoutStoryQuestions) > summary:hover { background: #f5efff; }
+.juneLayout .layoutGuidanceQuestions > summary :is(.layoutQuestionIcon,.layoutQuestionCount),
+.juneLayout .layoutGuidanceQuestions > summary::after { flex-shrink:0; }
+.juneLayout .layoutQuestionCount { padding: 1px 6px; border-radius: 12px; background: #f1ebfb; }
+.juneLayout .layoutQuestionMenu {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(60dvh, 460px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #d9ccef;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(26, 39, 61, 0.16);
+}
+.juneLayout .layoutQuestionList { margin: 0; padding-inline-start: 0; list-style: none; }
+.juneLayout .layoutQuestionList li { padding-inline-start: 0; margin-block: 8px; }
+.juneLayout .layoutQuestion {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d9ccef;
+  border-radius: 6px;
+  background: #fff;
+  color: #53338e;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.juneLayout .layoutQuestion:hover { background: #f5efff; border-color: #ab8de0; }
+
+.juneLayout #rag-dashboard[data-has-city="false"] .dashboardGrid { display: block; overflow: auto; }
+.juneLayout #rag-dashboard[data-has-city="false"] .layoutReading { max-width: 900px; margin: 20px auto; }
+.juneLayout #rag-dashboard[data-has-city="false"] .layoutDiscovery,
+.juneLayout #rag-dashboard[data-has-city="false"] .mainCivicWorkspace,
+.juneLayout #rag-dashboard[data-has-city="false"] .layoutPanelToggle { display: none !important; }
+.juneLayout #rag-dashboard[data-has-city="false"] .narrativeReading { margin: 0; max-height: none; }
+
+@media (max-width: 1100px) {
+  .narrativeMode.juneLayout .SearchHeader {
+    grid-template-areas: "brand city questions" "search search search";
+    grid-template-columns: minmax(104px, 1fr) minmax(100px, 1fr) auto;
+  }
+  .narrativeMode.juneLayout .municipalityBrand { width: auto; margin: 0; }
+  .narrativeMode.juneLayout .questionSearch { order: initial; }
+}
+
+@media (max-width: 900px) {
+  .narrativeMode.juneLayout #rag-dashboard { height: auto; min-height: 100dvh; overflow: visible; }
+  .narrativeMode.juneLayout #rag-dashboard .dashboardGrid { display: flex; height: auto; flex-direction: column; }
+  /* Reserve visible map space below its place/layer controls on phones. */
+  .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace { --timeline-height:150px; order: 1; height: max(570px, calc(100dvh - var(--toolbar-height, 98px) - 24px)); flex: 0 0 auto; }
+  .juneLayout .layoutDiscovery { order: 2; }
+  .juneLayout .layoutReading { order: 3; }
+  .juneLayout .isItemFocused .layoutReading { order: 2; }
+  .juneLayout .isItemFocused .layoutDiscovery { order: 3; }
+  .juneLayout .layoutSidePanel { max-height: none; }
+  .juneLayout .layoutSidePanel > .startDiscoveryPanel { height:min(570px, calc(100dvh - 80px)); max-height:570px; flex:0 0 auto; }
+  .juneLayout .layoutSidePanel > .narrativeReading { overflow: visible; }
+  .juneLayout .isReadingCollapsed .layoutReading,
+  .juneLayout .isDiscoveryCollapsed .layoutDiscovery { width: 100%; }
+  .juneLayout .layoutPanelToggle[aria-expanded="false"] { min-height: 54px; align-items: center; justify-content: flex-start; padding: 10px 12px; }
+  .juneLayout .layoutPanelToggle[aria-expanded="false"] > :not(svg) { display: flex; }
+  .narrativeMode.juneLayout .timelinePanel { flex: 0 0 auto; }
+  .juneLayout .layoutQuestions { order: 5; width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .narrativeMode.juneLayout .SearchHeader {
+    grid-template-areas: "brand city" "search search" "questions questions";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .juneLayout .layoutQuestionMenu { width: calc(100vw - 16px); inset-inline-end: auto; inset-inline-start: 0; }
+  .narrativeMode.juneLayout .timelinePanel { position: relative; }
+  .juneLayout .timelineResearchControls .layoutStoryQuestions { position: static; }
+  .juneLayout #timeline-story-questions .layoutStoryQuestionMenu {
+    inset-inline: 8px;
+    width: auto;
+  }
+  .juneLayout .timelineResearchControls .layoutContextDocuments { position:static; }
+  .juneLayout .layoutContextDocuments .layoutStoryQuestionMenu { inset-inline:8px;width:auto; }
+}
+
+/* The header keeps its compact footprint. Answers, citations and map choices share the dropdown. */
+.juneLayout .layoutSearchDropdown[hidden], .juneLayout .layoutPlaceResults[hidden] { display: none; }
+.juneLayout .layoutSearchDropdown { max-height: min(530px, 62dvh); }
+.juneLayout .searchFeedback { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-bottom: 1px solid #e7e0f1; background: #faf8fd; color: #423753; font-size: .875rem; }
+.juneLayout .searchFeedback:empty { display: none; }
+.juneLayout .searchFeedback.isProcessing::before { content: ""; flex: none; width: .85em; height: .85em; border: 2px solid #d9cfea; border-top-color: #65458b; border-radius: 50%; animation: municipalSearchSpin .9s linear infinite; }
+@keyframes municipalSearchSpin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .juneLayout .searchFeedback.isProcessing::before { animation: none; } }
+.juneLayout .municipalSearchLinks .nSearchResult { display: grid; gap: 3px; text-decoration: none; }
+.juneLayout .municipalSearchLinks .nSearchResult > strong { font-size: .9375rem; }
+.juneLayout .municipalSearchLinks .nSearchResult > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.juneLayout .municipalSearchAnswer { overflow-wrap: anywhere; }
+.juneLayout .municipalSearchAnswer:not(:empty) { padding: 0 12px 10px; border-bottom: 1px solid #e7e0f1; }
+.juneLayout .municipalSearchAnswer p { margin: 10px 0 4px; font-size: 1rem; line-height: 1.5; text-align: start; }
+.juneLayout .searchCitation { color: #53338e; font-size: .875rem; }
+.juneLayout .searchCitation summary { cursor: pointer; }
+.juneLayout .searchCitation blockquote { margin: 6px 0; padding-inline-start: 8px; border-inline-start: 2px solid #cbb8e8; color: #394457; }
+.juneLayout .searchCitation a { margin-inline-end: 12px; }
+.juneLayout .layoutSearchDropdown .isSearchActive { outline: 2px solid #8060b5; outline-offset: -2px; }

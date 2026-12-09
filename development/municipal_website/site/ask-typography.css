@@ -1,0 +1,96 @@
+/* Assistant typography for the municipal decision workspace. */
+@font-face {
+  font-family: 'Assistant';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(./fonts/assistant-hebrew.woff2) format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: 'Assistant';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(./fonts/assistant-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.narrativeMode.juneLayout {
+  --font-he: "Assistant", Arial, sans-serif;
+  font-family: var(--font-he);
+  --reading-size: .8125rem;
+  --heading-size: .9375rem;
+  --card-size: .796875rem;
+  --heading-weight: 630;
+  --label-weight: 585;
+  --reading-leading: 1.48;
+  --card-leading: 1.32;
+}
+
+.narrativeMode.juneLayout :is(button,input,select,textarea) { font-family: inherit; }
+.juneLayout .municipalityBrand strong { font-weight: 650; }
+.narrativeMode.juneLayout #narrative-municipality { font-weight: var(--label-weight); font-size: .8125rem; }
+.narrativeMode.juneLayout .questionSearch input { font-size: .8125rem; font-weight: 400; }
+.juneLayout .SearchHeader .layoutQuestions > summary { font-weight: var(--label-weight); }
+.juneLayout .layoutPanelToggle .nEyebrow,
+.juneLayout :is(.layoutCollectionOverview,#narrative-topics-panel) > summary {
+  font-size: .796875rem;
+  line-height: 1.4;
+  font-weight: var(--heading-weight);
+}
+.narrativeMode.juneLayout .narrativeReading { font-size: var(--reading-size); }
+.narrativeMode.juneLayout .narrativeReading h1,
+.juneLayout #question-answer-dialog h2 {
+  font-size: var(--heading-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.35;
+}
+.narrativeMode.juneLayout .narrativeReading h1 { margin-block: 4px 7px; }
+.narrativeMode.juneLayout .layoutInlineEvidence h3,
+.narrativeMode.juneLayout .layoutDecisionBrowser h3,
+.juneLayout .narrativeReading :is(h2,h3) {
+  font-weight: var(--heading-weight);
+  line-height: 1.38;
+}
+.juneLayout #narrative-timeline-detail > .nTextButton { margin-block-end: 6px; }
+.juneLayout .narrativeReading .nDecisionRow p,
+.juneLayout #question-answer-dialog :is(.qaAnswer,.qaLimits) {
+  font-size: var(--reading-size);
+  font-weight: 400;
+  line-height: var(--reading-leading);
+}
+.juneLayout .nPassage .nDecisionRow p { margin-block: 5px; }
+.juneLayout .nPassage .nDate {
+  font-size: .75rem;
+  font-weight: var(--label-weight);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.juneLayout .narrativeReading :is(.nSourceButton,.nTextButton) { font-size: .75rem; font-weight: 480; }
+.juneLayout .layoutInlinePassage > small,
+.juneLayout .layoutDecisionBrowser > header small {
+  font-size: .6875rem;
+  font-weight: 405;
+  line-height: 1.4;
+}
+.juneLayout .nStoryChoice strong, .juneLayout .nTimelineEvent > span:not(.layoutEventDate) {
+  font-size: var(--card-size);
+  font-weight: var(--label-weight);
+  line-height: var(--card-leading);
+}
+.juneLayout .nStoryChoice .nBadge { font-size: .6875rem; font-weight: var(--label-weight); }
+.juneLayout .nStoryChoice small { font-size: .71875rem; line-height: 1.4; margin-block-start: 3px; }
+.narrativeMode.juneLayout .timelineHeader h2 {
+  font-size: .75rem;
+  font-weight: var(--heading-weight);
+  line-height: 1.32;
+}
+.narrativeMode.juneLayout .nTimelineEvent { padding-block: 4px; gap: 1px; }
+.narrativeMode.juneLayout .nTimelineEvent .layoutEventDate { font-weight: 520; }
+.narrativeMode.juneLayout .nTimelineExcerpt { margin-block-start: 1px; font-size: .75rem; line-height: 1.28; }
+.juneLayout .layoutQuestionsHeading strong, .juneLayout .qaQuestionText { font-weight: var(--label-weight); }
+@media (max-width: 600px) {
+  .narrativeMode.juneLayout .timelineHeader h2 { text-wrap: balance; }
+}

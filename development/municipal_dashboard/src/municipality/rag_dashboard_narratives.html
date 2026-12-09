@@ -1,0 +1,60 @@
+<a class="narrativeSkip" href="#narrative-reading">דילוג לתוצאות</a>
+<div id="rag-dashboard" class="appShell" data-mode="decision-narratives" data-has-city="false">
+  <header class="SearchHeader">
+    <a class="municipalityBrand" href="?view=narratives"><span class="brandMark" aria-hidden="true">מ</span><strong>החלטות ברשות<small>מה הוחלט · מה קשור · מה עוד לא ידוע</small></strong></a>
+    <label class="nCitySelect" for="narrative-municipality"><span>הרשות שלי</span><select id="narrative-municipality"><option value="">בחירת רשות מקומית</option></select></label>
+    <form id="ask-playground-form" class="questionSearch" role="search">
+      <input id="ask-question" type="search" aria-label="חיפוש ברשות המקומית" placeholder="נושא, פרויקט, מקום או שם…" autocomplete="off">
+      <button class="searchSubmit" type="submit" aria-label="חיפוש">⌕</button>
+    </form>
+    <button id="narrative-reset" class="headerButton" type="button">ניקוי סינון</button>
+    <div class="nLayoutTools" aria-label="הצגה והסתרה של לוחות">
+      <button id="narrative-toggle-discovery" type="button" aria-expanded="true" aria-controls="narrative-discovery">עיון</button>
+      <button id="narrative-toggle-reading" type="button" aria-expanded="true" aria-controls="narrative-reading">סיפור</button>
+    </div>
+  </header>
+  <main class="dashboardGrid" aria-label="החלטות הרשות וההקשר שלהן">
+    <section id="narrative-reading" class="endDetailDrawer panelCard narrativeReading" tabindex="-1" aria-label="התוצאות והסיפור שמאחורי ההחלטות">
+      <div class="nReadingTop"><p class="nEyebrow">הסיפור שמאחורי ההחלטות</p><span id="narrative-coverage" class="nMuted"></span></div>
+      <div id="narrative-answer-question"></div>
+      <div id="narrative-intro"></div>
+      <section id="narrative-search-results" aria-label="תוצאות חיפוש" aria-live="polite" hidden></section>
+      <article id="narrative-account" aria-live="polite"></article>
+      <section id="narrative-timeline-detail" tabindex="-1" aria-label="הפריט שנבחר בציר הזמן והמקור שלו" hidden></section>
+      <section id="narrative-related" aria-label="החלטות ונושאים קשורים"></section>
+    </section>
+    <section class="mainCivicWorkspace" aria-label="מפה וציר זמן">
+      <section id="narrative-map" class="panelCard nMapPanel" aria-label="מפה ריקה">
+        <div class="nMapHeading"><span>מפה</span><span id="narrative-map-city"></span></div>
+        <div class="nEmptyMap" role="img" aria-label="שטח מפה ריק"></div>
+      </section>
+      <section class="timelinePanel panelCard" aria-labelledby="timeline-title">
+        <div class="timelineHeader"><h2 id="timeline-title">התמונה הרחבה לאורך הזמן</h2><div class="nTimelineScroll" aria-label="מעבר בין פריטים בציר הזמן"><button id="timeline-earlier" type="button" aria-label="הפריט הקודם בציר הזמן" title="הפריט הקודם">→</button><span id="timeline-position" aria-live="polite"></span><button id="timeline-later" type="button" aria-label="הפריט הבא בציר הזמן" title="הפריט הבא">←</button></div></div>
+        <div id="narrative-timeline-modes" class="nTimelineModes" aria-label="בחירת סיפור לציר הזמן"></div>
+        <div id="timeline-story-summary" class="nTimelineSummary"></div>
+        <p id="timeline-note" class="nMuted"></p>
+        <div id="narrative-timeline" class="nTimeline" aria-label="אירועים בציר הזמן"></div>
+      </section>
+    </section>
+    <aside id="narrative-discovery" class="startDiscoveryPanel panelCard" aria-label="עיון בנושאים ובהחלטות">
+      <p class="nEyebrow">מה קורה ברשות שלי</p>
+      <div id="narrative-context"></div>
+      <details id="narrative-topics-panel" class="nTopicSection">
+        <summary>עץ הנושאים</summary>
+        <label for="narrative-topic-search">חיפוש נושא</label><input id="narrative-topic-search" type="search" placeholder="למשל חינוך או תחבורה" autocomplete="off">
+        <div id="narrative-breadcrumbs" class="nBreadcrumbs" aria-label="הנושאים שמעל הנושא הנבחר"></div>
+        <button id="narrative-all-topics" type="button" class="nTextButton">כל הנושאים ברשות</button>
+        <div id="narrative-tree" aria-label="עץ נושאים לחיפוש"></div>
+        <button id="narrative-unresolved" type="button" class="nTextButton"></button>
+      </details>
+      <div id="narrative-modes" class="nChips" aria-label="בחירת תצוגה"></div>
+      <div id="narrative-profile-filters" class="nChips" aria-label="אנשים, מקומות וקשרים נוספים" hidden></div>
+      <div id="narrative-story-picker" aria-label="בחירת סיפור או החלטה"></div>
+      <details class="nResearchNote"><summary>על המקורות והבדיקה</summary><p id="narrative-collection-note"></p><p>הסיכומים והקשרים נבדקו מול המקורות בבדיקה נפרדת של בינה מלאכותית. לא בוצעה בדיקה אנושית. הרישומים מתארים את מה שתועד אז, ואינם מוכיחים את המצב כיום.</p></details>
+    </aside>
+  </main>
+</div>
+<dialog id="narrative-evidence-dialog" aria-labelledby="narrative-evidence-title">
+  <div class="nDialogTop"><h2 id="narrative-evidence-title">המקור המקורי</h2><button id="narrative-evidence-close" type="button" aria-label="סגירת המקור">×</button></div>
+  <div id="narrative-source"></div><div id="narrative-evidence-pages" class="nChips"></div><div id="narrative-evidence-crops" aria-live="polite"></div><details id="narrative-full-page" class="nMore"><summary>הצגת העמוד המלא</summary><img id="narrative-evidence-image" alt="עמוד המקור העירוני"></details>
+</dialog>

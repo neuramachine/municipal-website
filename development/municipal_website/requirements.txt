@@ -1,0 +1,4 @@
+PyMuPDF==1.27.2.3
+PyYAML==6.0.3
+pyproj==3.7.2
+shapely==2.1.2

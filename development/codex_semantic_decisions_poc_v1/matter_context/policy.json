@@ -1,0 +1,1165 @@
+{
+  "version": 1,
+  "status": "source_reviewed_ai",
+  "language": "he",
+  "scope": "municipalities_only",
+  "source_digest": "302be9e8c85496e759167a79f8f4f3314b318bfa8638f18029c6546739dfc962",
+  "max_events": 3,
+  "human_review": "not_performed",
+  "rules": "Task: Municipalities tab only. One automatic timeline for the current municipal matter, at most three entries. People, places, projects, institutions, themes, topic ancestry, funding and meeting bundles supply supporting context; identity/similarity alone MUST NOT turn separate matters into a timeline or create alternative stories. A timeline needs evidence of the same specific application, tender, budget, allocation, concrete work or explicit decision-to-action/authority/procedural continuation. Explicit same-meeting administrative stages may be a sequence but MUST be labelled same meeting, not development between dates. Conditions are requirements/background, not later fulfillment milestones. Reported earlier events remain reported, unknown dates remain unknown. Never infer completion, causation or replacement from shared identity, source order or chronology alone. Do not re-extract old record facts. For each existing candidate unit independently decide timeline or supporting_context. If timeline, specify the exact matter, full bound record IDs, <=3 informative event/record IDs, Hebrew relation/narrative and limits. If the unit mixes matters, retain a coherent smaller subset only with original evidence; do not connect other candidates by a shared member. For overlapping explicit matters do not force one record to uniquely identify a matter; report ambiguity. Prefer distinct useful acts and source-grounded continuity. Context exclusions mean not eligible for timeline, NOT false source facts. No artificially filling three slots. No initial new policy labels may be read. Original page images are authority; summaries are navigation aids. These are Codex judgments, not human ground truth.",
+  "matters": [
+    {
+      "id": "raanana-ahuza-school",
+      "unit_id": "history:raanana-ahuza-school",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-raanana",
+      "kind": "explicit_follow_up",
+      "title_he": "בקשה 20250963: שימוש חורג לבית ספר באחוזה 23",
+      "reason_he": "החלטת המליאה מתייחסת במפורש לאותה בקשה ולהחלטת ועדת המשנה מ־17.12.2025, ומשאירה אותה על כנה.",
+      "limit_he": "השלב הקודם מדווח בפרוטוקול המאוחר; פרוטוקול ועדת המשנה לא נבדק. אישור אינו מוכיח תחילת שימוש או השלמת התנאים.",
+      "temporal_scope": "reported_prior_and_current",
+      "bound_record_ids": [
+        "episode-0cc992a69fdb898e73af-1"
+      ],
+      "events": [
+        {
+          "id": "event-R01-1-subcommittee",
+          "episode_id": null,
+          "claim_ids": [
+            "claim-0cc992a69fdb898e73af-1-1"
+          ],
+          "evidence_ids": [
+            "evidence-0cc992a69fdb898e73af-1"
+          ],
+          "date": "2025-12-17",
+          "date_kind": "reported_date",
+          "meeting_reference": "Subcommittee, 17 December 2025",
+          "record_kind": "reported_prior_event",
+          "text": "Subcommittee decision referenced by the later plenary for application 20250963.",
+          "source_episode_id": "episode-0cc992a69fdb898e73af-1"
+        },
+        {
+          "id": "event-R01-1",
+          "episode_id": "episode-0cc992a69fdb898e73af-1",
+          "claim_ids": [
+            "claim-0cc992a69fdb898e73af-1-1",
+            "claim-0cc992a69fdb898e73af-1-2",
+            "claim-0cc992a69fdb898e73af-1-3"
+          ],
+          "evidence_ids": [
+            "evidence-0cc992a69fdb898e73af-1"
+          ],
+          "date": "2026-01-28",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-0cc992a69fdb898e73af",
+          "record_kind": "reviewed_episode",
+          "text": "Raanana, 2026-01-28 — Chabad elementary school at Ahuza 23: The local planning committee plenary voted nine to five to leave the 17 December 2025 subcommittee decision in place for application 20250963, approving the requested deviation from the existing permit for an elementary school at Ahuza 23.",
+          "source_episode_id": "episode-0cc992a69fdb898e73af-1"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/R01/page-3.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/R01/page-4.png"
+      ]
+    },
+    {
+      "id": "karmiel-keren-ora",
+      "unit_id": "history:karmiel-keren-ora",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-karmiel",
+      "kind": "explicit_follow_up",
+      "title_he": "הקצאת קרקע לקרן אורה והסכם ההקצאה",
+      "reason_he": "הסעיף הנוכחי מציין במפורש שהמועצה אישרה ב־7.5.2025 הקצאה לקרן אורה להקמת מקווה, ומאשר כעת את הסכם ההקצאה עם אותה אגודה.",
+      "limit_he": "האישור משנת 2025 מדווח בפרוטוקול הנוכחי. אין כאן ראיה לחתימת ההסכם, למסירת הקרקע או להקמת המקווה.",
+      "temporal_scope": "reported_prior_and_current",
+      "bound_record_ids": [
+        "episode-95ea7512b1cb11214d8d-3"
+      ],
+      "events": [
+        {
+          "id": "event-C01-3-allocation",
+          "episode_id": null,
+          "claim_ids": [
+            "claim-95ea7512b1cb11214d8d-3-2"
+          ],
+          "evidence_ids": [
+            "evidence-95ea7512b1cb11214d8d-3"
+          ],
+          "date": "2025-05-07",
+          "date_kind": "reported_date",
+          "meeting_reference": "Council, 7 May 2025",
+          "record_kind": "reported_prior_event",
+          "text": "The May 2026 minutes report a council approval of allocation to Keren Ora for a ritual bath.",
+          "source_episode_id": "episode-95ea7512b1cb11214d8d-3"
+        },
+        {
+          "id": "event-C01-3",
+          "episode_id": "episode-95ea7512b1cb11214d8d-3",
+          "claim_ids": [
+            "claim-95ea7512b1cb11214d8d-3-1",
+            "claim-95ea7512b1cb11214d8d-3-2"
+          ],
+          "evidence_ids": [
+            "evidence-95ea7512b1cb11214d8d-3"
+          ],
+          "date": "2026-05-06",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-95ea7512b1cb11214d8d",
+          "record_kind": "reviewed_episode",
+          "text": "Karmiel, 2026-05-06 — Keren Ora land-allocation agreement: The council unanimously approved a land-allocation agreement with Keren Ora association, registration 580013589.",
+          "source_episode_id": "episode-95ea7512b1cb11214d8d-3"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/C01/page-2.png"
+      ]
+    },
+    {
+      "id": "bnei-brak-gardening",
+      "unit_id": "history:bnei-brak-gardening",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-bnei-brak",
+      "kind": "explicit_follow_up",
+      "title_he": "מכרז 110/25: פתיחת הצעות, זימון לשימוע ודחיית החלטה",
+      "reason_he": "המקור מתאר במפורש שלבים של אותו מכרז: פתיחת הצעות בישיבה 41, החלטה לזמן לשימוע בישיבה 43, ודחיית ההחלטה בישיבה הנוכחית.",
+      "limit_he": "מועדי הישיבות הקודמות אינם נתונים כאן. אלה שלבים המדווחים בפרוטוקול המאוחר. אין להסיק בחירת זוכה או ביצוע עבודות.",
+      "temporal_scope": "reported_undated_prior_and_current",
+      "bound_record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ג"
+      ],
+      "events": [
+        {
+          "id": "event-P01-ג-opening",
+          "episode_id": null,
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-ג-2"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-ג"
+          ],
+          "date": null,
+          "date_kind": "undated_prior",
+          "meeting_reference": "Tenders committee 41",
+          "record_kind": "reported_prior_event",
+          "text": "Three bids were opened at committee meeting 41.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-ג"
+        },
+        {
+          "id": "event-P01-ג-summons",
+          "episode_id": null,
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-ג-2"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-ג"
+          ],
+          "date": null,
+          "date_kind": "undated_prior",
+          "meeting_reference": "Tenders committee 43",
+          "record_kind": "reported_prior_event",
+          "text": "Meeting 43 decided to summon bidders to a hearing.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-ג"
+        },
+        {
+          "id": "event-P01-ג",
+          "episode_id": "episode-4ba7897cf3e1bf73bda9-ג",
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-ג-1",
+            "claim-4ba7897cf3e1bf73bda9-ג-2"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-ג"
+          ],
+          "date": "2026-02-19",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-4ba7897cf3e1bf73bda9",
+          "record_kind": "reviewed_episode",
+          "text": "Bnei Brak, 2026-02-19 — Gardening management and landscape supervision: The tenders committee deferred its decision on tender 110/25 for municipal gardening and landscape-management, control, consultancy and supervision services until the next meeting.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-ג"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-3.png"
+      ]
+    },
+    {
+      "id": "bnei-brak-air-conditioning",
+      "unit_id": "history:bnei-brak-air-conditioning",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-bnei-brak",
+      "kind": "explicit_follow_up",
+      "title_he": "מכרז 107/25: פתיחת הצעות וקבלת שתי הצעות",
+      "reason_he": "המקור קושר במפורש את פתיחת ההצעות וההחלטה הנוכחית לאותו מספר מכרז.",
+      "limit_he": "מועד השלב הקודם אינו ידוע מן העמודים שנבדקו והוא מדווח בפרוטוקול המאוחר. אין כאן ראיה לחתימת חוזה, לתחילת שירות או להשלמתו.",
+      "temporal_scope": "reported_undated_prior_and_current",
+      "bound_record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-א"
+      ],
+      "events": [
+        {
+          "id": "event-P01-א-opening",
+          "episode_id": null,
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-א-3"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-א"
+          ],
+          "date": null,
+          "date_kind": "undated_prior",
+          "meeting_reference": "Tenders committee 46",
+          "record_kind": "reported_prior_event",
+          "text": "Five bids were opened at committee meeting 46.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-א"
+        },
+        {
+          "id": "event-P01-א",
+          "episode_id": "episode-4ba7897cf3e1bf73bda9-א",
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-א-1",
+            "claim-4ba7897cf3e1bf73bda9-א-2",
+            "claim-4ba7897cf3e1bf73bda9-א-3"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-א"
+          ],
+          "date": "2026-02-19",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-4ba7897cf3e1bf73bda9",
+          "record_kind": "reviewed_episode",
+          "text": "Bnei Brak, 2026-02-19 — Air-conditioning maintenance: The tenders committee unanimously accepted the offers of Baruch Weinberger and Amir Nagar Air Conditioning for tender 107/25.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-א"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-3.png"
+      ]
+    },
+    {
+      "id": "bnei-brak-demolition",
+      "unit_id": "history:bnei-brak-demolition",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-bnei-brak",
+      "kind": "explicit_follow_up",
+      "title_he": "מכרז 113/25: פתיחת הצעה ודחיית החלטה",
+      "reason_he": "המקור קושר במפורש את פתיחת ההצעות וההחלטה הנוכחית לאותו מספר מכרז.",
+      "limit_he": "מועד השלב הקודם אינו ידוע מן העמודים שנבדקו והוא מדווח בפרוטוקול המאוחר. דחיית ההחלטה אינה בחירת זוכה או אישור הריסה.",
+      "temporal_scope": "reported_undated_prior_and_current",
+      "bound_record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ד"
+      ],
+      "events": [
+        {
+          "id": "event-P01-ד-opening",
+          "episode_id": null,
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-ד-2"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-ד"
+          ],
+          "date": null,
+          "date_kind": "undated_prior",
+          "meeting_reference": "Tenders committee 40",
+          "record_kind": "reported_prior_event",
+          "text": "A single bid was opened at meeting 40 and sent for review.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-ד"
+        },
+        {
+          "id": "event-P01-ד",
+          "episode_id": "episode-4ba7897cf3e1bf73bda9-ד",
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-ד-1",
+            "claim-4ba7897cf3e1bf73bda9-ד-2"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-ד"
+          ],
+          "date": "2026-02-19",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-4ba7897cf3e1bf73bda9",
+          "record_kind": "reviewed_episode",
+          "text": "Bnei Brak, 2026-02-19 — Building demolition: The tenders committee deferred its decision on building-demolition tender 113/25 until the next meeting.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-ד"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-4.png"
+      ]
+    },
+    {
+      "id": "bnei-brak-older-club",
+      "unit_id": "history:bnei-brak-older-club",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-bnei-brak",
+      "kind": "explicit_follow_up",
+      "title_he": "מכרז 144/25: פתיחת הצעות ודחיית החלטה",
+      "reason_he": "המקור קושר במפורש את פתיחת ההצעות וההחלטה הנוכחית לאותו מספר מכרז.",
+      "limit_he": "מועד השלב הקודם אינו ידוע מן העמודים שנבדקו והוא מדווח בפרוטוקול המאוחר. אין כאן בחירת זוכה או ראיה להפעלת המועדון.",
+      "temporal_scope": "reported_undated_prior_and_current",
+      "bound_record_ids": [
+        "episode-4ba7897cf3e1bf73bda9-ה"
+      ],
+      "events": [
+        {
+          "id": "event-P01-ה-opening",
+          "episode_id": null,
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-ה-2"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-ה"
+          ],
+          "date": null,
+          "date_kind": "undated_prior",
+          "meeting_reference": "Tenders committee 46",
+          "record_kind": "reported_prior_event",
+          "text": "Two bids were opened at meeting 46 and sent for review.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-ה"
+        },
+        {
+          "id": "event-P01-ה",
+          "episode_id": "episode-4ba7897cf3e1bf73bda9-ה",
+          "claim_ids": [
+            "claim-4ba7897cf3e1bf73bda9-ה-1",
+            "claim-4ba7897cf3e1bf73bda9-ה-2"
+          ],
+          "evidence_ids": [
+            "evidence-4ba7897cf3e1bf73bda9-ה"
+          ],
+          "date": "2026-02-19",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-4ba7897cf3e1bf73bda9",
+          "record_kind": "reviewed_episode",
+          "text": "Bnei Brak, 2026-02-19 — Enriched club for older residents: The tenders committee deferred its decision on tender 144/25 for an enriched club and leisure activities for older residents until the next meeting.",
+          "source_episode_id": "episode-4ba7897cf3e1bf73bda9-ה"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/P01/page-4.png"
+      ]
+    },
+    {
+      "id": "arara-al-hayat-846",
+      "unit_id": "history:arara-al-hayat-846",
+      "duplicate_unit_ids": [
+        "candidate:alhayat-facility"
+      ],
+      "municipality_id": "municipality-arara-banegev",
+      "kind": "same_meeting",
+      "title_he": "תב״ר 846: הגדלה וסגירה באותה ישיבה",
+      "reason_he": "שתי החלטות נפרדות מתייחסות במפורש לתב״ר 846 לשיפוץ בית ספר אלחיאת; סכום התקציב לאחר ההגדלה זהה לסכום שנרשם בעת הסגירה.",
+      "limit_he": "זהו רצף מנהלי באותה ישיבה, ולא התפתחות בין תאריכים. סגירת התקציב אינה כשלעצמה הוכחה חזותית או מקצועית להשלמת השיפוץ.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-d5b35f380414fa59415b-9",
+        "episode-d5b35f380414fa59415b-14"
+      ],
+      "events": [
+        {
+          "id": "event-A03-9",
+          "episode_id": "episode-d5b35f380414fa59415b-9",
+          "claim_ids": [
+            "claim-d5b35f380414fa59415b-9-1",
+            "claim-d5b35f380414fa59415b-9-2"
+          ],
+          "evidence_ids": [
+            "evidence-d5b35f380414fa59415b-9"
+          ],
+          "date": "2026-06-22",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-d5b35f380414fa59415b",
+          "record_kind": "reviewed_episode",
+          "text": "Arara BaNegev, 2026-06-22 — Al-Hayat school renovations: The council unanimously approved increasing capital budget 846 for Al-Hayat school renovations by NIS 11,200, from NIS 160,000 to NIS 171,200.",
+          "source_episode_id": "episode-d5b35f380414fa59415b-9"
+        },
+        {
+          "id": "event-A03-14",
+          "episode_id": "episode-d5b35f380414fa59415b-14",
+          "claim_ids": [
+            "claim-d5b35f380414fa59415b-14-1",
+            "claim-d5b35f380414fa59415b-14-2"
+          ],
+          "evidence_ids": [
+            "evidence-d5b35f380414fa59415b-14"
+          ],
+          "date": "2026-06-22",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-d5b35f380414fa59415b",
+          "record_kind": "reviewed_episode",
+          "text": "Arara BaNegev, 2026-06-22 — Al-Hayat school renovations: The council unanimously approved closing capital budget 846 for Al-Hayat school renovations.",
+          "source_episode_id": "episode-d5b35f380414fa59415b-14"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-1.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-3.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-2.png"
+      ]
+    },
+    {
+      "id": "mazkeret-shufersal",
+      "unit_id": "history:mazkeret-shufersal",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-mazkeret-batya",
+      "kind": "same_meeting",
+      "title_he": "חניון שופרסל: היערכות לחידוש ואישור תב״ר 1196",
+      "reason_he": "התשובה לשאילתה מתייחסת לחידוש החניון המסוים במתחם שופרסל; באותה ישיבה אושר תב״ר 1196 להסדרת אותו חניון. זהו אותו מיזם קונקרטי, ולא רק מקום משותף.",
+      "limit_he": "שני הרישומים הם מאותה ישיבה. היערכות לקיץ ופתיחת תקציב אינן ראיה לביצוע או להשלמה, ואין לייחס לאחד מהם גרימה של האחר.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-7bcbb7655bc54c234670-2.1",
+        "episode-7bcbb7655bc54c234670-5"
+      ],
+      "events": [
+        {
+          "id": "event-MB01-2.1",
+          "episode_id": "episode-7bcbb7655bc54c234670-2.1",
+          "claim_ids": [
+            "claim-7bcbb7655bc54c234670-2.1-1"
+          ],
+          "evidence_ids": [
+            "evidence-7bcbb7655bc54c234670-2.1"
+          ],
+          "date": "2026-04-16",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-7bcbb7655bc54c234670",
+          "record_kind": "reviewed_episode",
+          "text": "Mazkeret Batya, 2026-04-16 — Shufersal parking lot: The council head said the council was preparing to renew the Shufersal complex parking area during the coming summer.",
+          "source_episode_id": "episode-7bcbb7655bc54c234670-2.1"
+        },
+        {
+          "id": "event-MB01-5",
+          "episode_id": "episode-7bcbb7655bc54c234670-5",
+          "claim_ids": [
+            "claim-7bcbb7655bc54c234670-5-1"
+          ],
+          "evidence_ids": [
+            "evidence-7bcbb7655bc54c234670-5"
+          ],
+          "date": "2026-04-16",
+          "date_kind": "meeting_date",
+          "meeting_reference": "meeting-7bcbb7655bc54c234670",
+          "record_kind": "reviewed_episode",
+          "text": "Mazkeret Batya, 2026-04-16 — arranging the Shufersal parking lot: The council unanimously approved opening capital budget 1196 for arranging the Shufersal parking lot, NIS 446,000, with seven votes in favor.",
+          "source_episode_id": "episode-7bcbb7655bc54c234670-5"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/MB01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/MB01/page-1.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/MB01/page-3.png"
+      ]
+    },
+    {
+      "id": "afula-kfir-deputy-authorities",
+      "unit_id": "candidate:appointment-kfir",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-afula",
+      "kind": "same_meeting",
+      "title_he": "מינוי כפיר סרוסי והסמכויות הנלוות לתפקידו",
+      "reason_he": "המינוי לממלא מקום וסגן ראש העיר נקשר במפורש להאצלת סמכויות לסגני ראש העיר בתחום כספים ורישוי עסקים, להרשאת חתימה תוך ציון התפקיד, ולתפקיד ועדה שהמקור קושר לדרישת התפקיד.",
+      "limit_he": "כל הפעולות אושרו באותה ישיבה. אין להסיק שהתנאים למינוי מולאו או שנעשה שימוש בפועל בסמכויות. ההחלטות המשותפות כוללות גם אנשים ועניינים אחרים ואינן מזהות לבדן עניין יחיד.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-dd61359d318be8053c9e-3",
+        "episode-dd61359d318be8053c9e-6",
+        "episode-dd61359d318be8053c9e-8",
+        "episode-dd61359d318be8053c9e-9.committees"
+      ],
+      "events": [
+        {
+          "id": "record-episode-dd61359d318be8053c9e-3",
+          "episode_id": "episode-dd61359d318be8053c9e-3",
+          "source_episode_id": "episode-dd61359d318be8053c9e-3",
+          "date": "2026-07-20",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-dd61359d318be8053c9e-3-1",
+            "claim-dd61359d318be8053c9e-3-2"
+          ],
+          "evidence_ids": [
+            "evidence-dd61359d318be8053c9e-3"
+          ],
+          "text": "בהחלטה 58/26 אושר פה אחד מינוי כפיר סרוסי לממלא מקום וסגן ראש העיר, לרבות הצמדת רכב, בכפוף לאישור היועצת המשפטית וגזבר העירייה. הצעת ראש העיר תיארה משרה בשכר של 100% מהמשכורת שקובע שר הפנים; תנאי האישור אינם מוצגים ככאלה שכבר מולאו."
+        },
+        {
+          "id": "record-episode-dd61359d318be8053c9e-6",
+          "episode_id": "episode-dd61359d318be8053c9e-6",
+          "source_episode_id": "episode-dd61359d318be8053c9e-6",
+          "date": "2026-07-20",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-dd61359d318be8053c9e-6-1"
+          ],
+          "evidence_ids": [
+            "evidence-dd61359d318be8053c9e-6"
+          ],
+          "text": "בהחלטה 61/26 אושרה פה אחד האצלת סמכויות בענייני כספים ורישוי עסקים לכפיר סרוסי, ובענייני רווחה וגבייה למשה אורי דיסלר."
+        },
+        {
+          "id": "record-episode-dd61359d318be8053c9e-8",
+          "episode_id": "episode-dd61359d318be8053c9e-8",
+          "source_episode_id": "episode-dd61359d318be8053c9e-8",
+          "date": "2026-07-20",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-dd61359d318be8053c9e-8-1"
+          ],
+          "evidence_ids": [
+            "evidence-dd61359d318be8053c9e-8"
+          ],
+          "text": "בהחלטה 63/26 אושרה חתימה של אבי אלקבץ, כפיר סרוסי או משה אורי דיסלר, יחד עם הגזבר יצחק שריקי או מנכ״ל העירייה שלום שלמה. ההחלטה מתארת צירוף של חתימות משתי הקבוצות."
+        }
+      ],
+      "record_scope_limits_he": {
+        "episode-dd61359d318be8053c9e-6": "רק הסמכויות שהוקנו לכפיר סרוסי; אין לצרף את המינוי של הסגן האחר לאותו עניין.",
+        "episode-dd61359d318be8053c9e-8": "רק הרשאת החתימה של כפיר סרוסי במסגרת הצירוף שנקבע; יתר מורשי החתימה הם רכיבי ההחלטה המשותפת.",
+        "episode-dd61359d318be8053c9e-9.committees": "בעמ׳ 9 נאמר שבוועדת בטיחות בדרכים נדרש יו״ר שהוא ראש העיר או ממלא מקומו, ולכן ממנים את כפיר סרוסי. יתר השינויים בהרכב הוועדות הם הקשר נוסף; השיתוף בשמות אינו הופך את כולם להמשך המינוי."
+      },
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-6.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-7.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-8.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-9.png"
+      ]
+    },
+    {
+      "id": "afula-disler-deputy-authorities",
+      "unit_id": "candidate:appointment-disler",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-afula",
+      "kind": "same_meeting",
+      "title_he": "מינוי משה אורי דיסלר והסמכויות הנלוות לתפקידו",
+      "reason_he": "המינוי לסגן ראש העיר נקשר במפורש להאצלת סמכויות לסגני ראש העיר בתחום רווחה וגבייה, להרשאת חתימה תוך ציון התפקיד, ולתפקיד ועדה שהמקור קושר לדרישת התפקיד.",
+      "limit_he": "כל הפעולות אושרו באותה ישיבה. אין להסיק שהתנאים למינוי מולאו או שנעשה שימוש בפועל בסמכויות. ההחלטות המשותפות כוללות גם אנשים ועניינים אחרים ואינן מזהות לבדן עניין יחיד.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-dd61359d318be8053c9e-4",
+        "episode-dd61359d318be8053c9e-6",
+        "episode-dd61359d318be8053c9e-8",
+        "episode-dd61359d318be8053c9e-9.committees"
+      ],
+      "events": [
+        {
+          "id": "record-episode-dd61359d318be8053c9e-4",
+          "episode_id": "episode-dd61359d318be8053c9e-4",
+          "source_episode_id": "episode-dd61359d318be8053c9e-4",
+          "date": "2026-07-20",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-dd61359d318be8053c9e-4-1",
+            "claim-dd61359d318be8053c9e-4-2"
+          ],
+          "evidence_ids": [
+            "evidence-dd61359d318be8053c9e-4"
+          ],
+          "text": "בהחלטה 59/26 אושר פה אחד מינוי משה אורי דיסלר לסגן ראש העיר, לרבות הצמדת רכב, בכפוף לאישור היועצת המשפטית וגזבר העירייה. הצעת ראש העיר תיארה משרה בשכר של 100% מהמשכורת שקובע שר הפנים; תנאי האישור אינם מוצגים ככאלה שכבר מולאו."
+        },
+        {
+          "id": "record-episode-dd61359d318be8053c9e-6",
+          "episode_id": "episode-dd61359d318be8053c9e-6",
+          "source_episode_id": "episode-dd61359d318be8053c9e-6",
+          "date": "2026-07-20",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-dd61359d318be8053c9e-6-1"
+          ],
+          "evidence_ids": [
+            "evidence-dd61359d318be8053c9e-6"
+          ],
+          "text": "בהחלטה 61/26 אושרה פה אחד האצלת סמכויות בענייני כספים ורישוי עסקים לכפיר סרוסי, ובענייני רווחה וגבייה למשה אורי דיסלר."
+        },
+        {
+          "id": "record-episode-dd61359d318be8053c9e-8",
+          "episode_id": "episode-dd61359d318be8053c9e-8",
+          "source_episode_id": "episode-dd61359d318be8053c9e-8",
+          "date": "2026-07-20",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-dd61359d318be8053c9e-8-1"
+          ],
+          "evidence_ids": [
+            "evidence-dd61359d318be8053c9e-8"
+          ],
+          "text": "בהחלטה 63/26 אושרה חתימה של אבי אלקבץ, כפיר סרוסי או משה אורי דיסלר, יחד עם הגזבר יצחק שריקי או מנכ״ל העירייה שלום שלמה. ההחלטה מתארת צירוף של חתימות משתי הקבוצות."
+        }
+      ],
+      "record_scope_limits_he": {
+        "episode-dd61359d318be8053c9e-6": "רק הסמכויות שהוקנו למשה אורי דיסלר; אין לצרף את המינוי של הסגן האחר לאותו עניין.",
+        "episode-dd61359d318be8053c9e-8": "רק הרשאת החתימה של משה אורי דיסלר במסגרת הצירוף שנקבע; יתר מורשי החתימה הם רכיבי ההחלטה המשותפת.",
+        "episode-dd61359d318be8053c9e-9.committees": "בעמ׳ 9 מצוין תפקיד ועדה שבו חייב לכהן סגן ראש העיר, ומזוהה הרב דיסלר. יתר השינויים בהרכב הוועדות הם הקשר נוסף; השיתוף בשמות אינו הופך את כולם להמשך המינוי."
+      },
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-7.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-8.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/F01/page-9.png"
+      ]
+    },
+    {
+      "id": "arara-budget-923",
+      "unit_id": "candidate:budget-923",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-arara-banegev",
+      "kind": "same_meeting",
+      "title_he": "תב״ר 923: הוספה לסדר היום ופתיחת התקציב",
+      "reason_he": "המקור מציין את אותו מספר תב״ר ואותו נושא הן בבקשת ההוספה לסדר היום והן בהחלטה הפרטנית על פתיחת התקציב לשיקום כבישים ומדרכות.",
+      "limit_he": "אלה שני אישורים מנהליים באותה ישיבה. ההוספה לסדר היום אינה אישור התקציב; אישור התקציב אינו מוכיח ביצוע. ההחלטה המשותפת על סדר היום אינה עניין תקציבי אחד.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-10"
+      ],
+      "events": [
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+          "episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-agenda-addition-1"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-agenda-addition"
+          ],
+          "text": "המועצה אישרה פה אחד להוסיף לסדר היום את התקציבים הבלתי רגילים 923, 755, 924 ו־925. זהו אישור להוספת הנושאים לדיון; האישורים לכל תקציב נרשמו בהמשך בנפרד."
+        },
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-10",
+          "episode_id": "episode-70a028cd2f21c83ca70c-10",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-10",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-10-1",
+            "claim-70a028cd2f21c83ca70c-10-2"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-10"
+          ],
+          "text": "אושרה פה אחד פתיחת תב״ר 923 לשיקום כבישים ומדרכות, בסך 971,000 ש״ח, במימון משרד הפנים."
+        }
+      ],
+      "record_scope_limits_he": {
+        "episode-70a028cd2f21c83ca70c-agenda-addition": "רק הוספת תב״ר 923 לסדר היום. אין לצרף את שלושת התקציבים האחרים לאותו עניין."
+      },
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-3.png"
+      ]
+    },
+    {
+      "id": "arara-budget-755",
+      "unit_id": "candidate:budget-755",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-arara-banegev",
+      "kind": "same_meeting",
+      "title_he": "תב״ר 755: הוספה לסדר היום והגדלת התקציב",
+      "reason_he": "המקור מציין את אותו מספר תב״ר ואותו נושא הן בבקשת ההוספה לסדר היום והן בהחלטה הפרטנית על הגדלת התקציב לרישוי עסקים.",
+      "limit_he": "אלה שני אישורים מנהליים באותה ישיבה. ההוספה לסדר היום אינה אישור התקציב; אישור התקציב אינו מוכיח ביצוע. ההחלטה המשותפת על סדר היום אינה עניין תקציבי אחד.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-11"
+      ],
+      "events": [
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+          "episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-agenda-addition-1"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-agenda-addition"
+          ],
+          "text": "המועצה אישרה פה אחד להוסיף לסדר היום את התקציבים הבלתי רגילים 923, 755, 924 ו־925. זהו אישור להוספת הנושאים לדיון; האישורים לכל תקציב נרשמו בהמשך בנפרד."
+        },
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-11",
+          "episode_id": "episode-70a028cd2f21c83ca70c-11",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-11",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-11-1",
+            "claim-70a028cd2f21c83ca70c-11-2"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-11"
+          ],
+          "text": "אושרה פה אחד הגדלת תב״ר 755 לרישוי עסקים ב־456,809 ש״ח: מ־513,064 ל־969,873 ש״ח. מקור המימון לתוספת הוא משרד הפנים."
+        }
+      ],
+      "record_scope_limits_he": {
+        "episode-70a028cd2f21c83ca70c-agenda-addition": "רק הוספת תב״ר 755 לסדר היום. אין לצרף את שלושת התקציבים האחרים לאותו עניין."
+      },
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-3.png"
+      ]
+    },
+    {
+      "id": "arara-budget-924",
+      "unit_id": "candidate:budget-924",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-arara-banegev",
+      "kind": "same_meeting",
+      "title_he": "תב״ר 924: הוספה לסדר היום ופתיחת התקציב",
+      "reason_he": "המקור מציין את אותו מספר תב״ר ואותו נושא הן בבקשת ההוספה לסדר היום והן בהחלטה הפרטנית על פתיחת התקציב לפיתוח מבנה דת.",
+      "limit_he": "אלה שני אישורים מנהליים באותה ישיבה. ההוספה לסדר היום אינה אישור התקציב; אישור התקציב אינו מוכיח ביצוע. ההחלטה המשותפת על סדר היום אינה עניין תקציבי אחד.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-12"
+      ],
+      "events": [
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+          "episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-agenda-addition-1"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-agenda-addition"
+          ],
+          "text": "המועצה אישרה פה אחד להוסיף לסדר היום את התקציבים הבלתי רגילים 923, 755, 924 ו־925. זהו אישור להוספת הנושאים לדיון; האישורים לכל תקציב נרשמו בהמשך בנפרד."
+        },
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-12",
+          "episode_id": "episode-70a028cd2f21c83ca70c-12",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-12",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-12-1",
+            "claim-70a028cd2f21c83ca70c-12-2"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-12"
+          ],
+          "text": "אושרה פה אחד פתיחת תב״ר 924 לפיתוח מבנה דת, בסך 148,802 ש״ח, במימון משרד הפנים. המבנה או מיקומו אינם מזוהים מעבר לכך."
+        }
+      ],
+      "record_scope_limits_he": {
+        "episode-70a028cd2f21c83ca70c-agenda-addition": "רק הוספת תב״ר 924 לסדר היום. אין לצרף את שלושת התקציבים האחרים לאותו עניין."
+      },
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-4.png"
+      ]
+    },
+    {
+      "id": "arara-budget-925",
+      "unit_id": "candidate:budget-925",
+      "duplicate_unit_ids": [],
+      "municipality_id": "municipality-arara-banegev",
+      "kind": "same_meeting",
+      "title_he": "תב״ר 925: הוספה לסדר היום ופתיחת התקציב",
+      "reason_he": "המקור מציין את אותו מספר תב״ר ואותו נושא הן בבקשת ההוספה לסדר היום והן בהחלטה הפרטנית על פתיחת התקציב לשיפוץ בית העלמין.",
+      "limit_he": "אלה שני אישורים מנהליים באותה ישיבה. ההוספה לסדר היום אינה אישור התקציב; אישור התקציב אינו מוכיח ביצוע. ההחלטה המשותפת על סדר היום אינה עניין תקציבי אחד.",
+      "temporal_scope": "same_meeting",
+      "bound_record_ids": [
+        "episode-70a028cd2f21c83ca70c-agenda-addition",
+        "episode-70a028cd2f21c83ca70c-13"
+      ],
+      "events": [
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-agenda-addition",
+          "episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-agenda-addition",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-agenda-addition-1"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-agenda-addition"
+          ],
+          "text": "המועצה אישרה פה אחד להוסיף לסדר היום את התקציבים הבלתי רגילים 923, 755, 924 ו־925. זהו אישור להוספת הנושאים לדיון; האישורים לכל תקציב נרשמו בהמשך בנפרד."
+        },
+        {
+          "id": "record-episode-70a028cd2f21c83ca70c-13",
+          "episode_id": "episode-70a028cd2f21c83ca70c-13",
+          "source_episode_id": "episode-70a028cd2f21c83ca70c-13",
+          "date": "2026-01-26",
+          "date_kind": "meeting_date",
+          "record_kind": "reviewed_episode",
+          "claim_ids": [
+            "claim-70a028cd2f21c83ca70c-13-1",
+            "claim-70a028cd2f21c83ca70c-13-2"
+          ],
+          "evidence_ids": [
+            "evidence-70a028cd2f21c83ca70c-13"
+          ],
+          "text": "אושרה פה אחד פתיחת תב״ר 925 לשיפוץ בית העלמין, בסך 180,634 ש״ח, במימון משרד הפנים."
+        }
+      ],
+      "record_scope_limits_he": {
+        "episode-70a028cd2f21c83ca70c-agenda-addition": "רק הוספת תב״ר 925 לסדר היום. אין לצרף את שלושת התקציבים האחרים לאותו עניין."
+      },
+      "source_references": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A01/page-4.png"
+      ]
+    }
+  ],
+  "supporting_memberships": [
+    {
+      "unit_id": "candidate:ahuza-conditions",
+      "matter_id": "raanana-ahuza-school",
+      "record_ids": [
+        "episode-0cc992a69fdb898e73af-1.conditions"
+      ],
+      "reason_he": "הדרישות מופיעות בהמשך אותה בקשה באותו פרוטוקול. הן שייכות לעניינה של בקשה 20250963, אך אינן כשלעצמן שלבי ביצוע שהתרחשו לאחר ההחלטה.",
+      "limit_he": "אין להפוך את כותרות שלבי הרישוי, הביצוע ותעודת הגמר לאירועים שהושלמו. תאריכי השלמה נקודתיים ברשימה אינם אישור להשלמת כלל התנאים או הבנייה."
+    }
+  ],
+  "background_units": [
+    {
+      "unit_id": "history:haifa-milav",
+      "role": "supporting_context",
+      "matter_id": null,
+      "specific_matter_he": null,
+      "title_he": "מינויים נפרדים במיל״ב",
+      "reason_he": "המקור מציג מינוי יו״ר ומינוי נציגת עירייה אחרת. אלה בעלי תפקידים שונים, ולא המשך של אותו מינוי.",
+      "limit_he": "אין להסיק קשר סיבתי או החלפה בין שני המינויים רק מפני שהם באותו תאגיד.",
+      "bound_record_ids": [],
+      "selected_candidate_ids": [],
+      "supporting_context_record_ids": [
+        "episode-59691483eda744f9621c-10.1",
+        "episode-a397bb107e25e811e9fc-12.3"
+      ],
+      "parent_matter_id": null,
+      "temporal_scope": "not_applicable",
+      "sources_viewed": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H03/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H01/page-2.png"
+      ],
+      "source_review_notes": [
+        "H03 עמ׳ 2, סעיף 10; H01 עמ׳ 2, סעיף 12. נבדקו שורות המינויים עצמן."
+      ],
+      "uncertainty_he": [],
+      "candidate_omissions": [
+        {
+          "candidate_id": "event-H03-10.1",
+          "reason_he": "המקור מציג מינוי יו״ר ומינוי נציגת עירייה אחרת. אלה בעלי תפקידים שונים, ולא המשך של אותו מינוי.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        },
+        {
+          "candidate_id": "event-H01-12.3",
+          "reason_he": "המקור מציג מינוי יו״ר ומינוי נציגת עירייה אחרת. אלה בעלי תפקידים שונים, ולא המשך של אותו מינוי.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "separate_matters_he": [
+        "מינוי ישראל סביון ליו״ר במקום פיני ווגמן",
+        "מינוי שירלי שוחמן פוקס לנציגת עירייה במקום אהובה וינוגרד"
+      ],
+      "judgment_status": "independent_review_committed",
+      "human_review": "not_performed"
+    },
+    {
+      "unit_id": "history:haifa-life-sciences",
+      "role": "supporting_context",
+      "matter_id": null,
+      "specific_matter_he": null,
+      "title_he": "מינויים נפרדים בפארק מדעי החיים",
+      "reason_he": "שתי רשימות המינויים מזכירות נציגות שונות באותו תאגיד, אך אינן אומרות שמיטל אדרי החליפה את לינדה כהן או שהמינוי המאוחר ממשיך את הראשון.",
+      "limit_he": "זהות התאגיד ורצף התאריכים אינם מוכיחים רצף של אותו עניין.",
+      "bound_record_ids": [],
+      "selected_candidate_ids": [],
+      "supporting_context_record_ids": [
+        "episode-59691483eda744f9621c-10.2",
+        "episode-a397bb107e25e811e9fc-12.4"
+      ],
+      "parent_matter_id": null,
+      "temporal_scope": "not_applicable",
+      "sources_viewed": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H03/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H01/page-2.png"
+      ],
+      "source_review_notes": [
+        "H03 עמ׳ 2, סעיף 10; H01 עמ׳ 2, סעיף 12. נבדקו שורות המינויים עצמן."
+      ],
+      "uncertainty_he": [],
+      "candidate_omissions": [
+        {
+          "candidate_id": "event-H03-10.2",
+          "reason_he": "שתי רשימות המינויים מזכירות נציגות שונות באותו תאגיד, אך אינן אומרות שמיטל אדרי החליפה את לינדה כהן או שהמינוי המאוחר ממשיך את הראשון.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        },
+        {
+          "candidate_id": "event-H01-12.4",
+          "reason_he": "שתי רשימות המינויים מזכירות נציגות שונות באותו תאגיד, אך אינן אומרות שמיטל אדרי החליפה את לינדה כהן או שהמינוי המאוחר ממשיך את הראשון.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "separate_matters_he": [
+        "מינוי לינדה כהן לנציגת עירייה",
+        "מינוי מיטל אדרי לנציגת עירייה"
+      ],
+      "judgment_status": "independent_review_committed",
+      "human_review": "not_performed"
+    },
+    {
+      "unit_id": "history:haifa-absorption",
+      "role": "supporting_context",
+      "matter_id": null,
+      "specific_matter_he": null,
+      "title_he": "מינויים נפרדים בעמותה לקליטת עלייה",
+      "reason_he": "העמותה משותפת, אך מינוי נציגת עירייה ומינוי יו״ר הם שני ענייני מינוי שונים.",
+      "limit_he": "אין מקור שמקשר את המינויים כשלבים של החלטה אחת.",
+      "bound_record_ids": [],
+      "selected_candidate_ids": [],
+      "supporting_context_record_ids": [
+        "episode-59691483eda744f9621c-10.3",
+        "episode-a397bb107e25e811e9fc-12.1"
+      ],
+      "parent_matter_id": null,
+      "temporal_scope": "not_applicable",
+      "sources_viewed": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H03/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H01/page-2.png"
+      ],
+      "source_review_notes": [
+        "H03 עמ׳ 2, סעיף 10; H01 עמ׳ 2, סעיף 12. נבדקו שורות המינויים עצמן."
+      ],
+      "uncertainty_he": [],
+      "candidate_omissions": [
+        {
+          "candidate_id": "event-H03-10.3",
+          "reason_he": "העמותה משותפת, אך מינוי נציגת עירייה ומינוי יו״ר הם שני ענייני מינוי שונים.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        },
+        {
+          "candidate_id": "event-H01-12.1",
+          "reason_he": "העמותה משותפת, אך מינוי נציגת עירייה ומינוי יו״ר הם שני ענייני מינוי שונים.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "separate_matters_he": [
+        "מינוי יאירה כהן לנציגת עירייה",
+        "מינוי טטיאנה ג׳ון ליו״ר במקום יונה יהב"
+      ],
+      "judgment_status": "independent_review_committed",
+      "human_review": "not_performed"
+    },
+    {
+      "unit_id": "history:haifa-road-safety",
+      "role": "supporting_context",
+      "matter_id": null,
+      "specific_matter_he": null,
+      "title_he": "שינויים נפרדים בוועדה לבטיחות בדרכים",
+      "reason_he": "המקור מציין ששרית גולן שטיינברג חדלה לכהן לבקשתה; המינוי האחר הוא של מופיד משלב במקום דני לוי. אין התאמה בין האדם שפרש ובין האדם שהוחלף.",
+      "limit_he": "אין להציג את המינוי המאוחר כמילוי המקום שהתפנה בעקבות הפרישה.",
+      "bound_record_ids": [],
+      "selected_candidate_ids": [],
+      "supporting_context_record_ids": [
+        "episode-59691483eda744f9621c-10.6",
+        "episode-a397bb107e25e811e9fc-12.9"
+      ],
+      "parent_matter_id": null,
+      "temporal_scope": "not_applicable",
+      "sources_viewed": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H03/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/H01/page-2.png"
+      ],
+      "source_review_notes": [
+        "H03 עמ׳ 2, סעיף 10; H01 עמ׳ 2, סעיף 12. נבדקו שורות המינויים עצמן."
+      ],
+      "uncertainty_he": [],
+      "candidate_omissions": [
+        {
+          "candidate_id": "event-H03-10.6",
+          "reason_he": "המקור מציין ששרית גולן שטיינברג חדלה לכהן לבקשתה; המינוי האחר הוא של מופיד משלב במקום דני לוי. אין התאמה בין האדם שפרש ובין האדם שהוחלף.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        },
+        {
+          "candidate_id": "event-H01-12.9",
+          "reason_he": "המקור מציין ששרית גולן שטיינברג חדלה לכהן לבקשתה; המינוי האחר הוא של מופיד משלב במקום דני לוי. אין התאמה בין האדם שפרש ובין האדם שהוחלף.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "separate_matters_he": [
+        "סיום כהונתה של שרית גולן שטיינברג",
+        "מינוי מופיד משלב במקום דני לוי"
+      ],
+      "judgment_status": "independent_review_committed",
+      "human_review": "not_performed"
+    },
+    {
+      "unit_id": "candidate:ahuza-conditions",
+      "role": "supporting_context",
+      "matter_id": null,
+      "specific_matter_he": null,
+      "title_he": "תנאי הרישוי של בקשה 20250963",
+      "reason_he": "הדרישות מופיעות בהמשך אותה בקשה באותו פרוטוקול. הן שייכות לעניינה של בקשה 20250963, אך אינן כשלעצמן שלבי ביצוע שהתרחשו לאחר ההחלטה.",
+      "limit_he": "אין להפוך את כותרות שלבי הרישוי, הביצוע ותעודת הגמר לאירועים שהושלמו. תאריכי השלמה נקודתיים ברשימה אינם אישור להשלמת כלל התנאים או הבנייה.",
+      "bound_record_ids": [],
+      "selected_candidate_ids": [],
+      "supporting_context_record_ids": [
+        "episode-0cc992a69fdb898e73af-1.conditions"
+      ],
+      "parent_matter_id": "matter:raanana-application-20250963",
+      "temporal_scope": "not_applicable",
+      "sources_viewed": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/R01/page-3.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/R01/page-4.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/R01/page-5.png"
+      ],
+      "source_review_notes": [
+        "R01 עמ׳ 4: מספר בקשה 20250963, החלטה ותנאים ודרישות לשלב הרישוי; עמ׳ 5: המשך התנאים לבקרת תכן, תשלומים, עבודות ותעודת גמר."
+      ],
+      "uncertainty_he": [],
+      "candidate_omissions": [
+        {
+          "candidate_id": "record:episode-0cc992a69fdb898e73af-1",
+          "reason_he": "ההחלטה היא חלק מציר הזמן של הבקשה שכבר זוהה; אין ליצור ממנו ציר נוסף עם רשימת הדרישות.",
+          "exclusion_kind": "existing_parent_matter"
+        },
+        {
+          "candidate_id": "record:episode-0cc992a69fdb898e73af-1.conditions",
+          "reason_he": "רשימת תנאים היא הקשר לבקשה ולא הוכחה לרצף של עמידה בתנאים.",
+          "exclusion_kind": "requirements_are_background"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "separate_matters_he": [],
+      "judgment_status": "independent_review_committed",
+      "human_review": "not_performed"
+    },
+    {
+      "unit_id": "candidate:alhayat-facility",
+      "role": "timeline",
+      "matter_id": "matter:arara-budget-846",
+      "specific_matter_he": "תב״ר 846 לשיפוץ אלחיאת: הגדלה וסגירה",
+      "title_he": "תב״ר 846: הגדלה וסגירה באותה ישיבה",
+      "reason_he": "יש לשמר את תת־הקבוצה של סעיפים 9 ו־14: בשניהם מצוין במפורש תב״ר 846 לשיפוצים בבית ספר אלחייאת. סעיף 9 מאשר הגדלה ל־171,200 ש״ח וסעיף 14 מאשר סגירה באותו סכום. אלה שתי פעולות מנהליות שונות באותו תקציב, באותה ישיבה. סעיף 7 פותח תב״ר אחר, 942, למבנים יבילים, ולכן הוא רק הקשר של בית הספר ואינו חבר ברצף 846.",
+      "limit_he": "זהו רצף מנהלי באותה ישיבה, לא התפתחות בין תאריכים. סדר הסעיפים אינו מוכיח מתי בוצעו העבודות, קשר סיבתי בין ההחלטות או השלמת השיפוץ. סגירת התב״ר והאיזון הכספי אינם ראיה להשלמת עבודה פיזית. תב״ר 942 אינו שלב של תב״ר 846 ואינו מחליף אותו.",
+      "bound_record_ids": [
+        "episode-d5b35f380414fa59415b-9",
+        "episode-d5b35f380414fa59415b-14"
+      ],
+      "selected_candidate_ids": [
+        "record:episode-d5b35f380414fa59415b-9",
+        "record:episode-d5b35f380414fa59415b-14"
+      ],
+      "supporting_context_record_ids": [
+        "episode-d5b35f380414fa59415b-7"
+      ],
+      "parent_matter_id": null,
+      "temporal_scope": "same_meeting",
+      "sources_viewed": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-1.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-3.png"
+      ],
+      "source_review_notes": [
+        "A03 עמ׳ 3: סעיף 7 פותח תב״ר 942 ליבילים; סעיפים 9 ו־14 מעדכנים וסוגרים את תב״ר 846 לשיפוצים."
+      ],
+      "uncertainty_he": [
+        "אין בעמודים שנבדקו ראיה למועד ביצוע העבודות או להשלמתן.",
+        "אין בעמודים שנבדקו קשר מפורש המאחד את תב״ר 942 ואת תב״ר 846 לעניין אחד."
+      ],
+      "candidate_omissions": [
+        {
+          "candidate_id": "record:episode-d5b35f380414fa59415b-7",
+          "record_id": "episode-d5b35f380414fa59415b-7",
+          "exclusion_kind": "different_specific_matter",
+          "reason_he": "סעיף 7 עוסק בפתיחת תב״ר 942 למבנים יבילים; סעיפים 9 ו־14 עוסקים בתב״ר 846 לשיפוצים. זהות בית הספר אינה ראיה להמשך של אותו עניין. ההחרגה היא מהרצף בלבד ואינה שוללת את עובדת המקור."
+        }
+      ],
+      "record_scope_limits_he": {},
+      "separate_matters_he": [
+        "תב״ר 942: מבנים יבילים בבית ספר אלחיאת",
+        "תב״ר 846: שיפוצים בבית ספר אלחיאת"
+      ],
+      "judgment_status": "independent_review_committed",
+      "human_review": "not_performed"
+    },
+    {
+      "unit_id": "candidate:neve-midbar",
+      "role": "supporting_context",
+      "matter_id": null,
+      "specific_matter_he": null,
+      "title_he": "עניינים נפרדים הקשורים לתאגיד נווה מדבר",
+      "reason_he": "פתיחת תב״ר 943 לדמי הקמה ותכנית 652-1562453 למגרש 282 הן שתי פעולות שונות. המקור אינו אומר שהתקציב מממן את התכנית, שהתכנית נובעת ממנו, או שאחת ממשיכה את השנייה.",
+      "limit_he": "זהות התאגיד ואותה ישיבה מספקות הקשר בלבד. אין ליצור רצף תקציב–קרקע או לייחס קשר מימוני שלא נאמר.",
+      "bound_record_ids": [],
+      "selected_candidate_ids": [],
+      "supporting_context_record_ids": [
+        "episode-d5b35f380414fa59415b-8",
+        "episode-d5b35f380414fa59415b-16"
+      ],
+      "parent_matter_id": null,
+      "temporal_scope": "not_applicable",
+      "sources_viewed": [
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-1.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-3.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-2.png",
+        "/Users/igor/Desktop/projects/DocSegmantation/development/codex_semantic_decisions_poc_v1/evidence/A03/page-4.png"
+      ],
+      "source_review_notes": [
+        "A03 עמ׳ 3, סעיף 8: פתיחת תב״ר 943; עמ׳ 4, סעיף 16: תכנית המגרש והתאמת קרקע למתקנים הנדסיים לבקשת התאגיד."
+      ],
+      "uncertainty_he": [],
+      "candidate_omissions": [
+        {
+          "candidate_id": "record:episode-d5b35f380414fa59415b-8",
+          "reason_he": "אין במקור קשר מפורש בין תב״ר 943 ובין התכנית למגרש 282 מעבר לזהות התאגיד.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        },
+        {
+          "candidate_id": "record:episode-d5b35f380414fa59415b-16",
+          "reason_he": "אין במקור קשר מפורש בין תב״ר 943 ובין התכנית למגרש 282 מעבר לזהות התאגיד.",
+          "exclusion_kind": "not_eligible_for_joint_timeline"
+        }
+      ],
+      "record_scope_limits_he": {},
+      "separate_matters_he": [
+        "תב״ר 943: דמי הקמה לתאגיד נווה מדבר",
+        "תכנית 652-1562453: מגרש 282 למתקנים הנדסיים בשכונה 12"
+      ],
+      "judgment_status": "independent_review_committed",
+      "human_review": "not_performed"
+    }
+  ]
+}

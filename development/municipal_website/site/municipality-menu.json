@@ -1,0 +1,1588 @@
+{
+  "purpose": "Display labels and ordering for the municipality dropdown only; no corpus or decision changes.",
+  "population_period": "September 2026 preliminary estimate",
+  "source_url": "https://www.cbs.gov.il/he/publications/DocLib/2026/arai/אוכלוסייה ארעית לסוף ספטמבר 2026.xlsx",
+  "population_source_sha256": "c213995d1b319fc64a2f5572325ab64d39e6520632a55ac7befd0904c91807fa",
+  "registry_source_sha256": "508ea9ae5c5090143367e05aaaadacaba72c7e7b4cc37ffa174f39c35ff5155e",
+  "review_source": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/expansion_2020/population_scope/final.json",
+  "municipalities": {
+    "municipality-afula": {
+      "name_he": "עפולה",
+      "population": 70238.9,
+      "authority_code": 7700,
+      "source_row": 204
+    },
+    "municipality-akko": {
+      "name_he": "עכו",
+      "population": 52985.05,
+      "authority_code": 7600,
+      "source_row": 197
+    },
+    "municipality-alfe-menashe": {
+      "name_he": "אלפי מנשה",
+      "population": 7938.08,
+      "authority_code": 3750,
+      "source_row": 25
+    },
+    "municipality-arad": {
+      "name_he": "ערד",
+      "population": 31088.4,
+      "authority_code": 2560,
+      "source_row": 207
+    },
+    "municipality-arara-banegev": {
+      "name_he": "ערערה-בנגב",
+      "population": 22243.82,
+      "authority_code": 1192,
+      "source_row": 209
+    },
+    "municipality-ashdod": {
+      "name_he": "אשדוד",
+      "population": 229850.18,
+      "authority_code": 70,
+      "source_row": 30
+    },
+    "municipality-basma": {
+      "name_he": "בסמ\"ה",
+      "population": 12442.03,
+      "authority_code": 1326,
+      "source_row": 52
+    },
+    "municipality-beer-sheva": {
+      "name_he": "באר שבע",
+      "population": 226725,
+      "authority_code": 9000,
+      "source_row": 36
+    },
+    "municipality-bnei-brak": {
+      "name_he": "בני ברק",
+      "population": 242191.53,
+      "authority_code": 6100,
+      "source_row": 48
+    },
+    "municipality-broadland-district-council": {
+      "name_he": "מועצת מחוז ברודלנד",
+      "population": null,
+      "authority_code": null,
+      "source_row": null
+    },
+    "municipality-bustan-al-marj": {
+      "name_he": "בוסתן אל-מרג'",
+      "population": 8577.57,
+      "authority_code": 5566,
+      "source_row": 37
+    },
+    "municipality-eilat": {
+      "name_he": "אילת",
+      "population": 57263.6,
+      "authority_code": 2600,
+      "source_row": 18
+    },
+    "municipality-hadera": {
+      "name_he": "חדרה",
+      "population": 109062.13,
+      "authority_code": 6500,
+      "source_row": 96
+    },
+    "municipality-haifa": {
+      "name_he": "חיפה",
+      "population": 293555.77,
+      "authority_code": 4000,
+      "source_row": 103
+    },
+    "municipality-harish": {
+      "name_he": "חריש",
+      "population": 43816.22,
+      "authority_code": 1247,
+      "source_row": 105
+    },
+    "municipality-herefordshire-council": {
+      "name_he": "מועצת הרפורדשייר",
+      "population": null,
+      "authority_code": null,
+      "source_row": null
+    },
+    "municipality-herzliya": {
+      "name_he": "הרצלייה",
+      "population": 113518.89,
+      "authority_code": 6400,
+      "source_row": 87
+    },
+    "municipality-hod-hasharon": {
+      "name_he": "הוד השרון",
+      "population": 67358.74,
+      "authority_code": 9700,
+      "source_row": 83
+    },
+    "municipality-hof-hasharon": {
+      "name_he": "חוף השרון",
+      "population": 14551.33,
+      "authority_code": 5519,
+      "source_row": 100
+    },
+    "municipality-isfiya": {
+      "name_he": "עספיא",
+      "population": 13521.67,
+      "authority_code": 534,
+      "source_row": 203
+    },
+    "municipality-jerusalem": {
+      "name_he": "ירושלים",
+      "population": 1075201.29,
+      "authority_code": 3000,
+      "source_row": 122
+    },
+    "municipality-kadima-zoran": {
+      "name_he": "קדימה-צורן",
+      "population": 22719.22,
+      "authority_code": 195,
+      "source_row": 219
+    },
+    "municipality-karmiel": {
+      "name_he": "כרמיאל",
+      "population": 47260.51,
+      "authority_code": 1139,
+      "source_row": 142
+    },
+    "municipality-kefar-tavor": {
+      "name_he": "כפר תבור",
+      "population": 4282.22,
+      "authority_code": 47,
+      "source_row": 141
+    },
+    "municipality-kfar-saba": {
+      "name_he": "כפר סבא",
+      "population": 98791.38,
+      "authority_code": 6900,
+      "source_row": 137
+    },
+    "municipality-kiryat-bialik": {
+      "name_he": "קריית ביאליק",
+      "population": 48544.24,
+      "authority_code": 9500,
+      "source_row": 225
+    },
+    "municipality-kiryat-yearim": {
+      "name_he": "קריית יערים",
+      "population": 8121.81,
+      "authority_code": 1137,
+      "source_row": 229
+    },
+    "municipality-maale-efraim": {
+      "name_he": "מעלה אפרים",
+      "population": 2044.12,
+      "authority_code": 3608,
+      "source_row": 169
+    },
+    "municipality-mazkeret-batya": {
+      "name_he": "מזכרת בתיה",
+      "population": 16533.34,
+      "authority_code": 28,
+      "source_row": 158
+    },
+    "municipality-merhavim": {
+      "name_he": "מרחבים",
+      "population": 16420.34,
+      "authority_code": 5542,
+      "source_row": 175
+    },
+    "municipality-migdal-haemek": {
+      "name_he": "מגדל העמק",
+      "population": 29239.4,
+      "authority_code": 874,
+      "source_row": 153
+    },
+    "municipality-mitzpe-ramon": {
+      "name_he": "מצפה רמון",
+      "population": 5937.58,
+      "authority_code": 99,
+      "source_row": 173
+    },
+    "municipality-nahariya": {
+      "name_he": "נהרייה",
+      "population": 70078.17,
+      "authority_code": 9100,
+      "source_row": 178
+    },
+    "municipality-nesher": {
+      "name_he": "נשר",
+      "population": 22923.34,
+      "authority_code": 2500,
+      "source_row": 185
+    },
+    "municipality-netanya": {
+      "name_he": "נתניה",
+      "population": 237159.93,
+      "authority_code": 7400,
+      "source_row": 187
+    },
+    "municipality-or-yehuda": {
+      "name_he": "אור יהודה",
+      "population": 43265.09,
+      "authority_code": 2400,
+      "source_row": 14
+    },
+    "municipality-raanana": {
+      "name_he": "רעננה",
+      "population": 85859.37,
+      "authority_code": 8700,
+      "source_row": 248
+    },
+    "municipality-rahat": {
+      "name_he": "רהט",
+      "population": 82549.18,
+      "authority_code": 1161,
+      "source_row": 239
+    },
+    "municipality-ramat-hasharon": {
+      "name_he": "רמת השרון",
+      "population": 49481.01,
+      "authority_code": 2650,
+      "source_row": 245
+    },
+    "municipality-rehovot": {
+      "name_he": "רחובות",
+      "population": 155117.76,
+      "authority_code": 8400,
+      "source_row": 240
+    },
+    "municipality-rishon-lezion": {
+      "name_he": "ראשון לציון",
+      "population": 262132.14,
+      "authority_code": 8300,
+      "source_row": 238
+    },
+    "municipality-shoham": {
+      "name_he": "שוהם",
+      "population": 23392.26,
+      "authority_code": 1304,
+      "source_row": 254
+    },
+    "municipality-tel-aviv-yafo": {
+      "name_he": "תל אביב -יפו",
+      "population": 496751.77,
+      "authority_code": 5000,
+      "source_row": 262
+    },
+    "municipality-tiberias": {
+      "name_he": "טבריה",
+      "population": 53601.71,
+      "authority_code": 6700,
+      "source_row": 106
+    },
+    "municipality-yehud-monosson": {
+      "name_he": "יהוד-מונוסון",
+      "population": 31370.34,
+      "authority_code": 9400,
+      "source_row": 116
+    },
+    "municipality-yokneam-illit": {
+      "name_he": "יקנעם עילית",
+      "population": 24971.17,
+      "authority_code": 240,
+      "source_row": 120
+    },
+    "municipality-tel-aviv": {
+      "name_he": "תל אביב -יפו",
+      "population": 496751.77,
+      "authority_code": 5000,
+      "source_row": 262
+    },
+    "municipality-abu-ghosh": {
+      "name_he": "אבו גוש",
+      "population": 9022.55,
+      "authority_code": 472,
+      "source_row": 9
+    },
+    "municipality-abu-sinan": {
+      "name_he": "אבו סנאן",
+      "population": 14856.6,
+      "authority_code": 473,
+      "source_row": 10
+    },
+    "municipality-al-batof": {
+      "name_he": "אל-בטוף",
+      "population": 9580.79,
+      "authority_code": 5565,
+      "source_row": 21
+    },
+    "municipality-al-kasum": {
+      "name_he": "אל קסום",
+      "population": 22453.85,
+      "authority_code": 5569,
+      "source_row": 20
+    },
+    "municipality-allona": {
+      "name_he": "אלונה",
+      "population": 2129.44,
+      "authority_code": 5545,
+      "source_row": 22
+    },
+    "municipality-ar-ara": {
+      "name_he": "ערערה",
+      "population": 21122.47,
+      "authority_code": 637,
+      "source_row": 208
+    },
+    "municipality-ariel": {
+      "name_he": "אריאל",
+      "population": 22883.59,
+      "authority_code": 3570,
+      "source_row": 29
+    },
+    "municipality-arrabe": {
+      "name_he": "עראבה",
+      "population": 27845.99,
+      "authority_code": 531,
+      "source_row": 205
+    },
+    "municipality-arvot-hayarden": {
+      "name_he": "ערבות הירדן",
+      "population": 8494.33,
+      "authority_code": 5575,
+      "source_row": 206
+    },
+    "municipality-ashkelon": {
+      "name_he": "אשקלון",
+      "population": 177083.04,
+      "authority_code": 7100,
+      "source_row": 32
+    },
+    "municipality-azor": {
+      "name_he": "אזור",
+      "population": 13229.29,
+      "authority_code": 565,
+      "source_row": 17
+    },
+    "municipality-baqa-al-gharbiyye": {
+      "name_he": "באקה אל-גרביה",
+      "population": 31751.89,
+      "authority_code": 6000,
+      "source_row": 33
+    },
+    "municipality-basmat-tab-un": {
+      "name_he": "בסמת טבעון",
+      "population": 8422.35,
+      "authority_code": 944,
+      "source_row": 53
+    },
+    "municipality-bat-yam": {
+      "name_he": "בת ים",
+      "population": 128582.63,
+      "authority_code": 6200,
+      "source_row": 56
+    },
+    "municipality-be-er-toviyya": {
+      "name_he": "באר טוביה",
+      "population": 25478.34,
+      "authority_code": 5533,
+      "source_row": 34
+    },
+    "municipality-be-er-ya-aqov": {
+      "name_he": "באר יעקב",
+      "population": 41451.67,
+      "authority_code": 2530,
+      "source_row": 35
+    },
+    "municipality-beit-jann": {
+      "name_he": "בית ג'ן",
+      "population": 12681.93,
+      "authority_code": 480,
+      "source_row": 43
+    },
+    "municipality-beit-shemesh": {
+      "name_he": "בית שמש",
+      "population": 193479.11,
+      "authority_code": 2610,
+      "source_row": 46
+    },
+    "municipality-bene-ayish": {
+      "name_he": "בני עי\"ש",
+      "population": 6320.25,
+      "authority_code": 1066,
+      "source_row": 49
+    },
+    "municipality-bene-shim-on": {
+      "name_he": "בני שמעון",
+      "population": 12275.41,
+      "authority_code": 5541,
+      "source_row": 50
+    },
+    "municipality-bet-arye-ofarim": {
+      "name_he": "בית אריה-עופרים",
+      "population": 5949.1,
+      "authority_code": 3652,
+      "source_row": 42
+    },
+    "municipality-bet-dagan": {
+      "name_he": "בית דגן",
+      "population": 7749.01,
+      "authority_code": 466,
+      "source_row": 44
+    },
+    "municipality-bet-el": {
+      "name_he": "בית אל",
+      "population": 6505.3,
+      "authority_code": 3574,
+      "source_row": 41
+    },
+    "municipality-bet-she-an": {
+      "name_he": "בית שאן",
+      "population": 20691.19,
+      "authority_code": 9200,
+      "source_row": 45
+    },
+    "municipality-betar-illit": {
+      "name_he": "ביתר עילית",
+      "population": 74079.29,
+      "authority_code": 3780,
+      "source_row": 47
+    },
+    "municipality-bi-ne": {
+      "name_he": "בענה",
+      "population": 8826.76,
+      "authority_code": 483,
+      "source_row": 54
+    },
+    "municipality-binyamina-giv-at-ada": {
+      "name_he": "בנימינה-גבעת עדה",
+      "population": 16221.31,
+      "authority_code": 9800,
+      "source_row": 51
+    },
+    "municipality-bir-el-maksur": {
+      "name_he": "ביר אל-מכסור",
+      "population": 11322.37,
+      "authority_code": 998,
+      "source_row": 40
+    },
+    "municipality-brenner": {
+      "name_he": "ברנר",
+      "population": 8282.64,
+      "authority_code": 5528,
+      "source_row": 55
+    },
+    "municipality-bu-eine-nujeidat": {
+      "name_he": "בועיינה-נוג'ידאת",
+      "population": 10892.34,
+      "authority_code": 482,
+      "source_row": 38
+    },
+    "municipality-buq-ata": {
+      "name_he": "בוקעאתא",
+      "population": 7114.15,
+      "authority_code": 4001,
+      "source_row": 39
+    },
+    "municipality-daburiyya": {
+      "name_he": "דבורייה",
+      "population": 11147.67,
+      "authority_code": 489,
+      "source_row": 75
+    },
+    "municipality-daliyat-al-karmel": {
+      "name_he": "דאלית אל-כרמל",
+      "population": 18552.43,
+      "authority_code": 494,
+      "source_row": 74
+    },
+    "municipality-deir-al-asad": {
+      "name_he": "דייר אל-אסד",
+      "population": 12876.83,
+      "authority_code": 490,
+      "source_row": 76
+    },
+    "municipality-deir-hanna": {
+      "name_he": "דייר חנא",
+      "population": 10941.13,
+      "authority_code": 492,
+      "source_row": 77
+    },
+    "municipality-derom-hasharon": {
+      "name_he": "דרום השרון",
+      "population": 35040.15,
+      "authority_code": 5520,
+      "source_row": 79
+    },
+    "municipality-dimona": {
+      "name_he": "דימונה",
+      "population": 40300.89,
+      "authority_code": 2200,
+      "source_row": 78
+    },
+    "municipality-efrat": {
+      "name_he": "אפרת",
+      "population": 11890.56,
+      "authority_code": 3650,
+      "source_row": 28
+    },
+    "municipality-eilabun": {
+      "name_he": "עיילבון",
+      "population": 5842.72,
+      "authority_code": 530,
+      "source_row": 193
+    },
+    "municipality-ein-mahel": {
+      "name_he": "עין מאהל",
+      "population": 14403.52,
+      "authority_code": 532,
+      "source_row": 195
+    },
+    "municipality-ein-qiniyye": {
+      "name_he": "עין קנייא",
+      "population": 2494.75,
+      "authority_code": 4502,
+      "source_row": 196
+    },
+    "municipality-el-ad": {
+      "name_he": "אלעד",
+      "population": 51257.72,
+      "authority_code": 1309,
+      "source_row": 24
+    },
+    "municipality-elqana": {
+      "name_he": "אלקנה",
+      "population": 4699.41,
+      "authority_code": 3560,
+      "source_row": 26
+    },
+    "municipality-elyakhin": {
+      "name_he": "אליכין",
+      "population": 3847.02,
+      "authority_code": 41,
+      "source_row": 23
+    },
+    "municipality-emeq-hama-ayanot": {
+      "name_he": "עמק המעיינות",
+      "population": 17421.12,
+      "authority_code": 5507,
+      "source_row": 200
+    },
+    "municipality-emeq-hayarden": {
+      "name_he": "עמק הירדן",
+      "population": 16833.74,
+      "authority_code": 5506,
+      "source_row": 199
+    },
+    "municipality-emeq-hefer": {
+      "name_he": "עמק חפר",
+      "population": 44345.48,
+      "authority_code": 5516,
+      "source_row": 201
+    },
+    "municipality-emeq-yizre-el": {
+      "name_he": "עמק יזרעאל",
+      "population": 42151.24,
+      "authority_code": 5509,
+      "source_row": 202
+    },
+    "municipality-eshkol": {
+      "name_he": "אשכול",
+      "population": 20923.08,
+      "authority_code": 5538,
+      "source_row": 31
+    },
+    "municipality-even-yehuda": {
+      "name_he": "אבן יהודה",
+      "population": 15824.96,
+      "authority_code": 182,
+      "source_row": 11
+    },
+    "municipality-fassuta": {
+      "name_he": "פסוטה",
+      "population": 3383.06,
+      "authority_code": 535,
+      "source_row": 211
+    },
+    "municipality-fureidis": {
+      "name_he": "פוריידיס",
+      "population": 13682.67,
+      "authority_code": 537,
+      "source_row": 210
+    },
+    "municipality-gan-rawe": {
+      "name_he": "גן רווה",
+      "population": 6572.32,
+      "authority_code": 5527,
+      "source_row": 72
+    },
+    "municipality-gan-yavne": {
+      "name_he": "גן יבנה",
+      "population": 26402.14,
+      "authority_code": 166,
+      "source_row": 71
+    },
+    "municipality-ganne-tiqwa": {
+      "name_he": "גני תקווה",
+      "population": 25619.79,
+      "authority_code": 229,
+      "source_row": 73
+    },
+    "municipality-gedera": {
+      "name_he": "גדרה",
+      "population": 31859.84,
+      "authority_code": 2550,
+      "source_row": 66
+    },
+    "municipality-gederot": {
+      "name_he": "גדרות",
+      "population": 5053.37,
+      "authority_code": 5532,
+      "source_row": 67
+    },
+    "municipality-gezer": {
+      "name_he": "גזר",
+      "population": 29756.94,
+      "authority_code": 5530,
+      "source_row": 70
+    },
+    "municipality-ghajar": {
+      "name_he": "ע'ג'ר",
+      "population": 2833.39,
+      "authority_code": 4501,
+      "source_row": 191
+    },
+    "municipality-giv-at-ze-ev": {
+      "name_he": "גבעת זאב",
+      "population": 26287.25,
+      "authority_code": 3730,
+      "source_row": 63
+    },
+    "municipality-givat-shmuel": {
+      "name_he": "גבעת שמואל",
+      "population": 31339.9,
+      "authority_code": 681,
+      "source_row": 64
+    },
+    "municipality-givatayim": {
+      "name_he": "גבעתיים",
+      "population": 57968.03,
+      "authority_code": 6300,
+      "source_row": 65
+    },
+    "municipality-golan": {
+      "name_he": "גולן",
+      "population": 23218,
+      "authority_code": 5571,
+      "source_row": 68
+    },
+    "municipality-gush-ezyon": {
+      "name_he": "גוש עציון",
+      "population": 30653.36,
+      "authority_code": 5576,
+      "source_row": 69
+    },
+    "municipality-haarava-hatikhona": {
+      "name_he": "הערבה התיכונה",
+      "population": 7321.32,
+      "authority_code": 5554,
+      "source_row": 84
+    },
+    "municipality-hagalil-haelyon": {
+      "name_he": "הגליל העליון",
+      "population": 20945.91,
+      "authority_code": 5501,
+      "source_row": 81
+    },
+    "municipality-hagalil-hatahton": {
+      "name_he": "הגליל התחתון",
+      "population": 13938.66,
+      "authority_code": 5503,
+      "source_row": 82
+    },
+    "municipality-hagilbo-a": {
+      "name_he": "הגלבוע",
+      "population": 35667.03,
+      "authority_code": 5508,
+      "source_row": 80
+    },
+    "municipality-har-adar": {
+      "name_he": "הר אדר",
+      "population": 4150.34,
+      "authority_code": 3769,
+      "source_row": 85
+    },
+    "municipality-har-hevron": {
+      "name_he": "הר חברון",
+      "population": 12835.33,
+      "authority_code": 5578,
+      "source_row": 86
+    },
+    "municipality-hazor-hagelilit": {
+      "name_he": "חצור הגלילית",
+      "population": 11070.16,
+      "authority_code": 2034,
+      "source_row": 104
+    },
+    "municipality-hevel-elot": {
+      "name_he": "חבל אילות",
+      "population": 5465.6,
+      "authority_code": 5553,
+      "source_row": 92
+    },
+    "municipality-hevel-modi-in": {
+      "name_he": "חבל מודיעין",
+      "population": 23844.05,
+      "authority_code": 5525,
+      "source_row": 95
+    },
+    "municipality-hevel-yavne": {
+      "name_he": "חבל יבנה",
+      "population": 6611.5,
+      "authority_code": 5529,
+      "source_row": 93
+    },
+    "municipality-hof-ashqelon": {
+      "name_he": "חוף אשקלון",
+      "population": 21538.87,
+      "authority_code": 5536,
+      "source_row": 98
+    },
+    "municipality-hof-hakarmel": {
+      "name_he": "חוף הכרמל",
+      "population": 37329.32,
+      "authority_code": 5515,
+      "source_row": 99
+    },
+    "municipality-holon": {
+      "name_he": "חולון",
+      "population": 189843.03,
+      "authority_code": 6600,
+      "source_row": 97
+    },
+    "municipality-hura": {
+      "name_he": "חורה",
+      "population": 24379.59,
+      "authority_code": 1303,
+      "source_row": 101
+    },
+    "municipality-hurfeish": {
+      "name_he": "חורפיש",
+      "population": 6940.16,
+      "authority_code": 496,
+      "source_row": 102
+    },
+    "municipality-i-billin": {
+      "name_he": "אעבלין",
+      "population": 13847.29,
+      "authority_code": 529,
+      "source_row": 27
+    },
+    "municipality-iksal": {
+      "name_he": "אכסאל",
+      "population": 15405.21,
+      "authority_code": 478,
+      "source_row": 19
+    },
+    "municipality-ilut": {
+      "name_he": "עילוט",
+      "population": 9297.3,
+      "authority_code": 511,
+      "source_row": 194
+    },
+    "municipality-immanu-el": {
+      "name_he": "עמנואל",
+      "population": 6699.02,
+      "authority_code": 3660,
+      "source_row": 198
+    },
+    "municipality-jaljulye": {
+      "name_he": "ג'לג'וליה",
+      "population": 11218.35,
+      "authority_code": 627,
+      "source_row": 59
+    },
+    "municipality-jatt": {
+      "name_he": "ג'ת",
+      "population": 13329.42,
+      "authority_code": 628,
+      "source_row": 62
+    },
+    "municipality-jish-gush-halav": {
+      "name_he": "ג'ש (גוש חלב)",
+      "population": 3292.74,
+      "authority_code": 487,
+      "source_row": 61
+    },
+    "municipality-jisr-az-zarqa": {
+      "name_he": "ג'סר א-זרקא",
+      "population": 15972.73,
+      "authority_code": 541,
+      "source_row": 60
+    },
+    "municipality-judeide-maker": {
+      "name_he": "ג'דיידה-מכר",
+      "population": 20526.9,
+      "authority_code": 1292,
+      "source_row": 57
+    },
+    "municipality-julis": {
+      "name_he": "ג'ולס",
+      "population": 6936.99,
+      "authority_code": 485,
+      "source_row": 58
+    },
+    "municipality-ka-abiyye-tabbash-hajajre": {
+      "name_he": "כעביה-טבאש-חג'אג'רה",
+      "population": 6677.7,
+      "authority_code": 978,
+      "source_row": 129
+    },
+    "municipality-kabul": {
+      "name_he": "כאבול",
+      "population": 12817.43,
+      "authority_code": 504,
+      "source_row": 124
+    },
+    "municipality-kafar-bara": {
+      "name_he": "כפר ברא",
+      "population": 4159.88,
+      "authority_code": 633,
+      "source_row": 130
+    },
+    "municipality-kafar-kama": {
+      "name_he": "כפר כמא",
+      "population": 3613.3,
+      "authority_code": 508,
+      "source_row": 134
+    },
+    "municipality-kafar-kanna": {
+      "name_he": "כפר כנא",
+      "population": 26026.24,
+      "authority_code": 509,
+      "source_row": 135
+    },
+    "municipality-kafar-manda": {
+      "name_he": "כפר מנדא",
+      "population": 22975.67,
+      "authority_code": 510,
+      "source_row": 136
+    },
+    "municipality-kafar-qara": {
+      "name_he": "כפר קרע",
+      "population": 21759.77,
+      "authority_code": 654,
+      "source_row": 139
+    },
+    "municipality-kafar-qasem": {
+      "name_he": "כפר קאסם",
+      "population": 28748.64,
+      "authority_code": 634,
+      "source_row": 138
+    },
+    "municipality-kafar-yasif": {
+      "name_he": "כפר יאסיף",
+      "population": 10510.05,
+      "authority_code": 507,
+      "source_row": 132
+    },
+    "municipality-kaokab-abu-al-hija": {
+      "name_he": "כאוכב אבו אל-היג'א",
+      "population": 4063.92,
+      "authority_code": 505,
+      "source_row": 125
+    },
+    "municipality-katzrin": {
+      "name_he": "קצרין",
+      "population": 8423.34,
+      "authority_code": 4100,
+      "source_row": 221
+    },
+    "municipality-kefar-shemaryahu": {
+      "name_he": "כפר שמריהו",
+      "population": 1933.42,
+      "authority_code": 267,
+      "source_row": 140
+    },
+    "municipality-kefar-weradim": {
+      "name_he": "כפר ורדים",
+      "population": 5572.68,
+      "authority_code": 1263,
+      "source_row": 131
+    },
+    "municipality-kefar-yona": {
+      "name_he": "כפר יונה",
+      "population": 29927.85,
+      "authority_code": 168,
+      "source_row": 133
+    },
+    "municipality-kiryat-ata": {
+      "name_he": "קריית אתא",
+      "population": 63013.29,
+      "authority_code": 6800,
+      "source_row": 224
+    },
+    "municipality-kiryat-gat": {
+      "name_he": "קריית גת",
+      "population": 76566.97,
+      "authority_code": 2630,
+      "source_row": 226
+    },
+    "municipality-kiryat-motzkin": {
+      "name_he": "קריית מוצקין",
+      "population": 51250.77,
+      "authority_code": 8200,
+      "source_row": 230
+    },
+    "municipality-kiryat-yam": {
+      "name_he": "קריית ים",
+      "population": 42303.57,
+      "authority_code": 9600,
+      "source_row": 228
+    },
+    "municipality-kisra-sumei": {
+      "name_he": "כסרא-סמיע",
+      "population": 9871.35,
+      "authority_code": 1296,
+      "source_row": 128
+    },
+    "municipality-kokhav-ya-ir": {
+      "name_he": "כוכב יאיר",
+      "population": 8836.73,
+      "authority_code": 1224,
+      "source_row": 126
+    },
+    "municipality-kuseife": {
+      "name_he": "כסיפה",
+      "population": 23082.82,
+      "authority_code": 1059,
+      "source_row": 127
+    },
+    "municipality-lakhish": {
+      "name_he": "לכיש",
+      "population": 16756.01,
+      "authority_code": 5550,
+      "source_row": 94
+    },
+    "municipality-laqye": {
+      "name_he": "לקיה",
+      "population": 20256.2,
+      "authority_code": 1060,
+      "source_row": 146
+    },
+    "municipality-lehavim": {
+      "name_he": "להבים",
+      "population": 8130.15,
+      "authority_code": 1271,
+      "source_row": 144
+    },
+    "municipality-lev-hasharon": {
+      "name_he": "לב השרון",
+      "population": 24189.99,
+      "authority_code": 5518,
+      "source_row": 143
+    },
+    "municipality-lod": {
+      "name_he": "לוד",
+      "population": 100173.68,
+      "authority_code": 7000,
+      "source_row": 145
+    },
+    "municipality-ma-ale-yosef": {
+      "name_he": "מעלה יוסף",
+      "population": 12837.44,
+      "authority_code": 5552,
+      "source_row": 170
+    },
+    "municipality-ma-ale-iron": {
+      "name_he": "מעלה עירון",
+      "population": 15928.67,
+      "authority_code": 1327,
+      "source_row": 171
+    },
+    "municipality-ma-alot-tarshiha": {
+      "name_he": "מעלות-תרשיחא",
+      "population": 23399.07,
+      "authority_code": 1063,
+      "source_row": 172
+    },
+    "municipality-maale-adumim": {
+      "name_he": "מעלה אדומים",
+      "population": 36387.77,
+      "authority_code": 3616,
+      "source_row": 168
+    },
+    "municipality-majd-al-kurum": {
+      "name_he": "מג'ד אל-כרום",
+      "population": 15665.52,
+      "authority_code": 516,
+      "source_row": 149
+    },
+    "municipality-majdal-shams": {
+      "name_he": "מג'דל שמס",
+      "population": 11468.37,
+      "authority_code": 4201,
+      "source_row": 150
+    },
+    "municipality-mas-ade": {
+      "name_he": "מסעדה",
+      "population": 4221.05,
+      "authority_code": 4203,
+      "source_row": 166
+    },
+    "municipality-matte-asher": {
+      "name_he": "מטה אשר",
+      "population": 32815.2,
+      "authority_code": 5504,
+      "source_row": 160
+    },
+    "municipality-matte-binyamin": {
+      "name_he": "מטה בנימין",
+      "population": 83284.09,
+      "authority_code": 5573,
+      "source_row": 161
+    },
+    "municipality-matte-yehuda": {
+      "name_he": "מטה יהודה",
+      "population": 51659.33,
+      "authority_code": 5526,
+      "source_row": 162
+    },
+    "municipality-mazra-a": {
+      "name_he": "מזרעה",
+      "population": 4028.6,
+      "authority_code": 517,
+      "source_row": 159
+    },
+    "municipality-megiddo": {
+      "name_he": "מגידו",
+      "population": 12994.78,
+      "authority_code": 5513,
+      "source_row": 154
+    },
+    "municipality-megillot-dead-sea": {
+      "name_he": "מגילות ים המלח",
+      "population": 2951.14,
+      "authority_code": 5574,
+      "source_row": 155
+    },
+    "municipality-menashe": {
+      "name_he": "מנשה",
+      "population": 23148.29,
+      "authority_code": 5514,
+      "source_row": 165
+    },
+    "municipality-merom-hagalil": {
+      "name_he": "מרום הגליל",
+      "population": 17938.95,
+      "authority_code": 5502,
+      "source_row": 174
+    },
+    "municipality-meshhed": {
+      "name_he": "משהד",
+      "population": 8971.36,
+      "authority_code": 520,
+      "source_row": 177
+    },
+    "municipality-metar": {
+      "name_he": "מיתר",
+      "population": 11653.56,
+      "authority_code": 1268,
+      "source_row": 164
+    },
+    "municipality-metula": {
+      "name_he": "מטולה",
+      "population": 2114.32,
+      "authority_code": 43,
+      "source_row": 163
+    },
+    "municipality-mevasseret-ziyyon": {
+      "name_he": "מבשרת ציון",
+      "population": 27507.55,
+      "authority_code": 1015,
+      "source_row": 148
+    },
+    "municipality-mevo-ot-hahermon": {
+      "name_he": "מבואות החרמון",
+      "population": 9009.75,
+      "authority_code": 5555,
+      "source_row": 147
+    },
+    "municipality-mi-elya": {
+      "name_he": "מעיליא",
+      "population": 3290.53,
+      "authority_code": 518,
+      "source_row": 167
+    },
+    "municipality-migdal": {
+      "name_he": "מגדל",
+      "population": 2254.4,
+      "authority_code": 65,
+      "source_row": 152
+    },
+    "municipality-migdal-tefen": {
+      "name_he": "מגדל תפן",
+      "population": null,
+      "authority_code": 1722,
+      "source_row": null
+    },
+    "municipality-misgav": {
+      "name_he": "משגב",
+      "population": 31177.57,
+      "authority_code": 5556,
+      "source_row": 176
+    },
+    "municipality-modi-in-illit": {
+      "name_he": "מודיעין עילית",
+      "population": 92341.41,
+      "authority_code": 3797,
+      "source_row": 156
+    },
+    "municipality-modiin-maccabim-reut": {
+      "name_he": "מודיעין-מכבים-רעות",
+      "population": 102782.22,
+      "authority_code": 1200,
+      "source_row": 157
+    },
+    "municipality-mughar": {
+      "name_he": "מגאר",
+      "population": 24121.79,
+      "authority_code": 481,
+      "source_row": 151
+    },
+    "municipality-nahal-soreq": {
+      "name_he": "נחל שורק",
+      "population": 10992.17,
+      "authority_code": 5531,
+      "source_row": 181
+    },
+    "municipality-nahef": {
+      "name_he": "נחף",
+      "population": 14355.58,
+      "authority_code": 522,
+      "source_row": 182
+    },
+    "municipality-national-context": {
+      "name_he": "הקשר ארצי",
+      "population": null,
+      "authority_code": null,
+      "source_row": null
+    },
+    "municipality-nazareth": {
+      "name_he": "נצרת",
+      "population": 74155.76,
+      "authority_code": 7300,
+      "source_row": 184
+    },
+    "municipality-neot-hovav": {
+      "name_he": "נאות חובב",
+      "population": null,
+      "authority_code": 1770,
+      "source_row": null
+    },
+    "municipality-nes-ziyyona": {
+      "name_he": "נס ציונה",
+      "population": 47396.94,
+      "authority_code": 7200,
+      "source_row": 183
+    },
+    "municipality-netivot": {
+      "name_he": "נתיבות",
+      "population": 61211.84,
+      "authority_code": 246,
+      "source_row": 186
+    },
+    "municipality-neve-midbar": {
+      "name_he": "נווה מדבר",
+      "population": 15350,
+      "authority_code": 5568,
+      "source_row": 179
+    },
+    "municipality-nof-hagalil": {
+      "name_he": "נוף הגליל",
+      "population": 47467.15,
+      "authority_code": 1061,
+      "source_row": 180
+    },
+    "municipality-ofakim": {
+      "name_he": "אופקים",
+      "population": 43513.98,
+      "authority_code": 31,
+      "source_row": 13
+    },
+    "municipality-omer": {
+      "name_he": "עומר",
+      "population": 7968.33,
+      "authority_code": 666,
+      "source_row": 192
+    },
+    "municipality-or-aqiva": {
+      "name_he": "אור עקיבא",
+      "population": 27168.45,
+      "authority_code": 1020,
+      "source_row": 15
+    },
+    "municipality-oranit": {
+      "name_he": "אורנית",
+      "population": 9920.35,
+      "authority_code": 3760,
+      "source_row": 16
+    },
+    "municipality-pardes-hanna-karkur": {
+      "name_he": "פרדס חנה-כרכור",
+      "population": 48405.62,
+      "authority_code": 7800,
+      "source_row": 213
+    },
+    "municipality-pardesiyya": {
+      "name_he": "פרדסייה",
+      "population": 7940.31,
+      "authority_code": 171,
+      "source_row": 214
+    },
+    "municipality-peqi-in-buqei-a": {
+      "name_he": "פקיעין (בוקייעה)",
+      "population": 6275.21,
+      "authority_code": 536,
+      "source_row": 212
+    },
+    "municipality-petah-tikva": {
+      "name_he": "פתח תקווה",
+      "population": 272014.27,
+      "authority_code": 7900,
+      "source_row": 215
+    },
+    "municipality-qalansawe": {
+      "name_he": "קלנסווה",
+      "population": 25953.5,
+      "authority_code": 638,
+      "source_row": 220
+    },
+    "municipality-qarne-shomeron": {
+      "name_he": "קרני שומרון",
+      "population": 10963.11,
+      "authority_code": 3640,
+      "source_row": 234
+    },
+    "municipality-qedumim": {
+      "name_he": "קדומים",
+      "population": 4470.86,
+      "authority_code": 3557,
+      "source_row": 218
+    },
+    "municipality-qiryat-arba": {
+      "name_he": "קריית ארבע",
+      "population": 7819.48,
+      "authority_code": 3611,
+      "source_row": 223
+    },
+    "municipality-qiryat-eqron": {
+      "name_he": "קריית עקרון",
+      "population": 11344.71,
+      "authority_code": 469,
+      "source_row": 232
+    },
+    "municipality-qiryat-mal-akhi": {
+      "name_he": "קריית מלאכי",
+      "population": 30045.93,
+      "authority_code": 1034,
+      "source_row": 231
+    },
+    "municipality-qiryat-ono": {
+      "name_he": "קריית אונו",
+      "population": 47492.93,
+      "authority_code": 2620,
+      "source_row": 222
+    },
+    "municipality-qiryat-shemona": {
+      "name_he": "קריית שמונה",
+      "population": 23687,
+      "authority_code": 2800,
+      "source_row": 233
+    },
+    "municipality-qiryat-tiv-on": {
+      "name_he": "קריית טבעון",
+      "population": 19947,
+      "authority_code": 2300,
+      "source_row": 227
+    },
+    "municipality-ramat-gan": {
+      "name_he": "רמת גן",
+      "population": 174389.42,
+      "authority_code": 8600,
+      "source_row": 244
+    },
+    "municipality-ramat-negev": {
+      "name_he": "רמת נגב",
+      "population": 10245.09,
+      "authority_code": 5548,
+      "source_row": 247
+    },
+    "municipality-ramat-yishay": {
+      "name_he": "רמת ישי",
+      "population": 8025.46,
+      "authority_code": 122,
+      "source_row": 246
+    },
+    "municipality-rame": {
+      "name_he": "ראמה",
+      "population": 8361.31,
+      "authority_code": 543,
+      "source_row": 235
+    },
+    "municipality-ramla": {
+      "name_he": "רמלה",
+      "population": 87193.51,
+      "authority_code": 8500,
+      "source_row": 243
+    },
+    "municipality-reine": {
+      "name_he": "ריינה",
+      "population": 20754.22,
+      "authority_code": 542,
+      "source_row": 241
+    },
+    "municipality-rekhasim": {
+      "name_he": "רכסים",
+      "population": 16107.58,
+      "authority_code": 922,
+      "source_row": 242
+    },
+    "municipality-rosh-haayin": {
+      "name_he": "ראש העין",
+      "population": 82077.17,
+      "authority_code": 2640,
+      "source_row": 236
+    },
+    "municipality-rosh-pinna": {
+      "name_he": "ראש פינה",
+      "population": 3306.76,
+      "authority_code": 26,
+      "source_row": 237
+    },
+    "municipality-safed": {
+      "name_he": "צפת",
+      "population": 38577.99,
+      "authority_code": 8000,
+      "source_row": 217
+    },
+    "municipality-sajur": {
+      "name_he": "סאג'ור",
+      "population": 4361.33,
+      "authority_code": 525,
+      "source_row": 188
+    },
+    "municipality-sakhnin": {
+      "name_he": "סח'נין",
+      "population": 34528.94,
+      "authority_code": 7500,
+      "source_row": 190
+    },
+    "municipality-savyon": {
+      "name_he": "סביון",
+      "population": 4384.7,
+      "authority_code": 587,
+      "source_row": 189
+    },
+    "municipality-sderot": {
+      "name_he": "שדרות",
+      "population": 41048.07,
+      "authority_code": 1031,
+      "source_row": 253
+    },
+    "municipality-sedot-dan": {
+      "name_he": "שדות דן",
+      "population": 16609.16,
+      "authority_code": 5540,
+      "source_row": 251
+    },
+    "municipality-sedot-negev": {
+      "name_he": "שדות נגב",
+      "population": 13396.36,
+      "authority_code": 5539,
+      "source_row": 252
+    },
+    "municipality-segev-shalom": {
+      "name_he": "שגב-שלום",
+      "population": 17441.71,
+      "authority_code": 1286,
+      "source_row": 250
+    },
+    "municipality-sha-ar-hanegev": {
+      "name_he": "שער הנגב",
+      "population": 9697.42,
+      "authority_code": 5537,
+      "source_row": 258
+    },
+    "municipality-sha-ab": {
+      "name_he": "שעב",
+      "population": 7978.73,
+      "authority_code": 538,
+      "source_row": 257
+    },
+    "municipality-sha-ar-shomron": {
+      "name_he": "שער שומרון",
+      "population": 8815.81,
+      "authority_code": 3826,
+      "source_row": 259
+    },
+    "municipality-shafir": {
+      "name_he": "שפיר",
+      "population": 15836.54,
+      "authority_code": 5534,
+      "source_row": 260
+    },
+    "municipality-shefar-am": {
+      "name_he": "שפרעם",
+      "population": 44577.98,
+      "authority_code": 8800,
+      "source_row": 261
+    },
+    "municipality-shelomi": {
+      "name_he": "שלומי",
+      "population": 7983.97,
+      "authority_code": 812,
+      "source_row": 256
+    },
+    "municipality-shibli-umm-al-ghanam": {
+      "name_he": "שבלי - אום אל-גנם",
+      "population": 6581.58,
+      "authority_code": 913,
+      "source_row": 249
+    },
+    "municipality-shomeron": {
+      "name_he": "שומרון",
+      "population": 51326.17,
+      "authority_code": 5572,
+      "source_row": 255
+    },
+    "municipality-tamar": {
+      "name_he": "תמר",
+      "population": 2573.91,
+      "authority_code": 5551,
+      "source_row": 265
+    },
+    "municipality-tamra": {
+      "name_he": "טמרה",
+      "population": 37944.98,
+      "authority_code": 8900,
+      "source_row": 112
+    },
+    "municipality-tayibe": {
+      "name_he": "טייבה",
+      "population": 47711.87,
+      "authority_code": 2730,
+      "source_row": 109
+    },
+    "municipality-tel-mond": {
+      "name_he": "תל מונד",
+      "population": 15541.57,
+      "authority_code": 154,
+      "source_row": 263
+    },
+    "municipality-tel-sheva": {
+      "name_he": "תל שבע",
+      "population": 25993.09,
+      "authority_code": 1054,
+      "source_row": 264
+    },
+    "municipality-tirat-karmel": {
+      "name_he": "טירת כרמל",
+      "population": 32783.84,
+      "authority_code": 2100,
+      "source_row": 111
+    },
+    "municipality-tire": {
+      "name_he": "טירה",
+      "population": 28491.96,
+      "authority_code": 2720,
+      "source_row": 110
+    },
+    "municipality-tuba-zangariyye": {
+      "name_he": "טובא-זנגרייה",
+      "population": 7249.38,
+      "authority_code": 962,
+      "source_row": 107
+    },
+    "municipality-tur-an": {
+      "name_he": "טורעאן",
+      "population": 15353.43,
+      "authority_code": 498,
+      "source_row": 108
+    },
+    "municipality-umm-al-fahm": {
+      "name_he": "אום אל-פחם",
+      "population": 61822.87,
+      "authority_code": 2710,
+      "source_row": 12
+    },
+    "municipality-yafi": {
+      "name_he": "יפיע",
+      "population": 20108.99,
+      "authority_code": 499,
+      "source_row": 119
+    },
+    "municipality-yanuh-jat": {
+      "name_he": "יאנוח-ג'ת",
+      "population": 7057.45,
+      "authority_code": 1295,
+      "source_row": 113
+    },
+    "municipality-yavne": {
+      "name_he": "יבנה",
+      "population": 58652.32,
+      "authority_code": 2660,
+      "source_row": 115
+    },
+    "municipality-yavne-el": {
+      "name_he": "יבנאל",
+      "population": 4834.23,
+      "authority_code": 46,
+      "source_row": 114
+    },
+    "municipality-yeroham": {
+      "name_he": "ירוחם",
+      "population": 12641.76,
+      "authority_code": 831,
+      "source_row": 121
+    },
+    "municipality-yesud-hama-ala": {
+      "name_he": "יסוד המעלה",
+      "population": 2067.11,
+      "authority_code": 29,
+      "source_row": 118
+    },
+    "municipality-yirka": {
+      "name_he": "ירכא",
+      "population": 17173.42,
+      "authority_code": 502,
+      "source_row": 123
+    },
+    "municipality-yo-av": {
+      "name_he": "יואב",
+      "population": 9269.12,
+      "authority_code": 5535,
+      "source_row": 117
+    },
+    "municipality-zarzir": {
+      "name_he": "זרזיר",
+      "population": 9345.85,
+      "authority_code": 975,
+      "source_row": 91
+    },
+    "municipality-zemer": {
+      "name_he": "זמר",
+      "population": 8373.38,
+      "authority_code": 1290,
+      "source_row": 90
+    },
+    "municipality-zevulun": {
+      "name_he": "זבולון",
+      "population": 13796.79,
+      "authority_code": 5512,
+      "source_row": 88
+    },
+    "municipality-zikhron-ya-aqov": {
+      "name_he": "זכרון יעקב",
+      "population": 24827.27,
+      "authority_code": 9300,
+      "source_row": 89
+    },
+    "municipality-zur-hadassa": {
+      "name_he": "צור הדסה",
+      "population": 10336.71,
+      "authority_code": 1113,
+      "source_row": 216
+    }
+  }
+}

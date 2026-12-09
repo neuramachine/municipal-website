@@ -1,0 +1,19 @@
+{
+  "paths": [
+    "/Users/igor/Desktop/projects/DocSegmantation/development/citizen_semantic_integration/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/citizen_research_expansion/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/citizen_corpus_enrichment/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_corpus_research/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_source_connections/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/expansion/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/archive/stage1/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/archive/stage2/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/archive/stage3/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/archive/stage4/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/archive/stage5/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/archive/stage6/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/archive/stage7/data/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/question_protocol_items/semantic.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_connections/semantic.json"
+  ]
+}

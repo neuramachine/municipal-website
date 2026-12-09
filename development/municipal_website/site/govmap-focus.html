@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הקשר גאוגרפי להחלטה</title>
+  <style>
+    html,body,.mapHost{width:100%;height:100%;margin:0;overflow:hidden}
+    body{background:#eef0ed}.mapHost>iframe{border:0}.mapHost[hidden]{display:none!important}
+    #fallback{width:100%;height:100%;border:0}
+    #map-point-targets{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    #map-point-targets button{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer;pointer-events:auto}
+    #map-point-targets button:focus-visible{outline:2px solid #6538a2;outline-offset:2px}
+  </style>
+  <script defer src="/map-focus.js?v=16"></script>
+  <script defer src="/govmap-focus.js?v=23"></script>
+</head>
+<body><div id="map" class="mapHost" aria-label="מפה ממשלתית עם סביבת המקום"></div>
+<div id="map-point-targets" role="group" aria-label="פריטים בשכבות המפה בתוך המעגל"></div></body>
+</html>

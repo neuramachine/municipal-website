@@ -1,0 +1,439 @@
+/* All displayed coordinates and geometries belong to GovMap. Lookup aids
+   never become map points unless independently matched to GovMap. */
+(() => {
+  'use strict';
+  let latest, revision = 0, renderedRevision, starting, ready = false, busy = false;
+  let layers = [], viewKey = '', drawKey = '', autoFit = null;
+  let nativeExtent=null,nativeLevel=null,cameraLevel=null,recoveryRevision=null;
+  let drawnNames = [], nativeLayers = new Set();
+  const renderers = new Map();
+  const pointTargets = document.getElementById('map-point-targets');
+  let pointRegion = '', pointRequest, circlePoints = [];
+  // These are GovMap catalogue geometry types, not inferred decision topics.
+  // Several opaque area layers can conceal point symbols and the base map.
+  const areaLayers = new Set(['parcel_all', 'sub_gush_all', 'neighborhoods_area', 'retzefmigrashim','mehoziot_app_taba','economylots_v2']);
+  // GovMap POINT symbols require an image URL; polygon fill/outline properties
+  // are accepted in the response but do not paint a point symbol.
+  const pointSymbol = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="white" stroke="white" stroke-width="3"/><circle cx="11" cy="11" r="7" fill="white" stroke="#55416e" stroke-width="3"/><circle cx="11" cy="11" r="2" fill="#55416e"/></svg>');
+  const boundaryColor = [91,39,130];
+  const multiPointSymbol = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="rgb(${boundaryColor.join(',')})" stroke="white" stroke-width="2"/></svg>`);
+  const officeSymbol = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="5" fill="white" stroke="#506070" stroke-width="2"/><path d="m5 10 8-5 8 5H5Zm2 10h12M9 12v5m4-5v5m4-5v5" fill="none" stroke="#405263" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  const radiusHalo = {outlineColor:[255,255,255,1], outlineWidth:5, fillColor:[255,255,255,0.08]};
+  const radiusOutline = {outlineColor:[70,78,92,1], outlineWidth:2, fillColor:[255,255,255,0]};
+  const state = {status: 'waiting', focus: null, geometries: [], layers: [], layer_statuses: [], extent: null};
+  window.municipalMapState = state;
+  function report(status, extra = {}) {
+    state.status = status;
+    syncPointTargets();
+    parent.postMessage({type: 'municipal-map-status', requestId: latest?.requestId, status,
+      layer_statuses: state.layer_statuses, ...extra}, location.origin);
+  }
+  function inspectPoint(point, clickedLayerId) {
+    if (!latest || !nativeExtent || state.status !== 'rendered' || renderedRevision !== revision) return;
+    const layerIds=layers.map(alias=>renderers.get(alias.toLowerCase())?.id)
+      .filter(id=>nativeLayers.has(id) && (!clickedLayerId || id===clickedLayerId));
+    // A base-map address search still supports lookup at street level.
+    if (!layerIds.length && (layers.length || nativeLevel < 8)) return;
+    const resolution=(nativeExtent.xmax-nativeExtent.xmin)/innerWidth;
+    const focus=state.focus;
+    const singlePoint=focus?.shapes?.length===1 && focus.shapes[0].type==='point';
+    const onMarker=focus?.reference_he && (singlePoint || focus.radius_m) &&
+      Math.hypot(point.x-focus.center.x,point.y-focus.center.y) <= 12*resolution;
+    const reference=onMarker&&!clickedLayerId?{name:focus.reference_he,note:focus.note_he,kind:focus.kind}:null;
+    parent.postMessage({type:'municipal-map-object',requestId:latest.requestId,
+      point:{x:point.x,y:point.y},level:nativeLevel,resolution,layerIds,reference}, location.origin);
+  }
+  async function loadCirclePoints(params, signal) {
+    // The saved points are usable before the wider archive query completes.
+    try {
+      const url = '/context-api/map-circle-points?';
+      const saved = await fetch(url + params, {signal});
+      if (!saved.ok) return;
+      const {points, remaining_layers} = await saved.json();
+      if (signal.aborted) return;
+      circlePoints = points;
+      syncPointTargets();
+      if (!remaining_layers.length) return;
+      params.set('layers', remaining_layers.join(','));
+      params.set('archive', '1');
+      const archived = await fetch(url + params, {signal});
+      if (!archived.ok) return;
+      const result = await archived.json();
+      if (signal.aborted) return;
+      circlePoints = [...points, ...result.points];
+      syncPointTargets();
+    } catch (_) { /* GovMap's own clicks still work if spatial data is unavailable. */ }
+  }
+  function syncPointTargets() {
+    const focus = state.focus, extent = nativeExtent;
+    const radius = focus?.circle_radius_m || focus?.radius_m;
+    const layerIds = state.layers.map(alias => alias.toLowerCase())
+      .filter(alias => !areaLayers.has(alias))
+      .map(alias => renderers.get(alias)?.id).filter(id => nativeLayers.has(id));
+    if (state.status !== 'rendered' || renderedRevision !== revision ||
+        !extent || !radius || nativeLevel < 8 || !layerIds.length) {
+      pointTargets.replaceChildren();
+      return;
+    }
+    const params = new URLSearchParams({x: focus.center.x, y: focus.center.y, radius, layers: layerIds.join(',')});
+    const region = params.toString();
+    if (region !== pointRegion) {
+      pointRequest?.abort();
+      pointRequest = new AbortController();
+      pointRegion = region;
+      circlePoints = [];
+      loadCirclePoints(params, pointRequest.signal);
+    }
+    // GovMap paints the symbols. Only the matching point targets handle clicks,
+    // since the provider can lose a click even when its canvas receives it.
+    const visible = new Map();
+    for (const point of circlePoints) {
+      const x = (point.x - extent.xmin) / (extent.xmax - extent.xmin) * innerWidth;
+      const y = (extent.ymax - point.y) / (extent.ymax - extent.ymin) * innerHeight;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+      const key = [point.layerId, point.name, Math.round(x), Math.round(y)].join('|');
+      if (!visible.has(key)) visible.set(key, {x, y, point});
+    }
+    const buttons = Array.from(visible.values(), ({point, x, y}) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'פרטי מקום במפה · ' + point.name);
+      button.style.left = x + 'px';
+      button.style.top = y + 'px';
+      button.addEventListener('click', event => {
+        let selected = point;
+        if (event.detail) {
+          // Nearby symbols can overlap, so use the closest feature to the click.
+          let distance = Infinity;
+          for (const target of visible.values()) {
+            const gap = Math.hypot(event.clientX - target.x, event.clientY - target.y);
+            if (gap < distance) {distance = gap; selected = target.point;}
+          }
+        }
+        inspectPoint(selected, selected.layerId);
+      });
+      return button;
+    });
+    pointTargets.replaceChildren(...buttons);
+  }
+  function timeout(promise, ms) {
+    let timer;
+    return Promise.race([promise, new Promise((_, reject) => {timer = setTimeout(() => reject(Error('Map timeout')), ms);})]).finally(() => clearTimeout(timer));
+  }
+  function publicFallback() {
+    let frame = document.getElementById('fallback');
+    document.getElementById('map').hidden=true;
+    if (!frame) {
+      frame = document.createElement('iframe'); frame.id = 'fallback'; frame.title = 'GovMap — מפת התמצאות';
+      document.body.append(frame);
+    }
+    const embeddedURL=new URL(latest.public_url);
+    embeddedURL.searchParams.set('lm','4'); // GovMap's Hidden layer-menu mode.
+    const url=embeddedURL.href;
+    if (frame.src !== url) frame.src = url;
+    state.focus = latest.focus; state.geometries = []; state.layers = []; state.extent = null;
+    state.layer_statuses = latest.layers.map(alias => ({alias, status: 'unconfirmed'}));
+    report('fallback',{provider:'govmap'});
+  }
+  function showProvider(provider){
+    document.getElementById('fallback')?.remove();
+    document.getElementById('map').hidden=provider!=='govmap';
+    state.provider=provider;
+    if(provider==='govmap'){state.extent=nativeExtent;state.level=nativeLevel;}
+  }
+  async function loadScript(url){
+    let script;
+    try{
+      await timeout(new Promise((resolve,reject)=>{
+        script=document.createElement('script');script.src=url;script.async=true;
+        script.onload=resolve;script.onerror=()=>reject(Error('Map script unavailable'));document.head.append(script);
+      }),10000);
+    }catch(error){script?.remove();throw error;}
+  }
+  async function itm(focus) {
+    if (!focus.center) return null;
+    if (focus.center.crs === 2039) return focus.center;
+    const response = await fetch('/context-api/map-center?' + new URLSearchParams({x: focus.center.x, y: focus.center.y}));
+    if (!response.ok) throw Error('Coordinate conversion unavailable');
+    return response.json();
+  }
+  function fittedLevel(focus) {
+    return MunicipalMapFocus.fittedLevel(focus, document.documentElement.clientWidth, document.documentElement.clientHeight);
+  }
+  function extentChanged(event) {
+    nativeExtent=event.extent;nativeLevel=event.lod?.level;
+    state.extent = event.extent; state.level = event.lod?.level;
+    syncPointTargets();
+    if (!autoFit || !event.extent || event.lod?.level !== autoFit.level) return;
+    const box = event.extent, x = (box.xmin + box.xmax) / 2, y = (box.ymin + box.ymax) / 2;
+    if (Math.hypot(x - autoFit.center.x, y - autoFit.center.y) > 30) return;
+    // Verify the fit against the provider's real extent, then release the
+    // viewport. A long north-south site can use the full height of a phone.
+    if ((box.xmax-box.xmin < autoFit.span.width || box.ymax-box.ymin < autoFit.span.height) && autoFit.level > 0) {
+      autoFit.level--;
+      cameraLevel=autoFit.level;
+      govmap.zoomToXY({...autoFit.center, level: autoFit.level, marker: false}, 'map');
+    } else autoFit = null;
+  }
+  async function start(focus, point) {
+    if(!window.govmap)await loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js');
+    const response = await fetch('/context-api/map-config');
+    if (!response.ok || !window.govmap) throw Error('Map unavailable');
+    const config = await response.json();
+    await timeout(new Promise(resolve => {
+      // Remember the initial layers too: a selection made during startup
+      // must be able to turn them off after the provider finishes loading.
+      // Start with the base map. Layers are enabled only after their catalogue
+      // entries and the provider's selected-layer acknowledgement are checked.
+      layers = [];
+      govmap.createMap('map', {
+        // The first deliberate zoom emits an extent even if the initial
+        // coordinates are unchanged, so short viewports can fit the circle.
+        token: config.token, center: {x: point.x, y: point.y}, level: Math.max(1, fittedLevel(focus) - 1),
+        background: 0, zoomButtons: true, layers, visibleLayers: layers,
+        // GovMap's Hidden mode removes its duplicate layer/legend control;
+        // the website's own layer selector continues to manage visibleLayers.
+        identifyOnClick: false, layersMode: 4, isEmbeddedToggle: true, language: 'he', onLoad: resolve
+      });
+    }), 20000);
+    ready = true;
+    govmap.onEvent(govmap.events.CLICK, 'map').progress(({mapPoint}) => {
+      if(mapPoint?.spatialReference?.wkid===2039)inspectPoint(mapPoint);
+    });
+    govmap.onEvent(govmap.events.EXTENT_CHANGE, 'map').progress(extentChanged);
+    govmap.onEvent(govmap.events.LAYERS_CHANGE, 'map').progress(event => {
+      nativeLayers = new Set((event.layers || []).map(String));
+    });
+  }
+  async function applyLayers(request, current) {
+    const desired = [...new Set(request.layers)];
+    if (request.decision_places && !desired.length && !layers.length && !nativeLayers.size) {
+      state.layers=[];state.layer_statuses=[];state.layer_attempts={};
+      return;
+    }
+    state.layer_statuses = desired.map(alias => ({alias, status: 'loading'}));
+    report('layers_loading', {provider: 'govmap'});
+    let missing = desired.filter(alias => !renderers.has(alias.toLowerCase()));
+    const deadline = Date.now() + 5000;
+    state.layer_attempts = {};
+    // onLoad can precede the last catalogue/legend entry, especially in WebKit.
+    // Retry only missing entries, with one shared deadline and no endless poll.
+    for (let attempt = 0; missing.length && attempt < 3 && current === revision; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, attempt * 300));
+      if (current !== revision || Date.now() >= deadline) break;
+      for (const alias of missing) state.layer_attempts[alias] = (state.layer_attempts[alias] || 0) + 1;
+      try {
+        const result = await timeout(govmap.getLayerRenderer({LayerNames: missing}, 'map'), deadline - Date.now());
+        for (const item of result?.data?.renderers || []) {
+          renderers.set(item.layerName.toLowerCase(), {id: String(item.layerId), caption: item.layerCaption});
+        }
+      } catch (_) { /* An unavailable layer must not remove the circle or map. */ }
+      missing = desired.filter(alias => !renderers.has(alias.toLowerCase()));
+    }
+    if (current !== revision) return;
+    const available = desired.filter(alias => renderers.has(alias.toLowerCase()));
+    const off = layers.filter(alias => !available.includes(alias));
+    govmap.setVisibleLayers(available, off, 'map');
+    layers = available;
+    const since = Date.now();
+    while (current === revision) {
+      if (available.every(alias => nativeLayers.has(renderers.get(alias.toLowerCase()).id)) &&
+          off.every(alias => !nativeLayers.has(renderers.get(alias.toLowerCase())?.id))) break;
+      if (Date.now() - since > 3500) break;
+      await new Promise(resolve => setTimeout(resolve, 60));
+    }
+    if (current !== revision) return;
+    state.layer_statuses = desired.map(alias => ({alias, status: !renderers.has(alias.toLowerCase()) ? 'unavailable' :
+      nativeLayers.has(renderers.get(alias.toLowerCase()).id) ? 'enabled' : 'unconfirmed'}));
+    state.layers = state.layer_statuses.filter(item => item.status === 'enabled').map(item => item.alias);
+    const areaCount = available.filter(alias => areaLayers.has(alias.toLowerCase())).length;
+    for (const alias of available) {
+      govmap.setLayerOpacity({layerName: alias, opacity: areaLayers.has(alias.toLowerCase()) ? (areaCount > 1 ? 35 : 65) : 100}, 'map');
+    }
+  }
+  function pointRadii(parts, contextRadius) {
+    // Enlarge the circle around each point independently of the camera and pin.
+    const resolution = MunicipalMapFocus.metersPerPixel(cameraLevel);
+    const baseRadius = Math.min(120, Math.round(24 * resolution));
+    const radius = contextRadius || 5 * baseRadius;
+    const markerSize = Math.max(4, Math.min(22, Math.floor(baseRadius / resolution)));
+    const circles = [];
+    for (const {wkt, label} of parts) {
+      const match = /^POINT\s*\(\s*([-+\d.e]+)\s+([-+\d.e]+)\s*\)$/i.exec(wkt);
+      if (!match) continue;
+      const x = Number(match[1]), y = Number(match[2]);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      circles.push({wkt:MunicipalMapFocus.circleWKT({x,y},radius), label:label+' · סביבת נקודת הייחוס להתמצאות'});
+    }
+    return {circles, markerSize:circles.length ? markerSize : 22};
+  }
+  async function drawFocus(focus, current, nextDraw) {
+    if (nextDraw === drawKey) return;
+    const newNames = [], ids = [];
+    let committed = false;
+    async function drawParts(parts, geometryType, defaultSymbol, name) {
+      if (!parts.length) return true;
+      const names = parts.map((_, i) => `decision-${current}-${name}-${i}`);
+      newNames.push(...names);
+      const reply = await timeout(govmap.displayGeometries({
+        wkts:parts.map(p => p.wkt), names, geometryType, defaultSymbol, clearExisting:false, showBubble:false,
+        data:{tooltips:parts.map(p => p.label)}
+      }, 'map'), 10000);
+      if (current !== revision) return false;
+      if (reply?.data?.length !== parts.length) throw Error('GovMap did not confirm every displayed geometry');
+      ids.push(...reply.data);
+      return true;
+    }
+    async function drawCircles(parts) {
+      // Keep the ring visible over optional geographic layers.
+      return await drawParts(parts, govmap.geometryType.POLYGON, radiusHalo, 'radius-halo') &&
+        await drawParts(parts, govmap.geometryType.POLYGON, radiusOutline, 'radius');
+    }
+    try {
+      if (focus.kind==='resident-question'&&focus.shapes?.length) {
+        // Draw just the evidence in the answer. Citywide reference layers remain
+        // individually selectable. Colors match the question's accessible legend.
+        for(const key of new Set(focus.shapes.map(s=>s.style_key))){
+          const shapes=focus.shapes.filter(s=>s.style_key===key);
+          const {color,type}=shapes[0];
+          if(!/^#[0-9a-f]{6}$/i.test(color))throw Error('Invalid feature color');
+          const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+          const polygon=type==='polygon';
+          const symbol=polygon?{outlineColor:[...rgb,1],outlineWidth:3,fillColor:[...rgb,.13]}:{
+            url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="8" fill="'+color+'" stroke="white" stroke-width="2"/></svg>'),
+            width:20,height:20};
+          const parts=shapes.flatMap(s=>s.wkts.map(wkt=>({wkt,label:s.label_he})));
+          if(!await drawParts(parts,polygon?govmap.geometryType.POLYGON:govmap.geometryType.POINT,symbol,'resident-'+key))return;
+        }
+      } else if (focus.shapes?.length) {
+        // Map-scale circles obscure nearby addresses on a multi-location decision.
+        const parts = type => focus.shapes.filter(s => s.type === type)
+          .flatMap(s => s.wkts.map(wkt => ({wkt,label:s.label_he})));
+        if (!await drawParts(parts('polygon'), govmap.geometryType.POLYGON,
+          {outlineColor:[...boundaryColor,1], outlineWidth:focus.multi_location ? 4 : 3, fillColor:[148,76,189,0.18]}, 'source-polygon')) return;
+        if (!await drawParts(parts('line'), govmap.geometryType.POLYLINE,
+          {color:[...boundaryColor,1], width:4}, 'source-line')) return;
+        const points = parts('point');
+        const office = focus.kind === 'municipal-office';
+        let symbol = multiPointSymbol, size = 30;
+        if (!focus.multi_location) {
+          const {circles, markerSize} = pointRadii(points, focus.circle_radius_m);
+          if (!await drawCircles(circles)) return;
+          symbol = office ? officeSymbol : pointSymbol;
+          size = office ? 26 : markerSize;
+        }
+        if (!await drawParts(points, govmap.geometryType.POINT,
+          {url:symbol, width:size, height:size}, 'source-point')) return;
+      } else if (focus.radius_m) {
+        const wkt = MunicipalMapFocus.circleWKT(focus.center, focus.radius_m);
+        if (!await drawCircles([{wkt, label:focus.note_he}])) return;
+        if (!await drawParts([{wkt:`POINT(${focus.center.x} ${focus.center.y})`, label:focus.reference_he}],
+          govmap.geometryType.POINT, {url:pointSymbol, width:22, height:22}, 'center-point')) return;
+      }
+      // Replace only once the new geometry is acknowledged. A failed or stale
+      // asynchronous draw cannot erase the last complete circle.
+      if (drawnNames.length) govmap.clearGeometriesByName(drawnNames, 'map');
+      drawnNames = newNames;
+      state.geometries = ids; drawKey = nextDraw; committed = true;
+    } finally {
+      if (!committed && newNames.length) govmap.clearGeometriesByName(newNames, 'map');
+    }
+  }
+  async function apply() {
+    if (!latest || busy) return;
+    busy = true;
+    const request = latest, current = revision;
+    try {
+      const point = await itm(request.focus);
+      if (current !== revision) return;
+      if (!point) {publicFallback(); return;}
+      // The SDK measures its host at startup, so unhide it before creating or
+      // restoring the map after a temporary provider failure.
+      showProvider('govmap');
+      if (!starting) starting = start(request.focus, point);
+      await starting;
+      if (current !== revision) return;
+      showProvider('govmap');
+      const focus = {...request.focus, center: {x: point.x, y: point.y}};
+      if (focus.point_only) {
+        focus.shapes=[{type:'point', wkts:[`POINT(${point.x} ${point.y})`], label_he:focus.reference_he}];
+      }
+      const nextView = JSON.stringify(focus);
+      const placesOnly = request.decision_places && !request.layers.length;
+      // Remove an explicitly enabled background before navigating to the
+      // next decision. A source outline or pin is independent of that layer.
+      if (placesOnly) {
+        await applyLayers(request, current);
+        if (current !== revision) return;
+      }
+      if (request.recenter || nextView !== viewKey) {
+        const level = fittedLevel(focus);
+        cameraLevel=level;
+        const radius = focus.fit_radius_m || focus.radius_m;
+        autoFit = radius ? {center:focus.center, span:MunicipalMapFocus.requiredSpan(focus), level} : null;
+        govmap.zoomToXY({...focus.center, level, marker: false}, 'map');
+        // The SDK call itself has no acknowledgement. Confirm the actual
+        // provider extent before reporting a completed decision-map update.
+        const since=Date.now();
+        while(current===revision){
+          const e=nativeExtent;
+          if(e&&nativeLevel===cameraLevel&&Math.hypot((e.xmin+e.xmax)/2-point.x,(e.ymin+e.ymax)/2-point.y)<Math.max(40,radius*.01))break;
+          if(Date.now()-since>6000)throw Error('Map camera did not update');
+          await new Promise(resolve=>setTimeout(resolve,60));
+        }
+        if(current!==revision)return;
+        viewKey = nextView;
+      }
+      if (request.decision_places) {
+        await drawFocus(focus, current, nextView);
+        if (current !== revision) return;
+        if (!placesOnly) await applyLayers(request, current);
+      } else {
+        await applyLayers(request, current);
+        if (current !== revision) return;
+        await drawFocus(focus, current, nextView + '|' + state.layers.join(','));
+      }
+      if (current !== revision) return;
+      const publicURL = new URL(request.public_url); publicURL.searchParams.set('z', String(nativeLevel));
+      state.focus = focus;state.fallback_reason=null;renderedRevision=current;
+      report('rendered', {provider:'govmap',kind: focus.kind, radius_m: focus.radius_m,public_url:publicURL.href});
+    } catch (error) {
+      // A provider failure is local to this update, never a permanent latch.
+      drawKey='';viewKey='';if(!ready)starting=null;
+      if(current===revision){
+        // One bounded retry handles transient drawing/transport failures. A
+        // later selection can always retry again; failure is never latched.
+        if(ready&&recoveryRevision!==current){
+          recoveryRevision=current;
+          setTimeout(()=>{if(current===revision)apply();},350);
+        }else {state.fallback_reason=String(error.message || error); publicFallback();}
+      }
+    } finally {
+      busy = false;
+      if (current !== revision) apply();
+    }
+  }
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'municipal-map-focus') return;
+    const message = event.data, focus = message.focus;
+    if(latest?.requestId===message.requestId)return;
+    if (!focus || !Number.isFinite(focus.level) || !Number.isFinite(focus.radius_m) || focus.radius_m < 0 || focus.radius_m > 50000) return;
+    if (!Array.isArray(message.layers) || message.layers.some(x => typeof x !== 'string' || !/^[\w-]+$/.test(x))) return;
+    try {if (!['https://www.govmap.gov.il'].includes(new URL(message.public_url).origin)) return;} catch (_) {return;}
+    latest = message; revision++; pointTargets.replaceChildren(); apply();
+  });
+  let resizeTimer;
+  new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!ready || !latest || !(state.focus?.fit_radius_m || state.focus?.radius_m)) return;
+      // A real viewport change gets one fresh fit; layer changes do not.
+      latest = {...latest, recenter: true}; revision++; apply();
+    }, 200);
+  }).observe(document.documentElement);
+  report('ready');
+})();

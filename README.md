@@ -1,0 +1,20 @@
+# Municipal website
+
+The progress timeline, decision dashboard, search, map integration, source explorer, graph, and evidence viewer run from this repository. Python dependencies are in [requirements.txt](development/municipal_website/requirements.txt). The dashboard components moved from the working copy of the Municipality project. The original source identifiers and reviewed checksums are preserved.
+
+## Start a checkout on this Mac
+
+Use Python 3.14 and run these commands from the repository root.
+
+```sh
+python3.14 -m venv development/municipal_website/.venv
+development/municipal_website/.venv/bin/python -m pip install -r development/municipal_website/requirements.txt
+development/municipal_website/.venv/bin/python attach-local-data.py /Users/igor/Desktop/projects/DocSegmantation
+development/municipal_website/.venv/bin/python start-local.py
+```
+
+Open the [Katzrin rehabilitation-planning record](http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-rehab-planning&event=record-intake-kz-rehab-planning&record=intake-kz-rehab-planning). The launcher starts the local services on ports 8767, 8768, 8769, 8770, 8785, and 8794. Each port must be free. Press Ctrl+C to stop the services started by the launcher.
+
+GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FILE`, or a one-line key in `development/municipal_website/.local/govmap-key`. Live AI answers use the existing `qwen3.8:27b-q4_K_M` Ollama model at port 11434.
+
+[runtime-data.json](runtime-data.json) lists the database, source, and evidence locations paired with the code. The local setup links the established archive and makes private snapshots of the two writable caches. The reviewed evidence still carries absolute paths into the existing DocSegmantation archive. Keep that archive at its registered local location for this checkout. A cloud relocation needs a portable restore of that data and site configuration for the public domain.

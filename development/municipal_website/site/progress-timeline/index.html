@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ציר התקדמות · החלטות ברשות</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <p id="timeline-launch"><a href="http://127.0.0.1:8769/progress-timeline/">פתיחת ציר ההתקדמות באתר המחקר המקומי</a></p>
+  <a class="skip-link" href="#page-content">דילוג לתוכן העמוד</a>
+  <main id="page-content" tabindex="-1">
+    <iframe title="החלטות ברשות עם ציר התקדמות"></iframe>
+    <noscript>להצגת המפה וציר ההתקדמות יש להפעיל JavaScript.</noscript>
+  </main>
+  <script>
+    (() => {
+      const launch = document.getElementById('timeline-launch');
+      if (location.protocol === 'file:') {
+        // The dashboard and its data are served by the local municipal website.
+        const link = launch.querySelector('a');
+        const site = new URL(link.href);
+        site.search = location.search;
+        site.hash = location.hash;
+        link.href = site.href;
+        location.replace(site.href);
+        return;
+      }
+      launch.hidden = true;
+      const style = document.createElement('link');
+      style.rel = 'stylesheet';
+      style.href = '/layout.css';
+      document.head.append(style);
+      import('./shell.js?v=18');
+    })();
+  </script>
+</body>
+</html>

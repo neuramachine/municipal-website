@@ -1,0 +1,89 @@
+.juneLayout .nMapPanel.hasProtocolMap { grid-template-rows: auto minmax(100px,1fr); }
+.juneLayout .nMapPanel.hasProtocolMap .nMapHeading[hidden] { display:none; }
+.protocolMapTools { position:relative; z-index:4; min-width:0; background:#fff; border-bottom:1px solid #dfe7ef; padding:4px 8px; font-size:11px; line-height:1.3; }
+.protocolMapPrimary { display:flex; align-items:center; gap:6px; min-width:0; }
+.protocolPlaceStatus { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#3c3052; font-size:12px; }
+.protocolPlaceStatus select { min-width:0; max-width:100%; height:28px; border:1px solid #d8cede; border-radius:4px; padding-inline:5px; background:#fff; color:inherit; font:inherit; text-overflow:ellipsis; }
+.protocolPlaceStatus select:focus-visible { outline:2px solid #8060b5; outline-offset:-2px; }
+.protocolPlaceStatus:not([hidden]):has(.protocolPlacePosition:not([hidden])) { display:inline-flex; align-items:center; gap:5px; }
+.protocolPlacePosition { flex:none; font-size:11px; color:#505660; }
+.protocolMapSearchBox { position:relative; display:flex; flex:1; min-width:0; align-items:center; }
+.protocolMapSearchBox[hidden] { display:none; }
+.protocolFullMapLink { padding:4px 3px; color:#245b94; font-size:11px; white-space:nowrap; }
+.protocolMapSearchBox label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.protocolMapSearchBox input { width:100%; min-width:0; height:26px; font:inherit; border:1px solid #bccbdc; border-radius:5px; padding:3px 6px; background:white; color:#23364a; }
+.protocolPlaceOptions { position:absolute; top:100%; inset-inline:0; max-height:250px; overflow:auto; background:white; border:1px solid #bccbdc; border-radius:5px; box-shadow:0 7px 18px #24334a25; z-index:20; }
+.protocolPlaceOptions[hidden] { display:none; }
+.protocolPlaceOptions button { display:flex; flex-direction:column; width:100%; text-align:right; border:0; border-bottom:1px solid #edf1f6; border-radius:0; padding:7px 10px; background:white; font:inherit; cursor:pointer; }
+.protocolPlaceOptions button:hover,.protocolPlaceOptions button[aria-selected=true] { background:#eaf4ff; }
+.protocolPlaceOptions p { padding:8px; }
+.protocolPlaceGroupTitle { padding:5px 10px; background:#f4f6fa; color:#566579; font-size:11px; font-weight:600; border-bottom:1px solid #e4e9f1; }
+.protocolPlaceOptions .protocolLookupMessage { margin:0; padding:6px 10px; color:#715320; background:#fff9e9; font-size:12px; }
+.protocolMapContextTitle { font-weight:600; margin-top:5px; }
+.protocolMapPlaces { display:flex; gap:4px; flex-wrap:wrap; max-height:62px; overflow:auto; margin:4px 0; }
+.protocolMapPlaces button { font:inherit; padding:3px 7px; border:1px solid #cddbed; border-radius:5px; background:#f8fbff; color:#245b94; cursor:pointer; }
+.protocolMapPlaces button[aria-pressed=true] { background:#e4f0ff; border-color:#4a83bc; }
+.protocolMapLayers { position:relative; flex:0 0 auto; }
+.protocolMapTools .protocolMapIcon,.protocolMapInfo .protocolMapIcon { display:inline-flex; width:30px; height:30px; box-sizing:border-box; align-items:center; justify-content:center; padding:5px; border:0; border-radius:5px; background:transparent; color:#53338e; cursor:pointer; text-decoration:none; }
+.protocolMapIcon svg { width:20px; height:20px; flex-shrink:0; }
+.protocolMapIcon:hover { background:#f1ebfb; }
+.protocolMapIcon:focus-visible { outline:2px solid #8060b5; outline-offset:1px; }
+.protocolMapLayers > summary { list-style:none; }
+.protocolMapLayers > summary::-webkit-details-marker { display:none; }
+.protocolMapLayers > summary::before,.protocolMapLayers > summary::after { content:none; }
+.protocolMapPopover { position:absolute; top:calc(100% + 5px); inset-inline-start:0; width:220px; max-height:min(360px,50dvh); overflow:auto; box-sizing:border-box; padding:9px; background:white; border:1px solid #cddbed; border-radius:6px; box-shadow:0 5px 14px #24334a22; z-index:30; }
+.protocolMapLayers .protocolMapPopover { display:grid; gap:8px; }
+.juneLayout .protocolMapInfo { position:fixed; inset:0; width:min(480px,calc(100vw - 32px)); height:fit-content; max-height:calc(100dvh - 40px); box-sizing:border-box; margin:auto; padding:16px; overflow:auto; border:1px solid #d9ccef; border-radius:12px; background:#fff; color:#24334a; box-shadow:0 16px 60px #17243d40; font-size:13px; line-height:1.65; text-align:start; }
+.juneLayout .protocolMapInfo::backdrop { background:#17243d66; }
+.juneLayout .protocolMapObject { width:min(430px,calc(100vw - 24px)); padding:12px 16px; overflow:hidden; }
+.protocolMapObject[open] { display:flex; flex-direction:column; gap:8px; }
+.juneLayout .protocolMapObject::backdrop { background:#17243d38; }
+.protocolMapObjectBody { min-height:0; max-height:min(57dvh,420px); overflow:auto; overscroll-behavior:contain; }
+.protocolMapObjectBody h3 { font-size:15px; margin:0; }
+.protocolMapObjectBody p { margin:0 0 6px; }
+.protocolMapObjectBody article { padding:10px 0; border-top:1px solid #e8e0f0; }
+.protocolMapObjectLayer { color:#536279; }
+.protocolMapObjectBody dl { display:grid; grid-template-columns:minmax(90px,2fr) minmax(0,3fr); gap:3px 8px; margin:8px 0; }
+.protocolMapObjectBody dd { margin:0; overflow-wrap:anywhere; }
+.protocolMapObject a { color:#53338e; }
+.protocolMapObject > a { align-self:start; }
+.protocolMapInfo [hidden] { display:none; }
+.protocolMapInfoHeader { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.protocolMapInfoHeader h2 { margin:0; font-size:16px; }
+.protocolMapInfoBody h3 { font-size:13px; margin:16px 0 5px; }
+.protocolMapInfoBody p { margin:6px 0; }
+.protocolMapInfoBody a { color:#62429c; }
+.protocolMapInfo .protocolMapStatusLine { display:block; font-size:13px; margin:0; }
+.protocolMapInfo .protocolLayerStatus,.protocolMapInfo .protocolMapCaption { display:block; max-width:none; white-space:normal; overflow:visible; text-overflow:clip; font-size:13px; }
+.protocolMapInfo .protocolMapEvidence > div { max-height:none; overflow:visible; }
+.protocolMapLookup { display:flex; flex-wrap:wrap; gap:4px; max-height:96px; overflow:auto; padding-top:4px; }
+.protocolMapLookup[hidden] { display:none; }
+.protocolMapLookup button { border:1px solid #cbb8e8; background:#faf8fd; color:#53338e; border-radius:5px; font:inherit; font-size:12px; padding:4px 7px; cursor:pointer; }
+.protocolMapLookup button:focus-visible { outline:2px solid #8060b5; outline-offset:1px; }
+.layoutGovMapFrame:focus { outline:2px solid #8060b5; outline-offset:-2px; }
+.protocolMapPopover > strong { color:#65758a; font-size:10px; }
+.protocolFullCaption { color:#5b6575; font-size:11px; line-height:1.45; margin:5px 0; }
+.protocolMapLayers label { display:flex; align-items:center; gap:3px; }
+.protocolMapLayers input { margin:0; width:13px; height:13px; }
+.protocolCitizenQuestion { margin:8px 0 12px; padding:8px 10px; background:#f7f3ff; border-inline-start:3px solid #7954bd; border-radius:5px; }
+.protocolCitizenQuestion[hidden] { display:none; }
+.protocolCitizenQuestion small { color:#66449c; font-size:11px; }
+.protocolCitizenQuestion h3 { margin:4px 0 0; font-size:14px; line-height:1.45; }
+.protocolMapStatusLine { display:flex; align-items:center; gap:7px; min-width:0; margin-top:3px; font-size:10px; }
+.protocolLayerStatus { flex:0 1 auto; max-width:70%; color:#5b6575; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.protocolLayerStatus[data-active=true] { color:#175b91; font-weight:600; }
+.protocolMapCaption { flex:1; min-width:0; color:#5b6575; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.protocolMapEvidence { font-size:11px; margin-top:3px; }
+.protocolMapEvidence summary { color:#1265c9; cursor:pointer; }
+.protocolMapEvidence > div { max-height:120px; overflow:auto; }
+.protocolPlaceMention { display:flex; flex-direction:column; padding:4px 0; }
+.protocolPlaceMention a,.protocolArchiveResults a { color:#1265c9; text-decoration:underline; }
+.protocolArchive { border-top:1px solid #dfe7ef; padding-top:9px; margin-top:10px; font-size:12px; }
+.protocolArchive summary { cursor:pointer; color:#3f5978; }
+.protocolArchive p { font-size:11px; line-height:1.45; }
+.protocolArchive form { display:grid; gap:6px; }
+.protocolArchive form > input { width:100%; min-width:0; box-sizing:border-box; font:inherit; padding:6px; }
+.protocolArchive form label { display:flex; gap:5px; align-items:center; font-size:11px; }
+.protocolArchive form button,.protocolArchiveResults button { font:inherit; padding:5px; cursor:pointer; }
+.protocolArchiveResults { display:grid; gap:5px; max-height:230px; overflow:auto; margin-top:8px; }
+@media(max-width:600px) { .protocolMapTools { padding:4px 6px; }.protocolMapPrimary { gap:4px; }.protocolMapPopover { max-height:300px; }.protocolMapLayers .protocolMapPopover { width:200px; } }

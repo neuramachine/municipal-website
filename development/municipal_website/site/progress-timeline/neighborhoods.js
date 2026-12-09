@@ -1,0 +1,176 @@
+// Research questions have their own route. A council decision is an optional source.
+export function neighborhoods(doc, nav, ui) {
+  const {el, link, detailLink, recordLink, section} = ui;
+  const win=doc.defaultView, root=doc.getElementById('rag-dashboard');
+  let city='', pending=null, pack=null, failed=false, lastState, lastMode, catalogueCity='';
+  let activeStory=null, activeQuestion=null, activeMapRoute='';
+  const cache=new Map();
+  const mapButtons=el('div','','pt-map-questions');
+  mapButtons.hidden=true;
+  function attachButtons() {
+    const toolbar=doc.querySelector('.protocolMapPrimary');
+    if(toolbar && mapButtons.parentNode!==toolbar)toolbar.prepend(mapButtons);
+  }
+  function controls() {
+    attachButtons();
+    mapButtons.hidden=!activeMapRoute;
+    const key=[city,win.location.search,activeMapRoute].join('|');
+    if(key===catalogueCity)return;
+    catalogueCity=key;mapButtons.replaceChildren();
+    if(!activeMapRoute)return;
+    const returnKind=activeMapRoute.startsWith('renter-')?'renter-question':'map-question';
+    const answer=detailLink('התשובה והמקורות',returnKind,activeMapRoute,'pt-map-link');
+    const legend=el('details','','pt-map-legend');
+    legend.append(el('summary','מה מסומן?'));
+    const list=el('ul');
+    for(const style of activeQuestion.focus.styles){
+      const item=el('li');const swatch=el('span','','pt-map-swatch');
+      swatch.style.backgroundColor=style.color;item.append(swatch,doc.createTextNode(style.label));list.append(item);
+    }
+    legend.append(list);
+    const close=el('button','סיום תצוגת השאלה','pt-map-link');
+    close.type='button';close.addEventListener('click',()=>nav.open('','',true));
+    mapButtons.append(answer,legend,close);
+  }
+  function load(next) {
+    if(next===city)return;
+    city=next;pack=null;failed=false;activeMapRoute='';activeQuestion=null;activeStory=null;
+    root.residentGeographyMap?.update(null,null);controls();
+    pending=cache.get(city);
+    if(!pending){
+      const query=new URLSearchParams({municipality:city,research:'1',progress_preview:'1'});
+      pending=win.fetch('/context-api/resident-geography?'+query).then(r=>{
+        if(!r.ok)throw Error('geographic questions unavailable');return r.json();
+      });
+      cache.set(city,pending);
+    }
+    pending.then(value=>{
+      if(city!==next)return;
+      pack=value;controls();ui.refresh();
+    }).catch(()=>{cache.delete(next);if(city===next){failed=true;ui.refresh();}});
+  }
+  function state(s,mode) {
+    lastState=s;lastMode=mode;load(s.city);sync();
+  }
+  function selected(token) {
+    const [key,area]=String(token||'').split('~');
+    const q=pack?.questions.find(item=>item.id===key);
+    const choice=q?.choices?.find(c=>c.area===area)||q?.choices?.[0];
+    return {q,choice};
+  }
+  function mapFor(q,choice) {
+    const ids=choice?.features||q.features;
+    if(!ids?.length||!win.MunicipalMapFocus)return null;
+    const features=ids.map(id=>pack.features[id]);
+    const label=choice ? choice.name+' · '+q.title : q.title;
+    const p={id:q.id,name_he:label,limit_he:q.limit,features};
+    const focus=win.MunicipalMapFocus.reviewed([p],{places:[p]});
+    const styles = {
+      lots:['#167969','המגרשים המשויכים לתכנית'],plan:['#9a511d','גבול תכנית'],
+      anchor:['#382a42','נקודת ההשוואה בשכונה'],stops:['#14767e','תחנת אוטובוס'],
+      education:['#3c569c','מוסד חינוך'],site:['#547237','אתר או שירות ציבורי']
+    };
+    // A comparison may include several neighboring boundaries. Name and color
+    // each boundary separately so the selected neighborhood and destination are identifiable.
+    const areaColors=['#645089','#a45122','#277284','#8c464d','#4c6952','#46699a'];
+    const areas=features.filter(f=>f.kind==='zone');
+    areas.forEach((f,index)=>{styles[f.id]=[areaColors[index%areaColors.length],f.name_he];});
+    const group=f=>f.kind==='zone'?f.id:['plan','lots','anchor','stops'].includes(f.kind)?f.kind:
+      ['schools','preschools','school_buildings'].includes(f.kind)?'education':'site';
+    const byGeometry=new Map(features.flatMap(f=>f.geometry.wkts.map(w=>[w,group(f)])));
+    const used=new Set();
+    for(const shape of focus.shapes){
+      const k=byGeometry.get(shape.wkts[0]);used.add(k);
+      shape.style_key=k;shape.color=styles[k][0];
+    }
+    focus.styles=[...used].map(k=>({color:styles[k][0],label:styles[k][1]}));
+    Object.assign(focus,{kind:'resident-question',label_he:choice?.name||q.title,note_he:choice?.text||q.limit,multi_location:true});
+    return {city,key:city+'/'+q.id+'/'+(choice?.area||''),layers:q.layers,focus};
+  }
+  function sync(){
+    const [kind,token]=[...nav.detail()][0]||[];
+    const renter=kind==='renter-map'&&pack?.renters.find(row=>row.id===token);
+    const {q,choice}=selected(renter?renter.related[0]:token);
+    activeQuestion=(kind==='neighborhood-map'||renter)&&q ? mapFor(q,choice) : null;
+    activeMapRoute=activeQuestion?token:'';
+    const issue=lastMode==='progress'&&lastState?.issue?.id;
+    const policy=issue&&pack?.stories[issue];
+    activeStory=policy?{city,key:city+'/'+issue,layers:policy.layers,
+      note:'השכבות נבחרו לפי ההחלטות המרכיבות את הציר ״'+lastState.issue.title+'״. הסימון המדויק מתייחס להחלטה שנבחרה.'}:null;
+    root.residentGeographyMap?.update(activeStory,activeQuestion);
+    controls();
+  }
+  win.addEventListener('resident-geography-map-ready',sync);
+  win.addEventListener('resident-geography-map-exit',()=>{if(activeMapRoute)nav.open('','',true);});
+  function sourceList(keys) {
+    const sources=el('div','','pt-source-list');
+    for(const k of keys){
+      const s=pack.sources[k];if(!s)continue;
+      const row=el('div','','pt-source');
+      row.append(link(s.title,s.url,'',true));
+      const citation=[s.origin,s.as_of,s.locator].filter(Boolean).join(' · ');
+      if(citation)row.append(el('p',citation,'pt-metadata'));
+      if(s.excerpt){
+        const excerpt=el('details');excerpt.append(el('summary','מה תועד במקור'),el('p',s.excerpt));row.append(excerpt);
+      }
+      if(s.copy&&s.copy!==s.url)row.append(link(s.copy_label||'הגרסה ששימשה לבדיקה',s.copy,'',true));
+      sources.append(row);
+    }
+    return sources;
+  }
+  function table(value) {
+    const fold=el('details'),t=el('table');
+    const head=t.createTHead().insertRow();
+    for(const name of value.columns){const h=el('th',name);h.scope='col';head.append(h);}
+    const b=t.createTBody();
+    for(const row of value.rows){const tr=b.insertRow();for(const cell of row)tr.insertCell().textContent=cell;}
+    fold.append(el('summary','נתוני ההשוואה'),t);return fold;
+  }
+  function detail(kind,id) {
+    if(kind!=='map-question'&&kind!=='renter-question')return null;
+    if(!pack){
+      if(failed)return {title:'שאלות על מעבר דירה',body:[el('p','נתוני המחקר לא נטענו. אפשר לטעון את העמוד מחדש.')]};
+      return null;
+    }
+    const {q:mapQ,choice}=selected(id);
+    const q=kind==='renter-question'?pack.renters.find(row=>row.id===id):mapQ;
+    if(!q)return null;
+    const body=[el('p',q.answer,'pt-main-answer')];
+    if(q.choices){
+      const label=el('label','בחירת שכונה להשוואה ','pt-area-choice');
+      const sel=el('select');sel.setAttribute('aria-label','בחירת שכונה להשוואה');
+      for(const entry of q.choices){
+        const opt=el('option',entry.name);opt.value=entry.area;opt.selected=entry.area===choice.area;sel.append(opt);
+      }
+      sel.addEventListener('change',()=>{nav.open('map-question',q.id+'~'+sel.value,true);
+        doc.querySelector('#pt-dialog .pt-area-choice select')?.focus({preventScroll:true});});
+      label.append(sel);body.push(label,el('p',choice.text,'pt-comparison-result'));
+    }
+    const related=q.related?.length&&pack.questions.find(x=>x.id===q.related[0]);
+    if(choice?.features.length||q.features?.length||related?.features?.length||related?.choices?.some(area=>area.features.length)){
+      const map=detailLink('הצגה במפה',q.group?'renter-map':'neighborhood-map',choice?q.id+'~'+choice.area:q.id,'pt-show-map');
+      map.removeAttribute('aria-haspopup');map.removeAttribute('aria-controls');body.push(map);
+      map.addEventListener('click',()=>doc.getElementById('narrative-map').scrollIntoView({block:'nearest'}));
+    }
+    if(q.table)body.push(table(q.table));
+    if(q.limit)body.push(section('מה עוד צריך לבדוק',el('p',q.limit)));
+    if(q.next_step)body.push(el('p',q.next_step));
+    for(const id of q.related||[]){
+      const other=pack.questions.find(item=>item.id===id);
+      if(other)body.push(detailLink(other.title,'map-question',id,'pt-question'));
+    }
+    if(q.decisions?.length)body.push(section('החלטות מועצה שנוגעות לשאלה',...q.decisions.map(d=>{
+      const row=el('div','','pt-source');row.append(recordLink(d.id),el('p',d.why));return row;
+    })));
+    if(q.group){
+      const poll=el('p',q.criterion+' · '+q.percent+'% ממשתתפי סקר מחפשי השכירות הארצי ציינו שיקול זה. ','pt-metadata');
+      poll.append(link('סקר יד2, עמ׳ 33',pack.sources.survey.url,'',true));body.push(poll);
+    }
+    body.push(section('מקורות התשובה',sourceList(q.sources)));
+    const graph=new URL('/',win.location.origin);graph.port='8785';
+    graph.search=new URLSearchParams({entity:'resident-geo:'+city+':question:'+q.id,candidates:'0'}).toString();
+    body.push(link('המקורות והקשרים בגרף',graph.href,'pt-graph',true));
+    return {title:q.title,body};
+  }
+  return {state,sync,detail};
+}

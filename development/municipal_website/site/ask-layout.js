@@ -1,0 +1,932 @@
+/* Presentation only. Reuse the existing panel buttons and their listeners;
+   saved questions link to the existing case routes without running inference. */
+(() => {
+  'use strict';
+  const root = document.getElementById('rag-dashboard');
+  if (!root) return;
+  document.body.classList.add('juneLayout');
+
+  // Isolate GovMap's native drawing SDK in a local frame. The map controller
+  // supplies only admitted places and temporary user navigation points.
+  const mapPanel = document.getElementById('narrative-map');
+  const mapFrame = document.createElement('iframe');
+  mapFrame.className = 'layoutGovMapFrame';
+  mapFrame.id = 'layout-govmap';
+  mapFrame.title = 'GovMap — המפה הממשלתית';
+  mapFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+  mapFrame.allowFullscreen = true;
+  mapFrame.src = '/govmap-focus.html?v=23';
+  mapPanel.setAttribute('aria-label', 'GovMap — מפה כללית');
+  mapPanel.setAttribute('aria-busy', 'true');
+  mapPanel.querySelector('.nEmptyMap').replaceWith(mapFrame);
+  const mapHeading = mapPanel.querySelector('.nMapHeading');
+  mapHeading.firstElementChild.textContent = 'GovMap · מפה כללית';
+  const fullMap = document.createElement('a');
+  fullMap.href = 'https://www.govmap.gov.il/';
+  fullMap.target = '_blank';
+  fullMap.rel = 'noopener noreferrer';
+  fullMap.textContent = 'פתיחת מפה מלאה';
+  mapHeading.append(fullMap);
+
+  const panelIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
+  for (const [name, headingSelector, title] of [
+    ['reading', '.nReadingTop', 'פרטי ההחלטה וההקשר'],
+    ['discovery', ':scope > .nEyebrow', 'עיון בהחלטות הרשות']
+  ]) {
+    const panel = document.getElementById('narrative-' + name);
+    const toggle = document.getElementById('narrative-toggle-' + name);
+    const heading = panel.querySelector(headingSelector);
+    const label = heading.matches('.nEyebrow') ? heading : heading.querySelector('.nEyebrow');
+    label.textContent = title;
+    const shell = document.createElement('div');
+    shell.className = 'layoutSidePanel panelCard layout' + (name === 'reading' ? 'Reading' : 'Discovery');
+    panel.before(shell);
+    // Move, rather than clone, controls so the original UI keeps its state,
+    // keyboard support, automatic reopening, and accessibility attributes.
+    toggle.classList.add('layoutPanelToggle');
+    toggle.innerHTML = panelIcon;
+    toggle.append(heading);
+    shell.append(toggle, panel);
+    panel.classList.remove('panelCard');
+    // Keep the renamed heading available on the collapsed rail as well.
+    // The original application still owns the expanded/collapsed state.
+    const describePanel = () => {
+      const action = toggle.getAttribute('aria-expanded') === 'false' ? 'הצגת הלוח' : 'הסתרת הלוח';
+      toggle.title = action + ': ' + title;
+      toggle.setAttribute('aria-label', toggle.title);
+    };
+    new MutationObserver(describePanel).observe(toggle, {attributes: true, attributeFilter: ['aria-expanded']});
+    describePanel();
+  }
+
+  const header = root.querySelector('.SearchHeader');
+  // Rename the visible brand while retaining its original link and subtitle.
+  header.querySelector('.municipalityBrand strong').firstChild.textContent = 'הרשות שלי';
+
+  // Keep the source-rendered overview and its date controls together. Moving
+  // their container preserves the original renderer and every event binding.
+  const overview = document.createElement('details');
+  overview.className = 'nTopicSection layoutCollectionOverview';
+  const overviewTitle = document.createElement('summary');
+  overviewTitle.textContent = 'מידע על הרשות';
+  const collectionContext = document.getElementById('narrative-context');
+  collectionContext.before(overview);
+  overview.append(overviewTitle, collectionContext);
+  const discovery = document.getElementById('narrative-discovery');
+  discovery.tabIndex = 0; // Enable native keyboard scrolling of the whole panel.
+  const discoveryControls = document.createElement('div');
+  discoveryControls.className = 'layoutDiscoveryControls';
+  overview.before(discoveryControls);
+  discoveryControls.append(overview, document.getElementById('narrative-topics-panel'));
+  document.querySelector('#narrative-topics-panel > summary').textContent = 'החלטות לפי נושאים';
+  const outcomeFilters = document.createElement('details');
+  outcomeFilters.className = 'layoutDocumentOutcomes';
+  outcomeFilters.open = Boolean(new URL(location.href).searchParams.get('outcome'));
+  const outcomeTitle = document.createElement('summary');
+  outcomeTitle.textContent = 'סינון לפי תוצאת ההחלטה';
+  outcomeFilters.append(outcomeTitle);
+  function groupMunicipalityInformation() {
+    // Some controls arrive after the research payload. Keep their handlers.
+    for (const node of discovery.querySelectorAll(':scope > #municipal-source-browser, :scope > .nResearchNote, :scope > .protocolArchive'))
+      overview.append(node);
+    const sourceBrowser = document.getElementById('municipal-source-browser');
+    if (sourceBrowser && !outcomeFilters.isConnected) {
+      // Move the original outcome buttons into a disclosure, so rerenders
+      // preserve both the filtering behavior and the user's open/closed choice.
+      sourceBrowser.querySelector('form').after(outcomeFilters);
+      outcomeFilters.append(document.getElementById('narrative-modes'));
+    }
+  }
+  new MutationObserver(groupMunicipalityInformation).observe(discovery, {childList: true});
+  groupMunicipalityInformation();
+
+  // Apply the initial layout once, including when research loads asynchronously.
+  // Later manual collapses remain the user's choice.
+  const discoveryReady = new MutationObserver(openDiscoveryInitially);
+  function openDiscoveryInitially() {
+    if (root.dataset.loaded !== 'true') return;
+    discoveryReady.disconnect();
+    const toggle = document.getElementById('narrative-toggle-discovery');
+    if (toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+  }
+  discoveryReady.observe(root, {attributes: true, attributeFilter: ['data-loaded']});
+  openDiscoveryInitially();
+
+  const searchForm = document.getElementById('ask-playground-form');
+  const searchInput = document.getElementById('ask-question');
+  const citySelect = document.getElementById('narrative-municipality');
+  const searchNode = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  };
+  searchInput.placeholder = 'שאלה חופשית, כתובת, אדם או נושא…';
+  searchInput.setAttribute('aria-label', 'שאלה על המאגר או חיפוש כתובת במפה');
+  searchInput.maxLength = 500;
+  searchForm.querySelector('[type="submit"]')?.remove();
+  searchInput.enterKeyHint = 'search';
+  // A native search input stays single-line. Its completed value can wrap
+  // visually while the input keeps the same accessible name, value and focus.
+  const matchText = searchNode('span', '', 'searchMatchText');
+  matchText.dir = 'auto';
+  matchText.setAttribute('aria-hidden', 'true');
+  searchInput.after(matchText);
+  const dropdown = searchNode('section', '', 'layoutSearchDropdown');
+  dropdown.id = 'municipal-search-dropdown';
+  dropdown.setAttribute('aria-label', 'תשובה ותוצאות חיפוש');
+  dropdown.hidden = true;
+  const feedback = searchNode('div', '', 'searchFeedback');
+  feedback.setAttribute('role', 'status');
+  const answerBox = searchNode('div', '', 'municipalSearchAnswer');
+  const resultList = searchNode('div', '', 'municipalSearchLinks');
+  resultList.id = 'municipal-search-links';
+  resultList.setAttribute('role', 'listbox');
+  resultList.setAttribute('aria-label', 'קישורים במאגר');
+  const mapResults = searchNode('div', '', 'layoutPlaceResults');
+  mapResults.hidden = true;
+  dropdown.append(feedback, mapResults, answerBox, resultList);
+  searchForm.append(dropdown);
+  searchInput.setAttribute('role', 'combobox');
+  searchInput.setAttribute('aria-autocomplete', 'list');
+  searchInput.setAttribute('aria-controls', resultList.id);
+  searchInput.setAttribute('aria-expanded', 'false');
+  const kinds = {decision:'החלטה', question:'שאלות לדוגמא', address:'כתובת או מקום', person:'אדם',
+    topic:'נושא', document:'מסמך', story:'סיפור', entity:'פריט במאגר', connection:'קשר', municipality:'רשות'};
+  const bases = {catalog:'פרטי קטלוג', page_text:'טקסט מקור לחיפוש', open_question:'שאלה פתוחה'};
+  let controller, placeSearch, searchTimer, previewTimer, answerInFlight, activeResult = -1, composing = false, key = '', stage = '';
+  // Only the separate research page registers a reviewed question catalogue.
+  let menuSearch, menuBox, menuExtras, menuHits = [];
+  let completedQuery = null;
+  let linkedLabel = new URLSearchParams(location.search).get('search_label');
+  // GovMap and pending requests compare the original query even after the
+  // input shows the provider's full spelling.
+  const queryNow = () => completedQuery ?? searchInput.value.trim();
+  // The search box is available before the dashboard finishes loading its city picker.
+  const searchCity = () => citySelect.value || (root.dataset.loaded !== 'true'
+    ? new URLSearchParams(location.search).get('municipality') || '' : '');
+  const currentKey = () => JSON.stringify([searchCity(), queryNow()]);
+  function showMatch(label) {
+    if (!label) return;
+    completedQuery = queryNow();
+    searchInput.value = label;
+    matchText.textContent = label;
+    searchForm.classList.add('hasSearchMatch');
+  }
+  function forgetLinkedLabel() {
+    if (linkedLabel === null) return;
+    linkedLabel = null;
+    const url = new URL(location.href);
+    url.searchParams.delete('search_label');
+    history.replaceState(history.state, '', url);
+  }
+  function showSearchDropdown(open) {
+    dropdown.hidden = !open;
+    searchInput.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      clearTimeout(searchTimer);
+      clearTimeout(previewTimer);
+      setActive(-1);
+    }
+  }
+  function options() {
+    return [...dropdown.querySelectorAll('.protocolPlaceOptions button, #municipal-menu-matches button, a')].filter(n => n.getClientRects().length);
+  }
+  function setActive(index) {
+    const links = options();
+    dropdown.querySelector('.isSearchActive')?.classList.remove('isSearchActive');
+    activeResult = index;
+    searchInput.removeAttribute('aria-activedescendant');
+    if (links[index]) {
+      const link = links[index];
+      if (!link.id) link.id = 'municipal-search-choice-' + index;
+      link.classList.add('isSearchActive');
+      searchInput.setAttribute('aria-activedescendant', link.id);
+      link.scrollIntoView({block:'nearest'});
+    }
+  }
+  function searchStatus(state, message, busy = false) {
+    dropdown.dataset.searchState = state;
+    feedback.textContent = message;
+    resultList.setAttribute('aria-busy', String(busy));
+    feedback.classList.toggle('isProcessing', busy);
+  }
+  function resetSearch() {
+    completedQuery = null;
+    searchForm.classList.remove('hasSearchMatch');
+    matchText.textContent = '';
+    clearTimeout(searchTimer);
+    clearTimeout(previewTimer);
+    controller?.abort();
+    controller = new AbortController();
+    placeSearch?.clear();
+    menuBox?.replaceChildren();
+    if (menuExtras) menuExtras.hidden = true;
+    menuHits = [];
+    mapResults.hidden = true;
+    searchInput.setAttribute('aria-controls', resultList.id);
+    key = currentKey();
+    stage = '';
+    searchStatus('idle', '');
+    resultList.replaceChildren();
+    answerBox.replaceChildren();
+    setActive(-1);
+  }
+  function current(request) {
+    return request === controller && !request.signal.aborted && key === currentKey();
+  }
+  function selectMatch(label) {
+    if (label !== linkedLabel) forgetLinkedLabel();
+    searchInput.value = label;
+    resetSearch();
+    showMatch(label);
+    stage = 'selected';
+    showSearchDropdown(false);
+  }
+  function isPilotQuestion(query) {
+    return searchCity() === 'municipality-katzrin' && (/[?？]/u.test(query) ||
+      /^(?:מי|מה|מתי|איפה|היכן|מדוע|למה|איך|כיצד|כמה|האם|איזה|אילו|באיזה|באיזו)(?:\s|$)/u.test(query) ||
+      /^(?:who|what|when|where|why|how|which|does|is|are)\b/i.test(query));
+  }
+  // A short street name plus a house number can be checked directly with
+  // GovMap. Only a provider-confirmed match is allowed to move the map.
+  function numberedAddress(query) {
+    return !isPilotQuestion(query) && /^(?:[\p{L}״"'׳’.-]+[\s,]+){1,6}\d{1,4}[\p{L}]?(?:[\s,]+[\p{L}״"'׳’.–־-]+){0,5}$/u.test(query);
+  }
+  function addressLookupText(query) {
+    // A locality following the house number is an explicit destination.
+    if (!citySelect.value || !/\d[\p{L}]?$/u.test(query)) return query;
+    const city = citySelect.selectedOptions[0]?.textContent.trim();
+    return city ? query + ' ' + city : query;
+  }
+  async function submitAddress(request) {
+    stage = 'address-submit';
+    clearTimeout(previewTimer);
+    searchStatus('locating', 'מחפש כתובת במפה…', true);
+    if (!placeSearch) return;
+    const label = await placeSearch.navigate(queryNow(), citySelect.value, addressLookupText(queryNow()), null, true);
+    if (!current(request)) return;
+    if (label) {
+      showMatch(label);
+      stage = 'selected';
+      searchStatus('selected', '');
+      showSearchDropdown(false);
+    } else {
+      stage = 'map-results';
+      searchStatus('map-results', '');
+      // Numbered document titles can resemble addresses. Keep text search
+      // available when there is no confirmed unique address.
+      const docs = searchNode('button', 'חיפוש במסמכים');
+      docs.type = 'button';
+      docs.onclick = () => { mapResults.hidden = true; stage = 'pending'; answer(request); };
+      feedback.append(docs);
+    }
+  }
+  async function showMap(request) {
+    const query = queryNow();
+    stage = 'map';
+    searchStatus('locating', query ? 'מחפש כתובת או מקום במפה…' : 'טוען מקומות במפה…', true);
+    if (!placeSearch) return; // registerPlaces resumes this lookup when the map is ready.
+    mapResults.hidden = false;
+    searchInput.setAttribute('aria-controls', resultList.id + ' ' + placeSearch.results.id);
+    try {
+      const uniqueMatch = await placeSearch.search(query, citySelect.value);
+      if (!current(request)) return;
+      stage = 'map-results';
+      if (query) showMatch(uniqueMatch || query);
+      // The map provider displays its own matches, empty state or error.
+      searchStatus('map-results', '');
+    } catch {
+      if (!current(request)) return;
+      stage = 'map-retry';
+      searchStatus('error', 'חיפוש המפה אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.');
+    }
+  }
+  root.layoutSearch = {
+    getQuery: queryNow,
+    showMatch, selectMatch,
+    selectResidentQuestion(label) {
+      const url = new URL(location.href);
+      for (const key of ['citizen_question', 'answer', 'search_place']) url.searchParams.delete(key);
+      linkedLabel = label;
+      url.searchParams.set('search_label', label);
+      history.replaceState(history.state, '', url);
+      selectMatch(label);
+    },
+    registerMenuQuestions(provider) {
+      menuSearch = provider;
+      menuBox = searchNode('div', '', 'municipalSearchLinks');
+      menuBox.id = 'municipal-menu-matches';
+      menuBox.setAttribute('role', 'listbox');
+      menuBox.setAttribute('aria-label', 'שאלות מהתפריטים');
+      menuExtras = searchNode('button', 'חיפוש נוסף במסמכים ובמפה', 'pt-more-search');
+      menuExtras.type = 'button';
+      menuExtras.hidden = true;
+      menuExtras.addEventListener('click', () => {
+        menuExtras.hidden = true;
+        menuBox.replaceChildren();
+        menuHits = [];
+        searchInput.setAttribute('aria-controls', resultList.id);
+        setActive(-1);
+        if (numberedAddress(queryNow())) { submitAddress(controller); return; }
+        stage = 'pending';
+        answer(controller);
+      });
+      feedback.after(menuBox, menuExtras);
+      if (stage === 'pending' && queryNow()) schedule();
+    },
+    registerPlaces(provider) {
+      placeSearch = provider;
+      provider.results.hidden = false;
+      mapResults.append(provider.results);
+      if (stage === 'address-submit') submitAddress(controller);
+      else if (stage === 'map') showMap(controller);
+    },
+    showPlaces() {
+      mapResults.hidden = false;
+      showSearchDropdown(true);
+      searchInput.focus({preventScroll:true});
+    }
+  };
+  function bindMatchLink(link, label) {
+    const url = new URL(link.href);
+    // Question routes already identify their wording. Other destinations can
+    // be shared by several results, so carry the label across navigation.
+    const questionRoute = url.searchParams.has('answer') || url.searchParams.has('citizen_question');
+    if (url.origin === location.origin && url.pathname.endsWith('/ask') && !questionRoute) {
+      url.searchParams.set('search_label', label);
+      link.href = url.pathname + url.search + url.hash;
+    }
+    link.addEventListener('click', () => selectMatch(label));
+  }
+  function linkTo(row, label, source = false) {
+    const a = searchNode('a', label);
+    a.href = source ? row.source : row.href;
+    if (!source) bindMatchLink(a, row.title);
+    if (source || !new URL(a.href).pathname.endsWith('/ask') || new URL(a.href).origin !== location.origin) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    return a;
+  }
+  function renderHits(rows) {
+    resultList.replaceChildren();
+    for (const r of rows) {
+      const link = linkTo(r);
+      link.className = 'nSearchResult';
+      link.dataset.kind = r.kind;
+      link.setAttribute('role','option');
+      const kindLabel = menuSearch && r.kind === 'question' ? 'שאלה מהמאגר' : kinds[r.kind];
+      link.append(searchNode('small',[kindLabel,r.municipality,bases[r.status],r.page && 'עמוד ' + r.page].filter(Boolean).join(' · ')),
+                  searchNode('strong',r.title));
+      const excerpt = (r.status === 'catalog' || r.status === 'graph_field') && r.matched ? r.matched : (r.body || r.matched);
+      if (excerpt && excerpt !== r.title) link.append(searchNode('span',excerpt));
+      resultList.append(link);
+    }
+    setActive(-1);
+  }
+  function renderAnswer(data) {
+    answerBox.replaceChildren();
+    for (const claim of data.statements || []) {
+      const row = data.results[claim.reference - 1];
+      if (!row) continue;
+      const p = searchNode('p', claim.text);
+      p.dir = 'auto';
+      const details = searchNode('details', '', 'searchCitation');
+      const summary = searchNode('summary', 'מקור ' + claim.reference + ' · ' + row.title);
+      const quote = searchNode('blockquote',claim.quote);
+      quote.dir = 'auto';
+      details.append(summary, quote, linkTo(row, 'פתיחת ' + (kinds[row.kind] || 'הפריט')));
+      if (row.sources?.length) {
+        for (const source of row.sources) {
+          const link = linkTo({source:source.href}, source.page ? 'עמוד ' + source.page : 'המקור', true);
+          if (source.title) link.title = source.title;
+          details.append(link);
+        }
+      } else if (row.source && row.source !== row.href) details.append(linkTo(row, 'פתיחת המקור', true));
+      answerBox.append(p, details);
+    }
+  }
+  function fetchSearch(endpoint, signal) {
+    const params = new URL(location.href).searchParams;
+    return fetch('/context-api/' + endpoint, {
+      method:'POST', headers:{'Content-Type':'application/json'}, signal,
+      body:JSON.stringify({query:queryNow(), municipality:searchCity(),
+        record:params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
+    }).then(response => {
+      if (!response.ok) throw Error('Search unavailable');
+      return response.json();
+    });
+  }
+  async function preview(request) {
+    try {
+      const data = await fetchSearch('search-suggestions', request.signal);
+      if (current(request) && (stage === 'pending' || stage === 'asking')) renderHits(data.results);
+    } catch {
+      // Suggestions are optional. The full search owns the final status.
+    }
+  }
+  function answerLabel(data) {
+    const query = queryNow();
+    const cited = (data.statements || []).map(claim => data.results[claim.reference - 1]);
+    const question = cited.find(row => row?.kind === 'question');
+    if (question) return question.title;
+    const title = cited[0]?.title;
+    return title && title.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ? title : query;
+  }
+  async function answer(request) {
+    if (!current(request) || !['pending','retry'].includes(stage)) return;
+    clearTimeout(searchTimer);
+    stage = 'asking';
+    searchStatus('answering', 'מעבד את החיפוש…', true);
+    try {
+      // Aborting fetch cannot stop a model generation on the server. Let a previous
+      // generation finish, then send only the newest query from this search bar.
+      if (answerInFlight) await answerInFlight.catch(() => {});
+      if (!current(request)) return;
+      if (dropdown.hidden) { stage = 'pending'; return; }
+      const job = fetchSearch('ask');
+      answerInFlight = job;
+      let data;
+      try { data = await job; }
+      finally { if (answerInFlight === job) answerInFlight = null; }
+      if (!current(request)) return;
+      if (data.map_lookup) {
+        // Switch from provisional text matches to GovMap and matching saved places.
+        renderHits([]);
+        await showMap(request);
+        return;
+      }
+      renderHits(data.results);
+      renderAnswer(data);
+      const messages = {answered:'תשובת המודל המקומי', insufficient_evidence:'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.',
+        busy:'המודל משיב לשאלה אחרת. אפשר לנסות שוב בלחיצה על Enter.',
+        model_unavailable:'המודל המקומי אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.'};
+      stage = ['busy','model_unavailable'].includes(data.status) ? 'retry' : 'done';
+      if (stage === 'done') showMatch(answerLabel(data));
+      searchStatus(data.status, messages[data.status]);
+      if (data.warnings?.includes('pages_unavailable')) feedback.append(' חיפוש בעמודי המסמכים הושלם חלקית.');
+    } catch {
+      if (!current(request)) return;
+      stage = 'retry';
+      searchStatus('error', 'החיפוש אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.');
+    }
+  }
+  function schedule() {
+    forgetLinkedLabel();
+    resetSearch();
+    if (!queryNow() || composing) { showSearchDropdown(false); return; }
+    showSearchDropdown(true);
+    stage = 'pending';
+    searchStatus('searching', 'מחפש…', true);
+    const request = controller;
+    if (menuSearch) {
+      menuHits = menuSearch(queryNow(), searchCity());
+      // A literal street address still goes straight to the map. A saved
+      // question that happens to contain digits can still open its own answer.
+      if (menuHits.length && (menuHits[0].exact || !numberedAddress(queryNow()))) {
+        menuBox.replaceChildren(...menuHits.map(hit => hit.link));
+        searchInput.setAttribute('aria-controls', menuBox.id + ' ' + resultList.id);
+        // Keep exact menu answers on their normal route. For an open question,
+        // approximate menu matches can accompany the document answer.
+        if (menuHits[0].exact || !isPilotQuestion(queryNow())) {
+          stage = 'menu';
+          menuExtras.hidden = false;
+          searchStatus('menu', 'שאלות מתאימות');
+          return;
+        }
+      }
+    }
+    if (numberedAddress(queryNow())) {
+      stage = 'address';
+      searchStatus('address', 'לחצו Enter להצגת הכתובת במפה.');
+      previewTimer = setTimeout(() => placeSearch?.warmAddress(addressLookupText(queryNow())), 200);
+      return;
+    }
+    previewTimer = setTimeout(() => preview(request), 300);
+    searchTimer = setTimeout(() => answer(request), 1000);
+  }
+  function submitQuery() {
+    if (!queryNow() || composing) return;
+    if (key !== currentKey() || !stage || stage === 'selected') schedule();
+    showSearchDropdown(true);
+    if (stage === 'menu') {
+      if (menuHits.length) menuHits[0].link.click();
+      return;
+    }
+    if (stage === 'address-submit') return;
+    if (numberedAddress(queryNow())) submitAddress(controller);
+    else if (stage === 'map-results' || stage === 'map-retry') showMap(controller);
+    else answer(controller);
+  }
+  searchInput.addEventListener('input', schedule);
+  searchInput.addEventListener('beforeinput', () => { if (completedQuery !== null) clearSearch(); });
+  searchInput.addEventListener('compositionstart', () => {
+    composing = true;
+    if (completedQuery !== null) clearSearch();
+    else { resetSearch(); showSearchDropdown(false); }
+  });
+  searchInput.addEventListener('compositionend', () => { composing = false; schedule(); });
+  searchInput.addEventListener('focus', () => {
+    if (completedQuery !== null) return; // Closing a dialog can restore focus.
+    if (!queryNow() && placeSearch) {
+      showSearchDropdown(true);
+      showMap(controller);
+    } else if (queryNow()) {
+      if (key !== currentKey() || !stage || stage === 'pending') schedule();
+      else showSearchDropdown(true);
+    }
+  });
+  searchInput.addEventListener('click', () => {
+    if (completedQuery !== null) clearSearch();
+    else if (queryNow() && dropdown.hidden && stage === 'pending') schedule();
+    else if (queryNow()) showSearchDropdown(true);
+  });
+  searchForm.addEventListener('submit', e => {
+    e.preventDefault(); e.stopImmediatePropagation();
+    submitQuery();
+  }, {capture:true});
+  searchInput.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      showSearchDropdown(false); e.preventDefault();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (dropdown.hidden && (stage === 'pending' || stage === 'selected')) schedule();
+      else showSearchDropdown(true);
+      const size = options().length;
+      if (size) {
+        e.preventDefault();
+        setActive(activeResult < 0 ? (e.key === 'ArrowDown' ? 0 : size-1) :
+          Math.max(0,Math.min(size-1,activeResult+(e.key==='ArrowDown'?1:-1))));
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!dropdown.hidden && activeResult >= 0) options()[activeResult]?.click();
+      else submitQuery();
+    }
+  });
+  dropdown.addEventListener('click', e => {
+    if (e.target.closest('a, .protocolPlaceOptions button')) showSearchDropdown(false);
+  });
+  for (const event of ['pointerdown','focusin']) document.addEventListener(event, e => {
+    if (!searchForm.contains(e.target)) showSearchDropdown(false);
+  });
+  function clearSearch() { forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }
+  citySelect.addEventListener('change', clearSearch);
+  document.getElementById('narrative-reset').addEventListener('click', clearSearch);
+  resetSearch();
+
+  // Group the rendered connection rows under their existing heading. Moving
+  // the original nodes preserves every connection and its click handler.
+  const related = document.getElementById('narrative-related');
+  function collapseRelatedConnections() {
+    relatedObserver.disconnect();
+    const first = related.querySelector(':scope > .nConnectionRow');
+    const heading = first?.previousElementSibling;
+    if (heading?.tagName === 'H3') {
+      const content = [];
+      for (let node = first; node && node.tagName !== 'H3'; node = node.nextElementSibling) content.push(node);
+      const disclosure = document.createElement('details');
+      disclosure.className = 'layoutRelatedConnections';
+      const summary = document.createElement('summary');
+      const count = document.createElement('span');
+      count.className = 'layoutRelatedCount';
+      count.textContent = related.querySelectorAll('.nConnectionRow').length;
+      count.setAttribute('aria-hidden', 'true');
+      heading.before(disclosure);
+      summary.append(heading, count);
+      disclosure.append(summary, ...content);
+    }
+    relatedObserver.observe(related, {childList: true});
+  }
+  const relatedObserver = new MutationObserver(collapseRelatedConnections);
+  collapseRelatedConnections();
+
+  const questions = document.createElement('details');
+  questions.className = 'layoutQuestions';
+  const questionSummary = searchNode('summary', 'שאלות לדוגמא');
+  const questionMenu = searchNode('div', '', 'layoutQuestionMenu');
+  const questionList = searchNode('ul', '', 'layoutQuestionList');
+  questionList.setAttribute('aria-label', 'שאלות לדוגמא');
+  questionMenu.append(questionList);
+  questions.append(questionSummary, questionMenu);
+  questions.hidden = true;
+  header.insertBefore(questions, document.getElementById('narrative-reset'));
+  document.addEventListener('pointerdown', event => {
+    if (!questions.contains(event.target) && !event.target.closest('#question-answer-dialog[open]')) questions.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && questions.open) {
+      questions.open = false;
+      questions.querySelector('summary').focus();
+    }
+  });
+
+  let questionMenuKey = '';
+  function showSavedQuestions() {
+    if (root.dataset.loaded !== 'true') return;
+    const collection = JSON.parse(document.getElementById('decision-collection').textContent);
+    const research = collection?.context_research;
+    const citizen = collection?.citizen_questions?.length ? collection.citizen_questions : null;
+    let saved = [...(citizen || [])];
+    // Reuse source-reviewed questions verbatim. The two questions already in
+    // both collections appear once; matching wording never creates a link.
+    for (const q of research?.questions || []) {
+      if (!saved.some(x => x.municipality_id === q.municipality_id && x.question_he === q.question_he))
+        saved.push({...q, route: research.case_routes?.[q.case_id]});
+    }
+    const cityId = document.getElementById('narrative-municipality').value;
+    saved = saved.filter(q => q.municipality_id === cityId);
+    const featured = collection.resident_city_questions?.[cityId] || [];
+    const featuredText = new Set(featured.map(q => q.question_he));
+    saved = saved.filter(q => !featuredText.has(q.question_he));
+    const items = [...featured, ...saved];
+    const reviewedScope = collection.resident_question_research?.cities.includes(cityId);
+    const signature = q => [q.id, q.question_he, q.answer_entry, q.record_ids, q.source_record_ids, q.route?.record, q.primary_record_id, q.resident_route_kind];
+    const menuKey = JSON.stringify([cityId, Boolean(research), items.map(signature)]);
+    if (menuKey === questionMenuKey) return;
+    questionMenuKey = menuKey;
+    const cityRecords = new Set(collection.episodes.filter(r => r.municipality_id === cityId).map(r => r.id));
+    const prefix = location.pathname.replace(/\/(?:ui\/)?ask\/?$/, '');
+    function questionRow(question) {
+      // Use the published order, even when a question covers several decisions.
+      const ids = question.record_ids?.length ? question.record_ids : question.source_record_ids || [];
+      const choices = [...new Set([...ids, question.route?.record, question.primary_record_id].filter(id => cityRecords.has(id)))];
+      const record = reviewedScope && choices.includes(question.primary_record_id) ? question.primary_record_id : choices[0];
+      const control = searchNode(record ? 'a' : 'button', question.question_he, 'layoutQuestion');
+      control.dataset.questionId = question.id;
+      control.dataset.municipalityId = cityId;
+      control.dataset.guidanceId = question.answer_entry || (record ? 'record:' + record : question.id);
+      if (reviewedScope) {
+        control.dataset.recordChoices = JSON.stringify(choices);
+        if (question.resident_route_kind) control.dataset.residentRouteKind = question.resident_route_kind;
+      }
+      control.setAttribute('aria-haspopup', 'dialog');
+      control.setAttribute('aria-controls', 'question-answer-dialog');
+      if (record) {
+        control.dataset.recordId = record;
+        // Opening a new tab or leaving a filter must also open the same answer.
+        const params = new URLSearchParams({municipality:cityId, research:research ? '1' : '0',
+          view:'records', record, answer:question.id, search_label:question.question_he});
+        control.href = prefix + '/ask?' + params;
+      } else {
+        control.type = 'button';
+        const card = collection.research_intelligence?.cards?.find(c => c.id === question.intelligence_card_id);
+        if (card?.graph_href) control.dataset.sourceHref = card.graph_href;
+      }
+      const row = document.createElement('li');
+      row.append(control);
+      return row;
+    }
+    questions.open = false;
+    questions.dataset.municipalityId = cityId;
+    questionList.replaceChildren(...items.map(questionRow));
+    questions.hidden = items.length === 0;
+  }
+
+  // City selection re-renders the original page without reloading it. Keep the
+  // question menu tied to that selection, including empty municipalities.
+  document.getElementById('narrative-municipality').addEventListener('change', () => queueMicrotask(showSavedQuestions));
+  new MutationObserver(showSavedQuestions).observe(document.getElementById('narrative-intro'), {childList: true});
+
+  // The research page loads its existing collection asynchronously. Observe
+  // only readiness, never replace or modify that collection or its renderer.
+  function collectionReady() {
+    showSavedQuestions();
+    if (stage) return;
+    const id = new URLSearchParams(location.search).get('citizen_question');
+    if (id) {
+      const collection = JSON.parse(document.getElementById('decision-collection').textContent);
+      const question = collection?.citizen_questions?.find(q => q.id === id && q.municipality_id === citySelect.value)
+        || collection?.context_research?.questions?.find(q => q.id === id && q.municipality_id === citySelect.value);
+      if (question) { selectMatch(question.question_he); return; }
+    }
+    if (linkedLabel) selectMatch(linkedLabel);
+  }
+  if (root.dataset.loaded === 'true') collectionReady();
+  else {
+    const ready = new MutationObserver(() => {
+      if (root.dataset.loaded === 'true') {
+        ready.disconnect();
+        collectionReady();
+      }
+    });
+    ready.observe(root, {attributes: true, attributeFilter: ['data-loaded']});
+  }
+
+  // Reflow the existing timeline buttons, preserving their event listeners,
+  // source order, IDs, and selection behavior.
+  const area = document.getElementById('narrative-timeline');
+  const discoveryToggle = document.getElementById('narrative-toggle-discovery');
+  let pendingDecisionReveal, revealFrame;
+  function revealDecisionCard(id) {
+    pendingDecisionReveal = id;
+    cancelAnimationFrame(revealFrame);
+    revealFrame = requestAnimationFrame(() => {
+      const card = discovery.querySelector(`.nStoryChoice[data-item-kind="record"][data-item-id="${CSS.escape(id)}"][aria-pressed="true"]`);
+      if (card && discoveryToggle.getAttribute('aria-expanded') === 'false') return;
+      pendingDecisionReveal = null;
+      if (!card) return;
+      if (matchMedia('(max-width:900px)').matches) {
+        card.scrollIntoView({block:'nearest', inline:'nearest'});
+        return;
+      }
+      // Scroll only the decision list while the panels sit side by side.
+      const viewport = discovery.getBoundingClientRect();
+      const bounds = card.getBoundingClientRect();
+      if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
+        discovery.scrollTop += bounds.top - viewport.top - (discovery.clientHeight - bounds.height) / 2;
+      }
+    });
+  }
+  root.revealDecisionCard = revealDecisionCard;
+  area.addEventListener('click', event => {
+    const card = event.target.closest('.nTimelineEvent');
+    if (card) revealDecisionCard(card.dataset.episodeId);
+  });
+  discoveryToggle.addEventListener('click', () => {
+    if (pendingDecisionReveal) revealDecisionCard(pendingDecisionReveal);
+  });
+  const panel = root.querySelector('.timelinePanel');
+  const timelineHeader = panel.querySelector('.timelineHeader');
+  // Retain the source renderer's metadata nodes without the old disclosure.
+  // The citizen-guidance adapter now owns this position in the header.
+  const timelineMetadata = document.createElement('div');
+  timelineMetadata.id = 'layout-timeline-metadata'; timelineMetadata.hidden = true;
+  timelineMetadata.append(document.getElementById('timeline-story-summary'), document.getElementById('timeline-note'));
+  timelineHeader.after(timelineMetadata);
+  timelineHeader.append(document.getElementById('narrative-timeline-modes'));
+
+  const strip = document.createElement('div');
+  strip.className = 'layoutTimelineStrip';
+  const timelineArrow = (direction, label) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'layoutTimelineArrow';
+    button.dataset.direction = direction;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-controls', area.id);
+    button.setAttribute('aria-disabled', 'true');
+    button.title = label;
+    button.hidden = true;
+    return button;
+  };
+  const previous = timelineArrow('previous', 'הצגת החלטות קודמות');
+  const nextArrow = timelineArrow('next', 'הצגת החלטות נוספות');
+  area.before(strip);
+  strip.append(previous, area, nextArrow);
+  const status = document.createElement('span');
+  status.className = 'layoutTimelineStatus';
+  status.setAttribute('role', 'status');
+  strip.after(status);
+
+  let cards = [], firstVisible = 0, visibleLimit = 1, activeId = '', scope = '', scheduled = false;
+  let timelineCollection;
+  function describeTimeline() {
+    const modes = document.getElementById('narrative-timeline-modes');
+    const select = modes.querySelector('select');
+    // The unified page chooses matters and research branches in the side
+    // panel. Keep the renderer's binding without a second timeline selector.
+    const single = location.pathname.startsWith('/municipalities/') || !select || select.options.length <= 1;
+    modes.hidden = single;
+    modes.inert = single;
+    modes.setAttribute('aria-hidden', String(single));
+    if (!timelineCollection) timelineCollection = JSON.parse(document.getElementById('decision-collection').textContent);
+    // Research fetches its collection after the first resize callback. Keep
+    // the existing heading until data arrives and the timeline renders again.
+    if (!timelineCollection) return;
+    const key = select?.value || '';
+    const he = timelineCollection.hebrew_presentation || {};
+    const label = key.startsWith('history:') ? he.stories?.[key.slice(8)]?.label :
+      key.startsWith('record:') ? he.records?.[key.slice(7)]?.subject : null;
+    const fallback = select?.selectedOptions[0]?.textContent.split(' · ')[0] || '';
+    const decision=key.startsWith('record:')?timelineCollection.resident_decision_context?.[key.slice(7)]:null;
+    const singleDecision = new URL(location.href).searchParams.get('timeline') === 'single';
+    const heading = singleDecision ? 'ההחלטה שנבחרה' :
+      decision ? (decision.links.length ? 'החלטות קשורות' : 'ההחלטה שנבחרה') : 'החלטות ודיונים';
+    document.getElementById('timeline-title').textContent = heading + ((label || fallback) ? ' · ' + (label || fallback) : '');
+  }
+  const observer = new MutationObserver(scheduleTimeline);
+  const observeTimeline = () => observer.observe(area, {
+    childList: true, subtree: true, attributes: true, attributeFilter: ['class']
+  });
+
+  function layoutTimeline() {
+    scheduled = false;
+    describeTimeline();
+    // Disconnect while adding copied date labels so our own DOM additions do
+    // not create a render loop. Never rebuild the original record buttons.
+    observer.disconnect();
+    const next = [...area.querySelectorAll('.nTimelineEvent')];
+    const nextScope = area.dataset.scope || '';
+    const changed = nextScope !== scope || next.length !== cards.length ||
+      next.some((card, i) => card.dataset.eventId !== cards[i].dataset.eventId);
+    const wasActiveVisible = activeId && cards.slice(firstVisible, firstVisible + visibleLimit)
+      .some(card => card.dataset.eventId === activeId);
+    cards = next;
+    scope = nextScope;
+    // Multiple timeline items share the centre's available space. Keep the
+    // original selected decision text readable in the left panel as well.
+    root.classList.toggle('layoutMultipleDecisions', cards.length > 1);
+    for (const card of cards) {
+      if (!card.querySelector('.layoutEventDate')) {
+        const date = document.createElement('span');
+        date.className = 'layoutEventDate';
+        date.textContent = card.closest('.nTimelineChapter')?.querySelector('h3')?.textContent || '';
+        date.title = date.textContent;
+        date.setAttribute('aria-hidden', 'true'); // Already in the original accessible label.
+        card.prepend(date);
+      }
+      if (!card.querySelector('.layoutEventMeta')) {
+        const meta = document.createElement('div');
+        meta.className = 'layoutEventMeta';
+        card.prepend(meta);
+        // Put date and outcome on one row where they fit. Narrow cards wrap
+        // naturally, while a single wide card gives that space to its text.
+        meta.append(card.querySelector('.layoutEventDate'));
+        const outcome = card.querySelector('small');
+        if (outcome) meta.append(outcome);
+      }
+    }
+    // Measure the whole strip so showing or hiding arrows cannot change the
+    // capacity back and forth. Always use a single row of up to three cards.
+    const capacity = Math.max(1, Math.min(3, Math.floor((strip.clientWidth + 8) / 184)));
+    const selected = cards.findIndex(card => card.classList.contains('active'));
+    const selectedId = selected >= 0 ? cards[selected].dataset.eventId : '';
+    if (changed) firstVisible = Math.max(0, selected);
+    else if (selected >= 0 && (selectedId !== activeId || (capacity !== visibleLimit && wasActiveVisible))) {
+      firstVisible = selected;
+    }
+    visibleLimit = capacity;
+    activeId = selectedId;
+    // Align each view to a full group. The last group can be shorter, so
+    // forwarding to the end and going back never repeats or skips decisions.
+    const lastStart = Math.floor(Math.max(0, cards.length - 1) / capacity) * capacity;
+    firstVisible = Math.max(0, Math.min(Math.floor(firstVisible / capacity) * capacity, lastStart));
+    const start = firstVisible, end = Math.min(cards.length, start + capacity);
+    strip.classList.toggle('hasTimelineArrows', lastStart > 0);
+    previous.hidden = nextArrow.hidden = lastStart === 0;
+    previous.setAttribute('aria-disabled', String(start === 0));
+    nextArrow.setAttribute('aria-disabled', String(start === lastStart));
+    cards.forEach((card, i) => {
+      const hidden = i < start || i >= end;
+      if (card.hidden !== hidden) card.hidden = hidden;
+    });
+    area.style.setProperty('--timeline-columns', Math.max(1, end - start));
+    for (const card of cards.slice(start, end)) {
+      const excerpt = card.querySelector('.nTimelineExcerpt');
+      if (!excerpt) continue;
+      // Use the card's actual free height, including after a sidebar resize.
+      // The renderer already supplies the full text; only its visible lines
+      // were restricted. Keep the same words and original selection handler.
+      const style = getComputedStyle(card), textStyle = getComputedStyle(excerpt);
+      const children = [...card.children].filter(node => !node.hidden);
+      const margins = node => {
+        const css = getComputedStyle(node);
+        return parseFloat(css.marginTop) + parseFloat(css.marginBottom);
+      };
+      const used = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+        parseFloat(style.rowGap || 0) * Math.max(0, children.length - 1) + margins(excerpt) +
+        children.filter(node => node !== excerpt).reduce((sum, node) => sum + node.getBoundingClientRect().height + margins(node), 0);
+      const lines = Math.max(1, Math.floor((card.clientHeight - used) / parseFloat(textStyle.lineHeight)));
+      excerpt.style.setProperty('--excerpt-lines', String(lines));
+    }
+    area.scrollLeft = 0;
+    area.scrollTop = 0;
+    const message = cards.length ? `מוצגות החלטות ${start + 1} עד ${end} מתוך ${cards.length}` : 'אין פריטים בציר הזמן';
+    status.classList.toggle('isEmpty', cards.length === 0);
+    if (status.textContent !== message) status.textContent = message;
+    observeTimeline();
+  }
+  function scheduleTimeline() {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(layoutTimeline);
+    }
+  }
+  for (const [button, step] of [[previous, -1], [nextArrow, 1]]) {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      firstVisible += step * visibleLimit;
+      layoutTimeline();
+    });
+  }
+  observeTimeline();
+  new ResizeObserver(scheduleTimeline).observe(strip);
+  scheduleTimeline();
+
+  // Phone layouts stack the secondary panels below the primary workspace.
+  // Its available height depends on the toolbar, never on sidebar widths.
+  new ResizeObserver(() => {
+    root.style.setProperty('--toolbar-height', header.getBoundingClientRect().height + 'px');
+  }).observe(header);
+
+  // Pointer events inside the cross-origin map do not reach this document.
+  // Treat focus entering it like an outside click on the page's dropdowns.
+  window.addEventListener('blur', () => requestAnimationFrame(() => {
+    if (document.activeElement === mapFrame) {
+      showSearchDropdown(false);
+      questions.open = false;
+    }
+  }));
+})();
