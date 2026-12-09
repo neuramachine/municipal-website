@@ -2,6 +2,7 @@ import {mountTimeline} from './timeline.js?v=18';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
+const headerMenuAliases = {renters:'resident-questions', neighborhoods:'resident-questions', topics:'council-questions'};
 const demo = new URLSearchParams({
   research: '1', municipality: 'municipality-tel-aviv', view: 'records',
   scope: 'record:archive-s7-ta35-585', event: 'record-archive-s7-ta35-579', record: 'archive-s7-ta35-585'
@@ -43,12 +44,11 @@ function writeDetail(kind, id, replace = false) {
 function readDetail() {
   const detail = new URLSearchParams(location.hash.slice(1));
   const [kind,city] = [...detail][0] || [];
-  // Links copied from the former collection windows open the individual items
-  // in the header. Preserve the selected decision and the browser's Back entry.
-  const menu = {renters:'resident-questions', neighborhoods:'resident-questions', topics:'council-questions'};
-  if (!city || !Object.hasOwn(menu,kind)) return detail;
+  // Translate old menu keys during same-page navigation without moving the
+  // selected decision or adding a browser history entry.
+  if (!city || !Object.hasOwn(headerMenuAliases,kind)) return detail;
   const url = new URL(location.href);
-  const migrated = new URLSearchParams([[menu[kind],city]]);
+  const migrated = new URLSearchParams([[headerMenuAliases[kind],city]]);
   url.hash = migrated.toString();
   history.replaceState(history.state,'',url);
   return migrated;
@@ -126,4 +126,9 @@ window.addEventListener('popstate', () => {
   else surface?.restore();
 });
 window.addEventListener('hashchange', () => surface?.restore());
+// Start with the header menus closed, including when the URL was copied
+// while a menu was open. Answer and evidence links still open their detail.
+const [initialDetail] = new URLSearchParams(location.hash.slice(1)).keys();
+if (initialDetail === 'resident-questions' || initialDetail === 'council-questions' ||
+    Object.hasOwn(headerMenuAliases,initialDetail)) writeDetail('','',true);
 openDashboard();

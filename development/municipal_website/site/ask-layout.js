@@ -63,6 +63,33 @@
   // Rename the visible brand while retaining its original link and subtitle.
   header.querySelector('.municipalityBrand strong').firstChild.textContent = 'הרשות שלי';
 
+  const readingPanel = root.querySelector('.layoutReading');
+  const discoveryPanel = root.querySelector('.layoutDiscovery');
+  const readingToggle = document.getElementById('narrative-toggle-reading');
+  const discoveryToggle = document.getElementById('narrative-toggle-discovery');
+  const panel = root.querySelector('.timelinePanel');
+  const sectionNav = document.createElement('nav');
+  sectionNav.className = 'layoutSectionNav';
+  sectionNav.setAttribute('aria-label', 'ניווט בעמוד');
+  function visitSection(section, focusTarget = section) {
+    focusTarget.focus({preventScroll: true});
+    section.scrollIntoView({block: 'start', inline: 'nearest'});
+  }
+  for (const [label, section, focusTarget] of [
+    ['פרטים', readingPanel, readingToggle],
+    ['ציר זמן', panel],
+    ['מפה', mapPanel],
+    ['החלטות', discoveryPanel, discoveryToggle],
+  ]) {
+    if (!focusTarget) section.tabIndex = -1;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => visitSection(section, focusTarget));
+    sectionNav.append(button);
+  }
+  header.after(sectionNav);
+
   // Keep the source-rendered overview and its date controls together. Moving
   // their container preserves the original renderer and every event binding.
   const overview = document.createElement('details');
@@ -74,6 +101,12 @@
   overview.append(overviewTitle, collectionContext);
   const discovery = document.getElementById('narrative-discovery');
   discovery.tabIndex = 0; // Enable native keyboard scrolling of the whole panel.
+  discovery.addEventListener('click', event => {
+    // Open the details when the reader taps a decision in the phone list.
+    if (sectionNav.offsetWidth && event.isTrusted && event.target.closest('.nStoryChoice[data-item-kind="record"]')) {
+      visitSection(readingPanel, readingToggle);
+    }
+  });
   const discoveryControls = document.createElement('div');
   discoveryControls.className = 'layoutDiscoveryControls';
   overview.before(discoveryControls);
@@ -717,7 +750,6 @@
   // Reflow the existing timeline buttons, preserving their event listeners,
   // source order, IDs, and selection behavior.
   const area = document.getElementById('narrative-timeline');
-  const discoveryToggle = document.getElementById('narrative-toggle-discovery');
   let pendingDecisionReveal, revealFrame;
   function revealDecisionCard(id) {
     pendingDecisionReveal = id;
@@ -727,11 +759,11 @@
       if (card && discoveryToggle.getAttribute('aria-expanded') === 'false') return;
       pendingDecisionReveal = null;
       if (!card) return;
-      if (matchMedia('(max-width:900px)').matches) {
+      if (!sectionNav.offsetWidth && matchMedia('(max-width:900px)').matches) {
         card.scrollIntoView({block:'nearest', inline:'nearest'});
         return;
       }
-      // Scroll only the decision list while the panels sit side by side.
+      // Keep a linked selection visible within the list without moving the page.
       const viewport = discovery.getBoundingClientRect();
       const bounds = card.getBoundingClientRect();
       if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
@@ -747,7 +779,6 @@
   discoveryToggle.addEventListener('click', () => {
     if (pendingDecisionReveal) revealDecisionCard(pendingDecisionReveal);
   });
-  const panel = root.querySelector('.timelinePanel');
   const timelineHeader = panel.querySelector('.timelineHeader');
   // Retain the source renderer's metadata nodes without the old disclosure.
   // The citizen-guidance adapter now owns this position in the header.
