@@ -1,0 +1,17 @@
+{
+  "method": "Source reading for a separately scoped date claim, saved before independent judgment.",
+  "items": {
+    "H4": {
+      "label": "tender_target",
+      "date": "2023-05-15",
+      "reading": "The contractor visit specifies planned start 1 July 2023, up to 13 months from the work order, and the objective to occupy the building at the start of the academic year in October 2024. No actual handover or occupancy certificate there.",
+      "original_source_refs": {
+        "dorm-walk": [
+          1
+        ]
+      },
+      "validation": null,
+      "final": null
+    }
+  }
+}

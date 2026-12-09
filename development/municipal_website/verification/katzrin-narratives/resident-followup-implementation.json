@@ -1,0 +1,670 @@
+{
+  "municipality": "municipality-katzrin",
+  "before": {
+    "katzrin_decisions": 71,
+    "katzrin_topics": 34,
+    "katzrin_stories": 7,
+    "katzrin_question_menus": {
+      "decision": 167,
+      "resident": 203
+    },
+    "katzrin_graph_edges": 2165
+  },
+  "after": {
+    "katzrin_decisions": 73,
+    "katzrin_topics": 35,
+    "katzrin_stories": 9,
+    "katzrin_question_menus": {
+      "decision": 173,
+      "resident": 208
+    },
+    "katzrin_graph_edges": 2231
+  },
+  "stories": [
+    {
+      "issue": "katzrin/annual-audits",
+      "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fannual-audits&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fannual-audits",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fannual-audits&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fannual-audits#question=katzrin%2Fannual-audits%3Areserve",
+      "records": [
+        "intake-kz-audited-accounts-2020",
+        "intake-kz-audited-accounts-2022"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fannual-audits&entity=q%3Akatzrin%2Fannual-audits%3Areserve",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/dorms",
+      "title": "מעונות סטודנטים – מה קרה אחרי שהיעד ירד ל־150 מיטות?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fdorms&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fdorms",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fdorms&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fdorms#question=katzrin%2Fdorms%3Amonthly-bill",
+      "records": [
+        "intake-kz-dorm-first",
+        "intake-kz-dorm-revision"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fdorms&entity=q%3Akatzrin%2Fdorms%3Amonthly-bill",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/cardboard-collection",
+      "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcardboard-collection&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcardboard-collection#summary=katzrin%2Fcardboard-collection",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcardboard-collection&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcardboard-collection#question=katzrin%2Fcardboard-collection%3Awaste-trend",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fcardboard-collection&entity=q%3Akatzrin%2Fcardboard-collection%3Awaste-trend",
+      "updated_existing": true
+    },
+    {
+      "issue": "katzrin/orange-packaging",
+      "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Forange-packaging&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Forange-packaging#summary=katzrin%2Forange-packaging",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Forange-packaging&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Forange-packaging#question=katzrin%2Forange-packaging%3Aorange-impact",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Forange-packaging&entity=q%3Akatzrin%2Forange-packaging%3Aorange-impact",
+      "updated_existing": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/annual-audits:reserve",
+      "title": "איזה פער של יותר ממיליון ש״ח בקרנות הפיתוח חזר בשתי ביקורות?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:water-money",
+      "title": "מה קבע משרד הפנים על השימוש ב־208 אלף ש״ח מתאגיד המים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:double-count",
+      "title": "האם אפשר לחבר את 208 אלף השקלים לפער של מיליון ש״ח ולחשב כמה כסף חסר?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:approval",
+      "title": "כשחברי המועצה אישרו דוח כספי, על איזו שנה הם הצביעו?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022",
+        "intake-kz-audited-accounts-2020"
+      ]
+    },
+    {
+      "id": "katzrin/dorms:monthly-bill",
+      "title": "אילו תשלומים אצטרך להוסיף לשכר הדירה במעונות בקצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-dorm-revision"
+      ]
+    },
+    {
+      "id": "katzrin/dorms:local-applicant",
+      "title": "אני כבר גר בקצרין. האם אוכל להגיש בקשה למעונות תל־חי?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-dorm-revision"
+      ]
+    },
+    {
+      "id": "katzrin/dorms:appeal",
+      "title": "לא קיבלתי חדר במעונות. איך מערערים והאם יש רשימת המתנה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-dorm-revision"
+      ]
+    },
+    {
+      "id": "katzrin/cardboard-collection:waste-trend",
+      "title": "כמה מהפסולת שנאספה בקצרין הועברה למיחזור ולהשבה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ]
+    },
+    {
+      "id": "katzrin/cardboard-collection:weight-share",
+      "title": "איך קרה שב־2023 וב־2025 הועברה כמות דומה למיחזור, אבל השיעור ירד?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ]
+    },
+    {
+      "id": "katzrin/orange-packaging:orange-impact",
+      "title": "האם הפחים הכתומים מסבירים את העלייה במיחזור בקצרין ב־2025?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ]
+    },
+    {
+      "id": "katzrin/dorms:occupancy-target",
+      "title": "האם אוקטובר 2024 היה מועד אכלוס בפועל של המעונות החדשים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-dorm-revision"
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "id": "vote20",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1655184412.7877.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+      "http_status": 200
+    },
+    {
+      "id": "vote22",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "http_status": 200
+    },
+    {
+      "id": "summary23",
+      "origin": "משרד הפנים · מינהל השלטון המקומי",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "39fc5ef59e5295554586d62fb54069c2cfb44ba78d96fb1e86f356acfd8f9aa8",
+      "http_status": 200
+    },
+    {
+      "id": "summary24",
+      "origin": "משרד הפנים · מינהל השלטון המקומי",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "200c70ac2111579e3a2726271cfa9888f7b1e5f22896a7c74a767432674d021b",
+      "http_status": 200
+    },
+    {
+      "id": "house-update",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1607591525.7464.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "24772e9305edfad7d6876c7c69c8534935ceca8be15bc54d4aa3b0ab8131e9b9",
+      "http_status": 200
+    },
+    {
+      "id": "house-first",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1591678702.7367.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "fd820e254542a8ddcf6751221671db574529a03d564e7f609a29f231203cf18c",
+      "http_status": 200
+    },
+    {
+      "id": "dorm-walk",
+      "origin": "המכללה האקדמית תל־חי",
+      "publisher_url": "https://www.telhai.ac.il/sites/default/files/2023-05/%D7%A4%D7%A8%D7%95%D7%98%D7%95%D7%A7%D7%95%D7%9C%20%D7%A1%D7%99%D7%95%D7%A8%20%D7%A7%D7%91%D7%9C%D7%A0%D7%99%D7%9D%20%D7%9E%D7%9B%D7%A8%D7%96%20%D7%9C%D7%91%D7%A0%D7%99%D7%99%D7%AA%20%D7%9E%D7%A2%D7%95%D7%A0%D7%95%D7%AA%20%D7%A7%D7%A6%D7%A8%D7%99%D7%9F%2015.5.23.doc.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "94ca1e1ab3edb9646ae22df02db979e63e25e0171d0732d6226119fe9603cec0",
+      "http_status": 200
+    },
+    {
+      "id": "housing",
+      "origin": "תל־חי · מעונות הסטודנטים",
+      "publisher_url": "https://www.telhai.ac.il/en/node/255",
+      "original_or_record": "תיעוד הסכומים והתנאים שנקראו באתר",
+      "sha256": "65c04a635a972261d6fa54e5b17e8d2fd5728049d87499b45228afa6d1d27c09",
+      "http_status": 200
+    },
+    {
+      "id": "eligibility",
+      "origin": "תל־חי · מעונות הסטודנטים",
+      "publisher_url": "https://www.telhai.ac.il/sites/default/files/2025-07/%D7%A0%D7%95%D7%94%D7%9C%20%D7%A7%D7%91%D7%99%D7%A2%D7%AA%20%D7%96%D7%9B%D7%90%D7%95%D7%AA%20%D7%9E%D7%A2%D7%95%D7%93%D7%9B%D7%9F%20%D7%A0%D7%9B%D7%95%D7%9F%20%D7%9C%D7%99%D7%95%D7%9D%2001-07-25_0.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "b84a9c2365470572c5d2bcb8c07cb31fab2543c7cee871ba2ec295c31e0d4fa0",
+      "http_status": 200
+    },
+    {
+      "id": "cbs",
+      "origin": "הלשכה המרכזית לסטטיסטיקה",
+      "publisher_url": "https://www.cbs.gov.il/he/publications/DocLib/2019/psolet/%D7%9C%D7%95%D7%97%204%20-%20%D7%A4%D7%A1%D7%95%D7%9C%D7%AA%20%D7%91%D7%99%D7%AA%D7%99%D7%AA%20%D7%95%D7%9E%D7%A1%D7%97%D7%A8%D7%99%D7%AA%20%D7%A9%D7%A0%D7%90%D7%A1%D7%A4%D7%94%2C%20%D7%9C%D7%A4%D7%99%20%D7%90%D7%95%D7%A4%D7%9F%20%D7%98%D7%99%D7%A4%D7%95%D7%9C%20%D7%95%D7%A8%D7%A9%D7%95%D7%AA%20%D7%9E%D7%A7%D7%95%D7%9E%D7%99%D7%AA.xlsx",
+      "original_or_record": "הורדת לוח הלמ״ס המקורי (Excel)",
+      "sha256": "efc8d6c04fea63dfadcef125a9aecd918646ee3597da6af346a2766a9a4fbacb",
+      "http_status": 200
+    },
+    {
+      "id": "card-vote",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1603101542.8988.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+      "http_status": 200
+    },
+    {
+      "id": "orange-vote",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1735288312.8226.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+      "http_status": 200
+    }
+  ],
+  "independent_reading": {
+    "items": 9,
+    "results": 9,
+    "adjudication_needed": false,
+    "file": "resident-followup-validation.json"
+  },
+  "database_checks": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "published_db_sha256": "0c9fccb1a66107359ef333d5e4867530989d08eb5958ecfa597f63d411858594",
+    "live_served_snapshot_sha256": "5d0dc42800264ae66667649a3e688f7141c788a6051e9b0bff6c5400ee723745",
+    "ordinary_presentation_byte_identical": true,
+    "ordinary_presentation_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "all_previous_decisions_unchanged": true,
+    "other_municipalities_unchanged": true,
+    "staging": "Incremental install, clean build, release archive restore and idempotent replay have matching research snapshots, native stories and edition receipts. The incremental release retains earlier independent verification receipts.",
+    "receipts": {
+      "katzrin-narratives/resident-followup/resident-followup-validation.json": "3ceec5f32270cfadf975c1f0b97271d737f8387eb56d62fd934d6d5961f80854",
+      "katzrin-narratives/resident-followup/edition.json": "c42ff25d1ede4312780c5ae25b17b91a4573e8a7f26115a75c4a6f09653f51d9",
+      "katzrin-narratives/resident-followup/source-registry.json": "7fd2e4f9ef39b7182a03271dec1ada9d05074642768dd110cffe70339e5da75e",
+      "katzrin-narratives/resident-followup/resident-followup-initial.json": "2135f52361d5c83a01c204f16b2a2cbd2bdc170ad0557367981369979e8f8bb8",
+      "katzrin-narratives/resident-followup/resident-followup-additional-initial.json": "f1587acad80851027cc329335c5c873ac831db50c9c777abcbfc8f51cae0a526",
+      "katzrin-narratives/resident-followup/resident-followup-independent.json": "0cd302d16069ed3c38d273d5f48e23555b82c6f99228fde8d29fa35ba0bc3608"
+    }
+  },
+  "browser": {
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/annual-audits",
+            "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?"
+          },
+          {
+            "id": "research:progress:katzrin/dorms",
+            "title": "מעונות סטודנטים – מה קרה אחרי שהיעד ירד ל־150 מיטות?"
+          },
+          {
+            "id": "research:progress:katzrin/cardboard-collection",
+            "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?"
+          },
+          {
+            "id": "research:progress:katzrin/orange-packaging",
+            "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-audited-accounts-2020",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-audited-accounts-2022",
+            "chronology": 2,
+            "source_crop": "opened"
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/annual-audits:reserve",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:water-money",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:double-count",
+            "menu": "resident",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:approval",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2020",
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:monthly-bill",
+            "menu": "resident",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:local-applicant",
+            "menu": "resident",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:appeal",
+            "menu": "resident",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:waste-trend",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:weight-share",
+            "menu": "decision",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:orange-impact",
+            "menu": "decision",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:occupancy-target",
+            "menu": "decision",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/annual-audits",
+            "source": "vote22",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/dorms",
+            "source": "housing",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/cardboard-collection",
+            "source": "cbs",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/orange-packaging",
+            "source": "orange-vote",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/annual-audits",
+            "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?"
+          },
+          {
+            "id": "research:progress:katzrin/dorms",
+            "title": "מעונות סטודנטים – מה קרה אחרי שהיעד ירד ל־150 מיטות?"
+          },
+          {
+            "id": "research:progress:katzrin/cardboard-collection",
+            "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?"
+          },
+          {
+            "id": "research:progress:katzrin/orange-packaging",
+            "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-audited-accounts-2020",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-audited-accounts-2022",
+            "chronology": 2,
+            "source_crop": "opened"
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/annual-audits:reserve",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:water-money",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:double-count",
+            "menu": "resident",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:approval",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2020",
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:monthly-bill",
+            "menu": "resident",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:local-applicant",
+            "menu": "resident",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:appeal",
+            "menu": "resident",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:waste-trend",
+            "menu": "resident",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/cardboard-collection:weight-share",
+            "menu": "decision",
+            "selected": "intake-kz-cardboard-paper-offer",
+            "decision_links": [
+              "intake-kz-cardboard-paper-offer"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/orange-packaging:orange-impact",
+            "menu": "decision",
+            "selected": "intake-kz-orange-packaging-acceptance",
+            "decision_links": [
+              "intake-kz-orange-packaging-acceptance"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/dorms:occupancy-target",
+            "menu": "decision",
+            "selected": "intake-kz-dorm-revision",
+            "decision_links": [
+              "intake-kz-dorm-revision"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/annual-audits",
+            "source": "vote22",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/dorms",
+            "source": "housing",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/cardboard-collection",
+            "source": "cbs",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/orange-packaging",
+            "source": "orange-vote",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      }
+    ],
+    "summary_and_lower_guidance": [
+      {
+        "issue": "katzrin/annual-audits",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fannual-audits&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fannual-audits#summary=katzrin%2Fannual-audits",
+        "decision": "intake-kz-audited-accounts-2022",
+        "lower_question": "katzrin/annual-audits:reserve",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/dorms",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fdorms&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fdorms#summary=katzrin%2Fdorms",
+        "decision": "intake-kz-dorm-revision",
+        "lower_question": "katzrin/dorms:occupancy-target",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/cardboard-collection",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcardboard-collection&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcardboard-collection#summary=katzrin%2Fcardboard-collection",
+        "decision": "intake-kz-cardboard-paper-offer",
+        "lower_question": "katzrin/cardboard-collection:weight-share",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/orange-packaging",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Forange-packaging&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Forange-packaging#summary=katzrin%2Forange-packaging",
+        "decision": "intake-kz-orange-packaging-acceptance",
+        "lower_question": "katzrin/orange-packaging:orange-impact",
+        "decision_timeline_count": 1
+      }
+    ]
+  },
+  "limitations": [
+    "The Ministry names neither an affected individual project nor a precise shortfall or subsequent correction.",
+    "The student housing tariff and the pre-bid timetable do not verify completion, vacancy or occupancy.",
+    "CBS measures transfer to recycling and recovery across all streams; attribution by bin, contract, material or final processing is unavailable."
+  ]
+}

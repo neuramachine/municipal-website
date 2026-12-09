@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import sqlite3
 import sys
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 from build import HERE, ROLES, RELATIONS, published_decision_types, published_decision_subjects
 sys.path.insert(0, str(HERE.parents[1]))
 from municipal_assets import registered_asset
@@ -98,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type',content_type)
         if filename:
-            self.send_header('Content-Disposition','attachment; filename="'+filename+'"')
+            self.send_header('Content-Disposition', "attachment; filename*=UTF-8''" + quote(filename, safe=''))
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Cache-Control','no-store')
         self.send_header('Content-Length',str(len(body)))
@@ -137,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
                 if r['format']=='pdf':
                     return self.send_content(raw,'application/pdf',policy="default-src 'none'; frame-ancestors 'self'")
                 if r['format']=='xlsx':
-                    return self.send_content(raw,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',filename='municipal-workplan.xlsx')
+                    return self.send_content(raw,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',filename=path.name)
                 if r['format']=='json':
                     return self.send_content(raw,'application/json; charset=utf-8')
                 # Vendor HTML is source evidence, never an executable page on the preview origin.

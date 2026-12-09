@@ -1,0 +1,22 @@
+{
+  "source_url": "https://www.telhai.ac.il/en/node/255",
+  "source_kind": "Structured observations from the official publication. This file is a reading record.",
+  "accessed_local_date": "2026-12-09",
+  "area": "Katzrin",
+  "operator": "Tel-Hai",
+  "monthly_NIS_per_resident": {
+    "three_room_apartment_sharing": 1140,
+    "two_room_apartment_sharing": 1350,
+    "single_apartment_subject_to_eligibility_committee": 1915
+  },
+  "included": [
+    "internet",
+    "municipal property tax",
+    "water up to 2.5 cubic metres per person per month"
+  ],
+  "extra": [
+    "electricity",
+    "excess water"
+  ],
+  "locator": "Katzrin housing options, monthly rental rate"
+}

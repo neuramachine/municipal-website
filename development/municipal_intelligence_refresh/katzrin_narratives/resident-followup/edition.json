@@ -1,0 +1,917 @@
+{
+  "sources": {
+    "vote20": {
+      "sha": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 323.pdf",
+      "url": "https://katsrin.com/uploads/n/1655184412.7877.pdf",
+      "title": "מליאה 323 · הדוח הכספי המבוקר לשנת 2020",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        8,
+        11
+      ],
+      "reviews": [
+        "A1"
+      ],
+      "corpus_id": "doc-c2888c961f93a4d81c60"
+    },
+    "vote22": {
+      "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+      "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "title": "מליאה 338 · הדוח הכספי המבוקר לשנת 2022",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        26,
+        27,
+        30,
+        31,
+        40
+      ],
+      "reviews": [
+        "A2"
+      ],
+      "corpus_id": "doc-e460b30815473b00042f"
+    },
+    "summary23": {
+      "sha": "39fc5ef59e5295554586d62fb54069c2cfb44ba78d96fb1e86f356acfd8f9aa8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח עיקרי הליקויים · מועצה מקומית קצרין-2.pdf",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "עיקרי הליקויים בקצרין · שנת הכספים 2023 · רשומה 502212",
+      "publisher": "משרד הפנים · מינהל השלטון המקומי",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "A3"
+      ],
+      "corpus_id": "doc-39fc5ef59e5295554586",
+      "publisher_row": {
+        "id": 502212,
+        "documentName": "דוח עיקרי הליקויים",
+        "municipal": "קצרין",
+        "subSubject": "דוח ממצאי ביקורת עיקריים ברשויות מקומיות",
+        "year": 2023,
+        "documentDate": "2026-09-24T01:04:36.07",
+        "extension": ".pdf",
+        "subjectId": 70
+      },
+      "selection_receipt": {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/expansion_2020/finalization/checkpoint_4192/public-finance-502212.json",
+        "sha256": "5c2e236fdedb049e3beed2617d00b0584953080cfe7ff6971055b6480abbb9eb"
+      }
+    },
+    "summary24": {
+      "sha": "200c70ac2111579e3a2726271cfa9888f7b1e5f22896a7c74a767432674d021b",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח עיקרי הליקויים · מועצה מקומית קצרין.pdf",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "עיקרי הליקויים בקצרין · שנת הכספים 2024 · רשומה 502242",
+      "publisher": "משרד הפנים · מינהל השלטון המקומי",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "A3"
+      ],
+      "corpus_id": "doc-200c70ac2111579e3a27",
+      "publisher_row": {
+        "id": 502242,
+        "documentName": "דוח עיקרי הליקויים",
+        "municipal": "קצרין",
+        "subSubject": "דוח ממצאי ביקורת עיקריים ברשויות מקומיות",
+        "year": 2024,
+        "documentDate": "2026-10-24T01:10:03.213",
+        "extension": ".pdf",
+        "subjectId": 70
+      },
+      "selection_receipt": {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/expansion_2020/finalization/checkpoint_4144/public-finance-502242.json",
+        "sha256": "422ad4630b4e159cb16a7feec04f1ae7824e3adf6b37b63726907bfbb8f85f80"
+      }
+    },
+    "house-update": {
+      "sha": "24772e9305edfad7d6876c7c69c8534935ceca8be15bc54d4aa3b0ab8131e9b9",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 310 · פרוטוקול דיונים סרו.pdf",
+      "url": "https://katsrin.com/uploads/n/1607591525.7464.pdf",
+      "title": "מליאת קצרין · שינוי התקציב למעונות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        22,
+        23,
+        24
+      ],
+      "reviews": [
+        "H1"
+      ],
+      "corpus_id": "doc-24772e9305edfad7d687"
+    },
+    "house-first": {
+      "sha": "fd820e254542a8ddcf6751221671db574529a03d564e7f609a29f231203cf18c",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 304 · פרוטוקול דיונים סרו.pdf",
+      "url": "https://katsrin.com/uploads/n/1591678702.7367.pdf",
+      "title": "מליאת קצרין · אישור תקציב הבנייה המקורי למעונות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        59,
+        60,
+        61
+      ],
+      "reviews": [
+        "H1"
+      ],
+      "corpus_id": "doc-fd820e254542a8ddcf67"
+    },
+    "dorm-walk": {
+      "sha": "94ca1e1ab3edb9646ae22df02db979e63e25e0171d0732d6226119fe9603cec0",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/business_context/originals/dorm_walk.pdf",
+      "url": "https://www.telhai.ac.il/sites/default/files/2023-05/%D7%A4%D7%A8%D7%95%D7%98%D7%95%D7%A7%D7%95%D7%9C%20%D7%A1%D7%99%D7%95%D7%A8%20%D7%A7%D7%91%D7%9C%D7%A0%D7%99%D7%9D%20%D7%9E%D7%9B%D7%A8%D7%96%20%D7%9C%D7%91%D7%A0%D7%99%D7%99%D7%AA%20%D7%9E%D7%A2%D7%95%D7%A0%D7%95%D7%AA%20%D7%A7%D7%A6%D7%A8%D7%99%D7%9F%2015.5.23.doc.pdf",
+      "title": "מכרז 6/2023 · סיור קבלנים למעונות בקצרין",
+      "publisher": "המכללה האקדמית תל־חי",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "H1",
+        "H4"
+      ]
+    },
+    "housing": {
+      "sha": "65c04a635a972261d6fa54e5b17e8d2fd5728049d87499b45228afa6d1d27c09",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/resident-followup/evidence/tel-hai-housing.json",
+      "url": "https://www.telhai.ac.il/en/node/255",
+      "title": "אפשרויות הדיור בקצרין · תעריף חודשי ותשלומים נוספים",
+      "publisher": "תל־חי · מעונות הסטודנטים",
+      "pages": [],
+      "reviews": [
+        "H2"
+      ],
+      "copy_label": "תיעוד הסכומים והתנאים שנקראו באתר"
+    },
+    "eligibility": {
+      "sha": "b84a9c2365470572c5d2bcb8c07cb31fab2543c7cee871ba2ec295c31e0d4fa0",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/resident-followup/evidence/tel-hai-eligibility.pdf",
+      "url": "https://www.telhai.ac.il/sites/default/files/2025-07/%D7%A0%D7%95%D7%94%D7%9C%20%D7%A7%D7%91%D7%99%D7%A2%D7%AA%20%D7%96%D7%9B%D7%90%D7%95%D7%AA%20%D7%9E%D7%A2%D7%95%D7%93%D7%9B%D7%9F%20%D7%A0%D7%9B%D7%95%D7%9F%20%D7%9C%D7%99%D7%95%D7%9D%2001-07-25_0.pdf",
+      "title": "נוהל קביעת זכאות למעונות · תנאי רישום, ערעור והמתנה",
+      "publisher": "תל־חי · מעונות הסטודנטים",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "H3"
+      ]
+    },
+    "cbs": {
+      "sha": "efc8d6c04fea63dfadcef125a9aecd918646ee3597da6af346a2766a9a4fbacb",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/resident-followup/evidence/cbs-waste.xlsx",
+      "url": "https://www.cbs.gov.il/he/publications/DocLib/2019/psolet/%D7%9C%D7%95%D7%97%204%20-%20%D7%A4%D7%A1%D7%95%D7%9C%D7%AA%20%D7%91%D7%99%D7%AA%D7%99%D7%AA%20%D7%95%D7%9E%D7%A1%D7%97%D7%A8%D7%99%D7%AA%20%D7%A9%D7%A0%D7%90%D7%A1%D7%A4%D7%94%2C%20%D7%9C%D7%A4%D7%99%20%D7%90%D7%95%D7%A4%D7%9F%20%D7%98%D7%99%D7%A4%D7%95%D7%9C%20%D7%95%D7%A8%D7%A9%D7%95%D7%AA%20%D7%9E%D7%A7%D7%95%D7%9E%D7%99%D7%AA.xlsx",
+      "title": "לוח 4 · פסולת ביתית ומסחרית לפי רשות מקומית · גיליונות 2023–2025",
+      "publisher": "הלשכה המרכזית לסטטיסטיקה",
+      "pages": [],
+      "reviews": [
+        "W1"
+      ],
+      "copy_label": "הורדת לוח הלמ״ס המקורי (Excel)"
+    },
+    "card-vote": {
+      "sha": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 132020 · פרוטוקול ד.pdf",
+      "url": "https://katsrin.com/uploads/n/1603101542.8988.pdf",
+      "title": "מכרז 13/20 · איסוף קרטון ונייר",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "W2"
+      ],
+      "corpus_id": "doc-68097d4c10c70f992090"
+    },
+    "orange-vote": {
+      "sha": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 402024.pdf",
+      "url": "https://katsrin.com/uploads/n/1735288312.8226.pdf",
+      "title": "מכרז 40/2024 · איסוף אריזות מהפחים הכתומים",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "W2"
+      ],
+      "corpus_id": "doc-0d5873ab16788f71acc8"
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/annual-audits",
+      "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?",
+      "seed": "intake-kz-audited-accounts-2022",
+      "latest": "katzrin/annual-audits#accounts-2022",
+      "status": "משרד הפנים דיווח על פער חוזר בכספי הפיתוח",
+      "place": "כלל קצרין",
+      "affected": "תושבים המבקשים לעקוב אחר מקורות המימון לפיתוח העיר.",
+      "gap": "האם הפער נסגר בהמשך, ומה נעשה בעקבות הממצא על השימוש ב־208 אלף ש״ח?",
+      "why": "המליאה אישרה דוחות שנתיים. בפרסומים מאוחרים יותר אפשר לבדוק בנפרד מה מצאה הביקורת בקרנות הפיתוח ומה חסר כדי לעקוב אחר הטיפול.",
+      "summary": "המועצה אישרה את הדוחות המבוקרים ל־2020 ול־2022. בסיכומי משרד הפנים ל־2023 ול־2024 מופיע שוב פער של יותר ממיליון ש״ח בין היתרות המיועדות לפיתוח לבין ההשקעות כנגדן. בדוח ל־2024 מופיע גם ממצא נפרד על 208 אלף ש״ח שהתקבלו מתאגיד המים והביוב.",
+      "lead_question": "katzrin/annual-audits:reserve"
+    }
+  ],
+  "story_updates": [
+    {
+      "id": "katzrin/dorms",
+      "previous_summary": null,
+      "summary": "המועצה הקטינה את יעד הבנייה מ־300 ל־150 מיטות ואת התקציב מ־47.5 ל־23.75 מיליון ש״ח. בסיור הקבלנים ב־2023 הוצג מבנה אחד ובו כ־75 מיטות. למי שמחפש חדר יש גם מחירון ותנאי זכאות של תל־חי. כדי לספור מיטות שנוספו בפרויקט דרוש מסמך מסירה או אכלוס שמזהה אותו.",
+      "lead_question": "katzrin/dorms:monthly-bill",
+      "previous_why": "שתי החלטות מתעדות את שינוי היקף הפרויקט. דוח הקרקע, מכרז המכללה והביקורת מוסיפים מיקום ושלבי ביצוע.",
+      "why": "שתי החלטות מתעדות את שינוי היקף הפרויקט. דוח הקרקע, מכרז המכללה והביקורת מוסיפים מיקום ושלבי ביצוע. בסיור סומן אוקטובר 2024 כיעד אכלוס. המחירון מראה מה ישלם שוכר במעונות תל־חי בקצרין, אך אינו מזהה את המבנה או את מספר המיטות שנמסרו.",
+      "previous_status": "נמצאו תקציב, מגרש ומכרז",
+      "status": "היעד התקציבי הוא 150 מיטות. בסיור הוצג מבנה אחד של כ־75 מיטות. תל־חי מפרסמת תעריפים ותנאי קבלה, ומספר המיטות שנמסרו בפרויקט עדיין לא תועד במקורות שנבדקו."
+    },
+    {
+      "id": "katzrin/cardboard-collection",
+      "previous_summary": "המועצה קיבלה המלצה על הצעת איסוף ב־2020 ופרסמה מכרז נוסף ב־2024. בשכבת הקרטוניות מנובמבר 2026 יש 22 רשומות בקצרין ו־21 נקודות שונות במפה. אפשר לראות איפה רשומים כלובים ליד מרכז איתן, מתחם ספיר ואזור התעשייה.",
+      "summary": "המועצה קיבלה המלצה על הצעת איסוף ב־2020 ופרסמה מכרז נוסף ב־2024. במפת הקרטוניות מנובמבר 2026 יש 22 רשומות ב־21 נקודות. בלוח הלמ״ס עלתה כמות הפסולת העירונית שהועברה למיחזור ולהשבה מכ־548 טונות ב־2024 לכ־908 ב־2025. משקל הקרטון שנאסף בכלובים אינו מפורט בלוח.",
+      "lead_question": "katzrin/cardboard-collection:waste-trend",
+      "previous_why": "מכרז 13/20 ומכרז 41/2024 עוסקים במפורש באיסוף קרטון ונייר. תשובות ההבהרה מבדילות נייר משרדי, ושכבה 444 מזהה את הקרטוניות הציבוריות.",
+      "why": "מכרז 13/20 ומכרז 41/2024 עוסקים במפורש באיסוף קרטון ונייר. תשובות ההבהרה מבדילות נייר משרדי, ושכבה 444 מזהה את הקרטוניות הציבוריות. הלמ״ס מוסיפה מדד עירוני: כ־548 טונות הועברו למיחזור ולהשבה ב־2024 וכ־908 ב־2025. משקל הקרטון מכל כלוב אינו מפורט.",
+      "previous_status": "קיימת החלטת מכרז ומפת מתקנים מעודכנת לנובמבר 2026",
+      "status": "במפה 22 רשומות לקרטוניות. ב־2025 הועברו כ־908 טונות מכל זרמי הפסולת בעיר למיחזור ולהשבה. הלוח אינו מפריד את משקל הקרטון."
+    },
+    {
+      "id": "katzrin/orange-packaging",
+      "previous_summary": "המכרז עוסק באיסוף האריזות מתוך הפחים הכתומים. תמיר מסבירה מה מתאים לפח, והמועצה מקבלת פניות על גלישה. בלוח המכרז ובהחלטה מופיעים שני תאריכים שונים שחשוב להבין.",
+      "summary": "בדצמבר 2024 התקבלה ההמלצה במכרז לפינוי האריזות מהפחים הכתומים. ב־2025 הועברו למיחזור ולהשבה 14.6% מהפסולת הביתית והמסחרית שנאספה בקצרין, לעומת 10.3% ב־2024. כדי לדעת מה הייתה תרומת הפחים הכתומים צריך דוחות שקילה של האריזות שנאספו בהם.",
+      "lead_question": "katzrin/orange-packaging:orange-impact",
+      "previous_why": "החלטת ועדת המכרזים והפרסום של המועצה נושאים את המספר 40/2024 ואת אותו סוג מכל. תמיר מפרטת את הסדר ההפרדה בקצרין ואת מסלול הפנייה.",
+      "why": "החלטת ועדת המכרזים והפרסום של המועצה נושאים את המספר 40/2024 ואת אותו סוג מכל. תמיר מפרטת את הסדר ההפרדה בקצרין ואת מסלול הפנייה. שיעור ההעברה למיחזור ולהשבה בקצרין עלה מ־10.3% ב־2024 ל־14.6% ב־2025. הלוח אינו מפריד את האריזות משאר החומרים.",
+      "previous_status": "ראש המועצה קיבל את המלצת הוועדה על ההצעה היחידה",
+      "status": "המלצת המכרז התקבלה בדצמבר 2024. שיעור ההעברה העירוני למיחזור ולהשבה עלה מ־10.3% ל־14.6% ב־2025. כמות האריזות שנאספה בפחים הכתומים לא פורטה."
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/annual-audits#accounts-2020",
+      "issue": "katzrin/annual-audits",
+      "kind": "vote",
+      "record": "intake-kz-audited-accounts-2020",
+      "source": "vote20",
+      "pages": [
+        11
+      ],
+      "date": "2022-05-01",
+      "date_role": "ישיבת המליאה",
+      "title": "אישור הדוח הכספי המבוקר לשנת 2020",
+      "body": "המליאה אישרה ברוב קולות את הדוח הכספי המבוקר ל־2020. הדוח הרבעוני ל־2021 נדון בסעיף הבא.",
+      "action": "approved",
+      "review_id": "A1",
+      "excerpt": "מליאת המועצה מאשרת את הדוח הכספי המבוקר לשנת 2020.",
+      "topics": [
+        "financial_reports"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/annual-audits#accounts-2022",
+      "issue": "katzrin/annual-audits",
+      "kind": "vote",
+      "record": "intake-kz-audited-accounts-2022",
+      "source": "vote22",
+      "pages": [
+        30,
+        26
+      ],
+      "date": "2024-04-07",
+      "date_role": "ישיבת המליאה",
+      "title": "אישור הדוח הכספי המבוקר לשנת 2022",
+      "body": "המליאה אישרה פה אחד את הדוח הכספי המבוקר ל־2022. בהמשך הישיבה הציג הגזבר ממצאים מפורטים. אישור הדוח הכספי בעמוד 30 אינו אישור שתוקנו הליקויים.",
+      "action": "approved",
+      "review_id": "A2",
+      "excerpt": "מליאת המועצה מאשרת את הדו\"ח הכספי המבוקר. אושר פה אחד.",
+      "topics": [
+        "financial_reports"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/annual-audits#ministry-2023",
+      "issue": "katzrin/annual-audits",
+      "kind": "report",
+      "record": null,
+      "source": "summary23",
+      "pages": [
+        1
+      ],
+      "date": "2026-09-24",
+      "date_role": "תאריך הרשומה במאגר משרד הפנים · שנת הכספים 2023",
+      "title": "משרד הפנים דיווח על פער של יותר ממיליון ש״ח בכספי הפיתוח",
+      "body": "בסוף 2023 ההשקעות לפיתוח היו נמוכות מיתרת קרנות הפיתוח ועודפי התקציבים הבלתי רגילים הזמניים ביותר ממיליון ש״ח. סכום הפער המדויק אינו נקוב. הדוח מקשר את הליקוי לשנת 2021."
+    },
+    {
+      "id": "katzrin/annual-audits#ministry-2024",
+      "issue": "katzrin/annual-audits",
+      "kind": "report",
+      "record": null,
+      "source": "summary24",
+      "pages": [
+        1
+      ],
+      "date": "2026-10-24",
+      "date_role": "תאריך הרשומה במאגר משרד הפנים · שנת הכספים 2024",
+      "title": "הפער חזר בדוח ל־2024 ונרשם ממצא על כספי תאגיד המים",
+      "body": "משרד הפנים תיעד שוב פער של יותר ממיליון ש״ח. בסעיף נפרד נכתב שהמועצה השתמשה ב־208 אלף ש״ח שקיבלה מתאגיד המים והביוב ב־2024 בלי שקיבלה את אישור המשרד."
+    },
+    {
+      "id": "katzrin/dorms#operator-costs",
+      "issue": "katzrin/dorms",
+      "kind": "notice",
+      "record": null,
+      "source": "housing",
+      "pages": [],
+      "date": "2026-12-09",
+      "date_role": "מועד בדיקת דף התעריפים",
+      "title": "תל־חי מפרסמת מה כלול במחיר המעונות בקצרין",
+      "body": "התעריפים לחודש לדייר הם 1,140 ש״ח בדירת שלושה חדרים משותפת, 1,350 בדירת שני חדרים משותפת ו־1,915 בדירת יחיד בכפוף לוועדת זכאות. חשמל וצריכת מים מעבר למכסה מחויבים בנפרד."
+    },
+    {
+      "id": "katzrin/dorms#operator-eligibility",
+      "issue": "katzrin/dorms",
+      "kind": "document",
+      "record": null,
+      "source": "eligibility",
+      "pages": [
+        1,
+        2
+      ],
+      "date": "2025-07-01",
+      "date_role": "מועד העדכון לפי שם הקובץ באתר תל־חי",
+      "title": "תל־חי מפרטת תנאי זכאות, ערעור ורשימת המתנה",
+      "body": "הנוהל מפרט תנאי מרחק ולימודים, אפשרות לחריגים וקבלה לשנת לימודים אחת. מועמד רשאי לשלוח ערעור מנומק בכתב למזכירות המעונות."
+    },
+    {
+      "id": "katzrin/cardboard-collection#cbs-waste",
+      "issue": "katzrin/cardboard-collection",
+      "kind": "report",
+      "record": null,
+      "source": "cbs",
+      "pages": [],
+      "date": "2026-11-04",
+      "date_role": "יום פרסום לוח הלמ״ס · נתוני 2023–2025",
+      "title": "כמה פסולת הועברה למיחזור ולהשבה בכל קצרין?",
+      "body": "ב־2023 וב־2025 הועברו בכל שנה כ־908 טונות, וב־2024 כ־548. הלוח כולל פסולת ביתית ומסחרית. כדי לדעת כמה נשקל בכלובי הקרטון נדרש פירוט לפי חומר ואמצעי איסוף."
+    },
+    {
+      "id": "katzrin/orange-packaging#cbs-waste",
+      "issue": "katzrin/orange-packaging",
+      "kind": "report",
+      "record": null,
+      "source": "cbs",
+      "pages": [],
+      "date": "2026-11-04",
+      "date_role": "יום פרסום לוח הלמ״ס · נתוני 2023–2025",
+      "title": "מה אפשר ללמוד מנתוני הפסולת אחרי ההחלטה על הפחים הכתומים?",
+      "body": "ב־2025 הועברו למיחזור ולהשבה כ־908 מתוך כ־6,223 טונות פסולת שנאספה. השיעור העירוני עלה לעומת 2024. הלוח אינו מפרט את משקל האריזות מהפחים הכתומים."
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/annual-audits:reserve",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 3.3,
+      "title": "איזה פער של יותר ממיליון ש״ח בקרנות הפיתוח חזר בשתי ביקורות?",
+      "terms": "כסף ציבורי תקציב תשתיות קרנות פיתוח מיליון השקעות עודפים תב״ר",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "מה אישרה המליאה",
+          "text": "באפריל 2024 אישרה המליאה את הדוח הכספי המבוקר לשנת 2022. זו נקודת המוצא למעקב אחרי הממצאים בשנים הבאות.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "vote22": [
+              26,
+              30
+            ]
+          }
+        },
+        {
+          "basis": "ממצאי משרד הפנים לשנים 2023 ו־2024",
+          "text": "בשני סיכומי הביקורת נכתב שבסוף השנה ההשקעות שנועדו לפיתוח היו נמוכות ביותר ממיליון ש״ח מסכום קרנות הפיתוח והעודפים הזמניים בחשבונות המיזמים. שני הדוחות מפנים לליקוי מ־2021. כדי לדעת אם הפער נסגר דרושים היתרות ופירוט ההשקעות למועד מאוחר יותר. בדוחות אין שיוך לרחוב או לפרויקט מסוים.",
+          "refs": [
+            "katzrin/annual-audits#ministry-2023",
+            "katzrin/annual-audits#ministry-2024"
+          ],
+          "cites": {
+            "summary23": [
+              1
+            ],
+            "summary24": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:reserve",
+      "year_stage": "katzrin/annual-audits#ministry-2024"
+    },
+    {
+      "id": "katzrin/annual-audits:water-money",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 3.55,
+      "title": "מה קבע משרד הפנים על השימוש ב־208 אלף ש״ח מתאגיד המים?",
+      "terms": "208000 מים ביוב תאגיד כספי תושבים אישור בקרה ליקוי מימון",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "שנת ההחלטה",
+          "text": "ההצבעה באפריל 2024 התייחסה לדוח הכספי ל־2022. אי אפשר ללמוד ממנה איזה אישור ניתן לשימוש בכסף שהתקבל במהלך 2024.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "vote22": [
+              26,
+              30
+            ]
+          }
+        },
+        {
+          "basis": "הממצא בדוח ל־2024",
+          "text": "לפי משרד הפנים, ב־2024 קיבלה המועצה 208 אלף ש״ח מתאגיד המים והביוב והשתמשה בכסף בלי שקיבלה את אישור המשרד. הסיכום אינו מציין על מה הוצא, האם ניתן אישור מאוחר או האם הוחזר. לשם כך דרושים פירוט התשלומים ותשובת המועצה לממצא.",
+          "refs": [
+            "katzrin/annual-audits#ministry-2024"
+          ],
+          "cites": {
+            "summary24": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:water-money",
+      "year_stage": "katzrin/annual-audits#ministry-2024"
+    },
+    {
+      "id": "katzrin/annual-audits:double-count",
+      "issue": "katzrin/annual-audits",
+      "audience": "resident",
+      "rank": 26.8,
+      "title": "האם אפשר לחבר את 208 אלף השקלים לפער של מיליון ש״ח ולחשב כמה כסף חסר?",
+      "terms": "מיליון שקל 208 אלף חסר כסף תקציב מיסים אבד מימון פרויקטים",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "מה מראים המספרים",
+          "text": "אי אפשר לחשב מהם סכום כולל. מיליון ש״ח הוא סף של פער בין שתי יתרות בסוף השנה. 208 אלף ש״ח הוא סכום שהתקבל מתאגיד המים ושימש את המועצה ללא האישור שנדרש לפי הביקורת. הדוח אינו קובע שהכסף אבד ואינו מפרט אם הסכומים חופפים.",
+          "refs": [
+            "katzrin/annual-audits#ministry-2024"
+          ],
+          "cites": {
+            "summary24": [
+              1
+            ]
+          }
+        },
+        {
+          "basis": "הקשר להחלטה",
+          "text": "אישור הדוח השנתי במליאה התייחס לשנת 2022. שני הנתונים שייכים לביקורת מאוחרת יותר על שנת 2024.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "vote22": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:double-count"
+    },
+    {
+      "id": "katzrin/annual-audits:approval",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 33.4,
+      "title": "כשחברי המועצה אישרו דוח כספי, על איזו שנה הם הצביעו?",
+      "terms": "דוחות כספיים ביקורת רוב פה אחד מועצה הצבעה 2020 2022",
+      "records": [
+        "intake-kz-audited-accounts-2022",
+        "intake-kz-audited-accounts-2020"
+      ],
+      "parts": [
+        {
+          "basis": "ההצבעה במאי 2022",
+          "text": "ב־1 במאי 2022 אושר ברוב קולות הדוח המבוקר של 2020. אחריו עבר הדיון לדוח הרבעוני של 2021.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2020"
+          ],
+          "cites": {
+            "vote20": [
+              11
+            ]
+          }
+        },
+        {
+          "basis": "ההצבעה באפריל 2024",
+          "text": "ב־7 באפריל 2024 אושר פה אחד הדוח המבוקר של 2022. אחרי הדיון בממצאים המפורטים נרשמה בעמוד 40 הצבעה נוספת על הדוחות כפי שהציג הגזבר. נכתב שאושרו פה אחד ושחיים הומינר לא השתתף בהצבעה הזאת. אין בהחלטה קביעה שהליקויים תוקנו.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "vote22": [
+              26,
+              30,
+              31,
+              40
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:approval"
+    },
+    {
+      "id": "katzrin/dorms:monthly-bill",
+      "issue": "katzrin/dorms",
+      "audience": "resident",
+      "rank": 14.15,
+      "title": "אילו תשלומים אצטרך להוסיף לשכר הדירה במעונות בקצרין?",
+      "terms": "דיור שכר דירה חשמל ארנונה מים אינטרנט הוצאות סטודנט מעונות",
+      "records": [
+        "intake-kz-dorm-revision"
+      ],
+      "parts": [
+        {
+          "basis": "מה כלול במחיר החודשי",
+          "text": "בתעריף של תל־חי כלולים אינטרנט, ארנונה ועד 2.5 מ״ק מים לאדם בחודש. חשמל וצריכת מים מעבר למכסה משולמים בנפרד. בדירת שלושה חדרים משותפת התעריף הוא 1,140 ש״ח לדייר בחודש. בדירת שני חדרים משותפת הוא 1,350 ש״ח. דירת יחיד עולה 1,915 ש״ח ומותנית בוועדת זכאות.",
+          "refs": [
+            "katzrin/dorms#operator-costs"
+          ],
+          "cites": {
+            "housing": []
+          },
+          "action": [
+            "housing",
+            "למחירון המעונות בקצרין"
+          ]
+        },
+        {
+          "basis": "הקשר לתוכנית הבנייה",
+          "text": "תקציב הבנייה שאישרה המועצה התייחס ל־150 מיטות. המחירון מפרט אפשרויות מגורים בקצרין, בלי לזהות את הבניין שנכלל בתקציב או כמה מיטות התפנו בו.",
+          "refs": [
+            "katzrin/dorms#3"
+          ],
+          "cites": {
+            "house-update": [
+              22,
+              23,
+              24
+            ],
+            "housing": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/dorms:monthly-bill"
+    },
+    {
+      "id": "katzrin/dorms:local-applicant",
+      "issue": "katzrin/dorms",
+      "audience": "resident",
+      "rank": 17.45,
+      "title": "אני כבר גר בקצרין. האם אוכל להגיש בקשה למעונות תל־חי?",
+      "terms": "תושב קצרין סטודנט זכאות מגורים קרוב מעונות סטודנטים שעות לימוד מרחק",
+      "records": [
+        "intake-kz-dorm-revision"
+      ],
+      "parts": [
+        {
+          "basis": "תנאי הרישום של תל־חי",
+          "text": "לפי הנוהל יש לבדוק את מסלול הלימודים. בתנאים הכלליים לסטודנטים הפעילים המנויים בו נדרש היקף של לפחות 16 שעות לימוד בשבוע, וכתובת המגורים לפני ההגעה צריכה להיות במרחק העולה על 40 ק״מ מהמכללה. הנוהל מאפשר חריגי מרחק על בסיס מקום פנוי. ברשימת מי שאינם זכאים להירשם נזכר במפורש מסלול הסבה או תעודת הוראה. האישור ניתן לשנה ויש להגיש בקשה מחדש בשנה הבאה.",
+          "refs": [
+            "katzrin/dorms#operator-eligibility"
+          ],
+          "cites": {
+            "eligibility": [
+              1
+            ]
+          },
+          "action": [
+            "eligibility",
+            "לבדיקת תנאי הזכאות המלאים"
+          ]
+        },
+        {
+          "basis": "מי קובע זכאות אישית",
+          "text": "המועצה אישרה מסגרת תקציב לבניית מיטות. את הבקשה לחדר מגישים למפעילת המעונות לפי תנאיה.",
+          "refs": [
+            "katzrin/dorms#3",
+            "katzrin/dorms#operator-costs"
+          ],
+          "cites": {
+            "house-update": [
+              22,
+              23,
+              24
+            ],
+            "housing": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/dorms:local-applicant"
+    },
+    {
+      "id": "katzrin/dorms:appeal",
+      "issue": "katzrin/dorms",
+      "audience": "resident",
+      "rank": 32.9,
+      "title": "לא קיבלתי חדר במעונות. איך מערערים והאם יש רשימת המתנה?",
+      "terms": "אין חדר דחייה ערעור בקשה מעונות תל חי רשימת המתנה",
+      "records": [
+        "intake-kz-dorm-revision"
+      ],
+      "parts": [
+        {
+          "basis": "הצעד הבא לפי נוהל תל־חי",
+          "text": "כל מועמד רשאי לשלוח ערעור מנומק בכתב למזכירות המעונות. הנוהל קובע שמי שלא קיבל אישור למגורים בוועדה הראשונה נכנס לרשימת ההמתנה. התור וזמן ההמתנה האישיים אינם מפורסמים בנוהל.",
+          "refs": [
+            "katzrin/dorms#operator-eligibility"
+          ],
+          "cites": {
+            "eligibility": [
+              2
+            ]
+          },
+          "action": [
+            "eligibility",
+            "לסעיפים 7 ו־8 בנוהל המעונות"
+          ]
+        },
+        {
+          "basis": "מה ידוע על היצע החדרים",
+          "text": "בתקציב המעודכן של המועצה היעד היה 150 מיטות. בסיור הקבלנים הוצג מבנה אחד עם כ־75 מיטות. שני המספרים מתייחסים לתכנון ואינם אומרים שיש חדר פנוי כעת.",
+          "refs": [
+            "katzrin/dorms#3",
+            "katzrin/dorms#business-walk"
+          ],
+          "cites": {
+            "house-update": [
+              22,
+              23,
+              24
+            ],
+            "dorm-walk": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/dorms:appeal"
+    },
+    {
+      "id": "katzrin/cardboard-collection:waste-trend",
+      "issue": "katzrin/cardboard-collection",
+      "audience": "resident",
+      "rank": 22.25,
+      "title": "כמה מהפסולת שנאספה בקצרין הועברה למיחזור ולהשבה?",
+      "terms": "פסולת עירונית מה ממחזרים נתונים מיחזור מחזור תושבים קרטון 2025 טונות",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "parts": [
+        {
+          "basis": "לוח הלמ״ס לפי רשות",
+          "text": "ב־2025 הועברו למיחזור ולהשבה כ־908 מתוך כ־6,223 טונות פסולת ביתית ומסחרית שנאספה בקצרין, כלומר 14.6%. ב־2024 הועברו כ־548 מתוך כ־5,305 טונות, שהם 10.3%. הלוח מודד כמה הועבר לטיפול. הוא אינו מדווח כמה חומר מוחזר בסופו של התהליך.",
+          "refs": [
+            "katzrin/cardboard-collection#cbs-waste"
+          ],
+          "cites": {
+            "cbs": []
+          },
+          "action": [
+            "cbs",
+            "ללוח 4 של הלמ״ס לפי רשות ושנה"
+          ]
+        },
+        {
+          "basis": "מה ידוע על הקרטון",
+          "text": "החלטת המכרז עוסקת באיסוף קרטון ונייר. בלוח הלמ״ס אין שורה נפרדת לקרטון של קצרין, ולכן אי אפשר לייחס את העלייה לכלובים בעיר.",
+          "refs": [
+            "katzrin/cardboard-collection#award"
+          ],
+          "cites": {
+            "card-vote": [
+              1,
+              2
+            ],
+            "cbs": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/cardboard-collection:waste-trend"
+    },
+    {
+      "id": "katzrin/cardboard-collection:weight-share",
+      "issue": "katzrin/cardboard-collection",
+      "audience": "decision",
+      "rank": 24.4,
+      "title": "איך קרה שב־2023 וב־2025 הועברה כמות דומה למיחזור, אבל השיעור ירד?",
+      "terms": "אחוז שיעור פסולת בכמות קצרין מה השתנה 2023 2024 2025 מכרז קרטון",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "parts": [
+        {
+          "basis": "ההבדל הוא בכמות הכוללת שנאספה",
+          "text": "בשתי השנים הועברו למיחזור ולהשבה כ־908 טונות. כלל הפסולת שנאספה עלה מכ־5,444 טונות ב־2023 לכ־6,223 ב־2025. לכן כמעט אותה כמות הייתה 16.7% מהפסולת ב־2023 ו־14.6% ב־2025. בין שתי השנים, ב־2024, השיעור היה 10.3%. הנתונים מופיעים בשורה 227 בגיליון 2023 ובשורה 228 בגיליונות 2024 ו־2025.",
+          "refs": [
+            "katzrin/cardboard-collection#cbs-waste"
+          ],
+          "cites": {
+            "cbs": []
+          }
+        },
+        {
+          "basis": "מה אפשר לבדוק מול הספק",
+          "text": "המכרז עוסק בקרטון ובנייר. כדי להעריך את תרומתו צריך משקל חודשי לפי חומר וספק ולהשוות תקופות באותה שיטה.",
+          "refs": [
+            "katzrin/cardboard-collection#award"
+          ],
+          "cites": {
+            "card-vote": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/cardboard-collection:weight-share",
+      "year_stage": "katzrin/cardboard-collection#cbs-waste"
+    },
+    {
+      "id": "katzrin/orange-packaging:orange-impact",
+      "issue": "katzrin/orange-packaging",
+      "audience": "decision",
+      "rank": 18.7,
+      "title": "האם הפחים הכתומים מסבירים את העלייה במיחזור בקצרין ב־2025?",
+      "terms": "כתום אריזות מיחזור תוצאות משקל פחים תמיר מכרז יעילות",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "parts": [
+        {
+          "basis": "החלטת המכרז",
+          "text": "בדצמבר 2024 התקבלה ההמלצה על ההצעה לפינוי האריזות מהפחים הכתומים. בפרוטוקול מופיעה בחירת ההצעה, בלי משקל האריזות שפונו אחריה.",
+          "refs": [
+            "katzrin/orange-packaging#selection"
+          ],
+          "cites": {
+            "orange-vote": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "basis": "מה צריך כדי לענות",
+          "text": "שיעור כלל הפסולת בקצרין שהועברה למיחזור ולהשבה עלה מ־10.3% ב־2024 ל־14.6% ב־2025. הלמ״ס מאגדת כאן את כל זרמי הפסולת. כדי לחשב את חלקם של הפחים הכתומים דרושים מועד תחילת השירות ודוחות שקילה חודשיים של האריזות בקצרין לפני תחילתו ואחריה.",
+          "refs": [
+            "katzrin/orange-packaging#cbs-waste"
+          ],
+          "cites": {
+            "cbs": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/orange-packaging:orange-impact",
+      "year_stage": "katzrin/orange-packaging#cbs-waste"
+    },
+    {
+      "id": "katzrin/dorms:occupancy-target",
+      "issue": "katzrin/dorms",
+      "audience": "decision",
+      "rank": 20.2,
+      "title": "האם אוקטובר 2024 היה מועד אכלוס בפועל של המעונות החדשים?",
+      "terms": "מעונות נפתח נמסרו מיטות דיור לסטודנטים אוהלו אכלוס אוקטובר 2024 מכרז ביצוע",
+      "records": [
+        "intake-kz-dorm-revision"
+      ],
+      "parts": [
+        {
+          "basis": "מה אושר במועצה",
+          "text": "המליאה אישרה תכנון והקמה במסגרת תקציב מעודכנת ל־150 מיטות. בפרוטוקול ההצבעה אין הודעה שהבניין נמסר.",
+          "refs": [
+            "katzrin/dorms#3"
+          ],
+          "cites": {
+            "house-update": [
+              22,
+              23,
+              24
+            ]
+          }
+        },
+        {
+          "basis": "מה אומר לוח הזמנים במכרז",
+          "text": "בסיור במאי 2023 הוצג מבנה אחד עם כ־75 מיטות. תל־חי ציינה תחילת עבודה מתוכננת ב־1 ביולי 2023, עד 13 חודשים ממסירת צו התחלת העבודה, ויעד אכלוס בתחילת שנת הלימודים באוקטובר 2024. הסיור נערך לפני הביצוע. כדי לקבוע מתי סטודנטים נכנסו למבנה צריך מסמך מסירה או אישור אכלוס שמזהה אותו. מחירון המעונות בקצרין אינו מזהה את המבנה.",
+          "refs": [
+            "katzrin/dorms#business-walk",
+            "katzrin/dorms#operator-costs"
+          ],
+          "cites": {
+            "dorm-walk": [
+              1
+            ],
+            "housing": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/dorms:occupancy-target",
+      "year_stage": "katzrin/dorms#business-walk"
+    }
+  ],
+  "decision_histories": {
+    "katzrin/annual-audits": [
+      "katzrin/annual-audits#accounts-2020",
+      "katzrin/annual-audits#accounts-2022"
+    ],
+    "katzrin/dorms": [
+      "katzrin/dorms#2",
+      "katzrin/dorms#3"
+    ]
+  },
+  "prior_histories": {
+    "katzrin/dorms": [
+      "katzrin/dorms#3",
+      "katzrin/dorms#2",
+      "katzrin/dorms#6",
+      "katzrin/dorms#4",
+      "katzrin/dorms#5",
+      "katzrin/dorms#business-walk",
+      "katzrin/dorms#gap-capital"
+    ]
+  },
+  "decision_pairs": [
+    [
+      "intake-kz-audited-accounts-2020",
+      "intake-kz-audited-accounts-2022",
+      "בשתי הישיבות המליאה הצביעה על דוח כספי שנתי מבוקר של קצרין. האישור הראשון חל על שנת 2020 והשני על 2022. ההשוואה נוגעת לפיקוח השנתי, וכל הצבעה עומדת בפני עצמה."
+    ]
+  ],
+  "comparison_anchors": {
+    "intake-kz-dorm-revision": "24772e9305edfad7d6876c7c69c8534935ceca8be15bc54d4aa3b0ab8131e9b9",
+    "intake-kz-cardboard-paper-offer": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+    "intake-kz-orange-packaging-acceptance": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35"
+  },
+  "contexts": {
+    "intake-kz-audited-accounts-2020": [
+      "katzrin/annual-audits#ministry-2023",
+      "katzrin/annual-audits#ministry-2024"
+    ],
+    "intake-kz-audited-accounts-2022": [
+      "katzrin/annual-audits#ministry-2023",
+      "katzrin/annual-audits#ministry-2024"
+    ],
+    "intake-kz-dorm-revision": [
+      "katzrin/dorms#operator-costs",
+      "katzrin/dorms#operator-eligibility"
+    ],
+    "intake-kz-cardboard-paper-offer": [
+      "katzrin/cardboard-collection#cbs-waste"
+    ],
+    "intake-kz-orange-packaging-acceptance": [
+      "katzrin/orange-packaging#cbs-waste"
+    ]
+  },
+  "geo": {},
+  "maps": [],
+  "record_places": {},
+  "office_reference": "intake-kz-scholarship-study-hours",
+  "office_records": [
+    "intake-kz-audited-accounts-2020",
+    "intake-kz-audited-accounts-2022"
+  ]
+}

@@ -27,7 +27,7 @@ def prepare(source, destination):
             with out:
                 out.execute('BEGIN')
                 for publisher in (HERE / 'publish.py', HERE / 'services/publish.py', HERE / 'community/publish.py',
-                                  HERE / 'public-space/publish.py'):
+                                  HERE / 'public-space/publish.py', HERE / 'resident-followup/publish.py'):
                     spec = importlib.util.spec_from_file_location('narrative_edition', publisher)
                     module = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(module)

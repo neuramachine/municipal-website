@@ -126,11 +126,61 @@ def add_connections(db, edition, receipt):
             raise ValueError('A cross-topic comparison must identify two different stories')
         relate(a, b, 'comparison', row['reason'], row['theme'], row['limit'])
     for rid, ids in edition['contexts'].items():
-        for rank, sid in enumerate(ids, 1):
+        first_rank = db.execute('SELECT coalesce(max(rank),0)+1 FROM preview_context_documents WHERE record_id=?',
+                                (rid,)).fetchone()[0]
+        for rank, sid in enumerate(ids, first_rank):
             reason, gap = db.execute('''SELECT m.body,i.gap FROM milestones m JOIN issues i ON i.id=m.issue
                 WHERE m.id=? AND i.id=? AND m.record IS NULL''', (sid, stages[rid]['issue'])).fetchone()
             db.execute('INSERT INTO preview_context_documents VALUES(?,?,?,?,?)', (rid, sid, rank, reason, gap))
             shared.edge(db, stages[rid]['issue'], stages[rid]['id'], sid, 'מסמך משלים', reason)
+
+
+def reviewed_protocols(previous, combined, required):
+    """A later vote in the same PDF may add pages to its existing source entry."""
+    if len(combined) < len(previous):
+        raise ValueError('Missing earlier protocol sources')
+    for old, new in zip(previous, combined):
+        if old == new:
+            continue
+        fields = {'images', 'text_path', 'text_sha256'}
+        identity = {k: v for k, v in old.items() if k not in fields}
+        if (old['sha256'] not in required or identity != {k: v for k, v in new.items() if k not in fields}
+                or any(new['images'].get(p) != v for p, v in old['images'].items())):
+            raise ValueError('A previous protocol or reviewed page was replaced')
+        prior_text = shared.asset(old['text_path']).read_bytes()
+        if not shared.asset(new['text_path']).read_bytes().startswith(prior_text):
+            raise ValueError('Earlier reviewed protocol passages were removed')
+    docs = {row['sha256']: row for row in combined}
+    if (len(docs) != len(combined) or not required <= docs.keys()
+            or any(row['sha256'] not in required for row in combined[len(previous):])):
+        raise ValueError('Protocol registry differs from the reviewed decisions')
+    return docs
+
+
+def publish_history(db, issue, ordered, prior=None):
+    members = db.execute('''SELECT r.milestone,m.observed FROM records r JOIN milestones m ON m.id=r.milestone
+        JOIN issues i ON i.id=r.issue WHERE r.issue=? AND i.city=? AND r.is_decision=1 AND r.original_live=1''',
+                         (issue, CITY)).fetchall()
+    dates = dict(members)
+    if not ordered or len(ordered) != len(dates) or set(ordered) != dates.keys():
+        raise ValueError('History must contain exactly the distinct protocol decisions: ' + issue)
+    if [dates[k] for k in ordered] != sorted(dates.values()):
+        raise ValueError('Decisions must appear in chronological order: ' + issue)
+    latest = db.execute('SELECT latest FROM issues WHERE id=?', (issue,)).fetchone()[0]
+    if prior is not None:
+        old = db.execute('SELECT stages_json FROM published_preview_histories WHERE issue=?', (issue,)).fetchone()
+        if not old or json.loads(old[0]) != prior or latest not in prior:
+            raise ValueError('Existing history differs from the reviewed version: ' + issue)
+        supporting = {r[0] for r in db.execute('''SELECT c.stage_id FROM preview_context_documents c
+            JOIN records r ON r.id=c.record_id WHERE r.issue=?''', (issue,))}
+        if not (set(prior) - dates.keys()) <= supporting:
+            raise ValueError('Supporting stages must remain available from a decision: ' + issue)
+        db.execute('UPDATE issues SET latest=? WHERE id=?', (ordered[-1], issue))
+        db.execute('UPDATE published_preview_histories SET stages_json=? WHERE issue=?', (shared.encode(ordered), issue))
+    else:
+        if latest != ordered[-1]:
+            raise ValueError('A story must end on its last protocol decision: ' + issue)
+        db.execute('INSERT INTO published_preview_histories VALUES(?,?)', (issue, shared.encode(ordered)))
 
 
 def apply(db, edition_dir=HERE, review_file=REVIEW_FILE):
@@ -157,10 +207,8 @@ def apply(db, edition_dir=HERE, review_file=REVIEW_FILE):
     prior_path = db.execute('SELECT registry_path FROM published_preview_cities WHERE city=?', (CITY,)).fetchone()[0]
     previous = shared.load(shared.asset(prior_path))['sources']
     combined = shared.load(registry)['sources']
-    docs = {doc['sha256']: doc for doc in combined[len(previous):]}
     required = {sources[s['source']]['sha'] for s in edition['stages'] if s['record']}
-    if combined[:len(previous)] != previous or set(docs) != required:
-        raise ValueError('The source registry must extend the existing municipal sources')
+    docs = reviewed_protocols(previous, combined, required)
 
     db.execute('''CREATE TABLE IF NOT EXISTS published_preview_stories (
         issue TEXT PRIMARY KEY REFERENCES issues(id), summary TEXT NOT NULL,
@@ -174,13 +222,7 @@ def apply(db, edition_dir=HERE, review_file=REVIEW_FILE):
         shared.publish_stage(db, stage, sources, docs, checks, review_file)
     db.execute('UPDATE published_preview_cities SET registry_path=? WHERE city=?', (str(registry), CITY))
     for issue, ordered in edition['decision_histories'].items():
-        decisions = {s['id'] for s in edition['stages'] if s['issue'] == issue and s['record']}
-        if len(ordered) != len(decisions) or set(ordered) != decisions:
-            raise ValueError('Story membership must match the distinct protocol decisions')
-        # The timeline header follows the last published decision. Later evidence lives in its source panel.
-        if not ordered or db.execute('SELECT latest FROM issues WHERE id=?', (issue,)).fetchone()[0] != ordered[-1]:
-            raise ValueError('A story must end on its last protocol decision: ' + issue)
-        db.execute('INSERT INTO published_preview_histories VALUES(?,?)', (issue, shared.encode(ordered)))
+        publish_history(db, issue, ordered, edition.get('prior_histories', {}).get(issue))
     add_connections(db, edition, prefix + review_file)
     add_places(db, edition, sources, prefix)
     for q in edition['questions']:
@@ -197,6 +239,19 @@ def apply(db, edition_dir=HERE, review_file=REVIEW_FILE):
     for issue in edition['issues']:
         db.execute('INSERT INTO published_preview_stories VALUES(?,?,?)',
                    (issue['id'], issue['summary'], issue['lead_question']))
+    for change in edition.get('story_updates', []):
+        key, lead = change['id'], change['lead_question']
+        if not db.execute('SELECT 1 FROM questions WHERE issue=? AND city=? AND id=?', (key, CITY, lead)).fetchone():
+            raise ValueError('The lead question must belong to this municipal story: ' + key)
+        existing = db.execute('SELECT summary FROM published_preview_stories WHERE issue=?', (key,)).fetchone()
+        if (existing[0] if existing else None) != change['previous_summary']:
+            raise ValueError('The earlier story summary differs from the reviewed one: ' + key)
+        updated = db.execute('UPDATE issues SET status=?,why=? WHERE id=? AND city=? AND status=? AND why=?',
+                             (change['status'], change['why'], key, CITY, change['previous_status'], change['previous_why']))
+        if updated.rowcount != 1:
+            raise ValueError('The earlier progress status has changed: ' + key)
+        db.execute('''INSERT INTO published_preview_stories VALUES(?,?,?) ON CONFLICT(issue) DO UPDATE
+                   SET summary=excluded.summary, lead_question=excluded.lead_question''', (key, change['summary'], lead))
     for key, path in files.items():
         db.execute('INSERT INTO research_results VALUES(?,?,?)',
                    (prefix + key, shared.sha256(path), path.read_text()))

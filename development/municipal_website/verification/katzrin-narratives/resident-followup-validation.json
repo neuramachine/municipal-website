@@ -1,0 +1,328 @@
+{
+  "method": "Initial readings saved before each blind review. One independent Codex reviewer received stable IDs, neutral questions and the original sources, with no initial labels or narrative. The two original Ministry catalogue receipts bind the fiscal year to the PDF hashes. These are Codex source judgments. The main session compared the independently committed readings. No substantive disagreements required adjudication.",
+  "reviews": {
+    "resident-followup-initial.json": "2135f52361d5c83a01c204f16b2a2cbd2bdc170ad0557367981369979e8f8bb8",
+    "resident-followup-additional-initial.json": "f1587acad80851027cc329335c5c873ac831db50c9c777abcbfc8f51cae0a526",
+    "resident-followup-independent.json": "0cd302d16069ed3c38d273d5f48e23555b82c6f99228fde8d29fa35ba0bc3608"
+  },
+  "publication": {
+    "edition.json": "c42ff25d1ede4312780c5ae25b17b91a4573e8a7f26115a75c4a6f09653f51d9",
+    "source-registry.json": "7fd2e4f9ef39b7182a03271dec1ada9d05074642768dd110cffe70339e5da75e"
+  },
+  "items": {
+    "A1": {
+      "initial": "approved",
+      "independent": "audited_2020_financial_report_approved_by_majority",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2022-05-01",
+      "excerpt": "מליאת המועצה מאשרת את הדוח הכספי המבוקר לשנת 2020.",
+      "source_hashes": {
+        "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423": [
+          1,
+          8,
+          11
+        ]
+      },
+      "source_references": {
+        "vote20": [
+          1,
+          8,
+          11
+        ]
+      },
+      "validated_english": "At regular plenary meeting 323 on 1 May 2022, Katzrin Local Council approved the audited financial report for 2020 by a majority. The item begins on page 8. The resolution and roll call on page 11 show four in favour and two abstentions. The treasurer distinguished the audited financial report being presented from the detailed report the ministry had yet to submit. A separate agenda item on page 11 concerns the fourth quarter of 2021 (October through December).",
+      "reason": "Annual FY2020 accounts approved by majority. The next agenda item is the quarterly review.",
+      "uncertainty": "Approval records the council action on the annual accounts. It supplies no evidence that an individual audit finding was remedied.",
+      "adjudication": null
+    },
+    "A2": {
+      "initial": "approved",
+      "independent": "audited_2022_financial_report_and_later_reports_vote_recorded",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2024-04-07",
+      "excerpt": "מליאת המועצה מאשרת את הדו\"ח הכספי המבוקר. אושר פה אחד.",
+      "source_hashes": {
+        "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb": [
+          1,
+          16,
+          25,
+          26,
+          27,
+          30,
+          31,
+          40
+        ]
+      },
+      "source_references": {
+        "vote22": [
+          1,
+          16,
+          25,
+          26,
+          27,
+          30,
+          31,
+          40
+        ]
+      },
+      "validated_english": "At plenary meeting 338 on 7 April 2024, item 4 reviewed the fourth quarterly report for 2023. The treasurer and chair explicitly said it was for review only. Item 5 concerned the FY2022 audit. The treasurer reported submission on 11 February 2024. Page 30 records a unanimous vote approving the audited financial report. The discussion then turned to the detailed audit, including which committees had met and audit findings. At its close on page 40, the council voted to approve the financial reports as presented by the treasurer. The resolution calls that vote unanimous and explicitly records that Haim Hominer did not participate. The two operative wordings differ.",
+      "reason": "Page 30 records the FY2022 audited-accounts approval. Page 40 records a later vote with different wording and a non-participant, described in the oversight answer. Its wording does not certify remediation.",
+      "uncertainty": "The second decision uses the plural financial reports as presented. Its text does not expressly resolve an individual finding, direct a corrective action, or attest that one was carried out.",
+      "adjudication": null
+    },
+    "A3": {
+      "initial": "audit_finding",
+      "independent": "repeated_and_distinct_ministry_audit_findings_documented",
+      "result": "confirmed",
+      "final": "audit_finding",
+      "date": null,
+      "excerpt": null,
+      "source_hashes": {
+        "39fc5ef59e5295554586d62fb54069c2cfb44ba78d96fb1e86f356acfd8f9aa8": [
+          1
+        ],
+        "200c70ac2111579e3a2726271cfa9888f7b1e5f22896a7c74a767432674d021b": [
+          1
+        ]
+      },
+      "source_references": {
+        "summary23": [
+          1
+        ],
+        "summary24": [
+          1
+        ]
+      },
+      "validated_english": "Both one-page Katzrin summaries identify a year-end gap above NIS 1 million between investments earmarked for development and the higher combined balance of development funds and temporary surpluses of extraordinary project budgets (finding 11.1, traced to 2021). Both report a weighted property-tax rate below the minimum in one or more property classes, no council discussion of the prior-year internal auditor report, no online contact forms for the municipal service centre, an inaccessible service-centre website, and payroll-system permissions outside HR/payroll and insufficient separation of roles. The 2023 summary also reports that more than five project budgets exceeded their approved amounts by more than 10% (10.1, traced to 2021). In the 2024 summary a new finding (11.0) says the council used NIS 208 thousand received in 2024 from the water and sewerage corporation without Ministry of Interior approval. The two amounts refer to different accounts and findings.",
+      "reason": "Both selection receipts match city, fiscal year, original bytes and catalogue date. The threshold and the distinct NIS 208,000 finding are attributed to the Ministry.",
+      "uncertainty": "The PDFs have a Katzrin heading but no visible fiscal year. Each year and catalogue date comes from the supplied ministry selection receipt with the matching ID and exact PDF hash. The summaries give a lower bound of NIS 1 million, no exact size of that gap, no amount for each overspending project, and no evidence of corrective completion. A finding disappearing from a short summary cannot establish remediation.",
+      "adjudication": null,
+      "dates_and_ids": {
+        "summary23": {
+          "fiscal_year": 2023,
+          "catalog_document_date": "2026-09-24T01:04:36.07",
+          "ministry_record_id": 502212
+        },
+        "summary24": {
+          "fiscal_year": 2024,
+          "catalog_document_date": "2026-10-24T01:10:03.213",
+          "ministry_record_id": 502242
+        }
+      }
+    },
+    "H1": {
+      "initial": "capital_plan",
+      "independent": "reduced_dormitory_project_budget_and_later_smaller_tender_scope",
+      "result": "confirmed",
+      "final": "capital_plan",
+      "date": [
+        "2020-02-02",
+        "2020-11-01",
+        "2023-05-15"
+      ],
+      "excerpt": "אושר התב\"ר לבניית מעונות סטודנטים.",
+      "source_hashes": {
+        "fd820e254542a8ddcf6751221671db574529a03d564e7f609a29f231203cf18c": [
+          1,
+          45,
+          46,
+          59,
+          60,
+          61
+        ],
+        "24772e9305edfad7d6876c7c69c8534935ceca8be15bc54d4aa3b0ab8131e9b9": [
+          1,
+          22,
+          23,
+          24
+        ],
+        "94ca1e1ab3edb9646ae22df02db979e63e25e0171d0732d6226119fe9603cec0": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "house-first": [
+          1,
+          45,
+          46,
+          59,
+          60,
+          61
+        ],
+        "house-update": [
+          1,
+          22,
+          23,
+          24
+        ],
+        "dorm-walk": [
+          1,
+          2
+        ]
+      },
+      "validated_english": "The 2 February 2020 plenary approved a project budget for student dormitory construction. The treasurer presented NIS 47.5 million, NIS 34 million from KKL and NIS 13.5 million from the state rental-housing company Dira Lehaskir. The roll call across pages 60–61 records five in favour, two against and one abstention. On 1 November 2020 the plenary unanimously approved the revised planning and construction budget. The treasurer identifies project budget 563 and attributes the reduction to updated agreements with the two funders: the requested beds went from 300 to 150, and the budget fell by NIS 23.75 million to NIS 23.75 million. Tel-Hai was named as the expected operator. Tel-Hai’s contractor tour on 15 May 2023 for tender 6/2023 recorded a permitted project and described one building of approximately 2,000 square metres, three storeys and approximately 75 beds. It described a planned 1 July 2023 start, up to 13 months from the start order, and an October 2024 occupancy target.",
+      "reason": "The two voted frameworks and the physical tender scope agree. None supplies an occupancy count.",
+      "uncertainty": "The funding figures are proposed/approved budgets rather than payments. The 300 and 150 are requested beds at two budget stages. About 75 is the scope of a later contractor tender. The tour was before bid submission. None of these documents provides a completion or occupancy certificate, a verified number of beds delivered, a delivery date, actual spending or measured effects on local businesses. They do not establish how the balance of the 150-bed plan was handled.",
+      "adjudication": null
+    },
+    "H2": {
+      "initial": "operator_tariff",
+      "independent": "katzrin_student_housing_options_and_advertised_rents_published",
+      "result": "confirmed",
+      "final": "operator_tariff",
+      "date": null,
+      "excerpt": null,
+      "source_hashes": {
+        "65c04a635a972261d6fa54e5b17e8d2fd5728049d87499b45228afa6d1d27c09": []
+      },
+      "source_references": {
+        "housing": []
+      },
+      "validated_english": "Tel-Hai lists Katzrin dormitories under the Faculty of Education and Teaching, separately from its Kiryat Shmona options. The Katzrin section quotes NIS 1,140 per resident per month in a three-room apartment with a shared living room and kitchen, and NIS 1,350 per resident per month in a two-room apartment with shared living room and kitchen. A single-occupancy apartment is NIS 1,915 per month subject to the eligibility committee. Internet, municipal property tax (arnona), and water up to 2.5 cubic metres per person per month are included. Excess water and electricity are excluded. The page describes a shared courtyard, laundry and student club in Katzrin. Its general registration section gives 1 May through 31 July and offers the student portal or forms.",
+      "reason": "Operator section and the fact extract agree for all three rent options, charge unit, water allowance and electricity. Date of access is separate from any tariff effective date.",
+      "uncertainty": "The page advertises housing and rates and contains no publication or effective date for the Katzrin prices. It gives no vacancy, tenant or occupied-bed count and does not identify the advertised rooms as the particular 2023 construction tender.",
+      "adjudication": null,
+      "source_capture": "The independent reviewer read the original public page. The JSON is a field-level reading, checked against the official page and that separately committed review."
+    },
+    "H3": {
+      "initial": "operator_eligibility",
+      "independent": "tel_hai_registration_selection_appeal_and_waitlist_procedure_published",
+      "result": "confirmed",
+      "final": "operator_eligibility",
+      "date": "2025-07-01",
+      "excerpt": null,
+      "source_hashes": {
+        "b84a9c2365470572c5d2bcb8c07cb31fab2543c7cee871ba2ec295c31e0d4fa0": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "eligibility": [
+          1,
+          2
+        ]
+      },
+      "validated_english": "Section 1 covers active students in the academic college, technological college, art institute or preparatory programme studying at least 16 hours a week. Ordinarily the student’s address before attending must be more than 40 km from the college. Exceptions are for special cases and depend on available space. Residence approval is for one year and a new application may be made each year. Including preparatory study, normal total residence is at most four years for academic students and two for technological-college students, with documented special-case review. The procedure says registration information is circulated in early May. It sets criteria including residence area, per-person income, military/reserve service, medical limitation and year of study. Under section 2 certain categories can qualify without a hearing but still have to register and supply documents. Under section 6 the required points are updated annually and decisions are mailed during August–September. Each applicant can submit a reasoned written appeal to the dormitory office. Students whose residence application the first committee did not approve enter the waiting list.",
+      "reason": "Sections 1, 3, 7 and 8 agree with the stated thresholds, exceptions, teacher-certification restriction, annual application, appeal and waiting list.",
+      "uncertainty": "This is the general Tel-Hai procedure linked directly from the Katzrin housing section. It does not verify an individual admission, size of the waiting list, the availability of any particular unit, or occupation of new beds. The July 31 registration deadline is on the website, not in this two-page procedure.",
+      "adjudication": null,
+      "programme_specific_restrictions": "Section 3 names conversion/teacher-certification-track students among those ineligible to register. Spring preparatory programme students and first-degree students starting in semester B may be admitted only close to the start of studies if space is available. Other section 3 exclusions cover students on a study break, those who did not regularly pay the previous year’s rent, specified documented disciplinary problems, and expulsion by the institution’s disciplinary committee. The Katzrin dormitory’s Faculty of Education and Teaching heading does not establish that all teacher-training tracks qualify.",
+      "date_role": "The linked filename says updated as of 1 July 2025. The two text pages do not print an issue date."
+    },
+    "W1": {
+      "initial": "authority_statistics",
+      "independent": "municipality_level_collected_waste_and_recycling_recovery_transfer_measured",
+      "result": "confirmed",
+      "final": "authority_statistics",
+      "date": "2026-11-04",
+      "excerpt": null,
+      "source_hashes": {
+        "efc8d6c04fea63dfadcef125a9aecd918646ee3597da6af346a2766a9a4fbacb": []
+      },
+      "source_references": {
+        "cbs": []
+      },
+      "validated_english": "CBS Table 4 is the Survey of Waste and Recycling in the Local Authorities. It covers collected household and commercial waste. Katzrin appears as Qazrin/קצרין. In 2023, 16.7% was transferred to recycling and recovery, about 908 of 5,444 tonnes collected. In 2024 it was 10.3%, about 548 of 5,305 tonnes. In 2025 it was 14.6%, about 908 of 6,223 tonnes. The corresponding removal-to-landfill/other-treatment amounts were about 4,536, 4,757 and 5,315 tonnes. Per-person daily waste was 1.87, 1.81 and 2.10 kilograms. Percentages use the total collected for that year. Transfers include source-separated material and material from transfer stations. Some local authorities can include waste originating outside their boundaries. CBS changed its method for organic recycling from 2023 following a change in routing of treated organic material under Ministry of Environmental Protection policy.",
+      "reason": "Original cell values agree on years, units and rounded results; the source gives transfer to treatment, with no procurement-stream breakdown.",
+      "uncertainty": "Column B measures transfer to recycling and recovery, with no confirmation of final recycling, packaging-only share, household participation, missed pickups, bin distribution, or the effect of either procurement. The outside-origin caveat applies to some authorities without specifying Katzrin. The 2025 B6 heading bears an asterisk. The worksheet footnote text does not define it, so a provisional status should not be assigned from the star alone.",
+      "adjudication": null,
+      "source_cells": {
+        "headers_each_sheet": "A2:A3, A5, B6:F13",
+        "2023": "A227:G227; A271:A278/G271:G278",
+        "2024": "A228:G228; A272:A279/G272:G279",
+        "2025": "A228:G228; A272:A279/G272:G279",
+        "columns": "A/G local authority, B percentage of total, C tonnes transferred to recycling and recovery, D tonnes removed to landfill/other treatment, E kg/person/day, F total tonnes collected."
+      },
+      "underlying_rows": {
+        "2023": {
+          "row": 227,
+          "B": 16.67703700884564,
+          "C": 907.9274958021745,
+          "D": 4536.25,
+          "E": 1.8739311241936876,
+          "F": 5444.177495802174
+        },
+        "2024": {
+          "row": 228,
+          "B": 10.32568507404946,
+          "C": 547.7473779466364,
+          "D": 4756.960000000001,
+          "E": 1.8103444034736769,
+          "F": 5304.707377946637
+        },
+        "2025": {
+          "row": 228,
+          "B": 14.585330633084142,
+          "C": 907.6647839869654,
+          "D": 5315.469999999999,
+          "E": 2.0967452917285025,
+          "F": 6223.134783986965
+        }
+      },
+      "date_role": "Publication date printed at the foot of each of the three sheets, separate from measurement years 2023–2025."
+    },
+    "W2": {
+      "initial": "collection_scope",
+      "independent": "separate_waste_procurement_recommendations_accepted_by_council_head",
+      "result": "confirmed",
+      "final": "collection_scope",
+      "date": [
+        "2020-06-30",
+        "2024-12-12"
+      ],
+      "excerpt": "להמליץ לראש המועצה לקבל את הצעת",
+      "source_hashes": {
+        "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b": [
+          1,
+          2
+        ],
+        "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "card-vote": [
+          1,
+          2
+        ],
+        "orange-vote": [
+          1,
+          2
+        ]
+      },
+      "validated_english": "Tender 13/20 concerned collecting/removing cardboard and paper. Its opening form is dated 22 June 2020. On 30 June the tenders committee recommended accepting Amnir Recycling Industries’ offer. It identified a single bidder, and the council head circled and signed acceptance of the recommendation the same day. Tender 40/2024 concerned services to handle packaging waste from orange collection containers. The opening was on 27 November 2024. On 12 December the committee decided to accept the sole offer after review of the documents. The council head signed acceptance on 12 December 2024. Both opening forms list a municipal estimate as the first envelope, distinct from the bidder.",
+      "reason": "The two minutes identify different collection streams and approvals; neither contains measured tonnages.",
+      "uncertainty": "The committee and council-head acts establish procurement decisions. These handwritten records supply no executed-contract or performance evidence, no bins installed or collection trips completed, and no packaging, cardboard or paper tonnages attributable to the tenders.",
+      "adjudication": null
+    },
+    "H4": {
+      "initial": "tender_target",
+      "independent": "pre_bid_visit_recorded_project_scope_and_conditional_timetable",
+      "result": "confirmed",
+      "final": "tender_target",
+      "date": "2023-05-15",
+      "excerpt": null,
+      "source_hashes": {
+        "94ca1e1ab3edb9646ae22df02db979e63e25e0171d0732d6226119fe9603cec0": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "dorm-walk": [
+          1,
+          2
+        ]
+      },
+      "validated_english": "On 15 May 2023 Tel-Hai Academic College held the contractor site tour for tender 6/2023 to select a contractor for Katzrin student housing. The plans, work area, site boundaries and proximity to active buildings were presented. The minutes state that a lawful building permit existed. They describe one three-storey building, approximately 2,000 square metres, with approximately 75 beds, together with earthworks and development of the existing site. The contractor would coordinate access with Katzrin Council. Work was scheduled to start on 1 July 2023. The duration was up to 13 months measured from delivery of the order to commence the works. October 2024, the beginning of academic year 5785, was the stated occupancy target. A weekly meeting of the primary contractor and subcontractors was also a tender requirement. Page 2 gave prospective bidders deadlines of noon on 24 May 2023 for clarification questions and noon on 8 June 2023 for submission to the tender box in building 12 at Tel-Hai’s western campus, subject to changes announced on the college website.",
+      "reason": "The source distinguishes an intended start, duration from issue of the commencement order, and October 2024 as the planned occupancy date.",
+      "uncertainty": "The tour documents a permit as reported, physical tender specifications and intended dates. An actual notice to commence, contractor appointment, verified start, completed beds, occupancy authorisation, opening and resident uptake are all unverified from these minutes. The approximate bed count is the 2023 tender scope and is not an occupancy count. Page 1 sets out the construction scope and milestones. Page 2 supplies the pre-award deadlines.",
+      "adjudication": null
+    }
+  }
+}

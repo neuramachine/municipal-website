@@ -1,0 +1,121 @@
+{
+  "method": "Initial Codex source judgments saved before blinded source review. The final labels are pending.",
+  "items": {
+    "A1": {
+      "label": "approved",
+      "date": "2022-05-01",
+      "reading": "The plenum approved the 2020 audited financial statement by majority. The following quarterly report is a different agenda item.",
+      "original_source_refs": {
+        "vote20": [
+          8,
+          11
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "A2": {
+      "label": "approved",
+      "date": "2024-04-07",
+      "reading": "The plenum approved the audited financial statement for 2022 unanimously on page 30. The later vote on page 40 follows examination of detailed findings. Do not use page 40 to assert all issues were fixed.",
+      "original_source_refs": {
+        "vote22": [
+          26,
+          27,
+          30,
+          31,
+          40
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "A3": {
+      "label": "audit_finding",
+      "date": "2024",
+      "reading": "The 2023 and 2024 Ministry summaries report that development investments fell short of the development funds and temporary project surpluses by over NIS 1m at year-end. FY2024 separately reports use of NIS 208,000 from the water and sewer corporation in 2024 without Ministry approval. Not evidence of a specific project loss or payment.",
+      "original_source_refs": {
+        "summary23": [
+          1
+        ],
+        "summary24": [
+          1
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "H1": {
+      "label": "capital_plan",
+      "date": "2023-05-15",
+      "reading": "In 2020 the council approved the initial dorm project and a revised framework. The beds target went from 300 to 150 and budget from NIS 47.5m to 23.75m. A 2023 walkthrough presented one building with about 75 beds. No delivery or occupancy count established.",
+      "original_source_refs": {
+        "house-first": [
+          59,
+          60,
+          61
+        ],
+        "house-update": [
+          22,
+          23,
+          24
+        ],
+        "dorm-walk": [
+          1
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "H2": {
+      "label": "operator_tariff",
+      "date": "2026-12-09",
+      "reading": "Katzrin per-resident monthly NIS 1140/1350 for shared three-/two-room apartments respectively, 1915 for a single subject to committee. Includes arnona, internet and water up to 2.5 cubic metres per resident/month, extra water and electricity excluded. Vacancy and identity with the funded construction are unproven.",
+      "original_source_refs": {
+        "housing": []
+      },
+      "validation": null,
+      "final": null
+    },
+    "H3": {
+      "label": "operator_eligibility",
+      "date": "2025-07-01",
+      "reading": "For the covered active students, 16 weekly study hours minimum, prior home normally over 40 km from college subject to exceptions and availability, year-by-year application, written reasoned appeal and a waiting list. Rules are operator-level, not a council decision.",
+      "original_source_refs": {
+        "eligibility": [
+          1,
+          2
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "W1": {
+      "label": "authority_statistics",
+      "date": "2026-11-04",
+      "reading": "CBS Table 4 Katzrin 2023 907.9275/5444.1775 tonnes 16.677%, 2024 547.7474/5304.7074 10.3257%, 2025 907.6648/6223.1348 14.5853%; 2025 other category 5315.47 tonnes to landfill/pre-treatment. Recycled/recovered refers to transfers. No material, bin, contractor or site attribution. Reporting year and date published differ.",
+      "original_source_refs": {
+        "cbs": []
+      },
+      "validation": null,
+      "final": null
+    },
+    "W2": {
+      "label": "collection_scope",
+      "date": null,
+      "reading": "2020 cardboard/paper and 2024 orange packaging are separate authorised procurement scopes. Their votes do not give citywide material quantities, contractor-specific tonnages or measured recycling outcomes.",
+      "original_source_refs": {
+        "card-vote": [
+          1,
+          2
+        ],
+        "orange-vote": [
+          1,
+          2
+        ]
+      },
+      "validation": null,
+      "final": null
+    }
+  }
+}

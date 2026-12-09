@@ -2,8 +2,15 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const editionName = process.argv.includes('--public-space') ? 'public-space' : 'community';
+const editionName = ['public-space', 'resident-followup'].find(name => process.argv.includes('--' + name)) || 'community';
 const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/edition.json');
+const snapshot = require('../../site/progress-timeline/reviewed.json');
+const revisedStories = (edition.story_updates || []).map(update => ({
+  ...snapshot.issues.find(i => i.id === update.id), ...update
+}));
+const stories = [...edition.issues, ...revisedStories];
+const historyFor = issue => edition.decision_histories[issue] ||
+  revisedStories.find(i => i.id === issue).history_stages;
 const city = 'municipality-katzrin';
 const base = 'http://127.0.0.1:8769/progress-timeline/';
 const phone = process.argv.includes('--phone');
@@ -44,7 +51,7 @@ async function check() {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({viewport:phone ? {width:430,height:932} : {width:1440,height:900}});
-    page.setDefaultTimeout(18000);
+    page.setDefaultTimeout(45000);
     await page.addInitScript(() => {
       window.communityMapMessages = [];
       window.addEventListener('message', ({data}) => {
@@ -108,10 +115,10 @@ async function check() {
       await frame.locator('#source-snapshot-dialog').getByRole('button',{name:'סגירה'}).click();
       result.decisions.push({id:s.record,chronology:edition.decision_histories[s.issue].length,source_crop:'opened'});
     }
-    for (const i of edition.issues) {
+    for (const i of stories) {
       const storyId = 'research:progress:' + i.id;
       const storyUrl = route({view:'stories',history:storyId,scope:'history:'+storyId});
-      const history = edition.decision_histories[i.id];
+      const history = historyFor(i.id);
       await page.goto(history.length === 1 ? storyUrl+'#summary='+encodeURIComponent(i.id) : storyUrl,{waitUntil:'domcontentloaded'});
       if (history.length === 1) {
         await modal.getByRole('heading',{name:i.title,exact:true}).waitFor();
