@@ -1,12 +1,10 @@
-import {mountTimeline} from './timeline.js?v=18';
+import {mountTimeline} from './timeline.js?v=21';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
 const headerMenuAliases = {renters:'resident-questions', neighborhoods:'resident-questions', topics:'council-questions'};
-const demo = new URLSearchParams({
-  research: '1', municipality: 'municipality-tel-aviv', view: 'records',
-  scope: 'record:archive-s7-ta35-585', event: 'record-archive-s7-ta35-579', record: 'archive-s7-ta35-585'
-});
+const defaultCity = 'municipality-katzrin';
+const defaultRecord = 'intake-kz-tender-lighting-disqualification';
 const payload = fetch('./reviewed.json',{cache:'no-cache'}).then(response => {
   if (!response.ok) throw Error('research unavailable');
   return response.json();
@@ -15,7 +13,14 @@ let attached, surface, expected = '';
 const waiting = new WeakSet();
 
 function params() {
-  const result = location.search ? new URLSearchParams(location.search) : new URLSearchParams(demo);
+  const result = new URLSearchParams(location.search);
+  if (!result.get('municipality')) result.set('municipality',defaultCity);
+  if (result.get('municipality') === defaultCity && [...result.keys()].every(key => ['research','municipality'].includes(key))) {
+    result.set('view','records');
+    result.set('record',defaultRecord);
+    result.set('scope','record:'+defaultRecord);
+    result.set('event','record-'+defaultRecord);
+  }
   result.set('research', '1');
   return result;
 }

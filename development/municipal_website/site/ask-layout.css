@@ -432,6 +432,8 @@
 .juneLayout .layoutSnapshotZoom { position:relative; display:block; width:100%; margin:4px 0; padding:0; border:0; background:none; cursor:zoom-in; }
 .juneLayout .layoutSnapshotZoom[hidden] { display:none; }
 .juneLayout .layoutSnapshotZoom .nEvidenceCrop { display:block; width:100%; height:auto; margin:0; border:1px solid #dde4eb; background:white; }
+.juneLayout .layoutSourceQuote { margin:6px 0; padding-inline-start:8px; border-inline-start:2px solid #8295ab; line-height:1.5; }
+.juneLayout .layoutSnapshotZoom img[hidden] { display:none; }
 .juneLayout .layoutSnapshotZoom .nEvidenceCrop[data-loaded=false] { visibility:hidden; }
 .juneLayout .layoutSnapshotIcon {
   position:absolute; inset:0; width:36px; height:36px; margin:auto; display:grid; place-items:center;

@@ -42,11 +42,11 @@ WEBSITE_PAGE_ALIASES = {
     '/ask': '/municipalities/ask',
     '/municipalities/ask/': '/municipalities/ask',
 }
-LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=22">'
+LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=23">'
           '<script defer src="/ask-layout.js?v=48"></script>'
           '<script defer src="/research-mode.js?v=2"></script>'
           '<script defer src="/municipality-menu.js?v=3"></script>'
-          '<script defer src="/citizen-guidance.js?v=17"></script>'
+          '<script defer src="/citizen-guidance.js?v=18"></script>'
           '<link rel="stylesheet" href="/question-answers.css?v=6">'
           '<script defer src="/question-answers.js?v=14"></script>'
           '<link rel="stylesheet" href="/context-assets/protocol-map.css?v=10">'
@@ -207,6 +207,13 @@ class Handler(SimpleHTTPRequestHandler):
         # Use the research view for every website entry, including old links
         # to the previous view. Internal requests still use the existing flag.
         page = WEBSITE_PAGE_ALIASES.get(path, path)
+        # Katzrin's published decisions live in the research timeline collection.
+        if page in {'/', '/municipalities/ask'} and not (query.keys() - {'research'}):
+            self.send_response(302)
+            self.send_header('Location', '/progress-timeline/')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         if page in {'/', '/municipalities/ask'}:
             public_query = research_identity.params({**query, 'research': '1'})
             if page != path or public_query != query:

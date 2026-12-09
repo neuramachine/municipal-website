@@ -1,3 +1,4 @@
+import {indexDecisionHistory} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=4';
 import {questionHeader,audienceLabels} from './question-header.js?v=4';
 import {citySearch} from './menu-search.js?v=1';
@@ -49,9 +50,10 @@ export function mountTimeline(doc, data, nav) {
   const questions = new Map(data.questions.map(row => [row.id, row]));
   const sourcedCities = new Set(data.questions.filter(q => q.parts.some(p => p.kind === 'source_update')).map(q => q.city));
   const events = data.events;
+  const decisionHistory = indexDecisionHistory(data);
   const pilot = new URL(win.location.origin);
   pilot.port = '8794';
-  let nativeRecords, linksByRecord, state, choice, lastKey, previousContext;
+  let nativeRecords, linksByRecord, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
   function el(tag, text, cls) {
@@ -171,14 +173,21 @@ export function mountTimeline(doc, data, nav) {
   }
   function chronology(i) {
     const seed = records.get(i.seed).milestone, links = seedLinks(i);
-    // A documented sequence can span multiple decisions without a direct relationship
-    // between the first decision and every later step.
-    const history = new Set(i.history_stages || [seed, ...links.filter(l => l.relation === 'history').map(l => l.dst)]);
+    const topicStages = i.history_stages || [seed, ...links.filter(l => l.relation === 'history').map(l => l.dst)];
+    const record = records.get(state.current);
+    const selected = record?.issue === i.id ? record.milestone : null;
+    const history = selected ? decisionHistory(selected) : new Set(topicStages);
     const observed = e => (e.observed || '').replace('-H1','-01').replace('-H2','-07');
-    const stages = Object.values(events).filter(e => e.issue === i.id && history.has(e.id))
-      .sort((a,b) => Number(!a.observed)-Number(!b.observed) ||
-        observed(a).localeCompare(observed(b)) || a.seq-b.seq);
-    return {stages, context:links.filter(l => !history.has(l.dst))};
+    const stages = [...history].map(id => events[id]).sort((a,b) =>
+      Number(!a.observed)-Number(!b.observed) || observed(a).localeCompare(observed(b)) || a.seq-b.seq);
+    const background = [...new Set(topicStages)].filter(id => !history.has(id));
+    const scoped = selected && (background.length || !history.has(i.latest) ||
+      stages.some(e => !topicStages.includes(e.id)) ||
+      data.records.some(r => r.issue === i.id && r.is_decision && !history.has(r.milestone)));
+    const latest = scoped ? stages.filter(e => e.observed).at(-1) || events[selected] : events[i.latest];
+    const view = scoped ? {...i, title:events[selected].heading, latest:latest.id, status:stageRole(latest),
+      gap:stages.length===1 ? 'טרם קושר שלב נוסף להחלטה זו.' : null} : i;
+    return {stages, background, scoped, view, context:links.filter(l => !history.has(l.dst) && !background.includes(l.dst))};
   }
   function pickNative(id) {
     if (!id || nativeRecords?.get(id)?.municipality_id !== state.city) return false;
@@ -439,7 +448,13 @@ export function mountTimeline(doc, data, nav) {
   new win.MutationObserver(()=>{menuKey='';syncCityQuestions();}).observe(nativeList,{childList:true});
   const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,recordLink,section,refresh:()=>{refresh();restore();}});
   function issueSummary(i) {
-    const latest = events[i.latest];
+    const {view,scoped} = chronology(i);
+    const latest = events[view.latest];
+    if (scoped) {
+      const body = [section('השלב האחרון שתועד',el('p',latest.display_date+' · '+latest.heading),el('p',latest.body),stageSource(latest))];
+      if (view.gap) body.push(el('p',view.gap));
+      return [...body,link('לנושא בגרף הראיות ↗',graphHref(i),'pt-graph',true)];
+    }
     const body = [section('השלב האחרון שתועד',el('p',latest.display_date+' · '+latest.heading),el('p',latest.body)),
       section('מה עדיין חסר?',el('p',i.gap)),section('למי זה נוגע?',el('p',i.affected)),
       section('למה המסמכים נקשרו?',el('p',i.why))];
@@ -517,16 +532,24 @@ export function mountTimeline(doc, data, nav) {
   const workspace = panel.closest('.mainCivicWorkspace');
   function setMode(value) {
     if (value === 'native' && nav.detail().has('questions')) nav.open('','',true);
-    choice = value; lastKey = ''; render();
+    choice = value; choiceRecord = state.current; lastKey = ''; render();
     if (value === 'native') win.dispatchEvent(new win.Event('resize'));
   }
-  // A right-hand card labelled "related decisions" opens that panel even
-  // when the reader was previously browsing a project's progress timeline.
+  // An explicit related-decisions hint opens that list. Selecting the
+  // decision itself opens its timeline, even when it also has related items.
   get('narrative-story-picker').addEventListener('click',event => {
-    if (event.target.closest('[data-timeline-view="related"]')) {
-      choice = 'native';
-      refresh();
-    }
+    const card = event.target.closest('[data-item-kind="record"]');
+    if (!card) return;
+    choiceRecord = card.dataset.itemId;
+    choice = event.target.closest('.nDecisionLinkHint') ? 'native' : 'progress';
+    refresh();
+  },true);
+  native.addEventListener('click',event => {
+    const card = event.target.closest('.nTimelineEvent');
+    if (!card || !event.isTrusted) return;
+    choiceRecord = card.dataset.episodeId;
+    choice = 'progress';
+    refresh();
   },true);
   const councilQuestions = new Map(data.issues.flatMap(i =>
     (i.council_questions || []).map(q => [q.id,{...q,issue:i}])));
@@ -584,9 +607,9 @@ export function mountTimeline(doc, data, nav) {
     return relevant.sort((a,b)=>priority(a)-priority(b));
   }
   function renderIssue(i) {
-    const {stages,context} = chronology(i);
+    const {stages,context,background,view} = chronology(i);
     const top = el('div','','pt-heading');
-    title.textContent = i.title;
+    title.textContent = view.title;
     const guideRecord=sourcedCities.has(i.city) ? state.current : '';
     if (guide.dataset.issue !== i.id || guide.dataset.record !== guideRecord) {
       guide.dataset.issue = i.id;
@@ -602,7 +625,7 @@ export function mountTimeline(doc, data, nav) {
       guideCount.textContent = String(rows.length);
       menu.replaceChildren(list);
     }
-    top.append(el('span',i.status,'pt-status'),
+    top.append(el('span',view.status,'pt-status'),
       el('span',stages.length === 1 ? 'שלב מתועד אחד' : stages.length+' שלבים מתועדים','pt-count'));
     body.append(top);
     if (state.paired && state.reason) {
@@ -615,22 +638,28 @@ export function mountTimeline(doc, data, nav) {
     if (contextHere) body.append(el('p',contextHere.label+' · '+contextHere.reason,'pt-comparison'));
     const dateFilter = state.p.get('document_from') || state.p.get('document_to') ? 'רשימת המסמכים' :
       state.p.get('from') || state.p.get('to') ? 'רשימת ההחלטות' : '';
-    if (dateFilter) body.append(el('p',dateFilter+' מסוננת לפי תאריך. כאן מוצגת ההיסטוריה המלאה של הנושא.','pt-metadata'));
+    if (dateFilter) body.append(el('p',dateFilter+' מסוננת לפי תאריך. שלבי ההחלטה מוצגים גם מחוץ לטווח התאריכים.','pt-metadata'));
     const dated = stages.filter(e => e.observed);
     if (dated.length) {
       const list = el('ol','','pt-rail');
       list.setAttribute('aria-label','השלבים המתועדים לפי מועד');
       list.style.setProperty('--pt-count',dated.length);
-      for (const e of dated) list.append(stageItem(e,i));
+      for (const e of dated) list.append(stageItem(e,view));
       body.append(list);
     }
     const extra = el('div','','pt-extra');
     for (const e of stages.filter(e => !e.observed)) extra.append(detailLink('ללא תאריך · '+e.heading,'stage',e.id));
     for (const l of context) extra.append(detailLink(l.label+' · '+events[l.dst].heading,'edge',JSON.stringify([l.src,l.dst])));
+    if (background.length) {
+      const more = el('details');
+      more.append(el('summary','רקע נוסף בנושא · '+i.title));
+      for (const id of background) more.append(detailLink(events[id].heading,'stage',id,'pt-topic'));
+      extra.append(more);
+    }
     if (extra.childElementCount) body.append(extra);
     const gap = el('p','','pt-gap');
-    gap.append(el('strong','עדיין חסרה אסמכתה'),doc.createTextNode(' · '+i.gap));
-    body.append(gap);
+    gap.append(el('strong','עדיין חסרה אסמכתה'),doc.createTextNode(' · '+(view.gap || '')));
+    if (view.gap) body.append(gap);
     const footer = el('div','','pt-footer');
     footer.append(detailLink('מה ידוע ומה חסר?','summary',i.id),link('גרף הראיות ↗',graphHref(i),'',true));
     const count = data.web.filter(w => w.issue === i.id).length;
@@ -646,12 +675,9 @@ export function mountTimeline(doc, data, nav) {
       card.setAttribute('aria-haspopup','dialog');
       card.setAttribute('aria-controls',modal.id);
     }
-    // Keep an explicit Related Decisions view while browsing any decision group.
     const context = [state.city,state.scope,state.anchor,state.p.get('view'),state.single].join('|');
-    if (context !== previousContext && choice === 'progress') choice = null;
-    previousContext = context;
-    const defaultMode = state.explicitRecord && !state.single ? 'progress' : 'native';
-    const mode = state.issue ? choice || defaultMode : 'native';
+    const defaultMode = state.explicitRecord || state.scope.startsWith('record:') ? 'progress' : 'native';
+    const mode = state.issue ? (choiceRecord === state.current && choice) || defaultMode : 'native';
     geography.state(state,mode);
     const oneRecord = state.scope.startsWith('record:') && native.querySelectorAll('.nTimelineEvent').length === 1;
     const k = [context,state.current,mode,oneRecord,win.location.search].join('|');
@@ -772,7 +798,7 @@ export function mountTimeline(doc, data, nav) {
         section('גבול הקשר',el('p',state.reason.limit_he))]};
     }
     if (!i || i.city !== state.city) return null;
-    if (kind === 'summary') return {title:i.title,body:issueSummary(i)};
+    if (kind === 'summary') return {title:chronology(i).view.title,body:issueSummary(i)};
     if (kind === 'web') return {title:'מקורות ברשת · '+i.title,body:data.web.filter(w => w.issue === id).map(webSource)};
     if (kind === 'questions') {
       if (sourcedCities.has(i.city)) return {title:'שאלות מנחות · '+i.title,body:guidingQuestions(i,state.current).map(q=>questionLink(q,state.current))};
@@ -800,7 +826,7 @@ export function mountTimeline(doc, data, nav) {
       if (opened && modal.open) { dismissForRoute = true; modal.close(); }
       return;
     }
-    const signature = [state.city,kind,id].join('|');
+    const signature = [state.city,kind,id,kind === 'summary' ? state.current : ''].join('|');
     if (opened === signature && modal.open) return;
     if (doc.querySelector('dialog[open]:not(#pt-dialog)')) return;
     const title = el('h2',detail.title); title.id = 'pt-dialog-title';

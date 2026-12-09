@@ -20,6 +20,8 @@ PILOT = ROOT / 'citizen_intelligence_v1'
 DATA = DELIVERY / 'data/semantic.json'
 BUNDLE_INDEX = Path(__file__).resolve().parent / 'semantic_bundles.json'
 GUIDANCE = ROOT / 'municipal_website/site/citizen-guidance.json'
+# Coordinates are reviewed against the exact archived raster for each decision.
+CROP_REGIONS = json.loads(Path(__file__).with_name('source-crop-regions.json').read_text())
 
 
 def read(path):
@@ -208,7 +210,8 @@ def add_reviewed_records(data, config, registry):
                 raise ValueError('New source image changed')
             width, height = struct.unpack('>II', registered_asset(img['path']).read_bytes()[16:24])
             passages.append({'evidence_id': eid, 'page': page, 'quote_he': '',
-                'regions': [[0, 0, 1, 1]], 'image_width': width, 'image_height': height,
+                'regions': CROP_REGIONS.get(item['id'], {}).get(img['sha256'], [[0, 0, 1, 1]]),
+                'image_width': width, 'image_height': height,
                 'image_sha256': img['sha256']})
         data['item_source_passages']['views']['record:' + item['id']] = {
             'id': 'record:' + item['id'], 'kind': 'record', 'episode_id': item['id'],

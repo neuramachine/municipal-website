@@ -272,11 +272,32 @@
     if(view.missing_fragments_he?.length){
       box.append(el('p','המקור תומך רק בחלק מהניסוח: '+view.missing_fragments_he.join(' '),'layoutGuidanceNote'));
     }
-    for(const passage of view.passages){
+    const isExcerpt = p => p.regions?.some(r => r.some((v,i) => v !== [0,0,1,1][i]));
+    const passages = [...view.passages].sort((a,b)=>Number(isExcerpt(b))-Number(isExcerpt(a)));
+    if (!passages.some(isExcerpt) && view.text_he) {
+      box.append(el('blockquote',view.text_he,'layoutSourceQuote'));
+    }
+    for(const passage of passages){
       if(!passage.image_width||!passage.image_height||!passage.regions?.length)continue;
       const fullPage=passage.regions.length===1&&passage.regions[0].every((value,i)=>value===[0,0,1,1][i]);
       const section=el('section',null,'layoutInlinePassage');section.dataset.evidenceId=passage.evidence_id;section.dataset.page=passage.page;
       section.append(el('small','עמוד '+passage.page+(fullPage?' · עמוד מקור תומך':' · סימון הקטע התומך')));
+      if (fullPage) {
+        const snapshot=el('button',null,'layoutSnapshotZoom');
+        snapshot.type='button';
+        snapshot.setAttribute('aria-label','הגדלת עמוד '+passage.page+' ממסמך המקור');
+        snapshot.setAttribute('aria-haspopup','dialog');
+        snapshot.addEventListener('click',()=>openSourcePage(snapshot,passage));
+        const image=el('img');image.className='nEvidenceCrop';
+        image.alt='עמוד '+passage.page+' במסמך המקור';
+        image.width=passage.image_width;image.height=passage.image_height;
+        const status=el('span','טוען את עמוד המקור…','layoutGuidanceNote');
+        image.addEventListener('load',()=>{status.hidden=true;});
+        image.addEventListener('error',()=>{image.hidden=true;status.textContent='פתיחת עמוד המקור';});
+        snapshot.append(status,image);
+        image.src=sourceURL(passage.evidence_id,passage.page);
+        section.append(snapshot);box.append(section);continue;
+      }
       const groups=[];
       for(const rect of [...passage.regions].sort((a,b)=>a[1]-b[1])){
         const previous=groups.at(-1);
@@ -322,6 +343,7 @@
     const prior=viewId?.startsWith('event:');
     const view=collection.item_source_passages?.views?.[viewId];
     let source=passage.querySelector('.layoutInlineEvidence');
+    if(source && source.dataset.viewId!==viewId){source.remove();source=null;}
     if(!source&&view?.episode_id===id&&view.passages?.length){
       source=evidenceBlock(view);
       if(source){
