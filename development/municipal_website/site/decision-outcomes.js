@@ -107,6 +107,12 @@
   function singleDecisionView() {
     return state.selected.kind === 'record' && state.selected.id === singleDecisionId;
   }
+  $('rag-dashboard').expandRelatedTimeline = id => {
+    if (!singleDecisionView() || state.selected.id !== id) return false;
+    singleDecisionId = '';
+    render();
+    return true;
+  };
   function chooseDecisionCard(card, kind, id) {
     const single = kind === 'record' && card.dataset.timelineView !== 'related';
     if (kind === 'record' && !single && timelineEntries.length > 1) {
