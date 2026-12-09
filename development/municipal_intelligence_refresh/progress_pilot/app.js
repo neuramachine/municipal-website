@@ -28,7 +28,10 @@ function intro(title,detail){
   const node=el('div',null,'intro');node.append(el('h2',title));if(detail)node.append(el('p',detail,'sub'));return node;
 }
 function qlink(q,from){
-  return link(q.title,route('records',{issue:records[q.records[0]].issue,record:q.records[0],question:q.id,from}),'question');
+  const first=records[q.records[0]];
+  const standalone=from==='connections'?'connections':'questions';
+  return link(q.title,first ? route('records',{issue:first.issue,record:first.id,question:q.id,from}) :
+    route(standalone,{issue:q.issue,entity:standalone==='connections'?'q:'+q.id:null,question:q.id,from}),'question');
 }
 function featuredQuestions(city,group,includeOverview=true){
   const available=data.questions.filter(q=>q.city===city);
@@ -156,9 +159,14 @@ function graph(i,entity,group){
   const container=box('card tint',el('p','הפריט בגרף','meta'),el('h3',n.label));
   if(data.events[key])container.append(el('p',data.events[key].body),linkEvent(data.events[key],'לפריט ולמקור'));
   if(key.startsWith('doc:')){
-    const e=Object.values(data.events).find(x=>x.source.sha===key.slice(4));
+    const sha=key.slice(4);
+    const e=Object.values(data.events).find(x=>x.issue===i.id && x.source.sha===sha);
     if(e)container.append(evidenceLinks(e));
-    else{const w=data.web.find(x=>x.sha===key.slice(4));if(w)container.append(el('p',w.text_he),outside('המקור שנבדק',w.url))}
+    else {
+      const w=data.web.find(x=>x.issue===i.id && x.sha===sha);
+      if(w)container.append(el('p',w.text_he),outside('המקור שנבדק',w.url));
+      else if(data.sources?.[sha])container.append(evidenceLinks({source:data.sources[sha],pages:[]}));
+    }
   }
   if(key.startsWith('q:')&&questions[key.slice(2)])container.append(qlink(questions[key.slice(2)],'connections'));
   main.append(container);
@@ -186,6 +194,7 @@ function openQuestion(q){
   for(const part of q.parts){
     const card=el('div',null,'answer-part');
     card.append(el('h4',part.basis),el('p',part.text,'paragraphs'));
+    if(part.service_link)card.append(outside(part.service_link.label,part.service_link.url));
     if(part.table){
       const details=el('details'),table=el('table');
       details.append(el('summary',part.table.caption));
@@ -221,7 +230,7 @@ function openQuestion(q){
   
   const holder=el('div',null,'record-nav');
   for(const rid of q.records){const r=records[rid],e=data.events[r.milestone];holder.append(linkEvent(e,e.heading))}
-  answerBody.append(section('לפריטי ההחלטה',holder));
+  if(holder.childElementCount)answerBody.append(section('לפריטי ההחלטה',holder));
   if(!modal.open)modal.showModal();
 }
 function render(){

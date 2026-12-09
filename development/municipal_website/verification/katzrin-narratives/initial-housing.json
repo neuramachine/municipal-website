@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-09",
+  "scope": "Additional distinct item frozen before its independent reading.",
+  "items": [
+    {
+      "id": "KZ-N6",
+      "subject": "Housing and school readiness in Quarters 12 and 13",
+      "initial_reading": "The Planning Administration maps separate plans 1032 (Quarter 12) and 1035 (Quarter 13). An approved council budget for branding Quarter 12, a developer report of 550 apartment sales by 30 September 2026 in the Katzrin project plus six and 77 before the later report (total 633), and a local report of a 24-classroom elementary-school project in HaRama give different measures of progress. The official state land notice 270/2026 instead offers land rights for developers to build 600 homes in Quarter 13 and directs eligible buyers elsewhere for lottery information.",
+      "initial_limitation": "Treat the reported sales as contracts, the school as a planned facility, the branding vote as a branding budget, and the national tender as a distinct land procurement. The two numbers do not establish occupied units, families moving in, school enrollment or an open household lottery. The tender was already represented on the website as a separate question.",
+      "resident_question": "Which new neighborhood can a family actually move into and where can children enroll when the first households arrive?",
+      "sources": [
+        {
+          "document_id": null,
+          "sha256": "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/originals/q3.pdf",
+          "public_url": "https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785576-00.pdf",
+          "pages": [
+            3,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "document_id": null,
+          "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+          "public_url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query?where=pl_number+IN+%28%27%D7%AA%D7%9E%D7%9C%2F+1032%27%2C%27%D7%AA%D7%9E%D7%9C%2F+1035%27%2C%27220-1319441%27%2C%27220-1120856%27%2C%27220-1379676%27%2C%27220-0511089%27%2C%27220-0804062%27%2C%27220-0346916%27%29&outFields=pl_name%2Cpl_number%2Cinternet_short_status%2Cstation_desc%2Clast_update_date%2Cpl_url%2Cplan_county_name%2Cpl_id&returnGeometry=true&outSR=4326&f=geojson",
+          "pages": []
+        },
+        {
+          "document_id": null,
+          "sha256": "b25289521053220262e31221e5fdca2276fb507bdea51e845aa118b77cd7ec20",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/originals/school.html",
+          "public_url": "https://www.shishibagolan.co.il/%D7%9E%D7%9E%D7%A9%D7%99%D7%9B%D7%99%D7%9D-%D7%9C%D7%91%D7%A0%D7%95%D7%AA-%D7%90%D7%AA-%D7%94%D7%A2%D7%AA%D7%99%D7%93-%D7%A9%D7%9C-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+          "pages": []
+        },
+        {
+          "document_id": "doc-e70183e66b7c5a674c74",
+          "sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+          "pages": [
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "document_id": null,
+          "sha256": "a90994d6128f6304988a190be840ece2d9ad8de82088e67ba9de1a1cf1cce88f",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/quarter13-tender.pdf",
+          "public_url": "https://apps.land.gov.il/MichrazimSite/api/MichrazDetailsApi/GetFileContent?fileName=%D7%A4%D7%A8%D7%A1%D7%95%D7%9D+%D7%A8%D7%90%D7%A9%D7%95%D7%9F.pdf&fileType=application%2Fpdf&michrazId=20260270&rowId=139105&size=&teur=%D7%A4%D7%A8%D7%A1%D7%95%D7%9D+%D7%A8%D7%90%D7%A9%D7%95%D7%9F&typePirsum=3",
+          "pages": [
+            1
+          ]
+        }
+      ],
+      "validation": null,
+      "final": null
+    }
+  ]
+}

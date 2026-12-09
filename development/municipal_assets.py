@@ -16,5 +16,11 @@ def registered_asset(reference):
     if (path.is_relative_to(RECORDED_PROJECT)
             and not path.is_relative_to(PROJECT)
             and not path.is_relative_to(ARCHIVE)):
-        return ARCHIVE / path.relative_to(RECORDED_PROJECT)
+        relative = path.relative_to(RECORDED_PROJECT)
+        # Narrative evidence released with this checkout may postdate the attached backup.
+        if relative.is_relative_to('development/municipal_intelligence_refresh/katzrin_narratives'):
+            checked_in = PROJECT / relative
+            if checked_in.is_file():
+                return checked_in
+        return ARCHIVE / relative
     return path

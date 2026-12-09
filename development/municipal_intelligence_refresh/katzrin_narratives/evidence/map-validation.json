@@ -1,0 +1,19 @@
+{
+  "item_id": "KZ-G1",
+  "result": "confirmed",
+  "school_code": 213579,
+  "extract_sha256": "735bb37543dba69026c79076d42cb28e4498f23b0bf16cd29582b76b8e7f2994",
+  "national_sha256": "6187f9bd1c8ba616af2cc9a84ce7eae7ee58c5a8eed3297b21eed729d4528d5a",
+  "original_lon_lat": [
+    35.80804407974138,
+    32.98179852725243
+  ],
+  "itm_reference": [
+    275877.637,
+    765358.524
+  ],
+  "independent_review": "Blind Codex reviewer downloaded the archived GovMap schools layer, located its only row with ID 213579, corroborated the name and locality with the Golan Regional Council, and reproduced the coordinate conversion. The original geographic coordinate remains authoritative.",
+  "independent_source": "https://www.golan.org.il/he/edu/7/",
+  "precision": "School reference point. The entrance, stops, pickup points and route geometry are unverified. An alternative area-specific projection shifts the reference by 0.43 m.",
+  "initial_source": "https://www.over.org.il/api/versions/166c04a4-0b52-4f39-9ec9-f978dced4259/download/_geojson"
+}

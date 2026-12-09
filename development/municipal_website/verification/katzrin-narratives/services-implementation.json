@@ -1,0 +1,476 @@
+{
+  "status": "published and checked",
+  "date": "2026-12-09",
+  "city": "municipality-katzrin",
+  "scope": "Katzrin progress research website and its linked Follow the evidence viewer at 8794",
+  "reference_edition_sha256": "37f1c4ea362d4c2ea3f805043795f13e567c0631d44abcc9849eaf973185c6a1",
+  "sources_in_edition": 19,
+  "stats": {
+    "before": {
+      "decision": 153,
+      "resident": 182,
+      "protocol_decisions": 54,
+      "issues": 24,
+      "graph_edges": 1825,
+      "duplicate_answer_groups": 4
+    },
+    "after": {
+      "decision": 156,
+      "resident": 185,
+      "protocol_decisions": 57,
+      "issues": 27,
+      "graph_edges": 1883,
+      "duplicate_answer_groups": 0
+    }
+  },
+  "verified_arithmetic_shekels": {
+    "estimate": 368988.75,
+    "first_bid": 655153,
+    "first_gap": 286164.25,
+    "repeat_low_bid": 543318,
+    "repeat_low_gap": 174329.25,
+    "first_percent_rounded": 78,
+    "repeat_low_percent_rounded": 47
+  },
+  "changed_questions": {
+    "new_or_reworked_services": [
+      "katzrin/rehab:family-access",
+      "katzrin/rehab:opening-evidence",
+      "katzrin/eitan-small-shop:small-business",
+      "katzrin/eitan-small-shop:lease-income",
+      "katzrin/community-sports-renovation:resident-use",
+      "katzrin/community-sports-renovation:final-cost",
+      "katzrin/gaps:lighting-result",
+      "katzrin/gaps:bid-bond"
+    ],
+    "distinct_older_pairs": [
+      {
+        "ids": [
+          "katzrin/gamla:friday",
+          "katzrin/gamla:friday-price"
+        ],
+        "distinct_visible_answers": true
+      },
+      {
+        "ids": [
+          "katzrin/noam:addition",
+          "katzrin/noam:school-handover"
+        ],
+        "distinct_visible_answers": true
+      },
+      {
+        "ids": [
+          "katzrin/trade:workspace",
+          "katzrin/trade:workspace-use"
+        ],
+        "distinct_visible_answers": true
+      },
+      {
+        "ids": [
+          "katzrin/gaps:lighting-result",
+          "katzrin/gaps:bid-bond"
+        ],
+        "distinct_visible_answers": true
+      }
+    ]
+  },
+  "protocol_decisions": [
+    {
+      "record": "intake-kz-eitan-shop-reissue",
+      "title": "אישור יציאה למכרז חדש להשכרת החנות במרכז איתן",
+      "type": "approved",
+      "date": "2024-03-31",
+      "source_sha256": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+      "page": 2
+    },
+    {
+      "record": "intake-kz-sports-centre-reissue",
+      "title": "המלצה לצאת למכרז חדש לשיפוץ מרכז הספורט",
+      "type": "recommended",
+      "date": "2024-06-05",
+      "source_sha256": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+      "page": 2
+    },
+    {
+      "record": "intake-kz-sports-centre-cancellation",
+      "title": "אישור ביטול המכרז החוזר לשיפוץ מרכז הספורט",
+      "type": "approved",
+      "date": "2024-07-24",
+      "source_sha256": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+      "page": 2
+    }
+  ],
+  "independent_evidence": {
+    "source_groups_reused": [
+      "KZ-N2",
+      "KZ-N3",
+      "KZ-N4",
+      "KZ-N5"
+    ],
+    "new_items": 7,
+    "blind_source_review": "services-independent.json",
+    "original_judgments": "services-initial.json",
+    "final_judgments": "services-validation.json",
+    "secondary_field_adjudication": "services-adjudication.json",
+    "human_review": "not performed"
+  },
+  "database": {
+    "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/progress_pilot/pilot.sqlite3",
+    "sha256": "f69ca021cf11c95a91a904e33fe53f043e687cbe28fb5ebb90b489dc860bf56b",
+    "integrity": "ok",
+    "foreign_key_errors": 0,
+    "matched_clean_build_and_pre_narrative_archive_restore": true,
+    "prior_research_receipts_preserved": 405
+  },
+  "site": {
+    "ordinary_api_identical_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "all_other_city_episodes_identical": true,
+    "static_snapshot_sha256": "8c6dffdc8ea38ab4cd138665e6c65229fe724ef146a572a6bf9a0a4f8a6c3ba9",
+    "deep_links_serve": true,
+    "static_and_graph_service_ports": [
+      8769,
+      8794
+    ]
+  },
+  "desktop": {
+    "viewport": "1440x900",
+    "questions": [
+      {
+        "id": "katzrin/rehab:family-access",
+        "menu": "resident",
+        "selected": "intake-kz-therapy-pool",
+        "decision_links": [
+          "intake-kz-therapy-pool",
+          "intake-kz-rehab-planning"
+        ],
+        "copies_checked": 4,
+        "map": "therapy-places",
+        "labels": [
+          "הבריכה של יעל · כתובת במדריך לאומית",
+          "הקאנטרי בקצרין · נקודת ייחוס"
+        ],
+        "govmap": "rendered",
+        "geometries": [
+          "POINT (263608.813 766060.871)",
+          "POINT (264614.488 766897.69)"
+        ],
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/rehab:opening-evidence",
+        "menu": "decision",
+        "selected": "intake-kz-rehab-planning",
+        "decision_links": [
+          "intake-kz-therapy-pool",
+          "intake-kz-rehab-planning"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/eitan-small-shop:small-business",
+        "menu": "resident",
+        "selected": "intake-kz-eitan-shop-reissue",
+        "decision_links": [
+          "intake-kz-eitan-shop-reissue"
+        ],
+        "copies_checked": 4,
+        "map": "eitan-shop-center",
+        "labels": [
+          "מרכז מסחרי איתן"
+        ],
+        "govmap": "rendered",
+        "geometries": [
+          "POINT (264807.42 766753.674)"
+        ],
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/eitan-small-shop:lease-income",
+        "menu": "decision",
+        "selected": "intake-kz-eitan-shop-reissue",
+        "decision_links": [
+          "intake-kz-eitan-shop-reissue"
+        ],
+        "copies_checked": 5,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/community-sports-renovation:resident-use",
+        "menu": "resident",
+        "selected": "intake-kz-sports-centre-cancellation",
+        "decision_links": [
+          "intake-kz-sports-centre-reissue",
+          "intake-kz-sports-centre-cancellation"
+        ],
+        "copies_checked": 4,
+        "map": "sports-tour",
+        "labels": [
+          "הקאנטרי בקצרין · נקודת ייחוס"
+        ],
+        "govmap": "rendered",
+        "geometries": [
+          "POINT (264614.488 766897.69)"
+        ],
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/community-sports-renovation:final-cost",
+        "menu": "decision",
+        "selected": "intake-kz-sports-centre-reissue",
+        "decision_links": [
+          "intake-kz-sports-centre-reissue",
+          "intake-kz-sports-centre-cancellation"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/gaps:lighting-result",
+        "menu": "resident",
+        "selected": "intake-kz-tender-lighting-disqualification",
+        "decision_links": [
+          "intake-kz-tender-lighting-disqualification"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/gaps:bid-bond",
+        "menu": "decision",
+        "selected": "intake-kz-tender-lighting-disqualification",
+        "decision_links": [
+          "intake-kz-tender-lighting-disqualification"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "intake-kz-sports-centre-reissue",
+        "expected": 2,
+        "stages": [
+          "katzrin/community-sports-renovation#reissue",
+          "katzrin/community-sports-renovation#cancel-repeat"
+        ],
+        "crop_opens_original_page": true
+      },
+      {
+        "id": "intake-kz-sports-centre-cancellation",
+        "expected": 2,
+        "stages": [
+          "katzrin/community-sports-renovation#reissue",
+          "katzrin/community-sports-renovation#cancel-repeat"
+        ],
+        "crop_opens_original_page": true
+      },
+      {
+        "id": "intake-kz-eitan-shop-reissue",
+        "expected": 1,
+        "mode": "selected decision",
+        "crop_opens_original_page": true
+      },
+      {
+        "id": "intake-kz-tender-lighting-disqualification",
+        "expected": 1,
+        "mode": "selected decision"
+      },
+      {
+        "id": "intake-kz-rehab-planning",
+        "expected": 2,
+        "stages": [
+          "katzrin/rehab#1",
+          "katzrin/rehab#3"
+        ]
+      }
+    ],
+    "graph": {
+      "from_question": "katzrin/eitan-small-shop:small-business",
+      "document": "תשובות הבהרה, ובכללן בסיס המחיר ומע״מ",
+      "publisher": "https://katsrin.com/uploads/n/1713331104.4985.pdf",
+      "archive_status": 200,
+      "standalone_question": "katzrin/trade:errands"
+    }
+  },
+  "phone": {
+    "viewport": "430x932",
+    "questions": [
+      {
+        "id": "katzrin/rehab:family-access",
+        "menu": "resident",
+        "selected": "intake-kz-therapy-pool",
+        "decision_links": [
+          "intake-kz-therapy-pool",
+          "intake-kz-rehab-planning"
+        ],
+        "copies_checked": 4,
+        "map": "therapy-places",
+        "labels": [
+          "הבריכה של יעל · כתובת במדריך לאומית",
+          "הקאנטרי בקצרין · נקודת ייחוס"
+        ],
+        "govmap": "rendered",
+        "geometries": [
+          "POINT (263608.813 766060.871)",
+          "POINT (264614.488 766897.69)"
+        ],
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/rehab:opening-evidence",
+        "menu": "decision",
+        "selected": "intake-kz-rehab-planning",
+        "decision_links": [
+          "intake-kz-therapy-pool",
+          "intake-kz-rehab-planning"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/eitan-small-shop:small-business",
+        "menu": "resident",
+        "selected": "intake-kz-eitan-shop-reissue",
+        "decision_links": [
+          "intake-kz-eitan-shop-reissue"
+        ],
+        "copies_checked": 4,
+        "map": "eitan-shop-center",
+        "labels": [
+          "מרכז מסחרי איתן"
+        ],
+        "govmap": "rendered",
+        "geometries": [
+          "POINT (264807.42 766753.674)"
+        ],
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/eitan-small-shop:lease-income",
+        "menu": "decision",
+        "selected": "intake-kz-eitan-shop-reissue",
+        "decision_links": [
+          "intake-kz-eitan-shop-reissue"
+        ],
+        "copies_checked": 5,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/community-sports-renovation:resident-use",
+        "menu": "resident",
+        "selected": "intake-kz-sports-centre-cancellation",
+        "decision_links": [
+          "intake-kz-sports-centre-reissue",
+          "intake-kz-sports-centre-cancellation"
+        ],
+        "copies_checked": 4,
+        "map": "sports-tour",
+        "labels": [
+          "הקאנטרי בקצרין · נקודת ייחוס"
+        ],
+        "govmap": "rendered",
+        "geometries": [
+          "POINT (264614.488 766897.69)"
+        ],
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/community-sports-renovation:final-cost",
+        "menu": "decision",
+        "selected": "intake-kz-sports-centre-reissue",
+        "decision_links": [
+          "intake-kz-sports-centre-reissue",
+          "intake-kz-sports-centre-cancellation"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/gaps:lighting-result",
+        "menu": "resident",
+        "selected": "intake-kz-tender-lighting-disqualification",
+        "decision_links": [
+          "intake-kz-tender-lighting-disqualification"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      },
+      {
+        "id": "katzrin/gaps:bid-bond",
+        "menu": "decision",
+        "selected": "intake-kz-tender-lighting-disqualification",
+        "decision_links": [
+          "intake-kz-tender-lighting-disqualification"
+        ],
+        "copies_checked": 3,
+        "search": "opened exact answer"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "intake-kz-sports-centre-reissue",
+        "expected": 2,
+        "stages": [
+          "katzrin/community-sports-renovation#reissue",
+          "katzrin/community-sports-renovation#cancel-repeat"
+        ],
+        "crop_opens_original_page": true
+      },
+      {
+        "id": "intake-kz-sports-centre-cancellation",
+        "expected": 2,
+        "stages": [
+          "katzrin/community-sports-renovation#reissue",
+          "katzrin/community-sports-renovation#cancel-repeat"
+        ],
+        "crop_opens_original_page": true
+      },
+      {
+        "id": "intake-kz-eitan-shop-reissue",
+        "expected": 1,
+        "mode": "selected decision",
+        "crop_opens_original_page": true
+      },
+      {
+        "id": "intake-kz-tender-lighting-disqualification",
+        "expected": 1,
+        "mode": "selected decision"
+      },
+      {
+        "id": "intake-kz-rehab-planning",
+        "expected": 2,
+        "stages": [
+          "katzrin/rehab#1",
+          "katzrin/rehab#3"
+        ]
+      }
+    ],
+    "graph": {
+      "from_question": "katzrin/eitan-small-shop:small-business",
+      "document": "תשובות הבהרה, ובכללן בסיס המחיר ומע״מ",
+      "publisher": "https://katsrin.com/uploads/n/1713331104.4985.pdf",
+      "archive_status": 200,
+      "standalone_question": "katzrin/trade:errands"
+    }
+  },
+  "prior_narratives": [
+    {
+      "id": "katzrin/district12:housing-readiness",
+      "govmap": "rendered",
+      "search": "exact title found and opened"
+    },
+    {
+      "id": "katzrin/keshet-school-transport:family",
+      "govmap": "rendered",
+      "search": "exact title found and opened"
+    }
+  ],
+  "archive_attachment": "Tested an older database, repeated attachment, and a current attached database. Attached source bytes were preserved.",
+  "outstanding": [
+    "Provider availability, personal eligibility and municipal therapy-centre opening",
+    "Signed lease and current occupancy for the 31.70 square metre shop",
+    "Award, final payment and handover for the community sports project",
+    "Replacement lighting contract and observed repair times"
+  ]
+}

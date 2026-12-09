@@ -1,0 +1,13 @@
+{
+  "item_id": "sports-cancellation",
+  "field": "head_of_council_decision",
+  "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 182024.pdf",
+  "source_sha256": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+  "physical_page": 2,
+  "review_role": "independent Codex adjudicator",
+  "signed_role": "Head of Katzrin Local Council",
+  "signature_present": true,
+  "signature_date": "2024-07-25",
+  "printed_choice": "unable_to_judge",
+  "judgment": "The head-of-council field is signed and dated 25/07/24. The blue oval surrounds the decision heading above the alternatives. A continuous diagonal signature stroke crosses the word לא in the rejection option. No separate mark singles out acceptance, rejection or other. The selected decision cannot be determined."
+}

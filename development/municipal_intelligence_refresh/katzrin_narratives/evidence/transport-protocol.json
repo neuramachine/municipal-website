@@ -1,0 +1,25 @@
+{
+  "source": {
+    "id": "progress-intake-kz-7f5de3e4268e7a54e470",
+    "corpus_id": "doc-7f5de3e4268e7a54e470",
+    "municipality_id": "municipality-katzrin",
+    "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 322.pdf",
+    "sha256": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+    "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+    "mime": "application/pdf",
+    "kind": "existing_protocol",
+    "authority": "official_protocol",
+    "date": "2022-04-03",
+    "title_he": "פרוטוקול מליאת קצרין 322 · 3.4.2022",
+    "publisher_he": "המועצה המקומית קצרין",
+    "images": {
+      "10": {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/evidence/protocol-322-page-10.png",
+        "sha256": "1bfc571632889d4c24e084fc61636fce9c0d9f0364b271d8cb038ef6be1967ab"
+      }
+    },
+    "discovery_provider": "municipal corpus and public council site",
+    "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/evidence/protocol-322-page-10.txt",
+    "text_sha256": "48346dcb375f7f1ca859cabaee3d83a311a05785ab9e4536c32acd3d7c4b132d"
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "review_type": "blind independent Codex source judgment",
+  "inputs": "Only the assigned originals from blind-sources.json, all 17 original SHA-256 values matched. PDF pages were rendered from those originals and read visually, including handwritten tables, decision text, signatures and dates. Official HTML article text and metadata were read from the original files. No initial labels or previous analysis were consulted.",
+  "scope": "Retrospective record of what the supplied original documents say. Each date is attributed to its role and each amount to its instrument.",
+  "items": {
+    "KZ-N1": {
+      "judgment": "Council rejected a broad school-choice motion. A later tender specifies an individual route to a school in Keshet. Each concerns transport, but the records do not establish a reversal or entitlement.",
+      "evidence": [
+        {
+          "document_id": "doc-7f5de3e4268e7a54e470",
+          "pages": [
+            1,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "findings": "At the Katzrin council plenary on 3 April 2022, Eli Mordechai sought alternatives for groups of at least 30 pupils whose parents wanted a different regional school or an alternative learning group. He sought council education committee/department involvement. Transport was explicitly debated. Page 5 says a group then studying in Keshet arranged its own transport. The mayor and members distinguished personal school choice from placements without a suitable local alternative, including special education or a different stream. These are statements during discussion, not independent eligibility findings. Page 10 records rejection of Mordechai's motion, 5 against, 2 for, 2 absent. The mayor's counter-motion to continue operating according to law passed by majority; his vote table on pages 10–11 gives 5 for, 2 against, 2 absent. The separate unanimous vote below that table on page 11 concerns the parents' patrol."
+        },
+        {
+          "document_id": "doc-2afc73be38bb6ff3b547",
+          "pages": [
+            1,
+            2,
+            25
+          ],
+          "findings": "Tender 98/2026 invites quotations for pupil transport in regular and special education for the 2026/27 school year. Appendix A on page 25 specifies route 310 twice, Katzrin–HaTzvi School in Keshet–Katzrin, Sunday through Friday, pickup 07:15 and dispersal 14:30. Both lines say state education (ממלכתי). One lists 100, one bus and ceiling ₪620 for each direction. The other lists 18, one minibus and ceiling ₪340 for each direction. These are maximum per-journey prices excluding VAT. Both contractor quote fields and signatures are blank."
+        }
+      ],
+      "limits": "No evidence here of the 2022 group being the same children as in the 2026 tender, a causal link, parents' general right to transport, an awarded operator, amounts paid, actual passengers or journeys completed. Reporting a pupil count as a tender planning figure preserves that limit."
+    },
+    "KZ-N2": {
+      "judgment": "The 2024 notice procured transport to a therapeutic pool in Ma'ale Gamla for therapeutic kindergarten children. The 2025 vote and 2026 planning decision concern a proposed Katzrin facility.",
+      "evidence": [
+        {
+          "document_id": "doc-163bbf9589073f25b4bb",
+          "pages": [],
+          "findings": "Official tender webpage 9/2024 was published 6 February 2024 at 08:39 with bids due 22 February at noon. It invites transport for children of the therapeutic kindergartens to the therapeutic pool in Ma'ale Gamla in school year 5784 (2023/24). The ₪500 is the tender-document fee. There is no transport award or trip log."
+        },
+        {
+          "document_id": "doc-e79209f844fd01a1086c",
+          "pages": [
+            1,
+            11,
+            12,
+            16,
+            17
+          ],
+          "findings": "On 30 September 2025 the mayor discussed a therapeutic pool as a basis for a regional rehabilitation centre. Councillors discussed a roughly ₪10 million project and funding, including roughly ₪5 million from National Insurance as described by the speakers. On pages 12 and 16 the treasurer distinguished funding applications from guarantees of winning and said any needed special budget would return to council. Page 17 records a unanimous vote to launch the therapeutic pool project. The spoken motion includes the potential use of council resources if needed. The boxed decision records approval to launch. There is no opening or completion order."
+        },
+        {
+          "document_id": "doc-532bb0095ded89497362",
+          "pages": [
+            1,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            19,
+            20
+          ],
+          "findings": "At the 31 May 2026 council meeting, the treasurer said National Insurance had approved the therapeutic pool project. On page 11 the mayor described an intended two-storey rehabilitation centre with pool and treatment rooms below, and family services, speech therapy and physiotherapy above. People with special needs, residents including children, veterans and others are named as intended beneficiaries. He quoted ₪20 million for the larger centre, with funding sources and matching amounts discussed. Page 12 places the proposal by the old tennis site and records that the operator is a future decision. Page 13 specifies ₪500,000 exclusively for planning; on page 20 the plenary unanimously approved all special-budget items together. This was not a standalone project completion vote."
+        }
+      ],
+      "limits": "Do not treat the 2024 transport notice as an award or evidence of actual rides. Ma'ale Gamla and Katzrin serve different roles. No evidence that the local pool has opened, the external service was replaced, a construction contract was signed, any precise full construction sum was paid or all beneficiaries can book. Amounts narrated for different scopes or funding sources cannot be combined or treated as cash received."
+    },
+    "KZ-N3": {
+      "judgment": "The first attempt to lease the 31.70 m² Eitan Commercial Centre shop received no bids. A further invitation gives terms for the same plot and shop, with the publication date preceding the handwritten new-tender decision date.",
+      "evidence": [
+        {
+          "document_id": "doc-7ac5f4afbf586c805dec",
+          "pages": [
+            1,
+            2
+          ],
+          "findings": "Council tender 4/2024, block 201000 parcel 103, Eitan Commercial Centre, approximately 31.70 m² gross. It proposed a three-year lease, 10 April 2024–9 April 2027, with two renewal options; minimum monthly rent ₪5,170, tender documents ₪1,000, bid guarantee ₪5,000, bid deadline 15 February at 10:00. These are proposed terms."
+        },
+        {
+          "document_id": "doc-4976c7b5c53bfc72681a",
+          "pages": [
+            1,
+            2
+          ],
+          "findings": "Opening on 15 February 2024 at 10:15 has a blank bids table and an explicit handwritten entry stating that no bids were submitted. The signed committee record on page 2 is dated 31 March 2024. It repeats the no-bids reason and directs a new tender (להוציא למכרז חדש). The subject describes the unit as then serving as a games shop. This describes contemporaneous use only."
+        },
+        {
+          "document_id": "doc-97679556b6a9917abaaa",
+          "pages": [],
+          "findings": "Replacement invitation 17/2024 lists publication on 27 March 2024, mandatory bidder tour on 11 April at 10:00, bids due 18 April at 10:00 and offered lease start 1 May. The ₪1,000 + VAT is a tender-document fee. 27 March precedes the 31 March date on the original committee record. Exact causal ordering of the posting and decision is unresolved."
+        },
+        {
+          "document_id": "doc-7cb93b3f412f6b96d8a2",
+          "pages": [
+            1,
+            2
+          ],
+          "findings": "Tender 17/2024 repeats the same Eitan Centre, block 201000, parcel 103 and area. The offered lease term moves to 1 May 2024–30 April 2027. The minimum monthly rent remains ₪5,170 with below-minimum bids disqualified. Page 2 retains the ₪5,000 bid guarantee and document price. The rent amount is an entry condition, not council income."
+        },
+        {
+          "document_id": "doc-fb8316a5d3aa0dd39329",
+          "pages": [
+            1
+          ],
+          "findings": "Answer 5 says the quoted price excludes VAT and the minimum was set using a valuation. Answer 1 says yes to a question about an existing tenant vacating after three months, giving 1 August 2024. This is a tender-stage clarification about timing, not evidence that the tenant moved on that date."
+        }
+      ],
+      "limits": "The signed committee record authorizes a new call. No signed lease, selected tenant, rent receipts or proven subsequent use are present. The second tender's proposed start and the clarification about the existing tenant are different dates and purposes."
+    },
+    "KZ-N4": {
+      "judgment": "The Katzrin community sports centre renovation drew bids above the council estimate in two rounds. The first committee recommended a new tender and the July committee cancelled the repeated tender. Later notices advertise work, and do not record delivery.",
+      "evidence": [
+        {
+          "document_id": "doc-23dd1e331afb9fbdcc9f",
+          "pages": [
+            1,
+            2
+          ],
+          "findings": "First handwritten opening sheet for 18/2024, Katzrin community sports centre renovation/upgrade: council estimate ₪368,988.75 including VAT and one outside bid ₪655,153. The other envelope is the estimate. On 5 June 2024 the committee recommended accepting the engineer's opinion and issuing a new tender because the bid exceeded the estimate. The mayor's acceptance option is circled and signed, with the date line blank."
+        },
+        {
+          "document_id": "doc-e542a3697e985ba95165",
+          "pages": [
+            1,
+            2
+          ],
+          "findings": "The second opening sheet explicitly labels 18/2024 as the repeated tender; it was opened 14 July 2024. Three envelopes include the estimate of ₪368,988.75 and two quotations of ₪913,840 and ₪543,318 (VAT inclusive). These are bid figures. The 24 July committee approved cancellation on grounds of a material departure from estimate and the department's recommendation, discussing reconsidering the works and a new tender. The mayor's acceptance is signed and dated 25 July 2024."
+        },
+        {
+          "document_id": "doc-0433c722c37fa495f222",
+          "pages": [],
+          "findings": "Notice 49/2024 publicly invites renovation and upgrading of the Katzrin community sports centre. Published 25 July 2024, contractor tour on 5 August at Katzrin Country, bids due 12 August at noon. The Development Company's office is where to collect documents; ₪750 + VAT is the document fee. Its number differs from 18/2024, though the work title and sequence fit a new call."
+        },
+        {
+          "document_id": "doc-553a66b0928fcb7e986a",
+          "pages": [],
+          "findings": "Notice 57/2026, published 26 May with bids due 18 June at noon, concerns renovation of a Katzrin sports hall and cultural hall. One attachment is titled basketball hall and cultural hall. The webpage does not identify it as the same building, scope or procurement as the community sports centre/Country notice."
+        }
+      ],
+      "limits": "No selected contractor for later notices, amount actually paid, achieved saving, completed work or reopening date. The June and July forms are committee/leadership records. Later tender notices are invitations, not proof of contract or finished construction."
+    },
+    "KZ-N5": {
+      "judgment": "Tender 2/2026 covered maintenance of outdoor lighting and electrical installations. The committee cancelled it after both guarantees were found noncompliant, and the council head signed acceptance. The municipality independently publishes a resident reporting channel.",
+      "evidence": [
+        {
+          "document_id": "doc-161e3ce8059268f736c3",
+          "pages": [
+            1,
+            26
+          ],
+          "findings": "January 2026 council tender 2/2026 sought maintenance of outdoor lighting and electrical installations at public and educational facilities across Katzrin, with bids scheduled by noon 29 January. Appendix A p.26 includes streets, paths, parking, public shelters, parks, the industrial area and school/public facilities. The specification calls for initial handling within three hours after a municipal call opens and gives separate provisions for outside factors (48 hours) and crane work (three days). It anticipated direct referrals from the municipal call centre to the future contractor."
+        },
+        {
+          "document_id": "doc-4ed060cb102f2b8841cc",
+          "pages": [
+            1,
+            2
+          ],
+          "findings": "Opening on 10 February 2026 shows the estimate plus two bidders. The handwritten decision on 16 March reports that legal counsel checked the documents, both guarantees were invalid (2 הערבויות לא תקינות), and the bidders failed the threshold requirements. The committee decided to cancel the tender (לבטל את המכרז). On 17 March the council head signed, with acceptance of the committee circled. This is a signed cancellation rather than a signed supplier award."
+        },
+        {
+          "document_id": "doc-7a0677e928566d630533",
+          "pages": [],
+          "findings": "The separate official municipal 106 webpage lists 106 or 04-6962536 for residents and an online form with name, mobile, reporter address, street, house number, description and optional file. Its scope is general municipal reports. No real incident or response was tested."
+        }
+      ],
+      "limits": "The tender cannot establish that any contractor was hired or paid, that a replacement contract was made, that 106 stopped taking reports or that residents receive the proposed three-hour response. Individual fault repairs, current service delivery and actual response times are unverified."
+    }
+  }
+}

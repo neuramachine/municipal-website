@@ -1,0 +1,423 @@
+{
+  "city": "Katzrin",
+  "date": "2026-12-09",
+  "purpose": "Read-only editorial review. These proposed stories were not published to the website or database.",
+  "scope": "Verified the live research menus, selected answers and the count of published decisions. Reviewed the archive index and original sources for six selected stories. This is not a page-by-page review of the entire collection.",
+  "site_and_catalog_checks": {
+    "snapshot_sha256": "9ddd56c5020a3fad17c044421572b7683918ca464eae7813b342d8c78bb2bced",
+    "corpus_records": 1732,
+    "records_with_zero_text_pages_in_catalog": 268,
+    "published_decision_items": 53,
+    "tracked_topics": 23,
+    "resident_menu": 180,
+    "decision_menu": 153,
+    "resident_menu_entries_without_a_decision_id": 90,
+    "structured_answer_rows_compared": 215,
+    "exact_answer_and_citation_duplicates": [
+      [
+        {
+          "id": "katzrin/gamla:friday",
+          "title": "מה הובטח לילדים בגמלא ביום שישי לאחר קיצור שבוע הלימודים?"
+        },
+        {
+          "id": "katzrin/gamla:friday-price",
+          "title": "כמה עולה שישי פעיל בגמלא ומה השעות שפורסמו למשפחות?"
+        }
+      ],
+      [
+        {
+          "id": "katzrin/noam:addition",
+          "title": "כמה מקום אמורה תוספת הקבע בדרכי נעם לספק?"
+        },
+        {
+          "id": "katzrin/noam:school-handover",
+          "title": "איך אפשר לברר אם כיתות הקבע בדרכי נעם כבר נמסרו?"
+        }
+      ],
+      [
+        {
+          "id": "katzrin/gaps:lighting-result",
+          "title": "מי זכה במכרז התחזוקה של תאורת הרחובות ומוסדות הציבור?"
+        },
+        {
+          "id": "katzrin/gaps:bid-bond",
+          "title": "מדוע גם ההצעה של 26% לא הובילה להתקשרות במכרז התאורה?"
+        }
+      ],
+      [
+        {
+          "id": "katzrin/trade:workspace",
+          "title": "אני עצמאי. מה ההבדל בין עמדה בקליקה לשכירת משרד במרכז איתן?"
+        },
+        {
+          "id": "katzrin/trade:workspace-use",
+          "title": "אילו נתונים חסרים כדי למדוד מה קיבלו העסקים מתקציב מתחמי העבודה?"
+        }
+      ]
+    ],
+    "browser_examples": [
+      {
+        "question": "איפה במרכז איתן אפשר לשלב ביקור בבנק ובבית מרקחת?",
+        "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-tender-lighting-disqualification&event=record-intake-kz-tender-lighting-disqualification&record=intake-kz-tender-lighting-disqualification&search_label=%D7%90%D7%99%D7%A4%D7%94+%D7%91%D7%9E%D7%A8%D7%9B%D7%96+%D7%90%D7%99%D7%AA%D7%9F+%D7%90%D7%A4%D7%A9%D7%A8+%D7%9C%D7%A9%D7%9C%D7%91+%D7%91%D7%99%D7%A7%D7%95%D7%A8+%D7%91%D7%91%D7%A0%D7%A7+%D7%95%D7%91%D7%91%D7%99%D7%AA+%D7%9E%D7%A8%D7%A7%D7%97%D7%AA%3F#question=katzrin%2Ftrade%3Aerrands",
+        "menu": "resident",
+        "record_before": "intake-kz-tender-lighting-disqualification",
+        "record_after": "intake-kz-tender-lighting-disqualification",
+        "modal_heading_matched": true
+      },
+      {
+        "question": "מי זכה במכרז התחזוקה של תאורת הרחובות ומוסדות הציבור?",
+        "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-tender-lighting-disqualification&event=record-intake-kz-tender-lighting-disqualification&record=intake-kz-tender-lighting-disqualification&search_label=%D7%9E%D7%99+%D7%96%D7%9B%D7%94+%D7%91%D7%9E%D7%9B%D7%A8%D7%96+%D7%94%D7%AA%D7%97%D7%96%D7%95%D7%A7%D7%94+%D7%A9%D7%9C+%D7%AA%D7%90%D7%95%D7%A8%D7%AA+%D7%94%D7%A8%D7%97%D7%95%D7%91%D7%95%D7%AA+%D7%95%D7%9E%D7%95%D7%A1%D7%93%D7%95%D7%AA+%D7%94%D7%A6%D7%99%D7%91%D7%95%D7%A8%3F#question=katzrin%2Fgaps%3Alighting-result",
+        "menu": "resident",
+        "record_before": "intake-kz-tender-lighting-disqualification",
+        "record_after": "intake-kz-tender-lighting-disqualification",
+        "modal_heading_matched": true
+      },
+      {
+        "question": "מדוע גם ההצעה של 26% לא הובילה להתקשרות במכרז התאורה?",
+        "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-tender-lighting-disqualification&event=record-intake-kz-tender-lighting-disqualification&record=intake-kz-tender-lighting-disqualification&search_label=%D7%9E%D7%93%D7%95%D7%A2+%D7%92%D7%9D+%D7%94%D7%94%D7%A6%D7%A2%D7%94+%D7%A9%D7%9C+26%25+%D7%9C%D7%90+%D7%94%D7%95%D7%91%D7%99%D7%9C%D7%94+%D7%9C%D7%94%D7%AA%D7%A7%D7%A9%D7%A8%D7%95%D7%AA+%D7%91%D7%9E%D7%9B%D7%A8%D7%96+%D7%94%D7%AA%D7%90%D7%95%D7%A8%D7%94%3F#question=katzrin%2Fgaps%3Abid-bond",
+        "menu": "council",
+        "record_before": "intake-kz-tender-lighting-disqualification",
+        "record_after": "intake-kz-tender-lighting-disqualification",
+        "modal_heading_matched": true
+      }
+    ],
+    "reader_observations": [
+      "A citywide Eitan Center errands question opens an answer using bank and pharmacy sources while the page retains the previous lighting decision. Lack of a decision ID is legitimate for service questions.",
+      "The 26 percent lighting question opens a modal that explicitly displays a procurement-chair appointment as a linked decision. The appointment establishes committee context. The signed disqualification record explains the procurement outcome.",
+      "The present housing menu already contains separate questions about 600 proposed Quarter 13 units and 633 reported HaRama sales. The proposed addition is the comparison by district, stage and usable family service.",
+      "The website lists capital funding for a local pool. The 2024 transport notice concerns a particular cohort and a different place."
+    ]
+  },
+  "validation": {
+    "method": "Original documents were checked by the assigned reviewer. Initial readings were saved before each blinded review. One independent Codex reviewer received only stable IDs and the original-source list and inspected the indicated PDF pages, including scans, and original non-PDF material. Its reports were committed before comparison. No previous readings, goals for individual outcomes, or editorial ranking were provided.",
+    "review_kind": "Codex judgments",
+    "source_documents": 22,
+    "groups_confirmed": 6,
+    "adjudications": 0,
+    "initial_files": {
+      "initial.json": "8ddee03af9fe8d042c6c910c59c06dd19fe5ac022f3f52441a52cc7b2c250303",
+      "initial-housing.json": "91e6b2fdeda24b1885693b3a8dc822eea7fb9881247ba0291bd60ad93a19d896"
+    },
+    "independent_files": {
+      "independent.json": "6564682e9e1620779818a680f99f33ce00a6da34a48bb4803f4d33f572e2686c",
+      "independent-housing.json": "b45da27af4103e81b923467cefb25bd00b38044d0a820712df4bbfd30295a1ae"
+    }
+  },
+  "reader_experience": [
+    "For an individual resident, lead with the latest usable service or verified stage and identify the date and place. Give the corresponding oversight question and the specific document that could change the answer.",
+    "For decision relationships, require a named project, property, route or procurement. Show a decision in the timeline only if municipal minutes support it. Attach bids, maps, operator information and accounts as supporting evidence with their own dates and publishers.",
+    "Name citywide questions independently of the previously selected decision. For a place-specific story, use the official plan boundary, site or endpoint at its verified precision."
+  ],
+  "stories": [
+    {
+      "item_id": "KZ-N6",
+      "rank_proposed_by_editor": 1,
+      "resident_question": "Which new neighborhood will be ready for my family and school-age children?",
+      "initial_judgment_file": "initial-housing.json",
+      "initial_reading": "The Planning Administration maps separate plans 1032 (Quarter 12) and 1035 (Quarter 13). An approved council budget for branding Quarter 12, a developer report of 550 apartment sales by 30 September 2026 in the Katzrin project plus six and 77 before the later report (total 633), and a local report of a 24-classroom elementary-school project in HaRama give different measures of progress. The official state land notice 270/2026 instead offers land rights for developers to build 600 homes in Quarter 13 and directs eligible buyers elsewhere for lottery information.",
+      "independent_judgment_file": "independent-housing.json",
+      "independent_reading": "Quarter 12 has an approved plan, a council vote for marketing, a development contract reported by the project company, buyer contracts, construction-cost progress and a reported school cornerstone. None of those counts measures how many families moved in. Quarter 13 has its own plan and a separate 600-unit invitation to developers.",
+      "comparison": "confirmed",
+      "reason": "The original sources separately substantiate the bounded account and the independent reading agrees on the actions, scope and evidence limits.",
+      "final_reading": "The developer reported 550 sales by 30 September and 83 further contracts across the two phases before reporting. Its construction forecasts were Q1 2028 and Q1 2029. A local publication described a 24-classroom school at the cornerstone stage. The state separately invited developers to bid for 600 units in Quarter 13. Separate official plan polygons exist for Quarters 12 and 13.",
+      "uncertainty": "The 550 contracts, forecast 2028/2029 construction completion, 1,765 planned Quarter 12 units, 600 units in the separate Quarter 13 land tender, and a planned 24-classroom school measure different things. No resident population or occupancy counts, keys issued, verified physical percentage, nursery/school opening, completed Quarter 13 units or causal effect of the 2022 marketing budget can be established from these documents.",
+      "next_public_evidence": "Pair dated first occupancy approvals or handover counts with the education department’s opening and registration notice for the same neighborhood.",
+      "map_or_decision_connection": "Use the two plan boundaries. Use a school pin only if a published site identifies it. Link the Quarter 12 marketing vote specifically to marketing.",
+      "sources": [
+        {
+          "document_id": null,
+          "sha256": "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/originals/q3.pdf",
+          "public_url": "https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785576-00.pdf",
+          "pages": [
+            3,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "document_id": null,
+          "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+          "public_url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query?where=pl_number+IN+%28%27%D7%AA%D7%9E%D7%9C%2F+1032%27%2C%27%D7%AA%D7%9E%D7%9C%2F+1035%27%2C%27220-1319441%27%2C%27220-1120856%27%2C%27220-1379676%27%2C%27220-0511089%27%2C%27220-0804062%27%2C%27220-0346916%27%29&outFields=pl_name%2Cpl_number%2Cinternet_short_status%2Cstation_desc%2Clast_update_date%2Cpl_url%2Cplan_county_name%2Cpl_id&returnGeometry=true&outSR=4326&f=geojson",
+          "pages": []
+        },
+        {
+          "document_id": null,
+          "sha256": "b25289521053220262e31221e5fdca2276fb507bdea51e845aa118b77cd7ec20",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/originals/school.html",
+          "public_url": "https://www.shishibagolan.co.il/%D7%9E%D7%9E%D7%A9%D7%99%D7%9B%D7%99%D7%9D-%D7%9C%D7%91%D7%A0%D7%95%D7%AA-%D7%90%D7%AA-%D7%94%D7%A2%D7%AA%D7%99%D7%93-%D7%A9%D7%9C-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+          "pages": []
+        },
+        {
+          "document_id": "doc-e70183e66b7c5a674c74",
+          "sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+          "pages": [
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "document_id": null,
+          "sha256": "a90994d6128f6304988a190be840ece2d9ad8de82088e67ba9de1a1cf1cce88f",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/quarter13-tender.pdf",
+          "public_url": "https://apps.land.gov.il/MichrazimSite/api/MichrazDetailsApi/GetFileContent?fileName=%D7%A4%D7%A8%D7%A1%D7%95%D7%9D+%D7%A8%D7%90%D7%A9%D7%95%D7%9F.pdf&fileType=application%2Fpdf&michrazId=20260270&rowId=139105&size=&teur=%D7%A4%D7%A8%D7%A1%D7%95%D7%9D+%D7%A8%D7%90%D7%A9%D7%95%D7%9F&typePirsum=3",
+          "pages": [
+            1
+          ]
+        }
+      ],
+      "adjudication": "not required"
+    },
+    {
+      "item_id": "KZ-N1",
+      "rank_proposed_by_editor": 2,
+      "resident_question": "Will my family have to pay for the school bus to Keshet?",
+      "initial_judgment_file": "initial.json",
+      "initial_reading": "On 3 April 2022 the plenary rejected a broader proposal concerning council-funded transport for pupils choosing out-of-town schools when their educational stream was available locally. Keshet was discussed. In tender 98/2026 the council sought transport for route 310 between Katzrin and HaTzvi school in Keshet. The two rows specify 07:15 collection and 14:30 return/service distribution. The maximum amounts shown are per direction for the vehicles.",
+      "independent_judgment_file": "independent.json",
+      "independent_reading": "Council rejected a broad school-choice motion. A later tender specifies an individual route to a school in Keshet. Each concerns transport, but the records do not establish a reversal or entitlement.",
+      "comparison": "confirmed",
+      "reason": "The original sources separately substantiate the bounded account and the independent reading agrees on the actions, scope and evidence limits.",
+      "final_reading": "In 2022 the plenary rejected the broader school-choice motion 5 to 2 after debating transport funding. In 2026 tender 98/2026 specifies route 310 for HaTzvi in Keshet with 07:15 collection and 14:30 return. The relationship is the same destination and parent concern. These events do not establish a change in general policy.",
+      "uncertainty": "No evidence here of the 2022 group being the same children as in the 2026 tender, a causal link, parents' general right to transport, an awarded operator, amounts paid, actual passengers or journeys completed. Reporting a pupil count as a tender planning figure preserves that limit.",
+      "next_public_evidence": "Look for an operator award and the school-year notice to parents giving eligibility, any household charge and authorized service details.",
+      "map_or_decision_connection": "Map the two endpoints by name. Proposed times belong with the tender, and household arrangements need their own source.",
+      "sources": [
+        {
+          "document_id": "doc-7f5de3e4268e7a54e470",
+          "sha256": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 322.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+          "pages": [
+            5,
+            7,
+            10
+          ]
+        },
+        {
+          "document_id": "doc-2afc73be38bb6ff3b547",
+          "sha256": "2afc73be38bb6ff3b547b4f7cf333adbb0625ab5857f140a40e23296b836b1fa",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת מכרז תשפז הסעות - כולל ביטוח (005) ----.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1791362410.9745.pdf",
+          "pages": [
+            1,
+            25
+          ]
+        }
+      ],
+      "adjudication": "not required"
+    },
+    {
+      "item_id": "KZ-N2",
+      "rank_proposed_by_editor": 3,
+      "resident_question": "Where can families get pool therapy while the Katzrin centre is being planned?",
+      "initial_judgment_file": "initial.json",
+      "initial_reading": "In February 2024 Katzrin invited bids to transport children in therapeutic kindergartens to a therapeutic pool in Maale Gamla for that school year. The council approved advancing the local pool project in September 2025. In May 2026 it approved a capital-budget package including NIS 500,000 for planning the broader rehabilitation centre. These are three different steps.",
+      "independent_judgment_file": "independent.json",
+      "independent_reading": "The 2024 notice procured transport to a therapeutic pool in Ma'ale Gamla for therapeutic kindergarten children. The 2025 vote and 2026 planning decision concern a proposed Katzrin facility.",
+      "comparison": "confirmed",
+      "reason": "The original sources separately substantiate the bounded account and the independent reading agrees on the actions, scope and evidence limits.",
+      "final_reading": "Katzrin sought transport to Maale Gamla for children in therapeutic kindergartens in 2024. It approved advancing a local pool project in 2025 and subsequently included NIS 500,000 for planning the wider centre in May 2026.",
+      "uncertainty": "Do not treat the 2024 transport notice as an award or evidence of actual rides. Ma'ale Gamla and Katzrin serve different roles. No evidence that the local pool has opened, the external service was replaced, a construction contract was signed, any precise full construction sum was paid or all beneficiaries can book. Amounts narrated for different scopes or funding sources cannot be combined or treated as cash received.",
+      "next_public_evidence": "Ask for this school year’s published arrangement, along with service access information from the provider and commissioning or opening records for the local facility.",
+      "map_or_decision_connection": "Show the external destination and proposed local facility separately. Approximate site descriptions remain approximate.",
+      "sources": [
+        {
+          "document_id": "doc-163bbf9589073f25b4bb",
+          "sha256": "163bbf9589073f25b4bbc957b13fb5e07e04d888d9aa22024f223c3afcf27c4f",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז מס' 9-2024 מכרז הסעת ילדי הגנים הטיפוליים לבריכה הטיפולית במ.html",
+          "public_url": "https://katsrin.com/bids/296/",
+          "pages": []
+        },
+        {
+          "document_id": "doc-e79209f844fd01a1086c",
+          "sha256": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+          "pages": [
+            11,
+            17
+          ]
+        },
+        {
+          "document_id": "doc-532bb0095ded89497362",
+          "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+          "pages": [
+            11,
+            13,
+            20
+          ]
+        }
+      ],
+      "adjudication": "not required"
+    },
+    {
+      "item_id": "KZ-N3",
+      "rank_proposed_by_editor": 4,
+      "resident_question": "What did it cost to bid for a small shop at Eitan Center and did it find a tenant?",
+      "initial_judgment_file": "initial.json",
+      "initial_reading": "The February opening for tender 4/2024 for a roughly 31.7 square metre shop at Eitan Center recorded no offers. The committee called for a fresh tender. The original and tender 17/2024 specify the same center, parcel, area and a monthly minimum of NIS 5,170. A clarification of 17/2024 says VAT was excluded and the minimum was based on an appraisal.",
+      "independent_judgment_file": "independent.json",
+      "independent_reading": "The first attempt to lease the 31.70 m² Eitan Commercial Centre shop received no bids. A further invitation gives terms for the same plot and shop, with the publication date preceding the handwritten new-tender decision date.",
+      "comparison": "confirmed",
+      "reason": "The original sources separately substantiate the bounded account and the independent reading agrees on the actions, scope and evidence limits.",
+      "final_reading": "The 15 February 2024 opening for the approximately 31.7-square-metre unit recorded zero bids. The committee decided to re-tender. Both tender documents specify a minimum monthly rent of NIS 5,170 and the clarification for tender 17/2024 says VAT was excluded. The March posting preceded the dated 31 March committee entry.",
+      "uncertainty": "The signed committee record authorizes a new call. No signed lease, selected tenant, rent receipts or proven subsequent use are present. The second tender's proposed start and the clarification about the existing tenant are different dates and purposes.",
+      "next_public_evidence": "Find the later award, signed lease or dated municipal property register entry for this particular unit. Investigate the reasons for zero bids separately.",
+      "map_or_decision_connection": "Use the center, parcel and unit area to match documents. Distinguish the old unit from planned larger commercial space and the minimum bid from rent received.",
+      "sources": [
+        {
+          "document_id": "doc-4976c7b5c53bfc72681a",
+          "sha256": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 42024.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1712037642.6437.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-7ac5f4afbf586c805dec",
+          "sha256": "7ac5f4afbf586c805dec4f5ec3cf7f7a54a22321779a37f8e6868d014e375291",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/השכרת חנות בגודל כ-31.70 מ-ר במרכז איתן, קצרין,.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1706012043.5630.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-7cb93b3f412f6b96d8a2",
+          "sha256": "7cb93b3f412f6b96d8a2d2a1184c324046edba3674a82efac7e80fb4f30d5b9e",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/לצפייה בקובץ המצורף למכרז-115.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1711544348.8464.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-fb8316a5d3aa0dd39329",
+          "sha256": "fb8316a5d3aa0dd39329a721e68fcdcdc0db45b4d00d935087088afb35cb16a8",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/תשובות לשאלות הבהרה.pdf.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1713331104.4985.pdf",
+          "pages": [
+            1
+          ]
+        },
+        {
+          "document_id": "doc-97679556b6a9917abaaa",
+          "sha256": "97679556b6a9917abaaa02c701e7539d2e4414ee470c0d0d60317af79f75e550",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חדש מס' 17-2024 השכרת חנות בגודל 31.70 מ-ר במרכז מסחרי.html",
+          "public_url": "https://katsrin.com/bids/301/",
+          "pages": []
+        }
+      ],
+      "adjudication": "not required"
+    },
+    {
+      "item_id": "KZ-N4",
+      "rank_proposed_by_editor": 5,
+      "resident_question": "What work at the community sports centre was actually delivered for residents?",
+      "initial_judgment_file": "initial.json",
+      "initial_reading": "The first packet for refurbishing the community sports centre shows a bid of NIS 655,153 against an estimate of about NIS 369,000 including VAT. On 5 June 2024 the committee recommended seeking new bids. A July record under 18/2024 recommended cancellation for a material variance from the estimate. A notice dated 25 July under 49/2024 sought bids for the named community sports centre.",
+      "independent_judgment_file": "independent.json",
+      "independent_reading": "The Katzrin community sports centre renovation drew bids above the council estimate in two rounds. The first committee recommended a new tender and the July committee cancelled the repeated tender. Later notices advertise work, and do not record delivery.",
+      "comparison": "confirmed",
+      "reason": "The original sources separately substantiate the bounded account and the independent reading agrees on the actions, scope and evidence limits.",
+      "final_reading": "The first tender 18/2024 shows one outside bid of NIS 655,153 against an estimate of NIS 368,988.75. The committee recommended a new tender in June. Its July record proposed cancellation of the repeated round. The head accepted on 25 July and notice 49/2024 called for bids for the same named facility.",
+      "uncertainty": "No selected contractor for later notices, amount actually paid, achieved saving, completed work or reopening date. The June and July forms are committee/leadership records. Later tender notices are invitations, not proof of contract or finished construction.",
+      "next_public_evidence": "Find the award, final account, handover certificate and dated operator notice for the community centre. Separately identify the building covered by the 2026 sports and cultural halls tender.",
+      "map_or_decision_connection": "Match the named building and scope before linking a later sports tender. The bidders’ prices do not measure money spent.",
+      "sources": [
+        {
+          "document_id": "doc-23dd1e331afb9fbdcc9f",
+          "sha256": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים מס' 182024.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1718012442.7088.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-e542a3697e985ba95165",
+          "sha256": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 182024.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1722148222.4718.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-0433c722c37fa495f222",
+          "sha256": "0433c722c37fa495f22241f29162710400bed8cdae63f890bc0e5734bfe0184e",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז מס' 49-2024 – שיפוץ ושדרוג מרכז ספורט קהילתי קצרין.html",
+          "public_url": "https://katsrin.com/bids/332/",
+          "pages": []
+        },
+        {
+          "document_id": "doc-553a66b0928fcb7e986a",
+          "sha256": "553a66b0928fcb7e986aef8a2445481c127c6a6a77ef44ec7bd4422eddc4414c",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי לשיפוץ אולם ספורט והיכל התרבות בקצרין 57-2026.html",
+          "public_url": "https://katsrin.com/bids/508/",
+          "pages": []
+        }
+      ],
+      "adjudication": "not required"
+    },
+    {
+      "item_id": "KZ-N5",
+      "rank_proposed_by_editor": 6,
+      "resident_question": "Where do I report a dark street and how long are repairs actually taking?",
+      "initial_judgment_file": "initial.json",
+      "initial_reading": "The committee recommended disqualifying lighting/electrical maintenance tender 02/2026 on 16 March 2026; the head accepted on 17 March. Section 2 of the working requirements on page 26 of the bid package discusses initial handling within three hours and distinguishes repairs needing outside factors. The council separately publishes its 106 reporting form.",
+      "independent_judgment_file": "independent.json",
+      "independent_reading": "Tender 2/2026 covered maintenance of outdoor lighting and electrical installations. The committee cancelled it after both guarantees were found noncompliant, and the council head signed acceptance. The municipality independently publishes a resident reporting channel.",
+      "comparison": "confirmed",
+      "reason": "The original sources separately substantiate the bounded account and the independent reading agrees on the actions, scope and evidence limits.",
+      "final_reading": "The original March minutes support disqualification of 02/2026. Its three-hour initial-response requirement was a term of the unsuccessful tender. The council separately gives residents a general 106 phone and online reporting channel.",
+      "uncertainty": "The tender cannot establish that any contractor was hired or paid, that a replacement contract was made, that 106 stopped taking reports or that residents receive the proposed three-hour response. Individual fault repairs, current service delivery and actual response times are unverified.",
+      "next_public_evidence": "Find the replacement order or contract and anonymized, dated 106 records showing report, first response and closure. Summarize by neighborhood only when coverage supports it.",
+      "map_or_decision_connection": "Use the tender decision for the reason for disqualification. The chair appointment illuminates governance only, and a municipality-wide scope is not an individual outage.",
+      "sources": [
+        {
+          "document_id": "doc-4ed060cb102f2b8841cc",
+          "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1774436097.3769.pdf",
+          "pages": [
+            2
+          ]
+        },
+        {
+          "document_id": "doc-161e3ce8059268f736c3",
+          "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+          "pages": [
+            1,
+            26
+          ]
+        },
+        {
+          "document_id": "doc-7a0677e928566d630533",
+          "sha256": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פניה למוקד 106.html",
+          "public_url": "https://katsrin.com/69/",
+          "pages": []
+        }
+      ],
+      "adjudication": "not required"
+    }
+  ]
+}

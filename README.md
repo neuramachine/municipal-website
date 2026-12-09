@@ -19,6 +19,8 @@ GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FIL
 
 [runtime-data.json](runtime-data.json) lists the database, source, and evidence locations paired with the code. The local setup links the established archive and makes private snapshots of the two writable caches. Saved references resolve against the attached archive so a verified backup can be restored in another folder.
 
+The attachment step also checks the Katzrin narrative editions. When an attached progress database predates them, it prepares a checkout-local copy from the archived municipal sources and the reviewed evidence in this repository. The source archive is preserved. The [Katzrin research page](http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin) opens the corresponding questions and decisions.
+
 ## Restore the data backup
 
 Download the manifest and its encrypted volumes. Install `age` 1.3 or newer and `zstd`. Save the recovery key on its own line in a private file and use its path for `KEY_FILE`. Run `python3.14 restore-backup.py DOWNLOAD_FOLDER NEW_DATA_FOLDER --identity KEY_FILE`. The restore checks the volume and file checksums before moving the restored files to the destination.

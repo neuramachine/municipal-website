@@ -1,11 +1,49 @@
 """Attach the existing municipal archive to a local checkout."""
 import argparse
 from contextlib import closing
+import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
+PROGRESS = Path('development/municipal_intelligence_refresh/progress_pilot/pilot.sqlite3')
+
+
+def attach_progress(original, target):
+    """Pair this checkout's decision links with its reviewed database edition."""
+    from development.municipal_intelligence_refresh.katzrin_narratives import prepare
+    editions = {'katzrin-narratives/release.json': prepare.HERE / 'release.json',
+                'katzrin-narratives/services/edition.json': prepare.HERE / 'services/edition.json'}
+    with closing(sqlite3.connect(original.as_uri() + '?mode=ro', uri=True)) as reader:
+        receipts = dict(reader.execute('SELECT name,sha256 FROM research_results WHERE name IN (?,?)', tuple(editions)))
+    expected = {k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in editions.items()}
+    private = target.parent.resolve() / '.local'
+    if target.exists() or target.is_symlink():
+        if not target.is_symlink() or (target.resolve() != original and target.resolve().parent != private):
+            raise ValueError(f'Existing progress database has a different data source: {target}')
+    dest = original
+    if receipts != expected:
+        # Prepare a derived copy. A restored archive stays intact. The input and edition
+        # hashes prevent an older derived copy from hiding an updated archive.
+        with original.open('rb') as f:
+            key = hashlib.file_digest(f, 'sha256')
+        key.update(''.join(expected.values()).encode())
+        private.mkdir(mode=0o700,exist_ok=True)
+        dest = private / (key.hexdigest()+'.sqlite3')
+        if not dest.exists():
+            try:
+                prepare.prepare(original, dest)
+            except FileExistsError:
+                if not dest.is_file():
+                    raise
+    if not target.is_symlink() or target.resolve() != dest:
+        with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+            link = Path(folder) / 'pilot.sqlite3'
+            link.symlink_to(dest)
+            os.replace(link, target)
 
 
 def entries(source, paths):
@@ -45,12 +83,17 @@ def main():
     mounts = list(entries(source, manifest['read_only']))
     caches = list(entries(source, manifest['sqlite_caches']))
     for original, target in mounts:
+        if target == ROOT / PROGRESS:
+            continue
         if target.exists() or target.is_symlink():
             if target.resolve() != original:
                 raise ValueError(f'Existing path has a different data source: {target}')
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.symlink_to(original, target_is_directory=original.is_dir())
+    # Source references must resolve against the attached archive before preparation.
+    progress = next(pair for pair in mounts if pair[1] == ROOT / PROGRESS)
+    attach_progress(*progress)
     for original, target in caches:
         copy_cache(original, target)
     print(f'Attached {len(mounts)} data paths and prepared {len(caches)} local SQLite caches.')

@@ -73,9 +73,10 @@ export function neighborhoods(doc, nav, ui) {
     // A comparison may include several neighboring boundaries. Name and color
     // each boundary separately so the selected neighborhood and destination are identifiable.
     const areaColors=['#645089','#a45122','#277284','#8c464d','#4c6952','#46699a'];
-    const areas=features.filter(f=>f.kind==='zone');
+    const areas=features.filter(f=>q.label_each_feature || f.kind==='zone' || (q.separate_plan_boundaries && f.kind==='plan'));
+    const areaIds=new Set(areas.map(f=>f.id));
     areas.forEach((f,index)=>{styles[f.id]=[areaColors[index%areaColors.length],f.name_he];});
-    const group=f=>f.kind==='zone'?f.id:['plan','lots','anchor','stops'].includes(f.kind)?f.kind:
+    const group=f=>areaIds.has(f.id)?f.id:['plan','lots','anchor','stops'].includes(f.kind)?f.kind:
       ['schools','preschools','school_buildings'].includes(f.kind)?'education':'site';
     const byGeometry=new Map(features.flatMap(f=>f.geometry.wkts.map(w=>[w,group(f)])));
     const used=new Set();
@@ -167,6 +168,12 @@ export function neighborhoods(doc, nav, ui) {
       poll.append(link('סקר יד2, עמ׳ 33',pack.sources.survey.url,'',true));body.push(poll);
     }
     body.push(section('מקורות התשובה',sourceList(q.sources)));
+    if(q.story_question){
+      body.push(detailLink('חזרה לתשובת התושב','question',q.story_question,'pt-question'));
+      const graph=ui.questionGraphLink(q.story_question);
+      if(graph)body.push(graph);
+      return {title:q.title,body};
+    }
     const graph=new URL('/',win.location.origin);graph.port='8785';
     graph.search=new URLSearchParams({entity:'resident-geo:'+city+':question:'+q.id,candidates:'0'}).toString();
     body.push(link('המקורות והקשרים בגרף',graph.href,'pt-graph',true));

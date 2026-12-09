@@ -90,7 +90,7 @@ def snapshot(db):
         menu.sort(key=lambda q:(q['city'], q['audience'],
                                 0 if q.get('priority_order') else -(q.get('relevance_year') or 0),
                                 q['rank'], q['id']))
-    return dict(menu_questions=menu,search=search,evaluation=evaluation,cities=all_rows('cities'),issues=issues,events=events,records=records,
+    return dict(menu_questions=menu,search=search,evaluation=evaluation,cities=all_rows('cities'),issues=issues,events=events,records=records,sources=sources,
                 web=[json.loads(r[0]) for r in db.execute('SELECT body_json FROM web_checks')],questions=questions,links=links,nodes=all_rows('nodes'),edges=all_rows('edges'))
 
 class Handler(BaseHTTPRequestHandler):

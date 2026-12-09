@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-09",
+  "municipality": "Katzrin",
+  "status": "source-reviewed Codex judgments",
+  "method": "Initial readings were saved first. A blinded reviewer saw only the stable IDs, original packet and labeling rules. A separate reviewer adjudicated the interpretation of the dated July signature on the original page. Existing unchanged municipal source readings from KZ-N2 to KZ-N5 were reused. Editorial cuts of previously reviewed question text preserve the corresponding sources.",
+  "reviews": {
+    "services-initial.json": "7f2b81c16ebee0fc47a4533e6a29dedb869f78bf97a75d9d2ef38791e0ada16b",
+    "services-independent.json": "712722ae77a2cce3b31fd337b1fbae301fb3e2b9e49ab49e8ce54b4b9db425ad",
+    "services-adjudication.json": "acd27e3c9eca873fd673ff4bedeb22ad8a5c3b9b73c34029578609a5f6f0e1fc",
+    "review.json": "0fa64043f7cb62d7e0121e278b88d0484379db981e54391398dfbacedf103373"
+  },
+  "items": {
+    "shop-reissue": {
+      "initial": "approved | tender committee directed a new call on 31 March 2024, after zero bids for the Eitan shop in tender 4/2024. The February opening and March posting have separate dates.",
+      "independent": "Issue a new tender after no offers were submitted.",
+      "result": "confirmed",
+      "final": "approved",
+      "source_hashes": [
+        "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29"
+      ],
+      "uncertainty": [
+        "A separate council-head acceptance or rejection and its date are unclear.",
+        "The two sheets do not identify the shop at an exact street address, shop unit or Eitan Center.",
+        "Publication of a new tender, award, occupancy after the meeting, and implementation are not established by these minutes."
+      ],
+      "reason": "The two readings agree on the item and its evidence limits.",
+      "adjudication": null,
+      "date": "2024-03-31",
+      "physical_page": 2,
+      "excerpt": "להוציא למכרז חדש"
+    },
+    "sports-reissue": {
+      "initial": "recommended | on 5 June 2024 the committee recommended accepting the engineer opinion and re-tendering the sports centre because the bid exceeded the estimate. The date of the mayor acceptance is blank.",
+      "independent": "The committee recommends taking the engineer’s advice and going to a new tender because the offer exceeded the estimate.",
+      "result": "confirmed",
+      "final": "recommended",
+      "source_hashes": [
+        "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363"
+      ],
+      "uncertainty": [
+        "The separate date of the council-head signature.",
+        "Actual issue, award or execution of a later tender and construction status cannot be inferred from these two sheets."
+      ],
+      "reason": "The two readings agree on the item and its evidence limits.",
+      "adjudication": null,
+      "date": "2024-06-05",
+      "physical_page": 2,
+      "excerpt": "ולצאת למכרז חדש"
+    },
+    "sports-cancellation": {
+      "initial": "approved | on 24 July 2024 the committee approved cancelling repeat tender 18/2024 for a material deviation from estimate. The head signed on 25 July 2024.",
+      "independent": "The decision entered in the committee field approves cancellation of the repeat tender. The discussion records materially high bids compared with the estimate and the engineer’s recommendation. It envisages rethinking the scope and a new tender.",
+      "result": "confirmed",
+      "final": "approved",
+      "source_hashes": [
+        "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65"
+      ],
+      "uncertainty": [
+        "The 25 July signature is clear, while selection of a separate acceptance or rejection is uncertain.",
+        "Actual publication, award or execution of the next tender or work are not established by the repeat-tender minutes."
+      ],
+      "reason": "The committee cancellation and date are confirmed. The secondary signature shows a date but its printed choice is unresolved, superseding the interpretation in KZ-N4 of the original review.",
+      "adjudication": {
+        "field": "head_of_council_decision",
+        "final": "unable_to_judge",
+        "source": "services-adjudication.json",
+        "reason": "The head-of-council field is signed and dated 25/07/24. The blue oval surrounds the decision heading above the alternatives. A continuous diagonal signature stroke crosses the word לא in the rejection option. No separate mark singles out acceptance, rejection or other. The selected decision cannot be determined."
+      },
+      "date": "2024-07-24",
+      "physical_page": 2,
+      "excerpt": "ביטול המכרז"
+    },
+    "provider-listing": {
+      "initial": "The Leumit directory lists the Katzrin provider הבריכה של יעל at יונתן 5, with direct contact. This supports a place to enquire about appointments, not coverage, current capacity or commissioning of the municipal project.",
+      "independent": "The Leumit directory lists Yael Edri / Yael’s Pool in Katzrin at 5 Yonatan for therapeutic swimming under service 93002.",
+      "result": "confirmed",
+      "final": "confirmed source and scope",
+      "source_hashes": [
+        "2bceafae0592446a4d105af284c8348d1715e079c83cd705d2a3010ea1a451ba"
+      ],
+      "uncertainty": [
+        "The entry does not establish municipal ownership, a municipal award or commissioning, an association with the community sports center, real-time opening, available appointments, or a particular person’s eligibility.",
+        "An effective or last-verification date for this specific service relationship is not given in the card."
+      ],
+      "reason": "The two readings agree on the item and its evidence limits.",
+      "adjudication": null,
+      "reviewed_extract": {
+        "sha256": "611e851823dce079b786e7b321994b2cad7eee72a892fd5ad538c2a300514567",
+        "fields": {
+          "named_service_he": "שחיה טיפולית שב\"ן",
+          "named_provider_he": "יעל אדרי-הבריכה של יעל-קצרין",
+          "address_he": "יונתן 5 בריכה טיפולית, קצרין",
+          "contact_as_listed": "050-5493593"
+        },
+        "source_sha256": "2bceafae0592446a4d105af284c8348d1715e079c83cd705d2a3010ea1a451ba"
+      }
+    },
+    "provider-address": {
+      "initial": "GovMap returns one exact address for יונתן 5 קצרין. It is a reference for the separately listed service, not an entrance survey or a project pin.",
+      "independent": "The national map service identifies 5 Yonatan, Katzrin as an address point. The street and house number match the provider directory entry.",
+      "result": "confirmed",
+      "final": "confirmed source and scope",
+      "source_hashes": [
+        "5e979d4ccf14412a159e57ef56ed378b4dde1fc819d9320b3900be3476570683"
+      ],
+      "uncertainty": [
+        "The feature does not itself identify the pool, its entrance or footprint, the operator or its hours."
+      ],
+      "reason": "The two readings agree on the item and its evidence limits.",
+      "adjudication": null,
+      "itm": [
+        263608.813,
+        766060.871
+      ]
+    },
+    "eitan-center": {
+      "initial": "GovMap returns the named Eitan Commercial Center in Katzrin. Use center-level precision only for the Eitan shop documents.",
+      "independent": "The point represents the named Eitan commercial center in Katzrin.",
+      "result": "confirmed",
+      "final": "confirmed source and scope",
+      "source_hashes": [
+        "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3"
+      ],
+      "uncertainty": [
+        "The feature does not identify the 31.7-square-metre shop, a shop unit, a building parcel or footprint, ownership, or an award. The supplied shop minutes do not tie their shop to this center by name."
+      ],
+      "reason": "The two readings agree on the item and its evidence limits.",
+      "adjudication": null,
+      "itm": [
+        264807.42,
+        766753.674
+      ]
+    },
+    "sports-meeting-point": {
+      "initial": "The public tender notice names the Katzrin Country Club as the contractor tour meeting point. Center point only, not a surveyed construction footprint or reopening.",
+      "independent": "The tender notice schedules a contractor tour at Katzrin Country Club. The map POI supplies a representative point for that named meeting place.",
+      "result": "confirmed",
+      "final": "confirmed source and scope",
+      "source_hashes": [
+        "0433c722c37fa495f22241f29162710400bed8cdae63f890bc0e5734bfe0184e",
+        "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+      ],
+      "uncertainty": [
+        "The sources do not establish that the tour took place, that the POI represents the exact site/extent of the works, or that a contract was awarded or works were completed.",
+        "Similar subject matter does not by itself establish legal continuity with tender 18/2024."
+      ],
+      "reason": "The two readings agree on the item and its evidence limits.",
+      "adjudication": null,
+      "itm": [
+        264614.488,
+        766897.69
+      ]
+    }
+  }
+}

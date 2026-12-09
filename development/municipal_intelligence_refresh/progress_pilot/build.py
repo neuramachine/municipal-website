@@ -354,6 +354,15 @@ def build(destination):
                 module = module_from_spec(spec)
                 spec.loader.exec_module(module)
                 module.apply(db)
+            # Later editions extend the same reviewed records and preserve their bookmarks.
+            for name, marker in [('katzrin_narratives','release.json'), ('katzrin_narratives/services','edition.json')]:
+                edition = HERE.parent/name
+                if (edition/marker).is_file():
+                    from importlib.util import spec_from_file_location, module_from_spec
+                    spec = spec_from_file_location('reviewed_narrative_publish', edition/'publish.py')
+                    module = module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    module.apply(db)
             assert not db.execute('PRAGMA foreign_key_check').fetchall()
             if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':
                 raise RuntimeError('Staging database integrity check failed')

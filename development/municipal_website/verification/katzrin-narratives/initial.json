@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-09",
+  "scope": "Independent municipal-source review for editorial proposals only. No data or site publication.",
+  "items": [
+    {
+      "id": "KZ-N1",
+      "subject": "School transport to Keshet",
+      "initial_reading": "On 3 April 2022 the plenary rejected a broader proposal concerning council-funded transport for pupils choosing out-of-town schools when their educational stream was available locally. Keshet was discussed. In tender 98/2026 the council sought transport for route 310 between Katzrin and HaTzvi school in Keshet. The two rows specify 07:15 collection and 14:30 return/service distribution. The maximum amounts shown are per direction for the vehicles.",
+      "initial_limitation": "The vote and later route specification concern overlapping residents at different levels of policy. The tender alone does not establish a citywide policy reversal, a signed contract, actual operation, eligibility or a price charged to parents.",
+      "resident_question": "Can my child use the Keshet school bus, and will our family pay?",
+      "sources": [
+        {
+          "document_id": "doc-7f5de3e4268e7a54e470",
+          "sha256": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 322.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+          "pages": [
+            5,
+            7,
+            10
+          ]
+        },
+        {
+          "document_id": "doc-2afc73be38bb6ff3b547",
+          "sha256": "2afc73be38bb6ff3b547b4f7cf333adbb0625ab5857f140a40e23296b836b1fa",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת מכרז תשפז הסעות - כולל ביטוח (005) ----.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1791362410.9745.pdf",
+          "pages": [
+            1,
+            25
+          ]
+        }
+      ],
+      "validation": null,
+      "final": null
+    },
+    {
+      "id": "KZ-N2",
+      "subject": "From travel for pool therapy to planning a local facility",
+      "initial_reading": "In February 2024 Katzrin invited bids to transport children in therapeutic kindergartens to a therapeutic pool in Maale Gamla for that school year. The council approved advancing the local pool project in September 2025. In May 2026 it approved a capital-budget package including NIS 500,000 for planning the broader rehabilitation centre. These are three different steps.",
+      "initial_limitation": "The travel notice is evidence of an earlier procurement for a specific group. These records cannot confirm an awarded or currently operating transport service, a local opening date, current eligibility or that the local project will replace the travel.",
+      "resident_question": "While the local pool is being planned, where can families actually receive the service and is transport available?",
+      "sources": [
+        {
+          "document_id": "doc-163bbf9589073f25b4bb",
+          "sha256": "163bbf9589073f25b4bbc957b13fb5e07e04d888d9aa22024f223c3afcf27c4f",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז מס' 9-2024 מכרז הסעת ילדי הגנים הטיפוליים לבריכה הטיפולית במ.html",
+          "public_url": "https://katsrin.com/bids/296/",
+          "pages": []
+        },
+        {
+          "document_id": "doc-e79209f844fd01a1086c",
+          "sha256": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+          "pages": [
+            11,
+            17
+          ]
+        },
+        {
+          "document_id": "doc-532bb0095ded89497362",
+          "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+          "pages": [
+            11,
+            13,
+            20
+          ]
+        }
+      ],
+      "validation": null,
+      "final": null
+    },
+    {
+      "id": "KZ-N3",
+      "subject": "Renting a small shop at Eitan Center",
+      "initial_reading": "The February opening for tender 4/2024 for a roughly 31.7 square metre shop at Eitan Center recorded no offers. The committee called for a fresh tender. The original and tender 17/2024 specify the same center, parcel, area and a monthly minimum of NIS 5,170. A clarification of 17/2024 says VAT was excluded and the minimum was based on an appraisal.",
+      "initial_limitation": "The no-bid finding is for the first offer. The floor is a tender condition for one unit in 2024. These sources do not identify a signed rent, current occupant or vacancy, current market prices, or why nobody bid in the first round. The date of the March posting and date of the handwritten recommendation are different.",
+      "resident_question": "What did it actually cost a small business to bid for a shop at Eitan Center, and did anybody rent it?",
+      "sources": [
+        {
+          "document_id": "doc-4976c7b5c53bfc72681a",
+          "sha256": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 42024.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1712037642.6437.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-7ac5f4afbf586c805dec",
+          "sha256": "7ac5f4afbf586c805dec4f5ec3cf7f7a54a22321779a37f8e6868d014e375291",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/השכרת חנות בגודל כ-31.70 מ-ר במרכז איתן, קצרין,.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1706012043.5630.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-7cb93b3f412f6b96d8a2",
+          "sha256": "7cb93b3f412f6b96d8a2d2a1184c324046edba3674a82efac7e80fb4f30d5b9e",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/לצפייה בקובץ המצורף למכרז-115.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1711544348.8464.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-fb8316a5d3aa0dd39329",
+          "sha256": "fb8316a5d3aa0dd39329a721e68fcdcdc0db45b4d00d935087088afb35cb16a8",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/תשובות לשאלות הבהרה.pdf.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1713331104.4985.pdf",
+          "pages": [
+            1
+          ]
+        },
+        {
+          "document_id": "doc-97679556b6a9917abaaa",
+          "sha256": "97679556b6a9917abaaa02c701e7539d2e4414ee470c0d0d60317af79f75e550",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חדש מס' 17-2024 השכרת חנות בגודל 31.70 מ-ר במרכז מסחרי.html",
+          "public_url": "https://katsrin.com/bids/301/",
+          "pages": []
+        }
+      ],
+      "validation": null,
+      "final": null
+    },
+    {
+      "id": "KZ-N4",
+      "subject": "Community sports centre refurbishment",
+      "initial_reading": "The first packet for refurbishing the community sports centre shows a bid of NIS 655,153 against an estimate of about NIS 369,000 including VAT. On 5 June 2024 the committee recommended seeking new bids. A July record under 18/2024 recommended cancellation for a material variance from the estimate. A notice dated 25 July under 49/2024 sought bids for the named community sports centre.",
+      "initial_limitation": "The amounts are a bid and estimate for a round, not the final amount spent. The files do not establish completion or new resident hours after the work. The 2026 tender describing a sports hall and a cultural hall requires a facility match before inclusion.",
+      "resident_question": "Which sports facilities did the refurbishment deliver, when could residents use them and what was finally paid?",
+      "sources": [
+        {
+          "document_id": "doc-23dd1e331afb9fbdcc9f",
+          "sha256": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים מס' 182024.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1718012442.7088.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-e542a3697e985ba95165",
+          "sha256": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 182024.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1722148222.4718.pdf",
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "document_id": "doc-0433c722c37fa495f222",
+          "sha256": "0433c722c37fa495f22241f29162710400bed8cdae63f890bc0e5734bfe0184e",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז מס' 49-2024 – שיפוץ ושדרוג מרכז ספורט קהילתי קצרין.html",
+          "public_url": "https://katsrin.com/bids/332/",
+          "pages": []
+        },
+        {
+          "document_id": "doc-553a66b0928fcb7e986a",
+          "sha256": "553a66b0928fcb7e986aef8a2445481c127c6a6a77ef44ec7bd4422eddc4414c",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי לשיפוץ אולם ספורט והיכל התרבות בקצרין 57-2026.html",
+          "public_url": "https://katsrin.com/bids/508/",
+          "pages": []
+        }
+      ],
+      "validation": null,
+      "final": null
+    },
+    {
+      "id": "KZ-N5",
+      "subject": "Streetlight repair after the tender was disqualified",
+      "initial_reading": "The committee recommended disqualifying lighting/electrical maintenance tender 02/2026 on 16 March 2026; the head accepted on 17 March. Section 2 of the working requirements on page 26 of the bid package discusses initial handling within three hours and distinguishes repairs needing outside factors. The council separately publishes its 106 reporting form.",
+      "initial_limitation": "The proposed response time did not become a binding resident guarantee through this disqualified tender. The documents do not establish an interruption, a current repair contractor or actual repair times. A subsequent signed order and dated service records would test these.",
+      "resident_question": "When the streetlight near my home fails, where do I report it and how quickly are faults really fixed?",
+      "sources": [
+        {
+          "document_id": "doc-4ed060cb102f2b8841cc",
+          "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1774436097.3769.pdf",
+          "pages": [
+            2
+          ]
+        },
+        {
+          "document_id": "doc-161e3ce8059268f736c3",
+          "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+          "public_url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+          "pages": [
+            1,
+            26
+          ]
+        },
+        {
+          "document_id": "doc-7a0677e928566d630533",
+          "sha256": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+          "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פניה למוקד 106.html",
+          "public_url": "https://katsrin.com/69/",
+          "pages": []
+        }
+      ],
+      "validation": null,
+      "final": null
+    }
+  ]
+}

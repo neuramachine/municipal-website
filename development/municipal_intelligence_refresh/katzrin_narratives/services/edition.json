@@ -1,0 +1,942 @@
+{
+  "sources": {
+    "pool-bus": {
+      "story": "KZ-N2",
+      "sha": "163bbf9589073f25b4bbc957b13fb5e07e04d888d9aa22024f223c3afcf27c4f",
+      "publisher": "המועצה המקומית קצרין · מכרז",
+      "title": "מכרז 9/2024 להסעת ילדי הגנים הטיפוליים למעלה גמלא"
+    },
+    "pool-vote": {
+      "story": "KZ-N2",
+      "sha": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול",
+      "title": "מליאת קצרין 354, אישור קידום הבריכה"
+    },
+    "rehab-plan": {
+      "story": "KZ-N2",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול",
+      "title": "מליאת קצרין 360, תקציב לתכנון מרכז השיקום"
+    },
+    "shop-vote": {
+      "story": "KZ-N3",
+      "sha": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול",
+      "title": "ועדת המכרזים, השכרת החנות במכרז 4/2024"
+    },
+    "shop-first": {
+      "story": "KZ-N3",
+      "sha": "7ac5f4afbf586c805dec4f5ec3cf7f7a54a22321779a37f8e6868d014e375291",
+      "publisher": "המועצה המקומית קצרין · מכרז",
+      "title": "חוברת 4/2024, פרטי הנכס ותנאי השכירות"
+    },
+    "shop-second": {
+      "story": "KZ-N3",
+      "sha": "7cb93b3f412f6b96d8a2d2a1184c324046edba3674a82efac7e80fb4f30d5b9e",
+      "publisher": "המועצה המקומית קצרין · מכרז",
+      "title": "חוברת 17/2024, תנאים לחנות במרכז איתן"
+    },
+    "shop-qa": {
+      "story": "KZ-N3",
+      "sha": "fb8316a5d3aa0dd39329a721e68fcdcdc0db45b4d00d935087088afb35cb16a8",
+      "publisher": "המועצה המקומית קצרין · הבהרות למכרז",
+      "title": "תשובות הבהרה, ובכללן בסיס המחיר ומע״מ"
+    },
+    "shop-notice": {
+      "story": "KZ-N3",
+      "sha": "97679556b6a9917abaaa02c701e7539d2e4414ee470c0d0d60317af79f75e550",
+      "publisher": "המועצה המקומית קצרין · פרסום מכרז",
+      "title": "המודעה על מכרז 17/2024 במרכז איתן"
+    },
+    "sports-first": {
+      "story": "KZ-N4",
+      "sha": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול",
+      "title": "ועדת המכרזים, סבב ראשון של 18/2024"
+    },
+    "sports-repeat": {
+      "story": "KZ-N4",
+      "sha": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול",
+      "title": "ועדת המכרזים, סבב חוזר של 18/2024"
+    },
+    "sports-notice": {
+      "story": "KZ-N4",
+      "sha": "0433c722c37fa495f22241f29162710400bed8cdae63f890bc0e5734bfe0184e",
+      "publisher": "המועצה המקומית קצרין · פרסום מכרז",
+      "title": "מכרז 49/2024 לשיפוץ מרכז הספורט הקהילתי"
+    },
+    "sports-hall": {
+      "story": "KZ-N4",
+      "sha": "553a66b0928fcb7e986aef8a2445481c127c6a6a77ef44ec7bd4422eddc4414c",
+      "publisher": "המועצה המקומית קצרין · פרסום מכרז",
+      "title": "מכרז 57/2026 לשיפוץ אולם ספורט והיכל תרבות"
+    },
+    "light-vote": {
+      "story": "KZ-N5",
+      "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול",
+      "title": "פרוטוקול 02/2026, החלטת הוועדה וחתימת ראש המועצה"
+    },
+    "light-terms": {
+      "story": "KZ-N5",
+      "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+      "publisher": "המועצה המקומית קצרין · מכרז",
+      "title": "מכרז 02/2026, נספח א׳, דרישות הטיפול בקריאות"
+    },
+    "light-report": {
+      "story": "KZ-N5",
+      "sha": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+      "publisher": "המועצה המקומית קצרין · שירות לתושב",
+      "title": "פנייה למוקד העירוני 106"
+    },
+    "leumit": {
+      "file": "leumit-katzrin.json",
+      "sha": "611e851823dce079b786e7b321994b2cad7eee72a892fd5ad538c2a300514567",
+      "title": "מדריך נותני שירות, שחייה טיפולית במסגרת הביטוח המשלים",
+      "publisher": "לאומית שירותי בריאות",
+      "url": "https://www.leumit.co.il/outerservices/externalservicessearchresults/?serviceCode=93002",
+      "review_id": "provider-listing",
+      "original_sha": "2bceafae0592446a4d105af284c8348d1715e079c83cd705d2a3010ea1a451ba",
+      "copy_label": "הרשומה על הספק בקצרין מתוך המדריך שנבדק"
+    },
+    "provider-address": {
+      "file": "provider-address.json",
+      "sha": "5e979d4ccf14412a159e57ef56ed378b4dde1fc819d9320b3900be3476570683",
+      "title": "יונתן 5 קצרין",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "url": "https://www.govmap.gov.il/?c=263608.813,766060.871&z=10",
+      "review_id": "provider-address"
+    },
+    "eitan-center": {
+      "file": "eitan-center.json",
+      "sha": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+      "title": "מרכז מסחרי - איתן קצרין",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "url": "https://www.govmap.gov.il/?c=264807.42,766753.674&z=10",
+      "review_id": "eitan-center"
+    },
+    "country-club": {
+      "existing": true,
+      "sha": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59",
+      "title": "קאנטרי - קצרין",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "url": "https://www.govmap.gov.il/?c=264614.488,766897.69&z=10",
+      "review_id": "sports-meeting-point"
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/eitan-small-shop",
+      "title": "החנות הקטנה במרכז איתן",
+      "seed": "intake-kz-eitan-shop-reissue",
+      "latest": "katzrin/eitan-small-shop#reissue",
+      "status": "הוועדה החליטה לצאת למכרז חדש",
+      "place": "מרכז מסחרי איתן",
+      "affected": "עסקים קטנים ותושבים השוקלים לשכור חנות.",
+      "gap": "האם נחתם חוזה לחנות המסוימת ובאילו תנאים?",
+      "why": "שתי חוברות המכרז מציינות אותו מרכז, גוש, חלקה ושטח."
+    },
+    {
+      "id": "katzrin/community-sports-renovation",
+      "title": "שיפוץ מרכז הספורט הקהילתי",
+      "seed": "intake-kz-sports-centre-cancellation",
+      "latest": "katzrin/community-sports-renovation#notice-49",
+      "status": "פורסמה הזמנה נוספת להציע הצעות",
+      "place": "מרכז הספורט הקהילתי בקצרין",
+      "affected": "משפחות, ספורטאים ומשתמשי המרכז.",
+      "gap": "דרושים צו עבודה, חשבון סופי ואישור מסירה שמזהים את המרכז.",
+      "why": "שני פרוטוקולים מתעדים סבבים של מכרז 18/2024 לשיפוץ אותו מרכז."
+    },
+    {
+      "id": "katzrin/street-lighting",
+      "title": "תיקון תקלות בתאורת הרחובות בקצרין",
+      "seed": "intake-kz-tender-lighting-disqualification",
+      "latest": "katzrin/tenders-committee#gap-tender-final",
+      "status": "מכרז 02/2026 נפסל",
+      "place": "רחבי קצרין",
+      "affected": "תושבים המדווחים על תאורה שאינה פועלת.",
+      "gap": "מי קיבל אחריות על התיקונים ומה משך הטיפול בפניות?",
+      "why": "מפרט המכרז והפרוטוקול מזהים את אותו הליך. המוקד הוא ערוץ הדיווח לתושב."
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/eitan-small-shop#reissue",
+      "issue": "katzrin/eitan-small-shop",
+      "kind": "vote",
+      "source": "shop-vote",
+      "pages": [
+        2
+      ],
+      "title": "אישור יציאה למכרז חדש להשכרת החנות במרכז איתן",
+      "body": "לאחר שבפתיחה ב־15 בפברואר 2024 לא התקבלה אף הצעה לחנות, ועדת המכרזים החליטה ב־31 במרץ לפרסם מכרז חדש.",
+      "date": "2024-03-31",
+      "date_role": "ישיבת ועדת המכרזים",
+      "record": "intake-kz-eitan-shop-reissue",
+      "action": "approved",
+      "excerpt": "להוציא למכרז חדש",
+      "review_id": "shop-reissue",
+      "topics": [
+        "business",
+        "property_agreements"
+      ]
+    },
+    {
+      "id": "katzrin/community-sports-renovation#reissue",
+      "issue": "katzrin/community-sports-renovation",
+      "kind": "vote",
+      "source": "sports-first",
+      "pages": [
+        2
+      ],
+      "title": "המלצה לצאת למכרז חדש לשיפוץ מרכז הספורט",
+      "body": "ועדת המכרזים המליצה לקבל את חוות דעת המהנדס ולצאת למכרז חדש. ההצעה שהתקבלה הייתה גבוהה מהאומדן.",
+      "date": "2024-06-05",
+      "date_role": "ישיבת ועדת המכרזים",
+      "record": "intake-kz-sports-centre-reissue",
+      "action": "recommended",
+      "excerpt": "ולצאת למכרז חדש",
+      "review_id": "sports-reissue",
+      "topics": [
+        "sports_facilities",
+        "finance"
+      ]
+    },
+    {
+      "id": "katzrin/community-sports-renovation#cancel-repeat",
+      "issue": "katzrin/community-sports-renovation",
+      "kind": "vote",
+      "source": "sports-repeat",
+      "pages": [
+        2
+      ],
+      "title": "אישור ביטול המכרז החוזר לשיפוץ מרכז הספורט",
+      "body": "בשדה החלטת ועדת המכרזים מ־24 ביולי נרשם אישור לבטל את המכרז החוזר בשל חריגה מהותית מהאומדן. חתימת ראש המועצה מתוארכת ל־25 ביולי. הסימון ליד אפשרויות ההכרעה שלו אינו חד־משמעי.",
+      "date": "2024-07-24",
+      "date_role": "ישיבת ועדת המכרזים",
+      "record": "intake-kz-sports-centre-cancellation",
+      "action": "approved",
+      "excerpt": "ביטול המכרז",
+      "review_id": "sports-cancellation",
+      "topics": [
+        "sports_facilities",
+        "finance"
+      ]
+    },
+    {
+      "id": "katzrin/eitan-small-shop#second-notice",
+      "issue": "katzrin/eitan-small-shop",
+      "kind": "tender",
+      "source": "shop-notice",
+      "pages": [],
+      "title": "פרסום המכרז הנוסף לחנות",
+      "body": "מודעת 17/2024 מציגה את אותה חנות בשטח כ־31.70 מ״ר. תאריך הפרסום קודם לתאריך ההחלטה הרשום בפרוטוקול.",
+      "date": "2024-03-27",
+      "date_role": "תאריך הפרסום באתר",
+      "record": null
+    },
+    {
+      "id": "katzrin/community-sports-renovation#notice-49",
+      "issue": "katzrin/community-sports-renovation",
+      "kind": "tender",
+      "source": "sports-notice",
+      "pages": [],
+      "title": "פרסום מכרז 49/2024 לשיפוץ המרכז",
+      "body": "המודעה מזמינה הצעות לשיפוץ ושדרוג מרכז הספורט ומציינת סיור קבלנים בקאנטרי.",
+      "date": "2024-07-25",
+      "date_role": "תאריך הפרסום באתר",
+      "record": null
+    },
+    {
+      "id": "katzrin/rehab#family-transport",
+      "issue": "katzrin/rehab",
+      "kind": "tender",
+      "source": "pool-bus",
+      "pages": [],
+      "title": "הסעה לבריכה במעלה גמלא לילדי גנים טיפוליים בתשפ״ד",
+      "body": "המועצה הזמינה הצעות להסעה לבריכה במעלה גמלא לילדי הגנים הטיפוליים בשנת תשפ״ד.",
+      "date": "2024-02-06",
+      "date_role": "תאריך פרסום המכרז",
+      "record": null
+    },
+    {
+      "id": "katzrin/rehab#listed-pool",
+      "issue": "katzrin/rehab",
+      "kind": "document",
+      "source": "leumit",
+      "pages": [],
+      "title": "כתובת לבירור טיפול במים בקצרין",
+      "body": "מדריך לאומית מציג את הבריכה של יעל בכתובת יונתן 5 בקצרין ומפנה לתיאום תור.",
+      "date": "2026-12-09",
+      "date_role": "מועד בדיקת המדריך",
+      "record": null
+    },
+    {
+      "id": "katzrin/street-lighting#response-terms",
+      "issue": "katzrin/street-lighting",
+      "kind": "tender",
+      "source": "light-terms",
+      "pages": [
+        26
+      ],
+      "title": "דרישת זמן התגובה במכרז התאורה",
+      "body": "הנספח קבע טיפול ראשוני בתוך שלוש שעות מפתיחת קריאה. המכרז נפסל.",
+      "date": "",
+      "date_role": "מועד הפרסום לא צוין",
+      "record": null
+    },
+    {
+      "id": "katzrin/street-lighting#reporting",
+      "issue": "katzrin/street-lighting",
+      "kind": "document",
+      "source": "light-report",
+      "pages": [],
+      "title": "דיווח על תקלה למוקד העירוני",
+      "body": "המועצה מפרסמת את מוקד 106 ואת הטופס המקוון לדיווח על מפגע.",
+      "date": "2026-12-09",
+      "date_role": "מועד בדיקת עמוד השירות",
+      "record": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/rehab:family-access",
+      "issue": "katzrin/rehab",
+      "audience": "resident",
+      "rank": 3.4,
+      "title": "איפה אפשר לברר על טיפול במים בקצרין כבר היום?",
+      "terms": "הידרותרפיה הידרותרפיה לילדים בריכה טיפולית תור זכאות לאומית גנים טיפוליים מעלה גמלא יונתן בריכת יעל",
+      "records": [
+        "intake-kz-therapy-pool",
+        "intake-kz-rehab-planning"
+      ],
+      "parts": [
+        {
+          "basis": "כתובת שאפשר לפנות אליה",
+          "text": "במדריך לאומית לשחייה טיפולית במסגרת הביטוח המשלים מופיעה הבריכה של יעל, יונתן 5 בקצרין. בררו מול הקופה אם השירות מתאים למסלול שלכם, אם נדרשת הפניה ומה ההשתתפות העצמית. פרטי הספק במדריך מאפשרים לברר תור.",
+          "refs": [
+            "katzrin/rehab#listed-pool"
+          ],
+          "cites": {
+            "leumit": []
+          },
+          "action": [
+            "leumit",
+            "פרטי הספק במדריך לאומית"
+          ],
+          "map": "therapy-places"
+        },
+        {
+          "basis": "הסעה לילדי הגנים",
+          "text": "בתשפ״ד פורסם מכרז להסעת ילדי הגנים הטיפוליים לבריכה במעלה גמלא. כדי לדעת אם יש הסעה השנה, בקשו ממחלקת החינוך את הסדר ההסעות של המסגרת שלכם.",
+          "refs": [
+            "katzrin/rehab#family-transport"
+          ],
+          "cites": {
+            "pool-bus": []
+          }
+        },
+        {
+          "basis": "הבריכה שהמועצה מקדמת",
+          "text": "בספטמבר 2025 אושר לקדם בריכה טיפולית בקצרין. במאי 2026 אושרו 500,000 ש״ח לתכנון מרכז השיקום הכולל אותה. טרם נמצא אישור לפתיחת המרכז העירוני לקהל.",
+          "refs": [
+            "katzrin/rehab#1",
+            "katzrin/rehab#3"
+          ],
+          "cites": {
+            "pool-vote": [
+              17
+            ],
+            "rehab-plan": [
+              13,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/rehab:family-access"
+    },
+    {
+      "id": "katzrin/rehab:opening-evidence",
+      "issue": "katzrin/rehab",
+      "audience": "decision",
+      "rank": 19.4,
+      "title": "מה עוד דרוש כדי לדעת מתי מרכז השיקום העירוני יקבל משפחות?",
+      "terms": "תקציב 500000 בריכה טיפולית הפעלה פתיחה מסירה מפעיל מרכז שיקום",
+      "records": [
+        "intake-kz-rehab-planning",
+        "intake-kz-therapy-pool"
+      ],
+      "parts": [
+        {
+          "basis": "מה אושר",
+          "text": "בספטמבר 2025 אישרה המליאה את קידום הבריכה. במאי 2026 אישרה המליאה חבילת תקציבי פיתוח שכללה 500,000 ש״ח לתכנון המרכז הרחב יותר. הסכום הזה מתייחס לתכנון.",
+          "refs": [
+            "katzrin/rehab#1",
+            "katzrin/rehab#3"
+          ],
+          "cites": {
+            "pool-vote": [
+              11,
+              17
+            ],
+            "rehab-plan": [
+              11,
+              13,
+              20
+            ]
+          }
+        },
+        {
+          "basis": "מה לבקש מהמועצה",
+          "text": "כדי לדעת מתי אפשר יהיה לקבוע תור, בקשו אסמכתה להתקשרות לבנייה, מסירת המבנה והודעת מפעיל על מועד פתיחה ותנאי קבלה. כתובת של ספק במדריך הקופה עונה על שאלה אחרת: למי אפשר לפנות כיום.",
+          "refs": [
+            "katzrin/rehab#listed-pool"
+          ],
+          "cites": {
+            "leumit": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/rehab:opening-evidence"
+    },
+    {
+      "id": "katzrin/eitan-small-shop:small-business",
+      "issue": "katzrin/eitan-small-shop",
+      "audience": "resident",
+      "rank": 15.4,
+      "title": "אני מחפש חנות קטנה במרכז איתן. איזה מחיר פורסם והאם הנכס פנוי?",
+      "terms": "עסק עסקים שכירות חנות מרכז מסחרי איתן משחקים דמי שכירות נכסים מסחריים 5170",
+      "records": [
+        "intake-kz-eitan-shop-reissue"
+      ],
+      "parts": [
+        {
+          "basis": "המחיר המתועד לחנות",
+          "text": "במכרז 17/2024 הוצעה חנות של כ־31.70 מ״ר במרכז איתן בדמי שכירות חודשיים של 5,170 ש״ח לפחות, לפני מע״מ. בהבהרה נכתב שהמינימום נקבע לפי שמאות. זהו מחיר הסף שפורסם ב־2024.",
+          "refs": [
+            "katzrin/eitan-small-shop#second-notice"
+          ],
+          "cites": {
+            "shop-second": [
+              1,
+              2
+            ],
+            "shop-qa": [
+              1
+            ]
+          },
+          "map": "eitan-shop-center"
+        },
+        {
+          "basis": "איך לבדוק אם אפשר לשכור היום",
+          "text": "בסבב הראשון לא הוגשו הצעות, והוועדה החליטה לצאת למכרז חדש. במסמכים שנבדקו אין חוזה חתום או מצב תפוסה עדכני. בקשו ממחלקת הנכסים פרטים לפי גוש 201000, חלקה 103 ושטח החנות. באותו מרכז פורסמו גם מכרזים לנכסים אחרים.",
+          "refs": [
+            "katzrin/eitan-small-shop#reissue"
+          ],
+          "cites": {
+            "shop-vote": [
+              1,
+              2
+            ],
+            "shop-first": [
+              1
+            ],
+            "shop-second": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/eitan-small-shop:small-business"
+    },
+    {
+      "id": "katzrin/eitan-small-shop:lease-income",
+      "issue": "katzrin/eitan-small-shop",
+      "audience": "decision",
+      "rank": 81.4,
+      "title": "איזו הכנסה קיבלה המועצה מהחנות הקטנה במרכז איתן אחרי המכרז החוזר?",
+      "terms": "נכסים מניבים הכנסות שכר דירה חוזה תפוסה מרכז איתן 17/2024 4/2024",
+      "records": [
+        "intake-kz-eitan-shop-reissue"
+      ],
+      "parts": [
+        {
+          "basis": "מה אפשר להשוות",
+          "text": "בפתיחת 4/2024 ב־15 בפברואר לא הוגשו הצעות. מודעת 17/2024 פורסמה ב־27 במרץ. בפרוטוקול ההחלטה לצאת למכרז חדש נרשם 31 במרץ. שתי החוברות מתייחסות לאותה חלקה ולאותו שטח. סדר הפרסום והחתימה כשלעצמו אינו מסביר מדוע התאריכים שונים.",
+          "refs": [
+            "katzrin/eitan-small-shop#reissue",
+            "katzrin/eitan-small-shop#second-notice"
+          ],
+          "cites": {
+            "shop-vote": [
+              1,
+              2
+            ],
+            "shop-notice": [],
+            "shop-first": [
+              1
+            ],
+            "shop-second": [
+              1
+            ]
+          }
+        },
+        {
+          "basis": "מה דרוש לחישוב הכנסה",
+          "text": "המחיר של 5,170 ש״ח לפני מע״מ הוא מינימום להצעה. כדי לחשב הכנסה בפועל דרושים החלטת זכייה, חוזה ובו מועד תחילת החיוב, ורישום התקבולים לנכס הזה.",
+          "refs": [],
+          "cites": {
+            "shop-second": [
+              1
+            ],
+            "shop-qa": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/eitan-small-shop:lease-income"
+    },
+    {
+      "id": "katzrin/community-sports-renovation:resident-use",
+      "issue": "katzrin/community-sports-renovation",
+      "audience": "resident",
+      "rank": 22.4,
+      "title": "האם השיפוץ במרכז הספורט הקהילתי הושלם ואפשר להשתמש במתקנים?",
+      "terms": "קאנטרי ספורט שיפוץ פתיחה חוגים אולמות מסירה משפחות מתקנים 49/2024",
+      "records": [
+        "intake-kz-sports-centre-cancellation",
+        "intake-kz-sports-centre-reissue"
+      ],
+      "parts": [
+        {
+          "basis": "מה ידוע על השיפוץ",
+          "text": "ביוני 2024 הוועדה המליצה לצאת שוב למכרז. ביולי אישרה לבטל גם את הסבב החוזר. ב־25 ביולי פורסם מכרז 49/2024 לאותו מרכז. סיור הקבלנים נקבע בקאנטרי קצרין.",
+          "refs": [
+            "katzrin/community-sports-renovation#reissue",
+            "katzrin/community-sports-renovation#cancel-repeat",
+            "katzrin/community-sports-renovation#notice-49"
+          ],
+          "cites": {
+            "sports-first": [
+              2
+            ],
+            "sports-repeat": [
+              2
+            ],
+            "sports-notice": []
+          },
+          "map": "sports-tour"
+        },
+        {
+          "basis": "לפני שמגיעים למתקן",
+          "text": "במקורות שנבדקו טרם נמצאו אישור מסירה או הודעת מפעיל שמזהים אילו מתקנים נפתחו בעקבות העבודות. לפני ביקור בררו עם המפעיל לגבי המתקן והשעות המבוקשים. ב־2026 פורסם גם מכרז לאולם ספורט ולהיכל תרבות. שם המבנה במודעה אינו מספיק כדי לייחס אותו לשיפוץ הזה.",
+          "refs": [],
+          "cites": {
+            "sports-notice": [],
+            "sports-hall": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/community-sports-renovation:resident-use"
+    },
+    {
+      "id": "katzrin/community-sports-renovation:final-cost",
+      "issue": "katzrin/community-sports-renovation",
+      "audience": "decision",
+      "rank": 53.4,
+      "title": "בכמה חרגו ההצעות לשיפוץ מרכז הספורט מהאומדן, וכמה שולם בסוף?",
+      "terms": "כספים חריגת תקציב הצעות חשבון סופי אומדן מעמ שיפוץ מרכז ספורט תשלום 18/2024",
+      "records": [
+        "intake-kz-sports-centre-reissue",
+        "intake-kz-sports-centre-cancellation"
+      ],
+      "parts": [
+        {
+          "basis": "הסבב הראשון",
+          "text": "בפרוטוקול נרשמו אומדן של 368,988.75 ש״ח כולל מע״מ והצעה של 655,153 ש״ח. הפער הוא 286,164.25 ש״ח, כ־78% מעל האומדן. ביוני המליצה הוועדה לצאת למכרז חדש.",
+          "refs": [
+            "katzrin/community-sports-renovation#reissue"
+          ],
+          "cites": {
+            "sports-first": [
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "basis": "המכרז החוזר והחשבון הסופי",
+          "text": "בסבב החוזר נרשמו שתי הצעות, 543,318 ו־913,840 ש״ח, מול אותו אומדן. ביולי הוועדה אישרה את ביטול הסבב. גם ההצעה הזולה בו גבוהה בכ־47% מהאומדן. כדי לברר כמה שולם בפועל דרושים החוזה והחשבון הסופי של העבודה שבוצעה.",
+          "refs": [
+            "katzrin/community-sports-renovation#cancel-repeat",
+            "katzrin/community-sports-renovation#notice-49"
+          ],
+          "cites": {
+            "sports-repeat": [
+              1,
+              2
+            ],
+            "sports-notice": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/community-sports-renovation:final-cost"
+    },
+    {
+      "id": "katzrin/gaps:lighting-result",
+      "issue": "katzrin/street-lighting",
+      "audience": "resident",
+      "rank": 6.4,
+      "title": "פנס הרחוב שלי כבה. למי מדווחים ומתי אפשר לצפות לטיפול?",
+      "terms": "מי זכה במכרז התחזוקה של תאורת הרחובות מוקד 106 תאורת רחוב חשמל זמן תיקון מפגע פנס חושך ראשונית",
+      "records": [
+        "intake-kz-tender-lighting-disqualification"
+      ],
+      "parts": [
+        {
+          "basis": "אפשר לדווח עכשיו",
+          "text": "המועצה מקבלת דיווחים בטלפון 106 או 04-6962536 ובטופס המקוון. ציינו רחוב, מספר בית ותיאור התקלה. אפשר לצרף תמונה. שמרו את פרטי הפנייה כדי לברר מה עלה בגורלה.",
+          "refs": [
+            "katzrin/street-lighting#reporting"
+          ],
+          "cites": {
+            "light-report": []
+          },
+          "action": [
+            "light-report",
+            "פתיחת טופס מוקד 106"
+          ]
+        },
+        {
+          "basis": "מה ידוע על זמן התגובה",
+          "text": "במפרט 02/2026 נדרשה התחלת טיפול בתוך שלוש שעות מפתיחת קריאה. במרץ 2026 נפסל המכרז לאחר ששתי הערבויות נמצאו לא תקינות. כדי לדעת מה זמן הטיפול ברחוב שלכם, בקשו מהמוקד עדכון לפנייה. במסמכים שנבדקו לא נמצא נתון על משך התיקון בפועל.",
+          "refs": [
+            "katzrin/street-lighting#response-terms",
+            "katzrin/tenders-committee#gap-tender-final"
+          ],
+          "cites": {
+            "light-terms": [
+              26
+            ],
+            "light-vote": [
+              2
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/gaps:lighting-result"
+    },
+    {
+      "id": "katzrin/gaps:bid-bond",
+      "issue": "katzrin/street-lighting",
+      "audience": "decision",
+      "rank": 33.4,
+      "title": "אחרי פסילת מכרז התאורה, איך בודקים מי קיבל אחריות לתיקונים ובאיזה מחיר?",
+      "terms": "מדוע גם ההצעה של 26% לא הובילה להתקשרות במכרז התאורה ערבויות שנפסלו ספק תחזוקה מכרז המשך תשלום קבלן תאורה",
+      "records": [
+        "intake-kz-tender-lighting-disqualification"
+      ],
+      "parts": [
+        {
+          "basis": "תוצאת המכרז",
+          "text": "ב־16 במרץ 2026 קבעה ועדת המכרזים ששתי הערבויות אינן תקינות. ב־17 במרץ ראש המועצה קיבל את ההמלצה לפסול את המכרז. בפרוטוקול הזה לא נבחר ספק.",
+          "refs": [
+            "katzrin/tenders-committee#gap-tender-rec",
+            "katzrin/tenders-committee#gap-tender-final"
+          ],
+          "cites": {
+            "light-vote": [
+              2
+            ]
+          }
+        },
+        {
+          "basis": "איך לבדוק את השירות והמחיר",
+          "text": "בקשו את הזמנת העבודה או החוזה שבמסגרתו בוצעו התיקונים, תעריפים וחשבונות מאושרים. אפשר להשוות לנתוני 106 ללא פרטים אישיים: מועד פתיחה, תחילת טיפול וסגירה. זמן התגובה של שלוש שעות מופיע במפרט ההליך שנפסל.",
+          "refs": [
+            "katzrin/street-lighting#reporting",
+            "katzrin/street-lighting#response-terms"
+          ],
+          "cites": {
+            "light-terms": [
+              26
+            ],
+            "light-report": []
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/gaps:bid-bond"
+    }
+  ],
+  "geo": {
+    "provider-address": {
+      "provider_id": "address|ADDR|70105437",
+      "provider_label": "יונתן 5 קצרין",
+      "coords": [
+        263608.813,
+        766060.871
+      ],
+      "name": "הבריכה של יעל · כתובת במדריך לאומית",
+      "limit": "כתובת נותן השירות כפי שפרסמה לאומית. את התור והכיסוי יש לברר מראש."
+    },
+    "eitan-center": {
+      "provider_id": "poi|POI_MID_POINT|13917",
+      "provider_label": "מרכז מסחרי - איתן קצרין",
+      "coords": [
+        264807.42,
+        766753.674
+      ],
+      "name": "מרכז מסחרי איתן",
+      "limit": "הסימון מציג את המרכז המסחרי כולו. המיקום המדויק של החנות בתוך המרכז לא פורסם."
+    },
+    "country-club": {
+      "provider_id": "poi|POI_MID_POINT|14703",
+      "provider_label": "קאנטרי - קצרין",
+      "coords": [
+        264614.488,
+        766897.69
+      ],
+      "name": "הקאנטרי בקצרין · נקודת ייחוס",
+      "limit": "הקאנטרי הקיים הוא נקודת ייחוס בלבד."
+    }
+  },
+  "maps": [
+    {
+      "id": "therapy-places",
+      "title": "איפה כתובת נותן השירות ואיפה דובר על הבריכה העירונית?",
+      "answer": "ביונתן 5 רשומה הבריכה של יעל במדריך לאומית. הקאנטרי מופיע בנפרד כנקודת ייחוס בדיון על הבריכה העירונית המתוכננת.",
+      "limit": "הסימונים מייצגים כתובת ספק ונקודת ייחוס. מגרש הבנייה הסופי וכניסות המבנים לא אומתו.",
+      "features": [
+        "provider-address",
+        "country-club"
+      ],
+      "sources": [
+        "leumit",
+        "provider-address",
+        "country-club",
+        "pool-vote"
+      ],
+      "story_question": "katzrin/rehab:family-access"
+    },
+    {
+      "id": "eitan-shop-center",
+      "title": "איפה נמצא המרכז המסחרי שבו פורסם מכרז החנות?",
+      "answer": "GovMap מזהה את מרכז איתן בקצרין. שתי חוברות המכרז מציינות חנות של כ־31.70 מ״ר במרכז.",
+      "limit": "הסימון מציג את המרכז המסחרי כולו. המיקום המדויק של החנות בתוך המרכז לא פורסם.",
+      "features": [
+        "eitan-center"
+      ],
+      "sources": [
+        "eitan-center",
+        "shop-first",
+        "shop-second"
+      ],
+      "story_question": "katzrin/eitan-small-shop:small-business"
+    },
+    {
+      "id": "sports-tour",
+      "title": "איפה נקבע סיור הקבלנים של מרכז הספורט?",
+      "answer": "מכרז 49/2024 קבע את נקודת המפגש לסיור בקאנטרי קצרין. זה המקום המזוהה במפה.",
+      "limit": "נקודת המפגש אינה תשריט של שטח העבודות. כדי לזהות מתקן שנמסר דרוש מסמך מסירה.",
+      "features": [
+        "country-club"
+      ],
+      "sources": [
+        "sports-notice",
+        "country-club"
+      ],
+      "story_question": "katzrin/community-sports-renovation:resident-use"
+    }
+  ],
+  "contexts": {
+    "intake-kz-therapy-pool": [
+      "katzrin/rehab#family-transport",
+      "katzrin/rehab#listed-pool"
+    ],
+    "intake-kz-rehab-planning": [
+      "katzrin/rehab#family-transport",
+      "katzrin/rehab#listed-pool"
+    ],
+    "intake-kz-eitan-shop-reissue": [
+      "katzrin/eitan-small-shop#second-notice"
+    ],
+    "intake-kz-sports-centre-reissue": [
+      "katzrin/community-sports-renovation#notice-49"
+    ],
+    "intake-kz-sports-centre-cancellation": [
+      "katzrin/community-sports-renovation#notice-49"
+    ],
+    "intake-kz-tender-lighting-disqualification": [
+      "katzrin/street-lighting#response-terms",
+      "katzrin/street-lighting#reporting"
+    ]
+  },
+  "record_places": {
+    "intake-kz-eitan-shop-reissue": [
+      "eitan-center"
+    ],
+    "intake-kz-sports-centre-reissue": [
+      "country-club"
+    ],
+    "intake-kz-sports-centre-cancellation": [
+      "country-club"
+    ]
+  },
+  "history_split": {
+    "from": "katzrin/tenders-committee",
+    "to": "katzrin/street-lighting",
+    "moved_stages": [
+      "katzrin/tenders-committee#gap-tender-open",
+      "katzrin/tenders-committee#gap-tender-rec",
+      "katzrin/tenders-committee#gap-tender-final"
+    ],
+    "prior_status": [
+      "katzrin/tenders-committee#c-g3",
+      "מונו יו״ר ועדת המכרזים וממלא מקומו",
+      "אילו מינויים לוועדת המכרזים אושרו מאז?"
+    ],
+    "prior_history": [
+      "katzrin/tenders-committee#c-g2",
+      "katzrin/tenders-committee#c-g3"
+    ],
+    "background_pair_directions": [
+      [
+        "intake-kz-tender-lighting-disqualification",
+        "intake-kz-tenders-chair-deputy"
+      ],
+      [
+        "intake-kz-tenders-chair-deputy",
+        "intake-kz-tender-lighting-disqualification"
+      ]
+    ]
+  },
+  "decision_histories": {
+    "katzrin/eitan-small-shop": [
+      "katzrin/eitan-small-shop#reissue"
+    ],
+    "katzrin/community-sports-renovation": [
+      "katzrin/community-sports-renovation#reissue",
+      "katzrin/community-sports-renovation#cancel-repeat"
+    ],
+    "katzrin/street-lighting": [
+      "katzrin/tenders-committee#gap-tender-final"
+    ]
+  },
+  "decision_pairs": [
+    [
+      "intake-kz-sports-centre-reissue",
+      "intake-kz-sports-centre-cancellation",
+      "שני פרוטוקולים מזהים את מכרז 18/2024 לשיפוץ אותו מרכז. ביוני הומלץ לצאת למכרז חדש. ביולי נרשמה החלטה לבטל את הסבב החוזר בשל הפער מהאומדן."
+    ]
+  ],
+  "record_maps": {
+    "intake-kz-eitan-shop-reissue": "eitan-shop-center",
+    "intake-kz-sports-centre-reissue": "sports-tour",
+    "intake-kz-sports-centre-cancellation": "sports-tour"
+  },
+  "answer_edits": [
+    {
+      "id": "katzrin/trade:workspace-use",
+      "prior_sha": "9b619a654f9a58bd94885f33c502cc1bc311d5a1d4462a3b6b9068b38d18d760",
+      "parts": [
+        {
+          "source_part": 0,
+          "basis": "איך לבדוק מה קיבלו העסקים",
+          "text": "בפרוטוקול אושרו 800 אלף ש״ח למתחמי עבודה. במכרז לניהול קליקה מתוארים עמדות עבודה, חדר ישיבות וסדנאות. כדי לברר מה קיבלו העצמאים, בקשו נתוני שימוש ותפוסה, מחיר לעמדה וחשבון ביצוע של תקציב ההקמה."
+        }
+      ]
+    },
+    {
+      "id": "katzrin/noam:addition",
+      "prior_sha": "496fbd178f70fc49ab7fcf1d7f04875f3469e252b75586027ee6f2b6c2d4ddf3",
+      "parts": [
+        {
+          "source_part": 0,
+          "basis": "היקף ההרחבה שתוארה",
+          "text": "בדיון תוארה תוספת קבע של כ־1,700 מ״ר בשתי קומות ותקציב של קרוב ל־8 מיליון ש״ח. כדי לדעת כמה תלמידים אפשר לקלוט דרושים מספר הכיתות והקיבולת המאושרת. שטח הרצפה לבדו אינו נותן את המספר הזה."
+        }
+      ]
+    },
+    {
+      "id": "katzrin/noam:school-handover",
+      "prior_sha": "496fbd178f70fc49ab7fcf1d7f04875f3469e252b75586027ee6f2b6c2d4ddf3",
+      "parts": [
+        {
+          "source_part": 1,
+          "basis": "המסמכים שיכולים לאשר מסירה",
+          "text": "בקשו מהוועדה המקומית את מספר הבקשה, היתר הבנייה ותעודת הגמר של התוספת בת שתי הקומות. מבית הספר בקשו את מועד המעבר בפועל מהמבנים היבילים."
+        },
+        {
+          "source_part": 0,
+          "basis": "מה מתעדת ההחלטה",
+          "text": "בדיון תוארה תוספת הקבע המתוכננת. בקטע שנבדק לא נקבע מועד מסירה."
+        }
+      ]
+    },
+    {
+      "id": "katzrin/gamla:friday",
+      "prior_sha": "3eda3e6c63dc3ebe16cc3b32b72880db2d2fa20774510ad023ece8fc38faf1fa",
+      "parts": [
+        {
+          "source_part": 0,
+          "basis": "מה הוצע ומה הועמד להצבעה",
+          "text": "בדיון ב־2022 הוצעה פעילות רשות ללא תשלום במתנ״ס. ההצבעה עצמה אישרה שבוע לימודים בן חמישה ימים בבית הספר גמלא. טרם אותר מסמך הקושר את ההצעה ההיא לתוכנית שפורסמה ב־2026.",
+          "sources": [
+            0
+          ],
+          "refs": [
+            0
+          ]
+        },
+        {
+          "source_part": 1,
+          "basis": "איך לברר את התחייבות המועצה",
+          "text": "בקשו ממחלקת החינוך את הסדר המימון והתעריף לאותה שנת לימודים.",
+          "sources": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "katzrin/gamla:friday-price",
+      "prior_sha": "3eda3e6c63dc3ebe16cc3b32b72880db2d2fa20774510ad023ece8fc38faf1fa",
+      "parts": [
+        {
+          "source_part": 0,
+          "basis": "המחיר ושתי שורות השעות בפרסום",
+          "text": "המתנ״ס פרסם לכיתות א׳–ג׳ בבית הספר גמלא מחיר של 100 ש״ח לחודש, מ־16 באוקטובר 2026. בתיאור הפעילות נכתב 08:00–12:00, ובטבלת השעות 00:00–00:00. מועד הרישום שפורסם היה 13 באוקטובר.",
+          "sources": [
+            1,
+            2,
+            3
+          ],
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "source_part": 1,
+          "basis": "לפני שמגיעים ביום שישי",
+          "text": "אשרו מול המתנ״ס את שעת ההתחלה והסיום ואת זמינות המקום.",
+          "sources": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

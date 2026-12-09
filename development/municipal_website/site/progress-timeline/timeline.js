@@ -1,5 +1,5 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=4';
+import {neighborhoods} from './neighborhoods.js?v=7';
 import {questionHeader,audienceLabels} from './question-header.js?v=4';
 import {citySearch} from './menu-search.js?v=1';
 // This module is mounted exclusively by the separate page, in its own copy
@@ -205,6 +205,11 @@ export function mountTimeline(doc, data, nav) {
       issue:issue.id,entity:entity || 'issue:'+issue.id});
     return url.href;
   }
+  function questionGraphLink(id) {
+    const q=questions.get(id), issue=issues.get(q?.issue);
+    if (!issue) return null;
+    return link('המקורות והקשרים בגרף',graphHref(issue,'q:'+id),'pt-graph',true);
+  }
   function verifiedCopy(sha, page) {
     const url = new URL('/source', pilot);
     url.searchParams.set('id',sha);
@@ -313,6 +318,10 @@ export function mountTimeline(doc, data, nav) {
           for (const value of values) tr.insertCell().textContent=value;
         }
         fold.append(table);group.append(fold);
+      }
+      if (part.service_link) {
+        const action = sourceLink(part.service_link.label, part.service_link.url);
+        if (action) { action.className = 'pt-question'; group.append(action); }
       }
       if(part.map_question){
         group.append(detailLink(part.map_question.title,'map-question',part.map_question.id,'pt-question'));
@@ -449,7 +458,7 @@ export function mountTimeline(doc, data, nav) {
     });
   });
   new win.MutationObserver(()=>{menuKey='';syncCityQuestions();}).observe(nativeList,{childList:true});
-  const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,recordLink,section,refresh:()=>{refresh();restore();}});
+  const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,questionGraphLink,recordLink,section,refresh:()=>{refresh();restore();}});
   function issueSummary(i) {
     const {view,scoped} = chronology(i);
     const latest = events[view.latest];
@@ -810,6 +819,7 @@ export function mountTimeline(doc, data, nav) {
       if (q?.city === state.city) {
         const body=answer(q), row=lookup('question',id);
         if(row?.audience==='decision' && q.issue && row.records.length)body.push(topicLink(issues.get(q.issue),row.records[0]));
+        if(row?.detail?.graph_entity==='q:'+q.id && q.issue)body.push(questionGraphLink(q.id));
         return {title:q.title,body};
       }
     }

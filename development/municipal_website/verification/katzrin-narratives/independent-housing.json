@@ -1,0 +1,59 @@
+{
+  "review_type": "Blind independent Codex source judgment",
+  "inputs": "All five files in blind-housing-sources.json matched their supplied SHA-256 digests. The specified PDF pages were examined visually. The company report's attached note on PDF page 49 was also read visually to establish the link between the named project and Quarter 12 and check the scope of the counts. The original planning features and original newspaper article were read directly. No initial judgments or other review outputs were consulted for this item.",
+  "items": {
+    "KZ-N6": {
+      "judgment": "Quarter 12 has an approved plan, a council vote for marketing, a development contract reported by the project company, buyer contracts, construction-cost progress and a reported school cornerstone. None of those counts measures how many families moved in. Quarter 13 has its own plan and a separate 600-unit invitation to developers.",
+      "evidence": [
+        {
+          "source": "Katzrin council, plenary 325",
+          "source_sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+          "pages": [
+            1,
+            7,
+            8,
+            9
+          ],
+          "findings": "3 July 2022. At the bottom of page 7 the treasurer introduced a ₪2.5 million special budget for branding and advertising demographic growth in Quarter 12, financed in full by the Housing Ministry. Page 8 explains activities such as media, developer tours and materials, and records majority approval. The roll on pages 8–9 shows seven for, one abstention and one absent. This is an approved marketing budget, not a building appropriation, an expenditure ledger or a measured population increase. The camping-park vote on page 7 and old-infrastructure budget on page 9 are separate items."
+        },
+        {
+          "source": "Planning Administration Xplan, original geospatial features",
+          "source_sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+          "pages": [],
+          "findings": "Feature תמל/ 1032 names Katzrin Quarter 12; תמל/ 1035 names Katzrin Quarter 13. Both have separate polygons, an approval stage and status פרסום אישור (publication of approval). The 1032 polygon lies west of the 1035 polygon in these coordinates. The value 19 August 2020 is the last_update_date on each feature. It should not be labeled as an actual building, occupation or handover date, or automatically as the decision date. A separate plan concerning tourism plots in Quarter 13 carries a different number and status."
+        },
+        {
+          "source": "Y.D. Barzani Ltd., Q3 2026 report including the project-company financial notes",
+          "source_sha256": "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+          "pages": [
+            1,
+            3,
+            9,
+            10,
+            11,
+            12,
+            18,
+            49
+          ],
+          "findings": "The developer's reporting period ended 30 September 2026 (PDF p.1). The parent company board narrative (p.3) reports 550 Katzrin unit sales/contracts cumulatively by that date, 356 target-price and 194 free-market, worth approximately ₪540 million in contractual consideration, not cash paid. PDF pp.9 and 11 reconcile the headline through their stage tables: A 185 free-market plus 356 target-price, B nine free-market. Page 9 records Stage A at 68% FINANCIAL completion excluding land (45% Q1 and 57% Q2), expected construction completion Q1 2028. Page 11 gives no numerical financial completion rate for Stage B and forecasts Q1 2029. These dates forecast construction completion, not keys or occupancy. PDF pp.10,12 identify additional contracts after quarter-end and near report publication: A six free-market; B three free-market and 74 target-price. They do not belong in the 30 September total. The consolidated financial statements were approved 30 November 2026 (p.18); this is not the September measurement date. The appended project-company note (p.49) expressly identifies Quarter 12, around 343 dunams, reports the 26 October 2022 tender win and the 2 February 2023 development contract and describes an overall planned 1,765 dwellings (826 target-price/939 free-market) plus nonresidential uses. It describes building permits, including 25 of 40 planned permits in D1 in Q3. These are plans and permits, not delivered homes.",
+          "qualification": "There is a one-unit internal discrepancy in Stage A figures. The Q3 marketing table on p.9 has 185 free-market plus 356 target-price (541). The attached project-company note on p.49, in its Stage A discussion, reports 184 plus 356 (540). The board's overall 550 and split on p.3 agree with its A and B marketing tables, but the note should not be treated as an independent confirmation of the exact Stage A count. No basis is provided for allocating the differently reported unit. Neither set is an occupancy count."
+        },
+        {
+          "source": "Shishi BaGolan, ממשיכים לבנות את העתיד של קצרין, newsroom report",
+          "source_sha256": "b25289521053220262e31221e5fdca2276fb507bdea51e845aa118b77cd7ec20",
+          "pages": [],
+          "findings": "Published 7 January 2026. The news article reports the laying of a cornerstone that week for a new elementary school and preschool cluster in Rova HaNehalim. The project partnership explicitly links it to HaRama in Katzrin. The school is described prospectively as 24 classrooms, about 3,000 m², with a reported investment above ₪40 million and a preschool cluster alongside it. This supports a reported event and proposed facility. It does not provide an exact independent event date, final paid cost, school opening, enrolment or an operating childcare service."
+        },
+        {
+          "source": "Israel Land Authority and Ministry of Construction and Housing, north, tender 270/2026",
+          "source_sha256": "a90994d6128f6304988a190be840ece2d9ad8de82088e67ba9de1a1cf1cce88f",
+          "pages": [
+            1
+          ],
+          "findings": "The first notice offers developers, contractors or companies long lease rights for construction of 600 units of higher-density housing in Quarter 13 under תמל/1035, under the target-price programme. Proposed lease period 98 years with possible 98-year extension. The booklet was scheduled for publication on 1 December 2026. The notice gives 30 December 2026 at 12:00 as the bid deadline. It directs eligible homebuyers to separate Ministry lottery information and does not offer these developer bids to individual buyers. The notice itself contains no award, completed buildings, individual registrations or move-ins."
+        }
+      ],
+      "limits": "The 550 contracts, forecast 2028/2029 construction completion, 1,765 planned Quarter 12 units, 600 units in the separate Quarter 13 land tender, and a planned 24-classroom school measure different things. No resident population or occupancy counts, keys issued, verified physical percentage, nursery/school opening, completed Quarter 13 units or causal effect of the 2022 marketing budget can be established from these documents."
+    }
+  }
+}

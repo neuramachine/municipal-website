@@ -1,0 +1,56 @@
+{
+  "kind": "initial source judgments before independent review",
+  "items": {
+    "shop-reissue": {
+      "initial": "approved | tender committee directed a new call on 31 March 2024, after zero bids for the Eitan shop in tender 4/2024. The February opening and March posting have separate dates.",
+      "evidence": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+      "pages": [
+        1,
+        2
+      ],
+      "legible_excerpt": "להוציא למכרז חדש"
+    },
+    "sports-reissue": {
+      "initial": "recommended | on 5 June 2024 the committee recommended accepting the engineer opinion and re-tendering the sports centre because the bid exceeded the estimate. The date of the mayor acceptance is blank.",
+      "evidence": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+      "pages": [
+        1,
+        2
+      ],
+      "legible_excerpt": "ולצאת למכרז חדש"
+    },
+    "sports-cancellation": {
+      "initial": "approved | on 24 July 2024 the committee approved cancelling repeat tender 18/2024 for a material deviation from estimate. The head signed on 25 July 2024.",
+      "evidence": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+      "pages": [
+        1,
+        2
+      ],
+      "legible_excerpt": "ביטול המכרז"
+    },
+    "provider-listing": {
+      "initial": "The Leumit directory lists the Katzrin provider הבריכה של יעל at יונתן 5, with direct contact. This supports a place to enquire about appointments, not coverage, current capacity or commissioning of the municipal project.",
+      "evidence": "2bceafae0592446a4d105af284c8348d1715e079c83cd705d2a3010ea1a451ba"
+    },
+    "provider-address": {
+      "initial": "GovMap returns one exact address for יונתן 5 קצרין. It is a reference for the separately listed service, not an entrance survey or a project pin.",
+      "evidence": "5e979d4ccf14412a159e57ef56ed378b4dde1fc819d9320b3900be3476570683",
+      "coordinates_itm": [
+        263608.813,
+        766060.871
+      ]
+    },
+    "eitan-center": {
+      "initial": "GovMap returns the named Eitan Commercial Center in Katzrin. Use center-level precision only for the Eitan shop documents.",
+      "evidence": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+      "coordinates_itm": [
+        264807.42,
+        766753.674
+      ]
+    },
+    "sports-meeting-point": {
+      "initial": "The public tender notice names the Katzrin Country Club as the contractor tour meeting point. Center point only, not a surveyed construction footprint or reopening.",
+      "evidence": "0433c722c37fa495f22241f29162710400bed8cdae63f890bc0e5734bfe0184e"
+    }
+  }
+}
