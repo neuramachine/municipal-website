@@ -33,7 +33,7 @@ import decision_geography
 import local_answers
 import search_index
 CONTEXT_ASSETS = SITE.parent.parent / 'municipal_context_map/web'
-SERVICES = {'municipalities': 8767, 'contextual-research': 8768}
+SERVICES = {'municipalities': context_mode.BASELINE_PORT, 'contextual-research': context_mode.RESEARCH_PORT}
 WEBSITE_PAGE_ALIASES = {
     '/index.html': '/',
     '/municipalities': '/',
@@ -265,7 +265,7 @@ class Handler(SimpleHTTPRequestHandler):
                         return self.send_context(file.read_bytes(), mime)
                 if api == '/api/search':
                     query = research_identity.params(query)
-                    original = json.loads(context_mode.fetch(8768, '/api/search?' + urlencode(query)))
+                    original = json.loads(context_mode.fetch(context_mode.RESEARCH_PORT, '/api/search?' + urlencode(query)))
                     return self.send_context(corpus_api.enrich_search(citizen_semantics.search(original, query, research_identity.project(context_mode.collection())),query))
             except (OSError, ValueError, KeyError):
                 return self.send_error(502, 'Reviewed citizen research unavailable')

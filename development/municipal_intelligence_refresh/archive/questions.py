@@ -4,6 +4,7 @@ import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
+from municipal_assets import registered_asset
 
 ROOT = Path(__file__).resolve().parent
 
@@ -19,12 +20,13 @@ def bundles():
         return []
     out = []
     for path in json.loads(index.read_text())['paths']:
-        value = json.loads(Path(path).read_text())
+        value = json.loads(registered_asset(path).read_text())
         for name, expected in value['input_hashes'].items():
-            stat = Path(name).stat()
-            if fingerprint(name, stat.st_mtime_ns, stat.st_size) != expected:
+            source = registered_asset(name)
+            stat = source.stat()
+            if fingerprint(source, stat.st_mtime_ns, stat.st_size) != expected:
                 raise ValueError('Archive answer evidence changed')
-        approved = json.loads(Path(value['reviewed_payload_path']).read_text())
+        approved = json.loads(registered_asset(value['reviewed_payload_path']).read_text())
         if value['items'] != approved['questions']:
             raise ValueError('Archive answers differ from their source review')
         out.append(value)
@@ -35,7 +37,7 @@ def registry():
     out = {}
     raw_sources = {}
     for value in bundles():
-        approved = json.loads(Path(value['reviewed_payload_path']).read_text())
+        approved = json.loads(registered_asset(value['reviewed_payload_path']).read_text())
         records = approved.get('new_records', []) + approved.get('reference_records', [])
         for sid, source in value['sources'].items():
             if sid in raw_sources and raw_sources[sid] != source:

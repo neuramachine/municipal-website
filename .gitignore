@@ -40,6 +40,7 @@ __pycache__/
 /development/municipal_intelligence_refresh/data/cards.json
 /development/municipal_intelligence_refresh/data/catalog_snapshot.json
 /development/municipal_intelligence_refresh/data/protocol_policy.json
+/development/municipal_intelligence_refresh/decision_map/item_locations/directory.json
 /development/municipal_intelligence_refresh/decision_relevance/pages
 /development/municipal_intelligence_refresh/progress_expansion/decisions.sqlite3
 /development/municipal_intelligence_refresh/progress_expansion/prior-selectable.json

@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlencode
 from research_store import ROOT, DB, DASHBOARD, ASK_DB, BASE, ro, digest
+from municipal_assets import registered_asset
 import place_research
 import timeline_selection
 sys.path.insert(0, str(ROOT.parent))
@@ -69,7 +70,7 @@ def _collection(research_version, baseline_version):
                         'document_sha256':s['sha256'],'original_path':s['path'],'source_urls':[s['url']],
                         'physical_pages':list(range(1,s.get('pages',0)+1)), 'primary_page':page,
                         'hebrew_text':ref.get('quote_he','')})
-                if page:image=Path(s['path']).parent/f'page-{page}.png'
+                if page:image=registered_asset(s['path']).parent/f'page-{page}.png'
             evidence_ids.append(ev_id)
             if page:
                 raw=image.read_bytes()

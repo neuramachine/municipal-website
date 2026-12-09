@@ -5,6 +5,7 @@ Catalog descriptions and page matches stay retrieval context, never decisions.
 """
 import copy,functools,hashlib,importlib.util,json,pathlib,re,sqlite3,threading,time
 from urllib.parse import quote
+from municipal_assets import registered_asset
 from municipal_intelligence_refresh import protocol_policy
 ROOT=pathlib.Path(__file__).resolve().parent
 PROJECT=ROOT.parents[1]
@@ -45,9 +46,9 @@ def catalog(recent=False):
         # text index or following arrivals from the source owner's importer.
         tracked=[CORPUS,CORPUS.with_name(CORPUS.name+'-wal')]
         if SNAPSHOT_CONFIG.exists():
-            tracked=[SNAPSHOT_CONFIG,pathlib.Path(json.loads(SNAPSHOT_CONFIG.read_text())['snapshot_database'])]
+            tracked=[SNAPSHOT_CONFIG,registered_asset(json.loads(SNAPSHOT_CONFIG.read_text())['snapshot_database'])]
         if protocol_policy.CONFIG.exists():
-            tracked += [protocol_policy.CONFIG, pathlib.Path(json.loads(protocol_policy.CONFIG.read_text())['path'])]
+            tracked += [protocol_policy.CONFIG, registered_asset(json.loads(protocol_policy.CONFIG.read_text())['path'])]
         for path in tracked:
             try:
                 state=path.stat();version.append((state.st_mtime_ns,state.st_size))
@@ -149,14 +150,15 @@ def cards(selected=None):
     paths=json.loads(index.read_text())['paths'] if index.exists() else [str(ROOT/'data/cards.json')]
     rows=[];known=set()
     for path in paths:
-        if not pathlib.Path(path).exists():raise ValueError('Reviewed presentation bundle missing')
-        data=json.loads(pathlib.Path(path).read_text())
+        path = registered_asset(path)
+        if not path.exists():raise ValueError('Reviewed presentation bundle missing')
+        data=json.loads(path.read_text())
         for source,expected in data['input_hashes'].items():
-            if hashlib.sha256(pathlib.Path(source).read_bytes()).hexdigest()!=expected:raise ValueError('Reviewed presentation input changed')
+            if hashlib.sha256(registered_asset(source).read_bytes()).hexdigest()!=expected:raise ValueError('Reviewed presentation input changed')
         approved_path=data.get('reviewed_payload_path')
         if approved_path:
             if approved_path not in data['input_hashes']:raise ValueError('Card content review is not hash-bound')
-            approved={c['id']:c for c in json.loads(pathlib.Path(approved_path).read_text())['cases']}
+            approved={c['id']:c for c in json.loads(registered_asset(approved_path).read_text())['cases']}
             for card in data['cards']:
                 case=approved.get(card.get('site_case_id'))
                 if not case or any(card[k]!=case[k] for k in ['title_he','body_he','limit_he','questions_he']):

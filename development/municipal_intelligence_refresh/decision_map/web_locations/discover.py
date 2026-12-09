@@ -11,16 +11,20 @@ import json
 import re
 import sqlite3
 import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
+
+DEV = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(DEV))
+from municipal_assets import registered_asset
 
 if __package__:
     from .search_plans import search as search_plans
 else:
     from search_plans import search as search_plans
 
-DEV = Path(__file__).resolve().parents[3]
 GRAPH = DEV/'municipal_corpus_research/data/research.sqlite3'
 SITE = 'http://127.0.0.1:8769'
 
@@ -35,7 +39,7 @@ def page_plan_numbers(evidence):
     import pymupdf
     numbers = {}
     for e in evidence:
-        file = Path(e['original_path'])
+        file = registered_asset(e['original_path'])
         if file.suffix.lower() != '.pdf' or not file.is_file():
             continue
         sha = hashlib.sha256()

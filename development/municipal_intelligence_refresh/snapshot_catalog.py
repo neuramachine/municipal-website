@@ -5,6 +5,7 @@ current exclusion status and the exact pinned original fingerprint.
 """
 import copy, json, time
 from pathlib import Path
+from municipal_assets import registered_asset
 
 def pinned_catalog(library, config, live_database):
     # This is a private imported copy of the source explorer module. Only the
@@ -12,7 +13,7 @@ def pinned_catalog(library, config, live_database):
     # the owner's short deadline. No owner file or separate service is changed.
     owner_connection=getattr(library,'_snapshot_owner_connection',library.connection)
     library._snapshot_owner_connection=owner_connection
-    metadata_path=Path(config['snapshot_database']).resolve()
+    metadata_path=registered_asset(config['snapshot_database']).resolve()
     def snapshot_connection(path=library.DATABASE):
         c=owner_connection(path)
         if Path(path).resolve()==metadata_path:
@@ -22,7 +23,7 @@ def pinned_catalog(library, config, live_database):
     library.connection=snapshot_connection
     class PinnedCatalog(library.Catalog):
         def __init__(self):
-            self.metadata_database=Path(config['snapshot_database'])
+            self.metadata_database=metadata_path
             super().__init__(self.metadata_database)
             self.snapshot_stats=super().stats()
             self.database=live_database

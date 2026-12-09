@@ -6,6 +6,7 @@ import json
 import mimetypes
 import re
 import sqlite3
+import sys
 import time
 import unicodedata
 from collections import Counter
@@ -17,6 +18,9 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT.parent / 'development'))
+from municipal_assets import RECORDED_PROJECT, registered_asset
+
 DATABASE = ROOT / 'database/corpus.sqlite3'
 SOURCES = ROOT / 'sources'
 IN_SCOPE = {'catalog_date_in_range', 'catalog_year_in_range', 'observed_recent_relative_date'}
@@ -90,11 +94,12 @@ class Catalog:
             sql = '''SELECT d.*, f.media_type, e.catalog_years_json, e.scope_status
               FROM documents d JOIN document_formats f ON f.document_id=d.id
               LEFT JOIN expansion_scope e ON e.document_id=d.id
-              WHERE d.source_path LIKE ?'''
-            for row in c.execute(sql, (str(self.sources) + '/%',)):
+              WHERE d.source_path LIKE ? OR d.source_path LIKE ?'''
+            original = RECORDED_PROJECT / 'municipal_data/sources'
+            for row in c.execute(sql, (str(self.sources) + '/%', str(original) + '/%')):
                 d = dict(row); m = json.loads(d.pop('metadata_json'))
                 # Excluded/sealed rows never enter this catalog or the source route.
-                p = Path(d['source_path'])
+                p = registered_asset(d['source_path'])
                 if p.parent.name != 'originals' or not p.resolve().is_relative_to(self.sources): continue
                 if d['retrieval_status'] in ('sealed_not_opened', 'excluded_by_existing_inventory', 'excluded_non_israeli'): continue
                 years = json.loads(d.pop('catalog_years_json') or 'null')
@@ -217,7 +222,7 @@ class Catalog:
 
     def source(self, identifier):
         if identifier not in self.rows: raise KeyError('Source not found')
-        d = self.rows[identifier]; path = Path(d['source_path']).resolve()
+        d = self.rows[identifier]; path = registered_asset(d['source_path']).resolve()
         if not path.is_relative_to(self.sources) or path.parent.name != 'originals': raise KeyError('Source not available')
         if not path.is_file(): raise KeyError('Saved file is missing')
         s = path.stat()

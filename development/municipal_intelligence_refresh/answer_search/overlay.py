@@ -4,6 +4,7 @@ import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
+from municipal_assets import registered_asset
 
 ROOT = Path(__file__).resolve().parent
 
@@ -23,8 +24,9 @@ def admitted():
         return None
     value = read(path)
     for name, expected in value['input_hashes'].items():
-        stat = Path(name).stat()
-        if fingerprint(name, stat.st_mtime_ns, stat.st_size) != expected:
+        source = registered_asset(name)
+        stat = source.stat()
+        if fingerprint(source, stat.st_mtime_ns, stat.st_size) != expected:
             raise ValueError('Reviewed search-answer input changed')
     if value['items'] != read(ROOT / 'review/answer-final.json')['items']:
         raise ValueError('Search answers differ from their source review')

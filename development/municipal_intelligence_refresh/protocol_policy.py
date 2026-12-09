@@ -9,6 +9,7 @@ import json
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
+from municipal_assets import registered_asset
 
 CONFIG = Path(__file__).resolve().parent / 'data/protocol_policy.json'
 
@@ -19,7 +20,8 @@ def fingerprint(path, modified_ns, size):
 
 
 def digest(path):
-    state = Path(path).stat()
+    path = registered_asset(path)
+    state = path.stat()
     return fingerprint(str(path), state.st_mtime_ns, state.st_size)
 
 
@@ -29,7 +31,7 @@ def policy():
     binding = json.loads(CONFIG.read_text())
     if digest(binding['path']) != binding['sha256']:
         raise ValueError('Reviewed protocol policy changed')
-    value = json.loads(Path(binding['path']).read_text())
+    value = json.loads(registered_asset(binding['path']).read_text())
     if value['status'] != 'source_reviewed':
         raise ValueError('Protocol eligibility review is incomplete')
     for path, expected in value['input_hashes'].items():

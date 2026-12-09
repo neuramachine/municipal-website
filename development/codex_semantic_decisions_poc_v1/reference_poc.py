@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 DASHBOARD = Path(__file__).resolve().parents[1] / 'municipal_dashboard'
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(DASHBOARD.parent))
 sys.path.insert(0, str(DASHBOARD / 'src'))
 from municipality.rag_dashboard_ui import render_rag_dashboard_page
 from municipality.rag_dashboard_narratives import load_decision_collection, source_file
@@ -24,7 +25,6 @@ from municipality.rag_dashboard_mock import (get_mock_rag_dashboard_payload,
     get_mock_rag_dashboard_evidence, apply_mock_rag_dashboard_interaction,
     build_mock_rag_dashboard_payload)
 from matter_context.projection import project, bind_automatic_context
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from municipal_context_map.semantic_projection import extend, source_file as context_source_file
 
 

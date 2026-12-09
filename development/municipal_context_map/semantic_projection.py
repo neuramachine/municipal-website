@@ -6,10 +6,11 @@ shared map feature can admit a timeline relationship through this adapter.
 import copy,hashlib,json,mimetypes
 from functools import lru_cache
 from pathlib import Path
+from municipal_assets import registered_asset
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'data/semantic-extension.json'
 
-def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def sha(path):return hashlib.sha256(registered_asset(path).read_bytes()).hexdigest()
 
 @lru_cache(maxsize=2)
 def load(version):
@@ -92,6 +93,6 @@ def source_file(evidence_id,page=None):
         target=entry['text'];kind='text/plain; charset=utf-8'
     else:
         target=entry;kind=mimetypes.guess_type(entry['path'])[0] or 'application/octet-stream'
-    path=Path(target['path'])
+    path=registered_asset(target['path'])
     if sha(path)!=target['sha256']:raise ValueError('Evidence asset changed')
     return path,kind

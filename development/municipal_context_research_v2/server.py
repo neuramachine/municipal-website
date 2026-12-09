@@ -3,6 +3,7 @@ import argparse, mimetypes, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 from research_store import *
+from municipal_assets import registered_asset
 import place_research
 import reference_view
 
@@ -57,7 +58,7 @@ def source_file(id,page,raw=False):
         a=ro(ASK_DB);eid=id[5:]
         r=a.execute('SELECT payload FROM evidence WHERE id=?',(eid,)).fetchone()
         if not r:raise KeyError(id)
-        e=json.loads(r[0]);original=Path(e['original_path'])
+        e=json.loads(r[0]);original=registered_asset(e['original_path'])
         if digest(original)!=e['document_sha256']:raise ValueError('Source changed')
         if page:
             row=a.execute('SELECT image_path,sha256 FROM evidence_pages WHERE evidence_id=? AND page=?',(eid,page)).fetchone()
@@ -69,7 +70,7 @@ def source_file(id,page,raw=False):
         return path
     c=ro(DB);r=c.execute('SELECT payload FROM sources WHERE id=?',(id,)).fetchone();c.close()
     if not r:raise KeyError(id)
-    source=json.loads(r[0]);original=Path(source['path'])
+    source=json.loads(r[0]);original=registered_asset(source['path'])
     if digest(original)!=source['sha256']:raise ValueError('Source changed')
     if page:
         if not 1<=page<=source.get('pages',0):raise KeyError(page)
@@ -85,7 +86,7 @@ def source_file(id,page,raw=False):
     if raw:return original
     # Never execute downloaded HTML. Return its separately extracted plain text.
     if original.suffix!='.html':return original
-    text=Path(source.get('text_path',original.parent/'source_text.txt'))
+    text=registered_asset(source.get('text_path',original.parent/'source_text.txt'))
     with ro(DB) as c:media=json.loads(c.execute("SELECT value FROM metadata WHERE key='source_media'").fetchone()[0])
     expected=source.get('text_sha256') or next((m['sha256'] for m in media.get('texts',[]) if m['source_id']==id),None)
     if not expected or digest(text)!=expected:raise ValueError('Saved source text changed or unregistered')

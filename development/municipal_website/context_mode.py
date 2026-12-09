@@ -5,9 +5,13 @@ not propose relationships, geocode places, or run external searches/models.
 """
 import copy
 import json
+from os import environ
 from html.parser import HTMLParser
 from http.client import HTTPConnection
 from urllib.parse import urlencode
+
+BASELINE_PORT = int(environ.get('MUNICIPAL_BASELINE_PORT', '8767'))
+RESEARCH_PORT = int(environ.get('MUNICIPAL_RESEARCH_PORT', '8768'))
 
 
 def fetch(port, path):
@@ -44,7 +48,7 @@ class CollectionParser(HTMLParser):
 
 def baseline():
     parser = CollectionParser()
-    parser.feed(fetch(8767, '/ask').decode())
+    parser.feed(fetch(BASELINE_PORT, '/ask').decode())
     return json.loads(''.join(parser.parts))
 
 
@@ -126,7 +130,7 @@ def collection():
     from municipal_intelligence_refresh.decision_relevance import website as resident_decisions
     from municipal_intelligence_refresh.resident_research import website as civic
     from municipal_intelligence_refresh.resident_overview import website as resident_overview
-    collection = civic.project(resident_decisions.project(corpus_api.project(project(compose(baseline(), json.loads(fetch(8768, '/api/presentation')))))))
+    collection = civic.project(resident_decisions.project(corpus_api.project(project(compose(baseline(), json.loads(fetch(RESEARCH_PORT, '/api/presentation')))))))
     return resident_overview.project(collection)
 
 
@@ -160,7 +164,7 @@ def mode_route(params):
             # Prefer one of its exact source records, if it exists in the base.
             fallback = None
             if kind == 'history' and not enabled:
-                old = next((s for s in json.loads(fetch(8768, '/api/presentation'))['topic_graph']['scenarios']
+                old = next((s for s in json.loads(fetch(RESEARCH_PORT, '/api/presentation'))['topic_graph']['scenarios']
                             if s['id'] == selected), None)
                 if old:
                     ids = {e['id'] for e in data['episodes'] if e['municipality_id'] == city}

@@ -3,6 +3,7 @@ import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
+from municipal_assets import registered_asset
 import sqlite3
 
 ROOT = Path(__file__).resolve().parent
@@ -48,7 +49,7 @@ def original_digest(path, modified_ns, size):
 
 
 def available(source):
-    path=Path(source['path'])
+    path=registered_asset(source['path'])
     try:
         stat=path.stat()
         return original_digest(str(path),stat.st_mtime_ns,stat.st_size)==source['sha256']
@@ -117,7 +118,7 @@ def source_file(identifier, page):
     if not bundle:
         raise KeyError(identifier)
     source = bundle['sources'][identifier]
-    original=Path(source['path'])
+    original=registered_asset(source['path'])
     if hashlib.sha256(original.read_bytes()).hexdigest()!=source['sha256']:
         raise ValueError('Municipal source has changed')
     if page is None:

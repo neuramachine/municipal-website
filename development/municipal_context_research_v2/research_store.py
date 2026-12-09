@@ -4,15 +4,19 @@ import argparse, hashlib, json, re, sqlite3, unicodedata
 from datetime import datetime, timezone
 from os import environ
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+from municipal_assets import registered_asset
+
 BASE = ROOT.parent / 'codex_semantic_decisions_poc_v1'
 DASHBOARD = ROOT.parent / 'municipal_dashboard'
 ASK_DB = Path(environ.get('MUNICIPAL_ASK_DB', DASHBOARD / 'data/ask/ask.sqlite3')).expanduser().resolve()
 DB = ROOT / 'data/research.sqlite3'
 
 def now(): return datetime.now(timezone.utc).isoformat()
-def digest(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def digest(p): return hashlib.sha256(registered_asset(p).read_bytes()).hexdigest()
 def write_json(p, value):
     p=Path(p); p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')

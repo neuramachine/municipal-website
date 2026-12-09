@@ -13,6 +13,7 @@ import sqlite3
 from itertools import combinations
 from pathlib import Path
 from typing import Any
+from municipal_assets import registered_asset
 
 
 def collection_root() -> Path:
@@ -362,7 +363,7 @@ def source_file(evidence_id: str, page: int | None = None) -> tuple[Path, str]:
     if evidence is None:
         raise FileNotFoundError("Source evidence was not found in the reviewed collection.")
     if page is None:
-        path = Path(evidence["original_path"]).resolve()
+        path = registered_asset(evidence["original_path"]).resolve()
         expected = evidence["document_sha256"]
         media_type = "application/pdf"
     else:

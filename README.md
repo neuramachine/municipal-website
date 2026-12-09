@@ -17,4 +17,10 @@ Open the [Katzrin rehabilitation-planning record](http://127.0.0.1:8769/progress
 
 GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FILE`, or a one-line key in `development/municipal_website/.local/govmap-key`. Live AI answers use the existing `qwen3.8:27b-q4_K_M` Ollama model at port 11434.
 
-[runtime-data.json](runtime-data.json) lists the database, source, and evidence locations paired with the code. The local setup links the established archive and makes private snapshots of the two writable caches. The reviewed evidence still carries absolute paths into the existing DocSegmantation archive. Keep that archive at its registered local location for this checkout. A cloud relocation needs a portable restore of that data and site configuration for the public domain.
+[runtime-data.json](runtime-data.json) lists the database, source, and evidence locations paired with the code. The local setup links the established archive and makes private snapshots of the two writable caches. Saved references resolve against the attached archive so a verified backup can be restored in another folder.
+
+## Restore the data backup
+
+Download the manifest and its encrypted volumes. With `age` and `zstd` installed, run `python3.14 restore-backup.py DOWNLOAD_FOLDER NEW_DATA_FOLDER --identity KEY_FILE`. The separately stored identity is required to decrypt the backup. The restore checks the volume and file checksums before moving the restored files to the destination.
+
+Pass `NEW_DATA_FOLDER` to `attach-local-data.py` in the startup instructions. Configure GovMap and Ollama for the host before using their live features.

@@ -8,6 +8,7 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 import pymupdf
+from municipal_assets import registered_asset
 
 ROOT = Path(__file__).resolve().parent
 HOUSE = re.compile(r"[1-9]\d{0,3}[א-ת]?\Z")
@@ -68,7 +69,7 @@ class SourceScan:
     def inspect(self, city, evidence):
         pages = []
         for ev in evidence:
-            file = Path(ev["original_path"])
+            file = registered_asset(ev["original_path"])
             if file.suffix.lower() != ".pdf":
                 continue
             if (

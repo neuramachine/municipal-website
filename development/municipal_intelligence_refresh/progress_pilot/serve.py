@@ -8,8 +8,11 @@ from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import sqlite3
+import sys
 from urllib.parse import parse_qs, urlsplit
 from build import HERE, ROLES, RELATIONS, published_decision_types, published_decision_subjects
+sys.path.insert(0, str(HERE.parents[1]))
+from municipal_assets import registered_asset
 
 DB=HERE/'pilot.sqlite3'
 ASSETS={'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','text/javascript; charset=utf-8'),
@@ -70,6 +73,9 @@ def snapshot(db):
         edition = db.execute("SELECT payload_json FROM research_results WHERE name='question-menu/priority/reading-order.json'").fetchone()
         impact_menus = {(city, audience) for city, menus in json.loads(edition[0])['cities'].items()
                         for audience in menus} if edition else set()
+        decision_edition = db.execute("SELECT payload_json FROM research_results WHERE name='question-menu/priority/decision-balance/edition.json'").fetchone()
+        if decision_edition:
+            impact_menus.update((city, 'decision') for city in json.loads(decision_edition[0])['cities'])
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='menu_question_years'").fetchone():
             years = {(city,kind,key):(year,json.loads(basis) if basis else None)
                      for city,kind,key,year,basis in db.execute('SELECT * FROM menu_question_years')}
@@ -123,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not r and db.execute("SELECT 1 FROM sqlite_master WHERE name='menu_source_files'").fetchone():
                     r=db.execute('SELECT path,format FROM menu_source_files WHERE sha=?',(sha,)).fetchone()
             if r:
-                path=Path(r['path'])
+                path=registered_asset(r['path'])
                 try:raw=path.read_bytes()
                 except OSError:return self.send_content('המקור חסר'.encode(),'text/plain; charset=utf-8',404)
                 if hashlib.sha256(raw).hexdigest()!=sha:
