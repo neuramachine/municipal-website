@@ -21,6 +21,6 @@ GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FIL
 
 ## Restore the data backup
 
-Download the manifest and its encrypted volumes. With `age` and `zstd` installed, run `python3.14 restore-backup.py DOWNLOAD_FOLDER NEW_DATA_FOLDER --identity KEY_FILE`. The separately stored identity is required to decrypt the backup. The restore checks the volume and file checksums before moving the restored files to the destination.
+Download the manifest and its encrypted volumes. Install `age` 1.3 or newer and `zstd`. Save the recovery key on its own line in a private file and use its path for `KEY_FILE`. Run `python3.14 restore-backup.py DOWNLOAD_FOLDER NEW_DATA_FOLDER --identity KEY_FILE`. The restore checks the volume and file checksums before moving the restored files to the destination.
 
 Pass `NEW_DATA_FOLDER` to `attach-local-data.py` in the startup instructions. Configure GovMap and Ollama for the host before using their live features.
