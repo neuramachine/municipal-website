@@ -1,0 +1,691 @@
+{
+  "date": "2026-12-09",
+  "scope": "Katzrin community stories in the research timeline preview",
+  "before": {
+    "city_decisions": 57,
+    "city_progress_topics": 27,
+    "city_native_stories": 0,
+    "city_question_menus": {
+      "decision": 156,
+      "resident": 185
+    },
+    "city_evidence_graph_edges": 1883,
+    "all_cities_preview_decisions": 511,
+    "all_cities_native_stories": 127
+  },
+  "after": {
+    "city_decisions": 64,
+    "city_progress_topics": 30,
+    "city_native_stories": 3,
+    "city_question_menus": {
+      "decision": 161,
+      "resident": 192
+    },
+    "city_evidence_graph_edges": 1995,
+    "all_cities_preview_decisions": 518,
+    "all_cities_native_stories": 130
+  },
+  "editions": {
+    "source_catalog_size": 18,
+    "separately_reviewed_items": 14,
+    "independent_results": {
+      "confirmed": 13,
+      "corrected": 1
+    },
+    "independent_adjudication": "C1",
+    "approved_records_only_from_minutes": true,
+    "distinct_decision_pairs": 5,
+    "prior_preview_decisions_preserved": 511,
+    "prior_native_stories_preserved": 127
+  },
+  "sources": [
+    {
+      "id": "rules",
+      "title": "מליאה 332 · תקנון מלגות לסטודנטים",
+      "publisher_url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+      "sha256": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+      "status": 200
+    },
+    {
+      "id": "awards",
+      "title": "ועדת המלגות, תשפ״ד · החלטת הזכאות הכללית, סעיף 1",
+      "publisher_url": "https://katsrin.com/uploads/n/1720355117.9405.pdf",
+      "sha256": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+      "status": 200
+    },
+    {
+      "id": "centre",
+      "title": "מרכז צעירים · מידע ויצירת קשר",
+      "publisher_url": "https://katsrin.com/%D7%9E%D7%A8%D7%9B%D7%96-%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D/",
+      "sha256": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e",
+      "status": 200
+    },
+    {
+      "id": "jan",
+      "title": "מליאה 346 · תקציבי הפיתוח של ינואר 2025",
+      "publisher_url": "https://katsrin.com/uploads/n/1738490440.8570.pdf",
+      "sha256": "3ebe1150c5ee10fa944ca6ba1d5a5243de934df6823fb668361cad286105c4bf",
+      "status": 200
+    },
+    {
+      "id": "july",
+      "title": "מליאה 352 · עדכון תקציבי הפיתוח ביולי 2025",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "status": 200
+    },
+    {
+      "id": "name",
+      "title": "מליאה 282 · מתן השם היובל לרובע 11",
+      "publisher_url": "https://www.katsrin.com/uploads/n/1578576014.5775.pdf",
+      "sha256": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2",
+      "status": 200
+    },
+    {
+      "id": "notice",
+      "title": "מכרז 54/2026 · ההזמנה המקורית",
+      "publisher_url": "https://katsrin.com/uploads/n/1779797984.5366.pdf",
+      "sha256": "01b448b0d09e7da06539f272c0217fc3dbe1ce72137adc65e786736791912022",
+      "status": 200
+    },
+    {
+      "id": "building",
+      "title": "מכרז 54/2026 · לוח הזמנים בחוברת",
+      "publisher_url": "https://katsrin.com/uploads/n/1780819706.3810.pdf",
+      "sha256": "b7ed6505aff88185a040940b69469463dc3ce5a79196d990aee442c2d541c25f",
+      "status": 200
+    },
+    {
+      "id": "listing",
+      "title": "מכרז 54/2026 · דף המכרז במועצה",
+      "publisher_url": "https://katsrin.com/bids/510/",
+      "sha256": "eb6f0a09b67a59dad7986fc9b97604b276bae4f759cf565edb0203bb8644f2ca",
+      "status": 200
+    },
+    {
+      "id": "extension",
+      "title": "מכרז 54/2026 · הודעה על דחיית מועד ההגשה",
+      "publisher_url": "https://katsrin.co.il/%D7%9E%D7%9B%D7%A8%D7%96%D7%99%D7%9D/",
+      "sha256": "fe0359cf8656fa44df542bc5cbb9ffde81ef38d1deaecdde7c74eeb5a299c411",
+      "status": 200
+    },
+    {
+      "id": "walk",
+      "title": "מכרז 54/2026 · סיכום סיור הקבלנים, 4.6.2026",
+      "publisher_url": "https://katsrin.co.il/wp-content/uploads/2026/06/%D7%A4%D7%A8%D7%95%D7%98%D7%95%D7%A7%D7%95%D7%9C-%D7%A1%D7%99%D7%95%D7%A8-%D7%A7%D7%91%D7%9C%D7%A0%D7%99%D7%9D-%D7%9E%D7%A7%D7%95%D7%95%D7%94-%D7%95%D7%9E%D7%A2%D7%95%D7%9F-%D7%99%D7%95%D7%9D.pdf",
+      "sha256": "d7249933164906790ce954b9bdf510a30406962429f7ef12bc4a63c2c194fee9",
+      "status": 200
+    },
+    {
+      "id": "registration",
+      "title": "רישום למעון יום מוכר לשנת תשפ״ז",
+      "publisher_url": "https://www.gov.il/he/service/daycare-registration",
+      "sha256": "75b9364c2b3edee3263a37ed5a4f7d931054eff9c9f22b11a7ad0e8336d8abc2",
+      "status": 200
+    },
+    {
+      "id": "yovel-boundary",
+      "title": "גבולות השכונות · רובע 11, שכבה 22",
+      "publisher_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22",
+      "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "status": 200
+    },
+    {
+      "id": "first",
+      "title": "ועדת המכרזים · שיפוץ כיכר התרבות, 30/2025",
+      "publisher_url": "https://katsrin.com/uploads/n/1750356102.2176.pdf",
+      "sha256": "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0",
+      "status": 200
+    },
+    {
+      "id": "second",
+      "title": "ועדת המכרזים · שיפוץ כיכר התרבות, 50/2025",
+      "publisher_url": "https://katsrin.com/uploads/n/1764712609.1069.pdf",
+      "sha256": "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407",
+      "status": 200
+    },
+    {
+      "id": "plans",
+      "title": "מפרט שיפוץ כיכר התרבות, 50/2025",
+      "publisher_url": "https://katsrin.com/uploads/n/1750278584.3068.pdf",
+      "sha256": "db75005f4698eafb222b2268c7f3b0e9edf53c39de783363b29fe5ed6027a1d7",
+      "status": 200
+    },
+    {
+      "id": "library",
+      "title": "הספרייה העירונית קצרין · כתובת ושעות פתיחה",
+      "publisher_url": "https://kazrin.agronplus.org/contact/",
+      "sha256": "145d50edb97e935b84f78d7e149ea5fdccc055342ee6014c4e55d2e202c7d8f5",
+      "status": 200
+    },
+    {
+      "id": "library-map",
+      "title": "ספריה ציבורית קצרין · נקודת עניין במפה",
+      "publisher_url": "https://www.govmap.gov.il/?c=264705.829,766838.538&z=10",
+      "sha256": "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb",
+      "status": 200
+    }
+  ],
+  "records": 64,
+  "story_routes": [
+    {
+      "id": "katzrin/student-scholarships",
+      "title": "מלגות בני קצרין – מי זכאי וכמה אושר?",
+      "story_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstudent-scholarships",
+      "protocol_decisions": [
+        "intake-kz-scholarship-study-hours",
+        "intake-kz-scholarship-open-university",
+        "intake-kz-scholarship-awards-2024"
+      ],
+      "question_ids": [
+        "katzrin/student-scholarships:hours",
+        "katzrin/student-scholarships:documents",
+        "katzrin/student-scholarships:residence",
+        "katzrin/student-scholarships:payments"
+      ],
+      "outstanding": "מהם התנאים והמועדים למחזור הבא, וכמה מהסכום שאושר שולם בפועל?"
+    },
+    {
+      "id": "katzrin/yovel-daycare",
+      "title": "המעון והמקווה ברובע היובל – מתי יהיה מקום לילדים?",
+      "story_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fyovel-daycare&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fyovel-daycare",
+      "protocol_decisions": [
+        "intake-kz-yovel-daycare-funding",
+        "intake-kz-yovel-daycare-budget-update"
+      ],
+      "question_ids": [
+        "katzrin/yovel-daycare:opening",
+        "katzrin/yovel-daycare:application",
+        "katzrin/yovel-daycare:money",
+        "katzrin/yovel-daycare:deadline"
+      ],
+      "outstanding": "כדי לקבוע מועד פתיחה דרושים צו התחלת עבודה מתוארך, מסירה ופרסום של מפעיל המעון."
+    },
+    {
+      "id": "katzrin/culture-square",
+      "title": "כיכר התרבות – מה השתנה בין שני המכרזים?",
+      "story_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fculture-square&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fculture-square",
+      "protocol_decisions": [
+        "intake-kz-culture-square-cancellation",
+        "intake-kz-culture-square-selection"
+      ],
+      "question_ids": [
+        "katzrin/culture-square:street",
+        "katzrin/culture-square:hours",
+        "katzrin/culture-square:bids",
+        "katzrin/culture-square:cost"
+      ],
+      "outstanding": "מה היה סכום החוזה החתום, מה שולם ומתי נמסרו העבודות?"
+    }
+  ],
+  "source_crop_page_counts": {
+    "intake-kz-culture-square-cancellation": 1,
+    "intake-kz-culture-square-selection": 1,
+    "intake-kz-scholarship-awards-2024": 1,
+    "intake-kz-scholarship-open-university": 1,
+    "intake-kz-scholarship-study-hours": 1,
+    "intake-kz-yovel-daycare-budget-update": 2,
+    "intake-kz-yovel-daycare-funding": 2
+  },
+  "repeatability": {
+    "methods": [
+      "migration of current attached database",
+      "restore of previous edition in release checkout",
+      "full local rebuild"
+    ],
+    "verified": "Identical research snapshots and native story memberships across all three. Previous decision and question rows, links and map layers retained.",
+    "sqlite_integrity": "ok",
+    "foreign_key_violations": 0,
+    "review_receipts_in_db": {
+      "katzrin-narratives/community/community-additional-initial.json": "82fbfa0bb9317861f0e6269cccc202062876cac343a3961a9e1aab5caf4cc834",
+      "katzrin-narratives/community/community-adjudication.json": "0dd3637689d8317caebd9ed348d665860c3d7ce070b1ae321ab8ea59c420b446",
+      "katzrin-narratives/community/community-independent.json": "13f43ab4efc51d26dcf494c7ec5b2465c1026846963aff692578b6f2ac1fcfd8",
+      "katzrin-narratives/community/community-initial.json": "a5a168fde729f0da9b06dd6509adcd2da5fbf6c2547ef87745d881af9b7575e1",
+      "katzrin-narratives/community/community-validation.json": "439324d2073fdc45c9a98003d52786b50ba1627101685398df27e543255e7d6b",
+      "katzrin-narratives/community/edition.json": "2264431ecd355045ac29bce1ba62a193d254d77c81a85c4c43ef6f2fc13fa489",
+      "katzrin-narratives/community/source-registry.json": "c9f1e7015f89e3390f4060a50a17d31fd163a5626df1cc2fedf4b762a41aad99"
+    }
+  },
+  "public_checks": {
+    "non_preview_research_collection_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "non_preview_byte_identical": true,
+    "preview_collection_before_sha256": "d50aa19b520332b2e5b18878d67e10c1427b40099656ad350b44fe690d280a90",
+    "preview_collection_after_sha256": "8c164c8d6b136a234cd229a53430ccf591644402d6b171ce6e55b133beb6a91f",
+    "public_snapshot_sha256": "0df90e081e8933483af8cc12b99cadfd43601d9cd7bb39ddfb8df177a2141f51",
+    "installed_db_sha256": "5e3ec2d346a4f1be6917e9c3c1cb595dfd350850b3e099b45439b1405fa06d4b",
+    "edition_sha256": "2264431ecd355045ac29bce1ba62a193d254d77c81a85c4c43ef6f2fc13fa489",
+    "map_evidence": "Full district 11 polygon compared to GovMap layer 22 object 24424 at each projected vertex (0.002 m tolerance). Library point compared to the GeoJSON source in map coordinates (0.001 m tolerance).",
+    "web_browser": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/student-scholarships",
+            "title": "מלגות בני קצרין – מי זכאי וכמה אושר?"
+          },
+          {
+            "id": "research:progress:katzrin/yovel-daycare",
+            "title": "המעון והמקווה ברובע היובל – מתי יהיה מקום לילדים?"
+          },
+          {
+            "id": "research:progress:katzrin/culture-square",
+            "title": "כיכר התרבות – מה השתנה בין שני המכרזים?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-scholarship-study-hours",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-scholarship-open-university",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-scholarship-awards-2024",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-yovel-daycare-funding",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-yovel-daycare-budget-update",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-culture-square-cancellation",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-culture-square-selection",
+            "chronology": 2,
+            "source_crop": "opened"
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/student-scholarships:hours",
+            "menu": "resident",
+            "selected": "intake-kz-scholarship-study-hours",
+            "decision_links": [
+              "intake-kz-scholarship-study-hours"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/student-scholarships:documents",
+            "menu": "resident",
+            "selected": "intake-kz-scholarship-open-university",
+            "decision_links": [
+              "intake-kz-scholarship-open-university"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/student-scholarships:residence",
+            "menu": "resident",
+            "selected": "intake-kz-scholarship-awards-2024",
+            "decision_links": [
+              "intake-kz-scholarship-awards-2024"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/student-scholarships:payments",
+            "menu": "decision",
+            "selected": "intake-kz-scholarship-awards-2024",
+            "decision_links": [
+              "intake-kz-scholarship-awards-2024",
+              "intake-kz-scholarship-awards-2024"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:opening",
+            "menu": "resident",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-funding",
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:application",
+            "menu": "resident",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:money",
+            "menu": "decision",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-funding",
+              "intake-kz-yovel-daycare-budget-update",
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:deadline",
+            "menu": "decision",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 7,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:street",
+            "menu": "resident",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:hours",
+            "menu": "resident",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:bids",
+            "menu": "decision",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-cancellation",
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:cost",
+            "menu": "decision",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [
+          {
+            "id": "yovel-daycare-district",
+            "label": "רובע היובל (רובע 11)",
+            "geometry": "district polygon",
+            "status": "rendered"
+          },
+          {
+            "id": "culture-square-library",
+            "label": "הספרייה העירונית קצרין",
+            "geometry": "library point",
+            "status": "rendered"
+          }
+        ],
+        "graph": [
+          {
+            "issue": "katzrin/student-scholarships",
+            "source": "rules",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/yovel-daycare",
+            "source": "jan",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/culture-square",
+            "source": "plans",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/student-scholarships",
+            "title": "מלגות בני קצרין – מי זכאי וכמה אושר?"
+          },
+          {
+            "id": "research:progress:katzrin/yovel-daycare",
+            "title": "המעון והמקווה ברובע היובל – מתי יהיה מקום לילדים?"
+          },
+          {
+            "id": "research:progress:katzrin/culture-square",
+            "title": "כיכר התרבות – מה השתנה בין שני המכרזים?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-scholarship-study-hours",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-scholarship-open-university",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-scholarship-awards-2024",
+            "chronology": 3,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-yovel-daycare-funding",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-yovel-daycare-budget-update",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-culture-square-cancellation",
+            "chronology": 2,
+            "source_crop": "opened"
+          },
+          {
+            "id": "intake-kz-culture-square-selection",
+            "chronology": 2,
+            "source_crop": "opened"
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/student-scholarships:hours",
+            "menu": "resident",
+            "selected": "intake-kz-scholarship-study-hours",
+            "decision_links": [
+              "intake-kz-scholarship-study-hours"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/student-scholarships:documents",
+            "menu": "resident",
+            "selected": "intake-kz-scholarship-open-university",
+            "decision_links": [
+              "intake-kz-scholarship-open-university"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/student-scholarships:residence",
+            "menu": "resident",
+            "selected": "intake-kz-scholarship-awards-2024",
+            "decision_links": [
+              "intake-kz-scholarship-awards-2024"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/student-scholarships:payments",
+            "menu": "decision",
+            "selected": "intake-kz-scholarship-awards-2024",
+            "decision_links": [
+              "intake-kz-scholarship-awards-2024",
+              "intake-kz-scholarship-awards-2024"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:opening",
+            "menu": "resident",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-funding",
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:application",
+            "menu": "resident",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:money",
+            "menu": "decision",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-funding",
+              "intake-kz-yovel-daycare-budget-update",
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel-daycare:deadline",
+            "menu": "decision",
+            "selected": "intake-kz-yovel-daycare-budget-update",
+            "decision_links": [
+              "intake-kz-yovel-daycare-budget-update"
+            ],
+            "archived_sources": 7,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:street",
+            "menu": "resident",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:hours",
+            "menu": "resident",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:bids",
+            "menu": "decision",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-cancellation",
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/culture-square:cost",
+            "menu": "decision",
+            "selected": "intake-kz-culture-square-selection",
+            "decision_links": [
+              "intake-kz-culture-square-selection"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [
+          {
+            "id": "yovel-daycare-district",
+            "label": "רובע היובל (רובע 11)",
+            "geometry": "district polygon",
+            "status": "rendered"
+          },
+          {
+            "id": "culture-square-library",
+            "label": "הספרייה העירונית קצרין",
+            "geometry": "library point",
+            "status": "rendered"
+          }
+        ],
+        "graph": [
+          {
+            "issue": "katzrin/student-scholarships",
+            "source": "rules",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/yovel-daycare",
+            "source": "jan",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/culture-square",
+            "source": "plans",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      }
+    ]
+  }
+}

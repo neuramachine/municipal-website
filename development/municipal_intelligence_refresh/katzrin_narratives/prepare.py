@@ -26,7 +26,7 @@ def prepare(source, destination):
             out.execute('PRAGMA foreign_keys=ON')
             with out:
                 out.execute('BEGIN')
-                for publisher in (HERE / 'publish.py', HERE / 'services/publish.py'):
+                for publisher in (HERE / 'publish.py', HERE / 'services/publish.py', HERE / 'community/publish.py'):
                     spec = importlib.util.spec_from_file_location('narrative_edition', publisher)
                     module = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(module)

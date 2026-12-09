@@ -70,5 +70,97 @@
         0.835
       ]
     ]
+  },
+  "intake-kz-scholarship-study-hours": {
+    "95247b63e8684ca33947101e536ea9935697ac3649cb09b30799eb14c923e8d7": [
+      [
+        0.115,
+        0.465,
+        0.9,
+        0.528
+      ]
+    ]
+  },
+  "intake-kz-scholarship-open-university": {
+    "35410fa790b39ec049d380ae358dd42eaafd2aafc70bb5db7d112576dff89c0c": [
+      [
+        0.115,
+        0.17,
+        0.9,
+        0.245
+      ]
+    ]
+  },
+  "intake-kz-scholarship-awards-2024": {
+    "9fd735ae0bba6fcfd4b7587a3c54dd80e23c3ec1404e39e6da60f7f77fa2a7bf": [
+      [
+        0.14,
+        0.44,
+        0.91,
+        0.61
+      ]
+    ]
+  },
+  "intake-kz-yovel-daycare-funding": {
+    "0147019c54049994770db1995f45abe3fc4c994906daed750aa7f4ed7e9b08c9": [
+      [
+        0.12,
+        0.787,
+        0.9,
+        0.85
+      ]
+    ],
+    "57c0401a3d695d579c2997c5a1250e1a6c72780a7deba56e2e1c056e18db7c72": [
+      [
+        0.12,
+        0.262,
+        0.9,
+        0.32
+      ]
+    ]
+  },
+  "intake-kz-yovel-daycare-budget-update": {
+    "1eae47c96bc6fce191b2e8ec264f9218ac43513b474aed326c0a9bcf525b118a": [
+      [
+        0.12,
+        0.525,
+        0.9,
+        0.76
+      ]
+    ],
+    "a1e46431392cbceb04b887652dc68fa759aab86e847dceaabc10ba76990125dc": [
+      [
+        0.12,
+        0.76,
+        0.9,
+        0.8
+      ]
+    ]
+  },
+  "intake-kz-culture-square-cancellation": {
+    "0040bd820defde1051eaff71bef9221b0cba29e4a1169b01af3f4a5596ae436e": [
+      [
+        0.19,
+        0.433,
+        0.87,
+        0.555
+      ],
+      [
+        0.19,
+        0.722,
+        0.88,
+        0.83
+      ]
+    ]
+  },
+  "intake-kz-culture-square-selection": {
+    "7cc1d92ed8dc02314966d5c87a3f4cbb7b7b6ab15ea89c958067081aa8ec4790": [
+      [
+        0.2,
+        0.314,
+        0.87,
+        0.482
+      ]
+    ]
   }
 }

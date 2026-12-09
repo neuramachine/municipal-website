@@ -16,9 +16,11 @@ def attach_progress(original, target):
     """Pair this checkout's decision links with its reviewed database edition."""
     from development.municipal_intelligence_refresh.katzrin_narratives import prepare
     editions = {'katzrin-narratives/release.json': prepare.HERE / 'release.json',
-                'katzrin-narratives/services/edition.json': prepare.HERE / 'services/edition.json'}
+                'katzrin-narratives/services/edition.json': prepare.HERE / 'services/edition.json',
+                'katzrin-narratives/community/edition.json': prepare.HERE / 'community/edition.json'}
     with closing(sqlite3.connect(original.as_uri() + '?mode=ro', uri=True)) as reader:
-        receipts = dict(reader.execute('SELECT name,sha256 FROM research_results WHERE name IN (?,?)', tuple(editions)))
+        slots = ','.join('?' for _ in editions)
+        receipts = dict(reader.execute(f'SELECT name,sha256 FROM research_results WHERE name IN ({slots})', tuple(editions)))
     expected = {k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in editions.items()}
     private = target.parent.resolve() / '.local'
     if target.exists() or target.is_symlink():

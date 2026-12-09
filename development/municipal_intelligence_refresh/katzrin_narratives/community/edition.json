@@ -1,0 +1,1221 @@
+{
+  "sources": {
+    "rules": {
+      "title": "מליאה 332 · תקנון מלגות לסטודנטים",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 332.pdf",
+      "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+      "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+      "pages": [
+        1,
+        11,
+        12,
+        13
+      ],
+      "reviews": [
+        "A1",
+        "A2"
+      ],
+      "corpus_id": "doc-ca0303b4314d6238e04c"
+    },
+    "awards": {
+      "title": "ועדת המלגות, תשפ״ד · החלטת הזכאות הכללית, סעיף 1",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarships-2024-section-1.pdf",
+      "sha": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+      "url": "https://katsrin.com/uploads/n/1720355117.9405.pdf",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "A3"
+      ],
+      "original_path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ועדות נוספות מס' 170624.pdf",
+      "original_sha": "60f7f646cfba4ec29f5bf78b39fdb3863532066060475c212e680bfbbe7c316d",
+      "copy_label": "סעיף הזכאות הכללי שנבדק",
+      "corpus_id": "doc-60f7f646cfba4ec29f5b"
+    },
+    "centre": {
+      "title": "מרכז צעירים · מידע ויצירת קשר",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מרכז צעירים.html",
+      "sha": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e",
+      "url": "https://katsrin.com/%D7%9E%D7%A8%D7%9B%D7%96-%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D/",
+      "pages": [],
+      "reviews": [
+        "A4"
+      ],
+      "corpus_id": "doc-aa0689c520f2692f09e7"
+    },
+    "jan": {
+      "title": "מליאה 346 · תקציבי הפיתוח של ינואר 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 346.pdf",
+      "sha": "3ebe1150c5ee10fa944ca6ba1d5a5243de934df6823fb668361cad286105c4bf",
+      "url": "https://katsrin.com/uploads/n/1738490440.8570.pdf",
+      "pages": [
+        1,
+        9,
+        10,
+        13
+      ],
+      "reviews": [
+        "B1"
+      ],
+      "corpus_id": "doc-3ebe1150c5ee10fa944c"
+    },
+    "july": {
+      "title": "מליאה 352 · עדכון תקציבי הפיתוח ביולי 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pages": [
+        1,
+        8,
+        9,
+        11,
+        12
+      ],
+      "reviews": [
+        "B2",
+        "C3"
+      ],
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8"
+    },
+    "name": {
+      "title": "מליאה 282 · מתן השם היובל לרובע 11",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/quarter-2017.pdf",
+      "sha": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2",
+      "url": "https://www.katsrin.com/uploads/n/1578576014.5775.pdf",
+      "pages": [
+        1,
+        2,
+        9
+      ],
+      "reviews": [
+        "B5"
+      ]
+    },
+    "notice": {
+      "title": "מכרז 54/2026 · ההזמנה המקורית",
+      "publisher": "החברה לפיתוח קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מודעה מקווה ומעון יום ----.pdf",
+      "sha": "01b448b0d09e7da06539f272c0217fc3dbe1ce72137adc65e786736791912022",
+      "url": "https://katsrin.com/uploads/n/1779797984.5366.pdf",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "B3"
+      ],
+      "corpus_id": "doc-01b448b0d09e7da06539"
+    },
+    "building": {
+      "title": "מכרז 54/2026 · לוח הזמנים בחוברת",
+      "publisher": "החברה לפיתוח קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת מכרז מקווה ומעון יום ----.pdf",
+      "sha": "b7ed6505aff88185a040940b69469463dc3ce5a79196d990aee442c2d541c25f",
+      "url": "https://katsrin.com/uploads/n/1780819706.3810.pdf",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "B3"
+      ],
+      "corpus_id": "doc-b7ed6505aff88185a040"
+    },
+    "listing": {
+      "title": "מכרז 54/2026 · דף המכרז במועצה",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי לביצוע עבודות להקמת מקווה ומעון יום ברובע 11 מכרז מס' .html",
+      "sha": "eb6f0a09b67a59dad7986fc9b97604b276bae4f759cf565edb0203bb8644f2ca",
+      "url": "https://katsrin.com/bids/510/",
+      "pages": [],
+      "reviews": [
+        "B3"
+      ],
+      "corpus_id": "doc-eb6f0a09b67a59dad798"
+    },
+    "extension": {
+      "title": "מכרז 54/2026 · הודעה על דחיית מועד ההגשה",
+      "publisher": "החברה לפיתוח קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/company-tenders.html",
+      "sha": "fe0359cf8656fa44df542bc5cbb9ffde81ef38d1deaecdde7c74eeb5a299c411",
+      "url": "https://katsrin.co.il/%D7%9E%D7%9B%D7%A8%D7%96%D7%99%D7%9D/",
+      "pages": [],
+      "reviews": [
+        "B6"
+      ]
+    },
+    "walk": {
+      "title": "מכרז 54/2026 · סיכום סיור הקבלנים, 4.6.2026",
+      "publisher": "החברה לפיתוח קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/daycare-bidders-visit.pdf",
+      "sha": "d7249933164906790ce954b9bdf510a30406962429f7ef12bc4a63c2c194fee9",
+      "url": "https://katsrin.co.il/wp-content/uploads/2026/06/%D7%A4%D7%A8%D7%95%D7%98%D7%95%D7%A7%D7%95%D7%9C-%D7%A1%D7%99%D7%95%D7%A8-%D7%A7%D7%91%D7%9C%D7%A0%D7%99%D7%9D-%D7%9E%D7%A7%D7%95%D7%95%D7%94-%D7%95%D7%9E%D7%A2%D7%95%D7%9F-%D7%99%D7%95%D7%9D.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "B6"
+      ]
+    },
+    "registration": {
+      "title": "רישום למעון יום מוכר לשנת תשפ״ז",
+      "publisher": "משרד העבודה",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/daycare-registration.json",
+      "sha": "75b9364c2b3edee3263a37ed5a4f7d931054eff9c9f22b11a7ad0e8336d8abc2",
+      "url": "https://www.gov.il/he/service/daycare-registration",
+      "pages": [],
+      "reviews": [
+        "B4"
+      ],
+      "copy_label": "תמצית הדף בעת הבדיקה"
+    },
+    "yovel-boundary": {
+      "title": "גבולות השכונות · רובע 11, שכבה 22",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+      "sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22",
+      "pages": [],
+      "reviews": [
+        "B5"
+      ]
+    },
+    "first": {
+      "title": "ועדת המכרזים · שיפוץ כיכר התרבות, 30/2025",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 302025.pdf",
+      "sha": "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0",
+      "url": "https://katsrin.com/uploads/n/1750356102.2176.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "C1"
+      ],
+      "corpus_id": "doc-ca6d94136b9ce1a5bb67"
+    },
+    "second": {
+      "title": "ועדת המכרזים · שיפוץ כיכר התרבות, 50/2025",
+      "publisher": "מועצה מקומית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 502025.pdf",
+      "sha": "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407",
+      "url": "https://katsrin.com/uploads/n/1764712609.1069.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "C2"
+      ],
+      "corpus_id": "doc-a7eaefed08efdbfebd0e"
+    },
+    "plans": {
+      "title": "מפרט שיפוץ כיכר התרבות, 50/2025",
+      "publisher": "החברה לפיתוח קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מפרט שיפוץ כיכר תרבות סופי 100 ----.pdf",
+      "sha": "db75005f4698eafb222b2268c7f3b0e9edf53c39de783363b29fe5ed6027a1d7",
+      "url": "https://katsrin.com/uploads/n/1750278584.3068.pdf",
+      "pages": [
+        1,
+        5
+      ],
+      "reviews": [
+        "C3"
+      ],
+      "corpus_id": "doc-db75005f4698eafb222b"
+    },
+    "library": {
+      "title": "הספרייה העירונית קצרין · כתובת ושעות פתיחה",
+      "publisher": "הספרייה העירונית קצרין",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/library-contact.html",
+      "sha": "145d50edb97e935b84f78d7e149ea5fdccc055342ee6014c4e55d2e202c7d8f5",
+      "url": "https://kazrin.agronplus.org/contact/",
+      "pages": [],
+      "reviews": [
+        "C4"
+      ]
+    },
+    "library-map": {
+      "title": "ספריה ציבורית קצרין · נקודת עניין במפה",
+      "publisher": "המרכז למיפוי ישראל · GovMap",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/library-map.json",
+      "sha": "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb",
+      "url": "https://www.govmap.gov.il/?c=264705.829,766838.538&z=10",
+      "pages": [],
+      "reviews": [
+        "C4"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/student-scholarships",
+      "title": "מלגות בני קצרין – מי זכאי וכמה אושר?",
+      "seed": "intake-kz-scholarship-awards-2024",
+      "latest": "katzrin/student-scholarships#awards",
+      "status": "58 בקשות אושרו בתשפ״ד",
+      "place": "קצרין",
+      "affected": "סטודנטים תושבי קצרין ומשפחותיהם.",
+      "gap": "מהם התנאים והמועדים למחזור הבא, וכמה מהסכום שאושר שולם בפועל?",
+      "why": "שתי החלטות מתקנות את תקנון מלגת התושב. ועדת המלגות דיווחה בשנה שלאחר מכן על הזכאות באותה מלגה.",
+      "summary": "המועצה הקלה בשתי דרישות למלגת התושב. בישיבה של השנה הבאה כבר אפשר לראות את מספר הבקשות, כמה אושרו ומה הייתה הסיבה לשבע הדחיות.",
+      "lead_question": "katzrin/student-scholarships:hours"
+    },
+    {
+      "id": "katzrin/yovel-daycare",
+      "title": "המעון והמקווה ברובע היובל – מתי יהיה מקום לילדים?",
+      "seed": "intake-kz-yovel-daycare-budget-update",
+      "latest": "katzrin/yovel-daycare#update",
+      "status": "המליאה אישרה את חבילת תקציבי הפיתוח לאחר העדכון על המעון",
+      "place": "רובע היובל (רובע 11), קצרין",
+      "affected": "משפחות עם פעוטות ותושבי הרובע.",
+      "gap": "כדי לקבוע מועד פתיחה דרושים צו התחלת עבודה מתוארך, מסירה ופרסום של מפעיל המעון.",
+      "why": "ינואר מציין במפורש רובע 11. ביולי דובר במעון ובמקווה ברובע היובל, ומכרז 54/2026 מזהה שוב את שני המבנים ברובע 11.",
+      "summary": "המועצה דנה במימון ואז החברה לפיתוח הזמינה הצעות לבנייה. עשרת החודשים המופיעים בסיור הקבלנים הם משך ביצוע. למשפחה עדיין חסר מועד שבו תוכל לרשום ילד למעון הזה.",
+      "lead_question": "katzrin/yovel-daycare:opening"
+    },
+    {
+      "id": "katzrin/culture-square",
+      "title": "כיכר התרבות – מה השתנה בין שני המכרזים?",
+      "seed": "intake-kz-culture-square-selection",
+      "latest": "katzrin/culture-square#second-round",
+      "status": "הוועדה בחרה בהצעה הזולה במכרז השני",
+      "place": "כיכר התרבות, מרכז קצרין",
+      "affected": "קוראי הספרייה, משתמשי המתנ״ס ובעלי העסקים הפונים לכיכר.",
+      "gap": "מה היה סכום החוזה החתום, מה שולם ומתי נמסרו העבודות?",
+      "why": "שני פרוטוקולים נוקבים בשיפוץ אותה כיכר. במכרז הראשון הייתה הצעה אחת ובשני שלוש.",
+      "summary": "במכרז הראשון הוגשה הצעה יחידה מעל האומדן, וראש המועצה קיבל את המלצת הוועדה לפסול את המכרז. בסבב השני בחרה הוועדה מבין שלוש הצעות. המפרט מראה מה תוכנן סביב הספרייה והחנויות בכיכר.",
+      "lead_question": "katzrin/culture-square:street"
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/student-scholarships#hours",
+      "issue": "katzrin/student-scholarships",
+      "kind": "vote",
+      "record": "intake-kz-scholarship-study-hours",
+      "source": "rules",
+      "pages": [
+        12
+      ],
+      "date": "2023-05-07",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "קבלת ההמלצה להפחית את סף שעות הלימוד למלגת תושב",
+      "body": "המליאה קיבלה פה אחד את המלצת ועדת המלגות להפחית בסעיף 2ה1 את היקף הלימודים מ־14 ל־12 שעות בשבוע. בדיון הובא כדוגמה מסלול לתואר שני בביוטכנולוגיה.",
+      "action": "accepted",
+      "review_id": "A1",
+      "excerpt": "מקבלת את המלצת ועדת המלגות",
+      "topics": [
+        "education"
+      ],
+      "role": "החלטת מליאת המועצה"
+    },
+    {
+      "id": "katzrin/student-scholarships#syllabuses",
+      "issue": "katzrin/student-scholarships",
+      "kind": "vote",
+      "record": "intake-kz-scholarship-open-university",
+      "source": "rules",
+      "pages": [
+        13
+      ],
+      "date": "2023-05-07",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור פטור מהגשת סילבוסים לסטודנטים באוניברסיטה הפתוחה",
+      "body": "המליאה אישרה פה אחד להשוות את דרישת המסמכים לדרישה משאר המוסדות ולפטור את הסטודנטים באוניברסיטה הפתוחה מהגשת סילבוסים.",
+      "action": "approved",
+      "review_id": "A2",
+      "excerpt": "מליאת המועצה מאשרת לשנות את הדרישה",
+      "topics": [
+        "education"
+      ],
+      "role": "החלטת מליאת המועצה"
+    },
+    {
+      "id": "katzrin/student-scholarships#awards",
+      "issue": "katzrin/student-scholarships",
+      "kind": "vote",
+      "record": "intake-kz-scholarship-awards-2024",
+      "source": "awards",
+      "pages": [
+        1
+      ],
+      "date": "2024-06-17",
+      "date_role": "ישיבת ועדת המלגות",
+      "title": "אישור מלגות בני קצרין ל־58 סטודנטים בשנת תשפ״ד",
+      "body": "ועדת המלגות אישרה את 58 הבקשות הזכאיות מתוך 65. היא אישרה 1,000 ש״ח לכל זכאי ובסך הכול 58,000 ש״ח. שבע בקשות לא עמדו בתנאי התושבות. הדף המוצג כולל את סעיף הזכאות הכללי בלבד.",
+      "action": "approved",
+      "review_id": "A3",
+      "excerpt": "הועדה מאשרת פה אחד את כל 58 הסטודנטים הזכאים למלגה",
+      "topics": [
+        "education",
+        "finance"
+      ],
+      "role": "החלטת ועדת המלגות"
+    },
+    {
+      "id": "katzrin/student-scholarships#contact",
+      "issue": "katzrin/student-scholarships",
+      "kind": "notice",
+      "record": null,
+      "source": "centre",
+      "pages": [],
+      "date": "",
+      "date_role": "דף שירות ללא תאריך",
+      "title": "בירור תנאים למחזור מלגות חדש",
+      "body": "מרכז הצעירים של המועצה מפרסם פרטי קשר ומונה סטודנטים בין קהלי היעד שלו."
+    },
+    {
+      "id": "katzrin/yovel-daycare#funding",
+      "issue": "katzrin/yovel-daycare",
+      "kind": "vote",
+      "record": "intake-kz-yovel-daycare-funding",
+      "source": "jan",
+      "pages": [
+        9,
+        13
+      ],
+      "date": "2025-01-16",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור מותנה לחבילת התקציבים שכללה את המעון והמקווה ברובע 11",
+      "body": "הגזבר הציג תוספת של שני מיליון ש״ח ממשרד לשירותי דת לפרויקט המשותף. הנוכחים אישרו את חבילת התקציבים בכפוף לאישור יתר חברי המליאה בדוא״ל. התאריך המספרי הוא זה המודפס בכותרת.",
+      "action": "approved",
+      "review_id": "B1",
+      "excerpt": "מאשרת את העלאת התב\"רים לסדר היום",
+      "topics": [
+        "education",
+        "finance"
+      ],
+      "role": "החלטת מליאת המועצה"
+    },
+    {
+      "id": "katzrin/yovel-daycare#update",
+      "issue": "katzrin/yovel-daycare",
+      "kind": "vote",
+      "record": "intake-kz-yovel-daycare-budget-update",
+      "source": "july",
+      "pages": [
+        11,
+        12
+      ],
+      "date": "2025-07-29",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור חבילת תקציבי הפיתוח לאחר עדכון על תכנון המעון ברובע היובל",
+      "body": "בדיון על תכנון המעון אמר ראש המועצה ששני מיליון ש״ח גויסו ושעוד 3.2 מיליון ש״ח למעון צפויים להתקבל. המליאה אישרה פה אחד את חבילת תקציבי הפיתוח. לא הוצגה כאן אסמכתה לקבלת הסכום הצפוי.",
+      "action": "approved",
+      "review_id": "B2",
+      "excerpt": "מליאת המועצה מאשרת את התב\"רים. אושר פה אחד.",
+      "topics": [
+        "education",
+        "finance"
+      ],
+      "role": "החלטת מליאת המועצה"
+    },
+    {
+      "id": "katzrin/yovel-daycare#tender",
+      "issue": "katzrin/yovel-daycare",
+      "kind": "tender",
+      "record": null,
+      "source": "listing",
+      "pages": [],
+      "date": "2026-05-26",
+      "date_role": "פרסום המכרז",
+      "title": "פורסם מכרז לבניית המעון והמקווה ברובע 11",
+      "body": "המועצה פרסמה את מכרז הבנייה 54/2026. ההזמנה נועדה לקבלנים."
+    },
+    {
+      "id": "katzrin/yovel-daycare#visit",
+      "issue": "katzrin/yovel-daycare",
+      "kind": "tender",
+      "record": null,
+      "source": "walk",
+      "pages": [
+        1,
+        2
+      ],
+      "date": "2026-06-04",
+      "date_role": "סיור קבלנים",
+      "title": "עשרה חודשי ביצוע במסמכי סיור הקבלנים",
+      "body": "הסיכום קובע תקופת ביצוע של עשרה חודשים עד למסירה למזמין ומפרט אילו אישורים נדרשים לפני תחילת העבודה בשטח."
+    },
+    {
+      "id": "katzrin/yovel-daycare#deadline",
+      "issue": "katzrin/yovel-daycare",
+      "kind": "notice",
+      "record": null,
+      "source": "extension",
+      "pages": [],
+      "date": "2026-06-18",
+      "date_role": "מועד הגשת הצעות לאחר דחייה",
+      "title": "החברה לפיתוח דחתה את מועד הגשת ההצעות",
+      "body": "לצד מכרז 54/2026 כתבה החברה שהגשת ההצעות נדחתה ל־18 ביוני בשעה 12:00. זהו מועד לקבלנים."
+    },
+    {
+      "id": "katzrin/culture-square#first-round",
+      "issue": "katzrin/culture-square",
+      "kind": "vote",
+      "record": "intake-kz-culture-square-cancellation",
+      "source": "first",
+      "pages": [
+        2
+      ],
+      "date": "2025-06-18",
+      "date_role": "קבלת המלצת ועדת המכרזים",
+      "title": "קבלת ההמלצה לפסול את המכרז הראשון לשיפוץ כיכר התרבות",
+      "body": "הצעה יחידה למכרז 30/2025 הייתה גבוהה בכ־10% מהאומדן. ב־18 ביוני 2025 החליטה ועדת המכרזים לפסול את המכרז וראש המועצה קיבל בחתימתו את המלצתה.",
+      "action": "accepted",
+      "review_id": "C1",
+      "excerpt": "מקבל המלצת הועדה",
+      "topics": [
+        "finance",
+        "business"
+      ],
+      "role": "החלטת ראש המועצה בעקבות המלצת ועדת המכרזים"
+    },
+    {
+      "id": "katzrin/culture-square#second-round",
+      "issue": "katzrin/culture-square",
+      "kind": "vote",
+      "record": "intake-kz-culture-square-selection",
+      "source": "second",
+      "pages": [
+        2
+      ],
+      "date": "2025-07-17",
+      "date_role": "ישיבת ועדת המכרזים",
+      "title": "קבלת ההצעה הזולה במכרז השני לשיפוץ כיכר התרבות",
+      "body": "במכרז 50/2025 בדק המהנדס שלוש הצעות. ועדת המכרזים החליטה לקבל את ההצעה הזולה. תאריך ישיבת הוועדה הוא 17 ביולי ועל המסמך מופיעה גם חתימה מ־20 ביולי.",
+      "action": "accepted",
+      "review_id": "C2",
+      "excerpt": "לקבל את ההצעה הזולה",
+      "topics": [
+        "finance",
+        "business"
+      ],
+      "role": "החלטת ועדת המכרזים"
+    },
+    {
+      "id": "katzrin/culture-square#works",
+      "issue": "katzrin/culture-square",
+      "kind": "tender",
+      "record": null,
+      "source": "plans",
+      "pages": [
+        1,
+        5
+      ],
+      "date": "",
+      "date_role": "מפרט מכרז 50/2025",
+      "title": "הספרייה, המתנ״ס והחנויות נכללו במפרט הכיכר",
+      "body": "המפרט כולל חידוש חזיתות הספרייה והמתנ״ס, טיפול בחזיתות המסחריות הפונות לכיכר ועבודות פיתוח ותשתית בכיכר."
+    },
+    {
+      "id": "katzrin/culture-square#budget",
+      "issue": "katzrin/culture-square",
+      "kind": "report",
+      "record": null,
+      "source": "july",
+      "pages": [
+        8
+      ],
+      "date": "2025-07-29",
+      "date_role": "הצגת עדכון תקציבי במליאה",
+      "title": "עדכון של 800 אלף ש״ח הוצג לשדרוג הכיכר",
+      "body": "ראש המועצה תיאר תוספת מבוקשת ממשרד השיכון לשדרוג הכיכר והזכיר את חזיתות הספרייה והמתנ״ס. לא פורט מה שולם לקבלן."
+    },
+    {
+      "id": "katzrin/culture-square#library",
+      "issue": "katzrin/culture-square",
+      "kind": "notice",
+      "record": null,
+      "source": "library",
+      "pages": [],
+      "date": "",
+      "date_role": "שעות שפרסמה הספרייה",
+      "title": "הספרייה מפרסמת שעות ושירות במרכז איתן",
+      "body": "בדף השירות מפורטות שעות הבוקר, שעות אחר הצהריים וההגבלה לספריית המבוגרים ביום שישי."
+    }
+  ],
+  "decision_histories": {
+    "katzrin/student-scholarships": [
+      "katzrin/student-scholarships#hours",
+      "katzrin/student-scholarships#syllabuses",
+      "katzrin/student-scholarships#awards"
+    ],
+    "katzrin/yovel-daycare": [
+      "katzrin/yovel-daycare#funding",
+      "katzrin/yovel-daycare#update"
+    ],
+    "katzrin/culture-square": [
+      "katzrin/culture-square#first-round",
+      "katzrin/culture-square#second-round"
+    ]
+  },
+  "decision_pairs": [
+    [
+      "intake-kz-scholarship-study-hours",
+      "intake-kz-scholarship-open-university",
+      "באותה ישיבה ובאותו תקנון התקבלו שתי החלטות נפרדות. אחת משנה את סף השעות והשנייה את המסמכים הנדרשים."
+    ],
+    [
+      "intake-kz-scholarship-study-hours",
+      "intake-kz-scholarship-awards-2024",
+      "המליאה שינתה את תנאי ההיקף במלגת בני קצרין. בשנה שלאחר מכן הוועדה אישרה בקשות באותה מלגה, בלי לפרט כמה נהנו מהשינוי."
+    ],
+    [
+      "intake-kz-scholarship-open-university",
+      "intake-kz-scholarship-awards-2024",
+      "כללי ההגשה והחלטת הזכאות עוסקים באותה מלגת תושב. אין פירוט כמה מהזכאים למדו באוניברסיטה הפתוחה."
+    ],
+    [
+      "intake-kz-yovel-daycare-funding",
+      "intake-kz-yovel-daycare-budget-update",
+      "שני הדיונים מזהים את המעון והמקווה ברובע 11, את משרד לשירותי דת ואת שני מיליון השקלים. ביולי נמסר גם איזה מימון עוד צפוי."
+    ],
+    [
+      "intake-kz-culture-square-cancellation",
+      "intake-kz-culture-square-selection",
+      "שני הפרוטוקולים מזהים בשמם את שיפוץ כיכר התרבות. ביוני בוטל מכרז 30/2025 עם הצעה יחידה, וביולי התקבלה ההצעה הזולה במכרז 50/2025."
+    ]
+  ],
+  "contexts": {
+    "intake-kz-scholarship-study-hours": [
+      "katzrin/student-scholarships#contact"
+    ],
+    "intake-kz-scholarship-open-university": [
+      "katzrin/student-scholarships#contact"
+    ],
+    "intake-kz-scholarship-awards-2024": [
+      "katzrin/student-scholarships#contact"
+    ],
+    "intake-kz-yovel-daycare-funding": [
+      "katzrin/yovel-daycare#tender",
+      "katzrin/yovel-daycare#visit",
+      "katzrin/yovel-daycare#deadline"
+    ],
+    "intake-kz-yovel-daycare-budget-update": [
+      "katzrin/yovel-daycare#tender",
+      "katzrin/yovel-daycare#visit",
+      "katzrin/yovel-daycare#deadline"
+    ],
+    "intake-kz-culture-square-cancellation": [
+      "katzrin/culture-square#works",
+      "katzrin/culture-square#budget"
+    ],
+    "intake-kz-culture-square-selection": [
+      "katzrin/culture-square#works",
+      "katzrin/culture-square#budget",
+      "katzrin/culture-square#library"
+    ]
+  },
+  "questions": [
+    {
+      "id": "katzrin/student-scholarships:hours",
+      "issue": "katzrin/student-scholarships",
+      "audience": "resident",
+      "rank": 17.2,
+      "title": "אני לומד 12 שעות בשבוע. מה זה אומר לגבי מלגת בני קצרין?",
+      "terms": "מלגת תושב סטודנטים תנאי זכאות לימודים שעות שבועיות מימון לימודים",
+      "records": [
+        "intake-kz-scholarship-study-hours"
+      ],
+      "parts": [
+        {
+          "basis": "החלטת המועצה",
+          "text": "במאי 2023 הורידה המליאה את הסף בסעיף 2ה1 מ־14 ל־12 שעות לימוד בשבוע. בדיון הסבירו מדוע זה משנה לסטודנטים במסלול לתואר שני בביוטכנולוגיה. הגעה לסף ממלאת את הדרישה הזאת בלבד.",
+          "refs": [
+            "katzrin/student-scholarships#hours"
+          ],
+          "cites": {
+            "rules": [
+              12
+            ]
+          }
+        },
+        {
+          "basis": "בירור למחזור חדש",
+          "text": "כדאי לבקש ממרכז הצעירים את התקנון וטופס ההגשה לשנה שבה לומדים. בהחלטה הזו אין מועד הגשה למחזור הנוכחי.",
+          "refs": [
+            "katzrin/student-scholarships#contact"
+          ],
+          "cites": {
+            "centre": []
+          },
+          "action": [
+            "centre",
+            "בירור במרכז הצעירים של קצרין"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/student-scholarships:hours"
+    },
+    {
+      "id": "katzrin/student-scholarships:documents",
+      "issue": "katzrin/student-scholarships",
+      "audience": "resident",
+      "rank": 34.2,
+      "title": "אני לומדת באוניברסיטה הפתוחה. צריך לצרף סילבוס לכל קורס?",
+      "terms": "אוניברסיטה פתוחה סילבוסים טופס מסמכים מלגה סטודנטים אישור לימודים",
+      "records": [
+        "intake-kz-scholarship-open-university"
+      ],
+      "parts": [
+        {
+          "basis": "שינוי בתקנון",
+          "text": "המליאה פטרה פה אחד את הסטודנטים באוניברסיטה הפתוחה מצירוף סילבוסים. בדיון הוזכרו אישור לימודים, גובה שכר לימוד, מסלול והיקף שעות כפרטים שנותרו רלוונטיים.",
+          "refs": [
+            "katzrin/student-scholarships#syllabuses"
+          ],
+          "cites": {
+            "rules": [
+              12,
+              13
+            ]
+          }
+        },
+        {
+          "basis": "למי פונים",
+          "text": "מרכז הצעירים מפרסם פרטי קשר. מי שמגישה השנה יכולה לבקש את רשימת המסמכים העדכנית ולציין את החלטת מליאה 332.",
+          "refs": [
+            "katzrin/student-scholarships#contact"
+          ],
+          "cites": {
+            "centre": []
+          },
+          "action": [
+            "centre",
+            "פרטי קשר של מרכז הצעירים"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/student-scholarships:documents"
+    },
+    {
+      "id": "katzrin/student-scholarships:residence",
+      "issue": "katzrin/student-scholarships",
+      "audience": "resident",
+      "rank": 23.2,
+      "title": "עברתי לקצרין לאחרונה. איך הוותק בעיר השפיע על מלגת התושב?",
+      "terms": "תושב חדש מלגת בני קצרין חמש שנים מגורים הוכחת תושבות",
+      "records": [
+        "intake-kz-scholarship-awards-2024"
+      ],
+      "parts": [
+        {
+          "basis": "מה קרה בבקשות בתשפ״ד",
+          "text": "שבע מתוך 65 הבקשות נדחו בגלל תנאי התושבות בחמש השנים האחרונות. הוועדה אישרה את 58 הבקשות האחרות. זו תשובה על מחזור תשפ״ד. לבקשה חדשה צריך לבדוק את תקנון אותה שנה.",
+          "refs": [
+            "katzrin/student-scholarships#awards"
+          ],
+          "cites": {
+            "awards": [
+              1
+            ]
+          }
+        },
+        {
+          "basis": "לבירור לפני ההגשה",
+          "text": "אפשר לפנות למרכז הצעירים ולבקש את תנאי התושבות ואת המסמכים שמקבלים להוכחתה.",
+          "refs": [
+            "katzrin/student-scholarships#contact"
+          ],
+          "cites": {
+            "centre": []
+          },
+          "action": [
+            "centre",
+            "פנייה למרכז הצעירים"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/student-scholarships:residence"
+    },
+    {
+      "id": "katzrin/student-scholarships:payments",
+      "issue": "katzrin/student-scholarships",
+      "audience": "decision",
+      "rank": 29.2,
+      "title": "כמה כסף אושר למלגות התושב בתשפ״ד וכמה הגיע לסטודנטים?",
+      "terms": "תקציב מלגות תשלום בפועל 58000 זכאים 58 אלף ביצוע מלגה",
+      "records": [
+        "intake-kz-scholarship-awards-2024"
+      ],
+      "parts": [
+        {
+          "basis": "הסכום שאישרה הוועדה",
+          "text": "ב־17 ביוני 2024 אושרו 1,000 ש״ח לכל אחד מ־58 זכאים. הסכום המחושב הוא 58,000 ש״ח והוא גם הסכום שנרשם בהחלטה.",
+          "refs": [
+            "katzrin/student-scholarships#awards"
+          ],
+          "cites": {
+            "awards": [
+              1
+            ]
+          }
+        },
+        {
+          "basis": "המסמך החסר",
+          "text": "כדי לדעת כמה עבר בפועל לסטודנטים נדרש דוח ביצוע מצטבר למחזור תשפ״ד. אפשר לפרסם את הסכום ומספר ההעברות בלי לחשוף פרטי סטודנטים.",
+          "refs": [
+            "katzrin/student-scholarships#awards"
+          ],
+          "cites": {
+            "awards": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/student-scholarships:payments"
+    },
+    {
+      "id": "katzrin/yovel-daycare:opening",
+      "issue": "katzrin/yovel-daycare",
+      "audience": "resident",
+      "rank": 5.2,
+      "title": "מתי אוכל לרשום ילד למעון המתוכנן ברובע היובל?",
+      "terms": "פעוטות רישום מעונות יום רובע היובל רובע 11 פתיחה מקומות פנויים עשרה חודשים מקווה",
+      "records": [
+        "intake-kz-yovel-daycare-budget-update",
+        "intake-kz-yovel-daycare-funding"
+      ],
+      "parts": [
+        {
+          "basis": "מתקציב לבנייה",
+          "text": "בינואר 2025 אישרו הנוכחים, בתנאי להשלמת אישור בדוא״ל, חבילה שכללה מימון למעון ולמקווה. ביולי חזרה המליאה לתכנון המעון. במאי 2026 פורסם מכרז בנייה עבור שני המבנים ברובע 11.",
+          "refs": [
+            "katzrin/yovel-daycare#funding",
+            "katzrin/yovel-daycare#update",
+            "katzrin/yovel-daycare#tender"
+          ],
+          "cites": {
+            "jan": [
+              9,
+              13
+            ],
+            "july": [
+              11,
+              12
+            ],
+            "listing": []
+          },
+          "map": "yovel-daycare-district"
+        },
+        {
+          "basis": "מה אומרים עשרת החודשים",
+          "text": "בסיור הקבלנים נקבעו עשרה חודשי ביצוע עד מסירה למזמין. תחילת עבודה בשטח מותנית באישור. במקורות שנבדקו אין תאריך לצו התחלה, למסירה או לפתיחת רישום של המעון הזה. אי אפשר לספור עשרה חודשים ממועד המכרז ולקבל תאריך פתיחה.",
+          "refs": [
+            "katzrin/yovel-daycare#visit"
+          ],
+          "cites": {
+            "walk": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/yovel-daycare:opening"
+    },
+    {
+      "id": "katzrin/yovel-daycare:application",
+      "issue": "katzrin/yovel-daycare",
+      "audience": "resident",
+      "rank": 18.2,
+      "title": "כבר הגשתי בקשה למעון מוכר. איפה בודקים אם יש לילד מקום?",
+      "terms": "רישום מעון פעוטות שיבוץ מקום פנוי סטטוס בקשה אסמכתא תשפז",
+      "records": [
+        "intake-kz-yovel-daycare-budget-update"
+      ],
+      "parts": [
+        {
+          "basis": "בדיקת הבקשה האישית",
+          "text": "משרד העבודה מפנה לאזור האישי הממשלתי. אחרי הגשת הבקשה צריך לוודא שהתקבלה אסמכתא ואז לבדוק את הסטטוס. בדף לשנת תשפ״ז צוין שההרשמה הסתיימה.",
+          "refs": [],
+          "cites": {
+            "registration": []
+          },
+          "action": [
+            "registration",
+            "בדיקת סטטוס דרך משרד העבודה"
+          ]
+        },
+        {
+          "basis": "איך זה קשור למעון ביובל",
+          "text": "ביולי 2025 נדון תכנון המבנה. מכרז 54/2026 פונה לקבלני בנייה. במסמכים האלה אין שיבוץ ילדים או הודעת הפעלה של המעון ברובע.",
+          "refs": [
+            "katzrin/yovel-daycare#update",
+            "katzrin/yovel-daycare#tender"
+          ],
+          "cites": {
+            "july": [
+              11,
+              12
+            ],
+            "listing": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/yovel-daycare:application"
+    },
+    {
+      "id": "katzrin/yovel-daycare:money",
+      "issue": "katzrin/yovel-daycare",
+      "audience": "decision",
+      "rank": 4.25,
+      "title": "האם שני מיליון השקלים למעון ולמקווה אושרו פעמיים, ומה קרה ל־3.2 מיליון הנוספים?",
+      "terms": "פער מימון כפילות תקציב מקווה מעון יום רובע היובל 2 מיליון 3.2 מיליון משרד הדתות ביצוע",
+      "records": [
+        "intake-kz-yovel-daycare-budget-update",
+        "intake-kz-yovel-daycare-funding"
+      ],
+      "parts": [
+        {
+          "basis": "הסכום שחוזר בשתי ישיבות",
+          "text": "בינואר 2025 הציג הגזבר שני מיליון ש״ח ממשרד לשירותי דת להשלמת הפרויקט ברובע 11. ביולי ראש המועצה הזכיר שני מיליון שכבר גויסו מאותו משרד לאותו מעון ומקווה. אין בסיס לחבר את האזכורים לארבעה מיליון. באותו דיון בינואר הוזכרו גם 7.5 מיליון ש״ח שעוברים דרך המועצה עבור רובע 12. זהו סעיף לרובע אחר.",
+          "refs": [
+            "katzrin/yovel-daycare#funding",
+            "katzrin/yovel-daycare#update"
+          ],
+          "cites": {
+            "jan": [
+              9,
+              13
+            ],
+            "july": [
+              11,
+              12
+            ]
+          }
+        },
+        {
+          "basis": "הסכום שעדיין חיכו לו",
+          "text": "ביולי נאמר שעוד 3.2 מיליון ש״ח למעון צפויים להתקבל. כדי לדעת אם התקבלו וכמה שולם לקבלן דרושים כרטסת הפרויקט והרשאות המימון, בצירוף תאריכי הקבלה והתשלום.",
+          "refs": [
+            "katzrin/yovel-daycare#update"
+          ],
+          "cites": {
+            "july": [
+              11,
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/yovel-daycare:money"
+    },
+    {
+      "id": "katzrin/yovel-daycare:deadline",
+      "issue": "katzrin/yovel-daycare",
+      "audience": "decision",
+      "rank": 26.2,
+      "title": "מדוע מופיעים שלושה מועדי הגשה במכרז המעון, ואיזה מועד פרסמה החברה לבסוף?",
+      "terms": "מכרז 54/2026 דחייה הארכה 8 11 18 ביוני מעון רובע 11 לוח זמנים",
+      "records": [
+        "intake-kz-yovel-daycare-budget-update"
+      ],
+      "parts": [
+        {
+          "basis": "שלוש גרסאות של מועד לקבלנים",
+          "text": "בהזמנה המקורית נכתב 8 ביוני 2026. בחוברת ובסיכום סיור הקבלנים נכתב 11 ביוני. החברה לפיתוח הודיעה במפורש על דחייה ל־18 ביוני בשעה 12:00, וכך מופיע גם בדף המועצה. לא פורסמה במקורות האלה הסיבה לדחייה.",
+          "refs": [
+            "katzrin/yovel-daycare#tender",
+            "katzrin/yovel-daycare#visit",
+            "katzrin/yovel-daycare#deadline"
+          ],
+          "cites": {
+            "notice": [
+              1
+            ],
+            "building": [
+              1
+            ],
+            "walk": [
+              2
+            ],
+            "extension": [],
+            "listing": []
+          },
+          "action": [
+            "extension",
+            "הודעת הדחייה של החברה לפיתוח"
+          ]
+        },
+        {
+          "basis": "איך זה משפיע על המשפחות",
+          "text": "הגשת ההצעות היא שלב ברכש של הפרויקט שנדון במליאה. מועד תחילת העבודה ומועד פתיחת המעון דורשים תיעוד נפרד.",
+          "refs": [
+            "katzrin/yovel-daycare#update"
+          ],
+          "cites": {
+            "july": [
+              11,
+              12
+            ],
+            "walk": [
+              1
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/yovel-daycare:deadline",
+      "year_stage": "katzrin/yovel-daycare#deadline"
+    },
+    {
+      "id": "katzrin/culture-square:street",
+      "issue": "katzrin/culture-square",
+      "audience": "resident",
+      "rank": 14.2,
+      "title": "מה אמור להשתנות בכיכר התרבות עבור קוראי הספרייה והחנויות?",
+      "terms": "כיכר התרבות שיפוץ ספרייה מתנס עסקים חזיתות חנויות תשתיות מרכז העיר",
+      "records": [
+        "intake-kz-culture-square-selection"
+      ],
+      "parts": [
+        {
+          "basis": "מה נכלל בעבודות",
+          "text": "מפרט הכיכר כולל חידוש חזיתות הספרייה והמתנ״ס, טיפול בחזיתות המסחריות הפונות לכיכר ועבודות פיתוח ותשתיות בכיכר. לבעל חנות הפונה לכיכר יש כאן מידע על חזית המבנה. המפרט אינו קובע מענק אישי לשיפוץ פנים החנות.",
+          "refs": [
+            "katzrin/culture-square#works"
+          ],
+          "cites": {
+            "plans": [
+              5
+            ]
+          }
+        },
+        {
+          "basis": "לאיזה שלב הגיע המכרז",
+          "text": "ביולי 2025 החליטה ועדת המכרזים לקבל את ההצעה הזולה מבין שלוש הצעות שנבדקו. במקורות שנבדקו חסרים אישור מסירה ותאריך סיום בפועל.",
+          "refs": [
+            "katzrin/culture-square#second-round"
+          ],
+          "cites": {
+            "second": [
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/culture-square:street"
+    },
+    {
+      "id": "katzrin/culture-square:hours",
+      "issue": "katzrin/culture-square",
+      "audience": "resident",
+      "rank": 27.2,
+      "title": "מתי הספרייה בקצרין פתוחה לילדים, ואיפה היא נמצאת?",
+      "terms": "ספריה ספרייה ילדים שעות פתיחה שישי ספרים מרכז איתן מפה",
+      "records": [
+        "intake-kz-culture-square-selection"
+      ],
+      "parts": [
+        {
+          "basis": "שעות שהספרייה מפרסמת",
+          "text": "הכתובת היא מרכז מסחרי איתן, קצרין. השעות שפורסמו הן ראשון ושלישי 09:00–12:00, וראשון, שני, שלישי וחמישי 16:00–19:00. בשישי 09:00–12:00 פתוחה ספריית המבוגרים בלבד. לבדיקת שינוי נקודתי אפשר להתקשר או לשלוח הודעה ל־04-6969668.",
+          "refs": [
+            "katzrin/culture-square#library"
+          ],
+          "cites": {
+            "library": [],
+            "library-map": []
+          },
+          "action": [
+            "library",
+            "שעות ויצירת קשר עם הספרייה"
+          ],
+          "map": "culture-square-library"
+        },
+        {
+          "basis": "למה הספרייה מופיעה בסיפור הכיכר",
+          "text": "חידוש חזית הספרייה מופיע במפרט של המכרז שבו נבחרה הצעה ביולי 2025. דף שעות הפעילות הוא מקור השירות למשפחות. הוא אינו תעודת מסירה של עבודות השיפוץ.",
+          "refs": [
+            "katzrin/culture-square#second-round",
+            "katzrin/culture-square#works"
+          ],
+          "cites": {
+            "second": [
+              2
+            ],
+            "plans": [
+              5
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/culture-square:hours"
+    },
+    {
+      "id": "katzrin/culture-square:bids",
+      "issue": "katzrin/culture-square",
+      "audience": "decision",
+      "rank": 21.2,
+      "title": "למה בוטל המכרז הראשון בכיכר התרבות ומה השתנה בסבב השני?",
+      "terms": "כיכר התרבות מכרז חוזר הצעה יחידה גבוהה אומדן 10 אחוז שלוש הצעות ביטול",
+      "records": [
+        "intake-kz-culture-square-selection",
+        "intake-kz-culture-square-cancellation"
+      ],
+      "parts": [
+        {
+          "basis": "סבב ראשון · 18 ביוני 2025",
+          "text": "במכרז 30/2025 הייתה הצעה אחת, גבוהה בכ־10% מהאומדן. הוועדה החליטה לפסול את המכרז וראש המועצה קיבל את ההמלצה.",
+          "refs": [
+            "katzrin/culture-square#first-round"
+          ],
+          "cites": {
+            "first": [
+              2
+            ]
+          }
+        },
+        {
+          "basis": "סבב שני · 17 ביולי 2025",
+          "text": "במכרז 50/2025 נבדקו שלוש הצעות בידי המהנדס והוועדה החליטה לקבל את הזולה. כך אפשר לקבוע שהתחרות גדלה. כדי לכמת חיסכון בפועל דרושים חוזה וחשבון סופי על אותו היקף עבודה.",
+          "refs": [
+            "katzrin/culture-square#second-round"
+          ],
+          "cites": {
+            "second": [
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/culture-square:bids"
+    },
+    {
+      "id": "katzrin/culture-square:cost",
+      "issue": "katzrin/culture-square",
+      "audience": "decision",
+      "rank": 13.2,
+      "title": "האם 800 אלף ש״ח הם המחיר של כל שיפוץ כיכר התרבות?",
+      "terms": "כיכר התרבות 800 אלף שקלים תוספת תקציב הוצאה בפועל ספרייה מתנס חנויות מכרז",
+      "records": [
+        "intake-kz-culture-square-selection"
+      ],
+      "parts": [
+        {
+          "basis": "איזה סכום הוצג",
+          "text": "ב־29 ביולי 2025 תיאר ראש המועצה 800 אלף ש״ח כתוספת מבוקשת ממשרד השיכון לשדרוג הכיכר והזכיר את חזיתות הספרייה והמתנ״ס. הסכום מתאר עדכון תקציבי, ובמפרט מופיעות גם חזיתות מסחריות ותשתיות.",
+          "refs": [
+            "katzrin/culture-square#budget",
+            "katzrin/culture-square#works"
+          ],
+          "cites": {
+            "july": [
+              8
+            ],
+            "plans": [
+              5
+            ]
+          }
+        },
+        {
+          "basis": "מה חסר כדי לחשב את המחיר",
+          "text": "הוועדה כבר בחרה בהצעה הזולה ב־17 ביולי. ההחלטה התקבלה לפני הצגת התוספת במליאה. כדי להשוות בין המחיר שאושר לעלות בפועל צריך את החוזה החתום, השינויים שאושרו והחשבון הסופי.",
+          "refs": [
+            "katzrin/culture-square#second-round",
+            "katzrin/culture-square#budget"
+          ],
+          "cites": {
+            "second": [
+              2
+            ],
+            "july": [
+              8
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/culture-square:cost"
+    }
+  ],
+  "geo": {
+    "library-map": {
+      "provider_id": "poi|POI_MID_POINT|62908",
+      "name": "הספרייה העירונית קצרין",
+      "coords": [
+        264705.829,
+        766838.538
+      ],
+      "limit": "נקודת הספרייה לפי GovMap. היא מסמנת מבנה שנכלל במפרט, ולא את גבולות העבודות בכיכר."
+    },
+    "yovel-boundary": {
+      "provider_id": "govmap:22:24424",
+      "name": "רובע היובל (רובע 11)",
+      "reuse_feature": "zone-24424",
+      "limit": "השטח המסומן הוא הרובע כולו. המכרזים שנבדקו אינם מזהים כניסה או מגרש מדויק למעון."
+    }
+  },
+  "maps": [
+    {
+      "id": "yovel-daycare-district",
+      "title": "באיזה רובע תוכנן המעון החדש?",
+      "answer": "החלטת השמות והמכרז מזהים את רובע 11 כרובע היובל. במפה מוצג תחום הרובע לפי שכבת השכונות של GovMap.",
+      "limit": "השטח המסומן הוא הרובע כולו. המכרזים שנבדקו אינם מזהים כניסה או מגרש מדויק למעון.",
+      "features": [
+        "yovel-boundary"
+      ],
+      "sources": [
+        "yovel-boundary",
+        "name",
+        "listing"
+      ],
+      "story_question": "katzrin/yovel-daycare:opening"
+    },
+    {
+      "id": "culture-square-library",
+      "title": "איפה הספרייה שחזיתה נכללה בשיפוץ?",
+      "answer": "המפרט מציין את חזית הספרייה, הספרייה מפרסמת כתובת במרכז איתן ו־GovMap מזהה את הספרייה הציבורית בקצרין.",
+      "limit": "נקודת הספרייה לפי GovMap. היא מסמנת מבנה שנכלל במפרט, ולא את גבולות העבודות בכיכר.",
+      "features": [
+        "library-map"
+      ],
+      "sources": [
+        "library-map",
+        "library",
+        "plans"
+      ],
+      "story_question": "katzrin/culture-square:hours"
+    }
+  ],
+  "record_places": {
+    "intake-kz-yovel-daycare-funding": [
+      "yovel-boundary"
+    ],
+    "intake-kz-yovel-daycare-budget-update": [
+      "yovel-boundary"
+    ],
+    "intake-kz-culture-square-cancellation": [
+      "library-map"
+    ],
+    "intake-kz-culture-square-selection": [
+      "library-map"
+    ]
+  },
+  "office_reference": "intake-kz-operating-budget-2023",
+  "office_records": [
+    "intake-kz-scholarship-study-hours",
+    "intake-kz-scholarship-open-university",
+    "intake-kz-scholarship-awards-2024"
+  ]
+}

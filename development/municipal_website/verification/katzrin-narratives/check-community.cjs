@@ -1,0 +1,133 @@
+// Verify the resident's route from a story or a question to its decisions and sources.
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/community/edition.json');
+const city = 'municipality-katzrin';
+const base = 'http://127.0.0.1:8769/progress-timeline/';
+const phone = process.argv.includes('--phone');
+const result = {viewport:phone ? '430x932' : '1440x900', stories:[], decisions:[], questions:[], maps:[], graph:[]};
+
+function route(params) {
+  return base + '?' + new URLSearchParams({research:'1', municipality:city, ...params});
+}
+function recordUrl(record) {
+  return route({view:'records', record, scope:'record:' + record, event:'record-' + record, timeline:'single'});
+}
+
+async function checkMap(page, frame, modal, mapId) {
+  const item = edition.maps.find(m => m.id === mapId);
+  await modal.getByRole('link', {name:item.title, exact:true}).click();
+  await modal.locator('.pt-show-map').click();
+  await frame.locator('#protocol-map-info[data-resident-question]').waitFor({state:'attached'});
+  await frame.locator('.pt-map-legend summary').click();
+  const labels = (await frame.locator('.pt-map-legend li').allTextContents()).map(s => s.trim());
+  const place = edition.geo[item.features[0]];
+  assert.deepEqual(labels, [place.name]);
+  const geo = page.frames().find(f => f.url().includes('govmap-focus.html'));
+  const board = page.frames().find(f => f.url().includes('/municipalities/ask'));
+  const expected = place.coords ? 'POINT (' + place.coords.join(' ') + ')' : 'POLYGON ((';
+  const request = await geo.waitForFunction(prefix => window.communityMapMessages.find(m => {
+    const shapes = m.focus?.shapes || [];
+    return m.type === 'municipal-map-focus' && shapes.length === 1 && shapes[0].wkts.some(w => w.startsWith(prefix));
+  }), expected).then(h => h.jsonValue());
+  const status = await board.waitForFunction(id => window.communityMapMessages.find(m =>
+    m.type === 'municipal-map-status' && m.requestId === id && ['rendered','fallback'].includes(m.status)),
+    request.requestId, {timeout:20000}).then(h => h.jsonValue());
+  assert.equal(status.status, 'rendered');
+  await frame.getByRole('button', {name:'סיום תצוגת השאלה'}).click();
+  result.maps.push({id:mapId, label:labels[0], geometry:place.coords ? 'library point' : 'district polygon', status:status.status});
+}
+
+async function check() {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({viewport:phone ? {width:430,height:932} : {width:1440,height:900}});
+    page.setDefaultTimeout(18000);
+    await page.addInitScript(() => {
+      window.communityMapMessages = [];
+      window.addEventListener('message', ({data}) => {
+        if (['municipal-map-focus','municipal-map-status'].includes(data?.type)) window.communityMapMessages.push(data);
+      });
+    });
+    const frame = page.frameLocator('main > iframe');
+    const modal = frame.locator('#pt-dialog');
+    await page.goto(recordUrl(edition.issues[0].seed), {waitUntil:'domcontentloaded'});
+    for (const q of edition.questions) {
+      const menu = frame.locator(q.audience === 'resident' ? '#pt-resident-questions' : '#pt-council-questions');
+      const entry = menu.locator('[data-menu-id="' + q.id + '"]');
+      await entry.waitFor({state:'attached'});
+      if (!(await menu.evaluate(n=>n.open))) await menu.locator('summary').click();
+      await entry.click();
+      await modal.getByRole('heading', {name:q.title, exact:true}).waitFor();
+      await frame.locator('#narrative-timeline-detail[data-episode-id="' + q.records[0] + '"]').waitFor();
+      const answer = await modal.innerText();
+      for (const part of q.parts) assert.ok(answer.includes(part.text), q.id + ' ' + part.basis);
+      const linked = await modal.locator('.pt-decision-link').evaluateAll(nodes=>nodes.map(n=>new URL(n.href).searchParams.get('record')));
+      assert.ok(q.records.every(r => linked.includes(r)));
+      const copies = await modal.locator('a[href*="8794/source?"]').evaluateAll(ns => [...new Set(ns.map(n=>n.href))]);
+      assert.ok(copies.length);
+      for (const href of copies) assert.equal((await page.request.get(href)).status(),200);
+      for (const part of q.parts.filter(p=>p.action)) {
+        assert.equal(await modal.getByRole('link',{name:part.action[1],exact:true}).getAttribute('href'),
+          edition.sources[part.action[0]].url);
+      }
+      const map = q.parts.find(p=>p.map)?.map;
+      if (map) await checkMap(page, frame, modal, map); else await page.keyboard.press('Escape');
+      const input = frame.locator('#ask-question');
+      await input.fill(q.title);
+      await frame.locator('#municipal-menu-matches [data-menu-id="'+q.id+'"]').waitFor();
+      await input.press('Enter');
+      await modal.getByRole('heading',{name:q.title,exact:true}).waitFor();
+      await page.keyboard.press('Escape');
+      result.questions.push({id:q.id,menu:q.audience,selected:q.records[0],decision_links:linked,archived_sources:copies.length,search:'opened exact answer'});
+    }
+    for (const s of edition.stages.filter(s=>s.record)) {
+      await page.goto(recordUrl(s.record),{waitUntil:'domcontentloaded'});
+      const selected = frame.locator('#narrative-timeline-detail[data-episode-id="'+s.record+'"]');
+      await selected.waitFor();
+      const timeline = frame.getByRole('button',{name:'ציר התקדמות',exact:true});
+      assert.equal(await timeline.getAttribute('aria-pressed'),'true');
+      const stages = frame.locator('.pt-rail .pt-stage');
+      await stages.nth(edition.decision_histories[s.issue].length-1).waitFor();
+      assert.deepEqual(await stages.evaluateAll(ns=>ns.map(n=>n.dataset.stage)),edition.decision_histories[s.issue]);
+      const crop = selected.locator('button:enabled svg.nEvidenceCrop[data-loaded="true"]').first();
+      await crop.click();
+      const image = frame.locator('#source-snapshot-dialog[open] img:visible');
+      await image.waitFor();
+      assert.ok(await image.evaluate(n=>n.naturalWidth>900 && n.naturalHeight>1000));
+      await frame.locator('#source-snapshot-dialog').getByRole('button',{name:'סגירה'}).click();
+      result.decisions.push({id:s.record,chronology:edition.decision_histories[s.issue].length,source_crop:'opened'});
+    }
+    for (const i of edition.issues) {
+      const storyId = 'research:progress:' + i.id;
+      await page.goto(route({view:'stories',history:storyId,scope:'history:'+storyId}),{waitUntil:'domcontentloaded'});
+      const heading = frame.getByRole('heading',{name:i.title,exact:true});
+      await heading.first().waitFor();
+      const stages = frame.locator('.pt-rail .pt-stage');
+      await stages.nth(edition.decision_histories[i.id].length - 1).waitFor();
+      assert.deepEqual(await stages.evaluateAll(ns=>ns.map(n=>n.dataset.stage)), edition.decision_histories[i.id]);
+      result.stories.push({id:storyId,title:i.title});
+      const q = edition.questions.find(q=>q.id===i.lead_question);
+      const graph = new URL('http://127.0.0.1:8794/');
+      graph.search = new URLSearchParams({research:'1',municipality:city,view:'connections',issue:i.id,entity:q.graph_entity});
+      await page.goto(graph.href);
+      const source = Object.keys(q.parts[0].cites)[0];
+      await page.locator('#neighbors').getByRole('link',{name:edition.sources[source].title,exact:true}).click();
+      const card = page.locator('main .card.tint');
+      await card.getByRole('link',{name:'אצל המפרסם'}).waitFor();
+      const copies = await card.locator('a[href*="/source?"]').evaluateAll(ns=>ns.map(n=>n.href));
+      assert.ok(copies.length);
+      for (const href of copies) {
+        assert.equal(new URL(href).searchParams.get('id'), edition.sources[source].sha);
+        assert.equal((await page.request.get(href)).status(),200);
+      }
+      result.graph.push({issue:i.id,source,source_status:200,source_links:copies.length});
+    }
+  } finally { await browser.close(); }
+}
+const output = process.argv.find(s=>s.endsWith('.json'));
+check().then(()=>{
+  if(output) fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n');
+  console.log(result.viewport, result.stories.length+' stories, '+result.decisions.length+' decisions, '+result.questions.length+' questions and '+result.maps.length+' maps passed.');
+}).catch(error=>{console.error(error.message, result.questions.length, result.decisions.length, result.stories.length);process.exitCode=1;});

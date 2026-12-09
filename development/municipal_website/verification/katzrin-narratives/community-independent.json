@@ -1,0 +1,505 @@
+{
+  "review": "independent blinded Codex source judgments",
+  "observed_on": "2026-12-09",
+  "scope": "Fourteen stable items. Seven procedural items have action labels and short operative excerpts. Other labels describe the kind of source evidence.",
+  "method": "Read original source images rendered from digest-checked PDFs, original archived HTML and map responses. Read the live Ministry service. For A3 read the meeting title/date and only aggregate section 1. Compared the two designated presentation derivatives with these sources. The GovMap selection was also checked against the downloaded national archive. Initial labels, narrative content, implementation, notes and other judgments were not inspected.",
+  "authority": "Independent Codex judgments. No human adjudication was performed.",
+  "sources": {
+    "rules": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 332.pdf",
+      "sha256": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+      "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+      "pages": [
+        1,
+        11,
+        12,
+        13
+      ],
+      "corpus_id": "doc-ca0303b4314d6238e04c"
+    },
+    "awards": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ועדות נוספות מס' 170624.pdf",
+      "sha256": "60f7f646cfba4ec29f5bf78b39fdb3863532066060475c212e680bfbbe7c316d",
+      "url": "https://katsrin.com/uploads/n/1720355117.9405.pdf",
+      "pages": [
+        1
+      ],
+      "corpus_id": "doc-60f7f646cfba4ec29f5b"
+    },
+    "jan": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 346.pdf",
+      "sha256": "3ebe1150c5ee10fa944ca6ba1d5a5243de934df6823fb668361cad286105c4bf",
+      "url": "https://katsrin.com/uploads/n/1738490440.8570.pdf",
+      "pages": [
+        1,
+        9,
+        10,
+        13
+      ],
+      "corpus_id": "doc-3ebe1150c5ee10fa944c"
+    },
+    "july": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pages": [
+        1,
+        8,
+        9,
+        11,
+        12
+      ],
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8"
+    },
+    "first": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 302025.pdf",
+      "sha256": "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0",
+      "url": "https://katsrin.com/uploads/n/1750356102.2176.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "corpus_id": "doc-ca6d94136b9ce1a5bb67"
+    },
+    "second": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 502025.pdf",
+      "sha256": "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407",
+      "url": "https://katsrin.com/uploads/n/1764712609.1069.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "corpus_id": "doc-a7eaefed08efdbfebd0e"
+    },
+    "plans": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מפרט שיפוץ כיכר תרבות סופי 100 ----.pdf",
+      "sha256": "db75005f4698eafb222b2268c7f3b0e9edf53c39de783363b29fe5ed6027a1d7",
+      "url": "https://katsrin.com/uploads/n/1750278584.3068.pdf",
+      "pages": [
+        1,
+        5
+      ],
+      "corpus_id": "doc-db75005f4698eafb222b"
+    },
+    "notice": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מודעה מקווה ומעון יום ----.pdf",
+      "sha256": "01b448b0d09e7da06539f272c0217fc3dbe1ce72137adc65e786736791912022",
+      "url": "https://katsrin.com/uploads/n/1779797984.5366.pdf",
+      "pages": [
+        1
+      ],
+      "corpus_id": "doc-01b448b0d09e7da06539"
+    },
+    "building": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת מכרז מקווה ומעון יום ----.pdf",
+      "sha256": "b7ed6505aff88185a040940b69469463dc3ce5a79196d990aee442c2d541c25f",
+      "url": "https://katsrin.com/uploads/n/1780819706.3810.pdf",
+      "pages": [
+        1
+      ],
+      "corpus_id": "doc-b7ed6505aff88185a040"
+    },
+    "listing": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי לביצוע עבודות להקמת מקווה ומעון יום ברובע 11 מכרז מס' .html",
+      "sha256": "eb6f0a09b67a59dad7986fc9b97604b276bae4f759cf565edb0203bb8644f2ca",
+      "url": "https://katsrin.com/bids/510/",
+      "pages": [],
+      "corpus_id": "doc-eb6f0a09b67a59dad798"
+    },
+    "centre": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מרכז צעירים.html",
+      "sha256": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e",
+      "url": "https://katsrin.com/%D7%9E%D7%A8%D7%9B%D7%96-%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D/",
+      "pages": [],
+      "corpus_id": "doc-aa0689c520f2692f09e7"
+    },
+    "name": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/quarter-2017.pdf",
+      "sha256": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2",
+      "url": "https://www.katsrin.com/uploads/n/1578576014.5775.pdf",
+      "pages": [
+        1,
+        2,
+        9
+      ]
+    },
+    "district-map": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/yovel2.json",
+      "sha256": "d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813",
+      "url": "https://www.govmap.gov.il/?c=263962%2C765989&z=10",
+      "pages": []
+    },
+    "library": {
+      "path": "/private/tmp/katzrin-next-stories/library.html",
+      "sha256": "145d50edb97e935b84f78d7e149ea5fdccc055342ee6014c4e55d2e202c7d8f5",
+      "url": "https://kazrin.agronplus.org/contact/",
+      "pages": []
+    },
+    "library-map": {
+      "path": "/private/tmp/katzrin-next-stories/library-map.json",
+      "sha256": "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb",
+      "url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+      "pages": []
+    },
+    "registration": {
+      "url": "https://www.gov.il/he/service/daycare-registration",
+      "pages": []
+    },
+    "extension": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/company-tenders.html",
+      "sha256": "fe0359cf8656fa44df542bc5cbb9ffde81ef38d1deaecdde7c74eeb5a299c411",
+      "url": "https://katsrin.co.il/%D7%9E%D7%9B%D7%A8%D7%96%D7%99%D7%9D/",
+      "pages": [],
+      "corpus_id": null
+    },
+    "walk": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/daycare-bidders-visit.pdf",
+      "sha256": "d7249933164906790ce954b9bdf510a30406962429f7ef12bc4a63c2c194fee9",
+      "url": "https://katsrin.co.il/wp-content/uploads/2026/06/%D7%A4%D7%A8%D7%95%D7%98%D7%95%D7%A7%D7%95%D7%9C-%D7%A1%D7%99%D7%95%D7%A8-%D7%A7%D7%91%D7%9C%D7%A0%D7%99%D7%9D-%D7%9E%D7%A7%D7%95%D7%95%D7%94-%D7%95%D7%9E%D7%A2%D7%95%D7%9F-%D7%99%D7%95%D7%9D.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "corpus_id": null
+    },
+    "district-layer": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+      "url": "https://www.govmap.gov.il/?lay=22",
+      "archive_url": "https://www.over.org.il/api/versions/a06dd8d4-4a20-4cc8-8087-2d9d1d7f9937/download/_geojson",
+      "source_version": 11,
+      "source_timestamp": "2026-10-21T19:04:43.812223+00:00",
+      "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "verified_archive_sha256": "671ee6123c06b559efbec28bb37bedd33dd47a1d09625deab1682cc0b3173b98",
+      "verified_national_feature_count": 2988,
+      "verified_matching_feature": 24424
+    },
+    "awards-public-excerpt": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarships-2024-section-1.pdf",
+      "sha256": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+      "derivative_of": "awards"
+    },
+    "registration-observation": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/daycare-registration.json",
+      "sha256": "75b9364c2b3edee3263a37ed5a4f7d931054eff9c9f22b11a7ad0e8336d8abc2",
+      "derivative_of": "registration"
+    }
+  },
+  "items": [
+    {
+      "id": "A1",
+      "label": "accepted",
+      "evidence_kind": "vote",
+      "actor": "Katzrin council plenary",
+      "date": "2023-05-07",
+      "source_locators": {
+        "rules": "p. 1 date, p. 11 item 4 and p. 12 boxed resolution and vote table"
+      },
+      "operative_he": [
+        "מקבלת את המלצת ועדת המלגות",
+        "ל-12 שעות שבועיות"
+      ],
+      "facts": [
+        "The assembly explicitly accepted the scholarship committee recommendation to change the threshold in the regulation from 14 to 12 weekly study hours. Six members voted in favour, and the resolution records unanimity.",
+        "The discussion cited a full biotech master’s course load of 12 hours as the motivating example."
+      ],
+      "limits": [
+        "This changes a rule. It does not show an individual application, payment, current application opening or renewal of this rule."
+      ]
+    },
+    {
+      "id": "A2",
+      "label": "approved",
+      "evidence_kind": "vote",
+      "actor": "Katzrin council plenary",
+      "date": "2023-05-07",
+      "source_locators": {
+        "rules": "p. 1 date, p. 12 discussion following the first vote, p. 13 boxed resolution"
+      },
+      "operative_he": [
+        "מליאת המועצה מאשרת לשנות את הדרישה",
+        "יהיו פטורים מהגשת סילבוסים"
+      ],
+      "facts": [
+        "The council unanimously approved amending the regulation so Open University students, like students at the other institutions, are exempt from submitting syllabuses.",
+        "The discussion retains an institution-issued confirmation of studies, tuition amount, programme and number of study hours. The vote concerns the change to the document requirement."
+      ],
+      "limits": [
+        "The exemption concerns syllabuses. It does not waive the other eligibility or documentation requirements."
+      ]
+    },
+    {
+      "id": "A3",
+      "label": "approved",
+      "evidence_kind": "vote",
+      "actor": "Scholarship committee",
+      "date": "2024-06-17",
+      "source_locators": {
+        "awards": "p. 1 meeting title and section 1 aggregate decision only",
+        "awards-public-excerpt": "p. 1 raster-only public excerpt; compared with meeting title, header date and aggregate block on the original p. 1"
+      },
+      "operative_he": [
+        "הועדה מאשרת פה אחד את כל 58 הסטודנטים הזכאים למלגה",
+        "הועדה אישרה תשלום של 1000 ₪ עבור כל סטודנט זכאי"
+      ],
+      "facts": [
+        "The meeting title gives 17 June 2024. The letterhead is dated 18 June. Of 65 applicants, the committee unanimously approved all 58 eligible students. It found 7 ineligible because they did not meet the stated Katzrin residency requirement for the preceding five years.",
+        "The committee approved payment of ₪1,000 per eligible student, ₪58,000 overall.",
+        "The public excerpt matches the original header and aggregate section. It contains a single image on one page, with no extractable text, attachments, links or annotations. The institutional letterhead and part of its printed margin are visible."
+      ],
+      "limits": [
+        "Approval of payment is documented. Individual transfers or a presently open scholarship round are not established. Only the aggregate block was reviewed."
+      ]
+    },
+    {
+      "id": "A4",
+      "label": "service_information",
+      "evidence_kind": "resident service page",
+      "actor": "Katzrin municipal Youth Centre",
+      "date": null,
+      "source_locators": {
+        "centre": "municipal page breadcrumb Council / Departments / Youth Centre, main service description and contact details"
+      },
+      "operative_he": [],
+      "facts": [
+        "The municipal page describes a centre for people aged 18 and over, including students, recent service leavers, young families and other young residents. It lists support for new families, vocational courses, CV and employment help, social activity and cultural events.",
+        "Residents can reach the Youth Centre through the council’s Departments section and use the staff telephone contacts on that page."
+      ],
+      "limits": [
+        "The page supplies a route for enquiries. Its service description contains no scholarship application form, open round, deadline, award amount or assurance of eligibility. The archive provides no date establishing current registration."
+      ]
+    },
+    {
+      "id": "B1",
+      "label": "approved",
+      "evidence_kind": "vote",
+      "actor": "Katzrin council plenary",
+      "date": "2025-01-16",
+      "source_locators": {
+        "jan": "p. 1 agenda date, p. 9 bottom and p. 10 top, p. 13 first boxed resolution",
+        "name": "p. 2 item 4 identifies District 11 as HaYovel"
+      },
+      "operative_he": [
+        "מאשרת את העלאת התב\"רים לסדר היום",
+        "כפוף לאישור שאר חברי המליאה בסבב מיילים",
+        "אושר פה אחד"
+      ],
+      "facts": [
+        "The printed numerical meeting date is 16/1/2025. The header also prints Wednesday, while 16 January 2025 was a Thursday.",
+        "The treasurer described ₪2 million from the Religious Services Ministry for completion of the joint daycare and mikveh project in District 11. In reply to a question about a developer the head distinguished this project from the earlier Nahalīm / District 12 developer discussion. The separate District 12 discussion mentions ₪7.5 million passing through the council.",
+        "The plenary voted unanimously to place the capital budgets on the agenda and approve them subject to approval by the remaining members in an email round. The ₪27,531,000 spoken just before the vote concerns the package of budget additions."
+      ],
+      "limits": [
+        "The treasurer describes a call for proposals. The head says the funding was obtained through the ministry outside the unsuccessful call. They agree on the amount, ministry and combined project.",
+        "The record does not give the outcome of the required email round, document a separate unconditional award for this project, or establish construction or opening."
+      ]
+    },
+    {
+      "id": "B2",
+      "label": "approved",
+      "evidence_kind": "vote",
+      "actor": "Katzrin council plenary",
+      "date": "2025-07-29",
+      "source_locators": {
+        "july": "p. 1 meeting date, p. 11 HaYovel daycare discussion and p. 12 boxed capital-budget resolution",
+        "name": "p. 2 item 4 identifies HaYovel as District 11"
+      },
+      "operative_he": [
+        "מליאת המועצה מאשרת את התב\"רים. אושר פה אחד."
+      ],
+      "facts": [
+        "The discussion identifies the daycare planning budget for HaYovel. The council head reported ₪2 million already raised from the Religious Services Ministry for the daycare and mikveh together, alongside money from Housing and Education, and a further ₪3.2 million that they still expected to receive for the daycare.",
+        "The plenary unanimously approved the capital-budget list."
+      ],
+      "limits": [
+        "The ₪3.2 million is reported as still to be received. There is no documentary receipt for it or separately identified source for it in this passage. The vote records package approval, without a separate daycare award, opening date or finding that the new facility accepts children."
+      ]
+    },
+    {
+      "id": "B3",
+      "label": "tender_invitation",
+      "evidence_kind": "public procurement documents",
+      "actor": "Katzrin Development Company and municipal tender listing",
+      "date": "2026-05-26",
+      "source_locators": {
+        "notice": "p. 1 title and clauses 3–7",
+        "building": "p. 1 title and four-row timetable",
+        "listing": "tender 54/2026 table, publication and end columns, with links to both PDFs"
+      },
+      "operative_he": [],
+      "facts": [
+        "All three identify public tender 54/2026 for construction of a mikveh and daycare in District 11. The company, a council subsidiary, invited bids.",
+        "The municipal table records publication on 26 May 2026 at 10:02 and a tender end on 18 June 2026 at 12:00. The notice gives 8 June at 12:00 as submission deadline and schedules opening the box at 12:15. The booklet cover instead gives 11 June at 12:00 for submission, 10 June for the purchase cutoff, 7 June at noon for clarification questions and 4 June at 11:30 for the bidders’ meeting."
+      ],
+      "limits": [
+        "The notice, booklet and municipal index each have their own date roles. None of these three individually explains the reason for the changes or proves a bid was opened, a contractor won, construction began or daycare opened. The dated extension is separately supported by B6."
+      ]
+    },
+    {
+      "id": "B4",
+      "label": "annual_registration_guidance",
+      "evidence_kind": "national resident service guidance",
+      "actor": "Israeli Ministry of Labor",
+      "date": null,
+      "source_locators": {
+        "registration": "live Ministry service page checked 2026-12-09, heading, registration status, introduction and results section",
+        "registration-observation": "small dated summary compared with the live Ministry page"
+      },
+      "operative_he": [],
+      "facts": [
+        "The national registration page for school year 5787 (2026–27) gives a registration window of 15 February–14 March 2026, marked closed when checked on 9 December 2026. The ministry says it will publish information when registration for 5788 opens.",
+        "The service is for recognized daycare facilities with an official symbol. After receiving the registration reference, an applicant can sign into the government personal area to check application status. Registration and placement are distinct.",
+        "The saved summary accurately reproduces the ministry, URL, year, window, closure and route for checking an application."
+      ],
+      "limits": [
+        "This is national annual guidance. It does not establish recognition, a daycare symbol, available places or registration for the planned District 11 facility."
+      ],
+      "observed_on": "2026-12-09"
+    },
+    {
+      "id": "B5",
+      "label": "district_identity",
+      "evidence_kind": "district name and geometry",
+      "actor": "Katzrin council plenary and GovMap",
+      "date": "2017-03-13",
+      "source_locators": {
+        "name": "p. 1 date, p. 2 item 4 plenary resolution and p. 9 naming committee recommendation",
+        "district-map": "autocomplete results[0], the neighborhood entry",
+        "district-layer": "GovMap layer 22 local selection and independently fetched archive, matching feature objectId 24424"
+      },
+      "operative_he": [],
+      "facts": [
+        "On 13 March 2017 the plenary unanimously adopted HaYovel (רובע היובל) as the name of District 11. The appended naming committee recommended the name.",
+        "GovMap autocomplete returns neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784, text רובע 11 קצרין, as POINT(3971946.397768531 3893716.0105089294). The response supplies a neighborhood reference point.",
+        "GovMap layer 22, version 11, contains a CRS84 MultiPolygon with objectId 24424, fname רובע 11 and setl_name קצרין. The full feature including coordinates and the informational warning matches the national archive exactly. The archive SHA-256 and its count of 2,988 features were checked directly."
+      ],
+      "limits": [
+        "The representative point and district-level polygon are different geometries. The layer describes information for orientation rather than a legal reference. Neither identifies a daycare or mikveh parcel, building entrance or service address."
+      ]
+    },
+    {
+      "id": "B6",
+      "label": "tender_extension_and_conditions",
+      "evidence_kind": "company listing and tender visit record",
+      "actor": "Katzrin Development Company and project management",
+      "date": "2026-06-04",
+      "source_locators": {
+        "extension": "company tender list, heading for 54/2026 and its immediate extension line",
+        "walk": "p. 1 heading, §§1.1–1.4, 1.8 and 1.10; p. 2 §§1.15–1.16 and §3"
+      },
+      "operative_he": [],
+      "facts": [
+        "The company’s entry for tender 54/2026 explicitly says submission was postponed to Thursday, 18 June 2026 at 12:00. The contractor-visit record identifies a meeting held at the Katzrin development company’s offices on 4 June 2026 to present the combined daycare–mikveh project. That record still prints the question deadline of 7 June at noon and bid deadline of 11 June at noon.",
+        "Visit clause 1.8 specifies a ten-month execution period, including Saturdays, holidays and rainy days, through final handover to the commissioning body. Clause 1.4 makes on-site start approval conditional on submitting the approvals for the work manager and safety officer and other required authorizations. The document also notes nearby residences.",
+        "The visit record says tender documents govern and the protocol is to accompany the bidder’s submission signed."
+      ],
+      "limits": [
+        "The recorded visit took place. The ten months are an execution condition, with no established starting date. The two sources do not establish who won, work-start authorization, a completion date, actual handover or an operating childcare service."
+      ]
+    },
+    {
+      "id": "C1",
+      "label": "accepted",
+      "evidence_kind": "tender committee decision followed by explicit acceptance of its recommendation",
+      "actor": "Head of council, following the tender committee",
+      "date": "2025-06-18",
+      "source_locators": {
+        "first": "p. 1 tender 30/2025 opening on 5 June with estimate and bid; p. 2 discussion, committee disposition/reasons, circled head decision and date"
+      },
+      "operative_he": [
+        "לפסול את המכרז",
+        "מקבל המלצת הועדה"
+      ],
+      "facts": [
+        "For tender 30/2025 to renovate Culture Square, the 5 June opening shows one bidder and a separate estimate envelope. The estimate was ₪10,199,775.80 and the bid ₪11,282,403.60, each including VAT. The committee discussion calls the offer 10% over the estimate.",
+        "On 18 June 2025 the committee recorded disqualification of the tender because there was one bid and it exceeded the estimate. A new tender is mentioned in the discussion/recommendation. The head of council explicitly circled acceptance of the committee recommendation, signed/stamped and dated 18 June."
+      ],
+      "limits": [
+        "Acceptance here applies to the recommendation to invalidate the tender. No construction contract, contractor appointment, or completed work follows from this decision."
+      ],
+      "actor_dispositions": [
+        {
+          "actor": "tender committee",
+          "label": "recommended",
+          "object": "Disqualify tender 30/2025; its decision field says to disqualify and its discussion recommends retendering."
+        },
+        {
+          "actor": "head of council",
+          "label": "accepted",
+          "object": "Committee recommendation; the acceptance option is circled."
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "label": "accepted",
+      "evidence_kind": "tender committee decision; separately dated head signature",
+      "actor": "Tender committee",
+      "date": "2025-07-17",
+      "source_locators": {
+        "second": "p. 1 tender 50/2025 opening on 10 July; p. 2 discussion, committee decision and reasons, head signature and separate date"
+      },
+      "operative_he": [
+        "לקבל את ההצעה הזולה",
+        "ההצעה הזולה"
+      ],
+      "facts": [
+        "The opening sheet for Culture Square tender 50/2025 records four envelopes on 10 July, comprising one estimate and three bids. The 17 July committee discussion says three bids were received and checked by the engineer. Its decision field expressly says to accept the cheapest offer; its reason is the lowest price.",
+        "The head of council’s field bears a signature and stamp dated 20 July 2025. There is no unambiguous circle around acceptance on this form. A mark appears on the other line; the handwriting does not establish a reliably legible choice."
+      ],
+      "limits": [
+        "The operative decision is the committee’s selection of the cheapest offer in its recommendation to the head. The head’s signature and date cannot be read as a separately explicit acceptance. The committee resolution does not name a winning contractor, give a contract sum or show execution or handover."
+      ],
+      "actor_dispositions": [
+        {
+          "actor": "tender committee",
+          "label": "accepted",
+          "object": "Cheapest offer in the committee decision field; the form submits the committee recommendation to the council head."
+        },
+        {
+          "actor": "head of council",
+          "label": null,
+          "object": "Signature/stamp and date are visible. Which printed disposition was selected is uncertain."
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "label": "works_scope_and_financing",
+      "evidence_kind": "tender specification and related budget discussion",
+      "actor": "Katzrin Development Company, council officers and plenary",
+      "date": "2025-07-29",
+      "source_locators": {
+        "plans": "p. 1 June 2025 tender/contract 50/2025, p. 5 §00.01(a–d)",
+        "july": "p. 1 meeting date, p. 8–9 funding and p. 12 package resolution"
+      },
+      "operative_he": [],
+      "facts": [
+        "The specification lists cladding/upgrading the library and community-centre building façades, work on commercial façades facing the square, and development and infrastructure within the square.",
+        "The July discussion describes widening the proposed renovation to include the library and community-centre façades. It reports an ₪800,000 budget update/amount being requested from Housing, associated with reallocating Housing funds made available by a lower-priced synagogue tender. The assembly’s unanimous approval on p. 12 is of the overall capital-budget list."
+      ],
+      "limits": [
+        "The ₪800,000 is a financing adjustment in the discussion. The illustrative synagogue figures on p. 9 are not separate square awards. Neither document is a contractor payment, delivery certificate or proof that any listed works finished. The p. 12 vote is the same package vote used for B2."
+      ]
+    },
+    {
+      "id": "C4",
+      "label": "public_library_service_and_point",
+      "evidence_kind": "library service information and mapping",
+      "actor": "Katzrin public library and GovMap",
+      "date": null,
+      "source_locators": {
+        "library": "library contact page, address/telephone fields and opening-hours table",
+        "library-map": "autocomplete query ספריה קצרין, sole results[0] and aggregation type poi"
+      },
+      "operative_he": [],
+      "facts": [
+        "The public library lists its address as Eitan Commercial Centre, Katzrin, and 04-6969668 for telephone, WhatsApp and messages. The hours shown are Sunday and Tuesday 09:00–12:00, Sunday/Monday/Tuesday/Thursday 16:00–19:00, and Friday 09:00–12:00 for the adult library only.",
+        "GovMap returns one POI named ספריה ציבורית קצרין with exact ID poi|POI_MID_POINT|62908 and geometry POINT(3972837.176808634 3894728.3636590065). As Web Mercator, that point converts to approximately 35.688604 E, 32.995663 N."
+      ],
+      "limits": [
+        "The returned point locates the public library. It does not delineate Culture Square, any works site or its boundaries. The library page publishes hours but does not establish the project’s construction or completion status."
+      ],
+      "observed_on": "2026-12-09"
+    }
+  ]
+}

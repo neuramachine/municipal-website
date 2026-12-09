@@ -355,7 +355,8 @@ def build(destination):
                 spec.loader.exec_module(module)
                 module.apply(db)
             # Later editions extend the same reviewed records and preserve their bookmarks.
-            for name, marker in [('katzrin_narratives','release.json'), ('katzrin_narratives/services','edition.json')]:
+            for name, marker in [('katzrin_narratives','release.json'), ('katzrin_narratives/services','edition.json'),
+                                 ('katzrin_narratives/community','edition.json')]:
                 edition = HERE.parent/name
                 if (edition/marker).is_file():
                     from importlib.util import spec_from_file_location, module_from_spec

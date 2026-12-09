@@ -35,6 +35,51 @@ def source_file(identifier,page=None,raw=False):
     config,_=collection_config()
     return original(identifier,page,raw,config=config)
 
+def add_published_stories(db, data, episodes):
+    """Expose reviewed progress histories through the existing Stories catalogue."""
+    from citizen_semantics import primary_route, record_source_view
+
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='published_preview_stories'").fetchone():
+        return
+    graph = data['topic_graph']
+    context = data['context_research']
+    query = '''SELECT i.*,s.summary,h.stages_json,q.title AS lead
+               FROM published_preview_stories s JOIN issues i ON i.id=s.issue
+               JOIN published_preview_histories h ON h.issue=i.id
+               JOIN questions q ON q.id=s.lead_question AND q.issue=i.id'''
+    for row in db.execute(query):
+        issue, city = row['id'], row['city']
+        members = {r['milestone']: r['id'] for r in db.execute(
+            'SELECT id,milestone FROM records WHERE issue=? AND is_decision=1 AND original_live=1', (issue,))}
+        ids = [members[stage] for stage in json.loads(row['stages_json'])]
+        events = []
+        for rid in ids:
+            record = episodes[rid]
+            if record['municipality_id'] != city:
+                raise ValueError('Published story crosses municipalities')
+            events.append(dict(id='record-' + rid, source_episode_id=rid, episode_id=rid,
+                               date=record['date'], date_kind=record['date_role'], record_kind='reviewed_episode',
+                               claim_ids=record['claim_ids'], evidence_ids=record['evidence_ids'], text=record['summary']))
+        case = 'progress:' + issue
+        sid = 'research:' + case
+        topics = dict.fromkeys(t for a in graph['assignments'] if a['episode_id'] in ids for t in a['topic_ids'])
+        story = dict(id=sid, municipality_id=city, topic_ids=list(topics), kind='research_context',
+                     label=row['title'], description=row['summary'], limitation=row['gap'], events=events,
+                     links=[], research_case_id=case, display_kind_he='סיפור מקומי', catalogue_label_he='עניין שנחקר',
+                     review_status='independently_reviewed_codex')
+        graph['scenarios'].append(story)
+        data['hebrew_presentation']['stories'][sid] = dict(label=row['title'], description=row['summary'],
+                                                            limitation=row['gap'])
+        view = record_source_view(data, ids, 'context:' + case)
+        context['cases'][case] = dict(id=case, municipality_id=city, member_ids=ids, seed_ids=ids,
+            title_he=row['title'], summary_he=row['summary'], limit_he=row['gap'],
+            question=dict(question_he=row['lead'], rationale_he=row['why'], evidence_needs=[], unknown_he=row['gap']),
+            contexts=[dict(id=case + ':sources', title_he=row['title'], body_he=row['summary'],
+                           limit_he=row['gap'], source_refs=[], source_view=view)],
+            delta_he=row['why'], pilot_id=issue, review_status='independently_reviewed_codex')
+        context['case_routes'][case] = primary_route(story)
+
+
 def project(data):
     from research_identity import aliases
     from citizen_semantics import add_reviewed_records
@@ -124,6 +169,7 @@ def project(data):
                 if not refs:refs=[dict(label=evidence['source_title'],href=copy,pages=[])]
                 profile.setdefault('context_documents',[]).append(dict(title_he=evidence['heading'],
                     reason_he=evidence['reason'],limit_he=evidence['limitation'],references=refs))
+        add_published_stories(db, data, episodes)
     counts=Counter(e['municipality_id'] for e in data['episodes'])
     updated={e['municipality_id'] for e in config['new_records']}
     for city in data['municipalities']:

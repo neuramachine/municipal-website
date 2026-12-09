@@ -1,0 +1,142 @@
+{
+  "status": "provisional_before_independent_review",
+  "items": {
+    "A1": {
+      "label": "accepted",
+      "date": "2023-05-07",
+      "reason": "Council explicitly accepted the committee recommendation to amend section 2ה1 from 14 to 12 weekly study hours. Unanimous.",
+      "sources": {
+        "rules": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d"
+      },
+      "validation": null,
+      "final": null
+    },
+    "A2": {
+      "label": "approved",
+      "date": "2023-05-07",
+      "reason": "Council unanimously approved waiving syllabuses for Open University students. Other study documentation was discussed separately.",
+      "sources": {
+        "rules": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d"
+      },
+      "validation": null,
+      "final": null
+    },
+    "A3": {
+      "label": "approved",
+      "date": "2024-06-17",
+      "reason": "Meeting June 17, memo June 18. 65 applied in תשפ\"ד, 58 approved unanimously, 7 ineligible for the five-year residence criterion. NIS 1,000 per eligible person, NIS 58,000 approved. Individual transfers and current-year rules unknown.",
+      "sources": {
+        "awards": "60f7f646cfba4ec29f5bf78b39fdb3863532066060475c212e680bfbbe7c316d"
+      },
+      "validation": null,
+      "final": null
+    },
+    "A4": {
+      "label": "service",
+      "date": null,
+      "reason": "Municipal youth centre serves students and provides contact information. A specific current scholarship window or award is not published on this page.",
+      "sources": {
+        "centre": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e"
+      },
+      "validation": null,
+      "final": null
+    },
+    "B1": {
+      "label": "approved",
+      "date": "2025-01-16",
+      "reason": "Cover prints 16/1/2025; avoid weekday. NIS 2m from Religious Services toward combined daycare/mikveh in District 11; different District 12 is discussed on the same page. Council approves the capital-budget package subject to remaining members approving by email. No email result on these pages.",
+      "sources": {
+        "jan": "3ebe1150c5ee10fa944ca6ba1d5a5243de934df6823fb668361cad286105c4bf",
+        "name": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2"
+      },
+      "validation": null,
+      "final": null
+    },
+    "B2": {
+      "label": "approved",
+      "date": "2025-07-29",
+      "reason": "July council described Yovel daycare planning and combined facility; NIS 2m already raised (Religious Services), NIS 3.2m still expected for daycare; whole capital budget package approved unanimously. This is a second statement of the earlier 2m, not another 2m. No payment or delivery demonstrated.",
+      "sources": {
+        "july": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+        "name": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2"
+      },
+      "validation": null,
+      "final": null
+    },
+    "B3": {
+      "label": "tender",
+      "date": null,
+      "reason": "District 11 procurement 54/2026 for construction of daycare and mikveh. Website published May 26, 2026; notice lists 8 June at noon, booklet cover 11 June at noon, website 18 June at noon. None of these is an opening date, official amendment explaining changes, award or handover.",
+      "sources": {
+        "notice": "01b448b0d09e7da06539f272c0217fc3dbe1ce72137adc65e786736791912022",
+        "building": "b7ed6505aff88185a040940b69469463dc3ce5a79196d990aee442c2d541c25f",
+        "listing": "eb6f0a09b67a59dad7986fc9b97604b276bae4f759cf565edb0203bb8644f2ca"
+      },
+      "validation": null,
+      "final": null
+    },
+    "B4": {
+      "label": "service",
+      "date": null,
+      "reason": "Ministry registration page for תשפ״ז states registration closed; receipt of submitted application allows status check via personal area; no facility-specific admission.",
+      "sources": {
+        "registration": "https://www.gov.il/he/service/daycare-registration"
+      },
+      "validation": null,
+      "final": null
+    },
+    "B5": {
+      "label": "place",
+      "date": null,
+      "reason": "The official naming decision identifies District 11 as Yovel. GovMap polygon is district extent, not exact construction plot or entrance.",
+      "sources": {
+        "district-map": "d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813",
+        "name": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2"
+      },
+      "validation": null,
+      "final": null
+    },
+    "C1": {
+      "label": "approved",
+      "date": "2025-06-18",
+      "reason": "Tender 30/2025 cancelled; single bid, about 10% above estimate, head of council accepted recommendation. No contract.",
+      "sources": {
+        "first": "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0"
+      },
+      "validation": null,
+      "final": null
+    },
+    "C2": {
+      "label": "accepted",
+      "date": "2025-07-17",
+      "reason": "Three bids reviewed by engineer; committee decided to accept the cheapest bid for 50/25. A signature is dated July 20. No signed construction contract or completion is established; no assertion about the mayor option.",
+      "sources": {
+        "second": "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407"
+      },
+      "validation": null,
+      "final": null
+    },
+    "C3": {
+      "label": "scope",
+      "date": null,
+      "reason": "Library and community-centre facades, shop fronts facing square plus site development and infrastructure; July discussion of NIS 800,000 additional from Housing Ministry for upgrading broader square. No final account, site handover or automatic entitlement to a shop grant.",
+      "sources": {
+        "plans": "db75005f4698eafb222b2268c7f3b0e9edf53c39de783363b29fe5ed6027a1d7",
+        "july": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b"
+      },
+      "validation": null,
+      "final": null
+    },
+    "C4": {
+      "label": "place_service",
+      "date": null,
+      "reason": "Municipal library lists Eitan commercial centre, 04-6969668, Sun/Tue 09–12, Sun/Mon/Tue/Thu 16–19, Fri 09–12 adults section only. GovMap named public library Katzrin point POI 62908, EPSG:3857 POINT(3972837.176808634 3894728.3636590065); not a works boundary.",
+      "sources": {
+        "library": "145d50edb97e935b84f78d7e149ea5fdccc055342ee6014c4e55d2e202c7d8f5",
+        "library-map": "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb"
+      },
+      "validation": null,
+      "final": null
+    }
+  }
+}

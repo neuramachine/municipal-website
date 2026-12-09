@@ -119,7 +119,7 @@ def split_history(db, split):
         db.execute('DELETE FROM preview_pairs WHERE src=? AND dst=?', (src, dst))
 
 
-def publish_stage(db, stage, sources, docs, judgments):
+def publish_stage(db, stage, sources, docs, judgments, review_file='services-validation.json'):
     source = sources[stage['source']]
     issue, sid, record = stage['issue'], stage['id'], stage['record']
     pages = stage['pages']
@@ -185,10 +185,10 @@ def publish_stage(db, stage, sources, docs, judgments):
         source_text_he=stage['excerpt'],
         pages=pages,
         review_status='independently_reviewed_codex',
-        review_ref=str(REVIEW / 'services-validation.json') + '#' + stage['review_id'],
+        review_ref=str(REVIEW / review_file) + '#' + stage['review_id'],
         evidence_id='citizen-source:' + doc['id'] + ':' + record,
     )
-    db.execute('INSERT INTO records VALUES(?,?,?,?,?,?)', (record, issue, sid, 1, 1, 'החלטת ועדת המכרזים'))
+    db.execute('INSERT INTO records VALUES(?,?,?,?,?,?)', (record, issue, sid, 1, 1, stage.get('role', 'החלטת ועדת המכרזים')))
     db.execute(
         'INSERT INTO published_preview_decisions VALUES(?,?,?,?)',
         (record, CITY, stage['review_id'], encode(card)),

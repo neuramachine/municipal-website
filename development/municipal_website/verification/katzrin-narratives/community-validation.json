@@ -1,0 +1,356 @@
+{
+  "method": "Initial readings saved separately. One blinded Codex reviewer read originals. The C1 disagreement was independently adjudicated against the handwritten protocol. These are source-reviewed Codex judgments.",
+  "reviews": {
+    "community-initial.json": "a5a168fde729f0da9b06dd6509adcd2da5fbf6c2547ef87745d881af9b7575e1",
+    "community-additional-initial.json": "82fbfa0bb9317861f0e6269cccc202062876cac343a3961a9e1aab5caf4cc834",
+    "community-independent.json": "13f43ab4efc51d26dcf494c7ec5b2465c1026846963aff692578b6f2ac1fcfd8",
+    "community-adjudication.json": "0dd3637689d8317caebd9ed348d665860c3d7ce070b1ae321ab8ea59c420b446"
+  },
+  "publication": {
+    "edition.json": "2264431ecd355045ac29bce1ba62a193d254d77c81a85c4c43ef6f2fc13fa489",
+    "source-registry.json": "c9f1e7015f89e3390f4060a50a17d31fd163a5626df1cc2fedf4b762a41aad99"
+  },
+  "items": {
+    "A1": {
+      "initial": "accepted",
+      "independent": "accepted",
+      "result": "confirmed",
+      "final": "accepted",
+      "date": "2023-05-07",
+      "excerpt": "מקבלת את המלצת ועדת המלגות",
+      "reason": "The exact source item supports the initial reading.",
+      "source_hashes": {
+        "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d": [
+          1,
+          11,
+          12
+        ]
+      },
+      "source_references": {
+        "rules": "p. 1 date, p. 11 item 4 and p. 12 boxed resolution and vote table"
+      },
+      "uncertainty": [
+        "This changes a rule. It does not show an individual application, payment, current application opening or renewal of this rule."
+      ],
+      "adjudication": null
+    },
+    "A2": {
+      "initial": "approved",
+      "independent": "approved",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2023-05-07",
+      "excerpt": "מליאת המועצה מאשרת לשנות את הדרישה",
+      "reason": "The exact source item supports the initial reading.",
+      "source_hashes": {
+        "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d": [
+          12,
+          13
+        ]
+      },
+      "source_references": {
+        "rules": "p. 1 date, p. 12 discussion following the first vote, p. 13 boxed resolution"
+      },
+      "uncertainty": [
+        "The exemption concerns syllabuses. It does not waive the other eligibility or documentation requirements."
+      ],
+      "adjudication": null
+    },
+    "A3": {
+      "initial": "approved",
+      "independent": "approved",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2024-06-17",
+      "excerpt": "הועדה מאשרת פה אחד את כל 58 הסטודנטים הזכאים למלגה",
+      "reason": "The vote, totals and year match the minutes. Only the general eligibility section is shown in the downloadable page excerpt.",
+      "source_hashes": {
+        "60f7f646cfba4ec29f5bf78b39fdb3863532066060475c212e680bfbbe7c316d": [
+          1
+        ],
+        "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3": [
+          1
+        ]
+      },
+      "source_references": {
+        "awards": "p. 1 meeting title and section 1 aggregate decision only",
+        "awards-public-excerpt": "p. 1 raster-only public excerpt; compared with meeting title, header date and aggregate block on the original p. 1"
+      },
+      "uncertainty": [
+        "Approval of payment is documented. Individual transfers or a presently open scholarship round are not established. Only the aggregate block was reviewed."
+      ],
+      "adjudication": null
+    },
+    "A4": {
+      "initial": "service",
+      "independent": "service_information",
+      "result": "confirmed",
+      "final": "service_information",
+      "date": null,
+      "excerpt": null,
+      "reason": "The exact source item supports the initial reading.",
+      "source_hashes": {
+        "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e": []
+      },
+      "source_references": {
+        "centre": "municipal page breadcrumb Council / Departments / Youth Centre, main service description and contact details"
+      },
+      "uncertainty": [
+        "The page supplies a route for enquiries. Its service description contains no scholarship application form, open round, deadline, award amount or assurance of eligibility. The archive provides no date establishing current registration."
+      ],
+      "adjudication": null
+    },
+    "B1": {
+      "initial": "approved",
+      "independent": "approved",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-01-16",
+      "excerpt": "מאשרת את העלאת התב\"רים לסדר היום",
+      "reason": "The printed numeric date is used. The funding discussion and later email condition are explicit. The record uses a different weekday.",
+      "source_hashes": {
+        "3ebe1150c5ee10fa944ca6ba1d5a5243de934df6823fb668361cad286105c4bf": [
+          1,
+          9,
+          10,
+          13
+        ],
+        "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2": [
+          1,
+          2,
+          9
+        ]
+      },
+      "source_references": {
+        "jan": "p. 1 agenda date, p. 9 bottom and p. 10 top, p. 13 first boxed resolution",
+        "name": "p. 2 item 4 identifies District 11 as HaYovel"
+      },
+      "uncertainty": [
+        "The treasurer describes a call for proposals. The head says the funding was obtained through the ministry outside the unsuccessful call. They agree on the amount, ministry and combined project.",
+        "The record does not give the outcome of the required email round, document a separate unconditional award for this project, or establish construction or opening."
+      ],
+      "adjudication": null
+    },
+    "B2": {
+      "initial": "approved",
+      "independent": "approved",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-07-29",
+      "excerpt": "מליאת המועצה מאשרת את התב\"רים. אושר פה אחד.",
+      "reason": "The speakers report the roles of the two figures. The vote is on the entire package.",
+      "source_hashes": {
+        "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b": [
+          1,
+          11,
+          12
+        ],
+        "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2": [
+          1,
+          2,
+          9
+        ]
+      },
+      "source_references": {
+        "july": "p. 1 meeting date, p. 11 HaYovel daycare discussion and p. 12 boxed capital-budget resolution",
+        "name": "p. 2 item 4 identifies HaYovel as District 11"
+      },
+      "uncertainty": [
+        "The ₪3.2 million is reported as still to be received. There is no documentary receipt for it or separately identified source for it in this passage. The vote records package approval, without a separate daycare award, opening date or finding that the new facility accepts children."
+      ],
+      "adjudication": null
+    },
+    "B3": {
+      "initial": "tender",
+      "independent": "tender_invitation",
+      "result": "confirmed",
+      "final": "tender_invitation",
+      "date": "2026-05-26",
+      "excerpt": null,
+      "reason": "Read with B6. The three original documents show different publication and filing dates. The separately located company listing explains the latest date as an extension.",
+      "source_hashes": {
+        "01b448b0d09e7da06539f272c0217fc3dbe1ce72137adc65e786736791912022": [
+          1
+        ],
+        "b7ed6505aff88185a040940b69469463dc3ce5a79196d990aee442c2d541c25f": [
+          1
+        ],
+        "eb6f0a09b67a59dad7986fc9b97604b276bae4f759cf565edb0203bb8644f2ca": []
+      },
+      "source_references": {
+        "notice": "p. 1 title and clauses 3–7",
+        "building": "p. 1 title and four-row timetable",
+        "listing": "tender 54/2026 table, publication and end columns, with links to both PDFs"
+      },
+      "uncertainty": [
+        "The notice, booklet and municipal index each have their own date roles. None of these three individually explains the reason for the changes or proves a bid was opened, a contractor won, construction began or daycare opened. The dated extension is separately supported by B6."
+      ],
+      "adjudication": null
+    },
+    "B4": {
+      "initial": "service",
+      "independent": "annual_registration_guidance",
+      "result": "confirmed",
+      "final": "annual_registration_guidance",
+      "date": null,
+      "excerpt": null,
+      "reason": "The exact source item supports the initial reading.",
+      "source_hashes": {
+        "75b9364c2b3edee3263a37ed5a4f7d931054eff9c9f22b11a7ad0e8336d8abc2": []
+      },
+      "source_references": {
+        "registration": "live Ministry service page checked 2026-12-09, heading, registration status, introduction and results section",
+        "registration-observation": "small dated summary compared with the live Ministry page"
+      },
+      "uncertainty": [
+        "This is national annual guidance. It does not establish recognition, a daycare symbol, available places or registration for the planned District 11 facility."
+      ],
+      "adjudication": null
+    },
+    "B5": {
+      "initial": "place",
+      "independent": "district_identity",
+      "result": "confirmed",
+      "final": "district_identity",
+      "date": "2017-03-13",
+      "excerpt": null,
+      "reason": "The neighborhood identification and the actual polygon feature were checked separately.",
+      "source_hashes": {
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95": [],
+        "d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813": [],
+        "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2": [
+          1,
+          2,
+          9
+        ]
+      },
+      "source_references": {
+        "name": "p. 1 date, p. 2 item 4 plenary resolution and p. 9 naming committee recommendation",
+        "district-map": "autocomplete results[0], the neighborhood entry",
+        "district-layer": "GovMap layer 22 local selection and independently fetched archive, matching feature objectId 24424"
+      },
+      "uncertainty": [
+        "The representative point and district-level polygon are different geometries. The layer describes information for orientation rather than a legal reference. Neither identifies a daycare or mikveh parcel, building entrance or service address."
+      ],
+      "adjudication": null
+    },
+    "B6": {
+      "initial": "extension_and_contract_term",
+      "independent": "tender_extension_and_conditions",
+      "result": "confirmed",
+      "final": "tender_extension_and_conditions",
+      "date": "2026-06-04",
+      "excerpt": null,
+      "reason": "The dated contractor meeting and the company extension resolve the submission deadline. The execution term has no documented start here.",
+      "source_hashes": {
+        "d7249933164906790ce954b9bdf510a30406962429f7ef12bc4a63c2c194fee9": [
+          1,
+          2
+        ],
+        "fe0359cf8656fa44df542bc5cbb9ffde81ef38d1deaecdde7c74eeb5a299c411": []
+      },
+      "source_references": {
+        "extension": "company tender list, heading for 54/2026 and its immediate extension line",
+        "walk": "p. 1 heading, §§1.1–1.4, 1.8 and 1.10; p. 2 §§1.15–1.16 and §3"
+      },
+      "uncertainty": [
+        "The recorded visit took place. The ten months are an execution condition, with no established starting date. The two sources do not establish who won, work-start authorization, a completion date, actual handover or an operating childcare service."
+      ],
+      "adjudication": null
+    },
+    "C1": {
+      "initial": "approved",
+      "independent": "accepted",
+      "result": "corrected",
+      "final": "accepted",
+      "date": "2025-06-18",
+      "excerpt": "מקבל המלצת הועדה",
+      "reason": "The signed head of council field expressly accepts an identified recommendation. The action definitions give the more specific procedural disposition priority over the general approval category. The committee’s separate decision supplies the substance of the accepted recommendation.",
+      "source_hashes": {
+        "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "first": "p. 1 tender 30/2025 opening on 5 June with estimate and bid; p. 2 discussion, committee disposition/reasons, circled head decision and date"
+      },
+      "uncertainty": [
+        "Acceptance here applies to the recommendation to invalidate the tender. No construction contract, contractor appointment, or completed work follows from this decision."
+      ],
+      "adjudication": "accepted"
+    },
+    "C2": {
+      "initial": "accepted",
+      "independent": "accepted",
+      "result": "confirmed",
+      "final": "accepted",
+      "date": "2025-07-17",
+      "excerpt": "לקבל את ההצעה הזולה",
+      "reason": "The committee accepted the lowest offer. Only the separate date and signature on the head of council field are legible enough to report.",
+      "source_hashes": {
+        "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "second": "p. 1 tender 50/2025 opening on 10 July; p. 2 discussion, committee decision and reasons, head signature and separate date"
+      },
+      "uncertainty": [
+        "The operative decision is the committee’s selection of the cheapest offer in its recommendation to the head. The head’s signature and date cannot be read as a separately explicit acceptance. The committee resolution does not name a winning contractor, give a contract sum or show execution or handover."
+      ],
+      "adjudication": null
+    },
+    "C3": {
+      "initial": "scope",
+      "independent": "works_scope_and_financing",
+      "result": "confirmed",
+      "final": "works_scope_and_financing",
+      "date": "2025-07-29",
+      "excerpt": null,
+      "reason": "The requested funding update and the scope of the tender are evidenced separately.",
+      "source_hashes": {
+        "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b": [
+          1,
+          8,
+          9,
+          12
+        ],
+        "db75005f4698eafb222b2268c7f3b0e9edf53c39de783363b29fe5ed6027a1d7": [
+          1,
+          5
+        ]
+      },
+      "source_references": {
+        "plans": "p. 1 June 2025 tender/contract 50/2025, p. 5 §00.01(a–d)",
+        "july": "p. 1 meeting date, p. 8–9 funding and p. 12 package resolution"
+      },
+      "uncertainty": [
+        "The ₪800,000 is a financing adjustment in the discussion. The illustrative synagogue figures on p. 9 are not separate square awards. Neither document is a contractor payment, delivery certificate or proof that any listed works finished. The p. 12 vote is the same package vote used for B2."
+      ],
+      "adjudication": null
+    },
+    "C4": {
+      "initial": "place_service",
+      "independent": "public_library_service_and_point",
+      "result": "confirmed",
+      "final": "public_library_service_and_point",
+      "date": null,
+      "excerpt": null,
+      "reason": "The exact source item supports the initial reading.",
+      "source_hashes": {
+        "145d50edb97e935b84f78d7e149ea5fdccc055342ee6014c4e55d2e202c7d8f5": [],
+        "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb": []
+      },
+      "source_references": {
+        "library": "library contact page, address/telephone fields and opening-hours table",
+        "library-map": "autocomplete query ספריה קצרין, sole results[0] and aggregation type poi"
+      },
+      "uncertainty": [
+        "The returned point locates the public library. It does not delineate Culture Square, any works site or its boundaries. The library page publishes hours but does not establish the project’s construction or completion status."
+      ],
+      "adjudication": null
+    }
+  }
+}

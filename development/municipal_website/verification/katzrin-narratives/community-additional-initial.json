@@ -1,0 +1,16 @@
+{
+  "status": "provisional_before_independent_review",
+  "items": {
+    "B6": {
+      "label": "extension_and_contract_term",
+      "date": null,
+      "reason": "The development company identifies tender 54/2026 and explicitly postponed submission to 18 June 2026 at noon. The June 4 contractor visit itself listed June 11. It required prior authorisation before starting and set a ten-month execution period until final handover. It records neither a start order nor an opening for childcare.",
+      "sources": {
+        "extension": "fe0359cf8656fa44df542bc5cbb9ffde81ef38d1deaecdde7c74eeb5a299c411",
+        "walk": "d7249933164906790ce954b9bdf510a30406962429f7ef12bc4a63c2c194fee9"
+      },
+      "validation": null,
+      "final": null
+    }
+  }
+}

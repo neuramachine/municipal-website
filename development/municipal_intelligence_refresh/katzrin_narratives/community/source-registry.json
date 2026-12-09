@@ -1,0 +1,1204 @@
+{
+  "sources": [
+    {
+      "id": "progress-intake-kz-d279cded02556411e761",
+      "corpus_id": "doc-d279cded02556411e761",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 308 · פרוטוקול דיונים נגי.pdf",
+      "sha256": "d279cded02556411e761f7e778f44ca6d9ac0cd07df8b87153acd6383fce752e",
+      "url": "https://katsrin.com/uploads/n/1599457878.8158.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2020-07-05",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 308 · פרוטוקול דיונים נגיש",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "5": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-d279cded02556411e761-5.png",
+          "sha256": "7512b3b79c2a9fe9be5096c3e71a2fdae692e5ee0391468735cb7f5fafa9d3c3"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-d279cded02556411e761.txt",
+      "text_sha256": "b0bdd3d9b3cddbb41606bb90c34cf7713f1bed444adae0207cb653eb6a8d87ac"
+    },
+    {
+      "id": "progress-intake-kz-c91a49eea2f30d3eeb64",
+      "corpus_id": "doc-c91a49eea2f30d3eeb64",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 309 · פרוטוקול דיונים נגי.pdf",
+      "sha256": "c91a49eea2f30d3eeb645b887ec7d4aaaf1e3c6a7f3ced6a29fb4f171ab6a948",
+      "url": "https://katsrin.com/uploads/n/1604477100.3779.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2020-09-06",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 309 · פרוטוקול דיונים נגיש",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "14": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-c91a49eea2f30d3eeb64-14.png",
+          "sha256": "0281d679a2917d5ec75317d1514894ea7daa2e10af30b1315ea5149f22739672"
+        },
+        "15": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-c91a49eea2f30d3eeb64-15.png",
+          "sha256": "32318b46b656f6d3dd64a62702d69e82b50311a6cbbc39067a5b3fdba1a00ad7"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-c91a49eea2f30d3eeb64.txt",
+      "text_sha256": "04d1fed4ca3d6d1fbf8a9afef0c32f31ee9851c19f1d25bc03cc3308eb55600c"
+    },
+    {
+      "id": "progress-intake-kz-dc3fb1333dd3d6eaf922",
+      "corpus_id": "doc-dc3fb1333dd3d6eaf922",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 326.pdf",
+      "sha256": "dc3fb1333dd3d6eaf922d4f82d457619307b3ff4440ed2218c2bafeccefacb08",
+      "url": "https://katsrin.com/uploads/n/1678862324.6315.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2022-09-04",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 326",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "9": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-dc3fb1333dd3d6eaf922-9.png",
+          "sha256": "6a73502260d8f56e062c6241f702bbdd9834691fcc43e3282c44cae9a737f2e2"
+        },
+        "10": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-dc3fb1333dd3d6eaf922-10.png",
+          "sha256": "faf09a69311ee572d29ee7388e0ba8d3bcb2f04a02b458f47b79d232efe5b39f"
+        },
+        "4": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-dc3fb1333dd3d6eaf922-4.png",
+          "sha256": "70bbc73d2c25718032d6b3afb1409972f7d35859a06243074198fd822352baa6"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-dc3fb1333dd3d6eaf922.txt",
+      "text_sha256": "e2233515e7050de9c0fa648bba0ff4bb9d96f6eada0bc46df378eab377b57d0d"
+    },
+    {
+      "id": "progress-intake-kz-6d8d879ff6ca04aac527",
+      "corpus_id": "doc-6d8d879ff6ca04aac527",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 351.pdf",
+      "sha256": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-06-25",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 351",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "5": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-6d8d879ff6ca04aac527-5.png",
+          "sha256": "d494e417161b993c1cd43d93040a68ddb813fb3a56984f5e49a69fe7e0786188"
+        },
+        "6": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-6d8d879ff6ca04aac527-6.png",
+          "sha256": "6a9529475f472e00cd66ba162982fadb19fe6a24a18aafa36def51c50bdb7677"
+        },
+        "7": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-6d8d879ff6ca04aac527-7.png",
+          "sha256": "2169c8461c0a8f9bb2864c75a3bdf86d9ebe1509ada96b8196509c76ce8a80a9"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-6d8d879ff6ca04aac527.txt",
+      "text_sha256": "96e459bbe21e7de3d41e5208549dd557840ba8794a26d40b6f32b58cf4b1637a"
+    },
+    {
+      "id": "progress-intake-kz-0dcaab21dfba549c7d91",
+      "corpus_id": "doc-0dcaab21dfba549c7d91",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 307 · פרוטוקול דיונים נגי.pdf",
+      "sha256": "0dcaab21dfba549c7d917ab67c63a5cd33ae6389d19ad9ff8319a84f3a2e1944",
+      "url": "https://katsrin.com/uploads/n/1599457808.1056.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2020-06-30",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 307 · פרוטוקול דיונים נגיש",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "30": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0dcaab21dfba549c7d91-30.png",
+          "sha256": "7964499ffd5d30274f7ddc85da9591d058712d18cd52ff7f3d7e88a2e2531eef"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0dcaab21dfba549c7d91.txt",
+      "text_sha256": "1e42a3b00a04d9e8381b9480ffbf87861837af4e086fa2d6ce0bbaafabb0a36d"
+    },
+    {
+      "id": "progress-intake-kz-ad036963f68fdfc9b38f",
+      "corpus_id": "doc-ad036963f68fdfc9b38f",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335.pdf",
+      "sha256": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2023-09-26",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "19": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f-19.png",
+          "sha256": "2ac6e1039fbe4fbf7f1dddff8bc09178fd5d55a060d9cf12fbad3d20a13b490d"
+        },
+        "20": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f-20.png",
+          "sha256": "31968ee8ba8a3d9618a898870a6e57147611e8d3f3fbe6056086edde74d211e6"
+        },
+        "21": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f-21.png",
+          "sha256": "af390f98db8c05c949ae49c075cd070b398e4b7605931be7b40cf7f7f0d86478"
+        },
+        "16": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f-16.png",
+          "sha256": "a834fda049f3afa2dbe771787700012f60afd2034c1dbad557cc9a8546b521f0"
+        },
+        "17": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f-17.png",
+          "sha256": "c52daf4c508c5cdfa1c44d740bfa41b6abf8ada39e8abf6ec61db20134d96494"
+        },
+        "18": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f-18.png",
+          "sha256": "7e40256ca432e7a5887d56bc4d3ed625bc6761f4298577f571d83645d82e14f5"
+        },
+        "23": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f-23.png",
+          "sha256": "46fa28f239c44e13e8e3fa8f7ae526779116d8ae4069d3220fd0c69c5d0f5253"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ad036963f68fdfc9b38f.txt",
+      "text_sha256": "8d704d6d724225a5ceb83091b0d596865e5042217993904726b7b23c2b29cc2d"
+    },
+    {
+      "id": "progress-intake-kz-db4876c9a4338c2cdb74",
+      "corpus_id": "doc-db4876c9a4338c2cdb74",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 312 · פרוטוקול דיונים סרו.pdf",
+      "sha256": "db4876c9a4338c2cdb74c4e5e4cb294b672f5be72e5d548bfb4a6d7cd0d20cc2",
+      "url": "https://katsrin.com/uploads/n/1615804452.1297.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2021-02-14",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 312 · פרוטוקול דיונים סרוק",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "32": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-db4876c9a4338c2cdb74-32.png",
+          "sha256": "a522cadaa8ebd8ab77e0115c5cc717e81c6e8da2508d83a391ed0cf05a4ce5aa"
+        },
+        "35": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-db4876c9a4338c2cdb74-35.png",
+          "sha256": "0535de1aa001ca4c78b8aff4ba3a43a75f0b96dc78a4b5253a76f2e0a98a2caa"
+        },
+        "36": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-db4876c9a4338c2cdb74-36.png",
+          "sha256": "2ae14c0271539f4050986499975045daa3e6755c50776bcc405cfeef8dfc6464"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-db4876c9a4338c2cdb74.txt",
+      "text_sha256": "135bf4c0797437258c061b78d0655941131c90d8d2081ef397236721b0127491"
+    },
+    {
+      "id": "progress-intake-kz-c7fe818f2e1783a2d34b",
+      "corpus_id": "doc-c7fe818f2e1783a2d34b",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 315.pdf",
+      "sha256": "c7fe818f2e1783a2d34b8932f9cfce0629d65c69fa501890f52e84574909194b",
+      "url": "https://katsrin.com/uploads/n/1628405262.2060.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2021-06-13",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 315",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "9": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-c7fe818f2e1783a2d34b-9.png",
+          "sha256": "9cbcaefb0ac62fb2f551cebea08c0718688e359b505c69c7ae8853f61c97be1e"
+        },
+        "10": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-c7fe818f2e1783a2d34b-10.png",
+          "sha256": "db785cbf3a057dbf7706bb811dad9c9720a7f27ce1d3318388deb43dc78b62a1"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-c7fe818f2e1783a2d34b.txt",
+      "text_sha256": "bbe5fd0074ed0239f468a68f7411396e285855086c31f87f9b5d691dc8ec4e09"
+    },
+    {
+      "id": "progress-intake-kz-0f91846626e4c76662d8",
+      "corpus_id": "doc-0f91846626e4c76662d8",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 350.pdf",
+      "sha256": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-05-27",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 350",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "31": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0f91846626e4c76662d8-31.png",
+          "sha256": "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6"
+        },
+        "32": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0f91846626e4c76662d8-32.png",
+          "sha256": "8a06228d7682748be7f99e11eac11e9ef1fac0c61cab85d1c0195edde000a7fc"
+        },
+        "8": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0f91846626e4c76662d8-8.png",
+          "sha256": "6cc83a9faa468796f2aeb959d75e6368177c814b4a1cc7540286197c690c95a1"
+        },
+        "9": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0f91846626e4c76662d8-9.png",
+          "sha256": "cae104e30e30cec36b98885e2aa937d2b6c878bede51101f9537caf2f39c0858"
+        },
+        "19": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0f91846626e4c76662d8-19.png",
+          "sha256": "85adea39f33301481bc2df8e2b4ec4bd9459974dad5b8d41530821fa5d80e336"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0f91846626e4c76662d8.txt",
+      "text_sha256": "701752a66d491ebd75cee0b27d492d66157744563064eaa767eaccda545384d3"
+    },
+    {
+      "id": "progress-intake-kz-bc34e9f87ff61745919f",
+      "corpus_id": "doc-bc34e9f87ff61745919f",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 333.pdf",
+      "sha256": "bc34e9f87ff61745919fa115b5a9f4e5db64573534aea16afb13913d4681344a",
+      "url": "https://katsrin.com/uploads/n/1690193145.9924.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2023-06-04",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 333",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "10": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-bc34e9f87ff61745919f-10.png",
+          "sha256": "940d351cbda58d35ffe1da3d050658d8e30a6107fca71e4bb92c20acffebdd33"
+        },
+        "11": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-bc34e9f87ff61745919f-11.png",
+          "sha256": "475ce99f071281db63e123a763ce7b36fda2d55a1754b6b33b120b18ac9dfd52"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-bc34e9f87ff61745919f.txt",
+      "text_sha256": "7c6fe86d0c7cf12f9a057c976b5f47c6eef8bf5fa79f98fe08d503f13cf137a7"
+    },
+    {
+      "id": "progress-intake-kz-0c0d9d45a8d81ad49bad",
+      "corpus_id": "doc-0c0d9d45a8d81ad49bad",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+      "sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-11-25",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "34": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0c0d9d45a8d81ad49bad-34.png",
+          "sha256": "f5898ccdbeb0fbba25a9e42d9b8b4c5c82b5f037c9f79b95c9a5d60e4f7f5e60"
+        },
+        "35": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0c0d9d45a8d81ad49bad-35.png",
+          "sha256": "41d3d1fb32d6334cf2b6b76595517a5335fb6acef463b515bb5ceee587520e7d"
+        },
+        "12": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0c0d9d45a8d81ad49bad-12.png",
+          "sha256": "37b8f2cff6441ec50f16636a747ca18d895ccafb86843ac553d7fa972c5d0448"
+        },
+        "14": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0c0d9d45a8d81ad49bad-14.png",
+          "sha256": "38565d92531ab9272be59e7e9e9d92a8fa4207bac03592ce51e3e05bb79ca398"
+        },
+        "17": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0c0d9d45a8d81ad49bad-17.png",
+          "sha256": "d30700edcc86d8d245223c1ef0c3491532c7be5271cee5f6d1767eb1a8e840d6"
+        },
+        "18": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0c0d9d45a8d81ad49bad-18.png",
+          "sha256": "f973dbfad43b9a098d0ca689e0ac35b31ceb0a57b5fc85c526e7d7913be1c0db"
+        },
+        "27": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0c0d9d45a8d81ad49bad-27.png",
+          "sha256": "8f91f4e60fb91811e23e61b232272438854192aa7dd28206bc74a2e3c98c6a4e"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-0c0d9d45a8d81ad49bad.txt",
+      "text_sha256": "7881e51cff458950a8f7cf39058f2f1bdd48bd168c46ff7bcda974846d9c3aef"
+    },
+    {
+      "id": "progress-intake-kz-e70183e66b7c5a674c74",
+      "corpus_id": "doc-e70183e66b7c5a674c74",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+      "sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2022-07-03",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרוק",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "17": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e70183e66b7c5a674c74-17.png",
+          "sha256": "bdd2684572278fe3473c80b7d0236bcb0d26806ab80364b650c0aae174da4473"
+        },
+        "18": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e70183e66b7c5a674c74-18.png",
+          "sha256": "ee402de708019edf035e23dee1fd7bf7b6261fcbb2c5a3803b799ba46aa35992"
+        },
+        "20": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e70183e66b7c5a674c74-20.png",
+          "sha256": "ded4b80cab12a64f62a4d1e8dea9e136f82eb88d4c8091ce5efbb77132e37ba7"
+        },
+        "7": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/business_context/pages/protocol-325-7.png",
+          "sha256": "6c78ae46c0f3fbcb5d43bd980c9cc469db272cbff7bb99ee3d26ae394be94508"
+        },
+        "8": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/business_context/pages/protocol-325-8.png",
+          "sha256": "36e40b26c8a95ffba0b00a9b5f1a731de9a9feb4c6fa846b9917d50ce3bdea30"
+        },
+        "9": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/business_context/pages/protocol-325-9.png",
+          "sha256": "b0cbeb0e1b62a7a63162b6f4bddf2cc60e17563e2f7457e7f470870366eeb353"
+        },
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/pages/protocol-325-2.png",
+          "sha256": "42cf336f99dddcbc1c7859991fabc2fcca821ba893e32cdb24ba0a347a33398e"
+        },
+        "3": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/pages/protocol-325-3.png",
+          "sha256": "9610cabbfa84ce5c73a1677f44f95b4b2517df7f7cde21cda51b66f127a543c6"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/pages/protocol-325-extended.txt",
+      "text_sha256": "9aef43f78d1331ac53f2e08d5fca1693202083323452e9b5326d1bb22ec38c65"
+    },
+    {
+      "id": "progress-intake-kz-3ba717124c50389b50e6",
+      "corpus_id": "doc-3ba717124c50389b50e6",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 336.pdf",
+      "sha256": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+      "url": "https://katsrin.com/uploads/n/1712213869.6818.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2023-12-03",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 336",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "17": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-3ba717124c50389b50e6-17.png",
+          "sha256": "9b3743a9fde9d8305b4c482587ffa29a67262f39a9475fb7e43a7fa5071355be"
+        },
+        "18": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-3ba717124c50389b50e6-18.png",
+          "sha256": "7ce387b2f348f6f01fcc8f6d22a45c483a7df3beb5e56268c574e6027cdd8ae8"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-3ba717124c50389b50e6.txt",
+      "text_sha256": "07ad2b78abdff773e46f89602b4b8f2c4a7a7f73c326bef56dbc57e910259d65"
+    },
+    {
+      "id": "progress-intake-kz-532bb0095ded89497362",
+      "corpus_id": "doc-532bb0095ded89497362",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2026-05-31",
+      "title_he": "ישיבת מועצה מס׳ 360 – 31.5.26",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "34": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-34.png",
+          "sha256": "db59e380835822066162c684901b620b4cffe49053b4c3af8211058f1b3022ba"
+        },
+        "35": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-35.png",
+          "sha256": "8bc4e342ebd1bf23356298bfa653c423eb794eeb61f640d681c94a48a77e0b42"
+        },
+        "36": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-36.png",
+          "sha256": "cace88f8a333d06859744d4f21346016040f1fbf34e4e1e3618528d8b692e131"
+        },
+        "28": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-28.png",
+          "sha256": "579db99df7ed88d097f42f7f595b0195cca8ca763b0702945f291e3051db1587"
+        },
+        "29": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-29.png",
+          "sha256": "3b44dc677099430ed084195398cb32c33ddc165571917527027e849a57c2f742"
+        },
+        "30": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-30.png",
+          "sha256": "cdf706a1d01dfe1ec1b21e5ce5307c228624e2990b5125aa73c1219df34964fc"
+        },
+        "32": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-32.png",
+          "sha256": "e4c347393a6a67aeaf39d53b99b102749cb9e49c0e5825bea0fbbfcc2d3c9dde"
+        },
+        "10": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-10.png",
+          "sha256": "d25b42d865a0712fb31c2469ce94202ac7a62174353612ff07af4d7dd1e2444a"
+        },
+        "11": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-11.png",
+          "sha256": "59c8e9a30707c90029f38b29be1eb602afd1bfe1a0994b613c266e63a4a38946"
+        },
+        "13": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-13.png",
+          "sha256": "46cf0f11bc5aea10bdc0fb149a1377f431b3c4c598fc6dcaea7412626584e2d0"
+        },
+        "20": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362-20.png",
+          "sha256": "f1fa0b8927ebf93066482d960643cbdcb223ddaed7d9ce895f0988696fa6df9d"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-532bb0095ded89497362.txt",
+      "text_sha256": "de6353fd864c39045b837b8f1b25835011c215d008ea82d7923b671007317cad"
+    },
+    {
+      "id": "progress-intake-kz-0f222715b1b2807ff857",
+      "corpus_id": "doc-0f222715b1b2807ff857",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/quarter-2017.pdf",
+      "sha256": "0f222715b1b2807ff8577b2eb405b1f0a77adc89e80ed09ba5bdfd7355c9aae2",
+      "url": "https://www.katsrin.com/uploads/n/1578576014.5775.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2017",
+      "title_he": "פרוטוקול מליאה 282 ונספח ועדת שמות",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "1": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0f222715b1b2807ff857-1.png",
+          "sha256": "59ef071aa41553b82c31316ad32639e79906481ff9c267753db1052ccdefc158"
+        },
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0f222715b1b2807ff857-2.png",
+          "sha256": "ed94f28feab1d674b00c934009a6232f42a625e3e4005e6c4c56bcb9eb17f7ad"
+        },
+        "9": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0f222715b1b2807ff857-9.png",
+          "sha256": "a69b05ff3e214c6fc6d5604b673677eb63065203b62c0689b968faa7454284b0"
+        }
+      },
+      "discovery_provider": "official council website",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-0f222715b1b2807ff857.txt",
+      "text_sha256": "0c1a01c9e5714d6c88bf24a3dda24cdf809eb1f64c49a4d38e8a7a11a8b18217"
+    },
+    {
+      "id": "progress-intake-kz-e79209f844fd01a1086c",
+      "corpus_id": "doc-e79209f844fd01a1086c",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354.pdf",
+      "sha256": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-09-30",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "11": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e79209f844fd01a1086c-11.png",
+          "sha256": "7d8e9791e9deb00fa9f2377cd1f7e9c068fe53927faac98fd0d74317170d9000"
+        },
+        "12": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e79209f844fd01a1086c-12.png",
+          "sha256": "78d9b336424607b5c514bdcb69cfed9473b7414addde15188bc6d48851d4ad3b"
+        },
+        "15": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e79209f844fd01a1086c-15.png",
+          "sha256": "b6e4b92f2e11591ea6957c8424c154b7c1fb2ceab8043082ac0937fe637799e1"
+        },
+        "17": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e79209f844fd01a1086c-17.png",
+          "sha256": "e48345f4175fb91cd458c2010365d9b92e0a31829fa5403b8df2793ee2b134de"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-e79209f844fd01a1086c.txt",
+      "text_sha256": "0b4b0abd0959f1bc6950e1a0a4c790e4e8fe2866d713c12a1fdd254719208b96"
+    },
+    {
+      "id": "progress-intake-kz-47df04465b5a31aa93a0",
+      "corpus_id": "doc-47df04465b5a31aa93a0",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-5.pdf",
+      "sha256": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+      "url": "https://katsrin.com/uploads/n/1752170665.5555.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-06-25",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה שלא מן המניין",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "3": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-47df04465b5a31aa93a0-3.png",
+          "sha256": "d5beea6a2e5f86e34168db10c1945f1c97b25fc031c5b92595e258d575a2526a"
+        },
+        "13": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-47df04465b5a31aa93a0-13.png",
+          "sha256": "3598984cb428a370067f160433ab37c8d1a59a154d908b053bcb1b0643933599"
+        },
+        "14": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-47df04465b5a31aa93a0-14.png",
+          "sha256": "7871f058b084773a73aff899df6929e0645622a47668656818f37e6f28d36b50"
+        },
+        "15": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-47df04465b5a31aa93a0-15.png",
+          "sha256": "6dfe8cf4120bd0b509165440ab72a53d50cc2204999ccc95d11e4c3da3c85dc5"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-47df04465b5a31aa93a0.txt",
+      "text_sha256": "e0247436e26ac9dfc8bd7fd77a6d9c78040097f302aad01858c886c5ba89e878"
+    },
+    {
+      "id": "progress-intake-kz-fd820e254542a8ddcf67",
+      "corpus_id": "doc-fd820e254542a8ddcf67",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 304 · פרוטוקול דיונים סרו.pdf",
+      "sha256": "fd820e254542a8ddcf6751221671db574529a03d564e7f609a29f231203cf18c",
+      "url": "https://katsrin.com/uploads/n/1591678702.7367.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2020-02-02",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 304 · פרוטוקול דיונים סרוק",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "59": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-fd820e254542a8ddcf67-59.png",
+          "sha256": "5e660815c87aea239b3ecfdeaec8ed4664e9b82bb965bbf05d40d90f3d82dc59"
+        },
+        "60": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-fd820e254542a8ddcf67-60.png",
+          "sha256": "a6fa1ae914f5a90a1cda791bd6719f6681c01f414d405d01f63b6dd6ad4116fe"
+        },
+        "61": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-fd820e254542a8ddcf67-61.png",
+          "sha256": "b9beb411ca739b66d3c6df7f963f9941530e193f05799aead3f48dac6c59acaf"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-fd820e254542a8ddcf67.txt",
+      "text_sha256": "f9ac6129778766d78e1f4f4f2734c625610f79ca57925923920cc55f2516063f"
+    },
+    {
+      "id": "progress-intake-kz-24772e9305edfad7d687",
+      "corpus_id": "doc-24772e9305edfad7d687",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 310 · פרוטוקול דיונים סרו.pdf",
+      "sha256": "24772e9305edfad7d6876c7c69c8534935ceca8be15bc54d4aa3b0ab8131e9b9",
+      "url": "https://katsrin.com/uploads/n/1607591525.7464.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2020-11-01",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 310 · פרוטוקול דיונים סרוק",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "22": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-24772e9305edfad7d687-22.png",
+          "sha256": "5f68f69374cdaaa4d77ced48d10a5084c40772ed217daa2607fb5080535df844"
+        },
+        "23": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-24772e9305edfad7d687-23.png",
+          "sha256": "117dba548329bb6aa0e93cb015d322c7b365ee6e8e6f34d1de655862885830d1"
+        },
+        "24": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-24772e9305edfad7d687-24.png",
+          "sha256": "fd332b2d04b4aed8a85675989eba16322c609ff8d7f0879eb624e6747d1aaeef"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-24772e9305edfad7d687.txt",
+      "text_sha256": "e3c5bfb82649338305c1c440faaf7c4eab728c40e4e8f41ee91c72ebe2ce8b65"
+    },
+    {
+      "id": "progress-intake-kz-600fe93e74d08ac6b854",
+      "corpus_id": "doc-600fe93e74d08ac6b854",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-4.pdf",
+      "sha256": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+      "url": "https://katsrin.com/uploads/n/1737550331.6327.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-01",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה שלא מן המניין",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "23": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-600fe93e74d08ac6b854-23.png",
+          "sha256": "f1f0978f3990ca396062eab5553fbdefe430c08b7e5ddfcb0605d3eeb6b4b4de"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-600fe93e74d08ac6b854.txt",
+      "text_sha256": "077ffd051b8b8007f88871545e88885b339095d17962078f91adfbdfdabdf125"
+    },
+    {
+      "id": "progress-intake-kz-9f1f2f7158635a512751",
+      "corpus_id": "doc-9f1f2f7158635a512751",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 305 · פרוטוקול דיונים סרו.pdf",
+      "sha256": "9f1f2f7158635a5127512a3c4cdfd30fb4d9d09da201b56e47e2ea2e3a443795",
+      "url": "https://katsrin.com/uploads/n/1591696384.9322.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2020-04-30",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 305 · פרוטוקול דיונים סרוק",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "15": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-9f1f2f7158635a512751-15.png",
+          "sha256": "21a1515712ce5e866e3c0e81d1132acadd173208ba7bc090c217affda6394bea"
+        },
+        "18": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-9f1f2f7158635a512751-18.png",
+          "sha256": "ac44d4370b6bb8fe347cc5dd2d5c37732946706094b220b1e9e0c59e1eefa8a8"
+        },
+        "19": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-9f1f2f7158635a512751-19.png",
+          "sha256": "c306ef368e85a296d6c81ce29867d46d5a1e6fef09044a8f1e43b8b3f5596eb4"
+        },
+        "20": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-9f1f2f7158635a512751-20.png",
+          "sha256": "cc0baebafdf011c23d5526f03746ff33e0203d92399c0b80b8026b117f8edb1f"
+        },
+        "21": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-9f1f2f7158635a512751-21.png",
+          "sha256": "3b885c5bf6cb3ae1eaed9776ace157e68b5129038305bb3da6e14b65f89cea24"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-9f1f2f7158635a512751.txt",
+      "text_sha256": "bb4bb86ff7fe44415cf2f2f86adb0f8b2ca88e5dadcce4ad24dddc8e95084a65"
+    },
+    {
+      "id": "progress-intake-kz-ea8c48d0052e585fc924",
+      "corpus_id": "doc-ea8c48d0052e585fc924",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 330.pdf",
+      "sha256": "ea8c48d0052e585fc924e86e527d38c987395313470f4d45d7c7960cd0a98665",
+      "url": "https://katsrin.com/uploads/n/1678280685.4500.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2023-02-05",
+      "title_he": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 330",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ea8c48d0052e585fc924-2.png",
+          "sha256": "5b45a212e725725fe63af0a4dd4de5ce76dd776dcfd4fe97667445657f454b94"
+        },
+        "3": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ea8c48d0052e585fc924-3.png",
+          "sha256": "9ddb83e3d3eade575799d3fad2710d032addceadc1529b7f31f8ddd59cb0a466"
+        },
+        "4": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ea8c48d0052e585fc924-4.png",
+          "sha256": "23ceb757f024eaeee4e22a7cc1c8e1676de15037068ef8a3d3e64a78a3bfd42c"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/pages/doc-ea8c48d0052e585fc924.txt",
+      "text_sha256": "c5b818cf21886e292b58c770faf8bdb36e02c8a48071c103b154fd1785d09010"
+    },
+    {
+      "id": "progress-intake-kz-593617551bd168a75a49",
+      "corpus_id": "doc-593617551bd168a75a49",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/אישור תקציב מ.מ קצרין לשנת 2026.pdf",
+      "sha256": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+      "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-12-25",
+      "title_he": "פרוטוקול מליאת קצרין 356 – נספח לתיק תקציב 2026",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "35": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-593617551bd168a75a49-35.png",
+          "sha256": "57f09c9ee6abcfb0d95f9686a188c855708ae55dcc4c9937edfd77574469d78c"
+        },
+        "30": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-593617551bd168a75a49-30.png",
+          "sha256": "0a5a7928fb039458e3149cefac01ab388ebfd8093bd3f81ab31dc935501e9827"
+        },
+        "31": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-593617551bd168a75a49-31.png",
+          "sha256": "209ae759dd563cfefa9ca1ba71043b1e249be0241698bcbe9b8b1cb2bf33e156"
+        },
+        "32": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-593617551bd168a75a49-32.png",
+          "sha256": "3e25bce77a439c9ee94d0c131ee466261ccaf8114ed603de7fc6b47625a4a367"
+        },
+        "29": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-593617551bd168a75a49-29.png",
+          "sha256": "ff1e6b015e02b220bee16e595a2f6fb05f2e6d3ccb6e003d3e9e25e7d4858e7d"
+        }
+      },
+      "discovery_provider": "פרוטוקול מליאה במאגר · נספח מקורי סרוק",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-593617551bd168a75a49.txt",
+      "text_sha256": "eebad0caf92835e43c17ae81e0ae6ff34e51cc4a90a7c467d5daf208f11ee4c9"
+    },
+    {
+      "id": "progress-intake-kz-690f5f26a89794eb9e80",
+      "corpus_id": "doc-690f5f26a89794eb9e80",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-6.pdf",
+      "sha256": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+      "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2026-06-29",
+      "title_he": "פרוטוקול מליאת קצרין 29.6.2026",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-2.png",
+          "sha256": "86517f4f0c1cf2a4e430f0701b31fad22542165236c53b5496ad91d3c1d81e01"
+        },
+        "3": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-3.png",
+          "sha256": "5ab33235b7e495c388a41dbe6a4ef73475e266dbc53a650ac6f0c9dc33dda2c1"
+        },
+        "4": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-4.png",
+          "sha256": "f3510782e5f3ed07c7dfbcb0b29abaec5263c8e28ff8a7915e1a191aa0068d57"
+        },
+        "6": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-6.png",
+          "sha256": "baa2dea2d292fcc7145cf96af421763ec7cc058a76be38184a6b027c18b57ad4"
+        },
+        "7": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-7.png",
+          "sha256": "7114707ae8c14156f5553e3b059b5fe7effa327220c6d2171fdb31c97f32a343"
+        },
+        "8": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-8.png",
+          "sha256": "56089b416b76198b8fe71d0882a9f610c684cc09df21cf246b5192fc4dfddd4a"
+        },
+        "14": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-14.png",
+          "sha256": "2365e1584be6747dea8c36492fc22e0bcc163817b76ed501dbce65e90317f558"
+        },
+        "15": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80-15.png",
+          "sha256": "fbf8f74441db20c033611b300b74ba80801437972a9179da07eeee5bd118e30a"
+        }
+      },
+      "discovery_provider": "פרוטוקול מליאה מקורי במאגר",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-690f5f26a89794eb9e80.txt",
+      "text_sha256": "abd8b48f7a11490fb24124075d809443c4789de1584bed14b3f528870a660ecb"
+    },
+    {
+      "id": "progress-intake-kz-c2888c961f93a4d81c60",
+      "corpus_id": "doc-c2888c961f93a4d81c60",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 323.pdf",
+      "sha256": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+      "url": "https://katsrin.com/uploads/n/1655184412.7877.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2022-05-01",
+      "title_he": "פרוטוקול מליאת קצרין 323",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "6": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-c2888c961f93a4d81c60-6.png",
+          "sha256": "1702ad4cd316478522c8b887f3fbeea20e314f851526fda4663d1124e4131ce5"
+        }
+      },
+      "discovery_provider": "פרוטוקול מליאה מקורי במאגר",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-c2888c961f93a4d81c60.txt",
+      "text_sha256": "d78b6ba223328c91aa127fda148beafe28e7b44d050bf65e8001f4ea6898705b"
+    },
+    {
+      "id": "progress-intake-kz-5843b47be4d87091ae2d",
+      "corpus_id": "doc-5843b47be4d87091ae2d",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 340.pdf",
+      "sha256": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2024-06-06",
+      "title_he": "פרוטוקול מליאת קצרין 340",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "4": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-5843b47be4d87091ae2d-4.png",
+          "sha256": "012e924b0c4d6a57c0f97679111c768e1b0ea853f5c7567f173fd5742dbc862c"
+        },
+        "5": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-5843b47be4d87091ae2d-5.png",
+          "sha256": "26693a060a51e6627d793b115161aa9a683cc3c22ec5fc393c7ede4200632ad6"
+        },
+        "6": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-5843b47be4d87091ae2d-6.png",
+          "sha256": "dab1b3fad717e9d2bfc2fee785a45ef92177f0e0a1259e04296fbb12019327fe"
+        }
+      },
+      "discovery_provider": "פרוטוקול מליאה מקורי במאגר",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/pages/doc-5843b47be4d87091ae2d.txt",
+      "text_sha256": "5a6ceb256c5231d4b861560002c5079673454453dd4bb0948105f5e99e190c1c"
+    },
+    {
+      "id": "progress-intake-kz-b231432a73cdcc499b38",
+      "corpus_id": "doc-b231432a73cdcc499b38",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-3.pdf",
+      "sha256": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+      "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2022-11-27",
+      "title_he": "מליאה 328 · דיון התקציב ושתי ההצבעות",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "21": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/pages/protocol-328-21.png",
+          "sha256": "378f36eb16c807d6b4aecf9c7bce2c48b4875357bbd1eafab857b69fb9af11db"
+        },
+        "22": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/pages/protocol-328-22.png",
+          "sha256": "7e5013026bdea40db9ce362fafc6426d3be69545fffc1ad38cb28636f2ecf9ec"
+        },
+        "34": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/pages/protocol-328-34.png",
+          "sha256": "d0025ea24ae173a088d5bc4c9e5abd1e175efb7d235c4c1a52ab4b851fcd35c3"
+        },
+        "35": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/pages/protocol-328-35.png",
+          "sha256": "55921c85ca18538877d61587f36d376005473d586b627d8ec6c7b8e8b6975dbc"
+        }
+      },
+      "discovery_provider": "municipal corpus index",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/pages/protocol-328.txt",
+      "text_sha256": "f3bc055ea9b96c67195fe2cd275b83ca06b2588e3765bc3381fad1865c8abeca"
+    },
+    {
+      "id": "progress-intake-kz-4ed060cb102f2b8841cc",
+      "corpus_id": "doc-4ed060cb102f2b8841cc",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+      "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+      "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2026-03-17",
+      "title_he": "פרוטוקול מכרז 2/2026 · פתיחה, המלצת הוועדה והחלטת ראש המועצה",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "1": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/pages/tender-02-1.png",
+          "sha256": "a047fd1763b390290e36bbef36659e038275414aaec52891608677882e71844e"
+        },
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/pages/tender-02-2.png",
+          "sha256": "105c20ff1417d9c34a5055a99c86bab434587843975712a49aa9cec4cde8e4dd"
+        }
+      },
+      "discovery_provider": "municipal corpus and public council site",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_gap_review/pages/tender-02.txt",
+      "text_sha256": "c89227c9bbd4323b1f1def6a7ab959a871bd729b340bd0ddc2f6bcffacdf4fee"
+    },
+    {
+      "id": "progress-intake-kz-7f5de3e4268e7a54e470",
+      "corpus_id": "doc-7f5de3e4268e7a54e470",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 322.pdf",
+      "sha256": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+      "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2022-04-03",
+      "title_he": "פרוטוקול מליאת קצרין 322 · 3.4.2022",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "10": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/evidence/protocol-322-page-10.png",
+          "sha256": "1bfc571632889d4c24e084fc61636fce9c0d9f0364b271d8cb038ef6be1967ab"
+        }
+      },
+      "discovery_provider": "municipal corpus and public council site",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/evidence/protocol-322-page-10.txt",
+      "text_sha256": "48346dcb375f7f1ca859cabaee3d83a311a05785ab9e4536c32acd3d7c4b132d"
+    },
+    {
+      "id": "progress-intake-kz-4976c7b5c53bfc72681a",
+      "corpus_id": "doc-4976c7b5c53bfc72681a",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 42024.pdf",
+      "sha256": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+      "url": "https://katsrin.com/uploads/n/1712037642.6437.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2024-03-31",
+      "title_he": "ועדת המכרזים, השכרת החנות במכרז 4/2024",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/shop-reissue-page-2.png",
+          "sha256": "93173eee65dd62897d8ca7aa4a0c791a73e80e5121393a4c4dbe02de886cd404"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus and signed tender committee minutes",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/shop-reissue-page-2.txt",
+      "text_sha256": "012d7e22d4c630b6aa103fe3c34610ff63c8b6eea0a375ff85ca704b0d53ed9a"
+    },
+    {
+      "id": "progress-intake-kz-23dd1e331afb9fbdcc9f",
+      "corpus_id": "doc-23dd1e331afb9fbdcc9f",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים מס' 182024.pdf",
+      "sha256": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+      "url": "https://katsrin.com/uploads/n/1718012442.7088.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2024-06-05",
+      "title_he": "ועדת המכרזים, סבב ראשון של 18/2024",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/sports-reissue-page-2.png",
+          "sha256": "8240889bf99e55729d82c50b57bb3bbca280544fdb2561cd0c5f025baf10f1d7"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus and signed tender committee minutes",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/sports-reissue-page-2.txt",
+      "text_sha256": "58bd41c708f90e1d05e6fcf3f50a232255ab0c6c4203584f81669b772f9e6ec5"
+    },
+    {
+      "id": "progress-intake-kz-e542a3697e985ba95165",
+      "corpus_id": "doc-e542a3697e985ba95165",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 182024.pdf",
+      "sha256": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+      "url": "https://katsrin.com/uploads/n/1722148222.4718.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2024-07-24",
+      "title_he": "ועדת המכרזים, סבב חוזר של 18/2024",
+      "publisher_he": "המועצה המקומית קצרין",
+      "images": {
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/sports-cancellation-page-2.png",
+          "sha256": "bbceaeb1942fda9d32e0dc530190b2641f63a77b009a37efb257d6b92149a5c4"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus and signed tender committee minutes",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/sports-cancellation-page-2.txt",
+      "text_sha256": "5d3df0d3e868e59b375f0a4b342e215b7d53c027dbac5ccd4afb361eeda75f85"
+    },
+    {
+      "id": "progress-intake-kz-ca0303b4314d6238e04c",
+      "corpus_id": "doc-ca0303b4314d6238e04c",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 332.pdf",
+      "sha256": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+      "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2023-05-07",
+      "title_he": "מליאה 332 · תקנון מלגות לסטודנטים",
+      "publisher_he": "מועצה מקומית קצרין",
+      "images": {
+        "12": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarship-rules-12.png",
+          "sha256": "95247b63e8684ca33947101e536ea9935697ac3649cb09b30799eb14c923e8d7"
+        },
+        "13": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarship-rules-13.png",
+          "sha256": "35410fa790b39ec049d380ae358dd42eaafd2aafc70bb5db7d112576dff89c0c"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarship-rules.txt",
+      "text_sha256": "242c882c9c3d178d14a918398a0e14651e021c7844ad3eb9dbda0566dc2c6847"
+    },
+    {
+      "id": "progress-intake-kz-60f7f646cfba4ec29f5b-section1",
+      "corpus_id": "doc-60f7f646cfba4ec29f5b",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarships-2024-section-1.pdf",
+      "sha256": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+      "url": "https://katsrin.com/uploads/n/1720355117.9405.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2024-06-17",
+      "title_he": "ועדת המלגות, תשפ״ד · החלטת הזכאות הכללית, סעיף 1",
+      "publisher_he": "מועצה מקומית קצרין",
+      "images": {
+        "1": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarships-2024-section-1.png",
+          "sha256": "9fd735ae0bba6fcfd4b7587a3c54dd80e23c3ec1404e39e6da60f7f77fa2a7bf"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/scholarships-2024-section-1.txt",
+      "text_sha256": "22213fd28718caa8b901940750aa0783b2b4980f954e433b2230f9ade56c176f",
+      "original_sha256": "60f7f646cfba4ec29f5bf78b39fdb3863532066060475c212e680bfbbe7c316d",
+      "presentation": "aggregate_section_only"
+    },
+    {
+      "id": "progress-intake-kz-3ebe1150c5ee10fa944c",
+      "corpus_id": "doc-3ebe1150c5ee10fa944c",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 346.pdf",
+      "sha256": "3ebe1150c5ee10fa944ca6ba1d5a5243de934df6823fb668361cad286105c4bf",
+      "url": "https://katsrin.com/uploads/n/1738490440.8570.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-01-16",
+      "title_he": "מליאה 346 · תקציבי הפיתוח של ינואר 2025",
+      "publisher_he": "מועצה מקומית קצרין",
+      "images": {
+        "9": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/budget-january-9.png",
+          "sha256": "0147019c54049994770db1995f45abe3fc4c994906daed750aa7f4ed7e9b08c9"
+        },
+        "13": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/budget-january-13.png",
+          "sha256": "57c0401a3d695d579c2997c5a1250e1a6c72780a7deba56e2e1c056e18db7c72"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/budget-january.txt",
+      "text_sha256": "a9682f21fab6041ca8d78a8217c11c7b8cdade8c245689990eb7e201971c0f82"
+    },
+    {
+      "id": "progress-intake-kz-fd1d39eec1f3acbb1bd8",
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-07-29",
+      "title_he": "מליאה 352 · עדכון תקציבי הפיתוח ביולי 2025",
+      "publisher_he": "מועצה מקומית קצרין",
+      "images": {
+        "11": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/budget-july-11.png",
+          "sha256": "1eae47c96bc6fce191b2e8ec264f9218ac43513b474aed326c0a9bcf525b118a"
+        },
+        "12": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/budget-july-12.png",
+          "sha256": "a1e46431392cbceb04b887652dc68fa759aab86e847dceaabc10ba76990125dc"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/budget-july.txt",
+      "text_sha256": "238271c5f5e189a8ff8c6943da08945be4713c6d67a11c592aaca267ee673dca"
+    },
+    {
+      "id": "progress-intake-kz-ca6d94136b9ce1a5bb67",
+      "corpus_id": "doc-ca6d94136b9ce1a5bb67",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 302025.pdf",
+      "sha256": "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0",
+      "url": "https://katsrin.com/uploads/n/1750356102.2176.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-06-18",
+      "title_he": "ועדת המכרזים · שיפוץ כיכר התרבות, 30/2025",
+      "publisher_he": "מועצה מקומית קצרין",
+      "images": {
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/square-june-2.png",
+          "sha256": "0040bd820defde1051eaff71bef9221b0cba29e4a1169b01af3f4a5596ae436e"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/square-june.txt",
+      "text_sha256": "ba2adee88e9ebe99addb9d3b26976e35da5e817be5610ba3f84c78920e3d0d42"
+    },
+    {
+      "id": "progress-intake-kz-a7eaefed08efdbfebd0e",
+      "corpus_id": "doc-a7eaefed08efdbfebd0e",
+      "municipality_id": "municipality-katzrin",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 502025.pdf",
+      "sha256": "a7eaefed08efdbfebd0ec59b44559d558be794074fbcf5e1a5858fc17837a407",
+      "url": "https://katsrin.com/uploads/n/1764712609.1069.pdf",
+      "mime": "application/pdf",
+      "kind": "existing_protocol",
+      "authority": "official_protocol",
+      "date": "2025-07-17",
+      "title_he": "ועדת המכרזים · שיפוץ כיכר התרבות, 50/2025",
+      "publisher_he": "מועצה מקומית קצרין",
+      "images": {
+        "2": {
+          "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/square-july-2.png",
+          "sha256": "7cc1d92ed8dc02314966d5c87a3f4cbb7b7b6ab15ea89c958067081aa8ec4790"
+        }
+      },
+      "discovery_provider": "Katzrin municipal corpus",
+      "text_path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/square-july.txt",
+      "text_sha256": "8d7bc75c53669b0d6f609e3a78ce6309e29d3bc9ed3eac16869e06acae144852"
+    }
+  ]
+}

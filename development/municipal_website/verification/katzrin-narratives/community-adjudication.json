@@ -1,0 +1,26 @@
+{
+  "item_id": "C1",
+  "corpus_id": "doc-ca6d94136b9ce1a5bb67",
+  "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 302025.pdf",
+  "source_url": "https://katsrin.com/uploads/n/1750356102.2176.pdf",
+  "source_sha256": "ca6d94136b9ce1a5bb6754e9eff202b2020d2af82821f659266acd9bcfdaf6a0",
+  "review_method": "Separate Codex adjudicator visually inspected the two complete pages rendered from the original municipal PDF and enlarged the two decision fields. The source digest matched the packet. The adjudicator received the competing interpretations and the rules.",
+  "competing_action_types": [
+    "approved",
+    "accepted"
+  ],
+  "final_action_type": "accepted",
+  "actor": "Head of Katzrin Local Council",
+  "subject": "Recommendation of the tenders committee to invalidate Culture Square renovation tender 30/2025",
+  "date": "2025-06-18",
+  "operative_quote_he": "מקבל המלצת הועדה",
+  "quote_location": "Page 2, printed option circled in blue under החלטת ראש המועצה, followed by the signature and date.",
+  "quote_en": "Accepts the committee recommendation.",
+  "committee_quote_he": "לפסול את המכרז",
+  "committee_evidence": "Page 2, handwritten committee decision. The committee records one bid and its price above the estimate. The preceding discussion describes the excess as about 10 percent.",
+  "other_dates_and_actions": "Page 1 records opening on 5 June 2025. Deciding to go to a new tender is mentioned in the discussion on page 2 as a recommendation. The committee decision field explicitly specifies invalidating this tender. The record does not establish that another tender was issued, that a contract was awarded, or that work began.",
+  "reason": "The signed head of council field expressly accepts an identified recommendation. The action definitions give the more specific procedural disposition priority over the general approval category. The committee’s separate decision supplies the substance of the accepted recommendation.",
+  "uncertainty": "The selected procedural disposition and its date are legible. The status of any subsequent procurement is outside this record.",
+  "result": "resolved",
+  "reviewer_type": "Codex judgment"
+}
