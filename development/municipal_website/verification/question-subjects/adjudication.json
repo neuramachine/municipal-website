@@ -1,0 +1,1091 @@
+{
+  "questions": [
+    {
+      "n": 25,
+      "city": "municipality-ar-ara",
+      "kind": "dashboard-question",
+      "id": "city-question:ar-ara:disagreement",
+      "subject": "overview",
+      "reason": "Asks which subjects drew disagreement across the council's work that year. The linked approval of minutes is one example."
+    },
+    {
+      "n": 39,
+      "city": "municipality-gan-yavne",
+      "kind": "dashboard-question",
+      "id": "city-question:gan-yavne:disagreement",
+      "subject": "overview",
+      "reason": "Asks for a citywide roundup of disputed decisions. The Rishonim appeal supplies one example."
+    },
+    {
+      "n": 41,
+      "city": "municipality-gan-yavne",
+      "kind": "dashboard-question",
+      "id": "city-question:gan-yavne:mapped-services",
+      "subject": "transport",
+      "reason": "The map question asks how people would travel from proposed homes and businesses to stops and schools."
+    },
+    {
+      "n": 107,
+      "city": "municipality-jerusalem",
+      "kind": "question",
+      "id": "jerusalem/guatemala:connection",
+      "subject": "planning",
+      "reason": "The committee recommendation and planning register track the same campus redevelopment plan and its conditions for deposit."
+    },
+    {
+      "n": 109,
+      "city": "municipality-jerusalem",
+      "kind": "question",
+      "id": "jerusalem/guatemala:people",
+      "subject": "planning",
+      "reason": "Displacement, replacement facilities and interim arrangements are consequences of the proposed campus redevelopment."
+    },
+    {
+      "n": 125,
+      "city": "municipality-jerusalem",
+      "kind": "question",
+      "id": "jerusalem/taylor:evidence-je-taylor-pair",
+      "subject": "property",
+      "reason": "The 2021 acquisition or expropriation proposal and 2024 agreement recommendation concern securing Taylor House for public use."
+    },
+    {
+      "n": 127,
+      "city": "municipality-jerusalem",
+      "kind": "question",
+      "id": "jerusalem/taylor:main",
+      "subject": "property",
+      "reason": "Continued public use depends on the proposed agreement and control of the Taylor House site."
+    },
+    {
+      "n": 152,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/budget:development-receipts",
+      "subject": "municipal_taxes",
+      "reason": "The audited revenue lines are betterment levies and building fees, and the question asks how much they yielded."
+    },
+    {
+      "n": 168,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/budget:public-assets",
+      "subject": "finance",
+      "reason": "The question reconciles a multiyear public-assets budget with one year's spending across ten accounts."
+    },
+    {
+      "n": 175,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/budget:wages-match",
+      "subject": "finance",
+      "reason": "The answer reconciles two payroll totals by tracing reimbursements and provisions in the accounts."
+    },
+    {
+      "n": 197,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/camp:disagreement",
+      "subject": "overview",
+      "reason": "The answer compares disputed decisions on visitor accommodation, dormitories and the government complex."
+    },
+    {
+      "n": 222,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/country-club-finance:cash-cost",
+      "subject": "finance",
+      "reason": "The accountant distinguishes depreciation on earlier construction from current cash payments."
+    },
+    {
+      "n": 226,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/culture-square:bids",
+      "subject": "administration",
+      "reason": "The question compares why a tender was rejected and how the replacement bids were assessed."
+    },
+    {
+      "n": 267,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/eitan-small-shop:lease-income",
+      "subject": "property",
+      "reason": "The question asks the rent the council received as landlord for this particular shop."
+    },
+    {
+      "n": 284,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/gaps:food-scores",
+      "subject": "administration",
+      "reason": "Competing tables in the tender assign different weights to price and quality. The requested fact is the evaluation rule."
+    },
+    {
+      "n": 304,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/golan-growth-funds:regional",
+      "subject": "finance",
+      "reason": "The question distinguishes the regional council's funding envelope from Katzrin's separate allocation."
+    },
+    {
+      "n": 310,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/government:contractor",
+      "subject": "administration",
+      "reason": "The issue is whether the announcement identifies the winning contractor for tender 71/2026."
+    },
+    {
+      "n": 311,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/government:different-deadlines",
+      "subject": "administration",
+      "reason": "The dated invitations and extension notices address which bid deadline governed the procedure."
+    },
+    {
+      "n": 314,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/government:office",
+      "subject": "property",
+      "reason": "The question tests whether the move announcement documents completion and opening of a particular public building."
+    },
+    {
+      "n": 315,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/government:public-counter",
+      "subject": "community",
+      "reason": "Residents want to know which public counters they can use and when those services will move."
+    },
+    {
+      "n": 331,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/business:roads-jobs",
+      "subject": "employment",
+      "reason": "The requested outcome is a measurable increase in jobs for residents after the industrial-area investment."
+    },
+    {
+      "n": 345,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/trade:jobs-measure",
+      "subject": "employment",
+      "reason": "The question asks how to measure jobs added and the answer identifies dated employer and workforce data."
+    },
+    {
+      "n": 346,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/trade:land-payment",
+      "subject": "business",
+      "reason": "The question concerns who receives the winning bids for commercial and industrial plots marketed to businesses."
+    },
+    {
+      "n": 354,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/institution-tax-2025:mda-reconcile",
+      "subject": "municipal_taxes",
+      "reason": "The MDA discount vote supplies the tax-relief component that the resident wants to reconcile with direct support."
+    },
+    {
+      "n": 357,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/institution-tax-2025:roll-call",
+      "subject": "administration",
+      "reason": "The issue is the difference between the oral roll call and the official list of votes on the relief."
+    },
+    {
+      "n": 366,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/mobile-vendors:park-map",
+      "subject": "business",
+      "reason": "Family Park is being located specifically as one of four food-truck trading sites in the tender annex."
+    },
+    {
+      "n": 386,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/municipal-audit:auditor-site-logs",
+      "subject": "administration",
+      "reason": "The question distinguishes the auditor's finding about unavailable logs from the audited body's response."
+    },
+    {
+      "n": 391,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/municipal-audit:permit-claim",
+      "subject": "finance",
+      "reason": "The question asks how a contingent legal risk was provided for in the accounts, across the claims in the note."
+    },
+    {
+      "n": 395,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/municipal-audit:public-space-reimbursement",
+      "subject": "finance",
+      "reason": "The question traces outstanding government reimbursements in two project accounts across successive audit years."
+    },
+    {
+      "n": 404,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/museum:museum-books",
+      "subject": "finance",
+      "reason": "It asks how to reconcile opposite debtor balances in the council and museum association books."
+    },
+    {
+      "n": 463,
+      "city": "municipality-katzrin",
+      "kind": "council-question",
+      "id": "katzrin/school-signatures",
+      "subject": "administration",
+      "reason": "The question asks which written authorization allowed signatures on behalf of the school after each vote."
+    },
+    {
+      "n": 464,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/school-signatures:principal-november",
+      "subject": "administration",
+      "reason": "The recorded action granted signing authority to someone already introduced as principal."
+    },
+    {
+      "n": 465,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/school-signatures:second-signature",
+      "subject": "administration",
+      "reason": "The return to the council concerned ratifying an additional authorized signatory."
+    },
+    {
+      "n": 466,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/school-signatures:which-signature",
+      "subject": "administration",
+      "reason": "The November and December decisions identify who held each of the two signing roles."
+    },
+    {
+      "n": 482,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/solar-roofs:alternative-funding",
+      "subject": "finance",
+      "reason": "The question asks whether a grant would replace borrowing and whether the approved loan was drawn."
+    },
+    {
+      "n": 483,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/solar-roofs:destination",
+      "subject": "finance",
+      "reason": "The issue is whether solar receipts were earmarked across youth and sports budgets and how to trace that transfer."
+    },
+    {
+      "n": 563,
+      "city": "municipality-katzrin",
+      "kind": "council-question",
+      "id": "katzrin/yovel",
+      "subject": "transport",
+      "reason": "The requested outcome is installation of new street signs on named roads, distinct from approval of the names."
+    },
+    {
+      "n": 564,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/yovel:address",
+      "subject": "administration",
+      "reason": "The map helps locate a municipal renaming decision. The official street register establishes which addresses changed."
+    },
+    {
+      "n": 565,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/yovel:neighborhood",
+      "subject": "administration",
+      "reason": "The resident asks how official street addresses changed. The answer explains the separate tax-zone treatment."
+    },
+    {
+      "n": 566,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/yovel:objections",
+      "subject": "administration",
+      "reason": "The question asks whether objections were brought to a vote, which the minutes record."
+    },
+    {
+      "n": 568,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/yovel:signs",
+      "subject": "transport",
+      "reason": "A resident wants to know which physical street signs were replaced. The tender and renaming vote alone do not establish installation."
+    },
+    {
+      "n": 569,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/yovel:street-lookup",
+      "subject": "administration",
+      "reason": "Matching street codes in two official registers gives the new official street names."
+    },
+    {
+      "n": 572,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/yovel-daycare:deadline",
+      "subject": "administration",
+      "reason": "The procurement notices distinguish the initial bid deadlines from the final extension."
+    },
+    {
+      "n": 573,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/yovel-daycare:money",
+      "subject": "finance",
+      "reason": "The question reconciles repeated funding figures across the daycare and ritual-bath project and asks whether another grant was received."
+    },
+    {
+      "n": 575,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "dashboard-question",
+      "id": "city-question:pardes-hanna-karkur:disagreement",
+      "subject": "overview",
+      "reason": "Asks which recent council decisions provoked debate across the city. The MDA allocation is an example."
+    },
+    {
+      "n": 578,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "question",
+      "id": "pardes-hanna-karkur/ambulance:connection",
+      "subject": "property",
+      "reason": "The records being linked are approval of the land-allocation minutes and approval of the allocation agreement for the emergency station."
+    },
+    {
+      "n": 579,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "question",
+      "id": "pardes-hanna-karkur/ambulance:evidence-ph-site",
+      "subject": "property",
+      "reason": "The question tests the identity of the parcel allotted to MDA against a different mapped emergency complex."
+    },
+    {
+      "n": 580,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "question",
+      "id": "pardes-hanna-karkur/ambulance:main",
+      "subject": "safety",
+      "reason": "The resident wants the location and service start date of an emergency ambulance station."
+    },
+    {
+      "n": 581,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "question",
+      "id": "pardes-hanna-karkur/ambulance:people",
+      "subject": "safety",
+      "reason": "The answer identifies people who need emergency response and neighbours affected by operation of the ambulance station."
+    },
+    {
+      "n": 585,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "question",
+      "id": "pardes-hanna-karkur/dangerous-buildings:vote-count",
+      "subject": "administration",
+      "reason": "The question asks about a discrepancy between the recorded vote count and the list of councillors."
+    },
+    {
+      "n": 608,
+      "city": "municipality-raanana",
+      "kind": "dashboard-question",
+      "id": "city-question:raanana:disagreement",
+      "subject": "overview",
+      "reason": "A citywide question asks which decisions were debated that year. The recorded vote on Ahuza School is one example."
+    },
+    {
+      "n": 616,
+      "city": "municipality-raanana",
+      "kind": "dashboard-question",
+      "id": "saved-research:raanana-ahuza-school:1",
+      "subject": "education",
+      "reason": "The conditions concern opening the school safely for its pupils, including drop-off and pedestrian arrangements."
+    },
+    {
+      "n": 634,
+      "city": "municipality-raanana",
+      "kind": "council-question",
+      "id": "raanana/community-buildings",
+      "subject": "administration",
+      "reason": "The question asks whether the two procurement recommendations led to signed agreements."
+    },
+    {
+      "n": 635,
+      "city": "municipality-raanana",
+      "kind": "question",
+      "id": "raanana/community-buildings:bidder-name",
+      "subject": "administration",
+      "reason": "Compares the bidder's name as written in the hearing and in the award recommendation."
+    },
+    {
+      "n": 636,
+      "city": "municipality-raanana",
+      "kind": "question",
+      "id": "raanana/community-buildings:follow-up",
+      "subject": "administration",
+      "reason": "The resident asks which associations were recommended in the two tender procedures."
+    },
+    {
+      "n": 638,
+      "city": "municipality-raanana",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RA-SCHOOLS:q1",
+      "subject": "finance",
+      "reason": "The resolution approved an update to the 2026 development budget, reported as a single unanimous vote."
+    },
+    {
+      "n": 670,
+      "city": "municipality-rahat",
+      "kind": "dashboard-question",
+      "id": "resident-overview:rahat:accessible-city",
+      "subject": "overview",
+      "reason": "The examples compare a park, sustainable transport planning and accessibility work across public buildings."
+    },
+    {
+      "n": 690,
+      "city": "municipality-ramat-gan",
+      "kind": "dashboard-question",
+      "id": "city-question:ramat-gan:disagreement",
+      "subject": "overview",
+      "reason": "The citywide question asks which recent decisions caused debate, with parking as an illustration."
+    },
+    {
+      "n": 708,
+      "city": "municipality-ramat-gan",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RG-SABABUS:q1",
+      "subject": "transport",
+      "reason": "The question asks what service the tender concerns. Its scope is management and monitoring of a weekend bus network."
+    },
+    {
+      "n": 709,
+      "city": "municipality-ramat-gan",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RG-SABABUS:q2",
+      "subject": "administration",
+      "reason": "The question asks what happened at a specific tender meeting, which recorded the item as undiscussed."
+    },
+    {
+      "n": 710,
+      "city": "municipality-ramat-gan",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RG-SABABUS:q3",
+      "subject": "administration",
+      "reason": "The committee approved quality scores and the next step of opening price offers."
+    },
+    {
+      "n": 711,
+      "city": "municipality-ramat-gan",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RG-SABABUS:q4",
+      "subject": "administration",
+      "reason": "The resident asks who was selected in the procurement for managing and monitoring the bus service."
+    },
+    {
+      "n": 712,
+      "city": "municipality-ramat-gan",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RG-SABABUS:q5",
+      "subject": "administration",
+      "reason": "The question distinguishes the procurement for network management from procurement for operating the buses."
+    },
+    {
+      "n": 713,
+      "city": "municipality-ramat-gan",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RG-SABABUS:q6",
+      "subject": "administration",
+      "reason": "It asks how to interpret bidder evaluation figures, which the committee recorded as quality scores."
+    },
+    {
+      "n": 740,
+      "city": "municipality-ramat-hasharon",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RH-ROAD:q3",
+      "subject": "administration",
+      "reason": "The issue is the result of the award procedure and why a reserve bidder was designated."
+    },
+    {
+      "n": 741,
+      "city": "municipality-ramat-hasharon",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RH-ROAD:q4",
+      "subject": "administration",
+      "reason": "The bid opening recorded discounts against the tender's bill of quantities, and the question asks what the percentages mean."
+    },
+    {
+      "n": 743,
+      "city": "municipality-ramat-hasharon",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S6-RH-ROAD:q6",
+      "subject": "administration",
+      "reason": "The requested decision concerns bidders' requests to amend price terms and the submission deadline."
+    },
+    {
+      "n": 748,
+      "city": "municipality-ramat-hasharon",
+      "kind": "dashboard-question",
+      "id": "resident-city:ramat-hasharon:31b1e2b5012c",
+      "subject": "administration",
+      "reason": "The question asks for the estimate used in the tender and its award following bid opening."
+    },
+    {
+      "n": 751,
+      "city": "municipality-tel-aviv",
+      "kind": "question",
+      "id": "tel-aviv/alkahi-home:arrival",
+      "subject": "transport",
+      "reason": "The design allows drop-off and loading while prohibiting parking in the entrance plaza. The question asks about that traffic arrangement."
+    },
+    {
+      "n": 752,
+      "city": "municipality-tel-aviv",
+      "kind": "question",
+      "id": "tel-aviv/alkahi-home:bids",
+      "subject": "administration",
+      "reason": "The answer compares a tender booklet, corrective notice and committee record to identify the submission deadline."
+    },
+    {
+      "n": 779,
+      "city": "municipality-tel-aviv",
+      "kind": "question",
+      "id": "tel-aviv/daycare-sites:city-openings",
+      "subject": "overview",
+      "reason": "The answer compares openings across childcare, supported housing and hospital treatment."
+    },
+    {
+      "n": 788,
+      "city": "municipality-tel-aviv",
+      "kind": "dashboard-question",
+      "id": "city-question:tel-aviv:disagreement",
+      "subject": "overview",
+      "reason": "Asks which city decisions drew disagreement during the year. The budget and council minutes illustrate the citywide question."
+    },
+    {
+      "n": 795,
+      "city": "municipality-tel-aviv",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-TA35:q6",
+      "subject": "municipal_taxes",
+      "reason": "The question asks how development levies are split between the hospital and the levy fund."
+    },
+    {
+      "n": 797,
+      "city": "municipality-tel-aviv",
+      "kind": "question",
+      "id": "tel-aviv/ichilov-protons:fees",
+      "subject": "municipal_taxes",
+      "reason": "The amount covers development levies for five applications and the question asks how much relates to one of them."
+    },
+    {
+      "n": 829,
+      "city": "municipality-tel-aviv",
+      "kind": "question",
+      "id": "tel-aviv/road-hazards:competition",
+      "subject": "administration",
+      "reason": "The timeline concerns the duration of a sole-supplier exception and its replacement by a competitive contract."
+    },
+    {
+      "n": 837,
+      "city": "municipality-tel-aviv",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-TA35:q11",
+      "subject": "finance",
+      "reason": "The question asks whether amendments to six capital budget lines authorized any additional spending."
+    },
+    {
+      "n": 838,
+      "city": "municipality-tel-aviv",
+      "kind": "council-question",
+      "id": "tel-aviv/square-public-buildings",
+      "subject": "property",
+      "reason": "The requested handover certificates concern completion and delivery of two municipal public buildings."
+    },
+    {
+      "n": 861,
+      "city": "municipality-katzrin",
+      "kind": "comparison-question",
+      "id": "katzrin/safely-to-school",
+      "subject": "education",
+      "reason": "This is the school journey for a prospective family. The answer checks school assignment, school location and the route to the school."
+    },
+    {
+      "n": 865,
+      "city": "municipality-katzrin",
+      "kind": "comparison-question",
+      "id": "katzrin/swim-choice",
+      "subject": "culture",
+      "reason": "The resident asks about water activities for a child. The answer identifies available school swimming and distinguishes planned hydrotherapy."
+    },
+    {
+      "n": 873,
+      "city": "municipality-afula",
+      "kind": "dashboard-question",
+      "id": "citizen:A2:q2",
+      "subject": "administration",
+      "reason": "The question seeks the donation agreement, advisory decision and conflict-of-interest documentation for accepting a donation."
+    },
+    {
+      "n": 879,
+      "city": "municipality-afula",
+      "kind": "dashboard-question",
+      "id": "citizen:EX02:q3",
+      "subject": "finance",
+      "reason": "Concerns whether recurring playground expenditure was classified correctly and what was actually spent."
+    },
+    {
+      "n": 884,
+      "city": "municipality-afula",
+      "kind": "dashboard-question",
+      "id": "citizen:EX04:q2",
+      "subject": "administration",
+      "reason": "The question seeks an authorized work order, contract and matching invoices for the planning procurement."
+    },
+    {
+      "n": 893,
+      "city": "municipality-afula",
+      "kind": "dashboard-question",
+      "id": "citizen:EX07:q2",
+      "subject": "property",
+      "reason": "The premises allocation to Bnei Yedidya is the source of the public-access conditions the question asks about."
+    },
+    {
+      "n": 936,
+      "city": "municipality-ar-ara",
+      "kind": "dashboard-question",
+      "id": "resident-overview:ar-ara:growth-and-services",
+      "subject": "overview",
+      "reason": "Compares preparations for population growth with specific open-space and sports projects in different neighbourhoods."
+    },
+    {
+      "n": 949,
+      "city": "municipality-arara-banegev",
+      "kind": "dashboard-question",
+      "id": "saved-research:research:cameras:0",
+      "subject": "administration",
+      "reason": "The resident asks about governance of recorded footage, specifically retention and access rules."
+    },
+    {
+      "n": 965,
+      "city": "municipality-beer-sheva",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-BS:q1",
+      "subject": "administration",
+      "reason": "The notice updates the tender schedule. The question asks for the revised procurement dates."
+    },
+    {
+      "n": 968,
+      "city": "municipality-beer-sheva",
+      "kind": "dashboard-question",
+      "id": "intelligence:F11:q1",
+      "subject": "community",
+      "reason": "The question distinguishes the census population of a statistical area from people served by local public institutions."
+    },
+    {
+      "n": 986,
+      "city": "municipality-bi-ne",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-BN-SPORT:q3",
+      "subject": "property",
+      "reason": "The council transferred operation and revenue collection. The resident asks whether this also transferred ownership of the municipal facilities."
+    },
+    {
+      "n": 990,
+      "city": "municipality-bi-ne",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-BN-TRANSPORT:q1",
+      "subject": "planning",
+      "reason": "The appeal concerns a district planning decision to allow additional land uses on identified junction parcels."
+    },
+    {
+      "n": 992,
+      "city": "municipality-bi-ne",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-BN-TRANSPORT:q3",
+      "subject": "planning",
+      "reason": "The question compares the geographic extent of an old planning notice with the boundary of a rail plan."
+    },
+    {
+      "n": 994,
+      "city": "municipality-bi-ne",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-BN-UTILITY:q1",
+      "subject": "environment",
+      "reason": "The approved survey covers water and electricity networks and physical nuisances requiring removal."
+    },
+    {
+      "n": 999,
+      "city": "municipality-bnei-brak",
+      "kind": "dashboard-question",
+      "id": "citizen:B1:q1",
+      "subject": "administration",
+      "reason": "The resident asks for the history of bid guarantees and notices before cancellation of the tender."
+    },
+    {
+      "n": 1004,
+      "city": "municipality-bnei-brak",
+      "kind": "dashboard-question",
+      "id": "saved-research:bnei-brak-gardening:0",
+      "subject": "administration",
+      "reason": "The procurement committee recorded the expiry of bidder guarantees as the reason for cancellation."
+    },
+    {
+      "n": 1005,
+      "city": "municipality-bnei-brak",
+      "kind": "dashboard-question",
+      "id": "saved-research:bnei-brak-gardening:1",
+      "subject": "administration",
+      "reason": "The question follows tender hearings and asks which management, staffing and reporting requirements the new procedure will impose."
+    },
+    {
+      "n": 1023,
+      "city": "municipality-haifa",
+      "kind": "dashboard-question",
+      "id": "saved-research:haifa-milav:1",
+      "subject": "administration",
+      "reason": "The records concern changes in board representation. The question asks how responsibilities were handed over during the change."
+    },
+    {
+      "n": 1026,
+      "city": "municipality-haifa",
+      "kind": "dashboard-question",
+      "id": "saved-research:research:haifa-parking:inspectors:0",
+      "subject": "administration",
+      "reason": "The question concerns the scope and effective date of inspectors' legal authorization, which covered both smoking and parking."
+    },
+    {
+      "n": 1027,
+      "city": "municipality-haifa",
+      "kind": "dashboard-question",
+      "id": "saved-research:research:haifa-parking:inspectors:1",
+      "subject": "administration",
+      "reason": "The issue is inspector identification and the procedure for challenging enforcement under the authorization."
+    },
+    {
+      "n": 1039,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-HR22:q5",
+      "subject": "property",
+      "reason": "The resident asks which land or premises were allocated and where. The allocation specifies lot 265 and floor area."
+    },
+    {
+      "n": 1040,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-HR22:q6",
+      "subject": "property",
+      "reason": "The question asks the size of the particular allocation, including separate building and garden areas."
+    },
+    {
+      "n": 1041,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-HR22:q7",
+      "subject": "property",
+      "reason": "The requested details are the physical contents of the allocated site, including the yard and two temporary buildings."
+    },
+    {
+      "n": 1042,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-HR22:q8",
+      "subject": "property",
+      "reason": "The decision approved a specific plot, activity yard and temporary buildings for Shlavim."
+    },
+    {
+      "n": 1043,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-HR22:q9",
+      "subject": "finance",
+      "reason": "The question asks how a single funding envelope was divided between a sports hall and community programs."
+    },
+    {
+      "n": 1044,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-LINK-HARISH-PLOT201:q1",
+      "subject": "property",
+      "reason": "The link is a shared plot number. The separate synagogue allocation and kindergarten construction budget establish different actions on the site."
+    },
+    {
+      "n": 1048,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "city-question:harish:disagreement",
+      "subject": "overview",
+      "reason": "The general question asks which recent city decisions drew debate. The conference travel vote is one example."
+    },
+    {
+      "n": 1050,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "city-question:harish:jobs",
+      "subject": "employment",
+      "reason": "The question explicitly asks whether new jobs are available locally as a result of the employment zone."
+    },
+    {
+      "n": 1055,
+      "city": "municipality-harish",
+      "kind": "dashboard-question",
+      "id": "resident-city:harish:e730480abee1",
+      "subject": "community",
+      "reason": "The resident asks where two youth movements will run their activities. The allocations identify each group's location and facilities."
+    },
+    {
+      "n": 1068,
+      "city": "municipality-jerusalem",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-JE26D:q13",
+      "subject": "environment",
+      "reason": "The question asks whether the radiation condition is evidence of environmental exposure near power lines."
+    },
+    {
+      "n": 1085,
+      "city": "municipality-jerusalem",
+      "kind": "dashboard-question",
+      "id": "city-question:jerusalem:classrooms",
+      "subject": "education",
+      "reason": "The resident's concern is local classroom capacity during redevelopment. The source includes a feasibility check for a 12-classroom school."
+    },
+    {
+      "n": 1086,
+      "city": "municipality-jerusalem",
+      "kind": "dashboard-question",
+      "id": "city-question:jerusalem:disagreement",
+      "subject": "overview",
+      "reason": "The question asks which decisions were debated citywide. The Mazor and Orion plans provide examples."
+    },
+    {
+      "n": 1090,
+      "city": "municipality-jerusalem",
+      "kind": "dashboard-question",
+      "id": "resident-city:jerusalem:3547ac7230a6",
+      "subject": "planning",
+      "reason": "The safeguards are conditions imposed on the two redevelopment plans, including timing of handover and replacement public space."
+    },
+    {
+      "n": 1094,
+      "city": "municipality-kadima-zoran",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-KZ-ART:q1",
+      "subject": "community",
+      "reason": "The requested service was a therapeutic art group in an after-school club. The sum is a cumulative contract ceiling for that service."
+    },
+    {
+      "n": 1095,
+      "city": "municipality-kadima-zoran",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-KZ-ART:q2",
+      "subject": "community",
+      "reason": "The resident wants to know whether the therapeutic service for children actually has a provider and is running."
+    },
+    {
+      "n": 1096,
+      "city": "municipality-kadima-zoran",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-KZ-CONTROL:q1",
+      "subject": "administration",
+      "reason": "The question explicitly asks how a request for proposals relates to purchasing controls and signed work orders."
+    },
+    {
+      "n": 1102,
+      "city": "municipality-kadima-zoran",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-KZ-HOPON:q2",
+      "subject": "administration",
+      "reason": "The deadline is for offering an alternative supplier during a notice procedure."
+    },
+    {
+      "n": 1104,
+      "city": "municipality-kadima-zoran",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-KZ-LIGHT:q2",
+      "subject": "administration",
+      "reason": "The question distinguishes an intention to contract from an award and asks about the period for responses."
+    },
+    {
+      "n": 1138,
+      "city": "municipality-mazkeret-batya",
+      "kind": "dashboard-question",
+      "id": "question-youth-spaces",
+      "subject": "property",
+      "reason": "Compares building allocations and addresses across groups, including a cancelled allocation."
+    },
+    {
+      "n": 1144,
+      "city": "municipality-mazkeret-batya",
+      "kind": "dashboard-question",
+      "id": "saved-research:research:youth-spaces:noam:1",
+      "subject": "property",
+      "reason": "The council approved an allocation agreement. The question asks about handover and approvals for using the building."
+    },
+    {
+      "n": 1145,
+      "city": "municipality-mazkeret-batya",
+      "kind": "dashboard-question",
+      "id": "saved-research:research:youth-spaces:noar:0",
+      "subject": "community",
+      "reason": "The question asks which youth activities the allocated building will offer and the conditions for participation or use."
+    },
+    {
+      "n": 1155,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-PH26:q7",
+      "subject": "administration",
+      "reason": "The resident asks about the delay in appointing an officer after budget approval."
+    },
+    {
+      "n": 1159,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "dashboard-question",
+      "id": "city-question:pardes-hanna-karkur:land",
+      "subject": "property",
+      "reason": "The vote concerns land expropriation and registration. The resident asks whether it also establishes commencement of construction."
+    },
+    {
+      "n": 1161,
+      "city": "municipality-pardes-hanna-karkur",
+      "kind": "dashboard-question",
+      "id": "resident-city:pardes-hanna-karkur:69aaaaeb37f4",
+      "subject": "administration",
+      "reason": "The issue is whether the minutes name an appointed coordinator or simply call for the appointment to proceed."
+    },
+    {
+      "n": 1168,
+      "city": "municipality-raanana",
+      "kind": "dashboard-question",
+      "id": "intelligence:N1:q1",
+      "subject": "education",
+      "reason": "The requirements concern evidence that a particular school has met its opening and pupil arrival and pickup conditions."
+    },
+    {
+      "n": 1175,
+      "city": "municipality-rahat",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-RT23:q12",
+      "subject": "finance",
+      "reason": "The answer identifies an internal transfer between budget lines and the question asks whether it raised the overall budget."
+    },
+    {
+      "n": 1181,
+      "city": "municipality-rahat",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-RT23:q5",
+      "subject": "employment",
+      "reason": "Budget 1709 pays for a project coordinator for the municipal empowerment program."
+    },
+    {
+      "n": 1185,
+      "city": "municipality-rahat",
+      "kind": "dashboard-question",
+      "id": "city-question:rahat:disagreement",
+      "subject": "overview",
+      "reason": "A citywide question asks for recent disputed decisions. The park and football-ground motion is an example."
+    },
+    {
+      "n": 1204,
+      "city": "municipality-ramat-hasharon",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-RH20:q4",
+      "subject": "administration",
+      "reason": "The question asks whether a promised report was actually delivered to councillors for scrutiny."
+    },
+    {
+      "n": 1208,
+      "city": "municipality-ramat-hasharon",
+      "kind": "dashboard-question",
+      "id": "city-question:ramat-hasharon:disagreement",
+      "subject": "overview",
+      "reason": "The question spans recent city controversies and links two different subjects, rabbinical representation and infrastructure funding."
+    },
+    {
+      "n": 1224,
+      "city": "municipality-tel-aviv",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-TA35:q14",
+      "subject": "finance",
+      "reason": "The resident wants to know whether the budget change for two activities included new money."
+    },
+    {
+      "n": 1226,
+      "city": "municipality-tel-aviv",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-TA35:q16",
+      "subject": "administration",
+      "reason": "The question concerns how many votes were taken on a package of budget changes."
+    },
+    {
+      "n": 1237,
+      "city": "municipality-tel-aviv",
+      "kind": "dashboard-question",
+      "id": "citizen:ARCHIVE-S7-TA35:q8",
+      "subject": "employment",
+      "reason": "The question asks how many IT workers the staffing contract covers unconditionally, including the reserve positions."
+    },
+    {
+      "n": 1251,
+      "city": "municipality-katzrin",
+      "kind": "map-question",
+      "id": "clinic-library",
+      "subject": "community",
+      "reason": "The resident wants to reach two local public services, the clinic and library, in one outing using the bus."
+    },
+    {
+      "n": 1252,
+      "city": "municipality-katzrin",
+      "kind": "map-question",
+      "id": "compare",
+      "subject": "overview",
+      "reason": "Compares what amenities are nearby across multiple neighbourhoods for someone considering a move."
+    },
+    {
+      "n": 1278,
+      "city": "municipality-katzrin",
+      "kind": "question",
+      "id": "katzrin/trade:fuel",
+      "subject": "business",
+      "reason": "The answer is a directory of four named petrol-station businesses for residents to contact for prices and hours."
+    },
+    {
+      "n": 1331,
+      "city": "municipality-katzrin",
+      "kind": "service-question",
+      "id": "katzrin/service-report",
+      "subject": "community",
+      "reason": "Residents need the municipal public service for reporting a neighbourhood hazard. The answer gives the 106 hotline and service request form."
+    },
+    {
+      "n": 1345,
+      "city": "municipality-katzrin",
+      "kind": "service-question",
+      "id": "katzrin/service-website-access",
+      "subject": "community",
+      "reason": "The accessibility statement identifies the council contact who can help a resident use an inaccessible form."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "intake-kz-museum-board",
+      "subject": "administration",
+      "reason": "The resolution changes the museum board's membership by appointing a public representative."
+    }
+  ]
+}

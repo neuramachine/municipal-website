@@ -1,7 +1,7 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=7';
-import {questionHeader,audienceLabels} from './question-header.js?v=4';
-import {citySearch} from './menu-search.js?v=1';
+import {questionHeader,audienceLabels} from './question-header.js?v=5';
+import {citySearch} from './menu-search.js?v=2';
 // This module is mounted exclusively by the separate page, in its own copy
 // of the municipal dashboard. The dashboard still owns record and map selection.
 export function mountTimeline(doc, data, nav) {
@@ -54,6 +54,7 @@ export function mountTimeline(doc, data, nav) {
   const publishedMilestones = new Set(data.records.filter(r => r.is_decision && r.original_live).map(r => r.milestone));
   const pilot = new URL(win.location.origin);
   pilot.port = '8794';
+  let questionSubjects = {}, subjectLabels = new Map();
   let nativeRecords, linksByRecord, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
@@ -156,6 +157,12 @@ export function mountTimeline(doc, data, nav) {
       if (collection) {
         // The dashboard already holds the full corpus. Keep only the city,
         // title and explicit relationship lookups needed for synchronization.
+        subjectLabels = new Map(collection.topic_graph.nodes.filter(node => node.kind === 'category')
+          .map(node => [node.id, node.label_he]));
+        subjectLabels.set('overview', 'תמונה כללית');
+        subjectLabels.set('unclassified', 'שאלות נוספות');
+        questionSubjects = collection.question_subjects || {};
+        menuKey = '';
         const he = collection.hebrew_presentation?.records || {};
         nativeRecords = new Map(collection.episodes.map(r => [r.id,{
           municipality_id:r.municipality_id, subject:he[r.id]?.subject || r.subject
@@ -400,7 +407,7 @@ export function mountTimeline(doc, data, nav) {
     // decision when it already exists in the shared decision dashboard.
     a.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const menu = a.closest('.pt-question-header details');
+      const menu = a.closest('.pt-question-header > details');
       if (menu) menu.open = false;
       // A guiding question can already belong to the open decision. Preserve
       // that selection and the panel the resident was reading.
@@ -475,15 +482,25 @@ export function mountTimeline(doc, data, nav) {
       entries.push(row?.title===title?row:{city,id,kind:'dashboard-question',audience:'resident',title,rank:newResidentRank,terms:''});
     }
     entries.sort((a,b)=>a.rank-b.rank || a.title.localeCompare(b.title,'he') || a.id.localeCompare(b.id));
-    header.fill(entries,menuLink);
-    findQuestions=citySearch(entries);
+    const citySubjects = questionSubjects[city] || {};
+    const classified = entries.map(row => {
+      const binding = citySubjects[row.kind]?.[row.id];
+      // A stable id can be reused for edited wording. Keep that question
+      // accessible while its new subject is awaiting review.
+      const subject = binding?.[0] === row.title && subjectLabels.has(binding[1])
+        ? binding[1] : 'unclassified';
+      const subjectLabel = subjectLabels.get(subject);
+      return {...row, subject, subjectLabel, terms: [row.terms, subjectLabel].filter(Boolean).join(' ')};
+    });
+    header.fill(classified, menuLink, subjectLabels);
+    findQuestions=citySearch(classified);
   }
   root.layoutSearch?.registerMenuQuestions((query,city)=>{
     if(city!==cityPicker.value)return [];
     return findQuestions(query).map(({row,exact})=>{
       const a=menuLink(row);
       a.className='nSearchResult';a.setAttribute('role','option');
-      a.replaceChildren(el('small',audienceLabels[row.audience]),el('strong',row.title));
+      a.replaceChildren(el('small',[audienceLabels[row.audience],row.subjectLabel].filter(Boolean).join(' · ')),el('strong',row.title));
       return {link:a,exact};
     });
   });

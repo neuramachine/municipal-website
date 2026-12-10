@@ -1,0 +1,158 @@
+{
+  "relative_to": "municipal-website-release",
+  "files": [
+    {
+      "path": "development/municipal_website/data/question-subjects.json",
+      "bytes": 243106,
+      "included": true,
+      "reason": null,
+      "sha256": "666aea6ae65e0cf709255e74b7e7a14937929b57069a2fa660e6be25104547cb"
+    },
+    {
+      "path": "development/municipal_website/question_subjects.py",
+      "bytes": 2103,
+      "included": true,
+      "reason": null,
+      "sha256": "540da553adbe02acdb55e15e73ff7fb180b4b058efdc591bccbacc6b24487132"
+    },
+    {
+      "path": "development/municipal_website/server.py",
+      "bytes": 34283,
+      "included": true,
+      "reason": null,
+      "sha256": "d80593eeed53af2c4be9d97cfd650083fcbffc59cedecde7712c001f79cb38e4"
+    },
+    {
+      "path": "development/municipal_website/site/progress-timeline/index.html",
+      "bytes": 1448,
+      "included": true,
+      "reason": null,
+      "sha256": "1af346cc68a7ee901b56140bde68e2b5df873221e53c9d4da3b478e24e3b7cfa"
+    },
+    {
+      "path": "development/municipal_website/site/progress-timeline/menu-search.js",
+      "bytes": 2686,
+      "included": true,
+      "reason": null,
+      "sha256": "7b59c1ca15680ae43fed499ff9d40b4aac4be306d181dc91a15cc7aed77e4959"
+    },
+    {
+      "path": "development/municipal_website/site/progress-timeline/question-header.js",
+      "bytes": 8906,
+      "included": true,
+      "reason": null,
+      "sha256": "d6733afa6084351d3befa008e552013139f9fb2abf76ac7ed30067fdca61c894"
+    },
+    {
+      "path": "development/municipal_website/site/progress-timeline/shell.js",
+      "bytes": 5970,
+      "included": true,
+      "reason": null,
+      "sha256": "02564f042d861b540a84144268149fe6768fa7d91ac72fede3e0d1e31c916463"
+    },
+    {
+      "path": "development/municipal_website/site/progress-timeline/timeline.css",
+      "bytes": 17867,
+      "included": true,
+      "reason": null,
+      "sha256": "bdf4969ad38f3b259f7f36340d4803222c9322323cb6708571c2afe40b63d80e"
+    },
+    {
+      "path": "development/municipal_website/site/progress-timeline/timeline.js",
+      "bytes": 53116,
+      "included": true,
+      "reason": null,
+      "sha256": "67cf2921ca415b485b7ec04ee0aa3dc0e50f9d6033603991e42837ce8fe08798"
+    },
+    {
+      "path": "development/municipal_website/verification/katzrin-narratives/check-community.cjs",
+      "bytes": 11961,
+      "included": true,
+      "reason": null,
+      "sha256": "5321117023d9e2b863c6b5953e605bf9f0c2ee5d6feffd3998509fca6ec51bb6"
+    },
+    {
+      "path": "development/municipal_website/verification/katzrin-narratives/check-cross-topic.cjs",
+      "bytes": 10838,
+      "included": true,
+      "reason": null,
+      "sha256": "78355482d1a512945bdc18c3ff436883d9a41cff8e3782a42acc3632742da379"
+    },
+    {
+      "path": "development/municipal_website/verification/katzrin-narratives/check-services.cjs",
+      "bytes": 9660,
+      "included": true,
+      "reason": null,
+      "sha256": "26cd4108710e7acb2c3585293afb3dc8dc4fa90af1ac05fcb50330bb3531863c"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/adjudication.json",
+      "bytes": 41409,
+      "included": true,
+      "reason": null,
+      "sha256": "098056c9cfbcfe07eb385c032263be7d08d9001419dff5c08751855f0979a78c"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/check-subjects.cjs",
+      "bytes": 11952,
+      "included": true,
+      "reason": null,
+      "sha256": "4597f14f306dc1fa33bc550d983006dd55a6e89fb5a6f3fb1a9decfcdd6b51fe"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/checks.json",
+      "bytes": 4556,
+      "included": true,
+      "reason": null,
+      "sha256": "032f0f6c975ccc9d2a2de73c5b7715607221a05c215d280297723cc5e27da442"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/classification.json",
+      "bytes": 1178503,
+      "included": true,
+      "reason": null,
+      "sha256": "49d8c309353b56a5af4c1f61cc2d4ffdbc1f74c9220e02f5b52c28df071ad277"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/desktop-subjects.png",
+      "bytes": 19367,
+      "included": true,
+      "reason": null,
+      "sha256": "6c9582b2c7a43d30bdd66b8d74158a070631d7c8a6839e716db14a4d2f405141"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/independent.json",
+      "bytes": 333362,
+      "included": true,
+      "reason": null,
+      "sha256": "b44eccce45a1afff6ab13be9915cbdcccc5b5b9a29fcfe373f5120be8b66b764"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/initial.json",
+      "bytes": 607999,
+      "included": true,
+      "reason": null,
+      "sha256": "d95dc0329c44ee75638c314a37ee428531869b6751c3f79e0844b806d85ea0b1"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/open-menu-question.cjs",
+      "bytes": 701,
+      "included": true,
+      "reason": null,
+      "sha256": "288bba934865df47693d0d1ec37a0295df391931ff54a44dde7e153bf6f48792"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/phone-decisions.png",
+      "bytes": 54971,
+      "included": true,
+      "reason": null,
+      "sha256": "801083341d145ae5b49f4755e56eb94d1321377eb868b35ea8debe12280cd8f9"
+    },
+    {
+      "path": "development/municipal_website/verification/question-subjects/manifest.json",
+      "bytes": 5539,
+      "included": true,
+      "reason": null
+    }
+  ]
+}

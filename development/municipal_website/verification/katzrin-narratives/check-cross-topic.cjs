@@ -1,4 +1,5 @@
 // Exercise the public stories, original-source links, current-city search and graph.
+const openMenuQuestion = require('../question-subjects/open-menu-question.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {chromium} = require('playwright');
@@ -119,8 +120,7 @@ async function run() {
       assert.equal(new URL(page.url()).searchParams.get('view'),'records');
       receipt.checkedDecisionItems.push(q.records.at(-1));
       const menu=frame.locator('#pt-resident-questions');
-      await menu.locator('summary').click();
-      await menu.locator('[data-menu-id="'+q.id+'"]').click();
+      await openMenuQuestion(menu, q.id);
       await head(q.title).waitFor();
       await frame.locator('#narrative-timeline-detail[data-episode-id="'+q.records[0]+'"]').waitFor();
       await page.keyboard.press('Escape');await modal.waitFor({state:'hidden'});

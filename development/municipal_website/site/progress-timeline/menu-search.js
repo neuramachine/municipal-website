@@ -1,7 +1,7 @@
 // Each search result points back to the very same published menu item. Match
 // within the current city and put an exact question ahead of broader topics.
 const finalLetters = {ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'};
-function normalize(value) {
+export function normalize(value) {
   return String(value || '').normalize('NFKD').toLowerCase()
     .replace(/[\u0591-\u05bd\u05bf-\u05c2\u05c4\u05c5\u05c7\u200e\u200f]/g,'')
     .replace(/['"׳״’]/g,'').replace(/[ךםןףץ]/g,ch=>finalLetters[ch])

@@ -32,6 +32,7 @@ import research_identity
 import decision_geography
 import local_answers
 import search_index
+import question_subjects
 CONTEXT_ASSETS = SITE.parent.parent / 'municipal_context_map/web'
 SERVICES = {'municipalities': context_mode.BASELINE_PORT, 'contextual-research': context_mode.RESEARCH_PORT}
 WEBSITE_PAGE_ALIASES = {
@@ -329,7 +330,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def presentation(self,query):
         collection=context_mode.collection()
-        return progress_preview.project(collection) if query.get('progress_preview')=='1' else collection
+        if query.get('progress_preview')=='1':
+            collection = progress_preview.project(collection)
+        return question_subjects.apply_subjects(collection)
 
     def research_request(self, query):
         if 'research' in query:

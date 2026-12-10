@@ -1,0 +1,196 @@
+{
+  "graph": {
+    "decisions": 554,
+    "changed": 36,
+    "roots": 14
+  },
+  "inventory": {
+    "cities": 260,
+    "citiesWithQuestions": 24,
+    "citiesByCount": {
+      "municipality-jerusalem": {
+        "resident": 15,
+        "decision": 65,
+        "groups": 14
+      },
+      "municipality-tel-aviv": {
+        "resident": 30,
+        "decision": 93,
+        "groups": 19
+      },
+      "municipality-raanana": {
+        "resident": 13,
+        "decision": 55,
+        "groups": 11
+      },
+      "municipality-ramat-hasharon": {
+        "resident": 13,
+        "decision": 33,
+        "groups": 11
+      },
+      "municipality-pardes-hanna-karkur": {
+        "resident": 15,
+        "decision": 27,
+        "groups": 10
+      },
+      "municipality-harish": {
+        "resident": 14,
+        "decision": 34,
+        "groups": 13
+      },
+      "municipality-rahat": {
+        "resident": 12,
+        "decision": 34,
+        "groups": 15
+      },
+      "municipality-ramat-gan": {
+        "resident": 18,
+        "decision": 27,
+        "groups": 10
+      },
+      "municipality-ar-ara": {
+        "resident": 12,
+        "decision": 29,
+        "groups": 11
+      },
+      "municipality-gan-yavne": {
+        "resident": 18,
+        "decision": 22,
+        "groups": 11
+      },
+      "municipality-beer-sheva": {
+        "resident": 4,
+        "decision": 0,
+        "groups": 4
+      },
+      "municipality-katzrin": {
+        "resident": 297,
+        "decision": 267,
+        "groups": 28
+      },
+      "municipality-karmiel": {
+        "resident": 5,
+        "decision": 0,
+        "groups": 3
+      },
+      "municipality-rishon-lezion": {
+        "resident": 2,
+        "decision": 0,
+        "groups": 1
+      },
+      "municipality-ashdod": {
+        "resident": 6,
+        "decision": 0,
+        "groups": 2
+      },
+      "municipality-afula": {
+        "resident": 56,
+        "decision": 0,
+        "groups": 10
+      },
+      "municipality-haifa": {
+        "resident": 23,
+        "decision": 0,
+        "groups": 6
+      },
+      "municipality-bnei-brak": {
+        "resident": 8,
+        "decision": 0,
+        "groups": 3
+      },
+      "municipality-kadima-zoran": {
+        "resident": 20,
+        "decision": 0,
+        "groups": 5
+      },
+      "municipality-mazkeret-batya": {
+        "resident": 15,
+        "decision": 0,
+        "groups": 4
+      },
+      "municipality-arara-banegev": {
+        "resident": 22,
+        "decision": 0,
+        "groups": 5
+      },
+      "municipality-maale-efraim": {
+        "resident": 8,
+        "decision": 0,
+        "groups": 4
+      },
+      "municipality-bi-ne": {
+        "resident": 29,
+        "decision": 0,
+        "groups": 10
+      },
+      "municipality-kefar-tavor": {
+        "resident": 7,
+        "decision": 0,
+        "groups": 2
+      }
+    },
+    "total": 1348,
+    "countsLabelsTargetsAndOrder": true
+  },
+  "browser1440": {
+    "engine": "chromium",
+    "width": 1440,
+    "subjectNavigation": true,
+    "keyboardFocus": true,
+    "subjectFilter": true,
+    "originalAnswersAndDecisions": true,
+    "search": true,
+    "taxDecisionIds": [
+      "intake-kz-hut-shel-hesed-property-relief",
+      "intake-kz-mda-property-tax-relief",
+      "intake-kz-shamir-institute-relief",
+      "intake-kz-tamir-property-tax-relief",
+      "intake-kz-arnona-discounts",
+      "intake-kz-arnona-order",
+      "intake-kz-arnona-implementation",
+      "intake-kz-volunteer-institution-relief",
+      "intake-kz-arnona-order-2027",
+      "intake-kz-jubilee-tax-arrears"
+    ],
+    "menuBounds": {
+      "x": 8,
+      "y": 50,
+      "width": 408,
+      "height": 460
+    }
+  },
+  "browser390": {
+    "engine": "webkit",
+    "width": 390,
+    "subjectNavigation": true,
+    "keyboardFocus": true,
+    "subjectFilter": true,
+    "originalAnswersAndDecisions": true,
+    "search": true,
+    "taxDecisionIds": [
+      "intake-kz-hut-shel-hesed-property-relief",
+      "intake-kz-mda-property-tax-relief",
+      "intake-kz-shamir-institute-relief",
+      "intake-kz-tamir-property-tax-relief",
+      "intake-kz-arnona-discounts",
+      "intake-kz-arnona-order",
+      "intake-kz-arnona-implementation",
+      "intake-kz-volunteer-institution-relief",
+      "intake-kz-arnona-order-2027",
+      "intake-kz-jubilee-tax-arrears"
+    ],
+    "menuBounds": {
+      "x": 8,
+      "y": 160,
+      "width": 374,
+      "height": 460
+    }
+  },
+  "smallPhone": {
+    "changedQuestionRemainsAccessible": true,
+    "font": 16,
+    "height": 44,
+    "documentWidth": 320,
+    "viewport": 320
+  }
+}

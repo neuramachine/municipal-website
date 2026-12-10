@@ -1,0 +1,5784 @@
+{
+ "category_labels": {
+  "planning": "דיור, תכנון ובנייה",
+  "finance": "תקציב וכספים",
+  "environment": "סביבה, ניקיון ואנרגיה",
+  "culture": "תרבות, ספורט ופנאי",
+  "community": "קהילה, בריאות ורווחה",
+  "municipal_taxes": "ארנונה, אגרות והיטלים"
+ },
+ "decisions": {
+  "episode-a397bb107e25e811e9fc-5": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "27e8b1957721e6475f826cb1e88b6d64a0f6a17edc371b208a6ec2d0358be330"
+  },
+  "archive-bn2": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "0e2ac5fe2c289c35deccc80f46beda4fec926113b0f7268f6e80c95a3862624a"
+  },
+  "archive-gy1": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "bc9f4f22768482c8f1d3cd920469e577d21859bbdceeb80bb2ab68352c184806"
+  },
+  "archive-s7-rh20-3": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "0070842f4cea2042d3c069c6e26eec81b0aef37d0ad2d865603bb306452f37f6"
+  },
+  "archive-s7-rh21-1": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "40ae8c77d2207dd632a81b0544fc777a5ea208bd529355a84143712dd400de72"
+  },
+  "archive-s7-rh21-2": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "cffd1ced1d3295c9a454ffe9414802f093187403cabc703e1b64e5422cc51f09"
+  },
+  "archive-s7-rh21-3": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "d3a92c25122c9852a7312a6457082fea754bf239e5b5bac5d05798bd88e853aa"
+  },
+  "archive-s7-ta35-580": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "539662fe69291c02ce1d0dbe7d088c32678d1035e0acdf86f5a1a8d81a44c8ad"
+  },
+  "minutes-rg-recovery": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "e61ff514d7b515a24091a620ee37474134ac62e5c9b6cb5327e84679a08d1515"
+  },
+  "intake-je-tax-motion": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "charges_debts"
+   ],
+   "evidence_sha256": "c284155faac14060fb18eb097d247dc56985a672243425a7195a696176bddb66"
+  },
+  "intake-kz-museum-renovation": {
+   "subject": "culture",
+   "remove": [
+    "community"
+   ],
+   "evidence_sha256": "bad759d7c44f5d98673ebca54e41db8981c2aa7fca0e46f8009aac24a40d7908"
+  },
+  "intake-kz-museum-board": {
+   "subject": "administration",
+   "remove": [
+    "community"
+   ],
+   "evidence_sha256": "d1277e16534929e66825c4234884ede1b0e2cb527e022988c6636d00c845bcaa"
+  },
+  "intake-kz-motor-park": {
+   "subject": "culture",
+   "remove": [],
+   "evidence_sha256": "33fe07cb38e392c6ff53851adb8b6823155c108e748fc4be7a62942bb9323acc"
+  },
+  "intake-kz-arnona-order": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "8af958caf4ca57ea3154b417b4d0ac3a6d2892baaf4e317c9852891de37e797b"
+  },
+  "intake-kz-arnona-discounts": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "0e69ffb4e14c03a6df4951c69e6da1c53da58a99ada9ec1bd1a132d8a52f96c8"
+  },
+  "intake-kz-arnona-implementation": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "b6f4c5e3c657b5aa4ce333de9dc69c481bad547bf6536d7d5e0f2b00149e1eb8"
+  },
+  "intake-kz-staff-budget": {
+   "subject": "employment",
+   "remove": [],
+   "evidence_sha256": "151d5ff99d1d5a4f0bb65389ac50c262f0b4efac00b2f40cbb319bf47d6e03f6"
+  },
+  "intake-kz-park-finance": {
+   "subject": "environment",
+   "remove": [],
+   "evidence_sha256": "976d80801ec58bb52ce7d8e67e276f10433c5dab1def3be320a0858a2b07cf6e"
+  },
+  "intake-kz-revised-posts-2025": {
+   "subject": "employment",
+   "remove": [],
+   "evidence_sha256": "684d534b15e138d0c84b63cce6b339cfdafbdab3b7d2ce97ffdc882f23c5a05f"
+  },
+  "intake-kz-staff-posts-2026": {
+   "subject": "employment",
+   "remove": [],
+   "evidence_sha256": "880da3b0475a502fe8c6895045b4bbad25f75f57560046ef5f15674ad9c1fd69"
+  },
+  "intake-kz-complaints-officer": {
+   "subject": "administration",
+   "remove": [
+    "community"
+   ],
+   "evidence_sha256": "dc5fd7d81fc1c1c590f82ee308daff8ed9e681c0faaf7bac9855a45961df6388"
+  },
+  "intake-kz-tenders-acting-chair": {
+   "subject": "administration",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "13a737582194db7e4c28f9472e7223697e38d05ed8d180178a29927528a4e483"
+  },
+  "intake-kz-tenders-chair-deputy": {
+   "subject": "administration",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "3ccd5291c23966efc0285476b5ff640f3c86ef1b60312e4c3787490da48354dd"
+  },
+  "intake-kz-development-company-recruitment": {
+   "subject": "administration",
+   "remove": [],
+   "evidence_sha256": "2fe2aa817d0d2863652c54d634dc46c242d0941ce28020e7b2553cc4efb432f0"
+  },
+  "intake-kz-arnona-order-2027": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "889b8e68ecfcfc217640a5ecac519b68435795cb6386c201d474fba538150522"
+  },
+  "intake-kz-jubilee-tax-arrears": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "47bdcd640de77b882f6feebe1219de86aa8b54a2d17462ff3693c0fb314a7263"
+  },
+  "intake-kz-staff-posts-2023": {
+   "subject": "employment",
+   "remove": [],
+   "evidence_sha256": "49b4fcea3167d15ef7cc77c97f4859956a1c5c1c3eaf0d54a0956310d5e16ebe"
+  },
+  "intake-kz-tender-lighting-disqualification": {
+   "subject": "transport",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "8f93132fc8c730501e815c85fd28da8e6356488f59cc42ad3190613e1e2d501e"
+  },
+  "intake-kz-solar-loan-request": {
+   "subject": "environment",
+   "remove": [],
+   "evidence_sha256": "7b9a4a9e4b3f3e64363801fa83856986955bd3cf1234e0f47c7c9a0da7ef1a8e"
+  },
+  "intake-kz-solar-development-loan": {
+   "subject": "environment",
+   "remove": [],
+   "evidence_sha256": "efc2f407cd1735431360ec52805cde57ec3912eb4310b569cfab02f05bb22b76"
+  },
+  "intake-kz-volunteer-institution-relief": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "1815263e9373b89c10154ac1df91711e865550a024fb809b62d55ca5adc2cf43"
+  },
+  "intake-kz-clalit-clinic-lease": {
+   "subject": "community",
+   "remove": [],
+   "evidence_sha256": "1a721de9d0ffc18020a986312f454aec3f326ffdcf39d3faa0c7d16eeb0a6ab5"
+  },
+  "intake-kz-shamir-institute-relief": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "88692ca9ddeb38131350c3823185c4ab7d4902e294df3516a5835bc09b2d0b0e"
+  },
+  "intake-kz-mda-property-tax-relief": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "779691d129702f345061382f7c81171c6197584e69365a2f2202d1cc53d32595"
+  },
+  "intake-kz-tamir-property-tax-relief": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "9882d75c3673c1349da393021c94ce69385ef1a3454474acbc6aa27a84ac9d16"
+  },
+  "intake-kz-hut-shel-hesed-property-relief": {
+   "subject": "municipal_taxes",
+   "remove": [
+    "budget_management"
+   ],
+   "evidence_sha256": "55c9a555553cddedbbe4489daf70e555aa6a376b2f0f5889cfb8cd1acbaf0d38"
+  }
+ },
+ "questions": {
+  "municipality-ar-ara": {
+   "council-question": {
+    "ar-ara/albiar": [
+     "האם פורסמה הודעת זכייה במכרז 13/2026 לפארק באלביאר?",
+     "environment"
+    ],
+    "ar-ara/grants": [
+     "כמה שולם בפועל לכל עמותה מתוך התמיכות שהמועצה אישרה?",
+     "community"
+    ],
+    "ar-ara/lower-albiar": [
+     "אילו מסמכי תכנון קיבלה המועצה תמורת התקציב שהקצתה לאלביאר התחתון?",
+     "planning"
+    ],
+    "ar-ara/postal": [
+     "האם התקבלה תשובה מדואר ישראל בעקבות החלטת המועצה לפנות אליו בעניין השירות בסוף השבוע?",
+     "community"
+    ]
+   },
+   "question": {
+    "ar-ara/albiar:connection": [
+     "איך המסמכים על הפארק הציבורי באלביאר מתחברים זה לזה?",
+     "environment"
+    ],
+    "ar-ara/albiar:main": [
+     "מה התקדם בפארק אלביאר מאז אישור הכסף, והאם הוא פתוח לציבור?",
+     "environment"
+    ],
+    "ar-ara/albiar:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא הפארק הציבורי באלביאר?",
+     "environment"
+    ],
+    "ar-ara/grants:connection": [
+     "איך המסמכים על תמיכות לעמותות מקומיות מתחברים זה לזה?",
+     "community"
+    ],
+    "ar-ara/grants:decision-comparison": [
+     "האם תבחיני 2026 שינו את התמיכות שכבר אושרו לשנת 2025?",
+     "community"
+    ],
+    "ar-ara/grants:evidence-ar-grants-audit": [
+     "כמה מכספי התמיכות הגיעו לביצוע, ובאיזה תחום נשאר הפער?",
+     "community"
+    ],
+    "ar-ara/grants:main": [
+     "מי קיבל אישור לתמיכה, ואיך נבחרו התחומים הזכאים?",
+     "community"
+    ],
+    "ar-ara/grants:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא תמיכות לעמותות מקומיות?",
+     "community"
+    ],
+    "ar-ara/lower-albiar:follow-up": [
+     "האם 600 אלף השקלים הם תקציב להקמת הדירות עצמן?",
+     "planning"
+    ],
+    "ar-ara/lower-albiar:main": [
+     "האם 550 הדירות שהוזכרו באלביאר כבר אושרו לבנייה?",
+     "planning"
+    ],
+    "ar-ara/postal:connection": [
+     "איך המסמכים על פעילות סניף הדואר בסוף השבוע מתחברים זה לזה?",
+     "community"
+    ],
+    "ar-ara/postal:main": [
+     "האם סניף הדואר נסגר בשבת בעקבות דיון המועצה?",
+     "community"
+    ],
+    "ar-ara/postal:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא פעילות סניף הדואר בסוף השבוע?",
+     "community"
+    ],
+    "municipality-ar-ara:roundup": [
+     "מה השתנה בנושאים שנבדקו בעארה–ערערה?",
+     "overview"
+    ]
+   },
+   "dashboard-question": {
+    "citizen:ARCHIVE-S7-AR25C:q5": [
+     "כיצד ימומן השצ״פ החדש באלביאר?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-S7-LINK-AR-CAPITAL-CHANGE:q1": [
+     "מה ההבדל בין תקציב השצ״פ לבין השינוי בתקציב אולם הספורט?",
+     "finance"
+    ],
+    "city-question:ar-ara:daily": [
+     "מה מתוכנן לפארקים ולספורט ביישוב?",
+     "environment"
+    ],
+    "city-question:ar-ara:garden": [
+     "מה מתקדם בפארק אלביאר אחרי אישור 1.8 מיליון ש״ח?",
+     "environment"
+    ],
+    "resident-city:ar-ara:e11f82a48af4": [
+     "מי מממן את השטח הציבורי באלביאר, והאם כבר פורסם מכרז להקמת הפארק?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-S7-AR25B:q1": [
+     "מה אושר בפועל לעמותות, לעומת המלצות ותשלומים קודמים?",
+     "community"
+    ],
+    "resident-city:ar-ara:bc77d8ff34d2": [
+     "אילו סכומי תמיכה בעמותות אושרו לשנת 2025 ואילו סכומים כבר שולמו קודם?",
+     "community"
+    ],
+    "resident-overview:ar-ara:public-spending": [
+     "איך אפשר להבחין בין תמיכה שאושרה לעמותות לבין תקציבים שהמועצה עוד ביקשה לברר?",
+     "community"
+    ],
+    "city-question:ar-ara:disagreement": [
+     "על אילו החלטות התווכחו השנה?",
+     "overview"
+    ],
+    "city-question:ar-ara:update": [
+     "מה חדש ביישוב?",
+     "overview"
+    ],
+    "city-question:ar-ara:weekend-post": [
+     "האם הבקשה של המועצה שינתה בפועל את שעות הדואר בעארה בסוף השבוע?",
+     "community"
+    ],
+    "citizen:ARCHIVE-S7-AR25B:q2": [
+     "האם אושרו תב״רים חדשים ב־31 בדצמבר 2025?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-AR25C:q1": [
+     "האם אישור פרוטוקול קודם הוא אישור חדש לכל ההחלטות שבו?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-AR25C:q2": [
+     "מה אושר בסעיף הפרוטוקול הקודם 06-01-2025?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-AR25C:q3": [
+     "האם ועדת ההנחות כבר הורחבה ללא תנאי?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-AR25C:q4": [
+     "האם אושר הסכם גג או בניית 3,600 דירות בערערה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-AR25C:q6": [
+     "האם כל 949,995 הש״ח לשיפוץ האולם הם תוספת חדשה?",
+     "culture"
+    ],
+    "city-question:ar-ara:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:ar-ara:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:ar-ara:mapped-services": [
+     "אילו תחנות ובתי ספר נמצאים ליד השטחים שמתוכננים למגורים ולמסחר?",
+     "planning"
+    ],
+    "resident-city:ar-ara:562bb0e1e4fd": [
+     "האם אושרה בנייה של 3,600 דירות, או תקציב לבדיקת האפשרות של הסכם גג?",
+     "planning"
+    ],
+    "resident-city:ar-ara:bb07562b5d17": [
+     "כמה כסף נוסף לשיפוץ אולם הספורט ומה היה התקציב אחרי ההגדלה?",
+     "culture"
+    ],
+    "resident-overview:ar-ara:growth-and-services": [
+     "איך נערך היישוב לגידול באוכלוסייה, ומה כבר תוקצב לפנאי ולספורט בשכונות?",
+     "overview"
+    ]
+   }
+  },
+  "municipality-gan-yavne": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-S7-GY26:q2": [
+     "האם כל נושא בפרוטוקול הנהלה 20 קיבל הצבעה נפרדת?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-GY26:q1": [
+     "האם הערר על תוכנית הראשונים כבר התקבל?",
+     "planning"
+    ],
+    "city-question:gan-yavne:appeal": [
+     "האם התנגדות המועצה עצרה את הבנייה בראשונים, ומה מפריע לשכנים?",
+     "planning"
+    ],
+    "city-question:gan-yavne:disagreement": [
+     "אילו החלטות עוררו ויכוח לאחרונה?",
+     "overview"
+    ],
+    "city-question:gan-yavne:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:gan-yavne:mapped-services": [
+     "מה מראה המפה על הדרך מבתי המגורים ומהעסקים המתוכננים אל תחנות ומוסדות חינוך?",
+     "transport"
+    ],
+    "city-question:gan-yavne:update": [
+     "מה חדש ביישוב?",
+     "overview"
+    ],
+    "resident-city:gan-yavne:3543654d69e4": [
+     "כמה דירות הוצעו בתוכנית ראשונים, ואיזה צעד אישרה המועצה לאחר הדיון במחוזית?",
+     "planning"
+    ],
+    "resident-overview:gan-yavne:housing-and-infrastructure": [
+     "כיצד ניסתה המועצה להשפיע על הבנייה למגורים ועל התשתיות שיצטרכו לשרת את השכונות החדשות?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S6-GY-ARNONA:q1": [
+     "מה אישרה מליאת המועצה ומתי?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S6-GY-ARNONA:q2": [
+     "מה השתנה בתעריפי המגורים המודפסים בין 2025 ל־2026?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S6-GY-ARNONA:q3": [
+     "איך מגדיר צו 2026 שטח מגורים ומרתף?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S6-GY-ARNONA:q4": [
+     "איזה נוסח על 100 מ״ר מופיע בהנחות של 2026 לעומת 2025?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S6-GY-ARNONA:q5": [
+     "האם הצווים מציעים הנחה על הוראת קבע או תשלום מראש?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S6-GY-ARNONA:q6": [
+     "איך משווים את המספר שנאמר בדיון לתעריפים שבצווים?",
+     "municipal_taxes"
+    ],
+    "city-question:gan-yavne:daily": [
+     "מה השתנה בארנונה על הבית שלי?",
+     "municipal_taxes"
+    ],
+    "city-question:gan-yavne:tax-bill": [
+     "למה האחוז שנאמר במועצה שונה מהשינוי בתעריף הארנונה לדירה שלי?",
+     "municipal_taxes"
+    ],
+    "resident-city:gan-yavne:02a01e8a89fe": [
+     "מה השתנה בנוסח על 100 מ״ר בהנחות הארנונה בין צו 2025 לצו 2026?",
+     "municipal_taxes"
+    ],
+    "resident-city:gan-yavne:e95c3f9f7dc1": [
+     "לפי צווי 2025 ו־2026, מה השתנה בתעריף המגורים ואיך נמדד שטח הדירה והמרתף?",
+     "municipal_taxes"
+    ],
+    "resident-city:gan-yavne:f2e7458be1fe": [
+     "האם צווי הארנונה של גן יבנה מציעים הנחה על הוראת קבע או על תשלום מראש?",
+     "municipal_taxes"
+    ],
+    "resident-overview:gan-yavne:household-and-community": [
+     "איך אפשר לעקוב אחרי הכסף המקומי, מההחלטה על ארנונה ועד לדיון בתמיכות ובמתנ״ס?",
+     "finance"
+    ],
+    "city-question:gan-yavne:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ]
+   },
+   "council-question": {
+    "gan-yavne/management": [
+     "איזה כתב מינוי מתוארך מאשר מתי נציג הציבור החל לכהן בדירקטוריון מי יבנה?",
+     "administration"
+    ],
+    "gan-yavne/management-12": [
+     "האם התקבלה החלטת ביצוע שמזהה היכן יוצבו מתקני המיחזור שנדונו בהנהלה?",
+     "environment"
+    ],
+    "gan-yavne/rishonim": [
+     "מה מצבו של הערר על תוכנית ראשונים לפי תיק הערר הרשמי?",
+     "planning"
+    ],
+    "gan-yavne/tax": [
+     "איזה חישוב מיישב בין שיעור שינוי הארנונה שנמסר בדיון לבין התעריף שפורסם למגורים?",
+     "municipal_taxes"
+    ]
+   },
+   "question": {
+    "gan-yavne/management:connection": [
+     "איך המסמכים על ייצוג הציבור במי יבנה ואישור פרוטוקול ההנהלה מתחברים זה לזה?",
+     "administration"
+    ],
+    "gan-yavne/management:evidence-gan-board-directory": [
+     "מי מייצג היום את תושבי גן יבנה בתאגיד המים?",
+     "administration"
+    ],
+    "gan-yavne/management:main": [
+     "מה אושר לגבי הנציג במי יבנה, ואיזה מסמך דרוש כדי לדעת אם החל לכהן?",
+     "administration"
+    ],
+    "gan-yavne/management:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא ייצוג הציבור במי יבנה ואישור פרוטוקול ההנהלה?",
+     "administration"
+    ],
+    "gan-yavne/management-12:follow-up": [
+     "האם אישור פרוטוקול ההנהלה קבע את מספר מתקני המיחזור?",
+     "environment"
+    ],
+    "gan-yavne/management-12:main": [
+     "האם התקבלה החלטה היכן יוצבו מתקני המיחזור?",
+     "environment"
+    ],
+    "gan-yavne/rishonim:connection": [
+     "איך המסמכים על ההתנגדות לתוכנית ראשונים מתחברים זה לזה?",
+     "planning"
+    ],
+    "gan-yavne/rishonim:main": [
+     "מה עשתה המועצה בעניין תוכנית ראשונים ומה ידוע על הערר?",
+     "planning"
+    ],
+    "gan-yavne/rishonim:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא ההתנגדות לתוכנית ראשונים?",
+     "planning"
+    ],
+    "gan-yavne/tax:connection": [
+     "איך המסמכים על שינוי הארנונה לדירות בגן יבנה מתחברים זה לזה?",
+     "municipal_taxes"
+    ],
+    "gan-yavne/tax:evidence-gan-tax-audit": [
+     "האם עלייה בתעריף הארנונה פירושה שהמועצה גם גבתה יותר?",
+     "municipal_taxes"
+    ],
+    "gan-yavne/tax:main": [
+     "בכמה השתנה התעריף לדירה עד 120 מ״ר, ואיך זה מסתדר עם האחוז שנאמר במועצה?",
+     "municipal_taxes"
+    ],
+    "gan-yavne/tax:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא שינוי הארנונה לדירות בגן יבנה?",
+     "municipal_taxes"
+    ],
+    "municipality-gan-yavne:roundup": [
+     "מה השתנה בנושאים שנבדקו בגן יבנה?",
+     "overview"
+    ]
+   }
+  },
+  "municipality-harish": {
+   "council-question": {
+    "harish/school-205": [
+     "האם יש אישור מסירה לכיתות החינוך המיוחד במגרש 205 לאחר הגדלת התקציב?",
+     "education"
+    ],
+    "harish/solar": [
+     "אילו מגרשים קיבלו אישור חיבור לרשת בעקבות מכרז הקירוי הסולארי?",
+     "environment"
+    ],
+    "harish/youth": [
+     "כמה הועבר בפועל לכל תנועת נוער בכל שנת תקציב לפי רישומי התשלום?",
+     "community"
+    ]
+   },
+   "question": {
+    "harish/school-205:connection": [
+     "איך המסמכים על בית הספר לחינוך מיוחד במגרש 205 מתחברים זה לזה?",
+     "education"
+    ],
+    "harish/school-205:decision-comparison": [
+     "איזה חלק מתקציב בית הספר יועד לציוד, ומה ידוע על פתיחת המבנה?",
+     "education"
+    ],
+    "harish/school-205:evidence-harish-service": [
+     "מצאתי הודעת פתיחה לבית ספר לחינוך מיוחד. לאיזה מבנה היא מתייחסת?",
+     "education"
+    ],
+    "harish/school-205:main": [
+     "האם בית הספר מתקדם, ומה מסביר את העלייה בתקציב?",
+     "education"
+    ],
+    "harish/school-205:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא בית הספר לחינוך מיוחד במגרש 205?",
+     "education"
+    ],
+    "harish/solar:connection": [
+     "איך המסמכים על קירוי מגרשים והפקת חשמל סולארי מתחברים זה לזה?",
+     "environment"
+    ],
+    "harish/solar:main": [
+     "מה אושר למגרשי הספורט, והאם כבר מיוצר בהם חשמל?",
+     "environment"
+    ],
+    "harish/solar:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא קירוי מגרשים והפקת חשמל סולארי?",
+     "environment"
+    ],
+    "harish/youth:connection": [
+     "איך המסמכים על התמיכות בתנועות ובארגוני הנוער מתחברים זה לזה?",
+     "community"
+    ],
+    "harish/youth:main": [
+     "מה אושר לפעילות הנוער, ואיך משפיעים הכללים על קבלת הכסף?",
+     "community"
+    ],
+    "harish/youth:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא התמיכות בתנועות ובארגוני הנוער?",
+     "community"
+    ],
+    "municipality-harish:roundup": [
+     "מה השתנה בנושאים שנבדקו בחריש?",
+     "overview"
+    ]
+   },
+   "dashboard-question": {
+    "citizen:ARCHIVE-S7-HR22:q17": [
+     "האם ההחלטה מוכיחה שכבר מיוצר חשמל מהקירוי הסולארי?",
+     "environment"
+    ],
+    "resident-city:harish:6a4496b2d9d3": [
+     "עם מי אושרה ההתקשרות לתכנון ולהקמת הקירוי במגרשים בחריש, ומה קובעת ההחלטה לגבי התחזוקה?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q3": [
+     "האם סכום התמיכה בנוער בשנת 2022 מופיע בפרוטוקול?",
+     "community"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q4": [
+     "מה החלוקה שאושרה בין ארגוני נוער לתנועות נוער?",
+     "community"
+    ],
+    "citizen:ARCHIVE-S7-LINK-HARISH-YOUTH-YEARS:q1": [
+     "מה ההבדל בין תמיכת הנוער ל־2022 לבין קריטריוני 2023?",
+     "community"
+    ],
+    "resident-overview:harish:youth-activities": [
+     "איך העירייה תומכת בפעילות נוער אחרי הלימודים, בכסף ובמקומות לפעילות?",
+     "community"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q1": [
+     "מה אושר בסעיף פרוטוקול הישיבה הקודמת?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q10": [
+     "מה אושר לחינוך המיוחד במגרש 803?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q11": [
+     "אילו כיתות גן נכללו בתקציב מגרש 501?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q12": [
+     "מה אושר לגני הילדים במגרש 201 באבני חן?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q13": [
+     "מאיזה מקור אושר מימון רכישת מרכז שפיר?",
+     "property"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q14": [
+     "כמה נוספה לפיילוט הדיגיטל ומהו התקציב הכולל?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q15": [
+     "האם תקציב בית הספר במגרש 817 גדל ב־900 אלף ש״ח?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q16": [
+     "האם סגירת 12 התב״רים היא 12 הצבעות או הוכחת השלמת כל הפרויקטים?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q2": [
+     "האם אישור פשרה של 11.25 מיליון ש״ח מוכיח שהסכום שולם?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q5": [
+     "מה הוקצה לאחוות אחים ובאיזה מיקום?",
+     "property"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q6": [
+     "מה שטח ההקצאה לקהילת אורות חריש?",
+     "property"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q7": [
+     "מה כולל המתחם שאושר לשומר הצעיר?",
+     "property"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q8": [
+     "מה אושר לעמותת שלבים באבני חן?",
+     "property"
+    ],
+    "citizen:ARCHIVE-S7-HR22:q9": [
+     "האם כל 4.234 מיליון הש״ח מיועדים לאולם הספורט?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-LINK-HARISH-PLOT201:q1": [
+     "מה הקשר בין ההקצאה לבין תקציב הגנים במגרש 201?",
+     "property"
+    ],
+    "city-question:harish:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:harish:class-budgets": [
+     "האם אושרו 24 כיתות נוספות עכשיו, או עוד כסף לכיתות שכבר תוקצבו?",
+     "education"
+    ],
+    "city-question:harish:daily": [
+     "באילו בתי ספר וגנים מתכננים כיתות לחינוך מיוחד?",
+     "education"
+    ],
+    "city-question:harish:disagreement": [
+     "אילו החלטות עוררו ויכוח לאחרונה?",
+     "overview"
+    ],
+    "city-question:harish:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:harish:jobs": [
+     "האם אזור התעסוקה החדש כבר מספק עבודות בחריש עצמה?",
+     "employment"
+    ],
+    "city-question:harish:mapped-services": [
+     "מה כבר נמצא ליד שכונת המגף, רובע חריש דרום ומתחם הטרפז?",
+     "planning"
+    ],
+    "city-question:harish:update": [
+     "מה חדש בעיר?",
+     "overview"
+    ],
+    "resident-city:harish:1ea37104fc83": [
+     "מה אושר לגנים ולבית הכנסת במגרש 201 באבני חן, ואיך יכלו התושבים להתנגד להקצאה?",
+     "property"
+    ],
+    "resident-city:harish:59d4adb18fd5": [
+     "מה אושר במגרש 803 בשכונת הפרחים עבור תלמידי החינוך המיוחד?",
+     "education"
+    ],
+    "resident-city:harish:e730480abee1": [
+     "איפה יפעלו תנועות הנוער במגרשים 224 ו־234, ומה כוללת כל הקצאה?",
+     "community"
+    ],
+    "resident-overview:harish:school-capacity": [
+     "באילו שכונות תוקצבו כיתות וגנים חדשים, ואילו צרכים של משפחות הם אמורים לשרת?",
+     "education"
+    ]
+   }
+  },
+  "municipality-jerusalem": {
+   "council-question": {
+    "jerusalem/annual-budget": [
+     "כמה הוציאה העירייה בפועל בכל שירות לפי דוח הביצוע של תקציב 2022?",
+     "finance"
+    ],
+    "jerusalem/beyt": [
+     "האם נפתח תיק ערר בעקבות דחיית תביעת הפיצויים במחלף בייט?",
+     "planning"
+    ],
+    "jerusalem/guatemala": [
+     "האם הוגשה תוכנית שמבטיחה מקום חלופי לשירותי הציבור בזמן העבודות בקמפוס גואטמלה?",
+     "community"
+    ],
+    "jerusalem/orion": [
+     "כיצד טופלה חלקה 270 בטבלת ההקצאה של מתחם אוריון בעקבות בקשת הוועדה המקומית?",
+     "planning"
+    ],
+    "jerusalem/tax-motion": [
+     "האם הובאה להחלטה הצעה חדשה לפישוט חידוש הנחות הארנונה אחרי הסרת ההצעה הקודמת?",
+     "municipal_taxes"
+    ],
+    "jerusalem/taylor": [
+     "האם נחתם הסכם שמפרט אילו שימושים ציבוריים יישמרו בבית טיילור אחרי המלצת ועדת הכספים?",
+     "property"
+    ]
+   },
+   "question": {
+    "jerusalem/annual-budget:follow-up": [
+     "אפשר לחבר את חמישה מיליארד השקלים לפיתוח לתקציב הרגיל כדי לדעת כמה העירייה הוציאה?",
+     "finance"
+    ],
+    "jerusalem/annual-budget:main": [
+     "כמה גדל התקציב השוטף, ואיך יודעים כמה ממנו הגיע לשירותים?",
+     "finance"
+    ],
+    "jerusalem/beyt:connection": [
+     "איך המסמכים על תביעת הפיצויים במחלף בייט מתחברים זה לזה?",
+     "planning"
+    ],
+    "jerusalem/beyt:main": [
+     "מה הוחלט בעניין הפיצויים במחלף בייט, והאם שולם הסכום שנתבע?",
+     "planning"
+    ],
+    "jerusalem/beyt:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא תביעת הפיצויים במחלף בייט?",
+     "planning"
+    ],
+    "jerusalem/guatemala:connection": [
+     "איך המסמכים על קמפוס גואטמלה בקריית מנחם מתחברים זה לזה?",
+     "planning"
+    ],
+    "jerusalem/guatemala:main": [
+     "אילו שירותים אמורים להישאר זמינים בזמן השינוי בקמפוס?",
+     "community"
+    ],
+    "jerusalem/guatemala:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא קמפוס גואטמלה בקריית מנחם?",
+     "planning"
+    ],
+    "jerusalem/orion:connection": [
+     "איך המסמכים על מתחם קולנוע אוריון מתחברים זה לזה?",
+     "planning"
+    ],
+    "jerusalem/orion:main": [
+     "מה כבר אושר במתחם קולנוע אוריון, והאם התחילה הבנייה?",
+     "planning"
+    ],
+    "jerusalem/orion:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא מתחם קולנוע אוריון?",
+     "planning"
+    ],
+    "jerusalem/tax-motion:follow-up": [
+     "מה בדיוק ספרו 20 הקולות בהצעה על הנחות ארנונה?",
+     "municipal_taxes"
+    ],
+    "jerusalem/tax-motion:main": [
+     "האם ההצעה שינתה בפועל את הדרך לקבל הנחה בארנונה?",
+     "municipal_taxes"
+    ],
+    "jerusalem/taylor:evidence-je-taylor-map": [
+     "איזה שטח מיועד לפארק בבית טיילור ולאיזה שלב הגיעה התוכנית?",
+     "environment"
+    ],
+    "jerusalem/taylor:evidence-je-taylor-pair": [
+     "איך חזר בית טיילור לדיון לאחר שההצעה הוסרה?",
+     "property"
+    ],
+    "jerusalem/taylor:follow-up": [
+     "האם 47.5 מיליון ש״ח הם הסכום ששולם על בית טיילור?",
+     "property"
+    ],
+    "jerusalem/taylor:main": [
+     "האם הפעילות הציבורית בבית טיילור הובטחה?",
+     "property"
+    ],
+    "municipality-jerusalem:roundup": [
+     "מה השתנה בנושאים שנבדקו בירושלים?",
+     "overview"
+    ]
+   },
+   "dashboard-question": {
+    "citizen:ARCHIVE-JE-BEIT:q1": [
+     "מה החליטה הוועדה בתביעת הפיצויים במחלף בייט, ומה משמעות הסכום 380,000 ש״ח?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-BEIT:q2": [
+     "אילו נימוקים מציג מכתב השמאות לדחיית התביעה, ומה הייתה טענת התובעים?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-BEIT:q3": [
+     "מה מוסיפה הצלבת שכבת החלקות ב־GovMap עם גבול תכנית מחלף בייט, ומה אינה מוכיחה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-BEIT:q4": [
+     "האם הוכרע ערר או שולמו פיצויים לאחר דחיית התביעה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-SESSION:q1": [
+     "האם שתי החלטות באותה ישיבת ועדה מוכיחות שהן שייכות לאותו פרויקט?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S6-JE-BRIDGE:q1": [
+     "איזה חיבור תחבורתי מתואר בבקשת הגשר?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S6-JE-BRIDGE:q2": [
+     "האם תביעת הפיצוי מוכיחה שפרויקט הגשר פגע באותה חלקה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S6-JE-CLAIM:q1": [
+     "האם 380,000 ש״ח הם פיצויים ששולמו?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S6-JE-CLAIM:q2": [
+     "למה המליצו לדחות את התביעה, ומה החליטה הוועדה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S6-JE-CLAIM:q3": [
+     "מה נאמר על כתב שיפוי, והאם אפשר לחשב מכאן עלות לתושב?",
+     "planning"
+    ],
+    "resident-city:jerusalem:3abfa5d27a56": [
+     "האם סכום של 380 אלף ש״ח בתיק מחלף בייט הוא פיצוי שהעירייה שילמה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q10": [
+     "מה אמור למנוע פגיעה בשירותים במהלך הקמת קמפוס גואטמלה?",
+     "community"
+    ],
+    "city-question:jerusalem:daily": [
+     "איך תישמר הגישה לשירותים בשכונה בזמן הבנייה?",
+     "community"
+    ],
+    "city-question:jerusalem:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:jerusalem:cinema": [
+     "האם אישור מתחם אוריון אומר שבית הקולנוע ייפתח מחדש?",
+     "planning"
+    ],
+    "city-question:jerusalem:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:jerusalem:update": [
+     "מה חדש בעיר?",
+     "overview"
+    ],
+    "citizen:ARCHIVE-JT:q1": [
+     "מה ההבדל בין תקרת התמורה לבית טיילור לבין אומדן בניית הבריכה?",
+     "property"
+    ],
+    "intelligence:JT:q1": [
+     "אילו מסמכים, אם פורסמו, מבהירים את ההתחייבויות, המימון ואבני הדרך להקמת המתקנים הציבוריים בבית טיילור?",
+     "property"
+    ],
+    "citizen:ARCHIVE-JE-EXPRO:q1": [
+     "מה אושר בהפקעה 23/1385, והאם ידוע שההפקעה בוצעה?",
+     "property"
+    ],
+    "citizen:ARCHIVE-JE-EXPRO:q2": [
+     "איזה רחוב או חלקה מושפעים מהפקעה 23/1385?",
+     "property"
+    ],
+    "citizen:ARCHIVE-JE-SHUAFAT:q1": [
+     "מדוע נדחתה תכנית 1612209 בשועפט?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-SHUAFAT:q2": [
+     "מה הכתובת והחלקה של תכנית 1612209 לפי מסמכי העירייה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-SHUAFAT:q3": [
+     "איך ייתכן שבמסמכי התכנית יש אישור מיפוי ובכל זאת החלטה לדחות?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-SHUAFAT:q4": [
+     "האם הוועדה אישרה תוספת של 8%, ומה פירוש המספרים 172%, 180% ו־194%?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-SHUAFAT:q5": [
+     "מה אומרים מסמכי התכנית על מספר הדירות וגן הילדים?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-JE-SHUAFAT:q6": [
+     "האם כבר ניתן להציג גבול מדויק של תכנית 1612209 או של החלקה ב־GovMap?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q1": [
+     "האם במזור 6 בוטלו תנאי השכירות?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q11": [
+     "האם 265 מ״ר הם מגבלה סופית ללא חריגים בהשופט בנימין 35?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q12": [
+     "האם במנדלסון 17 אושרה דירה עצמאית נוספת ללא פתרון חניה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q13": [
+     "האם התנאי בחוות אמיר מוכיח שקיימת חשיפה מסוכנת לקרינה?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q14": [
+     "האם נוספו זכויות בנייה במבוא יורם 1?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q15": [
+     "מי אמור לאשר את תוכנית הבינוי בתא 115 בעיסאוויה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q16": [
+     "האם כותרת התוכנית בכף החיים אומרת שאושרה דירה נוספת?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q17": [
+     "האם בנתיב המזלות 60 אושרו שתי דירות עצמאיות חדשות?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q18": [
+     "האם ההחלטה בשמואל מאיר 12 מוסיפה דירות עצמאיות?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q19": [
+     "מה השתנה בשלבי הבנייה באליעזרוב 7?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q2": [
+     "האם הסרת מתחם אנג׳ל מסדר היום פירושה שהתוכנית נדחתה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q20": [
+     "האם בכיסופים 801 אושרו שבע דירות חדשות?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q3": [
+     "מה החליטה הוועדה המקומית לגבי התעשייה 5?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q4": [
+     "האם הצטרפות העירייה לתוכנית קוסל היא אישור לבנייה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q5": [
+     "מה הקשר של העירייה לתוכנית ישיבת מיר?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q6": [
+     "איזו בעיית מסמכים נדרשה לתיקון בחרשי ברזל 13?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q7": [
+     "אילו הגנות לתושבים נקבעו בתוכנית תירוש–אודם?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q8": [
+     "מדוע נדחתה התוכנית בחיים גבריהו 5?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-JE26D:q9": [
+     "האם ההחלטה בהל״ה 24 היא היתר לבנייה מיידית?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-LINK-JERUSALEM-PUBLIC-CONTINUITY:q1": [
+     "איך שתי התוכניות מתייחסות לרציפות שירותי הציבור?",
+     "planning"
+    ],
+    "city-question:jerusalem:classrooms": [
+     "כשמוסיפים דירות, מה מבטיח שיישאר מקום ללמוד ליד הבית?",
+     "education"
+    ],
+    "city-question:jerusalem:disagreement": [
+     "על אילו החלטות התווכחו השנה?",
+     "overview"
+    ],
+    "city-question:jerusalem:mapped-services": [
+     "אילו בתי ספר ותחנות נמצאים ליד שלוש תוכניות הבנייה בירושלים?",
+     "planning"
+    ],
+    "resident-city:jerusalem:05355b0ed2a8": [
+     "אילו דרכי גישה וחניות תדרוש העירייה בתוכנית תירוש–אודם, גם בזמן העבודות?",
+     "transport"
+    ],
+    "resident-city:jerusalem:269cffb963cc": [
+     "מה נשאר מיועד להשכרה במזור 6, ומה הוצע לקומה העשירית בתוכנית הנפרדת שנדונה ב־2024?",
+     "planning"
+    ],
+    "resident-city:jerusalem:3547ac7230a6": [
+     "בגילה ובמתחם גואטמלה, מה אמור להבטיח ששטחי הציבור והשירותים יישארו זמינים לתושבים?",
+     "planning"
+    ],
+    "resident-city:jerusalem:48dbc66945ed": [
+     "מה אישרה העירייה כדי להרחיב מדרכה וכביש בתיק 23/1385, והאם העבודות כבר בוצעו?",
+     "transport"
+    ],
+    "resident-overview:jerusalem:planning-stages": [
+     "איך אפשר לדעת אם תוכנית בנייה בשכונה אושרה, עדיין מקודמת או נדחתה?",
+     "planning"
+    ],
+    "resident-overview:jerusalem:public-services": [
+     "איך מתכננים לשמור על גנים, מדרכות ושירותים ציבוריים בזמן התחדשות השכונות?",
+     "planning"
+    ]
+   }
+  },
+  "municipality-katzrin": {
+   "question": {
+    "katzrin/annual-audits:approval": [
+     "כשחברי המועצה אישרו דוח כספי, על איזו שנה הם הצביעו?",
+     "finance"
+    ],
+    "katzrin/annual-audits:available-cash": [
+     "אם יש כמעט 26 מיליון ש״ח בבנקים, למה אי אפשר להבטיח את כולם לשירותים בעיר?",
+     "finance"
+    ],
+    "katzrin/annual-audits:bank-restrictions": [
+     "מה ההבדל בין 13.83 מיליון ש״ח שיועדו לפיתוח לבין 2,000 ש״ח בחשבונות מוגבלים?",
+     "finance"
+    ],
+    "katzrin/annual-audits:community-ledger": [
+     "איך ייתכן שגם המתנ״ס וגם המועצה רשמו שהצד השני חייב להם כסף?",
+     "finance"
+    ],
+    "katzrin/annual-audits:company-result": [
+     "החברה העירונית מכרה למועצה יותר שירותים. האם היא הרוויחה מכך?",
+     "finance"
+    ],
+    "katzrin/annual-audits:coverage": [
+     "משרד הפנים התריע על כספי הפיתוח. האם הפער נסגר בדוח הבא?",
+     "finance"
+    ],
+    "katzrin/annual-audits:development-ledger": [
+     "למה החברה לפיתוח רשמה שהמועצה חייבת לה כ־3.8 מיליון ש״ח יותר מהסכום בספרי המועצה?",
+     "finance"
+    ],
+    "katzrin/annual-audits:double-count": [
+     "האם אפשר לחבר את 208 אלף השקלים לפער של מיליון ש״ח ולחשב כמה כסף חסר?",
+     "finance"
+    ],
+    "katzrin/annual-audits:reserve": [
+     "איזה פער של יותר ממיליון ש״ח בקרנות הפיתוח חזר בשתי ביקורות?",
+     "finance"
+    ],
+    "katzrin/annual-audits:school-ledger": [
+     "מה מסביר פער של יותר משני מיליון ש״ח מול קריית חינוך גולן?",
+     "finance"
+    ],
+    "katzrin/annual-audits:water-money": [
+     "מה קבע משרד הפנים על השימוש ב־208 אלף ש״ח מתאגיד המים?",
+     "finance"
+    ],
+    "katzrin/annual-audits:water-trace": [
+     "לאן עברו 208 אלף ש״ח מתאגיד המים, והאם ההעברה חזרה כעבור שנה?",
+     "finance"
+    ],
+    "katzrin/budget:actual": [
+     "כמה הוציאה המועצה בפועל ב־2025, והאם סיימה בעודף?",
+     "finance"
+    ],
+    "katzrin/budget:approved": [
+     "האם משרד הפנים אישר אותו סכום שהמועצה אישרה?",
+     "finance"
+    ],
+    "katzrin/budget:balance-bridge": [
+     "איך קצרין הוציאה 5.3 מיליון ש״ח מעל התקציב ובכל זאת סיימה בעודף?",
+     "finance"
+    ],
+    "katzrin/budget:budget-change": [
+     "כמה קטן התקציב הכולל לפי שני אישורי משרד הפנים?",
+     "finance"
+    ],
+    "katzrin/budget:budget-one-vote": [
+     "כמה אושר ל־2026, והאם ההצבעה הגדירה תקציב מאוזן?",
+     "finance"
+    ],
+    "katzrin/budget:capital-flow": [
+     "בכמה גדלה הוצאת הפיתוח על תכנון ובנייה, והאם התקבולים גדלו באותו קצב?",
+     "finance"
+    ],
+    "katzrin/budget:capital-sectors": [
+     "באילו תחומים המועצה כבר הוציאה על פיתוח יותר ממה שקיבלה?",
+     "finance"
+    ],
+    "katzrin/budget:classroom-money": [
+     "כשהגדילו את תקציב הבנייה בחינוך, כמה כסף באמת יצא באותה שנה?",
+     "education"
+    ],
+    "katzrin/budget:conditions": [
+     "האם כל ההכנסה בתקציב 2025 הייתה מובטחת?",
+     "finance"
+    ],
+    "katzrin/budget:debt": [
+     "כמה מהתקציב הלך להחזר חובות והאם החוב של קצרין גדל?",
+     "finance"
+    ],
+    "katzrin/budget:development": [
+     "איך ייתכן עודף בתקציב הרגיל ופער מימון בתקציבי הפיתוח באותה שנה?",
+     "finance"
+    ],
+    "katzrin/budget:development-receipts": [
+     "כמה כסף הכניס גל הבנייה לקצרין מהיטלי השבחה ומאגרות בנייה?",
+     "municipal_taxes"
+    ],
+    "katzrin/budget:double": [
+     "האם צריך להוסיף את 28.52 מיליון ש״ח של כוח האדם לתקציב העיר?",
+     "finance"
+    ],
+    "katzrin/budget:draft-or-approval": [
+     "בתקציב המפורט מופיע מספר רביעי. לאיזה מסמך שייך כל נתון?",
+     "finance"
+    ],
+    "katzrin/budget:education-bills": [
+     "האם יתרת תשלומי החינוך שטרם נגבו בקצרין עלתה או ירדה ב־2025?",
+     "education"
+    ],
+    "katzrin/budget:education-receipts": [
+     "מי מימן את הפער של 1.832 מיליון ש״ח בפרויקטי החינוך ב־2025?",
+     "education"
+    ],
+    "katzrin/budget:education-share": [
+     "ההוצאה על חינוך גדלה ביותר משלושה מיליון ש״ח. כמה מזה נפל על קופת העיר?",
+     "education"
+    ],
+    "katzrin/budget:education-spending": [
+     "כמה הוציאה קצרין על חינוך בתקציב הרגיל, ואיך זה שונה מבניית כיתות?",
+     "education"
+    ],
+    "katzrin/budget:education-welfare-change": [
+     "איך השתנה הכסף שאושר לחינוך ולרווחה בין 2025 ל־2026?",
+     "finance"
+    ],
+    "katzrin/budget:employees": [
+     "מדוע מדווחים 98.27 משרות חינוך בממוצע מול תקן של 90.17 ב־2025?",
+     "employment"
+    ],
+    "katzrin/budget:inactive-capital": [
+     "כמה כסף רשום בפרויקטים שלא הייתה בהם תנועה יותר משנה?",
+     "finance"
+    ],
+    "katzrin/budget:irregular-net": [
+     "איך גדל הפער בסעיפים הלא רגילים בכ־4 מיליון ש״ח בתוך התקציב השוטף?",
+     "finance"
+    ],
+    "katzrin/budget:jobs": [
+     "כמה משרות אושרו למועצה וכמה כסף נועד להן?",
+     "employment"
+    ],
+    "katzrin/budget:minutes-or-audit": [
+     "איזה משני סכומי ההחלטה שימש בפועל למדידת החריגה בתקציב 2025?",
+     "finance"
+    ],
+    "katzrin/budget:money": [
+     "כשאומרים שהוקצו מיליונים, איך אפשר לדעת כמה באמת הוצא?",
+     "finance"
+    ],
+    "katzrin/budget:next-education": [
+     "תקציב החינוך ל־2026 נמוך בכמעט שמונה מיליון ש״ח מהביצוע ב־2025. מה צריך לבדוק?",
+     "education"
+    ],
+    "katzrin/budget:posts-in-january": [
+     "כמה תקנים נגרעו בעדכון של 2025 לעומת האישור המקורי?",
+     "employment"
+    ],
+    "katzrin/budget:public-assets": [
+     "למה תקציב מאושר של 78.330 מיליון ש״ח למבני ונכסי ציבור מופיע לצד הוצאה שנתית של 535 אלף?",
+     "finance"
+    ],
+    "katzrin/budget:reliance": [
+     "כמה מכל שקל שנכנס לקצרין תלוי בממשלה?",
+     "finance"
+    ],
+    "katzrin/budget:school-building": [
+     "כמה תקציבי פיתוח בחינוך נותרו פתוחים בקצרין בסוף 2025?",
+     "education"
+    ],
+    "katzrin/budget:source-conflict": [
+     "למה מופיעים שלושה סכומים שונים לעדכון תקציב 2025?",
+     "finance"
+    ],
+    "katzrin/budget:support-gap": [
+     "איפה נוצרה התוספת של 1.406 מיליון ש״ח להשתתפויות ולהנחות?",
+     "finance"
+    ],
+    "katzrin/budget:teenim": [
+     "מדוע ההשתתפות בשיקום אתר תאנים הייתה כפולה מהתקציב?",
+     "environment"
+    ],
+    "katzrin/budget:two-payrolls": [
+     "למה רואים שני סכומי שכר לצד אותם 164.5 תקנים?",
+     "employment"
+    ],
+    "katzrin/budget:wages-match": [
+     "הדוח מציג שני סכומי שכר בהפרש של 869 אלף ש״ח. האם כסף נספר פעמיים?",
+     "finance"
+    ],
+    "katzrin/budget:welfare-share": [
+     "כשהמועצה הוציאה יותר על רווחה, האם גם חלקה במימון גדל?",
+     "community"
+    ],
+    "katzrin/budget:workforce-change": [
+     "האם במועצה תוכננו יותר משרות ב־2026 גם כשהתקציב הכולל קטן?",
+     "employment"
+    ],
+    "katzrin/cross-topic:household-money": [
+     "איך ייתכן שהחוב של המועצה ירד, חובות הארנונה גדלו ובתקציב נשאר עודף?",
+     "finance"
+    ],
+    "katzrin/gaps:city-balance": [
+     "האם קצרין סיימה את 2023 עם כסף עודף או עם גירעון?",
+     "finance"
+    ],
+    "katzrin/gaps:staff-denominator": [
+     "האם 176 המשרות בדוח השכר ל־2025 כוללות גם גמלאים?",
+     "employment"
+    ],
+    "katzrin/gaps:staff-services": [
+     "איפה גדל צוות המועצה בפועל – בחינוך או ברווחה?",
+     "employment"
+    ],
+    "katzrin/gaps:welfare-share": [
+     "האם הגידול בתשלומי הרווחה ב־2023 הגדיל את הנטל על תקציב העיר?",
+     "community"
+    ],
+    "katzrin/outcomes:budget-total": [
+     "למה אין להוסיף את 23.153 מיליון הש״ח של כוח האדם לתקציב 2023?",
+     "finance"
+    ],
+    "katzrin/outcomes:night-coverage": [
+     "מה קידמה המועצה מאז הדיון על מענה רפואי אחרי חצות?",
+     "community"
+    ],
+    "katzrin/outcomes:staff-count": [
+     "האם בקצרין עובדים כיום 14.5 עובדים יותר מאשר ב־2023?",
+     "employment"
+    ],
+    "katzrin/outcomes:staff-vote": [
+     "כמה תקני כוח אדם אושרו בפועל כשבאותו פרוטוקול מופיעים 150 ו־150.15?",
+     "employment"
+    ],
+    "katzrin/outcomes:tender-delivery": [
+     "האם יש אישור שמכשיר הרנטגן ממכרז 116/2026 כבר נמסר לקצרין?",
+     "community"
+    ],
+    "katzrin/outcomes:urgent-address": [
+     "איפה נמצאים שני מוקדי הרפואה שמופיעים במדריכים של קצרין?",
+     "community"
+    ],
+    "katzrin/outcomes:xray-hours": [
+     "מתי מפרסם מוקד טרם בקצרין שאפשר לקבל צילום רנטגן בהפניית הקופה?",
+     "community"
+    ],
+    "katzrin/outcomes:xray-overlap": [
+     "למה רנטגן מופיע גם במכרז המפעיל וגם במכרז לרכישת ציוד?",
+     "community"
+    ],
+    "katzrin/business:shop-or-workspace": [
+     "איזו אפשרות מתאימה לעסק שצריך חנות עם קבלת קהל?",
+     "business"
+    ],
+    "katzrin/business:workspace-address": [
+     "איפה בקצרין אפשר לברר על עמדת עבודה לעצמאים?",
+     "business"
+    ],
+    "katzrin/business:workspace-budget": [
+     "מה אפשר לעקוב אחריו מתוך 800 אלף הש״ח שאושרו למתחמי עבודה?",
+     "business"
+    ],
+    "katzrin/camp:beds": [
+     "היו אמורות להיות 300 או 500 מיטות בפארק?",
+     "culture"
+    ],
+    "katzrin/camp:cowork": [
+     "כמה אושר למתחמי העבודה המשותפים, ומדוע יש שני מספרים?",
+     "business"
+    ],
+    "katzrin/camp:disagreement": [
+     "על מה נחלקו חברי המועצה, ומה אפשר לבדוק מאז?",
+     "overview"
+    ],
+    "katzrin/camp:funding": [
+     "מי השתתף במימון תכנון הקמפינג?",
+     "culture"
+    ],
+    "katzrin/camp:operations": [
+     "מה מלמדת מודעת הדרושים על התפעול של אתר הלינה?",
+     "culture"
+    ],
+    "katzrin/camp:permit": [
+     "כמה בנייה לקמפינג מאפשרת התוכנית של הפארק?",
+     "culture"
+    ],
+    "katzrin/camp:scale": [
+     "איך הגיע פרויקט הלינה מתקציב תכנון קטן למסגרת של מיליונים?",
+     "culture"
+    ],
+    "katzrin/camp:space-beds": [
+     "האם 1,500 מ״ר לקמפינג בתוכנית מבטיחים 500 מקומות לינה?",
+     "culture"
+    ],
+    "katzrin/camp:stay": [
+     "האם משפחה יכולה להזמין לינה בפארק העתיק?",
+     "culture"
+    ],
+    "katzrin/camp:whats-new": [
+     "מה חדש בקצרין שאפשר כבר לראות או להשתמש בו?",
+     "overview"
+    ],
+    "katzrin/trade:workspace": [
+     "אני עצמאי. מה ההבדל בין עמדה בקליקה לשכירת משרד במרכז איתן?",
+     "business"
+    ],
+    "katzrin/trade:workspace-use": [
+     "אילו נתונים חסרים כדי למדוד מה קיבלו העסקים מתקציב מתחמי העבודה?",
+     "business"
+    ],
+    "katzrin/cardboard-collection:collections": [
+     "איך אפשר לבדוק אם הקרטוניות הרשומות בקצרין מפונות בזמן?",
+     "environment"
+    ],
+    "katzrin/cardboard-collection:eitan": [
+     "איפה במרכז איתן אפשר לפנות קרטונים גדולים?",
+     "environment"
+    ],
+    "katzrin/cardboard-collection:industry": [
+     "קיבלתי סחורה באזור התעשייה. איפה יש קרטוניה ליד רחוב הבאר?",
+     "environment"
+    ],
+    "katzrin/cardboard-collection:office": [
+     "האם נייר מהמשרד וקרטוני המשלוחים נאספים באותו שירות?",
+     "environment"
+    ],
+    "katzrin/cardboard-collection:sapir": [
+     "איפה אפשר לפנות ארגזים ליד מתחם ספיר ברחוב זוויתן?",
+     "environment"
+    ],
+    "katzrin/cardboard-collection:waste-trend": [
+     "כמה מהפסולת שנאספה בקצרין הועברה למיחזור ולהשבה?",
+     "environment"
+    ],
+    "katzrin/cardboard-collection:weight-share": [
+     "איך קרה שב־2023 וב־2025 הועברה כמות דומה למיחזור, אבל השיעור ירד?",
+     "environment"
+    ],
+    "katzrin/community-sports-renovation:budget-scope": [
+     "האם תקציב המלתחות שאושר ב־2023 הספיק לעבודות שנדונו במכרז של 2024?",
+     "culture"
+    ],
+    "katzrin/community-sports-renovation:final-cost": [
+     "בכמה חרגו ההצעות לשיפוץ מרכז הספורט מהאומדן, וכמה שולם בסוף?",
+     "culture"
+    ],
+    "katzrin/community-sports-renovation:resident-use": [
+     "האם השיפוץ במרכז הספורט הקהילתי הושלם ואפשר להשתמש במתקנים?",
+     "culture"
+    ],
+    "katzrin/community-sports-renovation:which-works": [
+     "אילו עבודות ביקשה קצרין בקאנטרי, ואילו מהן אפשר לזהות בוודאות?",
+     "culture"
+    ],
+    "katzrin/company-recruitment:hired-director": [
+     "האם כבר נבחר מנכ״ל לחברה הכלכלית בהחלטת דצמבר?",
+     "administration"
+    ],
+    "katzrin/company-recruitment:why-repeat-tender": [
+     "מדוע היה צורך לחזור למליאה לפני פרסום מכרז המנכ״ל החדש?",
+     "administration"
+    ],
+    "katzrin/country-club-finance:annual": [
+     "כמה כסף מופיע בתקציב העירוני לתחזוקת הקאנטרי שלי?",
+     "culture"
+    ],
+    "katzrin/country-club-finance:cash-cost": [
+     "האם הוצאה חשבונאית על הקאנטרי פירושה שהסכום יצא השנה מחשבון המועצה?",
+     "finance"
+    ],
+    "katzrin/country-club-finance:local-share": [
+     "כמה מהכסף לשיפוץ מלתחות הקאנטרי נועד להגיע מהקופה המקומית?",
+     "culture"
+    ],
+    "katzrin/country-club-finance:maintenance-trend": [
+     "האם תקציב התחזוקה של הקאנטרי עלה בהצעת 2026?",
+     "culture"
+    ],
+    "katzrin/country-club-finance:three-figures": [
+     "כיצד מיישבים בין 261, 300 ו־310 אלף ש״ח שהוזכרו לגבי הפעלת הקאנטרי?",
+     "culture"
+    ],
+    "katzrin/culture-square:bids": [
+     "למה בוטל המכרז הראשון בכיכר התרבות ומה השתנה בסבב השני?",
+     "administration"
+    ],
+    "katzrin/culture-square:cost": [
+     "האם 800 אלף ש״ח הם המחיר של כל שיפוץ כיכר התרבות?",
+     "culture"
+    ],
+    "katzrin/culture-square:hours": [
+     "מתי הספרייה בקצרין פתוחה לילדים, ואיפה היא נמצאת?",
+     "culture"
+    ],
+    "katzrin/culture-square:street": [
+     "מה אמור להשתנות בכיכר התרבות עבור קוראי הספרייה והחנויות?",
+     "culture"
+    ],
+    "katzrin/daliyot-cycle:account": [
+     "למה תקציב דליות עדיין הופיע כפעיל בדוח אחרי שהמליאה ביטלה אותו?",
+     "transport"
+    ],
+    "katzrin/daliyot-cycle:cancel": [
+     "כשביטלו את תקציב דליות, האם ויתרו גם על שביל האופניים?",
+     "transport"
+    ],
+    "katzrin/daliyot-cycle:price": [
+     "כמה מתקציב המכרז בדליות נועד לשביל עצמו?",
+     "transport"
+    ],
+    "katzrin/daliyot-cycle:reprioritised": [
+     "האם ההחלטה לפזר את תקציב הרחובות ביטלה את מכרז דליות?",
+     "transport"
+    ],
+    "katzrin/business:district-money": [
+     "למה אישרה המועצה 2.5 מיליון ש״ח לרובע 12?",
+     "planning"
+    ],
+    "katzrin/business:same-area": [
+     "למה 3,250 מ״ר מופיעים גם ברובע 12 וגם במרכז המסחרי של דלק?",
+     "business"
+    ],
+    "katzrin/business:where-to-shop": [
+     "איפה בקצרין יש כבר חנות, ואיפה המסחר עדיין בדרך?",
+     "business"
+    ],
+    "katzrin/cross-topic:moving": [
+     "מתכננים לעבור לקצרין? מתי יהיו גם דירה וגם מסגרת לילדים?",
+     "planning"
+    ],
+    "katzrin/district12:housing-readiness": [
+     "אנחנו שוקלים לעבור לקצרין. מה כבר מתקדם ברבעים 12 ו־13, ואיפה הילדים ילמדו?",
+     "planning"
+    ],
+    "katzrin/district12:move-year": [
+     "אני שוקל מעבר לשכונת הרמה. איזה תאריך כדאי לבדוק לפני שמחליטים על שנת הלימודים?",
+     "planning"
+    ],
+    "katzrin/district12:occupancy-dates": [
+     "איך מתיישב צפי האכלוס של רובע 12 ב־2027 עם צפי היזם לרבעון הראשון של 2028?",
+     "planning"
+    ],
+    "katzrin/district12:physical-progress": [
+     "האם 35% ביצוע ו־68% השלמה מצביעים על קצב הבנייה באותו מתחם?",
+     "planning"
+    ],
+    "katzrin/gaps:district-classrooms": [
+     "האם משפחה שעוברת לשכונת הרמה כבר יכולה לרשום ילד לבית הספר החדש?",
+     "education"
+    ],
+    "katzrin/gaps:district-rental": [
+     "האם יש מסלול שכירות ארוכת טווח בשכונת הרמה?",
+     "planning"
+    ],
+    "katzrin/outcomes:commercial-footprint": [
+     "כמה מקום לחנויות ולעבודה מתוכנן ליד הדירות החדשות ברובע 12?",
+     "business"
+    ],
+    "katzrin/outcomes:contract-gap": [
+     "למה שלב א׳ מופיע באותו דוח פעם עם 540 חוזים ופעם עם 541?",
+     "planning"
+    ],
+    "katzrin/outcomes:district-scope": [
+     "היכן תועד השינוי מ־1,560 ל־1,765 דירות ברובע 12?",
+     "planning"
+    ],
+    "katzrin/outcomes:move-in": [
+     "מתי לפי היזם צפויה להסתיים הבנייה בשכונת הרמה בקצרין?",
+     "planning"
+    ],
+    "katzrin/outcomes:signed": [
+     "האם 633 דירות שנמכרו בהרמה הן 633 משפחות שכבר גרות שם?",
+     "planning"
+    ],
+    "katzrin/business:dorm-delivery": [
+     "איזו ראיה תראה כמה מתוך 150 מיטות המעונות כבר נמסרו?",
+     "planning"
+    ],
+    "katzrin/business:student-places": [
+     "כמה מקומות לסטודנטים אפשר לספור במעונות החדשים?",
+     "planning"
+    ],
+    "katzrin/dorms:appeal": [
+     "לא קיבלתי חדר במעונות. איך מערערים והאם יש רשימת המתנה?",
+     "planning"
+    ],
+    "katzrin/dorms:campus-rates": [
+     "כמה עולה חדר במעונות שתל־חי מפרסמת בקצרין?",
+     "planning"
+    ],
+    "katzrin/dorms:contradiction": [
+     "איך העבודות במעונות התחילו אם בדוח לא רשומה הוצאה?",
+     "planning"
+    ],
+    "katzrin/dorms:housing": [
+     "איפה מקדמים דיור לצעירים, וכמה מקומות באמת מתוכננים?",
+     "planning"
+    ],
+    "katzrin/dorms:local-applicant": [
+     "אני כבר גר בקצרין. האם אוכל להגיש בקשה למעונות תל־חי?",
+     "planning"
+    ],
+    "katzrin/dorms:locate": [
+     "איפה בדיוק נמצא המגרש המתוכנן למעונות?",
+     "planning"
+    ],
+    "katzrin/dorms:monthly-bill": [
+     "אילו תשלומים אצטרך להוסיף לשכר הדירה במעונות בקצרין?",
+     "planning"
+    ],
+    "katzrin/dorms:occupancy-target": [
+     "האם אוקטובר 2024 היה מועד אכלוס בפועל של המעונות החדשים?",
+     "planning"
+    ],
+    "katzrin/dorms:one-building": [
+     "האם המכרז לבניית המעונות כולל את כל המבנים שתוכננו?",
+     "planning"
+    ],
+    "katzrin/dorms:rents": [
+     "האם המעונות כבר הורידו את לחץ השכירות בעיר?",
+     "planning"
+    ],
+    "katzrin/dorms:why-halved": [
+     "למה הקטינו את מספר המיטות במעונות הסטודנטים?",
+     "planning"
+    ],
+    "katzrin/gaps:capital-resident": [
+     "האם הכסף שמופיע ליד המעונות והתיכון כבר הוצא?",
+     "finance"
+    ],
+    "katzrin/gaps:capital-total": [
+     "למה סכום תקציבי הפיתוח בטבלה גבוה ב־29.401 מיליון ש״ח מהסך המודפס?",
+     "finance"
+    ],
+    "katzrin/education-capital-august:gamla-mobiles": [
+     "מאיפה הועברו 600 אלף ש״ח למבנים היבילים בגמלא, ומה נרכש בפועל?",
+     "education"
+    ],
+    "katzrin/education-capital-august:sports-works": [
+     "מה התקדם בשיפוץ מתקני הספורט לתושבים ולתלמידים ב־2025?",
+     "culture"
+    ],
+    "katzrin/eitan-small-shop:lease-income": [
+     "איזו הכנסה קיבלה המועצה מהחנות הקטנה במרכז איתן אחרי המכרז החוזר?",
+     "property"
+    ],
+    "katzrin/eitan-small-shop:piazza-offices": [
+     "מה אמור להשתנות במרכז איתן למי שמגיע לסידורים או מחפש משרד?",
+     "business"
+    ],
+    "katzrin/eitan-small-shop:small-business": [
+     "אני מחפש חנות קטנה במרכז איתן. איזה מחיר פורסם והאם הנכס פנוי?",
+     "business"
+    ],
+    "katzrin/emergency-borrowing:balance": [
+     "איך יתרת המלוות ירדה למרות שנרשמה הלוואה חדשה למערכות סולאריות?",
+     "finance"
+    ],
+    "katzrin/emergency-borrowing:draw": [
+     "האם הלוואת החירום של שני מיליון ש״ח הפכה לחוב של תושבי קצרין?",
+     "finance"
+    ],
+    "katzrin/emergency-borrowing:loan-register": [
+     "איזה רישום בנקאי יכול לקשור את אישור החירום להוצאה ששילמה קצרין בפועל?",
+     "finance"
+    ],
+    "katzrin/emergency-borrowing:repayments": [
+     "כמה החזירה קצרין על הלוואות ב־2025, וכמה מזה היה ריבית?",
+     "finance"
+    ],
+    "katzrin/cross-topic:public-leisure": [
+     "מה יכולה משפחה לעשות בפארק ובמתקני הספורט, ומה עדיין תלוי בשיפוץ או במפעיל?",
+     "culture"
+    ],
+    "katzrin/family-park:evening-use": [
+     "האם יש בפארק המשפחה פעילות ערב שאפשר לברר עליה?",
+     "environment"
+    ],
+    "katzrin/family-park:family-visit": [
+     "איפה פארק המשפחה, מתי הוא פתוח והאם הכניסה חינם?",
+     "environment"
+    ],
+    "katzrin/family-park:grant": [
+     "האם קצרין נדרשה להשתתף במימון המענק לפארק המשפחה?",
+     "environment"
+    ],
+    "katzrin/family-park:late": [
+     "האם הוחלט לפתוח את פארק המשפחה עד 23:00 בקיץ?",
+     "environment"
+    ],
+    "katzrin/family-park:money": [
+     "למה בדיוק נועדו 2.3 מיליון ש״ח שנדונו בקשר לפארק המשפחה?",
+     "environment"
+    ],
+    "katzrin/family-park:two-parks": [
+     "מה ההבדל בין פארק המשפחה לפארק קצרין העתיקה?",
+     "environment"
+    ],
+    "katzrin/gaps:food-dates": [
+     "מדוע במסמכי מכרז הפודטראק מופיעים גם יוני וגם דצמבר 2026?",
+     "business"
+    ],
+    "katzrin/gaps:food-fee": [
+     "כמה צריך עסק מקומי לשלם כדי להפעיל פודטראק בקצרין?",
+     "business"
+    ],
+    "katzrin/gaps:food-scores": [
+     "לפי איזה משקל למחיר תשווה המועצה בין הצעות הפודטראק?",
+     "administration"
+    ],
+    "katzrin/gaps:food-sites": [
+     "באילו גנים בקצרין הוצעו מקומות למשאיות מזון?",
+     "business"
+    ],
+    "katzrin/gamla:daycare-six": [
+     "האם אושרו שש כיתות מעון, והאם כבר יודעים מתי הן ייפתחו?",
+     "education"
+    ],
+    "katzrin/gamla:friday": [
+     "מה הובטח לילדים בגמלא ביום שישי לאחר קיצור שבוע הלימודים?",
+     "education"
+    ],
+    "katzrin/gamla:friday-price": [
+     "כמה עולה שישי פעיל בגמלא ומה השעות שפורסמו למשפחות?",
+     "education"
+    ],
+    "katzrin/gamla:gates": [
+     "כמה מכספי השערים בגמלא כבר הופיע כהוצאה?",
+     "education"
+    ],
+    "katzrin/gamla:hearing": [
+     "איזה תקציב אושר כדי שילדים יוכלו לשמוע טוב יותר בכיתה?",
+     "education"
+    ],
+    "katzrin/gamla:lab": [
+     "האם מעבדת המייקרים בגמלא כבר קיבלה את הציוד?",
+     "education"
+    ],
+    "katzrin/gamla:makers-use": [
+     "מה הילדים אמורים לעשות בחדר המייקרים ומתי דווח על התקדמות?",
+     "education"
+    ],
+    "katzrin/gamla:mobiles": [
+     "למי נועדו שתי הכיתות היבילות בגמלא ומה הוקצה להן?",
+     "education"
+    ],
+    "katzrin/gamla:school-repeat": [
+     "האם תקציב האיטום בגמלא הוא הגדלה של תקציב השערים הישן?",
+     "education"
+    ],
+    "katzrin/gamla:school-waterproofing": [
+     "אילו בתי חינוך קיבלו תקציב לאיטום, וכמה הוקצה לכל אחד?",
+     "education"
+    ],
+    "katzrin/gamla:surplus": [
+     "האם העודף בחשבון של גמלא אומר שהשערים הושלמו?",
+     "education"
+    ],
+    "katzrin/gamla-access:installed": [
+     "מה התקדם בהנגשת גמלא אחרי שלושה מכרזים ללא מציעים?",
+     "education"
+    ],
+    "katzrin/gamla-access:pupil-access": [
+     "האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא?",
+     "education"
+    ],
+    "katzrin/golan-growth-funds:grant-math": [
+     "מה צריכה קצרין להראות כדי לקבל מענק על שיווק 200 יחידות דיור?",
+     "planning"
+    ],
+    "katzrin/golan-growth-funds:homes": [
+     "כשמבטיחים 1,500 יחידות דיור לקצרין, מתי באמת ייכנסו דיירים?",
+     "planning"
+    ],
+    "katzrin/golan-growth-funds:market": [
+     "מה מהכסף לפיתוח הגולן אמור להגיע לשוק ולמתקני הציבור בקצרין?",
+     "finance"
+    ],
+    "katzrin/golan-growth-funds:regional": [
+     "האם 50 מיליון השקלים למבני ציבור בגולן זמינים גם לשכונה שלי בקצרין?",
+     "finance"
+    ],
+    "katzrin/golan-growth-funds:schools-receipt": [
+     "האם 18 מיליון ש״ח לשדרוג מוסדות חינוך כבר שולמו לקצרין?",
+     "education"
+    ],
+    "katzrin/golan-growth-funds:work-plan": [
+     "כמה מתוך 27.8 מיליון ש״ח לקצרין תוקצב, התקבל ושולם לכל פרויקט?",
+     "finance"
+    ],
+    "katzrin/business:center-opening": [
+     "מתי צפויים להיפתח הסופר והחנויות ליד משרדי הממשלה?",
+     "business"
+    ],
+    "katzrin/business:public-private": [
+     "איזו בנייה ליד משרדי הממשלה מממנת המועצה?",
+     "property"
+    ],
+    "katzrin/government:contractor": [
+     "האם הקבלן שהוזכר בסרטון המועצה נבחר למבנה 2?",
+     "administration"
+    ],
+    "katzrin/government:different-deadlines": [
+     "למה מופיעים שני מועדי סגירה במכרז קריית ממשלה 2?",
+     "administration"
+    ],
+    "katzrin/government:duration": [
+     "ממתי סופרים את 18 חודשי הבנייה של קריית הממשלה 2?",
+     "property"
+    ],
+    "katzrin/government:money": [
+     "האם כל מענק תשעת המיליונים אושר מיד לעבודות?",
+     "property"
+    ],
+    "katzrin/government:office": [
+     "האם הודעת המעבר של לשכת האוכלוסין מוכיחה שמבנה 2 נפתח?",
+     "property"
+    ],
+    "katzrin/government:public-counter": [
+     "אילו שירותים אוכל לקבל בקריית הממשלה השנייה ומתי הם צפויים לעבור?",
+     "community"
+    ],
+    "katzrin/government:rent": [
+     "מה מצדיק את ההשקעה במבנה הממשלה השני, וכמה הכניס הראשון?",
+     "property"
+    ],
+    "katzrin/government:stage": [
+     "מה קרה עם קריית הממשלה השנייה אחרי הצבעת התקציב?",
+     "property"
+    ],
+    "katzrin/government:tender-fee": [
+     "האם רחוב ברנע 1 וסכום של 4,720 ש״ח מזהים את אתר הבנייה ואת מחירו?",
+     "property"
+    ],
+    "katzrin/cross-topic:care": [
+     "למי אפשר לפנות בקצרין כשצריך מרפאה, ליווי להורה מבוגר או שירות שיקום?",
+     "community"
+    ],
+    "katzrin/health-services:old-clinic": [
+     "מה התמורה שהוסכמה על השימוש של כללית במבנה במרכז הוותיק?",
+     "property"
+    ],
+    "katzrin/health-services:pregnancy": [
+     "איפה דווח על בדיקות אולטרסאונד להריון בקצרין?",
+     "community"
+    ],
+    "katzrin/health-services:urgent-cost": [
+     "למי מיועדים עד 6.5 מיליון ש״ח להרחבת מוקד הרפואה, ואיך נמדוד את התמורה?",
+     "community"
+    ],
+    "katzrin/health-services:weekends": [
+     "איזה שירות ערב וסוף שבוע ביקשה המועצה ממוקד הרפואה הדחופה?",
+     "community"
+    ],
+    "katzrin/health-services:where": [
+     "איפה נמצא מוקד הרפואה הדחופה בקצרין ואיך מבררים אם הוא פתוח?",
+     "community"
+    ],
+    "katzrin/health-services:xray": [
+     "מי אמור לשאת בעלות הרנטגן במוקד, ואיפה מתועד מצב המכשיר?",
+     "community"
+    ],
+    "katzrin/industrial-workspace:delivery": [
+     "עסק שמחפש שטח בקצרין – האם המבנה הטכנולוגי החדש כבר מוכן לאכלוס?",
+     "business"
+    ],
+    "katzrin/industrial-workspace:hub-income": [
+     "מי אמור לקבל שכירות וארנונה מהאב בזלת באזור התעשייה?",
+     "business"
+    ],
+    "katzrin/industrial-workspace:net-budget": [
+     "האם המבנה הטכנולוגי קיבל 13.8 מיליון ש״ח או שצריך להוסיף גם את ההרשאה המוקדמת?",
+     "business"
+    ],
+    "katzrin/industrial-workspace:works-clock": [
+     "מאיזה יום צריך למדוד את 18 חודשי הביצוע של המבנה לתעשייה מתקדמת?",
+     "business"
+    ],
+    "katzrin/business:factory-jobs": [
+     "כמה משרות במפעל ניסטק בקצרין באמת תועדו?",
+     "employment"
+    ],
+    "katzrin/business:roads-jobs": [
+     "איך אפשר לבדוק אם השקעת המועצה באזור התעשייה יצרה משרות?",
+     "employment"
+    ],
+    "katzrin/cross-topic:work-and-trade": [
+     "איפה ההשקעה בעסקים בקצרין כבר פוגשת עובד, שוכר או לקוח?",
+     "business"
+    ],
+    "katzrin/industry:business": [
+     "איפה משקיעים כדי להביא עסקים ומקומות עבודה?",
+     "business"
+    ],
+    "katzrin/industry:business-access": [
+     "אני שוקל לפתוח עסק באזור התעשייה. האם תקציב הכבישים מבטיח גישה למגרש שלי?",
+     "business"
+    ],
+    "katzrin/industry:eight": [
+     "האם עבודות העפר בכ־8 מיליון ש״ח נכללות בתקציב 350?",
+     "business"
+    ],
+    "katzrin/industry:empty-building": [
+     "מצאתי חלל ריק באזור התעשייה. האם כבר אפשר לפתוח בו חנות או בית קפה?",
+     "business"
+    ],
+    "katzrin/industry:existing-units": [
+     "לאן מיועדת התוספת של עשרה מיליון ש״ח באזור התעשייה, ומה ממתין לשינוי תכנית?",
+     "business"
+    ],
+    "katzrin/industry:framework": [
+     "האם ארבעה מיליון ש״ח בשנה במכרז התעשייה הם כבר הוצאה?",
+     "business"
+    ],
+    "katzrin/industry:jobs": [
+     "כמה עסקים או משרות נוצרו בזכות עבודות הפיתוח?",
+     "business"
+    ],
+    "katzrin/industry:mistake": [
+     "האם אושרו לאזור התעשייה 52 מיליון ש״ח נוספים?",
+     "business"
+    ],
+    "katzrin/industry:separate-sums": [
+     "האם שתי תוספות הפיתוח לאזור התעשייה מסתכמות ביותר משבעה מיליון ש״ח חדשים?",
+     "business"
+    ],
+    "katzrin/industry:what-work": [
+     "אילו עבודות תשתית מתוארות באזור התעשייה?",
+     "business"
+    ],
+    "katzrin/trade:delivery": [
+     "איזו אסמכתה תראה כמה מהמכרז לפיתוח הפארק שולם מתקציב התשתיות?",
+     "business"
+    ],
+    "katzrin/trade:jobs-measure": [
+     "איך המועצה יכולה לבדוק אם השקעת התשתיות אכן הוסיפה משרות?",
+     "employment"
+    ],
+    "katzrin/trade:land-payment": [
+     "כשמפורסמת זכייה במיליונים במגרש בקצרין, מי אמור לקבל את הכסף?",
+     "business"
+    ],
+    "katzrin/trade:park-contact": [
+     "מי אמור לרכז בעיות תחזוקה של בעלי עסקים בפארק התעשיות?",
+     "business"
+    ],
+    "katzrin/trade:street-access": [
+     "איך אדע אם השיפורים בפארק התעשיות יגיעו לכניסה לעסק שלי?",
+     "business"
+    ],
+    "katzrin/institution-tax-2025:actual-total": [
+     "כמה מתוך 1.347 מיליון ש״ח בפטורי הארנונה אפשר לייחס לארבעת המוסדות?",
+     "municipal_taxes"
+    ],
+    "katzrin/institution-tax-2025:eligibility-check": [
+     "האם הצבעה בעד ההנחה הספיקה כדי לזכות את חשבון הארנונה של הישיבה?",
+     "municipal_taxes"
+    ],
+    "katzrin/institution-tax-2025:estimate": [
+     "איזה סדר גודל של הנחה בארנונה הוצג עבור מכון שמיר?",
+     "municipal_taxes"
+    ],
+    "katzrin/institution-tax-2025:four": [
+     "אילו מוסדות קיבלו אישור להנחת ארנונה בקצרין ב־2025?",
+     "municipal_taxes"
+    ],
+    "katzrin/institution-tax-2025:mda": [
+     "מה מסבירים 103 אלף השקלים שמופיעים בתקציב של קצרין למד״א?",
+     "community"
+    ],
+    "katzrin/institution-tax-2025:mda-reconcile": [
+     "כמה עלתה לקצרין התמיכה במד״א דרך התקציב ודרך הארנונה יחד?",
+     "municipal_taxes"
+    ],
+    "katzrin/institution-tax-2025:participation": [
+     "איך תועדה ההצבעה כאשר יושב ראש העמותה היה חבר מועצה?",
+     "administration"
+    ],
+    "katzrin/institution-tax-2025:public-return": [
+     "איך אפשר לבדוק איזו תמורה קיבלה הקהילה בעקבות ההנחה למכון שמיר?",
+     "municipal_taxes"
+    ],
+    "katzrin/institution-tax-2025:roll-call": [
+     "מדוע מספר התומכים בהנחה לישיבה שונה בין הדיון לבין תיבת ההחלטה?",
+     "administration"
+    ],
+    "katzrin/keshet-school-transport:daily-ceiling": [
+     "מהי תקרת העלות ליום לפי מפרט ההסעות, ומה צריך כדי לדעת כמה באמת שולם?",
+     "education"
+    ],
+    "katzrin/keshet-school-transport:december": [
+     "מה השתנה בדצמבר בהסעה מקצרין לבית הספר הצבי בקשת?",
+     "education"
+    ],
+    "katzrin/keshet-school-transport:family": [
+     "האם הילד שלי יכול לנסוע בהסעה לבית הספר הצבי בקשת, ומי משלם?",
+     "education"
+    ],
+    "katzrin/keshet-school-transport:riders": [
+     "האם 100 תלמידים ועוד 18 במסמכי ההסעה פירושם שכולם כבר שובצו?",
+     "education"
+    ],
+    "katzrin/keshet-school-transport:school-choice": [
+     "האם דחיית ההצעה לבחירת בית ספר ב־2022 סגרה את האפשרות להסעה לקשת?",
+     "education"
+    ],
+    "katzrin/keshet-school-transport:two-tenders": [
+     "האם פרסום מכרז הסעות נוסף מוכיח שהמכרז הקודם בוטל?",
+     "education"
+    ],
+    "katzrin/mobile-vendors:hen-map": [
+     "לאיזה רובע שייך אתר משאית המזון שליד המיני־פיץ׳?",
+     "business"
+    ],
+    "katzrin/mobile-vendors:operating-risk": [
+     "בעלת עסק מקומי רוצה להציב משאית מזון. לכמה זמן אפשר להתחייב לאתר?",
+     "business"
+    ],
+    "katzrin/mobile-vendors:park-map": [
+     "היכן נמצא פארק המשפחה שמופיע ברשימת אתרי משאיות המזון?",
+     "business"
+    ],
+    "katzrin/mobile-vendors:weekend": [
+     "האם אפשר לסמוך על משאית מזון שתפעל בפארק בשבת?",
+     "business"
+    ],
+    "katzrin/mobile-vendors:where-changed": [
+     "האם האתרים שנדונו במליאה הם אלה שהמועצה הציעה למפעילי משאיות המזון?",
+     "business"
+    ],
+    "katzrin/mobile-vendors:which-sites": [
+     "באילו מקומות בקצרין מתוכנן אוכל לדרך, ואיפה עדיין צריך לוודא שיש מפעיל?",
+     "business"
+    ],
+    "katzrin/motorsport:boundary": [
+     "מה בדיוק מסומן במפה של הפארק המוטורי?",
+     "culture"
+    ],
+    "katzrin/motorsport:legal": [
+     "האם ההזמנה מ־2026 בחרה את מי שיבנה את מסלול המוטוקרוס?",
+     "culture"
+    ],
+    "katzrin/motorsport:local-share": [
+     "כמה מכספי הפיתוח של קצרין יועדו לפארק המוטורי ומה צריך לקרות לפני הפעלה?",
+     "culture"
+    ],
+    "katzrin/motorsport:open": [
+     "האם יש תאריך שבו אפשר יהיה להשתמש בפארק המוטורי?",
+     "culture"
+    ],
+    "katzrin/motorsport:project-total": [
+     "האם אפשר לקבוע מהפרוטוקול שהפארק המוטורי יעלה 4.6 מיליון ש״ח?",
+     "culture"
+    ],
+    "katzrin/motorsport:public-return": [
+     "מה יוכל תושב לבדוק כדי לדעת איזו תמורה יקבל הציבור מהיזם שיפעיל את המסלול?",
+     "culture"
+    ],
+    "katzrin/motorsport:who-pays": [
+     "מה הייתה ההשתתפות שנדרשה עבור הפארק המוטורי?",
+     "culture"
+    ],
+    "katzrin/trade:plots": [
+     "האם 109 מגרשי תעשייה בתכנית הם 109 מקומות פנויים לעסק שלי?",
+     "business"
+    ],
+    "katzrin/gaps:contractor": [
+     "כמה קיבל קבלן הכבישים באזור התעשייה של קצרין?",
+     "transport"
+    ],
+    "katzrin/gaps:management-fee": [
+     "מה מסביר את הפער של כ־93 אלף ש״ח בחשבון הכבישים?",
+     "transport"
+    ],
+    "katzrin/gaps:road-acceptance": [
+     "איזה מסמך מצאה המבקרת על מסירת עבודות הכבישים?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:audit-roads": [
+     "למה השתנה מכרז הכבישים באזור התעשייה, ומה קרה לכסף שנותר?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:audit-total": [
+     "מדוע שורות פרויקטי הפיתוח בדוח הביקורת שאושר ב־2025 גבוהות ב־29.401 מיליון ש״ח מהסך המודפס?",
+     "finance"
+    ],
+    "katzrin/municipal-audit:audit-vote": [
+     "האם ההצבעה על דוחות הביקורת מלמדת שהליקויים כבר תוקנו?",
+     "administration"
+    ],
+    "katzrin/municipal-audit:auditor-site-logs": [
+     "כשנאמר שלא נמצאו יומני עבודה, מי אמר מה?",
+     "administration"
+    ],
+    "katzrin/municipal-audit:cycle-paths": [
+     "כמה שולם על שלושת פרויקטי שבילי האופניים שהופיעו בטבלת הביקורת?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:fee-exact": [
+     "האם עמלה של 3% מסבירה עד השקל את הפער בחשבון הכבישים?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:field-risk": [
+     "אם ידעו על קו המים לפני המכרז, מדוע השינוי בכביש 103 הגיע רק לביצוע?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:permit-bill": [
+     "קיבלתי דרישה לאגרת בנייה. אילו שטחים כדאי להשוות לפני התשלום?",
+     "municipal_taxes"
+    ],
+    "katzrin/municipal-audit:permit-claim": [
+     "בדוח מופיעה תביעה על אגרות בנייה עד מיליון ש״ח. למה הופרשו רק 200 אלף?",
+     "finance"
+    ],
+    "katzrin/municipal-audit:permit-queue": [
+     "מה ידוע על העיכובים בהיתרי בנייה, והאם המספרים הם זמן ההמתנה שלי?",
+     "planning"
+    ],
+    "katzrin/municipal-audit:permit-receipt": [
+     "שילמתי אגרת בנייה. למה חשוב לבדוק שהקבלה נקלטה גם בתיק ההיתר?",
+     "municipal_taxes"
+    ],
+    "katzrin/municipal-audit:permit-three": [
+     "דרישת האגרה, התוכנית והבקשה מציגות שלושה שטחים שונים. מה בדקה הוועדה?",
+     "municipal_taxes"
+    ],
+    "katzrin/municipal-audit:public-space-reimbursement": [
+     "מה עלה בגורלם של החזרי הממשלה לשיקום המרחב הציבורי ולסימון הכבישים?",
+     "finance"
+    ],
+    "katzrin/municipal-audit:road-dates": [
+     "מתי שולם החשבון האחרון על הכבישים, ולמה מופיעים שני תאריכים?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:road-deadline": [
+     "תעודת המסירה הוצאה בתוך פחות מתשעה חודשים. האם הקבלן עמד בלוח הזמנים?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:road-price": [
+     "חוזה הכבישים היה 4.6 מיליון ש״ח. האם התשלום הנמוך יותר הוא חיסכון?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:road-why": [
+     "למה ויתרו על כביש 103 באזור התעשייה ומה בוצע במקום?",
+     "transport"
+    ],
+    "katzrin/municipal-audit:shed-class": [
+     "איזה ויכוח על סיווג סככות בתעשייה נשאר פתוח בין הביקורת לצווי הארנונה המאוחרים?",
+     "municipal_taxes"
+    ],
+    "katzrin/museum:board": [
+     "מי הוצע לייצג את הציבור בדירקטוריון המוזיאון?",
+     "administration"
+    ],
+    "katzrin/museum:furniture": [
+     "מה התחדש במוזיאון עתיקות הגולן מאז שאושר השיפוץ?",
+     "culture"
+    ],
+    "katzrin/museum:museum-books": [
+     "מי חייב למי כסף לפי ספרי המועצה ועמותת המוזיאון?",
+     "finance"
+    ],
+    "katzrin/museum:museum-participation": [
+     "האם חצי מיליון השקלים שנרשמו למוזיאון הגולן שילמו על השיפוץ?",
+     "culture"
+    ],
+    "katzrin/museum:reception": [
+     "איזו היערכות לקבלת מבקרים במוזיאון כבר מתועדת?",
+     "culture"
+    ],
+    "katzrin/museum:two-budgets": [
+     "האם הכסף לשיפוץ המוזיאון הוא גם הכסף לקמפינג?",
+     "culture"
+    ],
+    "katzrin/outcomes:museum-site": [
+     "לאיזה מוזיאון מתכוונים כשמדברים על מוזיאון חדש בפארק קצרין?",
+     "culture"
+    ],
+    "katzrin/outcomes:museum-spend": [
+     "אילו מסמכים יקשרו בין הכסף שעליו דווח למוזיאון ובין עבודות בשטח?",
+     "culture"
+    ],
+    "katzrin/outcomes:museum-visit": [
+     "מתי צפוי המוזיאון החדש בפארק קצרין להיפתח למבקרים?",
+     "culture"
+    ],
+    "katzrin/noam:addition": [
+     "כמה מקום אמורה תוספת הקבע בדרכי נעם לספק?",
+     "education"
+    ],
+    "katzrin/noam:children": [
+     "אילו שינויים בעיר חשובים למשפחה עם ילדים?",
+     "education"
+    ],
+    "katzrin/noam:inclusion": [
+     "האם הכסף למרכז ההכלה ירד מתקציב הכיתות היבילות?",
+     "education"
+    ],
+    "katzrin/noam:repairs": [
+     "מה אפשר לראות במפרט השיפוץ בדרכי נעם?",
+     "education"
+    ],
+    "katzrin/noam:same-240": [
+     "למה מופיעים פעמיים 240 אלף ש״ח בהחלטת הכיתות?",
+     "education"
+    ],
+    "katzrin/noam:school-handover": [
+     "איך אפשר לברר אם כיתות הקבע בדרכי נעם כבר נמסרו?",
+     "education"
+    ],
+    "katzrin/noam:temporary": [
+     "מה עושים בדרכי נעם עד שיהיו כיתות קבע?",
+     "education"
+    ],
+    "katzrin/noam:who-pays": [
+     "מי מימן את המבנים היבילים בדרכי נעם?",
+     "education"
+    ],
+    "katzrin/nofei:current-campus": [
+     "באיזו כתובת בית הספר נופי גולן מפרסם שהוא פועל?",
+     "education"
+    ],
+    "katzrin/nofei:move": [
+     "האם ידוע מתי יעברו תלמידי נופי גולן לתיכון החדש?",
+     "education"
+    ],
+    "katzrin/nofei:old-building": [
+     "מה צפוי למבנה נופי גולן הקיים?",
+     "education"
+    ],
+    "katzrin/nofei:operator": [
+     "מי אמור לנהל את בית הספר, ואיך זה קשור לשיפוץ?",
+     "education"
+    ],
+    "katzrin/nofei:where": [
+     "איפה דובר על הקמת התיכון החדש?",
+     "education"
+    ],
+    "katzrin/orange-packaging:full": [
+     "הפח הכתום מלא. למי לדווח אם גם מסביבו נערמה פסולת?",
+     "environment"
+    ],
+    "katzrin/orange-packaging:map": [
+     "איך מוצאים פח כתום ליד הבית כשהשכבה במפה ריקה?",
+     "environment"
+    ],
+    "katzrin/orange-packaging:orange-impact": [
+     "האם הפחים הכתומים מסבירים את העלייה במיחזור בקצרין ב־2025?",
+     "environment"
+    ],
+    "katzrin/orange-packaging:start": [
+     "מדוע מועד תחילת הפינוי במכרז קדם להחלטה על ההצעה?",
+     "environment"
+    ],
+    "katzrin/orange-packaging:which": [
+     "קרטון חלב, קופסת שימורים או ארגז משלוח – מה הולך לפח הכתום?",
+     "environment"
+    ],
+    "katzrin/promenades:audit": [
+     "מה קרה ל־5.06 מיליון ש״ח של סובב קצרין?",
+     "transport"
+    ],
+    "katzrin/promenades:north": [
+     "מה מתכננים בצפון טיילת חרמון?",
+     "transport"
+    ],
+    "katzrin/promenades:open": [
+     "אפשר כבר ללכת ברצף מטיילת סער לטיילת חרמון?",
+     "transport"
+    ],
+    "katzrin/promenades:six-months": [
+     "ממתי סופרים את ששת חודשי העבודה בטיילת סער?",
+     "transport"
+    ],
+    "katzrin/promenades:tour": [
+     "למה כתובת סיור הקבלנים אינה הכתובת של טיילת סער?",
+     "transport"
+    ],
+    "katzrin/promenades:twenty": [
+     "האם תקציב חלק א׳ מכסה שביל של כ־20 קילומטר?",
+     "transport"
+    ],
+    "katzrin/promenades:walk": [
+     "איפה אמור להשתפר מסלול ההליכה שלי בעיר?",
+     "transport"
+    ],
+    "katzrin/public-complaints:complain-to-whom": [
+     "למי מסרה המועצה את האחריות לתלונות הציבור?",
+     "administration"
+    ],
+    "katzrin/public-complaints:complaints-pay": [
+     "האם נמסר שהמינוי לטיפול בתלונות יוסיף עלות שכר?",
+     "administration"
+    ],
+    "katzrin/public-land-services:both-services": [
+     "מה אמורה הקהילה לקבל משתי ההקצאות לפר״ח ולאיחוד הצלה?",
+     "property"
+    ],
+    "katzrin/public-land-services:family": [
+     "האם משפחה מקצרין כבר יכולה לרשום ילד למעון השיקומי של פר״ח?",
+     "community"
+    ],
+    "katzrin/public-land-services:fees": [
+     "האם הקצאת קרקע לפר״ח בלי דמי קרקע פירושה שהורים יקבלו טיפול חינם?",
+     "community"
+    ],
+    "katzrin/public-land-services:joint-investment": [
+     "האם 15–20 מיליון ש״ח שהוזכרו בדיון הם כסף שהמועצה שילמה לעמותות?",
+     "property"
+    ],
+    "katzrin/public-land-services:remaining-rights": [
+     "איך יכולה המועצה לבדוק שהנכס שהוקצה ממשיך לשרת את הציבור?",
+     "property"
+    ],
+    "katzrin/public-land-services:term": [
+     "לכמה שנים הוקצתה קרקע ציבורית, ואיזה נוסח מסביר את הפער בין המספרים?",
+     "property"
+    ],
+    "katzrin/outcomes:pool-finance": [
+     "מה יחסוך ספירה כפולה של הכסף לבריכה ולמרכז השיקום?",
+     "community"
+    ],
+    "katzrin/outcomes:pool-grant": [
+     "האם קצרין קיבלה את ארבעת המיליונים שביקשה ממשרד הספורט לבריכה?",
+     "community"
+    ],
+    "katzrin/rehab:appointment": [
+     "אפשר כבר לקבוע תור לטיפול במים בקצרין?",
+     "community"
+    ],
+    "katzrin/rehab:family-access": [
+     "איפה אפשר לברר על טיפול במים בקצרין כבר היום?",
+     "community"
+    ],
+    "katzrin/rehab:funding-conflict": [
+     "למרכז השיקום הוזכרו גם 9 וגם 21 מיליון ש״ח מהביטוח הלאומי. מה אושר?",
+     "community"
+    ],
+    "katzrin/rehab:funding-options": [
+     "למה אי אפשר לחבר את כל מקורות המימון שהוזכרו למרכז השיקום?",
+     "community"
+    ],
+    "katzrin/rehab:health": [
+     "אילו שירותי שיקום מתכננים למשפחות בקצרין?",
+     "community"
+    ],
+    "katzrin/rehab:income-model": [
+     "איך נבדקה תחזית הכנסה של 600–700 אלף ש״ח בשנה ממרכז שטרם נבחר לו מפעיל?",
+     "community"
+    ],
+    "katzrin/rehab:money": [
+     "כמה ממימון השיקום הוצג כמובטח וכמה נשאר לבירור?",
+     "community"
+    ],
+    "katzrin/rehab:opening-evidence": [
+     "מה עוד דרוש כדי לדעת מתי מרכז השיקום העירוני יקבל משפחות?",
+     "community"
+    ],
+    "katzrin/rehab:planning-only": [
+     "איזה סכום אושר לתכנון מרכז השיקום במאי 2026?",
+     "community"
+    ],
+    "katzrin/rehab:scale": [
+     "מדוע דובר פעם על כ־10 מיליון ופעם על 20 מיליון ש״ח?",
+     "community"
+    ],
+    "katzrin/rehab:school-swim": [
+     "האם השחייה המפורסמת בקאנטרי היא טיפול במרכז השיקום החדש?",
+     "community"
+    ],
+    "katzrin/rehab:service-model": [
+     "האם משפחות מכל קופות החולים יוכלו לקבל טיפול בבריכה החדשה?",
+     "community"
+    ],
+    "katzrin/school-signatures:principal-november": [
+     "האם בנובמבר מינו מנהלת, או נתנו למנהלת שכבר נכנסה זכות חתימה?",
+     "administration"
+    ],
+    "katzrin/school-signatures:second-signature": [
+     "למה דרכי נעם חזר למליאה חודש אחרי אישור המנהלת?",
+     "administration"
+    ],
+    "katzrin/school-signatures:which-signature": [
+     "מי יכול היה לחתום בשם בית הספר דרכי נעם אחרי החלטות נובמבר ודצמבר?",
+     "administration"
+    ],
+    "katzrin/school-summer-works:charged": [
+     "כמה מתקציב שיפוצי הקיץ הוצא בכל בית ספר ובכל גן?",
+     "education"
+    ],
+    "katzrin/school-summer-works:scope": [
+     "למה אין לחבר את אומדן ההרחבה בגמלא ואת תקציב הקיץ לסכום אחד?",
+     "education"
+    ],
+    "katzrin/school-summer-works:works": [
+     "אילו שיפוצים כבר שימשו תלמידים אחרי הקיץ של 2025?",
+     "education"
+    ],
+    "katzrin/senior-day-centre:building-cost": [
+     "למה אומדן בית הוותיקים עלה מ־8.7 מיליון לכמעט 11 מיליון ש״ח?",
+     "community"
+    ],
+    "katzrin/senior-day-centre:club-cost": [
+     "האם 1.2 מיליון ש״ח למועדון מופ״ת מממנים גם את הבנייה של בית הוותיקים?",
+     "community"
+    ],
+    "katzrin/senior-day-centre:different-programmes": [
+     "מה ההבדל בין מועדון הוותיקים הקיים לבין מרכז היום שמתוכנן באפק?",
+     "community"
+    ],
+    "katzrin/senior-day-centre:home-help": [
+     "הורה מבוגר זקוק לעזרה בבית. האם צריך לחכות לפתיחת מרכז היום?",
+     "community"
+    ],
+    "katzrin/senior-day-centre:operator": [
+     "על איזה מפעיל ומקורות מימון הסתמכה המועצה כשאישרה את בית הוותיקים?",
+     "community"
+    ],
+    "katzrin/senior-day-centre:service": [
+     "האם בית הוותיקים כבר מקבל תושבים ולאן אפשר לפנות היום?",
+     "community"
+    ],
+    "katzrin/senior-day-centre:which-street": [
+     "באיזה חלק של שכונת אפק תכננה המועצה את בית הוותיקים?",
+     "community"
+    ],
+    "katzrin/senior-day-centre:who-served": [
+     "האם כל 2,500 הוותיקים שהוזכרו בישיבה אמורים לקבל מקום במרכז היום?",
+     "community"
+    ],
+    "katzrin/cross-topic:school-day": [
+     "מה השתנה ביום הלימודים לילדים שצריכים מסגרת מותאמת, גישה לבניין או הסעה?",
+     "education"
+    ],
+    "katzrin/shvilei-halev:accounts": [
+     "איך מופרדים כספי ההורים מכספי בית הספר שבילי הלב?",
+     "education"
+    ],
+    "katzrin/shvilei-halev:availability": [
+     "האם נתון הפתיחה של שבילי הלב אומר שיש כיום מקום לילד נוסף?",
+     "education"
+    ],
+    "katzrin/shvilei-halev:open": [
+     "האם שבילי הלב בקצרין כבר קיבל תלמידים, וכמה התחילו ללמוד בו?",
+     "education"
+    ],
+    "katzrin/solar-roofs:alternative-funding": [
+     "האם המועצה עדיין צריכה לקחת הלוואה אם תקבל מימון ממפעל הפיס?",
+     "finance"
+    ],
+    "katzrin/solar-roofs:destination": [
+     "האם הכסף מהחשמל הוקצה לנוער ולספורט כפי שהוצע בדיון?",
+     "finance"
+    ],
+    "katzrin/solar-roofs:earnings": [
+     "כמה כסף כבר נכנס לקופה מהגגות הסולאריים בקצרין?",
+     "environment"
+    ],
+    "katzrin/solar-roofs:estimate": [
+     "האם הגגות הראשונים הגיעו לתחזית של 388 אלף ש״ח בשנה?",
+     "environment"
+    ],
+    "katzrin/solar-roofs:forecast": [
+     "בפרויקט הגגות דובר על 750 אלף וגם על 1.3 מיליון ש״ח בשנה. כמה אמור להישאר?",
+     "environment"
+    ],
+    "katzrin/solar-roofs:loan-bridge": [
+     "אושרה הלוואה של כ־5.37 מיליון ש״ח לגגות. מה מממן את שאר הפרויקט?",
+     "environment"
+    ],
+    "katzrin/solar-roofs:outstanding": [
+     "אם הגגות כבר מייצרים הכנסה, כמה עוד חייבים על ההתקנה הקודמת?",
+     "environment"
+    ],
+    "katzrin/solar-roofs:roof-count": [
+     "האם כל הגגות שאושרו לייצור חשמל כבר מכניסים כסף?",
+     "environment"
+    ],
+    "katzrin/solar-roofs:school-storage": [
+     "האם בנופי גולן ובאולפנה כבר פועלות מערכות לאגירת חשמל?",
+     "environment"
+    ],
+    "katzrin/street-cleaning:eitan": [
+     "מה כולל הניקיון שהובטח ליד החנויות במרכז איתן?",
+     "environment"
+    ],
+    "katzrin/street-cleaning:hotline": [
+     "דיווחתי על לכלוך ברחוב. מתי אמורים לטפל בפנייה?",
+     "environment"
+    ],
+    "katzrin/street-cleaning:market": [
+     "מי צריך לנקות את רחבת השוק אחרי שהדוכנים נסגרים?",
+     "environment"
+    ],
+    "katzrin/street-cleaning:payment": [
+     "איך אפשר לבדוק שהמועצה שילמה על ניקיון שבוצע בפועל?",
+     "environment"
+    ],
+    "katzrin/street-cleaning:sanitation-cost": [
+     "ההוצאה על תברואה עלתה ב־754 אלף ש״ח. כמה מזה שולם לקבלן הרחובות?",
+     "environment"
+    ],
+    "katzrin/street-cleaning:street-value": [
+     "העיר הוציאה יותר על תברואה. איך אדע אם ניקו את הרחוב שלי בתדירות שהובטחה?",
+     "environment"
+    ],
+    "katzrin/gaps:bid-bond": [
+     "אחרי פסילת מכרז התאורה, איך בודקים מי קיבל אחריות לתיקונים ובאיזה מחיר?",
+     "transport"
+    ],
+    "katzrin/gaps:lighting-result": [
+     "פנס הרחוב שלי כבה. למי מדווחים ומתי אפשר לצפות לטיפול?",
+     "transport"
+    ],
+    "katzrin/street-lighting:responsibility": [
+     "מי קיבל אחריות לתאורת הרחובות אחרי פסילת המכרז והורדת החוזה מסדר היום?",
+     "transport"
+    ],
+    "katzrin/street-lighting:service-gap": [
+     "כשהפנס ברחוב כבה, מה ידוע על שירות התיקונים אחרי דיון מאי 2026?",
+     "transport"
+    ],
+    "katzrin/cross-topic:street-to-work": [
+     "מה באמת השתנה בדרך מהשכונה לאזור התעשייה, ואיך בודקים מה הגיע לרחוב שלי?",
+     "transport"
+    ],
+    "katzrin/gaps:street-funding": [
+     "מה הקשר בין 50 מיליון ש״ח לשיקום השכונות לבין 6.25 מיליון שמופיעים בביקורת?",
+     "transport"
+    ],
+    "katzrin/streets:afek-property": [
+     "אני גר באפק. האם עבודות התשתית מסדירות גם את הרישום של המגרש שלי?",
+     "property"
+    ],
+    "katzrin/streets:capital-tranches": [
+     "כשמדברים על 50, 54 ו־4 מיליון ש״ח לתשתיות, אילו סכומים חופפים?",
+     "transport"
+    ],
+    "katzrin/streets:daliyot-change": [
+     "מדוע השיקום לא רוכז כולו ברחוב דליות?",
+     "transport"
+    ],
+    "katzrin/streets:daliyot-cycle": [
+     "האם כבר אפשר לרכוב בשביל שנכלל במכרז דליות?",
+     "transport"
+    ],
+    "katzrin/streets:original-priority": [
+     "איפה אמרה המועצה שתתחיל להשקיע את כספי השיקום ב־2022?",
+     "transport"
+    ],
+    "katzrin/streets:repeat-six": [
+     "6.25 מיליון ש״ח לשכונות הופיעו בשלוש שנים. האם קצרין קיבלה 18.75 מיליון?",
+     "transport"
+    ],
+    "katzrin/streets:street-budget-2024": [
+     "מה התווסף ביוני 2024, ומה נשאר פתוח לגבי הרחוב שלי?",
+     "transport"
+    ],
+    "katzrin/streets:street-evidence": [
+     "האם ארבעת המיליונים שאושרו ב־2025 נועדו כולם לסוסיתא?",
+     "transport"
+    ],
+    "katzrin/streets:streets-delivery": [
+     "אני גר באפק או בבתרה. האם תקציב השיקום הגיע לרחוב שלי?",
+     "transport"
+    ],
+    "katzrin/streets:what-reached-street": [
+     "אילו עבודות ברחובות הוותיקים כבר התחילו, ואילו הופיעו רק בתכנון?",
+     "transport"
+    ],
+    "katzrin/streets:year-without-movement": [
+     "מה אפשר ללמוד מכך שתקציב השיקום נשאר ללא תנועה בסוף 2023?",
+     "transport"
+    ],
+    "katzrin/student-scholarships:documents": [
+     "אני לומדת באוניברסיטה הפתוחה. צריך לצרף סילבוס לכל קורס?",
+     "education"
+    ],
+    "katzrin/student-scholarships:hours": [
+     "אני לומד 12 שעות בשבוע. מה זה אומר לגבי מלגת בני קצרין?",
+     "education"
+    ],
+    "katzrin/student-scholarships:payments": [
+     "כמה כסף אושר למלגות התושב בתשפ״ד וכמה הגיע לסטודנטים?",
+     "education"
+    ],
+    "katzrin/student-scholarships:residence": [
+     "עברתי לקצרין לאחרונה. איך הוותק בעיר השפיע על מלגת התושב?",
+     "education"
+    ],
+    "katzrin/outcomes:arrears-gap": [
+     "כמה חוב ארנונה נשאר לגבות בקצרין בסוף 2025?",
+     "municipal_taxes"
+    ],
+    "katzrin/outcomes:collection-pressure": [
+     "איפה ירדה הגבייה יותר ב־2025, בחיובים השוטפים או בחובות הישנים?",
+     "municipal_taxes"
+    ],
+    "katzrin/outcomes:rising-cash": [
+     "איך ייתכן שנגבתה יותר ארנונה ב־2025 וגם החוב גדל?",
+     "municipal_taxes"
+    ],
+    "katzrin/outcomes:settlement-results": [
+     "איך אפשר לבדוק אם מבצע הסדרת חובות הארנונה של 2026 עזר?",
+     "municipal_taxes"
+    ],
+    "katzrin/outcomes:shop-rate": [
+     "כמה שונה הארנונה למ״ר של עסק מזו של דירה בקצרין?",
+     "municipal_taxes"
+    ],
+    "katzrin/outcomes:who-pays": [
+     "באיזו קבוצה נגבתה יותר ארנונה בקצרין, במגורים או בשאר הנכסים?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:area-premium": [
+     "כמה ישנה אזור הארנונה את החשבון על דירה של 100 מ״ר ב־2027?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:arrears-application": [
+     "לפי המליאה, מה צריך להכין לבקשה במסגרת הסדר היובל?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:arrears-payments": [
+     "אפשר לפרוס חוב ארנונה ישן בלי למחוק את הקרן?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:arrears-timing": [
+     "הסדר החובות אושר. איזה נתון יראה אם הוא באמת החזיר כסף לקופה?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:business-assessment": [
+     "מדוע שני עסקים בני 300 מ״ר באותו אזור עשויים לשלם בהפרש של 16,752 ש״ח?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:cash-timing": [
+     "כמה אפשר לחסוך בתשלום הארנונה לשנת 2027 מראש?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:covered-parking": [
+     "כמה עשויה חניה מקורה להוסיף לארנונה על דירה ב־2027?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:deadline": [
+     "איזה שינוי במועד הגשת בקשות ההנחה הוצג ב־2026?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:debt-date": [
+     "יש לי חוב ארנונה מ־2025 וגם חשבון מ־2026. מה מהם נכלל בהסדר היובל?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:debt-rise": [
+     "כמה גדל חוב הארנונה הכולל בקצרין לפני אישור הסדר החובות?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:discount": [
+     "האם אישור ההנחות אומר שכל תושב מקבל הנחה אוטומטית?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:filing-year": [
+     "כמה בקשות הנחה לשנת 2026 נבדקו מחדש בעקבות הארכת המועד והפער בתאריך המודפס?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:move-bill": [
+     "ממתי משלמים ארנונה על דירה חדשה אם מקבלים אותה באמצע 2027?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:opening-balance": [
+     "מדוע חובות הארנונה למגורים בתחילת 2025 גבוהים ב־430 אלף ש״ח מיתרת הסגירה של 2024?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:rate": [
+     "מה היה שיעור העלאת הארנונה שפורסם לשנת 2026?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:senior-cases": [
+     "כמה הנחות מלאות בארנונה נרשמו לאזרחים ותיקים בקצרין?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:tax-estimate": [
+     "האם 600 אלף ש״ח מתוספת הארנונה כבר נכנסו לקופה?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:tax-what-changed": [
+     "מה השתנה בארנונה, ומה יכול לעשות תושב עם חוב ישן?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:two-discounts": [
+     "למה הנחות הארנונה מופיעות פעם כ־5.927 מיליון ופעם כ־5.632 מיליון ש״ח?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:workshop-cost": [
+     "אני פותח עסק של 300 מ״ר באזור התעשייה. כמה ישנה סוג העסק את הארנונה?",
+     "municipal_taxes"
+    ],
+    "katzrin/tax:zone": [
+     "איך יודעים באיזה אזור מגורים מחויבים בארנונה?",
+     "municipal_taxes"
+    ],
+    "katzrin/tenders-committee:acting-email": [
+     "מה בדיוק אשררה המליאה אחרי סבב הדוא״ל בוועדת המכרזים?",
+     "administration"
+    ],
+    "katzrin/tenders-committee:committee-vendors": [
+     "האם ההצבעה על הנהגת ועדת המכרזים בחרה גם ספק?",
+     "administration"
+    ],
+    "katzrin/tenders-committee:who-leads-tenders": [
+     "מי מונה ליו״ר ועדת המכרזים ומי אמור להחליף אותו?",
+     "administration"
+    ],
+    "katzrin/ulpana-agreement:cost": [
+     "איך אמורות קצרין והגולן לחלק את עלויות האולפנה אחרי העברת הבעלות?",
+     "education"
+    ],
+    "katzrin/ulpana-agreement:first-day": [
+     "האם תלמידות אולפנת קצרין כבר עברו למבנה החדש ולרשת בני עקיבא?",
+     "education"
+    ],
+    "katzrin/ulpana-agreement:operator": [
+     "מי אמור לנהל את אולפנת קצרין בעקבות המעבר שאושר ב־2025?",
+     "education"
+    ],
+    "katzrin/ulpana-agreement:school-building": [
+     "איזה פער מימון הוצג לבניית האולפנה באותה ישיבה שבה אושר הסכם המורים?",
+     "education"
+    ],
+    "katzrin/ulpana-agreement:settlement": [
+     "התלמידות עברו למבנה החדש. איך אפשר לבדוק את חלקה של קצרין בעלויות ההוראה?",
+     "education"
+    ],
+    "katzrin/veterinary-school:enrolment": [
+     "האם כבר אפשר לתכנן לימודי וטרינריה בקמפוס בקצרין?",
+     "education"
+    ],
+    "katzrin/veterinary-school:local-share": [
+     "האם קצרין התחייבה לשלם גם על הבנייה וההפעלה של בית הספר לווטרינריה?",
+     "education"
+    ],
+    "katzrin/veterinary-school:milestone": [
+     "מה קידמו 2.2 מיליון ש״ח לבית הספר לווטרינריה?",
+     "education"
+    ],
+    "katzrin/volunteer-relief:conditions": [
+     "מי השתתף בהצבעה על הנחת הארנונה למוסד, ומה התנאי למתן ההנחה?",
+     "municipal_taxes"
+    ],
+    "katzrin/volunteer-relief:institution-total": [
+     "האם הנחה של 67% למוסד אחד עלתה לקצרין יותר ממיליון ש״ח?",
+     "municipal_taxes"
+    ],
+    "katzrin/volunteer-relief:three-year": [
+     "האם אושרו ושולמו תשעת אלפים ש״ח בגין בקשת מוסד החסד ב־2026?",
+     "municipal_taxes"
+    ],
+    "katzrin/volunteer-relief:which-year": [
+     "האם ההנחה שנדונה במאי 2026 הייתה חידוש של ההנחה לחוט של חסד?",
+     "municipal_taxes"
+    ],
+    "katzrin/yovel:address": [
+     "איפה במפה רואים את האזור של שינויי השמות?",
+     "administration"
+    ],
+    "katzrin/yovel:neighborhood": [
+     "אני גר ברובע היובל. מה השתנה בכתובות ומה הקשר לארנונה?",
+     "administration"
+    ],
+    "katzrin/yovel:objections": [
+     "האם ההתנגדויות לשינוי שמות הרחובות הגיעו להצבעה?",
+     "administration"
+    ],
+    "katzrin/yovel:public-works": [
+     "מתי ישפרו את המדרכות והשטחים הציבוריים ליד הבית ברובע היובל?",
+     "transport"
+    ],
+    "katzrin/yovel:signs": [
+     "האם כבר החליפו את כל השלטים ברובע?",
+     "transport"
+    ],
+    "katzrin/yovel:street-lookup": [
+     "מה השם החדש של הרחוב שלי לפי סמל הרחוב?",
+     "administration"
+    ],
+    "katzrin/yovel:streets-delivery": [
+     "מה הובטח לכבישים ולמדרכות ברובע היובל ומתי אפשר יהיה לבדוק ביצוע?",
+     "transport"
+    ],
+    "katzrin/yovel-daycare:application": [
+     "כבר הגשתי בקשה למעון מוכר. איפה בודקים אם יש לילד מקום?",
+     "education"
+    ],
+    "katzrin/yovel-daycare:deadline": [
+     "מדוע מופיעים שלושה מועדי הגשה במכרז המעון, ואיזה מועד פרסמה החברה לבסוף?",
+     "administration"
+    ],
+    "katzrin/yovel-daycare:money": [
+     "האם שני מיליון השקלים למעון ולמקווה אושרו פעמיים, ומה קרה ל־3.2 מיליון הנוספים?",
+     "finance"
+    ],
+    "katzrin/yovel-daycare:opening": [
+     "מתי אוכל לרשום ילד למעון המתוכנן ברובע היובל?",
+     "education"
+    ],
+    "katzrin/trade:commercial-rights": [
+     "האם שטחי המסחר שתוארו במכרז במרכז איתן כבר הפכו לחנויות?",
+     "business"
+    ],
+    "katzrin/trade:directory-size": [
+     "האם 378 רשומות באלפון אומרות שיש בקצרין 378 עסקים פעילים?",
+     "business"
+    ],
+    "katzrin/trade:errands": [
+     "איפה במרכז איתן אפשר לשלב ביקור בבנק ובבית מרקחת?",
+     "business"
+    ],
+    "katzrin/trade:factory-land": [
+     "אני בעל מלאכה ורוצה מגרש בקצרין. איפה מתחילים לבדוק?",
+     "business"
+    ],
+    "katzrin/trade:fuel": [
+     "אילו תחנות תדלוק רשומות בקצרין שאפשר לבדוק לפני שיוצאים לדרך?",
+     "business"
+    ],
+    "katzrin/trade:garages": [
+     "איך אמצא מוסך מורשה בקצרין שמתאים לסוג התיקון שלי?",
+     "business"
+    ],
+    "katzrin/trade:incubator": [
+     "יש לי רעיון למכשור רפואי. אילו גופים בקצרין יכולים להיות נקודת פתיחה?",
+     "business"
+    ],
+    "katzrin/trade:local-employers": [
+     "אילו מעסיקים בקצרין כדאי לבדוק אם אני מחפש עבודה בטכנולוגיה?",
+     "employment"
+    ],
+    "katzrin/trade:office": [
+     "כמה עולה לפי המכרז לשכור קומת משרדים שלמה במרכז איתן?",
+     "business"
+    ],
+    "katzrin/trade:pharmacy-shopping": [
+     "האם יש בית מרקחת באותה כתובת של הסופר באזור התעשייה?",
+     "business"
+    ],
+    "katzrin/trade:restaurant": [
+     "אני רוצה לפתוח מסעדה בקצרין. איזה שטח הוצע ובאיזה שכר דירה?",
+     "business"
+    ],
+    "katzrin/trade:retail": [
+     "איפה כבר אפשר לקנות באזור התעשייה ובכניסה לקצרין?",
+     "business"
+    ],
+    "katzrin/trade:shift": [
+     "אני תלוי באוטובוס. מה כדאי לבדוק לפני שמקבלים משמרת באזור התעשייה?",
+     "transport"
+    ],
+    "katzrin/trade:supply": [
+     "אם אני ספק מזון מקומי, איך אפשר למצוא יצרנים בקצרין לפנות אליהם?",
+     "business"
+    ],
+    "katzrin/trade:trade-register": [
+     "איך מוצאים בעל מקצוע בקצרין בלי לספור את אותו העסק כמה פעמים?",
+     "business"
+    ]
+   },
+   "council-question": {
+    "katzrin/budget": [
+     "איזה מסמך חתום מיישב את הפער בין הסכומים שפורסמו לעדכון תקציב 2025?",
+     "finance"
+    ],
+    "katzrin/camp": [
+     "כמה מקומות לינה נמסרו למפעיל בפארק העתיק לפי מסמך המסירה של הפרויקט?",
+     "culture"
+    ],
+    "katzrin/company-recruitment": [
+     "איזו החלטה מתעדת את תוצאת המכרז החדש למנכ״ל החברה הכלכלית, אם ההליך הסתיים?",
+     "administration"
+    ],
+    "katzrin/dorms": [
+     "כמה מיטות במעונות הסטודנטים קיבלו אישור אכלוס מתוך היעד המעודכן?",
+     "planning"
+    ],
+    "katzrin/family-park": [
+     "האם התקבלה החלטה על הארכת שעות הפתיחה של פארק המשפחה בעקבות הדיון במועצה?",
+     "environment"
+    ],
+    "katzrin/gamla": [
+     "האם יש אישור מסירה שמראה מתי הושלמה התקנת שערי הבטיחות בבית הספר גמלא?",
+     "education"
+    ],
+    "katzrin/gamla@friday": [
+     "איזה מסמך מאשר את התשלום החודשי שפורסם למשפחות עבור פעילות יום שישי בגמלא?",
+     "education"
+    ],
+    "katzrin/government": [
+     "האם ניתן צו התחלת עבודה למבנה 2 בקריית הממשלה בעקבות המכרז?",
+     "property"
+    ],
+    "katzrin/industry": [
+     "אילו עבודות אפשר לייחס לתוספת התקציב לאזור התעשייה לפי חשבונות ששולמו?",
+     "business"
+    ],
+    "katzrin/motorsport": [
+     "האם נחתם הסכם שמטיל על יזם מסוים את הקמת הפארק המוטורי?",
+     "culture"
+    ],
+    "katzrin/municipal-audit": [
+     "האם פורסם דוח מעקב שמראה אילו ליקויים בהיתרי הבנייה ובעבודות הכבישים תוקנו?",
+     "administration"
+    ],
+    "katzrin/museum": [
+     "האם חשבונות הרכש מראים שריהוט המוזיאון שולם מתקציב השיפוץ?",
+     "culture"
+    ],
+    "katzrin/noam": [
+     "איזה מסמך קובע מתי יוכלו תלמידי דרכי נעם לעבור מהכיתות היבילות למבנה הקבע?",
+     "education"
+    ],
+    "katzrin/nofei": [
+     "אילו שלבי תכנון של התיכון החדש הושלמו בכסף שאישרה המועצה?",
+     "education"
+    ],
+    "katzrin/promenades": [
+     "אילו מקטעים בטיילות סער וחרמון נמסרו לציבור לפי אישורי הביצוע?",
+     "transport"
+    ],
+    "katzrin/public-complaints": [
+     "האם הממונה שמינתה המועצה פרסם דוח המציג כמה תלונות התקבלו וכמה נפתרו?",
+     "administration"
+    ],
+    "katzrin/rehab": [
+     "איזו התחייבות תקציבית, אם ניתנה, מאפשרת לעבור מתכנון מרכז השיקום לבניית הבריכה הטיפולית?",
+     "community"
+    ],
+    "katzrin/school-signatures": [
+     "איזו הרשאת חתימה כתובה הייתה בתוקף בדרכי נעם אחרי כל אחת מההצבעות?",
+     "administration"
+    ],
+    "katzrin/streets": [
+     "כמה שולם על עבודות שהושלמו בכל אחד מהרחובות סוסיתא ודליות לפי חשבונות הפרויקט?",
+     "transport"
+    ],
+    "katzrin/tax": [
+     "איזה נוהל פרסמה המועצה להגשת בקשה להסדרת חוב ארנונה במסגרת היובל?",
+     "municipal_taxes"
+    ],
+    "katzrin/tenders-committee": [
+     "מי ניהל בפועל כל ישיבה של ועדת המכרזים בתקופת המעבר בין המינויים?",
+     "administration"
+    ],
+    "katzrin/yovel": [
+     "באילו רחובות ברובע היובל הוחלפו שלטים לפי רשימת השמות שאישרה המועצה?",
+     "transport"
+    ]
+   },
+   "comparison-question": {
+    "katzrin/access-outing": [
+     "איך אפשר לתכנן יציאה למקום ציבורי נגיש בקצרין?",
+     "community"
+    ],
+    "katzrin/arrival-language": [
+     "איך משפחה חדשה שאינה דוברת עברית יכולה להתחיל להתמצא בקצרין?",
+     "community"
+    ],
+    "katzrin/bike-to-town": [
+     "מה אפשר לדעת לפני שמתכננים רכיבה מדליות או הליכה לאורך הטיילות?",
+     "transport"
+    ],
+    "katzrin/budget-support": [
+     "אילו כתובות יש למשפחה שמתקשה לעמוד בהוצאות השוטפות?",
+     "community"
+    ],
+    "katzrin/build-near-home": [
+     "איך בודקים מה באמת עומד להיבנות ליד הבית?",
+     "planning"
+    ],
+    "katzrin/childcare-now": [
+     "איזו מסגרת לגיל הרך אפשר לברר עכשיו כששוקלים מעבר לרובע היובל?",
+     "education"
+    ],
+    "katzrin/class-capacity": [
+     "אילו פתרונות לצפיפות בכיתות אושרו בנפרד בגמלא ובדרכי נעם?",
+     "education"
+    ],
+    "katzrin/daycare-tender": [
+     "האם קידום המעון ברובע היובל הגיע משלב התקציב למכרז בנייה?",
+     "education"
+    ],
+    "katzrin/family-costs": [
+     "אילו עלויות נפרדות כדאי לבדוק למשפחה עם ילד בגמלא וילד בגן?",
+     "education"
+    ],
+    "katzrin/free-weekend": [
+     "לאן אפשר לצאת עם הילדים בקצרין בלי לשלם דמי כניסה?",
+     "culture"
+    ],
+    "katzrin/funds-to-street": [
+     "איך אפשר לעקוב מהעדיפות שקבעה המועצה לדליות עד לפתיחת שביל האופניים?",
+     "transport"
+    ],
+    "katzrin/move-without-car": [
+     "איפה כדאי לבדוק דירה אם אנחנו משפחה בלי רכב?",
+     "transport"
+    ],
+    "katzrin/new-address": [
+     "עברנו לרובע היובל. איך נזהה את הכתובת שלנו לצורך בירור חיוב הארנונה?",
+     "municipal_taxes"
+    ],
+    "katzrin/open-business": [
+     "אני רוצה להקים עסק בקצרין. מה אפשר לעשות עוד לפני שבוחרים מגרש?",
+     "business"
+    ],
+    "katzrin/payroll-and-service": [
+     "האם שינוי במספר התקנים שאושרו מעיד כמה אנשים גויסו או עזבו את המועצה?",
+     "employment"
+    ],
+    "katzrin/permits-tracking": [
+     "איך תושב יכול לבדוק אם הטיפול בבקשות להיתר השתפר אחרי אישור דוח הביקורת?",
+     "planning"
+    ],
+    "katzrin/project-delivery": [
+     "האם אישור המימון לפארק המשפחה התיר גם הקמה של מתקנים או שינוי בשעות הפעילות?",
+     "environment"
+    ],
+    "katzrin/protection-schools": [
+     "אילו השקעות בבתי הספר יועדו לנגישות ולהכלה, ואיך ניתן לבדוק מה קיבלו התלמידים?",
+     "education"
+    ],
+    "katzrin/road-payment": [
+     "האם הממצאים על מכרז הכבישים באזור התעשייה מסבירים כמה שולם על סוסיתא?",
+     "transport"
+    ],
+    "katzrin/safely-to-school": [
+     "איך בודקים את הדרך לבית הספר לפני שמחליטים על דירה?",
+     "education"
+    ],
+    "katzrin/school-budget-impact": [
+     "האם הירידה בתקציב החינוך המאושר מלמדת שכבר צומצם שירות לתלמידים?",
+     "education"
+    ],
+    "katzrin/school-completion": [
+     "איזה מסמך יראה אם כסף שאושר לציוד לימודי אכן הגיע לכיתה, לעומת כסף לעבודות בבניין?",
+     "education"
+    ],
+    "katzrin/student-options": [
+     "אילו אפשרויות מגורים אפשר לבדוק בקצרין לקראת שנת הלימודים?",
+     "planning"
+    ],
+    "katzrin/swim-choice": [
+     "מה אפשר לברר היום למשפחה שמחפשת פעילות במים לילד?",
+     "culture"
+    ],
+    "katzrin/tax-and-spending": [
+     "האם אפשר לקזז את תחזית תוספת הארנונה מהירידה בתקציב העיר?",
+     "finance"
+    ],
+    "katzrin/tourism-risk": [
+     "איזה מידע כספי חסר כדי לדעת אם אתר הלינה בפארק מצדיק את ההשקעה?",
+     "culture"
+    ],
+    "katzrin/work-near-home": [
+     "אם אני רוצה לעבוד קרוב לבית, מאיפה מתחילים לחפש בקצרין?",
+     "employment"
+    ]
+   },
+   "map-question": {
+    "bus-boundary": [
+     "אם אין תחנה בתוך השכונה, האם אפשר בכל זאת להגיע לאוטובוס קרוב?",
+     "transport"
+    ],
+    "bus-hours": [
+     "איפה יש יותר אפשרויות אוטובוס בבוקר, ומה משתנה בערב?",
+     "transport"
+    ],
+    "change-neve": [
+     "אם אני בודק דירה בנווה, האם יש תכנית מאושרת שנוגעת לשטח השכונה?",
+     "planning"
+    ],
+    "clinic-library": [
+     "איפה אפשר לשלב באותה יציאה מרפאה, ספרייה ואוטובוס?",
+     "community"
+    ],
+    "compare": [
+     "מה קרוב אליי אם אעבור לשכונה אחרת בקצרין?",
+     "overview"
+    ],
+    "future-bus": [
+     "האם תחבורה ציבורית כבר עוברת בסביבת הרבעים המתוכננים 12 ו־13?",
+     "transport"
+    ],
+    "growth": [
+     "איפה מתוכננים הרבעים החדשים, ומה כבר התקדם לשיווק?",
+     "planning"
+    ],
+    "housing-price": [
+     "האם במכרז ל־600 דירות ברובע 13 כבר מופיע מחיר שאוכל לקנות בו דירה?",
+     "planning"
+    ],
+    "industry-plan": [
+     "איך רואים אילו מגרשי תעשייה קשורים לפיתוח המתוכנן?",
+     "business"
+    ],
+    "kindergartens": [
+     "היכן יש מבחר של גני ילדים רשומים?",
+     "education"
+    ],
+    "parks": [
+     "איזו שכונה קרובה לפארק המשפחה, ואיזו קרובה לשטח פארק העתיקות?",
+     "environment"
+    ],
+    "quiet": [
+     "חשוב לי שקט. אילו שכונות כדאי לבדוק ביחס לתכנית התעשייה והפארק המוטורי?",
+     "environment"
+    ],
+    "school-and-stop": [
+     "באילו שכונות גם בית ספר וגם תחנת בוקר נמצאים עד 300 מטר מנקודת ההשוואה?",
+     "education"
+    ],
+    "school-bus": [
+     "לאילו בתי ספר יש תחנת אוטובוס עם נסיעת בוקר קרובה?",
+     "education"
+    ],
+    "school-density": [
+     "באיזו שכונה מרוכזים הכי הרבה בתי ספר ביחס לשטח?",
+     "education"
+    ],
+    "school-register": [
+     "למה מפת בתי הספר לבדה אינה מספיקה כדי לבחור בית ליד נופי גולן?",
+     "education"
+    ],
+    "shopping": [
+     "איפה אפשר לגור קרוב למרכז המסחרי בלי לגור באזור התעשייה?",
+     "planning"
+    ],
+    "sports": [
+     "באילו שכונות יש ריכוז של מגרשי ספורט ואולמות?",
+     "culture"
+    ],
+    "synagogues": [
+     "באילו שכונות מרוכזים יותר בתי כנסת לפי המיפוי?",
+     "religion"
+    ],
+    "weekend": [
+     "האם אפשר לסמוך על אותו שירות אוטובוסים בשבת בבוקר?",
+     "transport"
+    ],
+    "work": [
+     "אני עובד באזור התעשייה. איזה שירות אוטובוסים יש לעומת המרכז המסחרי?",
+     "transport"
+    ],
+    "yovel-childcare": [
+     "אם נעבור לרובע היובל, מה ידוע על גנים היום ועל המעונות המתוכננים?",
+     "education"
+    ]
+   },
+   "renter-question": {
+    "renter-area-01": [
+     "אילו מחירי שכירות פורסמו בקצרין בדצמבר 2026?",
+     "planning"
+    ],
+    "renter-area-02": [
+     "איפה בקצרין אפשר לברר על רעש מעסקים ליד הבית?",
+     "environment"
+    ],
+    "renter-area-05": [
+     "איזה חלק מהעובדים שגרים בקצרין עבדו מחוץ ליישוב לפי המפקד?",
+     "employment"
+    ],
+    "renter-area-07": [
+     "איפה מוצאים חוגים ומפגשים קהילתיים בקצרין?",
+     "community"
+    ],
+    "renter-area-11": [
+     "אילו כבישים מחברים את קצרין ליישובים בסביבה?",
+     "transport"
+    ],
+    "renter-area-15": [
+     "מה ידוע על הזכאות לבגרות בקרב תלמידי קצרין?",
+     "education"
+    ],
+    "renter-home-02": [
+     "איך בודקים איזה מרחב מוגן עומד לרשות שוכרים בקצרין?",
+     "safety"
+    ],
+    "renter-home-04": [
+     "עד כמה חניה זמינה למשקי בית בקצרין, ואיך בודקים אם היא צמודה לדירה?",
+     "transport"
+    ],
+    "renter-home-09": [
+     "כמה ארנונה צריך להוסיף לשכר הדירה בקצרין?",
+     "municipal_taxes"
+    ]
+   },
+   "service-question": {
+    "katzrin/community-resilience": [
+     "איפה משפחה יכולה לברר על ליווי קהילתי במרכז החוסן?",
+     "community"
+    ],
+    "katzrin/early-years": [
+     "אנחנו מחפשים מסגרת לילד מתחת לגיל שלוש. למי פונים במועצה?",
+     "education"
+    ],
+    "katzrin/formal-complaint": [
+     "אם הדיווח שלי למוקד לא פתר בעיה, איך מגיעים לפניות הציבור?",
+     "administration"
+    ],
+    "katzrin/library-family-hours": [
+     "מתי אפשר להגיע עם הילדים לספרייה בקצרין אחרי הלימודים?",
+     "culture"
+    ],
+    "katzrin/library-from-home": [
+     "איך אפשר להאריך השאלה של ספר בלי לנסוע לספרייה?",
+     "culture"
+    ],
+    "katzrin/parents-workshops": [
+     "איפה הורים צעירים יכולים לברר על סדנאות בשבילם בקצרין?",
+     "community"
+    ],
+    "katzrin/school-attendance": [
+     "למי פונים אם הילד מתקשה להגיע לבית הספר באופן סדיר?",
+     "education"
+    ],
+    "katzrin/senior-building": [
+     "האם כבר אפשר להגיע למבנה החדש של בית ותיקי קצרין והגולן?",
+     "community"
+    ],
+    "katzrin/service-access-help": [
+     "איך פונים לרווחה בענייני מוגבלות?",
+     "community"
+    ],
+    "katzrin/service-access-places": [
+     "אילו מקומות ציבוריים בקצרין מופיעים ברשימת האתרים הנגישים?",
+     "community"
+    ],
+    "katzrin/service-bill-help": [
+     "למי פונים כשלא מבינים את חשבון הארנונה שקיבלנו?",
+     "municipal_taxes"
+    ],
+    "katzrin/service-bus-contact": [
+     "איפה מבררים על בעיה בקו אוטובוס שמשרת את קצרין?",
+     "transport"
+    ],
+    "katzrin/service-business": [
+     "איך מתחילים בקשה לרישיון עסק בקצרין?",
+     "business"
+    ],
+    "katzrin/service-business-property": [
+     "איפה בעל עסק מוצא את מספר הנכס הדרוש לבקשת רישיון?",
+     "business"
+    ],
+    "katzrin/service-business-yard": [
+     "האם יש טופס להצבת ציוד בחצר העסק?",
+     "business"
+    ],
+    "katzrin/service-camp-register": [
+     "האם אפשר עדיין לרשום ילד לקייטנת חנוכה בגני קצרין?",
+     "education"
+    ],
+    "katzrin/service-community-project": [
+     "איפה צעירים יכולים להציע יוזמה קהילתית משלהם?",
+     "community"
+    ],
+    "katzrin/service-foi": [
+     "איך מבקשים מהמועצה מסמך שלא מופיע באתר?",
+     "administration"
+    ],
+    "katzrin/service-housing-advice": [
+     "איפה ועד הבית יכול לברר שאלה בענייני תרבות הדיור?",
+     "planning"
+    ],
+    "katzrin/service-job-help": [
+     "איפה אפשר לקבל עזרה בחיפוש עבודה בקצרין?",
+     "employment"
+    ],
+    "katzrin/service-mail-bill": [
+     "איך מקבלים את חשבון הארנונה במייל במקום בדואר?",
+     "municipal_taxes"
+    ],
+    "katzrin/service-new-family": [
+     "אנחנו עוברים לקצרין. מי יכול לעזור לנו להיקלט בקהילה?",
+     "community"
+    ],
+    "katzrin/service-park-ticket": [
+     "איך מבררים או מערערים על דוח חניה בקצרין?",
+     "transport"
+    ],
+    "katzrin/service-parks-dog": [
+     "איפה בקצרין יש גינה שבה אפשר לשחרר כלב בהשגחה?",
+     "environment"
+    ],
+    "katzrin/service-plan-view": [
+     "איפה אפשר לעיין בתוכניות בנייה שנוגעות לבית שלי?",
+     "planning"
+    ],
+    "katzrin/service-planning-visit": [
+     "מתי אפשר לקבל קהל במחלקת ההנדסה?",
+     "planning"
+    ],
+    "katzrin/service-preschool-meals": [
+     "איפה מגישים ויתור על הזנה בגן?",
+     "education"
+    ],
+    "katzrin/service-report": [
+     "איך מדווחים על מפגע ברחוב שלי?",
+     "community"
+    ],
+    "katzrin/service-residence": [
+     "איך מוציאים אישור תושב לצורכי מס הכנסה?",
+     "administration"
+    ],
+    "katzrin/service-rights-transfer": [
+     "איזה טופס עירוני משמש לאישור העברת זכויות בנכס?",
+     "property"
+    ],
+    "katzrin/service-school-contact": [
+     "למי פונים בשאלה על שיבוץ בגני הילדים?",
+     "education"
+    ],
+    "katzrin/service-school-meals": [
+     "איך מבקשים הנחה בתשלום על הארוחות בגן?",
+     "education"
+    ],
+    "katzrin/service-school-register": [
+     "איפה רושמים ילד לגן או לבית ספר יסודי בקצרין?",
+     "education"
+    ],
+    "katzrin/service-school-safety-contact": [
+     "למי פונים במחלקת החינוך בשאלה על אבטחת מוסד חינוכי?",
+     "education"
+    ],
+    "katzrin/service-seniors": [
+     "למי יכול תושב ותיק לפנות לקבלת ליווי של עובד סוציאלי?",
+     "community"
+    ],
+    "katzrin/service-social-help": [
+     "איך פונים לשירותי הרווחה אם המשפחה זקוקה לעזרה?",
+     "community"
+    ],
+    "katzrin/service-stall": [
+     "האם הטופס לדוכן או לפודטראק בשבוע קצרין עדיין פתוח?",
+     "business"
+    ],
+    "katzrin/service-translation": [
+     "הגענו מחו״ל. מי עוזר בתרגום מול מוסדות?",
+     "community"
+    ],
+    "katzrin/service-vet": [
+     "איך יוצרים קשר עם השירות הווטרינרי האזורי?",
+     "environment"
+    ],
+    "katzrin/service-waste": [
+     "למי מודיעים שלא אספו פסולת ברחוב?",
+     "environment"
+    ],
+    "katzrin/service-water": [
+     "למי פונים כשיש תקלה במים או בביוב בקצרין?",
+     "environment"
+    ],
+    "katzrin/service-website-access": [
+     "איך מדווחים על טופס באתר המועצה שאינו נגיש לי?",
+     "community"
+    ],
+    "katzrin/service-works-end": [
+     "איזה טופס מחפשים בסיום עבודת בנייה?",
+     "planning"
+    ],
+    "katzrin/service-works-start": [
+     "איפה מגישים בקשה לאישור תחילת עבודת בנייה?",
+     "planning"
+    ]
+   }
+  },
+  "municipality-pardes-hanna-karkur": {
+   "dashboard-question": {
+    "city-question:pardes-hanna-karkur:disagreement": [
+     "אילו החלטות עוררו ויכוח לאחרונה?",
+     "overview"
+    ],
+    "city-question:pardes-hanna-karkur:update": [
+     "מה חדש ביישוב?",
+     "overview"
+    ],
+    "city-question:pardes-hanna-karkur:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:pardes-hanna-karkur:mapped-services": [
+     "אילו תחנות ומוסדות חינוך כבר נמצאים ליד אזורי הדיור והתעסוקה המתוכננים?",
+     "planning"
+    ],
+    "city-question:pardes-hanna-karkur:residents": [
+     "למי פונים בשכונת קנדי, והאם ההכרזה כבר קובעת מתי צריך להתפנות?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q2": [
+     "אילו מוקדי סיכון הוזכרו להמשך בדיקה?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q9": [
+     "האם נבחר פתרון סופי למעבר החצייה בדרך הים?",
+     "transport"
+    ],
+    "resident-city:pardes-hanna-karkur:4a0f058e3b0f": [
+     "האם בדרך הים כבר נבחר מעבר חצייה, או שהתקציב נועד לבדיקת החלופות?",
+     "transport"
+    ],
+    "resident-city:pardes-hanna-karkur:d9f5c785a605": [
+     "אילו רחובות וסביבות של מוסדות חינוך ביקשה הוועדה לבדוק בגלל סיכון בדרך?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-LINK-PH-SERVICE-REQUESTS:q1": [
+     "מה הקשר בין הפניות בעניין קווי האוטובוס והרכבת?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q1": [
+     "מה ביקשה הוועדה לכלול בתוכנית התנועה והבטיחות?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q3": [
+     "מי אמור לרכז את ההערות על שירות האוטובוסים?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q4": [
+     "האם כבר אושר קו בין נווה אשר ונווה תות למערב המושבה?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q5": [
+     "מה הוחלט לגבי ההגעה לרכבות הבוקר?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q6": [
+     "האם הוחלט לרכוש מיניבוסים?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q7": [
+     "מה אומר הפרוטוקול על העיכוב במינוי רכז תחבורה ציבורית?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-PH26:q8": [
+     "מה נקבע לעשות עם תמרורי מעבר חצייה שמיקומם מעורר קושי?",
+     "transport"
+    ],
+    "city-question:pardes-hanna-karkur:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:pardes-hanna-karkur:daily": [
+     "מה מתקדם בתחבורה בדרך לעבודה וללימודים?",
+     "transport"
+    ],
+    "city-question:pardes-hanna-karkur:land": [
+     "מה באמת הוחלט על הקרקע באילנות, והאם כבר מתחילים לבנות שם?",
+     "property"
+    ],
+    "resident-city:pardes-hanna-karkur:2f122ccf43e4": [
+     "מי אמור לבדוק חיבור באוטובוס לרכבת של 06:40 ולמערב המושבה מנווה אשר ומנווה תות?",
+     "transport"
+    ],
+    "resident-city:pardes-hanna-karkur:69aaaaeb37f4": [
+     "האם יש בפרוטוקולים שם של רכז תחבורה ציבורית שמונה, או רק דרישה לקדם את המינוי?",
+     "administration"
+    ],
+    "resident-overview:pardes-hanna-karkur:daily-transit": [
+     "מה ביקשה ועדת התחבורה לשפר בנסיעות היומיומיות לבית הספר, לרכבת ובין השכונות?",
+     "transport"
+    ],
+    "resident-overview:pardes-hanna-karkur:safer-streets": [
+     "איך הוועדה בוחרת אילו סכנות ברחובות לטפל בהן תחילה, ומה כבר עבר לשלב התכנון?",
+     "transport"
+    ]
+   },
+   "council-question": {
+    "pardes-hanna-karkur/ambulance": [
+     "האם התקבל אישור משרד הפנים להסכם הקרקע לתחנת מד״א ברחוב היוגב?",
+     "property"
+    ],
+    "pardes-hanna-karkur/dangerous-buildings": [
+     "היכן פורסם הנוסח המחייב של חוק העזר למבנים מסוכנים, אם נכנס לתוקף?",
+     "safety"
+    ],
+    "pardes-hanna-karkur/kennedy": [
+     "אילו היתרי בנייה או הריסה הוצאו בשכונת קנדי מאז ההכרזה על המתחם?",
+     "planning"
+    ],
+    "pardes-hanna-karkur/sea-road": [
+     "האם אושרה לביצוע חלופה מסוימת למעבר החצייה בדרך הים?",
+     "transport"
+    ]
+   },
+   "question": {
+    "pardes-hanna-karkur/ambulance:connection": [
+     "איך המסמכים על תחנת מד״א ברחוב היוגב מתחברים זה לזה?",
+     "property"
+    ],
+    "pardes-hanna-karkur/ambulance:evidence-ph-site": [
+     "האם מתחם החירום במפה הוא המגרש שהוקצה למד״א?",
+     "property"
+    ],
+    "pardes-hanna-karkur/ambulance:main": [
+     "איפה מתוכננת התחנה, והאם כבר יש מועד לתחילת השירות?",
+     "safety"
+    ],
+    "pardes-hanna-karkur/ambulance:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא תחנת מד״א ברחוב היוגב?",
+     "safety"
+    ],
+    "pardes-hanna-karkur/dangerous-buildings:follow-up": [
+     "האם ההצבעה הורתה להרוס בניין מסוים?",
+     "safety"
+    ],
+    "pardes-hanna-karkur/dangerous-buildings:main": [
+     "מה אישרה המועצה לגבי בית שמוגדר מסוכן, ומתי ההסדר חל?",
+     "safety"
+    ],
+    "pardes-hanna-karkur/dangerous-buildings:vote-count": [
+     "כמה חברי מועצה תמכו בחוק העזר למבנים מסוכנים?",
+     "administration"
+    ],
+    "pardes-hanna-karkur/kennedy:connection": [
+     "איך המסמכים על התחדשות שכונת קנדי מתחברים זה לזה?",
+     "planning"
+    ],
+    "pardes-hanna-karkur/kennedy:main": [
+     "מה משמעות ההכרזה על מתחם קנדי למי שגר ברחוב גבע?",
+     "planning"
+    ],
+    "pardes-hanna-karkur/kennedy:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא התחדשות שכונת קנדי?",
+     "planning"
+    ],
+    "pardes-hanna-karkur/sea-road:connection": [
+     "איך המסמכים על מעבר חצייה והסדרת הצומת בדרך הים מתחברים זה לזה?",
+     "transport"
+    ],
+    "pardes-hanna-karkur/sea-road:main": [
+     "האם מעבר החצייה בדרך הים כבר אושר לביצוע?",
+     "transport"
+    ],
+    "pardes-hanna-karkur/sea-road:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא מעבר חצייה והסדרת הצומת בדרך הים?",
+     "transport"
+    ],
+    "municipality-pardes-hanna-karkur:roundup": [
+     "מה השתנה בנושאים שנבדקו בפרדס חנה–כרכור?",
+     "overview"
+    ]
+   }
+  },
+  "municipality-raanana": {
+   "council-question": {
+    "raanana/ahuza-59": [
+     "אילו תנאי שימור למבנה באחוזה 59 נכללו בהיתר, אם הונפק?",
+     "planning"
+    ],
+    "raanana/ahuza-school": [
+     "האם ניתנה החלטה של ועדת התנועה על מפרץ ההורדה ליד בית הספר באחוזה 23?",
+     "transport"
+    ],
+    "raanana/akiva-roundabout": [
+     "האם הוצא צו התחלת עבודה למעגל התנועה בעקיבא והכלנית אחרי הזמנת התכנון?",
+     "transport"
+    ],
+    "raanana/amihai": [
+     "האם העירייה אישרה שקיבלה את תכנון המעטפת לבית ספר עמיחי מהאדריכל שנבחר?",
+     "education"
+    ],
+    "raanana/batya-housing": [
+     "כיצד טופלה בהמשך התכנון המלצת העירייה להגביל את מספר הדירות בכפר בתיה?",
+     "planning"
+    ],
+    "raanana/community-buildings": [
+     "אילו הסכמים נחתמו בפועל בעקבות שתי ההמלצות הנפרדות במכרזים למבני הקהילה?",
+     "administration"
+    ],
+    "raanana/democratic-school": [
+     "כמה מתוך תקציב הפיתוח הוצא בפועל על בית הספר הדמוקרטי בכפר בתיה?",
+     "education"
+    ],
+    "raanana/givat-hen": [
+     "אילו תוצרי תכנון תנועה ומדידה במשולש גבעת חן התקבלו ושולמו לפי ההזמנות הנפרדות?",
+     "planning"
+    ],
+    "raanana/hamahtarot": [
+     "על איזו עלות ביצוע התבסס בסופו של דבר שכר מנהל הפרויקט של גני המחתרות?",
+     "education"
+    ],
+    "raanana/ra-2011": [
+     "איזו תוכנית נוף קיבלה העירייה בפועל בעקבות בחירת האדריכל לשכונת רע/2011?",
+     "planning"
+    ]
+   },
+   "question": {
+    "raanana/ahuza-59:follow-up": [
+     "מהו המרחק שנדרש בין המבנה המקורי לתוספת החדשה?",
+     "planning"
+    ],
+    "raanana/ahuza-59:main": [
+     "מה אמור להישמר באחוזה 59, ומה עוד מותר לבנות לידו?",
+     "planning"
+    ],
+    "raanana/ahuza-school:connection": [
+     "איך המסמכים על בית הספר ובטיחות ההגעה באחוזה 23 מתחברים זה לזה?",
+     "education"
+    ],
+    "raanana/ahuza-school:main": [
+     "מה הוחלט על השימוש במבנה, ומה ידוע על הורדת התלמידים?",
+     "education"
+    ],
+    "raanana/ahuza-school:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא בית הספר ובטיחות ההגעה באחוזה 23?",
+     "education"
+    ],
+    "raanana/akiva-roundabout:evidence-ra-budget-round": [
+     "מי אמור לממן את מעגל התנועה וכמה הוקצה?",
+     "transport"
+    ],
+    "raanana/akiva-roundabout:follow-up": [
+     "האם 63,765 ש״ח ו־900 אלף ש״ח הם שתי הצעות מתחרות?",
+     "transport"
+    ],
+    "raanana/akiva-roundabout:main": [
+     "מה התקדם בצומת עקיבא והכלנית מאז שנבחר יועץ התנועה?",
+     "transport"
+    ],
+    "raanana/amihai:follow-up": [
+     "איזו עבודה קיבלה רגבים פלוס בבית ספר עמיחי?",
+     "education"
+    ],
+    "raanana/amihai:main": [
+     "מה בדיוק הוזמן בבית ספר עמיחי, והאם כבר בוצעו עבודות?",
+     "education"
+    ],
+    "raanana/batya-housing:connection": [
+     "איך המסמכים על היקף הבנייה המוצע בכפר בתיה מתחברים זה לזה?",
+     "planning"
+    ],
+    "raanana/batya-housing:main": [
+     "כמה דירות הוצעו בכפר בתיה, ומה כבר עבר לשלב ההפקדה?",
+     "planning"
+    ],
+    "raanana/batya-housing:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא היקף הבנייה המוצע בכפר בתיה?",
+     "planning"
+    ],
+    "raanana/community-buildings:bidder-name": [
+     "במכרז מתחם האלה מופיעים שני שמות של עמותה. איזה שם נרשם בהמלצה?",
+     "administration"
+    ],
+    "raanana/community-buildings:follow-up": [
+     "האם אותה עמותה נבחרה לשני המבנים?",
+     "administration"
+    ],
+    "raanana/community-buildings:main": [
+     "מה הוחלט על מבני הקהילה ומתי יוכלו משפחות להשתמש בהם?",
+     "community"
+    ],
+    "raanana/democratic-school:connection": [
+     "איך המסמכים על בית הספר הדמוקרטי בכפר בתיה מתחברים זה לזה?",
+     "education"
+    ],
+    "raanana/democratic-school:main": [
+     "מה התקדם בבית הספר הדמוקרטי ולמה העירייה זקוקה להלוואה?",
+     "education"
+    ],
+    "raanana/democratic-school:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא בית הספר הדמוקרטי בכפר בתיה?",
+     "education"
+    ],
+    "raanana/givat-hen:evidence-ra-budget-triangle": [
+     "האם התקציב להעברת קו המים הוא גם עלות המדידות וייעוץ התנועה?",
+     "planning"
+    ],
+    "raanana/givat-hen:follow-up": [
+     "אילו שני תפקידי תכנון הוזמנו בנפרד באותו מתחם?",
+     "planning"
+    ],
+    "raanana/givat-hen:main": [
+     "מה העירייה כבר הזמינה במשולש גבעת חן, ומה עוד בשלב תכנון?",
+     "planning"
+    ],
+    "raanana/hamahtarot:follow-up": [
+     "האם 13 מיליון ש״ח הם שכר מנהל הפרויקט בגני הילדים?",
+     "education"
+    ],
+    "raanana/hamahtarot:main": [
+     "מה ידוע על ההתקדמות ועל עלות גני הילדים ברחוב המחתרות?",
+     "education"
+    ],
+    "raanana/ra-2011:follow-up": [
+     "מה ההבדל בין הצעת אדריכל הנוף לבין אומדן שבעת המיליונים?",
+     "planning"
+    ],
+    "raanana/ra-2011:main": [
+     "איזה חלק מפיתוח השכונה אושר ומה משמעות אומדן העבודות?",
+     "planning"
+    ],
+    "municipality-raanana:roundup": [
+     "מה השתנה בנושאים שנבדקו ברעננה?",
+     "overview"
+    ]
+   },
+   "dashboard-question": {
+    "Q03": [
+     "מה אושר באחוזה 23, ומה עדיין מתוכנן להורדת התלמידים?",
+     "education"
+    ],
+    "citizen:N1:q1": [
+     "האם אושרו הסדרי הגעה ואיסוף לשימוש המבוקש כבית ספר באחוזה 23? אם כן, אילו מסמכים מפרטים אותם וכיצד הם מתייחסים לחששות שבמכתב לדיון חוזר?",
+     "transport"
+    ],
+    "citizen:N1:q2": [
+     "האם הונפקו היתר ואישורים נוספים לבקשה 20250963? אם כן, מה הם מתירים, לאיזו תקופה, ומה מתועד לגבי השלמת תנאי הרישוי?",
+     "planning"
+    ],
+    "citizen:N1:q3": [
+     "האם קיימת דרך הולכי רגל מאושרת ונגישה מהתחנה באחוזה 16 אל בית הספר, והאם כיווני הנסיעה והשעות מתאימים לתלמידים?",
+     "transport"
+    ],
+    "city-question:raanana:disagreement": [
+     "על אילו החלטות התווכחו השנה?",
+     "overview"
+    ],
+    "resident-city:raanana:0de03ba9bf08": [
+     "מה הקשר בין בקשת בית הספר באחוזה 23 למפרץ ההורדה, ומי ביקש דיון חוזר בבקשה?",
+     "education"
+    ],
+    "resident-city:raanana:59e5c61babc5": [
+     "אילו שיקולי בטיחות ותנועה נרשמו בתכנון ההורדה והאיסוף של תלמידים באחוזה 23?",
+     "transport"
+    ],
+    "saved-research:raanana-ahuza-school:0": [
+     "איזה פתרון תנועה קיבל בסופו של דבר אישור ומה נימוקיו?",
+     "transport"
+    ],
+    "saved-research:raanana-ahuza-school:1": [
+     "אילו תנאים מגנים על התלמידים, הולכי הרגל והשכנים לפני הפעלת בית הספר?",
+     "education"
+    ],
+    "city-question:raanana:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:raanana:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:raanana:mapped-services": [
+     "היכן נמצאים היום בית ספר ותחנת תחבורה ביחס לתוכנית כפר בתיה ולמתחם השיזף?",
+     "planning"
+    ],
+    "city-question:raanana:school-building": [
+     "מה התקדם בבניית בית הספר הדמוקרטי בכפר בתיה, וכמה כסף אושר?",
+     "education"
+    ],
+    "city-question:raanana:update": [
+     "מה חדש בעיר?",
+     "overview"
+    ],
+    "city-question:raanana:versions": [
+     "למה מופיעים שלושה מספרים שונים של דירות בכפר בתיה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S6-RA-SCHOOLS:q1": [
+     "מה אישרה המועצה ב־28.10.2026 ואיך הסתיימה ההצבעה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S6-RA-SCHOOLS:q2": [
+     "אילו מקורות מימון מופיעים בטבלה לכל אחד משני בתי הספר?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S6-RA-SCHOOLS:q3": [
+     "מה מצא דוח 2023 בתקציב לתכנון בית ספר נועם, והאם נקבע שהוא נסגר?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S6-RA-SCHOOLS:q4": [
+     "מה מחבר את דוח 2023 לטבלת העדכון של בית ספר נועם?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S6-RA-SCHOOLS:q5": [
+     "מדוע, לפי הגזבר, אפשר היה לקדם את תקציבי שני בתי הספר?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S6-RA-SCHOOLS:q6": [
+     "האם המספרים שנאמרו בדיון זהים למספרים בטבלת העדכון?",
+     "education"
+    ],
+    "city-question:raanana:daily": [
+     "מה משתנה לילדים ולהורים בעיר?",
+     "education"
+    ],
+    "resident-city:raanana:9bb62dfebc23": [
+     "אילו מקורות מימון נרשמו להקמת בית ספר נועם ובית הספר הדמוקרטי ברעננה, ובאילו סכומים?",
+     "education"
+    ],
+    "resident-overview:raanana:school-places": [
+     "מה עשתה העירייה כדי להוסיף מקומות לימוד, ומה עוד דרוש לפני שבית ספר יכול לפעול?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-LINK-AHUZA-HISTORY:q1": [
+     "מה הקשר בין שני ההליכים באחוזה 23?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-RA24:q1": [
+     "האם אושרו 30 דירות באחוזה 23 בישיבה זו?",
+     "planning"
+    ],
+    "intelligence:F12:q1": [
+     "איזה רישום רשמי מציג את שם תחנה 37013 ואת מיקומה ומאפשר לקשור אותם למזהים שנמצאו?",
+     "transport"
+    ],
+    "intelligence:F13:q1": [
+     "האם קיים מקור שמתעד הגעות בפועל לתחנה 37013 באותן שעות ומבהיר את מידת הכיסוי של הנתונים?",
+     "transport"
+    ],
+    "intelligence:N1:q1": [
+     "אילו מסמכים מתעדים את השלמת תנאי ההחלטה ואת הסדרי ההגעה והאיסוף באחוזה 23, אם הושלמו?",
+     "education"
+    ],
+    "resident-city:raanana:d857f472d266": [
+     "האם תוכנית המגורים והדיון בבית הספר באחוזה 23 עוסקים באותו הליך?",
+     "planning"
+    ],
+    "resident-overview:raanana:public-objections": [
+     "האם דיון חוזר יכול לשנות תוכנית בשכונה, ואיך רואים מה הוכרע בסופו?",
+     "planning"
+    ]
+   }
+  },
+  "municipality-rahat": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-S7-RT23:q1": [
+     "האם אושר תקציב לפארק נחל גרר?",
+     "environment"
+    ],
+    "city-question:rahat:park-money": [
+     "למה מופיעים שני סכומים לפארק נחל גרר? האם אפשר לחבר אותם?",
+     "environment"
+    ],
+    "resident-city:rahat:e6af7828a86a": [
+     "מה התקציב שנפתח מחדש לפארק נחל גרר, והאם מתועד שכבר בוצעו עבודות?",
+     "environment"
+    ],
+    "resident-overview:rahat:accessible-city": [
+     "אילו שיפורים במרחב הציבורי קיבלו תקציב, ואיפה הכסף מיועד לתכנון בלבד?",
+     "overview"
+    ],
+    "citizen:ARCHIVE-S7-LINK-RAHAT-KINDERGARTENS-A:q1": [
+     "מה הקשר בין תקציבי הגנים בשכונה 34 ובמתחם 4?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q6": [
+     "היכן מיועדות שתי כיתות הגן שבתב״ר 1710?",
+     "education"
+    ],
+    "city-question:rahat:daily": [
+     "איפה הוקצה כסף לגני ילדים ולהנגשת מבני ציבור?",
+     "education"
+    ],
+    "city-question:rahat:kindergarten": [
+     "האם אותו סכום לשלושה גנים נספר בטעות שלוש פעמים?",
+     "education"
+    ],
+    "resident-city:rahat:8fd14dd766aa": [
+     "לאילו גנים בשכונות 33 ו־34 הוצגה תוספת תקציב ב־2026, וכמה הוצע לכל אחד?",
+     "education"
+    ],
+    "resident-overview:rahat:kindergarten-access": [
+     "איפה אושרו כיתות גן חדשות, ומה יודעים על היכולת של משפחות להשתמש בהן?",
+     "education"
+    ],
+    "city-question:rahat:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:rahat:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:rahat:mapped-services": [
+     "אילו תחנות מסומנות ליד אזורי התעסוקה והבנייה ברהט?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-LINK-RAHAT-KINDERGARTENS-B:q1": [
+     "מה הקשר בין תקציבי הגנים במתחם 4 ובשכונה 33?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-LINK-RAHAT-SCHOLARSHIPS:q1": [
+     "מה הקשר בין שני תקציבי המלגות לשנת 2022?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q10": [
+     "האם אישור תקציב עמדת הטעינה מוכיח שהיא פעילה?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q11": [
+     "מהו התקציב החדש של שיפוץ מבני הפיס?",
+     "property"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q12": [
+     "האם חצי המיליון לאלהלאל הגדיל את תקציב העירייה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q13": [
+     "האם עדכון ההרשאה בתב״רים 1508–1513 הוא שש הקצאות חדשות?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q14": [
+     "אילו תב״רים נסגרו ומה יתרותיהם?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q2": [
+     "האם מלגות 2022 אושרו בישיבה שנערכה ב־2023?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q3": [
+     "כמה אושר למלגות במסלול הכללי?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q4": [
+     "האם בזכות הדרך הוא תקציב תכנון או כביש שכבר בוצע?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q5": [
+     "מה מממן תב״ר 1709?",
+     "employment"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q7": [
+     "לאיזה מגרש מיועד תב״ר 1711?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q8": [
+     "כמה כיתות גן מיועדות לשכונה 33?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-RT23:q9": [
+     "האם כל מבני הציבור ברהט כבר נגישים בעקבות ההחלטה?",
+     "community"
+    ],
+    "city-question:rahat:disagreement": [
+     "אילו החלטות עוררו ויכוח לאחרונה?",
+     "overview"
+    ],
+    "city-question:rahat:update": [
+     "מה חדש בעיר?",
+     "overview"
+    ],
+    "resident-city:rahat:24edfcf1fe0b": [
+     "מה אושר להנגשת מבני הציבור ברהט, והאם כבר אפשר לדעת אילו מבנים הונגשו?",
+     "community"
+    ],
+    "resident-city:rahat:27359a156162": [
+     "אילו שני מסלולי מלגות אושרו לשנת 2022 ומה הסכום שנקבע לכל אחד?",
+     "education"
+    ]
+   },
+   "council-question": {
+    "rahat/gerar": [
+     "אילו עבודות בטיילת נחל גרר אפשר לייחס לתקציב העירייה לפי החשבונות ששולמו?",
+     "environment"
+    ],
+    "rahat/kindergarten-c": [
+     "איזה מסמך חתום מתעד אם אושרה תוספת התקציב לשתי כיתות הגן במגרש C בשכונה 34?",
+     "education"
+    ],
+    "rahat/sama": [
+     "אילו תנאים להפקדת תוכנית פארק התעסוקה סמא מולאו מאז שהעירייה הצטרפה להגשתה?",
+     "business"
+    ]
+   },
+   "question": {
+    "rahat/gerar:connection": [
+     "איך המסמכים על התקציבים לפארק נחל גרר מתחברים זה לזה?",
+     "environment"
+    ],
+    "rahat/gerar:decision-comparison": [
+     "האם הגשת התוכנית ליד נחל גרר מוכיחה שהעירייה שילמה על הטיילת?",
+     "environment"
+    ],
+    "rahat/gerar:evidence-rahat-park": [
+     "מה הושלם בפועל לאורך הנחל ואיזה חלק שילמה העירייה?",
+     "environment"
+    ],
+    "rahat/gerar:main": [
+     "כמה כסף יועד לפארק, ומה אפשר לדעת על ההוצאה בפועל?",
+     "environment"
+    ],
+    "rahat/gerar:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא התקציבים לפארק נחל גרר?",
+     "environment"
+    ],
+    "rahat/kindergarten-c:connection": [
+     "איך המסמכים על שתי כיתות גן במגרש C בשכונה 34 מתחברים זה לזה?",
+     "education"
+    ],
+    "rahat/kindergarten-c:main": [
+     "מה השתנה בתקציב הכיתות, והאם אפשר לדעת מתי ייפתחו?",
+     "education"
+    ],
+    "rahat/kindergarten-c:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא שתי כיתות גן במגרש C בשכונה 34?",
+     "education"
+    ],
+    "rahat/sama:connection": [
+     "איך המסמכים על פארק התעסוקה סמא רהט מתחברים זה לזה?",
+     "business"
+    ],
+    "rahat/sama:main": [
+     "מה התקדם בפארק סמא, והאם כבר צפויות משרות או דירות?",
+     "business"
+    ],
+    "rahat/sama:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא פארק התעסוקה סמא רהט?",
+     "business"
+    ],
+    "municipality-rahat:roundup": [
+     "מה השתנה בנושאים שנבדקו ברהט?",
+     "overview"
+    ]
+   }
+  },
+  "municipality-ramat-gan": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-S7-RG26:q2": [
+     "האם הוחלט לגבות תשלום חדש מתושבים בחרוזים?",
+     "transport"
+    ],
+    "city-question:ramat-gan:daily": [
+     "מה משתנה בחניה ובבטיחות ברחובות?",
+     "transport"
+    ],
+    "city-question:ramat-gan:disagreement": [
+     "אילו החלטות עוררו ויכוח לאחרונה?",
+     "overview"
+    ],
+    "city-question:ramat-gan:parking-district": [
+     "כשמדברים על שינויי חניה ליד הבורסה, האם כבר צריך לשלם או לחפש חניה חדשה לאופנוע?",
+     "transport"
+    ],
+    "city-question:ramat-gan:update": [
+     "מה חדש בעיר?",
+     "overview"
+    ],
+    "resident-city:ramat-gan:d66bdd1068fb": [
+     "האם תושבי חרוזים חויבו בתשלום חניה חדש בעקבות הדיון בוועדת התנועה?",
+     "transport"
+    ],
+    "resident-overview:ramat-gan:parking-and-pavements": [
+     "מה באמת השתנה בחניה בשכונות, ומה עדיין נבדק לפני שקובעים תשלום או מקצים מקום?",
+     "transport"
+    ],
+    "city-question:ramat-gan:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S6-RG-SABABUS:q1": [
+     "במה עוסק מכרז60/2025 של סבבוס?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S6-RG-SABABUS:q2": [
+     "מה נרשם על המכרז בישיבת4.2.2026?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S6-RG-SABABUS:q3": [
+     "מה אישרה הוועדה ב־23.2.2026?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S6-RG-SABABUS:q4": [
+     "מי רשום כזוכה במכרז הניהול והבקרה?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S6-RG-SABABUS:q5": [
+     "האם ניהול המערך ומתן שירותי ההסעות מופיעים כאותו מכרז?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S6-RG-SABABUS:q6": [
+     "האם56.33 ו־48 הם מחירי ההצעות?",
+     "administration"
+    ],
+    "city-question:ramat-gan:weekend-bus": [
+     "מי זכה בניהול הסבבוס, והאם זה אומר שהנסיעות השתפרו?",
+     "transport"
+    ],
+    "resident-city:ramat-gan:1d8eab1b02bf": [
+     "מי נבחר לנהל ולבקר את סבבוס, והאם זו גם הזכייה במכרז להסעות עצמן?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-LINK-RG-PARKING-DEFERRALS:q1": [
+     "מה משותף ומה שונה בדיוני חניות המילואים וחרוזים?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-RG26:q1": [
+     "מדוע לא אושרה הרחבת החניות למילואימניקים?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-RG26:q3": [
+     "האם כבר אושרה רשימת רחובות לצביעה באדום־לבן?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-RG26:q4": [
+     "מי קיבל אחריות חדשה על הקורקינטים בהחלטה זו?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-RG26:q5": [
+     "האם הותרה חניית אופנועים על המדרכה ליד מגדל משה אביב?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-RG26:q6": [
+     "האם הוקצבו 400 אלף ש״ח לרענון סימוני הדרך?",
+     "transport"
+    ],
+    "city-question:ramat-gan:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:ramat-gan:mapped-services": [
+     "איפה תחנות התחבורה ביחס לתוכניות ביאליק–ידע עם והאחים בז׳רנו?",
+     "transport"
+    ],
+    "resident-city:ramat-gan:989f94ccf999": [
+     "איזה מידע היה חסר כדי להחליט אם להרחיב את החניה למשרתי מילואים?",
+     "transport"
+    ],
+    "resident-city:ramat-gan:e2b4a993abed": [
+     "מה הוחלט לבדוק ליד מגדל משה אביב, והאם הותר להחנות אופנוע על המדרכה?",
+     "transport"
+    ],
+    "resident-overview:ramat-gan:street-safety": [
+     "אילו אמצעי בטיחות אמורים להגיע לרחובות השכונה, ואילו מיקומים עוד צריכים להיבדק?",
+     "transport"
+    ]
+   },
+   "council-question": {
+    "ramat-gan/haruzim": [
+     "האם התקבלה החלטה חדשה על חניה בתשלום בשכונת חרוזים לאחר דחיית הדיון?",
+     "transport"
+    ],
+    "ramat-gan/shared-shelters": [
+     "כמה שולם בפועל לשיפוץ מקלטים משותפים מתוך מסגרת המימון שאושרה?",
+     "safety"
+    ],
+    "ramat-gan/victory": [
+     "כמה היטל השבחה נגבה עד כה במתחם הניצחון לפי השיעור שקבעה המועצה?",
+     "municipal_taxes"
+    ],
+    "ramat-gan/weekend-bus": [
+     "אילו דוחות על נסיעות ואיחורים לפי קו קיבלה העירייה במסגרת הפיקוח על סבבוס?",
+     "transport"
+    ]
+   },
+   "question": {
+    "ramat-gan/haruzim:main": [
+     "האם תושבי רמת גן כבר צריכים לשלם על חניה באזור שנקר?",
+     "transport"
+    ],
+    "ramat-gan/haruzim:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא הצעת החניה בתשלום בשכונת חרוזים?",
+     "transport"
+    ],
+    "ramat-gan/shared-shelters:follow-up": [
+     "האם עשרה מיליון ש״ח כבר חולקו לבניינים כמענקים?",
+     "safety"
+    ],
+    "ramat-gan/shared-shelters:main": [
+     "האם ועד הבית יכול לקבל סיוע למקלט, והאם צריך להחזיר את הכסף?",
+     "safety"
+    ],
+    "ramat-gan/victory:connection": [
+     "איך המסמכים על שיקום מתחם הניצחון בשדרות ירושלים מתחברים זה לזה?",
+     "planning"
+    ],
+    "ramat-gan/victory:evidence-rg-map-opinion": [
+     "למה כללו בשטח השיקום בניינים שלא נפגעו?",
+     "planning"
+    ],
+    "ramat-gan/victory:main": [
+     "מה החליטה העירייה על המתחם, ומה הוכרז אחר כך ברמה הארצית?",
+     "planning"
+    ],
+    "ramat-gan/victory:parcel-324": [
+     "האם אפשר לקבוע לפי מספר חלקה בלבד אם בניין נכלל במתחם השיקום?",
+     "planning"
+    ],
+    "ramat-gan/victory:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא שיקום מתחם הניצחון בשדרות ירושלים?",
+     "planning"
+    ],
+    "ramat-gan/weekend-bus:connection": [
+     "איך המסמכים על מכרז ניהול סבבוס מתחברים זה לזה?",
+     "transport"
+    ],
+    "ramat-gan/weekend-bus:decision-comparison": [
+     "האם ההצעה להעביר 375 אלף ש״ח מסבבוס שינתה את השירות?",
+     "transport"
+    ],
+    "ramat-gan/weekend-bus:main": [
+     "מי זכה בניהול סבבוס, ומה אפשר ללמוד מכך על הנסיעות?",
+     "transport"
+    ],
+    "ramat-gan/weekend-bus:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא מכרז ניהול סבבוס?",
+     "transport"
+    ],
+    "municipality-ramat-gan:roundup": [
+     "מה השתנה בנושאים שנבדקו ברמת גן?",
+     "overview"
+    ]
+   }
+  },
+  "municipality-ramat-hasharon": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-S7-RH21:q1": [
+     "אילו תעריפי תיעול למגורים מופיעים בהחלטה?",
+     "municipal_taxes"
+    ],
+    "city-question:ramat-hasharon:bills": [
+     "כשמרחיבים בית, אילו חיובים צריך לבדוק בנפרד?",
+     "municipal_taxes"
+    ],
+    "city-question:ramat-hasharon:daily": [
+     "אילו תשלומים יכולים להשפיע על מי שבונה או מרחיב בית?",
+     "municipal_taxes"
+    ],
+    "resident-city:ramat-hasharon:1be381cf4f58": [
+     "בהחלטות על סלילה ותיעול, איך מבדילים בין חיוב על הקרקע לחיוב על שטח הבנייה?",
+     "municipal_taxes"
+    ],
+    "resident-overview:ramat-hasharon:development-charges": [
+     "אילו היטלי פיתוח ביקשה המועצה לעדכן, ואילו תעריפים ביקשה להמשיך לגבות כפי שהם?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S6-RH-ROAD:q1": [
+     "מה כולל המכרז בנווה גן צפון, ואיזה מקטע מותנה בהחלטה נוספת?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S6-RH-ROAD:q2": [
+     "מי צריך להכין ולאשר את הסדרי התנועה במהלך העבודות?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S6-RH-ROAD:q3": [
+     "מי נבחר לביצוע העבודות, ולמה נקבע גם כשיר שני?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S6-RH-ROAD:q4": [
+     "מה פירוש אחוזי ההנחה שנרשמו בפתיחת המכרז?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S6-RH-ROAD:q5": [
+     "באילו תנאים הוזכרו מעקף או הפסקת עבודה, ומה נאמר על תשלום?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S6-RH-ROAD:q6": [
+     "מה הוחלט בעקבות בקשות הקבלנים לשנות את המחיר ואת מועד ההגשה?",
+     "administration"
+    ],
+    "resident-city:ramat-hasharon:31b1e2b5012c": [
+     "במכרז נווה גן צפון, מה היה האומדן לפני ההנחות ומי נבחר לאחר פתיחת ההצעות?",
+     "administration"
+    ],
+    "resident-city:ramat-hasharon:e98bbe4a5034": [
+     "אילו עבודות נכללו במכרז נווה גן צפון, ומי אחראי להסדרי התנועה בזמן הביצוע?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-LINK-RH-BUDGET-PROPOSALS:q1": [
+     "האם התקציב השוטף ותקציב הפיתוח קיבלו אותה הצבעה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-RH20:q1": [
+     "האם 469,598,000 ש״ח הם הוצאה שבוצעה או הצעת תקציב?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-RH20:q2": [
+     "האם אישור מסגרת תקציב הפיתוח מוכיח שכל הכסף זמין לביצוע?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-RH20:q3": [
+     "האם שונתה שיטת הארנונה במגדלים בהחלטה זו?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S7-RH20:q4": [
+     "האם הפרוטוקול מוכיח שדוח התב״רים נמסר לחברי המועצה?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-RH21:q2": [
+     "מה תעריפי הקרקע והבנייה למגורים בהיטל הסלילה?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S7-RH21:q3": [
+     "האם אושרו תעריפי שצ״פ חדשים או רק הוארכו הישנים?",
+     "municipal_taxes"
+    ],
+    "city-question:ramat-hasharon:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:ramat-hasharon:disagreement": [
+     "על אילו החלטות התווכחו השנה?",
+     "overview"
+    ],
+    "city-question:ramat-hasharon:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:ramat-hasharon:mapped-services": [
+     "איך מגיעים לסביבת יוספטל, ביג גלילות ולב העיר, ומה באמת רואים במפה?",
+     "transport"
+    ],
+    "city-question:ramat-hasharon:offices": [
+     "מה העירייה אמורה לקבל בביג גלילות, ומתי התושבים יוכלו להשתמש בזה?",
+     "property"
+    ],
+    "city-question:ramat-hasharon:update": [
+     "מה חדש בעיר?",
+     "overview"
+    ],
+    "resident-city:ramat-hasharon:4fd12bc18cea": [
+     "האם ההחלטה על בדיקת הארנונה במגדלים כבר שינתה את שיטת החיוב?",
+     "municipal_taxes"
+    ],
+    "resident-city:ramat-hasharon:ab945f39a9fb": [
+     "איזה מידע על תקציב הפיתוח ביקשו חברי המועצה לקבל לפני הדיון?",
+     "finance"
+    ],
+    "resident-overview:ramat-hasharon:budget-scrutiny": [
+     "איזה מידע היה לחברי המועצה לפני ההכרעה בתקציב, ומה הם ביקשו לבדוק עבור התושבים?",
+     "finance"
+    ]
+   },
+   "council-question": {
+    "ramat-hasharon/drainage": [
+     "איזה פרסום ברשומות קובע ממתי אפשר לחייב לפי תעריפי התיעול המעודכנים?",
+     "municipal_taxes"
+    ],
+    "ramat-hasharon/framework": [
+     "אילו התחייבויות תשתית מהסכם הגג קיבלו הזמנת עבודה מתוקצבת?",
+     "planning"
+    ],
+    "ramat-hasharon/it-services": [
+     "כמה שולם בפועל לכל אחד משני ספקי המחשוב לפי ההזמנות שביצעה העירייה?",
+     "administration"
+    ],
+    "ramat-hasharon/tender-627": [
+     "האם הוצא לזוכה במכרז 627/23 צו התחלת עבודה למעקף ולמעבר בנווה גן צפון?",
+     "transport"
+    ]
+   },
+   "question": {
+    "ramat-hasharon/drainage:connection": [
+     "איך המסמכים על היטל התיעול למגורים מתחברים זה לזה?",
+     "municipal_taxes"
+    ],
+    "ramat-hasharon/drainage:main": [
+     "אילו תעריפי תיעול אושרו, ואיזה מסמך דרוש לחישוב חיוב?",
+     "municipal_taxes"
+    ],
+    "ramat-hasharon/drainage:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא היטל התיעול למגורים?",
+     "municipal_taxes"
+    ],
+    "ramat-hasharon/framework:connection": [
+     "איך המסמכים על הסכם הגג ותשתיות העיר מתחברים זה לזה?",
+     "planning"
+    ],
+    "ramat-hasharon/framework:evidence-rh-signatures": [
+     "מי מופיע בעמוד החתימות של הסכם הגג ומה עדיין דורש מסמך נוסף?",
+     "planning"
+    ],
+    "ramat-hasharon/framework:main": [
+     "אילו תשתיות כלולות בהסכם הגג, ומה נשאר בידי מוסדות התכנון?",
+     "planning"
+    ],
+    "ramat-hasharon/framework:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא הסכם הגג ותשתיות העיר?",
+     "planning"
+    ],
+    "ramat-hasharon/it-services:follow-up": [
+     "מה ההבדל בין התפקיד של מטריקס לתפקיד של וואן?",
+     "administration"
+    ],
+    "ramat-hasharon/it-services:main": [
+     "למי הועברו שירותי המחשוב, ואיך אפשר לדעת מה עלו בפועל?",
+     "administration"
+    ],
+    "ramat-hasharon/tender-627:connection": [
+     "איך המסמכים על כביש עוקף ומעבר תחתי בנווה גן צפון מתחברים זה לזה?",
+     "transport"
+    ],
+    "ramat-hasharon/tender-627:main": [
+     "מי נבחר לעבודות בנווה גן, והאם הבחירה מלמדת שהכביש נפתח?",
+     "transport"
+    ],
+    "ramat-hasharon/tender-627:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא כביש עוקף ומעבר תחתי בנווה גן צפון?",
+     "transport"
+    ],
+    "municipality-ramat-hasharon:roundup": [
+     "מה השתנה בנושאים שנבדקו ברמת השרון?",
+     "overview"
+    ]
+   }
+  },
+  "municipality-tel-aviv": {
+   "council-question": {
+    "tel-aviv/alkahi-home": [
+     "האם נחתם חוזה הפעלה לבית לחיים באלקחי 24 בעקבות המלצת ועדת המכרזים?",
+     "community"
+    ],
+    "tel-aviv/amminadav-public-space": [
+     "האם יש מסמך מסירה לעירייה של השטח הציבורי בעמינדב 10–12?",
+     "property"
+    ],
+    "tel-aviv/brazil-housing": [
+     "כמה מהדירות להשכרה שתוכננו ברחוב ברזיל הוצעו בפועל לציבור?",
+     "planning"
+    ],
+    "tel-aviv/city-outline": [
+     "איזו החלטה מחוזית, אם התקבלה, באה בעקבות המלצת העירייה להפקיד את תא/5500?",
+     "planning"
+    ],
+    "tel-aviv/company-credit": [
+     "כמה ממסגרת האשראי לשיפוצי בתים נוצל בפועל בערבות העירייה?",
+     "finance"
+    ],
+    "tel-aviv/daycare-sites": [
+     "אילו מחמשת מעונות היום קיבלו רישיון הפעלה אחרי בחירת המפעילים?",
+     "education"
+    ],
+    "tel-aviv/emergency-parade": [
+     "כמה הוציאה העירייה בפועל מסעיף החירום שאושר בנוסח המתוקן של החלטת התקציב?",
+     "safety"
+    ],
+    "tel-aviv/ichilov-protons": [
+     "איזה חלק מההקצאה להיטלי הפיתוח באיכילוב שולם בפועל בגין הבקשה למכון הפרוטונים?",
+     "municipal_taxes"
+    ],
+    "tel-aviv/kikar-hamedina": [
+     "האם העירייה קיבלה בפועל את מנויי החניה שהוסכמו במסגרת ההסדר בכיכר המדינה?",
+     "transport"
+    ],
+    "tel-aviv/krem-hangar": [
+     "האם הוצא היתר הריסה להאנגר בקרמניצקי בעקבות ההליך המשפטי?",
+     "planning"
+    ],
+    "tel-aviv/marina-sailing": [
+     "האם נחתם עם מועדון השיט חוזה שימוש בשטח העירוני במרינה לפי התנאים שאושרו?",
+     "property"
+    ],
+    "tel-aviv/museum-pavilion": [
+     "כמה שילמו העירייה והתורמים בפועל על שיפוץ הביתן וגן יעקב לפי החשבון הסופי?",
+     "culture"
+    ],
+    "tel-aviv/nordau": [
+     "איזו הודעת מפעיל מתעדת ממתי חלה בפועל הטבת החניה משעה 19:00 בחניון תל נורדאו?",
+     "transport"
+    ],
+    "tel-aviv/road-hazards": [
+     "כמה מהמפגעים שאיתרה מערכת הצילום בתקופת הארכת החוזה נסגרו בהוראות תיקון שבוצעו?",
+     "transport"
+    ],
+    "tel-aviv/school-rights": [
+     "כמה כסף התקבל בפועל לשימור בית ספר תל נורדאו בעקבות ההליך התכנוני?",
+     "planning"
+    ],
+    "tel-aviv/square-public-buildings": [
+     "אילו אישורי מסירה הוצאו לבית הספר ולמרכז הקהילתי בכיכר המדינה?",
+     "property"
+    ]
+   },
+   "question": {
+    "tel-aviv/alkahi-home:arrival": [
+     "האם נקבע מקום להורדת דיירים ליד הכניסה?",
+     "transport"
+    ],
+    "tel-aviv/alkahi-home:bids": [
+     "בחוברת ובהחלטה כתובים שני מועדים להגשת הצעות. איזה מועד עודכן?",
+     "administration"
+    ],
+    "tel-aviv/alkahi-home:main": [
+     "מי אמור להפעיל את הבית לאנשים על רצף האוטיזם באלקחי, והאם כבר התחלף המפעיל?",
+     "community"
+    ],
+    "tel-aviv/alkahi-home:oversight": [
+     "מי משלם על השירות ומי מאשר שהמפעיל מתאים לדיירים?",
+     "community"
+    ],
+    "tel-aviv/amminadav-public-space:affordable": [
+     "האם בעמינדב אושרו 20% דירות לדיור מכליל כפי שהוצע בדיון?",
+     "planning"
+    ],
+    "tel-aviv/amminadav-public-space:main": [
+     "מה מקבלים השכנים בתמורה לבנייה החדשה בעמינדב 10–12?",
+     "planning"
+    ],
+    "tel-aviv/amminadav-public-space:numbers": [
+     "האם 136 הדירות בעמינדב כולן תוספת לשכונה?",
+     "planning"
+    ],
+    "tel-aviv/brazil-housing:city-housing": [
+     "איפה נשאר דיור להשכרה בתוכנית, ואיפה דרישה דומה ירדה מההחלטה?",
+     "planning"
+    ],
+    "tel-aviv/brazil-housing:deposit": [
+     "מדוע מופיע התאריך 2021 במסמך אישור של תוכנית שנדונה גם ב־2025?",
+     "planning"
+    ],
+    "tel-aviv/brazil-housing:main": [
+     "כמה דירות להשכרה מתוכננות ברחוב ברזיל, והאם כבר אפשר להירשם?",
+     "planning"
+    ],
+    "tel-aviv/brazil-housing:objections": [
+     "האם התנגדות של תושבים שינתה משהו בתוכנית ברחוב ברזיל?",
+     "planning"
+    ],
+    "tel-aviv/brazil-housing:which-addresses": [
+     "איך אפשר לבדוק אם הבניין שלי נכלל בתוכנית ברחוב ברזיל?",
+     "planning"
+    ],
+    "tel-aviv/city-outline:city-participation": [
+     "האם להתנגדות של תושב יש השפעה, ואיך יודעים מה הוכרע?",
+     "planning"
+    ],
+    "tel-aviv/city-outline:main": [
+     "מה חדש בתוכנית העיר, ומה מזה באמת משנה את מה שמותר לבנות ברחוב שלי?",
+     "planning"
+    ],
+    "tel-aviv/city-outline:objections": [
+     "האם הרשימה של נובמבר כבר מספרת איזו התנגדות התקבלה?",
+     "planning"
+    ],
+    "tel-aviv/city-outline:resident-voice": [
+     "מה תושבים עצמם שאלו על התחדשות בנווה עופר ובנווה שאנן?",
+     "planning"
+    ],
+    "tel-aviv/company-credit:connection": [
+     "איך המסמכים על ערבות לשיפוצי בתים באמצעות עזרה ובצרון מתחברים זה לזה?",
+     "finance"
+    ],
+    "tel-aviv/company-credit:evidence-ta-guarantees-24": [
+     "אילו סכומים הופיעו בדוחות הבנקים של העירייה בסוף 2024?",
+     "finance"
+    ],
+    "tel-aviv/company-credit:evidence-ta-guarantees-25": [
+     "האם הערבות העירונית אכן הצטמצמה, ובאיזה בנק?",
+     "finance"
+    ],
+    "tel-aviv/company-credit:evidence-ta-resident-loans": [
+     "האם ועד הבית יכול לבקש הלוואה לשיפוץ, ובאילו תנאים?",
+     "planning"
+    ],
+    "tel-aviv/company-credit:main": [
+     "כמה אשראי הותר לשיפוצי בתים, ומה השתנה בבטוחה העירונית?",
+     "finance"
+    ],
+    "tel-aviv/company-credit:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא ערבות לשיפוצי בתים באמצעות עזרה ובצרון?",
+     "finance"
+    ],
+    "tel-aviv/daycare-sites:city-openings": [
+     "איזה שירות חדש למשפחה כבר התקדם, ומה עדיין דרוש כדי לדעת אם נפתח?",
+     "overview"
+    ],
+    "tel-aviv/daycare-sites:main": [
+     "מי הומלץ להפעיל את מעון היום בשכונה שלי, והאם אפשר לרשום ילד?",
+     "education"
+    ],
+    "tel-aviv/daycare-sites:status": [
+     "אילו מבנים כבר היו פנויים כאשר נבחרו מפעילי המעונות?",
+     "education"
+    ],
+    "tel-aviv/emergency-parade:connection": [
+     "איך המסמכים על כספי חירום והתוספת המותנית למצעד מתחברים זה לזה?",
+     "finance"
+    ],
+    "tel-aviv/emergency-parade:decision-comparison": [
+     "האם תוספות האבטחה למצעד אושרו באותה צורה ב־2022 וב־2026?",
+     "safety"
+    ],
+    "tel-aviv/emergency-parade:main": [
+     "מה קרה לכספי החירום ולתוספת שהוצעה למצעד?",
+     "finance"
+    ],
+    "tel-aviv/emergency-parade:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא כספי חירום והתוספת המותנית למצעד?",
+     "finance"
+    ],
+    "tel-aviv/ichilov-protons:fees": [
+     "האם כל 8.1 מיליון השקלים שאושרו לאיכילוב מיועדים למכון הפרוטונים?",
+     "municipal_taxes"
+    ],
+    "tel-aviv/ichilov-protons:floors": [
+     "למה מופיעים 18 קומות במסמך אחד ו־12 קומות במסמך אחר?",
+     "planning"
+    ],
+    "tel-aviv/ichilov-protons:main": [
+     "האם כבר אפשר לקבל טיפול בפרוטונים באיכילוב לפי החלטות העירייה?",
+     "community"
+    ],
+    "tel-aviv/kikar-hamedina:follow-up": [
+     "מה קיבלה העירייה בתמורה לתוספת התקציב לחניון?",
+     "transport"
+    ],
+    "tel-aviv/kikar-hamedina:main": [
+     "אילו חניות הובטחו לציבור, ומה הקשר למרכז הקהילתי בכיכר?",
+     "transport"
+    ],
+    "tel-aviv/krem-hangar:appeal": [
+     "מי שינה את ההחלטה על ההאנגר: העירייה, ועדת הערר או בית המשפט?",
+     "planning"
+    ],
+    "tel-aviv/krem-hangar:main": [
+     "האם כבר נהרס ההאנגר בקרמניצקי, ומה יכול לקום במקומו?",
+     "planning"
+    ],
+    "tel-aviv/marina-sailing:main": [
+     "האם מועדון השייט במרינה הוא דייר חדש בעקבות המכרז?",
+     "property"
+    ],
+    "tel-aviv/marina-sailing:outdoors": [
+     "האם שטח המועדון במרינה זהה בשלב המכרז ובשלב אישור ההתקשרות?",
+     "property"
+    ],
+    "tel-aviv/marina-sailing:separate-units": [
+     "האם שתי ההחלטות על פיט האוס ביריד המזרח מתייחסות לאותה יחידה?",
+     "property"
+    ],
+    "tel-aviv/museum-pavilion:evidence-museum-access": [
+     "איזה חלק מהפרויקט אפשר כבר לבקר בו?",
+     "culture"
+    ],
+    "tel-aviv/museum-pavilion:follow-up": [
+     "איזה חלק מאומדן 23 מיליון השקלים הגיע מתרומה?",
+     "culture"
+    ],
+    "tel-aviv/museum-pavilion:main": [
+     "כמה מהשיפוץ מומן בכספי העירייה ומתי הציבור חזר לביתן?",
+     "culture"
+    ],
+    "tel-aviv/nordau:connection": [
+     "איך המסמכים על הטבת הלילה בחניון תל נורדאו מתחברים זה לזה?",
+     "transport"
+    ],
+    "tel-aviv/nordau:main": [
+     "מתי מתחילה ההטבה בחניון שלי, ומה השתנה?",
+     "transport"
+    ],
+    "tel-aviv/nordau:people": [
+     "מי מושפע ומה עדיין צריך לברר בנושא הטבת הלילה בחניון תל נורדאו?",
+     "transport"
+    ],
+    "tel-aviv/nordau:web-price": [
+     "מה שיעור ההנחה שמפורסם לחניון נורדאו, ולמה מופיעים שני מספרים?",
+     "transport"
+    ],
+    "tel-aviv/road-hazards:cameras": [
+     "כמה מצלמות סיירו בפועל, ועל אילו כלי רכב?",
+     "transport"
+    ],
+    "tel-aviv/road-hazards:competition": [
+     "לכמה זמן אושרה ההתקשרות עם ספק יחיד, ומה אמור להחליף אותה?",
+     "administration"
+    ],
+    "tel-aviv/road-hazards:main": [
+     "אם מצלמה עירונית ראתה בור בכביש שלי, מי מקבל את הדיווח והאם זה מבטיח תיקון?",
+     "transport"
+    ],
+    "tel-aviv/road-hazards:money": [
+     "כמה כסף אושר למערכת, ומה מתוך זה שולם בפועל?",
+     "transport"
+    ],
+    "tel-aviv/school-rights:evidence-ta-plan-register": [
+     "מה אפשר לראות במפה על המגרש שמוסר זכויות ועל זה שמקבל אותן?",
+     "planning"
+    ],
+    "tel-aviv/school-rights:follow-up": [
+     "איזה תנאי הוסר בהחלטת יולי, ואילו מגבלות נותרו?",
+     "planning"
+    ],
+    "tel-aviv/school-rights:main": [
+     "איך העברת הזכויות נועדה לעזור לשמר את בית הספר, ועד לאן היא הגיעה?",
+     "planning"
+    ],
+    "tel-aviv/school-rights:reported-area": [
+     "מדוע המספרים על שטח תוכנית השימור של בית הספר אינם זהים?",
+     "planning"
+    ],
+    "tel-aviv/square-public-buildings:main": [
+     "למה צריך עוד מרכז קהילתי בכיכר המדינה כשיש מרכז ליד ארלוזורוב?",
+     "community"
+    ],
+    "tel-aviv/square-public-buildings:phases": [
+     "מה אמור להיבנות קודם בכיכר, והאם 100 אלף ש״ח הם מחיר הקמת המרכז?",
+     "community"
+    ],
+    "tel-aviv/square-public-buildings:target": [
+     "המרכז הקהילתי בכיכר היה אמור להיפתח ב־2025. מה אפשר לדעת על ההתקדמות מאז?",
+     "community"
+    ],
+    "municipality-tel-aviv:roundup": [
+     "מה השתנה בנושאים שנבדקו בתל אביב–יפו?",
+     "overview"
+    ]
+   },
+   "dashboard-question": {
+    "citizen:ARCHIVE-S7-TA35:q5": [
+     "האם 60 מיליון ש״ח הם הוצאה שכבר שולמה מקופת העירייה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S6-TA-BUDGET:q1": [
+     "איזו העברת תקציב לחירום נכללה באישור הסופי של המועצה?",
+     "safety"
+    ],
+    "citizen:ARCHIVE-S6-TA-BUDGET:q2": [
+     "מה קרה לתוספת המותנית לתקציב מצעד הגאווה?",
+     "culture"
+    ],
+    "citizen:ARCHIVE-S6-TA-BUDGET:q3": [
+     "אילו שינויים נרשמו בין אישור ועדת הכספים לבין אישור המועצה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S6-TA-BUDGET:q4": [
+     "איך הצביעה המועצה על הפרוטוקול עם התיקונים?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S6-TA-BUDGET:q5": [
+     "האם המסמכים האלה מוכיחים שההעברות בוצעו או שהכסף כבר הוצא?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S6-TA-BUDGET:q6": [
+     "איך יודעים ששלושת המסמכים עוסקים באותה החלטת תקציב?",
+     "finance"
+    ],
+    "city-question:tel-aviv:disagreement": [
+     "על אילו החלטות התווכחו השנה?",
+     "overview"
+    ],
+    "resident-city:tel-aviv:028c45cd2f62": [
+     "האם התוספת למצעד הגאווה נשארה בתקציב שאישרה המועצה, ומה השתנה בסעיף החירום?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q6": [
+     "מה חלקו של בית החולים ומה חלק קרן היטלי הפיתוח?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q2": [
+     "האם אישור ועדת הכספים מספיק כדי לדעת שהחוזים של אתרים נחתמו?",
+     "property"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q24": [
+     "מה קורה לאחר שבעה ימי חניה רצופים?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q9": [
+     "מה השתנה בהטבת החניה בתל נורדאו ובחניוני אחוזות החוף?",
+     "transport"
+    ],
+    "city-question:tel-aviv:daily": [
+     "אילו הטבות חניה השתנו לתושבים?",
+     "transport"
+    ],
+    "city-question:tel-aviv:parking": [
+     "אם יש לי תו חניה, איפה באמת אפשר לחנות בערב בחינם?",
+     "transport"
+    ],
+    "city-question:tel-aviv:update": [
+     "מה חדש בעיר?",
+     "overview"
+    ],
+    "resident-city:tel-aviv:b1927a33d149": [
+     "ממתי מתחילה הטבת הלילה בתל נורדאו, והאם ההנחה נמשכת אם אשאיר את הרכב בחניון אחוזות החוף יותר משבוע?",
+     "transport"
+    ],
+    "resident-overview:tel-aviv:evening-neighborhoods": [
+     "מה קבעה העירייה לגבי חניה בלילה ורעש מהופעות ליד הבית?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q11": [
+     "האם ששת העדכונים בגורם המבצע מוסיפים תקציב חדש?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-LINK-TA-CAPITAL-FINANCE:q1": [
+     "מה ההבדל בין ההעברות לבין התוספת בתקציב הפיתוח?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-LINK-TA-REGULAR-FINANCE:q1": [
+     "מה ההבדל בין ההעברות לבין התוספת בתקציב השוטף?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q1": [
+     "מי אישר את העבודה הנוספת — הוועדה או המועצה?",
+     "employment"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q10": [
+     "האם כ־15.3 מיליון ש״ח בסגירת התב״רים הם חיסכון מזומן שהושג?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q12": [
+     "מאיזה תקציב מועברים 200 ו־170 אלף הש״ח לתברואה?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q13": [
+     "כמה נוספה למסגרת הספורט והאם נקבע כאן מקבל מסוים?",
+     "culture"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q14": [
+     "האם נקוב סכום חדש בהחלטה על פעילויות העולים והמבנה הלוגיסטי?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q15": [
+     "מתי אמור שינוי שם התפקיד בתחום החניה להיכנס לתוקף?",
+     "employment"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q16": [
+     "האם 36 שורות השינויים הן 36 הצבעות שונות?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q17": [
+     "האם אפשר לדעת מהעמוד הזה מי קיבל הנחה ובאיזה סכום?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q18": [
+     "מה התנאי למחיקות החוב שאישרה הוועדה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q19": [
+     "האם העברה של 13,927,000 ש״ח מגדילה את התקציב הרגיל?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q20": [
+     "מה סכום התוספת לתקציב הרגיל בסעיף 594?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q21": [
+     "מה ההבדל בין העברת 17,317,000 ש״ח לבין תוספת תקציב?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q22": [
+     "האם כל תוספת 41,055,000 הש״ח נועדה לתאורה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q23": [
+     "מה צריך לקרות לפני התשלום לבני ברק בהסדר בית הספר?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q3": [
+     "האם ההחלטה בהרברט סמואל היא היתר בנייה חדש?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q4": [
+     "האם נקבע סכום קבוע לפיצוי על רעש בהופעות?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q7": [
+     "כיצד מתחלקים 44.15 מיליון הש״ח בהסדר בית הספר?",
+     "education"
+    ],
+    "citizen:ARCHIVE-S7-TA35:q8": [
+     "האם כל 116 עובדי המחשוב אושרו ללא תנאי?",
+     "employment"
+    ],
+    "citizen:V1:q1": [
+     "האם קיימים רישום הצבעה שמי או הקלטה המאפשרים לעקוב אחר התיקון מ-28 ל-29 קולות בישיבה מ-14.1.2019?",
+     "administration"
+    ],
+    "citizen:V1:q2": [
+     "כיצד מסומנים תיקוני ספירה בפרסום ההחלטה, כך שהתושב יוכל להבחין בין הספירה הראשונית לתוצאה הסופית?",
+     "administration"
+    ],
+    "city-question:tel-aviv:business": [
+     "מה מתוכנן למרכזי המסחר ומקומות העבודה?",
+     "business"
+    ],
+    "city-question:tel-aviv:housing": [
+     "איפה מתוכננות דירות חדשות, ומה כבר התקדם?",
+     "planning"
+    ],
+    "city-question:tel-aviv:mapped-services": [
+     "איך נראית הגישה לתחבורה ולבתי ספר ליד פרדס דלק ובית רומנו?",
+     "transport"
+    ],
+    "city-question:tel-aviv:money": [
+     "כמה מהכסף שהעירייה הציגה הוא תוספת וכמה פשוט הועבר מסעיף לסעיף?",
+     "finance"
+    ],
+    "resident-city:tel-aviv:098670e1f612": [
+     "למי מיועד הכסף בהסדר בית הספר בנות יעקב, ומה צריך לקרות לפני התשלום לבני ברק?",
+     "education"
+    ],
+    "resident-city:tel-aviv:182dead791e3": [
+     "בהרברט סמואל 18–24, מה הוכרע בתוכנית הבנייה ב־2023 ומה ביקשו לקדם ב־2026?",
+     "planning"
+    ],
+    "resident-city:tel-aviv:aad9e6de3e6a": [
+     "מה קבעה העירייה למקרה שמפיק של הופעה המונית חורג מסף הרעש?",
+     "environment"
+    ],
+    "resident-overview:tel-aviv:neighborhood-spending": [
+     "לאילו שירותים בשכונות הוסט כסף, ואיך יודעים אם התקציב כבר הגיע לשטח?",
+     "finance"
+    ]
+   }
+  },
+  "municipality-afula": {
+   "dashboard-question": {
+    "Q09": [
+     "מה תועד בתכנית המאיץ בעפולה, ומה נמסר על בחינת החלופות עם הסוחרים?",
+     "transport"
+    ],
+    "citizen:A1:q1": [
+     "מה העלתה הבדיקה המשפטית בעניין ההפקעה, ומהי גרסת התכנית המאושרת ואילו אישורים חלים עליה?",
+     "transport"
+    ],
+    "citizen:A1:q2": [
+     "כיצד משתנות אפשרויות החניה וההליכה עבור סוחרים, נוסעי אוטובוסים ואנשים עם מוגבלות בניידות, מבחינת מרחק, נגישות וזמן הנסיעה?",
+     "transport"
+    ],
+    "citizen:A2:q1": [
+     "מהו סכום התרומה בפועל, אילו סכומים התקבלו מהמשרד ומהתורם, מהי העלות המלאה ומהם מקורות המימון ליתרה, אם ישנה?",
+     "religion"
+    ],
+    "citizen:A2:q2": [
+     "איזה קול קורא ואיזו חלקה נוגעים לתרומה שעליה דווח, ומהם הנוסח הסופי, ההסכם שנחתם אם נחתם, המלצת ועדת התרומות, החלטת ראש העיר והצהרת ניגוד העניינים שמולאה?",
+     "administration"
+    ],
+    "citizen:EX01:q1": [
+     "האם ההגדלה של תב״ר 746 ביולי 2026 היא אותה בקשת 150,000 ש״ח שנדונה באוקטובר 2025?",
+     "safety"
+    ],
+    "citizen:EX01:q2": [
+     "אילו מבני ציבור נכללים בעבודות ההתאמה לדרישות כיבוי אש, ומה מצבם לפי כתובות ושכונות?",
+     "safety"
+    ],
+    "citizen:EX01:q3": [
+     "האם הוצא כסף בפועל מתב״ר 746, ואם כן מה מראים כרטסת התב״ר, הזמנות העבודה ואישורי הביצוע על ההוצאה?",
+     "safety"
+    ],
+    "citizen:EX02:q1": [
+     "מה ההבחנה בתב״ר 1098 בין הקמת מתקנים חדשים לבין בדיקות ותחזוקה חוזרות?",
+     "environment"
+    ],
+    "citizen:EX02:q2": [
+     "באילו גנים ושכונות יבוצעו העבודות שנכללו בהגדלה של 700,000 ש״ח?",
+     "environment"
+    ],
+    "citizen:EX02:q3": [
+     "האם פורסם מענה מנומק לשאלה מ־2024 על סיווג ההוצאה, ומה הוצא מאז בפועל?",
+     "finance"
+    ],
+    "citizen:EX03:q1": [
+     "האם הותאמה הבקשה לתוספת 500 מ״ר להגדלה של 375 מ״ר שדווח עליה במועצה, ואם כן כיצד?",
+     "property"
+    ],
+    "citizen:EX03:q2": [
+     "האם הוכח שתנאי היכולת הכלכלית שנקבע ב־2024 התקיים, ואם כן באיזה מסמך?",
+     "property"
+    ],
+    "citizen:EX03:q3": [
+     "האם נחתם ההסכם שאושר, ומה נקבע בו ובתשריט, אם צורף, לגבי תחום ההקצאה, השירות לציבור ולוחות הזמנים?",
+     "property"
+    ],
+    "citizen:EX04:q1": [
+     "מהי עבודת התכנון הנוספת שאושרה בתוספת של 17,000 ש״ח, ואילו תוצרים כבר נמסרו, אם נמסרו?",
+     "culture"
+    ],
+    "citizen:EX04:q2": [
+     "האם פורסמו הזמנת העבודה, החוזה והחשבונות התואמים ל־85,000 ש״ח לפני מע״מ?",
+     "administration"
+    ],
+    "citizen:EX04:q3": [
+     "האם פורסם המכרז שלקראתו אושרה התוספת, ומה לוח הזמנים לפתיחת עיר הילדים?",
+     "culture"
+    ],
+    "citizen:EX05:q1": [
+     "האם קיים מספר פרויקט או חוזה המקשר את הגדלת שכר האדריכל למצגת בניין העירייה מיולי 2026?",
+     "property"
+    ],
+    "citizen:EX05:q2": [
+     "מהי עלות התכנון המצטברת, ומה נשמר או השתנה מהפרויקט הישן שהופסק?",
+     "property"
+    ],
+    "citizen:EX05:q3": [
+     "האם פורסם צו התחלת עבודה והאם החלו העבודות, ואם כן איך ההתקדמות בפועל משתווה לצפי להתחלה באוגוסט ולמשך ביצוע של כ־22 חודשים?",
+     "property"
+    ],
+    "citizen:EX06:q1": [
+     "האם פורסמה תוצאת הבדיקה המשפטית שבגללה הוסר הסכם המאיץ מסדר היום?",
+     "transport"
+    ],
+    "citizen:EX06:q2": [
+     "האם ההסכם הובא שוב למועצה, ובאיזו החלטה ותאריך?",
+     "transport"
+    ],
+    "citizen:EX06:q3": [
+     "אילו חלקות, עסקים וחניות עשויים להיות מושפעים לפי התכנית המפורטת, ואילו חלופות הוצגו לתושבים?",
+     "transport"
+    ],
+    "citizen:EX07:q1": [
+     "מהו השלב הנוכחי בהקצאה בוולפסון 30, והאם נחתם הסכם?",
+     "property"
+    ],
+    "citizen:EX07:q2": [
+     "אילו תנאי גישה לציבור נקבעו לפעילויות המתוכננות, אם נקבעו, ומי אמור לבדוק את קיומן אם יופעלו?",
+     "property"
+    ],
+    "citizen:EX07:q3": [
+     "האם פורסם תשריט המזהה את המבנה המבוקש להקצאה בתוך חלקה 70, והאם מתועדים שימושים ציבוריים נוספים באותו אתר?",
+     "property"
+    ],
+    "citizen:EX08:q1": [
+     "האם הושלם הסכם ההקצאה למקלט 211, ומהן שעות ומטרות השימוש המאושרות?",
+     "property"
+    ],
+    "citizen:EX08:q2": [
+     "אם מתוכננת אחסנת ציוד במקלט, איזה הסדר נדרש לפינויו ולפתיחת המקלט לציבור בעת חירום, והאם נקבע גורם אחראי?",
+     "safety"
+    ],
+    "citizen:EX08:q3": [
+     "מהם תנאי הנגישות של המקלט, והאם פורסמה בדיקת מוכנות עדכנית ומה העלתה?",
+     "safety"
+    ],
+    "citizen:EX09:q1": [
+     "האם נחתם הסכם סופי, ואם כן איזה שטח נקבע בו והאם הוא תואם לבקשה לכ־500 מ״ר?",
+     "property"
+    ],
+    "citizen:EX09:q2": [
+     "האם יש היתר, תקציב ביצוע ולוח זמנים לפתיחת המרכז לנוער?",
+     "community"
+    ],
+    "citizen:EX09:q3": [
+     "איך יחולקו שעות הפעילות לנוער, לחיילים ולקשישים, ומה תנאי הגישה לציבור?",
+     "community"
+    ],
+    "citizen:EX10:q1": [
+     "מה תוקן בין הפרסום הראשון לפרסום המתוקן: השטח, סוג הזכויות או השימושים?",
+     "property"
+    ],
+    "citizen:EX10:q2": [
+     "כיצד נבדלים בתשריט שטח הקרקע, זכויות הבנייה וההקצאה הקיימת של 900 מ״ר?",
+     "property"
+    ],
+    "citizen:EX10:q3": [
+     "מהם התנאים למקווה ולשאר השירותים הציבוריים, והאם אושרו היתר והסכם?",
+     "religion"
+    ],
+    "citizen:EX11:q1": [
+     "האם נחתם הסכם למבנה בקורצ׳אק 31, ומתי החלה או צפויה להתחיל פעילות הגנים?",
+     "education"
+    ],
+    "citizen:EX11:q2": [
+     "מהי קיבולת הגנים המתוכננת, והאם נקבעו תנאי קבלה לילדים?",
+     "education"
+    ],
+    "citizen:EX11:q3": [
+     "האם קיימים אישורי בטיחות ונגישות והסדרי הגעה בטוחה למבנה המסוים בחלקה 34?",
+     "education"
+    ],
+    "citizen:EX12:q1": [
+     "האם הושלמו הסכם ההקצאה והאישורים להפעלת הגנים בעצמון 2?",
+     "education"
+    ],
+    "citizen:EX12:q2": [
+     "כמה מקומות מתוכננים לילדים, והאם הם נותנים מענה לצורכי השכונה?",
+     "education"
+    ],
+    "citizen:EX12:q3": [
+     "האם פורסמו בדיקות בטיחות ונגישות ותכנית להסדרת ההגעה והאיסוף בכתובת זו?",
+     "education"
+    ],
+    "citizen:EX13:q1": [
+     "האם קיימים תשריטים המגדירים את התחום המבוקש לכל אחת משתי הבקשות בתוך חלקה 207, והאם סומנו בהם כניסות?",
+     "property"
+    ],
+    "citizen:EX13:q2": [
+     "האם יד שרה הציגה את יכולת המימון הנדרשת, ומה הסטטוס של כל בקשה בנפרד?",
+     "property"
+    ],
+    "citizen:EX13:q3": [
+     "האם נבדקה אפשרות לתאם נגישות, תחבורה ושירותים בין מרכז הוותיקים להשאלת הציוד הרפואי?",
+     "community"
+    ],
+    "saved-research:afula-disler-deputy-authorities:0": [
+     "כיצד מחולקת האחריות ברווחה ובגבייה בין הסגן לבין מנהלי האגפים?",
+     "administration"
+    ],
+    "saved-research:afula-disler-deputy-authorities:1": [
+     "אילו בדיקות וחתימות נדרשות להחלטות בעלות משמעות כספית בתחומים אלה?",
+     "administration"
+    ],
+    "saved-research:afula-kfir-deputy-authorities:0": [
+     "אילו החלטות יכול כפיר סרוסי לקבל בעצמו ואילו דורשות אישור נוסף?",
+     "administration"
+    ],
+    "saved-research:afula-kfir-deputy-authorities:1": [
+     "כיצד מתועדות סמכויותיו והחתימות הנדרשות על התחייבות עירונית?",
+     "administration"
+    ],
+    "saved-research:research:mobility:accelerator:0": [
+     "אילו חלופות מאזנות בין נתיבי התחבורה הציבורית לבין גישה לעסקים?",
+     "transport"
+    ],
+    "saved-research:research:mobility:accelerator:1": [
+     "אילו נתונים יאפשרו לבדוק את ההשפעה על זמן נסיעה, הליכה, חניה ופעילות מסחרית?",
+     "transport"
+    ],
+    "saved-research:research:mobility:parking:0": [
+     "מה משך השימוש הארעי ומה יקרה בתום התקופה?",
+     "transport"
+    ],
+    "saved-research:research:mobility:parking:1": [
+     "אילו תנאי בטיחות, נגישות והכשרת הקרקע נדרשים לפתיחה?",
+     "transport"
+    ],
+    "saved-research:research:mobility:terminus:0": [
+     "האם פורסמו מסמכי התכנון וההחלטה המעודכנים לתחנת הקצה ברחוב האירוסים?",
+     "transport"
+    ],
+    "saved-research:research:mobility:terminus:1": [
+     "האם נבחנה ההשפעה על תושבי אזור המיקום שאליו דווח שהתחנה הועברה, ומה תועד לגבי רעש, בטיחות ותנועת אוטובוסים?",
+     "transport"
+    ],
+    "saved-research:research:roles:0": [
+     "מהו הגבול בין סמכויות הסגן, ראש העיר והדרג המקצועי?",
+     "administration"
+    ],
+    "saved-research:research:roles:1": [
+     "כיצד יכול תושב לברר מי אחראי להחלטה בתחום הכספים או רישוי העסקים?",
+     "administration"
+    ]
+   }
+  },
+  "municipality-arara-banegev": {
+   "dashboard-question": {
+    "Q05": [
+     "מה הוחלט על תקציב שיפוץ בית ספר אלחיאת, והאם סגירתו מעידה שהשיפוץ הושלם?",
+     "education"
+    ],
+    "citizen:R1:q1": [
+     "אילו פעילויות, שעות פתיחה, תעריפים ודרכי הגעה נגישות מספקות שתי תכניות ההפעלה, ואילו מסמכים מראים מה בוצע בפועל?",
+     "culture"
+    ],
+    "citizen:R1:q2": [
+     "מה נעשה בעקבות הבקשה לשלוחת מתנ״ס קרובה יותר בשכונה 2ב, וכיצד מגיעים התושבים לשלוחה הקיימת?",
+     "community"
+    ],
+    "citizen:R2:q1": [
+     "אילו חשבוניות ואישורי קבלת עבודות תומכים בהוצאת השיפוצים המדווחת בסך 171,200 ש״ח, ואילו הוצאות או תוצרים תועדו בנפרד בתקציב 942 למבנים יבילים?",
+     "education"
+    ],
+    "citizen:R2:q2": [
+     "מה מסביר את התוספת העירונית בסך 11,200 ש״ח לתקציב 846: שינוי בהיקף העבודה, עדכון עלות או סיבה אחרת?",
+     "education"
+    ],
+    "question-sports": [
+     "איזה אולם ספורט מתוקצב בשכונה שלי, והאם זה אותו תקציב?",
+     "culture"
+    ],
+    "saved-research:arara-al-hayat-846:0": [
+     "מה מסביר את התוספת של 11,200 ש״ח לפני הסגירה?",
+     "education"
+    ],
+    "saved-research:arara-al-hayat-846:1": [
+     "אילו מסמכי ביצוע וקבלה תומכים בחשבון הסופי של 171,200 ש״ח?",
+     "education"
+    ],
+    "saved-research:research:alhayat:portable:0": [
+     "מהו הצורך החינוכי שהיבילים נועדו לתת לו מענה?",
+     "education"
+    ],
+    "saved-research:research:alhayat:portable:1": [
+     "מהם התנאים להצבה ולשימוש בטוח ונגיש במבנים?",
+     "education"
+    ],
+    "saved-research:research:alhayat:renovation:0": [
+     "מה כולל חשבון השיפוץ הסופי של בית הספר?",
+     "education"
+    ],
+    "saved-research:research:alhayat:renovation:1": [
+     "איזה אישור קבלה או בדיקת ליקויים קיים לצד הסגירה החשבונאית?",
+     "education"
+    ],
+    "saved-research:research:cameras:0": [
+     "מהם כללי שמירת הצילומים והגישה אליהם?",
+     "administration"
+    ],
+    "saved-research:research:cameras:1": [
+     "כיצד תיבדק תרומת המצלמות למטרות שהוצגו בלי להסתפק במספר המצלמות?",
+     "safety"
+    ],
+    "saved-research:research:sports:field:0": [
+     "מהם מיקום המגרש, שלבי ההקמה והאישורים שנותרו?",
+     "culture"
+    ],
+    "saved-research:research:sports:field:1": [
+     "מה יהיו תנאי השימוש והאחריות לתחזוקה לאחר פתיחתו, אם יושלם?",
+     "culture"
+    ],
+    "saved-research:research:sports:hall1:0": [
+     "אילו תקופות ואילו הוצאות מכסים תב״רים 877 ו־939?",
+     "culture"
+    ],
+    "saved-research:research:sports:hall1:1": [
+     "איזה דיווח מראה את שעות הפעילות, המשתתפים והשימוש בכסף בכל תקופה?",
+     "culture"
+    ],
+    "saved-research:research:sports:hall9:0": [
+     "לאילו תקופות ופעילויות מתייחסים תב״רים 876 ו־938?",
+     "culture"
+    ],
+    "saved-research:research:sports:hall9:1": [
+     "כיצד נבחן המענה לתושבי שכונה 2 לצד הפעלת אולם שכונה 9?",
+     "culture"
+    ],
+    "saved-research:research:sports:stadium:0": [
+     "מה מסביר את התוספת של 334,459 ש״ח?",
+     "culture"
+    ],
+    "saved-research:research:sports:stadium:1": [
+     "מהו המעקב אחר עלות, השלמת עבודות וכשירות האצטדיון לשימוש?",
+     "culture"
+    ]
+   }
+  },
+  "municipality-ashdod": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-AD:q1": [
+     "מה אושר בבקשת ההקצאה ברמב״ם 6 בנובמבר 2025 ובמאי 2026?",
+     "property"
+    ],
+    "intelligence:AD:q1": [
+     "איזה תשריט מאושר, אם קיים, מבהיר את גבול השימוש המותר ואת היחס בינו לבין דרך הגישה העתידית?",
+     "property"
+    ],
+    "intelligence:F01:q1": [
+     "האם נחתם לאחר ההחלטה הסכם לבקשה 2025010, ואם כן, היכן פורסמו תנאיו?",
+     "property"
+    ],
+    "intelligence:F02:q1": [
+     "האם קיים רישום רשמי המתייחס למועד ההחלטה ומאמת את התפקיד המתואר במוסד תורה וחסד?",
+     "administration"
+    ],
+    "intelligence:F03:q1": [
+     "איזה מסמך רשמי, אם קיים, מבהיר את זהות התאגיד ואת כהונתו של אהרון ישראל במועד הבקשה?",
+     "administration"
+    ],
+    "intelligence:F04:q1": [
+     "האם קיים תשריט או הסכם שמגדיר במדויק את שטח השימוש המותר ואת מועד סיומו או התנאי לסיומו?",
+     "property"
+    ]
+   }
+  },
+  "municipality-beer-sheva": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-BS:q1": [
+     "מהם המועדים המעודכנים במכרז 65/2026 למתחם אורות?",
+     "administration"
+    ],
+    "intelligence:BS:q1": [
+     "אילו מסמכים יאפשרו לתושבים לבדוק את מסירת מבנה הציבור ואת בחירת החניות המיועדות לו, אם המכרז יבשיל להסכם?",
+     "property"
+    ],
+    "intelligence:F09:q1": [
+     "איזה שטח מייצגת נקודת הבדיקה, והאם תשריט מוסמך מראה שהוא נמצא כולו באזור 632?",
+     "planning"
+    ],
+    "intelligence:F11:q1": [
+     "איזה מקור עדכני מתאר את אוכלוסיית אזור 632, ומה ידוע בנפרד על אזורי השירות של מוסדות הציבור בסביבתו?",
+     "community"
+    ]
+   }
+  },
+  "municipality-bi-ne": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-BN-BUDGET:q1": [
+     "מה היו מסגרות התקציב המאושרות ומהו החלק המותנה?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-BN-BUDGET:q2": [
+     "האם אפשר לדעת כמה הוצא בפועל בשנת 2022?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-BN-BUDGET:q3": [
+     "איך מופיעים גם עודף וגם גירעון לשנת 2023 באותו מסמך?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-BN-BUDGET:q4": [
+     "האם 768 אלף ש״ח מהיטל השבחה נספרים פעמיים?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-BN-BUDGET:q5": [
+     "כמה תוקצבו חינוך, רווחה והחזר הלוואות ב־2024?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-BN-BUDGET:q6": [
+     "האם 126.21 הוא מספר עובדי המועצה?",
+     "employment"
+    ],
+    "citizen:ARCHIVE-BN-COMMUNITY:q1": [
+     "איך משתנות האחריויות שנרשמו למתנ״ס בין 2020 ל־2026?",
+     "community"
+    ],
+    "citizen:ARCHIVE-BN-FUND:q1": [
+     "אילו תמיכות ותקציבי פיתוח אושרו בישיבת ינואר 2026?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-BN-FUND:q2": [
+     "האם סכום התמיכה באולם הספורט תואם לשיעור 90% שנרשם?",
+     "culture"
+    ],
+    "citizen:ARCHIVE-BN-FUND:q3": [
+     "האם 400 אלף ש״ח לכביש 10 כבר הוצאו, והיכן העבודות?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-BN-GREEN:q1": [
+     "מה החליטה המועצה על השטח הירוק בחלקה 84?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-BN-GREEN:q2": [
+     "האם יש שכבת תכנון נוספת הנוגעת לאותה חלקה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-BN-GREEN:q3": [
+     "האם התוכנית חלה על כל החלקה, ומה צריך לבדוק לפני שמסיקים שנגרע שטח ציבורי?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-BN-PAY:q1": [
+     "מהם תנאי השכר שאושרו לממלאת מקום מזכיר המועצה?",
+     "employment"
+    ],
+    "citizen:ARCHIVE-BN-SCHOOL:q1": [
+     "מה אושר לגבי השם ״גשרים״, ומה עדיין חסר?",
+     "education"
+    ],
+    "citizen:ARCHIVE-BN-SPORT:q1": [
+     "מה אושר למימון אולם הספורט במרץ 2020?",
+     "culture"
+    ],
+    "citizen:ARCHIVE-BN-SPORT:q2": [
+     "האם אישורי האולם ב־2020 וב־2026 מתייחסים לאותו פרויקט?",
+     "culture"
+    ],
+    "citizen:ARCHIVE-BN-SPORT:q3": [
+     "מה הועבר למתנ״ס, והאם גם הבעלות עברה אליו?",
+     "property"
+    ],
+    "citizen:ARCHIVE-BN-TAX:q1": [
+     "מה כתוב על תעריף מגורים ועל מחסן ביתי ב־2026?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-BN-TAX:q2": [
+     "האם סך החיוב השנתי 18,721,050.50 הוא כסף שהמועצה גבתה?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-BN-TAX:q3": [
+     "איזו הנחה לתשלום מראש נקבעה בצו, והאם אפשר להסיק ממנו פטור למרפסת?",
+     "municipal_taxes"
+    ],
+    "citizen:ARCHIVE-BN-TRANSPORT:q1": [
+     "מה הוחלט על הערר במתחם צומת תפן–בענה?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-BN-TRANSPORT:q2": [
+     "אילו תוכניות אחרות נוגעות לחלקות הנזכרות בערר?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-BN-TRANSPORT:q3": [
+     "האם הודעת ההכנה הישנה והגבול של תוכנית המסילה זהים?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-BN-TRANSPORT:q4": [
+     "האם כבר זוהתה בוודאות התוכנית ג/24942?",
+     "planning"
+    ],
+    "citizen:ARCHIVE-BN-UTILITY:q1": [
+     "אילו פעולות מיפוי תשתיות ומפגעים אושרו?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-BN-UTILITY:q2": [
+     "מה גודל ההלוואה שנרשמה לתשתיות?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-BN-WASTE:q1": [
+     "מי אמור לבדוק את כמויות האשפה, והאם כבר יש תוצאה?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-BN-WASTE:q2": [
+     "מה ידוע על תקציב יום הניקיון 2020, והאם הוא מסביר את כמויות הפינוי ב־2026?",
+     "environment"
+    ]
+   }
+  },
+  "municipality-bnei-brak": {
+   "dashboard-question": {
+    "Q04": [
+     "איך התקדם מכרז הגינון 110/25 בבני ברק, ומה ההחלטה האחרונה שנמצאה?",
+     "environment"
+    ],
+    "citizen:B1:q1": [
+     "אילו הארכות ערבות והודעות למציעים נרשמו בין 5.2.2026 לבין ביטול מכרז 110/25 ב-20.4.2026?",
+     "administration"
+    ],
+    "citizen:B1:q2": [
+     "אילו חוזים, חשבוניות ושעות פיקוח מתעדים את השירות עד למכרז החדש, ואילו מהם — אם בכלל — חויבו בחשבונות 1746012753 ו-1746012755?",
+     "environment"
+    ],
+    "intelligence:F05:q1": [
+     "איזה מסמך מגדיר את יחידת הסכומים בטבלה המפורטת ומקשר, אם בכלל, את השורות להתקשרויות מסוימות?",
+     "finance"
+    ],
+    "saved-research:bnei-brak-demolition:0": [
+     "מה הוחלט לגבי הדרך החוקית להרחיב את מספר הספקים?",
+     "administration"
+    ],
+    "saved-research:bnei-brak-demolition:1": [
+     "כיצד יתועדו תוקף הערבויות והסדרי השירות בהליך החדש?",
+     "administration"
+    ],
+    "saved-research:bnei-brak-gardening:0": [
+     "מדוע לא נשמר תוקף הערבויות עד להכרעה?",
+     "administration"
+    ],
+    "saved-research:bnei-brak-gardening:1": [
+     "אילו דרישות ניהול, כוח אדם ודיווח יוגדרו בהליך החדש כדי לתת מענה לנושאים שעלו בשימוע?",
+     "administration"
+    ]
+   }
+  },
+  "municipality-haifa": {
+   "dashboard-question": {
+    "Q01": [
+     "מה אושר במבצע להפחתת חובות חניה בחיפה, ועד מתי אושרה הארכתו?",
+     "transport"
+    ],
+    "Q02": [
+     "מה אושר במגרשים שבתכנית חפ/1704/ג, ומה עוד נבחן ביחס לנחל סעדיה?",
+     "property"
+    ],
+    "citizen:H1:q1": [
+     "כמה חייבים הסדירו חובות מקנסות 2012–2020 באפריל–מאי 2026, וכמה נגבה כקרן וכהוצאות גבייה לעומת תוספות פיגורים שלא נגבו?",
+     "transport"
+    ],
+    "citizen:H1:q2": [
+     "כיצד השתנה שיעור הסדרת החובות בקבוצה הזכאית לפני ההארכה ובמהלכה, ומהם הנתונים המאפשרים להבחין בין השפעת המבצע לבין שינוי בהיקף האכיפה?",
+     "transport"
+    ],
+    "citizen:H2:q1": [
+     "מה אושר ומה בוצע בפועל בכל מרכז, לפי שכר, פעילות והכנסות, וכיצד חולק ובוצע סעיף הפיתוח 30201 בלי לספור סיכומי ביניים או מקורות מימון פעמיים?",
+     "community"
+    ],
+    "citizen:H2:q2": [
+     "כיצד משתווים ההוצאה והשירות הזמין בתקופות זהות, לאחר התאמת שעות פתיחה, סגירות, נגישות, מספר משתמשים וצרכי האוכלוסייה?",
+     "community"
+    ],
+    "citizen:H3:q1": [
+     "האם אושרו הסדרי תנועת משאיות ותלמידים, בדיקות יציבות ותכנית פיקוח לקראת שנת החפירות והיסודות? אם כן, אילו מסמכים מתוארכים מפרטים אותם?",
+     "transport"
+    ],
+    "citizen:H3:q2": [
+     "האם נקבעו הסדרים להמשך הלימודים בזמן העבודות? אם כן, מה נקבע לגבי מיקומם, מימונם ומועד מוכנותם, ואילו מסמכים מתוארכים תומכים בכך?",
+     "education"
+    ],
+    "citizen:H3:q3": [
+     "האם הוגשו תכניות ההריסה, ההיערכות לשלבי הבנייה והבינוי והפיתוח? אם כן, היכן הן זמינות ומה נקבע בהן לגבי שלביות הביצוע, דרכי הולכי הרגל ותנועת המשאיות בסביבת בית הספר?",
+     "planning"
+    ],
+    "citizen:H3:q4": [
+     "האם נחתם ההסכם לגבי שטחי הציבור באישור השירות המשפטי ונרשמה הערת האזהרה? מה מתועד לגבי השלמת שטחי הציבור לפי ההסכם ולשביעות רצון העירייה כתנאי להיתר אכלוס, ולגבי רישומם כיחידה נפרדת על שם העירייה בעת רישום הבית המשותף?",
+     "property"
+    ],
+    "intelligence:F06:q1": [
+     "איזה תשריט עדכני מראה את גבול חלקה 27 ואת השימושים המתוכננים בתוכה?",
+     "planning"
+    ],
+    "intelligence:F07:q1": [
+     "מהם מספר התלמידים וקיבולת בית הספר לפי מקור עדכני המציין במפורש את שנת הלימודים?",
+     "education"
+    ],
+    "intelligence:F08:q1": [
+     "האם לבית ספר עלייה הוגדר אזור רישום, ואם כן, כיצד גבולותיו קשורים לאזור הסטטיסטי 416?",
+     "education"
+    ],
+    "intelligence:F10:q1": [
+     "האם קיים מקור רשמי שמפריד את נתוני האוכלוסייה של אזורים 416 ו־415 ומציין את שנת הייחוס?",
+     "planning"
+    ],
+    "intelligence:HA:q1": [
+     "האם פורסמו מאז בדיקת המבנה, הסדרי תנועת המשאיות ותוכנית להמשך הלימודים, ומה מצב אישורם?",
+     "education"
+    ],
+    "saved-research:haifa-milav:0": [
+     "כיצד מתחלקת האחריות בין היו״ר לנציגת העירייה במיל״ב?",
+     "administration"
+    ],
+    "saved-research:haifa-milav:1": [
+     "כיצד נשמר רצף הטיפול בנושאי השירות בעת חילופי התפקידים?",
+     "administration"
+    ],
+    "saved-research:research:haifa-parking:debts:0": [
+     "אילו חובות ורכיבי חוב נכללו בהפחתה בתקופת ההארכה, ובאילו תנאים?",
+     "transport"
+    ],
+    "saved-research:research:haifa-parking:debts:1": [
+     "האם פורסמה לאחר 31.5.2026 החלטה על הארכה נוספת או תוצאות הגבייה בתקופת המבצע?",
+     "transport"
+    ],
+    "saved-research:research:haifa-parking:inspectors:0": [
+     "מה היקף הסמכויות שניתן לכל מפקח ומתי הן נכנסות לתוקף?",
+     "administration"
+    ],
+    "saved-research:research:haifa-parking:inspectors:1": [
+     "כיצד מזדהים המפקחים ומהי דרך ההשגה על פעולת אכיפה?",
+     "administration"
+    ],
+    "saved-research:research:haifa-parking:questions:0": [
+     "האם פורסמה התשובה לשאילתה 157, ומה היא מסבירה על הפקת דוחות חניה באמצעות מצלמות?",
+     "transport"
+    ],
+    "saved-research:research:haifa-parking:questions:1": [
+     "האם נדונה הצעה 111 על חניה במדרכות, והאם פורסמה החלטה על אכיפה או על שמירת המעבר להולכי רגל?",
+     "transport"
+    ]
+   }
+  },
+  "municipality-kadima-zoran": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-KZ-ART:q1": [
+     "מה התבקש בחוג האומנות ומה משמעות הסכום 171,400 ש״ח?",
+     "community"
+    ],
+    "citizen:ARCHIVE-KZ-ART:q2": [
+     "האם ידוע מי נבחר להפעיל את החוג ואם הוא כבר מתקיים?",
+     "community"
+    ],
+    "citizen:ARCHIVE-KZ-CONTROL:q1": [
+     "איך בקשת ההצעות לחוג מתחברת לכללי הרכש, ומה אפשר לבדוק בהמשך?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-KZ-EDU:q1": [
+     "אילו הוצאות נכללות בסיוע החינוכי תשפ״ז ומה עדיין לא ידוע?",
+     "education"
+    ],
+    "citizen:ARCHIVE-KZ-EDU:q2": [
+     "אילו מסמכי הכנסה מבקש טופס הסיוע?",
+     "education"
+    ],
+    "citizen:ARCHIVE-KZ-EDU:q3": [
+     "מדוע הטופס שואל על קצבאות ילדים ושאירים אם ההודעה מחריגה אותן?",
+     "education"
+    ],
+    "citizen:ARCHIVE-KZ-EDU:q4": [
+     "איפה מגישים, ומה מועדי ההגשה והתשובה לפי ההודעה?",
+     "education"
+    ],
+    "citizen:ARCHIVE-KZ-HOPON:q1": [
+     "מה אמור שירות הופ־און לעשות, והאם כבר אושרה ההתקשרות?",
+     "education"
+    ],
+    "citizen:ARCHIVE-KZ-HOPON:q2": [
+     "עד מתי נקבע בהודעה שאפשר להגיש תגובה לעניין ספק חלופי?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-KZ-LIGHT:q1": [
+     "היכן יותקנו העמודים החכמים של ORWAY וכמה הם יעלו?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-KZ-LIGHT:q2": [
+     "האם הודעת ORWAY היא זכייה, ומה היה המועד לתגובות?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-KZ-PARK:q1": [
+     "האם נוספו שתי חניות נכים בחניון הקניון?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-KZ-PARK:q2": [
+     "היכן בדיוק יהיו החניות, והאם אפשר לסמן אותן במפה?",
+     "transport"
+    ],
+    "citizen:ARCHIVE-KZ-PROC:q1": [
+     "איזה פיקוח על רכש מתואר בפרוטוקול, ומתי מותר להתחיל עבודה?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-KZ-PROC:q2": [
+     "מי אחראי למשימות המעקב, והאם הן הושלמו?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-KZ-PROC:q3": [
+     "איך הפרוטוקול מטפל בסודיות הצעות ספקים ובשמירת המידע?",
+     "administration"
+    ],
+    "citizen:ARCHIVE-KZ-SOLAR:q1": [
+     "מה סוכם לבדוק לפני הפעלת המערכות הסולאריות ואחריה?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-KZ-SOLAR:q2": [
+     "האם פורסמו דוחות בדיקה, ומה מכסה הקטלוג באתר המועצה?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-KZ-SOLAR:q3": [
+     "מה מוסיף דוח מעון השדה, והאם הוא מוכיח ״דלתא אפס״?",
+     "environment"
+    ],
+    "citizen:ARCHIVE-KZ-SOLAR:q4": [
+     "מה נאמר על מתקני אגירה בשטח מוסדות החינוך?",
+     "environment"
+    ]
+   }
+  },
+  "municipality-karmiel": {
+   "dashboard-question": {
+    "Q08": [
+     "מה ההבדל בין אישור הקצאת הקרקע לקרן אורה לבין אישור הסכם ההקצאה?",
+     "property"
+    ],
+    "citizen:K1:q1": [
+     "מהו פירוט המימון המחייב של תב״ר 2596, ואיזה מסמך מיישב את הפער של 96 ש״ח?",
+     "environment"
+    ],
+    "citizen:K1:q2": [
+     "כמה חתולים טופלו במסגרת תב״ר 2596, באילו מועדים ומה שולם בפועל, כדי להשוות תקציב לתוצאה באותה תקופה?",
+     "environment"
+    ],
+    "saved-research:karmiel-keren-ora:0": [
+     "אילו תנאי שימוש, לוחות זמנים וחובות פיקוח נקבעו בהסכם להקמת המקווה?",
+     "religion"
+    ],
+    "saved-research:karmiel-keren-ora:1": [
+     "האם ההסכם נחתם והנכס נמסר, ומהו מצב ההקמה והאישורים להפעלת המקווה?",
+     "religion"
+    ]
+   }
+  },
+  "municipality-kefar-tavor": {
+   "dashboard-question": {
+    "Q10": [
+     "האם סגירת תקציב מיזם פינוי הגזם בכפר תבור אומרת שהשירות הופסק?",
+     "environment"
+    ],
+    "citizen:T1:q1": [
+     "האם נמשך פינוי הגזם לאחר סגירת תב״ר 721, ואם כן מאיזה סעיף מומן ומה היו זמני הטיפול בבקשות למכולה?",
+     "environment"
+    ],
+    "citizen:T1:q2": [
+     "באילו מקרים נגבה התשלום של 800 ש״ח על פסולת שאינה גזם, וכיצד מתועדות הבדיקה וההודעה לתושב?",
+     "environment"
+    ],
+    "saved-research:research:school-renovation:budget:0": [
+     "אילו מוסדות ועבודות קיבלו קדימות במסגרת התקציב?",
+     "education"
+    ],
+    "saved-research:research:school-renovation:budget:1": [
+     "כיצד ייבדקו השלמת העבודה והבטיחות לפני השימוש במוסדות?",
+     "education"
+    ],
+    "saved-research:research:school-renovation:update:0": [
+     "אילו אתרים ועבודות נכללו בעדכון שיפוצי הקיץ?",
+     "education"
+    ],
+    "saved-research:research:school-renovation:update:1": [
+     "מהו מצב כל עבודה ומה הקשר שלה לתקציבים שאושרו, אם קיים קשר?",
+     "education"
+    ]
+   }
+  },
+  "municipality-maale-efraim": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-ME-BUDGET:q1": [
+     "מתי ובאיזה שלב אושר תקציב 2025?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-ME-BUDGET:q2": [
+     "מהו סכום תקציב 2025 שאושר בשקלים?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-ME-FIN:q1": [
+     "האם נתוני 2022 זהים בדוח 2022 ובטור ההשוואה בדוח 2023?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-ME-FIN:q2": [
+     "מה היו התקציב והביצוע ב־2024, והאם נתוני 2023 תואמים לדוח הקודם?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-ME-FIN:q3": [
+     "מדוע השתנו נתוני 2022 בין שני הדוחות?",
+     "finance"
+    ],
+    "citizen:ARCHIVE-ME-FOOD:q1": [
+     "אילו מוקדי בירור מופיעים במדריך הזכאות השמור ומה חסר בו?",
+     "community"
+    ],
+    "citizen:ARCHIVE-ME-SECURITY:q1": [
+     "מה כלל מכרז הרבש״ץ מפברואר 2026 ועד מתי נקבעה ההגשה?",
+     "employment"
+    ],
+    "citizen:ARCHIVE-ME-TAX:q1": [
+     "מה השתנה בחיובי הארנונה ובגבייה בין 2023 ל־2024 לפי דוח 2024?",
+     "municipal_taxes"
+    ]
+   }
+  },
+  "municipality-mazkeret-batya": {
+   "dashboard-question": {
+    "Q06": [
+     "מה ידוע על חידוש חניון שופרסל, והאם כבר בוצע?",
+     "transport"
+    ],
+    "Q07": [
+     "באיזו כתובת ובאיזה חלק מהחלקה אושרה ההקצאה לנוער העובד והלומד במזכרת בתיה?",
+     "property"
+    ],
+    "citizen:M1:q1": [
+     "מהם מספר הדוחות, סוגי העבירות ושעות הפיקוח בחודשים מקבילים של 2025 ו-2026, לפני ואחרי שינוי כוח האדם?",
+     "environment"
+    ],
+    "citizen:M1:q2": [
+     "כמה מ-116 הפניות היו אירועים נפרדים, מה היה זמן המענה ואיך הסתיים הטיפול, בנתונים מצרפיים ללא פרטי תושבים?",
+     "environment"
+    ],
+    "question-youth-spaces": [
+     "איזה מבנה הוקצה לכל תנועת נוער, באיזו כתובת ומה בוטל?",
+     "property"
+    ],
+    "saved-research:mazkeret-shufersal:0": [
+     "מה כלול בחידוש החניון במסגרת 446,000 השקלים?",
+     "transport"
+    ],
+    "saved-research:mazkeret-shufersal:1": [
+     "כיצד ניתן לעקוב אחר מועד הביצוע ואחר שמירת הגישה לעסקים?",
+     "transport"
+    ],
+    "saved-research:research:youth-spaces:akiva:0": [
+     "מהם תנאי השימוש במבנה בשדי אליהו 8 וחובות העמותה?",
+     "property"
+    ],
+    "saved-research:research:youth-spaces:akiva:1": [
+     "כיצד נבדקים בטיחות, נגישות ועמידה במטרות ההקצאה?",
+     "property"
+    ],
+    "saved-research:research:youth-spaces:noam:0": [
+     "מהם משך ההסכם, השימושים המותרים והאחריות לתחזוקה?",
+     "property"
+    ],
+    "saved-research:research:youth-spaces:noam:1": [
+     "מהו מצב מסירת המבנה והאישורים הנדרשים לפעילות הנוער?",
+     "property"
+    ],
+    "saved-research:research:youth-spaces:noar:0": [
+     "אילו פעילויות מיועדות למבנה ברחוב שרשבסקי ובאילו תנאים?",
+     "community"
+    ],
+    "saved-research:research:youth-spaces:noar:1": [
+     "מי מממן תחזוקה ובטיחות ואיך נבדקת עמידה בתנאי ההקצאה?",
+     "property"
+    ],
+    "saved-research:research:youth-spaces:sigalon:0": [
+     "מהי סיבת הביטול ומה נקבע לגבי סיום השימוש במבנה?",
+     "property"
+    ],
+    "saved-research:research:youth-spaces:sigalon:1": [
+     "האם נקבע שימוש חדש במבנה וכיצד יכולים המשתמשים לברר את הסדר המעבר?",
+     "property"
+    ]
+   }
+  },
+  "municipality-rishon-lezion": {
+   "dashboard-question": {
+    "citizen:ARCHIVE-RL:q1": [
+     "מה אושר בהסדר הפינוי בזלמן שניאור 16, ואילו סכומים תוארו?",
+     "property"
+    ],
+    "intelligence:RL:q1": [
+     "האם פורסם פירוט מתוארך שמיישב את הפיצוי, החובות והניכויים ומראה מה שולם בפועל, אם שולם?",
+     "property"
+    ]
+   }
+  }
+ }
+}

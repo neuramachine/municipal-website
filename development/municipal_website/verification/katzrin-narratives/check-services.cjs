@@ -1,10 +1,14 @@
 // Exercise the resident's actual menu, search, decision reader, source panel and GovMap.
+const openMenuQuestion = require('../question-subjects/open-menu-question.cjs');
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const city = 'municipality-katzrin';
 const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/services/edition.json');
+// The municipal-balances edition added the May lighting-contract decision.
+const lightingStages = require('../../../municipal_intelligence_refresh/katzrin_narratives/municipal-balances/edition.json')
+  .decision_histories['katzrin/street-lighting'];
 const current = 'intake-kz-tender-lighting-disqualification';
 const url = (id) => 'http://127.0.0.1:8769/progress-timeline/?' + new URLSearchParams({
   research:'1', municipality:city, view:'records', record:id, scope:'record:'+id, event:'record-'+id, timeline:'single'
@@ -50,10 +54,7 @@ async function check(data) {
     await page.goto(url(current),{waitUntil:'domcontentloaded'});
     for(const q of edition.questions) {
       const panel=frame.locator(q.audience==='resident'?'#pt-resident-questions':'#pt-council-questions');
-      const entry=panel.locator('[data-menu-id="'+q.id+'"]');
-      await entry.waitFor({state:'attached'});
-      await panel.locator('summary').click();
-      await entry.click();
+      await openMenuQuestion(panel, q.id);
       await modal.getByRole('heading',{name:q.title,exact:true}).waitFor();
       const selected=q.records[0];
       await frame.locator('#narrative-timeline-detail[data-episode-id="'+selected+'"]').waitFor();
@@ -86,7 +87,7 @@ async function check(data) {
     }
     for(const [record,expected] of Object.entries({
       'intake-kz-sports-centre-reissue':2,'intake-kz-sports-centre-cancellation':2,'intake-kz-eitan-shop-reissue':1,
-      'intake-kz-tender-lighting-disqualification':1,'intake-kz-rehab-planning':2})) {
+      [current]:lightingStages.length,'intake-kz-rehab-planning':2})) {
       await page.goto(url(record),{waitUntil:'domcontentloaded'});
       const progress=frame.getByRole('button',{name:'ציר התקדמות',exact:true});
       await progress.waitFor();
@@ -107,7 +108,8 @@ async function check(data) {
         state.stages=await stages.evaluateAll(ns=>ns.map(n=>n.dataset.stage));
         assert.equal(state.stages.length,expected);
         const issue=edition.stages.find(s=>s.record===record)?.issue;
-        if(issue)assert.deepEqual(state.stages,edition.decision_histories[issue]);
+        if(record===current)assert.deepEqual(state.stages,lightingStages);
+        else if(issue)assert.deepEqual(state.stages,edition.decision_histories[issue]);
       }
       if(edition.stages.some(s=>s.record===record)) {
         const crop=read.locator('button:enabled svg.nEvidenceCrop[data-loaded="true"]').first();

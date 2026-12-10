@@ -1,4 +1,5 @@
 // Verify the resident's route from a story or a question to its decisions and sources.
+const openMenuQuestion = require('../question-subjects/open-menu-question.cjs');
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -79,10 +80,7 @@ async function check() {
     await page.goto(recordUrl(edition.issues[0].seed), {waitUntil:'domcontentloaded'});
     for (const q of edition.questions) {
       const menu = frame.locator(q.audience === 'resident' ? '#pt-resident-questions' : '#pt-council-questions');
-      const entry = menu.locator('[data-menu-id="' + q.id + '"]');
-      await entry.waitFor({state:'attached'});
-      if (!(await menu.evaluate(n=>n.open))) await menu.locator('summary').click();
-      await entry.click();
+      await openMenuQuestion(menu, q.id);
       await modal.getByRole('heading', {name:q.title, exact:true}).waitFor();
       await frame.locator('#narrative-timeline-detail[data-episode-id="' + q.records[0] + '"]').waitFor();
       const answer = await modal.innerText();
