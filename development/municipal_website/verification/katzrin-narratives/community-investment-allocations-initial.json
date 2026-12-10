@@ -1,0 +1,134 @@
+{
+  "sources": {
+    "criteria": {
+      "path": "/private/tmp/katzrin-youth-and-recreation/criteria.pdf",
+      "url": "https://katsrin.com/uploads/n/1583998124.3048.pdf",
+      "sha": "f8a6d1717ed4005be6c74df947e60ac5f7be2c98bba5bd85c7dc78d48ffe0fa1",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    },
+    "food": {
+      "corpus_id": "doc-bd491ff48c5e4d396a26",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/קול קורא פודטראק 44-2026 ----.pdf",
+      "sha": "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142",
+      "url": "https://katsrin.com/uploads/n/1795192309.9673.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "foodNotice": {
+      "corpus_id": "doc-8a68a4dbd004d16d0013",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 44-2026 להפעלת משאיות מזון -Food Trucks- ומשאיות חנות בשטח ה.html",
+      "sha": "8a68a4dbd004d16d0013b39bf43d0c2889b79b5757687fbece00d9e4237f35e6",
+      "url": "https://katsrin.com/bids/571/",
+      "pages": [],
+      "reviews": []
+    },
+    "index": {
+      "corpus_id": "doc-63542baf97281c26df20",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הקצאות.html",
+      "sha": "63542baf97281c26df203a865eb6dc66890f1526e9b6e7606e162a4c9fdebeef",
+      "url": "https://katsrin.com/%D7%94%D7%A7%D7%A6%D7%90%D7%95%D7%AA/",
+      "pages": [],
+      "reviews": []
+    },
+    "july": {
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "nov": {
+      "corpus_id": "doc-0c0d9d45a8d81ad49bad",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+      "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "L1": {
+      "initial": "approved",
+      "reading": "The November 25 2025 plenary approved revised criteria. Counsel described a move from a prior twelve-year limit to the option of 24, not an automatic 24 years. The mayor described 15–20m or more in prospective combined investment by the two nonprofits, not public payments.",
+      "source_references": {
+        "nov": [
+          39,
+          40
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "L2": {
+      "initial": "approved",
+      "reading": "The same meeting separately unanimously approved the allocation contract for Perach. A rehabilitation daycare above Agur kindergartens was envisioned. No licensing, registration or opening date on these pages.",
+      "source_references": {
+        "nov": [
+          40,
+          41,
+          42
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "L3": {
+      "initial": "approved",
+      "reading": "A separate boxed resolution approved the United Hatzalah allocation contract unanimously. The discussion described a proposed site; no opening date, individual contract duration or public funds transferred proved.",
+      "source_references": {
+        "nov": [
+          39,
+          40,
+          42
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "L4": {
+      "initial": "historical_criteria",
+      "reading": "The council allocations page links a file labelled 1-3-2016. It calls itself a proposal and treats buildings and land in separate clauses. Among the old criteria are public use, financing evidence (60% of development and construction for land), and addressing neighbours. The file is not a consolidated post-November 2025 version or a signed contract.",
+      "source_references": {
+        "index": [],
+        "criteria": [
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "L5": {
+      "initial": "approved",
+      "reading": "July 29 2025 council unanimously authorized changing and adding food-truck locations, not any vendor or hours. Discussion included Giborim lookout, Eitan/Klatchkin coffee wagon, industrial grove instead of the industrial location under discussion.",
+      "source_references": {
+        "july": [
+          18,
+          19,
+          20
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "L6": {
+      "initial": "tender_sites",
+      "reading": "2026 tender for four designated sites. Annex D lists Mikulov garden, family park, parking beside the mini-pitch in Quarter 10 and pedestrian entrance to Nahal Katzrin. At least five days a week under the tender; operators and opening days not established. Distinguish these from July proposals.",
+      "source_references": {
+        "foodNotice": [],
+        "food": [
+          1,
+          2,
+          10
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

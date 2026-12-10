@@ -1,0 +1,58 @@
+{
+  "items": {
+    "M1": {
+      "label": "approved",
+      "date": "2025-06-25",
+      "english": "Council meeting 351 unanimously approved in principle a NIS 2 million loan for the emergency period. Treasurer Maor Ohana presented the amount as an in-principle approval. Council head Yehuda Dua said the Interior Ministry offered a faster emergency borrowing route, that he wanted the option available if needed and that it was unnecessary that morning. He said existing project budgets were being drawn together to cover expenses. Nissim Ezra questioned the need for borrowing. These pages establish authorization, not a drawdown, spending of the proceeds, or an agreed interest rate.",
+      "uncertainty": "No signed loan, lender, actual proceeds, interest rate or loan-specific repayment figures appear in the cited decision. A description of a faster route does not establish its financial terms.",
+      "source_pages": {
+        "june": [
+          25,
+          26,
+          31
+        ]
+      },
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת אישור עקרוני להלוואה של 2 מיליון שקל לתקופת חירום. אושר פה אחד."
+    },
+    "M2": {
+      "label": "audited year-end loan balances",
+      "date": "2025-12-31",
+      "english": "The audit opinion is dated 2026-07-27. Appendix 3 to Form 1 on physical page 29 reports as of 2025-12-31 in thousands of NIS. The 2025 opening principal was 11,644. New principal received was 283, all in the solar systems column. After adding 283, total principal was 11,927. Principal repayments of 1,853 left 10,074. At year end, accrued interest and indexation of 66, all in the other loans column, brought the total loan burden to 10,140. The populated bank and financial institution columns are solar systems (opening 1,016, receipts 283, principal repaid 156, closing burden 1,143), development loans (2,483, no new receipts shown, repaid 248, closing 2,235), and other loans (8,145, no new receipts shown, repaid 1,449, closing principal 6,696 and burden 6,762). Water/sewer, balancing loans and loans from other sources show no figures. Regular-budget debt service was 1,853 principal plus 634 interest, total 2,487. Comparative total year-end burdens were 11,750 in 2024 and 13,565 in 2023. The 2024 and 2023 total regular-budget repayments including interest were 2,547 and 2,452 respectively. The loan roll-forward shows no additional NIS 2 million emergency draw among the loans received in 2025.",
+      "uncertainty": "The audit identifies the NIS 283,000 receipts by category only. It does not identify a transaction or rate for the June emergency authorization, establish later use, or turn the audited aggregate interest into the price of that proposed loan.",
+      "source_pages": {
+        "audit": [
+          3,
+          29
+        ],
+        "june": [
+          31
+        ]
+      },
+      "excerpt_he": "מצב חשבון המלוות לפרעון | ליום 31 בדצמבר 2025 באלפי ש״ח | מערכות סולאריות | סה״כ מלוות שנתקבלו במשך השנה"
+    },
+    "M3": {
+      "label": "approved",
+      "date": "2026-05-31",
+      "english": "On 2022-07-03 council chief executive Lilach Geva described an application for NIS 3 million under a motor sports park funding call. Winning the full sum would require raising NIS 600,000 in matching funds. No project plan was yet available. Council member Shimi Namimi asked for a plan and operator details. Council head Dimi Apartsev described eventual private operation and questioned the economics for the municipality and possibly the private entrepreneur. Namimi raised a possible interest because of his hobby. The recorded vote approved establishment of the motor park unanimously, eight in favour and one absent, including Namimi recorded in favour. On 2026-05-31 treasurer Maor Ohana described a NIS 411,000 municipal match from the development works funds and a NIS 1,157,000 Ministry of Economy authorization added to an earlier authorization. A member referred to a resulting roughly NIS 4.6 million budget, and the council head assented. His reference to about NIS 4 million in development funds concerned the broader municipal fund, not an additional project award. Ohana said a business plan had been prepared. Yael Ozen and Tzahala Shukier asked about insurance, the operator, percentages and the economic company. The council head described a future probable build-operate-transfer operator tender. The chief executive said Interior Ministry approval would be required and economic viability considered. A hoped-for execution tender by year's end and possible drag-racing or karting additions were aspirations. The May council vote unanimously approved all the special project budgets together. The published legal-services invitation 27/2026 solicited external legal support for the industrial-zone motocross park, including identifying needs, drafting and accompanying the procedure, Interior Ministry approval if published as BOT, and legal advice through works and operations. The stated submission deadline was 2026-05-03 at 12:00. This invitation is for legal services.",
+      "uncertainty": "The 2022 call figure is conditional. The 2026 minutes report financing authorizations, a municipal contribution and a business plan, without a receipt ledger, expenditures or an independent feasibility assessment. The reviewed legal invitation and votes establish no award of an operator concession, revenue-sharing terms, insurance arrangement, delivered track, opening, admissions, actual revenue, or financial return.",
+      "source_pages": {
+        "may": [
+          14,
+          15,
+          16,
+          20
+        ],
+        "motorVote": [
+          17,
+          18,
+          20
+        ],
+        "legal": [
+          3,
+          5
+        ]
+      },
+      "excerpt_he": "מליאת המועצה מאשרת את הקמת הפארק המוטורי. אושר פה אחד | תוספת של 411 אלף שקל מקרנות עבודות פיתוח"
+    }
+  }
+}

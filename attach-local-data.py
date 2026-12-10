@@ -22,7 +22,8 @@ def attach_progress(original, target):
                 'katzrin-narratives/resident-followup/edition.json': prepare.HERE / 'resident-followup/edition.json',
                 'katzrin-narratives/public-money/edition.json': prepare.HERE / 'public-money/edition.json',
                 'katzrin-narratives/municipal-balances/edition.json': prepare.HERE / 'municipal-balances/edition.json',
-                'katzrin-narratives/schools-and-facilities/edition.json': prepare.HERE / 'schools-and-facilities/edition.json'}
+                'katzrin-narratives/schools-and-facilities/edition.json': prepare.HERE / 'schools-and-facilities/edition.json',
+                'katzrin-narratives/community-investment/edition.json': prepare.HERE / 'community-investment/edition.json'}
     with closing(sqlite3.connect(original.as_uri() + '?mode=ro', uri=True)) as reader:
         slots = ','.join('?' for _ in editions)
         receipts = dict(reader.execute(f'SELECT name,sha256 FROM research_results WHERE name IN ({slots})', tuple(editions)))

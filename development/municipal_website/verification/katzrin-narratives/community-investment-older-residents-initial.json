@@ -1,0 +1,88 @@
+{
+  "sources": {
+    "cab": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/schools-and-facilities/evidence/cabinet-4057.pdf",
+      "sha": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+      "url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "olderVote": {
+      "corpus_id": "doc-e460b30815473b00042f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+      "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "report": {
+      "path": "/private/tmp/katzrin-youth-and-recreation/resident-report.pdf",
+      "url": "https://www.katsrin.com/uploads/n/1650956237.8042.pdf",
+      "sha": "a766e89b47f918e11cd1302e0123c4608c178cc7629a550926924136c039694a",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    },
+    "seniorJob": {
+      "corpus_id": "doc-9ffcb0d1680c98978ead",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי 18-2026 עוס אזרחים ותיקים ----.pdf",
+      "sha": "9ffcb0d1680c98978eadacdcf9f7f37d09cc3629bf2db79212da1959f6b67ec5",
+      "url": "https://katsrin.com/uploads/n/1771689869.5830.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "social": {
+      "corpus_id": "doc-4242f05574c61ce1d2c7",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שירותים חברתיים.html",
+      "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+      "url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D/",
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "S1": {
+      "initial": "approved",
+      "reading": "April 7 2024 council unanimously approved the grouped development budget updates as presented. Treasurer described a planned community building for senior citizens and 3m addition from Interior Ministry development funds, around 3.5m from National Insurance, and a construction estimate approaching 11m before permit. Day centre in planning distinct from existing club and conditional eligibility.",
+      "source_references": {
+        "olderVote": [
+          1,
+          9,
+          10,
+          11,
+          16
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "S2": {
+      "initial": "service_and_funding",
+      "reading": "Government decision 4057 §59–60 earmarks for a Mofet club up to 80k in 2026 and 280k in each 2027–30. 25% local matching participation of the total budget for applicable welfare services. The separately listed three welfare post fractions total two FTEs. The earlier municipal report mentions existing club activities, so 2026 funding does not establish first opening or completion of the separate day centre.",
+      "source_references": {
+        "cab": [
+          80,
+          92
+        ],
+        "report": [
+          9
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "S3": {
+      "initial": "recruitment_and_service_directory",
+      "reading": "2026 tender advertises a 100% post for older-resident social work; it describes home visits, support and referrals and a March 5 deadline. The municipal directory gives the social services secretariat number 04-6969646. A job ad does not by itself confirm a hire, available capacity or individual eligibility.",
+      "source_references": {
+        "seniorJob": [
+          1
+        ],
+        "social": []
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

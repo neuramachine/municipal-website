@@ -1,0 +1,52 @@
+{
+  "method": "Blind independent readings preceded adjudication. Two disjoint reviews addressed the four differences.",
+  "items": {
+    "L5": {
+      "label": "Locations approved, with distinct discussion of prospective sites and an existing rental opportunity",
+      "english": "July 29, item 9. The mayor called Mitzpe HaGiborim (Heroes’ Lookout) the first point and described land on the cliff suitable for a coffee cart (p. 18). At Nahal Katzrin, a cart was in the development plan, with implementation to follow development rather than happen immediately. At the Government Quarter, the mayor described approximately 70 square metres already available for lease beside or serving the public and country club: earlier rental attempts had failed, and he raised trying a coffee cart again. He also proposed moving a point in the industrial zone to the grove by the olive press and Menta gas station at the entrance (p. 19). On p. 20 the mayor explicitly described the vote as ‘אישור מיקומים’. The council unanimously approved changing and adding food-truck points across Katzrin. The mayor said a further location change would come back to council. Operators and tender awards were still prospective.",
+      "uncertainty": "The boxed vote does not enumerate sites or establish an operator, opening or timetable. These pages do not name Eitan or Klatchkin as food-truck locations. The Government Quarter discussion concerns unused rental space and a possible cart. Distinguish this discussion from a site-by-site award.",
+      "source_pages": {
+        "july": [
+          18,
+          19,
+          20
+        ]
+      }
+    },
+    "S2": {
+      "label": "Up to 25 percent of each appropriation for matching; the Mofet club amounts are specified allocations",
+      "english": "Paragraph 60 says that the participating authorities’ share of the cost of services under the Welfare Ministry provisions will be funded within the overall budget of each relevant section, ‘בשיעור של עד 25% מהסכומים שהוקצבו בהם’ (at a rate of up to 25% of the amounts allocated in them). Paragraph 59(b) provides for operating a Mofet club for senior citizens under the ministry’s professional rules. It specifies an allocation to the Welfare Ministry of NIS 80,000 in 2026 and NIS 280,000 in each year from 2027 through 2030 from the budget in paragraph 81(a).",
+      "uncertainty": "The ‘up to’ qualifier applies to the matching provision. The club allocations are stated amounts rather than ceilings. The funding decision does not establish actual spending or opening.",
+      "source_pages": {
+        "cab": [
+          92
+        ]
+      }
+    },
+    "M3": {
+      "label": "Project-budget question and development-fund balance are distinct; no unambiguous adopted project total in the recorded vote",
+      "english": "On May 31 the treasurer described NIS 411,000 from development works funds as the council contribution for the motocross project. He also referred to NIS 1,157,000 from the Economy Ministry joining an earlier authorization (p. 15). Council member Yael Ozen then asked about motocross: ‘אתה אומר תקציב חדש 4 מיליון, נכון? 600?’ (you’re saying a new budget of 4 million, right? 600?). The mayor began ‘כן. תוספת של 411 אלף שקל מקרנות עבודות פיתוח’ (yes; an additional NIS 411,000 from development works funds). He separately described the council’s general fund as holding approximately NIS 4 million from construction levies and fees. A legal-advice tender and a likely later BOT operator tender were discussed (pp. 15–16). The council unanimously approved all the extraordinary project budgets together (p. 20).",
+      "uncertainty": "Ozen’s wording can be read as asking about approximately NIS 4.6 million for the project, and the mayor answered yes before specifying the addition. The transcript splits ‘4 million’ and ‘600?’ and he did not restate a complete project total. The separate approximately NIS 4 million is a fund balance. The formal vote gives no itemized motocross total and the cited amounts cannot establish one by addition.",
+      "source_pages": {
+        "may": [
+          14,
+          15,
+          16,
+          20
+        ]
+      }
+    },
+    "E1": {
+      "label": "Senior centre estimate to completion: approximately NIS 9 million in the CEO’s words, NIS 8,700,000 from the treasurer",
+      "english": "On 12 June 2022, after discussing the proposed senior centre, the CEO said ‘האומדן מגיע ל-9 מלש״ח’ (the estimate reaches NIS 9 million). The treasurer immediately gave ‘8,700,000’. When the member asked ‘זה עד סיום התהליך?’ (is that through completion of the process?), the CEO replied ‘כן’ (yes). The figure of 9 million reads as a rounded description of the more precise 8.7 million. The subsequent formal decision unanimously approved the update to extraordinary budget 323, which covered planning, renovation and establishment of public institutions.",
+      "uncertainty": "The Hebrew does not say the estimate exceeded NIS 9 million. Neither speaker expressly called it rounding. These were project estimates discussed at the meeting, not recorded final expenditures or a separate vote for NIS 8.7 million solely for the senior centre.",
+      "source_pages": {
+        "priorPlenary": [
+          11,
+          12,
+          13
+        ]
+      }
+    }
+  }
+}

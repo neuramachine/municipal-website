@@ -1,0 +1,1937 @@
+{
+  "municipality": "municipality-katzrin",
+  "before": {
+    "katzrin_decisions": 88,
+    "katzrin_topics": 46,
+    "katzrin_stories": 30,
+    "katzrin_question_menus": {
+      "decision": 245,
+      "resident": 262
+    },
+    "katzrin_graph_edges": 2926
+  },
+  "after": {
+    "katzrin_decisions": 95,
+    "katzrin_topics": 50,
+    "katzrin_stories": 35,
+    "katzrin_question_menus": {
+      "decision": 256,
+      "resident": 278
+    },
+    "katzrin_graph_edges": 3083
+  },
+  "stories": [
+    {
+      "issue": "katzrin/public-land-services",
+      "title": "למי הוקצתה קרקע ציבורית ומה יקבלו תושבי קצרין?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fpublic-land-services&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fpublic-land-services",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fpublic-land-services&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fpublic-land-services#question=katzrin%2Fpublic-land-services%3Afamily",
+      "records": [
+        "intake-kz-nonprofit-land-criteria",
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-perach-rehab-daycare-land"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fpublic-land-services&entity=q%3Akatzrin%2Fpublic-land-services%3Afamily",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/senior-day-centre",
+      "title": "בית הוותיקים – מה התקדם בבנייה ואיזה סיוע זמין כבר עכשיו?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fsenior-day-centre&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fsenior-day-centre",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fsenior-day-centre&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fsenior-day-centre#question=katzrin%2Fsenior-day-centre%3Aservice",
+      "records": [
+        "intake-kz-senior-centre-public-budget",
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fsenior-day-centre&entity=q%3Akatzrin%2Fsenior-day-centre%3Aservice",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/mobile-vendors",
+      "title": "משאיות מזון בקצרין – איפה הוצע שירות ומתי נדע מי יפעיל אותו?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmobile-vendors&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmobile-vendors#summary=katzrin%2Fmobile-vendors",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmobile-vendors&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmobile-vendors#question=katzrin%2Fmobile-vendors%3Awhich-sites",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fmobile-vendors&entity=q%3Akatzrin%2Fmobile-vendors%3Awhich-sites",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/emergency-borrowing",
+      "title": "הלוואת החירום – האם קצרין באמת לוותה שני מיליון ש״ח?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Femergency-borrowing&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Femergency-borrowing#summary=katzrin%2Femergency-borrowing",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Femergency-borrowing&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Femergency-borrowing#question=katzrin%2Femergency-borrowing%3Adraw",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Femergency-borrowing&entity=q%3Akatzrin%2Femergency-borrowing%3Adraw",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/motorsport",
+      "title": "הפארק המוטורי – תכנון הקרקע ובחירת יזם",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmotorsport&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmotorsport#summary=katzrin%2Fmotorsport",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmotorsport&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmotorsport#question=katzrin%2Fmotorsport%3Alocal-share",
+      "records": [
+        "intake-kz-motor-park"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fmotorsport&entity=q%3Akatzrin%2Fmotorsport%3Alocal-share",
+      "updated_existing": false
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/senior-day-centre:service",
+      "title": "האם בית הוותיקים כבר מקבל תושבים ולאן אפשר לפנות היום?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ]
+    },
+    {
+      "id": "katzrin/senior-day-centre:building-cost",
+      "title": "למה אומדן בית הוותיקים עלה מ־8.7 מיליון לכמעט 11 מיליון ש״ח?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-senior-centre-capital-update",
+        "intake-kz-senior-centre-public-budget"
+      ]
+    },
+    {
+      "id": "katzrin/senior-day-centre:club-cost",
+      "title": "האם 1.2 מיליון ש״ח למועדון מופ״ת מממנים גם את הבנייה של בית הוותיקים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ]
+    },
+    {
+      "id": "katzrin/senior-day-centre:who-served",
+      "title": "האם כל 2,500 הוותיקים שהוזכרו בישיבה אמורים לקבל מקום במרכז היום?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ]
+    },
+    {
+      "id": "katzrin/senior-day-centre:home-help",
+      "title": "הורה מבוגר זקוק לעזרה בבית. האם צריך לחכות לפתיחת מרכז היום?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ]
+    },
+    {
+      "id": "katzrin/senior-day-centre:different-programmes",
+      "title": "מה ההבדל בין מועדון הוותיקים הקיים לבין מרכז היום שמתוכנן באפק?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ]
+    },
+    {
+      "id": "katzrin/senior-day-centre:which-street",
+      "title": "באיזה חלק של שכונת אפק תכננה המועצה את בית הוותיקים?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ]
+    },
+    {
+      "id": "katzrin/senior-day-centre:operator",
+      "title": "על איזה מפעיל ומקורות מימון הסתמכה המועצה כשאישרה את בית הוותיקים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-senior-centre-public-budget",
+        "intake-kz-senior-centre-capital-update"
+      ]
+    },
+    {
+      "id": "katzrin/public-land-services:family",
+      "title": "האם משפחה מקצרין כבר יכולה לרשום ילד למעון השיקומי של פר״ח?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-perach-rehab-daycare-land"
+      ]
+    },
+    {
+      "id": "katzrin/public-land-services:term",
+      "title": "לכמה שנים הוקצתה קרקע ציבורית, ואיזה נוסח מסביר את הפער בין המספרים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-nonprofit-land-criteria",
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-perach-rehab-daycare-land"
+      ]
+    },
+    {
+      "id": "katzrin/public-land-services:both-services",
+      "title": "מה אמורה הקהילה לקבל משתי ההקצאות לפר״ח ולאיחוד הצלה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-perach-rehab-daycare-land",
+        "intake-kz-united-hatzalah-allocation"
+      ]
+    },
+    {
+      "id": "katzrin/public-land-services:joint-investment",
+      "title": "האם 15–20 מיליון ש״ח שהוזכרו בדיון הם כסף שהמועצה שילמה לעמותות?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-perach-rehab-daycare-land"
+      ]
+    },
+    {
+      "id": "katzrin/public-land-services:fees",
+      "title": "האם הקצאת קרקע לפר״ח בלי דמי קרקע פירושה שהורים יקבלו טיפול חינם?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-perach-rehab-daycare-land"
+      ]
+    },
+    {
+      "id": "katzrin/public-land-services:remaining-rights",
+      "title": "איך יכולה המועצה לבדוק שהנכס שהוקצה ממשיך לשרת את הציבור?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-nonprofit-land-criteria"
+      ]
+    },
+    {
+      "id": "katzrin/emergency-borrowing:draw",
+      "title": "האם הלוואת החירום של שני מיליון ש״ח הפכה לחוב של תושבי קצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ]
+    },
+    {
+      "id": "katzrin/emergency-borrowing:loan-register",
+      "title": "איזה רישום בנקאי יכול לקשור את אישור החירום להוצאה ששילמה קצרין בפועל?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ]
+    },
+    {
+      "id": "katzrin/emergency-borrowing:repayments",
+      "title": "כמה החזירה קצרין על הלוואות ב־2025, וכמה מזה היה ריבית?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ]
+    },
+    {
+      "id": "katzrin/emergency-borrowing:balance",
+      "title": "איך יתרת המלוות ירדה למרות שנרשמה הלוואה חדשה למערכות סולאריות?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ]
+    },
+    {
+      "id": "katzrin/mobile-vendors:which-sites",
+      "title": "באילו מקומות בקצרין מתוכנן אוכל לדרך, ואיפה עדיין צריך לוודא שיש מפעיל?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ]
+    },
+    {
+      "id": "katzrin/mobile-vendors:where-changed",
+      "title": "האם האתרים שנדונו במליאה הם אלה שהמועצה הציעה למפעילי משאיות המזון?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ]
+    },
+    {
+      "id": "katzrin/mobile-vendors:weekend",
+      "title": "האם אפשר לסמוך על משאית מזון שתפעל בפארק בשבת?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ]
+    },
+    {
+      "id": "katzrin/mobile-vendors:operating-risk",
+      "title": "בעלת עסק מקומי רוצה להציב משאית מזון. לכמה זמן אפשר להתחייב לאתר?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ]
+    },
+    {
+      "id": "katzrin/mobile-vendors:park-map",
+      "title": "היכן נמצא פארק המשפחה שמופיע ברשימת אתרי משאיות המזון?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ]
+    },
+    {
+      "id": "katzrin/mobile-vendors:hen-map",
+      "title": "לאיזה רובע שייך אתר משאית המזון שליד המיני־פיץ׳?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ]
+    },
+    {
+      "id": "katzrin/motorsport:local-share",
+      "title": "כמה מכספי הפיתוח של קצרין יועדו לפארק המוטורי ומה צריך לקרות לפני הפעלה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-motor-park"
+      ]
+    },
+    {
+      "id": "katzrin/motorsport:open",
+      "title": "האם יש תאריך שבו אפשר יהיה להשתמש בפארק המוטורי?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-motor-park"
+      ]
+    },
+    {
+      "id": "katzrin/motorsport:who-pays",
+      "title": "מה הייתה ההשתתפות שנדרשה עבור הפארק המוטורי?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-motor-park"
+      ]
+    },
+    {
+      "id": "katzrin/motorsport:project-total",
+      "title": "האם אפשר לקבוע מהפרוטוקול שהפארק המוטורי יעלה 4.6 מיליון ש״ח?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-motor-park"
+      ]
+    },
+    {
+      "id": "katzrin/motorsport:public-return",
+      "title": "מה יוכל תושב לבדוק כדי לדעת איזו תמורה יקבל הציבור מהיזם שיפעיל את המסלול?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-motor-park"
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "id": "criteria",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1583998124.3048.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "f8a6d1717ed4005be6c74df947e60ac5f7be2c98bba5bd85c7dc78d48ffe0fa1",
+      "http_status": 200
+    },
+    {
+      "id": "food",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1795192309.9673.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142",
+      "http_status": 200
+    },
+    {
+      "id": "foodNotice",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/bids/571/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "8a68a4dbd004d16d0013b39bf43d0c2889b79b5757687fbece00d9e4237f35e6",
+      "http_status": 200
+    },
+    {
+      "id": "index",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/%D7%94%D7%A7%D7%A6%D7%90%D7%95%D7%AA/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "63542baf97281c26df203a865eb6dc66890f1526e9b6e7606e162a4c9fdebeef",
+      "http_status": 200
+    },
+    {
+      "id": "july",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "http_status": 200
+    },
+    {
+      "id": "nov",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "http_status": 200
+    },
+    {
+      "id": "audit",
+      "origin": "משרד הפנים · דוחות כספיים מבוקרים לרשויות",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "http_status": 200
+    },
+    {
+      "id": "june",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "http_status": 200
+    },
+    {
+      "id": "legal",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1776110313.9886.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "d77ec0d763da0cf995b3c4e2fdaae0fdf3014f51e9e0b69591ac2fabd3014b7a",
+      "http_status": 200
+    },
+    {
+      "id": "may",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "http_status": 200
+    },
+    {
+      "id": "motorVote",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "http_status": 200
+    },
+    {
+      "id": "cab",
+      "origin": "ממשלת ישראל · ארכיון הכנסת",
+      "publisher_url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+      "http_status": 200
+    },
+    {
+      "id": "olderVote",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "http_status": 200
+    },
+    {
+      "id": "report",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://www.katsrin.com/uploads/n/1650956237.8042.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "a766e89b47f918e11cd1302e0123c4608c178cc7629a550926924136c039694a",
+      "http_status": 200
+    },
+    {
+      "id": "seniorJob",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1771689869.5830.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "9ffcb0d1680c98978eadacdcf9f7f37d09cc3629bf2db79212da1959f6b67ec5",
+      "http_status": 200
+    },
+    {
+      "id": "social",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+      "http_status": 200
+    },
+    {
+      "id": "priorPlenary",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1657516114.3176.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+      "http_status": 200
+    },
+    {
+      "id": "groundbreaking",
+      "origin": "רגישות · חדשות הרווחה",
+      "publisher_url": "https://regishut.co.il/%D7%A8%D7%95%D7%95%D7%97%D7%94/%D7%91%D7%99%D7%AA-%D7%94%D7%95%D7%95%D7%AA%D7%99%D7%A7%D7%99%D7%9D-%D7%A9%D7%9C-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "5fdd18aafc030baccc99db3bdf3f3cf166e0891f3684322cea311bfb978483a5",
+      "http_status": 200
+    },
+    {
+      "id": "localnews",
+      "origin": "שישי בגולן · עיתונות מקומית",
+      "publisher_url": "https://www.shishibagolan.co.il/%D7%91%D7%99%D7%A8%D7%AA-%D7%94%D7%92%D7%95%D7%9C%D7%9F/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "3471bf205effd57e7269cb29cf7d86e6db7b32d16a5b0aa2ef4923db0d62de1d",
+      "http_status": 200
+    },
+    {
+      "id": "streetPoint",
+      "origin": "המרכז למיפוי ישראל · GovMap",
+      "publisher_url": "https://www.govmap.gov.il/?c=264061%2C766514&z=10",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6",
+      "http_status": 200
+    },
+    {
+      "id": "familyPoint",
+      "origin": "המרכז למיפוי ישראל · GovMap",
+      "publisher_url": "https://www.govmap.gov.il/?c=264863%2C765996&z=10",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21",
+      "http_status": 200
+    },
+    {
+      "id": "henArea",
+      "origin": "המרכז למיפוי ישראל · GovMap",
+      "publisher_url": "https://www.govmap.gov.il/?lay=22",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "http_status": 200
+    }
+  ],
+  "crop_checks": [
+    {
+      "record": "intake-kz-nonprofit-land-criteria",
+      "page": 40,
+      "source_sha256": "2ebafe3bd695926d355914debf7cec8e9dfc4d3018c2f247120ac750c0e283a2",
+      "regions": [
+        [
+          0.083,
+          0.348,
+          0.922,
+          0.389
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-nonprofit-land-criteria",
+      "page": 39,
+      "source_sha256": "d1eeb98cbda8421ec071737c91798dc765b43cded1092435115368670f41a062",
+      "regions": [
+        [
+          0.083,
+          0.535,
+          0.922,
+          0.868
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-united-hatzalah-allocation",
+      "page": 42,
+      "source_sha256": "6344da0b46f43ce736db0642a2cb84f23aae4b181c9260f1809db5d24b36bb90",
+      "regions": [
+        [
+          0.083,
+          0.398,
+          0.922,
+          0.513
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-united-hatzalah-allocation",
+      "page": 40,
+      "source_sha256": "2ebafe3bd695926d355914debf7cec8e9dfc4d3018c2f247120ac750c0e283a2",
+      "regions": [
+        [
+          0.083,
+          0.202,
+          0.922,
+          0.339
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-perach-rehab-daycare-land",
+      "page": 42,
+      "source_sha256": "6344da0b46f43ce736db0642a2cb84f23aae4b181c9260f1809db5d24b36bb90",
+      "regions": [
+        [
+          0.083,
+          0.512,
+          0.922,
+          0.545
+        ],
+        [
+          0.083,
+          0.168,
+          0.922,
+          0.391
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-perach-rehab-daycare-land",
+      "page": 41,
+      "source_sha256": "2341ace7f7b28e471410b35437c92a16028ea8dc6998ed869ca0f60ee50c06f1",
+      "regions": [
+        [
+          0.083,
+          0.63,
+          0.922,
+          0.82
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-senior-centre-public-budget",
+      "page": 13,
+      "source_sha256": "e577eb3a8fbb4252814cac40f3d2333bfd24117e13fe575c6e05b25fc237230d",
+      "regions": [
+        [
+          0.083,
+          0.08,
+          0.922,
+          0.171
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-senior-centre-public-budget",
+      "page": 12,
+      "source_sha256": "596dba9c7710971783b44bcb533822a2bf3e3615e91a6fc130b0e60caaf79abf",
+      "regions": [
+        [
+          0.083,
+          0.328,
+          0.922,
+          0.72
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-senior-centre-public-budget",
+      "page": 11,
+      "source_sha256": "4cd3beef9bb3d8367645650512fbe9a5ecf37a64458ff79c31db81fad3953656",
+      "regions": [
+        [
+          0.083,
+          0.321,
+          0.922,
+          0.462
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-senior-centre-capital-update",
+      "page": 16,
+      "source_sha256": "52f00d0b96b889492fb1492a9d8a48977c02fcb1f663f3a989dcb97bf023c6f3",
+      "regions": [
+        [
+          0.083,
+          0.203,
+          0.922,
+          0.242
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-senior-centre-capital-update",
+      "page": 10,
+      "source_sha256": "f7c047dcea98a6dad9a35d979c50f056442258b011545c32898127bffbe38269",
+      "regions": [
+        [
+          0.083,
+          0.572,
+          0.922,
+          0.856
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-senior-centre-capital-update",
+      "page": 9,
+      "source_sha256": "cfa1903cbdfe225451830997987272c3cb54a79f929da5904126c44732ab71f9",
+      "regions": [
+        [
+          0.083,
+          0.33,
+          0.922,
+          0.438
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-food-truck-locations",
+      "page": 20,
+      "source_sha256": "5896d51318cf2f01dcfdb143b86f73daa6dc57d51e577fb8aece070633738215",
+      "regions": [
+        [
+          0.083,
+          0.566,
+          0.922,
+          0.614
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-food-truck-locations",
+      "page": 19,
+      "source_sha256": "56f0fdaeb1dbce9add14a85446de4a9f96378ab7e681f5b7e06f9e46cd627701",
+      "regions": [
+        [
+          0.083,
+          0.454,
+          0.922,
+          0.598
+        ],
+        [
+          0.083,
+          0.738,
+          0.922,
+          0.865
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-food-truck-locations",
+      "page": 18,
+      "source_sha256": "0f65f4c9cd768ed6575d02c1ecc8001b66cf0080eef3fcb1c4375a87ec6df745",
+      "regions": [
+        [
+          0.083,
+          0.331,
+          0.922,
+          0.561
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-conditional-emergency-loan",
+      "page": 31,
+      "source_sha256": "437c69eabf5a8156b5116e09053516691f6de2154bc4f4843958f0cb78d41769",
+      "regions": [
+        [
+          0.083,
+          0.346,
+          0.922,
+          0.533
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-conditional-emergency-loan",
+      "page": 25,
+      "source_sha256": "16ed8df77a309416b15d3bf18644329395a320821229a07863c8890fe01d0fd7",
+      "regions": [
+        [
+          0.083,
+          0.506,
+          0.922,
+          0.797
+        ]
+      ],
+      "http_status": 200
+    }
+  ],
+  "new_questions": 27,
+  "revised_answers": 2,
+  "decision_pairs": 3,
+  "cross_topic_comparisons": 2,
+  "independent_reading": {
+    "new_readings": 16,
+    "confirmed": 12,
+    "corrected": 4,
+    "adjudicated": [
+      "L5",
+      "M3",
+      "S2",
+      "E1"
+    ],
+    "reviewer": "Independent Codex judgments with original sources",
+    "file": "community-investment-validation.json",
+    "reused_prior": []
+  },
+  "database_checks": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "published_db_sha256": "d47d7e53e8a3f7e44a33cb878da2fc3c4db17ea03fc9437e44e70cfc8e498a2f",
+    "live_served_snapshot_sha256": "3f95d760e5265641907ade2f2716d38515531a0741f194a4b58d52e9a6fec3df",
+    "ordinary_presentation_byte_identical": true,
+    "ordinary_presentation_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "all_previous_decisions_unchanged": true,
+    "other_municipalities_unchanged": true,
+    "staging": "Incremental install, clean build, release archive restore and idempotent replay have matching research snapshots, native stories and edition receipts. The incremental release retains earlier independent verification receipts.",
+    "receipts": {
+      "katzrin-narratives/community-investment/community-investment-validation.json": "c5963139502d785b1cc6de0ed2474de99a45590fad427073688dc2e459e9c723",
+      "katzrin-narratives/community-investment/edition.json": "2f01ee3ea2db162e82b3d2a749691b7142073cde954214827f51a5b8c3f72d21",
+      "katzrin-narratives/community-investment/source-registry.json": "bb026fcb70b0eb9a9c46193cdeb25e05967df12ec4a1fe126d88a35900eced80",
+      "katzrin-narratives/community-investment/community-investment-allocations-initial.json": "123c015cdcca6c8772b749323fc2e982544c317faab1d8236941e251396e5614",
+      "katzrin-narratives/community-investment/community-investment-allocations-independent.json": "b41707a61a26c90f50585af0e0f2ccc82b0e10d60d0b2bd189f4e467dd14b8f8",
+      "katzrin-narratives/community-investment/community-investment-finance-initial.json": "aed7a8a08e7ccbd3e22cdc6554598f95c33960650e966dc82647463cc42c5c61",
+      "katzrin-narratives/community-investment/community-investment-finance-independent.json": "4a9c3f25c782b7076ae32269a328f1579b285e774cbf312c399b8bae4b3ccc38",
+      "katzrin-narratives/community-investment/community-investment-older-residents-initial.json": "e879750d77f612dff57e18f4395919a20f86796fc6f9e5f1a74d0c5abcf3ec5b",
+      "katzrin-narratives/community-investment/community-investment-older-residents-independent.json": "d07717e9a935e3011c4bd2d8479a5b50b177c89a5ab0a11b2f648dca8f6145e4",
+      "katzrin-narratives/community-investment/community-investment-progress-initial.json": "a51f6e9d0cf60a9ae1405979d891348b1dedd896647cff592d9e5058e61821dd",
+      "katzrin-narratives/community-investment/community-investment-progress-independent.json": "1502bd9828ebafb1b25998fd1209464a5e4b0346e79db00b65c8ac839674ae80",
+      "katzrin-narratives/community-investment/community-investment-map-initial.json": "4d03c4853c60e7fb209df5d4ab4b92df9fbd6dc17fe2d06bd1acbece87ce9f7f",
+      "katzrin-narratives/community-investment/community-investment-map-independent.json": "bd1cc25e67f15a9e9442b58f139eed1b8dfbb3b44ff6c913bb5567ec7cdbfadf",
+      "katzrin-narratives/community-investment/community-investment-adjudication.json": "5781925dc09e3c6864d35f95fb1b75ccc909f7a1e2496a28e4d4be2a2e8d9c5e",
+      "katzrin-narratives/community-investment/community-investment-discovery.json": "1c05f630c4d35dd7b58edc878e0c65faa0e47faf6518ed1794a3dca6b7ee45f5"
+    },
+    "decision_question_years": {
+      "2024": 2,
+      "2026": 7,
+      "2025": 3
+    }
+  },
+  "browser": {
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/public-land-services",
+            "title": "למי הוקצתה קרקע ציבורית ומה יקבלו תושבי קצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/senior-day-centre",
+            "title": "בית הוותיקים – מה התקדם בבנייה ואיזה סיוע זמין כבר עכשיו?"
+          },
+          {
+            "id": "research:progress:katzrin/mobile-vendors",
+            "title": "משאיות מזון בקצרין – איפה הוצע שירות ומתי נדע מי יפעיל אותו?"
+          },
+          {
+            "id": "research:progress:katzrin/emergency-borrowing",
+            "title": "הלוואת החירום – האם קצרין באמת לוותה שני מיליון ש״ח?"
+          },
+          {
+            "id": "research:progress:katzrin/motorsport",
+            "title": "הפארק המוטורי – תכנון הקרקע ובחירת יזם"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-nonprofit-land-criteria",
+            "chronology": 3,
+            "stage_ids": [
+              "katzrin/public-land-services#criteria",
+              "katzrin/public-land-services#responder-contract",
+              "katzrin/public-land-services#daycare-contract"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 40,
+            "source_sha256": "2ebafe3bd695926d355914debf7cec8e9dfc4d3018c2f247120ac750c0e283a2",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-united-hatzalah-allocation",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/public-land-services#criteria",
+              "katzrin/public-land-services#responder-contract"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 42,
+            "source_sha256": "6344da0b46f43ce736db0642a2cb84f23aae4b181c9260f1809db5d24b36bb90",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-perach-rehab-daycare-land",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/public-land-services#criteria",
+              "katzrin/public-land-services#daycare-contract"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 42,
+            "source_sha256": "6344da0b46f43ce736db0642a2cb84f23aae4b181c9260f1809db5d24b36bb90",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-senior-centre-public-budget",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/senior-day-centre#public-buildings",
+              "katzrin/senior-day-centre#capital-update"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 13,
+            "source_sha256": "e577eb3a8fbb4252814cac40f3d2333bfd24117e13fe575c6e05b25fc237230d",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-senior-centre-capital-update",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/senior-day-centre#public-buildings",
+              "katzrin/senior-day-centre#capital-update"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 16,
+            "source_sha256": "52f00d0b96b889492fb1492a9d8a48977c02fcb1f663f3a989dcb97bf023c6f3",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-food-truck-locations",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/mobile-vendors#locations"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 20,
+            "source_sha256": "5896d51318cf2f01dcfdb143b86f73daa6dc57d51e577fb8aece070633738215",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-conditional-emergency-loan",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/emergency-borrowing#authority"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 31,
+            "source_sha256": "437c69eabf5a8156b5116e09053516691f6de2154bc4f4843958f0cb78d41769",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/senior-day-centre:service",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:building-cost",
+            "menu": "decision",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update",
+              "intake-kz-senior-centre-public-budget"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:club-cost",
+            "menu": "decision",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:who-served",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:home-help",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:different-programmes",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:which-street",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:operator",
+            "menu": "decision",
+            "selected": "intake-kz-senior-centre-public-budget",
+            "decision_links": [
+              "intake-kz-senior-centre-public-budget",
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:family",
+            "menu": "resident",
+            "selected": "intake-kz-perach-rehab-daycare-land",
+            "decision_links": [
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:term",
+            "menu": "decision",
+            "selected": "intake-kz-nonprofit-land-criteria",
+            "decision_links": [
+              "intake-kz-nonprofit-land-criteria",
+              "intake-kz-united-hatzalah-allocation",
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:both-services",
+            "menu": "resident",
+            "selected": "intake-kz-perach-rehab-daycare-land",
+            "decision_links": [
+              "intake-kz-perach-rehab-daycare-land",
+              "intake-kz-united-hatzalah-allocation"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:joint-investment",
+            "menu": "decision",
+            "selected": "intake-kz-united-hatzalah-allocation",
+            "decision_links": [
+              "intake-kz-united-hatzalah-allocation",
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:fees",
+            "menu": "resident",
+            "selected": "intake-kz-perach-rehab-daycare-land",
+            "decision_links": [
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:remaining-rights",
+            "menu": "decision",
+            "selected": "intake-kz-united-hatzalah-allocation",
+            "decision_links": [
+              "intake-kz-united-hatzalah-allocation",
+              "intake-kz-nonprofit-land-criteria"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:draw",
+            "menu": "resident",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:loan-register",
+            "menu": "decision",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:repayments",
+            "menu": "resident",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:balance",
+            "menu": "decision",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:which-sites",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:where-changed",
+            "menu": "decision",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:weekend",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:operating-risk",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:park-map",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:hen-map",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:local-share",
+            "menu": "decision",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:open",
+            "menu": "resident",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:who-pays",
+            "menu": "decision",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:project-total",
+            "menu": "decision",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:public-return",
+            "menu": "resident",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [
+          {
+            "id": "katzrin-map-which-street",
+            "label": "רחוב יהודייה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "katzrin-map-park-map",
+            "label": "פארק המשפחה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "katzrin-map-hen-map",
+            "label": "רובע חן (10)",
+            "geometry": "district polygon",
+            "status": "rendered"
+          }
+        ],
+        "graph": [
+          {
+            "issue": "katzrin/public-land-services",
+            "source": "nov",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/senior-day-centre",
+            "source": "social",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/mobile-vendors",
+            "source": "food",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/emergency-borrowing",
+            "source": "june",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/motorsport",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/public-land-services",
+            "title": "למי הוקצתה קרקע ציבורית ומה יקבלו תושבי קצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/senior-day-centre",
+            "title": "בית הוותיקים – מה התקדם בבנייה ואיזה סיוע זמין כבר עכשיו?"
+          },
+          {
+            "id": "research:progress:katzrin/mobile-vendors",
+            "title": "משאיות מזון בקצרין – איפה הוצע שירות ומתי נדע מי יפעיל אותו?"
+          },
+          {
+            "id": "research:progress:katzrin/emergency-borrowing",
+            "title": "הלוואת החירום – האם קצרין באמת לוותה שני מיליון ש״ח?"
+          },
+          {
+            "id": "research:progress:katzrin/motorsport",
+            "title": "הפארק המוטורי – תכנון הקרקע ובחירת יזם"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-nonprofit-land-criteria",
+            "chronology": 3,
+            "stage_ids": [
+              "katzrin/public-land-services#criteria",
+              "katzrin/public-land-services#responder-contract",
+              "katzrin/public-land-services#daycare-contract"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 40,
+            "source_sha256": "2ebafe3bd695926d355914debf7cec8e9dfc4d3018c2f247120ac750c0e283a2",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-united-hatzalah-allocation",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/public-land-services#criteria",
+              "katzrin/public-land-services#responder-contract"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 42,
+            "source_sha256": "6344da0b46f43ce736db0642a2cb84f23aae4b181c9260f1809db5d24b36bb90",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-perach-rehab-daycare-land",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/public-land-services#criteria",
+              "katzrin/public-land-services#daycare-contract"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 42,
+            "source_sha256": "6344da0b46f43ce736db0642a2cb84f23aae4b181c9260f1809db5d24b36bb90",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-senior-centre-public-budget",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/senior-day-centre#public-buildings",
+              "katzrin/senior-day-centre#capital-update"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 13,
+            "source_sha256": "e577eb3a8fbb4252814cac40f3d2333bfd24117e13fe575c6e05b25fc237230d",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-senior-centre-capital-update",
+            "chronology": 2,
+            "stage_ids": [
+              "katzrin/senior-day-centre#public-buildings",
+              "katzrin/senior-day-centre#capital-update"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 16,
+            "source_sha256": "52f00d0b96b889492fb1492a9d8a48977c02fcb1f663f3a989dcb97bf023c6f3",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-food-truck-locations",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/mobile-vendors#locations"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 20,
+            "source_sha256": "5896d51318cf2f01dcfdb143b86f73daa6dc57d51e577fb8aece070633738215",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-conditional-emergency-loan",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/emergency-borrowing#authority"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 31,
+            "source_sha256": "437c69eabf5a8156b5116e09053516691f6de2154bc4f4843958f0cb78d41769",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/senior-day-centre:service",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:building-cost",
+            "menu": "decision",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update",
+              "intake-kz-senior-centre-public-budget"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:club-cost",
+            "menu": "decision",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:who-served",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:home-help",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:different-programmes",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:which-street",
+            "menu": "resident",
+            "selected": "intake-kz-senior-centre-capital-update",
+            "decision_links": [
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/senior-day-centre:operator",
+            "menu": "decision",
+            "selected": "intake-kz-senior-centre-public-budget",
+            "decision_links": [
+              "intake-kz-senior-centre-public-budget",
+              "intake-kz-senior-centre-capital-update"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:family",
+            "menu": "resident",
+            "selected": "intake-kz-perach-rehab-daycare-land",
+            "decision_links": [
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:term",
+            "menu": "decision",
+            "selected": "intake-kz-nonprofit-land-criteria",
+            "decision_links": [
+              "intake-kz-nonprofit-land-criteria",
+              "intake-kz-united-hatzalah-allocation",
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:both-services",
+            "menu": "resident",
+            "selected": "intake-kz-perach-rehab-daycare-land",
+            "decision_links": [
+              "intake-kz-perach-rehab-daycare-land",
+              "intake-kz-united-hatzalah-allocation"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:joint-investment",
+            "menu": "decision",
+            "selected": "intake-kz-united-hatzalah-allocation",
+            "decision_links": [
+              "intake-kz-united-hatzalah-allocation",
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:fees",
+            "menu": "resident",
+            "selected": "intake-kz-perach-rehab-daycare-land",
+            "decision_links": [
+              "intake-kz-perach-rehab-daycare-land"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/public-land-services:remaining-rights",
+            "menu": "decision",
+            "selected": "intake-kz-united-hatzalah-allocation",
+            "decision_links": [
+              "intake-kz-united-hatzalah-allocation",
+              "intake-kz-nonprofit-land-criteria"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:draw",
+            "menu": "resident",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:loan-register",
+            "menu": "decision",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:repayments",
+            "menu": "resident",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/emergency-borrowing:balance",
+            "menu": "decision",
+            "selected": "intake-kz-conditional-emergency-loan",
+            "decision_links": [
+              "intake-kz-conditional-emergency-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:which-sites",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:where-changed",
+            "menu": "decision",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:weekend",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:operating-risk",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:park-map",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/mobile-vendors:hen-map",
+            "menu": "resident",
+            "selected": "intake-kz-food-truck-locations",
+            "decision_links": [
+              "intake-kz-food-truck-locations"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:local-share",
+            "menu": "decision",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:open",
+            "menu": "resident",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:who-pays",
+            "menu": "decision",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:project-total",
+            "menu": "decision",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/motorsport:public-return",
+            "menu": "resident",
+            "selected": "intake-kz-motor-park",
+            "decision_links": [
+              "intake-kz-motor-park"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [
+          {
+            "id": "katzrin-map-which-street",
+            "label": "רחוב יהודייה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "katzrin-map-park-map",
+            "label": "פארק המשפחה",
+            "geometry": "point",
+            "status": "rendered"
+          },
+          {
+            "id": "katzrin-map-hen-map",
+            "label": "רובע חן (10)",
+            "geometry": "district polygon",
+            "status": "rendered"
+          }
+        ],
+        "graph": [
+          {
+            "issue": "katzrin/public-land-services",
+            "source": "nov",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/senior-day-centre",
+            "source": "social",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/mobile-vendors",
+            "source": "food",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/emergency-borrowing",
+            "source": "june",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/motorsport",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          }
+        ]
+      }
+    ],
+    "summary_and_lower_guidance": [
+      {
+        "issue": "katzrin/public-land-services",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fpublic-land-services&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fpublic-land-services#summary=katzrin%2Fpublic-land-services",
+        "decision": "intake-kz-nonprofit-land-criteria",
+        "lower_question": "katzrin/public-land-services:term",
+        "decision_timeline_count": 3
+      },
+      {
+        "issue": "katzrin/senior-day-centre",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fsenior-day-centre&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fsenior-day-centre#summary=katzrin%2Fsenior-day-centre",
+        "decision": "intake-kz-senior-centre-capital-update",
+        "lower_question": "katzrin/senior-day-centre:building-cost",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/mobile-vendors",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmobile-vendors&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmobile-vendors#summary=katzrin%2Fmobile-vendors",
+        "decision": "intake-kz-food-truck-locations",
+        "lower_question": "katzrin/mobile-vendors:where-changed",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/emergency-borrowing",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Femergency-borrowing&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Femergency-borrowing#summary=katzrin%2Femergency-borrowing",
+        "decision": "intake-kz-conditional-emergency-loan",
+        "lower_question": "katzrin/emergency-borrowing:loan-register",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/motorsport",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmotorsport&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmotorsport#summary=katzrin%2Fmotorsport",
+        "decision": "intake-kz-motor-park",
+        "lower_question": "katzrin/motorsport:local-share",
+        "decision_timeline_count": 1
+      }
+    ],
+    "reviewed_location": {
+      "intake-kz-senior-centre-capital-update": [
+        "streetPoint"
+      ]
+    },
+    "map_api": [
+      {
+        "record": "intake-kz-nonprofit-land-criteria",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-united-hatzalah-allocation",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-perach-rehab-daycare-land",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-senior-centre-public-budget",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-senior-centre-capital-update",
+        "site_ids": [
+          "kz-place:street|STREET_MID_POINT|35925|יהודיה|קצרין"
+        ],
+        "office_fallback": false
+      },
+      {
+        "record": "intake-kz-food-truck-locations",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-conditional-emergency-loan",
+        "site_ids": [],
+        "office_fallback": true
+      }
+    ],
+    "source_graph_decision_directory": [
+      {
+        "id": "intake-kz-united-hatzalah-allocation",
+        "label": "אישור חוזה ההקצאה לעמותת איחוד הצלה",
+        "municipality": "Katzrin",
+        "date": "2025-11-25",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-united-hatzalah-allocation&view=records&research=1&scope=record%3Aintake-kz-united-hatzalah-allocation&event=record-intake-kz-united-hatzalah-allocation"
+      },
+      {
+        "id": "intake-kz-perach-rehab-daycare-land",
+        "label": "אישור חוזה ההקצאה לעמותת פר״ח למעון שיקומי",
+        "municipality": "Katzrin",
+        "date": "2025-11-25",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-perach-rehab-daycare-land&view=records&research=1&scope=record%3Aintake-kz-perach-rehab-daycare-land&event=record-intake-kz-perach-rehab-daycare-land"
+      },
+      {
+        "id": "intake-kz-nonprofit-land-criteria",
+        "label": "אישור עדכון התבחינים להקצאת קרקע",
+        "municipality": "Katzrin",
+        "date": "2025-11-25",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-nonprofit-land-criteria&view=records&research=1&scope=record%3Aintake-kz-nonprofit-land-criteria&event=record-intake-kz-nonprofit-land-criteria"
+      },
+      {
+        "id": "intake-kz-food-truck-locations",
+        "label": "אישור שינוי והוספה של מיקומים למשאיות מזון בקצרין",
+        "municipality": "Katzrin",
+        "date": "2025-07-29",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-food-truck-locations&view=records&research=1&scope=record%3Aintake-kz-food-truck-locations&event=record-intake-kz-food-truck-locations"
+      },
+      {
+        "id": "intake-kz-conditional-emergency-loan",
+        "label": "אישור עקרוני להלוואה של שני מיליון ש״ח לתקופת חירום",
+        "municipality": "Katzrin",
+        "date": "2025-06-25",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-conditional-emergency-loan&view=records&research=1&scope=record%3Aintake-kz-conditional-emergency-loan&event=record-intake-kz-conditional-emergency-loan"
+      },
+      {
+        "id": "intake-kz-senior-centre-capital-update",
+        "label": "אישור עדכוני תקציב ובהם תוספת לבית הוותיקים",
+        "municipality": "Katzrin",
+        "date": "2024-04-07",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-senior-centre-capital-update&view=records&research=1&scope=record%3Aintake-kz-senior-centre-capital-update&event=record-intake-kz-senior-centre-capital-update"
+      },
+      {
+        "id": "intake-kz-senior-centre-public-budget",
+        "label": "אישור עדכון תקציב 323 למבני ציבור ובהם בית הוותיקים",
+        "municipality": "Katzrin",
+        "date": "2022-06-12",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-senior-centre-public-budget&view=records&research=1&scope=record%3Aintake-kz-senior-centre-public-budget&event=record-intake-kz-senior-centre-public-budget"
+      }
+    ]
+  },
+  "limitations": [
+    "A 2025 loan authorization and the audited balance concern different steps. The table addresses only borrowing in the year ending December 2025.",
+    "An approved land contract and accessibility discussion do not identify a public opening date or individual lease duration.",
+    "Reported construction and national club funding do not confirm a day-centre opening or a local operating budget.",
+    "The tender locations are trading opportunities. An award or actual vendor at a listed site still needs separate evidence.",
+    "The motor park finance amendment and legal procurement do not establish an operator agreement or public opening."
+  ],
+  "source_discovery": {
+    "provider": "Brave Search API",
+    "queries": 15,
+    "independently_read_publisher_pages": [
+      "groundbreaking",
+      "localnews",
+      "criteria",
+      "report"
+    ]
+  },
+  "review_json_files": [
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-adjudication.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-allocations-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-allocations-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-discovery.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-finance-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-finance-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-map-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-map-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-older-residents-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-older-residents-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-progress-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-progress-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/community-investment-validation.json"
+  ]
+}

@@ -3,7 +3,7 @@ const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const editionName = ['public-space', 'resident-followup', 'public-money', 'municipal-balances', 'schools-and-facilities'].find(name => process.argv.includes('--' + name)) || 'community';
+const editionName = ['public-space', 'resident-followup', 'public-money', 'municipal-balances', 'schools-and-facilities', 'community-investment'].find(name => process.argv.includes('--' + name)) || 'community';
 const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/edition.json');
 const registry = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/source-registry.json');
 const snapshot = require('../../site/progress-timeline/reviewed.json');
@@ -23,6 +23,20 @@ function route(params) {
 }
 function recordUrl(record) {
   return route({view:'records', record, scope:'record:' + record, event:'record-' + record, timeline:'single'});
+}
+
+function selectedHistory(stage) {
+  const history = edition.decision_histories[stage.issue];
+  const records = new Map(edition.stages.filter(s => s.record).map(s => [s.id, s.record]));
+  // Complete new histories have reviewed pairs for individual decision views.
+  // Two contracts can share a land policy without progressing one another.
+  if (!history.every(id => records.has(id))) return history;
+  const related = new Set([stage.record]);
+  for (const [first, second] of edition.decision_pairs) {
+    if (first === stage.record) related.add(second);
+    if (second === stage.record) related.add(first);
+  }
+  return history.filter(id => related.has(records.get(id)));
 }
 
 async function checkMap(page, frame, modal, mapId) {
@@ -97,7 +111,7 @@ async function check() {
       const selected = frame.locator('#narrative-timeline-detail[data-episode-id="'+s.record+'"]');
       await selected.waitFor();
       const timeline = frame.getByRole('button',{name:'ציר התקדמות',exact:true});
-      const history = edition.decision_histories[s.issue];
+      const history = selectedHistory(s);
       await timeline.waitFor();
       if (history.length === 1) {
         assert.ok(await timeline.isDisabled());
@@ -134,7 +148,7 @@ async function check() {
       if (!reused) assert.ok(opened.width > 900 && opened.height > 1000);
       assert.ok(opened.width > 0 && opened.height > 0);
       await frame.locator('#source-snapshot-dialog').getByRole('button',{name:'סגירה'}).click();
-      result.decisions.push({id:s.record,chronology:edition.decision_histories[s.issue].length,source_crop:'opened', pageNumber, source_sha256:expected.sha256, reused, width:opened.width, height:opened.height});
+      result.decisions.push({id:s.record,chronology:history.length,stage_ids:history,source_crop:'opened', pageNumber, source_sha256:expected.sha256, reused, width:opened.width, height:opened.height});
     }
     for (const i of stories) {
       const storyId = 'research:progress:' + i.id;

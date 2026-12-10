@@ -1,0 +1,65 @@
+{
+  "sources": {
+    "priorPlenary": {
+      "corpus_id": "doc-a1e2dcea4d7b179cd005",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 324 · פרוטוקול דיונים סרו.pdf",
+      "sha": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+      "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "groundbreaking": {
+      "path": "/private/tmp/katzrin-youth-and-recreation/groundbreaking.html",
+      "sha": "5fdd18aafc030baccc99db3bdf3f3cf166e0891f3684322cea311bfb978483a5",
+      "url": "https://regishut.co.il/%D7%A8%D7%95%D7%95%D7%97%D7%94/%D7%91%D7%99%D7%AA-%D7%94%D7%95%D7%95%D7%AA%D7%99%D7%A7%D7%99%D7%9D-%D7%A9%D7%9C-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    },
+    "localnews": {
+      "path": "/private/tmp/katzrin-youth-and-recreation/localnews.html",
+      "sha": "3471bf205effd57e7269cb29cf7d86e6db7b32d16a5b0aa2ef4923db0d62de1d",
+      "url": "https://www.shishibagolan.co.il/%D7%91%D7%99%D7%A8%D7%AA-%D7%94%D7%92%D7%95%D7%9C%D7%9F/",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "E1": {
+      "initial": "approved",
+      "reading": "The council unanimously approved an update to capital budget 323 on June 12 2022. The discussion described a senior centre as part of a larger public buildings budget, about 8.7m per treasurer and over 9m per director, with outside financing expected and no local contribution described then. The operator of day centre was envisaged as Matnas, not a signed operating agreement.",
+      "source_references": {
+        "priorPlenary": [
+          1,
+          11,
+          12,
+          13
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "E2": {
+      "initial": "progress_reports",
+      "reading": "A 31 Oct 2024 news article reports a cornerstone ceremony, expected 1000 sqm centre and envisaged services. The mayor later listed the project among projects underway in a Sep 30 2025 local press interview and commented on its appearance in May 2026. No resident intake, permit of occupancy or opening date in these sources.",
+      "source_references": {
+        "groundbreaking": [],
+        "localnews": [],
+        "may": [
+          13
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

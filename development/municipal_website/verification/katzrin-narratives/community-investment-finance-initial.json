@@ -1,0 +1,97 @@
+{
+  "sources": {
+    "audit": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "pages": [],
+      "reviews": []
+    },
+    "june": {
+      "corpus_id": "doc-6d8d879ff6ca04aac527",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 351.pdf",
+      "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "legal": {
+      "corpus_id": "doc-d77ec0d763da0cf995b3",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת פארק מוטורי ----.pdf",
+      "sha": "d77ec0d763da0cf995b3c4e2fdaae0fdf3014f51e9e0b69591ac2fabd3014b7a",
+      "url": "https://katsrin.com/uploads/n/1776110313.9886.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "motorVote": {
+      "corpus_id": "doc-e70183e66b7c5a674c74",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+      "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "M1": {
+      "initial": "approved",
+      "reading": "June 25 2025 council unanimously approved in principle a NIS 2m emergency-period loan. Mayor wanted the ability to borrow and described outstanding reimbursement uncertainty. No drawdown, lender, interest rate or final repayment terms established here.",
+      "source_references": {
+        "june": [
+          25,
+          26,
+          31
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "M2": {
+      "initial": "audited_debt",
+      "reading": "2025 audited borrowing table (NIS thousands) shows only 283 thousand new principal, entirely labelled solar, 1.853m principal repaid and 634k interest, 10.140m closing outstanding including linkage vs 11.750m previous comparable balance. It identifies no 2m emergency draw in this schedule in 2025. It cannot exclude use of different financing or later draws.",
+      "source_references": {
+        "audit": [
+          3,
+          29
+        ],
+        "june": [
+          31
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "M3": {
+      "initial": "funding_and_process",
+      "reading": "May 2026 treasurer describes 411,000 local development fund match and additional 1,157,000 Economy Ministry authorization for motor park. The roughly 4m mentioned is available development fund money, not the project amount. The disposition was an omnibus capital vote. Original 2022 approval and April 2026 legal advice tender do not identify an operator, completion or public access.",
+      "source_references": {
+        "may": [
+          14,
+          15,
+          16,
+          20
+        ],
+        "motorVote": [
+          17,
+          18,
+          20
+        ],
+        "legal": [
+          3,
+          5
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

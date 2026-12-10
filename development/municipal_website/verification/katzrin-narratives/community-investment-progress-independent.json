@@ -1,0 +1,34 @@
+{
+  "items": {
+    "E1": {
+      "label": "approved",
+      "date": "2022-06-12",
+      "english": "At plenary 324 the council unanimously approved the update to extraordinary budget 323 for planning, renovation and establishment of public institutions. The discussion covered several buildings, including the seniors’ house for Katzrin and the Golan. Chief executive Lilach Geva said planning had already taken place and described day-centre services intended to help older residents stay at home. She estimated approximately NIS 9 million through completion. Treasurer Maor Ohana gave NIS 8,700,000. Officials expected external funding and said the municipality need not pay a matching share. Geva said that authorization from National Insurance would be brought forward upon receipt. She identified the community centre (Matnas) as the operator, with municipal welfare services as a full planning and service partner. The vote adopted the update to the wider budget.",
+      "uncertainty": "The seniors’ project estimate, partners’ funding statements and operator description are in discussion. The operative vote gives no project-specific amount or operator award. These pages do not establish actual expenditure, receipt of all grants, award of a contract, construction completion or service delivery.",
+      "source_pages": {
+        "priorPlenary": [
+          1,
+          11,
+          12,
+          13
+        ]
+      },
+      "excerpt_he": "מליאת המועצה מאשרת את עדכון תב\"ר 323."
+    },
+    "E2": {
+      "label": "reported_progress",
+      "date": "2026-05-31",
+      "english": "Regishut, published 2024-10-31, reported a cornerstone ceremony attended by Welfare Minister Yaakov Margi and the heads of Katzrin and Golan councils, Yehuda Dua and Uri Kellner. It described plans for about 1,000 square metres in Afek, including a day centre, meals and treatment and social spaces. On 2025-09-30 local date, in Shishi BaGolan, Dua listed the Katzrin–Golan seniors’ house among ongoing projects and said they would be completed. He separately reported opening a renovated seniors’ club at the community centre. At the 2026-05-31 plenary, he praised the appearance of the seniors’ house during an exchange about building designs. He did not report its opening or its use by residents.",
+      "uncertainty": "The first article gives its publication date without specifying the ceremony date. The 2025 interview is an attributed status report. The May 2026 remark supplies neither a completion certificate nor an opening date, a service schedule or evidence of resident attendance. The nearby planning sums have no established connection to this building on page 13.",
+      "source_pages": {
+        "groundbreaking": [],
+        "localnews": [],
+        "may": [
+          1,
+          13
+        ]
+      },
+      "excerpt_he": "טקס ייחודי ומרגש נערך להנחת אבן הפינה | היום, אנו נמצאים בעיצומם של פרויקטים מרכזיים כמו בית הוותיקים קצרין-גולן | לאחרונה, חנכנו במתנ\"ס מועדון ותיקים חדש | לא, הבית ותיקים יפהפה."
+    }
+  }
+}

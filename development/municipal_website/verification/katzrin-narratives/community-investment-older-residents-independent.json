@@ -1,0 +1,49 @@
+{
+  "items": {
+    "S1": {
+      "label": "approved",
+      "date": "2024-04-07",
+      "source_pages": {
+        "olderVote": [
+          1,
+          9,
+          10,
+          11,
+          16
+        ]
+      },
+      "english": "At ordinary Katzrin plenary meeting 338 on 7 April 2024, the council unanimously approved the special project budgets as presented by its treasurer (agenda item 3, collective vote). One update covered the planning and construction budget for Beit Vatikim, a proposed day centre for eligible older residents opposite Ohel Esther in the Afek neighbourhood. The treasurer distinguished weekday day-centre provision, including breakfast and lunch, from the nearby existing seniors’ club. The council head cited 2,500 older residents and tentatively estimated more than 100 met or could meet relevant eligibility criteria. The treasurer described an original need recognised by National Insurance and close to NIS 3.5 million budgeted by National Insurance. As planning advanced and before construction, the final estimate approached NIS 11 million. An additional NIS 3 million in Ministry of the Interior development funding increased the project budget. The treasurer also named Mifal HaPais, the Ministry of Housing and National Insurance as funding sources. This updates a project budget and records pre-construction planning.",
+      "uncertainty": "The meeting gives approximate figures and an uncertain estimate of potentially eligible residents. It does not provide a final cost, named enrolments, capacity, tender award, payment, construction start, opening or a separate vote solely for this project. The NIS 9 million at the top of p9 belongs to the preceding discussion. The estimates of NIS 16.5 million and NIS 13 million on p11 are an example from a tender-committee discussion and are not identified as the cost of the day centre.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את התב\"רים כפי שהוצגו ע\"י גזבר המועצה. אושר פה אחד."
+    },
+    "S2": {
+      "label": "descriptive",
+      "date": "2026-04-16",
+      "source_pages": {
+        "cab": [
+          80,
+          92
+        ],
+        "report": [
+          9
+        ]
+      },
+      "english": "Government decision 4057 of 16 April 2026 concerns 2026–2030. In clause 59(b), for Katzrin, it provides for operating a Mofet club for older residents according to professional rules, with NIS 80,000 in 2026 and NIS 280,000 in each year 2027–2030 (NIS 1.20 million altogether). Clause 60 caps local matching participation at 25% of the sums allocated under each welfare provision. The distinct mixed-population workforce measure in 59(a) provides 75% of a community social work post, 50% of a Youth Law post and 75% of a Yated post. Its sources are NIS 1.65 million from the decision budget plus NIS 280,000 from the ministry, scheduled as NIS 130,000 in 2026 and NIS 450,000 annually in 2027–2030. The 2021 municipal resident report (PDF created in 2022) already described support for older people, social activities with the community centre through an enriched club, a Mofet club, a 55+ club and a supportive community, and out-of-home placement when needed. It separately described progressing the planning brief for a Katzrin seniors’ facility.",
+      "uncertainty": "The central-government decision is evidence of an operating allocation. The 25% is a cap and the actual local payment is unspecified. Neither document verifies the day-centre building opened, spending occurred, or that the 2026–2030 funding created a first-ever club. The 2021 service listing is historical.",
+      "excerpt_he": "הפעלת מועדון מופת לאזרחים ותיקים, בהתאם לכללים המקצועיים של המשרד. | קידום פרוגרמה להקמת בית וותיקי קצרין."
+    },
+    "S3": {
+      "label": "descriptive",
+      "date": "2026-03-05",
+      "source_pages": {
+        "seniorJob": [
+          1
+        ],
+        "social": []
+      },
+      "english": "Public personnel tender 18/2026 advertised a 100% (full-time) older-residents social worker reporting to the social services department head. Applications were due Thursday 5 March 2026 at 23:59. The role covers counselling, direct and indirect support, referral to appropriate services, work with older residents and families, visits to people in institutions and follow-up for continuity of care. Recognised social work qualifications and registration were required; experience with older people was preferred. The municipal Social Services directory publishes the department office at 04-6969646, a families-and-older-people social worker at 04-6969984, and an older-residents social worker at 04-6969682 (shown as 046969682). A family can call the department office to ask for the appropriate worker.",
+      "uncertainty": "The date is the application deadline. The notice establishes recruitment. The directory is undated and is not an appointment record for the tender. A hire, start date, current staffing level and service availability are unconfirmed.",
+      "excerpt_he": "עו״ס אזרחים ותיקים | יש להגיש קו״ח בצירוף תעודות עד יום חמישי ה- 5.3.2026 בשעה 23:59 | מזכירת המחלקה לשירותים חברתיים"
+    }
+  }
+}

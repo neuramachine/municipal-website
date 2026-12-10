@@ -28,7 +28,7 @@ def prepare(source, destination):
                 out.execute('BEGIN')
                 for publisher in (HERE / 'publish.py', HERE / 'services/publish.py', HERE / 'community/publish.py',
                                   HERE / 'public-space/publish.py', HERE / 'resident-followup/publish.py',
-                                  HERE / 'public-money/publish.py', HERE / 'municipal-balances/publish.py', HERE / 'schools-and-facilities/publish.py'):
+                                  HERE / 'public-money/publish.py', HERE / 'municipal-balances/publish.py', HERE / 'schools-and-facilities/publish.py', HERE / 'community-investment/publish.py'):
                     spec = importlib.util.spec_from_file_location('narrative_edition', publisher)
                     module = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(module)

@@ -52,7 +52,9 @@ def add_places(db, edition, sources, prefix):
         else:
             x, y = place['coords']
             geometry = dict(crs=2039, type='point', wkts=[f'POINT ({x} {y})'], bounds=[x, y, x, y])
-            kind = 'poi'
+            kind = place.get('kind', 'poi')
+            if kind not in {'poi', 'street'}:
+                raise ValueError('Unsupported geographic point type: ' + kind)
         source = sources[key]
         pack['features'][key] = dict(id=key, name_he=place['name'], kind=kind, source=prefix + key, geometry=geometry)
         shared.node(db, place['provider_id'], 'place', place['name'])

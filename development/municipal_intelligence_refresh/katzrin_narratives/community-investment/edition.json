@@ -1,0 +1,1888 @@
+{
+  "sources": {
+    "criteria": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community-investment/evidence/criteria.pdf",
+      "url": "https://katsrin.com/uploads/n/1583998124.3048.pdf",
+      "sha": "f8a6d1717ed4005be6c74df947e60ac5f7be2c98bba5bd85c7dc78d48ffe0fa1",
+      "corpus_id": null,
+      "pages": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "reviews": [
+        "L4"
+      ],
+      "title": "הצעת תבחינים להקצאת מקרקעין ומבנים · קובץ המסומן 1.3.2016",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "food": {
+      "corpus_id": "doc-bd491ff48c5e4d396a26",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/קול קורא פודטראק 44-2026 ----.pdf",
+      "sha": "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142",
+      "url": "https://katsrin.com/uploads/n/1795192309.9673.pdf",
+      "pages": [
+        1,
+        2,
+        10
+      ],
+      "reviews": [
+        "L6",
+        "G2"
+      ],
+      "title": "מכרז 44/2026 · מסמכי ההפעלה ונספח המיקומים",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "foodNotice": {
+      "corpus_id": "doc-8a68a4dbd004d16d0013",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 44-2026 להפעלת משאיות מזון -Food Trucks- ומשאיות חנות בשטח ה.html",
+      "sha": "8a68a4dbd004d16d0013b39bf43d0c2889b79b5757687fbece00d9e4237f35e6",
+      "url": "https://katsrin.com/bids/571/",
+      "pages": [],
+      "reviews": [
+        "L6"
+      ],
+      "title": "פרסום המכרז להפעלת משאיות מזון וחנויות · 9 בנובמבר 2026",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "index": {
+      "corpus_id": "doc-63542baf97281c26df20",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הקצאות.html",
+      "sha": "63542baf97281c26df203a865eb6dc66890f1526e9b6e7606e162a4c9fdebeef",
+      "url": "https://katsrin.com/%D7%94%D7%A7%D7%A6%D7%90%D7%95%D7%AA/",
+      "pages": [],
+      "reviews": [
+        "L4"
+      ],
+      "title": "עמוד ההקצאות של המועצה",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "july": {
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pages": [
+        18,
+        19,
+        20
+      ],
+      "reviews": [
+        "L5"
+      ],
+      "title": "מליאת קצרין 352 · 29 ביולי 2025",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "nov": {
+      "corpus_id": "doc-0c0d9d45a8d81ad49bad",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+      "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "pages": [
+        39,
+        40,
+        41,
+        42
+      ],
+      "reviews": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "title": "מליאת קצרין 355 · 25 בנובמבר 2025",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "audit": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "pages": [
+        3,
+        29
+      ],
+      "reviews": [
+        "M2"
+      ],
+      "title": "הדוח הכספי המבוקר של קצרין ל־2025 · טבלת המלוות",
+      "publisher": "משרד הפנים · דוחות כספיים מבוקרים לרשויות"
+    },
+    "june": {
+      "corpus_id": "doc-6d8d879ff6ca04aac527",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 351.pdf",
+      "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "pages": [
+        25,
+        26,
+        31
+      ],
+      "reviews": [
+        "M1",
+        "M2"
+      ],
+      "title": "מליאת קצרין 351 · 25 ביוני 2025",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "legal": {
+      "corpus_id": "doc-d77ec0d763da0cf995b3",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת פארק מוטורי ----.pdf",
+      "sha": "d77ec0d763da0cf995b3c4e2fdaae0fdf3014f51e9e0b69591ac2fabd3014b7a",
+      "url": "https://katsrin.com/uploads/n/1776110313.9886.pdf",
+      "pages": [
+        3,
+        5
+      ],
+      "reviews": [
+        "M3"
+      ],
+      "title": "מכרז לקבלת ייעוץ משפטי בהליך לבחירת יזם לפארק המוטורי",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "pages": [
+        13,
+        14,
+        15,
+        16,
+        20
+      ],
+      "reviews": [
+        "M3",
+        "E2"
+      ],
+      "title": "מליאת קצרין 360 · 31 במאי 2026",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "motorVote": {
+      "corpus_id": "doc-e70183e66b7c5a674c74",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+      "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "pages": [
+        17,
+        18,
+        20
+      ],
+      "reviews": [
+        "M3"
+      ],
+      "title": "מליאת קצרין 325 · 3 ביולי 2022",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "cab": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/schools-and-facilities/evidence/cabinet-4057.pdf",
+      "sha": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+      "url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf",
+      "pages": [
+        80,
+        92
+      ],
+      "reviews": [
+        "S2"
+      ],
+      "title": "החלטת ממשלה 4057 · 16 באפריל 2026",
+      "publisher": "ממשלת ישראל · ארכיון הכנסת"
+    },
+    "olderVote": {
+      "corpus_id": "doc-e460b30815473b00042f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+      "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "pages": [
+        1,
+        9,
+        10,
+        11,
+        16
+      ],
+      "reviews": [
+        "S1",
+        "G1"
+      ],
+      "title": "מליאת קצרין 338 · 7 באפריל 2024",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "report": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community-investment/evidence/resident-report.pdf",
+      "url": "https://www.katsrin.com/uploads/n/1650956237.8042.pdf",
+      "sha": "a766e89b47f918e11cd1302e0123c4608c178cc7629a550926924136c039694a",
+      "corpus_id": null,
+      "pages": [
+        9
+      ],
+      "reviews": [
+        "S2"
+      ],
+      "title": "דוח לתושב לשנת 2021 · שירותים חברתיים",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "seniorJob": {
+      "corpus_id": "doc-9ffcb0d1680c98978ead",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי 18-2026 עוס אזרחים ותיקים ----.pdf",
+      "sha": "9ffcb0d1680c98978eadacdcf9f7f37d09cc3629bf2db79212da1959f6b67ec5",
+      "url": "https://katsrin.com/uploads/n/1771689869.5830.pdf",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "S3"
+      ],
+      "title": "מכרז כוח אדם 18/2026 · עבודה סוציאלית עם אזרחים ותיקים",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "social": {
+      "corpus_id": "doc-4242f05574c61ce1d2c7",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שירותים חברתיים.html",
+      "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+      "url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D/",
+      "pages": [],
+      "reviews": [
+        "S3"
+      ],
+      "title": "מדריך המחלקה לשירותים חברתיים בקצרין",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "priorPlenary": {
+      "corpus_id": "doc-a1e2dcea4d7b179cd005",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 324 · פרוטוקול דיונים סרו.pdf",
+      "sha": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+      "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf",
+      "pages": [
+        1,
+        11,
+        12,
+        13
+      ],
+      "reviews": [
+        "E1"
+      ],
+      "title": "מליאת קצרין 324 · 12 ביוני 2022",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "groundbreaking": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community-investment/evidence/groundbreaking.html",
+      "sha": "5fdd18aafc030baccc99db3bdf3f3cf166e0891f3684322cea311bfb978483a5",
+      "url": "https://regishut.co.il/%D7%A8%D7%95%D7%95%D7%97%D7%94/%D7%91%D7%99%D7%AA-%D7%94%D7%95%D7%95%D7%AA%D7%99%D7%A7%D7%99%D7%9D-%D7%A9%D7%9C-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": [
+        "E2"
+      ],
+      "title": "הונחה אבן הפינה לבית הוותיקים של קצרין והגולן",
+      "publisher": "רגישות · חדשות הרווחה"
+    },
+    "localnews": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community-investment/evidence/localnews.html",
+      "sha": "3471bf205effd57e7269cb29cf7d86e6db7b32d16a5b0aa2ef4923db0d62de1d",
+      "url": "https://www.shishibagolan.co.il/%D7%91%D7%99%D7%A8%D7%AA-%D7%94%D7%92%D7%95%D7%9C%D7%9F/",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": [
+        "E2"
+      ],
+      "title": "בירת הגולן · ריאיון עם ראש המועצה",
+      "publisher": "שישי בגולן · עיתונות מקומית"
+    },
+    "streetPoint": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/yehudiya.json",
+      "sha": "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6",
+      "url": "https://www.govmap.gov.il/?c=264061%2C766514&z=10",
+      "pages": [],
+      "reviews": [
+        "G1"
+      ],
+      "title": "GovMap · נקודת הייחוס של רחוב יהודייה",
+      "publisher": "המרכז למיפוי ישראל · GovMap"
+    },
+    "familyPoint": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/family.json",
+      "sha": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21",
+      "url": "https://www.govmap.gov.il/?c=264863%2C765996&z=10",
+      "pages": [],
+      "reviews": [
+        "G2"
+      ],
+      "title": "GovMap · נקודת פארק המשפחה בקצרין",
+      "publisher": "המרכז למיפוי ישראל · GovMap"
+    },
+    "henArea": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+      "sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "url": "https://www.govmap.gov.il/?lay=22",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": [
+        "G2"
+      ],
+      "title": "GovMap · תחום רובע חן (10), שכבת שכונות 22",
+      "publisher": "המרכז למיפוי ישראל · GovMap"
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/public-land-services",
+      "lead_question": "katzrin/public-land-services:family",
+      "status": "בנובמבר 2025 שונו התבחינים ואושרו בנפרד שני חוזי הקצאה",
+      "summary": "בישיבה אחת התקבלו שלוש החלטות. המועצה עדכנה את כללי הקצאת הקרקע ואחר כך אישרה חוזים לאיחוד הצלה ולפר״ח. המשפחה יכולה לבדוק איזה שירות תוכנן. אפשר גם לבדוק אם הקרקע שימשה למטרה שהוצגה.",
+      "why": "הקצאת קרקע ציבורית לשנים רבות משפיעה על השירותים הזמינים ועל יכולת המועצה להשתמש בנכס בעתיד.",
+      "seed": "intake-kz-perach-rehab-daycare-land",
+      "latest": "katzrin/public-land-services#daycare-contract",
+      "title": "למי הוקצתה קרקע ציבורית ומה יקבלו תושבי קצרין?",
+      "place": "קצרין · נכסי ציבור ואשכול עגור",
+      "affected": "משפחות הזקוקות למעון שיקומי ותושבים העוקבים אחר השימוש בקרקע ציבורית.",
+      "gap": "דרושים החוזים החתומים, תקופות ההקצאה, לוחות המסירה ועדכון שירות לתושבים."
+    },
+    {
+      "id": "katzrin/senior-day-centre",
+      "lead_question": "katzrin/senior-day-centre:service",
+      "status": "התקציב עודכן, פורסם דיווח על אבן פינה וב־2026 הוזכר מראה המבנה",
+      "summary": "ב־2022 הוצג אומדן של 8.7 מיליון ש״ח. ב־2024 התקרב אומדן הבנייה ל־11 מיליון, ובאוקטובר דווח על הנחת אבן פינה. הדיון במאי 2026 ודפי הרווחה עוזרים להבחין בין המבנה המתוכנן לבין שירותים שכבר הוצעו לוותיקים.",
+      "why": "משפחה צריכה לדעת לאן פונים היום. המועצה יכולה להראות מתי יימסר המבנה, כמה שולם ומתי תתחיל קבלת קהל.",
+      "seed": "intake-kz-senior-centre-capital-update",
+      "latest": "katzrin/senior-day-centre#capital-update",
+      "title": "בית הוותיקים – מה התקדם בבנייה ואיזה סיוע זמין כבר עכשיו?",
+      "place": "שכונת אפק · בסביבת רחוב יהודייה",
+      "affected": "אזרחים ותיקים ומשפחות המטפלות בהם בקצרין ובגולן.",
+      "gap": "חסרים חשבון סופי, אישור אכלוס והודעה על קבלת משתתפים במרכז היום החדש."
+    },
+    {
+      "id": "katzrin/mobile-vendors",
+      "lead_question": "katzrin/mobile-vendors:which-sites",
+      "status": "בנובמבר 2026 התפרסם מכרז ובו ארבעה אתרים להפעלה",
+      "summary": "ביולי 2025 אישרה המועצה לשנות ולהוסיף אתרים למשאיות מזון. נספח המיקומים של המכרז החוזר מאפשר להשוות בין הרעיונות שנדונו לבין המקומות שבעל עסק יכול להגיש עבורם הצעה.",
+      "why": "לתושב חשוב לדעת איפה ייתכן שירות, ולבעל עסק חשוב לדעת באיזה מקום תקף ההיתר.",
+      "seed": "intake-kz-food-truck-locations",
+      "latest": "katzrin/mobile-vendors#locations",
+      "title": "משאיות מזון בקצרין – איפה הוצע שירות ומתי נדע מי יפעיל אותו?",
+      "place": "אתרים ברחבי קצרין · נספח ד׳ למכרז 44/2026",
+      "affected": "משפחות המבקרות בפארקים, שכנים ובעלי עסקים מקומיים.",
+      "gap": "לפתיחה בפועל דרושים תוצאות ההליך, היתר לאתר מסוים ופרסום ימי הפעילות."
+    },
+    {
+      "id": "katzrin/emergency-borrowing",
+      "lead_question": "katzrin/emergency-borrowing:draw",
+      "status": "בדוח 2025 מופיעים 283 אלף ש״ח של הלוואות חדשות למערכות סולאריות",
+      "summary": "ביוני אושרה עקרונית הלוואת חירום של שני מיליון ש״ח. בדוח המבוקר לסוף אותה שנה כל קרן המלוות החדשה מופיעה בטור המערכות הסולאריות. הטבלה מאפשרת לבדוק מה נרשם בפועל ולהשאיר פתוחה את שאלת המימון ממקורות אחרים.",
+      "why": "תושב יכול לבדוק אם אישור להגדיל חוב התגלגל בפועל להחזרי קרן וריבית.",
+      "seed": "intake-kz-conditional-emergency-loan",
+      "latest": "katzrin/emergency-borrowing#authority",
+      "title": "הלוואת החירום – האם קצרין באמת לוותה שני מיליון ש״ח?",
+      "place": "כלל היישוב · מימון תקציב המועצה",
+      "affected": "משלמי הארנונה ותושבים העוקבים אחר חובות הרשות.",
+      "gap": "לזיהוי משיכה מסוימת דרושים הסכם המלווה, אישור המשיכה ורישום בתקציב הרלוונטי."
+    }
+  ],
+  "story_updates": [
+    {
+      "id": "katzrin/motorsport",
+      "lead_question": "katzrin/motorsport:local-share",
+      "status": "במאי 2026 הוצגו מימון מקומי והרשאה נוספת, ובחירת מפעיל נותרה שלב נפרד",
+      "summary": "לאחר החלטת ההקמה ב־2022, ב־2026 ביקשה המועצה ייעוץ משפטי לבחירת יזם. במאי הוצגו השתתפות של 411 אלף ש״ח מקרנות הפיתוח ותוספת הרשאה של 1.157 מיליון ש״ח ממשרד הכלכלה.",
+      "why": "כדי לדעת מה התמורה לכספי הציבור צריך לזהות את המפעיל, תנאי הזיכיון ומועד פתיחת המסלול.",
+      "previous_status": "בשלב רכש מתועד",
+      "previous_why": "ההחלטה והליך הייעוץ עוסקים באותו פארק. המפה מציגה את התוכנית הרחבה שכוללת גם תעשייה.",
+      "previous_summary": null
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/public-land-services#criteria",
+      "issue": "katzrin/public-land-services",
+      "kind": "vote",
+      "record": "intake-kz-nonprofit-land-criteria",
+      "source": "nov",
+      "pages": [
+        40,
+        39
+      ],
+      "date": "2025-11-25",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור עדכון התבחינים להקצאת קרקע",
+      "body": "המליאה אישרה פה אחד שינוי בתבחינים. היועץ המשפטי תיאר אפשרות להאריך את תקופת ההקצאה עד 24 שנה. משך כל חוזה טעון בדיקה בנוסח שנחתם.",
+      "action": "approved",
+      "review_id": "L1",
+      "excerpt": "החלטה: מליאת המועצה מאשרת עדכון תבחינים עבור הקצאת קרקע. אושר פה אחד.",
+      "topics": [
+        "allocations",
+        "property_agreements"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/public-land-services#responder-contract",
+      "issue": "katzrin/public-land-services",
+      "kind": "vote",
+      "record": "intake-kz-united-hatzalah-allocation",
+      "source": "nov",
+      "pages": [
+        42,
+        40
+      ],
+      "date": "2025-11-25",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור חוזה ההקצאה לעמותת איחוד הצלה",
+      "body": "המליאה אישרה פה אחד את חוזה ההקצאה לעמותת איחוד הצלה. באותו עמוד מופיעה החלטה נפרדת על חוזה לעמותת פר״ח.",
+      "action": "approved",
+      "review_id": "L3",
+      "excerpt": "החלטה: מליאת המועצה מאשרת חוזה הקצאה של עמותת איחוד והצלה. אושר פה אחד",
+      "topics": [
+        "allocations",
+        "property_agreements"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/public-land-services#daycare-contract",
+      "issue": "katzrin/public-land-services",
+      "kind": "vote",
+      "record": "intake-kz-perach-rehab-daycare-land",
+      "source": "nov",
+      "pages": [
+        42,
+        41
+      ],
+      "date": "2025-11-25",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור חוזה ההקצאה לעמותת פר״ח למעון שיקומי",
+      "body": "המועצה אישרה פה אחד חוזה הקצאה לעמותה. בדיון הוצג מעון יום שיקומי מעל גני אשכול עגור, עם מעלית מתוכננת.",
+      "action": "approved",
+      "review_id": "L2",
+      "excerpt": "החלטה: מליאת המועצה מאשרת חוזה הקצאה של עמותת פר\"ח. אושר פה אחד.",
+      "topics": [
+        "allocations",
+        "special_education"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/senior-day-centre#public-buildings",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "vote",
+      "record": "intake-kz-senior-centre-public-budget",
+      "source": "priorPlenary",
+      "pages": [
+        13,
+        12,
+        11
+      ],
+      "date": "2022-06-12",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור עדכון תקציב 323 למבני ציבור ובהם בית הוותיקים",
+      "body": "המליאה אישרה פה אחד עדכון לתקציב מבני ציבור. בדיון נקב הגזבר באומדן של 8.7 מיליון ש״ח לבית הוותיקים ותואר גיוס מימון חיצוני.",
+      "action": "approved",
+      "review_id": "E1",
+      "excerpt": "מליאת המועצה מאשרת את עדכון תב\"ר 323.",
+      "topics": [
+        "capital_budgets",
+        "older_residents"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/senior-day-centre#capital-update",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "vote",
+      "record": "intake-kz-senior-centre-capital-update",
+      "source": "olderVote",
+      "pages": [
+        16,
+        10,
+        9
+      ],
+      "date": "2024-04-07",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור עדכוני תקציב ובהם תוספת לבית הוותיקים",
+      "body": "המליאה אישרה את עדכוני תקציבי הפיתוח שהציג הגזבר. לבית הוותיקים תוארה תוספת של שלושה מיליון ש״ח ממשרד הפנים ואומדן בנייה של קרוב ל־11 מיליון ש״ח לפני היתר.",
+      "action": "approved",
+      "review_id": "S1",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את התב\"רים כפי שהוצגו ע\"י גזבר המועצה. אושר פה אחד.",
+      "topics": [
+        "capital_budgets",
+        "older_residents"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/mobile-vendors#locations",
+      "issue": "katzrin/mobile-vendors",
+      "kind": "vote",
+      "record": "intake-kz-food-truck-locations",
+      "source": "july",
+      "pages": [
+        20,
+        19,
+        18
+      ],
+      "date": "2025-07-29",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור שינוי והוספה של מיקומים למשאיות מזון בקצרין",
+      "body": "המועצה אישרה פה אחד את שינוי המיקומים. ראש המועצה הסביר שהבחירה במפעילים תיעשה בהמשך בהליך תחרותי.",
+      "action": "approved",
+      "review_id": "L5",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את שינוי והוספה נקודות פודטרקים ברחבי קצרין. אושר פה אחד.",
+      "topics": [
+        "local_economy",
+        "licensing"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/emergency-borrowing#authority",
+      "issue": "katzrin/emergency-borrowing",
+      "kind": "vote",
+      "record": "intake-kz-conditional-emergency-loan",
+      "source": "june",
+      "pages": [
+        31,
+        25
+      ],
+      "date": "2025-06-25",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור עקרוני להלוואה של שני מיליון ש״ח לתקופת חירום",
+      "body": "המליאה אישרה פה אחד אפשרות להלוואה לתקופת חירום. כדי לבדוק אם נמשכה בפועל אפשר להשוות בין ההחלטה, טבלת המלוות והסכם בנקאי.",
+      "action": "approved",
+      "review_id": "M1",
+      "excerpt": "החלטה: מליאת המועצה מאשרת אישור עקרוני להלוואה של 2 מיליון שקל לתקופת חירום. אושר פה אחד.",
+      "topics": [
+        "finance",
+        "budget_management"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/public-land-services#earlier-criteria",
+      "issue": "katzrin/public-land-services",
+      "kind": "report",
+      "record": null,
+      "source": "criteria",
+      "pages": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "date": "2016-03-01",
+      "date_role": "תאריך המופיע בשם הקובץ בעמוד ההקצאות",
+      "title": "הצעת התבחינים המופיעה בעמוד ההקצאות של המועצה",
+      "body": "המסמך הישן מפרט תנאי שימוש לצורכי ציבור, הוכחת יכולת מימון והחזרת הנכס. להשוואה מלאה דרוש הנוסח התקף אחרי הצבעת 2025."
+    },
+    {
+      "id": "katzrin/mobile-vendors#call-44",
+      "issue": "katzrin/mobile-vendors",
+      "kind": "report",
+      "record": null,
+      "source": "foodNotice",
+      "pages": [],
+      "date": "2026-11-09",
+      "date_role": "מועד פרסום המכרז החוזר",
+      "title": "מכרז 44/2026 · לוח הזמנים באתר המועצה",
+      "body": "המודעה קבעה הגשה עד 13 בדצמבר 2026 בשעה 23:00. לאתר מסוים נדרש היתר ותיעוד של תוצאת ההליך."
+    },
+    {
+      "id": "katzrin/mobile-vendors#four-sites",
+      "issue": "katzrin/mobile-vendors",
+      "kind": "report",
+      "record": null,
+      "source": "food",
+      "pages": [
+        1,
+        2,
+        10
+      ],
+      "date": "2026-11-09",
+      "date_role": "מכרז שפורסם בנובמבר 2026",
+      "title": "נספח ד׳ · ארבעת האתרים במכרז",
+      "body": "גן מיקולוב, פארק המשפחה, החניה ליד המיני־פיץ׳ ברובע חן והכניסה לנחל קצרין. ברשומה האחרונה חסר שם הרחוב."
+    },
+    {
+      "id": "katzrin/emergency-borrowing#annual-loans",
+      "issue": "katzrin/emergency-borrowing",
+      "kind": "report",
+      "record": null,
+      "source": "audit",
+      "pages": [
+        3,
+        29
+      ],
+      "date": "2026-07-27",
+      "date_role": "תאריך חוות דעת רואה החשבון לדוח 2025",
+      "title": "הדוח המבוקר · הלוואות שקיבלה ופרעה המועצה ב־2025",
+      "body": "בטבלת המלוות רשומים 283 אלף ש״ח של קרן חדשה למערכות סולאריות. למלוות בכללותם נרשמו 1.853 מיליון ש״ח החזר קרן ו־634 אלף ש״ח ריבית."
+    },
+    {
+      "id": "katzrin/motorsport#may-financing",
+      "issue": "katzrin/motorsport",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        15,
+        16,
+        20
+      ],
+      "date": "2026-05-31",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "מימון המסלול והדיון על בחירת היזם",
+      "body": "הגזבר תיאר את חלקן של קרנות הפיתוח ושל הרשאה ממשרד הכלכלה. המועצה אישרה בסוף הסעיף חבילת תקציבי פיתוח."
+    },
+    {
+      "id": "katzrin/senior-day-centre#cornerstone",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "report",
+      "record": null,
+      "source": "groundbreaking",
+      "pages": [],
+      "date": "2024-10-31",
+      "date_role": "מועד פרסום הכתבה ברגישות",
+      "title": "דיווח על הנחת אבן פינה לבית הוותיקים של קצרין והגולן",
+      "body": "בכתבה תואר מבנה עתידי בשטח של כ־1,000 מ״ר ובו מרכז יום ושירותים קהילתיים."
+    },
+    {
+      "id": "katzrin/senior-day-centre#interview",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "report",
+      "record": null,
+      "source": "localnews",
+      "pages": [],
+      "date": "2025-09-30",
+      "date_role": "מועד פרסום הריאיון בשישי בגולן",
+      "title": "ראש המועצה מנה את בית הוותיקים בין הפרויקטים שבביצוע",
+      "body": "בריאיון דובר על התקדמות בפרויקט. לא פורסמו בו מועד קבלת קהל או פרטי הרשמה למרכז היום החדש."
+    },
+    {
+      "id": "katzrin/senior-day-centre#appearance",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        13
+      ],
+      "date": "2026-05-31",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "התייחסות למראה בית הוותיקים בדיון על תכנון מבני ציבור",
+      "body": "ראש המועצה שיבח את מראה המבנה. הדברים אינם מסירת מפתח למפעיל או הודעה על תחילת פעילות."
+    },
+    {
+      "id": "katzrin/senior-day-centre#mofet-operation",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "report",
+      "record": null,
+      "source": "cab",
+      "pages": [
+        92
+      ],
+      "date": "2026-04-16",
+      "date_role": "מועד החלטת הממשלה",
+      "title": "סעיפים 59–60 · הפעלת מועדון מופ״ת והשתתפות הרשות",
+      "body": "הממשלה הקצתה להפעלת המועדון 80 אלף ש״ח ב־2026 ו־280 אלף בכל שנה מ־2027 עד 2030, עם הוראת השתתפות מקומית של עד 25% בתקציב הסעיף."
+    },
+    {
+      "id": "katzrin/senior-day-centre#prior-services",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "report",
+      "record": null,
+      "source": "report",
+      "pages": [
+        9
+      ],
+      "date": "2021-12-31",
+      "date_role": "שנת הדיווח לתושב · 2021",
+      "title": "דוח המועצה הקודם · פעילות לוותיקים ותכנון בית הוותיקים",
+      "body": "הדוח כבר הזכיר מועדון מופ״ת, מועדון מועשר ושירותים קהילתיים. הכנת תוכנית למבנה הוזכרה בנפרד."
+    },
+    {
+      "id": "katzrin/senior-day-centre#senior-worker",
+      "issue": "katzrin/senior-day-centre",
+      "kind": "report",
+      "record": null,
+      "source": "seniorJob",
+      "pages": [
+        1
+      ],
+      "date": "2026-03-05",
+      "date_role": "המועד שנקבע להגשת מועמדות",
+      "title": "פרסום משרה מלאה לעבודה סוציאלית עם אזרחים ותיקים",
+      "body": "המודעה מתארת טיפול, ביקורי בית והפניה לשירותים. לפרסום אין מצורפת הודעת מינוי."
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/senior-day-centre:service",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "resident",
+      "rank": 1.34,
+      "title": "האם בית הוותיקים כבר מקבל תושבים ולאן אפשר לפנות היום?",
+      "terms": "האם בית הוותיקים כבר מקבל תושבים ולאן אפשר לפנות היום? באוקטובר 2024 דווח על הנחת אבן הפינה. בריאיון בספטמבר 2025 מנה ראש המועצה את בית הוותיקים בין הפרויקטים שבביצוע, ובמאי 2026 דיבר על מראה המבנה. בשלושת המקורות אין הודעת פתיחה למשתתפים. לבירור שירות זמין, מקום במועדון או קבלת ליווי, המועצה מפרסמת את מזכירות המחלקה לשירותים חברתיים בטלפון 04-6969646.",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "באוקטובר 2024 דווח על הנחת אבן הפינה. בריאיון בספטמבר 2025 מנה ראש המועצה את בית הוותיקים בין הפרויקטים שבביצוע, ובמאי 2026 דיבר על מראה המבנה. בשלושת המקורות אין הודעת פתיחה למשתתפים. לבירור שירות זמין, מקום במועדון או קבלת ליווי, המועצה מפרסמת את מזכירות המחלקה לשירותים חברתיים בטלפון 04-6969646.",
+          "refs": [
+            "katzrin/senior-day-centre#capital-update",
+            "katzrin/senior-day-centre#cornerstone",
+            "katzrin/senior-day-centre#interview",
+            "katzrin/senior-day-centre#appearance"
+          ],
+          "cites": {
+            "social": [],
+            "groundbreaking": [],
+            "localnews": [],
+            "may": [
+              13
+            ]
+          },
+          "action": [
+            "social",
+            "למדריך השירותים החברתיים של קצרין"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:service"
+    },
+    {
+      "id": "katzrin/senior-day-centre:building-cost",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "decision",
+      "rank": 1.41,
+      "title": "למה אומדן בית הוותיקים עלה מ־8.7 מיליון לכמעט 11 מיליון ש״ח?",
+      "terms": "למה אומדן בית הוותיקים עלה מ־8.7 מיליון לכמעט 11 מיליון ש״ח? ביוני 2022 נקב הגזבר ב־8.7 מיליון ש״ח. באפריל 2024 תיאר אומדנים מעודכנים לקראת היתר בנייה ותוספת מימון של 3 מיליון ש״ח. מדובר בשתי הערכות בשלבי תכנון שונים. כדי לקבוע כמה עלה כל שינוי בתכנון וכמה שולם לבסוף, צריך כתב כמויות השוואתי, חוזה ביצוע וחשבון סופי.",
+      "records": [
+        "intake-kz-senior-centre-capital-update",
+        "intake-kz-senior-centre-public-budget"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ביוני 2022 נקב הגזבר ב־8.7 מיליון ש״ח. באפריל 2024 תיאר אומדנים מעודכנים לקראת היתר בנייה ותוספת מימון של 3 מיליון ש״ח. מדובר בשתי הערכות בשלבי תכנון שונים. כדי לקבוע כמה עלה כל שינוי בתכנון וכמה שולם לבסוף, צריך כתב כמויות השוואתי, חוזה ביצוע וחשבון סופי.",
+          "refs": [
+            "katzrin/senior-day-centre#capital-update",
+            "katzrin/senior-day-centre#public-buildings"
+          ],
+          "cites": {
+            "priorPlenary": [
+              11,
+              12,
+              13
+            ],
+            "olderVote": [
+              9,
+              10,
+              11,
+              16
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:building-cost"
+    },
+    {
+      "id": "katzrin/senior-day-centre:club-cost",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "decision",
+      "rank": 1.88,
+      "title": "האם 1.2 מיליון ש״ח למועדון מופ״ת מממנים גם את הבנייה של בית הוותיקים?",
+      "terms": "האם 1.2 מיליון ש״ח למועדון מופ״ת מממנים גם את הבנייה של בית הוותיקים? החלטת הממשלה מ־2026 מקצה להפעלת מועדון מופ״ת 80 אלף ש״ח ב־2026 ו־280 אלף בכל אחת מארבע השנים הבאות, ובסך הכול 1.2 מיליון. בסעיף נפרד נקבעה השתתפות מקומית של עד 25% במסגרת התקציב לכל סעיף רווחה. תקציב הבנייה של בית הוותיקים נדון במליאה בנפרד. להשוואת הביצוע דרושים דוח פעילות המועדון וחשבון הבנייה, כל אחד בפני עצמו.",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "החלטת הממשלה מ־2026 מקצה להפעלת מועדון מופ״ת 80 אלף ש״ח ב־2026 ו־280 אלף בכל אחת מארבע השנים הבאות, ובסך הכול 1.2 מיליון. בסעיף נפרד נקבעה השתתפות מקומית של עד 25% במסגרת התקציב לכל סעיף רווחה. תקציב הבנייה של בית הוותיקים נדון במליאה בנפרד. להשוואת הביצוע דרושים דוח פעילות המועדון וחשבון הבנייה, כל אחד בפני עצמו.",
+          "refs": [
+            "katzrin/senior-day-centre#capital-update",
+            "katzrin/senior-day-centre#mofet-operation",
+            "katzrin/senior-day-centre#prior-services"
+          ],
+          "cites": {
+            "cab": [
+              92
+            ],
+            "olderVote": [
+              9,
+              10,
+              16
+            ],
+            "report": [
+              9
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:club-cost",
+      "year_stage": "katzrin/senior-day-centre#mofet-operation"
+    },
+    {
+      "id": "katzrin/senior-day-centre:who-served",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "resident",
+      "rank": 2.51,
+      "title": "האם כל 2,500 הוותיקים שהוזכרו בישיבה אמורים לקבל מקום במרכז היום?",
+      "terms": "האם כל 2,500 הוותיקים שהוזכרו בישיבה אמורים לקבל מקום במרכז היום? ראש המועצה הזכיר ב־2024 כ־2,500 תושבים ותיקים כדי לתאר את גודל האוכלוסייה. כשנשאל כמה מהם יגיעו הבהיר שההשתתפות במרכז היום תלויה בקריטריונים. זהו מספר תושבים, ולא קיבולת מתוכננת או רשימת מתקבלים. לבירור התאמה ומקום פנוי אפשר לפנות למחלקה לשירותים חברתיים.",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ראש המועצה הזכיר ב־2024 כ־2,500 תושבים ותיקים כדי לתאר את גודל האוכלוסייה. כשנשאל כמה מהם יגיעו הבהיר שההשתתפות במרכז היום תלויה בקריטריונים. זהו מספר תושבים, ולא קיבולת מתוכננת או רשימת מתקבלים. לבירור התאמה ומקום פנוי אפשר לפנות למחלקה לשירותים חברתיים.",
+          "refs": [
+            "katzrin/senior-day-centre#capital-update"
+          ],
+          "cites": {
+            "olderVote": [
+              9,
+              10
+            ],
+            "social": []
+          },
+          "action": [
+            "social",
+            "לבירור מול המחלקה לשירותים חברתיים"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:who-served"
+    },
+    {
+      "id": "katzrin/senior-day-centre:home-help",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "resident",
+      "rank": 2.34,
+      "title": "הורה מבוגר זקוק לעזרה בבית. האם צריך לחכות לפתיחת מרכז היום?",
+      "terms": "הורה מבוגר זקוק לעזרה בבית. האם צריך לחכות לפתיחת מרכז היום? למחלקה לשירותים חברתיים אפשר לפנות כבר דרך מדריך המועצה. במכרז למשרת עו״ס לאזרחים ותיקים תוארו ביקורי בית לצורך איתור וטיפול, ייעוץ והפניה לשירותים. מודעת הגיוס אינה מועד לביקור. המזכירות יכולה לברר מי מטפל בפנייה ומה זמין למשפחה.",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "למחלקה לשירותים חברתיים אפשר לפנות כבר דרך מדריך המועצה. במכרז למשרת עו״ס לאזרחים ותיקים תוארו ביקורי בית לצורך איתור וטיפול, ייעוץ והפניה לשירותים. מודעת הגיוס אינה מועד לביקור. המזכירות יכולה לברר מי מטפל בפנייה ומה זמין למשפחה.",
+          "refs": [
+            "katzrin/senior-day-centre#capital-update",
+            "katzrin/senior-day-centre#senior-worker"
+          ],
+          "cites": {
+            "social": [],
+            "seniorJob": [
+              1
+            ]
+          },
+          "action": [
+            "social",
+            "לפרטי המחלקה במועצה"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:home-help"
+    },
+    {
+      "id": "katzrin/senior-day-centre:different-programmes",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "resident",
+      "rank": 3.02,
+      "title": "מה ההבדל בין מועדון הוותיקים הקיים לבין מרכז היום שמתוכנן באפק?",
+      "terms": "מה ההבדל בין מועדון הוותיקים הקיים לבין מרכז היום שמתוכנן באפק? בדוח לתושב לשנת 2021 כבר תוארו מועדון מועשר, מועדון מופ״ת וקהילה תומכת. תכנון בית הוותיקים הוזכר בנפרד. בדיון על מרכז היום ב־2024 הוסבר שמדובר במסגרת שירות אחרת. בדיווח על אבן הפינה נזכרו ארוחות וטיפולים כשירותים מיועדים במבנה החדש. חשוב לברר את שם המסגרת ואת תנאי הקבלה לכל שירות.",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בדוח לתושב לשנת 2021 כבר תוארו מועדון מועשר, מועדון מופ״ת וקהילה תומכת. תכנון בית הוותיקים הוזכר בנפרד. בדיון על מרכז היום ב־2024 הוסבר שמדובר במסגרת שירות אחרת. בדיווח על אבן הפינה נזכרו ארוחות וטיפולים כשירותים מיועדים במבנה החדש. חשוב לברר את שם המסגרת ואת תנאי הקבלה לכל שירות.",
+          "refs": [
+            "katzrin/senior-day-centre#capital-update",
+            "katzrin/senior-day-centre#cornerstone",
+            "katzrin/senior-day-centre#prior-services"
+          ],
+          "cites": {
+            "report": [
+              9
+            ],
+            "olderVote": [
+              9,
+              10
+            ],
+            "groundbreaking": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:different-programmes"
+    },
+    {
+      "id": "katzrin/senior-day-centre:which-street",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "resident",
+      "rank": 4.58,
+      "title": "באיזה חלק של שכונת אפק תכננה המועצה את בית הוותיקים?",
+      "terms": "באיזה חלק של שכונת אפק תכננה המועצה את בית הוותיקים? בישיבה הוזכרו גן רימון והפינה הקרובה יותר לרחוב יהודייה. המפה מאפשרת להתמצא באזור באמצעות נקודת הייחוס של הרחוב. למסלול נגיש לכניסה דרושים כתובת רשמית ופרטי גישה מאת המפעיל.",
+      "records": [
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בישיבה הוזכרו גן רימון והפינה הקרובה יותר לרחוב יהודייה. המפה מאפשרת להתמצא באזור באמצעות נקודת הייחוס של הרחוב. למסלול נגיש לכניסה דרושים כתובת רשמית ופרטי גישה מאת המפעיל.",
+          "refs": [
+            "katzrin/senior-day-centre#capital-update"
+          ],
+          "cites": {
+            "olderVote": [
+              9
+            ],
+            "streetPoint": []
+          },
+          "map": "katzrin-map-which-street"
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:which-street"
+    },
+    {
+      "id": "katzrin/senior-day-centre:operator",
+      "issue": "katzrin/senior-day-centre",
+      "audience": "decision",
+      "rank": 4.12,
+      "title": "על איזה מפעיל ומקורות מימון הסתמכה המועצה כשאישרה את בית הוותיקים?",
+      "terms": "על איזה מפעיל ומקורות מימון הסתמכה המועצה כשאישרה את בית הוותיקים? בדיון ב־2022 המנכ״לית הציגה את המתנ״ס כמפעיל הצפוי ואת הרווחה כשותפה מלאה, ואמרה שהכסף גויס ממקורות חיצוניים. ב־2024 הוזכרו קרוב ל־3.5 מיליון ש״ח מהביטוח הלאומי ותוספת של שלושה מיליון ממשרד הפנים. סכום ההרשאות, עלות התפעול השנתית והסכם ההפעלה הם שלוש בדיקות שונות.",
+      "records": [
+        "intake-kz-senior-centre-public-budget",
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בדיון ב־2022 המנכ״לית הציגה את המתנ״ס כמפעיל הצפוי ואת הרווחה כשותפה מלאה, ואמרה שהכסף גויס ממקורות חיצוניים. ב־2024 הוזכרו קרוב ל־3.5 מיליון ש״ח מהביטוח הלאומי ותוספת של שלושה מיליון ממשרד הפנים. סכום ההרשאות, עלות התפעול השנתית והסכם ההפעלה הם שלוש בדיקות שונות.",
+          "refs": [
+            "katzrin/senior-day-centre#public-buildings",
+            "katzrin/senior-day-centre#capital-update"
+          ],
+          "cites": {
+            "priorPlenary": [
+              11,
+              12,
+              13
+            ],
+            "olderVote": [
+              9,
+              10,
+              16
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/senior-day-centre:operator"
+    },
+    {
+      "id": "katzrin/public-land-services:family",
+      "issue": "katzrin/public-land-services",
+      "audience": "resident",
+      "rank": 2.12,
+      "title": "האם משפחה מקצרין כבר יכולה לרשום ילד למעון השיקומי של פר״ח?",
+      "terms": "האם משפחה מקצרין כבר יכולה לרשום ילד למעון השיקומי של פר״ח? בנובמבר 2025 אישרה המליאה חוזה הקצאה לפר״ח. בדיון הציג ראש המועצה מעון יום שיקומי מעל גני אשכול עגור ותיאר בנייה ומעלית מתוכננת. החוזה נועד לאפשר את המיזם. בפרוטוקול אין הודעת הרשמה, אישור הפעלה, גילי קבלה או מועד לתחילת טיפול. אלה הפרטים שכדאי לבקש לפני שינוי סידורי הסעה או טיפול.",
+      "records": [
+        "intake-kz-perach-rehab-daycare-land"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בנובמבר 2025 אישרה המליאה חוזה הקצאה לפר״ח. בדיון הציג ראש המועצה מעון יום שיקומי מעל גני אשכול עגור ותיאר בנייה ומעלית מתוכננת. החוזה נועד לאפשר את המיזם. בפרוטוקול אין הודעת הרשמה, אישור הפעלה, גילי קבלה או מועד לתחילת טיפול. אלה הפרטים שכדאי לבקש לפני שינוי סידורי הסעה או טיפול.",
+          "refs": [
+            "katzrin/public-land-services#daycare-contract"
+          ],
+          "cites": {
+            "nov": [
+              40,
+              41,
+              42
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/public-land-services:family"
+    },
+    {
+      "id": "katzrin/public-land-services:term",
+      "issue": "katzrin/public-land-services",
+      "audience": "decision",
+      "rank": 2.04,
+      "title": "לכמה שנים הוקצתה קרקע ציבורית, ואיזה נוסח מסביר את הפער בין המספרים?",
+      "terms": "לכמה שנים הוקצתה קרקע ציבורית, ואיזה נוסח מסביר את הפער בין המספרים? בעמוד ההקצאות נמצא קובץ ישן המסומן 1.3.2016. סעיף 21 בו קובע תקרה כוללת של עשר שנים פחות יום לקרקע. בדיון בנובמבר 2025 תיאר היועץ המשפטי תקרה קודמת של 12 שנה ואפשרות חדשה להגיע ל־24 שנה. ההחלטה הכתובה מאשרת עדכון תבחינים. כדי לברר מה חל בכל חוזה צריך את גרסאות הביניים, הנוסח שאושר ושני החוזים החתומים.",
+      "records": [
+        "intake-kz-nonprofit-land-criteria",
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-perach-rehab-daycare-land"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בעמוד ההקצאות נמצא קובץ ישן המסומן 1.3.2016. סעיף 21 בו קובע תקרה כוללת של עשר שנים פחות יום לקרקע. בדיון בנובמבר 2025 תיאר היועץ המשפטי תקרה קודמת של 12 שנה ואפשרות חדשה להגיע ל־24 שנה. ההחלטה הכתובה מאשרת עדכון תבחינים. כדי לברר מה חל בכל חוזה צריך את גרסאות הביניים, הנוסח שאושר ושני החוזים החתומים.",
+          "refs": [
+            "katzrin/public-land-services#criteria",
+            "katzrin/public-land-services#responder-contract",
+            "katzrin/public-land-services#daycare-contract",
+            "katzrin/public-land-services#earlier-criteria"
+          ],
+          "cites": {
+            "nov": [
+              39,
+              40,
+              42
+            ],
+            "criteria": [
+              2,
+              5
+            ],
+            "index": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/public-land-services:term"
+    },
+    {
+      "id": "katzrin/public-land-services:both-services",
+      "issue": "katzrin/public-land-services",
+      "audience": "resident",
+      "rank": 3.23,
+      "title": "מה אמורה הקהילה לקבל משתי ההקצאות לפר״ח ולאיחוד הצלה?",
+      "terms": "מה אמורה הקהילה לקבל משתי ההקצאות לפר״ח ולאיחוד הצלה? באותה ישיבה אושרו שני חוזים נפרדים. פר״ח הוצגה כמפעילת מעון שיקומי לילדים, ואיחוד הצלה כעמותה העושה שימוש ציבורי באתר אחר. הדיווח של ראש המועצה תיאר את המיזמים ואת ההשקעה הצפויה. רק הודעות הפעלה ומסירה של כל גוף יכולות לקבוע אילו שירותים כבר זמינים וממתי.",
+      "records": [
+        "intake-kz-perach-rehab-daycare-land",
+        "intake-kz-united-hatzalah-allocation"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "באותה ישיבה אושרו שני חוזים נפרדים. פר״ח הוצגה כמפעילת מעון שיקומי לילדים, ואיחוד הצלה כעמותה העושה שימוש ציבורי באתר אחר. הדיווח של ראש המועצה תיאר את המיזמים ואת ההשקעה הצפויה. רק הודעות הפעלה ומסירה של כל גוף יכולות לקבוע אילו שירותים כבר זמינים וממתי.",
+          "refs": [
+            "katzrin/public-land-services#daycare-contract",
+            "katzrin/public-land-services#responder-contract"
+          ],
+          "cites": {
+            "nov": [
+              39,
+              40,
+              41,
+              42
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/public-land-services:both-services"
+    },
+    {
+      "id": "katzrin/public-land-services:joint-investment",
+      "issue": "katzrin/public-land-services",
+      "audience": "decision",
+      "rank": 2.45,
+      "title": "האם 15–20 מיליון ש״ח שהוזכרו בדיון הם כסף שהמועצה שילמה לעמותות?",
+      "terms": "האם 15–20 מיליון ש״ח שהוזכרו בדיון הם כסף שהמועצה שילמה לעמותות? ראש המועצה העריך את ההשקעה של שתי העמותות יחד ב־15 עד 20 מיליון ש״ח ואולי יותר. לא נקבע סכום לכל עמותה ולא הוצג תשלום מהקופה העירונית בסכום הזה. כדי לבדוק את התמורה לציבור, צריך להשוות את שווי הקרקע, התחייבות כל עמותה, מועדי הביצוע וההשקעה שבוצעה.",
+      "records": [
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-perach-rehab-daycare-land"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ראש המועצה העריך את ההשקעה של שתי העמותות יחד ב־15 עד 20 מיליון ש״ח ואולי יותר. לא נקבע סכום לכל עמותה ולא הוצג תשלום מהקופה העירונית בסכום הזה. כדי לבדוק את התמורה לציבור, צריך להשוות את שווי הקרקע, התחייבות כל עמותה, מועדי הביצוע וההשקעה שבוצעה.",
+          "refs": [
+            "katzrin/public-land-services#responder-contract",
+            "katzrin/public-land-services#daycare-contract"
+          ],
+          "cites": {
+            "nov": [
+              39,
+              40,
+              42
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/public-land-services:joint-investment"
+    },
+    {
+      "id": "katzrin/public-land-services:fees",
+      "issue": "katzrin/public-land-services",
+      "audience": "resident",
+      "rank": 3.72,
+      "title": "האם הקצאת קרקע לפר״ח בלי דמי קרקע פירושה שהורים יקבלו טיפול חינם?",
+      "terms": "האם הקצאת קרקע לפר״ח בלי דמי קרקע פירושה שהורים יקבלו טיפול חינם? בישיבה הוסבר שהקרקע מיועדת לשימוש ציבורי של העמותות. בדיון על המעון הוזכרו סבסוד ותשלומי הורים לפי מסגרת. לא אושר בפרוטוקול תעריף למשפחה ולא נקבעה זכאות לילד מסוים. לבירור העלות צריך את הסדר המימון של השירות ואת התעריף למשפחה במועד הקבלה.",
+      "records": [
+        "intake-kz-perach-rehab-daycare-land"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בישיבה הוסבר שהקרקע מיועדת לשימוש ציבורי של העמותות. בדיון על המעון הוזכרו סבסוד ותשלומי הורים לפי מסגרת. לא אושר בפרוטוקול תעריף למשפחה ולא נקבעה זכאות לילד מסוים. לבירור העלות צריך את הסדר המימון של השירות ואת התעריף למשפחה במועד הקבלה.",
+          "refs": [
+            "katzrin/public-land-services#daycare-contract"
+          ],
+          "cites": {
+            "nov": [
+              40,
+              41,
+              42
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/public-land-services:fees"
+    },
+    {
+      "id": "katzrin/public-land-services:remaining-rights",
+      "issue": "katzrin/public-land-services",
+      "audience": "decision",
+      "rank": 3.84,
+      "title": "איך יכולה המועצה לבדוק שהנכס שהוקצה ממשיך לשרת את הציבור?",
+      "terms": "איך יכולה המועצה לבדוק שהנכס שהוקצה ממשיך לשרת את הציבור? בהצעת התבחינים שמופיעה בעמוד המועצה מפורטים השימוש למטרה שהוגדרה, השפעה על שכנים והחזרת הקרקע במצבים מסוימים. בהצבעה מ־2025 עודכנו התבחינים ואושרו שני חוזים. הבדיקה המעשית היא להשוות את התחייבויות החוזה החתום לכל אתר לדיווח על השימוש בפועל. המסמך הישן לבדו אינו מכריע מה נקבע בחוזה החדש.",
+      "records": [
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-nonprofit-land-criteria"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בהצעת התבחינים שמופיעה בעמוד המועצה מפורטים השימוש למטרה שהוגדרה, השפעה על שכנים והחזרת הקרקע במצבים מסוימים. בהצבעה מ־2025 עודכנו התבחינים ואושרו שני חוזים. הבדיקה המעשית היא להשוות את התחייבויות החוזה החתום לכל אתר לדיווח על השימוש בפועל. המסמך הישן לבדו אינו מכריע מה נקבע בחוזה החדש.",
+          "refs": [
+            "katzrin/public-land-services#responder-contract",
+            "katzrin/public-land-services#criteria",
+            "katzrin/public-land-services#earlier-criteria"
+          ],
+          "cites": {
+            "criteria": [
+              1,
+              3,
+              5
+            ],
+            "nov": [
+              39,
+              40,
+              42
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/public-land-services:remaining-rights"
+    },
+    {
+      "id": "katzrin/emergency-borrowing:draw",
+      "issue": "katzrin/emergency-borrowing",
+      "audience": "resident",
+      "rank": 1.82,
+      "title": "האם הלוואת החירום של שני מיליון ש״ח הפכה לחוב של תושבי קצרין?",
+      "terms": "האם הלוואת החירום של שני מיליון ש״ח הפכה לחוב של תושבי קצרין? ביוני 2025 אישרה המועצה את ההלוואה עקרונית. בנספח המלוות המבוקר לשנת 2025 כל קרן ההלוואות החדשה, 283 אלף ש״ח, רשומה תחת מערכות סולאריות. אין בטבלה משיכת הלוואת חירום של שני מיליון ש״ח באותה שנה. אם נעשה שימוש במקור מימון אחר או שהכסף נמשך בשנה מאוחרת, צריך לבדוק אותו בנפרד.",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ביוני 2025 אישרה המועצה את ההלוואה עקרונית. בנספח המלוות המבוקר לשנת 2025 כל קרן ההלוואות החדשה, 283 אלף ש״ח, רשומה תחת מערכות סולאריות. אין בטבלה משיכת הלוואת חירום של שני מיליון ש״ח באותה שנה. אם נעשה שימוש במקור מימון אחר או שהכסף נמשך בשנה מאוחרת, צריך לבדוק אותו בנפרד.",
+          "refs": [
+            "katzrin/emergency-borrowing#authority",
+            "katzrin/emergency-borrowing#annual-loans"
+          ],
+          "cites": {
+            "june": [
+              25,
+              31
+            ],
+            "audit": [
+              29
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/emergency-borrowing:draw"
+    },
+    {
+      "id": "katzrin/emergency-borrowing:loan-register",
+      "issue": "katzrin/emergency-borrowing",
+      "audience": "decision",
+      "rank": 1.47,
+      "title": "איזה רישום בנקאי יכול לקשור את אישור החירום להוצאה ששילמה קצרין בפועל?",
+      "terms": "איזה רישום בנקאי יכול לקשור את אישור החירום להוצאה ששילמה קצרין בפועל? ההחלטה מיוני נותנת אישור עקרוני. טבלת המלוות בדוח המבוקר מציגה משיכה חדשה למערכות סולאריות ואינה מזהה משיכת חירום ב־2025. לשם זיהוי צריך את הסכם ההלוואה, תאריך הזיכוי, הסכום שנמשך ורישום ההוצאה. הוצאה מתקציב קיים יכולה להתרחש גם בלי נטילת הלוואה חדשה.",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ההחלטה מיוני נותנת אישור עקרוני. טבלת המלוות בדוח המבוקר מציגה משיכה חדשה למערכות סולאריות ואינה מזהה משיכת חירום ב־2025. לשם זיהוי צריך את הסכם ההלוואה, תאריך הזיכוי, הסכום שנמשך ורישום ההוצאה. הוצאה מתקציב קיים יכולה להתרחש גם בלי נטילת הלוואה חדשה.",
+          "refs": [
+            "katzrin/emergency-borrowing#authority",
+            "katzrin/emergency-borrowing#annual-loans"
+          ],
+          "cites": {
+            "june": [
+              25,
+              26,
+              31
+            ],
+            "audit": [
+              3,
+              29
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/emergency-borrowing:loan-register",
+      "year_stage": "katzrin/emergency-borrowing#annual-loans"
+    },
+    {
+      "id": "katzrin/emergency-borrowing:repayments",
+      "issue": "katzrin/emergency-borrowing",
+      "audience": "resident",
+      "rank": 3.84,
+      "title": "כמה החזירה קצרין על הלוואות ב־2025, וכמה מזה היה ריבית?",
+      "terms": "כמה החזירה קצרין על הלוואות ב־2025, וכמה מזה היה ריבית? בדוח הכספי מופיעים 1.853 מיליון ש״ח החזרי קרן ו־634 אלף ש״ח ריבית בשנת 2025, יחד 2.487 מיליון ש״ח. אלה ההחזרים לכלל המלוות שבדוח. אי אפשר לייחס את הריבית הזאת להלוואת החירום שאושרה עקרונית.",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בדוח הכספי מופיעים 1.853 מיליון ש״ח החזרי קרן ו־634 אלף ש״ח ריבית בשנת 2025, יחד 2.487 מיליון ש״ח. אלה ההחזרים לכלל המלוות שבדוח. אי אפשר לייחס את הריבית הזאת להלוואת החירום שאושרה עקרונית.",
+          "refs": [
+            "katzrin/emergency-borrowing#authority",
+            "katzrin/emergency-borrowing#annual-loans"
+          ],
+          "cites": {
+            "audit": [
+              29
+            ],
+            "june": [
+              31
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/emergency-borrowing:repayments"
+    },
+    {
+      "id": "katzrin/emergency-borrowing:balance",
+      "issue": "katzrin/emergency-borrowing",
+      "audience": "decision",
+      "rank": 2.66,
+      "title": "איך יתרת המלוות ירדה למרות שנרשמה הלוואה חדשה למערכות סולאריות?",
+      "terms": "איך יתרת המלוות ירדה למרות שנרשמה הלוואה חדשה למערכות סולאריות? ב־2025 הקרן בתחילת השנה הייתה 11.644 מיליון ש״ח. נוספו 283 אלף ונפרעו 1.853 מיליון. נותרה קרן של 10.074 מיליון ש״ח. לאחר תוספת 66 אלף ש״ח ריבית והצמדה שנצברו, היתרה המדווחת היא 10.140 מיליון, לעומת 11.750 מיליון בסוף 2024. בטבלה מופיעים בנפרד תשלומי הריבית השוטפים.",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ב־2025 הקרן בתחילת השנה הייתה 11.644 מיליון ש״ח. נוספו 283 אלף ונפרעו 1.853 מיליון. נותרה קרן של 10.074 מיליון ש״ח. לאחר תוספת 66 אלף ש״ח ריבית והצמדה שנצברו, היתרה המדווחת היא 10.140 מיליון, לעומת 11.750 מיליון בסוף 2024. בטבלה מופיעים בנפרד תשלומי הריבית השוטפים.",
+          "refs": [
+            "katzrin/emergency-borrowing#authority",
+            "katzrin/emergency-borrowing#annual-loans"
+          ],
+          "cites": {
+            "audit": [
+              29
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/emergency-borrowing:balance",
+      "year_stage": "katzrin/emergency-borrowing#annual-loans"
+    },
+    {
+      "id": "katzrin/mobile-vendors:which-sites",
+      "issue": "katzrin/mobile-vendors",
+      "audience": "resident",
+      "rank": 3.16,
+      "title": "באילו מקומות בקצרין מתוכנן אוכל לדרך, ואיפה עדיין צריך לוודא שיש מפעיל?",
+      "terms": "באילו מקומות בקצרין מתוכנן אוכל לדרך, ואיפה עדיין צריך לוודא שיש מפעיל? נספח ד׳ למכרז מנובמבר 2026 מונה ארבעה מקומות: גן מיקולוב, פארק המשפחה, החניה ליד המיני־פיץ׳ ברובע חן והכניסה לנחל קצרין. הרשימה מתארת אתרים להיתר. במודעה נקבע מועד הגשה ל־13 בדצמבר 2026. כדי לתכנן ביקור צריך גם שם מפעיל ושעות שפורסמו לאתר המסוים.",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "נספח ד׳ למכרז מנובמבר 2026 מונה ארבעה מקומות: גן מיקולוב, פארק המשפחה, החניה ליד המיני־פיץ׳ ברובע חן והכניסה לנחל קצרין. הרשימה מתארת אתרים להיתר. במודעה נקבע מועד הגשה ל־13 בדצמבר 2026. כדי לתכנן ביקור צריך גם שם מפעיל ושעות שפורסמו לאתר המסוים.",
+          "refs": [
+            "katzrin/mobile-vendors#locations",
+            "katzrin/mobile-vendors#call-44",
+            "katzrin/mobile-vendors#four-sites"
+          ],
+          "cites": {
+            "food": [
+              1,
+              10
+            ],
+            "foodNotice": []
+          },
+          "action": [
+            "foodNotice",
+            "למודעת המכרז באתר המועצה"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/mobile-vendors:which-sites"
+    },
+    {
+      "id": "katzrin/mobile-vendors:where-changed",
+      "issue": "katzrin/mobile-vendors",
+      "audience": "decision",
+      "rank": 3.31,
+      "title": "האם האתרים שנדונו במליאה הם אלה שהמועצה הציעה למפעילי משאיות המזון?",
+      "terms": "האם האתרים שנדונו במליאה הם אלה שהמועצה הציעה למפעילי משאיות המזון? ביולי 2025 דובר בין היתר על מצפה הגיבורים, נחל קצרין, קריית הממשלה וחורשה באזור התעשייה. בנספח ד׳ למכרז החוזר מופיעים גן מיקולוב, פארק המשפחה, רובע חן והכניסה לנחל קצרין. יש חפיפה בשם נחל קצרין, והנספח אינו מפרט את הרחוב. מפת האתרים המעודכנת והחלטות השינוי יכולות להסביר מה הוחלף ולמה.",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ביולי 2025 דובר בין היתר על מצפה הגיבורים, נחל קצרין, קריית הממשלה וחורשה באזור התעשייה. בנספח ד׳ למכרז החוזר מופיעים גן מיקולוב, פארק המשפחה, רובע חן והכניסה לנחל קצרין. יש חפיפה בשם נחל קצרין, והנספח אינו מפרט את הרחוב. מפת האתרים המעודכנת והחלטות השינוי יכולות להסביר מה הוחלף ולמה.",
+          "refs": [
+            "katzrin/mobile-vendors#locations",
+            "katzrin/mobile-vendors#call-44",
+            "katzrin/mobile-vendors#four-sites"
+          ],
+          "cites": {
+            "july": [
+              18,
+              19,
+              20
+            ],
+            "food": [
+              1,
+              10
+            ],
+            "foodNotice": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/mobile-vendors:where-changed",
+      "year_stage": "katzrin/mobile-vendors#call-44"
+    },
+    {
+      "id": "katzrin/mobile-vendors:weekend",
+      "issue": "katzrin/mobile-vendors",
+      "audience": "resident",
+      "rank": 4.48,
+      "title": "האם אפשר לסמוך על משאית מזון שתפעל בפארק בשבת?",
+      "terms": "האם אפשר לסמוך על משאית מזון שתפעל בפארק בשבת? במליאה אמר ראש המועצה שההכרעה על הפתיחה בשבת היא של היזם. המכרז דורש התחייבות לפעילות של לפחות חמישה ימים בשבוע, בלי לזהות את ימי העבודה של מפעיל מסוים. לפני יציאה לפארק צריך לברר שעות עדכניות של העסק שקיבל היתר.",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "במליאה אמר ראש המועצה שההכרעה על הפתיחה בשבת היא של היזם. המכרז דורש התחייבות לפעילות של לפחות חמישה ימים בשבוע, בלי לזהות את ימי העבודה של מפעיל מסוים. לפני יציאה לפארק צריך לברר שעות עדכניות של העסק שקיבל היתר.",
+          "refs": [
+            "katzrin/mobile-vendors#locations",
+            "katzrin/mobile-vendors#four-sites"
+          ],
+          "cites": {
+            "july": [
+              18,
+              19,
+              20
+            ],
+            "food": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/mobile-vendors:weekend"
+    },
+    {
+      "id": "katzrin/mobile-vendors:operating-risk",
+      "issue": "katzrin/mobile-vendors",
+      "audience": "resident",
+      "rank": 4.35,
+      "title": "בעלת עסק מקומי רוצה להציב משאית מזון. לכמה זמן אפשר להתחייב לאתר?",
+      "terms": "בעלת עסק מקומי רוצה להציב משאית מזון. לכמה זמן אפשר להתחייב לאתר? מסמכי המכרז מתארים הסכם לשנה ממועד החתימה ואפשרויות הארכה בידי המועצה עד שלוש שנים בסך הכול. לכל אתר ולכל זכיין נדרש היתר מתאים ונדרשת גם ערבות בנקאית בסך 5,000 ש״ח. להשקעה בציוד חשוב להביא בחשבון שהארכה לשנה נוספת תלויה בהחלטת המועצה.",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "מסמכי המכרז מתארים הסכם לשנה ממועד החתימה ואפשרויות הארכה בידי המועצה עד שלוש שנים בסך הכול. לכל אתר ולכל זכיין נדרש היתר מתאים ונדרשת גם ערבות בנקאית בסך 5,000 ש״ח. להשקעה בציוד חשוב להביא בחשבון שהארכה לשנה נוספת תלויה בהחלטת המועצה.",
+          "refs": [
+            "katzrin/mobile-vendors#locations",
+            "katzrin/mobile-vendors#call-44",
+            "katzrin/mobile-vendors#four-sites"
+          ],
+          "cites": {
+            "food": [
+              1,
+              2
+            ],
+            "foodNotice": []
+          },
+          "action": [
+            "foodNotice",
+            "לפרסום הרשמי ולמסמכי ההליך"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/mobile-vendors:operating-risk"
+    },
+    {
+      "id": "katzrin/mobile-vendors:park-map",
+      "issue": "katzrin/mobile-vendors",
+      "audience": "resident",
+      "rank": 5.14,
+      "title": "היכן נמצא פארק המשפחה שמופיע ברשימת אתרי משאיות המזון?",
+      "terms": "היכן נמצא פארק המשפחה שמופיע ברשימת אתרי משאיות המזון? נספח ד׳ מציין את פארק המשפחה כאחד מארבעת האתרים. המפה מציגה את נקודת הפארק ב־GovMap. מקום החניה המדויק של המשאית, שם המפעיל ויום הפתיחה אינם מופיעים בנספח.",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "נספח ד׳ מציין את פארק המשפחה כאחד מארבעת האתרים. המפה מציגה את נקודת הפארק ב־GovMap. מקום החניה המדויק של המשאית, שם המפעיל ויום הפתיחה אינם מופיעים בנספח.",
+          "refs": [
+            "katzrin/mobile-vendors#locations",
+            "katzrin/mobile-vendors#four-sites"
+          ],
+          "cites": {
+            "food": [
+              10
+            ],
+            "familyPoint": []
+          },
+          "map": "katzrin-map-park-map"
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/mobile-vendors:park-map"
+    },
+    {
+      "id": "katzrin/mobile-vendors:hen-map",
+      "issue": "katzrin/mobile-vendors",
+      "audience": "resident",
+      "rank": 5.23,
+      "title": "לאיזה רובע שייך אתר משאית המזון שליד המיני־פיץ׳?",
+      "terms": "לאיזה רובע שייך אתר משאית המזון שליד המיני־פיץ׳? בנספח מצוין במפורש רובע חן (10), בחניה ליד המיני־פיץ׳, בפנים בקצה. שכבת השכונות מאפשרת לראות את גבול הרובע. הגבול מסייע להתמצאות וטרם זוהתה במקורות האלה חניה מסוימת שאפשר לסמן עליה משאית.",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בנספח מצוין במפורש רובע חן (10), בחניה ליד המיני־פיץ׳, בפנים בקצה. שכבת השכונות מאפשרת לראות את גבול הרובע. הגבול מסייע להתמצאות וטרם זוהתה במקורות האלה חניה מסוימת שאפשר לסמן עליה משאית.",
+          "refs": [
+            "katzrin/mobile-vendors#locations",
+            "katzrin/mobile-vendors#four-sites"
+          ],
+          "cites": {
+            "food": [
+              10
+            ],
+            "henArea": []
+          },
+          "map": "katzrin-map-hen-map"
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/mobile-vendors:hen-map"
+    },
+    {
+      "id": "katzrin/motorsport:local-share",
+      "issue": "katzrin/motorsport",
+      "audience": "decision",
+      "rank": 2.83,
+      "title": "כמה מכספי הפיתוח של קצרין יועדו לפארק המוטורי ומה צריך לקרות לפני הפעלה?",
+      "terms": "כמה מכספי הפיתוח של קצרין יועדו לפארק המוטורי ומה צריך לקרות לפני הפעלה? במאי 2026 הציג הגזבר 411 אלף ש״ח השתתפות מקומית מקרנות הפיתוח והרשאה נוספת של 1.157 מיליון ש״ח ממשרד הכלכלה מעבר להרשאה קודמת. המליאה אישרה את חבילת תקציבי הפיתוח. בחירת המפעיל ותנאי הזיכיון הם שלב נפרד. המכרז המשפטי שנבדק מזמין ייעוץ לליווי ההליך.",
+      "records": [
+        "intake-kz-motor-park"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "במאי 2026 הציג הגזבר 411 אלף ש״ח השתתפות מקומית מקרנות הפיתוח והרשאה נוספת של 1.157 מיליון ש״ח ממשרד הכלכלה מעבר להרשאה קודמת. המליאה אישרה את חבילת תקציבי הפיתוח. בחירת המפעיל ותנאי הזיכיון הם שלב נפרד. המכרז המשפטי שנבדק מזמין ייעוץ לליווי ההליך.",
+          "refs": [
+            "katzrin/motorsport#2",
+            "katzrin/motorsport#may-financing"
+          ],
+          "cites": {
+            "may": [
+              15,
+              16,
+              20
+            ],
+            "legal": [
+              3,
+              5
+            ],
+            "motorVote": [
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/motorsport:local-share",
+      "year_stage": "katzrin/motorsport#may-financing"
+    },
+    {
+      "id": "katzrin/motorsport:open",
+      "issue": "katzrin/motorsport",
+      "audience": "resident",
+      "rank": 4.71,
+      "title": "האם יש תאריך שבו אפשר יהיה להשתמש בפארק המוטורי?",
+      "terms": "האם יש תאריך שבו אפשר יהיה להשתמש בפארק המוטורי? המליאה אישרה הקמה ב־2022. במאי 2026 תיארו חברי המועצה וראש המועצה דיון בבחירת מפעיל ובביטוח. מסמכי הרכש שבדקנו עוסקים בליווי משפטי לבחירת יזם. לא נמצא בהם מועד פתיחה לציבור. לפרסום שאפשר להסתמך עליו דרושים מפעיל מזוהה, מסירת המתקן והודעת פתיחה.",
+      "records": [
+        "intake-kz-motor-park"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "המליאה אישרה הקמה ב־2022. במאי 2026 תיארו חברי המועצה וראש המועצה דיון בבחירת מפעיל ובביטוח. מסמכי הרכש שבדקנו עוסקים בליווי משפטי לבחירת יזם. לא נמצא בהם מועד פתיחה לציבור. לפרסום שאפשר להסתמך עליו דרושים מפעיל מזוהה, מסירת המתקן והודעת פתיחה.",
+          "refs": [
+            "katzrin/motorsport#2",
+            "katzrin/motorsport#may-financing"
+          ],
+          "cites": {
+            "motorVote": [
+              17,
+              18,
+              20
+            ],
+            "may": [
+              15,
+              16,
+              20
+            ],
+            "legal": [
+              3,
+              5
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/motorsport:open"
+    },
+    {
+      "id": "katzrin/motorsport:who-pays",
+      "issue": "katzrin/motorsport",
+      "audience": "decision",
+      "rank": 3.76,
+      "title": "מה הייתה ההשתתפות שנדרשה עבור הפארק המוטורי?",
+      "terms": "מה הייתה ההשתתפות שנדרשה עבור הפארק המוטורי? ב־2022 אושרה הקמת הפארק. בדיון במאי 2026 תוארה השתתפות של 411 אלף ש״ח מקרנות הפיתוח של קצרין לצד תוספת של 1.157 מיליון ש״ח ממשרד הכלכלה. הסכום של כארבעה מיליון שהוזכר בהסבר ראש המועצה התייחס ליתרת קרנות הפיתוח הכללית. לא הוצג בהחלטה המסכמת חשבון סופי של עלות המסלול.",
+      "records": [
+        "intake-kz-motor-park"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ב־2022 אושרה הקמת הפארק. בדיון במאי 2026 תוארה השתתפות של 411 אלף ש״ח מקרנות הפיתוח של קצרין לצד תוספת של 1.157 מיליון ש״ח ממשרד הכלכלה. הסכום של כארבעה מיליון שהוזכר בהסבר ראש המועצה התייחס ליתרת קרנות הפיתוח הכללית. לא הוצג בהחלטה המסכמת חשבון סופי של עלות המסלול.",
+          "refs": [
+            "katzrin/motorsport#2",
+            "katzrin/motorsport#may-financing"
+          ],
+          "cites": {
+            "may": [
+              15,
+              20
+            ],
+            "motorVote": [
+              17,
+              18,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/motorsport:who-pays",
+      "year_stage": "katzrin/motorsport#may-financing"
+    },
+    {
+      "id": "katzrin/motorsport:project-total",
+      "issue": "katzrin/motorsport",
+      "audience": "decision",
+      "rank": 3.84,
+      "title": "האם אפשר לקבוע מהפרוטוקול שהפארק המוטורי יעלה 4.6 מיליון ש״ח?",
+      "terms": "האם אפשר לקבוע מהפרוטוקול שהפארק המוטורי יעלה 4.6 מיליון ש״ח? חברת מועצה שאלה על ארבעה מיליון ועל שש מאות אלף, וראש המועצה השיב בחיוב והמשיך מיד להסביר את תוספת המימון המקומית. בהמשך הוא דיבר על כארבעה מיליון שנותרו בקרנות הפיתוח הכלליות. ההחלטה בעמוד 20 מאשרת חבילת תקציבים בלי פירוט סך הפרויקט. כרטסת תקציב מעודכנת ומקורות מימון לפי שנה יאפשרו לבדוק את העלות הכוללת.",
+      "records": [
+        "intake-kz-motor-park"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "חברת מועצה שאלה על ארבעה מיליון ועל שש מאות אלף, וראש המועצה השיב בחיוב והמשיך מיד להסביר את תוספת המימון המקומית. בהמשך הוא דיבר על כארבעה מיליון שנותרו בקרנות הפיתוח הכלליות. ההחלטה בעמוד 20 מאשרת חבילת תקציבים בלי פירוט סך הפרויקט. כרטסת תקציב מעודכנת ומקורות מימון לפי שנה יאפשרו לבדוק את העלות הכוללת.",
+          "refs": [
+            "katzrin/motorsport#2",
+            "katzrin/motorsport#may-financing"
+          ],
+          "cites": {
+            "may": [
+              15,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/motorsport:project-total",
+      "year_stage": "katzrin/motorsport#may-financing"
+    },
+    {
+      "id": "katzrin/motorsport:public-return",
+      "issue": "katzrin/motorsport",
+      "audience": "resident",
+      "rank": 5.18,
+      "title": "מה יוכל תושב לבדוק כדי לדעת איזו תמורה יקבל הציבור מהיזם שיפעיל את המסלול?",
+      "terms": "מה יוכל תושב לבדוק כדי לדעת איזו תמורה יקבל הציבור מהיזם שיפעיל את המסלול? במליאה עלו שאלות על זהות המפעיל ועל ביטוח. ראש המועצה דיבר על אפשרות למכרז שבו יזם יקים ויפעיל את המסלול ולאחר מכן יעביר אותו לרשות. מכרז הייעוץ מקדם את הכנת ההתקשרות. תנאי כניסה לתושבים, אחריות לתחזוקה ומשך הזיכיון יתבררו במסמכי הזיכיון ובהסכם עם הזוכה.",
+      "records": [
+        "intake-kz-motor-park"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "במליאה עלו שאלות על זהות המפעיל ועל ביטוח. ראש המועצה דיבר על אפשרות למכרז שבו יזם יקים ויפעיל את המסלול ולאחר מכן יעביר אותו לרשות. מכרז הייעוץ מקדם את הכנת ההתקשרות. תנאי כניסה לתושבים, אחריות לתחזוקה ומשך הזיכיון יתבררו במסמכי הזיכיון ובהסכם עם הזוכה.",
+          "refs": [
+            "katzrin/motorsport#2",
+            "katzrin/motorsport#may-financing"
+          ],
+          "cites": {
+            "may": [
+              15,
+              16
+            ],
+            "legal": [
+              3,
+              5
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/motorsport:public-return"
+    }
+  ],
+  "decision_histories": {
+    "katzrin/public-land-services": [
+      "katzrin/public-land-services#criteria",
+      "katzrin/public-land-services#responder-contract",
+      "katzrin/public-land-services#daycare-contract"
+    ],
+    "katzrin/senior-day-centre": [
+      "katzrin/senior-day-centre#public-buildings",
+      "katzrin/senior-day-centre#capital-update"
+    ],
+    "katzrin/mobile-vendors": [
+      "katzrin/mobile-vendors#locations"
+    ],
+    "katzrin/emergency-borrowing": [
+      "katzrin/emergency-borrowing#authority"
+    ],
+    "katzrin/motorsport": [
+      "katzrin/motorsport#2"
+    ]
+  },
+  "prior_histories": {},
+  "decision_pairs": [
+    [
+      "intake-kz-nonprofit-land-criteria",
+      "intake-kz-perach-rehab-daycare-land",
+      "עדכון התבחינים והחוזה לפר״ח נדונו בנפרד באותה ישיבה. הראשון מסביר את המסגרת שבה הוקצתה הקרקע למעון."
+    ],
+    [
+      "intake-kz-nonprofit-land-criteria",
+      "intake-kz-united-hatzalah-allocation",
+      "המועצה אישרה שינוי בתבחינים ולאחר מכן אישרה לעמותת איחוד הצלה חוזה נפרד לפי המסגרת שנדונה."
+    ],
+    [
+      "intake-kz-senior-centre-public-budget",
+      "intake-kz-senior-centre-capital-update",
+      "בשתי ישיבות נדון אותו בית ותיקים. ב־2022 הוצג אומדן של 8.7 מיליון ש״ח וב־2024 התווסף מימון והוצג אומדן בנייה מעודכן."
+    ]
+  ],
+  "comparison_anchors": {
+    "intake-kz-motor-park": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+    "intake-kz-park-finance": "9f1f2f7158635a5127512a3c4cdfd30fb4d9d09da201b56e47e2ea2e3a443795",
+    "intake-kz-rehab-planning": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9"
+  },
+  "comparisons": [
+    {
+      "records": [
+        "intake-kz-food-truck-locations",
+        "intake-kz-park-finance"
+      ],
+      "theme": "מימון הפארק ושירות מסחרי אפשרי בתוכו",
+      "reason": "בנספח ד׳ למכרז משאיות המזון מופיע פארק המשפחה, שנדון בהחלטת הפיתוח של הפארק.",
+      "limit": "הקמת הפארק ומימון הפיתוח אינם בחירת מפעיל למשאית מזון. היתר לאתר והסכם נדרשים בנפרד."
+    },
+    {
+      "records": [
+        "intake-kz-motor-park",
+        "intake-kz-rehab-planning"
+      ],
+      "theme": "שני פרויקטים נפרדים בחבילת תקציבי מאי 2026",
+      "reason": "באותה חבילת תקציבי פיתוח הוצגו מימון לפארק המוטורי ותכנון מרכז שיקום. המליאה אישרה את החבילה בהצבעה משותפת בעמוד 20.",
+      "limit": "תקציב המסלול ותקציב מרכז השיקום מיועדים לפרויקטים שונים. אין לחבר אותם או להסיק שהוצאות האחד מומנו על חשבון האחר."
+    }
+  ],
+  "contexts": {
+    "intake-kz-nonprofit-land-criteria": [
+      "katzrin/public-land-services#earlier-criteria"
+    ],
+    "intake-kz-united-hatzalah-allocation": [
+      "katzrin/public-land-services#earlier-criteria"
+    ],
+    "intake-kz-perach-rehab-daycare-land": [
+      "katzrin/public-land-services#earlier-criteria"
+    ],
+    "intake-kz-food-truck-locations": [
+      "katzrin/mobile-vendors#call-44",
+      "katzrin/mobile-vendors#four-sites"
+    ],
+    "intake-kz-conditional-emergency-loan": [
+      "katzrin/emergency-borrowing#annual-loans"
+    ],
+    "intake-kz-motor-park": [
+      "katzrin/motorsport#may-financing"
+    ],
+    "intake-kz-senior-centre-public-budget": [
+      "katzrin/senior-day-centre#cornerstone"
+    ],
+    "intake-kz-senior-centre-capital-update": [
+      "katzrin/senior-day-centre#cornerstone",
+      "katzrin/senior-day-centre#interview",
+      "katzrin/senior-day-centre#appearance",
+      "katzrin/senior-day-centre#mofet-operation",
+      "katzrin/senior-day-centre#prior-services",
+      "katzrin/senior-day-centre#senior-worker"
+    ]
+  },
+  "geo": {
+    "streetPoint": {
+      "provider_id": "kz-place:street|STREET_MID_POINT|35925|יהודיה|קצרין",
+      "name": "רחוב יהודייה",
+      "limit": "מוצגת נקודת הייחוס של הרחוב שהוזכר בדיון. מיקום הכניסה למרכז היום טרם אומת.",
+      "coords": [
+        264060.5904836046,
+        766514.3358594949
+      ],
+      "kind": "street"
+    },
+    "familyPoint": {
+      "provider_id": "kz-place:poi|POI_MID_POINT|50728",
+      "name": "פארק המשפחה",
+      "limit": "נקודת המפה מסמנת את הפארק. המכרז אינו מזהה את עמדת המשאית המדויקת.",
+      "coords": [
+        264862.7304835374,
+        765996.4742596044
+      ]
+    },
+    "henArea": {
+      "provider_id": "govmap:22:24423",
+      "name": "רובע חן (10)",
+      "limit": "גבול רובע חן. המיקום בתוך החניה והפעלת משאית טעונים אימות נפרד.",
+      "reuse_feature": "zone-24423"
+    }
+  },
+  "maps": [
+    {
+      "id": "katzrin-map-which-street",
+      "title": "איפה רחוב יהודייה שהוזכר בתכנון בית הוותיקים?",
+      "answer": "בפרוטוקול הוזכרה הפינה הקרובה לרחוב יהודייה. המפה מסמנת את הרחוב.",
+      "limit": "מוצגת נקודת הייחוס של הרחוב שהוזכר בדיון. מיקום הכניסה למרכז היום טרם אומת.",
+      "features": [
+        "streetPoint"
+      ],
+      "sources": [
+        "streetPoint",
+        "olderVote"
+      ],
+      "story_question": "katzrin/senior-day-centre:which-street"
+    },
+    {
+      "id": "katzrin-map-park-map",
+      "title": "היכן נמצא פארק המשפחה שבמכרז?",
+      "answer": "בנספח המיקומים למכרז מופיע פארק המשפחה בקצרין.",
+      "limit": "נקודת המפה מסמנת את הפארק. המכרז אינו מזהה את עמדת המשאית המדויקת.",
+      "features": [
+        "familyPoint"
+      ],
+      "sources": [
+        "familyPoint",
+        "food"
+      ],
+      "story_question": "katzrin/mobile-vendors:park-map"
+    },
+    {
+      "id": "katzrin-map-hen-map",
+      "title": "איפה עובר גבול רובע חן שבו מופיע אתר המיני־פיץ׳?",
+      "answer": "נספח ד׳ מציין חניה ברובע חן. המפה מאפשרת לראות את תחום הרובע.",
+      "limit": "גבול רובע חן. המיקום בתוך החניה והפעלת משאית טעונים אימות נפרד.",
+      "features": [
+        "henArea"
+      ],
+      "sources": [
+        "henArea",
+        "food"
+      ],
+      "story_question": "katzrin/mobile-vendors:hen-map"
+    }
+  ],
+  "record_places": {
+    "intake-kz-senior-centre-capital-update": [
+      "streetPoint"
+    ]
+  },
+  "office_reference": "intake-kz-scholarship-study-hours",
+  "office_records": [
+    "intake-kz-nonprofit-land-criteria",
+    "intake-kz-united-hatzalah-allocation",
+    "intake-kz-perach-rehab-daycare-land",
+    "intake-kz-senior-centre-public-budget",
+    "intake-kz-food-truck-locations",
+    "intake-kz-conditional-emergency-loan"
+  ],
+  "previous_context_latest": {
+    "katzrin/motorsport": "katzrin/motorsport#3"
+  },
+  "existing_places": {}
+}

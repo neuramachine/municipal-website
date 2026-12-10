@@ -1,0 +1,39 @@
+{
+  "items": {
+    "G1": {
+      "label": "street_context_only",
+      "english": "The council discussed a senior day centre on ground opposite Ohel Esther, mentioning Gan Rimon, a playground and a green corner closer to Yehudiya Street at Hamat/Yehudiya. GovMap streetPoint /results/0 names יהודיה קצרין (originalText יהודייה קצרין), ID street|STREET_MID_POINT|35925|יהודיה|קצרין, with geometry POINT(3972066.9041425367 3894343.922298529). This is a representative street point.",
+      "uncertainty": "The point identifies which street the speakers mentioned. It cannot locate the proposed building, parcel, green corner, or junction. No house number is given.",
+      "excerpt_he": "יש את גן השעשועים ויש את הפינה הירוקה הסמוכה יותר לרחוב יהודייה, זה הצומת של חמת יהודייה.",
+      "date": "2024-04-07",
+      "source_pages": {
+        "olderVote": [
+          1,
+          9
+        ],
+        "streetPoint": [
+          "/results/0"
+        ]
+      }
+    },
+    "G2": {
+      "label": "named_park_point_and_district_area_only",
+      "english": "Annex D names Mikulov Garden, Family Park, parking by the mini-pitch in Hen District (10), and the entrance to Nahal Katzrin. Family Park matches familyPoint /results/0, פארק המשפחה קצרין, ID poi|POI_MID_POINT|50728, geometry POINT(3973019.4250984374 3893719.8353927815). Hen District matches henArea /features/0, רובע 10 (חן), locality קצרין, layer 22 objectId 24423, geometry MultiPolygon in CRS84.",
+      "uncertainty": "The park point identifies the park, and the polygon identifies the district. Neither locates a truck stall, parking space or mini-pitch. The street name after the Nahal Katzrin entrance is absent on this page, and the supplied map records do not establish precise positions for this entrance or Mikulov Garden. The call lists approved sites for applications. It does not establish operation. The layer carries an informational-use caveat.",
+      "excerpt_he": "פארק המשפחה / חנייה ליד המיני פיץ' ברובע חן (10)- בפנים בקצה",
+      "date": "2026 (tender 44/2026; publication day not specified on reviewed pages)",
+      "source_pages": {
+        "food": [
+          1,
+          10
+        ],
+        "familyPoint": [
+          "/results/0"
+        ],
+        "henArea": [
+          "/features/0"
+        ]
+      }
+    }
+  }
+}

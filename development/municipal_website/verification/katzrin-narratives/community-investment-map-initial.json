@@ -1,0 +1,71 @@
+{
+  "sources": {
+    "olderVote": {
+      "corpus_id": "doc-e460b30815473b00042f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+      "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "food": {
+      "corpus_id": "doc-bd491ff48c5e4d396a26",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/קול קורא פודטראק 44-2026 ----.pdf",
+      "sha": "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142",
+      "url": "https://katsrin.com/uploads/n/1795192309.9673.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "streetPoint": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/yehudiya.json",
+      "sha": "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6",
+      "url": "https://www.govmap.gov.il/?c=264061%2C766514&z=10",
+      "pages": [],
+      "reviews": []
+    },
+    "familyPoint": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/family.json",
+      "sha": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21",
+      "url": "https://www.govmap.gov.il/?c=264863%2C765996&z=10",
+      "pages": [],
+      "reviews": []
+    },
+    "henArea": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+      "sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "url": "https://www.govmap.gov.il/?lay=22",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "G1": {
+      "initial": "street_reference",
+      "reading": "The April 2024 discussion locates the intended day centre in the corner closer to Yehudiya Street near Gan Rimon, not at a numbered address. GovMap supplies a Katzrin street midpoint. It may be displayed only as a street reference, with no building pin.",
+      "source_references": {
+        "olderVote": [
+          9
+        ],
+        "streetPoint": []
+      },
+      "independent": null,
+      "final": null
+    },
+    "G2": {
+      "initial": "tender_geography",
+      "reading": "The annex names family park, represented by GovMap POI 50728, and a site next to the mini-pitch in Quarter 10 (Hen). Layer 22 object 24423 is the quarter boundary, not the specific pitch or a truck or operator.",
+      "source_references": {
+        "food": [
+          10
+        ],
+        "familyPoint": [],
+        "henArea": []
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

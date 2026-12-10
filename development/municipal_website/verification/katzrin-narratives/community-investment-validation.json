@@ -1,0 +1,577 @@
+{
+  "method": "Sixteen initial interpretations were saved before five blind independent Codex reviews of original municipal documents, external publisher pages, and GovMap evidence. Stable identifiers, sources and neutral prompts were provided without the initial judgments. Separate adjudication resolved four differences. Results are Codex judgments.",
+  "reused": {},
+  "items": {
+    "L1": {
+      "initial": "approved",
+      "initial_reading": "The November 25 2025 plenary approved revised criteria. Counsel described a move from a prior twelve-year limit to the option of 24, not an automatic 24 years. The mayor described 15–20m or more in prospective combined investment by the two nonprofits, not public payments.",
+      "independent": "approved",
+      "independent_reading": "The plenum unanimously approved revision of the land-allocation criteria. The mayor identified duration as the only change and described an initial five years with up to four further five-year periods. In describing the maximum he first said 25 years and then corrected himself to “24.11”. The legal adviser described a previous 12-year limit, said the rules could allow 24 years, and emphasized that granting the longer term was optional. The mayor estimated the two associations together might invest NIS 15 million, 20 million or even more.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-11-25",
+      "excerpt": "החלטה: מליאת המועצה מאשרת עדכון תבחינים עבור הקצאת קרקע. אושר פה אחד.",
+      "reason": "The plenum unanimously approved revision of the land-allocation criteria. The mayor identified duration as the only change and described an initial five years with up to four further five-year periods. In describing the maximum he first said 25 years and then corrected himself to “24.11”. The legal adviser described a previous 12-year limit, said the rules could allow 24 years, and emphasized that granting the longer term was optional. The mayor estimated the two associations together might invest NIS 15 million, 20 million or even more.",
+      "validated_english": "The plenum unanimously approved revision of the land-allocation criteria. The mayor identified duration as the only change and described an initial five years with up to four further five-year periods. In describing the maximum he first said 25 years and then corrected himself to “24.11”. The legal adviser described a previous 12-year limit, said the rules could allow 24 years, and emphasized that granting the longer term was optional. The mayor estimated the two associations together might invest NIS 15 million, 20 million or even more.",
+      "source_hashes": {
+        "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f": [
+          1,
+          39,
+          40
+        ]
+      },
+      "source_references": {
+        "nov": [
+          1,
+          39,
+          40
+        ]
+      },
+      "uncertainty": "The boxed motion gives no precise term or amount. The shorthand 24.11 is consistent with 24 years and 11 months, but the spoken descriptions vary. The estimate is joint, with no per-association split, proof of money spent, or approved municipal budget.",
+      "adjudication": null
+    },
+    "L2": {
+      "initial": "approved",
+      "initial_reading": "The same meeting separately unanimously approved the allocation contract for Perach. A rehabilitation daycare above Agur kindergartens was envisioned. No licensing, registration or opening date on these pages.",
+      "independent": "approved",
+      "independent_reading": "The plenum unanimously approved an allocation contract for the Perach association. The mayor described a rehabilitative day facility for children with special needs on a planned accessible second floor with a lift above the Agur kindergarten cluster, with opportunities for children in the two settings to meet. He said Perach was building in Katzrin and cited travel to Tiberias for an existing service. Discussion mentioned donations, public subsidy and parent payments, without fixing fees or a project budget.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-11-25",
+      "excerpt": "החלטה: מליאת המועצה מאשרת חוזה הקצאה של עמותת פר\"ח. אושר פה אחד.",
+      "reason": "The plenum unanimously approved an allocation contract for the Perach association. The mayor described a rehabilitative day facility for children with special needs on a planned accessible second floor with a lift above the Agur kindergarten cluster, with opportunities for children in the two settings to meet. He said Perach was building in Katzrin and cited travel to Tiberias for an existing service. Discussion mentioned donations, public subsidy and parent payments, without fixing fees or a project budget.",
+      "validated_english": "The plenum unanimously approved an allocation contract for the Perach association. The mayor described a rehabilitative day facility for children with special needs on a planned accessible second floor with a lift above the Agur kindergarten cluster, with opportunities for children in the two settings to meet. He said Perach was building in Katzrin and cited travel to Tiberias for an existing service. Discussion mentioned donations, public subsidy and parent payments, without fixing fees or a project budget.",
+      "source_hashes": {
+        "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f": [
+          1,
+          39,
+          40,
+          41,
+          42
+        ]
+      },
+      "source_references": {
+        "nov": [
+          1,
+          39,
+          40,
+          41,
+          42
+        ]
+      },
+      "uncertainty": "The second, lower boxed resolution on p. 42 belongs to Perach. The vote and the mayor’s construction statement establish no opening, admissions, completed building, guaranteed placement, fee schedule or staffing. The travel example concerns an existing out-of-town service.",
+      "adjudication": null
+    },
+    "L3": {
+      "initial": "approved",
+      "initial_reading": "A separate boxed resolution approved the United Hatzalah allocation contract unanimously. The discussion described a proposed site; no opening date, individual contract duration or public funds transferred proved.",
+      "independent": "approved",
+      "independent_reading": "The plenum unanimously approved an allocation contract for the United Hatzalah association. The mayor said the organization had started building and located its project behind the police station. He described land at no charge for nonprofit public use. He estimated potential investment jointly for Perach and United Hatzalah at NIS 15 million, 20 million or more. General discussion mentioned levies/fees and conditional tax treatment.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-11-25",
+      "excerpt": "החלטה: מליאת המועצה מאשרת חוזה הקצאה של עמותת איחוד והצלה. אושר פה אחד",
+      "reason": "The plenum unanimously approved an allocation contract for the United Hatzalah association. The mayor said the organization had started building and located its project behind the police station. He described land at no charge for nonprofit public use. He estimated potential investment jointly for Perach and United Hatzalah at NIS 15 million, 20 million or more. General discussion mentioned levies/fees and conditional tax treatment.",
+      "validated_english": "The plenum unanimously approved an allocation contract for the United Hatzalah association. The mayor said the organization had started building and located its project behind the police station. He described land at no charge for nonprofit public use. He estimated potential investment jointly for Perach and United Hatzalah at NIS 15 million, 20 million or more. General discussion mentioned levies/fees and conditional tax treatment.",
+      "source_hashes": {
+        "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f": [
+          1,
+          39,
+          40,
+          42
+        ]
+      },
+      "source_references": {
+        "nov": [
+          1,
+          39,
+          40,
+          42
+        ]
+      },
+      "uncertainty": "The upper boxed resolution on p. 42 names איחוד והצלה. The vote does not establish a municipal cash appropriation, the association’s own cost, actual expenditure, completion, event or youth programming, or public opening and operation. The precise activities or hours of the building are unspecified.",
+      "adjudication": null
+    },
+    "L4": {
+      "initial": "historical_criteria",
+      "initial_reading": "The council allocations page links a file labelled 1-3-2016. It calls itself a proposal and treats buildings and land in separate clauses. Among the old criteria are public use, financing evidence (60% of development and construction for land), and addressing neighbours. The file is not a consolidated post-November 2025 version or a signed contract.",
+      "independent": "descriptive",
+      "independent_reading": "The municipal allocation index links a five-page PDF named “תבחינים להקצאת מקרקעין 1-3-2016.pdf”. It explicitly presents a committee proposal to the plenum for public real estate and buildings free or at nominal consideration. Buildings ordinarily available for rental go to public tender at market rates. Exceptional nominal-consideration allocations require council approval. Building clauses 2.3 and 2.6–2.10 specify four years plus up to two extensions of three years each, at most ten years less a day, free public-benefit services, no commercial, party or political activity, and recipient-funded renovation and return. Land clauses 3–10 and 19–25 separately specify eligible public purposes including childcare, schools and sport, a qualified nonprofit, free or nominal-cost public service, designated use, no commerce or politics, proof of financial capacity of at least 60% of estimated development/construction cost, consideration of neighbors, and reversion to the council. Land clause 21 allows an initial term up to four years and extensions up to three years apiece, with the same ten-years-less-one-day overall ceiling.",
+      "result": "confirmed",
+      "final": "descriptive",
+      "date": null,
+      "excerpt": "הצעה לתבחינים להקצאת מקרקעין ומבנים",
+      "reason": "The municipal allocation index links a five-page PDF named “תבחינים להקצאת מקרקעין 1-3-2016.pdf”. It explicitly presents a committee proposal to the plenum for public real estate and buildings free or at nominal consideration. Buildings ordinarily available for rental go to public tender at market rates. Exceptional nominal-consideration allocations require council approval. Building clauses 2.3 and 2.6–2.10 specify four years plus up to two extensions of three years each, at most ten years less a day, free public-benefit services, no commercial, party or political activity, and recipient-funded renovation and return. Land clauses 3–10 and 19–25 separately specify eligible public purposes including childcare, schools and sport, a qualified nonprofit, free or nominal-cost public service, designated use, no commerce or politics, proof of financial capacity of at least 60% of estimated development/construction cost, consideration of neighbors, and reversion to the council. Land clause 21 allows an initial term up to four years and extensions up to three years apiece, with the same ten-years-less-one-day overall ceiling.",
+      "validated_english": "The municipal allocation index links a five-page PDF named “תבחינים להקצאת מקרקעין 1-3-2016.pdf”. It explicitly presents a committee proposal to the plenum for public real estate and buildings free or at nominal consideration. Buildings ordinarily available for rental go to public tender at market rates. Exceptional nominal-consideration allocations require council approval. Building clauses 2.3 and 2.6–2.10 specify four years plus up to two extensions of three years each, at most ten years less a day, free public-benefit services, no commercial, party or political activity, and recipient-funded renovation and return. Land clauses 3–10 and 19–25 separately specify eligible public purposes including childcare, schools and sport, a qualified nonprofit, free or nominal-cost public service, designated use, no commerce or politics, proof of financial capacity of at least 60% of estimated development/construction cost, consideration of neighbors, and reversion to the council. Land clause 21 allows an initial term up to four years and extensions up to three years apiece, with the same ten-years-less-one-day overall ceiling.",
+      "source_hashes": {
+        "63542baf97281c26df203a865eb6dc66890f1526e9b6e7606e162a4c9fdebeef": [],
+        "f8a6d1717ed4005be6c74df947e60ac5f7be2c98bba5bd85c7dc78d48ffe0fa1": [
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      "source_references": {
+        "index": [],
+        "criteria": [
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      "uncertainty": "The date comes from the linked filename. The proposal and index do not establish formal adoption, a specific allocation, the effective date, or that the text incorporates the 2025 vote. The document’s ten-year-minus-one-day limit differs from the later discussion; it cannot be substituted for the newly voted text.",
+      "adjudication": null
+    },
+    "L5": {
+      "initial": "approved",
+      "initial_reading": "July 29 2025 council unanimously authorized changing and adding food-truck locations, not any vendor or hours. Discussion included Giborim lookout, Eitan/Klatchkin coffee wagon, industrial grove instead of the industrial location under discussion.",
+      "independent": "approved",
+      "independent_reading": "On July 29 the plenum unanimously approved changing and adding food-truck locations in Katzrin. The discussion covered a cliffside plot at Mitzpe HaGiborim, a future coffee cart in the Nahal Katzrin development plan, the Government Quarter near the country club (an existing space had been hard to rent), and moving an industrial-zone point to the grove near the olive press and Menta fuel station. The mayor anticipated a later competitive process, said a tender for the grove was uncertain and that Saturday opening was for an entrepreneur to decide.",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2025-07-29",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את שינוי והוספה נקודות פודטרקים ברחבי קצרין. אושר פה אחד.",
+      "reason": "July 29, item 9. The mayor called Mitzpe HaGiborim (Heroes’ Lookout) the first point and described land on the cliff suitable for a coffee cart (p. 18). At Nahal Katzrin, a cart was in the development plan, with implementation to follow development rather than happen immediately. At the Government Quarter, the mayor described approximately 70 square metres already available for lease beside or serving the public and country club: earlier rental attempts had failed, and he raised trying a coffee cart again. He also proposed moving a point in the industrial zone to the grove by the olive press and Menta gas station at the entrance (p. 19). On p. 20 the mayor explicitly described the vote as ‘אישור מיקומים’. The council unanimously approved changing and adding food-truck points across Katzrin. The mayor said a further location change would come back to council. Operators and tender awards were still prospective.",
+      "validated_english": "July 29, item 9. The mayor called Mitzpe HaGiborim (Heroes’ Lookout) the first point and described land on the cliff suitable for a coffee cart (p. 18). At Nahal Katzrin, a cart was in the development plan, with implementation to follow development rather than happen immediately. At the Government Quarter, the mayor described approximately 70 square metres already available for lease beside or serving the public and country club: earlier rental attempts had failed, and he raised trying a coffee cart again. He also proposed moving a point in the industrial zone to the grove by the olive press and Menta gas station at the entrance (p. 19). On p. 20 the mayor explicitly described the vote as ‘אישור מיקומים’. The council unanimously approved changing and adding food-truck points across Katzrin. The mayor said a further location change would come back to council. Operators and tender awards were still prospective.",
+      "source_hashes": {
+        "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b": [
+          1,
+          18,
+          19,
+          20
+        ]
+      },
+      "source_references": {
+        "july": [
+          1,
+          18,
+          19,
+          20
+        ]
+      },
+      "uncertainty": "The boxed vote does not enumerate sites or establish an operator, opening or timetable. These pages do not name Eitan or Klatchkin as food-truck locations. The Government Quarter discussion concerns unused rental space and a possible cart. Distinguish this discussion from a site-by-site award.",
+      "adjudication": {
+        "label": "Locations approved, with distinct discussion of prospective sites and an existing rental opportunity",
+        "english": "July 29, item 9. The mayor called Mitzpe HaGiborim (Heroes’ Lookout) the first point and described land on the cliff suitable for a coffee cart (p. 18). At Nahal Katzrin, a cart was in the development plan, with implementation to follow development rather than happen immediately. At the Government Quarter, the mayor described approximately 70 square metres already available for lease beside or serving the public and country club: earlier rental attempts had failed, and he raised trying a coffee cart again. He also proposed moving a point in the industrial zone to the grove by the olive press and Menta gas station at the entrance (p. 19). On p. 20 the mayor explicitly described the vote as ‘אישור מיקומים’. The council unanimously approved changing and adding food-truck points across Katzrin. The mayor said a further location change would come back to council. Operators and tender awards were still prospective.",
+        "uncertainty": "The boxed vote does not enumerate sites or establish an operator, opening or timetable. These pages do not name Eitan or Klatchkin as food-truck locations. The Government Quarter discussion concerns unused rental space and a possible cart. Distinguish this discussion from a site-by-site award.",
+        "source_pages": {
+          "july": [
+            18,
+            19,
+            20
+          ]
+        }
+      }
+    },
+    "L6": {
+      "initial": "tender_sites",
+      "initial_reading": "2026 tender for four designated sites. Annex D lists Mikulov garden, family park, parking beside the mini-pitch in Quarter 10 and pedestrian entrance to Nahal Katzrin. At least five days a week under the tender; operators and opening days not established. Distinguish these from July proposals.",
+      "independent": "descriptive",
+      "independent_reading": "Public tender 44/2026 sought food-truck and retail-truck permit applications. The municipal notice shows publication November 9, 2026 at 12:00, clarifications by November 30, and closing December 13, 2026 at 23:00. The tender describes four approved locations. Annex D lists Mikulov Garden; Family Park; the parking area by the mini-pitch in the Hen quarter (10), inside at the far end; and the entrance to Nahal Katzrin. It requires a minimum commitment of five days a week, proper licensing, an agreement before work, insurance and a NIS 5,000 bank guarantee. The initial term is one year from signing. At the council’s sole option it may be extended in separate one-year periods up to three years total. Permits are site-specific, with separate permits for different sites, and the tender allows location changes.",
+      "result": "confirmed",
+      "final": "descriptive",
+      "date": null,
+      "excerpt": "תנאי קבלה, התחייבות מינימום לחמישה ימים בשבוע.",
+      "reason": "Public tender 44/2026 sought food-truck and retail-truck permit applications. The municipal notice shows publication November 9, 2026 at 12:00, clarifications by November 30, and closing December 13, 2026 at 23:00. The tender describes four approved locations. Annex D lists Mikulov Garden; Family Park; the parking area by the mini-pitch in the Hen quarter (10), inside at the far end; and the entrance to Nahal Katzrin. It requires a minimum commitment of five days a week, proper licensing, an agreement before work, insurance and a NIS 5,000 bank guarantee. The initial term is one year from signing. At the council’s sole option it may be extended in separate one-year periods up to three years total. Permits are site-specific, with separate permits for different sites, and the tender allows location changes.",
+      "validated_english": "Public tender 44/2026 sought food-truck and retail-truck permit applications. The municipal notice shows publication November 9, 2026 at 12:00, clarifications by November 30, and closing December 13, 2026 at 23:00. The tender describes four approved locations. Annex D lists Mikulov Garden; Family Park; the parking area by the mini-pitch in the Hen quarter (10), inside at the far end; and the entrance to Nahal Katzrin. It requires a minimum commitment of five days a week, proper licensing, an agreement before work, insurance and a NIS 5,000 bank guarantee. The initial term is one year from signing. At the council’s sole option it may be extended in separate one-year periods up to three years total. Permits are site-specific, with separate permits for different sites, and the tender allows location changes.",
+      "source_hashes": {
+        "8a68a4dbd004d16d0013b39bf43d0c2889b79b5757687fbece00d9e4237f35e6": [],
+        "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142": [
+          1,
+          2,
+          10
+        ]
+      },
+      "source_references": {
+        "foodNotice": [],
+        "food": [
+          1,
+          2,
+          10
+        ]
+      },
+      "uncertainty": "The fourth site ends “מרחוב” without a street name. The tender sets prospective requirements. It records no winning bidder, signed operating agreement, public opening, actual service days, or permit already issued to a named operator.",
+      "adjudication": null
+    },
+    "M1": {
+      "initial": "approved",
+      "initial_reading": "June 25 2025 council unanimously approved in principle a NIS 2m emergency-period loan. Mayor wanted the ability to borrow and described outstanding reimbursement uncertainty. No drawdown, lender, interest rate or final repayment terms established here.",
+      "independent": "approved",
+      "independent_reading": "Council meeting 351 unanimously approved in principle a NIS 2 million loan for the emergency period. Treasurer Maor Ohana presented the amount as an in-principle approval. Council head Yehuda Dua said the Interior Ministry offered a faster emergency borrowing route, that he wanted the option available if needed and that it was unnecessary that morning. He said existing project budgets were being drawn together to cover expenses. Nissim Ezra questioned the need for borrowing. These pages establish authorization, not a drawdown, spending of the proceeds, or an agreed interest rate.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-06-25",
+      "excerpt": "החלטה: מליאת המועצה מאשרת אישור עקרוני להלוואה של 2 מיליון שקל לתקופת חירום. אושר פה אחד.",
+      "reason": "Council meeting 351 unanimously approved in principle a NIS 2 million loan for the emergency period. Treasurer Maor Ohana presented the amount as an in-principle approval. Council head Yehuda Dua said the Interior Ministry offered a faster emergency borrowing route, that he wanted the option available if needed and that it was unnecessary that morning. He said existing project budgets were being drawn together to cover expenses. Nissim Ezra questioned the need for borrowing. These pages establish authorization, not a drawdown, spending of the proceeds, or an agreed interest rate.",
+      "validated_english": "Council meeting 351 unanimously approved in principle a NIS 2 million loan for the emergency period. Treasurer Maor Ohana presented the amount as an in-principle approval. Council head Yehuda Dua said the Interior Ministry offered a faster emergency borrowing route, that he wanted the option available if needed and that it was unnecessary that morning. He said existing project budgets were being drawn together to cover expenses. Nissim Ezra questioned the need for borrowing. These pages establish authorization, not a drawdown, spending of the proceeds, or an agreed interest rate.",
+      "source_hashes": {
+        "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3": [
+          25,
+          26,
+          31
+        ]
+      },
+      "source_references": {
+        "june": [
+          25,
+          26,
+          31
+        ]
+      },
+      "uncertainty": "No signed loan, lender, actual proceeds, interest rate or loan-specific repayment figures appear in the cited decision. A description of a faster route does not establish its financial terms.",
+      "adjudication": null
+    },
+    "M2": {
+      "initial": "audited_debt",
+      "initial_reading": "2025 audited borrowing table (NIS thousands) shows only 283 thousand new principal, entirely labelled solar, 1.853m principal repaid and 634k interest, 10.140m closing outstanding including linkage vs 11.750m previous comparable balance. It identifies no 2m emergency draw in this schedule in 2025. It cannot exclude use of different financing or later draws.",
+      "independent": "audited year-end loan balances",
+      "independent_reading": "The audit opinion is dated 2026-07-27. Appendix 3 to Form 1 on physical page 29 reports as of 2025-12-31 in thousands of NIS. The 2025 opening principal was 11,644. New principal received was 283, all in the solar systems column. After adding 283, total principal was 11,927. Principal repayments of 1,853 left 10,074. At year end, accrued interest and indexation of 66, all in the other loans column, brought the total loan burden to 10,140. The populated bank and financial institution columns are solar systems (opening 1,016, receipts 283, principal repaid 156, closing burden 1,143), development loans (2,483, no new receipts shown, repaid 248, closing 2,235), and other loans (8,145, no new receipts shown, repaid 1,449, closing principal 6,696 and burden 6,762). Water/sewer, balancing loans and loans from other sources show no figures. Regular-budget debt service was 1,853 principal plus 634 interest, total 2,487. Comparative total year-end burdens were 11,750 in 2024 and 13,565 in 2023. The 2024 and 2023 total regular-budget repayments including interest were 2,547 and 2,452 respectively. The loan roll-forward shows no additional NIS 2 million emergency draw among the loans received in 2025.",
+      "result": "confirmed",
+      "final": "audited year-end loan balances",
+      "date": "2025-12-31",
+      "excerpt": "מצב חשבון המלוות לפרעון | ליום 31 בדצמבר 2025 באלפי ש״ח | מערכות סולאריות | סה״כ מלוות שנתקבלו במשך השנה",
+      "reason": "The audit opinion is dated 2026-07-27. Appendix 3 to Form 1 on physical page 29 reports as of 2025-12-31 in thousands of NIS. The 2025 opening principal was 11,644. New principal received was 283, all in the solar systems column. After adding 283, total principal was 11,927. Principal repayments of 1,853 left 10,074. At year end, accrued interest and indexation of 66, all in the other loans column, brought the total loan burden to 10,140. The populated bank and financial institution columns are solar systems (opening 1,016, receipts 283, principal repaid 156, closing burden 1,143), development loans (2,483, no new receipts shown, repaid 248, closing 2,235), and other loans (8,145, no new receipts shown, repaid 1,449, closing principal 6,696 and burden 6,762). Water/sewer, balancing loans and loans from other sources show no figures. Regular-budget debt service was 1,853 principal plus 634 interest, total 2,487. Comparative total year-end burdens were 11,750 in 2024 and 13,565 in 2023. The 2024 and 2023 total regular-budget repayments including interest were 2,547 and 2,452 respectively. The loan roll-forward shows no additional NIS 2 million emergency draw among the loans received in 2025.",
+      "validated_english": "The audit opinion is dated 2026-07-27. Appendix 3 to Form 1 on physical page 29 reports as of 2025-12-31 in thousands of NIS. The 2025 opening principal was 11,644. New principal received was 283, all in the solar systems column. After adding 283, total principal was 11,927. Principal repayments of 1,853 left 10,074. At year end, accrued interest and indexation of 66, all in the other loans column, brought the total loan burden to 10,140. The populated bank and financial institution columns are solar systems (opening 1,016, receipts 283, principal repaid 156, closing burden 1,143), development loans (2,483, no new receipts shown, repaid 248, closing 2,235), and other loans (8,145, no new receipts shown, repaid 1,449, closing principal 6,696 and burden 6,762). Water/sewer, balancing loans and loans from other sources show no figures. Regular-budget debt service was 1,853 principal plus 634 interest, total 2,487. Comparative total year-end burdens were 11,750 in 2024 and 13,565 in 2023. The 2024 and 2023 total regular-budget repayments including interest were 2,547 and 2,452 respectively. The loan roll-forward shows no additional NIS 2 million emergency draw among the loans received in 2025.",
+      "source_hashes": {
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          3,
+          29
+        ],
+        "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3": [
+          31
+        ]
+      },
+      "source_references": {
+        "audit": [
+          3,
+          29
+        ],
+        "june": [
+          31
+        ]
+      },
+      "uncertainty": "The audit identifies the NIS 283,000 receipts by category only. It does not identify a transaction or rate for the June emergency authorization, establish later use, or turn the audited aggregate interest into the price of that proposed loan.",
+      "adjudication": null
+    },
+    "M3": {
+      "initial": "funding_and_process",
+      "initial_reading": "May 2026 treasurer describes 411,000 local development fund match and additional 1,157,000 Economy Ministry authorization for motor park. The roughly 4m mentioned is available development fund money, not the project amount. The disposition was an omnibus capital vote. Original 2022 approval and April 2026 legal advice tender do not identify an operator, completion or public access.",
+      "independent": "approved",
+      "independent_reading": "On 2022-07-03 council chief executive Lilach Geva described an application for NIS 3 million under a motor sports park funding call. Winning the full sum would require raising NIS 600,000 in matching funds. No project plan was yet available. Council member Shimi Namimi asked for a plan and operator details. Council head Dimi Apartsev described eventual private operation and questioned the economics for the municipality and possibly the private entrepreneur. Namimi raised a possible interest because of his hobby. The recorded vote approved establishment of the motor park unanimously, eight in favour and one absent, including Namimi recorded in favour. On 2026-05-31 treasurer Maor Ohana described a NIS 411,000 municipal match from the development works funds and a NIS 1,157,000 Ministry of Economy authorization added to an earlier authorization. A member referred to a resulting roughly NIS 4.6 million budget, and the council head assented. His reference to about NIS 4 million in development funds concerned the broader municipal fund, not an additional project award. Ohana said a business plan had been prepared. Yael Ozen and Tzahala Shukier asked about insurance, the operator, percentages and the economic company. The council head described a future probable build-operate-transfer operator tender. The chief executive said Interior Ministry approval would be required and economic viability considered. A hoped-for execution tender by year's end and possible drag-racing or karting additions were aspirations. The May council vote unanimously approved all the special project budgets together. The published legal-services invitation 27/2026 solicited external legal support for the industrial-zone motocross park, including identifying needs, drafting and accompanying the procedure, Interior Ministry approval if published as BOT, and legal advice through works and operations. The stated submission deadline was 2026-05-03 at 12:00. This invitation is for legal services.",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2026-05-31",
+      "excerpt": "מליאת המועצה מאשרת את הקמת הפארק המוטורי. אושר פה אחד | תוספת של 411 אלף שקל מקרנות עבודות פיתוח",
+      "reason": "On May 31 the treasurer described NIS 411,000 from development works funds as the council contribution for the motocross project. He also referred to NIS 1,157,000 from the Economy Ministry joining an earlier authorization (p. 15). Council member Yael Ozen then asked about motocross: ‘אתה אומר תקציב חדש 4 מיליון, נכון? 600?’ (you’re saying a new budget of 4 million, right? 600?). The mayor began ‘כן. תוספת של 411 אלף שקל מקרנות עבודות פיתוח’ (yes; an additional NIS 411,000 from development works funds). He separately described the council’s general fund as holding approximately NIS 4 million from construction levies and fees. A legal-advice tender and a likely later BOT operator tender were discussed (pp. 15–16). The council unanimously approved all the extraordinary project budgets together (p. 20).",
+      "validated_english": "On May 31 the treasurer described NIS 411,000 from development works funds as the council contribution for the motocross project. He also referred to NIS 1,157,000 from the Economy Ministry joining an earlier authorization (p. 15). Council member Yael Ozen then asked about motocross: ‘אתה אומר תקציב חדש 4 מיליון, נכון? 600?’ (you’re saying a new budget of 4 million, right? 600?). The mayor began ‘כן. תוספת של 411 אלף שקל מקרנות עבודות פיתוח’ (yes; an additional NIS 411,000 from development works funds). He separately described the council’s general fund as holding approximately NIS 4 million from construction levies and fees. A legal-advice tender and a likely later BOT operator tender were discussed (pp. 15–16). The council unanimously approved all the extraordinary project budgets together (p. 20).",
+      "source_hashes": {
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          14,
+          15,
+          16,
+          20
+        ],
+        "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915": [
+          17,
+          18,
+          20
+        ],
+        "d77ec0d763da0cf995b3c4e2fdaae0fdf3014f51e9e0b69591ac2fabd3014b7a": [
+          3,
+          5
+        ]
+      },
+      "source_references": {
+        "may": [
+          14,
+          15,
+          16,
+          20
+        ],
+        "motorVote": [
+          17,
+          18,
+          20
+        ],
+        "legal": [
+          3,
+          5
+        ]
+      },
+      "uncertainty": "Ozen’s wording can be read as asking about approximately NIS 4.6 million for the project, and the mayor answered yes before specifying the addition. The transcript splits ‘4 million’ and ‘600?’ and he did not restate a complete project total. The separate approximately NIS 4 million is a fund balance. The formal vote gives no itemized motocross total and the cited amounts cannot establish one by addition.",
+      "adjudication": {
+        "label": "Project-budget question and development-fund balance are distinct; no unambiguous adopted project total in the recorded vote",
+        "english": "On May 31 the treasurer described NIS 411,000 from development works funds as the council contribution for the motocross project. He also referred to NIS 1,157,000 from the Economy Ministry joining an earlier authorization (p. 15). Council member Yael Ozen then asked about motocross: ‘אתה אומר תקציב חדש 4 מיליון, נכון? 600?’ (you’re saying a new budget of 4 million, right? 600?). The mayor began ‘כן. תוספת של 411 אלף שקל מקרנות עבודות פיתוח’ (yes; an additional NIS 411,000 from development works funds). He separately described the council’s general fund as holding approximately NIS 4 million from construction levies and fees. A legal-advice tender and a likely later BOT operator tender were discussed (pp. 15–16). The council unanimously approved all the extraordinary project budgets together (p. 20).",
+        "uncertainty": "Ozen’s wording can be read as asking about approximately NIS 4.6 million for the project, and the mayor answered yes before specifying the addition. The transcript splits ‘4 million’ and ‘600?’ and he did not restate a complete project total. The separate approximately NIS 4 million is a fund balance. The formal vote gives no itemized motocross total and the cited amounts cannot establish one by addition.",
+        "source_pages": {
+          "may": [
+            14,
+            15,
+            16,
+            20
+          ]
+        }
+      }
+    },
+    "S1": {
+      "initial": "approved",
+      "initial_reading": "April 7 2024 council unanimously approved the grouped development budget updates as presented. Treasurer described a planned community building for senior citizens and 3m addition from Interior Ministry development funds, around 3.5m from National Insurance, and a construction estimate approaching 11m before permit. Day centre in planning distinct from existing club and conditional eligibility.",
+      "independent": "approved",
+      "independent_reading": "At ordinary Katzrin plenary meeting 338 on 7 April 2024, the council unanimously approved the special project budgets as presented by its treasurer (agenda item 3, collective vote). One update covered the planning and construction budget for Beit Vatikim, a proposed day centre for eligible older residents opposite Ohel Esther in the Afek neighbourhood. The treasurer distinguished weekday day-centre provision, including breakfast and lunch, from the nearby existing seniors’ club. The council head cited 2,500 older residents and tentatively estimated more than 100 met or could meet relevant eligibility criteria. The treasurer described an original need recognised by National Insurance and close to NIS 3.5 million budgeted by National Insurance. As planning advanced and before construction, the final estimate approached NIS 11 million. An additional NIS 3 million in Ministry of the Interior development funding increased the project budget. The treasurer also named Mifal HaPais, the Ministry of Housing and National Insurance as funding sources. This updates a project budget and records pre-construction planning.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2024-04-07",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את התב\"רים כפי שהוצגו ע\"י גזבר המועצה. אושר פה אחד.",
+      "reason": "At ordinary Katzrin plenary meeting 338 on 7 April 2024, the council unanimously approved the special project budgets as presented by its treasurer (agenda item 3, collective vote). One update covered the planning and construction budget for Beit Vatikim, a proposed day centre for eligible older residents opposite Ohel Esther in the Afek neighbourhood. The treasurer distinguished weekday day-centre provision, including breakfast and lunch, from the nearby existing seniors’ club. The council head cited 2,500 older residents and tentatively estimated more than 100 met or could meet relevant eligibility criteria. The treasurer described an original need recognised by National Insurance and close to NIS 3.5 million budgeted by National Insurance. As planning advanced and before construction, the final estimate approached NIS 11 million. An additional NIS 3 million in Ministry of the Interior development funding increased the project budget. The treasurer also named Mifal HaPais, the Ministry of Housing and National Insurance as funding sources. This updates a project budget and records pre-construction planning.",
+      "validated_english": "At ordinary Katzrin plenary meeting 338 on 7 April 2024, the council unanimously approved the special project budgets as presented by its treasurer (agenda item 3, collective vote). One update covered the planning and construction budget for Beit Vatikim, a proposed day centre for eligible older residents opposite Ohel Esther in the Afek neighbourhood. The treasurer distinguished weekday day-centre provision, including breakfast and lunch, from the nearby existing seniors’ club. The council head cited 2,500 older residents and tentatively estimated more than 100 met or could meet relevant eligibility criteria. The treasurer described an original need recognised by National Insurance and close to NIS 3.5 million budgeted by National Insurance. As planning advanced and before construction, the final estimate approached NIS 11 million. An additional NIS 3 million in Ministry of the Interior development funding increased the project budget. The treasurer also named Mifal HaPais, the Ministry of Housing and National Insurance as funding sources. This updates a project budget and records pre-construction planning.",
+      "source_hashes": {
+        "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb": [
+          1,
+          9,
+          10,
+          11,
+          16
+        ]
+      },
+      "source_references": {
+        "olderVote": [
+          1,
+          9,
+          10,
+          11,
+          16
+        ]
+      },
+      "uncertainty": "The meeting gives approximate figures and an uncertain estimate of potentially eligible residents. It does not provide a final cost, named enrolments, capacity, tender award, payment, construction start, opening or a separate vote solely for this project. The NIS 9 million at the top of p9 belongs to the preceding discussion. The estimates of NIS 16.5 million and NIS 13 million on p11 are an example from a tender-committee discussion and are not identified as the cost of the day centre.",
+      "adjudication": null
+    },
+    "S2": {
+      "initial": "service_and_funding",
+      "initial_reading": "Government decision 4057 §59–60 earmarks for a Mofet club up to 80k in 2026 and 280k in each 2027–30. 25% local matching participation of the total budget for applicable welfare services. The separately listed three welfare post fractions total two FTEs. The earlier municipal report mentions existing club activities, so 2026 funding does not establish first opening or completion of the separate day centre.",
+      "independent": "descriptive",
+      "independent_reading": "Government decision 4057 of 16 April 2026 concerns 2026–2030. In clause 59(b), for Katzrin, it provides for operating a Mofet club for older residents according to professional rules, with NIS 80,000 in 2026 and NIS 280,000 in each year 2027–2030 (NIS 1.20 million altogether). Clause 60 caps local matching participation at 25% of the sums allocated under each welfare provision. The distinct mixed-population workforce measure in 59(a) provides 75% of a community social work post, 50% of a Youth Law post and 75% of a Yated post. Its sources are NIS 1.65 million from the decision budget plus NIS 280,000 from the ministry, scheduled as NIS 130,000 in 2026 and NIS 450,000 annually in 2027–2030. The 2021 municipal resident report (PDF created in 2022) already described support for older people, social activities with the community centre through an enriched club, a Mofet club, a 55+ club and a supportive community, and out-of-home placement when needed. It separately described progressing the planning brief for a Katzrin seniors’ facility.",
+      "result": "corrected",
+      "final": "descriptive",
+      "date": "2026-04-16",
+      "excerpt": "הפעלת מועדון מופת לאזרחים ותיקים, בהתאם לכללים המקצועיים של המשרד. | קידום פרוגרמה להקמת בית וותיקי קצרין.",
+      "reason": "Paragraph 60 says that the participating authorities’ share of the cost of services under the Welfare Ministry provisions will be funded within the overall budget of each relevant section, ‘בשיעור של עד 25% מהסכומים שהוקצבו בהם’ (at a rate of up to 25% of the amounts allocated in them). Paragraph 59(b) provides for operating a Mofet club for senior citizens under the ministry’s professional rules. It specifies an allocation to the Welfare Ministry of NIS 80,000 in 2026 and NIS 280,000 in each year from 2027 through 2030 from the budget in paragraph 81(a).",
+      "validated_english": "Paragraph 60 says that the participating authorities’ share of the cost of services under the Welfare Ministry provisions will be funded within the overall budget of each relevant section, ‘בשיעור של עד 25% מהסכומים שהוקצבו בהם’ (at a rate of up to 25% of the amounts allocated in them). Paragraph 59(b) provides for operating a Mofet club for senior citizens under the ministry’s professional rules. It specifies an allocation to the Welfare Ministry of NIS 80,000 in 2026 and NIS 280,000 in each year from 2027 through 2030 from the budget in paragraph 81(a).",
+      "source_hashes": {
+        "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b": [
+          80,
+          92
+        ],
+        "a766e89b47f918e11cd1302e0123c4608c178cc7629a550926924136c039694a": [
+          9
+        ]
+      },
+      "source_references": {
+        "cab": [
+          80,
+          92
+        ],
+        "report": [
+          9
+        ]
+      },
+      "uncertainty": "The ‘up to’ qualifier applies to the matching provision. The club allocations are stated amounts rather than ceilings. The funding decision does not establish actual spending or opening.",
+      "adjudication": {
+        "label": "Up to 25 percent of each appropriation for matching; the Mofet club amounts are specified allocations",
+        "english": "Paragraph 60 says that the participating authorities’ share of the cost of services under the Welfare Ministry provisions will be funded within the overall budget of each relevant section, ‘בשיעור של עד 25% מהסכומים שהוקצבו בהם’ (at a rate of up to 25% of the amounts allocated in them). Paragraph 59(b) provides for operating a Mofet club for senior citizens under the ministry’s professional rules. It specifies an allocation to the Welfare Ministry of NIS 80,000 in 2026 and NIS 280,000 in each year from 2027 through 2030 from the budget in paragraph 81(a).",
+        "uncertainty": "The ‘up to’ qualifier applies to the matching provision. The club allocations are stated amounts rather than ceilings. The funding decision does not establish actual spending or opening.",
+        "source_pages": {
+          "cab": [
+            92
+          ]
+        }
+      }
+    },
+    "S3": {
+      "initial": "recruitment_and_service_directory",
+      "initial_reading": "2026 tender advertises a 100% post for older-resident social work; it describes home visits, support and referrals and a March 5 deadline. The municipal directory gives the social services secretariat number 04-6969646. A job ad does not by itself confirm a hire, available capacity or individual eligibility.",
+      "independent": "descriptive",
+      "independent_reading": "Public personnel tender 18/2026 advertised a 100% (full-time) older-residents social worker reporting to the social services department head. Applications were due Thursday 5 March 2026 at 23:59. The role covers counselling, direct and indirect support, referral to appropriate services, work with older residents and families, visits to people in institutions and follow-up for continuity of care. Recognised social work qualifications and registration were required; experience with older people was preferred. The municipal Social Services directory publishes the department office at 04-6969646, a families-and-older-people social worker at 04-6969984, and an older-residents social worker at 04-6969682 (shown as 046969682). A family can call the department office to ask for the appropriate worker.",
+      "result": "confirmed",
+      "final": "descriptive",
+      "date": "2026-03-05",
+      "excerpt": "עו״ס אזרחים ותיקים | יש להגיש קו״ח בצירוף תעודות עד יום חמישי ה- 5.3.2026 בשעה 23:59 | מזכירת המחלקה לשירותים חברתיים",
+      "reason": "Public personnel tender 18/2026 advertised a 100% (full-time) older-residents social worker reporting to the social services department head. Applications were due Thursday 5 March 2026 at 23:59. The role covers counselling, direct and indirect support, referral to appropriate services, work with older residents and families, visits to people in institutions and follow-up for continuity of care. Recognised social work qualifications and registration were required; experience with older people was preferred. The municipal Social Services directory publishes the department office at 04-6969646, a families-and-older-people social worker at 04-6969984, and an older-residents social worker at 04-6969682 (shown as 046969682). A family can call the department office to ask for the appropriate worker.",
+      "validated_english": "Public personnel tender 18/2026 advertised a 100% (full-time) older-residents social worker reporting to the social services department head. Applications were due Thursday 5 March 2026 at 23:59. The role covers counselling, direct and indirect support, referral to appropriate services, work with older residents and families, visits to people in institutions and follow-up for continuity of care. Recognised social work qualifications and registration were required; experience with older people was preferred. The municipal Social Services directory publishes the department office at 04-6969646, a families-and-older-people social worker at 04-6969984, and an older-residents social worker at 04-6969682 (shown as 046969682). A family can call the department office to ask for the appropriate worker.",
+      "source_hashes": {
+        "9ffcb0d1680c98978eadacdcf9f7f37d09cc3629bf2db79212da1959f6b67ec5": [
+          1
+        ],
+        "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5": []
+      },
+      "source_references": {
+        "seniorJob": [
+          1
+        ],
+        "social": []
+      },
+      "uncertainty": "The date is the application deadline. The notice establishes recruitment. The directory is undated and is not an appointment record for the tender. A hire, start date, current staffing level and service availability are unconfirmed.",
+      "adjudication": null
+    },
+    "E1": {
+      "initial": "approved",
+      "initial_reading": "The council unanimously approved an update to capital budget 323 on June 12 2022. The discussion described a senior centre as part of a larger public buildings budget, about 8.7m per treasurer and over 9m per director, with outside financing expected and no local contribution described then. The operator of day centre was envisaged as Matnas, not a signed operating agreement.",
+      "independent": "approved",
+      "independent_reading": "At plenary 324 the council unanimously approved the update to extraordinary budget 323 for planning, renovation and establishment of public institutions. The discussion covered several buildings, including the seniors’ house for Katzrin and the Golan. Chief executive Lilach Geva said planning had already taken place and described day-centre services intended to help older residents stay at home. She estimated approximately NIS 9 million through completion. Treasurer Maor Ohana gave NIS 8,700,000. Officials expected external funding and said the municipality need not pay a matching share. Geva said that authorization from National Insurance would be brought forward upon receipt. She identified the community centre (Matnas) as the operator, with municipal welfare services as a full planning and service partner. The vote adopted the update to the wider budget.",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2022-06-12",
+      "excerpt": "מליאת המועצה מאשרת את עדכון תב\"ר 323.",
+      "reason": "On 12 June 2022, after discussing the proposed senior centre, the CEO said ‘האומדן מגיע ל-9 מלש״ח’ (the estimate reaches NIS 9 million). The treasurer immediately gave ‘8,700,000’. When the member asked ‘זה עד סיום התהליך?’ (is that through completion of the process?), the CEO replied ‘כן’ (yes). The figure of 9 million reads as a rounded description of the more precise 8.7 million. The subsequent formal decision unanimously approved the update to extraordinary budget 323, which covered planning, renovation and establishment of public institutions.",
+      "validated_english": "On 12 June 2022, after discussing the proposed senior centre, the CEO said ‘האומדן מגיע ל-9 מלש״ח’ (the estimate reaches NIS 9 million). The treasurer immediately gave ‘8,700,000’. When the member asked ‘זה עד סיום התהליך?’ (is that through completion of the process?), the CEO replied ‘כן’ (yes). The figure of 9 million reads as a rounded description of the more precise 8.7 million. The subsequent formal decision unanimously approved the update to extraordinary budget 323, which covered planning, renovation and establishment of public institutions.",
+      "source_hashes": {
+        "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236": [
+          1,
+          11,
+          12,
+          13
+        ]
+      },
+      "source_references": {
+        "priorPlenary": [
+          1,
+          11,
+          12,
+          13
+        ]
+      },
+      "uncertainty": "The Hebrew does not say the estimate exceeded NIS 9 million. Neither speaker expressly called it rounding. These were project estimates discussed at the meeting, not recorded final expenditures or a separate vote for NIS 8.7 million solely for the senior centre.",
+      "adjudication": {
+        "label": "Senior centre estimate to completion: approximately NIS 9 million in the CEO’s words, NIS 8,700,000 from the treasurer",
+        "english": "On 12 June 2022, after discussing the proposed senior centre, the CEO said ‘האומדן מגיע ל-9 מלש״ח’ (the estimate reaches NIS 9 million). The treasurer immediately gave ‘8,700,000’. When the member asked ‘זה עד סיום התהליך?’ (is that through completion of the process?), the CEO replied ‘כן’ (yes). The figure of 9 million reads as a rounded description of the more precise 8.7 million. The subsequent formal decision unanimously approved the update to extraordinary budget 323, which covered planning, renovation and establishment of public institutions.",
+        "uncertainty": "The Hebrew does not say the estimate exceeded NIS 9 million. Neither speaker expressly called it rounding. These were project estimates discussed at the meeting, not recorded final expenditures or a separate vote for NIS 8.7 million solely for the senior centre.",
+        "source_pages": {
+          "priorPlenary": [
+            11,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    "E2": {
+      "initial": "progress_reports",
+      "initial_reading": "A 31 Oct 2024 news article reports a cornerstone ceremony, expected 1000 sqm centre and envisaged services. The mayor later listed the project among projects underway in a Sep 30 2025 local press interview and commented on its appearance in May 2026. No resident intake, permit of occupancy or opening date in these sources.",
+      "independent": "reported_progress",
+      "independent_reading": "Regishut, published 2024-10-31, reported a cornerstone ceremony attended by Welfare Minister Yaakov Margi and the heads of Katzrin and Golan councils, Yehuda Dua and Uri Kellner. It described plans for about 1,000 square metres in Afek, including a day centre, meals and treatment and social spaces. On 2025-09-30 local date, in Shishi BaGolan, Dua listed the Katzrin–Golan seniors’ house among ongoing projects and said they would be completed. He separately reported opening a renovated seniors’ club at the community centre. At the 2026-05-31 plenary, he praised the appearance of the seniors’ house during an exchange about building designs. He did not report its opening or its use by residents.",
+      "result": "confirmed",
+      "final": "reported_progress",
+      "date": "2026-05-31",
+      "excerpt": "טקס ייחודי ומרגש נערך להנחת אבן הפינה | היום, אנו נמצאים בעיצומם של פרויקטים מרכזיים כמו בית הוותיקים קצרין-גולן | לאחרונה, חנכנו במתנ\"ס מועדון ותיקים חדש | לא, הבית ותיקים יפהפה.",
+      "reason": "Regishut, published 2024-10-31, reported a cornerstone ceremony attended by Welfare Minister Yaakov Margi and the heads of Katzrin and Golan councils, Yehuda Dua and Uri Kellner. It described plans for about 1,000 square metres in Afek, including a day centre, meals and treatment and social spaces. On 2025-09-30 local date, in Shishi BaGolan, Dua listed the Katzrin–Golan seniors’ house among ongoing projects and said they would be completed. He separately reported opening a renovated seniors’ club at the community centre. At the 2026-05-31 plenary, he praised the appearance of the seniors’ house during an exchange about building designs. He did not report its opening or its use by residents.",
+      "validated_english": "Regishut, published 2024-10-31, reported a cornerstone ceremony attended by Welfare Minister Yaakov Margi and the heads of Katzrin and Golan councils, Yehuda Dua and Uri Kellner. It described plans for about 1,000 square metres in Afek, including a day centre, meals and treatment and social spaces. On 2025-09-30 local date, in Shishi BaGolan, Dua listed the Katzrin–Golan seniors’ house among ongoing projects and said they would be completed. He separately reported opening a renovated seniors’ club at the community centre. At the 2026-05-31 plenary, he praised the appearance of the seniors’ house during an exchange about building designs. He did not report its opening or its use by residents.",
+      "source_hashes": {
+        "5fdd18aafc030baccc99db3bdf3f3cf166e0891f3684322cea311bfb978483a5": [],
+        "3471bf205effd57e7269cb29cf7d86e6db7b32d16a5b0aa2ef4923db0d62de1d": [],
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          1,
+          13
+        ]
+      },
+      "source_references": {
+        "groundbreaking": [],
+        "localnews": [],
+        "may": [
+          1,
+          13
+        ]
+      },
+      "uncertainty": "The first article gives its publication date without specifying the ceremony date. The 2025 interview is an attributed status report. The May 2026 remark supplies neither a completion certificate nor an opening date, a service schedule or evidence of resident attendance. The nearby planning sums have no established connection to this building on page 13.",
+      "adjudication": null
+    },
+    "G1": {
+      "initial": "street_reference",
+      "initial_reading": "The April 2024 discussion locates the intended day centre in the corner closer to Yehudiya Street near Gan Rimon, not at a numbered address. GovMap supplies a Katzrin street midpoint. It may be displayed only as a street reference, with no building pin.",
+      "independent": "street_context_only",
+      "independent_reading": "The council discussed a senior day centre on ground opposite Ohel Esther, mentioning Gan Rimon, a playground and a green corner closer to Yehudiya Street at Hamat/Yehudiya. GovMap streetPoint /results/0 names יהודיה קצרין (originalText יהודייה קצרין), ID street|STREET_MID_POINT|35925|יהודיה|קצרין, with geometry POINT(3972066.9041425367 3894343.922298529). This is a representative street point.",
+      "result": "confirmed",
+      "final": "street_context_only",
+      "date": "2024-04-07",
+      "excerpt": "יש את גן השעשועים ויש את הפינה הירוקה הסמוכה יותר לרחוב יהודייה, זה הצומת של חמת יהודייה.",
+      "reason": "The council discussed a senior day centre on ground opposite Ohel Esther, mentioning Gan Rimon, a playground and a green corner closer to Yehudiya Street at Hamat/Yehudiya. GovMap streetPoint /results/0 names יהודיה קצרין (originalText יהודייה קצרין), ID street|STREET_MID_POINT|35925|יהודיה|קצרין, with geometry POINT(3972066.9041425367 3894343.922298529). This is a representative street point.",
+      "validated_english": "The council discussed a senior day centre on ground opposite Ohel Esther, mentioning Gan Rimon, a playground and a green corner closer to Yehudiya Street at Hamat/Yehudiya. GovMap streetPoint /results/0 names יהודיה קצרין (originalText יהודייה קצרין), ID street|STREET_MID_POINT|35925|יהודיה|קצרין, with geometry POINT(3972066.9041425367 3894343.922298529). This is a representative street point.",
+      "source_hashes": {
+        "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb": [
+          1,
+          9
+        ],
+        "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6": [
+          "/results/0"
+        ]
+      },
+      "source_references": {
+        "olderVote": [
+          1,
+          9
+        ],
+        "streetPoint": [
+          "/results/0"
+        ]
+      },
+      "uncertainty": "The point identifies which street the speakers mentioned. It cannot locate the proposed building, parcel, green corner, or junction. No house number is given.",
+      "adjudication": null
+    },
+    "G2": {
+      "initial": "tender_geography",
+      "initial_reading": "The annex names family park, represented by GovMap POI 50728, and a site next to the mini-pitch in Quarter 10 (Hen). Layer 22 object 24423 is the quarter boundary, not the specific pitch or a truck or operator.",
+      "independent": "named_park_point_and_district_area_only",
+      "independent_reading": "Annex D names Mikulov Garden, Family Park, parking by the mini-pitch in Hen District (10), and the entrance to Nahal Katzrin. Family Park matches familyPoint /results/0, פארק המשפחה קצרין, ID poi|POI_MID_POINT|50728, geometry POINT(3973019.4250984374 3893719.8353927815). Hen District matches henArea /features/0, רובע 10 (חן), locality קצרין, layer 22 objectId 24423, geometry MultiPolygon in CRS84.",
+      "result": "confirmed",
+      "final": "named_park_point_and_district_area_only",
+      "date": "2026 (tender 44/2026; publication day not specified on reviewed pages)",
+      "excerpt": "פארק המשפחה / חנייה ליד המיני פיץ' ברובע חן (10)- בפנים בקצה",
+      "reason": "Annex D names Mikulov Garden, Family Park, parking by the mini-pitch in Hen District (10), and the entrance to Nahal Katzrin. Family Park matches familyPoint /results/0, פארק המשפחה קצרין, ID poi|POI_MID_POINT|50728, geometry POINT(3973019.4250984374 3893719.8353927815). Hen District matches henArea /features/0, רובע 10 (חן), locality קצרין, layer 22 objectId 24423, geometry MultiPolygon in CRS84.",
+      "validated_english": "Annex D names Mikulov Garden, Family Park, parking by the mini-pitch in Hen District (10), and the entrance to Nahal Katzrin. Family Park matches familyPoint /results/0, פארק המשפחה קצרין, ID poi|POI_MID_POINT|50728, geometry POINT(3973019.4250984374 3893719.8353927815). Hen District matches henArea /features/0, רובע 10 (חן), locality קצרין, layer 22 objectId 24423, geometry MultiPolygon in CRS84.",
+      "source_hashes": {
+        "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142": [
+          1,
+          10
+        ],
+        "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21": [
+          "/results/0"
+        ],
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95": [
+          "/features/0"
+        ]
+      },
+      "source_references": {
+        "food": [
+          1,
+          10
+        ],
+        "familyPoint": [
+          "/results/0"
+        ],
+        "henArea": [
+          "/features/0"
+        ]
+      },
+      "uncertainty": "The park point identifies the park, and the polygon identifies the district. Neither locates a truck stall, parking space or mini-pitch. The street name after the Nahal Katzrin entrance is absent on this page, and the supplied map records do not establish precise positions for this entrance or Mikulov Garden. The call lists approved sites for applications. It does not establish operation. The layer carries an informational-use caveat.",
+      "adjudication": null
+    }
+  },
+  "reviews": {
+    "community-investment-allocations-initial.json": "123c015cdcca6c8772b749323fc2e982544c317faab1d8236941e251396e5614",
+    "community-investment-allocations-independent.json": "b41707a61a26c90f50585af0e0f2ccc82b0e10d60d0b2bd189f4e467dd14b8f8",
+    "community-investment-finance-initial.json": "aed7a8a08e7ccbd3e22cdc6554598f95c33960650e966dc82647463cc42c5c61",
+    "community-investment-finance-independent.json": "4a9c3f25c782b7076ae32269a328f1579b285e774cbf312c399b8bae4b3ccc38",
+    "community-investment-older-residents-initial.json": "e879750d77f612dff57e18f4395919a20f86796fc6f9e5f1a74d0c5abcf3ec5b",
+    "community-investment-older-residents-independent.json": "d07717e9a935e3011c4bd2d8479a5b50b177c89a5ab0a11b2f648dca8f6145e4",
+    "community-investment-progress-initial.json": "a51f6e9d0cf60a9ae1405979d891348b1dedd896647cff592d9e5058e61821dd",
+    "community-investment-progress-independent.json": "1502bd9828ebafb1b25998fd1209464a5e4b0346e79db00b65c8ac839674ae80",
+    "community-investment-map-initial.json": "4d03c4853c60e7fb209df5d4ab4b92df9fbd6dc17fe2d06bd1acbece87ce9f7f",
+    "community-investment-map-independent.json": "bd1cc25e67f15a9e9442b58f139eed1b8dfbb3b44ff6c913bb5567ec7cdbfadf",
+    "community-investment-adjudication.json": "5781925dc09e3c6864d35f95fb1b75ccc909f7a1e2496a28e4d4be2a2e8d9c5e",
+    "community-investment-discovery.json": "1c05f630c4d35dd7b58edc878e0c65faa0e47faf6518ed1794a3dca6b7ee45f5"
+  },
+  "publication": {
+    "edition.json": "2f01ee3ea2db162e82b3d2a749691b7142073cde954214827f51a5b8c3f72d21",
+    "source-registry.json": "bb026fcb70b0eb9a9c46193cdeb25e05967df12ec4a1fe126d88a35900eced80"
+  }
+}
