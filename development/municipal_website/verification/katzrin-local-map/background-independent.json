@@ -1,0 +1,83 @@
+{
+  "review": "Independent Codex source judgments",
+  "scope": "Two additional records, limited to Katzrin, its industrial zone and close surroundings.",
+  "independence": "The reviewer received the two record identifiers, the allowed original evidence and the geographic rule. Initial judgments, implementation, reports and earlier reviews were not consulted. The reviewer read all seven specified pages as images rendered directly from the recorded original PDFs and inspected the named features in the two original map extracts.",
+  "sources": {
+    "council315": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 315.pdf",
+      "sha256": "c7fe818f2e1783a2d34b8932f9cfce0629d65c69fa501890f52e84574909194b",
+      "rendered_pdf_pages": [
+        9,
+        10
+      ]
+    },
+    "council355": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+      "sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "rendered_pdf_pages": [
+        12,
+        14,
+        17,
+        18,
+        27
+      ]
+    },
+    "neighborhoods": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+      "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "url": "https://www.govmap.gov.il/?lay=22"
+    },
+    "plans": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+      "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+      "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query?where=pl_number+IN+%28%27%D7%AA%D7%9E%D7%9C%2F+1032%27%2C%27%D7%AA%D7%9E%D7%9C%2F+1035%27%2C%27220-1319441%27%2C%27220-1120856%27%2C%27220-1379676%27%2C%27220-0511089%27%2C%27220-0804062%27%2C%27220-0346916%27%29&outFields=pl_name%2Cpl_number%2Cinternet_short_status%2Cstation_desc%2Clast_update_date%2Cpl_url%2Cplan_county_name%2Cpl_id&returnGeometry=true&outSR=4326&f=geojson"
+    }
+  },
+  "items": [
+    {
+      "item_id": "intake-kz-camp-and-hubs",
+      "judgment": "Show the ancient park area only as context for the camping-planning budget. The separate shared-workspace budget has no site in these pages.",
+      "evidence": [
+        "Council 315, 13 June 2021, p. 9 says the extra budget is for planning camping in the Talmudic Park (תכנון הקמפינג בפארק התלמודי).",
+        "Page 10 authorizes a new 800,000-shekel budget for shared workspaces (hubs) and a separate 100,000-shekel increase to budget 578 for the Talmudic Park. The 30,000-shekel contribution from the Golan Antiquities Museum identifies a funding source.",
+        "GovMap 22 object 24433, פארק העתיקות, is an antiquities-park area. The separate public planning polygon 220-0804062, פארק ציבורי קצרין העתיקה, describes the Ancient Katzrin park. The local layer labels and positions support broad park context. Neither layer names the campsite or a shared workspace."
+      ],
+      "context_features": [
+        {
+          "source": "neighborhoods",
+          "id": 24433,
+          "role": "General antiquities-park setting for the camping-planning part of the vote."
+        },
+        {
+          "source": "plans",
+          "id": "220-0804062",
+          "role": "Optional separate planning context for the ancient park."
+        }
+      ],
+      "limits": "The vote supplies no campsite boundary, pitch, entrance, hub address, or parcel. It does not place the shared workspaces in the park, at the museum, in the industrial zone, or at any other identified facility. It does not document construction or an opening. The extracts do not give a legal crosswalk equating the Talmudic Park with either map boundary."
+    },
+    {
+      "item_id": "intake-kz-audit-reports-2023-24",
+      "judgment": "The council approved audit reports. The industrial zone is context for a discussed road example, while the permit-audit discussion is municipal in scope.",
+      "evidence": [
+        "Council 355, 25 November 2025, pp. 12 and 14 discusses permit processing, checks on individual permits, publication and inspection practices. Page 12 also mentions an external worker in Petah Tikva. No Katzrin permit address or parcel is identified on those pages.",
+        "On p. 17 the auditor describes the development company’s work in the industrial zone, and a road initially intended to be beside Mei Eden. An objection concerned a pipe serving the plant. Pages 17–18 say substantial work was carried out differently, in another location, and refer to a different road. The changed route is not identified.",
+        "The boxed vote on p. 27 unanimously approves the 2023 and 2024 audit reports. It does not authorize the road, approve a permit, assign a construction budget, or identify the site of remedial works.",
+        "GovMap 22 object 24434, אזור תעשייה, supplies the broad industrial-zone context. Plan 220-0511089, קצרין תעשיה ופארק מוטורי, is a separate industrial and motor-park planning area. The audit does not identify or adopt that plan."
+      ],
+      "context_features": [
+        {
+          "source": "neighborhoods",
+          "id": 24434,
+          "role": "General place context for the company and the initially discussed road."
+        },
+        {
+          "source": "plans",
+          "id": "220-0511089",
+          "role": "Optional industrial planning context; the audit does not identify a road, parcel or part of this plan."
+        }
+      ],
+      "limits": "No road alignment, replacement road, audited permit address, or affected parcel can be mapped from the cited pages. Mei Eden describes the vicinity of the initial proposal. The geographic extent of a municipal oversight vote cannot be inferred from that example."
+    }
+  ]
+}

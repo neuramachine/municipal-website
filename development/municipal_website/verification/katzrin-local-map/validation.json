@@ -1,0 +1,94 @@
+{
+  "method": "Two bounded blind source-review batches, four initial cases and two additional decisions. Original council pages and government geography were checked independently by a Codex reviewer. All six agreed on the supported roles.",
+  "items": [
+    {
+      "id": "intake-kz-basalt-hub-agreement",
+      "initial": "Historic Eitan youth-centre reference plus separately identified industrial-zone area; exact leased building not located",
+      "independent": "Two different geographic roles are supported in Katzrin.",
+      "result": "confirmed",
+      "final": "Historic Eitan youth-centre reference plus separately identified industrial-zone area; exact leased building not located",
+      "reason": "council329 pp. 18–19 describes an intended business hub in a municipally owned advanced-technology building partly occupied at that time by Nistec in the Katzrin industrial zone. The text distinguishes the structure to be vacated from Nistec’s own construction. It describes a 15-year agreement and service to Golan residents. Page 21 records approval of the procurement exemption between the two development companies.",
+      "references": [
+        "council329 pp. 18–19 describes an intended business hub in a municipally owned advanced-technology building partly occupied at that time by Nistec in the Katzrin industrial zone. The text distinguishes the structure to be vacated from Nistec’s own construction. It describes a 15-year agreement and service to Golan residents. Page 21 records approval of the procurement exemption between the two development companies.",
+        "council329 p. 20 also refers to a hub being set up in the youth center. youth_directory p. 6 gives Eitan Commercial Center as the Katzrin Youth Center’s location. Its number 28 is a post-office box. eitan returns commercial-center POI 13917 at [35.689686, 32.994894]. It falls in the commercial-center neighborhood 24435."
+      ],
+      "uncertainty": "The minutes supply no certified coordinate, parcel, building footprint or street number for the project in the industrial zone. The Eitan POI locates the host complex. It cannot identify a specific room or footprint. The sources do not document an opening, completion or verified move between the two places. The regional service description does not identify a second regional project site.",
+      "adjudication": null
+    },
+    {
+      "id": "intake-kz-park-finance",
+      "initial": "Official Family Park plan 220-0346916 and cadastre containing the park point are geographic context; the funding vote does not identify a works parcel",
+      "independent": "The named Family Park is directly relevant. A plan and a cadastral parcel supply separate land context.",
+      "result": "confirmed",
+      "final": "Official Family Park plan 220-0346916 and cadastre containing the park point are geographic context; the funding vote does not identify a works parcel",
+      "reason": "council305 p. 15 names Family Park and a 2,300,000-shekel grant from the Israel Land Authority’s Open Spaces Fund. Pages 18–21 concern the budget authorization. The chair distinguishes authorization to receive funding from a vote on implementation. Page 21 records the budget approval.",
+      "references": [
+        "council305 p. 15 names Family Park and a 2,300,000-shekel grant from the Israel Land Authority’s Open Spaces Fund. Pages 18–21 concern the budget authorization. The chair distinguishes authorization to receive funding from a vote on implementation. Page 21 records the budget approval.",
+        "park_poi gives Family Park as POI 50728 at [35.690241, 32.988065]. This point falls inside the polygon of plans 220-0346916 (Family Park, Katzrin), and inside current parcel 271 of block 201054/0 and its wider block. The plan record gives publication for deposit. The parcel and plan have different boundaries.",
+        "transit stop 20324, Zavitan/Neve Promenade, is approximately 132 m in a straight line from the park POI. The separate place and bus stops named Katzrin Park in the east do not identify this Family Park."
+      ],
+      "uncertainty": "The council record does not allocate the money parcel by parcel. The planning, block and cadastral boundaries do not measure the area of works financed or carried out. The funding decision and deposited plan do not certify construction, ownership, open facilities or an accessible walking route.",
+      "adjudication": null
+    },
+    {
+      "id": "intake-kz-daliyot-budget-cancellation",
+      "initial": "Use the street locator and nearby public transport for context; minutes do not locate the alignment or establish completion",
+      "independent": "The relevant feature is Daliyot Street. The 2021 budget decision and the later infrastructure tender are separate events.",
+      "result": "confirmed",
+      "final": "Use the street locator and nearby public transport for context; minutes do not locate the alignment or establish completion",
+      "reason": "council316 p. 10 names the Daliyot cycle path and a replacement, broader funding authorization. Page 21 formally approves cancellation of special budget 506 for 462,000 shekels. Although the spoken account also mentions 586, the boxed vote says 506.",
+      "references": [
+        "council316 p. 10 names the Daliyot cycle path and a replacement, broader funding authorization. Page 21 formally approves cancellation of special budget 506 for 462,000 shekels. Although the spoken account also mentions 586, the boxed vote says 506.",
+        "tender39 names infrastructure rehabilitation and a cycle path on Daliyot Street and was published on 14 February 2024. tender_committee39 pp. 1–2 documents the opening and review of bids, recommendation, and a signed decision on 25 June 2024. Neither event supplies as-built geometry.",
+        "daliyot_street identifies Daliyot, Katzrin, as street midpoint 35856 at [35.688604, 32.988979]. transit has local stop 20531 (Daliyot/Aya) and stop 20000 (Hermon Road/Daliyot). In the supplied Ministry of Transport results, the one existing Katzrin cycling row names Derech HaYayin, and the planned Katzrin search yields zero rows."
+      ],
+      "uncertainty": "The street midpoint, street centerline, bus stops and the different cycling segment do not establish the proposed or completed alignment. The budget cancellation alone does not cancel the whole project. The tender proceedings establish a procurement stage. The cycling inventory search cannot demonstrate absence of a bike path on the ground.",
+      "adjudication": null
+    },
+    {
+      "id": "schools-213579",
+      "initial": "Exclude school geometry outside Katzrin; keep the decision and its documentary destination",
+      "independent": "Exclude this school from the local map.",
+      "result": "confirmed",
+      "final": "Exclude school geometry outside Katzrin; keep the decision and its documentary destination",
+      "reason": "In the full national schools layer, object 567 has institution symbol 213579, name ממ\"ד הצבי - קשת, locality and address קשת, and point [35.80804408, 32.98179853]. The verified archive hash is recorded under national_schools.",
+      "references": [
+        "In the full national schools layer, object 567 has institution symbol 213579, name ממ\"ד הצבי - קשת, locality and address קשת, and point [35.80804408, 32.98179853]. The verified archive hash is recorded under national_schools.",
+        "The school lies well east of the Katzrin administrative extent. The authority 4100 boundary has easternmost longitude about 35.7186. It is outside every supplied local neighborhood, including industrial zone 24434. The local schools extract contains five Katzrin schools; their institution symbols are 213389, 214171, 620385, 668434 and 681908."
+      ],
+      "uncertainty": "Keshet school belongs to a different settlement. No supplied decision or education record places its campus in Katzrin or establishes a local decision impact on it. A zoom or bounding box enlarged to include this institution would misrepresent the local extent.",
+      "adjudication": null
+    },
+    {
+      "id": "intake-kz-camp-and-hubs",
+      "initial": "Use only the ancient-park area and plan as camping context. No coworking building site established.",
+      "independent": "Show the ancient park area only as context for the camping-planning budget. The separate shared-workspace budget has no site in these pages.",
+      "result": "confirmed",
+      "final": "Use only the ancient-park area and plan as camping context. No coworking building site established.",
+      "reason": "Council 315, 13 June 2021, p. 9 says the extra budget is for planning camping in the Talmudic Park (תכנון הקמפינג בפארק התלמודי).",
+      "references": [
+        "Council 315, 13 June 2021, p. 9 says the extra budget is for planning camping in the Talmudic Park (תכנון הקמפינג בפארק התלמודי).",
+        "Page 10 authorizes a new 800,000-shekel budget for shared workspaces (hubs) and a separate 100,000-shekel increase to budget 578 for the Talmudic Park. The 30,000-shekel contribution from the Golan Antiquities Museum identifies a funding source.",
+        "GovMap 22 object 24433, פארק העתיקות, is an antiquities-park area. The separate public planning polygon 220-0804062, פארק ציבורי קצרין העתיקה, describes the Ancient Katzrin park. The local layer labels and positions support broad park context. Neither layer names the campsite or a shared workspace."
+      ],
+      "uncertainty": "The vote supplies no campsite boundary, pitch, entrance, hub address, or parcel. It does not place the shared workspaces in the park, at the museum, in the industrial zone, or at any other identified facility. It does not document construction or an opening. The extracts do not give a legal crosswalk equating the Talmudic Park with either map boundary.",
+      "adjudication": null
+    },
+    {
+      "id": "intake-kz-audit-reports-2023-24",
+      "initial": "Use industrial-zone boundary as context for the planned road. There is no identified route for the road reportedly paved.",
+      "independent": "The council approved audit reports. The industrial zone is context for a discussed road example, while the permit-audit discussion is municipal in scope.",
+      "result": "confirmed",
+      "final": "Use industrial-zone boundary as context for the planned road. There is no identified route for the road reportedly paved.",
+      "reason": "Council 355, 25 November 2025, pp. 12 and 14 discusses permit processing, checks on individual permits, publication and inspection practices. Page 12 also mentions an external worker in Petah Tikva. No Katzrin permit address or parcel is identified on those pages.",
+      "references": [
+        "Council 355, 25 November 2025, pp. 12 and 14 discusses permit processing, checks on individual permits, publication and inspection practices. Page 12 also mentions an external worker in Petah Tikva. No Katzrin permit address or parcel is identified on those pages.",
+        "On p. 17 the auditor describes the development company’s work in the industrial zone, and a road initially intended to be beside Mei Eden. An objection concerned a pipe serving the plant. Pages 17–18 say substantial work was carried out differently, in another location, and refer to a different road. The changed route is not identified.",
+        "The boxed vote on p. 27 unanimously approves the 2023 and 2024 audit reports. It does not authorize the road, approve a permit, assign a construction budget, or identify the site of remedial works.",
+        "GovMap 22 object 24434, אזור תעשייה, supplies the broad industrial-zone context. Plan 220-0511089, קצרין תעשיה ופארק מוטורי, is a separate industrial and motor-park planning area. The audit does not identify or adopt that plan."
+      ],
+      "uncertainty": "No road alignment, replacement road, audited permit address, or affected parcel can be mapped from the cited pages. Mei Eden describes the vicinity of the initial proposal. The geographic extent of a municipal oversight vote cannot be inferred from that example.",
+      "adjudication": null
+    }
+  ]
+}

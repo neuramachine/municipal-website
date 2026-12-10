@@ -136,7 +136,7 @@
   .juneLayout #rag-dashboard .pt-installed .pt-progress-panel { grid-area: auto; min-height: 0; }
   .juneLayout #rag-dashboard .pt-installed .pt-progress-panel[hidden] { display: none !important; }
   .juneLayout #rag-dashboard .pt-body { overflow: visible; }
-  .narrativeMode.juneLayout .pt-bar .pt-modes button { min-height: 44px; font-size: .9375rem; }
+  .narrativeMode.juneLayout .pt-bar .pt-modes > :is(button,.pt-mode-link) { min-height: 44px; font-size: .9375rem; }
   .juneLayout #rag-dashboard .pt-rail { display: block; }
   .juneLayout #rag-dashboard .pt-stage { padding: 0 0 10px; padding-inline-start: 18px; }
   .juneLayout #rag-dashboard .pt-stage::before { inset: auto; inset-inline-start: 3px; inset-block: 4px -4px; width: 2px; height: auto; }

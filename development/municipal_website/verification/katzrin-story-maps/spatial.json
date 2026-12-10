@@ -1,0 +1,19 @@
+{
+  "protocol_decisions": 100,
+  "located_decisions": 46,
+  "distinct_geometries": 22,
+  "matched_context_objects": {
+    "plans": 3,
+    "zones": 7,
+    "transit": 20
+  },
+  "complete_archived_areas_checked": 22,
+  "point_area_matches": 17,
+  "scheduled_stops_checked": 71,
+  "nearest_stop_matches": 30,
+  "original_location_and_protocol_files_checked": 59,
+  "menu_answers_with_decision_map": {
+    "decision": 115,
+    "resident": 87
+  }
+}

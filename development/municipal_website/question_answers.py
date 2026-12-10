@@ -1,10 +1,20 @@
 """Serve only the exact original evidence registered for reviewed answers."""
+from contextlib import closing
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
+import re
+import sqlite3
+from threading import Lock
+
+import pymupdf
+
 from municipal_assets import registered_asset
 
 REGISTRY = Path(__file__).resolve().parent / 'validation/question_answers/SOURCE_REGISTRY.json'
+# Protect MuPDF calls in the threaded website server.
+PAGE_RENDER_LOCK = Lock()
 
 
 def source_file(identifier, page=None):
@@ -22,3 +32,26 @@ def source_file(identifier, page=None):
     # Saved external HTML is evidence, never executable content on localhost.
     safe_types = {'application/pdf', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}
     return original, source['mime'] if source['mime'] in safe_types else 'text/plain; charset=utf-8'
+
+
+@lru_cache(maxsize=24)
+def archived_page(database, sha, page):
+    """Rasterize a page of a hash-verified PDF from the reviewed source registry."""
+    if not re.fullmatch(r'[0-9a-f]{64}', sha) or not re.fullmatch(r'[1-9][0-9]{0,5}', page):
+        raise ValueError('Invalid source or page')
+    with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True)) as db:
+        source = db.execute('SELECT path, format FROM sources WHERE sha=?', (sha,)).fetchone()
+        if source is None and db.execute("SELECT 1 FROM sqlite_master WHERE name='menu_source_files'").fetchone():
+            source = db.execute('SELECT path, format FROM menu_source_files WHERE sha=?', (sha,)).fetchone()
+    if source is None or source[1] != 'pdf':
+        raise KeyError(sha)
+    original = registered_asset(source[0]).read_bytes()
+    if hashlib.sha256(original).hexdigest() != sha:
+        raise ValueError('Answer evidence changed')
+    with PAGE_RENDER_LOCK, pymupdf.open(stream=original, filetype='pdf') as document:
+        number = int(page)
+        if document.needs_pass or number > len(document):
+            raise ValueError('Source page unavailable')
+        sheet = document[number - 1]
+        scale = min(1.75, 1280 / max(sheet.rect.width, sheet.rect.height))
+        return sheet.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False).tobytes('png')

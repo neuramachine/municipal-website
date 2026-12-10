@@ -1,7 +1,8 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=7';
-import {questionHeader,audienceLabels} from './question-header.js?v=5';
+import {neighborhoods} from './neighborhoods.js?v=13';
+import {questionHeader,audienceLabels} from './question-header.js?v=8';
 import {citySearch} from './menu-search.js?v=2';
+import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
 // This module is mounted exclusively by the separate page, in its own copy
 // of the municipal dashboard. The dashboard still owns record and map selection.
 export function mountTimeline(doc, data, nav) {
@@ -11,6 +12,22 @@ export function mountTimeline(doc, data, nav) {
   const panel = native.closest('.timelinePanel'), reader = get('narrative-timeline-detail');
   const cityPicker = get('narrative-municipality');
   const nativeAnswer = get('question-answer-dialog');
+  const reading = get('narrative-reading');
+  const readingToggle = get('narrative-toggle-reading');
+  const readingShortcut = root.querySelector('.layoutSectionNav > button');
+  const readingShortcutLabel = readingShortcut?.textContent;
+  const sourcePane = el('section','','pt-question-sources');
+  const sourceHeading = el('h2','פרטי המקורות');
+  sourceHeading.id = 'pt-question-sources-title';
+  const sourceGroups = el('div','','pt-source-groups');
+  sourcePane.setAttribute('aria-labelledby',sourceHeading.id);
+  sourcePane.append(sourceHeading,sourceGroups);
+  sourcePane.hidden = true;
+  reading.after(sourcePane);
+  let sourceOwner, sourceQuestion, sourceRecord;
+  let nativeMenuButton;
+  const menuQuestionLinks = new WeakSet();
+  const questionKinds = new Set(['question','council-question','comparison-question','service-question','map-question','renter-question']);
   // The native answer renderer closes its own dialog on selection changes.
   // Give research details a separate lifetime, with the same interaction.
   const modal = el('dialog','','qaDialog');
@@ -18,14 +35,114 @@ export function mountTimeline(doc, data, nav) {
   modal.setAttribute('aria-labelledby','pt-dialog-title');
   // Clear the bookmark first. A map or selection refresh can otherwise
   // reopen the same answer before the browser delivers the close event.
-  const dismiss = ()=>nav.open('','',true);
+  const dismiss = ()=>{
+    const key=nav.detail().get('evidence-key');
+    if(key)nav.open('evidence-map',key,true);
+    else nav.open('','',true);
+  };
   const close = button('סגירה',dismiss,'qaClose');
   close.setAttribute('aria-label','סגירת החלון');
-  const back = button('חזרה',()=>nav.back(),'qaClose');
-  const dialogActions = el('div','','pt-dialog-actions');
-  dialogActions.append(back,close);
-  modal.append(dialogActions,el('div','','qaContent'));
+  const answerHeading = el('h2');
+  answerHeading.id = 'pt-dialog-title';
+  const answerHeader = el('header','','pt-answer-header');
+  const answerContent = el('div','','qaContent');
+  function answerDetailsButton(dialog) {
+    const action = button('פרטים נוספים',()=>{
+      const issue = nativeContext().issue;
+      if (!issue) return;
+      if (dialog === nativeAnswer) {
+        clearQuestionSources(dialog);
+        dialog.close();
+      }
+      nav.open('timeline-details',issue.id);
+    },'pt-details-button');
+    action.hidden = true;
+    action.setAttribute('aria-haspopup','dialog');
+    action.setAttribute('aria-controls',modal.id);
+    return action;
+  }
+  const answerDetails = answerDetailsButton(modal);
+  const answerActions = el('div','','pt-answer-actions');
+  answerActions.append(answerDetails,close);
+  answerHeader.append(answerHeading,answerActions);
+  modal.append(answerHeader,answerContent);
   doc.body.append(modal);
+  const nativeDetails = answerDetailsButton(nativeAnswer);
+  const nativeActions = el('div','','pt-answer-actions');
+  const nativeClose = nativeAnswer.querySelector('.qaClose');
+  nativeClose.before(nativeActions);
+  nativeActions.append(nativeDetails,nativeClose);
+  function clearQuestionSources(dialog) {
+    if (sourceOwner !== dialog) return;
+    const preview = get('source-snapshot-dialog');
+    if (preview?.open && preview.hasAttribute('data-question-source')) preview.close();
+    sourceOwner = sourceQuestion = sourceRecord = null;
+    sourcePane.hidden = true;
+    sourceGroups.replaceChildren();
+    if (readingShortcut) readingShortcut.textContent = readingShortcutLabel;
+  }
+  function showQuestionSources(dialog) {
+    const content = dialog.querySelector('.qaContent');
+    const question = dialog === modal ? nav.detail().toString() : content.querySelector('h2')?.textContent;
+    const changed = sourceOwner !== dialog || sourceQuestion !== question;
+    if (changed) sourceRecord = nativeContext().current;
+    sourceOwner = dialog;
+    sourceQuestion = question;
+    const selector = '[data-question-sources],.qaSources,.qaPages[aria-label]';
+    const groups = [];
+    for (const block of content.querySelectorAll(selector)) {
+      if (block.parentElement.closest(selector)) continue;
+      const group = el('section','','pt-source-group');
+      const caption = block.dataset.questionSources || block.getAttribute('aria-label');
+      if (block.matches('details')) {
+        const summary = block.querySelector(':scope > summary');
+        group.append(el('h3',caption || summary?.textContent));
+        for (const child of [...block.children]) if (child !== summary) group.append(child);
+        block.remove();
+      } else {
+        if (caption) group.append(el('h3',caption));
+        group.append(block);
+      }
+      for (const disclosure of group.querySelectorAll('details')) disclosure.open = true;
+      groups.push(group);
+    }
+    const wasHidden = sourcePane.hidden;
+    const previews = questionPagePreviews(groups,{doc,root,el,verifiedCopy});
+    if (previews) groups.push(previews);
+    sourceGroups.replaceChildren(...(groups.length ? groups : [el('p',
+      dialog.dataset.answerState === 'loading' ? 'טוען מקורות…' : 'אין פרטי מקורות להצגה לשאלה זו.')]));
+    sourcePane.hidden = false;
+    if (readingShortcut) readingShortcut.textContent = 'מקורות';
+    if (wasHidden && readingToggle.getAttribute('aria-expanded') === 'false') readingToggle.click();
+    if (wasHidden || changed) sourcePane.scrollTop = 0;
+  }
+  // The lower panel keeps its layout while an answer occupies its reading area.
+  function openDocked(dialog) {
+    if (dialog === nativeAnswer || questionKinds.has(dialog.dataset.view)) showQuestionSources(dialog);
+    if(dialog.parentElement!==panel)panel.append(dialog);
+    dialog.classList.add('pt-docked-answer');
+    dialog.querySelector('.qaContent').scrollTop = 0;
+    if(!dialog.open){
+      dialog.show();
+      if(win.matchMedia('(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse)').matches){
+        // Wait until the responsive panels and the question's header settle.
+        win.requestAnimationFrame(()=>{
+          if (dialog.open) panel.scrollIntoView({block:'nearest'});
+        });
+      }
+    }
+  }
+  root.showResearchAnswer=(dialog, trigger)=>{
+    nativeDetails.hidden = !nativeMenuButton || trigger !== nativeMenuButton || !nativeContext().issue;
+    openDocked(dialog);
+  };
+  panel.addEventListener('keydown',event=>{
+    const dialog=event.target.closest('dialog.pt-docked-answer[open]');
+    if(event.key==='Escape'&&dialog){
+      event.preventDefault();event.stopPropagation();
+      if(dialog===modal)dismiss();else dialog.close();
+    }
+  },true);
   modal.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   modal.addEventListener('click',ev => {
     if (ev.target !== modal) return;
@@ -44,6 +161,13 @@ export function mountTimeline(doc, data, nav) {
     }
   }
   new win.MutationObserver(()=>keepPreviewLinks(nativeAnswer)).observe(nativeAnswer,{childList:true,subtree:true});
+  nativeAnswer.addEventListener('close',()=>{
+    if (!nativeAnswer.open) {
+      nativeMenuButton = null;
+      nativeDetails.hidden = true;
+      clearQuestionSources(nativeAnswer);
+    }
+  },true);
   nativeAnswer.addEventListener('close',()=>restore());
   const issues = new Map(data.issues.map(row => [row.id, row]));
   const records = new Map(data.records.map(row => [row.id, row]));
@@ -100,8 +224,11 @@ export function mountTimeline(doc, data, nav) {
       event.preventDefault();
       if (!modal.open) returnTo = (node.closest('#municipal-menu-matches') && get('ask-question')) || node.closest('.pt-question-header details')?.querySelector('summary') ||
         (node.closest('.layoutQuestions') ? get('narrative-reading') :
-        node.closest('#pt-guidance') ? guideSummary : node);
-      nav.open(kind, id);
+        node.closest('#pt-guidance') ? guideSummary :
+        node.closest('#pt-progress-context') ? contextSummary : node);
+      // WebKit can focus the containing timeline when clicking the story link.
+      if (node.classList.contains('pt-mode-link')) node.focus({preventScroll:true});
+      nav.open(kind,id,false,menuQuestionLinks.has(node));
     });
     return node;
   }
@@ -244,6 +371,7 @@ export function mountTimeline(doc, data, nav) {
   }
   function stageSource(e) {
     const group = el('div', '', 'pt-source');
+    markCitedPages(group,{title:e.source_title,sha:e.source.sha,pages:e.pages,record:e.record});
     group.append(el('p',e.issuer+' · '+e.origin), el('p',e.source_title));
     const links = el('div', '', 'pt-links');
     if (e.pages.length) for (const page of e.pages) links.append(sourceLink('עמ׳ '+page,verifiedCopy(e.source.sha,page)));
@@ -254,6 +382,7 @@ export function mountTimeline(doc, data, nav) {
   }
   function webSource(w) {
     const article = el('article', '', 'pt-source');
+    if (w.page) markCitedPages(article,{title:w.title_he,sha:w.sha,pages:[w.page]});
     article.append(el('h4',w.title_he),el('p',w.publisher_he+' · '+w.role_he,'pt-metadata'),
       el('p',w.text_he),el('p','נבדק '+w.checked_he+' · '+w.discovery_he,'pt-metadata'));
     const actions = el('div','','pt-links');
@@ -312,7 +441,7 @@ export function mountTimeline(doc, data, nav) {
     if (broad) body.push(el('p',comparison.summary,'pt-main-answer'));
     const parts = q.parts.map(part => {
       const citedEvents = part.refs.map(ref => events[ref]).filter(Boolean);
-      return {part, cited:[...new Set(citedEvents.map(event => event.record).filter(id => decisions.has(id)))],
+      return {part,citedEvents,cited:[...new Set(citedEvents.map(event => event.record).filter(id => decisions.has(id)))],
         topics:new Set(citedEvents.map(event => event.issue)), related:[]};
     });
     const citedDecisions = new Set(parts.flatMap(({cited}) => cited));
@@ -325,7 +454,7 @@ export function mountTimeline(doc, data, nav) {
       if (matches.length === 1) matches[0].related.push(id);
       else unplaced.push(id);
     }
-    for (const {part,cited,related} of parts) {
+    for (const {part,cited,citedEvents,related} of parts) {
       const group = section(part.basis,el('p',part.text));
       const items = el('div','','pt-links');
       for (const id of cited) items.append(recordLink(id,broad));
@@ -357,17 +486,26 @@ export function mountTimeline(doc, data, nav) {
         group.append(detailLink(part.map_question.title,'map-question',part.map_question.id,'pt-question'));
       }
       const evidence=el('details');
+      evidence.dataset.questionSources=part.basis;
       evidence.append(el('summary','פרטי המקורות'));
       for (const source of part.map_sources || []) {
         evidence.append(sourceLink(source.title,source.url));
       }
       for (const s of part.sources || []) {
-        const div=el('p');
-        const label=s.publisher+' · '+s.title+(s.pages.length?' · עמ׳ '+s.pages.join(', '):'');
-        div.append(sourceLink(label,s.url));
-        if (part.kind === 'record_request') { group.append(div); continue; }
-        div.append(doc.createTextNode(' · '),sourceLink(s.copy_label,verifiedCopy(s.sha,s.pages[0])));
-        evidence.append(div);
+        const row=el('div','','pt-source-citation');
+        const titleLink=sourceLink(s.title,s.url);
+        const title=titleLink||el('span',s.title);
+        title.className='pt-citation-title';
+        const metadata=[s.publisher,s.pages.length?'עמ׳ '+s.pages.join(', '):''].filter(Boolean).join(' · ');
+        row.append(title);
+        if(metadata)row.append(el('p',metadata,'pt-citation-meta'));
+        if (part.kind === 'record_request') { group.append(row); continue; }
+        const copy=s.sha && sourceLink(s.copy_label,verifiedCopy(s.sha,s.pages[0]));
+        if(copy){copy.className='pt-citation-copy';row.append(copy);}
+        const relatedSources=citedEvents.filter(event=>event.source.sha===s.sha);
+        markCitedPages(row,{title:s.title,sha:s.sha,pages:s.pages,
+          eventPages:relatedSources.flatMap(event=>event.pages),record:relatedSources.find(event=>event.record)?.record});
+        evidence.append(row);
       }
       for (const ref of part.sources?.length ? [] : part.refs) {
         const e = events[ref];
@@ -435,11 +573,15 @@ export function mountTimeline(doc, data, nav) {
     return [...broadById.values()].filter(row=>row.city===city);
   }
   let menuKey='', nativeControls=new Map(), findQuestions=()=>[];
-  function menuLink(row) {
+  function menuLink(row,fromMenu=false) {
     let a;
     if(row.kind==='dashboard-question'){
       const original=nativeControls.get(row.id);
-      const follow=()=>{nav.open('','',true);original.click();};
+      const follow=()=>{
+        nav.open('','',true);
+        nativeMenuButton = fromMenu ? original : null;
+        original.click();
+      };
       if(original.href){
         a=link(row.title,original.href,'layoutQuestion');
         a.target='_top';
@@ -460,6 +602,7 @@ export function mountTimeline(doc, data, nav) {
     a.dataset.menuId=row.id;
     a.dataset.menuKind=row.kind;
     a.dataset.audience=row.audience;
+    if (fromMenu) menuQuestionLinks.add(a);
     return a;
   }
   function syncCityQuestions() {
@@ -492,7 +635,7 @@ export function mountTimeline(doc, data, nav) {
       const subjectLabel = subjectLabels.get(subject);
       return {...row, subject, subjectLabel, terms: [row.terms, subjectLabel].filter(Boolean).join(' ')};
     });
-    header.fill(classified, menuLink, subjectLabels);
+    header.fill(classified, row=>menuLink(row,true), subjectLabels);
     findQuestions=citySearch(classified);
   }
   root.layoutSearch?.registerMenuQuestions((query,city)=>{
@@ -505,7 +648,42 @@ export function mountTimeline(doc, data, nav) {
     });
   });
   new win.MutationObserver(()=>{menuKey='';syncCityQuestions();}).observe(nativeList,{childList:true});
-  const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,questionGraphLink,recordLink,section,refresh:()=>{refresh();restore();}});
+  function mapScope(kind,id) {
+    if(!state)return null;
+    let title, ids, broad=false;
+    if(kind==='timeline'){
+      if(!state.issue || id!==state.current) return null;
+      const timeline=chronology(state.issue);
+      title=timeline.view.title;ids=timeline.stages.map(e=>e.record);
+    } else if(kind==='stage'){
+      const e=events[id];
+      if(!e || !publishedMilestones.has(e.id) || issues.get(e.issue)?.city!==state.city)return null;
+      title=e.heading;ids=[e.record];
+    } else if(kind==='question'){
+      const q=questions.get(id);
+      if(q?.city!==state.city)return null;
+      // Topic neighbors can appear under a question as further reading.
+      // A map pin requires a decision this answer actually cites.
+      const cited=new Set(q.parts.flatMap(part=>part.refs));
+      title=q.title;ids=q.records.filter(rid=>cited.has(records.get(rid)?.milestone));
+      broad=Boolean(lookup(kind,id)?.detail?.cross_topic_story);
+    } else {
+      if(!['comparison-question','service-question','council-question'].includes(kind))return null;
+      const row=lookup(kind,id);
+      if(!row)return null;
+      title=row.title;ids=row.records;
+    }
+    const entries=[];
+    for(const record of new Set(ids)){
+      const r=records.get(record);
+      if(!r?.original_live || !r.is_decision || issues.get(r.issue)?.city!==state.city)continue;
+      const e=events[r.milestone];
+      entries.push({record,date:e.display_date,title:e.heading});
+    }
+    return {city:state.city,title,entries,broad};
+  }
+  const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,questionGraphLink,recordLink,verifiedCopy,section,
+    scope:mapScope,refresh:()=>{refresh();restore();}});
   function issueSummary(i) {
     const {view,scoped} = chronology(i);
     const latest = events[view.latest];
@@ -531,26 +709,34 @@ export function mountTimeline(doc, data, nav) {
   const related = button('החלטות קשורות',()=>setMode('native'));
   progress.setAttribute('aria-controls','pt-content'); related.setAttribute('aria-controls',native.id);
   modes.append(progress,related);
-  bar.append(modes);
   const storyActions=el('div','','pt-links'), cityIndex=el('span'), readStory=el('span');
-  storyActions.append(cityIndex,readStory);
-  bar.append(storyActions);
-  let storyCity, activeStory, storyRecord;
+  const detailsAction = el('span');
+  storyActions.append(detailsAction,cityIndex,readStory);
+  bar.append(modes,storyActions);
+  let storyCity, activeStory, storyRecord, decisionStory;
   const body = el('div','','pt-body'); body.id = 'pt-content';
+  const footer = el('div','','pt-footer');
   const progressPanel = el('div','','pt-progress-panel');
-  const progressHeader = el('div','','pt-progress-header');
+  const progressHeader = el('div','','timelineHeader pt-progress-header');
   const title = el('h2'); title.id = 'pt-title';
+  function guidanceHeading() {
+    const summary=el('summary'), icon=el('span','⌕','layoutQuestionIcon');
+    const count=el('span','','layoutQuestionCount');
+    icon.setAttribute('aria-hidden','true');
+    count.setAttribute('aria-hidden','true');
+    summary.append(icon,el('span','שאלות עניין','layoutGuidanceTitle'),count);
+    return {summary,count};
+  }
+  const progressTools = el('div','','timelineResearchControls');
+  progressTools.hidden = true;
   const guide = el('details','','layoutStoryQuestions layoutGuidanceQuestions');
   guide.id = 'pt-guidance';
-  const guideSummary = el('summary');
-  const icon = el('span','⌕','layoutQuestionIcon');
-  icon.setAttribute('aria-hidden','true');
-  const guideCount = el('span','','layoutQuestionCount');
-  guideSummary.append(icon,el('span','שאלות מנחות','layoutGuidanceTitle'),guideCount);
-  const menu = el('div','','layoutGuidanceQuestionMenu layoutStoryQuestionMenu');
+  const {summary:guideSummary,count:guideCount} = guidanceHeading();
+  const menu = el('div','','layoutQuestionMenu');
   guide.append(guideSummary,menu);
   guideSummary.addEventListener('click',event => {
     event.preventDefault();
+    progressContext.open = false;
     if (guide.open) nav.open('','',true);
     else nav.open('questions',state.issue.id);
   });
@@ -558,16 +744,38 @@ export function mountTimeline(doc, data, nav) {
     // Outside clicks and Escape also close disclosures through the dashboard.
     if (!guide.open && nav.detail().get('questions') === guide.dataset.issue) nav.open('','',true);
   });
-  progressHeader.append(title,guide); progressPanel.append(progressHeader,body);
+  const progressContext = el('details','','layoutContextDocuments');
+  progressContext.id = 'pt-progress-context';
+  const contextSummary = el('summary');
+  contextSummary.setAttribute('aria-label','הקשר בין ההחלטות ומסמכי מקור בציר ההתקדמות');
+  contextSummary.title = 'הקשר בין ההחלטות ומסמכי מקור בציר ההתקדמות';
+  const contextMenu = el('div','','layoutQuestionMenu');
+  progressContext.append(contextSummary,contextMenu);
+  progressContext.addEventListener('toggle',()=>{
+    if (!progressContext.open || !state.issue) return;
+    if (guide.open) nav.open('','',true);
+    renderProgressContext(chronology(state.issue));
+  });
+  doc.addEventListener('pointerdown',event=>{
+    if (!progressContext.contains(event.target)) progressContext.open = false;
+  });
+  progressContext.addEventListener('keydown',event=>{
+    if (event.key !== 'Escape' || !progressContext.open) return;
+    progressContext.open = false;
+    contextSummary.focus();
+  });
+  contextMenu.addEventListener('click',event=>{
+    if (event.defaultPrevented && event.target.closest('a')) progressContext.open = false;
+  });
+  progressTools.append(guide,progressContext);
+  progressHeader.append(title,progressTools); progressPanel.append(progressHeader,body,footer);
   panel.prepend(bar); panel.append(progressPanel);
   panel.classList.add('pt-installed');
   const nativeGuidance = el('details','','layoutStoryQuestions layoutGuidanceQuestions');
   nativeGuidance.id = 'pt-record-guidance';
   nativeGuidance.hidden = true;
-  const nativeGuidanceButton = el('summary');
-  const nativeGuidanceCount = el('span','','layoutQuestionCount');
-  nativeGuidanceButton.append(el('span','⌕','layoutQuestionIcon'),el('span','שאלות עניין','layoutGuidanceTitle'),nativeGuidanceCount);
-  const nativeGuidanceMenu = el('div','','layoutGuidanceQuestionMenu layoutStoryQuestionMenu');
+  const {summary:nativeGuidanceButton,count:nativeGuidanceCount} = guidanceHeading();
+  const nativeGuidanceMenu = el('div','','layoutGuidanceQuestionMenu layoutQuestionMenu');
   nativeGuidance.append(nativeGuidanceButton,nativeGuidanceMenu);
   const existingGuidance = get('timeline-story-questions');
   existingGuidance?.after(nativeGuidance);
@@ -594,6 +802,30 @@ export function mountTimeline(doc, data, nav) {
     nativeGuidanceMenu.append(list);
   }
   const workspace = panel.closest('.mainCivicWorkspace');
+  function fitOverview() {
+    const rail = body.querySelector('.pt-rail');
+    if (progressPanel.hidden || !rail) return;
+    const cards = [...rail.children];
+    const priority = rail.querySelector('[aria-current="step"]') || cards.at(-1);
+    let visible = cards.length;
+    rail.hidden = false;
+    body.classList.remove('pt-compact');
+    rail.style.setProperty('--pt-count',visible);
+    for (const card of cards) card.hidden = false;
+    if (body.scrollHeight <= body.clientHeight + 1) return;
+    body.classList.add('pt-compact');
+    // The full chronology is in the details dialog. If the compact cards
+    // still run out of room, keep the current and newest stages in view first.
+    for (const card of [...cards.filter(item => item !== priority),priority]) {
+      if (body.scrollHeight <= body.clientHeight + 1) break;
+      card.hidden = true;
+      visible--;
+      rail.style.setProperty('--pt-count',Math.max(1,visible));
+    }
+    rail.hidden = !visible;
+  }
+  new win.ResizeObserver(fitOverview).observe(body);
+  doc.fonts?.ready.then(fitOverview);
   function setMode(value) {
     if (value === 'native' && nav.detail().has('questions')) nav.open('','',true);
     choice = value; choiceRecord = state.current; lastKey = ''; render();
@@ -604,6 +836,12 @@ export function mountTimeline(doc, data, nav) {
   get('narrative-story-picker').addEventListener('click',event => {
     const card = event.target.closest('[data-item-kind="record"]');
     if (!card) return;
+    // A direct decision selection ends the answer view. A question can also
+    // select its linked decision programmatically while opening its answer.
+    if (event.isTrusted) {
+      if (modal.open && modal.classList.contains('pt-docked-answer')) nav.open('','',true);
+      if (nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer')) nativeAnswer.close();
+    }
     choiceRecord = card.dataset.itemId;
     choice = event.target.closest('.nDecisionLinkHint') ? 'native' : null;
     refresh();
@@ -623,6 +861,7 @@ export function mountTimeline(doc, data, nav) {
     for(const id of q.records){
       const e=events[records.get(id).milestone], row=el('article','','pt-source');
       const original=el('details');
+      original.dataset.questionSources=e.heading;
       original.append(el('summary','מקור בפרוטוקול'),stageSource(e));
       row.append(recordLink(id),el('p',e.display_date+' · '+e.issuer,'pt-metadata'),el('p',e.body),original);
       evidence.append(row);
@@ -631,7 +870,13 @@ export function mountTimeline(doc, data, nav) {
     const update=q.show_source_update && reference?.parts.find(part=>part.kind==='source_update');
     if(update){
       const links=el('div','','pt-links');
-      for(const s of update.sources)appendLinks(links,sourceLink(s.publisher+' · '+s.title,s.url));
+      for(const s of update.sources){
+        const a=sourceLink(s.publisher+' · '+s.title,s.url);
+        if(!a)continue;
+        markCitedPages(a,{title:s.title,sha:s.sha,pages:s.pages});
+        links.append(a);
+      }
+      if (links.childElementCount) links.dataset.questionSources='מה פורסם בהמשך';
       body.push(section('מה פורסם בהמשך',el('p',update.text),links));
     }
     const request=q.request_part && reference?.parts.find(part=>part.kind==='record_request');
@@ -670,8 +915,39 @@ export function mountTimeline(doc, data, nav) {
     }
     return relevant.sort((a,b)=>priority(a)-priority(b));
   }
+  function renderProgressContext({stages,view}) {
+    const list = el('ol','','pt-context-stages');
+    for (const stage of stages) {
+      const row = el('li');
+      row.append(detailLink([stage.display_date,stage.heading].filter(Boolean).join(' · '),'stage',stage.id));
+      list.append(row);
+    }
+    contextMenu.replaceChildren(
+      el('h3','על ציר ההתקדמות'),
+      el('p',view.title,'pt-context-title'),
+      el('p','הציר מציג החלטות מתועדות באותו עניין לפי מועד. פתיחת שלב מציגה את ההחלטה ואת המקור שלה.'),
+      list
+    );
+    const order = new Map(stages.map((stage,index)=>[stage.id,index]));
+    const links = new Map();
+    for (const {src,dst,relation,reason} of data.links) {
+      if (relation!=='history' || !reason || !order.has(src) || !order.has(dst)) continue;
+      // A saved link can be recorded in both directions.
+      const pair = order.get(src)<order.get(dst) ? [src,dst] : [dst,src];
+      links.set(JSON.stringify([...pair,reason]),{pair,reason});
+    }
+    if (links.size) {
+      const reasons = [...links.values()].map(({pair,reason})=>{
+        const article = el('article','','layoutContextReason');
+        article.append(el('h4',pair.map(id=>events[id].heading).join(' · ')),el('p',reason));
+        return article;
+      });
+      contextMenu.append(section('למה ההחלטות מופיעות באותו ציר',...reasons));
+    }
+    if (view.gap) contextMenu.append(section('מה עדיין חסר במקורות',el('p',view.gap)));
+  }
   function renderIssue(i, timeline) {
-    const {stages,evidence,context,background,view} = timeline;
+    const {stages,view} = timeline;
     const top = el('div','','pt-heading');
     title.textContent = view.title;
     const guideRecord=sourcedCities.has(i.city) ? state.current : '';
@@ -679,6 +955,7 @@ export function mountTimeline(doc, data, nav) {
       guide.dataset.issue = i.id;
       guide.dataset.record = guideRecord;
       const rows = guidingQuestions(i,state.current);
+      guideCount.textContent = String(rows.length);
       const list = el('ul','','layoutQuestionList');
       list.dataset.residentPriority = 'true';
       for (const q of rows) {
@@ -686,20 +963,11 @@ export function mountTimeline(doc, data, nav) {
         a.classList.add('layoutQuestion');
         row.append(a); list.append(row);
       }
-      guideCount.textContent = String(rows.length);
       menu.replaceChildren(list);
     }
     top.append(el('span',view.status,'pt-status'),
       el('span',stages.length === 1 ? 'החלטה אחת' : stages.length+' החלטות','pt-count'));
     body.append(top);
-    if (state.paired && state.reason) {
-      const line = el('div','','pt-comparison');
-      line.append(el('strong','מעקב אחר החלטה קשורה'),doc.createTextNode(' · '+state.reason.limit_he+' '),
-        detailLink('למה הן קשורות?','relation',state.anchor,'pt-text-link'));
-      body.append(line);
-    }
-    const contextHere = context.find(l => events[l.dst].record === state.current);
-    if (contextHere) body.append(el('p',contextHere.label+' · '+contextHere.reason,'pt-comparison'));
     const dateFilter = state.p.get('document_from') || state.p.get('document_to') ? 'רשימת המסמכים' :
       state.p.get('from') || state.p.get('to') ? 'רשימת ההחלטות' : '';
     if (dateFilter) body.append(el('p',dateFilter+' מסוננת לפי תאריך. שלבי ההחלטה מוצגים גם מחוץ לטווח התאריכים.','pt-metadata'));
@@ -707,44 +975,44 @@ export function mountTimeline(doc, data, nav) {
     if (dated.length) {
       const list = el('ol','','pt-rail');
       list.setAttribute('aria-label','ההחלטות לפי מועד');
-      list.style.setProperty('--pt-count',dated.length);
       for (const e of dated) list.append(stageItem(e,view));
       body.append(list);
     }
-    const extra = el('div','','pt-extra');
-    for (const e of stages.filter(e => !e.observed)) extra.append(detailLink('ללא תאריך · '+e.heading,'stage',e.id));
-    for (const l of context) extra.append(detailLink(l.label+' · '+events[l.dst].heading,'edge',JSON.stringify([l.src,l.dst])));
-    if (evidence.length) {
-      const sources = el('details');
-      sources.append(el('summary','מסמכים ותימוכין ('+evidence.length+')'));
-      for (const e of evidence) sources.append(detailLink(e.heading,'stage',e.id,'pt-topic'));
-      extra.append(sources);
-    }
-    if (background.length) {
-      const more = el('details');
-      more.append(el('summary','רקע נוסף בנושא · '+i.title));
-      for (const id of background) more.append(detailLink(events[id].heading,'stage',id,'pt-topic'));
-      extra.append(more);
-    }
-    if (extra.childElementCount) body.append(extra);
-    const gap = el('p','','pt-gap');
-    gap.append(el('strong','עדיין חסרה אסמכתה'),doc.createTextNode(' · '+(view.gap || '')));
-    if (view.gap) body.append(gap);
-    const footer = el('div','','pt-footer');
-    footer.append(detailLink('מה ידוע ומה חסר?','summary',i.id),link('גרף הראיות ↗',graphHref(i),'',true));
+    footer.replaceChildren(link('גרף הראיות ↗',graphHref(i),'',true));
     const count = data.web.filter(w => w.issue === i.id).length;
     if (count) footer.append(detailLink('מקורות ברשת ('+count+')','web',i.id));
-    body.append(footer);
+    fitOverview();
+  }
+  function timelineDetails(issue) {
+    const {stages,evidence,context,background,view} = chronology(issue);
+    const details = [section('מצב הנושא',el('p',view.status),detailLink('מה ידוע ומה חסר?','summary',issue.id,'pt-topic'))];
+    if (state.issue?.id === issue.id && state.paired && state.reason) {
+      details.push(section('מעקב אחר החלטה קשורה',el('p',state.reason.limit_he),
+        detailLink('למה הן קשורות?','relation',state.anchor,'pt-topic')));
+    }
+    if (context.length) details.push(section('קשרים להחלטות ולמקורות',...context.map(link =>
+      detailLink(link.label+' · '+events[link.dst].heading,'edge',JSON.stringify([link.src,link.dst]),'pt-topic'))));
+    if (background.length) details.push(section('רקע נוסף בנושא · '+issue.title,
+      ...background.map(id => detailLink(events[id].heading,'stage',id,'pt-topic'))));
+    if (evidence.length) details.push(section('מסמכים ותימוכין ('+evidence.length+')',
+      ...evidence.map(event => detailLink(event.heading,'stage',event.id,'pt-topic'))));
+    if (stages.length) details.push(section('כל ההחלטות בציר',...stages.map(event =>
+      detailLink((event.display_date || 'ללא תאריך')+' · '+event.heading,'stage',event.id,'pt-topic'))));
+    return {title:'פרטים נוספים · '+view.title,body:details};
   }
   function render() {
     pending = false;
     if (root.dataset.loaded !== 'true') return;
     state = nativeContext();
+    if (sourceOwner?.open && state.current && state.current !== sourceRecord) {
+      const dialog = sourceOwner;
+      clearQuestionSources(dialog);
+      if (dialog === modal) dismiss(); else dialog.close();
+    }
     syncCityQuestions();
     if (storyCity !== state.city) {
       storyCity=state.city;
       const total=cityStories(storyCity).length;
-      storyActions.hidden=!total;
       cityIndex.replaceChildren();
       if (total) cityIndex.append(detailLink('סיפורי רוחב ('+total+')','city-stories',storyCity,'pt-text-link'));
     }
@@ -752,27 +1020,36 @@ export function mountTimeline(doc, data, nav) {
       ? broadById.get(state.p.get('history')) : null;
     const selected=broad?.city===state.city ? broad : null;
     const articleRecord=state.explicitRecord ? state.current : '';
-    if (activeStory!==selected || storyRecord!==articleRecord) {
+    if (activeStory!==selected || (selected && readStory.dataset.mapReady!==String(geography.ready()))) {
       const entered=activeStory!==selected;
       activeStory=selected;
-      storyRecord=articleRecord;
+      readStory.dataset.mapReady=String(geography.ready());
       readStory.replaceChildren();
       if (selected) {
         const article=detailLink('לקריאת הסיפור והמקורות','question',selected.id,'pt-text-link');
         readStory.append(article);
+        const map=geography.entryLink('question',selected.id);
+        if(map?.tagName==='A')readStory.append(doc.createTextNode(' · '),map);
         if (entered && !nav.detail().size) {
           returnTo=article;
           nav.open('question',selected.id,true);
         }
-      } else if (articleRecord) {
+      }
+    }
+    if (storyRecord!==articleRecord) {
+      storyRecord=articleRecord;
+      decisionStory?.remove();
+      decisionStory=null;
+      if (articleRecord) {
         const matches=cityStories(state.city).filter(row=>row.records.includes(articleRecord));
         if (matches.length===1) {
-          const item=matches[0], article=detailLink('סיפור רוחב להחלטה זו','question',item.id,'pt-text-link');
-          article.title=item.title;
-          readStory.append(article);
+          const item=matches[0];
+          decisionStory=detailLink('התמונה הגדולה','question',item.id,'pt-mode-link');
+          decisionStory.title=item.title;
         } else if (matches.length>1) {
-          readStory.append(detailLink('סיפורי רוחב להחלטה זו ('+matches.length+')','decision-stories',articleRecord,'pt-text-link'));
+          decisionStory=detailLink('סיפורי רוחב להחלטה זו ('+matches.length+')','decision-stories',articleRecord,'pt-mode-link');
         }
+        if (decisionStory) modes.append(decisionStory);
       }
     }
     for (const card of native.querySelectorAll('.nTimelineEvent')) {
@@ -791,22 +1068,28 @@ export function mountTimeline(doc, data, nav) {
       refresh();
       return;
     }
-    geography.state(state,mode);
+    geography.state(state, mode, selected?.id);
     const oneRecord = state.scope.startsWith('record:') && native.querySelectorAll('.nTimelineEvent').length === 1;
-    const k = [context,state.current,mode,oneRecord,win.location.search].join('|');
+    const k = [context,state.current,mode,oneRecord,geography.ready(),win.location.search].join('|');
     if (k === lastKey) return;
     lastKey = k;
     const covered = state.cityIssues.length > 0;
     panel.dataset.progressView = covered ? mode : 'uncovered';
     workspace.dataset.progressView = panel.dataset.progressView;
+    root.classList.toggle('pt-decision-view', decisionSelected);
     bar.hidden = !covered;
+    cityIndex.hidden = decisionSelected;
     body.replaceChildren();
+    detailsAction.replaceChildren();
+    if (state.issue && !decisionSelected) detailsAction.append(detailLink('פרטים נוספים','timeline-details',state.issue.id,'pt-text-link'));
     progress.hidden = !count;
     progress.disabled = count < 2;
     progress.title = count === 1 ? 'בציר זה יש החלטה אחת בלבד' : '';
     progressPanel.hidden = !covered || mode !== 'progress';
     progressPanel.inert = progressPanel.hidden;
-    guide.hidden = !state.issue;
+    progressTools.hidden = progressPanel.hidden || !state.issue;
+    if (progressTools.hidden || progressContext.dataset.record !== state.current) progressContext.open = false;
+    progressContext.dataset.record = state.current;
     updateRecordGuidance(mode);
     panel.setAttribute('aria-labelledby',progressPanel.hidden ? 'timeline-title' : 'pt-title');
     if (!covered) { restore(); return; }
@@ -858,6 +1141,7 @@ export function mountTimeline(doc, data, nav) {
       if(!row)return null;
       const body=[el('p',row.detail.answer,'pt-main-answer')];
       const sourceList=el('details');
+      sourceList.dataset.questionSources='מקורות התשובה';
       sourceList.append(el('summary','מקורות התשובה ('+(row.detail.sources || []).length+')'));
       for(const source of row.detail.sources || []){
         const links=el('div','','pt-source-links');
@@ -871,6 +1155,7 @@ export function mountTimeline(doc, data, nav) {
           appendLinks(links,sourceLink('הנתונים ששימשו לבדיקה',new URL(source.copy,win.location.origin).href));
         }
         const sourceSection=section('מקור · '+source.publisher,links);
+        markCitedPages(sourceSection,{title:source.title,sha:source.sha256 || source.sha,pages:source.pages});
         if(source.date)sourceSection.append(el('p',source.date,'pt-metadata'));
         sourceList.append(sourceSection);
       }
@@ -928,6 +1213,7 @@ export function mountTimeline(doc, data, nav) {
         section('גבול הקשר',el('p',state.reason.limit_he))]};
     }
     if (!i || i.city !== state.city) return null;
+    if (kind === 'timeline-details') return timelineDetails(i);
     if (kind === 'summary') return {title:chronology(i).view.title,body:issueSummary(i)};
     if (kind === 'web') return {title:'מקורות ברשת · '+i.title,body:data.web.filter(w => w.issue === id).map(webSource)};
     if (kind === 'questions') {
@@ -946,6 +1232,15 @@ export function mountTimeline(doc, data, nav) {
       nav.open('resident-questions',state.city,true);
       return;
     }
+    // Older bookmarks opened a separate story-map screen. Open the same
+    // story answer with its automatic map, preserving filtered map bookmarks.
+    if(kind==='evidence-map'){
+      const [source,question,...filters]=id.split('~');
+      if(!filters.length && source==='question' && lookup(source,question)?.detail?.cross_topic_story){
+        nav.open('question',question,true);
+        return;
+      }
+    }
     geography.sync();
     header.restore(kind,id,state.city);
     const showGuide = kind === 'questions' && state.issue?.id === id && !progress.disabled;
@@ -953,23 +1248,37 @@ export function mountTimeline(doc, data, nav) {
     if (guide.open !== showGuide) guide.open = showGuide;
     const detail = kind && !showGuide && detailFor(kind,id);
     if (!detail) {
+      clearQuestionSources(modal);
       if (opened && modal.open) { dismissForRoute = true; modal.close(); }
       return;
     }
-    const signature = [state.city,kind,id,kind === 'summary' ? state.current : ''].join('|');
+    const menuAnswer = questionKinds.has(kind) && nav.fromQuestionMenu();
+    answerDetails.hidden = !menuAnswer || !state.issue;
+    const signature = [state.city,kind,id,geography.ready(),['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer].join('|');
     if (opened === signature && modal.open) return;
+    if(nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer'))nativeAnswer.close();
     if (doc.querySelector('dialog[open]:not(#pt-dialog)')) return;
-    const title = el('h2',detail.title); title.id = 'pt-dialog-title';
-    modal.querySelector('.qaContent').replaceChildren(title,...detail.body);
+    const map=questionKinds.has(kind) ? null : geography.entryLink(kind,id);
+    if(map)detail.body.splice(detail.body[0]?.classList?.contains('pt-main-answer')?1:0,0,map);
+    answerHeading.textContent = detail.title;
+    answerContent.replaceChildren(...detail.body);
     opened = signature;
     modal.dataset.view = kind;
-    if (!modal.open) modal.showModal();
-    back.hidden = !nav.canGoBack();
+    const docked=Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind);
+    if(modal.open && modal.classList.contains('pt-docked-answer')!==docked)modal.close();
+    if(docked)openDocked(modal);
+    else if(!modal.open){
+      clearQuestionSources(modal);
+      modal.classList.remove('pt-docked-answer');
+      doc.body.append(modal);
+      modal.showModal();
+    }
     modal.scrollTop = 0;
     close.focus({preventScroll:true});
   }
   modal?.addEventListener('close',() => {
     if (!opened || modal.open) return;
+    clearQuestionSources(modal);
     opened = '';
     if (!dismissForRoute) nav.open('','',true);
     dismissForRoute = false;

@@ -43,18 +43,18 @@ WEBSITE_PAGE_ALIASES = {
     '/ask': '/municipalities/ask',
     '/municipalities/ask/': '/municipalities/ask',
 }
-LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=23">'
-          '<script defer src="/ask-layout.js?v=50"></script>'
+LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=24">'
+          '<script defer src="/ask-layout.js?v=54"></script>'
           '<script defer src="/research-mode.js?v=2"></script>'
           '<script defer src="/municipality-menu.js?v=3"></script>'
-          '<script defer src="/citizen-guidance.js?v=18"></script>'
+          '<script defer src="/citizen-guidance.js?v=20"></script>'
           '<link rel="stylesheet" href="/question-answers.css?v=6">'
-          '<script defer src="/question-answers.js?v=14"></script>'
-          '<link rel="stylesheet" href="/context-assets/protocol-map.css?v=10">'
-          '<script defer src="/map-focus.js?v=16"></script>'
-          '<script defer src="/context-assets/protocol-map.js?v=26"></script>'
+          '<script defer src="/question-answers.js?v=17"></script>'
+          '<link rel="stylesheet" href="/context-assets/protocol-map.css?v=11">'
+          '<script defer src="/map-focus.js?v=18"></script>'
+          '<script defer src="/context-assets/protocol-map.js?v=28"></script>'
           '<link rel="stylesheet" href="/ask-typography.css?v=2">'
-          '<link rel="stylesheet" href="/ask-mobile.css?v=1">')
+          '<link rel="stylesheet" href="/ask-mobile.css?v=2">')
 
 
 def decision_outcome_layout(body, research=False):
@@ -143,7 +143,6 @@ def decision_outcome_layout(body, research=False):
                 (b'!rs.length&&!m.archive_count',b'!rs.length&&!m.archive_count&&!m.source_count',1),
                 ('rs.length?`${rs.length} רישומים · ${new Set(rs.map(e=>e.document_id)).size} מסמכים`:`${m.archive_count} קטעי ארכיון שטרם נבדקו`'.encode(),
                  'm.source_count?`${m.source_count} מסמכי מקור במאגר · ${rs.length} רישומים שנבדקו`:(rs.length?`${rs.length} רישומים · ${new Set(rs.map(e=>e.document_id)).size} מסמכים`:`${m.archive_count} קטעי ארכיון שטרם נבדקו`)'.encode(),1),
-                (b"[docs.size,'"+'מסמכים'.encode()+b"']",b"[city.source_count??docs.size,'"+'מסמכים במאגר'.encode()+b"']",1),
                 (b'placeRows:result.place_results||[],error:false',b'placeRows:result.place_results||[],corpusRows:result.corpus_results||[],corpusTotal:result.corpus_total||0,error:false',1),
             ]
             for old,new,expected in hooks:
@@ -246,6 +245,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_context(file.read_bytes(), mime)
             except (KeyError, OSError, ValueError):
                 return self.send_error(404, 'Reviewed research answer evidence unavailable')
+        if path == '/question-source-page':
+            try:
+                image = question_answers.archived_page(progress_preview.PILOT, query.get('sha', ''), query.get('page', ''))
+                return self.send_context(image, 'image/png')
+            except (KeyError, OSError, RuntimeError, ValueError, sqlite3.Error):
+                return self.send_error(404, 'Reviewed source page unavailable')
         if path.startswith('/question-answer-source/'):
             try:
                 file, mime = question_answers.source_file(unquote(path.rsplit('/', 1)[-1]), query.get('page'))
@@ -361,7 +366,8 @@ class Handler(SimpleHTTPRequestHandler):
             q = research_identity.params(q)
         try:
             if path.startswith('/context-api/corpus-source/') and self.research_request(q):
-                file, mime, fingerprint = corpus_api.source(unquote(path.rsplit('/',1)[-1]))
+                file, mime, fingerprint = corpus_api.source(unquote(path.rsplit('/',1)[-1]),
+                    live=q.get('live')=='1', municipality=q.get('municipality',''))
                 # Saved web pages are source text, never executable site HTML.
                 if mime == 'text/html':mime = 'text/plain; charset=utf-8'
                 self.send_response(200);self.send_header('Content-Type',mime)
@@ -372,7 +378,12 @@ class Handler(SimpleHTTPRequestHandler):
                     for block in iter(lambda:stream.read(1024*1024),b''):self.wfile.write(block)
                 return
             elif path == '/context-api/corpus' and self.research_request(q):
-                value = corpus_api.search(q)
+                value = corpus_api.search(q, live=q.get('live')=='1')
+            elif path == '/context-api/municipality-document-counts' and self.research_request(q):
+                try:
+                    value = corpus_api.municipality_document_counts(q.get('municipality', ''))
+                except sqlite3.Error:
+                    return self.send_error(503, 'Municipal document counts unavailable')
             elif path == '/context-api/intelligence' and self.research_request(q):
                 value = {'cards':corpus_api.cards(),'corpus':corpus_api.stats(),
                          'connections':corpus_api.accepted_connections(q.get('municipality',''))}
@@ -438,6 +449,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_context(value)
         except (KeyError, ValueError, OSError):
             return self.send_error(404, 'Requested source or context unavailable')
+        except sqlite3.Error:
+            return self.send_error(503, 'Local document database unavailable')
 
     def forward(self, section, target):
         connection = HTTPConnection('127.0.0.1', SERVICES[section], timeout=30)
@@ -455,7 +468,7 @@ class Handler(SimpleHTTPRequestHandler):
                 body = decision_outcome_layout(body, self.research_request(options))
                 if options.get('progress_preview')=='1' and urlsplit(self.path).path=='/municipalities/ask':
                     # This preview uses the optional indexed-question search controls.
-                    body=body.replace(b'/ask-layout.js?v=50', b'/ask-layout.js?v=51', 1)
+                    body=body.replace(b'/ask-layout.js?v=54', b'/ask-layout.js?v=55', 1)
                     fetch=b"fetch('/api/presentation')"
                     if body.count(fetch)!=1: raise ValueError('Preview collection hook changed')
                     body=body.replace(fetch,b"fetch('/api/presentation?research=1&progress_preview=1')",1)

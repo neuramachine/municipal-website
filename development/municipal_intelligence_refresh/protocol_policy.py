@@ -40,7 +40,7 @@ def policy():
     return value
 
 
-def catalog_metadata(selected):
+def catalog_metadata(selected, *, require_all=True):
     """Correct only reviewed metadata in the private research catalog copy."""
     value = policy()
     if not value:
@@ -48,6 +48,8 @@ def catalog_metadata(selected):
     for item in value.get('documents', []):
         row = selected.rows.get(item['document_id'])
         if row is None or row['sha256'] != item['sha256']:
+            if not require_all:
+                continue  # A live municipal catalog may have different membership.
             raise ValueError('Reviewed protocol is outside the pinned snapshot')
         row['original_catalog_years'] = row['years']
         row['original_catalog_date'] = row.get('catalog_date')

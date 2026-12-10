@@ -1,0 +1,59 @@
+{
+  "city": "municipality-katzrin",
+  "context_without_specific_site": [
+    "intake-kz-camp-and-hubs",
+    "intake-kz-audit-reports-2023-24"
+  ],
+  "records": 100,
+  "records_with_local_sites": 45,
+  "geometry_counts": {
+    "resident": 79,
+    "decision": 21,
+    "layer": 147
+  },
+  "context_layers": {
+    "facilities": 47,
+    "cadaster": 5,
+    "transport": 36,
+    "industry": 14,
+    "neighborhoods": 14,
+    "plans": 8,
+    "preschools": 18,
+    "schools": 5
+  },
+  "boundary": "Authority 4100 intersected with 350 m around GovMap layer 22 Katzrin neighborhoods, including industrial zone",
+  "outside_site": "schools-213579",
+  "cases": {
+    "intake-kz-park-finance": {
+      "source_places": [
+        "פארק המשפחה"
+      ],
+      "layers": [
+        "plans",
+        "cadaster"
+      ]
+    },
+    "intake-kz-daliyot-budget-cancellation": {
+      "source_places": [
+        "רחוב דליות · נקודת ייחוס"
+      ],
+      "layers": [
+        "transport"
+      ],
+      "nearby_stops_metres": {
+        "bus-53060": 164,
+        "bus-53391": 270
+      }
+    },
+    "intake-kz-basalt-hub-agreement": {
+      "source_places": [
+        "אזור התעשייה קצרין",
+        "מרכז איתן · מרכז הצעירים הקודם"
+      ],
+      "layers": [
+        "neighborhoods"
+      ]
+    }
+  },
+  "other_city_and_non_preview_controls": true
+}

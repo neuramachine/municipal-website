@@ -1,0 +1,180 @@
+{
+  "symbols": {
+    "poi|POI_MID_POINT|125295": "school",
+    "poi|POI_MID_POINT|28407": "school",
+    "poi|POI_MID_POINT|14707": "school",
+    "poi|POI_MID_POINT|50728": "park",
+    "poi|POI_MID_POINT|13917": "commerce",
+    "poi|POI_MID_POINT|63694": "culture",
+    "poi|POI_MID_POINT|62908": "culture",
+    "poi|POI_MID_POINT|14703": "sport",
+    "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738": "industry",
+    "engineering:lot-402": "building",
+    "family-park": "park",
+    "familyPoint": "park",
+    "provider-address": "health",
+    "eitan-center": "commerce",
+    "eitan-room": "commerce",
+    "clean-map": "commerce",
+    "country-club": "sport",
+    "library-map": "culture",
+    "bike-map": "street"
+  },
+  "decisions": {
+    "intake-kz-park-finance": {
+      "layers": [
+        "plans",
+        "cadaster"
+      ],
+      "specific": {
+        "plans": [
+          "plan-220-0346916"
+        ]
+      },
+      "note": "גבול תכנית פארק המשפחה והחלקה שבה נמצאת נקודת הפארק מוצגים כרקע לדיון במימון. היקף העבודות אינו נקבע לפי קווי המפה."
+    },
+    "intake-kz-basalt-hub-agreement": {
+      "layers": [
+        "neighborhoods"
+      ],
+      "specific": {
+        "neighborhoods": [
+          "zone-24434"
+        ]
+      },
+      "note": "אזור התעשייה הוא אזור היעד המתואר בהסכם. המרכז המסחרי איתן מופיע בנפרד כמקום שבו פעל מרכז הצעירים בעת הניסיון הקודם.",
+      "add": [
+        {
+          "from": "intake-kz-eitan-shop-reissue",
+          "feature": "poi|POI_MID_POINT|13917",
+          "name": "מרכז איתן · מרכז הצעירים הקודם",
+          "role": "בפרוטוקול 329 עמ׳ 20 מתואר ניסיון קודם להפעיל האב במרכז הצעירים. מדריך המשרד לפיתוח הפריפריה מציין את מרכז איתן ככתובתו. המפה מסמנת את המרכז המסחרי כולו.",
+          "directory_page": 6,
+          "minute_page": 20
+        }
+      ],
+      "place_roles": {
+        "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738": {
+          "role": "ההסכם מתייחס למבנה באזור התעשייה. הסימון מציג נקודת ייחוס של האזור. הכתובת המדויקת של המבנה אינה מזוהה במקורות שנבדקו.",
+          "minute_page": 19
+        }
+      }
+    },
+    "intake-kz-daliyot-budget-cancellation": {
+      "layers": [
+        "transport"
+      ],
+      "note": "הסימון מציין את רחוב דליות. מאגרי שבילי האופניים של משרד התחבורה שנבדקו אינם מזהים בו מקטע. התחנות הקרובות מוצגות להתמצאות בתחבורה הציבורית.",
+      "links": [
+        {
+          "label": "משרד התחבורה · תשתית רכיבה קיימת",
+          "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_exist"
+        },
+        {
+          "label": "משרד התחבורה · תשתית רכיבה מתוכננת",
+          "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_plan"
+        }
+      ]
+    },
+    "intake-kz-daliyot-engineers-recommendation": {
+      "layers": [
+        "transport"
+      ],
+      "note": "הסימון מציין את רחוב דליות. מאגרי שבילי האופניים של משרד התחבורה שנבדקו אינם מזהים בו מקטע. התחנות הקרובות מוצגות להתמצאות בתחבורה הציבורית.",
+      "links": [
+        {
+          "label": "משרד התחבורה · תשתית רכיבה קיימת",
+          "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_exist"
+        },
+        {
+          "label": "משרד התחבורה · תשתית רכיבה מתוכננת",
+          "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_plan"
+        }
+      ]
+    },
+    "intake-kz-daliyot-head-acceptance": {
+      "layers": [
+        "transport"
+      ],
+      "note": "הסימון מציין את רחוב דליות. מאגרי שבילי האופניים של משרד התחבורה שנבדקו אינם מזהים בו מקטע. התחנות הקרובות מוצגות להתמצאות בתחבורה הציבורית.",
+      "links": [
+        {
+          "label": "משרד התחבורה · תשתית רכיבה קיימת",
+          "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_exist"
+        },
+        {
+          "label": "משרד התחבורה · תשתית רכיבה מתוכננת",
+          "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_plan"
+        }
+      ]
+    },
+    "intake-kz-camp-and-hubs": {
+      "background": {
+        "plans": [
+          "plan-220-0804062"
+        ],
+        "neighborhoods": [
+          "zone-24433"
+        ]
+      }
+    },
+    "intake-kz-audit-reports-2023-24": {
+      "background": {
+        "neighborhoods": [
+          "zone-24434"
+        ]
+      }
+    }
+  },
+  "topic_layers": {
+    "transport": [
+      "transport"
+    ],
+    "roads": [
+      "transport"
+    ],
+    "planning": [
+      "plans",
+      "cadaster"
+    ],
+    "education": [
+      "schools"
+    ],
+    "special_education": [
+      "schools"
+    ],
+    "municipal_buildings": [
+      "facilities"
+    ],
+    "sports_facilities": [
+      "facilities"
+    ],
+    "local_economy": [
+      "industry"
+    ]
+  },
+  "evidence_file": {
+    "name": "youth-centres.pdf",
+    "url": "https://www.gov.il/BlobFolder/generalpage/documents/he/strip_topic_society_youthcenter1122.pdf?download=1",
+    "sha": "9362857b2427bef15371fdd5e562fc753d87ad75e4e161e24eb0f4122eb160ba"
+  },
+  "review": {
+    "folder": "municipal_website/verification/katzrin-local-map",
+    "files": {
+      "initial.json": "33b4548dad57314a9e405e7455a32b0f6ded19781f2a4b590616e563a1d5e2a8",
+      "independent.json": "e4c2b4674baa630746685def91ee9aeca2a9d4267e43db3096a2038457193c42",
+      "background-initial.json": "4199b22820f78681f392a15409e45f7d433ab7d160462ec7843bcc905a7e2843",
+      "background-independent.json": "bd73b8318c91cb67f74060e49f4fd53e4f93d443d2f4c990d7f6d9a0fdc1f523",
+      "validation.json": "68d104f195df81781a3fe0e419039f996d957b12321f9326c96197d2751d3daa"
+    },
+    "protocols": {
+      "intake-kz-park-finance": "9f1f2f7158635a5127512a3c4cdfd30fb4d9d09da201b56e47e2ea2e3a443795",
+      "intake-kz-basalt-hub-agreement": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+      "intake-kz-daliyot-budget-cancellation": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+      "intake-kz-daliyot-engineers-recommendation": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+      "intake-kz-daliyot-head-acceptance": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+      "intake-kz-camp-and-hubs": "c7fe818f2e1783a2d34b8932f9cfce0629d65c69fa501890f52e84574909194b",
+      "intake-kz-audit-reports-2023-24": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f"
+    }
+  }
+}

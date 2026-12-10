@@ -1,7 +1,10 @@
+import {evidenceMaps} from './evidence-map.js?v=4';
+
 // Research questions have their own route. A council decision is an optional source.
 export function neighborhoods(doc, nav, ui) {
   const {el, link, detailLink, recordLink, section} = ui;
   const win=doc.defaultView, root=doc.getElementById('rag-dashboard');
+  const evidence=evidenceMaps(doc,nav,ui);
   let city='', pending=null, pack=null, failed=false, lastState, lastMode, catalogueCity='';
   let activeStory=null, activeQuestion=null, activeMapRoute='';
   const cache=new Map();
@@ -9,7 +12,7 @@ export function neighborhoods(doc, nav, ui) {
   mapButtons.hidden=true;
   function attachButtons() {
     const toolbar=doc.querySelector('.protocolMapPrimary');
-    if(toolbar && mapButtons.parentNode!==toolbar)toolbar.prepend(mapButtons);
+    if(toolbar && mapButtons.parentNode!==toolbar.parentNode)toolbar.after(mapButtons);
   }
   function controls() {
     attachButtons();
@@ -35,7 +38,7 @@ export function neighborhoods(doc, nav, ui) {
   function load(next) {
     if(next===city)return;
     city=next;pack=null;failed=false;activeMapRoute='';activeQuestion=null;activeStory=null;
-    root.residentGeographyMap?.update(null,null);controls();
+    evidence.setPack(null);root.residentGeographyMap?.update(null,null);controls();
     pending=cache.get(city);
     if(!pending){
       const query=new URLSearchParams({municipality:city,research:'1',progress_preview:'1'});
@@ -46,10 +49,14 @@ export function neighborhoods(doc, nav, ui) {
     }
     pending.then(value=>{
       if(city!==next)return;
-      pack=value;controls();ui.refresh();
+      pack=value;evidence.setPack(value);controls();ui.refresh();
     }).catch(()=>{cache.delete(next);if(city===next){failed=true;ui.refresh();}});
   }
-  function state(s,mode) {
+  let storyId='', mapStoryId='', dismissStoryMap=false;
+  function state(s,mode,story='') {
+    storyId=story;
+    if(lastState?.current && s.current && (s.current!==lastState.current || s.city!==lastState.city) &&
+        ['evidence-map','evidence-key'].some(k=>nav.detail().has(k)))nav.open('','',true);
     lastState=s;lastMode=mode;load(s.city);sync();
   }
   function selected(token) {
@@ -61,7 +68,8 @@ export function neighborhoods(doc, nav, ui) {
   function mapFor(q,choice) {
     const ids=choice?.features||q.features;
     if(!ids?.length||!win.MunicipalMapFocus)return null;
-    const features=ids.map(id=>pack.features[id]);
+    const features=ids.map(id=>pack.features[id]).filter(Boolean);
+    if(!features.length)return null;
     const label=choice ? choice.name+' · '+q.title : q.title;
     const p={id:q.id,name_he:label,limit_he:q.limit,features};
     const focus=win.MunicipalMapFocus.reviewed([p],{places:[p]});
@@ -85,11 +93,22 @@ export function neighborhoods(doc, nav, ui) {
       shape.style_key=k;shape.color=styles[k][0];
     }
     focus.styles=[...used].map(k=>({color:styles[k][0],label:styles[k][1]}));
+    if(pack.local_map){
+      const legend=new Map();
+      for(const s of focus.shapes){
+        if(s.type==='polygon' && areas.length>1)s.comparison_color=s.color;
+        const style=win.MunicipalMapFocus.mapSymbol(s.symbol);
+        const name=s.comparison_color?s.label_he:style.label;
+        legend.set(name,{color:s.comparison_color||style.color,label:name});
+      }
+      focus.styles=[...legend.values()];
+    }
     Object.assign(focus,{kind:'resident-question',label_he:choice?.name||q.title,note_he:choice?.text||q.limit,multi_location:true});
-    return {city,key:city+'/'+q.id+'/'+(choice?.area||''),layers:q.layers,focus};
+    return {city,key:city+'/'+q.id+'/'+(choice?.area||''),layers:q.layers,focus,local_map:pack.local_map,record_ids:[]};
   }
   function sync(){
     const [kind,token]=[...nav.detail()][0]||[];
+    const comparison=evidence.sync(kind,token);
     const renter=kind==='renter-map'&&pack?.renters.find(row=>row.id===token);
     const {q,choice}=selected(renter?renter.related[0]:token);
     activeQuestion=(kind==='neighborhood-map'||renter)&&q ? mapFor(q,choice) : null;
@@ -98,11 +117,18 @@ export function neighborhoods(doc, nav, ui) {
     const policy=issue&&pack?.stories[issue];
     activeStory=policy?{city,key:city+'/'+issue,layers:policy.layers,
       note:'השכבות נבחרו לפי ההחלטות המרכיבות את הציר ״'+lastState.issue.title+'״. הסימון המדויק מתייחס להחלטה שנבחרה.'}:null;
-    root.residentGeographyMap?.update(activeStory,activeQuestion);
+    const nextStory=kind==='question'?token:storyId;
+    if(nextStory!==mapStoryId)dismissStoryMap=false;
+    mapStoryId=nextStory;
+    root.residentGeographyMap?.update(activeStory,comparison||activeQuestion||(dismissStoryMap?null:evidence.storyView(mapStoryId)));
     controls();
   }
   win.addEventListener('resident-geography-map-ready',sync);
-  win.addEventListener('resident-geography-map-exit',()=>{if(activeMapRoute)nav.open('','',true);});
+  win.addEventListener('resident-geography-map-exit',()=>{
+    dismissStoryMap=true;
+    if(activeMapRoute||['evidence-map','evidence-key'].some(k=>nav.detail().has(k)))nav.open('','',true);
+    sync();
+  });
   function sourceList(keys) {
     const sources=el('div','','pt-source-list');
     for(const k of keys){
@@ -128,6 +154,7 @@ export function neighborhoods(doc, nav, ui) {
     fold.append(el('summary','נתוני ההשוואה'),t);return fold;
   }
   function detail(kind,id) {
+    if(kind==='evidence-key')return evidence.detail(kind,id);
     if(kind!=='map-question'&&kind!=='renter-question')return null;
     if(!pack){
       if(failed)return {title:'שאלות על מעבר דירה',body:[el('p','נתוני המחקר לא נטענו. אפשר לטעון את העמוד מחדש.')]};
@@ -147,6 +174,7 @@ export function neighborhoods(doc, nav, ui) {
         doc.querySelector('#pt-dialog .pt-area-choice select')?.focus({preventScroll:true});});
       label.append(sel);body.push(label,el('p',choice.text,'pt-comparison-result'));
     }
+    if((choice||q).outside_local_map)body.push(el('p','יעד מחוץ לקצרין ולסביבתה הקרובה מופיע בתשובה בלבד.','pt-metadata'));
     const related=q.related?.length&&pack.questions.find(x=>x.id===q.related[0]);
     if(choice?.features.length||q.features?.length||related?.features?.length||related?.choices?.some(area=>area.features.length)){
       const map=detailLink('הצגה במפה',q.group?'renter-map':'neighborhood-map',choice?q.id+'~'+choice.area:q.id,'pt-show-map');
@@ -167,7 +195,9 @@ export function neighborhoods(doc, nav, ui) {
       const poll=el('p',q.criterion+' · '+q.percent+'% ממשתתפי סקר מחפשי השכירות הארצי ציינו שיקול זה. ','pt-metadata');
       poll.append(link('סקר יד2, עמ׳ 33',pack.sources.survey.url,'',true));body.push(poll);
     }
-    body.push(section('מקורות התשובה',sourceList(q.sources)));
+    const sources=section('מקורות התשובה',sourceList(q.sources));
+    sources.dataset.questionSources='';
+    body.push(sources);
     if(q.story_question){
       body.push(detailLink('חזרה לתשובת התושב','question',q.story_question,'pt-question'));
       const graph=ui.questionGraphLink(q.story_question);
@@ -179,5 +209,5 @@ export function neighborhoods(doc, nav, ui) {
     body.push(link('המקורות והקשרים בגרף',graph.href,'pt-graph',true));
     return {title:q.title,body};
   }
-  return {state,sync,detail};
+  return {state,sync,detail,entryLink:evidence.entryLink,ready:evidence.ready};
 }

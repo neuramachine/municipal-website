@@ -22,6 +22,11 @@ def city_pack(db, city):
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='menu_questions'").fetchone():
         titles = dict(db.execute("SELECT id,title FROM menu_questions WHERE city=? AND kind='renter-question'", (city,)))
         pack["renters"] = [dict(q, title=titles[q["id"]]) for q in pack["renters"] if q["id"] in titles]
+    from municipal_intelligence_refresh.resident_geography.evidence_places import evidence_places
+    from municipal_intelligence_refresh.resident_geography.local_maps import read_edition, project_questions
+    edition=read_edition(db,city)
+    if edition:project_questions(pack,edition)
+    pack['decision_places'] = evidence_places(db, city, pack, edition)
     return pack
 
 
@@ -100,3 +105,8 @@ def apply(db):
             db.execute("""insert into research_results values (?,?,?) on conflict(name)
                 do update set sha256=excluded.sha256,payload_json=excluded.payload_json""",
                 ('resident-geography/'+str(file.relative_to(HERE)),hashlib.sha256(raw).hexdigest(),raw.decode()))
+
+    from municipal_intelligence_refresh.resident_geography.local_maps import publish as publish_local_map
+    for path in sorted((HERE/'local_sources').glob('*/geography.json')):
+        if db.execute('select 1 from resident_geography where city=?',(json.loads(path.read_bytes())['city'],)).fetchone():
+            publish_local_map(db,path.parent)

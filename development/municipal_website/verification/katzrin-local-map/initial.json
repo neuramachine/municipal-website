@@ -1,0 +1,18 @@
+{
+  "basalt": {
+    "item": "intake-kz-basalt-hub-agreement",
+    "initial": "Historic Eitan youth-centre reference plus separately identified industrial-zone area; exact leased building not located"
+  },
+  "park": {
+    "item": "intake-kz-park-finance",
+    "initial": "Official Family Park plan 220-0346916 and cadastre containing the park point are geographic context; the funding vote does not identify a works parcel"
+  },
+  "daliyot": {
+    "item": "intake-kz-daliyot-budget-cancellation",
+    "initial": "Use the street locator and nearby public transport for context; minutes do not locate the alignment or establish completion"
+  },
+  "keshet": {
+    "item": "schools-213579",
+    "initial": "Exclude school geometry outside Katzrin; keep the decision and its documentary destination"
+  }
+}

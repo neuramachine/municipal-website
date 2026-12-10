@@ -4,7 +4,8 @@ The owner's catalog performs source registration, path and fingerprint checks.
 Catalog descriptions and page matches stay retrieval context, never decisions.
 """
 import copy,functools,hashlib,importlib.util,json,pathlib,re,sqlite3,threading,time
-from urllib.parse import quote
+from contextlib import closing
+from urllib.parse import quote, urlsplit
 from municipal_assets import registered_asset
 from municipal_intelligence_refresh import protocol_policy
 ROOT=pathlib.Path(__file__).resolve().parent
@@ -88,10 +89,84 @@ def stats(selected=None):
     data['display_catalog_max_age_seconds']=CATALOG_DISPLAY_MAX_AGE_SECONDS
     data['semantic_limit']='Imported source text is unvalidated retrieval context. Only separately reviewed relationships are findings.'
     return data
-def search(params):
+
+def publisher_url(value):
+    try:
+        return urlsplit(value or '')
+    except ValueError:
+        return urlsplit('')
+
+
+def municipality_document_counts(identifier):
+    """Count accessible live database records, independently of the browsing snapshot."""
+    if not identifier:
+        raise ValueError('Municipality required')
+    name = city_name(identifier)
+    counts = dict(municipal=0, affiliate=0, public=0, external=0, unclassified=0)
+    with closing(library.connection(CORPUS)) as db:
+        authority = db.execute('SELECT primary_site_candidate FROM municipal_authority_catalog WHERE municipality=?', (name,)).fetchone()
+        site = publisher_url(authority[0] if authority else None)
+        city_host = (site.hostname or '').removeprefix('www.')
+        city_path = site.path.rstrip('/')
+        rows = db.execute("""
+            SELECT metadata_json FROM documents
+            WHERE municipality=? AND source_path IS NOT NULL AND source_path<>''
+              AND coalesce(retrieval_status,'') NOT LIKE 'sealed%'
+              AND coalesce(retrieval_status,'') NOT LIKE 'excluded%'
+        """, (name,))
+        for (raw_metadata,) in rows:
+            metadata = json.loads(raw_metadata or '{}')
+            origin = metadata.get('publisher_origin') or {}
+            scope = origin.get('scope')
+            publisher = origin.get('publisher') or {}
+            url = publisher_url(origin.get('source_url') or metadata.get('final_url') or metadata.get('source_url'))
+            host = (publisher.get('host') or url.hostname or '').removeprefix('www.').lower()
+            # Saved publisher information takes precedence over the delivery URL.
+            if scope in {'municipal_source', 'municipal_council'}:
+                category = 'municipal'
+            elif scope == 'municipal_affiliate':
+                category = 'affiliate'
+            elif not scope and (
+                metadata.get('source_capture_type') == 'official_public_municipal_written_post_representation'
+                or (city_host and host == city_host
+                    and (not city_path or url.path == city_path or url.path.startswith(city_path + '/')))
+            ):
+                category = 'municipal'
+            elif host == 'gov.il' or host.endswith(('.gov.il', '.muni.il')) or publisher.get('kind') == 'central_bank':
+                category = 'public'
+            elif scope == 'external_context':
+                category = 'external'
+            else:
+                category = 'unclassified'
+            counts[category] += 1
+    return {'total': sum(counts.values()), 'by_publisher': counts}
+
+
+@functools.lru_cache(maxsize=4)
+def _municipal_catalog(name, version):
+    return protocol_policy.catalog_metadata(library.Catalog(municipality=name), require_all=False)
+
+
+def municipal_catalog(name):
+    if not name:
+        raise ValueError('Municipality required for current documents')
+    # Keep the live browser scoped to one municipality without changing the
+    # snapshot used by saved research. Importer writes invalidate this cache.
+    version = []
+    database = CORPUS.resolve()
+    for path in (database, database.with_name(database.name + '-wal'), protocol_policy.CONFIG):
+        try:
+            stat = path.stat()
+            version.append((stat.st_ino, stat.st_mtime_ns, stat.st_size))
+        except FileNotFoundError:
+            version.append(None)
+    return _municipal_catalog(name, tuple(version))
+
+
+def search(params, *, live=False):
     values=dict(params)
     if values.get('municipality'):values['municipality']=city_name(values['municipality'])
-    selected=catalog()
+    selected=municipal_catalog(values.get('municipality')) if live else catalog()
     start,end=values.get('date_from',''),values.get('date_to','')
     if start or end:
         for value in [start,end]:
@@ -122,7 +197,17 @@ def detail(identifier,page=1):
     for key in ('reviewed_meeting_year','reviewed_source_kind','reviewed_date_role','metadata_review'):
         if key in selected.rows[identifier]:result[key]=selected.rows[identifier][key]
     return result
-def source(identifier):return catalog().source(identifier)
+def source(identifier, *, live=False, municipality=''):
+    if not live:
+        return catalog().source(identifier)
+    selected = municipal_catalog(city_name(municipality))
+    # Re-check the current identity and access status before serving the file.
+    with closing(library.connection(CORPUS)) as db:
+        row = db.execute('SELECT sha256, retrieval_status FROM documents WHERE id=? AND municipality=?',
+                         (identifier, selected.rows[identifier]['municipality'])).fetchone()
+    if not row or row['sha256'] != selected.rows[identifier]['sha256'] or (row['retrieval_status'] or '').startswith(('sealed', 'excluded')):
+        raise ValueError('Saved document identity or access changed')
+    return selected.source(identifier)
 def archive(query,city='',offset=0):
     """Existing archive UI contract, using current corpus page-level matches."""
     name=city_name(city);expr=library.expression(query)

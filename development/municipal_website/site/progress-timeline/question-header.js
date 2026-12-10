@@ -10,7 +10,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   const nativeList=resident.querySelector('.layoutQuestionList');
   const council=doc.createElement('details');
   council.id='pt-council-questions';
-  council.className='layoutStoryQuestions';
+  council.className='layoutQuestions';
   const heading=doc.createElement('summary');
   const panel=doc.createElement('div');
   panel.className='layoutQuestionMenu';
@@ -31,6 +31,29 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   nativeList.hidden=true;
   council.hidden=true;
   const menus=new Map([['resident-questions',resident],['council-questions',council]]);
+  const win=doc.defaultView;
+  const map=doc.getElementById('narrative-map');
+  const lower=doc.querySelector('.timelinePanel');
+  function fitMenu() {
+    const menu=currentMenu();
+    if(!menu?.open)return;
+    const box=menu.querySelector('.layoutQuestionMenu');
+    const top=box.getBoundingClientRect().top;
+    const mapBounds=map.getBoundingClientRect();
+    const lowerTop=lower.getBoundingClientRect().top;
+    const viewport=win.visualViewport;
+    const viewportBottom=viewport ? viewport.height+viewport.offsetTop : win.innerHeight;
+    // When the timeline comes first on a phone, give the menu at most one
+    // map's worth of space and stop before the timeline.
+    const cap=lowerTop<mapBounds.top ? Math.min(lowerTop,top+mapBounds.height) : mapBounds.bottom;
+    const bottom=Math.min(cap,viewportBottom-8);
+    box.style.setProperty('--pt-question-menu-height',Math.max(0,Math.floor(bottom-top))+'px');
+  }
+  const menuLayout=new win.ResizeObserver(fitMenu);
+  for(const target of [group,map,lower])menuLayout.observe(target);
+  win.addEventListener('scroll',fitMenu,{passive:true});
+  doc.getElementById('rag-dashboard').addEventListener('scroll',fitMenu,{passive:true});
+  win.visualViewport?.addEventListener('resize',fitMenu);
   for(const [kind,menu] of menus){
     menu.querySelector('summary').addEventListener('click',event=>{
       event.preventDefault();
@@ -204,6 +227,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
         menu.open=open;
         if(open)menu.querySelector('summary').scrollIntoView({block:'nearest'});
       }
+      fitMenu();
     }
   };
 }

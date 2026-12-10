@@ -87,21 +87,25 @@ def text_state(row):
 
 
 class Catalog:
-    def __init__(self, database=DATABASE, sources=SOURCES):
+    def __init__(self, database=DATABASE, sources=SOURCES, *, municipality=None):
         self.database, self.sources = database, sources.resolve()
         self.rows = {}
         with closing(connection(database)) as c:
             sql = '''SELECT d.*, f.media_type, e.catalog_years_json, e.scope_status
               FROM documents d JOIN document_formats f ON f.document_id=d.id
               LEFT JOIN expansion_scope e ON e.document_id=d.id
-              WHERE d.source_path LIKE ? OR d.source_path LIKE ?'''
+              WHERE (d.source_path LIKE ? OR d.source_path LIKE ?)'''
             original = RECORDED_PROJECT / 'municipal_data/sources'
-            for row in c.execute(sql, (str(self.sources) + '/%', str(original) + '/%')):
+            params = [str(self.sources) + '/%', str(original) + '/%']
+            if municipality is not None:
+                sql += ' AND d.municipality=?'
+                params.append(municipality)
+            for row in c.execute(sql, params):
                 d = dict(row); m = json.loads(d.pop('metadata_json'))
                 # Excluded/sealed rows never enter this catalog or the source route.
                 p = registered_asset(d['source_path'])
                 if p.parent.name != 'originals' or not p.resolve().is_relative_to(self.sources): continue
-                if d['retrieval_status'] in ('sealed_not_opened', 'excluded_by_existing_inventory', 'excluded_non_israeli'): continue
+                if (d['retrieval_status'] or '').startswith(('sealed', 'excluded')): continue
                 years = json.loads(d.pop('catalog_years_json') or 'null')
                 if years is None:
                     years = m.get('catalog_year_strings') or ([str(m['catalog_date'])[:4]] if m.get('catalog_date') else [])

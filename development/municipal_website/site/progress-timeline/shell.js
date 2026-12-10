@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=29';
+import {mountTimeline} from './timeline.js?v=56';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -37,13 +37,12 @@ function openDashboard() {
   attached = surface = null;
   frame.contentWindow.location.replace(dashboardPath + '?' + p);
 }
-function writeDetail(kind, id, replace = false) {
+function writeDetail(kind, id, replace = false, fromQuestionMenu = false) {
   const url = new URL(location.href);
   url.hash = kind ? new URLSearchParams([[kind, id]]) : '';
-  if (location.href !== url.href) {
-    const previous = kind && !replace ? location.hash : '';
-    history[replace ? 'replaceState' : 'pushState']({previousDetail:previous}, '', url);
-  }
+  const state = fromQuestionMenu ? {questionMenuAnswer:true} : null;
+  if (location.href !== url.href) history[replace ? 'replaceState' : 'pushState'](state, '', url);
+  else if (fromQuestionMenu !== Boolean(history.state?.questionMenuAnswer)) history.replaceState(state,'',url);
   surface?.restore();
 }
 function readDetail() {
@@ -88,13 +87,12 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=14';
+  css.href = '/progress-timeline/timeline.css?v=33';
   doc.head.append(css);
   surface = mountTimeline(doc, data, {
     detail: readDetail,
     open: writeDetail,
-    canGoBack: () => Boolean(history.state?.previousDetail),
-    back: () => history.back(),
+    fromQuestionMenu: () => Boolean(history.state?.questionMenuAnswer),
     href: (query, kind, id) => {
       const url = new URL(location.pathname, location.origin);
       const publicQuery = new URLSearchParams(query);

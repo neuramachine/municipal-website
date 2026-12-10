@@ -1,0 +1,1475 @@
+{
+  "date": "2026-12-10",
+  "city": "municipality-katzrin",
+  "scope": "All 22 distinct geometries of the 46 located protocol decisions; point containment and nearest scheduled boarding stops. Existing decision location links retained their published source review.",
+  "independence": "Independent Codex source review. The reviewer received stable item IDs, reviewed geometries and cited originals. Application code, application results and initial spatial judgments were withheld.",
+  "validation": "confirmed",
+  "confirmed": 22,
+  "disagreements": 0,
+  "adjudication": "not_required",
+  "receipts_sha256": {
+    "spatial-initial.json": "c3c2f1f004eef1e8338c23dc49b61b2a921e1a2dcf478ad5a30c202ef8332f47",
+    "spatial-independent.json": "76bac7cf5483205f09558c975947e7ab641a101a923187c70b79226d32d8cb4a",
+    "spatial.json": "0d1283fc9551477341783e409a4dd2de44f8dae6256f78dab6fcf345d38f46fa"
+  },
+  "original_layers": {
+    "supplied_geometry_list_sha256": "dce065d9efc78467723c51cc23ed17482f1fb4cfa930ae32204a0d0974c133ab",
+    "boundary_and_schedule_snapshots": [
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+        "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "published_source": "https://www.govmap.gov.il/?lay=22"
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+        "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+        "published_source": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query?where=pl_number+IN+%28%27%D7%AA%D7%9E%D7%9C%2F+1032%27%2C%27%D7%AA%D7%9E%D7%9C%2F+1035%27%2C%27220-1319441%27%2C%27220-1120856%27%2C%27220-1379676%27%2C%27220-0511089%27%2C%27220-0804062%27%2C%27220-0346916%27%29&outFields=pl_name%2Cpl_number%2Cinternet_short_status%2Cstation_desc%2Clast_update_date%2Cpl_url%2Cplan_county_name%2Cpl_id&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/transit.json",
+        "sha256": "de9bb0fe66a2199e685ed6ba4bf9aefcb213c37d3d040d7cf2cad146e9465af6",
+        "published_source": "https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip"
+      }
+    ],
+    "anchor_files": [
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/yovel2.json",
+        "sha256": "d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813",
+        "locators_and_items": {
+          "GovMap result neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784": [
+            "14648bad4c77c6f0e83fa1219687cfcd7a20f6a7ab5608e47a7638e198b4b573"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/ancient-park-boundary.json",
+        "sha256": "88c6e43f0e448da253f992c4b27b5e8897716fa92e34a7d5e8c9996eac1fd4ff",
+        "locators_and_items": {
+          "IPLAN plan 220-0804062": [
+            "1a1480c5b32439e1ffa89db46e14adc15b6eff46dc5796df15f925c25e7d3895"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/yehudiya.json",
+        "sha256": "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6",
+        "locators_and_items": {
+          "GovMap result street|STREET_MID_POINT|35925|יהודיה|קצרין": [
+            "242fc4665b477c184d95e102f223ae9a47f1261d5f2c6b9360d9ea9530b5351b",
+            "60c97658e8bda112755a59d37ed3eda2eaf7cc4ddae2f91763230c163a209802"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+        "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "locators_and_items": {
+          "zone-24424": [
+            "27e3f098dc2e6aaef7da784ed9b26c81da19d5f50828bc34b3a665629cfc286f"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/family.json",
+        "sha256": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|50728": [
+            "3a49262352eb814d0680a2a735967ba9804d5ecf0294f3d97699d455c0cf3e04"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/motor.json",
+        "sha256": "72544d3ee2ee0a825c6191db984b34b66b7c54e3330adb9df80563aaba0f43ae",
+        "locators_and_items": {
+          "IPLAN plan 220-0511089": [
+            "3ad0af6ac35304217d3fca1bc08132420753b95961ba811e4b82836974b687c3"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/noam.json",
+        "sha256": "f6acc34d1082d4776fd0e0b0f8e07b2df29ffbacfd6a39789073af2731a425a7",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|28407": [
+            "4e1da596a32a6c08dc9cd44e36e0607efca1539884c879f4c8de1839cc36ad3f"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/sources/daliyot.json",
+        "sha256": "c634105f3758bd9dff0bb76a3748f1e46a5184da2b1ea6f233d54fe599d88ce0",
+        "locators_and_items": {
+          "GovMap result street|STREET_MID_POINT|35856": [
+            "5f28b919d5fd634b53cc537514d98ac65ffae1d113fa218996761a98970d95ff"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/daliyot-govmap.json",
+        "sha256": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1",
+        "locators_and_items": {
+          "GovMap result street|STREET_MID_POINT|35856": [
+            "5f28b919d5fd634b53cc537514d98ac65ffae1d113fa218996761a98970d95ff"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/student-soil.pdf",
+        "sha256": "04bbff5a2232585cfa148bfc9b6dcfa9128171fa63c2183cb1a63a83ae31b888",
+        "locators_and_items": {
+          "Pages 1 and 2, plot 402 centre": [
+            "69022ffb1febc880af12cfa8d9ed48442956572d30fe52308d3b700368d2b090"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/gamla.json",
+        "sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|125295": [
+            "692f2774a51b626f83e3e1d9ab929dcc0e9ed3f618e8d3c35ecb71ef5be52d41"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/muse1.json",
+        "sha256": "d88c1edd0b80816ec7bd626fd0e180187d77a177354a26cfacdf72a453161ce6",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|63694": [
+            "6b0888298aa41b8f9c1e001642d47ad95e3ea361a561720870a3abdf7cbc5928"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/saar.json",
+        "sha256": "9257204342eda8b4c3ae68f0abc1ca14849a26d47c8e6ba2b4a478366542cd46",
+        "locators_and_items": {
+          "GovMap result street|STREET_MID_POINT|35940": [
+            "7ad0d252ce61d895ee33bc4a6c6f457726f8e61f166f0ae23a8da84521194535"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/eitan-center.json",
+        "sha256": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|13917": [
+            "9709db254f84617da9c3cc1ecd6e255c685290c66ec743d3fe5088f409dc6853"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/industry.json",
+        "sha256": "94dfa2cd99792c21572a5558aa435eccc80999902aa2c727440f2b78724bd2d9",
+        "locators_and_items": {
+          "GovMap result neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738": [
+            "999e158b3964b827b30cf1c632889756714747db2ffa668c6a0402b1638f6cdc"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/country-club.json",
+        "sha256": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|14703": [
+            "be0bda28712638f37a0d6a38a8f7c88128682f9f55f4134c182a0ca5a016b0c4"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/evidence/keshet-govmap.json",
+        "sha256": "735bb37543dba69026c79076d42cb28e4498f23b0bf16cd29582b76b8e7f2994",
+        "locators_and_items": {
+          "GovMap layer 17, objectId 567": [
+            "c3d09aff53257e33855a830c2896adb815b94d37235287067d53869659a9ddc7"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/prom.json",
+        "sha256": "ee5508a23153b07254cb41c3f167424df2ecac4494d27a7d5575423a3ec14ca3",
+        "locators_and_items": {
+          "GovMap result street|STREET_MID_POINT|35944": [
+            "c69b5192b062a235e950be570b639c3fbb22694ccbe563c3c9aec5085143af15"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_connections/sources/susita.json",
+        "sha256": "510190c67aa2e2700bcac143e76149e9f235296662dc78bcf87a1dbc5667f245",
+        "locators_and_items": {
+          "GovMap result street|STREET_MID_POINT|35935|סוסיתא|קצרין": [
+            "cb510b355db63e401bb1713a597b3eacae45bb2151f9133411679d183018cc1a"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/school.json",
+        "sha256": "bc411373803908301641be06a05449599d5f9dc85f708b1da748d764a8574352",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|14707": [
+            "d583a36637958feef113ccab630d1301395fd42be7c2525c583125648ead6723"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/community/evidence/library-map.json",
+        "sha256": "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb",
+        "locators_and_items": {
+          "GovMap result poi|POI_MID_POINT|62908": [
+            "e86e937fb8f7585459b89f2580c6989bd130bf26e0f313369cda0e3853652ed3"
+          ]
+        }
+      },
+      {
+        "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+        "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+        "locators_and_items": {
+          "plan-תמל/ 1032": [
+            "f8dd009d664c9546b00d343dd6087f83599947e7b669b8c4f7b8b270d447606a"
+          ]
+        }
+      }
+    ]
+  },
+  "protocol_spot_checks": [
+    {
+      "record": "intake-kz-yovel-daycare-budget-update",
+      "title": "אישור חבילת תקציבי הפיתוח לאחר עדכון על תכנון המעון ברובע היובל",
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "pages": [
+        11
+      ],
+      "excerpt": "תכנון מעון יום, רובע היובל",
+      "map_scope": "The discussion names the district. The map uses the district boundary."
+    },
+    {
+      "record": "intake-kz-new-high-school",
+      "title": "תכנון והקמה של בית ספר תיכון חדש",
+      "sha256": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "pages": [
+        19,
+        20
+      ],
+      "excerpt": "רחוב יהודייה",
+      "map_scope": "The planning discussion identifies the street area. The map uses a street reference point."
+    },
+    {
+      "record": "intake-kz-daliyot-budget-cancellation",
+      "title": "אישור ביטול תקציב 506 לשביל האופניים בדליות",
+      "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+      "pages": [
+        10,
+        21
+      ],
+      "excerpt": "שביל אופניים דליות",
+      "map_scope": "The discussion and cancellation vote identify budget 506. These pages do not establish a cycleway alignment."
+    }
+  ],
+  "items": [
+    {
+      "id": "14648bad4c77c6f0e83fa1219687cfcd7a20f6a7ab5608e47a7638e198b4b573",
+      "initial": {
+        "areas": [
+          "zone-24424"
+        ],
+        "stops": []
+      },
+      "independent": {
+        "areas": [
+          "zone-24424"
+        ],
+        "stops": []
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24424"
+        ],
+        "stops": []
+      },
+      "reason": "The neighborhood reference point at E 263,961.789, N 765,989.160 lies inside zone-24424. The closest qualifying stop in this archive is 355 m away.",
+      "uncertainty": "The neighborhood reference point represents one location in the named area.",
+      "references": [
+        {
+          "record": "intake-kz-schools-capital-december",
+          "name": "רובע 11 – רובע היובל",
+          "location_source_sha256": "d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813"
+        },
+        {
+          "record": "intake-kz-yovel-name",
+          "name": "רובע 11 – רובע היובל",
+          "location_source_sha256": "d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813"
+        },
+        {
+          "record": "intake-kz-yovel-renaming",
+          "name": "רובע 11 – רובע היובל",
+          "location_source_sha256": "d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "1a1480c5b32439e1ffa89db46e14adc15b6eff46dc5796df15f925c25e7d3895",
+      "initial": {
+        "areas": [],
+        "stops": []
+      },
+      "independent": {
+        "areas": [],
+        "stops": []
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [],
+        "stops": []
+      },
+      "reason": "The archived polygon geometry has 21 vertices and supplies no single point for either test.",
+      "uncertainty": "Point-based comparison is inapplicable.",
+      "references": [
+        {
+          "record": "intake-kz-camp-budget",
+          "name": "פארק קצרין העתיקה",
+          "location_source_sha256": "88c6e43f0e448da253f992c4b27b5e8897716fa92e34a7d5e8c9996eac1fd4ff"
+        },
+        {
+          "record": "intake-kz-camp-planning",
+          "name": "פארק קצרין העתיקה",
+          "location_source_sha256": "88c6e43f0e448da253f992c4b27b5e8897716fa92e34a7d5e8c9996eac1fd4ff"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "242fc4665b477c184d95e102f223ae9a47f1261d5f2c6b9360d9ea9530b5351b",
+      "initial": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4292",
+            "metres": 105
+          },
+          {
+            "id": "stop-44951",
+            "metres": 159
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4292",
+            "metres": 105
+          },
+          {
+            "id": "stop-44951",
+            "metres": 159
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4292",
+            "metres": 105
+          },
+          {
+            "id": "stop-44951",
+            "metres": 159
+          }
+        ]
+      },
+      "reason": "The street reference point at E 264,060.590, N 766,514.336 lies inside zone-24425. The archived schedule has 3 qualifying stops within 300 m.",
+      "uncertainty": "The distance and area apply to the archived street reference point. Other locations along the street can differ. The archived point is 1.1 m from the edge of zone-24425.",
+      "references": [
+        {
+          "record": "intake-kz-senior-centre-capital-update",
+          "name": "רחוב יהודייה",
+          "location_source_sha256": "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "27e3f098dc2e6aaef7da784ed9b26c81da19d5f50828bc34b3a665629cfc286f",
+      "initial": {
+        "areas": [],
+        "stops": []
+      },
+      "independent": {
+        "areas": [],
+        "stops": []
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [],
+        "stops": []
+      },
+      "reason": "The archived polygon geometry has 14 vertices and supplies no single point for either test.",
+      "uncertainty": "Point-based comparison is inapplicable.",
+      "references": [
+        {
+          "record": "intake-kz-yovel-daycare-budget-update",
+          "name": "רובע היובל (רובע 11)",
+          "location_source_sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+        },
+        {
+          "record": "intake-kz-yovel-daycare-funding",
+          "name": "רובע היובל (רובע 11)",
+          "location_source_sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "3a49262352eb814d0680a2a735967ba9804d5ecf0294f3d97699d455c0cf3e04",
+      "initial": {
+        "areas": [
+          "plan-220-0346916",
+          "plan-תמל/ 1032"
+        ],
+        "stops": [
+          {
+            "id": "stop-20324",
+            "metres": 132
+          },
+          {
+            "id": "stop-4384",
+            "metres": 290
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "plan-220-0346916",
+          "plan-תמל/ 1032"
+        ],
+        "stops": [
+          {
+            "id": "stop-20324",
+            "metres": 132
+          },
+          {
+            "id": "stop-4384",
+            "metres": 290
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "plan-220-0346916",
+          "plan-תמל/ 1032"
+        ],
+        "stops": [
+          {
+            "id": "stop-20324",
+            "metres": 132
+          },
+          {
+            "id": "stop-4384",
+            "metres": 290
+          }
+        ]
+      },
+      "reason": "The place reference point at E 264,862.730, N 765,996.474 lies inside plan-220-0346916, plan-תמל/ 1032. The archived schedule has 2 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed.",
+      "references": [
+        {
+          "record": "intake-kz-park-finance",
+          "name": "פארק המשפחה",
+          "location_source_sha256": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "3ad0af6ac35304217d3fca1bc08132420753b95961ba811e4b82836974b687c3",
+      "initial": {
+        "areas": [],
+        "stops": []
+      },
+      "independent": {
+        "areas": [],
+        "stops": []
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [],
+        "stops": []
+      },
+      "reason": "The archived polygon geometry has 53 vertices and supplies no single point for either test.",
+      "uncertainty": "Point-based comparison is inapplicable.",
+      "references": [
+        {
+          "record": "intake-kz-motor-park",
+          "name": "תוכנית תעשייה ופארק מוטורי",
+          "location_source_sha256": "72544d3ee2ee0a825c6191db984b34b66b7c54e3330adb9df80563aaba0f43ae"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "4e1da596a32a6c08dc9cd44e36e0607efca1539884c879f4c8de1839cc36ad3f",
+      "initial": {
+        "areas": [
+          "zone-24426"
+        ],
+        "stops": [
+          {
+            "id": "stop-4288",
+            "metres": 179
+          },
+          {
+            "id": "stop-4289",
+            "metres": 231
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24426"
+        ],
+        "stops": [
+          {
+            "id": "stop-4288",
+            "metres": 179
+          },
+          {
+            "id": "stop-4289",
+            "metres": 231
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24426"
+        ],
+        "stops": [
+          {
+            "id": "stop-4288",
+            "metres": 179
+          },
+          {
+            "id": "stop-4289",
+            "metres": 231
+          }
+        ]
+      },
+      "reason": "The place reference point at E 264,338.257, N 766,757.207 lies inside zone-24426. The archived schedule has 3 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed.",
+      "references": [
+        {
+          "record": "intake-kz-noam-inclusion",
+          "name": "בית הספר דרכי נעם",
+          "location_source_sha256": "f6acc34d1082d4776fd0e0b0f8e07b2df29ffbacfd6a39789073af2731a425a7"
+        },
+        {
+          "record": "intake-kz-noam-mobile",
+          "name": "בית הספר דרכי נעם",
+          "location_source_sha256": "f6acc34d1082d4776fd0e0b0f8e07b2df29ffbacfd6a39789073af2731a425a7"
+        },
+        {
+          "record": "intake-kz-noam-principal-signature",
+          "name": "בית הספר דרכי נעם",
+          "location_source_sha256": "f6acc34d1082d4776fd0e0b0f8e07b2df29ffbacfd6a39789073af2731a425a7"
+        },
+        {
+          "record": "intake-kz-noam-second-signature",
+          "name": "בית הספר דרכי נעם",
+          "location_source_sha256": "f6acc34d1082d4776fd0e0b0f8e07b2df29ffbacfd6a39789073af2731a425a7"
+        },
+        {
+          "record": "intake-kz-school-capacity",
+          "name": "בית הספר דרכי נעם",
+          "location_source_sha256": "f6acc34d1082d4776fd0e0b0f8e07b2df29ffbacfd6a39789073af2731a425a7"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "5f28b919d5fd634b53cc537514d98ac65ffae1d113fa218996761a98970d95ff",
+      "initial": {
+        "areas": [
+          "plan-תמל/ 1032"
+        ],
+        "stops": [
+          {
+            "id": "stop-20201",
+            "metres": 164
+          },
+          {
+            "id": "stop-20531",
+            "metres": 270
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "plan-תמל/ 1032"
+        ],
+        "stops": [
+          {
+            "id": "stop-20201",
+            "metres": 164
+          },
+          {
+            "id": "stop-20531",
+            "metres": 270
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "plan-תמל/ 1032"
+        ],
+        "stops": [
+          {
+            "id": "stop-20201",
+            "metres": 164
+          },
+          {
+            "id": "stop-20531",
+            "metres": 270
+          }
+        ]
+      },
+      "reason": "The street reference point at E 264,709.310, N 766,097.203 lies inside plan-תמל/ 1032. The archived schedule has 3 qualifying stops within 300 m.",
+      "uncertainty": "The distance and area apply to the archived street reference point. Other locations along the street can differ.",
+      "references": [
+        {
+          "record": "intake-kz-daliyot-budget-cancellation",
+          "name": "רחוב דליות · נקודת ייחוס",
+          "location_source_sha256": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1"
+        },
+        {
+          "record": "intake-kz-daliyot-engineers-recommendation",
+          "name": "רחוב דליות · נקודת ייחוס",
+          "location_source_sha256": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1"
+        },
+        {
+          "record": "intake-kz-daliyot-head-acceptance",
+          "name": "רחוב דליות · נקודת ייחוס",
+          "location_source_sha256": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1"
+        },
+        {
+          "record": "intake-kz-veteran-infrastructure-2024",
+          "name": "רחוב דליות",
+          "location_source_sha256": "c634105f3758bd9dff0bb76a3748f1e46a5184da2b1ea6f233d54fe599d88ce0"
+        },
+        {
+          "record": "intake-kz-veteran-infrastructure-opening",
+          "name": "רחוב דליות",
+          "location_source_sha256": "c634105f3758bd9dff0bb76a3748f1e46a5184da2b1ea6f233d54fe599d88ce0"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "60c97658e8bda112755a59d37ed3eda2eaf7cc4ddae2f91763230c163a209802",
+      "initial": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4292",
+            "metres": 105
+          },
+          {
+            "id": "stop-44951",
+            "metres": 159
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4292",
+            "metres": 105
+          },
+          {
+            "id": "stop-44951",
+            "metres": 159
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4292",
+            "metres": 105
+          },
+          {
+            "id": "stop-44951",
+            "metres": 159
+          }
+        ]
+      },
+      "reason": "The street reference point at E 264,060.590, N 766,514.336 lies inside zone-24425. The archived schedule has 3 qualifying stops within 300 m.",
+      "uncertainty": "The distance and area apply to the archived street reference point. Other locations along the street can differ. The archived point is 1.1 m from the edge of zone-24425.",
+      "references": [
+        {
+          "record": "intake-kz-new-high-school",
+          "name": "רחוב יהודייה",
+          "location_source_sha256": "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "69022ffb1febc880af12cfa8d9ed48442956572d30fe52308d3b700368d2b090",
+      "initial": {
+        "areas": [],
+        "stops": [
+          {
+            "id": "stop-20528",
+            "metres": 111
+          },
+          {
+            "id": "stop-51704",
+            "metres": 146
+          }
+        ]
+      },
+      "independent": {
+        "areas": [],
+        "stops": [
+          {
+            "id": "stop-20528",
+            "metres": 111
+          },
+          {
+            "id": "stop-51704",
+            "metres": 146
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [],
+        "stops": [
+          {
+            "id": "stop-20528",
+            "metres": 111
+          },
+          {
+            "id": "stop-51704",
+            "metres": 146
+          }
+        ]
+      },
+      "reason": "The report coordinate at E 264,560.000, N 767,030.000 lies outside every archived Katzrin neighborhood and plan polygon. The archived schedule has 4 qualifying stops within 300 m.",
+      "uncertainty": "The report describes the coordinate as the centre of plot 402.",
+      "references": [
+        {
+          "record": "intake-kz-dorm-first",
+          "name": "מגרש 402 – מעונות סטודנטים",
+          "location_source_sha256": "04bbff5a2232585cfa148bfc9b6dcfa9128171fa63c2183cb1a63a83ae31b888"
+        },
+        {
+          "record": "intake-kz-dorm-revision",
+          "name": "מגרש 402 – מעונות סטודנטים",
+          "location_source_sha256": "04bbff5a2232585cfa148bfc9b6dcfa9128171fa63c2183cb1a63a83ae31b888"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "692f2774a51b626f83e3e1d9ab929dcc0e9ed3f618e8d3c35ecb71ef5be52d41",
+      "initial": {
+        "areas": [
+          "zone-24432"
+        ],
+        "stops": [
+          {
+            "id": "stop-4380",
+            "metres": 91
+          },
+          {
+            "id": "stop-20323",
+            "metres": 120
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24432"
+        ],
+        "stops": [
+          {
+            "id": "stop-4380",
+            "metres": 91
+          },
+          {
+            "id": "stop-20323",
+            "metres": 120
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24432"
+        ],
+        "stops": [
+          {
+            "id": "stop-4380",
+            "metres": 91
+          },
+          {
+            "id": "stop-20323",
+            "metres": 120
+          }
+        ]
+      },
+      "reason": "The place reference point at E 265,233.752, N 766,234.822 lies inside zone-24432. The archived schedule has 4 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed.",
+      "references": [
+        {
+          "record": "intake-kz-gamla-acoustics",
+          "name": "בית הספר גמלא",
+          "location_source_sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        },
+        {
+          "record": "intake-kz-gamla-elevator",
+          "name": "בית הספר גמלא",
+          "location_source_sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        },
+        {
+          "record": "intake-kz-gamla-gates",
+          "name": "בית הספר גמלא",
+          "location_source_sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        },
+        {
+          "record": "intake-kz-gamla-makers",
+          "name": "בית הספר גמלא",
+          "location_source_sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        },
+        {
+          "record": "intake-kz-gamla-week",
+          "name": "בית הספר גמלא",
+          "location_source_sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        },
+        {
+          "record": "intake-kz-school-capacity",
+          "name": "בית הספר גמלא",
+          "location_source_sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        },
+        {
+          "record": "intake-kz-schools-capital-december",
+          "name": "בית הספר גמלא",
+          "location_source_sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "6b0888298aa41b8f9c1e001642d47ad95e3ea361a561720870a3abdf7cbc5928",
+      "initial": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 197
+          },
+          {
+            "id": "stop-20532",
+            "metres": 222
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 197
+          },
+          {
+            "id": "stop-20532",
+            "metres": 222
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 197
+          },
+          {
+            "id": "stop-20532",
+            "metres": 222
+          }
+        ]
+      },
+      "reason": "The place reference point at E 264,678.818, N 766,811.153 lies inside zone-24435. The archived schedule has 5 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed.",
+      "references": [
+        {
+          "record": "intake-kz-museum-renovation",
+          "name": "מוזיאון עתיקות הגולן",
+          "location_source_sha256": "d88c1edd0b80816ec7bd626fd0e180187d77a177354a26cfacdf72a453161ce6"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "7ad0d252ce61d895ee33bc4a6c6f457726f8e61f166f0ae23a8da84521194535",
+      "initial": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4291",
+            "metres": 17
+          },
+          {
+            "id": "stop-44955",
+            "metres": 210
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4291",
+            "metres": 17
+          },
+          {
+            "id": "stop-44955",
+            "metres": 210
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-4291",
+            "metres": 17
+          },
+          {
+            "id": "stop-44955",
+            "metres": 210
+          }
+        ]
+      },
+      "reason": "The street reference point at E 263,814.415, N 766,867.054 lies inside zone-24425. The archived schedule has 3 qualifying stops within 300 m.",
+      "uncertainty": "The distance and area apply to the archived street reference point. Other locations along the street can differ.",
+      "references": [
+        {
+          "record": "intake-kz-saar-trail",
+          "name": "רחוב סער",
+          "location_source_sha256": "9257204342eda8b4c3ae68f0abc1ca14849a26d47c8e6ba2b4a478366542cd46"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "9709db254f84617da9c3cc1ecd6e255c685290c66ec743d3fe5088f409dc6853",
+      "initial": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 92
+          },
+          {
+            "id": "stop-20532",
+            "metres": 95
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 92
+          },
+          {
+            "id": "stop-20532",
+            "metres": 95
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 92
+          },
+          {
+            "id": "stop-20532",
+            "metres": 95
+          }
+        ]
+      },
+      "reason": "The place reference point at E 264,807.420, N 766,753.674 lies inside zone-24435. The archived schedule has 4 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed.",
+      "references": [
+        {
+          "record": "intake-kz-eitan-shop-reissue",
+          "name": "מרכז מסחרי איתן",
+          "location_source_sha256": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3"
+        },
+        {
+          "record": "intake-kz-street-cleaning-2025",
+          "name": "מרכז מסחרי איתן · ניקיון",
+          "location_source_sha256": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "999e158b3964b827b30cf1c632889756714747db2ffa668c6a0402b1638f6cdc",
+      "initial": {
+        "areas": [
+          "plan-220-0511089",
+          "zone-24434"
+        ],
+        "stops": []
+      },
+      "independent": {
+        "areas": [
+          "plan-220-0511089",
+          "zone-24434"
+        ],
+        "stops": []
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "plan-220-0511089",
+          "zone-24434"
+        ],
+        "stops": []
+      },
+      "reason": "The neighborhood reference point at E 266,869.492, N 766,319.597 lies inside zone-24434, plan-220-0511089. The closest qualifying stop in this archive is 306 m away.",
+      "uncertainty": "The neighborhood reference point represents one location in the named area.",
+      "references": [
+        {
+          "record": "intake-kz-basalt-hub-agreement",
+          "name": "אזור התעשייה קצרין",
+          "location_source_sha256": "94dfa2cd99792c21572a5558aa435eccc80999902aa2c727440f2b78724bd2d9"
+        },
+        {
+          "record": "intake-kz-industry-infrastructure",
+          "name": "אזור התעשייה קצרין",
+          "location_source_sha256": "94dfa2cd99792c21572a5558aa435eccc80999902aa2c727440f2b78724bd2d9"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "be0bda28712638f37a0d6a38a8f7c88128682f9f55f4134c182a0ca5a016b0c4",
+      "initial": {
+        "areas": [],
+        "stops": [
+          {
+            "id": "stop-20528",
+            "metres": 181
+          },
+          {
+            "id": "stop-19999",
+            "metres": 273
+          }
+        ]
+      },
+      "independent": {
+        "areas": [],
+        "stops": [
+          {
+            "id": "stop-20528",
+            "metres": 181
+          },
+          {
+            "id": "stop-19999",
+            "metres": 273
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [],
+        "stops": [
+          {
+            "id": "stop-20528",
+            "metres": 181
+          },
+          {
+            "id": "stop-19999",
+            "metres": 273
+          }
+        ]
+      },
+      "reason": "The place reference point at E 264,614.488, N 766,897.690 lies outside every archived Katzrin neighborhood and plan polygon. The archived schedule has 3 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed. The archived point is 3.2 m from the edge of zone-24435.",
+      "references": [
+        {
+          "record": "intake-kz-country-club-changing-rooms",
+          "name": "הקאנטרי בקצרין · נקודת ייחוס",
+          "location_source_sha256": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+        },
+        {
+          "record": "intake-kz-rehab-planning",
+          "name": "הקאנטרי בקצרין – נקודת ייחוס",
+          "location_source_sha256": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+        },
+        {
+          "record": "intake-kz-sports-centre-cancellation",
+          "name": "הקאנטרי בקצרין · נקודת ייחוס",
+          "location_source_sha256": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+        },
+        {
+          "record": "intake-kz-sports-centre-reissue",
+          "name": "הקאנטרי בקצרין · נקודת ייחוס",
+          "location_source_sha256": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+        },
+        {
+          "record": "intake-kz-therapy-pool",
+          "name": "הקאנטרי בקצרין – נקודת ייחוס",
+          "location_source_sha256": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "c3d09aff53257e33855a830c2896adb815b94d37235287067d53869659a9ddc7",
+      "initial": {
+        "areas": [],
+        "stops": []
+      },
+      "independent": {
+        "areas": [],
+        "stops": []
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [],
+        "stops": []
+      },
+      "reason": "The school reference point at E 275,877.637, N 765,358.524 lies outside every archived Katzrin neighborhood and plan polygon. The closest qualifying stop in this archive is 5340 m away.",
+      "uncertainty": "The point is outside the Katzrin transit extract. This extract cannot establish local stop availability near that point.",
+      "references": [
+        {
+          "record": "intake-kz-school-choice-transport-rejected",
+          "name": "בית הספר הצבי בקשת",
+          "location_source_sha256": "735bb37543dba69026c79076d42cb28e4498f23b0bf16cd29582b76b8e7f2994"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "c69b5192b062a235e950be570b639c3fbb22694ccbe563c3c9aec5085143af15",
+      "initial": {
+        "areas": [
+          "zone-24432"
+        ],
+        "stops": [
+          {
+            "id": "stop-6336",
+            "metres": 135
+          },
+          {
+            "id": "stop-4387",
+            "metres": 206
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24432"
+        ],
+        "stops": [
+          {
+            "id": "stop-6336",
+            "metres": 135
+          },
+          {
+            "id": "stop-4387",
+            "metres": 206
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24432"
+        ],
+        "stops": [
+          {
+            "id": "stop-6336",
+            "metres": 135
+          },
+          {
+            "id": "stop-4387",
+            "metres": 206
+          }
+        ]
+      },
+      "reason": "The street reference point at E 265,637.373, N 766,184.262 lies inside zone-24432. The archived schedule has 3 qualifying stops within 300 m.",
+      "uncertainty": "The distance and area apply to the archived street reference point. Other locations along the street can differ.",
+      "references": [
+        {
+          "record": "intake-kz-hermon-extension",
+          "name": "טיילת חרמון",
+          "location_source_sha256": "ee5508a23153b07254cb41c3f167424df2ecac4494d27a7d5575423a3ec14ca3"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "cb510b355db63e401bb1713a597b3eacae45bb2151f9133411679d183018cc1a",
+      "initial": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-20636",
+            "metres": 10
+          },
+          {
+            "id": "stop-20635",
+            "metres": 262
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-20636",
+            "metres": 10
+          },
+          {
+            "id": "stop-20635",
+            "metres": 262
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24425"
+        ],
+        "stops": [
+          {
+            "id": "stop-20636",
+            "metres": 10
+          },
+          {
+            "id": "stop-20635",
+            "metres": 262
+          }
+        ]
+      },
+      "reason": "The street reference point at E 264,067.128, N 766,897.568 lies inside zone-24425. The archived schedule has 4 qualifying stops within 300 m.",
+      "uncertainty": "The distance and area apply to the archived street reference point. Other locations along the street can differ.",
+      "references": [
+        {
+          "record": "intake-kz-veteran-infrastructure-2025",
+          "name": "רחוב סוסיתא",
+          "location_source_sha256": "510190c67aa2e2700bcac143e76149e9f235296662dc78bcf87a1dbc5667f245"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "d583a36637958feef113ccab630d1301395fd42be7c2525c583125648ead6723",
+      "initial": {
+        "areas": [
+          "zone-24431"
+        ],
+        "stops": [
+          {
+            "id": "stop-4380",
+            "metres": 89
+          },
+          {
+            "id": "stop-20323",
+            "metres": 146
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24431"
+        ],
+        "stops": [
+          {
+            "id": "stop-4380",
+            "metres": 89
+          },
+          {
+            "id": "stop-20323",
+            "metres": 146
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24431"
+        ],
+        "stops": [
+          {
+            "id": "stop-4380",
+            "metres": 89
+          },
+          {
+            "id": "stop-20323",
+            "metres": 146
+          }
+        ]
+      },
+      "reason": "The place reference point at E 265,275.984, N 766,262.161 lies inside zone-24431. The archived schedule has 4 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed.",
+      "references": [
+        {
+          "record": "intake-kz-nofei-renovation",
+          "name": "בית הספר נופי גולן הקיים",
+          "location_source_sha256": "bc411373803908301641be06a05449599d5f9dc85f708b1da748d764a8574352"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "e86e937fb8f7585459b89f2580c6989bd130bf26e0f313369cda0e3853652ed3",
+      "initial": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 171
+          },
+          {
+            "id": "stop-20532",
+            "metres": 222
+          }
+        ]
+      },
+      "independent": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 171
+          },
+          {
+            "id": "stop-20532",
+            "metres": 222
+          }
+        ]
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [
+          "zone-24435"
+        ],
+        "stops": [
+          {
+            "id": "stop-19999",
+            "metres": 171
+          },
+          {
+            "id": "stop-20532",
+            "metres": 222
+          }
+        ]
+      },
+      "reason": "The place reference point at E 264,705.829, N 766,838.538 lies inside zone-24435. The archived schedule has 4 qualifying stops within 300 m.",
+      "uncertainty": "The source identifies a reference point. Entrance and walking distances are unassessed.",
+      "references": [
+        {
+          "record": "intake-kz-culture-square-cancellation",
+          "name": "הספרייה העירונית קצרין",
+          "location_source_sha256": "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb"
+        },
+        {
+          "record": "intake-kz-culture-square-selection",
+          "name": "הספרייה העירונית קצרין",
+          "location_source_sha256": "a4f2671a51d02751fc45bb299daf74c9e38ec3933492aaaa04ef99f6c7f725cb"
+        }
+      ],
+      "adjudication": "not_required"
+    },
+    {
+      "id": "f8dd009d664c9546b00d343dd6087f83599947e7b669b8c4f7b8b270d447606a",
+      "initial": {
+        "areas": [],
+        "stops": []
+      },
+      "independent": {
+        "areas": [],
+        "stops": []
+      },
+      "result": "confirmed",
+      "final": {
+        "areas": [],
+        "stops": []
+      },
+      "reason": "The archived polygon geometry has 196 vertices and supplies no single point for either test.",
+      "uncertainty": "Point-based comparison is inapplicable.",
+      "references": [
+        {
+          "record": "intake-kz-district12-branding",
+          "name": "קצרין - רובע 12",
+          "location_source_sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3"
+        }
+      ],
+      "adjudication": "not_required"
+    }
+  ]
+}

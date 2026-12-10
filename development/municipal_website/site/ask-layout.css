@@ -296,6 +296,18 @@
 .juneLayout .layoutDiscoveryControls > details { flex:0 0 auto; max-height:none; overflow:visible; }
 .juneLayout #narrative-tree,
 .juneLayout .layoutCollectionOverview .protocolArchiveResults { max-height:none; overflow:visible; }
+.juneLayout .layoutPublisherCounts {
+  margin-block:6px 10px; padding:4px 8px; border:1px solid #e1e5ef;
+  border-radius:6px; background:#f8f9fc; font-size:var(--reading-size, 13px);
+}
+.juneLayout .layoutPublisherCounts:empty { display:none; }
+.juneLayout .layoutPublisherCounts dl { margin:0; }
+.juneLayout .layoutPublisherCounts dl > div {
+  display:grid; grid-template-columns:1fr auto; gap:8px; align-items:baseline; padding-block:4px;
+}
+.juneLayout .layoutPublisherCounts dl > div + div { border-block-start:1px solid #e1e5ef; }
+.juneLayout .layoutPublisherCounts dd { margin:0; font-weight:650; font-variant-numeric:tabular-nums; }
+.juneLayout .layoutPublisherCounts p { margin:4px 0; }
 .juneLayout .layoutDocumentBrowser { font-size:12px; margin-block:6px; }
 .juneLayout .layoutDocumentBrowser form > label { display:block; font-size:12px; margin-bottom:4px; }
 .narrativeMode.juneLayout .layoutDocumentBrowser input { width:100%; min-width:0; min-height:30px; font:inherit; font-size:12px; padding:5px 7px; border:1px solid #ccd6e3; border-radius:6px; }

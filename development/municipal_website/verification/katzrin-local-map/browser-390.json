@@ -1,0 +1,256 @@
+{
+  "width": 390,
+  "decisions": [
+    {
+      "id": "intake-kz-park-finance",
+      "enabled": [
+        "cadaster",
+        "plans"
+      ],
+      "kind": "poi",
+      "note": "גבול תכנית פארק המשפחה והחלקה שבה נמצאת נקודת הפארק מוצגים כרקע לדיון במימון. היקף העבודות אינו נקבע לפי קווי המפה. נקודת פארק המשפחה ברחוב זוויתן. הדיון התקציבי אינו מאשר הקמת כל מתקן בפארק.",
+      "shapes": [
+        {
+          "name": "גוש 201054 · חלקה 271",
+          "layer": "cadaster",
+          "symbol": "parcel",
+          "type": "polygon"
+        },
+        {
+          "name": "פארק המשפחה, קצרין · 220-0346916",
+          "layer": "plans",
+          "symbol": "plan",
+          "type": "polygon"
+        },
+        {
+          "name": "פארק המשפחה",
+          "layer": null,
+          "symbol": "park",
+          "type": "point"
+        }
+      ],
+      "native_layers": [],
+      "confirmed_geometries": 3
+    },
+    {
+      "id": "intake-kz-daliyot-budget-cancellation",
+      "enabled": [
+        "transport"
+      ],
+      "kind": "poi",
+      "note": "הסימון מציין את רחוב דליות. מאגרי שבילי האופניים של משרד התחבורה שנבדקו אינם מזהים בו מקטע. התחנות הקרובות מוצגות להתמצאות בתחבורה הציבורית. נקודת ייחוס לרחוב בלבד. היא אינה מסמנת את קצות השביל או מקטע שנפתח לרכיבה.",
+      "shapes": [
+        {
+          "name": "זוויתן/טיילת גמלא · תחנה 53060",
+          "layer": "transport",
+          "symbol": "bus",
+          "type": "point"
+        },
+        {
+          "name": "דליות/איה · תחנה 53391",
+          "layer": "transport",
+          "symbol": "bus",
+          "type": "point"
+        },
+        {
+          "name": "רחוב דליות · נקודת ייחוס",
+          "layer": null,
+          "symbol": "street",
+          "type": "point"
+        }
+      ],
+      "native_layers": [],
+      "confirmed_geometries": 3
+    },
+    {
+      "id": "intake-kz-basalt-hub-agreement",
+      "enabled": [
+        "neighborhoods"
+      ],
+      "kind": "locations",
+      "note": "אזור התעשייה הוא אזור היעד המתואר בהסכם. המרכז המסחרי איתן מופיע בנפרד כמקום שבו פעל מרכז הצעירים בעת הניסיון הקודם. אפשר לבחור מקום אחד מעל המפה ולקרוא את המקור במידע על המפה.",
+      "shapes": [
+        {
+          "name": "אזור תעשייה",
+          "layer": "neighborhoods",
+          "symbol": "area",
+          "type": "polygon"
+        },
+        {
+          "name": "אזור התעשייה קצרין",
+          "layer": null,
+          "symbol": "industry",
+          "type": "point"
+        },
+        {
+          "name": "מרכז איתן · מרכז הצעירים הקודם",
+          "layer": null,
+          "symbol": "commerce",
+          "type": "point"
+        }
+      ],
+      "native_layers": [],
+      "confirmed_geometries": 3
+    },
+    {
+      "id": "intake-kz-school-choice-transport-rejected",
+      "enabled": [],
+      "kind": "municipal-office",
+      "note": "מחוץ לתחום המפה המקומית: בית הספר הצבי בקשת. בניין המועצה מסומן להתמצאות.",
+      "shapes": [
+        {
+          "name": "בניין המועצה המקומית קצרין · נקודת התמצאות",
+          "layer": null,
+          "symbol": "office",
+          "type": "point"
+        }
+      ],
+      "native_layers": [],
+      "confirmed_geometries": 1
+    },
+    {
+      "id": "intake-kz-gamla-gates",
+      "enabled": [
+        "schools"
+      ],
+      "kind": "poi",
+      "note": "נקודת בית הספר הרשום כיום. אינה מזהה שער או כיתה מסוימים.",
+      "shapes": [
+        {
+          "name": "גמלא -קצרין",
+          "layer": "schools",
+          "symbol": "school",
+          "type": "point"
+        },
+        {
+          "name": "בית הספר גמלא",
+          "layer": null,
+          "symbol": "school",
+          "type": "point"
+        }
+      ],
+      "native_layers": [],
+      "confirmed_geometries": 2
+    },
+    {
+      "id": "intake-kz-camp-and-hubs",
+      "enabled": [
+        "plans",
+        "neighborhoods"
+      ],
+      "kind": "context-area",
+      "note": "אזור פארק העתיקות וגבול תכנית הפארק מתייחסים לסעיף הקמפינג בלבד. בפרוטוקול לא נמסרו כתובות של מתחמי העבודה. מסומנים אזורי רקע להחלטה.",
+      "shapes": [
+        {
+          "name": "פארק ציבורי קצרין העתיקה · 220-0804062",
+          "layer": "plans",
+          "symbol": "plan",
+          "type": "polygon"
+        },
+        {
+          "name": "פארק העתיקות",
+          "layer": "neighborhoods",
+          "symbol": "area",
+          "type": "polygon"
+        }
+      ],
+      "native_layers": [],
+      "confirmed_geometries": 2
+    },
+    {
+      "id": "intake-kz-audit-reports-2023-24",
+      "enabled": [
+        "neighborhoods"
+      ],
+      "kind": "context-area",
+      "note": "גבול אזור התעשייה מספק הקשר לכביש שתוכנן ליד מי עדן. לפי הביקורת נסלל כביש אחר, שמיקומו לא נמסר. מסומנים אזורי רקע להחלטה.",
+      "shapes": [
+        {
+          "name": "אזור תעשייה",
+          "layer": "neighborhoods",
+          "symbol": "area",
+          "type": "polygon"
+        }
+      ],
+      "native_layers": [],
+      "confirmed_geometries": 1
+    }
+  ],
+  "stories": [
+    {
+      "id": "katzrin/cross-topic:care",
+      "documented_sites": 2,
+      "layers": [
+        "facilities"
+      ],
+      "confirmed_geometries": 6
+    },
+    {
+      "id": "katzrin/cross-topic:moving",
+      "documented_sites": 3,
+      "layers": [
+        "plans",
+        "facilities"
+      ],
+      "confirmed_geometries": 11
+    },
+    {
+      "id": "katzrin/cross-topic:household-money",
+      "documented_sites": 0
+    },
+    {
+      "id": "katzrin/cross-topic:school-day",
+      "documented_sites": 1,
+      "layers": [
+        "schools"
+      ],
+      "confirmed_geometries": 2
+    },
+    {
+      "id": "katzrin/cross-topic:street-to-work",
+      "documented_sites": 2,
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ],
+      "confirmed_geometries": 7
+    },
+    {
+      "id": "katzrin/cross-topic:work-and-trade",
+      "documented_sites": 2,
+      "layers": [
+        "industry",
+        "neighborhoods"
+      ],
+      "confirmed_geometries": 6
+    },
+    {
+      "id": "katzrin/cross-topic:public-leisure",
+      "documented_sites": 2,
+      "layers": [
+        "plans",
+        "facilities"
+      ],
+      "confirmed_geometries": 7
+    }
+  ],
+  "questions": [
+    {
+      "id": "school-bus",
+      "confirmed_geometries": 17
+    },
+    {
+      "id": "keshet-school-destination",
+      "outside": true
+    },
+    {
+      "id": "katzrin/daliyot-cycle:account",
+      "audience": "decision",
+      "confirmed_geometries": 3
+    }
+  ],
+  "timeline": {
+    "issue": "katzrin/daliyot-cycle",
+    "confirmed_geometries": 3
+  }
+}

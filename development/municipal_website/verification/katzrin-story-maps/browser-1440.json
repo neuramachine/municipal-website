@@ -1,0 +1,60 @@
+{
+  "width": 1440,
+  "stories": [
+    {
+      "id": "katzrin/cross-topic:moving",
+      "decisions": 3,
+      "mapped": 3,
+      "unique": 3,
+      "provider": "GovMap"
+    },
+    {
+      "id": "katzrin/cross-topic:care",
+      "decisions": 3,
+      "mapped": 2,
+      "unique": 2,
+      "provider": "GovMap"
+    },
+    {
+      "id": "katzrin/cross-topic:household-money",
+      "decisions": 3,
+      "mapped": 0
+    },
+    {
+      "id": "katzrin/cross-topic:school-day",
+      "decisions": 3,
+      "mapped": 2,
+      "unique": 2,
+      "provider": "GovMap"
+    },
+    {
+      "id": "katzrin/cross-topic:street-to-work",
+      "decisions": 4,
+      "mapped": 3,
+      "unique": 2,
+      "provider": "GovMap"
+    },
+    {
+      "id": "katzrin/cross-topic:work-and-trade",
+      "decisions": 3,
+      "mapped": 3,
+      "unique": 2,
+      "provider": "GovMap"
+    },
+    {
+      "id": "katzrin/cross-topic:public-leisure",
+      "decisions": 3,
+      "mapped": 2,
+      "unique": 2,
+      "provider": "GovMap"
+    }
+  ],
+  "checks": [
+    "scheduled stop clicks show measured straight-line distance and the Transport Ministry source",
+    "actual point and polygon clicks; decision and archived geometry links; layer switch preserves camera; chapter focuses its own boundary",
+    "Keshet discloses that the transit extract does not cover the school",
+    "resident menu, reviewed area, return to original answer",
+    "decision menu, reviewed area, return to original answer",
+    "timeline uses only its displayed decisions; no invented cycling route; plan context draws separately"
+  ]
+}

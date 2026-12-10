@@ -197,6 +197,10 @@ RECORD_PLANS={'intake-ta-school-june':'ta-nordau-plan','intake-ta-school-july':'
 def release_features(db,rid):
     if not db.execute("select 1 from sqlite_master where name='published_preview_locations'").fetchone():
         return None
+    if db.execute("select 1 from sqlite_master where name='resident_local_maps'").fetchone():
+        row=db.execute("""select json_extract(m.edition, '$.records.' || json_quote(d.id))
+            from published_preview_decisions d join resident_local_maps m on m.city=d.city where d.id=?""",(rid,)).fetchone()
+        if row and row[0] is not None:return json.loads(row[0])
     row=db.execute('select places_json from published_preview_locations where record_id=?',(rid,)).fetchone()
     return json.loads(row[0]) if row else None
 
@@ -236,7 +240,8 @@ def registered_place(rid,data,features):
     name=' · '.join(f['name_he'] for f in features)
     # Link a POST-based geographic search through its verified saved response.
     public=[{k:f[k] for k in ('id','kind','name_he','geometry','limit_he','map_url','provider')} |
-            {'source_url':'http://127.0.0.1:8794/source?id='+f['source_sha']} for f in features]
+            {'source_url':'http://127.0.0.1:8794/source?id='+f['source_sha']} |
+            {k:f[k] for k in ('map_symbol','role_links','local_clipped') if k in f} for f in features]
     return dict(id='preview-plan:'+rid,municipality_id=city,
                 municipality_he=next(c.get('name_he') or c['name'] for c in data['municipalities'] if c['id']==city),
                 kind=features[0]['kind'] if len(features)==1 else 'facility',name_he=name,
@@ -312,6 +317,28 @@ def map_context(value,data):
     city=value.get('municipality_id')
     if not city:return value
     with sqlite3.connect(PILOT.as_uri()+'?mode=ro',uri=True) as db:
+        from municipal_intelligence_refresh.resident_geography.local_maps import read_edition, selected_atlas
+        edition=read_edition(db,city)
+        if edition:
+            ids=value.get('record_ids',[])
+            places=[registered_place(rid,data,edition['records'][rid]) for rid in ids if rid in edition['records']]
+            value['places']=[place for place in places if place]
+            if 'decision_map' in value:
+                decision_map=value['decision_map']
+                decision_map['default_places']=[place['id'] for place in value['places']]
+                outside=list(dict.fromkeys(n for rid in ids for n in edition.get('outside',{}).get(rid,[])))
+                if outside:
+                    decision_map['local_scope_note']='מחוץ לתחום המפה המקומית: '+' · '.join(outside)+'.'
+                    if not value['places']:
+                        office=(city_overview(city) or {}).get('municipal_office')
+                        if office:decision_map.update(municipal_office=office,office_as_reference=True)
+            keys={f['id'] for place in value['places'] for f in place['features']}
+            value['local_map']=selected_atlas(edition,ids,keys)
+            value['local_record_ids']=ids
+            value['preview_auto_layers']=list(dict.fromkeys(l for rid in ids for l in edition['decisions'].get(rid,{}).get('layers',[])))
+            value['layers']=[]
+            value['available_map_layers']=[]
+            return value
         if not db.execute("select 1 from sqlite_master where name='resident_geography'").fetchone():return value
         # Reading the small catalogue and the active decision rows avoids sending
         # every neighborhood outline with each dashboard navigation.

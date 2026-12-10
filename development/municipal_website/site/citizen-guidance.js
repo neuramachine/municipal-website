@@ -245,24 +245,41 @@
   const pageTitle=el('h2');pageTitle.id='source-snapshot-title';
   pagePreview.setAttribute('aria-labelledby',pageTitle.id);
   const pageHeader=el('header');
+  const pageSource=el('a','למסמך המקור');
+  pageSource.target='_blank';pageSource.rel='noopener noreferrer';pageSource.hidden=true;
   const pageClose=el('button','סגירה');pageClose.type='button';pageClose.autofocus=true;
   pageClose.addEventListener('click',()=>pagePreview.close());
-  pageHeader.append(pageTitle,pageClose);
+  pageHeader.append(pageTitle,pageSource,pageClose);
   const pageBody=el('div',null,'layoutSourcePreviewBody');
   pagePreview.append(pageHeader,pageBody);document.body.append(pagePreview);
   const enlargeIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7m0 7 8-8"/></svg>';
-  function openSourcePage(snapshot,passage){
-    pageTitle.textContent='עמוד '+passage.page+' ממסמך המקור';
+  function showSourceSnapshot(snapshot,{label,imageHref,width,height,sourceHref}){
+    pageTitle.textContent=label;
+    pagePreview.toggleAttribute('data-question-source',Boolean(sourceHref));
+    pageSource.hidden=!sourceHref;
+    if(sourceHref)pageSource.href=sourceHref;
+    else pageSource.removeAttribute('href');
     const status=el('p','טוען את עמוד המקור…');status.setAttribute('role','status');
     const image=el('img');image.alt=pageTitle.textContent;
-    image.width=passage.image_width;image.height=passage.image_height;image.hidden=true;
+    if(width && height){image.width=width;image.height=height;}
+    image.hidden=true;
     image.addEventListener('load',()=>{image.hidden=false;status.hidden=true;});
     image.addEventListener('error',()=>{status.textContent='עמוד המקור לא נטען. אפשר לפתוח את המסמך בכפתור מקור.';});
-    image.src=sourceURL(passage.evidence_id,passage.page);
+    image.src=imageHref;
     pageBody.replaceChildren(status,image);
     snapshot.focus({preventScroll:true});
     pagePreview.showModal();pageBody.scrollTop=0;
   }
+  root.showSourceSnapshot=showSourceSnapshot;
+  function openSourcePage(snapshot,passage){
+    showSourceSnapshot(snapshot,{
+      label:snapshot.dataset.previewLabel||'עמוד '+passage.page+' ממסמך המקור',
+      imageHref:sourceURL(passage.evidence_id,passage.page),
+      width:passage.image_width,height:passage.image_height,sourceHref:snapshot.dataset.originalDocument,
+    });
+  }
+  const isExcerptRegion = region => region.some((value,index) => value !== [0,0,1,1][index]);
+  const isExcerpt = p => p.regions?.some(isExcerptRegion);
   function evidenceBlock(view){
     const box=el('section',null,'layoutInlineEvidence');box.dataset.viewId=view.id;
     box.append(el('h3','הקטעים התומכים במקור'));
@@ -272,7 +289,6 @@
     if(view.missing_fragments_he?.length){
       box.append(el('p','המקור תומך רק בחלק מהניסוח: '+view.missing_fragments_he.join(' '),'layoutGuidanceNote'));
     }
-    const isExcerpt = p => p.regions?.some(r => r.some((v,i) => v !== [0,0,1,1][i]));
     const passages = [...view.passages].sort((a,b)=>Number(isExcerpt(b))-Number(isExcerpt(a)));
     if (!passages.some(isExcerpt) && view.text_he) {
       box.append(el('blockquote',view.text_he,'layoutSourceQuote'));
@@ -332,6 +348,23 @@
     }
     return box.querySelector('.layoutInlinePassage')?box:null;
   }
+  root.questionEvidenceSnapshot=(record,sha,pages,source)=>{
+    const view=collection?.item_source_passages?.views?.['record:'+record];
+    if(view?.episode_id!==record)return null;
+    const sourceIds=new Set(collection.evidence.filter(item=>item.document_sha256===sha).map(item=>item.id));
+    const matches=view.passages.filter(p=>sourceIds.has(p.evidence_id) && pages.includes(p.page));
+    const passage=matches.find(isExcerpt)||matches.find(p=>p.page===pages[0]);
+    if(!passage)return null;
+    const cropped=isExcerpt(passage);
+    const preview=cropped?{...passage,regions:[passage.regions.find(isExcerptRegion)]}:passage;
+    const button=evidenceBlock({passages:[preview]})?.querySelector('.layoutSnapshotZoom');
+    if(!button)return null;
+    const label=source.title+' · עמ׳ '+passage.page;
+    button.dataset.previewLabel=label;
+    button.dataset.originalDocument=source.pageHref(passage.page);
+    button.setAttribute('aria-label','הגדלת מקור · '+label);
+    return {button,page:passage.page};
+  };
   function recordEvidence(panel,id){
     const passage=panel.querySelector('.nPassage');
     const sourceButton=passage?.querySelector('.nDecisionRow .nSourceButton');

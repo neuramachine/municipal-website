@@ -43,17 +43,18 @@
     }
     sourceResults.replaceChildren(el('p','טוען את מסמכי הרשות מהמאגר המעודכן…','nMuted'));
     sourceResults.dataset.corpusState='loading';
-    const query=new URLSearchParams({research:'1',municipality:state.city,q:documentFilters.q,
+    const sourceParams={research:'1',live:'1',municipality:city.corpus_municipality||state.city};
+    const sourceQuery=new URLSearchParams(sourceParams);
+    const query=new URLSearchParams({...sourceParams,q:documentFilters.q,
       date_from:documentFilters.from,date_to:documentFilters.to,page:String(corpusPage)});
     fetch('/context-api/corpus?'+query).then(r=>{if(!r.ok)throw Error('source collection');return r.json();}).then(result=>{
       if(request!==corpusRequest||key!==corpusKey)return;
-      const count=el('p',`${result.total.toLocaleString('he-IL')} מסמכי מקור במאגר · עמוד ${result.page} מתוך ${result.pages||1}`,'nMuted');
-      count.dataset.corpusCount=String(result.total);sourceResults.replaceChildren(count);
-      sourceResults.append(el('p','מסמכי הקטלוג וטקסט החיפוש טרם נבדקו סמנטית. הם אינם מצורפים אוטומטית להחלטה או לציר הזמן.','nMuted'));
+      sourceResults.replaceChildren();
+      if(result.pages>1)sourceResults.append(el('p',`עמוד ${result.page} מתוך ${result.pages}`,'nMuted'));
       if(documentFilters.from||documentFilters.to)sourceResults.append(el('p','הסינון משתמש בתאריך השמור בקטלוג, שטרם אומת. מסמכים ללא תאריך קטלוג מלא אינם נכללים.','nMuted'));
       if(!result.total)sourceResults.append(el('p','לא נמצאו מסמכים בסינון זה. אפשר לנקות את החיפוש או את טווח התאריכים.','nMuted'));
       for(const row of result.results){
-        const link=el('a',null,'layoutDocumentLink');link.href='/context-api/corpus-source/'+encodeURIComponent(row.id)+'?research=1#page='+(row.match_page||1);
+        const link=el('a',null,'layoutDocumentLink');link.href='/context-api/corpus-source/'+encodeURIComponent(row.id)+'?'+sourceQuery+'#page='+(row.match_page||1);
         link.target='_blank';link.rel='noopener';link.dataset.documentId=row.id;
         link.append(el('strong',row.title),el('span',row.snippet||'טקסט לחיפוש אינו זמין. ניתן לפתוח את המקור.'),
           el('small',`${row.format} · ${row.text_pages} עמודים עם טקסט מתוך ${row.pages} · פתיחת המקור ↗`));sourceResults.append(link);
@@ -67,21 +68,61 @@
       sourceResults.dataset.corpusState='error';
     });
   };
+  const publisherLabels={
+    municipal:'הרשות המקומית',
+    affiliate:'תאגידים וגופים של הרשות',
+    public:'גופים ציבוריים אחרים',
+    external:'מקורות חיצוניים לא ממשלתיים',
+    unclassified:'מקור לא מסווג'
+  };
+  const publisherCounts=el('div',null,'layoutPublisherCounts');
+  publisherCounts.setAttribute('aria-live','polite');
+  let publisherRequest=0;
+  function renderPublisherCounts(overview,city) {
+    const request=++publisherRequest;
+    const summary=overview.querySelector(':scope > summary');
+    summary.textContent='מידע על הרשות';
+    summary.after(publisherCounts);
+    publisherCounts.replaceChildren(el('p','טוען את ספירת המסמכים…','nMuted'));
+    const query=new URLSearchParams({research:'1',municipality:city.corpus_municipality||city.id});
+    fetch('/context-api/municipality-document-counts?'+query).then(response=>{
+      if(!response.ok)throw Error('Municipal document counts');
+      return response.json();
+    }).then(({total,by_publisher})=>{
+      if(request!==publisherRequest)return;
+      const format=value=>value.toLocaleString('he-IL');
+      summary.textContent=`מידע על הרשות · ${format(total)} מסמכים`;
+      const list=el('dl');
+      for(const [key,label] of Object.entries(publisherLabels)){
+        if(!by_publisher[key])continue;
+        const row=el('div');
+        row.append(el('dt',label),el('dd',format(by_publisher[key])));
+        list.append(row);
+      }
+      publisherCounts.replaceChildren();
+      if(list.childElementCount)publisherCounts.append(list);
+    }).catch(()=>{
+      if(request!==publisherRequest)return;
+      publisherCounts.replaceChildren(el('p','ספירת המסמכים העדכנית לא נטענה.','nMuted'));
+    });
+  }
   const reviewedContext=renderContext;
   renderContext=function(rows,sets){
     reviewedContext(rows,sets);
+    for(const node of $('narrative-context').querySelectorAll(':scope > .nCounts, :scope > .nCounts + p'))node.remove();
     const city=municipalities.get(state.city),all=cityRows(),docs=new Set(all.map(e=>e.document_id));
-    $('narrative-collection-note').textContent=`${city.source_count||0} מסמכי מקור זמינים במאגר. ${all.length} רישומים שנבדקו מתוך ${docs.size} מסמכים משמשים כיום לסיפורים ולהחלטות. יתר המקורות זמינים לחיפוש ואינם מוצגים כממצאים מאומתים.`;
+    $('narrative-collection-note').textContent=`${all.length} רישומים שנבדקו מתוך ${docs.size} מסמכים משמשים כיום לסיפורים ולהחלטות.`;
     if(!all.length&&city.source_count){
       $('narrative-intro').replaceChildren(el('h1',city.name+' — מסמכי מקור למחקר'),
         el('p',`${city.source_count.toLocaleString('he-IL')} מסמכי מקור זמינים ברשימת המסמכים ובחיפוש. טרם נוספו לרשות זו החלטות וסיפורים שעברו בדיקת מקורות.`, 'nNotice'));
       $('narrative-context').querySelector('p.nMuted').textContent='אוסף מקורות לחיפוש; החלטות שנבדקו יוצגו בנפרד.';
     }
     const overview=document.querySelector('.layoutCollectionOverview');
-    if(overview){
-      overview.querySelector(':scope > summary').textContent=`מידע על הרשות · ${(city.source_count||0).toLocaleString('he-IL')} מסמכים`;
-      // Start each municipality collapsed, then respect manual expansion.
-      if(overview.dataset.corpusCity!==state.city){overview.open=false;overview.dataset.corpusCity=state.city;}
+    // Load the live total independently of filters in the document browser.
+    if(overview && overview.dataset.corpusCity!==state.city){
+      overview.open=false;
+      overview.dataset.corpusCity=state.city;
+      renderPublisherCounts(overview,city);
     }
   };
   const reviewedArchiveResults=appendArchiveResults;

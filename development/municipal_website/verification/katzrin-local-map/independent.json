@@ -1,0 +1,180 @@
+{
+  "review": "Independent Codex source judgments",
+  "scope": "Four named items under a map restricted to Katzrin, its industrial zone and their close surroundings.",
+  "independence": "The reviewer received item identifiers, page and dataset locators and the map scope. The reviewer did not see the original judgments, implementation, prior reports or desired outcomes. Outside sources used for confirmation were original public records. The reviewer inspected page images rendered directly from the council minutes, the tender committee minutes and the government youth-center directory.",
+  "coordinates": "Longitude, latitude in WGS84, where a point is given. A representative POI or street point locates a named feature approximately. Polygon memberships below use the source geometry.",
+  "sources": {
+    "council329": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+      "sha256": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+      "rendered_pdf_pages": [
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    "council305": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 305 · פרוטוקול דיונים סרו.pdf",
+      "sha256": "9f1f2f7158635a5127512a3c4cdfd30fb4d9d09da201b56e47e2ea2e3a443795",
+      "rendered_pdf_pages": [
+        15,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    "council316": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 316.pdf",
+      "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+      "rendered_pdf_pages": [
+        10,
+        21
+      ]
+    },
+    "tender_committee39": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 392023.pdf",
+      "sha256": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+      "rendered_pdf_pages": [
+        1,
+        2
+      ]
+    },
+    "tender39": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז מס'  39-2023  -  שיקום תשתיות והקמת שביל אופניים ברחוב דליות.html",
+      "sha256": "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8",
+      "url": "https://katsrin.com/bids/297/"
+    },
+    "youth_directory": {
+      "file": "/private/tmp/katzrin-local-layers/directory.pdf",
+      "sha256": "9362857b2427bef15371fdd5e562fc753d87ad75e4e161e24eb0f4122eb160ba",
+      "rendered_pdf_pages": [
+        6
+      ],
+      "url": "https://www.gov.il/BlobFolder/generalpage/documents/he/strip_topic_society_youthcenter1122.pdf"
+    },
+    "authority": {
+      "file": "/private/tmp/katzrin-local-layers/authority.json",
+      "sha256": "d51ede975ac2b5e55565cac0b4ef1d7efe8c47f69e4703c896601f25c7ca6c8d"
+    },
+    "parcel": {
+      "file": "/private/tmp/katzrin-local-layers/parcel_all.raw",
+      "sha256": "26690c56aed1360e8defb75e535010139bf8a38280294a6bdd426b12c91973a2"
+    },
+    "block": {
+      "file": "/private/tmp/katzrin-local-layers/sub_gush_all.raw",
+      "sha256": "a6fed07ea422825b490a94b77e9cec640c37533f58198766bd0f46b256d434f8"
+    },
+    "cycle_existing": {
+      "file": "/private/tmp/katzrin-local-layers/cycle-existing-rows",
+      "sha256": "99286089a4c6970048e0c65768ae6eb09a4217a1ce0ef7c75f4aff89bd61e89e",
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=6c6f191a-0839-411d-ac4f-59abe36a3593&q=%D7%A7%D7%A6%D7%A8%D7%99%D7%9F&limit=100"
+    },
+    "cycle_planned": {
+      "file": "/private/tmp/katzrin-local-layers/cycle-plan-rows",
+      "sha256": "6298c8631ebdbbda16b9a2faa85fc81ac58c465a8eae5159114fb1cca1b9c085",
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=560aff58-62b2-4853-b8c8-bab0069a736f&q=%D7%A7%D7%A6%D7%A8%D7%99%D7%9F&limit=100"
+    },
+    "plans": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+      "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+      "url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query?where=pl_number+IN+%28%27%D7%AA%D7%9E%D7%9C%2F+1032%27%2C%27%D7%AA%D7%9E%D7%9C%2F+1035%27%2C%27220-1319441%27%2C%27220-1120856%27%2C%27220-1379676%27%2C%27220-0511089%27%2C%27220-0804062%27%2C%27220-0346916%27%29&outFields=pl_name%2Cpl_number%2Cinternet_short_status%2Cstation_desc%2Clast_update_date%2Cpl_url%2Cplan_county_name%2Cpl_id&returnGeometry=true&outSR=4326&f=geojson"
+    },
+    "neighborhoods": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+      "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "url": "https://www.govmap.gov.il/?lay=22"
+    },
+    "schools": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-17.json",
+      "sha256": "28c93a4bbbc205c8598a010c73e562a8062783b0cae435e80982e5ae4de4f9f3",
+      "url": "https://www.govmap.gov.il/?lay=17"
+    },
+    "transit": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/transit.json",
+      "sha256": "de9bb0fe66a2199e685ed6ba4bf9aefcb213c37d3d040d7cf2cad146e9465af6",
+      "url": "https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip"
+    },
+    "eitan": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/eitan-center.json",
+      "sha256": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3"
+    },
+    "park_poi": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/family.json",
+      "sha256": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21"
+    },
+    "daliyot_street": {
+      "file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/public-space/evidence/daliyot-govmap.json",
+      "sha256": "2f0ffe1066c6b0c6f366a059d247da03e47ba3b8e7a6f7b778b9b2b2dcafcee1"
+    },
+    "national_schools": {
+      "url": "https://www.over.org.il/api/versions/166c04a4-0b52-4f39-9ec9-f978dced4259/download/_geojson",
+      "compressed_sha256": "6187f9bd1c8ba616af2cc9a84ce7eae7ee58c5a8eed3297b21eed729d4528d5a",
+      "source_layer": 17,
+      "version": 5,
+      "record_count_independently_read": 4762
+    }
+  },
+  "items": [
+    {
+      "item_id": "intake-kz-basalt-hub-agreement",
+      "judgment": "Two different geographic roles are supported in Katzrin.",
+      "evidence": [
+        "council329 pp. 18–19 describes an intended business hub in a municipally owned advanced-technology building partly occupied at that time by Nistec in the Katzrin industrial zone. The text distinguishes the structure to be vacated from Nistec’s own construction. It describes a 15-year agreement and service to Golan residents. Page 21 records approval of the procurement exemption between the two development companies.",
+        "council329 p. 20 also refers to a hub being set up in the youth center. youth_directory p. 6 gives Eitan Commercial Center as the Katzrin Youth Center’s location. Its number 28 is a post-office box. eitan returns commercial-center POI 13917 at [35.689686, 32.994894]. It falls in the commercial-center neighborhood 24435."
+      ],
+      "local_layers": [
+        "neighborhoods 24434, Katzrin industrial zone, as the area of the proposed main site",
+        "eitan 13917 and optionally neighborhoods 24435 as the separate youth-center location",
+        "transit, locally bounded, for travel context only",
+        "authority 4100 as a general municipal outline"
+      ],
+      "limits": "The minutes supply no certified coordinate, parcel, building footprint or street number for the project in the industrial zone. The Eitan POI locates the host complex. It cannot identify a specific room or footprint. The sources do not document an opening, completion or verified move between the two places. The regional service description does not identify a second regional project site."
+    },
+    {
+      "item_id": "intake-kz-park-finance",
+      "judgment": "The named Family Park is directly relevant. A plan and a cadastral parcel supply separate land context.",
+      "evidence": [
+        "council305 p. 15 names Family Park and a 2,300,000-shekel grant from the Israel Land Authority’s Open Spaces Fund. Pages 18–21 concern the budget authorization. The chair distinguishes authorization to receive funding from a vote on implementation. Page 21 records the budget approval.",
+        "park_poi gives Family Park as POI 50728 at [35.690241, 32.988065]. This point falls inside the polygon of plans 220-0346916 (Family Park, Katzrin), and inside current parcel 271 of block 201054/0 and its wider block. The plan record gives publication for deposit. The parcel and plan have different boundaries.",
+        "transit stop 20324, Zavitan/Neve Promenade, is approximately 132 m in a straight line from the park POI. The separate place and bus stops named Katzrin Park in the east do not identify this Family Park."
+      ],
+      "local_layers": [
+        "park_poi 50728",
+        "plans 220-0346916 as a named planning boundary",
+        "parcel 201054/0/271 and block 201054/0 for cadastral context",
+        "nearby transit stops for orientation"
+      ],
+      "limits": "The council record does not allocate the money parcel by parcel. The planning, block and cadastral boundaries do not measure the area of works financed or carried out. The funding decision and deposited plan do not certify construction, ownership, open facilities or an accessible walking route."
+    },
+    {
+      "item_id": "intake-kz-daliyot-budget-cancellation",
+      "judgment": "The relevant feature is Daliyot Street. The 2021 budget decision and the later infrastructure tender are separate events.",
+      "evidence": [
+        "council316 p. 10 names the Daliyot cycle path and a replacement, broader funding authorization. Page 21 formally approves cancellation of special budget 506 for 462,000 shekels. Although the spoken account also mentions 586, the boxed vote says 506.",
+        "tender39 names infrastructure rehabilitation and a cycle path on Daliyot Street and was published on 14 February 2024. tender_committee39 pp. 1–2 documents the opening and review of bids, recommendation, and a signed decision on 25 June 2024. Neither event supplies as-built geometry.",
+        "daliyot_street identifies Daliyot, Katzrin, as street midpoint 35856 at [35.688604, 32.988979]. transit has local stop 20531 (Daliyot/Aya) and stop 20000 (Hermon Road/Daliyot). In the supplied Ministry of Transport results, the one existing Katzrin cycling row names Derech HaYayin, and the planned Katzrin search yields zero rows."
+      ],
+      "local_layers": [
+        "Daliyot street locator or a separately sourced street centerline labeled as the street",
+        "dated tender and budget records associated with the named street",
+        "locally relevant named bus stops",
+        "any separately verified local cycling inventory as context"
+      ],
+      "limits": "The street midpoint, street centerline, bus stops and the different cycling segment do not establish the proposed or completed alignment. The budget cancellation alone does not cancel the whole project. The tender proceedings establish a procurement stage. The cycling inventory search cannot demonstrate absence of a bike path on the ground."
+    },
+    {
+      "item_id": "schools-213579",
+      "judgment": "Exclude this school from the local map.",
+      "evidence": [
+        "In the full national schools layer, object 567 has institution symbol 213579, name ממ\"ד הצבי - קשת, locality and address קשת, and point [35.80804408, 32.98179853]. The verified archive hash is recorded under national_schools.",
+        "The school lies well east of the Katzrin administrative extent. The authority 4100 boundary has easternmost longitude about 35.7186. It is outside every supplied local neighborhood, including industrial zone 24434. The local schools extract contains five Katzrin schools; their institution symbols are 213389, 214171, 620385, 668434 and 681908."
+      ],
+      "local_layers": [
+        "Local education context can use individual verified Katzrin school points from schools, subject to the chosen local map extent."
+      ],
+      "limits": "Keshet school belongs to a different settlement. No supplied decision or education record places its campus in Katzrin or establishes a local decision impact on it. A zoom or bounding box enlarged to include this institution would misrepresent the local extent."
+    }
+  ]
+}

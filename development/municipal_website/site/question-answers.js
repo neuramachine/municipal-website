@@ -191,6 +191,10 @@
     for(const ref of refs||[]){
       const source=data.sources[ref.source_id];if(!source)continue;
       const row=node('article',null,'qaSource');row.dataset.authority=source.authority;
+      const local=source.local_href||'/question-answer-source/'+encodeURIComponent(source.id);
+      if(ref.pages?.length)row.dataset.questionPreview=JSON.stringify({
+        title:source.title_he,sha:source.sha256,pages:ref.pages,localHref:local,
+      });
       const meta=node('p',null,'qaSourceMeta');meta.append(node('span',sourceLabels[source.authority]||'מקור','qaSourceAuthority'));
       if(data?.source_priority&&entry)meta.append(node('span','מקור התשובה: '+priorityLabels[sourceTier(ref,entry)],'qaSourcePriority'));
       if(source.date)meta.append(node('span',(source.date_label_he||'תאריך המקור')+': '+source.date));
@@ -199,7 +203,6 @@
       if(decisionItemMode()){
         row.append(meta,node('p',sourceCitation(ref)));
       }else{
-        const local=source.local_href||'/question-answer-source/'+encodeURIComponent(source.id);
         row.append(meta,link(source.title_he,source.url||local));
         const pages=node('div',null,'qaPages');
         pages.append(link('עותק המקור שנבדק',local));
@@ -377,7 +380,13 @@
       if(button.dataset.sourceHref)content.append(link('המקורות שנבדקו לשאלה',button.dataset.sourceHref));
     }
     if(!loading)content.append(showSearch(entry,answer));
-    if(!modal.open)modal.showModal();
+    if(root.showResearchAnswer && (residentMenu || linkedEntry || modal.open && modal.classList.contains('pt-docked-answer'))){
+      root.showResearchAnswer(modal,button);
+    }else if(!modal.open){
+      modal.classList.remove('pt-docked-answer');
+      document.body.append(modal);
+      modal.showModal();
+    }
     // A previously scrolled answer must not reopen below its answer text.
     modal.scrollTop=0;close.focus({preventScroll:true});
   }

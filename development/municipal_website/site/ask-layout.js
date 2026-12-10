@@ -15,7 +15,7 @@
   mapFrame.title = 'GovMap — המפה הממשלתית';
   mapFrame.referrerPolicy = 'strict-origin-when-cross-origin';
   mapFrame.allowFullscreen = true;
-  mapFrame.src = '/govmap-focus.html?v=24';
+  mapFrame.src = new URLSearchParams(location.search).get('progress_preview')==='1' ? '/govmap-focus.html?v=26' : '/govmap-focus.html?v=24';
   mapPanel.setAttribute('aria-label', 'GovMap — מפה כללית');
   mapPanel.setAttribute('aria-busy', 'true');
   mapPanel.querySelector('.nEmptyMap').replaceWith(mapFrame);
@@ -30,7 +30,7 @@
 
   const panelIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
   for (const [name, headingSelector, title] of [
-    ['reading', '.nReadingTop', 'פרטי ההחלטה וההקשר'],
+    ['reading', '.nReadingTop', 'מקורות ותימוכין'],
     ['discovery', ':scope > .nEyebrow', 'עיון בהחלטות הרשות']
   ]) {
     const panel = document.getElementById('narrative-' + name);

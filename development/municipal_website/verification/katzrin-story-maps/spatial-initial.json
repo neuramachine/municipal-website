@@ -1,0 +1,301 @@
+[
+  {
+    "id": "14648bad4c77c6f0e83fa1219687cfcd7a20f6a7ab5608e47a7638e198b4b573",
+    "areas": [
+      "zone-24424"
+    ],
+    "stops": [],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "1a1480c5b32439e1ffa89db46e14adc15b6eff46dc5796df15f925c25e7d3895",
+    "areas": [],
+    "stops": [],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "242fc4665b477c184d95e102f223ae9a47f1261d5f2c6b9360d9ea9530b5351b",
+    "areas": [
+      "zone-24425"
+    ],
+    "stops": [
+      {
+        "id": "stop-4292",
+        "metres": 105
+      },
+      {
+        "id": "stop-44951",
+        "metres": 159
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "27e3f098dc2e6aaef7da784ed9b26c81da19d5f50828bc34b3a665629cfc286f",
+    "areas": [],
+    "stops": [],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "3a49262352eb814d0680a2a735967ba9804d5ecf0294f3d97699d455c0cf3e04",
+    "areas": [
+      "plan-220-0346916",
+      "plan-תמל/ 1032"
+    ],
+    "stops": [
+      {
+        "id": "stop-20324",
+        "metres": 132
+      },
+      {
+        "id": "stop-4384",
+        "metres": 290
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "3ad0af6ac35304217d3fca1bc08132420753b95961ba811e4b82836974b687c3",
+    "areas": [],
+    "stops": [],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "4e1da596a32a6c08dc9cd44e36e0607efca1539884c879f4c8de1839cc36ad3f",
+    "areas": [
+      "zone-24426"
+    ],
+    "stops": [
+      {
+        "id": "stop-4288",
+        "metres": 179
+      },
+      {
+        "id": "stop-4289",
+        "metres": 231
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "5f28b919d5fd634b53cc537514d98ac65ffae1d113fa218996761a98970d95ff",
+    "areas": [
+      "plan-תמל/ 1032"
+    ],
+    "stops": [
+      {
+        "id": "stop-20201",
+        "metres": 164
+      },
+      {
+        "id": "stop-20531",
+        "metres": 270
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "60c97658e8bda112755a59d37ed3eda2eaf7cc4ddae2f91763230c163a209802",
+    "areas": [
+      "zone-24425"
+    ],
+    "stops": [
+      {
+        "id": "stop-4292",
+        "metres": 105
+      },
+      {
+        "id": "stop-44951",
+        "metres": 159
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "69022ffb1febc880af12cfa8d9ed48442956572d30fe52308d3b700368d2b090",
+    "areas": [],
+    "stops": [
+      {
+        "id": "stop-20528",
+        "metres": 111
+      },
+      {
+        "id": "stop-51704",
+        "metres": 146
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "692f2774a51b626f83e3e1d9ab929dcc0e9ed3f618e8d3c35ecb71ef5be52d41",
+    "areas": [
+      "zone-24432"
+    ],
+    "stops": [
+      {
+        "id": "stop-4380",
+        "metres": 91
+      },
+      {
+        "id": "stop-20323",
+        "metres": 120
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "6b0888298aa41b8f9c1e001642d47ad95e3ea361a561720870a3abdf7cbc5928",
+    "areas": [
+      "zone-24435"
+    ],
+    "stops": [
+      {
+        "id": "stop-19999",
+        "metres": 197
+      },
+      {
+        "id": "stop-20532",
+        "metres": 222
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "7ad0d252ce61d895ee33bc4a6c6f457726f8e61f166f0ae23a8da84521194535",
+    "areas": [
+      "zone-24425"
+    ],
+    "stops": [
+      {
+        "id": "stop-4291",
+        "metres": 17
+      },
+      {
+        "id": "stop-44955",
+        "metres": 210
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "9709db254f84617da9c3cc1ecd6e255c685290c66ec743d3fe5088f409dc6853",
+    "areas": [
+      "zone-24435"
+    ],
+    "stops": [
+      {
+        "id": "stop-19999",
+        "metres": 92
+      },
+      {
+        "id": "stop-20532",
+        "metres": 95
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "999e158b3964b827b30cf1c632889756714747db2ffa668c6a0402b1638f6cdc",
+    "areas": [
+      "plan-220-0511089",
+      "zone-24434"
+    ],
+    "stops": [],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "be0bda28712638f37a0d6a38a8f7c88128682f9f55f4134c182a0ca5a016b0c4",
+    "areas": [],
+    "stops": [
+      {
+        "id": "stop-20528",
+        "metres": 181
+      },
+      {
+        "id": "stop-19999",
+        "metres": 273
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "c3d09aff53257e33855a830c2896adb815b94d37235287067d53869659a9ddc7",
+    "areas": [],
+    "stops": [],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "c69b5192b062a235e950be570b639c3fbb22694ccbe563c3c9aec5085143af15",
+    "areas": [
+      "zone-24432"
+    ],
+    "stops": [
+      {
+        "id": "stop-6336",
+        "metres": 135
+      },
+      {
+        "id": "stop-4387",
+        "metres": 206
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "cb510b355db63e401bb1713a597b3eacae45bb2151f9133411679d183018cc1a",
+    "areas": [
+      "zone-24425"
+    ],
+    "stops": [
+      {
+        "id": "stop-20636",
+        "metres": 10
+      },
+      {
+        "id": "stop-20635",
+        "metres": 262
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "d583a36637958feef113ccab630d1301395fd42be7c2525c583125648ead6723",
+    "areas": [
+      "zone-24431"
+    ],
+    "stops": [
+      {
+        "id": "stop-4380",
+        "metres": 89
+      },
+      {
+        "id": "stop-20323",
+        "metres": 146
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "e86e937fb8f7585459b89f2580c6989bd130bf26e0f313369cda0e3853652ed3",
+    "areas": [
+      "zone-24435"
+    ],
+    "stops": [
+      {
+        "id": "stop-19999",
+        "metres": 171
+      },
+      {
+        "id": "stop-20532",
+        "metres": 222
+      }
+    ],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  },
+  {
+    "id": "f8dd009d664c9546b00d343dd6087f83599947e7b669b8c4f7b8b270d447606a",
+    "areas": [],
+    "stops": [],
+    "basis": "Contains the reviewed point in EPSG:2039; up to two scheduled boarding stops within 300 metres of the point. Area references have no point comparisons."
+  }
+]
