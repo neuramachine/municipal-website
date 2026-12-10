@@ -1,0 +1,78 @@
+{
+  "intake-kz-camp-and-hubs": {
+    "names": [
+      "פארק קצרין העתיקה"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-food-truck-locations": {
+    "names": [
+      "קריית הממשלה הקיימת",
+      "בית הבד של הגולן · ליד החורשה שנדונה"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-government-complex": {
+    "names": [
+      "קריית הממשלה הקיימת · נקודת ייחוס למבנה השני"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-perach-rehab-daycare-land": {
+    "names": [
+      "רחוב עגור · סביבת אשכול הגנים"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-school-capital-august-2025": {
+    "names": [
+      "בית הספר גמלא",
+      "מרכז מסחרי איתן",
+      "הקאנטרי בקצרין · נקודת ייחוס"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-schools-capital-december": {
+    "names": [
+      "בית הספר גמלא",
+      "רובע 11 – רובע היובל",
+      "גן כחל",
+      "גן צופית",
+      "גן רימון"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-shamir-institute-relief": {
+    "names": [
+      "מכון שמיר למחקר"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-shvilei-halev-account": {
+    "names": [
+      "שבילי הלב"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-veteran-infrastructure-2023": {
+    "names": [
+      "רובע אפק · גבול תכנית 220-0876730",
+      "בתרא"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-veteran-infrastructure-july-2022": {
+    "names": [
+      "רובע אפק · גבול תכנית 220-0876730"
+    ],
+    "municipal_office_reference": false
+  },
+  "intake-kz-operating-budget-2026": {
+    "names": [],
+    "municipal_office_reference": false
+  },
+  "intake-kz-summer-schools-ratification": {
+    "names": [],
+    "municipal_office_reference": true
+  }
+}

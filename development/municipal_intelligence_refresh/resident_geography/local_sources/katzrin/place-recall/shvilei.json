@@ -1,0 +1,27 @@
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+      [
+        35.68635175354665,
+        32.993049707775974
+      ]
+    ]
+  },
+  "properties": {
+    "objectId": 4255,
+    "semel_misgeret_irgunit": 681908,
+    "shem_misgeret": "שבילי הלב",
+    "sug_chinuch": "מיוחד",
+    "shlav_chinuch": "יסודי חט\"ב ועליונה",
+    "sug_pikuach": "ממלכתי",
+    "migzar": "יהודי",
+    "maamad": "רשמי",
+    "yechidat_divuach": "צפון",
+    "herkev_uchlusiya": "מעורב",
+    "shem_yishuv": "קצרין",
+    "ktovet": "דבורנית",
+    "mispar_bait": 1
+  }
+}

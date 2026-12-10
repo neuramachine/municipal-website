@@ -1,0 +1,8 @@
+{
+  "provider": "Google Maps",
+  "query": "בית הבד של הגולן קצרין",
+  "name": "בית הבד של הגולן",
+  "url": "https://www.google.com/maps/place/%D7%91%D7%99%D7%AA+%D7%94%D7%91%D7%93+%D7%A9%D7%9C+%D7%94%D7%92%D7%95%D7%9C%D7%9F%E2%80%AD/@32.9869015,35.7088121,17z/data=!3m1!4b1!4m6!3m5!1s0x151c1d9916d01bdf:0xccb130db0813acd8!8m2!3d32.9869015!4d35.7088121!16s%2Fg%2F1td5bw4n",
+  "latitude": 32.9869015,
+  "longitude": 35.7088121
+}

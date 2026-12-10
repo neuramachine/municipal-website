@@ -1,0 +1,120 @@
+{
+  "review_kind": "Independent Codex source review before comparison; no human adjudication",
+  "method": "Read original PDF page renderings for the two stable IDs. Received source paths and page numbers, the specified geography files and scope only. No initial labels were read. Validated identified town and address fields for the matching geographic references.",
+  "location_sources": {
+    "govmap-18": {
+      "path": "/private/tmp/katzrin-place-recall/govmap-18.json",
+      "sha256": "a0fcdf8bb9091e3e74eb4fc3539304f060fc7578398ec9c4b1898a528994e0db"
+    },
+    "agur": {
+      "path": "/private/tmp/katzrin-place-recall/agur.json",
+      "sha256": "5fab77ce4ba0f82f00c619e504c9b63b8a44fecd9c46c20afab73bd7cfacd6c3"
+    },
+    "detail-agur2": {
+      "path": "/private/tmp/katzrin-place-recall/detail-agur2.json",
+      "sha256": "2e9ae5d1fced02ce2959dc7b652f43f86442e8c232b9a639506c9da65136f975"
+    }
+  },
+  "agur_geographic_evidence": {
+    "name": "אשכול עגור / Agur preschool cluster, Katzrin",
+    "precision": "Approximate school-cluster vicinity",
+    "source_basis": [
+      {
+        "layer": 18,
+        "object_id": 9397,
+        "institution_code": 509620,
+        "name": "גן נעם",
+        "town": "קצרין",
+        "street": "עגור",
+        "house_number": null,
+        "longitude_latitude": [
+          35.6920896301285,
+          32.991647896791804
+        ]
+      },
+      {
+        "layer": 18,
+        "object_id": 9398,
+        "institution_code": 509646,
+        "name": "גן חרוב",
+        "town": "קצרין",
+        "street": "עגור",
+        "house_number": null,
+        "longitude_latitude": [
+          35.6920896301285,
+          32.991647896791804
+        ]
+      },
+      {
+        "layer": 18,
+        "object_id": 16688,
+        "institution_code": 679449,
+        "name": "גן זית",
+        "town": "קצרין",
+        "street": "עגור",
+        "house_number": 1,
+        "longitude_latitude": [
+          35.69226021910067,
+          32.99153903188588
+        ]
+      }
+    ],
+    "street_reference": {
+      "label": "עגור קצרין",
+      "id": "street|STREET_MID_POINT|35881",
+      "longitude_latitude": [
+        35.69190912632149,
+        32.99162718029136
+      ],
+      "role": "street midpoint only"
+    },
+    "limits": "The preschool layer has two distinct points on Agur Street (N’am and Haruv share one, Zayit has another roughly 20 m away). The registry does not designate a cluster feature, a specific host preschool, parcel, or floor. A point representing the Agur cluster is approximate. Other towns in autocomplete and the Google search viewport are unsuitable. Google supplies no named result or address."
+  },
+  "items": [
+    {
+      "id": "intake-kz-perach-rehab-daycare-land",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "pdf_sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "visually_reviewed_pdf_pages": [
+        41,
+        42
+      ],
+      "source_observation": "Meeting 355, p41 discusses the rehabilitation daycare, its financing and access. Asked where it would be, the mayor begins p42 with “מעל אשכול עגור”; in reply to “מעל הגנים שם?” he specifies a second floor, lift and accessibility. The resolution separately approves allocation contracts for Perach and United Hatzalah.",
+      "independent_places": [
+        {
+          "name": "אשכול עגור",
+          "role": "Existing landmark beneath the proposed rehab daycare",
+          "precision": "Approximate cluster vicinity from Agur Street preschools",
+          "source_page": 42,
+          "map_use": "An approximate school-cluster point can orient the reader; label the planned upstairs use and the source of the approximation."
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "The available location evidence does not identify which preschool building, a cadastral extent, construction, ownership, occupancy or a precise unit. “Behind the police station” answers a separate question about United Hatzalah."
+      ]
+    },
+    {
+      "id": "intake-kz-summer-schools-ratification",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pdf_sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "visually_reviewed_pdf_pages": [
+        3
+      ],
+      "source_observation": "Meeting 352 p3 contains two separate agenda items. In item 1 the mayor reports summer works affecting education facilities, then says another renovation at an Agur-cluster preschool will start in September. He separately mentions the opening of Shvilei HaLev. In item 2 the council ratifies the earlier 1 July 2025 special-session summer-renovation budget as a whole. The vote names no site.",
+      "independent_places": [
+        {
+          "name": "אשכול עגור",
+          "role": "A September renovation mentioned in the preceding mayoral update",
+          "precision": "Approximate school-cluster vicinity for contextual display only",
+          "source_page": 3,
+          "map_use": "May be shown only with an explicit preceding-update label; the ratification itself has no named location. A map that represents funded sites should leave this item unpinned."
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "The transcript does not establish the September renovation as an expenditure covered by the July vote, or identify which Agur kindergarten would be renovated. Shvilei HaLev is another opening announcement, with no link to the budget ratification."
+      ]
+    }
+  ]
+}

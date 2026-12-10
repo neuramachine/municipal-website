@@ -1,0 +1,78 @@
+{
+  "government-complex": [
+    [
+      "government",
+      23,
+      "Existing government complex discussed during vote. Orientation only. Technical specification (procurement committee p2) names cell 401, parcel 103, block 201000. No geometry verified for that cell."
+    ]
+  ],
+  "camp-and-hubs": [
+    [
+      "park",
+      9,
+      "Talmudic park for camping planning, site-wide reference, not individual camping units or work hubs."
+    ]
+  ],
+  "school-capital-august-2025": [
+    [
+      "gamla",
+      9,
+      "School receiving mobile classrooms."
+    ],
+    [
+      "eitan",
+      9,
+      "Commercial center development and rehabilitation."
+    ],
+    [
+      "country",
+      9,
+      "Community sports centre rehabilitation, country club."
+    ]
+  ],
+  "shvilei-halev-account": [
+    [
+      "shvilei",
+      6,
+      "School whose account is approved, not a bank branch."
+    ]
+  ],
+  "veteran-infrastructure-july-2022": [
+    [
+      "afek",
+      9,
+      "Neighborhood prioritized; use later planning boundary as neighborhood context only."
+    ]
+  ],
+  "veteran-infrastructure-2023": [
+    [
+      "afek",
+      22,
+      "Neighborhood named as upcoming works area, use plan outline for orientation."
+    ],
+    [
+      "batra",
+      22,
+      "Entrance to Batra, neighborhood outline for orientation."
+    ]
+  ],
+  "food-truck-locations": [
+    [
+      "government",
+      19,
+      "Existing government complex discussed for a coffee cart."
+    ],
+    [
+      "oil",
+      19,
+      "Local olive oil mill is a landmark for proposed grove by industrial-zone entrance, not the concession location."
+    ]
+  ],
+  "shamir-institute-relief": [
+    [
+      "shamir",
+      30,
+      "Shamir institute is beneficiary; locator for institution, not taxable property."
+    ]
+  ]
+}

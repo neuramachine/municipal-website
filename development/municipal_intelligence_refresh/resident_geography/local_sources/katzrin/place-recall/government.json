@@ -1,0 +1,24 @@
+{
+  "provider": "GovMap",
+  "endpoint": "https://www.govmap.gov.il/api/search-service/autocomplete",
+  "query": "קריית הממשלה קצרין",
+  "response": {
+    "resultsCount": 1,
+    "results": [
+      {
+        "id": "poi|POI_MID_POINT|125287",
+        "text": "קריית הממשלה קצרין",
+        "type": "poi",
+        "score": 4.090904e+28,
+        "shape": "POINT(3972770.554723395 3894942.958058698)",
+        "data": {}
+      }
+    ],
+    "aggregations": [
+      {
+        "key": "poi",
+        "count": 1
+      }
+    ]
+  }
+}

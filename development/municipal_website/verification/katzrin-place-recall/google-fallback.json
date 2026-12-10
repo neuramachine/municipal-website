@@ -1,0 +1,86 @@
+{
+  "query": "בית הבד של הגולן קצרין",
+  "govmap": [
+    {
+      "id": "street|STREET_MID_POINT|31900|בית הבד|KOKHAVHASHAHAR",
+      "text": "בית הבד KOKHAVHASHAHAR",
+      "type": "street",
+      "shape": "POINT(3934722.5817115405 3758175.8167287167)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|37419|בית הבד|TLV",
+      "text": "בית הבד TLV",
+      "type": "street",
+      "shape": "POINT(3870589.089743049 3771298.1453699935)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|53948|בית הבד|ZIKHRONYA'AQOV",
+      "text": "בית הבד ZIKHRONYA'AQOV",
+      "type": "street",
+      "shape": "POINT(3891508.77651789 3838861.440420827)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|54600|בית הבד|הוד\"ש",
+      "text": "בית הבד הוד\"ש",
+      "type": "street",
+      "shape": "POINT(3884508.6347313374 3784371.7650740407)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|42194|בית הבד|כס",
+      "text": "בית הבד כס",
+      "type": "street",
+      "shape": "POINT(3889175.470877336 3787339.963372485)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|11561|בית הבד|צ'אשדוד",
+      "text": "בית הבד צ'אשדוד",
+      "type": "street",
+      "shape": "POINT(3862351.1112077306 3739804.9042473575)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|6017|בית הבד|ABUGHOSH",
+      "text": "בית הבד ABUGHOSH",
+      "type": "street",
+      "shape": "POINT(3908292.538796267 3737645.052233409)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|35748",
+      "text": "בית הבד נטור",
+      "type": "street",
+      "shape": "POINT(3979373.739244984 3875788.5085985325)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|33574|בית הבד|סוסייה",
+      "text": "בית הבד סוסייה",
+      "type": "street",
+      "shape": "POINT(3908778.1399112726 3683604.5761748636)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|20615",
+      "text": "בית הבד אבטליון",
+      "type": "street",
+      "shape": "POINT(3935125.3296652474 3873894.3350014086)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|35793",
+      "text": "בית הבד גבעת יואב",
+      "type": "street",
+      "shape": "POINT(3972398.2578008813 3868279.9502086095)"
+    },
+    {
+      "id": "street|STREET_MID_POINT|33457",
+      "text": "בית הבד קריית נטפים",
+      "type": "street",
+      "shape": "POINT(3908634.138680793 3778608.6644426077)"
+    }
+  ],
+  "google": [
+    {
+      "name": "בית הבד של הגולן",
+      "url": "https://www.google.com/maps/place/%D7%91%D7%99%D7%AA+%D7%94%D7%91%D7%93+%D7%A9%D7%9C+%D7%94%D7%92%D7%95%D7%9C%D7%9F%E2%80%AD/@32.9869015,35.7088121,17z/data=!3m1!4b1!4m6!3m5!1s0x151c1d9916d01bdf:0xccb130db0813acd8!8m2!3d32.9869015!4d35.7088121!16s%2Fg%2F1td5bw4n?entry=ttu&g_ep=EgoyMDI2MTIwNy4wIKXMDSoASAFQAw%3D%3D",
+      "longitude": 35.7088121,
+      "latitude": 32.9869015
+    }
+  ],
+  "google_query": "https://www.google.com/maps/search/?api=1&query=%D7%91%D7%99%D7%AA+%D7%94%D7%91%D7%93+%D7%A9%D7%9C+%D7%94%D7%92%D7%95%D7%9C%D7%9F+%D7%A7%D7%A6%D7%A8%D7%99%D7%9F"
+}

@@ -53,6 +53,29 @@ def read_edition(db, city):
     return json.loads(row[0]) if row else None
 
 
+
+def additional_locations(db, folder):
+    """Resolve only reviewed decision-to-place bindings, keeping a citation for each component."""
+    catalog = folder/'place-recall'/'bindings.json'
+    if not catalog.exists():
+        return {}, {}
+    data = json.loads(catalog.read_bytes())
+    additions = {}
+    for rid, item in data['records'].items():
+        row = db.execute('SELECT m.sha,s.path,s.original_url FROM milestones m JOIN sources s ON s.sha=m.sha WHERE m.record=?',
+                         (rid,)).fetchone()
+        if not row or row[0] != item['protocol_sha'] or sha256(Path(row[1]).read_bytes()).hexdigest() != row[0]:
+            raise ValueError('Protocol differs from place review: '+rid)
+        places = []
+        for binding in item['sites']:
+            site = data['places'][binding['site']]
+            page = binding['page']
+            source_link = dict(label=f'פרוטוקול המועצה · עמ׳ {page}', href=row[2].split('#')[0]+f'#page={page}')
+            places.append(dict(site, name_he=binding.get('name', site['name_he']), limit_he=binding['role'],
+                               role_links=[source_link, *binding.get('links', [])]))
+        additions[rid] = places
+    return additions, data
+
 def compile_city(db, folder, pack):
     captured = json.loads((folder/'geography.json').read_bytes())
     rules = json.loads((folder/'presentation.json').read_bytes())
@@ -116,7 +139,7 @@ def compile_city(db, folder, pack):
             if not copy['geometry']:return None
             copy['local_clipped']=True
         g=geom(copy['geometry'])
-        tag=rules['symbols'].get(f['id'],SYMBOLS.get(f['kind']))
+        tag=rules['symbols'].get(f['id'],f.get('map_symbol') or SYMBOLS.get(f['kind']))
         if not tag and f['id'].split('|')[0]=='street':tag='street'
         copy['map_symbol']=tag or 'landmark'
         anchors[f['id']]=g
@@ -127,6 +150,9 @@ def compile_city(db, folder, pack):
             JOIN published_preview_locations p ON p.record_id=d.id WHERE d.city=?""",(city,)):
         raw[rid]=json.loads(places);topics[rid]=json.loads(card)['topic_ids']
     records, decisions, outside = {}, {}, {}
+    additional, _ = additional_locations(db, folder)
+    if missing := additional.keys() - raw.keys():
+        raise ValueError('Unknown decisions in place review: '+str(sorted(missing)))
     for rid, places in raw.items():
         rule=rules['decisions'].get(rid,{})
         places=[dict(site) for site in places]
@@ -141,6 +167,9 @@ def compile_city(db, folder, pack):
             citation=rules['evidence_file']
             places.append(dict(site,name_he=link['name'],limit_he=link['role'],role_links=[
                 minutes_link(link['minute_page']),dict(label='מדריך מרכזי הצעירים · עמ׳ '+str(link['directory_page']),href=citation['url']+'#page='+str(link['directory_page']))]))
+        # Extend a bundle; two names may legitimately share the same map point.
+        known = {site['id'] for site in places}
+        places.extend(site for site in additional.get(rid, []) if site['id'] not in known)
         records[rid]=[s for f in places if (s:=local_site(f))]
         outside[rid]=[f['name_he'] for f in places if f['id'] not in {s['id'] for s in records[rid]}]
         if rule.get('links'):
@@ -194,11 +223,27 @@ def publish(db, folder):
         row=db.execute('select m.sha,s.path from milestones m join sources s on m.sha=s.sha where m.record=?',(rid,)).fetchone()
         if not row or row[0]!=digest or sha256(Path(row[1]).read_bytes()).hexdigest()!=digest:
             raise ValueError('Source minutes changed: '+rid)
+    catalog = folder/'place-recall'/'bindings.json'
+    if catalog.exists():
+        supplement = json.loads(catalog.read_bytes())
+        source_files.append(catalog)
+        for filename, reference in supplement['sources'].items():
+            path = catalog.parent/filename
+            if sha256(path.read_bytes()).hexdigest() != reference['sha']:
+                raise ValueError('Map source differs from reviewed copy: '+filename)
+            db.execute('INSERT OR IGNORE INTO sources VALUES (?,?,?,?,?)',
+                       (reference['sha'],str(path.resolve()),'json',reference['url'],''))
+            source_files.append(path)
+        for site in supplement['places'].values():
+            if not db.execute('SELECT 1 FROM sources WHERE sha=?',(site['source_sha'],)).fetchone():
+                raise ValueError('Missing geographic source for '+site['name_he'])
     edition=compile_city(db, folder, pack)
+    if catalog.exists():
+        edition['inputs']['place_recall'] = sha256(catalog.read_bytes()).hexdigest()
     for path in source_files:
         raw=path.read_bytes()
         db.execute('INSERT OR REPLACE INTO research_results VALUES (?,?,?)',
-                   ('resident-local-map/'+city+'/'+path.name,sha256(raw).hexdigest(),raw.decode()))
+                   ('resident-local-map/'+city+'/'+('place-recall/' if path.parent.name=='place-recall' else '')+path.name,sha256(raw).hexdigest(),raw.decode()))
     document=json.loads((folder/'presentation.json').read_bytes())['evidence_file']
     path=(folder/document['name']).resolve()
     if sha256(path.read_bytes()).hexdigest()!=document['sha']:raise ValueError('Directory copy differs from cited version')

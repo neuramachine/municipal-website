@@ -1,0 +1,27 @@
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+      [
+        35.68944632825758,
+        32.989584388691
+      ]
+    ]
+  },
+  "properties": {
+    "objectId": 9402,
+    "semel_misgeret_irgunit": 509737,
+    "shem_misgeret": "גן רימון",
+    "sug_chinuch": "רגיל",
+    "shlav_chinuch": "גן ילדים בלבד",
+    "sug_pikuach": "ממלכתי דתי",
+    "migzar": "יהודי",
+    "maamad": "רשמי",
+    "yechidat_divuach": "צפון",
+    "herkev_uchlusiya": "מעורב",
+    "shem_yishuv": "קצרין",
+    "ktovet": "דרור",
+    "mispar_bait": null
+  }
+}

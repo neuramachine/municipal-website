@@ -1,0 +1,27 @@
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+      [
+        35.68951474589461,
+        32.9918271591082
+      ]
+    ]
+  },
+  "properties": {
+    "objectId": 21199,
+    "semel_misgeret_irgunit": 805655,
+    "shem_misgeret": "גן כחל",
+    "sug_chinuch": "רגיל",
+    "shlav_chinuch": "גן ילדים בלבד",
+    "sug_pikuach": "ממלכתי",
+    "migzar": "יהודי",
+    "maamad": "רשמי",
+    "yechidat_divuach": "צפון",
+    "herkev_uchlusiya": "מעורב",
+    "shem_yishuv": "קצרין",
+    "ktovet": "איה",
+    "mispar_bait": null
+  }
+}
