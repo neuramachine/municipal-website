@@ -1,6 +1,7 @@
 """Local multilingual retrieval vectors, separate from the fixed answer model."""
 from hashlib import sha256
 import json
+import os
 import sqlite3
 import threading
 from urllib.request import Request, urlopen
@@ -9,6 +10,7 @@ import numpy as np
 
 MODEL = 'bge-m3:latest'
 API = 'http://127.0.0.1:11434/api/'
+KEEP_ALIVE = -1 if os.getenv('MUNICIPAL_KEEP_ENCODER_LOADED') == '1' else '10m'
 
 
 class Store:
@@ -21,7 +23,7 @@ class Store:
     @staticmethod
     def _embed(texts):
         payload = dict(model=MODEL, input=texts, truncate=False,
-                       keep_alive='10m', options={'num_ctx':2048, 'num_thread':8})
+                       keep_alive=KEEP_ALIVE, options={'num_ctx':2048, 'num_thread':8})
         request = Request(API + 'embed', data=json.dumps(payload).encode(),
                           headers={'Content-Type':'application/json'})
         with urlopen(request, timeout=120) as response:

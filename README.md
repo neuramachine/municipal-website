@@ -29,6 +29,14 @@ Download the manifest and its encrypted volumes. Install `age` 1.3 or newer and 
 
 Pass `NEW_DATA_FOLDER` to `attach-local-data.py` in the startup instructions. Configure GovMap and Ollama for the host before using their live features.
 
+## Start the private Katzrin cloud preview
+
+Stage the checked-out repository as `site/` in a private directory on the Linux GPU host. Restore the matching municipal data, map edition, and search catalog into that checkout. The staging directory also needs `.venv/` with the website requirements, `runtime/` with Ollama 0.40.21 and its CUDA 12 backend, the two pinned models in `models/`, and the `cloudflared` binary. Set `GOVMAP_KEY_FILE` to the private key file for the preview and keep `preview-config.json` private with an `authorization` field containing the full Basic authorization header value.
+
+After verifying the staged files and writing `verified` to its `status` file, start the preview with `sh site/development/municipal_website/deployment/start-preview.sh "$PWD"` from the staging directory. The launcher saves the temporary URL in `preview-url.txt`. Signed-in visitors see the starting page until the GPU models, cited answer, source PDF, and map record pass their checks. Readiness is saved in `preview-ready.json`.
+
+The preview prepares the dashboard, resident answers, and map data once at startup to speed up page loads. Restart after updating the staged data so visitors get the new edition.
+
 For a model host configured for ten concurrent requests, start the website with `MUNICIPAL_AI_MAX_CONCURRENT=10`. The default is one. Set Ollama parallelism and memory capacity on the model host separately. Requests beyond the website limit receive the existing busy response. The website limit counts admitted visitors; set `OLLAMA_NUM_PARALLEL` independently on the Ollama server to control model slots.
 
 Set `MUNICIPAL_AI_SHARE_REQUESTS=1` to share identical passage selections and answers in this website process. Search and citation construction run for each request. The cache checks the installed model digest and the exact model input, municipality, and selected record. Up to 256 successful generations are kept for five minutes. Leave the variable unset to disable sharing.

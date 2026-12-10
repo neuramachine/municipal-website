@@ -4,6 +4,7 @@ Original application APIs still pass through unchanged. The context API reads
 only admitted locations and the explicitly unreviewed full-inventory index.
 """
 import argparse
+from copy import deepcopy
 import json
 import re
 import sqlite3
@@ -157,7 +158,33 @@ def decision_outcome_layout(body, research=False):
     return result
 
 
+def research_question_answers(collection):
+    guidance = citizen_semantics.guidance(collection)
+    answers = resident_decisions.answer_overlay(question_priority.answers(collection, guidance), collection, guidance)
+    return resident_overview.answers(civic.answers(answers, collection, guidance), collection, guidance)
+
+
+def research_json(value):
+    return json.dumps(research_identity.project(value), ensure_ascii=False).encode()
+
+
 class Handler(SimpleHTTPRequestHandler):
+    frozen_resources = {}
+    frozen_map_data = None
+
+    @classmethod
+    def prepare_frozen_preview(cls):
+        presentation = research_identity.project(cls.presentation({'progress_preview': '1'}))
+        collection = context_mode.collection()
+        guidance = question_priority.guidance(citizen_semantics.guidance(collection))
+        answers = research_question_answers(collection)
+        # This mode serves a fixed release whose code and data are verified at startup.
+        cls.frozen_resources = {
+            '/api/presentation': json.dumps(presentation, ensure_ascii=False).encode(),
+            '/citizen-guidance.json': research_json(guidance),
+            '/question-answers.json': research_json(answers),
+        }
+        cls.frozen_map_data = presentation
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(SITE), **kwargs)
 
@@ -285,13 +312,12 @@ class Handler(SimpleHTTPRequestHandler):
             # Existing components request the same resources in both modes.
             # Select semantic content per request, never through shared state.
             try:
+                if path in {'/citizen-guidance.json', '/question-answers.json'} and path in self.frozen_resources:
+                    return self.send_context(self.frozen_resources[path])
                 if path == '/citizen-guidance.json':
                     return self.send_context(question_priority.guidance(citizen_semantics.guidance(context_mode.collection())))
                 if path == '/question-answers.json':
-                    collection = context_mode.collection()
-                    guidance = citizen_semantics.guidance(collection)
-                    answers = resident_decisions.answer_overlay(question_priority.answers(collection, guidance), collection, guidance)
-                    return self.send_context(resident_overview.answers(civic.answers(answers, collection, guidance), collection, guidance))
+                    return self.send_context(research_question_answers(context_mode.collection()))
                 api = path[len('/municipalities'):] if path.startswith('/municipalities/api/') else path
                 if api == '/api/source' and query.get('id', '').startswith('citizen-source:'):
                     file, mime = citizen_semantics.source_file(query['id'], query.get('page'), query.get('raw') == '1')
@@ -328,7 +354,7 @@ class Handler(SimpleHTTPRequestHandler):
                 referrer = urlsplit(self.headers.get('Referer', ''))
                 if self.research_request(query):
                     if target.split('?', 1)[0] == '/api/presentation':
-                        return self.send_context(self.presentation(query))
+                        return self.send_presentation(query)
                     section = 'contextual-research'
                     if target.startswith('/api/ui/rag-dashboard/narratives/source/') and not unquote(target.split('?', 1)[0].rsplit('/', 1)[-1]).startswith('research-source:'):
                         section = 'municipalities'
@@ -344,7 +370,7 @@ class Handler(SimpleHTTPRequestHandler):
             if self.research_request(query):
                 if path == '/api/presentation':
                     try:
-                        return self.send_context(self.presentation(query))
+                        return self.send_presentation(query)
                     except (OSError, ValueError, KeyError):
                         return self.send_error(502, 'Saved research unavailable')
                 section = 'contextual-research'
@@ -357,7 +383,13 @@ class Handler(SimpleHTTPRequestHandler):
         ref=urlsplit(self.headers.get('Referer',''))
         return query.get('progress_preview')=='1' or (ref.netloc==self.headers.get('Host') and ref.path=='/municipalities/ask' and parse_qs(ref.query).get('progress_preview')==['1'])
 
-    def presentation(self,query):
+    def send_presentation(self, query):
+        if query.get('progress_preview') == '1' and '/api/presentation' in self.frozen_resources:
+            return self.send_context(self.frozen_resources['/api/presentation'])
+        return self.send_context(self.presentation(query))
+
+    @staticmethod
+    def presentation(query):
         collection=context_mode.collection()
         if query.get('progress_preview')=='1':
             collection = progress_preview.project(collection)
@@ -449,7 +481,10 @@ class Handler(SimpleHTTPRequestHandler):
             elif path == '/context-api/context':
                 if self.research_request(q):
                     preview=self.progress_map_request(q)
-                    data = research_identity.project(self.presentation({'progress_preview':'1'}) if preview else context_mode.collection())
+                    if preview and self.frozen_map_data is not None:
+                        data = deepcopy(self.frozen_map_data)
+                    else:
+                        data = research_identity.project(self.presentation({'progress_preview':'1'}) if preview else context_mode.collection())
                     city_overview = decision_geography.overview(q.get('municipality',''))
                     if preview and not city_overview:
                         city_overview = progress_preview.city_overview(q.get('municipality',''))
@@ -535,7 +570,16 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Serve the local municipal website.')
     parser.add_argument('--port', type=int, default=8769)
+    parser.add_argument('--prepare-catalog', type=int, metavar='STARTUP_TIMEOUT')
+    parser.add_argument('--frozen-preview', action='store_true',
+                        help='Prepare reviewed preview data once for a fixed release')
     args = parser.parse_args()
+    if args.prepare_catalog:
+        from municipal_intelligence_refresh.snapshot_catalog import startup_deadline
+        with startup_deadline(args.prepare_catalog):
+            search_index.snapshot()
+    if args.frozen_preview:
+        Handler.prepare_frozen_preview()
     geo_cache.initialize()
     # Purge expiring Google coordinates even when no browser requests arrive.
     import threading
