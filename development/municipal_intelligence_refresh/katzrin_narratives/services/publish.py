@@ -127,6 +127,9 @@ def publish_stage(db, stage, sources, docs, judgments, review_file='services-val
         raise ValueError('Unreviewed event page: ' + sid)
     seq = db.execute('SELECT coalesce(max(seq),0)+1 FROM milestones WHERE issue=?', (issue,)).fetchone()[0]
     selector = 'עמ׳ ' + ', '.join(map(str, pages)) if pages else source['title']
+    # Several accounts can share a single physical page in an audited table.
+    if stage.get('section'):
+        selector += ' · ' + stage['section']
     db.execute(
         'INSERT INTO milestones VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         (

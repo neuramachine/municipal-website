@@ -3,7 +3,7 @@ const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
-const editionName = ['public-space', 'resident-followup', 'public-money'].find(name => process.argv.includes('--' + name)) || 'community';
+const editionName = ['public-space', 'resident-followup', 'public-money', 'municipal-balances'].find(name => process.argv.includes('--' + name)) || 'community';
 const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/edition.json');
 const registry = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/source-registry.json');
 const snapshot = require('../../site/progress-timeline/reviewed.json');

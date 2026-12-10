@@ -1,0 +1,316 @@
+{
+  "method": "Initial Codex readings saved before blind review. Physical PDF pages. Annual balances are in thousands of shekels. A tariff illustration is not an assessment.",
+  "sources": {
+    "base26": {
+      "corpus_id": "doc-907eb318d224cfe99dc9",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2026.pdf",
+      "sha": "907eb318d224cfe99dc9bf18336683d0dc063977b5875a29679e569833226e6f",
+      "url": "https://katsrin.com/uploads/n/1763454305.5921.pdf"
+    },
+    "update26": {
+      "corpus_id": "doc-3c40980e2d6b7d0538cd",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2026  עדכון 1-2.pdf",
+      "sha": "3c40980e2d6b7d0538cd52b7b4a8148e51b410b67a15ae1c9267235b3e859cc7",
+      "url": "https://katsrin.com/uploads/n/1793560981.9144.pdf"
+    },
+    "also26": {
+      "corpus_id": "doc-1cea6f1edf5ac011b86e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2026  עדכון 1.pdf",
+      "sha": "1cea6f1edf5ac011b86e022ccb320fd14b768faa3665b48b8ad3b00a9533da03",
+      "url": "https://katsrin.com/uploads/n/1780821269.8511.pdf"
+    },
+    "order27": {
+      "corpus_id": "doc-7d7743795ab9eff01b0b",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2027 ----.pdf",
+      "sha": "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d",
+      "url": "https://katsrin.com/uploads/n/1793561000.6383.pdf"
+    },
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+    },
+    "audit23": {
+      "corpus_id": "doc-c139b4364aaac5a5691e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2023.pdf",
+      "sha": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "url": "https://katsrin.com/uploads/n/1738488167.4452.pdf"
+    },
+    "audit21": {
+      "corpus_id": "doc-1c76fcf125f5a404ebd2",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2021.pdf",
+      "sha": "1c76fcf125f5a404ebd23d61b429f0025bf4e2e6e430c04277f0a44940a2ab94",
+      "url": "https://katsrin.com/uploads/n/1694685377.7128.pdf"
+    },
+    "fy25": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    },
+    "fy24": {
+      "corpus_id": "doc-fcf81e43c9ffd4e25f70",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2024.pdf",
+      "sha": "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    }
+  },
+  "items": {
+    "B01": {
+      "initial": "deadline_conflict",
+      "reading": "2026 original 30 April 2025, both Update 1 copies 30 June 2025. Treasurer discussed extending to June 30 for 2026 and retroactivity for 2026; vote covers implementation of statutory amendment 2, not a stand-alone printed date. 2027 booklet states Apr 30 2027 then from filing if accepted. No effective correction established.",
+      "source_references": {
+        "base26": [
+          2,
+          6
+        ],
+        "update26": [
+          2,
+          6
+        ],
+        "also26": [
+          2,
+          6
+        ],
+        "order27": [
+          2,
+          6
+        ],
+        "may": [
+          28,
+          30,
+          32
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B02": {
+      "initial": "rate_and_zone",
+      "reading": "2026 A 41.75 43.01 43.42 B 43.42 44.68 45.94; 2027 +3.05% published rates A 43.02 44.33 44.74, B 44.74 46.04 47.34. Annual zone differences for 100 m² 172/171/260. Seven named districts including Yovel A, neighborhoods built after map signature B, border higher. No parcel ruling.",
+      "source_references": {
+        "update26": [
+          2,
+          8,
+          9
+        ],
+        "order27": [
+          2,
+          3,
+          4,
+          8,
+          9
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B03": {
+      "initial": "taxable_area_and_timing",
+      "reading": "Gross-gross includes walls. Parking only uncovered residential excluded. Covered pergola or balcony charged, storage up to 1.70 m exempt. New build earliest use, fitness for use or completion certificate. Holder billed proportionally to days. 10 m² at code 101 table rate add 430.20 before relief; no individual bill established.",
+      "source_references": {
+        "order27": [
+          2,
+          3,
+          4,
+          6,
+          8,
+          9
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B04": {
+      "initial": "payment_terms",
+      "reading": "Full payment by 15 Feb 2027 and standing orders both show 2%, latter from start month, linkage remains; six bi-monthly instalments starting Jan 14. No stacking inferred. 4302 basis, 86.04 nominal, 4215.96 after a full 2%.",
+      "source_references": {
+        "order27": [
+          2,
+          5,
+          6,
+          8
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B05": {
+      "initial": "industrial_use_differences",
+      "reading": "2027 304 88.78 vs 401 32.94, 406 33.35, 402 42.03, 405 51.58, 403 22.89, workshop 451 58.76. Model 300 m² 26,634 / 9,882 / 17,628. 2026 304 86.15 and 401 31.96. Location is insufficient. Production criteria and proof required. Mixed use provision at 80%.",
+      "source_references": {
+        "order27": [
+          4,
+          5,
+          10,
+          11,
+          12
+        ],
+        "update26": [
+          10,
+          11
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B06": {
+      "initial": "historical_classification_dispute",
+      "reading": "Audit observed 19 against 37.27 for residential auxiliaries and 20.22 against 26.68 for 403. Treasurer invoked auxiliary categories. Later schedules list 250 at 41.75 then 43.02, 254 at 43.01 then 44.33, 403 at 22.22 then 22.89. Weighted industry rate 43.46 in 2024 and 41.34 in 2025 does not adjudicate a specific code or legality.",
+      "source_references": {
+        "audit23": [
+          8,
+          27
+        ],
+        "update26": [
+          8,
+          11
+        ],
+        "order27": [
+          6,
+          8,
+          11
+        ],
+        "fy25": [
+          37
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B07": {
+      "initial": "category_break_total_continues",
+      "reading": "NIS thousands. 897 and 1761 become 1327 and 1331, equal opposite 430. Doubtful 3322 same, combined collectible categories 2658. Closing 1582 and 1807, rise of 255 and 476 within 2025. Movement cause unknown. Inclusive gross 5980 to 6911 including doubtful 3522. 2025 collections 10593+11165 split current 9969+10664 and prior 624+501.",
+      "source_references": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26,
+          27
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B08": {
+      "initial": "education_collections_mix",
+      "reading": "In thousands. 2024 1923+1879−36−1756=2010; 2025 2010+1515−41−1685=1799. Current collections rose from 729 to 798, old fell 1027 to 887. Old receipts constitute 52.6% in 2025. No child, school or private debt attribution.",
+      "source_references": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B09": {
+      "initial": "development_receipts",
+      "reading": "Thousands. 1297+2400=3697 vs 1981+3071=5052, rise 1355, 36.65%. 2024 building fees current 2419 minus 19 older. 2025 levy opening and close −1 then −2 (1980 charges vs 1981 receipts). No split by project or move-in activity.",
+      "source_references": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B10": {
+      "initial": "urban_capital_change",
+      "reading": "Thousands. Receipts 43785→52643, outlays 34852→56370. Annual +8933 to −3727. 2025 net capital shortfall 6098 overall. Cumulative 2024 planning 96342−102517 = −6175 vs 2025 opening 92170−98342 = −6172 and close −9899. Opening stocks can change after closure, do not infer a loss or overrun. 52 open both years.",
+      "source_references": {
+        "fy24": [
+          38
+        ],
+        "fy25": [
+          38
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B11": {
+      "initial": "education_capital_and_posts",
+      "reading": "Education in thousands. 2024 1017 in and 1688 out, 2025 100 in, 1932 out. Cumulative 2025 −2490. Approved 15535 to 25224; 17→23 open. Public assets annual 2719 in and 742 out, then 568 and 535; 2025 approved 78330 for 10 accounts inc 5 closed. Education 90.17 standard vs 98.27 average = 93.19 with and 5.08 without positions. Not count of teachers or classrooms.",
+      "source_references": {
+        "fy24": [
+          38
+        ],
+        "fy25": [
+          34,
+          38
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B12": {
+      "initial": "printed_total_mismatch",
+      "reading": "11 lines in NIS thousands for 563,600,611,626,635,639,640,641,645,646,647: 23750+79+60+200+2903+250+11000+5060+2782+6250+2000 = 54334; total printed 24933. Difference 29401 is not missing cash. 563 same budget in 2021, unlike the no-movement heading 2023 note describes tender, selection and start. For 635/639/640/641/645/646/647 treasurer mentions 2024 activity, not delivery.",
+      "source_references": {
+        "audit21": [
+          18
+        ],
+        "audit23": [
+          28
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B13": {
+      "initial": "repeated_balances",
+      "reading": "Thousands. 469 receipts 20 expenses 510, 525 61 vs 118 in both tables. Combined differences 547. Explanations cite reported and under examination. School-related 535 120 vs 90 in both, 543 750 vs 647 then 705. P30 header mentions inactivity 2022 with balances Dec 2023. Do not infer continuous inactivity or completion.",
+      "source_references": {
+        "audit21": [
+          19
+        ],
+        "audit23": [
+          29,
+          30
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "B14": {
+      "initial": "assets_books_vs_completion",
+      "reading": "Thousands. Daliyot 506 462 budget, 21 spent, no receipts. 533/534 1593/3000 budgets, outlays 60/105, no receipts. Gamla old gym 549 budget 418, receipts 320 spend 50. Mikulov public park 550 201 approved, 238 and 191; 567 Nofei/Gvanim 1000 approved, 1123 in 1007 out. 568 Gamla 35,32,16. Handover and school-specific split unknown.",
+      "source_references": {
+        "audit23": [
+          29,
+          30
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    }
+  }
+}

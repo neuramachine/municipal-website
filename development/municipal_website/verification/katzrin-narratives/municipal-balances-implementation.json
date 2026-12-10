@@ -1,0 +1,2313 @@
+{
+  "municipality": "municipality-katzrin",
+  "before": {
+    "katzrin_decisions": 77,
+    "katzrin_topics": 37,
+    "katzrin_stories": 17,
+    "katzrin_question_menus": {
+      "decision": 210,
+      "resident": 231
+    },
+    "katzrin_graph_edges": 2619
+  },
+  "after": {
+    "katzrin_decisions": 83,
+    "katzrin_topics": 41,
+    "katzrin_stories": 25,
+    "katzrin_question_menus": {
+      "decision": 233,
+      "resident": 250
+    },
+    "katzrin_graph_edges": 2794
+  },
+  "stories": [
+    {
+      "issue": "katzrin/gamla-access",
+      "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgamla-access&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgamla-access#summary=katzrin%2Fgamla-access",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgamla-access&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgamla-access#question=katzrin%2Fgamla-access%3Ainstalled",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fgamla-access&entity=q%3Akatzrin%2Fgamla-access%3Ainstalled",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/veterinary-school",
+      "title": "בית הספר לווטרינריה בקצרין – מה התקדם מעבר להכרזה?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fveterinary-school&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fveterinary-school",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fveterinary-school&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fveterinary-school#question=katzrin%2Fveterinary-school%3Amilestone",
+      "records": [
+        "intake-kz-vet-planning-budget",
+        "intake-kz-vet-tel-hai-planning"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fveterinary-school&entity=q%3Akatzrin%2Fveterinary-school%3Amilestone",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/ulpana-agreement",
+      "title": "אולפנת קצרין – מי אחראי למורות ולמימון?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fulpana-agreement&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fulpana-agreement#summary=katzrin%2Fulpana-agreement",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fulpana-agreement&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fulpana-agreement#question=katzrin%2Fulpana-agreement%3Acost",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fulpana-agreement&entity=q%3Akatzrin%2Fulpana-agreement%3Acost",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/education-capital-august",
+      "title": "מה קיבל קדימות בתקציבי החינוך והספורט באוגוסט 2025?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Feducation-capital-august&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Feducation-capital-august#summary=katzrin%2Feducation-capital-august",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Feducation-capital-august&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Feducation-capital-august#question=katzrin%2Feducation-capital-august%3Agamla-mobiles",
+      "records": [
+        "intake-kz-school-capital-august-2025"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Feducation-capital-august&entity=q%3Akatzrin%2Feducation-capital-august%3Agamla-mobiles",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/street-lighting",
+      "title": "תיקון תקלות בתאורת הרחובות בקצרין",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreet-lighting&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreet-lighting",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreet-lighting&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreet-lighting#question=katzrin%2Fstreet-lighting%3Aresponsibility",
+      "records": [
+        "intake-kz-tender-lighting-disqualification",
+        "intake-kz-lighting-contract-removed"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fstreet-lighting&entity=q%3Akatzrin%2Fstreet-lighting%3Aresponsibility",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/district12",
+      "title": "רובע 12 – מתי צפוי אכלוס ומה כבר התקדם בבנייה?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fdistrict12&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fdistrict12#summary=katzrin%2Fdistrict12",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fdistrict12&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fdistrict12#question=katzrin%2Fdistrict12%3Aoccupancy-dates",
+      "records": [
+        "intake-kz-district12-branding"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fdistrict12&entity=q%3Akatzrin%2Fdistrict12%3Aoccupancy-dates",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/government",
+      "title": "קריית הממשלה – אילו שירותים עברו ומה קורה עם המבנה השני?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgovernment&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgovernment#summary=katzrin%2Fgovernment",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgovernment&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgovernment#question=katzrin%2Fgovernment%3Arent",
+      "records": [
+        "intake-kz-government-complex"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fgovernment&entity=q%3Akatzrin%2Fgovernment%3Arent",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/yovel",
+      "title": "רובע היובל – מתי יושלמו הכבישים, המדרכות והטיילת?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fyovel&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fyovel",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fyovel&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fyovel#question=katzrin%2Fyovel%3Astreets-delivery",
+      "records": [
+        "intake-kz-yovel-name",
+        "intake-kz-yovel-renaming"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fyovel&entity=q%3Akatzrin%2Fyovel%3Astreets-delivery",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/industry",
+      "title": "אזור התעשייה – מה מממנים ליזמים?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustry&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustry#summary=katzrin%2Findustry",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustry&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustry#question=katzrin%2Findustry%3Aexisting-units",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Findustry&entity=q%3Akatzrin%2Findustry%3Aexisting-units",
+      "updated_existing": true
+    },
+    {
+      "issue": "katzrin/tax",
+      "title": "ארנונה 2026–2027 – תעריפים, הנחות וחובות עבר",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Ftax&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Ftax",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Ftax&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Ftax#question=katzrin%2Ftax%3Afiling-year",
+      "records": [
+        "intake-kz-arnona-order",
+        "intake-kz-arnona-discounts",
+        "intake-kz-arnona-implementation",
+        "intake-kz-arnona-order-2027",
+        "intake-kz-jubilee-tax-arrears"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Ftax&entity=q%3Akatzrin%2Ftax%3Afiling-year",
+      "updated_existing": true
+    },
+    {
+      "issue": "katzrin/budget",
+      "title": "תקציבי 2025 ו־2026 – מסגרות, שכר וביצוע",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fbudget&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fbudget",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fbudget&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fbudget#question=katzrin%2Fbudget%3Acapital-flow",
+      "records": [
+        "intake-kz-operating-budget",
+        "intake-kz-staff-budget",
+        "intake-kz-revised-budget-2025",
+        "intake-kz-revised-posts-2025",
+        "intake-kz-operating-budget-2026",
+        "intake-kz-staff-posts-2026"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fbudget&entity=q%3Akatzrin%2Fbudget%3Acapital-flow",
+      "updated_existing": true
+    },
+    {
+      "issue": "katzrin/municipal-audit",
+      "title": "מה מצאה הביקורת בהיתרי בנייה ובעבודות הכבישים?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmunicipal-audit&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmunicipal-audit#summary=katzrin%2Fmunicipal-audit",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmunicipal-audit&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmunicipal-audit#question=katzrin%2Fmunicipal-audit%3Aaudit-total",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fmunicipal-audit&entity=q%3Akatzrin%2Fmunicipal-audit%3Aaudit-total",
+      "updated_existing": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/gamla-access:installed",
+      "title": "מה התקדם בהנגשת גמלא אחרי שלושה מכרזים ללא מציעים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ]
+    },
+    {
+      "id": "katzrin/gamla-access:pupil-access",
+      "title": "האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ]
+    },
+    {
+      "id": "katzrin/veterinary-school:milestone",
+      "title": "מה קידמו 2.2 מיליון ש״ח לבית הספר לווטרינריה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-vet-tel-hai-planning",
+        "intake-kz-vet-planning-budget"
+      ]
+    },
+    {
+      "id": "katzrin/veterinary-school:enrolment",
+      "title": "האם כבר אפשר לתכנן לימודי וטרינריה בקמפוס בקצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-vet-tel-hai-planning",
+        "intake-kz-vet-planning-budget"
+      ]
+    },
+    {
+      "id": "katzrin/veterinary-school:local-share",
+      "title": "האם קצרין התחייבה לשלם גם על הבנייה וההפעלה של בית הספר לווטרינריה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-vet-planning-budget",
+        "intake-kz-vet-tel-hai-planning"
+      ]
+    },
+    {
+      "id": "katzrin/ulpana-agreement:cost",
+      "title": "איך אמורות קצרין והגולן לחלק את עלויות האולפנה אחרי העברת הבעלות?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/ulpana-agreement:operator",
+      "title": "מי אמור לנהל את אולפנת קצרין בעקבות המעבר שאושר ב־2025?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/ulpana-agreement:school-building",
+      "title": "איזה פער מימון הוצג לבניית האולפנה באותה ישיבה שבה אושר הסכם המורים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/street-lighting:responsibility",
+      "title": "מי קיבל אחריות לתאורת הרחובות אחרי פסילת המכרז והורדת החוזה מסדר היום?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-lighting-contract-removed",
+        "intake-kz-tender-lighting-disqualification"
+      ]
+    },
+    {
+      "id": "katzrin/street-lighting:service-gap",
+      "title": "כשהפנס ברחוב כבה, מה ידוע על שירות התיקונים אחרי דיון מאי 2026?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-lighting-contract-removed"
+      ]
+    },
+    {
+      "id": "katzrin/district12:occupancy-dates",
+      "title": "איך מתיישב צפי האכלוס של רובע 12 ב־2027 עם צפי היזם לרבעון הראשון של 2028?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-district12-branding"
+      ]
+    },
+    {
+      "id": "katzrin/district12:move-year",
+      "title": "אני שוקל מעבר לשכונת הרמה. איזה תאריך כדאי לבדוק לפני שמחליטים על שנת הלימודים?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-district12-branding"
+      ]
+    },
+    {
+      "id": "katzrin/district12:physical-progress",
+      "title": "האם 35% ביצוע ו־68% השלמה מצביעים על קצב הבנייה באותו מתחם?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-district12-branding"
+      ]
+    },
+    {
+      "id": "katzrin/yovel:streets-delivery",
+      "title": "מה הובטח לכבישים ולמדרכות ברובע היובל ומתי אפשר יהיה לבדוק ביצוע?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-yovel-renaming"
+      ]
+    },
+    {
+      "id": "katzrin/yovel:public-works",
+      "title": "מתי ישפרו את המדרכות והשטחים הציבוריים ליד הבית ברובע היובל?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-yovel-renaming"
+      ]
+    },
+    {
+      "id": "katzrin/government:rent",
+      "title": "מה מצדיק את ההשקעה במבנה הממשלה השני, וכמה הכניס הראשון?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-government-complex"
+      ]
+    },
+    {
+      "id": "katzrin/government:public-counter",
+      "title": "אילו שירותים אוכל לקבל בקריית הממשלה השנייה ומתי הם צפויים לעבור?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-government-complex"
+      ]
+    },
+    {
+      "id": "katzrin/industry:existing-units",
+      "title": "לאן מיועדת התוספת של עשרה מיליון ש״ח באזור התעשייה, ומה ממתין לשינוי תכנית?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ]
+    },
+    {
+      "id": "katzrin/industry:empty-building",
+      "title": "מצאתי חלל ריק באזור התעשייה. האם כבר אפשר לפתוח בו חנות או בית קפה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ]
+    },
+    {
+      "id": "katzrin/eitan-small-shop:piazza-offices",
+      "title": "מה אמור להשתנות במרכז איתן למי שמגיע לסידורים או מחפש משרד?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-eitan-shop-reissue"
+      ]
+    },
+    {
+      "id": "katzrin/education-capital-august:gamla-mobiles",
+      "title": "מאיפה הועברו 600 אלף ש״ח למבנים היבילים בגמלא, ומה נרכש בפועל?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-school-capital-august-2025"
+      ]
+    },
+    {
+      "id": "katzrin/education-capital-august:sports-works",
+      "title": "מה התקדם בשיפוץ מתקני הספורט לתושבים ולתלמידים ב־2025?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-school-capital-august-2025"
+      ]
+    },
+    {
+      "id": "katzrin/tax:deadline",
+      "title": "איזה שינוי במועד הגשת בקשות ההנחה הוצג ב־2026?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-arnona-implementation"
+      ]
+    },
+    {
+      "id": "katzrin/tax:filing-year",
+      "title": "כמה בקשות הנחה לשנת 2026 נבדקו מחדש בעקבות הארכת המועד והפער בתאריך המודפס?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-arnona-implementation"
+      ]
+    },
+    {
+      "id": "katzrin/tax:area-premium",
+      "title": "כמה ישנה אזור הארנונה את החשבון על דירה של 100 מ״ר ב־2027?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ]
+    },
+    {
+      "id": "katzrin/tax:move-bill",
+      "title": "ממתי משלמים ארנונה על דירה חדשה אם מקבלים אותה באמצע 2027?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ]
+    },
+    {
+      "id": "katzrin/tax:covered-parking",
+      "title": "כמה עשויה חניה מקורה להוסיף לארנונה על דירה ב־2027?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ]
+    },
+    {
+      "id": "katzrin/tax:cash-timing",
+      "title": "כמה אפשר לחסוך בתשלום הארנונה לשנת 2027 מראש?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ]
+    },
+    {
+      "id": "katzrin/tax:workshop-cost",
+      "title": "אני פותח עסק של 300 מ״ר באזור התעשייה. כמה ישנה סוג העסק את הארנונה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ]
+    },
+    {
+      "id": "katzrin/tax:business-assessment",
+      "title": "מדוע שני עסקים בני 300 מ״ר באותו אזור עשויים לשלם בהפרש של 16,752 ש״ח?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ]
+    },
+    {
+      "id": "katzrin/tax:opening-balance",
+      "title": "מדוע חובות הארנונה למגורים בתחילת 2025 גבוהים ב־430 אלף ש״ח מיתרת הסגירה של 2024?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ]
+    },
+    {
+      "id": "katzrin/tax:debt-rise",
+      "title": "כמה גדל חוב הארנונה הכולל בקצרין לפני אישור הסדר החובות?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ]
+    },
+    {
+      "id": "katzrin/budget:capital-flow",
+      "title": "בכמה גדלה הוצאת הפיתוח על תכנון ובנייה, והאם התקבולים גדלו באותו קצב?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:development-receipts",
+      "title": "כמה כסף הכניס גל הבנייה לקצרין מהיטלי השבחה ומאגרות בנייה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:classroom-money",
+      "title": "כשהגדילו את תקציב הבנייה בחינוך, כמה כסף באמת יצא באותה שנה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:education-receipts",
+      "title": "מי מימן את הפער של 1.832 מיליון ש״ח בפרויקטי החינוך ב־2025?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:employees",
+      "title": "מדוע מדווחים 98.27 משרות חינוך בממוצע מול תקן של 90.17 ב־2025?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-posts-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:education-bills",
+      "title": "האם יתרת תשלומי החינוך שטרם נגבו בקצרין עלתה או ירדה ב־2025?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:public-assets",
+      "title": "למה תקציב מאושר של 78.330 מיליון ש״ח למבני ונכסי ציבור מופיע לצד הוצאה שנתית של 535 אלף?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:audit-total",
+      "title": "מדוע שורות פרויקטי הפיתוח בדוח הביקורת שאושר ב־2025 גבוהות ב־29.401 מיליון ש״ח מהסך המודפס?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:shed-class",
+      "title": "איזה ויכוח על סיווג סככות בתעשייה נשאר פתוח בין הביקורת לצווי הארנונה המאוחרים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:public-space-reimbursement",
+      "title": "מה עלה בגורלם של החזרי הממשלה לשיקום המרחב הציבורי ולסימון הכבישים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:cycle-paths",
+      "title": "כמה שולם על שלושת פרויקטי שבילי האופניים שהופיעו בטבלת הביקורת?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "id": "base26",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1763454305.5921.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "907eb318d224cfe99dc9bf18336683d0dc063977b5875a29679e569833226e6f",
+      "http_status": 200
+    },
+    {
+      "id": "update26",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1793560981.9144.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "3c40980e2d6b7d0538cd52b7b4a8148e51b410b67a15ae1c9267235b3e859cc7",
+      "http_status": 200
+    },
+    {
+      "id": "also26",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1780821269.8511.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "1cea6f1edf5ac011b86e022ccb320fd14b768faa3665b48b8ad3b00a9533da03",
+      "http_status": 200
+    },
+    {
+      "id": "order27",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1793561000.6383.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d",
+      "http_status": 200
+    },
+    {
+      "id": "may",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "http_status": 200
+    },
+    {
+      "id": "audit23",
+      "origin": "משרד הפנים · ביקורת הרשויות המקומיות",
+      "publisher_url": "https://katsrin.com/uploads/n/1738488167.4452.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "http_status": 200
+    },
+    {
+      "id": "audit21",
+      "origin": "משרד הפנים · ביקורת הרשויות המקומיות",
+      "publisher_url": "https://katsrin.com/uploads/n/1694685377.7128.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "1c76fcf125f5a404ebd23d61b429f0025bf4e2e6e430c04277f0a44940a2ab94",
+      "http_status": 200
+    },
+    {
+      "id": "fy25",
+      "origin": "משרד הפנים · דוחות כספיים לרשות",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "http_status": 200
+    },
+    {
+      "id": "fy24",
+      "origin": "משרד הפנים · דוחות כספיים לרשות",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+      "http_status": 200
+    },
+    {
+      "id": "feb",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1740419585.5806.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74",
+      "http_status": 200
+    },
+    {
+      "id": "liftTender",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/bids/356/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c819ff0c383e67b88685d6597319c4d7c9502cd5e4451e36fc4d02771507c25a",
+      "http_status": 200
+    },
+    {
+      "id": "april",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1746993575.8454.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c58fc83a4d879c62980724c3da7fb3067b6080fe493eeeea5cdccfae9b866730",
+      "http_status": 200
+    },
+    {
+      "id": "july",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "http_status": 200
+    },
+    {
+      "id": "aug",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "http_status": 200
+    },
+    {
+      "id": "march",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1774436097.3769.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+      "http_status": 200
+    },
+    {
+      "id": "developer",
+      "origin": "קבוצת ברזאני · דיווח במערכת מאיה של הבורסה",
+      "publisher_url": "https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785576-00.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+      "http_status": 200
+    },
+    {
+      "id": "officeLease",
+      "origin": "החברה לפיתוח קצרין",
+      "publisher_url": "https://katsrin.co.il/wp-content/uploads/2026/11/מכרז-85.26-חוברת-המכרז.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "2e2f5e120d923d36761270a0f2d3db031e1c3d04d8671f92189af6b83dd86fa4",
+      "http_status": 200
+    },
+    {
+      "id": "planning",
+      "origin": "מצגת ממשלתית בארכיון הכנסת",
+      "publisher_url": "https://fs.knesset.gov.il/25/Committees/25_cs_bg_7682441.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "16c19eaf4fcf56269ded57930084066635bece5d42749a3b6ed306450c1137a0",
+      "http_status": 200
+    }
+  ],
+  "crop_checks": [
+    {
+      "record": "intake-kz-gamla-elevator",
+      "page": 7,
+      "source_sha256": "7831c6fe994c14261f6f7a693fc7e2ab36b595242b29fc687c6e021b704279c9",
+      "regions": [
+        [
+          0.083,
+          0.245,
+          0.922,
+          0.412
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-gamla-elevator",
+      "page": 6,
+      "source_sha256": "db2ccf0ef9c45ec85bd81db686937395d4584ab9a3daa88b4ad49ddc7b81877c",
+      "regions": [
+        [
+          0.083,
+          0.24,
+          0.922,
+          0.417
+        ],
+        [
+          0.083,
+          0.51,
+          0.922,
+          0.693
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-vet-planning-budget",
+      "page": 10,
+      "source_sha256": "44e788fbbd874c01bdfaedc8a9101de8bd550285498c2b86ab739131934c3130",
+      "regions": [
+        [
+          0.083,
+          0.708,
+          0.922,
+          0.86
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-vet-planning-budget",
+      "page": 7,
+      "source_sha256": "e7ea1177cbbffed8632ae51569491052e09a8d229a948c9f13f440f0e9c822d2",
+      "regions": [
+        [
+          0.083,
+          0.2,
+          0.922,
+          0.49
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-vet-tel-hai-planning",
+      "page": 18,
+      "source_sha256": "0f65f4c9cd768ed6575d02c1ecc8001b66cf0080eef3fcb1c4375a87ec6df745",
+      "regions": [
+        [
+          0.083,
+          0.18,
+          0.922,
+          0.352
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-vet-tel-hai-planning",
+      "page": 17,
+      "source_sha256": "f9076698dfbbb9171a0815f6c64bb294276ea67cc195fd085d64b9daa0d0927f",
+      "regions": [
+        [
+          0.083,
+          0.63,
+          0.922,
+          0.877
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-ulpana-teachers-agreement",
+      "page": 7,
+      "source_sha256": "e7ca0ee428ef749878b7682b0626eb8d1758210db4170b04b0b7738fad3b6b5f",
+      "regions": [
+        [
+          0.083,
+          0.375,
+          0.922,
+          0.49
+        ],
+        [
+          0.083,
+          0.604,
+          0.922,
+          0.751
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-ulpana-teachers-agreement",
+      "page": 6,
+      "source_sha256": "472b8737d60c04d9c351d37753a30f4c42e91a93fccc514d9523685d01163eae",
+      "regions": [
+        [
+          0.083,
+          0.653,
+          0.922,
+          0.844
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-lighting-contract-removed",
+      "page": 33,
+      "source_sha256": "08074f37e38e8d8b2ac9163f5323f22629fa9827a1a21669d6bc9f9e62eb5b0c",
+      "regions": [
+        [
+          0.083,
+          0.715,
+          0.922,
+          0.852
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-lighting-contract-removed",
+      "page": 32,
+      "source_sha256": "e4c347393a6a67aeaf39d53b99b102749cb9e49c0e5825bea0fbbfcc2d3c9dde",
+      "regions": [
+        [
+          0.083,
+          0.475,
+          0.922,
+          0.716
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-school-capital-august-2025",
+      "page": 12,
+      "source_sha256": "ce945a401b7e745161ad5c9b626060fad62abe18155cf23adb836a0683a9578f",
+      "regions": [
+        [
+          0.083,
+          0.37,
+          0.922,
+          0.508
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-school-capital-august-2025",
+      "page": 9,
+      "source_sha256": "006fd0295508861338bcc218a5b478892174eb15e8ba2aa9a4b2bce13fc29bd7",
+      "regions": [
+        [
+          0.083,
+          0.334,
+          0.922,
+          0.574
+        ],
+        [
+          0.083,
+          0.658,
+          0.922,
+          0.813
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-school-capital-august-2025",
+      "page": 10,
+      "source_sha256": "9ae005b7f8e63428a44ad6b621371c5fa3d09d047ea8c7dca282d2b9fe70e622",
+      "regions": [
+        [
+          0.083,
+          0.337,
+          0.922,
+          0.573
+        ]
+      ],
+      "http_status": 200
+    }
+  ],
+  "new_questions": 42,
+  "revised_answers": 1,
+  "decision_pairs": 2,
+  "cross_topic_comparisons": 2,
+  "independent_reading": {
+    "new_readings": 25,
+    "confirmed": 21,
+    "corrected": 4,
+    "adjudicated": [
+      "B12",
+      "D01",
+      "D06",
+      "D08",
+      "D09",
+      "D10"
+    ],
+    "reviewer": "Independent Codex judgments with original sources",
+    "file": "municipal-balances-validation.json"
+  },
+  "database_checks": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "published_db_sha256": "12ed4048bb85647aeb4a3fcc865e8817849a88b1e47f0c002d3fdab22facc27c",
+    "live_served_snapshot_sha256": "9b558d5ed67daf9bf8afa8a1270988a7fac34735892b7351a9e31838d6bfc632",
+    "ordinary_presentation_byte_identical": true,
+    "ordinary_presentation_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "all_previous_decisions_unchanged": true,
+    "other_municipalities_unchanged": true,
+    "staging": "Incremental install, clean build, release archive restore and idempotent replay have matching research snapshots, native stories and edition receipts. The incremental release retains earlier independent verification receipts.",
+    "receipts": {
+      "katzrin-narratives/municipal-balances/municipal-balances-validation.json": "53f8750d621d0161639375b02d8e90c8b6af7e33a2cc641055b64533c5f09082",
+      "katzrin-narratives/municipal-balances/edition.json": "2a8e400bb35d61e0f502ac71faa912a6a1d5e445fcf667fa76e2f7255845530c",
+      "katzrin-narratives/municipal-balances/source-registry.json": "07249c6e01312196adf1163eb27c694446b27e92b2d2094f24a4b8005a3375df",
+      "katzrin-narratives/municipal-balances/municipal-balances-initial.json": "4c854cd4b59303a456e0fd001d2c1b9525713e81fef9a0a518fba48715b659e7",
+      "katzrin-narratives/municipal-balances/municipal-balances-projects-initial.json": "db839c1c9a2da8b3ed12e9ce591a0b22d44943e135bf9f903ccf811447827d00",
+      "katzrin-narratives/municipal-balances/municipal-balances-independent.json": "73dfdb2c7ebbf5448786929658266dc65a08ace79d3ab1299e05ac302ab96a9f",
+      "katzrin-narratives/municipal-balances/municipal-balances-projects-independent.json": "8b93ac9c58a4773207bed7807869c1f1aa10af443dbd9b342e2b90e42e4137d3",
+      "katzrin-narratives/municipal-balances/municipal-balances-adjudication.json": "a21a3db4bf79c4d6860e1b66a1a1977671889073a3b1befe3ff608f836f1f611"
+    },
+    "decision_question_years": {
+      "2025": 14,
+      "2026": 9
+    }
+  },
+  "browser": {
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/gamla-access",
+            "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?"
+          },
+          {
+            "id": "research:progress:katzrin/veterinary-school",
+            "title": "בית הספר לווטרינריה בקצרין – מה התקדם מעבר להכרזה?"
+          },
+          {
+            "id": "research:progress:katzrin/ulpana-agreement",
+            "title": "אולפנת קצרין – מי אחראי למורות ולמימון?"
+          },
+          {
+            "id": "research:progress:katzrin/education-capital-august",
+            "title": "מה קיבל קדימות בתקציבי החינוך והספורט באוגוסט 2025?"
+          },
+          {
+            "id": "research:progress:katzrin/street-lighting",
+            "title": "תיקון תקלות בתאורת הרחובות בקצרין"
+          },
+          {
+            "id": "research:progress:katzrin/district12",
+            "title": "רובע 12 – מתי צפוי אכלוס ומה כבר התקדם בבנייה?"
+          },
+          {
+            "id": "research:progress:katzrin/government",
+            "title": "קריית הממשלה – אילו שירותים עברו ומה קורה עם המבנה השני?"
+          },
+          {
+            "id": "research:progress:katzrin/yovel",
+            "title": "רובע היובל – מתי יושלמו הכבישים, המדרכות והטיילת?"
+          },
+          {
+            "id": "research:progress:katzrin/industry",
+            "title": "אזור התעשייה – מה מממנים ליזמים?"
+          },
+          {
+            "id": "research:progress:katzrin/tax",
+            "title": "ארנונה 2026–2027 – תעריפים, הנחות וחובות עבר"
+          },
+          {
+            "id": "research:progress:katzrin/budget",
+            "title": "תקציבי 2025 ו־2026 – מסגרות, שכר וביצוע"
+          },
+          {
+            "id": "research:progress:katzrin/municipal-audit",
+            "title": "מה מצאה הביקורת בהיתרי בנייה ובעבודות הכבישים?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-gamla-elevator",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 7,
+            "source_sha256": "7831c6fe994c14261f6f7a693fc7e2ab36b595242b29fc687c6e021b704279c9",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-vet-planning-budget",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 10,
+            "source_sha256": "44e788fbbd874c01bdfaedc8a9101de8bd550285498c2b86ab739131934c3130",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-vet-tel-hai-planning",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 18,
+            "source_sha256": "0f65f4c9cd768ed6575d02c1ecc8001b66cf0080eef3fcb1c4375a87ec6df745",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-ulpana-teachers-agreement",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 7,
+            "source_sha256": "e7ca0ee428ef749878b7682b0626eb8d1758210db4170b04b0b7738fad3b6b5f",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-lighting-contract-removed",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 33,
+            "source_sha256": "08074f37e38e8d8b2ac9163f5323f22629fa9827a1a21669d6bc9f9e62eb5b0c",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-school-capital-august-2025",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 12,
+            "source_sha256": "ce945a401b7e745161ad5c9b626060fad62abe18155cf23adb836a0683a9578f",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/gamla-access:installed",
+            "menu": "decision",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gamla-access:pupil-access",
+            "menu": "resident",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/veterinary-school:milestone",
+            "menu": "decision",
+            "selected": "intake-kz-vet-tel-hai-planning",
+            "decision_links": [
+              "intake-kz-vet-tel-hai-planning",
+              "intake-kz-vet-planning-budget"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/veterinary-school:enrolment",
+            "menu": "resident",
+            "selected": "intake-kz-vet-tel-hai-planning",
+            "decision_links": [
+              "intake-kz-vet-tel-hai-planning",
+              "intake-kz-vet-planning-budget"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/veterinary-school:local-share",
+            "menu": "decision",
+            "selected": "intake-kz-vet-planning-budget",
+            "decision_links": [
+              "intake-kz-vet-planning-budget",
+              "intake-kz-vet-tel-hai-planning"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:cost",
+            "menu": "decision",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:operator",
+            "menu": "resident",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:school-building",
+            "menu": "decision",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-lighting:responsibility",
+            "menu": "decision",
+            "selected": "intake-kz-lighting-contract-removed",
+            "decision_links": [
+              "intake-kz-lighting-contract-removed",
+              "intake-kz-tender-lighting-disqualification"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-lighting:service-gap",
+            "menu": "resident",
+            "selected": "intake-kz-lighting-contract-removed",
+            "decision_links": [
+              "intake-kz-lighting-contract-removed"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/district12:occupancy-dates",
+            "menu": "decision",
+            "selected": "intake-kz-district12-branding",
+            "decision_links": [
+              "intake-kz-district12-branding"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/district12:move-year",
+            "menu": "resident",
+            "selected": "intake-kz-district12-branding",
+            "decision_links": [
+              "intake-kz-district12-branding"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/district12:physical-progress",
+            "menu": "decision",
+            "selected": "intake-kz-district12-branding",
+            "decision_links": [
+              "intake-kz-district12-branding"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel:streets-delivery",
+            "menu": "decision",
+            "selected": "intake-kz-yovel-renaming",
+            "decision_links": [
+              "intake-kz-yovel-renaming"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel:public-works",
+            "menu": "resident",
+            "selected": "intake-kz-yovel-renaming",
+            "decision_links": [
+              "intake-kz-yovel-renaming"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/government:rent",
+            "menu": "decision",
+            "selected": "intake-kz-government-complex",
+            "decision_links": [
+              "intake-kz-government-complex"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/government:public-counter",
+            "menu": "resident",
+            "selected": "intake-kz-government-complex",
+            "decision_links": [
+              "intake-kz-government-complex"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:existing-units",
+            "menu": "decision",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:empty-building",
+            "menu": "resident",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/eitan-small-shop:piazza-offices",
+            "menu": "resident",
+            "selected": "intake-kz-eitan-shop-reissue",
+            "decision_links": [
+              "intake-kz-eitan-shop-reissue"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/education-capital-august:gamla-mobiles",
+            "menu": "decision",
+            "selected": "intake-kz-school-capital-august-2025",
+            "decision_links": [
+              "intake-kz-school-capital-august-2025"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/education-capital-august:sports-works",
+            "menu": "resident",
+            "selected": "intake-kz-school-capital-august-2025",
+            "decision_links": [
+              "intake-kz-school-capital-august-2025"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:deadline",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-implementation",
+            "decision_links": [
+              "intake-kz-arnona-implementation"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:filing-year",
+            "menu": "decision",
+            "selected": "intake-kz-arnona-implementation",
+            "decision_links": [
+              "intake-kz-arnona-implementation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:area-premium",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:move-bill",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:covered-parking",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:cash-timing",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:workshop-cost",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:business-assessment",
+            "menu": "decision",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:opening-balance",
+            "menu": "decision",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:debt-rise",
+            "menu": "resident",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:capital-flow",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:development-receipts",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:classroom-money",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:education-receipts",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:employees",
+            "menu": "decision",
+            "selected": "intake-kz-revised-posts-2025",
+            "decision_links": [
+              "intake-kz-revised-posts-2025"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:education-bills",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:public-assets",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:audit-total",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:shed-class",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:public-space-reimbursement",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:cycle-paths",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/gamla-access",
+            "source": "feb",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/veterinary-school",
+            "source": "april",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/ulpana-agreement",
+            "source": "aug",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/education-capital-august",
+            "source": "aug",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/street-lighting",
+            "source": "march",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/district12",
+            "source": "planning",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/government",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/yovel",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/industry",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/tax",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 4
+          },
+          {
+            "issue": "katzrin/budget",
+            "source": "fy25",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/municipal-audit",
+            "source": "audit23",
+            "source_status": 200,
+            "source_links": 1
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/gamla-access",
+            "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?"
+          },
+          {
+            "id": "research:progress:katzrin/veterinary-school",
+            "title": "בית הספר לווטרינריה בקצרין – מה התקדם מעבר להכרזה?"
+          },
+          {
+            "id": "research:progress:katzrin/ulpana-agreement",
+            "title": "אולפנת קצרין – מי אחראי למורות ולמימון?"
+          },
+          {
+            "id": "research:progress:katzrin/education-capital-august",
+            "title": "מה קיבל קדימות בתקציבי החינוך והספורט באוגוסט 2025?"
+          },
+          {
+            "id": "research:progress:katzrin/street-lighting",
+            "title": "תיקון תקלות בתאורת הרחובות בקצרין"
+          },
+          {
+            "id": "research:progress:katzrin/district12",
+            "title": "רובע 12 – מתי צפוי אכלוס ומה כבר התקדם בבנייה?"
+          },
+          {
+            "id": "research:progress:katzrin/government",
+            "title": "קריית הממשלה – אילו שירותים עברו ומה קורה עם המבנה השני?"
+          },
+          {
+            "id": "research:progress:katzrin/yovel",
+            "title": "רובע היובל – מתי יושלמו הכבישים, המדרכות והטיילת?"
+          },
+          {
+            "id": "research:progress:katzrin/industry",
+            "title": "אזור התעשייה – מה מממנים ליזמים?"
+          },
+          {
+            "id": "research:progress:katzrin/tax",
+            "title": "ארנונה 2026–2027 – תעריפים, הנחות וחובות עבר"
+          },
+          {
+            "id": "research:progress:katzrin/budget",
+            "title": "תקציבי 2025 ו־2026 – מסגרות, שכר וביצוע"
+          },
+          {
+            "id": "research:progress:katzrin/municipal-audit",
+            "title": "מה מצאה הביקורת בהיתרי בנייה ובעבודות הכבישים?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-gamla-elevator",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 7,
+            "source_sha256": "7831c6fe994c14261f6f7a693fc7e2ab36b595242b29fc687c6e021b704279c9",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-vet-planning-budget",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 10,
+            "source_sha256": "44e788fbbd874c01bdfaedc8a9101de8bd550285498c2b86ab739131934c3130",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-vet-tel-hai-planning",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 18,
+            "source_sha256": "0f65f4c9cd768ed6575d02c1ecc8001b66cf0080eef3fcb1c4375a87ec6df745",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-ulpana-teachers-agreement",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 6,
+            "source_sha256": "472b8737d60c04d9c351d37753a30f4c42e91a93fccc514d9523685d01163eae",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-lighting-contract-removed",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 33,
+            "source_sha256": "08074f37e38e8d8b2ac9163f5323f22629fa9827a1a21669d6bc9f9e62eb5b0c",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-school-capital-august-2025",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 12,
+            "source_sha256": "ce945a401b7e745161ad5c9b626060fad62abe18155cf23adb836a0683a9578f",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/gamla-access:installed",
+            "menu": "decision",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gamla-access:pupil-access",
+            "menu": "resident",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/veterinary-school:milestone",
+            "menu": "decision",
+            "selected": "intake-kz-vet-tel-hai-planning",
+            "decision_links": [
+              "intake-kz-vet-tel-hai-planning",
+              "intake-kz-vet-planning-budget"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/veterinary-school:enrolment",
+            "menu": "resident",
+            "selected": "intake-kz-vet-tel-hai-planning",
+            "decision_links": [
+              "intake-kz-vet-tel-hai-planning",
+              "intake-kz-vet-planning-budget"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/veterinary-school:local-share",
+            "menu": "decision",
+            "selected": "intake-kz-vet-planning-budget",
+            "decision_links": [
+              "intake-kz-vet-planning-budget",
+              "intake-kz-vet-tel-hai-planning"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:cost",
+            "menu": "decision",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:operator",
+            "menu": "resident",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:school-building",
+            "menu": "decision",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-lighting:responsibility",
+            "menu": "decision",
+            "selected": "intake-kz-lighting-contract-removed",
+            "decision_links": [
+              "intake-kz-lighting-contract-removed",
+              "intake-kz-tender-lighting-disqualification"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-lighting:service-gap",
+            "menu": "resident",
+            "selected": "intake-kz-lighting-contract-removed",
+            "decision_links": [
+              "intake-kz-lighting-contract-removed"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/district12:occupancy-dates",
+            "menu": "decision",
+            "selected": "intake-kz-district12-branding",
+            "decision_links": [
+              "intake-kz-district12-branding"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/district12:move-year",
+            "menu": "resident",
+            "selected": "intake-kz-district12-branding",
+            "decision_links": [
+              "intake-kz-district12-branding"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/district12:physical-progress",
+            "menu": "decision",
+            "selected": "intake-kz-district12-branding",
+            "decision_links": [
+              "intake-kz-district12-branding"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel:streets-delivery",
+            "menu": "decision",
+            "selected": "intake-kz-yovel-renaming",
+            "decision_links": [
+              "intake-kz-yovel-renaming"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/yovel:public-works",
+            "menu": "resident",
+            "selected": "intake-kz-yovel-renaming",
+            "decision_links": [
+              "intake-kz-yovel-renaming"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/government:rent",
+            "menu": "decision",
+            "selected": "intake-kz-government-complex",
+            "decision_links": [
+              "intake-kz-government-complex"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/government:public-counter",
+            "menu": "resident",
+            "selected": "intake-kz-government-complex",
+            "decision_links": [
+              "intake-kz-government-complex"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:existing-units",
+            "menu": "decision",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:empty-building",
+            "menu": "resident",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/eitan-small-shop:piazza-offices",
+            "menu": "resident",
+            "selected": "intake-kz-eitan-shop-reissue",
+            "decision_links": [
+              "intake-kz-eitan-shop-reissue"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/education-capital-august:gamla-mobiles",
+            "menu": "decision",
+            "selected": "intake-kz-school-capital-august-2025",
+            "decision_links": [
+              "intake-kz-school-capital-august-2025"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/education-capital-august:sports-works",
+            "menu": "resident",
+            "selected": "intake-kz-school-capital-august-2025",
+            "decision_links": [
+              "intake-kz-school-capital-august-2025"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:deadline",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-implementation",
+            "decision_links": [
+              "intake-kz-arnona-implementation"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:filing-year",
+            "menu": "decision",
+            "selected": "intake-kz-arnona-implementation",
+            "decision_links": [
+              "intake-kz-arnona-implementation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:area-premium",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:move-bill",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:covered-parking",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:cash-timing",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:workshop-cost",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:business-assessment",
+            "menu": "decision",
+            "selected": "intake-kz-arnona-order-2027",
+            "decision_links": [
+              "intake-kz-arnona-order-2027"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:opening-balance",
+            "menu": "decision",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:debt-rise",
+            "menu": "resident",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:capital-flow",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:development-receipts",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:classroom-money",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:education-receipts",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:employees",
+            "menu": "decision",
+            "selected": "intake-kz-revised-posts-2025",
+            "decision_links": [
+              "intake-kz-revised-posts-2025"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:education-bills",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:public-assets",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:audit-total",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:shed-class",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:public-space-reimbursement",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:cycle-paths",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/gamla-access",
+            "source": "feb",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/veterinary-school",
+            "source": "april",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/ulpana-agreement",
+            "source": "aug",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/education-capital-august",
+            "source": "aug",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/street-lighting",
+            "source": "march",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/district12",
+            "source": "planning",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/government",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/yovel",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/industry",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/tax",
+            "source": "may",
+            "source_status": 200,
+            "source_links": 4
+          },
+          {
+            "issue": "katzrin/budget",
+            "source": "fy25",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/municipal-audit",
+            "source": "audit23",
+            "source_status": 200,
+            "source_links": 1
+          }
+        ]
+      }
+    ],
+    "summary_and_lower_guidance": [
+      {
+        "issue": "katzrin/gamla-access",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgamla-access&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgamla-access#summary=katzrin%2Fgamla-access",
+        "decision": "intake-kz-gamla-elevator",
+        "lower_question": "katzrin/gamla-access:installed",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/veterinary-school",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fveterinary-school&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fveterinary-school#summary=katzrin%2Fveterinary-school",
+        "decision": "intake-kz-vet-tel-hai-planning",
+        "lower_question": "katzrin/veterinary-school:milestone",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/ulpana-agreement",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fulpana-agreement&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fulpana-agreement#summary=katzrin%2Fulpana-agreement",
+        "decision": "intake-kz-ulpana-teachers-agreement",
+        "lower_question": "katzrin/ulpana-agreement:cost",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/education-capital-august",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Feducation-capital-august&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Feducation-capital-august#summary=katzrin%2Feducation-capital-august",
+        "decision": "intake-kz-school-capital-august-2025",
+        "lower_question": "katzrin/education-capital-august:gamla-mobiles",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/street-lighting",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreet-lighting&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreet-lighting#summary=katzrin%2Fstreet-lighting",
+        "decision": "intake-kz-lighting-contract-removed",
+        "lower_question": "katzrin/street-lighting:responsibility",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/district12",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fdistrict12&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fdistrict12#summary=katzrin%2Fdistrict12",
+        "decision": "intake-kz-district12-branding",
+        "lower_question": "katzrin/district12:occupancy-dates",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/government",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgovernment&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgovernment#summary=katzrin%2Fgovernment",
+        "decision": "intake-kz-government-complex",
+        "lower_question": "katzrin/government:rent",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/yovel",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fyovel&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fyovel#summary=katzrin%2Fyovel",
+        "decision": "intake-kz-yovel-renaming",
+        "lower_question": "katzrin/yovel:streets-delivery",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/industry",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustry&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustry#summary=katzrin%2Findustry",
+        "decision": "intake-kz-industry-infrastructure",
+        "lower_question": "katzrin/industry:existing-units",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/tax",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Ftax&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Ftax#summary=katzrin%2Ftax",
+        "decision": "intake-kz-arnona-implementation",
+        "lower_question": "katzrin/tax:filing-year",
+        "decision_timeline_count": 4
+      },
+      {
+        "issue": "katzrin/budget",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fbudget&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fbudget#summary=katzrin%2Fbudget",
+        "decision": "intake-kz-revised-budget-2025",
+        "lower_question": "katzrin/budget:capital-flow",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/municipal-audit",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmunicipal-audit&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmunicipal-audit#summary=katzrin%2Fmunicipal-audit",
+        "decision": "intake-kz-audit-reports-2023-24",
+        "lower_question": "katzrin/municipal-audit:audit-total",
+        "decision_timeline_count": 1
+      }
+    ],
+    "reviewed_location": {
+      "intake-kz-gamla-elevator": {
+        "record": "intake-kz-gamla-acoustics",
+        "place": "poi|POI_MID_POINT|125295",
+        "node": "kz-place:poi|POI_MID_POINT|125295"
+      }
+    },
+    "map_api": [
+      {
+        "record": "intake-kz-gamla-elevator",
+        "site_ids": [
+          "poi|POI_MID_POINT|125295"
+        ],
+        "office_fallback": false
+      },
+      {
+        "record": "intake-kz-vet-planning-budget",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-vet-tel-hai-planning",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-ulpana-teachers-agreement",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-lighting-contract-removed",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-school-capital-august-2025",
+        "site_ids": [],
+        "office_fallback": true
+      }
+    ],
+    "gamla_school_map": {
+      "record": "intake-kz-gamla-elevator",
+      "place": "בית הספר גמלא",
+      "shapes": [
+        {
+          "type": "point",
+          "wkts": [
+            "POINT(265233.752 766234.822)"
+          ],
+          "label_he": "בית הספר גמלא"
+        }
+      ],
+      "render": "rendered"
+    }
+  },
+  "limitations": [
+    "The District 12 projections refer to different scopes and milestones. Neither is a building-specific delivery notice.",
+    "The 2026 tax-order deadline year differs from the year described in the meeting. The reviewed documents do not establish how individual applications were treated.",
+    "Project and tax account balances do not establish completed construction, wrongful expenditure, or collection in a particular case."
+  ]
+}

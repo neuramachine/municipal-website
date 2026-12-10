@@ -358,7 +358,8 @@ def build(destination):
             for name, marker in [('katzrin_narratives','release.json'), ('katzrin_narratives/services','edition.json'),
                                  ('katzrin_narratives/community','edition.json'), ('katzrin_narratives/public-space','edition.json'),
                                  ('katzrin_narratives/resident-followup','edition.json'),
-                                 ('katzrin_narratives/public-money','edition.json')]:
+                                 ('katzrin_narratives/public-money','edition.json'),
+                                 ('katzrin_narratives/municipal-balances','edition.json')]:
                 edition = HERE.parent/name
                 if (edition/marker).is_file():
                     from importlib.util import spec_from_file_location, module_from_spec

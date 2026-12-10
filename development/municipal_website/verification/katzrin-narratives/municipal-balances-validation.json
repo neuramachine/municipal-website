@@ -1,0 +1,925 @@
+{
+  "method": "Two blind independent Codex reviews used original PDFs and the tender HTML, stable IDs and neutral questions. Initial readings were saved before review. A separate adjudicator checked six disputed details against the originals. The main session compared and incorporated the committed judgments. These are Codex judgments. Physical page numbers are one-based. Archived checks and a published rate illustration do not determine an individual tax assessment.",
+  "items": {
+    "B01": {
+      "initial": "deadline_conflict",
+      "initial_reading": "2026 original 30 April 2025, both Update 1 copies 30 June 2025. Treasurer discussed extending to June 30 for 2026 and retroactivity for 2026; vote covers implementation of statutory amendment 2, not a stand-alone printed date. 2027 booklet states Apr 30 2027 then from filing if accepted. No effective correction established.",
+      "independent": "The 2026 booklets and council discussion disagree on the filing year. The 2027 booklet has a separate date.",
+      "independent_reading": "All three 2026 versions, p2, levy from 1 January 2026. In §ג.4, p6, the base prints 30/4/2025 and both updates print 30/6/2025. Both updates explicitly label the income table as for 2026 based on average monthly income in 2025. All three say an approved late application takes effect on filing. At the 31 May 2026 meeting, p28 discusses extending the previous 30 April window to 30 June for 2026 in view of delayed regulations. On p30 the treasurer says the change would be announced, retroactive treatment is for 2026 only, including income testing and Amendment 20, and confirms this concerns 2026, not 2025. The boxed unanimous decision on p32 approves applying the 2026 tax order and the arnona discount regulations (amendment no. 2, 2026). It repeats neither an application date nor the retroactivity details. The 2027 booklet, pp2 and 6, starts 1 January 2027 and prints 30/4/2027, again with approved late relief from filing.",
+      "result": "confirmed",
+      "final": "deadline_conflict",
+      "date": null,
+      "excerpt": "עד ליום 30/4/2025 | עד ליום 30/6/2025 | רק 2026 ניתן רטרואקטיבית | מליאת המועצה מאשרת פה אחד את יישום צו המיסים לשנת 2026 | עד ליום 30/4/2027",
+      "reason": "All three 2026 versions, p2, levy from 1 January 2026. In §ג.4, p6, the base prints 30/4/2025 and both updates print 30/6/2025. Both updates explicitly label the income table as for 2026 based on average monthly income in 2025. All three say an approved late application takes effect on filing. At the 31 May 2026 meeting, p28 discusses extending the previous 30 April window to 30 June for 2026 in view of delayed regulations. On p30 the treasurer says the change would be announced, retroactive treatment is for 2026 only, including income testing and Amendment 20, and confirms this concerns 2026, not 2025. The boxed unanimous decision on p32 approves applying the 2026 tax order and the arnona discount regulations (amendment no. 2, 2026). It repeats neither an application date nor the retroactivity details. The 2027 booklet, pp2 and 6, starts 1 January 2027 and prints 30/4/2027, again with approved late relief from filing.",
+      "validated_english": "All three 2026 versions, p2, levy from 1 January 2026. In §ג.4, p6, the base prints 30/4/2025 and both updates print 30/6/2025. Both updates explicitly label the income table as for 2026 based on average monthly income in 2025. All three say an approved late application takes effect on filing. At the 31 May 2026 meeting, p28 discusses extending the previous 30 April window to 30 June for 2026 in view of delayed regulations. On p30 the treasurer says the change would be announced, retroactive treatment is for 2026 only, including income testing and Amendment 20, and confirms this concerns 2026, not 2025. The boxed unanimous decision on p32 approves applying the 2026 tax order and the arnona discount regulations (amendment no. 2, 2026). It repeats neither an application date nor the retroactivity details. The 2027 booklet, pp2 and 6, starts 1 January 2027 and prints 30/4/2027, again with approved late relief from filing.",
+      "source_hashes": {
+        "907eb318d224cfe99dc9bf18336683d0dc063977b5875a29679e569833226e6f": [
+          2,
+          6
+        ],
+        "3c40980e2d6b7d0538cd52b7b4a8148e51b410b67a15ae1c9267235b3e859cc7": [
+          2,
+          6
+        ],
+        "1cea6f1edf5ac011b86e022ccb320fd14b768faa3665b48b8ad3b00a9533da03": [
+          2,
+          6
+        ],
+        "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d": [
+          2,
+          6
+        ],
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          28,
+          30,
+          32
+        ]
+      },
+      "source_references": {
+        "base26": [
+          2,
+          6
+        ],
+        "update26": [
+          2,
+          6
+        ],
+        "also26": [
+          2,
+          6
+        ],
+        "order27": [
+          2,
+          6
+        ],
+        "may": [
+          28,
+          30,
+          32
+        ]
+      },
+      "uncertainty": "The minutes give context for 30 June 2026. They do not correct the printed text, establish the legally controlling deadline, prove publication, or establish an individual award. Do not carry the 2026 discussion forward to 2027.",
+      "adjudication": null
+    },
+    "B02": {
+      "initial": "rate_and_zone",
+      "initial_reading": "2026 A 41.75 43.01 43.42 B 43.42 44.68 45.94; 2027 +3.05% published rates A 43.02 44.33 44.74, B 44.74 46.04 47.34. Annual zone differences for 100 m² 172/171/260. Seven named districts including Yovel A, neighborhoods built after map signature B, border higher. No parcel ruling.",
+      "independent": "Six residential tariffs vary by zone and building type. The 2027 general increase is 3.05%.",
+      "independent_reading": "The 2026 update states 1.626% over 2025 and records initial zone B classifications including 104–106 at the 26 June 2025 meeting. The 2027 order states 3.05% over 2026. Rates in NIS per billed m² per calendar year, followed by full-year charges for 100 billed m² in 2026 to 2027, before discounts and indexation. Zone A 101 shared building 41.75 to 43.02, 4,175 to 4,302 (+127). 102 attached/semi-detached 43.01 to 44.33, 4,301 to 4,433 (+132). 103 detached/villa 43.42 to 44.74, 4,342 to 4,474 (+132). Zone B 104 shared 43.42 to 44.74, 4,342 to 4,474 (+132). 105 attached 44.68 to 46.04, 4,468 to 4,604 (+136). 106 detached 45.94 to 47.34, 4,594 to 4,734 (+140). Zone B minus A for the same type in 2027 is 172, 171 or 260. The signed map is on deposit. A lists קדמה, נווה, גמלא, אפק, בתרא, חן והיובל. B covers other residences and new neighborhoods built after map signature. The higher rate applies on a boundary. Shared means at least three apartments with a common entrance on a shared lot, attached shares a wall, and detached is on a single lot. Gross-gross area includes internal and external walls and qualifying ancillary areas.",
+      "result": "confirmed",
+      "final": "rate_and_zone",
+      "date": null,
+      "excerpt": "שיעורי הארנונה לשנת 2027 הועלו בשיעור 3.05% | בית משותף 101 43.02 | בית בודד / וילה 106 47.34",
+      "reason": "The 2026 update states 1.626% over 2025 and records initial zone B classifications including 104–106 at the 26 June 2025 meeting. The 2027 order states 3.05% over 2026. Rates in NIS per billed m² per calendar year, followed by full-year charges for 100 billed m² in 2026 to 2027, before discounts and indexation. Zone A 101 shared building 41.75 to 43.02, 4,175 to 4,302 (+127). 102 attached/semi-detached 43.01 to 44.33, 4,301 to 4,433 (+132). 103 detached/villa 43.42 to 44.74, 4,342 to 4,474 (+132). Zone B 104 shared 43.42 to 44.74, 4,342 to 4,474 (+132). 105 attached 44.68 to 46.04, 4,468 to 4,604 (+136). 106 detached 45.94 to 47.34, 4,594 to 4,734 (+140). Zone B minus A for the same type in 2027 is 172, 171 or 260. The signed map is on deposit. A lists קדמה, נווה, גמלא, אפק, בתרא, חן והיובל. B covers other residences and new neighborhoods built after map signature. The higher rate applies on a boundary. Shared means at least three apartments with a common entrance on a shared lot, attached shares a wall, and detached is on a single lot. Gross-gross area includes internal and external walls and qualifying ancillary areas.",
+      "validated_english": "The 2026 update states 1.626% over 2025 and records initial zone B classifications including 104–106 at the 26 June 2025 meeting. The 2027 order states 3.05% over 2026. Rates in NIS per billed m² per calendar year, followed by full-year charges for 100 billed m² in 2026 to 2027, before discounts and indexation. Zone A 101 shared building 41.75 to 43.02, 4,175 to 4,302 (+127). 102 attached/semi-detached 43.01 to 44.33, 4,301 to 4,433 (+132). 103 detached/villa 43.42 to 44.74, 4,342 to 4,474 (+132). Zone B 104 shared 43.42 to 44.74, 4,342 to 4,474 (+132). 105 attached 44.68 to 46.04, 4,468 to 4,604 (+136). 106 detached 45.94 to 47.34, 4,594 to 4,734 (+140). Zone B minus A for the same type in 2027 is 172, 171 or 260. The signed map is on deposit. A lists קדמה, נווה, גמלא, אפק, בתרא, חן והיובל. B covers other residences and new neighborhoods built after map signature. The higher rate applies on a boundary. Shared means at least three apartments with a common entrance on a shared lot, attached shares a wall, and detached is on a single lot. Gross-gross area includes internal and external walls and qualifying ancillary areas.",
+      "source_hashes": {
+        "3c40980e2d6b7d0538cd52b7b4a8148e51b410b67a15ae1c9267235b3e859cc7": [
+          2,
+          8,
+          9
+        ],
+        "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d": [
+          2,
+          3,
+          4,
+          8,
+          9
+        ]
+      },
+      "source_references": {
+        "update26": [
+          2,
+          8,
+          9
+        ],
+        "order27": [
+          2,
+          3,
+          4,
+          8,
+          9
+        ]
+      },
+      "uncertainty": "Use the displayed tariffs. Rounding means individual changes need not be exactly 3.05%. A 100 m² marketed or net area does not establish a taxable area, zone or classification.",
+      "adjudication": null
+    },
+    "B03": {
+      "initial": "taxable_area_and_timing",
+      "initial_reading": "Gross-gross includes walls. Parking only uncovered residential excluded. Covered pergola or balcony charged, storage up to 1.70 m exempt. New build earliest use, fitness for use or completion certificate. Holder billed proportionally to days. 10 m² at code 101 table rate add 430.20 before relief; no individual bill established.",
+      "independent": "The order measures gross area, distinguishes covered space and storage, and uses several possible start dates.",
+      "independent_reading": "For 2027 one unit is 1 m², gross-gross including internal and external walls, galleries and covered areas. The list includes balconies, shelters, parking, storage, canopies, sheds and pools. Uncovered space used only for parking at a residential building is excluded. A nonresidential yard principally used with the premises, e.g. parking, storage or workshop activity, is charged in full unless otherwise specified. A covered pergola or balcony is charged in full, with ordinary rain penetration the roofing test. A permanent rigid pool with a filter is residential even if uncovered. Stairwell area is stair area times (storeys minus one). Common covered areas used by all residents are defined separately. A new holder after 1 January is charged pro rata by days held. A new building starts at the earliest of use, fitness for use or completion certificate. Renovation-added space starts at earlier use or certificate. For additions the area at least 1.80 m high is charged using the greater of approved plan and as-built measures. The storage/parking heading expressly exempts a storeroom up to 1.70 m high. Example for a full year, assuming 10 extra taxable m² qualifying as covered parking attached to a zone A code 101 building, code 255 is 43.02 per m², adding NIS 430.20. The table also lists storage 250 at 43.02. Parking/storage pairs in A are 255/250, 254/264, 256/266 and in B 257/251, 258/252, 259/253, each priced at its dwelling-type rate.",
+      "result": "confirmed",
+      "final": "taxable_area_and_timing",
+      "date": null,
+      "excerpt": "בשיטת ברוטו-ברוטו | שטח שאינו מקורה המשמש לחנייה בלבד | מבחן הגשם | כמוקדם מבניהם | מחסן עד לגובה 1.70 מ׳ יהיה פטור מחיוב",
+      "reason": "For 2027 one unit is 1 m², gross-gross including internal and external walls, galleries and covered areas. The list includes balconies, shelters, parking, storage, canopies, sheds and pools. Uncovered space used only for parking at a residential building is excluded. A nonresidential yard principally used with the premises, e.g. parking, storage or workshop activity, is charged in full unless otherwise specified. A covered pergola or balcony is charged in full, with ordinary rain penetration the roofing test. A permanent rigid pool with a filter is residential even if uncovered. Stairwell area is stair area times (storeys minus one). Common covered areas used by all residents are defined separately. A new holder after 1 January is charged pro rata by days held. A new building starts at the earliest of use, fitness for use or completion certificate. Renovation-added space starts at earlier use or certificate. For additions the area at least 1.80 m high is charged using the greater of approved plan and as-built measures. The storage/parking heading expressly exempts a storeroom up to 1.70 m high. Example for a full year, assuming 10 extra taxable m² qualifying as covered parking attached to a zone A code 101 building, code 255 is 43.02 per m², adding NIS 430.20. The table also lists storage 250 at 43.02. Parking/storage pairs in A are 255/250, 254/264, 256/266 and in B 257/251, 258/252, 259/253, each priced at its dwelling-type rate.",
+      "validated_english": "For 2027 one unit is 1 m², gross-gross including internal and external walls, galleries and covered areas. The list includes balconies, shelters, parking, storage, canopies, sheds and pools. Uncovered space used only for parking at a residential building is excluded. A nonresidential yard principally used with the premises, e.g. parking, storage or workshop activity, is charged in full unless otherwise specified. A covered pergola or balcony is charged in full, with ordinary rain penetration the roofing test. A permanent rigid pool with a filter is residential even if uncovered. Stairwell area is stair area times (storeys minus one). Common covered areas used by all residents are defined separately. A new holder after 1 January is charged pro rata by days held. A new building starts at the earliest of use, fitness for use or completion certificate. Renovation-added space starts at earlier use or certificate. For additions the area at least 1.80 m high is charged using the greater of approved plan and as-built measures. The storage/parking heading expressly exempts a storeroom up to 1.70 m high. Example for a full year, assuming 10 extra taxable m² qualifying as covered parking attached to a zone A code 101 building, code 255 is 43.02 per m², adding NIS 430.20. The table also lists storage 250 at 43.02. Parking/storage pairs in A are 255/250, 254/264, 256/266 and in B 257/251, 258/252, 259/253, each priced at its dwelling-type rate.",
+      "source_hashes": {
+        "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d": [
+          2,
+          3,
+          4,
+          6,
+          8,
+          9
+        ]
+      },
+      "source_references": {
+        "order27": [
+          2,
+          3,
+          4,
+          6,
+          8,
+          9
+        ]
+      },
+      "uncertainty": "The 1.70 m clause names storage, not every parking bay. The 1.80 m clause concerns additions. No general cutoff between the two follows. A survey, start date and classification are needed to price an actual property.",
+      "adjudication": null
+    },
+    "B04": {
+      "initial": "payment_terms",
+      "initial_reading": "Full payment by 15 Feb 2027 and standing orders both show 2%, latter from start month, linkage remains; six bi-monthly instalments starting Jan 14. No stacking inferred. 4302 basis, 86.04 nominal, 4215.96 after a full 2%.",
+      "independent": "Two 2% payment options have different timing and indexation. The printed general rule permits one highest discount.",
+      "independent_reading": "Annual liability begins 1 January 2027. Six bimonthly instalments fall on the 14th of January, March, May, July, September and November. The order indexes each from the October 2026 CPI published 15 November 2026 to the index preceding the index published just before the due date, in its wording. Later entrants also face indexation. Two missed instalments allow a demand for the full annual amount with interest and indexation measured from 1 January. Full cash or card payment within 45 days, expressly by 15 February 2027, receives 2% of the annual amount. A bank or credit-card standing order receives 2% from its implementation month, still subject to increases and indexation. For 100 billed m² under code 101, 100 × 43.02 = NIS 4,302. The full-year 2% equals 86.04, leaving 4,215.96 before any adjustments. This also illustrates a standing order effective all year before indexation. A later start does not earn the full nominal annual amount. The general rule awards only the highest single eligible discount. Income-test claims go to the arnona manager by 30 April 2027. A late claim, if approved, applies from filing. A written claim with declaration is described.",
+      "result": "confirmed",
+      "final": "payment_terms",
+      "date": null,
+      "excerpt": "עד ליום 15/2/2027 | החל מחודש ביצוע הו״ק | יקבל את ההנחה הגבוהה שביניהן | תחול מיום הגשת הבקשה",
+      "reason": "Annual liability begins 1 January 2027. Six bimonthly instalments fall on the 14th of January, March, May, July, September and November. The order indexes each from the October 2026 CPI published 15 November 2026 to the index preceding the index published just before the due date, in its wording. Later entrants also face indexation. Two missed instalments allow a demand for the full annual amount with interest and indexation measured from 1 January. Full cash or card payment within 45 days, expressly by 15 February 2027, receives 2% of the annual amount. A bank or credit-card standing order receives 2% from its implementation month, still subject to increases and indexation. For 100 billed m² under code 101, 100 × 43.02 = NIS 4,302. The full-year 2% equals 86.04, leaving 4,215.96 before any adjustments. This also illustrates a standing order effective all year before indexation. A later start does not earn the full nominal annual amount. The general rule awards only the highest single eligible discount. Income-test claims go to the arnona manager by 30 April 2027. A late claim, if approved, applies from filing. A written claim with declaration is described.",
+      "validated_english": "Annual liability begins 1 January 2027. Six bimonthly instalments fall on the 14th of January, March, May, July, September and November. The order indexes each from the October 2026 CPI published 15 November 2026 to the index preceding the index published just before the due date, in its wording. Later entrants also face indexation. Two missed instalments allow a demand for the full annual amount with interest and indexation measured from 1 January. Full cash or card payment within 45 days, expressly by 15 February 2027, receives 2% of the annual amount. A bank or credit-card standing order receives 2% from its implementation month, still subject to increases and indexation. For 100 billed m² under code 101, 100 × 43.02 = NIS 4,302. The full-year 2% equals 86.04, leaving 4,215.96 before any adjustments. This also illustrates a standing order effective all year before indexation. A later start does not earn the full nominal annual amount. The general rule awards only the highest single eligible discount. Income-test claims go to the arnona manager by 30 April 2027. A late claim, if approved, applies from filing. A written claim with declaration is described.",
+      "source_hashes": {
+        "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d": [
+          2,
+          5,
+          6,
+          8
+        ]
+      },
+      "source_references": {
+        "order27": [
+          2,
+          5,
+          6,
+          8
+        ]
+      },
+      "uncertainty": "The example assumes a full year at the stated area and rate. Do not add two discounts or promise a fixed indexed payment total, individual eligibility or an unstated effective date for timely applications.",
+      "adjudication": null
+    },
+    "B05": {
+      "initial": "industrial_use_differences",
+      "initial_reading": "2027 304 88.78 vs 401 32.94, 406 33.35, 402 42.03, 405 51.58, 403 22.89, workshop 451 58.76. Model 300 m² 26,634 / 9,882 / 17,628. 2026 304 86.15 and 401 31.96. Location is insufficient. Production criteria and proof required. Mixed use provision at 80%.",
+      "independent": "Industrial location alone does not determine the tariff. Use, evidence and size matter.",
+      "independent_reading": "Annual NIS per m² in 2026 to 2027. Code 304 covers services, commerce, storage and other nonindustrial uses in the industrial zone, 86.15 to 88.78. Industrial-zone buildings 401 up to 500 m², 31.96 to 32.94. 406 over 500 through 1,500, 32.37 to 33.35. Industrial building or adjoining group by total size 402 over 1,500 through 4,500, 40.78 to 42.03. 405 over 4,500, 50.06 to 51.58. Code 403 covers sheds on the residual area of an industrial building for production, handling/transport or other industrial use, 22.22 to 22.89. Code 451 workshop building, 57.02 to 58.76. For 300 qualifying billed m², annual charges in the two years are 304 NIS 25,845 to 26,634, 401 NIS 9,588 to 9,882, 451 NIS 17,106 to 17,628 and 403 NIS 6,666 to 6,867 for a qualifying shed only. In 2027 the 304 versus 401 difference is 16,752. The taxpayer must prove cumulative industrial conditions including production with machinery, specified operational staff, and making a new product from raw material not previously industrially processed. Workshop covers improvement of materials or operations outside qualifying industry and services/trade. Mixed use where the primary use does not exceed 80% is split by actual use.",
+      "result": "confirmed",
+      "final": "industrial_use_differences",
+      "date": null,
+      "excerpt": "שאינה תעשייה, באזור התעשייה | על הנישום להוכיח עמידה בתנאים אלו | מבנה מלאכה 451 58.76",
+      "reason": "Annual NIS per m² in 2026 to 2027. Code 304 covers services, commerce, storage and other nonindustrial uses in the industrial zone, 86.15 to 88.78. Industrial-zone buildings 401 up to 500 m², 31.96 to 32.94. 406 over 500 through 1,500, 32.37 to 33.35. Industrial building or adjoining group by total size 402 over 1,500 through 4,500, 40.78 to 42.03. 405 over 4,500, 50.06 to 51.58. Code 403 covers sheds on the residual area of an industrial building for production, handling/transport or other industrial use, 22.22 to 22.89. Code 451 workshop building, 57.02 to 58.76. For 300 qualifying billed m², annual charges in the two years are 304 NIS 25,845 to 26,634, 401 NIS 9,588 to 9,882, 451 NIS 17,106 to 17,628 and 403 NIS 6,666 to 6,867 for a qualifying shed only. In 2027 the 304 versus 401 difference is 16,752. The taxpayer must prove cumulative industrial conditions including production with machinery, specified operational staff, and making a new product from raw material not previously industrially processed. Workshop covers improvement of materials or operations outside qualifying industry and services/trade. Mixed use where the primary use does not exceed 80% is split by actual use.",
+      "validated_english": "Annual NIS per m² in 2026 to 2027. Code 304 covers services, commerce, storage and other nonindustrial uses in the industrial zone, 86.15 to 88.78. Industrial-zone buildings 401 up to 500 m², 31.96 to 32.94. 406 over 500 through 1,500, 32.37 to 33.35. Industrial building or adjoining group by total size 402 over 1,500 through 4,500, 40.78 to 42.03. 405 over 4,500, 50.06 to 51.58. Code 403 covers sheds on the residual area of an industrial building for production, handling/transport or other industrial use, 22.22 to 22.89. Code 451 workshop building, 57.02 to 58.76. For 300 qualifying billed m², annual charges in the two years are 304 NIS 25,845 to 26,634, 401 NIS 9,588 to 9,882, 451 NIS 17,106 to 17,628 and 403 NIS 6,666 to 6,867 for a qualifying shed only. In 2027 the 304 versus 401 difference is 16,752. The taxpayer must prove cumulative industrial conditions including production with machinery, specified operational staff, and making a new product from raw material not previously industrially processed. Workshop covers improvement of materials or operations outside qualifying industry and services/trade. Mixed use where the primary use does not exceed 80% is split by actual use.",
+      "source_hashes": {
+        "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d": [
+          4,
+          5,
+          10,
+          11,
+          12
+        ],
+        "3c40980e2d6b7d0538cd52b7b4a8148e51b410b67a15ae1c9267235b3e859cc7": [
+          10,
+          11,
+          12
+        ]
+      },
+      "source_references": {
+        "order27": [
+          4,
+          5,
+          10,
+          11,
+          12
+        ],
+        "update26": [
+          10,
+          11,
+          12
+        ]
+      },
+      "uncertainty": "An independent 300 m² building cannot qualify by itself for the larger size bands. No permission to choose a rate, use marginal tiers or assign a real business. The first digit of 406's lower boundary is partially clipped at the cell edge. Its visible shape, adjacent 401 boundary and PDF text support 500. The expressly added 2026 p12 supplies code 451.",
+      "adjudication": null
+    },
+    "B06": {
+      "initial": "historical_classification_dispute",
+      "initial_reading": "Audit observed 19 against 37.27 for residential auxiliaries and 20.22 against 26.68 for 403. Treasurer invoked auxiliary categories. Later schedules list 250 at 41.75 then 43.02, 254 at 43.01 then 44.33, 403 at 22.22 then 22.89. Weighted industry rate 43.46 in 2024 and 41.34 in 2025 does not adjudicate a specific code or legality.",
+      "independent": "The 2023 audit and treasurer disagree over the minimum-rate comparison. Later schedules do not adjudicate it.",
+      "independent_reading": "The 2023 summary B.1 calls a weighted rate below minimum. Detail §7.5.3 follows a 2020 special audit and addresses the initial 2023 assessment. It lists a minimum charged of NIS 19 per m² for 250 residential storage and 254 residential parking versus a 2023 Ministry class minimum 37.27, a gap of 18.27 each. Industrial shed 403 shows 20.22 versus 26.68, a gap of 6.46. The treasurer says these are auxiliary structures meeting the applicable minimum/maximum rates. Published schedule rates for 2026 to 2027 are 250 at 41.75 to 43.02 and 254 at 43.01 to 44.33, each matching its respective zone A residential class, and 403 at 22.22 to 22.89. The 2027 order separately exempts low storage up to 1.70 m. The FY2025 tariff annex lists 2023/2024/2025 weighted residential rates 38.99/40.05/40.94 and industrial rates 42.47/43.46/41.34. Its 2025 minima are 40.30 and 28.84 respectively.",
+      "result": "confirmed",
+      "final": "historical_classification_dispute",
+      "date": null,
+      "excerpt": "בחיוב הראשוני לשנת 2023 | לפי הסבר הגיזבר, נכסים אלה הינם תחת הגדרה של מבני עזר | תעריף משוקלל",
+      "reason": "The 2023 summary B.1 calls a weighted rate below minimum. Detail §7.5.3 follows a 2020 special audit and addresses the initial 2023 assessment. It lists a minimum charged of NIS 19 per m² for 250 residential storage and 254 residential parking versus a 2023 Ministry class minimum 37.27, a gap of 18.27 each. Industrial shed 403 shows 20.22 versus 26.68, a gap of 6.46. The treasurer says these are auxiliary structures meeting the applicable minimum/maximum rates. Published schedule rates for 2026 to 2027 are 250 at 41.75 to 43.02 and 254 at 43.01 to 44.33, each matching its respective zone A residential class, and 403 at 22.22 to 22.89. The 2027 order separately exempts low storage up to 1.70 m. The FY2025 tariff annex lists 2023/2024/2025 weighted residential rates 38.99/40.05/40.94 and industrial rates 42.47/43.46/41.34. Its 2025 minima are 40.30 and 28.84 respectively.",
+      "validated_english": "The 2023 summary B.1 calls a weighted rate below minimum. Detail §7.5.3 follows a 2020 special audit and addresses the initial 2023 assessment. It lists a minimum charged of NIS 19 per m² for 250 residential storage and 254 residential parking versus a 2023 Ministry class minimum 37.27, a gap of 18.27 each. Industrial shed 403 shows 20.22 versus 26.68, a gap of 6.46. The treasurer says these are auxiliary structures meeting the applicable minimum/maximum rates. Published schedule rates for 2026 to 2027 are 250 at 41.75 to 43.02 and 254 at 43.01 to 44.33, each matching its respective zone A residential class, and 403 at 22.22 to 22.89. The 2027 order separately exempts low storage up to 1.70 m. The FY2025 tariff annex lists 2023/2024/2025 weighted residential rates 38.99/40.05/40.94 and industrial rates 42.47/43.46/41.34. Its 2025 minima are 40.30 and 28.84 respectively.",
+      "source_hashes": {
+        "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911": [
+          8,
+          27
+        ],
+        "3c40980e2d6b7d0538cd52b7b4a8148e51b410b67a15ae1c9267235b3e859cc7": [
+          8,
+          11
+        ],
+        "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d": [
+          6,
+          8,
+          11
+        ],
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          37
+        ]
+      },
+      "source_references": {
+        "audit23": [
+          8,
+          27
+        ],
+        "update26": [
+          8,
+          11
+        ],
+        "order27": [
+          6,
+          8,
+          11
+        ],
+        "fy25": [
+          37
+        ]
+      },
+      "uncertainty": "The summary, lowest billed code rates, printed schedules and sector averages are different measures. The 2025 minima are year-specific. No proof of legal breach, cure, later billing practice, refunds or total exposure.",
+      "adjudication": null
+    },
+    "B07": {
+      "initial": "category_break_total_continues",
+      "initial_reading": "NIS thousands. 897 and 1761 become 1327 and 1331, equal opposite 430. Doubtful 3322 same, combined collectible categories 2658. Closing 1582 and 1807, rise of 255 and 476 within 2025. Movement cause unknown. Inclusive gross 5980 to 6911 including doubtful 3522. 2025 collections 10593+11165 split current 9969+10664 and prior 624+501.",
+      "independent": "The property-tax total carries forward exactly. The residential and other opening components shift by equal and opposite NIS 430,000.",
+      "independent_reading": "All sums here in NIS thousands. In 2024, residential 723 + 13,487 − 3,747 − 9,566 = 897 (+174), other 1,454 + 12,513 − 1,813 − 10,393 = 1,761 (+307), doubtful/for write-off 3,141 + 181 = 3,322 (+181). Total 5,318 to 5,980 (+662). The 2025 openings are 1,327, 1,331 and 3,322, shifting +430, −430 and zero against those closes, again 5,980. In 2025 residential 1,327 + 14,859 − 3,977 − 34 transferred − 10,593 = 1,582 (+255). Other 1,331 + 13,591 − 1,950 − 11,165 = 1,807 (+476). Doubtful/for write-off 3,322 + 166 + 34 transferred = 3,522 (+200). Total 5,980 + 28,616 − 5,927 − 21,758 = 6,911 (+931). Comparing the two printed closing splits instead yields +685 and +46. Residential current/arrears collections were 9,106/460 then 9,969/624, other 9,759/634 then 10,664/501. Excluding doubtful balances, 2,658 to 3,389 (+731) matches p27, ending with 1,647 older and 1,742 current unpaid. The p27 arrears/current/overall collection rates are 47.61/92.84/88.25% then 40.58/92.21/86.52%. Page 23 includes doubtful debt in the total denominator, yielding 76.9% then 75.9%. Its footnote describes interest and indexation on doubtful and for-write-off debt and an estimate using 2005–2019 balances.",
+      "result": "confirmed",
+      "final": "category_break_total_continues",
+      "date": null,
+      "excerpt": "ארנונה למגורים | ארנונה אחרת | חובות מסופקים וחובות למחיקה ארנונה | יתרת חובות שטרם נגבו לסוף התקופה",
+      "reason": "All sums here in NIS thousands. In 2024, residential 723 + 13,487 − 3,747 − 9,566 = 897 (+174), other 1,454 + 12,513 − 1,813 − 10,393 = 1,761 (+307), doubtful/for write-off 3,141 + 181 = 3,322 (+181). Total 5,318 to 5,980 (+662). The 2025 openings are 1,327, 1,331 and 3,322, shifting +430, −430 and zero against those closes, again 5,980. In 2025 residential 1,327 + 14,859 − 3,977 − 34 transferred − 10,593 = 1,582 (+255). Other 1,331 + 13,591 − 1,950 − 11,165 = 1,807 (+476). Doubtful/for write-off 3,322 + 166 + 34 transferred = 3,522 (+200). Total 5,980 + 28,616 − 5,927 − 21,758 = 6,911 (+931). Comparing the two printed closing splits instead yields +685 and +46. Residential current/arrears collections were 9,106/460 then 9,969/624, other 9,759/634 then 10,664/501. Excluding doubtful balances, 2,658 to 3,389 (+731) matches p27, ending with 1,647 older and 1,742 current unpaid. The p27 arrears/current/overall collection rates are 47.61/92.84/88.25% then 40.58/92.21/86.52%. Page 23 includes doubtful debt in the total denominator, yielding 76.9% then 75.9%. Its footnote describes interest and indexation on doubtful and for-write-off debt and an estimate using 2005–2019 balances.",
+      "validated_english": "All sums here in NIS thousands. In 2024, residential 723 + 13,487 − 3,747 − 9,566 = 897 (+174), other 1,454 + 12,513 − 1,813 − 10,393 = 1,761 (+307), doubtful/for write-off 3,141 + 181 = 3,322 (+181). Total 5,318 to 5,980 (+662). The 2025 openings are 1,327, 1,331 and 3,322, shifting +430, −430 and zero against those closes, again 5,980. In 2025 residential 1,327 + 14,859 − 3,977 − 34 transferred − 10,593 = 1,582 (+255). Other 1,331 + 13,591 − 1,950 − 11,165 = 1,807 (+476). Doubtful/for write-off 3,322 + 166 + 34 transferred = 3,522 (+200). Total 5,980 + 28,616 − 5,927 − 21,758 = 6,911 (+931). Comparing the two printed closing splits instead yields +685 and +46. Residential current/arrears collections were 9,106/460 then 9,969/624, other 9,759/634 then 10,664/501. Excluding doubtful balances, 2,658 to 3,389 (+731) matches p27, ending with 1,647 older and 1,742 current unpaid. The p27 arrears/current/overall collection rates are 47.61/92.84/88.25% then 40.58/92.21/86.52%. Page 23 includes doubtful debt in the total denominator, yielding 76.9% then 75.9%. Its footnote describes interest and indexation on doubtful and for-write-off debt and an estimate using 2005–2019 balances.",
+      "source_hashes": {
+        "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27": [
+          23,
+          26
+        ],
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          23,
+          26,
+          27
+        ]
+      },
+      "source_references": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26,
+          27
+        ]
+      },
+      "uncertainty": "No explanation of the offsetting opening difference appears on the reviewed pages. It is separate from the explicit in-year 34 transfer. No proof of its cause, specific debtor movements, or a completed write-off.",
+      "adjudication": null
+    },
+    "B08": {
+      "initial": "education_collections_mix",
+      "initial_reading": "In thousands. 2024 1923+1879−36−1756=2010; 2025 2010+1515−41−1685=1799. Current collections rose from 729 to 798, old fell 1027 to 887. Old receipts constitute 52.6% in 2025. No child, school or private debt attribution.",
+      "independent": "The education receivable fell in 2025 even as total collections fell. Collections included substantial arrears.",
+      "independent_reading": "The one-time billing row עצמיות חינוך is in NIS thousands. In 2024, opening 1,923 + charges 1,879 − relief 36 = 3,766 net. Current collections 729 + arrears 1,027 = 1,756, leaving 2,010, up 87, with 46.6% collected. In 2025, opening 2,010 + charges 1,515 − relief 41 = 3,484 net. Current collections 798 + arrears 887 = 1,685, leaving 1,799, down 211, with 48.4% collected. Current receipts rose by 69, arrears receipts fell by 140 and total receipts fell by 71. The reported ratios divide all collections by the balance plus net new charges, not by the year's new charges alone.",
+      "result": "confirmed",
+      "final": "education_collections_mix",
+      "date": null,
+      "excerpt": "חשבונות על בסיס חיוב חד פעמי | עצמיות חינוך | גביה השנה | גבית פיגורים",
+      "reason": "The one-time billing row עצמיות חינוך is in NIS thousands. In 2024, opening 1,923 + charges 1,879 − relief 36 = 3,766 net. Current collections 729 + arrears 1,027 = 1,756, leaving 2,010, up 87, with 46.6% collected. In 2025, opening 2,010 + charges 1,515 − relief 41 = 3,484 net. Current collections 798 + arrears 887 = 1,685, leaving 1,799, down 211, with 48.4% collected. Current receipts rose by 69, arrears receipts fell by 140 and total receipts fell by 71. The reported ratios divide all collections by the balance plus net new charges, not by the year's new charges alone.",
+      "validated_english": "The one-time billing row עצמיות חינוך is in NIS thousands. In 2024, opening 1,923 + charges 1,879 − relief 36 = 3,766 net. Current collections 729 + arrears 1,027 = 1,756, leaving 2,010, up 87, with 46.6% collected. In 2025, opening 2,010 + charges 1,515 − relief 41 = 3,484 net. Current collections 798 + arrears 887 = 1,685, leaving 1,799, down 211, with 48.4% collected. Current receipts rose by 69, arrears receipts fell by 140 and total receipts fell by 71. The reported ratios divide all collections by the balance plus net new charges, not by the year's new charges alone.",
+      "source_hashes": {
+        "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27": [
+          23,
+          26
+        ],
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          23,
+          26
+        ]
+      },
+      "source_references": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26
+        ]
+      },
+      "uncertainty": "These are aggregate education own-source receivables. The table does not identify parents or another payer, pupil counts, particular services, eligibility, or the reason for arrears.",
+      "adjudication": null
+    },
+    "B09": {
+      "initial": "development_receipts",
+      "initial_reading": "Thousands. 1297+2400=3697 vs 1981+3071=5052, rise 1355, 36.65%. 2024 building fees current 2419 minus 19 older. 2025 levy opening and close −1 then −2 (1980 charges vs 1981 receipts). No split by project or move-in activity.",
+      "independent": "The two accounts collected NIS 5.052 million in 2025, up NIS 1.355 million. Small negative balances affect interpretation.",
+      "independent_reading": "All amounts in NIS thousands. Improvement levies in 2024 opened at −1, added 1,297 and collected 1,297 current, leaving −1. In 2025 they opened at −1, added 1,980, collected 1,981 current and closed at −2. The net bases were 1,296 and 1,979, with 100.1% printed both years. The arrears cells are blank. Building fees in 2024 opened at −19 and added 2,419. Current collections of 2,419 plus a printed −19 arrears entry gave 2,400 total, balancing the row. In 2025 charges and current/total collections were 3,071, with blank opening, arrears and closing cells. Both fee ratios read 100.0%. Combined reported collections went from 3,697 to 5,052 (+1,355, about 36.65%), comprising +684 in levies and +671 in building fees. Combined current collections were 3,716 then 5,052. Combined new charges were 3,716 then 5,051.",
+      "result": "confirmed",
+      "final": "development_receipts",
+      "date": null,
+      "excerpt": "הטלי השבחה | אגרות בניה | גבית פיגורים (19) | 100.1%",
+      "reason": "All amounts in NIS thousands. Improvement levies in 2024 opened at −1, added 1,297 and collected 1,297 current, leaving −1. In 2025 they opened at −1, added 1,980, collected 1,981 current and closed at −2. The net bases were 1,296 and 1,979, with 100.1% printed both years. The arrears cells are blank. Building fees in 2024 opened at −19 and added 2,419. Current collections of 2,419 plus a printed −19 arrears entry gave 2,400 total, balancing the row. In 2025 charges and current/total collections were 3,071, with blank opening, arrears and closing cells. Both fee ratios read 100.0%. Combined reported collections went from 3,697 to 5,052 (+1,355, about 36.65%), comprising +684 in levies and +671 in building fees. Combined current collections were 3,716 then 5,052. Combined new charges were 3,716 then 5,051.",
+      "validated_english": "All amounts in NIS thousands. Improvement levies in 2024 opened at −1, added 1,297 and collected 1,297 current, leaving −1. In 2025 they opened at −1, added 1,980, collected 1,981 current and closed at −2. The net bases were 1,296 and 1,979, with 100.1% printed both years. The arrears cells are blank. Building fees in 2024 opened at −19 and added 2,419. Current collections of 2,419 plus a printed −19 arrears entry gave 2,400 total, balancing the row. In 2025 charges and current/total collections were 3,071, with blank opening, arrears and closing cells. Both fee ratios read 100.0%. Combined reported collections went from 3,697 to 5,052 (+1,355, about 36.65%), comprising +684 in levies and +671 in building fees. Combined current collections were 3,716 then 5,052. Combined new charges were 3,716 then 5,051.",
+      "source_hashes": {
+        "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27": [
+          23,
+          26
+        ],
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          23,
+          26
+        ]
+      },
+      "source_references": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26
+        ]
+      },
+      "uncertainty": "A blank cell contributes zero to the reconciliation but is not a printed zero. Parentheses indicate negative balances or entries, not unpaid positive debts. No reason for credits, refunds, overcollection, project allocation, permit count or project-level causal inference is supplied.",
+      "adjudication": null
+    },
+    "B10": {
+      "initial": "urban_capital_change",
+      "initial_reading": "Thousands. Receipts 43785→52643, outlays 34852→56370. Annual +8933 to −3727. 2025 net capital shortfall 6098 overall. Cumulative 2024 planning 96342−102517 = −6175 vs 2025 opening 92170−98342 = −6172 and close −9899. Opening stocks can change after closure, do not infer a loss or overrun. 52 open both years.",
+      "independent": "Planning and construction accounted for 85.53% of 2025 capital spending. Annual and cumulative gaps have different bases.",
+      "independent_reading": "Amounts in NIS thousands. Chapter 73 in 2024 had 52 open and 7 closed accounts, 59 total and 256,042 approved. Opening cumulative outlays/receipts 67,665/52,557 plus annual 34,852/43,785 (annual receipts less outlays +8,933) gave cumulative 102,517/96,342, net −6,175, matching gross positive balances 7,883 less gross negative 14,058. In 2025 it had 52 open and 13 closed, 65 total and 282,122 approved. Its brought-forward 98,342/92,170 differs by −4,175/−4,172 from the prior gross chapter totals. Adding 56,370/52,643 (annual −3,727) yields 154,712/144,813, net −9,899, also 7,080 less 16,979. Annual outlays rose 21,518 and receipts 8,858. The annual balance fell 12,660. The cumulative net fell 3,724 after the different opening base. Cumulative outlays/approval went from 40.04% to 54.84%, with arithmetic gaps of 153,525 and 127,410. Across all chapters annual outlays/receipts were 42,365/54,340 (+11,975) then 65,908/59,810 (−6,098). Chapter 73 shares were 82.27% then 85.53% of outlays and 80.58% then 88.02% of receipts. Gross cumulative totals 196,069/187,366 then 255,987/241,186 include completed accounts. Deducting 5,990 and 30,809 from both sides respectively leaves 190,079/181,376 then 225,178/210,377, deficits 8,703 then 14,801. Both net rows show 108 open accounts, versus gross counts 121 then 146. Total approved gross was 379,625 then 426,274 and net 367,978 then 387,910.",
+      "result": "confirmed",
+      "final": "urban_capital_change",
+      "date": null,
+      "excerpt": "תכנון ובנין עיר | הביצוע בשנת 2025 | הביצוע המצטבר | תב״רים שנסתיימו | סה״כ נטו",
+      "reason": "Amounts in NIS thousands. Chapter 73 in 2024 had 52 open and 7 closed accounts, 59 total and 256,042 approved. Opening cumulative outlays/receipts 67,665/52,557 plus annual 34,852/43,785 (annual receipts less outlays +8,933) gave cumulative 102,517/96,342, net −6,175, matching gross positive balances 7,883 less gross negative 14,058. In 2025 it had 52 open and 13 closed, 65 total and 282,122 approved. Its brought-forward 98,342/92,170 differs by −4,175/−4,172 from the prior gross chapter totals. Adding 56,370/52,643 (annual −3,727) yields 154,712/144,813, net −9,899, also 7,080 less 16,979. Annual outlays rose 21,518 and receipts 8,858. The annual balance fell 12,660. The cumulative net fell 3,724 after the different opening base. Cumulative outlays/approval went from 40.04% to 54.84%, with arithmetic gaps of 153,525 and 127,410. Across all chapters annual outlays/receipts were 42,365/54,340 (+11,975) then 65,908/59,810 (−6,098). Chapter 73 shares were 82.27% then 85.53% of outlays and 80.58% then 88.02% of receipts. Gross cumulative totals 196,069/187,366 then 255,987/241,186 include completed accounts. Deducting 5,990 and 30,809 from both sides respectively leaves 190,079/181,376 then 225,178/210,377, deficits 8,703 then 14,801. Both net rows show 108 open accounts, versus gross counts 121 then 146. Total approved gross was 379,625 then 426,274 and net 367,978 then 387,910.",
+      "validated_english": "Amounts in NIS thousands. Chapter 73 in 2024 had 52 open and 7 closed accounts, 59 total and 256,042 approved. Opening cumulative outlays/receipts 67,665/52,557 plus annual 34,852/43,785 (annual receipts less outlays +8,933) gave cumulative 102,517/96,342, net −6,175, matching gross positive balances 7,883 less gross negative 14,058. In 2025 it had 52 open and 13 closed, 65 total and 282,122 approved. Its brought-forward 98,342/92,170 differs by −4,175/−4,172 from the prior gross chapter totals. Adding 56,370/52,643 (annual −3,727) yields 154,712/144,813, net −9,899, also 7,080 less 16,979. Annual outlays rose 21,518 and receipts 8,858. The annual balance fell 12,660. The cumulative net fell 3,724 after the different opening base. Cumulative outlays/approval went from 40.04% to 54.84%, with arithmetic gaps of 153,525 and 127,410. Across all chapters annual outlays/receipts were 42,365/54,340 (+11,975) then 65,908/59,810 (−6,098). Chapter 73 shares were 82.27% then 85.53% of outlays and 80.58% then 88.02% of receipts. Gross cumulative totals 196,069/187,366 then 255,987/241,186 include completed accounts. Deducting 5,990 and 30,809 from both sides respectively leaves 190,079/181,376 then 225,178/210,377, deficits 8,703 then 14,801. Both net rows show 108 open accounts, versus gross counts 121 then 146. Total approved gross was 379,625 then 426,274 and net 367,978 then 387,910.",
+      "source_hashes": {
+        "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27": [
+          38
+        ],
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          38
+        ]
+      },
+      "source_references": {
+        "fy24": [
+          38
+        ],
+        "fy25": [
+          38
+        ]
+      },
+      "uncertainty": "The portfolio changes. The overall net-to-opening reconciliation does not identify the specific chapter adjustments, establish identical projects behind equal open counts or show physical progress. Approval is not a one-year spending target. The residual is not cash available, nor is a cumulative financing gap a proven permanent loss.",
+      "adjudication": null
+    },
+    "B11": {
+      "initial": "education_capital_and_posts",
+      "initial_reading": "Education in thousands. 2024 1017 in and 1688 out, 2025 100 in, 1932 out. Cumulative 2025 −2490. Approved 15535 to 25224; 17→23 open. Public assets annual 2719 in and 742 out, then 568 and 535; 2025 approved 78330 for 10 accounts inc 5 closed. Education 90.17 standard vs 98.27 average = 93.19 with and 5.08 without positions. Not count of teachers or classrooms.",
+      "independent": "Education capital outlays rose while receipts fell. Public assets recorded a small annual excess of receipts. Staffing is a separate measure.",
+      "independent_reading": "Capital figures in NIS thousands, listed as outlays/receipts. Education 81 in 2024 had 17 open and 2 closed, 15,535 approved, annual 1,688/1,017 (−671) and cumulative 12,281/11,624 (−657). In 2025, 23 open and 5 closed, 25,224 approved. Brought-forward 11,949/11,291 plus annual 1,932/100 (−1,832) gave cumulative 13,881/11,391 (−2,490). Annual outlays rose 244 and receipts fell 917. Cumulative outlays/approval fell from 79.05% to 55.03%. Public assets 74 in 2024 had 7 open and 1 closed, 78,448 approved, annual 742/2,719 (+1,977) and cumulative 60,994/60,879 (−115). In 2025, 5 open and 5 closed, 78,330 approved. Brought-forward 59,999/59,883 plus annual 535/568 (+33) gave cumulative 60,534/60,451 (−83). Cumulative outlays/approval moved from 77.75% to 77.28%. The separate 2025 workforce schedule shows education establishment 90.17 positions and 98.27 average positions, 93.19 with and 5.08 without establishment, total 8.10 above establishment. It reports payroll 14,519 + 791 = 15,310 and average annual pay per position 155.80 in NIS thousands, versus previous-year displayed 91 positions, payroll 13,457 and average 147.71.",
+      "result": "confirmed",
+      "final": "education_capital_and_posts",
+      "date": null,
+      "excerpt": "חינוך | נכסים ציבוריים | תקן כח אדם רשותי | מצבת משרות כח אדם ממוצעת | חינוך ללא תקן",
+      "reason": "Capital figures in NIS thousands, listed as outlays/receipts. Education 81 in 2024 had 17 open and 2 closed, 15,535 approved, annual 1,688/1,017 (−671) and cumulative 12,281/11,624 (−657). In 2025, 23 open and 5 closed, 25,224 approved. Brought-forward 11,949/11,291 plus annual 1,932/100 (−1,832) gave cumulative 13,881/11,391 (−2,490). Annual outlays rose 244 and receipts fell 917. Cumulative outlays/approval fell from 79.05% to 55.03%. Public assets 74 in 2024 had 7 open and 1 closed, 78,448 approved, annual 742/2,719 (+1,977) and cumulative 60,994/60,879 (−115). In 2025, 5 open and 5 closed, 78,330 approved. Brought-forward 59,999/59,883 plus annual 535/568 (+33) gave cumulative 60,534/60,451 (−83). Cumulative outlays/approval moved from 77.75% to 77.28%. The separate 2025 workforce schedule shows education establishment 90.17 positions and 98.27 average positions, 93.19 with and 5.08 without establishment, total 8.10 above establishment. It reports payroll 14,519 + 791 = 15,310 and average annual pay per position 155.80 in NIS thousands, versus previous-year displayed 91 positions, payroll 13,457 and average 147.71.",
+      "validated_english": "Capital figures in NIS thousands, listed as outlays/receipts. Education 81 in 2024 had 17 open and 2 closed, 15,535 approved, annual 1,688/1,017 (−671) and cumulative 12,281/11,624 (−657). In 2025, 23 open and 5 closed, 25,224 approved. Brought-forward 11,949/11,291 plus annual 1,932/100 (−1,832) gave cumulative 13,881/11,391 (−2,490). Annual outlays rose 244 and receipts fell 917. Cumulative outlays/approval fell from 79.05% to 55.03%. Public assets 74 in 2024 had 7 open and 1 closed, 78,448 approved, annual 742/2,719 (+1,977) and cumulative 60,994/60,879 (−115). In 2025, 5 open and 5 closed, 78,330 approved. Brought-forward 59,999/59,883 plus annual 535/568 (+33) gave cumulative 60,534/60,451 (−83). Cumulative outlays/approval moved from 77.75% to 77.28%. The separate 2025 workforce schedule shows education establishment 90.17 positions and 98.27 average positions, 93.19 with and 5.08 without establishment, total 8.10 above establishment. It reports payroll 14,519 + 791 = 15,310 and average annual pay per position 155.80 in NIS thousands, versus previous-year displayed 91 positions, payroll 13,457 and average 147.71.",
+      "source_hashes": {
+        "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27": [
+          38
+        ],
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          34,
+          38
+        ]
+      },
+      "source_references": {
+        "fy24": [
+          38
+        ],
+        "fy25": [
+          34,
+          38
+        ]
+      },
+      "uncertainty": "Prior cumulative gross totals differ from subsequent brought-forward figures. Lower cumulative public-assets amounts do not demonstrate reversed work. Position figures are not unique worker counts, and the difference from establishment alone does not establish improper staffing, a service outcome or a capital cost.",
+      "adjudication": null
+    },
+    "B12": {
+      "initial": "printed_total_mismatch",
+      "initial_reading": "11 lines in NIS thousands for 563,600,611,626,635,639,640,641,645,646,647: 23750+79+60+200+2903+250+11000+5060+2782+6250+2000 = 54334; total printed 24933. Difference 29401 is not missing cash. 563 same budget in 2021, unlike the no-movement heading 2023 note describes tender, selection and start. For 635/639/640/641/645/646/647 treasurer mentions 2024 activity, not delivery.",
+      "independent": "Eleven listed budgets total 54,334 in NIS thousands. The printed 24,933 is lower by 29,401.",
+      "independent_reading": "The table as of 31 December 2023 covers project accounts with no movement at all. Budget in NIS thousands. 563 student dormitory planning and construction 23,750. The treasurer says a tender was issued in 2023, a contractor selected and work began. 600 innovative kindergarten 79 and 611 adapting two classrooms for hearing impairment 60 were opened in 2022, execution not yet begun according to the notes. Eight notes say activity would start in 2024. They are 626 energy efficiency 200, 635 planning and construction of advanced technology building 2,903, 639 equipping maker labs at Gamla school 250, 640 planning, development and rehabilitation of Eitan center 11,000, 641 Katzrin perimeter part A, Nahal Meshushim 5,060, 645 repairs, accessibility, landscape completion and lighting 2,782, 646 rehabilitation of buildings and infrastructure in the older urban fabric 6,250, and 647 planning and construction of high school 2,000. These eight sum to 30,445. Adding 139 and 23,750 gives 54,334, versus the stated 24,933. The 2021 no-movement-at-all table has seven accounts totaling 26,016 in displayed budget units and includes 563 with the same title and 23,750. It is not starred among the accounts marked as opened in 2021.",
+      "result": "corrected",
+      "final": "forecast_start_2024",
+      "date": null,
+      "excerpt": "רשימת התב״רים שאין בהם תנועה כלל ליום 31/12/2023 | 563 תכנון והקמת מעונות סטודנטים 23,750 | בשנת 2023 פורסם מכרז ביצוע נבחר קבלן והחל ביצוע עבודות | סה״כ 24,933",
+      "reason": "Eight notes forecast activity starting in 2024. The audited table does not confirm later progress.",
+      "validated_english": "The 2023 audit lists 11 capital budgets without financial movement as of 31 December 2023. The treasurer’s note for eight rows (626, 635, 639, 640, 641, 645, 646 and 647) says activity will begin in 2024. No 2024 commencement or completion is established here. The notes on the other three rows differ: the treasurer describes a 2023 tender, contractor selection and works starting for 563, and says 600 and 611 opened in 2022 with execution yet to begin.",
+      "source_hashes": {
+        "1c76fcf125f5a404ebd23d61b429f0025bf4e2e6e430c04277f0a44940a2ab94": [
+          18
+        ],
+        "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911": [
+          28
+        ]
+      },
+      "source_references": {
+        "audit21": [
+          18
+        ],
+        "audit23": [
+          28
+        ]
+      },
+      "uncertainty": "The no-movement finding concerns financial activity by the 2023 reporting date. The notes describe an expected 2024 start; later execution would require separate evidence.",
+      "adjudication": {
+        "english": "The 2023 audit lists 11 capital budgets without financial movement as of 31 December 2023. The treasurer’s note for eight rows (626, 635, 639, 640, 641, 645, 646 and 647) says activity will begin in 2024. No 2024 commencement or completion is established here. The notes on the other three rows differ: the treasurer describes a 2023 tender, contractor selection and works starting for 563, and says 600 and 611 opened in 2022 with execution yet to begin.",
+        "excerpt_he": "רשימת התב״רים שאין בהם תנועה כלל ליום 31/12/2023 | תב״ר יחל בפעילות בשנת 2024",
+        "source_pages": [
+          28
+        ],
+        "label": "forecast_start_2024",
+        "uncertainty": "The no-movement finding concerns financial activity by the 2023 reporting date. The notes describe an expected 2024 start; later execution would require separate evidence."
+      }
+    },
+    "B13": {
+      "initial": "repeated_balances",
+      "initial_reading": "Thousands. 469 receipts 20 expenses 510, 525 61 vs 118 in both tables. Combined differences 547. Explanations cite reported and under examination. School-related 535 120 vs 90 in both, 543 750 vs 647 then 705. P30 header mentions inactivity 2022 with balances Dec 2023. Do not infer continuous inactivity or completion.",
+      "independent": "Two project deficits recur at the same amounts. The two positive balances have different histories and the later surplus heading names 2022.",
+      "independent_reading": "NIS thousands, ordered as budget / cumulative receipts / cumulative outlays / resulting balance. The 2021 no-movement deficit list and the 2023 no-movement deficit list at 31 December 2023 both show 469 public space rehabilitation 510 / 20 / 510 / −490 and 525 road markings 118 / 61 / 118 / −57, combined −547. The later treasurer notes say reports submitted to the Ministry of the Interior for 469 and Ministry of Transport for 525 were under review. In 2021 the entire deficit list is nine accounts with 1,406 deficit and the surplus list seven with 2,050 surplus. In the later audit p29 the eight deficit rows total 8,241 / 2,255 / 3,279 / −1,024. Page 30 literally says no movement in 2022 with surplus as of 31 December 2023. Its ten rows total 6,319 / 5,282 / 4,288 / +994. Account 535 inclusion spaces at a state religious school is 120 / 120 / 90 / +30 on both the 2021 and later surplus lists. Account 543 Gvanim renovation went from 750 / 750 / 647 / +103 to 750 / 750 / 705 / +45. Outlays rose 58 between the snapshots. The later notes for both 535 and 543 refer to continued activity in 2024.",
+      "result": "confirmed",
+      "final": "repeated_balances",
+      "date": null,
+      "excerpt": "הוגשו דיווחים למשרד הפנים נמצא בבדיקה | הוגשו דיווחים למשרד התחבורה נמצא בבדיקה | שאין בהם תנועה בשנת 2022 והם בעודף ליום 31/12/2023",
+      "reason": "NIS thousands, ordered as budget / cumulative receipts / cumulative outlays / resulting balance. The 2021 no-movement deficit list and the 2023 no-movement deficit list at 31 December 2023 both show 469 public space rehabilitation 510 / 20 / 510 / −490 and 525 road markings 118 / 61 / 118 / −57, combined −547. The later treasurer notes say reports submitted to the Ministry of the Interior for 469 and Ministry of Transport for 525 were under review. In 2021 the entire deficit list is nine accounts with 1,406 deficit and the surplus list seven with 2,050 surplus. In the later audit p29 the eight deficit rows total 8,241 / 2,255 / 3,279 / −1,024. Page 30 literally says no movement in 2022 with surplus as of 31 December 2023. Its ten rows total 6,319 / 5,282 / 4,288 / +994. Account 535 inclusion spaces at a state religious school is 120 / 120 / 90 / +30 on both the 2021 and later surplus lists. Account 543 Gvanim renovation went from 750 / 750 / 647 / +103 to 750 / 750 / 705 / +45. Outlays rose 58 between the snapshots. The later notes for both 535 and 543 refer to continued activity in 2024.",
+      "validated_english": "NIS thousands, ordered as budget / cumulative receipts / cumulative outlays / resulting balance. The 2021 no-movement deficit list and the 2023 no-movement deficit list at 31 December 2023 both show 469 public space rehabilitation 510 / 20 / 510 / −490 and 525 road markings 118 / 61 / 118 / −57, combined −547. The later treasurer notes say reports submitted to the Ministry of the Interior for 469 and Ministry of Transport for 525 were under review. In 2021 the entire deficit list is nine accounts with 1,406 deficit and the surplus list seven with 2,050 surplus. In the later audit p29 the eight deficit rows total 8,241 / 2,255 / 3,279 / −1,024. Page 30 literally says no movement in 2022 with surplus as of 31 December 2023. Its ten rows total 6,319 / 5,282 / 4,288 / +994. Account 535 inclusion spaces at a state religious school is 120 / 120 / 90 / +30 on both the 2021 and later surplus lists. Account 543 Gvanim renovation went from 750 / 750 / 647 / +103 to 750 / 750 / 705 / +45. Outlays rose 58 between the snapshots. The later notes for both 535 and 543 refer to continued activity in 2024.",
+      "source_hashes": {
+        "1c76fcf125f5a404ebd23d61b429f0025bf4e2e6e430c04277f0a44940a2ab94": [
+          19
+        ],
+        "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911": [
+          29,
+          30
+        ]
+      },
+      "source_references": {
+        "audit21": [
+          19
+        ],
+        "audit23": [
+          29,
+          30
+        ]
+      },
+      "uncertainty": "Do not change the surplus heading to 2023. The snapshots do not date the 58 change or prove continuous inactivity. Reports under review do not establish reimbursable entitlements, receipt or rejection, nor do they prove a permanent loss. The 2024 references do not verify performance or closure.",
+      "adjudication": null
+    },
+    "B14": {
+      "initial": "assets_books_vs_completion",
+      "initial_reading": "Thousands. Daliyot 506 462 budget, 21 spent, no receipts. 533/534 1593/3000 budgets, outlays 60/105, no receipts. Gamla old gym 549 budget 418, receipts 320 spend 50. Mikulov public park 550 201 approved, 238 and 191; 567 Nofei/Gvanim 1000 approved, 1123 in 1007 out. 568 Gamla 35,32,16. Handover and school-specific split unknown.",
+      "independent": "Three bicycle-path accounts show a combined 186 deficit. Four separately identified projects show 449 surplus on a differently dated list.",
+      "independent_reading": "All figures in NIS thousands, budget / cumulative receipts / cumulative outlays / balance. Page 29 covers no movement in 2023 and deficit at 31 December 2023. Bicycle paths 506 Daliyot 462 / dash / 21 / −21, 533 Sion (שיאון) 1,593 / dash / 60 / −60 and 534 Derech HaYayin to Sa'ar 3,000 / dash / 105 / −105. Their budgets total 5,055, outlays 186, no numeric receipts shown. Notes call the accounts active and say activity would begin in 2024. Page 30 names no movement in 2022 and surplus as at 31 December 2023. It lists 549 old Gamla sports hall renovation 418 / 320 / 50 / +270, 550 Mikulov public garden infrastructure 201 / 238 / 191 / +47, 567 school works labelled Nofei Golan–Gvanim 1,000 / 1,123 / 1,007 / +116, and 568 security components, fencing and gates at Gamla school 35 / 32 / 16 / +16. Together they give 1,654 / 1,713 / 1,264 / +449. Each of these four has a note about continuation in 2024. In 550 receipts exceed budget by 37, and in 567 receipts and outlays exceed listed budget by 123 and 7 respectively.",
+      "result": "confirmed",
+      "final": "assets_books_vs_completion",
+      "date": null,
+      "excerpt": "שביל אופניים דליות | ביצוע שביל אופניים-שיאון | דרך היין ועד סער | שיפוץ אולם ספורט גמלא ישן | פיתוח תשתיות גינה ציבורית מיקולוב | נופי גולן - גוונים | גידור ושערים - ביה״ס גמלא",
+      "reason": "All figures in NIS thousands, budget / cumulative receipts / cumulative outlays / balance. Page 29 covers no movement in 2023 and deficit at 31 December 2023. Bicycle paths 506 Daliyot 462 / dash / 21 / −21, 533 Sion (שיאון) 1,593 / dash / 60 / −60 and 534 Derech HaYayin to Sa'ar 3,000 / dash / 105 / −105. Their budgets total 5,055, outlays 186, no numeric receipts shown. Notes call the accounts active and say activity would begin in 2024. Page 30 names no movement in 2022 and surplus as at 31 December 2023. It lists 549 old Gamla sports hall renovation 418 / 320 / 50 / +270, 550 Mikulov public garden infrastructure 201 / 238 / 191 / +47, 567 school works labelled Nofei Golan–Gvanim 1,000 / 1,123 / 1,007 / +116, and 568 security components, fencing and gates at Gamla school 35 / 32 / 16 / +16. Together they give 1,654 / 1,713 / 1,264 / +449. Each of these four has a note about continuation in 2024. In 550 receipts exceed budget by 37, and in 567 receipts and outlays exceed listed budget by 123 and 7 respectively.",
+      "validated_english": "All figures in NIS thousands, budget / cumulative receipts / cumulative outlays / balance. Page 29 covers no movement in 2023 and deficit at 31 December 2023. Bicycle paths 506 Daliyot 462 / dash / 21 / −21, 533 Sion (שיאון) 1,593 / dash / 60 / −60 and 534 Derech HaYayin to Sa'ar 3,000 / dash / 105 / −105. Their budgets total 5,055, outlays 186, no numeric receipts shown. Notes call the accounts active and say activity would begin in 2024. Page 30 names no movement in 2022 and surplus as at 31 December 2023. It lists 549 old Gamla sports hall renovation 418 / 320 / 50 / +270, 550 Mikulov public garden infrastructure 201 / 238 / 191 / +47, 567 school works labelled Nofei Golan–Gvanim 1,000 / 1,123 / 1,007 / +116, and 568 security components, fencing and gates at Gamla school 35 / 32 / 16 / +16. Together they give 1,654 / 1,713 / 1,264 / +449. Each of these four has a note about continuation in 2024. In 550 receipts exceed budget by 37, and in 567 receipts and outlays exceed listed budget by 123 and 7 respectively.",
+      "source_hashes": {
+        "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911": [
+          29,
+          30
+        ]
+      },
+      "source_references": {
+        "audit23": [
+          29,
+          30
+        ]
+      },
+      "uncertainty": "The dashes reconcile as no recorded receipts, distinct from printed zeros. The two subsets are neither the full tables nor the same inactivity period. A shared school or place name is insufficient to combine account IDs or match a later contract. The printed budgets and notes do not establish improper expenditure, current status, physical delivery, free cash or a final loss.",
+      "adjudication": null
+    },
+    "D01": {
+      "initial": "approved",
+      "initial_reading": "4 February 2025. Following three unsuccessful rounds, the council unanimously approved the Gamla school elevator tender. Quotes outside a further tender were discussed. The chair wanted a solution before September. Tender 52/2024 concerned supply and installation. No handover shown.",
+      "independent": "approved",
+      "independent_reading": "The council unanimously approved the Gamla School elevator procurement item. The head said Education Ministry accessibility money had been obtained for a pupil and a teacher with a physical disability. Three advertised tenders drew no bidders. He requested an exemption to solicit companies directly. The CEO proposed comparing several quotations for price and compliance and completing the work before the next September 1. Notice 52/2024 advertises supply and installation, published December 18, 2024 at 08:00 and closing January 18, 2025 at 12:00.",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2025-02-04",
+      "excerpt": "החלטה: מליאת המועצה מאשרת מכרז מעלית בית ספר גמלא. אושר פה אחד.",
+      "reason": "The CEO described the September objective. The resolution approved the tender.",
+      "validated_english": "Council CEO Yishai Libshtein said they had to finish the Gamla School lift before 1 September of the coming year. He described seeking offers, checking compliance and proceeding to execution. The boxed vote unanimously approved the lift tender. The mayor described the preceding unsuccessful tenders and seeking an exemption to approach companies.",
+      "source_hashes": {
+        "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74": [
+          1,
+          6,
+          7
+        ],
+        "c819ff0c383e67b88685d6597319c4d7c9502cd5e4451e36fc4d02771507c25a": []
+      },
+      "source_references": {
+        "feb": [
+          1,
+          6,
+          7
+        ],
+        "liftTender": []
+      },
+      "uncertainty": "No explicit calendar year follows the phrase and no installation or actual completion date is evidenced. PDF pages 6–7 carry printed numbers 5–6.",
+      "adjudication": {
+        "english": "Council CEO Yishai Libshtein said they had to finish the Gamla School lift before 1 September of the coming year. He described seeking offers, checking compliance and proceeding to execution. The boxed vote unanimously approved the lift tender. The mayor described the preceding unsuccessful tenders and seeking an exemption to approach companies.",
+        "excerpt_he": "ישי ליבשטיין [מנכ״ל המועצה]: ... אנחנו חייבים לסיים זאת לפני ה-1 בספטמבר שנה הבאה. | מליאת המועצה מאשרת מכרז מעלית בית ספר גמלא. אושר פה אחד.",
+        "source_pages": [
+          6,
+          7
+        ],
+        "label": "CEO_completion_target_and_tender_vote",
+        "uncertainty": "No explicit calendar year follows the phrase and no installation or actual completion date is evidenced. PDF pages 6–7 carry printed numbers 5–6."
+      }
+    },
+    "D02": {
+      "initial": "approved",
+      "initial_reading": "22 April 2025. Treasurer described 2.2m from Agriculture Ministry for veterinary school with no matching contribution then required, planning via Tel Hai envisaged. Unanimous approval of the capital-budget package.",
+      "independent": "approved",
+      "independent_reading": "The council unanimously approved all six new project budgets together. The treasurer reported NIS 2.2 million from the Ministry of Agriculture towards establishing the veterinary school, with no matching funds required at that time. The head described Tel Hai as the intended single supplier to plan and coordinate the university project on its grounds under council oversight, with a hospital/campus as a future vision. The single-supplier arrangement required legal handling.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-04-22",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את תב\"רים. אושר פה אחד.",
+      "reason": "The council unanimously approved all six new project budgets together. The treasurer reported NIS 2.2 million from the Ministry of Agriculture towards establishing the veterinary school, with no matching funds required at that time. The head described Tel Hai as the intended single supplier to plan and coordinate the university project on its grounds under council oversight, with a hospital/campus as a future vision. The single-supplier arrangement required legal handling.",
+      "validated_english": "The council unanimously approved all six new project budgets together. The treasurer reported NIS 2.2 million from the Ministry of Agriculture towards establishing the veterinary school, with no matching funds required at that time. The head described Tel Hai as the intended single supplier to plan and coordinate the university project on its grounds under council oversight, with a hospital/campus as a future vision. The single-supplier arrangement required legal handling.",
+      "source_hashes": {
+        "c58fc83a4d879c62980724c3da7fb3067b6080fe493eeeea5cdccfae9b866730": [
+          1,
+          7,
+          10
+        ]
+      },
+      "source_references": {
+        "april": [
+          1,
+          7,
+          10
+        ]
+      },
+      "uncertainty": "The vote approved a budget package. It does not by itself appoint a supplier, sign a planning agreement, approve construction, or establish that a school or hospital opened.",
+      "adjudication": null
+    },
+    "D03": {
+      "initial": "approved",
+      "initial_reading": "29 July 2025. Unanimous approval of Tel Hai agreement. Legal adviser identified planning authorization. Campus and university hospital described as ideas, approximate two million for planning, no construction award or opening.",
+      "independent": "approved",
+      "independent_reading": "The council unanimously approved the Tel Hai veterinary-school agreement. The legal adviser and council head immediately specified that this grants authorization to plan. The head said the council was bringing the planning money, earlier approved at roughly NIS 2 million in his recollection. Tel Hai would plan with the funds, using its project manager, whom the council said it would not pay. The proposed site was a plot on Tel Hai's campus towards the parking lot in Katzrin for the envisaged veterinary hospital and faculty.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-07-29",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את הסכם תל-חי בית ספר לווטרינריה. אושר פה אחד.",
+      "reason": "The council unanimously approved the Tel Hai veterinary-school agreement. The legal adviser and council head immediately specified that this grants authorization to plan. The head said the council was bringing the planning money, earlier approved at roughly NIS 2 million in his recollection. Tel Hai would plan with the funds, using its project manager, whom the council said it would not pay. The proposed site was a plot on Tel Hai's campus towards the parking lot in Katzrin for the envisaged veterinary hospital and faculty.",
+      "validated_english": "The council unanimously approved the Tel Hai veterinary-school agreement. The legal adviser and council head immediately specified that this grants authorization to plan. The head said the council was bringing the planning money, earlier approved at roughly NIS 2 million in his recollection. Tel Hai would plan with the funds, using its project manager, whom the council said it would not pay. The proposed site was a plot on Tel Hai's campus towards the parking lot in Katzrin for the envisaged veterinary hospital and faculty.",
+      "source_hashes": {
+        "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b": [
+          1,
+          17,
+          18
+        ]
+      },
+      "source_references": {
+        "july": [
+          1,
+          17,
+          18
+        ]
+      },
+      "uncertainty": "The head used an operations-related phrase before the vote, but explicitly agreed afterward that it authorized planning. Neither the final funding of construction nor construction, operating authority, accreditation, opening, or service dates are demonstrated.",
+      "adjudication": null
+    },
+    "D04": {
+      "initial": "removed",
+      "initial_reading": "March committee recommended disqualification for noncompliant guarantees; chair accepted on 17 March. 31 May 2026 plenary removed item 8 street lighting maintenance contract from agenda after objections; head tasked manager with finding contractor. No award demonstrated. Only continuity of the service, not identical tender.",
+      "independent": "removed",
+      "independent_reading": "The February 10, 2026 opening of tender 2/2026 recorded three envelopes including the estimate and two bids, for external lighting/electrical maintenance at public and education institutions. After legal review the tender committee decided on March 16 to cancel it: both guarantees were invalid and bidders failed threshold requirements. The council head accepted that recommendation March 17. On May 31 the plenary discussed a proposed one-year contract with Sky Technology after repeated tender failures and a proposal to obtain direct quotations. Members questioned using a previously disqualified participant. The head withdrew item 8, instructed the CEO to arrange a contractor anew and acknowledged a gap in street-lighting maintenance coverage.",
+      "result": "confirmed",
+      "final": "removed",
+      "date": "2026-05-31",
+      "excerpt": "החלטה: מליאת המועצה מורידה מסדר היום את סעיף 8 - חוזה החזקת תאורה.",
+      "reason": "The February 10, 2026 opening of tender 2/2026 recorded three envelopes including the estimate and two bids, for external lighting/electrical maintenance at public and education institutions. After legal review the tender committee decided on March 16 to cancel it: both guarantees were invalid and bidders failed threshold requirements. The council head accepted that recommendation March 17. On May 31 the plenary discussed a proposed one-year contract with Sky Technology after repeated tender failures and a proposal to obtain direct quotations. Members questioned using a previously disqualified participant. The head withdrew item 8, instructed the CEO to arrange a contractor anew and acknowledged a gap in street-lighting maintenance coverage.",
+      "validated_english": "The February 10, 2026 opening of tender 2/2026 recorded three envelopes including the estimate and two bids, for external lighting/electrical maintenance at public and education institutions. After legal review the tender committee decided on March 16 to cancel it: both guarantees were invalid and bidders failed threshold requirements. The council head accepted that recommendation March 17. On May 31 the plenary discussed a proposed one-year contract with Sky Technology after repeated tender failures and a proposal to obtain direct quotations. Members questioned using a previously disqualified participant. The head withdrew item 8, instructed the CEO to arrange a contractor anew and acknowledged a gap in street-lighting maintenance coverage.",
+      "source_hashes": {
+        "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc": [
+          1,
+          2
+        ],
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          1,
+          32,
+          33
+        ]
+      },
+      "source_references": {
+        "march": [
+          1,
+          2
+        ],
+        "may": [
+          1,
+          32,
+          33
+        ]
+      },
+      "uncertainty": "There was no May plenary approval of the proposed contract. The March record's scope also includes electrical facilities in public/education institutions. The evidence does not demonstrate a signed replacement contract, a repair, a specific outage, or that every light was out.",
+      "adjudication": null
+    },
+    "D05": {
+      "initial": "approved",
+      "initial_reading": "26 August 2025 approved collective agreement with teachers organization relating to transfer of ownership of Ulpana. Golan and Katzrin joint operation, cost-sharing formula by number of pupils. Final changes discussed, no actual shares or completion shown.",
+      "independent": "approved",
+      "independent_reading": "The council unanimously approved a collective agreement for Ulpana Katzrin with the teachers' organization. Counsel said it concerned the transfer of the school from the Kiryat Hinuch Golan association to the Bnei Akiva network association, which had won the tender. Katzrin and the Golan Regional Council had managed the school jointly and would divide costs according to pupil numbers, like the Darca formula. Counsel said final negotiations with the teachers' organization remained open and sought discretion for the CEO, treasurer and legal adviser to make minor adjustments if necessary.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-08-26",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את אישור הסכם קיבוצי עבור אולפנה קצרין (ארגון מורים). אושר פה אחד",
+      "reason": "The council unanimously approved a collective agreement for Ulpana Katzrin with the teachers' organization. Counsel said it concerned the transfer of the school from the Kiryat Hinuch Golan association to the Bnei Akiva network association, which had won the tender. Katzrin and the Golan Regional Council had managed the school jointly and would divide costs according to pupil numbers, like the Darca formula. Counsel said final negotiations with the teachers' organization remained open and sought discretion for the CEO, treasurer and legal adviser to make minor adjustments if necessary.",
+      "validated_english": "The council unanimously approved a collective agreement for Ulpana Katzrin with the teachers' organization. Counsel said it concerned the transfer of the school from the Kiryat Hinuch Golan association to the Bnei Akiva network association, which had won the tender. Katzrin and the Golan Regional Council had managed the school jointly and would divide costs according to pupil numbers, like the Darca formula. Counsel said final negotiations with the teachers' organization remained open and sought discretion for the CEO, treasurer and legal adviser to make minor adjustments if necessary.",
+      "source_hashes": {
+        "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663": [
+          1,
+          6,
+          7
+        ]
+      },
+      "source_references": {
+        "aug": [
+          1,
+          6,
+          7
+        ]
+      },
+      "uncertainty": "The text does not prove final signatures, a completed handover, the revised agreement's final wording, or a change in student outcomes.",
+      "adjudication": null
+    },
+    "D06": {
+      "initial": "reported_project",
+      "initial_reading": "Mayor reported a Housing Ministry tender winner, up to 30m for phase C finishing works, including roads/pavements and promenade. Signatures and a wait of months discussed. Resolution concerned objections and street names only.",
+      "independent": "approved",
+      "independent_reading": "Item 10 unanimously approved the objections protocol and the protocol changing street names in District 11. In the discussion a resident councillor objected to maintenance conditions. The council head reported a Ministry of Housing tender awarded to a contractor at NIS 30 million for phase C finishing works in the neighborhood. He described roads, pavements, public open spaces, parks, bins and a promenade. He expected mobilization within months (also said one or two months), and said such work takes about two years. He said police and Magen David Adom had raised security/medical needs for the names, and residents and agencies would be informed.",
+      "result": "corrected",
+      "final": "reported_awarded_amount_and_estimated_start",
+      "date": "2026-05-31",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את פרוטוקול ההתנגדויות ופרוטוקול שינוי שמות רחובות רובע 11.",
+      "reason": "The mayor reported a 30 million shekel award. The recorded vote covered names.",
+      "validated_english": "The mayor reported that a contractor had won a Housing Ministry tender in the amount of NIS 30 million for Phase C finishing works in Quarter 11. He listed roads, sidewalks, public open spaces, parks and bins, and described a new promenade. He forecast contractor entry in a few months and also said a month or two, allowing time to organize and sign documents. The unanimous vote approved the objections and street-renaming protocols for Quarter 11.",
+      "source_hashes": {
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          34,
+          35,
+          36
+        ]
+      },
+      "source_references": {
+        "may": [
+          34,
+          35,
+          36
+        ]
+      },
+      "uncertainty": "The amount is stated as NIS 30 million without an 'up to' qualifier. The discussion records no actual expenditure, exact start, completion date or works-budget vote. The 21-month example refers to another council member’s Safed project.",
+      "adjudication": {
+        "english": "The mayor reported that a contractor had won a Housing Ministry tender in the amount of NIS 30 million for Phase C finishing works in Quarter 11. He listed roads, sidewalks, public open spaces, parks and bins, and described a new promenade. He forecast contractor entry in a few months and also said a month or two, allowing time to organize and sign documents. The unanimous vote approved the objections and street-renaming protocols for Quarter 11.",
+        "excerpt_he": "יש קבלן שזכה במכרז של משרד השיכון על סך 30 מיליון שקלים לעבודות סיום הרובע, שלב ג׳ ... כבישים חדשים, מדרכות חדשות, שצ״פים ופארקים חדשים ופחי אשפה חדשים ... טיילת מהממת, חדשה | כמה חודשים נכנס עבודה קבלן לביצוע, חודש חודשיים. | מליאת המועצה מאשרת פה אחד את פרוטוקול התנגדויות ופרוטוקול שינוי שמות רחובות רובע 11.",
+        "source_pages": [
+          34,
+          35,
+          36
+        ],
+        "label": "reported_awarded_amount_and_estimated_start",
+        "uncertainty": "The amount is stated as NIS 30 million without an 'up to' qualifier. The discussion records no actual expenditure, exact start, completion date or works-budget vote. The 21-month example refers to another council member’s Safed project."
+      }
+    },
+    "D07": {
+      "initial": "different_project_measures",
+      "initial_reading": "July 2025 presentation 1642 planned units, 8700 m² commercial/employment, 35% execution and estimated occupancy 2027. May 2026 head expected 400 families next year. Developer table shows 68% financial progress phase A and Q1 2028 forecast completion, p49 540 signed contracts for phase A. Distinct scope and forecast measures.",
+      "independent": "discussion_and_external_reports",
+      "independent_reading": "July 2025 planning presentation, plan TML/1032: 1,642 dwellings, 8,700 square meters of commerce/employment and 661.759 dunams. The table pairs 7 Dec 2016 publication with 7 Dec 2020 as the four-year point. It says 100% marketing realization and a developer awarded 1,650 units under design-and-build, 35% execution and forecast occupancy in 2027. The council head in May 2026 expected about 400 new families the following year; he described local, returning and incoming households. Developer note 3 describes a broader developer scheme of about 343 dunams, 1,765 dwellings (826 target-price and 939 open-market), plus other uses, under a tender won 26 Oct 2022 and development contract 2 Feb 2023. Phase A is 700 homes (367 target-price, 333 open-market) at B2+C1, with 2025 permits. At 30 Sep 2026 note 3 gives 540 contracts (356 target-price plus 184 open-market). The Phase A table lists 356 and 185 cumulative contracts, i.e., 541; it gives 68% financial completion excluding land and expected construction completion in Q1 2028. The same note records receipt of 25 of 40 planned building permits in D1 in Q3 2026.",
+      "result": "confirmed",
+      "final": "different_project_measures",
+      "date": "2026-05-31",
+      "excerpt": null,
+      "reason": "July 2025 planning presentation, plan TML/1032: 1,642 dwellings, 8,700 square meters of commerce/employment and 661.759 dunams. The table pairs 7 Dec 2016 publication with 7 Dec 2020 as the four-year point. It says 100% marketing realization and a developer awarded 1,650 units under design-and-build, 35% execution and forecast occupancy in 2027. The council head in May 2026 expected about 400 new families the following year; he described local, returning and incoming households. Developer note 3 describes a broader developer scheme of about 343 dunams, 1,765 dwellings (826 target-price and 939 open-market), plus other uses, under a tender won 26 Oct 2022 and development contract 2 Feb 2023. Phase A is 700 homes (367 target-price, 333 open-market) at B2+C1, with 2025 permits. At 30 Sep 2026 note 3 gives 540 contracts (356 target-price plus 184 open-market). The Phase A table lists 356 and 185 cumulative contracts, i.e., 541; it gives 68% financial completion excluding land and expected construction completion in Q1 2028. The same note records receipt of 25 of 40 planned building permits in D1 in Q3 2026.",
+      "validated_english": "July 2025 planning presentation, plan TML/1032: 1,642 dwellings, 8,700 square meters of commerce/employment and 661.759 dunams. The table pairs 7 Dec 2016 publication with 7 Dec 2020 as the four-year point. It says 100% marketing realization and a developer awarded 1,650 units under design-and-build, 35% execution and forecast occupancy in 2027. The council head in May 2026 expected about 400 new families the following year; he described local, returning and incoming households. Developer note 3 describes a broader developer scheme of about 343 dunams, 1,765 dwellings (826 target-price and 939 open-market), plus other uses, under a tender won 26 Oct 2022 and development contract 2 Feb 2023. Phase A is 700 homes (367 target-price, 333 open-market) at B2+C1, with 2025 permits. At 30 Sep 2026 note 3 gives 540 contracts (356 target-price plus 184 open-market). The Phase A table lists 356 and 185 cumulative contracts, i.e., 541; it gives 68% financial completion excluding land and expected construction completion in Q1 2028. The same note records receipt of 25 of 40 planned building permits in D1 in Q3 2026.",
+      "source_hashes": {
+        "16c19eaf4fcf56269ded57930084066635bece5d42749a3b6ed306450c1137a0": [
+          1,
+          47
+        ],
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          16,
+          17
+        ],
+        "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912": [
+          9,
+          49
+        ]
+      },
+      "source_references": {
+        "planning": [
+          1,
+          47
+        ],
+        "may": [
+          16,
+          17
+        ],
+        "developer": [
+          9,
+          49
+        ]
+      },
+      "uncertainty": "The sources differ in boundaries, populations, period, and measures. An allocation/marketing statistic is not household sales; signed contracts and financial progress do not measure move-ins. The one-contract discrepancy is internal to the developer report. Construction completion and occupancy forecasts do not establish actual keys, move-ins, or an achieved date. The planning table does not explain the 35% calculation.",
+      "adjudication": null
+    },
+    "D08": {
+      "initial": "budget_and_planning",
+      "initial_reading": "May 2026 discussed additional 10m for infrastructure for entrepreneurs in new areas, planning/measurement and half million from development funds. Existing industrial buildings envisaged mixed use, change in plan being pursued with Mivne, not yet entitlement for shops. Collective capital budgets approved.",
+      "independent": "approved",
+      "independent_reading": "Officials described adding NIS 10 million to the industrial-area development budget for entrepreneurs, working through the Ministry of Economy and the economic company. A separate half-million-shekel increase for planning/measurement was discussed from development funds. The head explicitly said the development worked on new land. For existing vacant buildings, officials described a separate process with Mivne to change the statutory plan so owners/entrepreneurs could add uses such as shops, cafés, small hotels and studios. They said current zoning limited use to industry. Mitzpe Ramon's Spice Quarter was an example. The recorded vote unanimously approved all the project budgets jointly.",
+      "result": "confirmed",
+      "final": "budget_additions_and_distinct_existing_buildings_process",
+      "date": "2026-05-31",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את כל התב\"רים.",
+      "reason": "The mayor described adding NIS 10 million to the industrial-zone capital budget. The CEO described Ministry of Economy work through the economic company and an additional NIS 500,000 from development funds for planning and surveying to remove obstacles. The mayor clarified that the expenditure being questioned concerned new areas. Officials discussed a separate process with Mivne on its older empty buildings and changing permitted uses to allow commerce. All capital budgets in this agenda item passed unanimously.",
+      "validated_english": "The mayor described adding NIS 10 million to the industrial-zone capital budget. The CEO described Ministry of Economy work through the economic company and an additional NIS 500,000 from development funds for planning and surveying to remove obstacles. The mayor clarified that the expenditure being questioned concerned new areas. Officials discussed a separate process with Mivne on its older empty buildings and changing permitted uses to allow commerce. All capital budgets in this agenda item passed unanimously.",
+      "source_hashes": {
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          18,
+          19,
+          20
+        ]
+      },
+      "source_references": {
+        "may": [
+          18,
+          19,
+          20
+        ]
+      },
+      "uncertainty": "The transcript gives no reconciliation establishing whether the half-million is within or on top of the 10 million. Avoid asserting an NIS 10.5 million total, actual spending or completed works.",
+      "adjudication": {
+        "english": "The mayor described adding NIS 10 million to the industrial-zone capital budget. The CEO described Ministry of Economy work through the economic company and an additional NIS 500,000 from development funds for planning and surveying to remove obstacles. The mayor clarified that the expenditure being questioned concerned new areas. Officials discussed a separate process with Mivne on its older empty buildings and changing permitted uses to allow commerce. All capital budgets in this agenda item passed unanimously.",
+        "excerpt_he": "10 מיליון שקלים אנחנו מוסיפים לתב״ר באזור תעשייה. | כדי שיהיה תכנון, מדידות, הגדלנו את התקציב בעוד חצי מיליון שקלים, זה דרך קרנות הפיתוח. | זה לא שם, זה בשטחים חדשים. | בלי קשר לתב״ר הזה, מיבנה איתנו בתהליך | מליאת המועצה מאשרת פה אחד את כל התב״רים.",
+        "source_pages": [
+          18,
+          19,
+          20
+        ],
+        "label": "budget_additions_and_distinct_existing_buildings_process",
+        "uncertainty": "The transcript gives no reconciliation establishing whether the half-million is within or on top of the 10 million. Avoid asserting an NIS 10.5 million total, actual spending or completed works."
+      }
+    },
+    "D09": {
+      "initial": "existing_income_and_forecast",
+      "initial_reading": "Manager said first building generates nearly 1m annually, second intended to generate income and needs up to 7m for completion. Mayor reported tender issued. Future possible tenants cannot establish signed leases.",
+      "independent": "approved",
+      "independent_reading": "The CEO said Government Complex 1 had tenants and generated almost NIS 1 million annually; the head said it was full. Members and officials discussed demand for commercial and office space. Government Complex 2 was envisaged as another income-producing building. Potential users included the absorption ministry, a municipal services unit, security, future municipal policing, a community CCTV monitoring center and additional government branches. The CEO reported a further NIS 7 million approved the previous week from Negev/Galilee funding towards finishing the building, while warning that costs might require returning to a later plenary. The head said a tender had gone out and they should await results. The omnibus project-budget vote followed on page 20.",
+      "result": "corrected",
+      "final": "additional_approved_funding_and_reported_income",
+      "date": "2026-05-31",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את כל התב\"רים.",
+      "reason": "The CEO described an additional 7 million already approved the preceding week and a possible further need.",
+      "validated_english": "For Government Complex 2, the CEO said they were approving the Negev–Galilee capital budget that had been approved for them the preceding week, an additional NIS 7 million to finish the building. He foresaw a possible return for further funding because the building was slightly more expensive. All capital budgets in this agenda item were approved unanimously. For Government Complex 1 he described an income-producing property bringing in almost NIS 1 million a year.",
+      "source_hashes": {
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          16,
+          17,
+          20
+        ]
+      },
+      "source_references": {
+        "may": [
+          16,
+          17,
+          20
+        ]
+      },
+      "uncertainty": "The NIS 7 million is the stated additional amount, with no 'up to' qualifier. No final building cost or amount for a further budget is established. The income of building 1 is the CEO’s estimate, with no audited figure or income for building 2 given.",
+      "adjudication": {
+        "english": "For Government Complex 2, the CEO said they were approving the Negev–Galilee capital budget that had been approved for them the preceding week, an additional NIS 7 million to finish the building. He foresaw a possible return for further funding because the building was slightly more expensive. All capital budgets in this agenda item were approved unanimously. For Government Complex 1 he described an income-producing property bringing in almost NIS 1 million a year.",
+        "excerpt_he": "קריית הממשלה 1 הוא כלכלי, מניב, כמעט מיליון שקל בשנה | אנחנו מאשרים כרגע את התב״ר של נגב-גליל שאישרו לנו שבוע שעבר, בעצם עוד סך של 7 מיליון שקלים לסיום המבנה הזה. | אנחנו כנראה שנעלה למליאה הבאה כדי שיהיה לי את התקציב לסיום המבנה | מליאת המועצה מאשרת פה אחד את כל התב״רים.",
+        "source_pages": [
+          16,
+          17,
+          20
+        ],
+        "label": "additional_approved_funding_and_reported_income",
+        "uncertainty": "The NIS 7 million is the stated additional amount, with no 'up to' qualifier. No final building cost or amount for a further budget is established. The income of building 1 is the CEO’s estimate, with no audited figure or income for building 2 given."
+      }
+    },
+    "D10": {
+      "initial": "public_works_and_separate_lease",
+      "initial_reading": "Public realm refurbishment & access from square to upper level, mayor said no new shops. Nov 2026 company tender for existing office floor about 222 m², 24 months and three optional additional years; invitation alone does not establish tenancy, retail expansion or rents paid.",
+      "independent": "approved",
+      "independent_reading": "The head described Eitan plaza physical refurbishment: seating, wood/decking, gutters, access to Mei Tannur and access to a platform lift. He described cosmetic public-space improvements and said there was no room to add parking. The council approved project budgets jointly. Separately, Katzrin Development Company, a municipal subsidiary, invited bids in November 2026 in public tender 85/2026 to rent an office floor of approximately 222 square meters at Eitan Center. It specified a 24-month lease with three possible additional one-year periods and minimum monthly rent NIS 13,500 plus VAT. Deadline listed December 16, 2026 at noon; the attached offer form was blank.",
+      "result": "confirmed",
+      "final": "printed_question_shops_preceding_remark_parking",
+      "date": "2026-05-31",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את כל התב\"רים.",
+      "reason": "Council member Tzala Shukir’s printed question says ‘Additional shops?’ (חנויות). Immediately beforehand Mayor Yehuda Dua said there was nowhere to add parking spaces (חניות). He answered her question ‘No’ and called the project a cosmetic renovation of the physical space. He described benches, boards, decking and gutters and planned access to Mei Tanur and the lift platform. These are separate Hebrew words in adjacent lines.",
+      "validated_english": "Council member Tzala Shukir’s printed question says ‘Additional shops?’ (חנויות). Immediately beforehand Mayor Yehuda Dua said there was nowhere to add parking spaces (חניות). He answered her question ‘No’ and called the project a cosmetic renovation of the physical space. He described benches, boards, decking and gutters and planned access to Mei Tanur and the lift platform. These are separate Hebrew words in adjacent lines.",
+      "source_hashes": {
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          15,
+          20
+        ],
+        "2e2f5e120d923d36761270a0f2d3db031e1c3d04d8671f92189af6b83dd86fa4": [
+          1,
+          3,
+          5
+        ]
+      },
+      "source_references": {
+        "may": [
+          15,
+          20
+        ],
+        "officeLease": [
+          1,
+          3,
+          5
+        ]
+      },
+      "uncertainty": "The transcript identifies the questioner as a council member. Audio or the speaker’s intended word cannot be inferred from the printed exchange.",
+      "adjudication": {
+        "english": "Council member Tzala Shukir’s printed question says ‘Additional shops?’ (חנויות). Immediately beforehand Mayor Yehuda Dua said there was nowhere to add parking spaces (חניות). He answered her question ‘No’ and called the project a cosmetic renovation of the physical space. He described benches, boards, decking and gutters and planned access to Mei Tanur and the lift platform. These are separate Hebrew words in adjacent lines.",
+        "excerpt_he": "חניות אין איפה להוסיף שם לצערי. | צאלה שוקיר [חברת מועצה]: תוספת של חנויות? | יהודה דואה [ראש המועצה]: לא, זה רק שיפוץ קוסמטי למרחב הפיזי שם.",
+        "source_pages": [
+          15
+        ],
+        "label": "printed_question_shops_preceding_remark_parking",
+        "uncertainty": "The transcript identifies the questioner as a council member. Audio or the speaker’s intended word cannot be inferred from the printed exchange."
+      }
+    },
+    "D11": {
+      "initial": "capital_reallocation",
+      "initial_reading": "Treasurer described adding 600k to mobile buildings at Gamla from synagogue account 613; 1.35m addition for sports hall from Manegba Galil/lottery/insurance; 800k addition Eitan from 614; 788k country club renovation. Aggregate capital updates approved. No payment, building opening or attribution to a specific pupil established.",
+      "independent": "approved",
+      "independent_reading": "Council unanimously approved the project-budget update dated August 25 at the August 26 meeting. The treasurer traced an additional NIS 600,000 for portable buildings at Gamla School to synagogue-construction budget 613; the mayor described reducing that investment to increase spending on educational facilities. The sports hall rehabilitation rose by NIS 1.35 million to NIS 1.5 million, with Negev/Galilee, lottery and insurance proceeds cited. The mayor said the hall had been almost three years out of use. Center Eitan planning/development/rehabilitation gained NIS 800,000 from budget 614. Synagogue budget reductions totaled NIS 1.665 million, leaving NIS 3.140 million. The community sports center/country club gained NIS 788,000; officials described floor and wall upgrades. The Ulpana school had an additional NIS 3.5 million discussed for construction, and about NIS 2 million still missing. The festival was another project with its own projected receipts and funding.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-08-26",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את תב\"רים – עדכון – 25.08.2025",
+      "reason": "Council unanimously approved the project-budget update dated August 25 at the August 26 meeting. The treasurer traced an additional NIS 600,000 for portable buildings at Gamla School to synagogue-construction budget 613; the mayor described reducing that investment to increase spending on educational facilities. The sports hall rehabilitation rose by NIS 1.35 million to NIS 1.5 million, with Negev/Galilee, lottery and insurance proceeds cited. The mayor said the hall had been almost three years out of use. Center Eitan planning/development/rehabilitation gained NIS 800,000 from budget 614. Synagogue budget reductions totaled NIS 1.665 million, leaving NIS 3.140 million. The community sports center/country club gained NIS 788,000; officials described floor and wall upgrades. The Ulpana school had an additional NIS 3.5 million discussed for construction, and about NIS 2 million still missing. The festival was another project with its own projected receipts and funding.",
+      "validated_english": "Council unanimously approved the project-budget update dated August 25 at the August 26 meeting. The treasurer traced an additional NIS 600,000 for portable buildings at Gamla School to synagogue-construction budget 613; the mayor described reducing that investment to increase spending on educational facilities. The sports hall rehabilitation rose by NIS 1.35 million to NIS 1.5 million, with Negev/Galilee, lottery and insurance proceeds cited. The mayor said the hall had been almost three years out of use. Center Eitan planning/development/rehabilitation gained NIS 800,000 from budget 614. Synagogue budget reductions totaled NIS 1.665 million, leaving NIS 3.140 million. The community sports center/country club gained NIS 788,000; officials described floor and wall upgrades. The Ulpana school had an additional NIS 3.5 million discussed for construction, and about NIS 2 million still missing. The festival was another project with its own projected receipts and funding.",
+      "source_hashes": {
+        "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663": [
+          8,
+          9,
+          10,
+          12
+        ]
+      },
+      "source_references": {
+        "aug": [
+          8,
+          9,
+          10,
+          12
+        ]
+      },
+      "uncertainty": "The vote covered multiple budgets. The record explicitly traces only some source-to-destination flows. In particular, do not assign the entire synagogue reduction to the sports hall, club or schools. The source reports preparatory and budget actions, not completion or opening of the renovated facilities.",
+      "adjudication": null
+    }
+  },
+  "reviews": {
+    "municipal-balances-initial.json": "4c854cd4b59303a456e0fd001d2c1b9525713e81fef9a0a518fba48715b659e7",
+    "municipal-balances-projects-initial.json": "db839c1c9a2da8b3ed12e9ce591a0b22d44943e135bf9f903ccf811447827d00",
+    "municipal-balances-independent.json": "73dfdb2c7ebbf5448786929658266dc65a08ace79d3ab1299e05ac302ab96a9f",
+    "municipal-balances-projects-independent.json": "8b93ac9c58a4773207bed7807869c1f1aa10af443dbd9b342e2b90e42e4137d3",
+    "municipal-balances-adjudication.json": "a21a3db4bf79c4d6860e1b66a1a1977671889073a3b1befe3ff608f836f1f611"
+  },
+  "publication": {
+    "edition.json": "2a8e400bb35d61e0f502ac71faa912a6a1d5e445fcf667fa76e2f7255845530c",
+    "source-registry.json": "07249c6e01312196adf1163eb27c694446b27e92b2d2094f24a4b8005a3375df"
+  }
+}

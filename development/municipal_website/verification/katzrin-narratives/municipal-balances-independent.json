@@ -1,0 +1,247 @@
+{
+  "method": "Independent Codex source review, not human ground truth. I saw the neutral B01–B14 questions, source identities, specified physical pages and the authorized addition of update26 page 12 for B05. I did not see initial judgments or reasoning. I matched all nine original PDFs to the supplied SHA-256 values, read their relevant rendered pages visually, rotated landscape tables, enlarged small or clipped text and checked arithmetic across headings, rows, years and units. PDF text served only to corroborate the partially clipped 406 boundary. I distinguish printed statements, minutes, explanations, calculations and unverified outcomes.",
+  "items": {
+    "B01": {
+      "label": "The 2026 booklets and council discussion disagree on the filing year. The 2027 booklet has a separate date.",
+      "english": "All three 2026 versions, p2, levy from 1 January 2026. In §ג.4, p6, the base prints 30/4/2025 and both updates print 30/6/2025. Both updates explicitly label the income table as for 2026 based on average monthly income in 2025. All three say an approved late application takes effect on filing. At the 31 May 2026 meeting, p28 discusses extending the previous 30 April window to 30 June for 2026 in view of delayed regulations. On p30 the treasurer says the change would be announced, retroactive treatment is for 2026 only, including income testing and Amendment 20, and confirms this concerns 2026, not 2025. The boxed unanimous decision on p32 approves applying the 2026 tax order and the arnona discount regulations (amendment no. 2, 2026). It repeats neither an application date nor the retroactivity details. The 2027 booklet, pp2 and 6, starts 1 January 2027 and prints 30/4/2027, again with approved late relief from filing.",
+      "excerpt_he": "עד ליום 30/4/2025 | עד ליום 30/6/2025 | רק 2026 ניתן רטרואקטיבית | מליאת המועצה מאשרת פה אחד את יישום צו המיסים לשנת 2026 | עד ליום 30/4/2027",
+      "uncertainty": "The minutes give context for 30 June 2026. They do not correct the printed text, establish the legally controlling deadline, prove publication, or establish an individual award. Do not carry the 2026 discussion forward to 2027.",
+      "source_pages": {
+        "base26": [
+          2,
+          6
+        ],
+        "update26": [
+          2,
+          6
+        ],
+        "also26": [
+          2,
+          6
+        ],
+        "order27": [
+          2,
+          6
+        ],
+        "may": [
+          28,
+          30,
+          32
+        ]
+      }
+    },
+    "B02": {
+      "label": "Six residential tariffs vary by zone and building type. The 2027 general increase is 3.05%.",
+      "english": "The 2026 update states 1.626% over 2025 and records initial zone B classifications including 104–106 at the 26 June 2025 meeting. The 2027 order states 3.05% over 2026. Rates in NIS per billed m² per calendar year, followed by full-year charges for 100 billed m² in 2026 to 2027, before discounts and indexation. Zone A 101 shared building 41.75 to 43.02, 4,175 to 4,302 (+127). 102 attached/semi-detached 43.01 to 44.33, 4,301 to 4,433 (+132). 103 detached/villa 43.42 to 44.74, 4,342 to 4,474 (+132). Zone B 104 shared 43.42 to 44.74, 4,342 to 4,474 (+132). 105 attached 44.68 to 46.04, 4,468 to 4,604 (+136). 106 detached 45.94 to 47.34, 4,594 to 4,734 (+140). Zone B minus A for the same type in 2027 is 172, 171 or 260. The signed map is on deposit. A lists קדמה, נווה, גמלא, אפק, בתרא, חן והיובל. B covers other residences and new neighborhoods built after map signature. The higher rate applies on a boundary. Shared means at least three apartments with a common entrance on a shared lot, attached shares a wall, and detached is on a single lot. Gross-gross area includes internal and external walls and qualifying ancillary areas.",
+      "excerpt_he": "שיעורי הארנונה לשנת 2027 הועלו בשיעור 3.05% | בית משותף 101 43.02 | בית בודד / וילה 106 47.34",
+      "uncertainty": "Use the displayed tariffs. Rounding means individual changes need not be exactly 3.05%. A 100 m² marketed or net area does not establish a taxable area, zone or classification.",
+      "source_pages": {
+        "update26": [
+          2,
+          8,
+          9
+        ],
+        "order27": [
+          2,
+          3,
+          4,
+          8,
+          9
+        ]
+      }
+    },
+    "B03": {
+      "label": "The order measures gross area, distinguishes covered space and storage, and uses several possible start dates.",
+      "english": "For 2027 one unit is 1 m², gross-gross including internal and external walls, galleries and covered areas. The list includes balconies, shelters, parking, storage, canopies, sheds and pools. Uncovered space used only for parking at a residential building is excluded. A nonresidential yard principally used with the premises, e.g. parking, storage or workshop activity, is charged in full unless otherwise specified. A covered pergola or balcony is charged in full, with ordinary rain penetration the roofing test. A permanent rigid pool with a filter is residential even if uncovered. Stairwell area is stair area times (storeys minus one). Common covered areas used by all residents are defined separately. A new holder after 1 January is charged pro rata by days held. A new building starts at the earliest of use, fitness for use or completion certificate. Renovation-added space starts at earlier use or certificate. For additions the area at least 1.80 m high is charged using the greater of approved plan and as-built measures. The storage/parking heading expressly exempts a storeroom up to 1.70 m high. Example for a full year, assuming 10 extra taxable m² qualifying as covered parking attached to a zone A code 101 building, code 255 is 43.02 per m², adding NIS 430.20. The table also lists storage 250 at 43.02. Parking/storage pairs in A are 255/250, 254/264, 256/266 and in B 257/251, 258/252, 259/253, each priced at its dwelling-type rate.",
+      "excerpt_he": "בשיטת ברוטו-ברוטו | שטח שאינו מקורה המשמש לחנייה בלבד | מבחן הגשם | כמוקדם מבניהם | מחסן עד לגובה 1.70 מ׳ יהיה פטור מחיוב",
+      "uncertainty": "The 1.70 m clause names storage, not every parking bay. The 1.80 m clause concerns additions. No general cutoff between the two follows. A survey, start date and classification are needed to price an actual property.",
+      "source_pages": {
+        "order27": [
+          2,
+          3,
+          4,
+          6,
+          8,
+          9
+        ]
+      }
+    },
+    "B04": {
+      "label": "Two 2% payment options have different timing and indexation. The printed general rule permits one highest discount.",
+      "english": "Annual liability begins 1 January 2027. Six bimonthly instalments fall on the 14th of January, March, May, July, September and November. The order indexes each from the October 2026 CPI published 15 November 2026 to the index preceding the index published just before the due date, in its wording. Later entrants also face indexation. Two missed instalments allow a demand for the full annual amount with interest and indexation measured from 1 January. Full cash or card payment within 45 days, expressly by 15 February 2027, receives 2% of the annual amount. A bank or credit-card standing order receives 2% from its implementation month, still subject to increases and indexation. For 100 billed m² under code 101, 100 × 43.02 = NIS 4,302. The full-year 2% equals 86.04, leaving 4,215.96 before any adjustments. This also illustrates a standing order effective all year before indexation. A later start does not earn the full nominal annual amount. The general rule awards only the highest single eligible discount. Income-test claims go to the arnona manager by 30 April 2027. A late claim, if approved, applies from filing. A written claim with declaration is described.",
+      "excerpt_he": "עד ליום 15/2/2027 | החל מחודש ביצוע הו״ק | יקבל את ההנחה הגבוהה שביניהן | תחול מיום הגשת הבקשה",
+      "uncertainty": "The example assumes a full year at the stated area and rate. Do not add two discounts or promise a fixed indexed payment total, individual eligibility or an unstated effective date for timely applications.",
+      "source_pages": {
+        "order27": [
+          2,
+          5,
+          6,
+          8
+        ]
+      }
+    },
+    "B05": {
+      "label": "Industrial location alone does not determine the tariff. Use, evidence and size matter.",
+      "english": "Annual NIS per m² in 2026 to 2027. Code 304 covers services, commerce, storage and other nonindustrial uses in the industrial zone, 86.15 to 88.78. Industrial-zone buildings 401 up to 500 m², 31.96 to 32.94. 406 over 500 through 1,500, 32.37 to 33.35. Industrial building or adjoining group by total size 402 over 1,500 through 4,500, 40.78 to 42.03. 405 over 4,500, 50.06 to 51.58. Code 403 covers sheds on the residual area of an industrial building for production, handling/transport or other industrial use, 22.22 to 22.89. Code 451 workshop building, 57.02 to 58.76. For 300 qualifying billed m², annual charges in the two years are 304 NIS 25,845 to 26,634, 401 NIS 9,588 to 9,882, 451 NIS 17,106 to 17,628 and 403 NIS 6,666 to 6,867 for a qualifying shed only. In 2027 the 304 versus 401 difference is 16,752. The taxpayer must prove cumulative industrial conditions including production with machinery, specified operational staff, and making a new product from raw material not previously industrially processed. Workshop covers improvement of materials or operations outside qualifying industry and services/trade. Mixed use where the primary use does not exceed 80% is split by actual use.",
+      "excerpt_he": "שאינה תעשייה, באזור התעשייה | על הנישום להוכיח עמידה בתנאים אלו | מבנה מלאכה 451 58.76",
+      "uncertainty": "An independent 300 m² building cannot qualify by itself for the larger size bands. No permission to choose a rate, use marginal tiers or assign a real business. The first digit of 406's lower boundary is partially clipped at the cell edge. Its visible shape, adjacent 401 boundary and PDF text support 500. The expressly added 2026 p12 supplies code 451.",
+      "source_pages": {
+        "order27": [
+          4,
+          5,
+          10,
+          11,
+          12
+        ],
+        "update26": [
+          10,
+          11,
+          12
+        ]
+      }
+    },
+    "B06": {
+      "label": "The 2023 audit and treasurer disagree over the minimum-rate comparison. Later schedules do not adjudicate it.",
+      "english": "The 2023 summary B.1 calls a weighted rate below minimum. Detail §7.5.3 follows a 2020 special audit and addresses the initial 2023 assessment. It lists a minimum charged of NIS 19 per m² for 250 residential storage and 254 residential parking versus a 2023 Ministry class minimum 37.27, a gap of 18.27 each. Industrial shed 403 shows 20.22 versus 26.68, a gap of 6.46. The treasurer says these are auxiliary structures meeting the applicable minimum/maximum rates. Published schedule rates for 2026 to 2027 are 250 at 41.75 to 43.02 and 254 at 43.01 to 44.33, each matching its respective zone A residential class, and 403 at 22.22 to 22.89. The 2027 order separately exempts low storage up to 1.70 m. The FY2025 tariff annex lists 2023/2024/2025 weighted residential rates 38.99/40.05/40.94 and industrial rates 42.47/43.46/41.34. Its 2025 minima are 40.30 and 28.84 respectively.",
+      "excerpt_he": "בחיוב הראשוני לשנת 2023 | לפי הסבר הגיזבר, נכסים אלה הינם תחת הגדרה של מבני עזר | תעריף משוקלל",
+      "uncertainty": "The summary, lowest billed code rates, printed schedules and sector averages are different measures. The 2025 minima are year-specific. No proof of legal breach, cure, later billing practice, refunds or total exposure.",
+      "source_pages": {
+        "audit23": [
+          8,
+          27
+        ],
+        "update26": [
+          8,
+          11
+        ],
+        "order27": [
+          6,
+          8,
+          11
+        ],
+        "fy25": [
+          37
+        ]
+      }
+    },
+    "B07": {
+      "label": "The property-tax total carries forward exactly. The residential and other opening components shift by equal and opposite NIS 430,000.",
+      "english": "All sums here in NIS thousands. In 2024, residential 723 + 13,487 − 3,747 − 9,566 = 897 (+174), other 1,454 + 12,513 − 1,813 − 10,393 = 1,761 (+307), doubtful/for write-off 3,141 + 181 = 3,322 (+181). Total 5,318 to 5,980 (+662). The 2025 openings are 1,327, 1,331 and 3,322, shifting +430, −430 and zero against those closes, again 5,980. In 2025 residential 1,327 + 14,859 − 3,977 − 34 transferred − 10,593 = 1,582 (+255). Other 1,331 + 13,591 − 1,950 − 11,165 = 1,807 (+476). Doubtful/for write-off 3,322 + 166 + 34 transferred = 3,522 (+200). Total 5,980 + 28,616 − 5,927 − 21,758 = 6,911 (+931). Comparing the two printed closing splits instead yields +685 and +46. Residential current/arrears collections were 9,106/460 then 9,969/624, other 9,759/634 then 10,664/501. Excluding doubtful balances, 2,658 to 3,389 (+731) matches p27, ending with 1,647 older and 1,742 current unpaid. The p27 arrears/current/overall collection rates are 47.61/92.84/88.25% then 40.58/92.21/86.52%. Page 23 includes doubtful debt in the total denominator, yielding 76.9% then 75.9%. Its footnote describes interest and indexation on doubtful and for-write-off debt and an estimate using 2005–2019 balances.",
+      "excerpt_he": "ארנונה למגורים | ארנונה אחרת | חובות מסופקים וחובות למחיקה ארנונה | יתרת חובות שטרם נגבו לסוף התקופה",
+      "uncertainty": "No explanation of the offsetting opening difference appears on the reviewed pages. It is separate from the explicit in-year 34 transfer. No proof of its cause, specific debtor movements, or a completed write-off.",
+      "source_pages": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26,
+          27
+        ]
+      }
+    },
+    "B08": {
+      "label": "The education receivable fell in 2025 even as total collections fell. Collections included substantial arrears.",
+      "english": "The one-time billing row עצמיות חינוך is in NIS thousands. In 2024, opening 1,923 + charges 1,879 − relief 36 = 3,766 net. Current collections 729 + arrears 1,027 = 1,756, leaving 2,010, up 87, with 46.6% collected. In 2025, opening 2,010 + charges 1,515 − relief 41 = 3,484 net. Current collections 798 + arrears 887 = 1,685, leaving 1,799, down 211, with 48.4% collected. Current receipts rose by 69, arrears receipts fell by 140 and total receipts fell by 71. The reported ratios divide all collections by the balance plus net new charges, not by the year's new charges alone.",
+      "excerpt_he": "חשבונות על בסיס חיוב חד פעמי | עצמיות חינוך | גביה השנה | גבית פיגורים",
+      "uncertainty": "These are aggregate education own-source receivables. The table does not identify parents or another payer, pupil counts, particular services, eligibility, or the reason for arrears.",
+      "source_pages": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26
+        ]
+      }
+    },
+    "B09": {
+      "label": "The two accounts collected NIS 5.052 million in 2025, up NIS 1.355 million. Small negative balances affect interpretation.",
+      "english": "All amounts in NIS thousands. Improvement levies in 2024 opened at −1, added 1,297 and collected 1,297 current, leaving −1. In 2025 they opened at −1, added 1,980, collected 1,981 current and closed at −2. The net bases were 1,296 and 1,979, with 100.1% printed both years. The arrears cells are blank. Building fees in 2024 opened at −19 and added 2,419. Current collections of 2,419 plus a printed −19 arrears entry gave 2,400 total, balancing the row. In 2025 charges and current/total collections were 3,071, with blank opening, arrears and closing cells. Both fee ratios read 100.0%. Combined reported collections went from 3,697 to 5,052 (+1,355, about 36.65%), comprising +684 in levies and +671 in building fees. Combined current collections were 3,716 then 5,052. Combined new charges were 3,716 then 5,051.",
+      "excerpt_he": "הטלי השבחה | אגרות בניה | גבית פיגורים (19) | 100.1%",
+      "uncertainty": "A blank cell contributes zero to the reconciliation but is not a printed zero. Parentheses indicate negative balances or entries, not unpaid positive debts. No reason for credits, refunds, overcollection, project allocation, permit count or project-level causal inference is supplied.",
+      "source_pages": {
+        "fy24": [
+          23,
+          26
+        ],
+        "fy25": [
+          23,
+          26
+        ]
+      }
+    },
+    "B10": {
+      "label": "Planning and construction accounted for 85.53% of 2025 capital spending. Annual and cumulative gaps have different bases.",
+      "english": "Amounts in NIS thousands. Chapter 73 in 2024 had 52 open and 7 closed accounts, 59 total and 256,042 approved. Opening cumulative outlays/receipts 67,665/52,557 plus annual 34,852/43,785 (annual receipts less outlays +8,933) gave cumulative 102,517/96,342, net −6,175, matching gross positive balances 7,883 less gross negative 14,058. In 2025 it had 52 open and 13 closed, 65 total and 282,122 approved. Its brought-forward 98,342/92,170 differs by −4,175/−4,172 from the prior gross chapter totals. Adding 56,370/52,643 (annual −3,727) yields 154,712/144,813, net −9,899, also 7,080 less 16,979. Annual outlays rose 21,518 and receipts 8,858. The annual balance fell 12,660. The cumulative net fell 3,724 after the different opening base. Cumulative outlays/approval went from 40.04% to 54.84%, with arithmetic gaps of 153,525 and 127,410. Across all chapters annual outlays/receipts were 42,365/54,340 (+11,975) then 65,908/59,810 (−6,098). Chapter 73 shares were 82.27% then 85.53% of outlays and 80.58% then 88.02% of receipts. Gross cumulative totals 196,069/187,366 then 255,987/241,186 include completed accounts. Deducting 5,990 and 30,809 from both sides respectively leaves 190,079/181,376 then 225,178/210,377, deficits 8,703 then 14,801. Both net rows show 108 open accounts, versus gross counts 121 then 146. Total approved gross was 379,625 then 426,274 and net 367,978 then 387,910.",
+      "excerpt_he": "תכנון ובנין עיר | הביצוע בשנת 2025 | הביצוע המצטבר | תב״רים שנסתיימו | סה״כ נטו",
+      "uncertainty": "The portfolio changes. The overall net-to-opening reconciliation does not identify the specific chapter adjustments, establish identical projects behind equal open counts or show physical progress. Approval is not a one-year spending target. The residual is not cash available, nor is a cumulative financing gap a proven permanent loss.",
+      "source_pages": {
+        "fy24": [
+          38
+        ],
+        "fy25": [
+          38
+        ]
+      }
+    },
+    "B11": {
+      "label": "Education capital outlays rose while receipts fell. Public assets recorded a small annual excess of receipts. Staffing is a separate measure.",
+      "english": "Capital figures in NIS thousands, listed as outlays/receipts. Education 81 in 2024 had 17 open and 2 closed, 15,535 approved, annual 1,688/1,017 (−671) and cumulative 12,281/11,624 (−657). In 2025, 23 open and 5 closed, 25,224 approved. Brought-forward 11,949/11,291 plus annual 1,932/100 (−1,832) gave cumulative 13,881/11,391 (−2,490). Annual outlays rose 244 and receipts fell 917. Cumulative outlays/approval fell from 79.05% to 55.03%. Public assets 74 in 2024 had 7 open and 1 closed, 78,448 approved, annual 742/2,719 (+1,977) and cumulative 60,994/60,879 (−115). In 2025, 5 open and 5 closed, 78,330 approved. Brought-forward 59,999/59,883 plus annual 535/568 (+33) gave cumulative 60,534/60,451 (−83). Cumulative outlays/approval moved from 77.75% to 77.28%. The separate 2025 workforce schedule shows education establishment 90.17 positions and 98.27 average positions, 93.19 with and 5.08 without establishment, total 8.10 above establishment. It reports payroll 14,519 + 791 = 15,310 and average annual pay per position 155.80 in NIS thousands, versus previous-year displayed 91 positions, payroll 13,457 and average 147.71.",
+      "excerpt_he": "חינוך | נכסים ציבוריים | תקן כח אדם רשותי | מצבת משרות כח אדם ממוצעת | חינוך ללא תקן",
+      "uncertainty": "Prior cumulative gross totals differ from subsequent brought-forward figures. Lower cumulative public-assets amounts do not demonstrate reversed work. Position figures are not unique worker counts, and the difference from establishment alone does not establish improper staffing, a service outcome or a capital cost.",
+      "source_pages": {
+        "fy24": [
+          38
+        ],
+        "fy25": [
+          34,
+          38
+        ]
+      }
+    },
+    "B12": {
+      "label": "Eleven listed budgets total 54,334 in NIS thousands. The printed 24,933 is lower by 29,401.",
+      "english": "The table as of 31 December 2023 covers project accounts with no movement at all. Budget in NIS thousands. 563 student dormitory planning and construction 23,750. The treasurer says a tender was issued in 2023, a contractor selected and work began. 600 innovative kindergarten 79 and 611 adapting two classrooms for hearing impairment 60 were opened in 2022, execution not yet begun according to the notes. Eight notes say activity would start in 2024. They are 626 energy efficiency 200, 635 planning and construction of advanced technology building 2,903, 639 equipping maker labs at Gamla school 250, 640 planning, development and rehabilitation of Eitan center 11,000, 641 Katzrin perimeter part A, Nahal Meshushim 5,060, 645 repairs, accessibility, landscape completion and lighting 2,782, 646 rehabilitation of buildings and infrastructure in the older urban fabric 6,250, and 647 planning and construction of high school 2,000. These eight sum to 30,445. Adding 139 and 23,750 gives 54,334, versus the stated 24,933. The 2021 no-movement-at-all table has seven accounts totaling 26,016 in displayed budget units and includes 563 with the same title and 23,750. It is not starred among the accounts marked as opened in 2021.",
+      "excerpt_he": "רשימת התב״רים שאין בהם תנועה כלל ליום 31/12/2023 | 563 תכנון והקמת מעונות סטודנטים 23,750 | בשנת 2023 פורסם מכרז ביצוע נבחר קבלן והחל ביצוע עבודות | סה״כ 24,933",
+      "uncertainty": "The cause of the arithmetic discrepancy and the correct underlying budget are unknown. The 2021 page labels its column budget without printing the unit locally. Two snapshots do not prove no intervening activity. Neither the accounting heading nor the treasurer's statements verify physical progress, paid amounts, completion or loss.",
+      "source_pages": {
+        "audit21": [
+          18
+        ],
+        "audit23": [
+          28
+        ]
+      }
+    },
+    "B13": {
+      "label": "Two project deficits recur at the same amounts. The two positive balances have different histories and the later surplus heading names 2022.",
+      "english": "NIS thousands, ordered as budget / cumulative receipts / cumulative outlays / resulting balance. The 2021 no-movement deficit list and the 2023 no-movement deficit list at 31 December 2023 both show 469 public space rehabilitation 510 / 20 / 510 / −490 and 525 road markings 118 / 61 / 118 / −57, combined −547. The later treasurer notes say reports submitted to the Ministry of the Interior for 469 and Ministry of Transport for 525 were under review. In 2021 the entire deficit list is nine accounts with 1,406 deficit and the surplus list seven with 2,050 surplus. In the later audit p29 the eight deficit rows total 8,241 / 2,255 / 3,279 / −1,024. Page 30 literally says no movement in 2022 with surplus as of 31 December 2023. Its ten rows total 6,319 / 5,282 / 4,288 / +994. Account 535 inclusion spaces at a state religious school is 120 / 120 / 90 / +30 on both the 2021 and later surplus lists. Account 543 Gvanim renovation went from 750 / 750 / 647 / +103 to 750 / 750 / 705 / +45. Outlays rose 58 between the snapshots. The later notes for both 535 and 543 refer to continued activity in 2024.",
+      "excerpt_he": "הוגשו דיווחים למשרד הפנים נמצא בבדיקה | הוגשו דיווחים למשרד התחבורה נמצא בבדיקה | שאין בהם תנועה בשנת 2022 והם בעודף ליום 31/12/2023",
+      "uncertainty": "Do not change the surplus heading to 2023. The snapshots do not date the 58 change or prove continuous inactivity. Reports under review do not establish reimbursable entitlements, receipt or rejection, nor do they prove a permanent loss. The 2024 references do not verify performance or closure.",
+      "source_pages": {
+        "audit21": [
+          19
+        ],
+        "audit23": [
+          29,
+          30
+        ]
+      }
+    },
+    "B14": {
+      "label": "Three bicycle-path accounts show a combined 186 deficit. Four separately identified projects show 449 surplus on a differently dated list.",
+      "english": "All figures in NIS thousands, budget / cumulative receipts / cumulative outlays / balance. Page 29 covers no movement in 2023 and deficit at 31 December 2023. Bicycle paths 506 Daliyot 462 / dash / 21 / −21, 533 Sion (שיאון) 1,593 / dash / 60 / −60 and 534 Derech HaYayin to Sa'ar 3,000 / dash / 105 / −105. Their budgets total 5,055, outlays 186, no numeric receipts shown. Notes call the accounts active and say activity would begin in 2024. Page 30 names no movement in 2022 and surplus as at 31 December 2023. It lists 549 old Gamla sports hall renovation 418 / 320 / 50 / +270, 550 Mikulov public garden infrastructure 201 / 238 / 191 / +47, 567 school works labelled Nofei Golan–Gvanim 1,000 / 1,123 / 1,007 / +116, and 568 security components, fencing and gates at Gamla school 35 / 32 / 16 / +16. Together they give 1,654 / 1,713 / 1,264 / +449. Each of these four has a note about continuation in 2024. In 550 receipts exceed budget by 37, and in 567 receipts and outlays exceed listed budget by 123 and 7 respectively.",
+      "excerpt_he": "שביל אופניים דליות | ביצוע שביל אופניים-שיאון | דרך היין ועד סער | שיפוץ אולם ספורט גמלא ישן | פיתוח תשתיות גינה ציבורית מיקולוב | נופי גולן - גוונים | גידור ושערים - ביה״ס גמלא",
+      "uncertainty": "The dashes reconcile as no recorded receipts, distinct from printed zeros. The two subsets are neither the full tables nor the same inactivity period. A shared school or place name is insufficient to combine account IDs or match a later contract. The printed budgets and notes do not establish improper expenditure, current status, physical delivery, free cash or a final loss.",
+      "source_pages": {
+        "audit23": [
+          29,
+          30
+        ]
+      }
+    }
+  }
+}

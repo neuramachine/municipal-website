@@ -1,0 +1,176 @@
+{
+  "method": "Blind independent Codex source judgments. The reviewer received only stable item IDs, neutral questions, identified originals, SHA-256 digests and physical pages. All ten digests were checked. Reviewed all 37 distinct requested physical PDF pages as raster renderings and read the original tender HTML, including its table. Boxed Hebrew transcriptions normalize line breaks and printing whitespace. Approval labels apply to the recorded motion described in the reading. No initial labels or drafts were consulted. No human review.",
+  "items": {
+    "D01": {
+      "label": "approved",
+      "date": "2025-02-04",
+      "english": "The council unanimously approved the Gamla School elevator procurement item. The head said Education Ministry accessibility money had been obtained for a pupil and a teacher with a physical disability. Three advertised tenders drew no bidders. He requested an exemption to solicit companies directly. The CEO proposed comparing several quotations for price and compliance and completing the work before the next September 1. Notice 52/2024 advertises supply and installation, published December 18, 2024 at 08:00 and closing January 18, 2025 at 12:00.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת מכרז מעלית בית ספר גמלא. אושר פה אחד.",
+      "source_pages": {
+        "feb": [
+          1,
+          6,
+          7
+        ],
+        "liftTender": []
+      },
+      "uncertainty": "The boxed motion does not expressly say exemption, award, company name or installation. The timetable is a stated objective, not certified completion. The notice evidences one advertised procurement."
+    },
+    "D02": {
+      "label": "approved",
+      "date": "2025-04-22",
+      "english": "The council unanimously approved all six new project budgets together. The treasurer reported NIS 2.2 million from the Ministry of Agriculture towards establishing the veterinary school, with no matching funds required at that time. The head described Tel Hai as the intended single supplier to plan and coordinate the university project on its grounds under council oversight, with a hospital/campus as a future vision. The single-supplier arrangement required legal handling.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את תב\"רים. אושר פה אחד.",
+      "source_pages": {
+        "april": [
+          1,
+          7,
+          10
+        ]
+      },
+      "uncertainty": "The vote approved a budget package. It does not by itself appoint a supplier, sign a planning agreement, approve construction, or establish that a school or hospital opened."
+    },
+    "D03": {
+      "label": "approved",
+      "date": "2025-07-29",
+      "english": "The council unanimously approved the Tel Hai veterinary-school agreement. The legal adviser and council head immediately specified that this grants authorization to plan. The head said the council was bringing the planning money, earlier approved at roughly NIS 2 million in his recollection. Tel Hai would plan with the funds, using its project manager, whom the council said it would not pay. The proposed site was a plot on Tel Hai's campus towards the parking lot in Katzrin for the envisaged veterinary hospital and faculty.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את הסכם תל-חי בית ספר לווטרינריה. אושר פה אחד.",
+      "source_pages": {
+        "july": [
+          1,
+          17,
+          18
+        ]
+      },
+      "uncertainty": "The head used an operations-related phrase before the vote, but explicitly agreed afterward that it authorized planning. Neither the final funding of construction nor construction, operating authority, accreditation, opening, or service dates are demonstrated."
+    },
+    "D04": {
+      "label": "removed",
+      "date": "2026-05-31",
+      "english": "The February 10, 2026 opening of tender 2/2026 recorded three envelopes including the estimate and two bids, for external lighting/electrical maintenance at public and education institutions. After legal review the tender committee decided on March 16 to cancel it: both guarantees were invalid and bidders failed threshold requirements. The council head accepted that recommendation March 17. On May 31 the plenary discussed a proposed one-year contract with Sky Technology after repeated tender failures and a proposal to obtain direct quotations. Members questioned using a previously disqualified participant. The head withdrew item 8, instructed the CEO to arrange a contractor anew and acknowledged a gap in street-lighting maintenance coverage.",
+      "excerpt_he": "החלטה: מליאת המועצה מורידה מסדר היום את סעיף 8 - חוזה החזקת תאורה.",
+      "source_pages": {
+        "march": [
+          1,
+          2
+        ],
+        "may": [
+          1,
+          32,
+          33
+        ]
+      },
+      "uncertainty": "There was no May plenary approval of the proposed contract. The March record's scope also includes electrical facilities in public/education institutions. The evidence does not demonstrate a signed replacement contract, a repair, a specific outage, or that every light was out."
+    },
+    "D05": {
+      "label": "approved",
+      "date": "2025-08-26",
+      "english": "The council unanimously approved a collective agreement for Ulpana Katzrin with the teachers' organization. Counsel said it concerned the transfer of the school from the Kiryat Hinuch Golan association to the Bnei Akiva network association, which had won the tender. Katzrin and the Golan Regional Council had managed the school jointly and would divide costs according to pupil numbers, like the Darca formula. Counsel said final negotiations with the teachers' organization remained open and sought discretion for the CEO, treasurer and legal adviser to make minor adjustments if necessary.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את אישור הסכם קיבוצי עבור אולפנה קצרין (ארגון מורים). אושר פה אחד",
+      "source_pages": {
+        "aug": [
+          1,
+          6,
+          7
+        ]
+      },
+      "uncertainty": "The text does not prove final signatures, a completed handover, the revised agreement's final wording, or a change in student outcomes."
+    },
+    "D06": {
+      "label": "approved",
+      "date": "2026-05-31",
+      "english": "Item 10 unanimously approved the objections protocol and the protocol changing street names in District 11. In the discussion a resident councillor objected to maintenance conditions. The council head reported a Ministry of Housing tender awarded to a contractor at NIS 30 million for phase C finishing works in the neighborhood. He described roads, pavements, public open spaces, parks, bins and a promenade. He expected mobilization within months (also said one or two months), and said such work takes about two years. He said police and Magen David Adom had raised security/medical needs for the names, and residents and agencies would be informed.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את פרוטוקול ההתנגדויות ופרוטוקול שינוי שמות רחובות רובע 11.",
+      "source_pages": {
+        "may": [
+          34,
+          35,
+          36
+        ]
+      },
+      "uncertainty": "The project timetable, contractor and procurement are the head's statements. The vote concerns street-name protocols only. Actual site start, individual new addresses, and completion require other records."
+    },
+    "D07": {
+      "label": "discussion_and_external_reports",
+      "date": "2026-05-31",
+      "english": "July 2025 planning presentation, plan TML/1032: 1,642 dwellings, 8,700 square meters of commerce/employment and 661.759 dunams. The table pairs 7 Dec 2016 publication with 7 Dec 2020 as the four-year point. It says 100% marketing realization and a developer awarded 1,650 units under design-and-build, 35% execution and forecast occupancy in 2027. The council head in May 2026 expected about 400 new families the following year; he described local, returning and incoming households. Developer note 3 describes a broader developer scheme of about 343 dunams, 1,765 dwellings (826 target-price and 939 open-market), plus other uses, under a tender won 26 Oct 2022 and development contract 2 Feb 2023. Phase A is 700 homes (367 target-price, 333 open-market) at B2+C1, with 2025 permits. At 30 Sep 2026 note 3 gives 540 contracts (356 target-price plus 184 open-market). The Phase A table lists 356 and 185 cumulative contracts, i.e., 541; it gives 68% financial completion excluding land and expected construction completion in Q1 2028. The same note records receipt of 25 of 40 planned building permits in D1 in Q3 2026.",
+      "excerpt_he": null,
+      "source_pages": {
+        "planning": [
+          1,
+          47
+        ],
+        "may": [
+          16,
+          17
+        ],
+        "developer": [
+          9,
+          49
+        ]
+      },
+      "uncertainty": "The sources differ in boundaries, populations, period, and measures. An allocation/marketing statistic is not household sales; signed contracts and financial progress do not measure move-ins. The one-contract discrepancy is internal to the developer report. Construction completion and occupancy forecasts do not establish actual keys, move-ins, or an achieved date. The planning table does not explain the 35% calculation."
+    },
+    "D08": {
+      "label": "approved",
+      "date": "2026-05-31",
+      "english": "Officials described adding NIS 10 million to the industrial-area development budget for entrepreneurs, working through the Ministry of Economy and the economic company. A separate half-million-shekel increase for planning/measurement was discussed from development funds. The head explicitly said the development worked on new land. For existing vacant buildings, officials described a separate process with Mivne to change the statutory plan so owners/entrepreneurs could add uses such as shops, cafés, small hotels and studios. They said current zoning limited use to industry. Mitzpe Ramon's Spice Quarter was an example. The recorded vote unanimously approved all the project budgets jointly.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את כל התב\"רים.",
+      "source_pages": {
+        "may": [
+          18,
+          19,
+          20
+        ]
+      },
+      "uncertainty": "The discussion does not prove approval of a zoning change, leasing terms for actual tenants, completion of infrastructure, or occupancy. The sample rents and business examples were illustrative."
+    },
+    "D09": {
+      "label": "approved",
+      "date": "2026-05-31",
+      "english": "The CEO said Government Complex 1 had tenants and generated almost NIS 1 million annually; the head said it was full. Members and officials discussed demand for commercial and office space. Government Complex 2 was envisaged as another income-producing building. Potential users included the absorption ministry, a municipal services unit, security, future municipal policing, a community CCTV monitoring center and additional government branches. The CEO reported a further NIS 7 million approved the previous week from Negev/Galilee funding towards finishing the building, while warning that costs might require returning to a later plenary. The head said a tender had gone out and they should await results. The omnibus project-budget vote followed on page 20.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את כל התב\"רים.",
+      "source_pages": {
+        "may": [
+          16,
+          17,
+          20
+        ]
+      },
+      "uncertainty": "Occupancy and income of building 1 are attributed statements, not independently audited here. Neither those figures nor any tenants in building 1 establish tenants, award, handover, opening, an occupancy rate, or rent received in building 2."
+    },
+    "D10": {
+      "label": "approved",
+      "date": "2026-05-31",
+      "english": "The head described Eitan plaza physical refurbishment: seating, wood/decking, gutters, access to Mei Tannur and access to a platform lift. He described cosmetic public-space improvements and said there was no room to add parking. The council approved project budgets jointly. Separately, Katzrin Development Company, a municipal subsidiary, invited bids in November 2026 in public tender 85/2026 to rent an office floor of approximately 222 square meters at Eitan Center. It specified a 24-month lease with three possible additional one-year periods and minimum monthly rent NIS 13,500 plus VAT. Deadline listed December 16, 2026 at noon; the attached offer form was blank.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את כל התב\"רים.",
+      "source_pages": {
+        "may": [
+          15,
+          20
+        ],
+        "officeLease": [
+          1,
+          3,
+          5
+        ]
+      },
+      "uncertainty": "The later tender advertises an office floor. It does not name a successful tenant, show actual rental income, or verify plaza works were complete. The cited May pages provide no Eitan-specific tender approval."
+    },
+    "D11": {
+      "label": "approved",
+      "date": "2025-08-26",
+      "english": "Council unanimously approved the project-budget update dated August 25 at the August 26 meeting. The treasurer traced an additional NIS 600,000 for portable buildings at Gamla School to synagogue-construction budget 613; the mayor described reducing that investment to increase spending on educational facilities. The sports hall rehabilitation rose by NIS 1.35 million to NIS 1.5 million, with Negev/Galilee, lottery and insurance proceeds cited. The mayor said the hall had been almost three years out of use. Center Eitan planning/development/rehabilitation gained NIS 800,000 from budget 614. Synagogue budget reductions totaled NIS 1.665 million, leaving NIS 3.140 million. The community sports center/country club gained NIS 788,000; officials described floor and wall upgrades. The Ulpana school had an additional NIS 3.5 million discussed for construction, and about NIS 2 million still missing. The festival was another project with its own projected receipts and funding.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את תב\"רים – עדכון – 25.08.2025",
+      "source_pages": {
+        "aug": [
+          8,
+          9,
+          10,
+          12
+        ]
+      },
+      "uncertainty": "The vote covered multiple budgets. The record explicitly traces only some source-to-destination flows. In particular, do not assign the entire synagogue reduction to the sports hall, club or schools. The source reports preparatory and budget actions, not completion or opening of the renovated facilities."
+    }
+  }
+}

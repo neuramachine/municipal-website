@@ -1,0 +1,238 @@
+{
+  "method": "Initial source reading before independent review.",
+  "sources": {
+    "feb": {
+      "corpus_id": "doc-b846cb7f973f1dcad3e8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 347.pdf",
+      "sha": "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74",
+      "url": "https://katsrin.com/uploads/n/1740419585.5806.pdf"
+    },
+    "liftTender": {
+      "corpus_id": "doc-c819ff0c383e67b88685",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מס' מכרז פומבי 52-2024 - קצרין בית ספר גמלא - אספקה והתקנת מעלית.html",
+      "sha": "c819ff0c383e67b88685d6597319c4d7c9502cd5e4451e36fc4d02771507c25a",
+      "url": "https://katsrin.com/bids/356/"
+    },
+    "april": {
+      "corpus_id": "doc-c58fc83a4d879c629807",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 349.pdf",
+      "sha": "c58fc83a4d879c62980724c3da7fb3067b6080fe493eeeea5cdccfae9b866730",
+      "url": "https://katsrin.com/uploads/n/1746993575.8454.pdf"
+    },
+    "july": {
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf"
+    },
+    "aug": {
+      "corpus_id": "doc-066d2395d2faefa0eed7",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 353.pdf",
+      "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf"
+    },
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+    },
+    "march": {
+      "corpus_id": "doc-4ed060cb102f2b8841cc",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+      "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+      "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+    },
+    "developer": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/originals/q3.pdf",
+      "sha": "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+      "url": "https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785576-00.pdf"
+    },
+    "officeLease": {
+      "corpus_id": "doc-2e2f5e120d923d367612",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי מס׳ 85-2026 להשכרה של קומת משרדים במרכז איתן בקצרין.pdf",
+      "sha": "2e2f5e120d923d36761270a0f2d3db031e1c3d04d8671f92189af6b83dd86fa4",
+      "url": "https://katsrin.co.il/wp-content/uploads/2026/11/מכרז-85.26-חוברת-המכרז.pdf"
+    },
+    "planning": {
+      "corpus_id": null,
+      "sha": "16c19eaf4fcf56269ded57930084066635bece5d42749a3b6ed306450c1137a0",
+      "path": "/private/tmp/katzrin-accounts/planning.pdf",
+      "url": "https://fs.knesset.gov.il/25/Committees/25_cs_bg_7682441.pdf"
+    }
+  },
+  "items": {
+    "D01": {
+      "initial": "approved",
+      "reading": "4 February 2025. Following three unsuccessful rounds, the council unanimously approved the Gamla school elevator tender. Quotes outside a further tender were discussed. The chair wanted a solution before September. Tender 52/2024 concerned supply and installation. No handover shown.",
+      "source_references": {
+        "feb": [
+          1,
+          6,
+          7
+        ],
+        "liftTender": []
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D02": {
+      "initial": "approved",
+      "reading": "22 April 2025. Treasurer described 2.2m from Agriculture Ministry for veterinary school with no matching contribution then required, planning via Tel Hai envisaged. Unanimous approval of the capital-budget package.",
+      "source_references": {
+        "april": [
+          1,
+          7,
+          10
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D03": {
+      "initial": "approved",
+      "reading": "29 July 2025. Unanimous approval of Tel Hai agreement. Legal adviser identified planning authorization. Campus and university hospital described as ideas, approximate two million for planning, no construction award or opening.",
+      "source_references": {
+        "july": [
+          1,
+          17,
+          18
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D04": {
+      "initial": "removed",
+      "reading": "March committee recommended disqualification for noncompliant guarantees; chair accepted on 17 March. 31 May 2026 plenary removed item 8 street lighting maintenance contract from agenda after objections; head tasked manager with finding contractor. No award demonstrated. Only continuity of the service, not identical tender.",
+      "source_references": {
+        "march": [
+          1,
+          2
+        ],
+        "may": [
+          1,
+          32,
+          33
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D05": {
+      "initial": "approved",
+      "reading": "26 August 2025 approved collective agreement with teachers organization relating to transfer of ownership of Ulpana. Golan and Katzrin joint operation, cost-sharing formula by number of pupils. Final changes discussed, no actual shares or completion shown.",
+      "source_references": {
+        "aug": [
+          1,
+          6,
+          7
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D06": {
+      "initial": "reported_project",
+      "reading": "Mayor reported a Housing Ministry tender winner, up to 30m for phase C finishing works, including roads/pavements and promenade. Signatures and a wait of months discussed. Resolution concerned objections and street names only.",
+      "source_references": {
+        "may": [
+          34,
+          35,
+          36
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D07": {
+      "initial": "different_project_measures",
+      "reading": "July 2025 presentation 1642 planned units, 8700 m² commercial/employment, 35% execution and estimated occupancy 2027. May 2026 head expected 400 families next year. Developer table shows 68% financial progress phase A and Q1 2028 forecast completion, p49 540 signed contracts for phase A. Distinct scope and forecast measures.",
+      "source_references": {
+        "planning": [
+          1,
+          47
+        ],
+        "may": [
+          16,
+          17
+        ],
+        "developer": [
+          9,
+          49
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D08": {
+      "initial": "budget_and_planning",
+      "reading": "May 2026 discussed additional 10m for infrastructure for entrepreneurs in new areas, planning/measurement and half million from development funds. Existing industrial buildings envisaged mixed use, change in plan being pursued with Mivne, not yet entitlement for shops. Collective capital budgets approved.",
+      "source_references": {
+        "may": [
+          18,
+          19,
+          20
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D09": {
+      "initial": "existing_income_and_forecast",
+      "reading": "Manager said first building generates nearly 1m annually, second intended to generate income and needs up to 7m for completion. Mayor reported tender issued. Future possible tenants cannot establish signed leases.",
+      "source_references": {
+        "may": [
+          16,
+          17,
+          20
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D10": {
+      "initial": "public_works_and_separate_lease",
+      "reading": "Public realm refurbishment & access from square to upper level, mayor said no new shops. Nov 2026 company tender for existing office floor about 222 m², 24 months and three optional additional years; invitation alone does not establish tenancy, retail expansion or rents paid.",
+      "source_references": {
+        "may": [
+          15,
+          20
+        ],
+        "officeLease": [
+          1,
+          3,
+          5
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    },
+    "D11": {
+      "initial": "capital_reallocation",
+      "reading": "Treasurer described adding 600k to mobile buildings at Gamla from synagogue account 613; 1.35m addition for sports hall from Manegba Galil/lottery/insurance; 800k addition Eitan from 614; 788k country club renovation. Aggregate capital updates approved. No payment, building opening or attribution to a specific pupil established.",
+      "source_references": {
+        "aug": [
+          8,
+          9,
+          10,
+          12
+        ]
+      },
+      "independent": null,
+      "result": null,
+      "final": null
+    }
+  }
+}

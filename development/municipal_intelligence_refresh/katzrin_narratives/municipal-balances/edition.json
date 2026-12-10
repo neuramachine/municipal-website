@@ -1,0 +1,2315 @@
+{
+  "sources": {
+    "base26": {
+      "corpus_id": "doc-907eb318d224cfe99dc9",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2026.pdf",
+      "sha": "907eb318d224cfe99dc9bf18336683d0dc063977b5875a29679e569833226e6f",
+      "url": "https://katsrin.com/uploads/n/1763454305.5921.pdf",
+      "title": "צו הארנונה לשנת 2026 · נוסח ראשון",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "B01"
+      ],
+      "pages": [
+        2,
+        6
+      ]
+    },
+    "update26": {
+      "corpus_id": "doc-3c40980e2d6b7d0538cd",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2026  עדכון 1-2.pdf",
+      "sha": "3c40980e2d6b7d0538cd52b7b4a8148e51b410b67a15ae1c9267235b3e859cc7",
+      "url": "https://katsrin.com/uploads/n/1793560981.9144.pdf",
+      "title": "צו הארנונה לשנת 2026 · עדכון 1",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "B01",
+        "B02",
+        "B05",
+        "B06"
+      ],
+      "pages": [
+        2,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "also26": {
+      "corpus_id": "doc-1cea6f1edf5ac011b86e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2026  עדכון 1.pdf",
+      "sha": "1cea6f1edf5ac011b86e022ccb320fd14b768faa3665b48b8ad3b00a9533da03",
+      "url": "https://katsrin.com/uploads/n/1780821269.8511.pdf",
+      "title": "צו הארנונה לשנת 2026 · עותק נוסף של עדכון 1",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "B01"
+      ],
+      "pages": [
+        2,
+        6
+      ]
+    },
+    "order27": {
+      "corpus_id": "doc-7d7743795ab9eff01b0b",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/צו המיסים לשנת 2027 ----.pdf",
+      "sha": "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d",
+      "url": "https://katsrin.com/uploads/n/1793561000.6383.pdf",
+      "title": "צו הארנונה לשנת 2027",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06"
+      ],
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "title": "מליאת קצרין 360 · 31 במאי 2026",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "B01",
+        "D04",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10"
+      ],
+      "pages": [
+        1,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        28,
+        30,
+        32,
+        33,
+        34,
+        35,
+        36
+      ]
+    },
+    "audit23": {
+      "corpus_id": "doc-c139b4364aaac5a5691e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2023.pdf",
+      "sha": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "url": "https://katsrin.com/uploads/n/1738488167.4452.pdf",
+      "title": "דוח הביקורת המפורט של קצרין לשנת 2023",
+      "publisher": "משרד הפנים · ביקורת הרשויות המקומיות",
+      "reviews": [
+        "B06",
+        "B12",
+        "B13",
+        "B14"
+      ],
+      "pages": [
+        8,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    "audit21": {
+      "corpus_id": "doc-1c76fcf125f5a404ebd2",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2021.pdf",
+      "sha": "1c76fcf125f5a404ebd23d61b429f0025bf4e2e6e430c04277f0a44940a2ab94",
+      "url": "https://katsrin.com/uploads/n/1694685377.7128.pdf",
+      "title": "דוח הביקורת המפורט של קצרין לשנת 2021",
+      "publisher": "משרד הפנים · ביקורת הרשויות המקומיות",
+      "reviews": [
+        "B12",
+        "B13"
+      ],
+      "pages": [
+        18,
+        19
+      ]
+    },
+    "fy25": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "הדוחות הכספיים המבוקרים של קצרין לשנת 2025",
+      "publisher": "משרד הפנים · דוחות כספיים לרשות",
+      "reviews": [
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "pages": [
+        23,
+        26,
+        27,
+        34,
+        37,
+        38
+      ]
+    },
+    "fy24": {
+      "corpus_id": "doc-fcf81e43c9ffd4e25f70",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2024.pdf",
+      "sha": "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "הדוחות הכספיים המבוקרים של קצרין לשנת 2024",
+      "publisher": "משרד הפנים · דוחות כספיים לרשות",
+      "reviews": [
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "pages": [
+        23,
+        26,
+        38
+      ]
+    },
+    "feb": {
+      "corpus_id": "doc-b846cb7f973f1dcad3e8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 347.pdf",
+      "sha": "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74",
+      "url": "https://katsrin.com/uploads/n/1740419585.5806.pdf",
+      "title": "מליאת קצרין 347 · 4 בפברואר 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "D01"
+      ],
+      "pages": [
+        1,
+        6,
+        7
+      ]
+    },
+    "liftTender": {
+      "corpus_id": "doc-c819ff0c383e67b88685",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מס' מכרז פומבי 52-2024 - קצרין בית ספר גמלא - אספקה והתקנת מעלית.html",
+      "sha": "c819ff0c383e67b88685d6597319c4d7c9502cd5e4451e36fc4d02771507c25a",
+      "url": "https://katsrin.com/bids/356/",
+      "title": "מכרז 52/2024 לאספקה והתקנה של מעלית בגמלא",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "D01"
+      ],
+      "pages": []
+    },
+    "april": {
+      "corpus_id": "doc-c58fc83a4d879c629807",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 349.pdf",
+      "sha": "c58fc83a4d879c62980724c3da7fb3067b6080fe493eeeea5cdccfae9b866730",
+      "url": "https://katsrin.com/uploads/n/1746993575.8454.pdf",
+      "title": "מליאת קצרין 349 · 22 באפריל 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "D02"
+      ],
+      "pages": [
+        1,
+        7,
+        10
+      ]
+    },
+    "july": {
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "title": "מליאת קצרין 352 · 29 ביולי 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "D03"
+      ],
+      "pages": [
+        1,
+        17,
+        18
+      ]
+    },
+    "aug": {
+      "corpus_id": "doc-066d2395d2faefa0eed7",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 353.pdf",
+      "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "title": "מליאת קצרין 353 · 26 באוגוסט 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "D05",
+        "D11"
+      ],
+      "pages": [
+        1,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12
+      ]
+    },
+    "march": {
+      "corpus_id": "doc-4ed060cb102f2b8841cc",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+      "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+      "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf",
+      "title": "ועדת המכרזים וראש המועצה · מכרז 02/2026",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "D04"
+      ],
+      "pages": [
+        1,
+        2
+      ]
+    },
+    "developer": {
+      "corpus_id": null,
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_outcomes/originals/q3.pdf",
+      "sha": "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+      "url": "https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785576-00.pdf",
+      "title": "דוח היזם לבורסה · הרמה בקצרין · רבעון שלישי 2026",
+      "publisher": "קבוצת ברזאני · דיווח במערכת מאיה של הבורסה",
+      "reviews": [
+        "D07"
+      ],
+      "pages": [
+        9,
+        49
+      ]
+    },
+    "officeLease": {
+      "corpus_id": "doc-2e2f5e120d923d367612",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי מס׳ 85-2026 להשכרה של קומת משרדים במרכז איתן בקצרין.pdf",
+      "sha": "2e2f5e120d923d36761270a0f2d3db031e1c3d04d8671f92189af6b83dd86fa4",
+      "url": "https://katsrin.co.il/wp-content/uploads/2026/11/מכרז-85.26-חוברת-המכרז.pdf",
+      "title": "החברה לפיתוח קצרין · מכרז 85/2026 להשכרת קומת משרדים במרכז איתן",
+      "publisher": "החברה לפיתוח קצרין",
+      "reviews": [
+        "D10"
+      ],
+      "pages": [
+        1,
+        3,
+        5
+      ]
+    },
+    "planning": {
+      "corpus_id": null,
+      "sha": "16c19eaf4fcf56269ded57930084066635bece5d42749a3b6ed306450c1137a0",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/municipal-balances/evidence/district12-planning.pdf",
+      "url": "https://fs.knesset.gov.il/25/Committees/25_cs_bg_7682441.pdf",
+      "title": "מצגת שהוגשה לכנסת · יולי 2025 · רובע 12 בקצרין",
+      "publisher": "מצגת ממשלתית בארכיון הכנסת",
+      "reviews": [
+        "D07"
+      ],
+      "pages": [
+        1,
+        47
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/gamla-access",
+      "lead_question": "katzrin/gamla-access:installed",
+      "status": "מכרז המעלית אושר בפברואר 2025",
+      "summary": "מכרז 52/2024 נועד לספק ולהתקין מעלית בגמלא. בפברואר 2025 דיווחה המועצה על שלושה פרסומים שלא הצליחו ואישרה את המכרז.",
+      "why": "הורים ותלמידים זקוקים למועד שממנו אפשר לעבור בין הקומות בנגישות.",
+      "seed": "intake-kz-gamla-elevator",
+      "latest": "katzrin/gamla-access#tender",
+      "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?",
+      "place": "בית הספר גמלא",
+      "affected": "תלמידים, הורים ואנשי צוות הזקוקים למעלית.",
+      "gap": "דרושים הזמנת ביצוע, אישור מסירה ומועד הפעלה בבית הספר."
+    },
+    {
+      "id": "katzrin/veterinary-school",
+      "lead_question": "katzrin/veterinary-school:milestone",
+      "status": "התקציב והסכם התכנון אושרו בשתי ישיבות ב־2025",
+      "summary": "באפריל הציג הגזבר מענק בסך 2.2 מיליון ש״ח. ביולי אישרה המליאה הסכם עם תל־חי והיועץ המשפטי הגדיר אותו כהרשאה לתכנון.",
+      "why": "מי ששוקל ללמוד או לעבוד בקמפוס זקוק למועד פתיחה ולשלב הבא במימון.",
+      "seed": "intake-kz-vet-tel-hai-planning",
+      "latest": "katzrin/veterinary-school#planning",
+      "title": "בית הספר לווטרינריה בקצרין – מה התקדם מעבר להכרזה?",
+      "place": "קמפוס תל־חי בקצרין",
+      "affected": "צעירים המתעניינים בלימודים ותושבים המתעניינים בהרחבת התעסוקה.",
+      "gap": "טרם אותרו במסמכים שנבדקו היתר בנייה, חוזה ביצוע או מועד תחילת לימודים."
+    },
+    {
+      "id": "katzrin/ulpana-agreement",
+      "lead_question": "katzrin/ulpana-agreement:cost",
+      "status": "באוגוסט 2025 אושר הסכם עם ארגון המורים",
+      "summary": "בדיון על מעבר האולפנה תיארה המועצה אחריות משותפת עם הגולן וחלוקה לפי מספר התלמידים. המליאה אישרה את ההסכם הקיבוצי.",
+      "why": "ההסכם נוגע להמשכיות ההוראה ולחלוקת עלויות בין הרשויות.",
+      "seed": "intake-kz-ulpana-teachers-agreement",
+      "latest": "katzrin/ulpana-agreement#transfer",
+      "title": "אולפנת קצרין – מי אחראי למורות ולמימון?",
+      "place": "אולפנת קצרין",
+      "affected": "משפחות תלמידות האולפנה וצוות ההוראה.",
+      "gap": "בפרוטוקול אין פירוט של חלקה הכספי הסופי של כל רשות."
+    },
+    {
+      "id": "katzrin/education-capital-august",
+      "lead_question": "katzrin/education-capital-august:gamla-mobiles",
+      "status": "הקצאה למבנים יבילים ושתי תוספות נפרדות לשיקום מתקני ספורט",
+      "summary": "המועצה הסיטה 600 אלף ש״ח מתקציב להקמת בית כנסת למבנים יבילים בגמלא. לאולם ספורט הוצגה תוספת של 1.35 מיליון ש״ח ולמרכז הספורט הקהילתי 788 אלף.",
+      "why": "התקציב מסביר מה קיבל קדימות. כדי לבדוק מה שירת תלמידים בשטח דרושים חשבונות ביצוע ותאריכי פתיחה.",
+      "seed": "intake-kz-school-capital-august-2025",
+      "latest": "katzrin/education-capital-august#update",
+      "title": "מה קיבל קדימות בתקציבי החינוך והספורט באוגוסט 2025?",
+      "place": "מוסדות החינוך ומתקני הספורט בקצרין",
+      "affected": "משפחות, תלמידים ומשתמשי מתקני הספורט.",
+      "gap": "חסרים פירוט הביצוע ומועדי המסירה לכל מבנה או מתקן."
+    }
+  ],
+  "story_updates": [
+    {
+      "id": "katzrin/street-lighting",
+      "lead_question": "katzrin/street-lighting:responsibility",
+      "status": "במרץ נפסל המכרז ובמאי הוסר חוזה תחזוקה מסדר היום",
+      "summary": "במרץ 2026 התקבלה ההמלצה לפסול את מכרז תחזוקת התאורה. במאי דנה המליאה בחוזה לתחזוקת התאורה במרחב הציבורי והסירה אותו מסדר היום. המכרז הראשון כלל גם מתקני חשמל במוסדות ציבור וחינוך.",
+      "why": "כדי לזהות מי מחויב לתקן פנס תקול צריך גם את ההתקשרות שבאה אחרי הדיון.",
+      "previous_status": "מכרז 02/2026 נפסל",
+      "previous_why": "מפרט המכרז והפרוטוקול מזהים את אותו הליך. המוקד הוא ערוץ הדיווח לתושב.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/district12",
+      "lead_question": "katzrin/district12:occupancy-dates",
+      "status": "התכנון, חוזי המכר והתחזיות לאכלוס מתייחסים לשלבים שונים",
+      "summary": "במצגת מיולי 2025 הופיע צפי אכלוס ב־2027. במאי 2026 דיבר ראש המועצה על כ־400 משפחות בשנה הבאה. דוח היזם לרבעון השלישי הציג צפי להשלמת בניית שלב א׳ ברבעון הראשון של 2028.",
+      "why": "לפני הרשמה לבית ספר או התחייבות למעבר חשוב לבדוק את מועד המסירה בבניין המסוים.",
+      "previous_status": "היזם דיווח על 68% השלמה כספית בשלב א׳",
+      "previous_why": "החלטת המיתוג, חוזה הפיתוח ודוח היזם מתייחסים לאותו רובע. ההשוואה מראה מה השתנה בתכנון המדווח וכיצד נמדדת התקדמות הבנייה.",
+      "previous_summary": null,
+      "title": "רובע 12 – מתי צפוי אכלוס ומה כבר התקדם בבנייה?",
+      "previous_title": "רובע 12 – מה מתקדם בין המיתוג לחנויות?"
+    },
+    {
+      "id": "katzrin/government",
+      "lead_question": "katzrin/government:rent",
+      "status": "ב־2026 נדון תקציב הגמר למבנה השני",
+      "summary": "במאי 2026 תיאר המנכ״ל הכנסה שנתית של כמעט מיליון ש״ח מהמבנה הראשון ותוספת מאושרת של שבעה מיליון ש״ח לגמר המבנה השני. הוא ציין שייתכן שיידרש מימון נוסף. ראש המועצה דיווח על יציאה למכרז.",
+      "why": "לתושב חשוב לדעת אילו שירותים עברו בפועל, ולמועצה חשוב לדעת איזו שכירות כבר מתקבלת.",
+      "previous_status": "פורסם מכרז חוזר לבניית המבנה השני",
+      "previous_why": "המספר 2 מופיע הן בהחלטה והן במכרז. הודעות המועצה על המתחם הקיים מוסיפות הקשר למקבלי השירות.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/yovel",
+      "lead_question": "katzrin/yovel:streets-delivery",
+      "status": "במאי 2026 נמסר עדכון על עבודות הגמר ברובע היובל",
+      "summary": "בדיון על שמות הרחובות דיווח ראש המועצה על בחירת קבלן בידי משרד הבינוי לעבודות גמר ברובע 11. ההצבעה בסוף הסעיף עסקה בשמות ובהתנגדויות.",
+      "why": "רשימת הרחובות, מועד תחילת העבודות ולוח המסירות נחוצים כדי לדעת מתי ישתפר המעבר ליד הבית.",
+      "previous_status": "נמצאו שתי החלטות ומכרז",
+      "previous_why": "שם הרובע, השילוט וההתנגדויות מופיעים בשלושה מקורות נפרדים שמזהים במפורש את רובע 11.",
+      "previous_summary": null,
+      "title": "רובע היובל – מתי יושלמו הכבישים, המדרכות והטיילת?",
+      "previous_title": "רובע היובל – איך עקבו אחרי השמות והשלטים?"
+    },
+    {
+      "id": "katzrin/industry",
+      "lead_question": "katzrin/industry:existing-units",
+      "status": "במאי 2026 נדונו תשתיות במגרשים חדשים ושימושים במבנים קיימים",
+      "summary": "המועצה הציגה תוספת לפיתוח תשתיות ליזמים. באותה ישיבה היא תיארה בנפרד מהלך תכנוני להוספת שימושים במתחם תעשייה קיים.",
+      "why": "בעל עסק זקוק לתשתית זמינה, לשימוש מותר ולסיווג ארנונה מתאים במגרש המסוים.",
+      "previous_status": "תוספות המימון מתועדות. ההוצאה לפי כביש ומגרש עדיין דורשת התאמה",
+      "previous_why": "ליזם חשוב לדעת מתי תהיה גישה למגרש שלו. לשם כך צריך מספרי חשבון, הזמנת עבודה ואישור מסירה המתייחסים לאותו מקטע. סכומים לכל האזור אינם מספקים זאת.",
+      "previous_summary": "בדצמבר 2023 אושרה תוספת של 5,097,054 ש״ח לתקציב 350. ביוני 2024 תוארה תוספת של 2,101,000 ש״ח לפיתוח באזור התעשייה. בחשבון כבישים שבדקה המבקרת נכללו גם עבודות שהשתנו במהלך הביצוע."
+    },
+    {
+      "id": "katzrin/tax",
+      "lead_question": "katzrin/tax:filing-year",
+      "status": "הדיון על הארכת ההנחה לשנת 2026 והצו המעודכן מציינים שנות הגשה שונות",
+      "summary": "במאי 2026 דובר על הגשה עד סוף יוני עבור 2026. בשני עותקים של עדכון 1 מודפס 30 ביוני 2025. בצו לשנת 2027 מפורטים גם תעריפים חדשים לפי אזור וסוג מבנה.",
+      "why": "לתושב המבקש הנחה נדרש מועד ברור בכתב. לבעל עסק חשוב לדעת באיזה סיווג חויב השטח שלו.",
+      "previous_status": "החוב בסוף 2025 הוא נקודת ההתחלה לבדיקת ההסדר",
+      "previous_why": "שינוי בתעריף, הנחה בשומה וגביית חוב עבר משפיעים בדרכים שונות על הקופה. כדי למדוד את תוצאות ההסדר צריך נתוני גבייה לפי שנת החוב וסוג ההקלה.",
+      "previous_summary": "בסוף 2025 נותרו לגבייה 3.389 מיליון ש״ח בארנונה. כ־1.742 מיליון נוצרו בשנת החיוב עצמה. ביוני 2026 אישרה המועצה מדיניות לבחינת חובות קודמים, בנפרד מההצבעה על צו 2027."
+    },
+    {
+      "id": "katzrin/budget",
+      "lead_question": "katzrin/budget:capital-flow",
+      "status": "ב־2025 גדל הביצוע הכספי בתכנון ובנייה והתרחב הפער בחינוך",
+      "summary": "בפרק תכנון ובנייה גדלה ההוצאה השנתית מ־34.852 ל־56.370 מיליון ש״ח. בחינוך גדל התקציב המאושר המצטבר ב־9.689 מיליון, וההוצאה השנתית עלתה ב־244 אלף ש״ח.",
+      "why": "השוואת ביצוע ותקבולים מאפשרת לדעת מה כבר שולם ומה עוד צריך לברר בכל שכונה או מוסד.",
+      "previous_status": "המועצה הוציאה 5.308 מיליון ש״ח מעל התקציב המעודכן וסיימה את 2025 בעודף קטן",
+      "previous_why": "השוואה בין הצבעת המועצה, האישור החתום והביצוע מסבירה את העודף. היא גם מראה מדוע פער בין עותקי הפרוטוקול מצריך תיקון, בעוד שני מספרי השכר בדוח ניתנים להתאמה מלאה.",
+      "previous_summary": "ההכנסות העצמיות היו נמוכות ב־2.235 מיליון ש״ח מהתכנון. מקורות הממשלה היו גבוהים ב־7.762 מיליון מהתכנון. התוספת נטו כיסתה את הגידול בהוצאות והותירה 219 אלף ש״ח בתקציב הרגיל."
+    },
+    {
+      "id": "katzrin/municipal-audit",
+      "lead_question": "katzrin/municipal-audit:audit-total",
+      "status": "בדוח הביקורת שאושר ב־2025 יש פער בין שורות פיתוח לסכום המסכם",
+      "summary": "טבלת פרויקטים ללא תנועה בסוף 2023 מציגה תקציבים בסך 54.334 מיליון ש״ח בחיבור השורות, לעומת סך מודפס של 24.933 מיליון.",
+      "why": "הסבר של המועצה או טבלה מתוקנת יאפשרו לדעת אילו פרויקטים חושבו בסיכום.",
+      "previous_status": "בחוזה הכבישים השתנו העבודות ובבדיקת אגרות הבנייה נמצאו פערי שטח",
+      "previous_why": "יש להבדיל בין אישור דוח לבין תיקון הליקויים. בכבישים נדרש חשבון לפי עבודה שבוצעה. באגרות נדרשת התאמה בין הבקשה, התשריט והחיוב.",
+      "previous_summary": "כביש 103 תומחר בכ־1.21 מיליון ש״ח אך לא בוצע במסגרת שנבדקה. החברה תיארה עבודות אחרות והסבירה את הסיכון למפעל. בדוח נפרד נבדקו חמש בקשות להיתר ונמצאו הבדלים בין נתוני השטח. שני הדוחות אושרו במליאה."
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/gamla-access#tender",
+      "issue": "katzrin/gamla-access",
+      "kind": "vote",
+      "record": "intake-kz-gamla-elevator",
+      "source": "feb",
+      "pages": [
+        7,
+        6
+      ],
+      "date": "2025-02-04",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור מכרז למעלית בבית הספר גמלא",
+      "body": "אחרי שלושה פרסומים שלא הבשילו, המליאה אישרה פה אחד את המכרז. בדיון ביקשו לקדם קבלת הצעות במהירות כדי להנגיש את המבנה.",
+      "action": "approved",
+      "review_id": "D01",
+      "excerpt": "החלטה: מליאת המועצה מאשרת מכרז מעלית בית ספר גמלא. אושר פה אחד.",
+      "topics": [
+        "education",
+        "procurement"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/veterinary-school#budget",
+      "issue": "katzrin/veterinary-school",
+      "kind": "vote",
+      "record": "intake-kz-vet-planning-budget",
+      "source": "april",
+      "pages": [
+        10,
+        7
+      ],
+      "date": "2025-04-22",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור חבילת תקציבים ובה הקצאה לבית הספר לווטרינריה",
+      "body": "הגזבר הציג 2.2 מיליון ש״ח ממשרד החקלאות והסביר שבשלב זה לא נדרשת השתתפות מקומית. המליאה אישרה את חבילת תקציבי הפיתוח.",
+      "action": "approved",
+      "review_id": "D02",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את תב\"רים. אושר פה אחד.",
+      "topics": [
+        "education",
+        "capital_budgets"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/veterinary-school#planning",
+      "issue": "katzrin/veterinary-school",
+      "kind": "vote",
+      "record": "intake-kz-vet-tel-hai-planning",
+      "source": "july",
+      "pages": [
+        18,
+        17
+      ],
+      "date": "2025-07-29",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור הסכם תכנון עם תל־חי לבית הספר לווטרינריה",
+      "body": "המליאה אישרה פה אחד את ההסכם עם תל־חי. היועץ המשפטי הבהיר בישיבה שההרשאה היא לתכנון.",
+      "action": "approved",
+      "review_id": "D03",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את הסכם תל-חי בית ספר לווטרינריה. אושר פה אחד.",
+      "topics": [
+        "education",
+        "planning"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/ulpana-agreement#transfer",
+      "issue": "katzrin/ulpana-agreement",
+      "kind": "vote",
+      "record": "intake-kz-ulpana-teachers-agreement",
+      "source": "aug",
+      "pages": [
+        7,
+        6
+      ],
+      "date": "2025-08-26",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור ההסכם הקיבוצי למורות ולמורי אולפנת קצרין",
+      "body": "המליאה אישרה פה אחד את ההסכם עם ארגון המורים במסגרת העברת הבעלות שנדונה. המנכ״ל תיאר חלוקת תקציב לפי מספר תלמידים.",
+      "action": "approved",
+      "review_id": "D05",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את אישור הסכם קיבוצי עבור אולפנה קצרין (ארגון מורים). אושר פה אחד",
+      "topics": [
+        "education",
+        "budget_management"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/street-lighting#contract-removed",
+      "issue": "katzrin/street-lighting",
+      "kind": "vote",
+      "record": "intake-kz-lighting-contract-removed",
+      "source": "may",
+      "pages": [
+        33,
+        32
+      ],
+      "date": "2026-05-31",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "הורדת חוזה תחזוקת תאורת הרחובות מסדר היום",
+      "body": "בעקבות הדיון על דרך ההתקשרות הסיר ראש המועצה את הסעיף והטיל על המנכ״ל להביא קבלן. החוזה שהוצג לא אושר בישיבה.",
+      "action": "removed",
+      "review_id": "D04",
+      "excerpt": "החלטה: מליאת המועצה מורידה מסדר היום את סעיף 8 - חוזה החזקת תאורה.",
+      "topics": [
+        "roads",
+        "procurement"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/gamla-access#public-invitation",
+      "issue": "katzrin/gamla-access",
+      "kind": "report",
+      "record": null,
+      "source": "liftTender",
+      "pages": [],
+      "date": "2025-01-18",
+      "date_role": "מועד הגשה שפורסם",
+      "title": "מכרז 52/2024 למעלית בגמלא",
+      "body": "ההזמנה העירונית מציינת אספקה והתקנה של מעלית בגמלא, עם סיום הגשה בינואר 2025."
+    },
+    {
+      "id": "katzrin/tax#printed-update",
+      "issue": "katzrin/tax",
+      "kind": "report",
+      "record": null,
+      "source": "update26",
+      "pages": [
+        2,
+        6
+      ],
+      "date": "2026-01-01",
+      "date_role": "שנת התחולה של הצו",
+      "title": "שנת ההגשה המודפסת בעדכון צו 2026",
+      "body": "בסעיף מבחן ההכנסה מופיע 30 ביוני 2025, אף שהצו חל בשנת 2026."
+    },
+    {
+      "id": "katzrin/budget#education-chapter",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        38
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח",
+      "title": "ביצוע פרויקטי חינוך בשנת 2025",
+      "body": "בפרק החינוך נרשמו הוצאות של 1.932 מיליון ש״ח ותקבולים של 100 אלף ש״ח.",
+      "section": "פרק 81 · חינוך"
+    },
+    {
+      "id": "katzrin/budget#planning-chapter",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        38
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח",
+      "title": "ביצוע כספי בפרק תכנון ובנייה",
+      "body": "ב־2025 נרשמו 56.370 מיליון ש״ח הוצאות שנתיות ו־52.643 מיליון ש״ח תקבולים.",
+      "section": "פרק 73 · תכנון ובנייה"
+    },
+    {
+      "id": "katzrin/district12#july-planning",
+      "issue": "katzrin/district12",
+      "kind": "report",
+      "record": null,
+      "source": "planning",
+      "pages": [
+        1,
+        47
+      ],
+      "date": "2025-07",
+      "date_role": "חודש המצגת שהוגשה לכנסת",
+      "title": "תחזית האכלוס של רובע 12 במצגת מיולי 2025",
+      "body": "המצגת מציינת 1,642 יחידות דיור, 8,700 מ״ר מסחר ותעסוקה וצפי לאכלוס ב־2027."
+    },
+    {
+      "id": "katzrin/district12#may-families",
+      "issue": "katzrin/district12",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        16,
+        17
+      ],
+      "date": "2026-05-31",
+      "date_role": "דברי ראש המועצה במליאה",
+      "title": "תחזית ראש המועצה למעבר משפחות ב־2027",
+      "body": "במאי 2026 דיבר ראש המועצה על כ־400 משפחות שצפויות להיכנס לרובע בשנה הבאה."
+    },
+    {
+      "id": "katzrin/yovel#phase-c",
+      "issue": "katzrin/yovel",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        34,
+        35,
+        36
+      ],
+      "date": "2026-05-31",
+      "date_role": "דיווח במליאה",
+      "title": "עבודות גמר ברובע 11 לפי דיווח במליאה",
+      "body": "ראש המועצה ציין כבישים, מדרכות וטיילת בתיאור שלב ג׳. ההצבעה באותו סעיף עסקה בשמות הרחובות."
+    },
+    {
+      "id": "katzrin/government#second-completion",
+      "issue": "katzrin/government",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        16,
+        17,
+        20
+      ],
+      "date": "2026-05-31",
+      "date_role": "דיון במליאה",
+      "title": "יעד ההכנסה והמסגרת להשלמת המבנה השני",
+      "body": "המנכ״ל דיבר על הכנסות המבנה הראשון ועל תוספת של שבעה מיליון ש״ח שאושרה לדבריו להשלמת המבנה השני."
+    },
+    {
+      "id": "katzrin/industry#industrial-sites",
+      "issue": "katzrin/industry",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        18,
+        19,
+        20
+      ],
+      "date": "2026-05-31",
+      "date_role": "דיון והצבעה על חבילת תקציבים",
+      "title": "מגרשים חדשים ושינוי שימוש במבנים קיימים",
+      "body": "הדיון מבחין בין תשתיות ליזמים בשטחים חדשים לבין מהלך תכנוני במתחם קיים."
+    },
+    {
+      "id": "katzrin/education-capital-august#update",
+      "issue": "katzrin/education-capital-august",
+      "kind": "vote",
+      "record": "intake-kz-school-capital-august-2025",
+      "source": "aug",
+      "pages": [
+        12,
+        9,
+        10
+      ],
+      "date": "2025-08-26",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור עדכון תקציבי הפיתוח ובו העברות לחינוך ולמתקני ספורט",
+      "body": "באוגוסט 2025 אישרה המליאה את העדכון המשותף לתקציבי הפיתוח. הדיון פירט העברה למבנים יבילים בגמלא ותוספות לאולם ספורט ולמרכז הספורט הקהילתי.",
+      "action": "approved",
+      "review_id": "D11",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את תב\"רים – עדכון – 25.08.2025",
+      "topics": [
+        "education",
+        "capital_budgets",
+        "sports_facilities"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/education-capital-august#mobiles-2025",
+      "issue": "katzrin/education-capital-august",
+      "kind": "report",
+      "record": null,
+      "source": "aug",
+      "pages": [
+        9,
+        12
+      ],
+      "date": "2025-08-26",
+      "date_role": "עדכון תקציבי פיתוח",
+      "title": "הסטת 600 אלף ש״ח למבנים יבילים בגמלא",
+      "body": "הגזבר הציג העברה מסעיף להקמת בית כנסת. המליאה אישרה את חבילת העדכונים."
+    },
+    {
+      "id": "katzrin/eitan-small-shop#public-access",
+      "issue": "katzrin/eitan-small-shop",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        15,
+        20
+      ],
+      "date": "2026-05-31",
+      "date_role": "דיון במליאה",
+      "title": "מה כללה תכנית שיפוץ הפיאצה",
+      "body": "ראש המועצה תיאר שיפוץ במרחב הציבורי והנגשה בין המפלסים."
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/gamla-access:installed",
+      "issue": "katzrin/gamla-access",
+      "audience": "decision",
+      "rank": 3.14,
+      "title": "מה התקדם בהנגשת גמלא אחרי שלושה מכרזים ללא מציעים?",
+      "terms": "מה התקדם בהנגשת גמלא אחרי שלושה מכרזים ללא מציעים? מליאת קצרין 347 · 4 בפברואר 2025 מכרז 52/2024 לאספקה והתקנה של מעלית בגמלא",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדצמבר 2024 פרסמה המועצה מכרז לאספקת מעלית ולהתקנתה. בפברואר 2025 דיווח ראש המועצה ששלושה פרסומים לא משכו מציעים וביקש לפנות לחברות ישירות. המליאה אישרה את המכרז. כדי לקבוע שהמעלית זמינה חסרים הזמנת עבודה ואישור מסירה.",
+          "refs": [
+            "katzrin/gamla-access#tender",
+            "katzrin/gamla-access#public-invitation"
+          ],
+          "cites": {
+            "feb": [
+              6,
+              7
+            ],
+            "liftTender": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/gamla-access:installed"
+    },
+    {
+      "id": "katzrin/gamla-access:pupil-access",
+      "issue": "katzrin/gamla-access",
+      "audience": "resident",
+      "rank": 3.55,
+      "title": "האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא?",
+      "terms": "האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא? מליאת קצרין 347 · 4 בפברואר 2025 מכרז 52/2024 לאספקה והתקנה של מעלית בגמלא",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "התיעוד האחרון שנבדק למעלית הוא החלטת הרכש מפברואר 2025. הצורך עלה עבור תלמידה ואשת צוות, ובישיבה ביקשו להשלים את העבודה לפני פתיחת שנת הלימודים. במסמכים שנבדקו לא נמצא אישור הפעלה. לפני ביקור או רישום כדאי לקבל מבית הספר אישור שהמעלית פעילה ביום ההגעה.",
+          "refs": [
+            "katzrin/gamla-access#tender"
+          ],
+          "cites": {
+            "feb": [
+              6,
+              7
+            ],
+            "liftTender": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/gamla-access:pupil-access"
+    },
+    {
+      "id": "katzrin/veterinary-school:milestone",
+      "issue": "katzrin/veterinary-school",
+      "audience": "decision",
+      "rank": 3.31,
+      "title": "מה קידמו 2.2 מיליון ש״ח לבית הספר לווטרינריה?",
+      "terms": "מה קידמו 2.2 מיליון ש״ח לבית הספר לווטרינריה? מליאת קצרין 349 · 22 באפריל 2025 מליאת קצרין 352 · 29 ביולי 2025",
+      "records": [
+        "intake-kz-vet-tel-hai-planning",
+        "intake-kz-vet-planning-budget"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "באפריל 2025 הציג הגזבר 2.2 מיליון ש״ח ממשרד החקלאות וללא דרישת מימון מקביל באותו שלב. ביולי אישרה המועצה הסכם עם תל־חי. ראש המועצה הזכיר אז כשני מיליון ש״ח והיועץ המשפטי הבהיר שמדובר בהרשאה לתכנון. כדי לברר כמה שולם צריך את ההסכם והחשבון ששולם למתכנן.",
+          "refs": [
+            "katzrin/veterinary-school#planning",
+            "katzrin/veterinary-school#budget"
+          ],
+          "cites": {
+            "april": [
+              7,
+              10
+            ],
+            "july": [
+              17,
+              18
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/veterinary-school:milestone"
+    },
+    {
+      "id": "katzrin/veterinary-school:enrolment",
+      "issue": "katzrin/veterinary-school",
+      "audience": "resident",
+      "rank": 6.2,
+      "title": "האם כבר אפשר לתכנן לימודי וטרינריה בקמפוס בקצרין?",
+      "terms": "האם כבר אפשר לתכנן לימודי וטרינריה בקמפוס בקצרין? מליאת קצרין 352 · 29 ביולי 2025 מליאת קצרין 349 · 22 באפריל 2025",
+      "records": [
+        "intake-kz-vet-tel-hai-planning",
+        "intake-kz-vet-planning-budget"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "ביולי 2025 אישרה המועצה לתל־חי להתקדם בתכנון. ראש המועצה הצביע על שטח בקמפוס לכיוון החניה ותיאר חזון של פקולטה ובית חולים וטרינרי. המסמכים מציינים שלב תכנון. דרושים הודעת פתיחת הרשמה ומועד תחילת לימודים כדי לבסס החלטת לימודים או מעבר.",
+          "refs": [
+            "katzrin/veterinary-school#planning",
+            "katzrin/veterinary-school#budget"
+          ],
+          "cites": {
+            "july": [
+              17,
+              18
+            ],
+            "april": [
+              7
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/veterinary-school:enrolment"
+    },
+    {
+      "id": "katzrin/veterinary-school:local-share",
+      "issue": "katzrin/veterinary-school",
+      "audience": "decision",
+      "rank": 5.18,
+      "title": "האם קצרין התחייבה לשלם גם על הבנייה וההפעלה של בית הספר לווטרינריה?",
+      "terms": "האם קצרין התחייבה לשלם גם על הבנייה וההפעלה של בית הספר לווטרינריה? מליאת קצרין 349 · 22 באפריל 2025 מליאת קצרין 352 · 29 ביולי 2025",
+      "records": [
+        "intake-kz-vet-planning-budget",
+        "intake-kz-vet-tel-hai-planning"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "באפריל אמר הגזבר שבשלב זה אין צורך במימון מקביל למענק. ביולי תיאר ראש המועצה את תל־חי כגוף שיתכנן באמצעות מנהל הפרויקט שלה. עלות הקמה מלאה, חלק הרשות בהפעלה ולוח תשלומים אינם מפורטים בשתי ההחלטות.",
+          "refs": [
+            "katzrin/veterinary-school#budget",
+            "katzrin/veterinary-school#planning"
+          ],
+          "cites": {
+            "april": [
+              7,
+              10
+            ],
+            "july": [
+              17,
+              18
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/veterinary-school:local-share"
+    },
+    {
+      "id": "katzrin/ulpana-agreement:cost",
+      "issue": "katzrin/ulpana-agreement",
+      "audience": "decision",
+      "rank": 3.47,
+      "title": "איך אמורות קצרין והגולן לחלק את עלויות האולפנה אחרי העברת הבעלות?",
+      "terms": "איך אמורות קצרין והגולן לחלק את עלויות האולפנה אחרי העברת הבעלות? מליאת קצרין 353 · 26 באוגוסט 2025",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדיון באוגוסט 2025 הסביר מנכ״ל המועצה שהחלוקה נעשית לפי מספר תלמידים. המליאה אישרה את ההסכם הקיבוצי עם ארגון המורים. כדי לחשב את הסכום לכל רשות דרושים נוסחת החיוב, נתוני התלמידות וחשבון ההתחשבנות בין הרשויות.",
+          "refs": [
+            "katzrin/ulpana-agreement#transfer"
+          ],
+          "cites": {
+            "aug": [
+              6,
+              7
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/ulpana-agreement:cost"
+    },
+    {
+      "id": "katzrin/ulpana-agreement:operator",
+      "issue": "katzrin/ulpana-agreement",
+      "audience": "resident",
+      "rank": 4.77,
+      "title": "מי אמור לנהל את אולפנת קצרין בעקבות המעבר שאושר ב־2025?",
+      "terms": "מי אמור לנהל את אולפנת קצרין בעקבות המעבר שאושר ב־2025? מליאת קצרין 353 · 26 באוגוסט 2025",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "היועץ המשפטי תיאר מעבר מעמותת קריית חינוך גולן לעמותת רשת בני עקיבא שזכתה במכרז. באוגוסט המליאה אישרה את ההסכם הקיבוצי עם ארגון המורים, והוזכר המשך טיפול בפרטי הנוסח. הפרוטוקול אינו מציין את יום העברת הניהול בפועל.",
+          "refs": [
+            "katzrin/ulpana-agreement#transfer"
+          ],
+          "cites": {
+            "aug": [
+              6,
+              7
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/ulpana-agreement:operator"
+    },
+    {
+      "id": "katzrin/ulpana-agreement:school-building",
+      "issue": "katzrin/ulpana-agreement",
+      "audience": "decision",
+      "rank": 2.12,
+      "title": "איזה פער מימון הוצג לבניית האולפנה באותה ישיבה שבה אושר הסכם המורים?",
+      "terms": "איזה פער מימון הוצג לבניית האולפנה באותה ישיבה שבה אושר הסכם המורים? מליאת קצרין 353 · 26 באוגוסט 2025",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדיון נפרד בתקציבי הבנייה אמר ראש המועצה שהתקבלה תוספת של כ־3.5 מיליון ש״ח ושעדיין חסרים כשני מיליון ש״ח. העדכון אושר בחבילת תקציבי פיתוח. הסכם המורים באותה ישיבה עוסק בכוח האדם. הסכומים הוצגו לגבי הבנייה ואינם חשבון שכר.",
+          "refs": [
+            "katzrin/ulpana-agreement#transfer"
+          ],
+          "cites": {
+            "aug": [
+              6,
+              7,
+              10,
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/ulpana-agreement:school-building"
+    },
+    {
+      "id": "katzrin/street-lighting:responsibility",
+      "issue": "katzrin/street-lighting",
+      "audience": "decision",
+      "rank": 0.56,
+      "title": "מי קיבל אחריות לתאורת הרחובות אחרי פסילת המכרז והורדת החוזה מסדר היום?",
+      "terms": "מי קיבל אחריות לתאורת הרחובות אחרי פסילת המכרז והורדת החוזה מסדר היום? ועדת המכרזים וראש המועצה · מכרז 02/2026 מליאת קצרין 360 · 31 במאי 2026",
+      "records": [
+        "intake-kz-lighting-contract-removed",
+        "intake-kz-tender-lighting-disqualification"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "במרץ 2026 התקבלה ההמלצה לפסול את מכרז 02/2026 בעקבות בעיות בערבויות. במאי ביקשה המועצה לדון בהתקשרות לתחזוקה. לאחר שאלות על בחירת הספק הורד החוזה מסדר היום, וראש המועצה ביקש מהמנכ״ל להביא קבלן. הזמנת עבודה חתומה ותאריך כניסתה לתוקף דרושים לזיהוי הזוכה בפועל.",
+          "refs": [
+            "katzrin/street-lighting#contract-removed",
+            "katzrin/tenders-committee#gap-tender-final"
+          ],
+          "cites": {
+            "march": [
+              1,
+              2
+            ],
+            "may": [
+              32,
+              33
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-lighting:responsibility"
+    },
+    {
+      "id": "katzrin/street-lighting:service-gap",
+      "issue": "katzrin/street-lighting",
+      "audience": "resident",
+      "rank": 2.64,
+      "title": "כשהפנס ברחוב כבה, מה ידוע על שירות התיקונים אחרי דיון מאי 2026?",
+      "terms": "כשהפנס ברחוב כבה, מה ידוע על שירות התיקונים אחרי דיון מאי 2026? מליאת קצרין 360 · 31 במאי 2026 ועדת המכרזים וראש המועצה · מכרז 02/2026",
+      "records": [
+        "intake-kz-lighting-contract-removed"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "ב־31 במאי הכיר ראש המועצה בבעיה בכיסוי התחזוקה וקרא להסדיר קבלן מחדש. החוזה שהובא לישיבה הוסר מסדר היום. לקבלת תשובה על תקלה מסוימת אפשר לבקש מהמוקד מספר פנייה, מועד העברה לביצוע ומועד סגירה.",
+          "refs": [
+            "katzrin/street-lighting#contract-removed"
+          ],
+          "cites": {
+            "may": [
+              32,
+              33
+            ],
+            "march": [
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-lighting:service-gap"
+    },
+    {
+      "id": "katzrin/district12:occupancy-dates",
+      "issue": "katzrin/district12",
+      "audience": "decision",
+      "rank": 0.59,
+      "title": "איך מתיישב צפי האכלוס של רובע 12 ב־2027 עם צפי היזם לרבעון הראשון של 2028?",
+      "terms": "איך מתיישב צפי האכלוס של רובע 12 ב־2027 עם צפי היזם לרבעון הראשון של 2028? מצגת שהוגשה לכנסת · יולי 2025 · רובע 12 בקצרין מליאת קצרין 360 · 31 במאי 2026 דוח היזם לבורסה · הרמה בקצרין · רבעון שלישי 2026",
+      "records": [
+        "intake-kz-district12-branding"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "מצגת יולי 2025 הציגה אכלוס ברובע ב־2027. במאי 2026 העריך ראש המועצה שכ־400 משפחות ייכנסו בשנה הבאה. דוח היזם לסוף ספטמבר 2026 מציג לשלושת החודשים הראשונים של 2028 צפי לסיום הבנייה בשלב א׳. רק לוח מסירות לפי מתחם ובניין יראה אם מדובר באותן יחידות.",
+          "refs": [
+            "katzrin/district12#business-vote",
+            "katzrin/district12#july-planning",
+            "katzrin/district12#may-families",
+            "katzrin/district12#outcomes-quarter"
+          ],
+          "cites": {
+            "planning": [
+              1,
+              47
+            ],
+            "may": [
+              16,
+              17
+            ],
+            "developer": [
+              9,
+              49
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/district12:occupancy-dates",
+      "year_stage": "katzrin/district12#outcomes-quarter"
+    },
+    {
+      "id": "katzrin/district12:move-year",
+      "issue": "katzrin/district12",
+      "audience": "resident",
+      "rank": 1.43,
+      "title": "אני שוקל מעבר לשכונת הרמה. איזה תאריך כדאי לבדוק לפני שמחליטים על שנת הלימודים?",
+      "terms": "אני שוקל מעבר לשכונת הרמה. איזה תאריך כדאי לבדוק לפני שמחליטים על שנת הלימודים? מליאת קצרין 360 · 31 במאי 2026 מצגת שהוגשה לכנסת · יולי 2025 · רובע 12 בקצרין דוח היזם לבורסה · הרמה בקצרין · רבעון שלישי 2026",
+      "records": [
+        "intake-kz-district12-branding"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "העיר הציגה צפי כללי למעבר ב־2027. היזם צפה בדוח לרבעון השלישי של 2026 שסיום בניית שלב א׳ יהיה ברבעון הראשון של 2028. למשפחה חשוב לזהות בחוזה את המתחם והבניין ולבדוק את מועד המסירה המעודכן שלו ואת פתיחת מוסדות החינוך המתאימים.",
+          "refs": [
+            "katzrin/district12#business-vote",
+            "katzrin/district12#may-families",
+            "katzrin/district12#outcomes-quarter"
+          ],
+          "cites": {
+            "may": [
+              16,
+              17
+            ],
+            "planning": [
+              47
+            ],
+            "developer": [
+              9,
+              49
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/district12:move-year"
+    },
+    {
+      "id": "katzrin/district12:physical-progress",
+      "issue": "katzrin/district12",
+      "audience": "decision",
+      "rank": 1.06,
+      "title": "האם 35% ביצוע ו־68% השלמה מצביעים על קצב הבנייה באותו מתחם?",
+      "terms": "האם 35% ביצוע ו־68% השלמה מצביעים על קצב הבנייה באותו מתחם? מצגת שהוגשה לכנסת · יולי 2025 · רובע 12 בקצרין דוח היזם לבורסה · הרמה בקצרין · רבעון שלישי 2026",
+      "records": [
+        "intake-kz-district12-branding"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "ביולי 2025 המצגת הממשלתית תיארה 35% ביצוע במסגרת התכנית לרובע. בספטמבר 2026 דיווח היזם על 68% השלמה כספית בשלב א׳, ללא קרקע. האחוזים מתייחסים למדדים ולשטחים שונים. למדידת קצב צריך סדרה עם אותה הגדרה ואותם בניינים.",
+          "refs": [
+            "katzrin/district12#business-vote",
+            "katzrin/district12#july-planning",
+            "katzrin/district12#outcomes-quarter"
+          ],
+          "cites": {
+            "planning": [
+              47
+            ],
+            "developer": [
+              9,
+              49
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/district12:physical-progress",
+      "year_stage": "katzrin/district12#outcomes-quarter"
+    },
+    {
+      "id": "katzrin/yovel:streets-delivery",
+      "issue": "katzrin/yovel",
+      "audience": "decision",
+      "rank": 0.71,
+      "title": "מה הובטח לכבישים ולמדרכות ברובע היובל ומתי אפשר יהיה לבדוק ביצוע?",
+      "terms": "מה הובטח לכבישים ולמדרכות ברובע היובל ומתי אפשר יהיה לבדוק ביצוע? מליאת קצרין 360 · 31 במאי 2026",
+      "records": [
+        "intake-kz-yovel-renaming"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "במאי 2026 דיווח ראש המועצה על קבלן שנבחר בידי משרד הבינוי לשלב ג׳ ועל היקף של 30 מיליון ש״ח. הוא מנה כבישים, מדרכות, שטחי ציבור וטיילת והעריך שההתארגנות תימשך חודשים. ההצבעה הייתה על השמות וההתנגדויות. דרושים צו התחלת עבודה ולוח לפי רחוב.",
+          "refs": [
+            "katzrin/yovel#3",
+            "katzrin/yovel#phase-c"
+          ],
+          "cites": {
+            "may": [
+              34,
+              35,
+              36
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/yovel:streets-delivery"
+    },
+    {
+      "id": "katzrin/yovel:public-works",
+      "issue": "katzrin/yovel",
+      "audience": "resident",
+      "rank": 1.87,
+      "title": "מתי ישפרו את המדרכות והשטחים הציבוריים ליד הבית ברובע היובל?",
+      "terms": "מתי ישפרו את המדרכות והשטחים הציבוריים ליד הבית ברובע היובל? מליאת קצרין 360 · 31 במאי 2026",
+      "records": [
+        "intake-kz-yovel-renaming"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "ראש המועצה תיאר במאי 2026 עבודות גמר בשלב ג׳ של רובע 11. הוא צפה התארגנות בתוך חודשים ותקופת עבודות של כשנתיים. אין בדיון תאריך מסירה לרחוב בודד. השלב המשמעותי לתושב הוא פרסום מקטעי העבודה, הסדרי הגישה ותאריכי הסיום.",
+          "refs": [
+            "katzrin/yovel#3",
+            "katzrin/yovel#phase-c"
+          ],
+          "cites": {
+            "may": [
+              34,
+              35,
+              36
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/yovel:public-works"
+    },
+    {
+      "id": "katzrin/government:rent",
+      "issue": "katzrin/government",
+      "audience": "decision",
+      "rank": 0.94,
+      "title": "מה מצדיק את ההשקעה במבנה הממשלה השני, וכמה הכניס הראשון?",
+      "terms": "מה מצדיק את ההשקעה במבנה הממשלה השני, וכמה הכניס הראשון? מליאת קצרין 360 · 31 במאי 2026",
+      "records": [
+        "intake-kz-government-complex"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "במאי 2026 אמר המנכ״ל שהמבנה הראשון מניב כמעט מיליון ש״ח בשנה. לדבריו אושרה תוספת של שבעה מיליון ש״ח לגמר המבנה השני וייתכן שיידרש עוד מימון, וראש המועצה דיווח שיצא מכרז. דרושים חוזי שכירות, עלויות תחזוקה ומועד אכלוס כדי לבדוק אם גם המבנה השני יכסה את הוצאותיו.",
+          "refs": [
+            "katzrin/government#1",
+            "katzrin/government#second-completion"
+          ],
+          "cites": {
+            "may": [
+              16,
+              17,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/government:rent",
+      "year_stage": "katzrin/government#second-completion"
+    },
+    {
+      "id": "katzrin/government:public-counter",
+      "issue": "katzrin/government",
+      "audience": "resident",
+      "rank": 2.84,
+      "title": "אילו שירותים אוכל לקבל בקריית הממשלה השנייה ומתי הם צפויים לעבור?",
+      "terms": "אילו שירותים אוכל לקבל בקריית הממשלה השנייה ומתי הם צפויים לעבור? מליאת קצרין 360 · 31 במאי 2026",
+      "records": [
+        "intake-kz-government-complex"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "במאי 2026 עלו אפשרויות לשירות עירוני, ביטחון ושלוחות ממשלה נוספות. המועצה דנה עדיין בגמר הבנייה ובמכרז. כתובת קבלת קהל, שעות פתיחה והודעת מעבר של כל גוף הן העדויות שיקבעו מתי אפשר באמת לקבל בו שירות.",
+          "refs": [
+            "katzrin/government#1",
+            "katzrin/government#second-completion"
+          ],
+          "cites": {
+            "may": [
+              16,
+              17
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/government:public-counter"
+    },
+    {
+      "id": "katzrin/industry:existing-units",
+      "issue": "katzrin/industry",
+      "audience": "decision",
+      "rank": 0.78,
+      "title": "לאן מיועדת התוספת של עשרה מיליון ש״ח באזור התעשייה, ומה ממתין לשינוי תכנית?",
+      "terms": "לאן מיועדת התוספת של עשרה מיליון ש״ח באזור התעשייה, ומה ממתין לשינוי תכנית? מליאת קצרין 360 · 31 במאי 2026",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "במאי 2026 תיארו אנשי המועצה תוספת לפיתוח תשתיות ליזמים בשטחים חדשים. בנפרד תיארו תהליך עם חברת מבנה להוספת שימושים בתוך מבנים קיימים. ראש המועצה הבחין במפורש בין המתחמים. פירוט הזמנות לפי מגרש יראה לאן הגיע הכסף.",
+          "refs": [
+            "katzrin/industry#3",
+            "katzrin/industry#industrial-sites"
+          ],
+          "cites": {
+            "may": [
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industry:existing-units",
+      "year_stage": "katzrin/industry#industrial-sites"
+    },
+    {
+      "id": "katzrin/industry:empty-building",
+      "issue": "katzrin/industry",
+      "audience": "resident",
+      "rank": 2.46,
+      "title": "מצאתי חלל ריק באזור התעשייה. האם כבר אפשר לפתוח בו חנות או בית קפה?",
+      "terms": "מצאתי חלל ריק באזור התעשייה. האם כבר אפשר לפתוח בו חנות או בית קפה? מליאת קצרין 360 · 31 במאי 2026 צו הארנונה לשנת 2026 · עדכון 1",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "במאי 2026 תיארו ראש המועצה והמנכ״ל מהלך עם חברת מבנה להרחבת השימושים המותרים. בתי קפה וחנויות הובאו כדוגמאות. לפני שכירות צריך לבדוק בתכנית התקפה ובהיתר של הנכס אם השימוש המבוקש מותר. תעריף ארנונה למסחר אינו כשלעצמו היתר תכנוני.",
+          "refs": [
+            "katzrin/industry#3",
+            "katzrin/industry#industrial-sites"
+          ],
+          "cites": {
+            "may": [
+              19,
+              20
+            ],
+            "update26": [
+              10,
+              11
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industry:empty-building"
+    },
+    {
+      "id": "katzrin/eitan-small-shop:piazza-offices",
+      "issue": "katzrin/eitan-small-shop",
+      "audience": "resident",
+      "rank": 4.08,
+      "title": "מה אמור להשתנות במרכז איתן למי שמגיע לסידורים או מחפש משרד?",
+      "terms": "מה אמור להשתנות במרכז איתן למי שמגיע לסידורים או מחפש משרד? מליאת קצרין 360 · 31 במאי 2026 החברה לפיתוח קצרין · מכרז 85/2026 להשכרת קומת משרדים במרכז איתן",
+      "records": [
+        "intake-kz-eitan-shop-reissue"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "במאי 2026 תואר שיפוץ של הפיאצה, כולל דקים, ישיבה וגישה למפלס העליון. בנובמבר פרסמה החברה לפיתוח מכרז להשכרת קומת משרדים קיימת בשטח כ־222 מ״ר לתקופה של 24 חודשים עם אפשרויות הארכה. לפרסום על השכרת משרד ולמסירת עבודות הנגישות דרושים אישורים שונים.",
+          "refs": [
+            "katzrin/eitan-small-shop#reissue",
+            "katzrin/eitan-small-shop#public-access"
+          ],
+          "cites": {
+            "may": [
+              15,
+              20
+            ],
+            "officeLease": [
+              1,
+              3
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/eitan-small-shop:piazza-offices"
+    },
+    {
+      "id": "katzrin/education-capital-august:gamla-mobiles",
+      "issue": "katzrin/education-capital-august",
+      "audience": "decision",
+      "rank": 2.56,
+      "title": "מאיפה הועברו 600 אלף ש״ח למבנים היבילים בגמלא, ומה נרכש בפועל?",
+      "terms": "מאיפה הועברו 600 אלף ש״ח למבנים היבילים בגמלא, ומה נרכש בפועל? מליאת קצרין 353 · 26 באוגוסט 2025",
+      "records": [
+        "intake-kz-school-capital-august-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "באוגוסט 2025 הסביר הגזבר שנוספו 600 אלף ש״ח למבנים יבילים בגמלא מחשבון פיתוח 613 להקמת בית כנסת. המליאה אישרה את עדכון החבילה. מספר הכיתות שנמסרו ומועד האכלוס מחייבים הזמנת רכש ואישור מסירה לבית הספר.",
+          "refs": [
+            "katzrin/education-capital-august#update",
+            "katzrin/education-capital-august#mobiles-2025"
+          ],
+          "cites": {
+            "aug": [
+              9,
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/education-capital-august:gamla-mobiles",
+      "year_stage": "katzrin/education-capital-august#mobiles-2025"
+    },
+    {
+      "id": "katzrin/education-capital-august:sports-works",
+      "issue": "katzrin/education-capital-august",
+      "audience": "resident",
+      "rank": 4.58,
+      "title": "מה התקדם בשיפוץ מתקני הספורט לתושבים ולתלמידים ב־2025?",
+      "terms": "מה התקדם בשיפוץ מתקני הספורט לתושבים ולתלמידים ב־2025? מליאת קצרין 353 · 26 באוגוסט 2025",
+      "records": [
+        "intake-kz-school-capital-august-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "באותו עדכון לפיתוח מוסדות החינוך תוארה תוספת של 1.35 מיליון ש״ח לאולם ספורט, ותקציב כולל של 1.5 מיליון. למרכז הספורט הקהילתי הוצגה תוספת נפרדת של 788 אלף ש״ח לשיקום. כדי לדעת מתי אפשר לחזור לפעילות צריך לבדוק מסירה ומועד פתיחה לכל מתקן.",
+          "refs": [
+            "katzrin/education-capital-august#update",
+            "katzrin/education-capital-august#mobiles-2025"
+          ],
+          "cites": {
+            "aug": [
+              9,
+              10,
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/education-capital-august:sports-works"
+    },
+    {
+      "id": "katzrin/tax:deadline",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "title": "איזה שינוי במועד הגשת בקשות ההנחה הוצג ב־2026?",
+      "rank": 0.46,
+      "terms": "הנחה ארנונה מבחן הכנסה הגשה יוני 2026 מועד אחרון תיקון",
+      "records": [
+        "intake-kz-arnona-implementation"
+      ],
+      "parts": [
+        {
+          "basis": "פרוטוקול המליאה · 31 במאי 2026",
+          "text": "הגזבר דיבר על הארכת מועד הבקשות לפי מבחן הכנסה מ־30 באפריל ל־30 ביוני עבור שנת 2026, ועל תחולה למפרע לשנה זו. ההחלטה שאושרה מפנה לצו ולתיקון תקנות ההנחה.",
+          "refs": [
+            "katzrin/tax#4"
+          ],
+          "cites": {
+            "may": [
+              28,
+              30,
+              32
+            ]
+          }
+        },
+        {
+          "basis": "בדיקת סעיף ג.4 בצו ובשני עותקים של העדכון",
+          "text": "בנוסח הראשון לשנת 2026 מודפס 30.4.2025. בשני העותקים של עדכון 1 מודפס 30.6.2025. שנת ההגשה שונה מזו שנאמרה בישיבה. מי שהסתמך על הפרסום יכול לבקש ממחלקת הגבייה הבהרה בכתב על הטיפול בבקשה שלו.",
+          "refs": [
+            "katzrin/tax#printed-update"
+          ],
+          "cites": {
+            "base26": [
+              2,
+              6
+            ],
+            "update26": [
+              2,
+              6
+            ],
+            "also26": [
+              2,
+              6
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/tax:deadline"
+    },
+    {
+      "id": "katzrin/tax:filing-year",
+      "issue": "katzrin/tax",
+      "audience": "decision",
+      "rank": 0.47,
+      "title": "כמה בקשות הנחה לשנת 2026 נבדקו מחדש בעקבות הארכת המועד והפער בתאריך המודפס?",
+      "terms": "כמה בקשות הנחה לשנת 2026 נבדקו מחדש בעקבות הארכת המועד והפער בתאריך המודפס? מליאת קצרין 360 · 31 במאי 2026 צו הארנונה לשנת 2026 · עדכון 1 צו הארנונה לשנת 2026 · עותק נוסף של עדכון 1",
+      "records": [
+        "intake-kz-arnona-implementation"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדיון במאי 2026 הגזבר דיבר על הארכה עד 30 ביוני עבור 2026 ועל טיפול למפרע בשנה זו. בשני עותקי העדכון עדיין מודפס 30 ביוני 2025. לא פורסם במקורות שנבדקו כמה בקשות אושרו מחדש. לבדיקת ההשפעה אפשר לפרסם נתונים מצרפיים על בקשות שהוגשו בין מאי ליוני, מספר הבקשות שנבדקו מחדש וסכום הזיכויים.",
+          "refs": [
+            "katzrin/tax#4",
+            "katzrin/tax#printed-update"
+          ],
+          "cites": {
+            "may": [
+              28,
+              30,
+              32
+            ],
+            "update26": [
+              2,
+              6
+            ],
+            "also26": [
+              2,
+              6
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:filing-year"
+    },
+    {
+      "id": "katzrin/tax:area-premium",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 2.18,
+      "title": "כמה ישנה אזור הארנונה את החשבון על דירה של 100 מ״ר ב־2027?",
+      "terms": "כמה ישנה אזור הארנונה את החשבון על דירה של 100 מ״ר ב־2027? צו הארנונה לשנת 2027 צו הארנונה לשנת 2026 · עדכון 1",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "לדירה בבניין משותף לפי הצו, 100 מ״ר חייבים באזור א׳ עולים 4,302 ש״ח לשנה ובאזור ב׳ 4,474, הפרש של 172 ש״ח לפני הנחות והצמדה. בבית צמוד ההפרש הוא 171 ש״ח לאותו שטח, ובבית בודד 260 ש״ח. לקביעת חשבון אישי צריך את הסיווג, השטח והאזור שבמפת הצו.",
+          "refs": [
+            "katzrin/tax#c-t1"
+          ],
+          "cites": {
+            "order27": [
+              2,
+              3,
+              4,
+              8,
+              9
+            ],
+            "update26": [
+              8,
+              9
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:area-premium"
+    },
+    {
+      "id": "katzrin/tax:move-bill",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 2.72,
+      "title": "ממתי משלמים ארנונה על דירה חדשה אם מקבלים אותה באמצע 2027?",
+      "terms": "ממתי משלמים ארנונה על דירה חדשה אם מקבלים אותה באמצע 2027? צו הארנונה לשנת 2027",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "לפי צו 2027, החיוב לבניין חדש מתחיל במוקדם מבין השימוש בפועל, היות המבנה ראוי לשימוש וקבלת תעודת גמר. למחזיק חדש החיוב יחסי למספר ימי ההחזקה. לחישוב אישי צריך לבדוק גם את תאריך החלפת המחזיקים וגם את מועד תחילת החיוב של המבנה.",
+          "refs": [
+            "katzrin/tax#c-t1"
+          ],
+          "cites": {
+            "order27": [
+              2,
+              3,
+              4,
+              6
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:move-bill"
+    },
+    {
+      "id": "katzrin/tax:covered-parking",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 4.67,
+      "title": "כמה עשויה חניה מקורה להוסיף לארנונה על דירה ב־2027?",
+      "terms": "כמה עשויה חניה מקורה להוסיף לארנונה על דירה ב־2027? צו הארנונה לשנת 2027",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדירה בבניין משותף באזור א׳, תוספת של 10 מ״ר חניה מקורה החייבת לפי קוד 255 מוסיפה 430.20 ש״ח לשנה לפני הנחות והצמדה. הצו מוציא שטח מגורים לא מקורה המשמש לחניה בלבד. יש לבדוק את המטרים החייבים ואת שורת הסיווג בחשבון האישי.",
+          "refs": [
+            "katzrin/tax#c-t1"
+          ],
+          "cites": {
+            "order27": [
+              2,
+              3,
+              4,
+              8,
+              9
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:covered-parking"
+    },
+    {
+      "id": "katzrin/tax:cash-timing",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 3.42,
+      "title": "כמה אפשר לחסוך בתשלום הארנונה לשנת 2027 מראש?",
+      "terms": "כמה אפשר לחסוך בתשלום הארנונה לשנת 2027 מראש? צו הארנונה לשנת 2027",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בצו 2027 תשלום מלא במועד שנקבע, עד 15 בפברואר, מזכה ב־2%. בחשבון לדוגמה של 4,302 ש״ח מדובר ב־86.04 ש״ח לפני התאמות. בהוראת קבע ההפחתה חלה מחודש ההפעלה ותשלומים תקופתיים מושפעים מהצמדה.",
+          "refs": [
+            "katzrin/tax#c-t1"
+          ],
+          "cites": {
+            "order27": [
+              2,
+              5,
+              6,
+              8
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:cash-timing"
+    },
+    {
+      "id": "katzrin/tax:workshop-cost",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 2.28,
+      "title": "אני פותח עסק של 300 מ״ר באזור התעשייה. כמה ישנה סוג העסק את הארנונה?",
+      "terms": "אני פותח עסק של 300 מ״ר באזור התעשייה. כמה ישנה סוג העסק את הארנונה? צו הארנונה לשנת 2026 · עדכון 1 צו הארנונה לשנת 2027",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בשנת 2026, 300 מ״ר חייבים עולים לדוגמה 9,588 ש״ח במבנה תעשייה מתאים עד 500 מ״ר, 17,106 בבית מלאכה ו־25,845 במסחר או שירותים באזור התעשייה. בצו 2027 הסכומים הם 9,882, 17,628 ו־26,634. לפני חתימת שכירות כדאי לברר את השימוש המאושר, קוד הנכס והשטח החייב. הסכומים לשנה מלאה לפני התאמות.",
+          "refs": [
+            "katzrin/tax#c-t1"
+          ],
+          "cites": {
+            "update26": [
+              10,
+              11,
+              12
+            ],
+            "order27": [
+              4,
+              5,
+              10,
+              11,
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:workshop-cost"
+    },
+    {
+      "id": "katzrin/tax:business-assessment",
+      "issue": "katzrin/tax",
+      "audience": "decision",
+      "rank": 1.48,
+      "title": "מדוע שני עסקים בני 300 מ״ר באותו אזור עשויים לשלם בהפרש של 16,752 ש״ח?",
+      "terms": "מדוע שני עסקים בני 300 מ״ר באותו אזור עשויים לשלם בהפרש של 16,752 ש״ח? צו הארנונה לשנת 2027 צו הארנונה לשנת 2026 · עדכון 1",
+      "records": [
+        "intake-kz-arnona-order-2027"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בצו שאושר ב־2026 לשנת 2027 התעריף למסחר ושירותים באזור התעשייה הוא 88.78 ש״ח למ״ר. מבנה תעשייה עד 500 מ״ר העומד בתנאים מחויב ב־32.94. הפרש של 55.84 כפול 300 הוא 16,752 ש״ח לשנה. הצו מפרט תנאי ייצור וכלל לחלוקת שימושים מעורבים. הכרעה בנכס מסוים מחייבת בדיקת השימוש והמדידה.",
+          "refs": [
+            "katzrin/tax#c-t1"
+          ],
+          "cites": {
+            "order27": [
+              4,
+              5,
+              10,
+              11
+            ],
+            "update26": [
+              10,
+              11
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:business-assessment"
+    },
+    {
+      "id": "katzrin/tax:opening-balance",
+      "issue": "katzrin/tax",
+      "audience": "decision",
+      "rank": 0.74,
+      "title": "מדוע חובות הארנונה למגורים בתחילת 2025 גבוהים ב־430 אלף ש״ח מיתרת הסגירה של 2024?",
+      "terms": "מדוע חובות הארנונה למגורים בתחילת 2025 גבוהים ב־430 אלף ש״ח מיתרת הסגירה של 2024? הדוחות הכספיים המבוקרים של קצרין לשנת 2024 הדוחות הכספיים המבוקרים של קצרין לשנת 2025",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדוח 2024 יתרת המגורים היא 897 אלף ש״ח ויתרת שאר הנכסים היא 1.761 מיליון. דוח 2025 נפתח ב־1.327 מיליון וב־1.331 מיליון בהתאמה. התוספת למגורים שווה להפחתה מהקטגוריה השנייה. הסכום המשותף נשמר. לשם הערכת הסדר החובות דרושה טבלת מעבר שתסביר את שינוי החלוקה.",
+          "refs": [
+            "katzrin/tax#c-t2"
+          ],
+          "cites": {
+            "fy24": [
+              23,
+              26
+            ],
+            "fy25": [
+              23,
+              26,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:opening-balance"
+    },
+    {
+      "id": "katzrin/tax:debt-rise",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 3.61,
+      "title": "כמה גדל חוב הארנונה הכולל בקצרין לפני אישור הסדר החובות?",
+      "terms": "כמה גדל חוב הארנונה הכולל בקצרין לפני אישור הסדר החובות? הדוחות הכספיים המבוקרים של קצרין לשנת 2024 הדוחות הכספיים המבוקרים של קצרין לשנת 2025",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "כולל החוב המוגדר מסופק או מיועד למחיקה, יתרת הפתיחה של 2025 הייתה 5.980 מיליון ש״ח ויתרת הסגירה 6.911 מיליון. הגידול הוא 931 אלף ש״ח. זו נקודת ההתחלה לבדיקת הגבייה בשנה הבאה. כדי להעריך את הסדר 2026 דרושים תשלומים שנזקפו בפועל לחובות שבמסגרתו.",
+          "refs": [
+            "katzrin/tax#c-t2"
+          ],
+          "cites": {
+            "fy24": [
+              23,
+              26
+            ],
+            "fy25": [
+              23,
+              26,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:debt-rise"
+    },
+    {
+      "id": "katzrin/budget:capital-flow",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 0.68,
+      "title": "בכמה גדלה הוצאת הפיתוח על תכנון ובנייה, והאם התקבולים גדלו באותו קצב?",
+      "terms": "בכמה גדלה הוצאת הפיתוח על תכנון ובנייה, והאם התקבולים גדלו באותו קצב? הדוחות הכספיים המבוקרים של קצרין לשנת 2025 הדוחות הכספיים המבוקרים של קצרין לשנת 2024",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "ההוצאה השנתית עלתה מ־34.852 מיליון ש״ח ב־2024 ל־56.370 מיליון ב־2025, תוספת של 21.518 מיליון. התקבולים עלו ב־8.858 מיליון, ל־52.643 מיליון. ב־2025 ההוצאה בפרק גבוהה מהתקבולים ב־3.727 מיליון. לפירוש הפער דרוש פירוט לפי פרויקט ומועד קבלת ההחזרים.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#planning-chapter"
+          ],
+          "cites": {
+            "fy25": [
+              38
+            ],
+            "fy24": [
+              38
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:capital-flow",
+      "year_stage": "katzrin/budget#planning-chapter"
+    },
+    {
+      "id": "katzrin/budget:development-receipts",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 2.19,
+      "title": "כמה כסף הכניס גל הבנייה לקצרין מהיטלי השבחה ומאגרות בנייה?",
+      "terms": "כמה כסף הכניס גל הבנייה לקצרין מהיטלי השבחה ומאגרות בנייה? הדוחות הכספיים המבוקרים של קצרין לשנת 2025 הדוחות הכספיים המבוקרים של קצרין לשנת 2024",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "סך התקבולים בשני הסעיפים עלה מ־3.697 מיליון ש״ח ב־2024 ל־5.052 מיליון ב־2025, עלייה של כ־37%. מתוכה 684 אלף ש״ח בהיטלי השבחה ו־671 אלף באגרות בנייה. הדוח העירוני מסכם את כלל קצרין. כדי לייחס הכנסה לשכונה מסוימת צריך את פירוט העסקאות וההיתרים.",
+          "refs": [
+            "katzrin/budget#c-f1"
+          ],
+          "cites": {
+            "fy25": [
+              23,
+              26
+            ],
+            "fy24": [
+              23,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:development-receipts"
+    },
+    {
+      "id": "katzrin/budget:classroom-money",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 1.98,
+      "title": "כשהגדילו את תקציב הבנייה בחינוך, כמה כסף באמת יצא באותה שנה?",
+      "terms": "כשהגדילו את תקציב הבנייה בחינוך, כמה כסף באמת יצא באותה שנה? הדוחות הכספיים המבוקרים של קצרין לשנת 2025 הדוחות הכספיים המבוקרים של קצרין לשנת 2024",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "ב־2025 התקציבים המאושרים לפרויקטי חינוך הסתכמו ב־25.224 מיליון ש״ח, מול 15.535 מיליון שנה קודם. ההוצאה השנתית עלתה מ־1.688 ל־1.932 מיליון, עלייה של 244 אלף ש״ח. המסמכים הכספיים מתעדים תשלום מצטבר לכל העיר. לדעת כמה כיתות נפתחו דרושים אישורי מסירה לפי מוסד.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#education-chapter"
+          ],
+          "cites": {
+            "fy25": [
+              38
+            ],
+            "fy24": [
+              38
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:classroom-money"
+    },
+    {
+      "id": "katzrin/budget:education-receipts",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 0.86,
+      "title": "מי מימן את הפער של 1.832 מיליון ש״ח בפרויקטי החינוך ב־2025?",
+      "terms": "מי מימן את הפער של 1.832 מיליון ש״ח בפרויקטי החינוך ב־2025? הדוחות הכספיים המבוקרים של קצרין לשנת 2025 הדוחות הכספיים המבוקרים של קצרין לשנת 2024",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בפרק החינוך נרשמו 1.932 מיליון ש״ח הוצאות מול 100 אלף ש״ח תקבולים במהלך 2025. הפער השנתי הוא 1.832 מיליון, והפער המצטבר בסוף השנה הוא 2.490 מיליון. בדוח הפרק אין זיהוי של הגורם שממנו מצפים להחזר. לבירור נדרשים מועדי דרישה, אישור ותשלום בכל פרויקט.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#education-chapter"
+          ],
+          "cites": {
+            "fy25": [
+              38
+            ],
+            "fy24": [
+              38
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:education-receipts",
+      "year_stage": "katzrin/budget#education-chapter"
+    },
+    {
+      "id": "katzrin/budget:employees",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 2.47,
+      "title": "מדוע מדווחים 98.27 משרות חינוך בממוצע מול תקן של 90.17 ב־2025?",
+      "terms": "מדוע מדווחים 98.27 משרות חינוך בממוצע מול תקן של 90.17 ב־2025? הדוחות הכספיים המבוקרים של קצרין לשנת 2025",
+      "records": [
+        "intake-kz-revised-posts-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "נספח כוח האדם מציג 93.19 משרות ממוצעות עם תקן ו־5.08 ללא תקן. יחד הן גבוהות ב־8.10 מהתקן המדווח. מדובר בהיקפי משרה בכלל סעיף החינוך. המפתח להסבר הוא פירוט תפקיד, חלקיות משרה ומקור תקציבי. אי אפשר להסיק מהמספר לבדו כמה מורים נוספו לכיתות.",
+          "refs": [
+            "katzrin/budget#c-f2"
+          ],
+          "cites": {
+            "fy25": [
+              34
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:employees"
+    },
+    {
+      "id": "katzrin/budget:education-bills",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 4.23,
+      "title": "האם יתרת תשלומי החינוך שטרם נגבו בקצרין עלתה או ירדה ב־2025?",
+      "terms": "האם יתרת תשלומי החינוך שטרם נגבו בקצרין עלתה או ירדה ב־2025? הדוחות הכספיים המבוקרים של קצרין לשנת 2025 הדוחות הכספיים המבוקרים של קצרין לשנת 2024",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "היתרה ירדה מ־2.010 ל־1.799 מיליון ש״ח. מתוך 1.685 מיליון ש״ח שנגבו ב־2025, 887 אלף היו בעבור חובות עבר ו־798 אלף בגין חיובים שוטפים. הנתונים עירוניים ואינם מייחסים חוב לבית ספר או למשפחה מסוימת.",
+          "refs": [
+            "katzrin/budget#c-f1"
+          ],
+          "cites": {
+            "fy25": [
+              23,
+              26
+            ],
+            "fy24": [
+              23,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:education-bills"
+    },
+    {
+      "id": "katzrin/budget:public-assets",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 2.41,
+      "title": "למה תקציב מאושר של 78.330 מיליון ש״ח למבני ונכסי ציבור מופיע לצד הוצאה שנתית של 535 אלף?",
+      "terms": "למה תקציב מאושר של 78.330 מיליון ש״ח למבני ונכסי ציבור מופיע לצד הוצאה שנתית של 535 אלף? הדוחות הכספיים המבוקרים של קצרין לשנת 2025 הדוחות הכספיים המבוקרים של קצרין לשנת 2024",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "פרק נכסים ציבוריים מרכז מסגרות רב־שנתיות. בדוח 2025 עשרה חשבונות, מהם חמישה סגורים. ההוצאה המצטברת היא 60.534 מיליון ש״ח, ומתוכה 535 אלף בשנה עצמה. התקבולים השנתיים הם 568 אלף. לשאלה אם בניין מסוים כבר שמיש צריך לבדוק את חשבון הפרויקט ומסירתו.",
+          "refs": [
+            "katzrin/budget#c-f1"
+          ],
+          "cites": {
+            "fy25": [
+              38
+            ],
+            "fy24": [
+              38
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:public-assets"
+    },
+    {
+      "id": "katzrin/municipal-audit:audit-total",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 3.92,
+      "title": "מדוע שורות פרויקטי הפיתוח בדוח הביקורת שאושר ב־2025 גבוהות ב־29.401 מיליון ש״ח מהסך המודפס?",
+      "terms": "מדוע שורות פרויקטי הפיתוח בדוח הביקורת שאושר ב־2025 גבוהות ב־29.401 מיליון ש״ח מהסך המודפס? דוח הביקורת המפורט של קצרין לשנת 2023",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בטבלה לסוף 2023 רשומים 11 תקציבים ללא תנועה. חיבור השורות נותן 54.334 מיליון ש״ח, לעומת 24.933 מיליון בסיכום המודפס. בין השורות מעונות סטודנטים 23.750 מיליון, מרכז איתן 11 מיליון ושיקום בשכונות הוותיקות 6.250 מיליון. זה פער בתוך טבלת תקציבים. להסבר נדרש גיליון הסיכום המקורי או תיקון של המפרסם.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "audit23": [
+              28
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:audit-total"
+    },
+    {
+      "id": "katzrin/municipal-audit:shed-class",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 4.36,
+      "title": "איזה ויכוח על סיווג סככות בתעשייה נשאר פתוח בין הביקורת לצווי הארנונה המאוחרים?",
+      "terms": "איזה ויכוח על סיווג סככות בתעשייה נשאר פתוח בין הביקורת לצווי הארנונה המאוחרים? דוח הביקורת המפורט של קצרין לשנת 2023 צו הארנונה לשנת 2026 · עדכון 1 צו הארנונה לשנת 2027",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדוח 2023 השוותה הביקורת חיוב של 20.22 ש״ח למ״ר לסככת תעשייה למינימום של 26.68. הגזבר השיב שמדובר במבני עזר והסיווג מקיים את הכללים החלים עליהם. התעריף שפורסם לקוד 403 הוא 22.22 ב־2026 ו־22.89 ב־2027. כדי להכריע צריך את הגדרת הקטגוריה החלה בכל שנה ואת ההכרעה בעניינה.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "audit23": [
+              8,
+              27
+            ],
+            "update26": [
+              11
+            ],
+            "order27": [
+              11
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:shed-class"
+    },
+    {
+      "id": "katzrin/municipal-audit:public-space-reimbursement",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 8.41,
+      "title": "מה עלה בגורלם של החזרי הממשלה לשיקום המרחב הציבורי ולסימון הכבישים?",
+      "terms": "מה עלה בגורלם של החזרי הממשלה לשיקום המרחב הציבורי ולסימון הכבישים? דוח הביקורת המפורט של קצרין לשנת 2021 דוח הביקורת המפורט של קצרין לשנת 2023",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדוחות 2021 ו־2023 מופיעים באותם שני חשבונות פערים של 490 אלף ו־57 אלף ש״ח בין הוצאה לתקבולים. בדוח המאוחר נמסר שנשלחו דיווחים למשרדי הממשלה והם בבדיקה. לבירור הגבייה בפועל נדרש חשבון עדכני לשני הפרויקטים.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "audit21": [
+              19
+            ],
+            "audit23": [
+              29,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:public-space-reimbursement"
+    },
+    {
+      "id": "katzrin/municipal-audit:cycle-paths",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 8.63,
+      "title": "כמה שולם על שלושת פרויקטי שבילי האופניים שהופיעו בטבלת הביקורת?",
+      "terms": "כמה שולם על שלושת פרויקטי שבילי האופניים שהופיעו בטבלת הביקורת? דוח הביקורת המפורט של קצרין לשנת 2023",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "המקורות והמסקנה",
+          "text": "בדוח לסוף 2023 שלוש שורות לדליות, לשיאון ולדרך היין–סער. התקציבים יחד 5.055 מיליון ש״ח וההוצאות המצטברות 186 אלף. בטורים הללו לא מופיע תקבול מספרי. כדי לדעת אילו מקטעים פתוחים לרכיבה צריך לבדוק אישורי מסירה בשטח ועדכון לחשבונות הפרויקט.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "audit23": [
+              29
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:cycle-paths"
+    }
+  ],
+  "decision_histories": {
+    "katzrin/gamla-access": [
+      "katzrin/gamla-access#tender"
+    ],
+    "katzrin/veterinary-school": [
+      "katzrin/veterinary-school#budget",
+      "katzrin/veterinary-school#planning"
+    ],
+    "katzrin/ulpana-agreement": [
+      "katzrin/ulpana-agreement#transfer"
+    ],
+    "katzrin/street-lighting": [
+      "katzrin/tenders-committee#gap-tender-final",
+      "katzrin/street-lighting#contract-removed"
+    ],
+    "katzrin/district12": [
+      "katzrin/district12#business-vote"
+    ],
+    "katzrin/government": [
+      "katzrin/government#1"
+    ],
+    "katzrin/yovel": [
+      "katzrin/yovel#1",
+      "katzrin/yovel#3"
+    ],
+    "katzrin/education-capital-august": [
+      "katzrin/education-capital-august#update"
+    ]
+  },
+  "prior_histories": {
+    "katzrin/street-lighting": [
+      "katzrin/tenders-committee#gap-tender-final"
+    ],
+    "katzrin/district12": [
+      "katzrin/district12#business-vote",
+      "katzrin/district12#business-contract",
+      "katzrin/district12#outcomes-quarter",
+      "katzrin/district12#gap-district-school",
+      "katzrin/district12#gap-district-rent"
+    ]
+  },
+  "decision_pairs": [
+    [
+      "intake-kz-tender-lighting-disqualification",
+      "intake-kz-lighting-contract-removed",
+      "במרץ התקבלה המלצה לפסול מכרז לתחזוקת תאורת חוץ וחשמל במוסדות ציבור וחינוך. במאי הוסר חוזה מסדר היום בדיון על תחזוקת תאורת הרחוב. החיבור הוא הקושי החוזר בהסדרת התחזוקה. היקפי השירות וההליכים שונים."
+    ],
+    [
+      "intake-kz-vet-planning-budget",
+      "intake-kz-vet-tel-hai-planning",
+      "ההקצאה באפריל וההרשאה לתל־חי ביולי עוסקות בתכנון אותו בית ספר לווטרינריה."
+    ]
+  ],
+  "comparison_anchors": {
+    "intake-kz-tender-lighting-disqualification": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+    "intake-kz-arnona-implementation": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "intake-kz-revised-budget-2025": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "intake-kz-district12-branding": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+    "intake-kz-yovel-renaming": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "intake-kz-government-complex": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+    "intake-kz-industry-infrastructure": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+    "intake-kz-eitan-shop-reissue": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29"
+  },
+  "comparisons": [
+    {
+      "records": [
+        "intake-kz-ulpana-teachers-agreement",
+        "intake-kz-school-capital-august-2025"
+      ],
+      "theme": "אולפנת קצרין · הוראה ובנייה",
+      "reason": "באותה ישיבה נדונו הסכם המורים והכסף הדרוש לבניית האולפנה. לכל אחד הצבעה נפרדת.",
+      "limit": "אישור הסכם העבודה אינו אישור תשלום לקבלן."
+    },
+    {
+      "records": [
+        "intake-kz-gamla-elevator",
+        "intake-kz-school-capital-august-2025"
+      ],
+      "theme": "בית הספר גמלא · הנגשה ומקום ללימודים",
+      "reason": "בפברואר אושר מכרז המעלית בגמלא, ובאוגוסט נוספה הקצאה למבנים יבילים באותו בית ספר.",
+      "limit": "שתי פעולות באותו מוסד. לכל אחת נדרש אישור מסירה משלה."
+    }
+  ],
+  "contexts": {
+    "intake-kz-gamla-elevator": [
+      "katzrin/gamla-access#public-invitation"
+    ],
+    "intake-kz-arnona-implementation": [
+      "katzrin/tax#printed-update"
+    ],
+    "intake-kz-revised-budget-2025": [
+      "katzrin/budget#education-chapter",
+      "katzrin/budget#planning-chapter"
+    ],
+    "intake-kz-district12-branding": [
+      "katzrin/district12#july-planning",
+      "katzrin/district12#may-families"
+    ],
+    "intake-kz-yovel-renaming": [
+      "katzrin/yovel#phase-c"
+    ],
+    "intake-kz-government-complex": [
+      "katzrin/government#second-completion"
+    ],
+    "intake-kz-industry-infrastructure": [
+      "katzrin/industry#industrial-sites"
+    ],
+    "intake-kz-school-capital-august-2025": [
+      "katzrin/education-capital-august#mobiles-2025"
+    ],
+    "intake-kz-eitan-shop-reissue": [
+      "katzrin/eitan-small-shop#public-access"
+    ]
+  },
+  "geo": {},
+  "maps": [],
+  "record_places": {},
+  "office_reference": "intake-kz-scholarship-study-hours",
+  "office_records": [
+    "intake-kz-vet-planning-budget",
+    "intake-kz-vet-tel-hai-planning",
+    "intake-kz-ulpana-teachers-agreement",
+    "intake-kz-lighting-contract-removed",
+    "intake-kz-school-capital-august-2025"
+  ],
+  "existing_places": {
+    "intake-kz-gamla-elevator": {
+      "record": "intake-kz-gamla-acoustics",
+      "place": "poi|POI_MID_POINT|125295",
+      "node": "kz-place:poi|POI_MID_POINT|125295"
+    }
+  },
+  "previous_context_latest": {
+    "katzrin/government": "katzrin/government#business-procurement"
+  }
+}

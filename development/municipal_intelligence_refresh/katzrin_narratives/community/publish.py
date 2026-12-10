@@ -70,6 +70,22 @@ def add_places(db, edition, sources, prefix):
             db.execute('INSERT INTO published_preview_locations VALUES(?,?)', (record, shared.encode([feature])))
             shared.edge(db, issue, sid, place['provider_id'], 'הקשר גאוגרפי', place['limit'])
             shared.edge(db, issue, place['provider_id'], 'doc:' + source['sha'], 'מקור למיקום', place['name'])
+    # A new decision at a known site can reuse the already reviewed geometry.
+    for record, binding in edition.get('existing_places', {}).items():
+        source = db.execute("""SELECT p.places_json FROM published_preview_locations p
+            JOIN records r ON r.id=p.record_id JOIN issues i ON i.id=r.issue
+            WHERE p.record_id=? AND i.city=?""", (binding['record'], CITY)).fetchone()
+        places = json.loads(source[0]) if source else []
+        matches = [place for place in places if place['id'] == binding['place']]
+        if len(matches) != 1:
+            raise ValueError('Previously reviewed location is unavailable: ' + record)
+        db.execute('INSERT INTO published_preview_locations VALUES(?,?)', (record, shared.encode(matches)))
+        issue, stage = db.execute('SELECT issue,milestone FROM records WHERE id=?', (record,)).fetchone()
+        place_node = binding['node']
+        if not db.execute("SELECT 1 FROM nodes WHERE id=? AND kind='place' AND label=?",
+                          (place_node, matches[0]['name_he'])).fetchone():
+            raise ValueError('Missing reviewed place in the entity graph: ' + place_node)
+        shared.edge(db, issue, stage, place_node, 'הקשר גאוגרפי', matches[0]['limit_he'])
     # Citywide decisions use the already reviewed council building only for orientation.
     office = db.execute("""SELECT o.office_json,o.review FROM preview_office_references o
         JOIN published_preview_decisions d ON d.id=o.record_id WHERE o.record_id=? AND d.city=?""",
@@ -166,7 +182,7 @@ def reviewed_protocols(previous, combined, required):
     return docs
 
 
-def publish_history(db, issue, ordered, prior=None):
+def publish_history(db, issue, ordered, prior=None, previous_context=None):
     members = db.execute('''SELECT r.milestone,m.observed FROM records r JOIN milestones m ON m.id=r.milestone
         JOIN issues i ON i.id=r.issue WHERE r.issue=? AND i.city=? AND r.is_decision=1 AND r.original_live=1''',
                          (issue, CITY)).fetchall()
@@ -187,7 +203,15 @@ def publish_history(db, issue, ordered, prior=None):
         db.execute('UPDATE issues SET latest=? WHERE id=?', (ordered[-1], issue))
         db.execute('UPDATE published_preview_histories SET stages_json=? WHERE issue=?', (shared.encode(ordered), issue))
     else:
-        if latest != ordered[-1]:
+        if previous_context is not None:
+            attached = db.execute("""SELECT 1 FROM preview_context_documents c
+                JOIN records r ON r.id=c.record_id JOIN milestones m ON m.id=c.stage_id
+                WHERE r.issue=? AND m.issue=? AND c.stage_id=? AND m.record IS NULL""",
+                                  (issue, issue, previous_context)).fetchone()
+            if latest != previous_context or not attached:
+                raise ValueError('The former latest document must remain linked to its decision: ' + issue)
+            db.execute('UPDATE issues SET latest=? WHERE id=?', (ordered[-1], issue))
+        elif latest != ordered[-1]:
             raise ValueError('A story must end on its last protocol decision: ' + issue)
         db.execute('INSERT INTO published_preview_histories VALUES(?,?)', (issue, shared.encode(ordered)))
 
@@ -231,7 +255,8 @@ def apply(db, edition_dir=HERE, review_file=REVIEW_FILE):
         shared.publish_stage(db, stage, sources, docs, checks, review_file)
     db.execute('UPDATE published_preview_cities SET registry_path=? WHERE city=?', (str(registry), CITY))
     for issue, ordered in edition['decision_histories'].items():
-        publish_history(db, issue, ordered, edition.get('prior_histories', {}).get(issue))
+        publish_history(db, issue, ordered, edition.get('prior_histories', {}).get(issue),
+                        edition.get('previous_context_latest', {}).get(issue))
     add_connections(db, edition, prefix + review_file)
     add_places(db, edition, sources, prefix)
     for q in edition['questions']:
@@ -255,6 +280,13 @@ def apply(db, edition_dir=HERE, review_file=REVIEW_FILE):
         existing = db.execute('SELECT summary FROM published_preview_stories WHERE issue=?', (key,)).fetchone()
         if (existing[0] if existing else None) != change['previous_summary']:
             raise ValueError('The earlier story summary differs from the reviewed one: ' + key)
+        if 'title' in change:
+            renamed = db.execute('UPDATE issues SET title=? WHERE id=? AND city=? AND title=?',
+                                 (change['title'], key, CITY, change['previous_title']))
+            if renamed.rowcount != 1:
+                raise ValueError('The earlier topic title differs: ' + key)
+            db.execute("UPDATE nodes SET label=? WHERE id=? AND city=? AND kind='issue'",
+                       (change['title'], 'issue:' + key, CITY))
         updated = db.execute('UPDATE issues SET status=?,why=? WHERE id=? AND city=? AND status=? AND why=?',
                              (change['status'], change['why'], key, CITY, change['previous_status'], change['previous_why']))
         if updated.rowcount != 1:

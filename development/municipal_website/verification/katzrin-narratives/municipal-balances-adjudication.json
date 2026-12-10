@@ -1,0 +1,66 @@
+{
+  "method": "Separate Codex adjudication of six specified source-reading disagreements. Used only the source indexes for paths and SHA-256 digests and the questions supplied for review. Recomputed all three digests, rendered and read the original cited PDF pages, and enlarged the two adjacent Hebrew words on May page 15. Source pages are 1-based PDF page numbers. Excerpts with ellipses or bars join source fragments. These are Codex judgments.",
+  "items": {
+    "D01": {
+      "english": "Council CEO Yishai Libshtein said they had to finish the Gamla School lift before 1 September of the coming year. He described seeking offers, checking compliance and proceeding to execution. The boxed vote unanimously approved the lift tender. The mayor described the preceding unsuccessful tenders and seeking an exemption to approach companies.",
+      "excerpt_he": "ישי ליבשטיין [מנכ״ל המועצה]: ... אנחנו חייבים לסיים זאת לפני ה-1 בספטמבר שנה הבאה. | מליאת המועצה מאשרת מכרז מעלית בית ספר גמלא. אושר פה אחד.",
+      "source_pages": [
+        6,
+        7
+      ],
+      "label": "CEO_completion_target_and_tender_vote",
+      "uncertainty": "No explicit calendar year follows the phrase and no installation or actual completion date is evidenced. PDF pages 6–7 carry printed numbers 5–6."
+    },
+    "D06": {
+      "english": "The mayor reported that a contractor had won a Housing Ministry tender in the amount of NIS 30 million for Phase C finishing works in Quarter 11. He listed roads, sidewalks, public open spaces, parks and bins, and described a new promenade. He forecast contractor entry in a few months and also said a month or two, allowing time to organize and sign documents. The unanimous vote approved the objections and street-renaming protocols for Quarter 11.",
+      "excerpt_he": "יש קבלן שזכה במכרז של משרד השיכון על סך 30 מיליון שקלים לעבודות סיום הרובע, שלב ג׳ ... כבישים חדשים, מדרכות חדשות, שצ״פים ופארקים חדשים ופחי אשפה חדשים ... טיילת מהממת, חדשה | כמה חודשים נכנס עבודה קבלן לביצוע, חודש חודשיים. | מליאת המועצה מאשרת פה אחד את פרוטוקול התנגדויות ופרוטוקול שינוי שמות רחובות רובע 11.",
+      "source_pages": [
+        34,
+        35,
+        36
+      ],
+      "label": "reported_awarded_amount_and_estimated_start",
+      "uncertainty": "The amount is stated as NIS 30 million without an 'up to' qualifier. The discussion records no actual expenditure, exact start, completion date or works-budget vote. The 21-month example refers to another council member’s Safed project."
+    },
+    "D08": {
+      "english": "The mayor described adding NIS 10 million to the industrial-zone capital budget. The CEO described Ministry of Economy work through the economic company and an additional NIS 500,000 from development funds for planning and surveying to remove obstacles. The mayor clarified that the expenditure being questioned concerned new areas. Officials discussed a separate process with Mivne on its older empty buildings and changing permitted uses to allow commerce. All capital budgets in this agenda item passed unanimously.",
+      "excerpt_he": "10 מיליון שקלים אנחנו מוסיפים לתב״ר באזור תעשייה. | כדי שיהיה תכנון, מדידות, הגדלנו את התקציב בעוד חצי מיליון שקלים, זה דרך קרנות הפיתוח. | זה לא שם, זה בשטחים חדשים. | בלי קשר לתב״ר הזה, מיבנה איתנו בתהליך | מליאת המועצה מאשרת פה אחד את כל התב״רים.",
+      "source_pages": [
+        18,
+        19,
+        20
+      ],
+      "label": "budget_additions_and_distinct_existing_buildings_process",
+      "uncertainty": "The transcript gives no reconciliation establishing whether the half-million is within or on top of the 10 million. Avoid asserting an NIS 10.5 million total, actual spending or completed works."
+    },
+    "D09": {
+      "english": "For Government Complex 2, the CEO said they were approving the Negev–Galilee capital budget that had been approved for them the preceding week, an additional NIS 7 million to finish the building. He foresaw a possible return for further funding because the building was slightly more expensive. All capital budgets in this agenda item were approved unanimously. For Government Complex 1 he described an income-producing property bringing in almost NIS 1 million a year.",
+      "excerpt_he": "קריית הממשלה 1 הוא כלכלי, מניב, כמעט מיליון שקל בשנה | אנחנו מאשרים כרגע את התב״ר של נגב-גליל שאישרו לנו שבוע שעבר, בעצם עוד סך של 7 מיליון שקלים לסיום המבנה הזה. | אנחנו כנראה שנעלה למליאה הבאה כדי שיהיה לי את התקציב לסיום המבנה | מליאת המועצה מאשרת פה אחד את כל התב״רים.",
+      "source_pages": [
+        16,
+        17,
+        20
+      ],
+      "label": "additional_approved_funding_and_reported_income",
+      "uncertainty": "The NIS 7 million is the stated additional amount, with no 'up to' qualifier. No final building cost or amount for a further budget is established. The income of building 1 is the CEO’s estimate, with no audited figure or income for building 2 given."
+    },
+    "D10": {
+      "english": "Council member Tzala Shukir’s printed question says ‘Additional shops?’ (חנויות). Immediately beforehand Mayor Yehuda Dua said there was nowhere to add parking spaces (חניות). He answered her question ‘No’ and called the project a cosmetic renovation of the physical space. He described benches, boards, decking and gutters and planned access to Mei Tanur and the lift platform. These are separate Hebrew words in adjacent lines.",
+      "excerpt_he": "חניות אין איפה להוסיף שם לצערי. | צאלה שוקיר [חברת מועצה]: תוספת של חנויות? | יהודה דואה [ראש המועצה]: לא, זה רק שיפוץ קוסמטי למרחב הפיזי שם.",
+      "source_pages": [
+        15
+      ],
+      "label": "printed_question_shops_preceding_remark_parking",
+      "uncertainty": "The transcript identifies the questioner as a council member. Audio or the speaker’s intended word cannot be inferred from the printed exchange."
+    },
+    "B12": {
+      "english": "The 2023 audit lists 11 capital budgets without financial movement as of 31 December 2023. The treasurer’s note for eight rows (626, 635, 639, 640, 641, 645, 646 and 647) says activity will begin in 2024. No 2024 commencement or completion is established here. The notes on the other three rows differ: the treasurer describes a 2023 tender, contractor selection and works starting for 563, and says 600 and 611 opened in 2022 with execution yet to begin.",
+      "excerpt_he": "רשימת התב״רים שאין בהם תנועה כלל ליום 31/12/2023 | תב״ר יחל בפעילות בשנת 2024",
+      "source_pages": [
+        28
+      ],
+      "label": "forecast_start_2024",
+      "uncertainty": "The no-movement finding concerns financial activity by the 2023 reporting date. The notes describe an expected 2024 start; later execution would require separate evidence."
+    }
+  }
+}
