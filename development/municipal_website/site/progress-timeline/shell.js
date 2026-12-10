@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=18';
+import {mountTimeline} from './timeline.js?v=19';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -6,12 +6,31 @@ const demo = new URLSearchParams({
   research: '1', municipality: 'municipality-tel-aviv', view: 'records',
   scope: 'record:archive-s7-ta35-585', event: 'record-archive-s7-ta35-579', record: 'archive-s7-ta35-585'
 });
+let editionTag, checkingEdition = false;
 const payload = fetch('./reviewed.json',{cache:'no-cache'}).then(response => {
   if (!response.ok) throw Error('research unavailable');
+  editionTag = response.headers.get('ETag');
   return response.json();
 }).catch(() => null);
 let attached, surface, expected = '';
 const waiting = new WeakSet();
+
+// Preserve the bookmarked question when a newly reviewed edition is published.
+async function checkEdition() {
+  if (!editionTag || checkingEdition || document.hidden) return;
+  checkingEdition = true;
+  try {
+    const response = await fetch('./reviewed.json', {
+      method:'HEAD', cache:'no-store', headers:{'If-None-Match':editionTag}
+    });
+    if (response.ok && response.headers.get('ETag') !== editionTag) location.reload();
+  } catch {
+    // Retry on the next foreground check after a network interruption.
+  } finally { checkingEdition = false; }
+}
+document.addEventListener('visibilitychange',checkEdition);
+window.addEventListener('focus',checkEdition);
+setInterval(checkEdition,30000);
 
 function params() {
   const result = location.search ? new URLSearchParams(location.search) : new URLSearchParams(demo);
