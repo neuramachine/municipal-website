@@ -468,7 +468,7 @@ class Handler(SimpleHTTPRequestHandler):
                 body = decision_outcome_layout(body, self.research_request(options))
                 if options.get('progress_preview')=='1' and urlsplit(self.path).path=='/municipalities/ask':
                     # This preview uses the optional indexed-question search controls.
-                    body=body.replace(b'/ask-layout.js?v=54', b'/ask-layout.js?v=55', 1)
+                    body=body.replace(b'/ask-layout.js?v=54', b'/ask-layout.js?v=59', 1)
                     fetch=b"fetch('/api/presentation')"
                     if body.count(fetch)!=1: raise ValueError('Preview collection hook changed')
                     body=body.replace(fetch,b"fetch('/api/presentation?research=1&progress_preview=1')",1)
