@@ -1139,6 +1139,9 @@ export function mountTimeline(doc, data, nav) {
     if(kind==='service-question' || kind==='comparison-question'){
       const row=lookup(kind,id);
       if(!row)return null;
+      if(row.detail.awaiting_source_review){
+        return {title:row.title,body:[el('p','מקור התשובה השתנה או אינו זמין. התשובה תוצג לאחר בדיקה מחודשת.')]};
+      }
       const body=[el('p',row.detail.answer,'pt-main-answer')];
       const sourceList=el('details');
       sourceList.dataset.questionSources='מקורות התשובה';

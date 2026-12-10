@@ -178,7 +178,10 @@
   resultList.setAttribute('aria-label', 'קישורים במאגר');
   const mapResults = searchNode('div', '', 'layoutPlaceResults');
   mapResults.hidden = true;
-  dropdown.append(feedback, mapResults, answerBox, resultList);
+  const askButton = searchNode('button', 'קבלת תשובה');
+  askButton.type = 'submit';
+  askButton.hidden = true;
+  dropdown.append(feedback, askButton, mapResults, answerBox, resultList);
   searchForm.append(dropdown);
   searchInput.setAttribute('role', 'combobox');
   searchInput.setAttribute('aria-autocomplete', 'list');
@@ -187,7 +190,7 @@
   const kinds = {decision:'החלטה', question:'שאלות לדוגמא', address:'כתובת או מקום', person:'אדם',
     topic:'נושא', document:'מסמך', story:'סיפור', entity:'פריט במאגר', connection:'קשר', municipality:'רשות'};
   const bases = {catalog:'פרטי קטלוג', page_text:'טקסט מקור לחיפוש', open_question:'שאלה פתוחה'};
-  let controller, placeSearch, searchTimer, previewTimer, answerInFlight, activeResult = -1, composing = false, key = '', stage = '';
+  let controller, placeSearch, previewTimer, answerInFlight, activeResult = -1, composing = false, key = '', stage = '';
   // Only the separate research page registers a reviewed question catalogue.
   let menuSearch, menuBox, menuExtras, menuHits = [];
   let completedQuery = null;
@@ -217,7 +220,6 @@
     dropdown.hidden = !open;
     searchInput.setAttribute('aria-expanded', String(open));
     if (!open) {
-      clearTimeout(searchTimer);
       clearTimeout(previewTimer);
       setActive(-1);
     }
@@ -239,6 +241,7 @@
     }
   }
   function searchStatus(state, message, busy = false) {
+    askButton.hidden = state !== 'ready' && stage !== 'retry';
     dropdown.dataset.searchState = state;
     feedback.textContent = message;
     resultList.setAttribute('aria-busy', String(busy));
@@ -248,7 +251,6 @@
     completedQuery = null;
     searchForm.classList.remove('hasSearchMatch');
     matchText.textContent = '';
-    clearTimeout(searchTimer);
     clearTimeout(previewTimer);
     controller?.abort();
     controller = new AbortController();
@@ -469,7 +471,6 @@
   }
   async function answer(request) {
     if (!current(request) || !['pending','retry'].includes(stage)) return;
-    clearTimeout(searchTimer);
     stage = 'asking';
     searchStatus('answering', 'מעבד את החיפוש…', true);
     try {
@@ -511,7 +512,6 @@
     if (!queryNow() || composing) { showSearchDropdown(false); return; }
     showSearchDropdown(true);
     stage = 'pending';
-    searchStatus('searching', 'מחפש…', true);
     const request = controller;
     if (menuSearch) {
       menuHits = menuSearch(queryNow(), searchCity());
@@ -537,7 +537,7 @@
       return;
     }
     previewTimer = setTimeout(() => preview(request), 300);
-    searchTimer = setTimeout(() => answer(request), 1000);
+    searchStatus('ready', '');
   }
   function submitQuery() {
     if (!queryNow() || composing) return;

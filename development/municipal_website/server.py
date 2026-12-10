@@ -24,6 +24,7 @@ from municipal_intelligence_refresh.resident_overview import website as resident
 from municipal_intelligence_refresh.progress_expansion import preview as progress_preview
 import context_mode
 import citizen_semantics
+import prepared_menu
 import question_answers
 import map_config
 import map_objects
@@ -44,7 +45,7 @@ WEBSITE_PAGE_ALIASES = {
     '/municipalities/ask/': '/municipalities/ask',
 }
 LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=24">'
-          '<script defer src="/ask-layout.js?v=54"></script>'
+          '<script defer src="/ask-layout.js?v=56"></script>'
           '<script defer src="/research-mode.js?v=2"></script>'
           '<script defer src="/municipality-menu.js?v=3"></script>'
           '<script defer src="/citizen-guidance.js?v=20"></script>'
@@ -199,11 +200,34 @@ class Handler(SimpleHTTPRequestHandler):
         except (OSError,sqlite3.Error):
             return self.send_error(503,'Local source search unavailable')
 
+    def menu_edition(self):
+        try:
+            body, tag = prepared_menu.snapshot()
+        except (OSError, ValueError, KeyError):
+            return self.send_error(503, 'Reviewed menu unavailable')
+        unchanged = self.headers.get('If-None-Match') == tag
+        self.send_response(304 if unchanged else 200)
+        self.send_header('ETag', tag)
+        self.send_header('Cache-Control', 'no-cache')
+        if not unchanged:
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        if not unchanged and self.command != 'HEAD':
+            self.wfile.write(body)
+
+    def do_HEAD(self):
+        if urlsplit(self.path).path == '/progress-timeline/reviewed.json':
+            return self.do_GET()
+        return super().do_HEAD()
+
     def do_GET(self):
         if self.headers.get('Host') not in self.local_hosts():
             return self.send_error(403, 'Local website only')
         path = urlsplit(self.path).path
         query = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
+        if path == '/progress-timeline/reviewed.json':
+            return self.menu_edition()
         # Use the research view for every website entry, including old links
         # to the previous view. Internal requests still use the existing flag.
         page = WEBSITE_PAGE_ALIASES.get(path, path)
@@ -468,7 +492,7 @@ class Handler(SimpleHTTPRequestHandler):
                 body = decision_outcome_layout(body, self.research_request(options))
                 if options.get('progress_preview')=='1' and urlsplit(self.path).path=='/municipalities/ask':
                     # This preview uses the optional indexed-question search controls.
-                    body=body.replace(b'/ask-layout.js?v=54', b'/ask-layout.js?v=55', 1)
+                    body=body.replace(b'/ask-layout.js?v=56', b'/ask-layout.js?v=57', 1)
                     fetch=b"fetch('/api/presentation')"
                     if body.count(fetch)!=1: raise ValueError('Preview collection hook changed')
                     body=body.replace(fetch,b"fetch('/api/presentation?research=1&progress_preview=1')",1)
