@@ -1,4 +1,4 @@
-import {evidenceMaps} from './evidence-map.js?v=4';
+import {evidenceMaps} from './evidence-map.js?v=8';
 
 // Research questions have their own route. A council decision is an optional source.
 export function neighborhoods(doc, nav, ui) {
@@ -56,7 +56,7 @@ export function neighborhoods(doc, nav, ui) {
   function state(s,mode,story='') {
     storyId=story;
     if(lastState?.current && s.current && (s.current!==lastState.current || s.city!==lastState.city) &&
-        ['evidence-map','evidence-key'].some(k=>nav.detail().has(k)))nav.open('','',true);
+        ['stage','evidence-map','evidence-key'].some(k=>nav.detail().has(k)))nav.open('','',true);
     lastState=s;lastMode=mode;load(s.city);sync();
   }
   function selected(token) {
@@ -126,7 +126,10 @@ export function neighborhoods(doc, nav, ui) {
   win.addEventListener('resident-geography-map-ready',sync);
   win.addEventListener('resident-geography-map-exit',()=>{
     dismissStoryMap=true;
-    if(activeMapRoute||['evidence-map','evidence-key'].some(k=>nav.detail().has(k)))nav.open('','',true);
+    const route=nav.detail();
+    const stage=route.get('stage');
+    if(stage)evidence.dismissStageMap(stage);
+    else if(activeMapRoute||route.has('evidence-map')||route.has('evidence-key'))nav.open('','',true);
     sync();
   });
   function sourceList(keys) {
@@ -209,5 +212,5 @@ export function neighborhoods(doc, nav, ui) {
     body.push(link('המקורות והקשרים בגרף',graph.href,'pt-graph',true));
     return {title:q.title,body};
   }
-  return {state,sync,detail,entryLink:evidence.entryLink,ready:evidence.ready};
+  return {state,sync,detail,entryLink:evidence.entryLink,stageMapToken:evidence.stageMapToken,ready:evidence.ready};
 }

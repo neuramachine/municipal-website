@@ -1,5 +1,5 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=13';
+import {neighborhoods} from './neighborhoods.js?v=17';
 import {questionHeader,audienceLabels} from './question-header.js?v=8';
 import {citySearch} from './menu-search.js?v=2';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
@@ -38,7 +38,8 @@ export function mountTimeline(doc, data, nav) {
   // reopen the same answer before the browser delivers the close event.
   const dismiss = ()=>{
     takeMenuReturn(modal);
-    const key=nav.detail().get('evidence-key');
+    const route=nav.detail();
+    const key=route.get('evidence-key') || geography.stageMapToken(route.get('stage'));
     if(key)nav.open('evidence-map',key,true);
     else nav.open('','',true);
   };
@@ -127,6 +128,7 @@ export function mountTimeline(doc, data, nav) {
   // The lower panel keeps its layout while an answer occupies its reading area.
   function openDocked(dialog) {
     if (dialog === nativeAnswer || questionKinds.has(dialog.dataset.view)) showQuestionSources(dialog);
+    else clearQuestionSources(dialog);
     if(dialog.parentElement!==panel)panel.append(dialog);
     dialog.classList.add('pt-docked-answer');
     dialog.querySelector('.qaContent').scrollTop = 0;
@@ -1320,7 +1322,7 @@ export function mountTimeline(doc, data, nav) {
     answerContent.replaceChildren(...detail.body);
     opened = signature;
     modal.dataset.view = kind;
-    const docked=Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind);
+    const docked=kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind);
     if(modal.open && modal.classList.contains('pt-docked-answer')!==docked)modal.close();
     if(docked)openDocked(modal);
     else if(!modal.open){

@@ -8,7 +8,7 @@ export function evidenceMaps(doc, nav, ui) {
   const colors=['#653983','#00746d','#a64622','#315a97','#826017','#596831'];
   const layers={zones:{label:'גבולות שכונות',color:'#5c7084'},plans:{label:'תחומי תכניות',color:'#9a6437'},
     transit:{label:'תחנות עד 300 מ׳',color:'#176577'}};
-  let pack=null, current=null, currentToken='';
+  let pack=null, current=null, currentToken='', dismissedStage='';
 
   function book(kind,id) {
     const scope=ui.scope(kind,id);
@@ -26,13 +26,13 @@ export function evidenceMaps(doc, nav, ui) {
     return a;
   }
   function entryLink(kind,id) {
+    if(kind==='stage')return null;
     const b=book(kind,id);
     if (!b) return null;
     if (!b.located.length) return b.broad
       ? el('p','להחלטות המקושרות לסיפור אין מקום מסוים שאפשר לסמן על סמך המקורות.','pt-metadata') : null;
     if(b.broad)return null;
-    const title=kind==='timeline'?'מפת ההחלטות בציר':
-      kind==='stage'?'המקום בהחלטה על המפה':'מקומות בהחלטות המקושרות לשאלה';
+    const title=kind==='timeline'?'מפת ההחלטות בציר':'מקומות בהחלטות המקושרות לשאלה';
     return mapLink(title,'evidence-map',kind+'~'+id);
   }
   function collect(entries) {
@@ -166,7 +166,11 @@ export function evidenceMaps(doc, nav, ui) {
     bar.append(detailLink('מה מסומן ומדוע?','evidence-key',token,'pt-map-link'));
     if(b.kind!=='timeline')bar.append(detailLink(b.broad?'חזרה לסיפור':b.kind==='stage'?'חזרה להחלטה':'חזרה לשאלה',b.kind,b.id,'pt-map-link'));
     const end=el('button','סיום תצוגת המפה','pt-map-link');end.type='button';
-    end.addEventListener('click',()=>nav.open('','',true));bar.append(end);
+    end.addEventListener('click',()=>{
+      if(nav.detail().has('stage'))win.dispatchEvent(new win.Event('resident-geography-map-exit'));
+      else nav.open('','',true);
+    });
+    bar.append(end);
     const legend=el('ul','','pt-evidence-legend');legend.setAttribute('aria-label','המקומות המסומנים');
     for(const style of s.view.focus.styles.slice(0,4)){
       const item=el('li'),swatch=el('span','','pt-evidence-symbol');
@@ -189,6 +193,12 @@ export function evidenceMaps(doc, nav, ui) {
     }
   }
   function sync(kind,token) {
+    if(kind!=='stage' || token!==dismissedStage)dismissedStage='';
+    // A stage dialog also activates the same selection as its map bookmark.
+    if(kind==='stage' && !dismissedStage){
+      token='stage~'+token;
+      kind='evidence-map';
+    }
     if (!['evidence-map','evidence-key'].includes(kind)) {
       if(currentToken){current=null;currentToken='';controls(null);}
       return null;
@@ -201,6 +211,10 @@ export function evidenceMaps(doc, nav, ui) {
     if(currentToken!==sig){currentToken=sig;current=s;current.view=focusFor(s);controls(s,token);}
     return current.view;
   }
+  function stageMapToken(id) {
+    return current?.b.kind==='stage' && current.b.id===id ? 'stage~'+id : '';
+  }
+  function dismissStageMap(id) { dismissedStage=id; }
   function detail(kind,token) {
     if(kind!=='evidence-key'||!current) return null;
     const {b,allObjects,objects,areas,stops,enabled,rid}=current;
@@ -261,5 +275,5 @@ export function evidenceMaps(doc, nav, ui) {
     return implicitStory.view;
   }
   function setPack(value){if(pack!==value){pack=value;currentToken='';current=null;controls(null);}}
-  return {setPack,storyView,entryLink,sync,detail,ready:()=>Boolean(pack?.decision_places?.records)};
+  return {setPack,storyView,entryLink,sync,stageMapToken,dismissStageMap,detail,ready:()=>Boolean(pack?.decision_places?.records)};
 }
