@@ -43,7 +43,7 @@ WEBSITE_PAGE_ALIASES = {
     '/municipalities/ask/': '/municipalities/ask',
 }
 LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=23">'
-          '<script defer src="/ask-layout.js?v=48"></script>'
+          '<script defer src="/ask-layout.js?v=50"></script>'
           '<script defer src="/research-mode.js?v=2"></script>'
           '<script defer src="/municipality-menu.js?v=3"></script>'
           '<script defer src="/citizen-guidance.js?v=18"></script>'
@@ -51,7 +51,7 @@ LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=23">'
           '<script defer src="/question-answers.js?v=14"></script>'
           '<link rel="stylesheet" href="/context-assets/protocol-map.css?v=10">'
           '<script defer src="/map-focus.js?v=16"></script>'
-          '<script defer src="/context-assets/protocol-map.js?v=25"></script>'
+          '<script defer src="/context-assets/protocol-map.js?v=26"></script>'
           '<link rel="stylesheet" href="/ask-typography.css?v=2">'
           '<link rel="stylesheet" href="/ask-mobile.css?v=1">')
 
@@ -452,7 +452,7 @@ class Handler(SimpleHTTPRequestHandler):
                 body = decision_outcome_layout(body, self.research_request(options))
                 if options.get('progress_preview')=='1' and urlsplit(self.path).path=='/municipalities/ask':
                     # This preview uses the optional indexed-question search controls.
-                    body=body.replace(b'/ask-layout.js?v=48', b'/ask-layout.js?v=49', 1)
+                    body=body.replace(b'/ask-layout.js?v=50', b'/ask-layout.js?v=51', 1)
                     fetch=b"fetch('/api/presentation')"
                     if body.count(fetch)!=1: raise ValueError('Preview collection hook changed')
                     body=body.replace(fetch,b"fetch('/api/presentation?research=1&progress_preview=1')",1)

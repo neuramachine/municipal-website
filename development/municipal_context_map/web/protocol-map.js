@@ -119,7 +119,10 @@
     if(marker){
       marker.append(el('h3',reference.name),el('p',reference.kind==='address'?'כתובת במפה':'נקודת הייחוס במפה','protocolMapObjectLayer'));
       if(reference.note)marker.append(el('p',reference.note));
-      openMapObject(mapMessage.public_url,marker);
+      const url=new URL(mapMessage.public_url);
+      url.searchParams.set('c',query.point.x+','+query.point.y);
+      url.searchParams.set('z',String(query.level));
+      openMapObject(url.href,marker);
     }
     try{
       const data=await get('map-object',{

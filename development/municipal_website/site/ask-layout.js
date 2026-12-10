@@ -15,7 +15,7 @@
   mapFrame.title = 'GovMap — המפה הממשלתית';
   mapFrame.referrerPolicy = 'strict-origin-when-cross-origin';
   mapFrame.allowFullscreen = true;
-  mapFrame.src = '/govmap-focus.html?v=23';
+  mapFrame.src = '/govmap-focus.html?v=24';
   mapPanel.setAttribute('aria-label', 'GovMap — מפה כללית');
   mapPanel.setAttribute('aria-busy', 'true');
   mapPanel.querySelector('.nEmptyMap').replaceWith(mapFrame);

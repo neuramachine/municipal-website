@@ -8,7 +8,7 @@
   let drawnNames = [], nativeLayers = new Set();
   const renderers = new Map();
   const pointTargets = document.getElementById('map-point-targets');
-  let pointRegion = '', pointRequest, circlePoints = [];
+  let pointRegion = '', pointRequest, circlePoints = [], referencePoints = [];
   // These are GovMap catalogue geometry types, not inferred decision topics.
   // Several opaque area layers can conceal point symbols and the base map.
   const areaLayers = new Set(['parcel_all', 'sub_gush_all', 'neighborhoods_area', 'retzefmigrashim','mehoziot_app_taba','economylots_v2']);
@@ -31,18 +31,13 @@
     parent.postMessage({type: 'municipal-map-status', requestId: latest?.requestId, status,
       layer_statuses: state.layer_statuses, ...extra}, location.origin);
   }
-  function inspectPoint(point, clickedLayerId) {
+  function inspectPoint(point, clickedLayerId, reference) {
     if (!latest || !nativeExtent || state.status !== 'rendered' || renderedRevision !== revision) return;
     const layerIds=layers.map(alias=>renderers.get(alias.toLowerCase())?.id)
       .filter(id=>nativeLayers.has(id) && (!clickedLayerId || id===clickedLayerId));
     // A base-map address search still supports lookup at street level.
-    if (!layerIds.length && (layers.length || nativeLevel < 8)) return;
+    if (!reference && !layerIds.length && (layers.length || nativeLevel < 8)) return;
     const resolution=(nativeExtent.xmax-nativeExtent.xmin)/innerWidth;
-    const focus=state.focus;
-    const singlePoint=focus?.shapes?.length===1 && focus.shapes[0].type==='point';
-    const onMarker=focus?.reference_he && (singlePoint || focus.radius_m) &&
-      Math.hypot(point.x-focus.center.x,point.y-focus.center.y) <= 12*resolution;
-    const reference=onMarker&&!clickedLayerId?{name:focus.reference_he,note:focus.note_he,kind:focus.kind}:null;
     parent.postMessage({type:'municipal-map-object',requestId:latest.requestId,
       point:{x:point.x,y:point.y},level:nativeLevel,resolution,layerIds,reference}, location.origin);
   }
@@ -69,28 +64,30 @@
   }
   function syncPointTargets() {
     const focus = state.focus, extent = nativeExtent;
+    if (state.status !== 'rendered' || renderedRevision !== revision || !extent) {
+      pointTargets.replaceChildren();
+      return;
+    }
     const radius = focus?.circle_radius_m || focus?.radius_m;
     const layerIds = state.layers.map(alias => alias.toLowerCase())
       .filter(alias => !areaLayers.has(alias))
       .map(alias => renderers.get(alias)?.id).filter(id => nativeLayers.has(id));
-    if (state.status !== 'rendered' || renderedRevision !== revision ||
-        !extent || !radius || nativeLevel < 8 || !layerIds.length) {
-      pointTargets.replaceChildren();
-      return;
-    }
-    const params = new URLSearchParams({x: focus.center.x, y: focus.center.y, radius, layers: layerIds.join(',')});
-    const region = params.toString();
+    const params = radius && nativeLevel >= 8 && layerIds.length
+      ? new URLSearchParams({x: focus.center.x, y: focus.center.y, radius, layers: layerIds.join(',')}) : null;
+    const region = params?.toString() || '';
     if (region !== pointRegion) {
       pointRequest?.abort();
-      pointRequest = new AbortController();
       pointRegion = region;
       circlePoints = [];
-      loadCirclePoints(params, pointRequest.signal);
+      if (params) {
+        pointRequest = new AbortController();
+        loadCirclePoints(params, pointRequest.signal);
+      }
     }
-    // GovMap paints the symbols. Only the matching point targets handle clicks,
-    // since the provider can lose a click even when its canvas receives it.
+    // GovMap paints the symbols. Match click targets to the drawn decision
+    // points and to the visible layer features inside the reference circle.
     const visible = new Map();
-    for (const point of circlePoints) {
+    for (const point of [...referencePoints, ...circlePoints]) {
       const x = (point.x - extent.xmin) / (extent.xmax - extent.xmin) * innerWidth;
       const y = (extent.ymax - point.y) / (extent.ymax - extent.ymin) * innerHeight;
       if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
@@ -103,6 +100,7 @@
       button.setAttribute('aria-label', 'פרטי מקום במפה · ' + point.name);
       button.style.left = x + 'px';
       button.style.top = y + 'px';
+      if (point.size) button.style.width = button.style.height = point.size + 'px';
       button.addEventListener('click', event => {
         let selected = point;
         if (event.detail) {
@@ -110,10 +108,12 @@
           let distance = Infinity;
           for (const target of visible.values()) {
             const gap = Math.hypot(event.clientX - target.x, event.clientY - target.y);
-            if (gap < distance) {distance = gap; selected = target.point;}
+            if (gap <= (target.point.size || 24) / 2 && gap < distance) {
+              distance = gap; selected = target.point;
+            }
           }
         }
-        inspectPoint(selected, selected.layerId);
+        inspectPoint(selected, selected.layerId, selected.reference);
       });
       return button;
     });
@@ -254,6 +254,12 @@
       govmap.setLayerOpacity({layerName: alias, opacity: areaLayers.has(alias.toLowerCase()) ? (areaCount > 1 ? 35 : 65) : 100}, 'map');
     }
   }
+  function coordinates(wkt) {
+    const match = /^POINT\s*\(\s*([-+\d.e]+)\s+([-+\d.e]+)\s*\)$/i.exec(wkt);
+    if (!match) return null;
+    const x = Number(match[1]), y = Number(match[2]);
+    return Number.isFinite(x) && Number.isFinite(y) ? {x, y} : null;
+  }
   function pointRadii(parts, contextRadius) {
     // Enlarge the circle around each point independently of the camera and pin.
     const resolution = MunicipalMapFocus.metersPerPixel(cameraLevel);
@@ -262,17 +268,14 @@
     const markerSize = Math.max(4, Math.min(22, Math.floor(baseRadius / resolution)));
     const circles = [];
     for (const {wkt, label} of parts) {
-      const match = /^POINT\s*\(\s*([-+\d.e]+)\s+([-+\d.e]+)\s*\)$/i.exec(wkt);
-      if (!match) continue;
-      const x = Number(match[1]), y = Number(match[2]);
-      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-      circles.push({wkt:MunicipalMapFocus.circleWKT({x,y},radius), label:label+' · סביבת נקודת הייחוס להתמצאות'});
+      const point = coordinates(wkt);
+      if (point) circles.push({wkt:MunicipalMapFocus.circleWKT(point,radius), label:label+' · סביבת נקודת הייחוס להתמצאות'});
     }
     return {circles, markerSize:circles.length ? markerSize : 22};
   }
   async function drawFocus(focus, current, nextDraw) {
     if (nextDraw === drawKey) return;
-    const newNames = [], ids = [];
+    const newNames = [], ids = [], markers = [];
     let committed = false;
     async function drawParts(parts, geometryType, defaultSymbol, name) {
       if (!parts.length) return true;
@@ -291,6 +294,16 @@
       // Keep the ring visible over optional geographic layers.
       return await drawParts(parts, govmap.geometryType.POLYGON, radiusHalo, 'radius-halo') &&
         await drawParts(parts, govmap.geometryType.POLYGON, radiusOutline, 'radius');
+    }
+    async function drawMarkers(parts, url, size, name) {
+      if (!await drawParts(parts, govmap.geometryType.POINT, {url, width:size, height:size}, name)) return false;
+      for (const {wkt, label} of parts) {
+        const point = coordinates(wkt);
+        const reference = focus.kind === 'locations' ? {name:label} :
+          {name:focus.reference_he || label, kind:focus.kind, note:focus.note_he};
+        if (point && reference.name) markers.push({...point, name:reference.name, reference, size:Math.max(24, size)});
+      }
+      return true;
     }
     try {
       if (focus.kind==='resident-question'&&focus.shapes?.length) {
@@ -326,18 +339,18 @@
           symbol = office ? officeSymbol : pointSymbol;
           size = office ? 26 : markerSize;
         }
-        if (!await drawParts(points, govmap.geometryType.POINT,
-          {url:symbol, width:size, height:size}, 'source-point')) return;
+        if (!await drawMarkers(points, symbol, size, 'source-point')) return;
       } else if (focus.radius_m) {
         const wkt = MunicipalMapFocus.circleWKT(focus.center, focus.radius_m);
         if (!await drawCircles([{wkt, label:focus.note_he}])) return;
-        if (!await drawParts([{wkt:`POINT(${focus.center.x} ${focus.center.y})`, label:focus.reference_he}],
-          govmap.geometryType.POINT, {url:pointSymbol, width:22, height:22}, 'center-point')) return;
+        if (!await drawMarkers([{wkt:`POINT(${focus.center.x} ${focus.center.y})`, label:focus.reference_he}],
+          pointSymbol, 22, 'center-point')) return;
       }
       // Replace only once the new geometry is acknowledged. A failed or stale
       // asynchronous draw cannot erase the last complete circle.
       if (drawnNames.length) govmap.clearGeometriesByName(drawnNames, 'map');
       drawnNames = newNames;
+      referencePoints = markers;
       state.geometries = ids; drawKey = nextDraw; committed = true;
     } finally {
       if (!committed && newNames.length) govmap.clearGeometriesByName(newNames, 'map');
