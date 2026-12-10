@@ -131,6 +131,20 @@ export function mountTimeline(doc, data, nav) {
   function topicLink(issue,record) {
     const a = link('ציר ההתקדמות · '+issue.title, nav.href(routeFor(record, issue.city)), 'pt-topic');
     a.target = '_top';
+    a.addEventListener('click', event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      // Question answers often already have their linked decision selected.
+      if (record !== state.current) {
+        if (!pickNative(record)) return;
+        render();
+      }
+      event.preventDefault();
+      dismiss();
+      setMode('progress');
+      root.revealDecisionCard?.(record);
+      if (!progressPanel.hidden) progress.focus({preventScroll:true});
+      panel.scrollIntoView({block:'nearest'});
+    });
     return a;
   }
   function nativeName(id) {
