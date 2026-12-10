@@ -1,0 +1,76 @@
+{
+  "item_id": "household-money",
+  "adjudication_status": "resolved",
+  "scope": "The two readings of the 2025 Katzrin municipal property-tax receivable balance.",
+  "method": "Independent Codex adjudicator. Read only the two competing scopes in the packet and the original PDF. Recomputed its SHA-256 and visually read the six cited printed pages, rotating sideways tables into landscape. No site data or other reviews used.",
+  "source": {
+    "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+    "sha256": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+    "unit": "NIS thousands in all cited tables",
+    "financial_year": 2025
+  },
+  "ruling": "Both readings are supported under different scopes. For general property-tax collection use 2,658 to 3,389 (increase 731). Including the separately reported doubtful and designated-for-write-off property-tax balances gives 5,980 to 6,911 (increase 931). These are overlapping measures of amounts owed to the council. Do not add the measures or compare the opening of one with the close of the other.",
+  "original_page_evidence": [
+    {
+      "page": 23,
+      "table": "Appendix 2 to Form 1, receivables by account according to the collection department. Section A, annually billed accounts; property tax, rows 1.1 to 1.3 and total. Columns יתרה לתחילת השנה and יתרה לסוף השנה.",
+      "opening_closing_nis_thousands": {
+        "1.1 ארנונה למגורים (residential property tax)": [
+          1327,
+          1582
+        ],
+        "1.2 ארנונה אחרת (other property tax)": [
+          1331,
+          1807
+        ],
+        "1.3 חובות מסופקים וחובות למחיקה ארנונה (doubtful and designated-for-write-off property-tax debt)": [
+          3322,
+          3522
+        ],
+        "סה״כ ארנונה (all three property-tax rows)": [
+          5980,
+          6911
+        ]
+      },
+      "footnote": "The report says doubtful and designated-for-write-off debts are carried as they stand and bear interest and indexation under law. The estimate was made using debt balances from 2005–2019. This is not a statement that every balance was written off or will be collected.",
+      "reconciliation": "Rows 1.1 + 1.2 = 2,658 at opening and 3,389 at close. Row 1.3 adds 3,322 at opening and 3,522 at close. The 200 increase in row 1.3 explains the exact difference between the two increases of 731 and 931."
+    },
+    {
+      "page": 26,
+      "table": "Appendix 2 to Form 1, detail ג, property-tax total, collection from current charges / from arrears / total collections during 2025.",
+      "evidence": "20,633 from current charges and 1,125 from arrears total 21,758. This is cash collected during the reporting year, separate from closing receivables."
+    },
+    {
+      "page": 27,
+      "table": "Appendix 2 to Form 1, detail ד, collection and receivable balances for 31 December 2025. Read the 2025 column under ארנונה כללית (general property tax).",
+      "rows_nis_thousands": {
+        "יתרת פיגורים ריאלית לתחילת שנה (real opening arrears)": 2658,
+        "יתרת פיגורים בגין שנים קודמות (remaining arrears from previous years)": 1647,
+        "יתרת פיגורים לתקופה (unpaid balance for the current period)": 1742,
+        "יתרת חובות שטרם נגבו לסוף התקופה (outstanding at end of period)": 3389
+      },
+      "evidence": "1,647 outstanding from earlier years plus 1,742 for the current period equals 3,389. The 2024 ending balance in the adjacent column is 2,658. In 2025 the transfer to doubtful and designated-for-write-off debts entry is (34) in the prior-arrears section. Both end balances match the sum of page 23 rows 1.1 and 1.2."
+    },
+    {
+      "page": 29,
+      "table": "Appendix 3 to Form 1, council loans payable as at 31 December 2025. Final loan-burden row and annual regular-budget debt service section.",
+      "evidence": "Council loans outstanding including accrued interest and indexation were 11,750 on 31 December 2024 and 10,140 on 31 December 2025. The latter is 10,074 principal plus 66 accrued interest and indexation. Annual loan service was 2,487, comprising 1,853 principal and 634 interest. The footnote identifies the November 2025 consumer price index for indexation. These are council liabilities and payments, separate from property-tax receivables."
+    },
+    {
+      "page": 30,
+      "table": "Appendix 1 to Form 2, ordinary budget execution by income source; 2025 in NIS thousands.",
+      "evidence": "Provides budget-wide figures. Its actual revenues and spending are not the opening/closing property-tax balance."
+    },
+    {
+      "page": 31,
+      "table": "Appendix 1 to Form 2 (continued), ordinary budget execution by expenditure type, row 7 פירעון מלוות.",
+      "evidence": "Actual loan repayment expenditure of 2,487 in 2025 matches the annual debt service in the loan ledger."
+    }
+  ],
+  "resident_comparisons": [
+    "Across the 2025 financial year, the general property-tax collection balance rose from NIS 2.658 million to NIS 3.389 million, a rise of NIS 731,000. This includes residential and other properties.",
+    "Including property-tax debts classified as doubtful or designated for write-off, total property-tax receivables rose from NIS 5.980 million to NIS 6.911 million, a rise of NIS 931,000.",
+    "For a residential-only question, the residential property-tax row alone rose from NIS 1.327 million to NIS 1.582 million, up NIS 255,000. The separate doubtful/write-off row has no residential/nonresidential split in the table."
+  ],
+  "limits": "These balances do not count households, state how many people fell behind, establish the reason for the increases, or tell us how much will ultimately be recovered. Neither total is exclusively household debt. The source separately reports what the council owes lenders."
+}

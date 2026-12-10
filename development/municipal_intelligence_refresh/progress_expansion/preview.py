@@ -47,11 +47,7 @@ def add_published_stories(db, data, episodes):
                FROM published_preview_stories s JOIN issues i ON i.id=s.issue
                JOIN published_preview_histories h ON h.issue=i.id
                JOIN questions q ON q.id=s.lead_question AND q.issue=i.id'''
-    for row in db.execute(query):
-        issue, city = row['id'], row['city']
-        members = {r['milestone']: r['id'] for r in db.execute(
-            'SELECT id,milestone FROM records WHERE issue=? AND is_decision=1 AND original_live=1', (issue,))}
-        ids = [members[stage] for stage in json.loads(row['stages_json'])]
+    def publish(row, city, issue, case, ids, kind, lead=None):
         events = []
         for rid in ids:
             record = episodes[rid]
@@ -60,13 +56,14 @@ def add_published_stories(db, data, episodes):
             events.append(dict(id='record-' + rid, source_episode_id=rid, episode_id=rid,
                                date=record['date'], date_kind=record['date_role'], record_kind='reviewed_episode',
                                claim_ids=record['claim_ids'], evidence_ids=record['evidence_ids'], text=record['summary']))
-        case = 'progress:' + issue
         sid = 'research:' + case
         topics = dict.fromkeys(t for a in graph['assignments'] if a['episode_id'] in ids for t in a['topic_ids'])
         story = dict(id=sid, municipality_id=city, topic_ids=list(topics), kind='research_context',
                      label=row['title'], description=row['summary'], limitation=row['gap'], events=events,
-                     links=[], research_case_id=case, display_kind_he='סיפור מקומי', catalogue_label_he='עניין שנחקר',
+                     links=[], research_case_id=case, display_kind_he=kind, catalogue_label_he='סיפור רוחב' if lead else 'עניין שנחקר',
                      review_status='independently_reviewed_codex')
+        if lead:
+            story['reviewed_question_id'] = lead
         graph['scenarios'].append(story)
         data['hebrew_presentation']['stories'][sid] = dict(label=row['title'], description=row['summary'],
                                                             limitation=row['gap'])
@@ -78,6 +75,23 @@ def add_published_stories(db, data, episodes):
                            limit_he=row['gap'], source_refs=[], source_view=view)],
             delta_he=row['why'], pilot_id=issue, review_status='independently_reviewed_codex')
         context['case_routes'][case] = primary_route(story)
+
+    for row in db.execute(query):
+        issue, city = row['id'], row['city']
+        members = {r['milestone']: r['id'] for r in db.execute(
+            'SELECT id,milestone FROM records WHERE issue=? AND is_decision=1 AND original_live=1', (issue,))}
+        ids = [members[stage] for stage in json.loads(row['stages_json'])]
+        publish(row, city, issue, 'progress:' + issue, ids, 'סיפור מקומי')
+
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='published_cross_topic_stories'").fetchone():
+        query = '''SELECT s.id AS scenario,s.city,s.issue,s.title,s.reason AS summary,s.limitation AS gap,
+                   q.id AS question,q.title AS lead,q.records,json_extract(m.detail,'$.action') AS why
+                   FROM published_cross_topic_stories c JOIN research_scenarios s ON s.id=c.scenario
+                   JOIN questions q ON q.id=c.lead_question AND q.city=s.city
+                   JOIN menu_questions m ON m.city=q.city AND m.kind='question' AND m.id=q.id'''
+        for row in db.execute(query):
+            ids = sorted(json.loads(row['records']), key=lambda rid: (episodes[rid]['date'] or '', rid))
+            publish(row, row['city'], row['issue'], row['scenario'], ids, 'סיפור רוחב', row['question'])
 
 
 def project(data):

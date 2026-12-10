@@ -1,0 +1,681 @@
+{
+  "city": "municipality-katzrin",
+  "scope": "Prior Katzrin research in the attached progress database",
+  "inventory": {
+    "issues": 52,
+    "questions": 439,
+    "research_scenarios": 21,
+    "menu_questions": 557,
+    "research_financial_checks": 7,
+    "resident_geography": 1,
+    "nodes": 1188,
+    "resident_geography_decisions": 48,
+    "milestones": 287,
+    "records": 100,
+    "links": 364,
+    "edges": 3210,
+    "stories": 39,
+    "sources": 157
+  },
+  "distinct_native_decisions": 100,
+  "menus": {
+    "decision": 267,
+    "resident": 290
+  },
+  "geography": {
+    "extra_layers": 4,
+    "questions": 36,
+    "renters": 30
+  },
+  "prior_topics": [
+    {
+      "issue": "katzrin/annual-audits",
+      "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?",
+      "records": [
+        "intake-kz-audited-accounts-2020",
+        "intake-kz-audited-accounts-2022"
+      ],
+      "source_stages": 7,
+      "prior_answer_count": 12,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/budget",
+      "title": "תקציבי 2025 ו־2026 – מסגרות, שכר וביצוע",
+      "records": [
+        "intake-kz-operating-budget",
+        "intake-kz-staff-budget",
+        "intake-kz-revised-budget-2025",
+        "intake-kz-revised-posts-2025",
+        "intake-kz-operating-budget-2026",
+        "intake-kz-staff-posts-2026"
+      ],
+      "source_stages": 23,
+      "prior_answer_count": 37,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/budget-2023",
+      "title": "תקציב 2023, כוח האדם והדיון על מוקד הערב",
+      "records": [
+        "intake-kz-operating-budget-2023",
+        "intake-kz-staff-posts-2023"
+      ],
+      "source_stages": 8,
+      "prior_answer_count": 12,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/camp",
+      "title": "לינה בפארק קצרין העתיקה – מהתכנון להצעה למבקרים",
+      "records": [
+        "intake-kz-camp-planning",
+        "intake-kz-camp-and-hubs",
+        "intake-kz-camp-budget"
+      ],
+      "source_stages": 10,
+      "prior_answer_count": 16,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/cardboard-collection",
+      "title": "קרטונים בקצרין – איפה מפנים ואיך בודקים את השירות?",
+      "records": [
+        "intake-kz-cardboard-paper-offer"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 7,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/community-sports-renovation",
+      "title": "שיפוץ מרכז הספורט הקהילתי",
+      "records": [
+        "intake-kz-sports-centre-reissue",
+        "intake-kz-sports-centre-cancellation"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/company-recruitment",
+      "title": "כיצד התקדמה בחירת מנכ״ל החברה הכלכלית?",
+      "records": [
+        "intake-kz-development-company-recruitment"
+      ],
+      "source_stages": 1,
+      "prior_answer_count": 2,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/country-club-finance",
+      "title": "כמה משלמת קצרין כדי להחזיק את הקאנטרי ומה הוקצה לשיפוץ?",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 5,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/culture-square",
+      "title": "כיכר התרבות – מה השתנה בין שני המכרזים?",
+      "records": [
+        "intake-kz-culture-square-cancellation",
+        "intake-kz-culture-square-selection"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/daliyot-cycle",
+      "title": "שביל האופניים בדליות – מה בוטל ומה עדיין רשום בתקציב?",
+      "records": [
+        "intake-kz-daliyot-budget-cancellation",
+        "intake-kz-daliyot-engineers-recommendation",
+        "intake-kz-daliyot-head-acceptance"
+      ],
+      "source_stages": 6,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/district12",
+      "title": "רובע 12 – מתי צפוי אכלוס ומה כבר התקדם בבנייה?",
+      "records": [
+        "intake-kz-district12-branding"
+      ],
+      "source_stages": 9,
+      "prior_answer_count": 15,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/dorms",
+      "title": "מעונות סטודנטים – מה קרה אחרי שהיעד ירד ל־150 מיטות?",
+      "records": [
+        "intake-kz-dorm-first",
+        "intake-kz-dorm-revision"
+      ],
+      "source_stages": 10,
+      "prior_answer_count": 15,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/education-capital-august",
+      "title": "מה קיבל קדימות בתקציבי החינוך והספורט באוגוסט 2025?",
+      "records": [
+        "intake-kz-school-capital-august-2025"
+      ],
+      "source_stages": 2,
+      "prior_answer_count": 2,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/eitan-small-shop",
+      "title": "החנות הקטנה במרכז איתן",
+      "records": [
+        "intake-kz-eitan-shop-reissue"
+      ],
+      "source_stages": 3,
+      "prior_answer_count": 3,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/emergency-borrowing",
+      "title": "הלוואת החירום – האם קצרין באמת לוותה שני מיליון ש״ח?",
+      "records": [
+        "intake-kz-conditional-emergency-loan"
+      ],
+      "source_stages": 2,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/family-park",
+      "title": "פארק המשפחה – מימון, שעות ושימוש בערב",
+      "records": [
+        "intake-kz-park-finance"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 10,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/gamla",
+      "title": "בית הספר גמלא – כיתות, נגישות ויום שישי",
+      "records": [
+        "intake-kz-gamla-gates",
+        "intake-kz-gamla-acoustics",
+        "intake-kz-gamla-week",
+        "intake-kz-gamla-makers",
+        "intake-kz-schools-capital-december"
+      ],
+      "source_stages": 8,
+      "prior_answer_count": 11,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/gamla-access",
+      "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ],
+      "source_stages": 3,
+      "prior_answer_count": 2,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/golan-growth-funds",
+      "title": "מכספי הפיתוח לגולן, מה באמת מיועד לקצרין?",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "source_stages": 3,
+      "prior_answer_count": 6,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/government",
+      "title": "קריית הממשלה – אילו שירותים עברו ומה קורה עם המבנה השני?",
+      "records": [
+        "intake-kz-government-complex"
+      ],
+      "source_stages": 9,
+      "prior_answer_count": 11,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/health-services",
+      "title": "רפואה בקצרין – מה מקבלים במוקד ומה בקופת החולים?",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 6,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/industrial-workspace",
+      "title": "שטחים לעסקים – איזה מבנה קיים ואיזה עדיין צריך תעודת גמר?",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/industry",
+      "title": "אזור התעשייה – מה מממנים ליזמים?",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ],
+      "source_stages": 10,
+      "prior_answer_count": 17,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/institution-tax-2025",
+      "title": "אילו מוסדות קיבלו אישור להנחת ארנונה וכמה זה עלה לקצרין?",
+      "records": [
+        "intake-kz-shamir-institute-relief",
+        "intake-kz-mda-property-tax-relief",
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-hut-shel-hesed-property-relief"
+      ],
+      "source_stages": 6,
+      "prior_answer_count": 9,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/keshet-school-transport",
+      "title": "הסעות תלמידים מקצרין לבית הספר הצבי בקשת",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 6,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/mobile-vendors",
+      "title": "משאיות מזון בקצרין – איפה הוצע שירות ומתי נדע מי יפעיל אותו?",
+      "records": [
+        "intake-kz-food-truck-locations"
+      ],
+      "source_stages": 3,
+      "prior_answer_count": 6,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/motorsport",
+      "title": "הפארק המוטורי – תכנון הקרקע ובחירת יזם",
+      "records": [
+        "intake-kz-motor-park"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 8,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/municipal-audit",
+      "title": "מה מצאה הביקורת בהיתרי בנייה ובעבודות הכבישים?",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "source_stages": 7,
+      "prior_answer_count": 21,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/museum",
+      "title": "מוזיאון עתיקות הגולן – שיפוץ, ריהוט וייצוג ציבורי",
+      "records": [
+        "intake-kz-museum-renovation",
+        "intake-kz-museum-board"
+      ],
+      "source_stages": 6,
+      "prior_answer_count": 10,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/noam",
+      "title": "דרכי נעם – ממבנים זמניים להרחבת קבע",
+      "records": [
+        "intake-kz-noam-mobile",
+        "intake-kz-noam-inclusion",
+        "intake-kz-school-capacity"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 8,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/nofei",
+      "title": "נופי גולן – המבנה הקיים והתיכון המתוכנן",
+      "records": [
+        "intake-kz-nofei-renovation",
+        "intake-kz-new-high-school"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 5,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/orange-packaging",
+      "title": "הפח הכתום בקצרין – מה נכנס אליו ולמי מדווחים כשהוא מלא?",
+      "records": [
+        "intake-kz-orange-packaging-acceptance"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 5,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/promenades",
+      "title": "האם טיילות סער וחרמון יתחברו?",
+      "records": [
+        "intake-kz-saar-trail",
+        "intake-kz-hermon-extension"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 7,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/public-complaints",
+      "title": "למי נמסר הטיפול בתלונות הציבור?",
+      "records": [
+        "intake-kz-complaints-officer"
+      ],
+      "source_stages": 1,
+      "prior_answer_count": 2,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/public-land-services",
+      "title": "למי הוקצתה קרקע ציבורית ומה יקבלו תושבי קצרין?",
+      "records": [
+        "intake-kz-nonprofit-land-criteria",
+        "intake-kz-united-hatzalah-allocation",
+        "intake-kz-perach-rehab-daycare-land"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 6,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/rehab",
+      "title": "הבריכה הטיפולית ומרכז השיקום למשפחה",
+      "records": [
+        "intake-kz-therapy-pool",
+        "intake-kz-rehab-planning"
+      ],
+      "source_stages": 8,
+      "prior_answer_count": 15,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/school-signatures",
+      "title": "מי רשאי לחתום בשם בית הספר דרכי נעם?",
+      "records": [
+        "intake-kz-noam-principal-signature",
+        "intake-kz-noam-second-signature"
+      ],
+      "source_stages": 2,
+      "prior_answer_count": 3,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/school-summer-works",
+      "title": "שיפוצי הקיץ – מה קיבלו התלמידים תמורת תקציב החינוך?",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ],
+      "source_stages": 3,
+      "prior_answer_count": 3,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/senior-day-centre",
+      "title": "בית הוותיקים – מה התקדם בבנייה ואיזה סיוע זמין כבר עכשיו?",
+      "records": [
+        "intake-kz-senior-centre-public-budget",
+        "intake-kz-senior-centre-capital-update"
+      ],
+      "source_stages": 8,
+      "prior_answer_count": 8,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/shvilei-halev",
+      "title": "שבילי הלב – מתי החלו הלימודים בפועל ומה ידוע על המקום לתלמידים?",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ],
+      "source_stages": 3,
+      "prior_answer_count": 3,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/solar-roofs",
+      "title": "כמה מכניסים הגגות הסולאריים של קצרין ומה תעלה ההרחבה?",
+      "records": [
+        "intake-kz-solar-loan-request",
+        "intake-kz-solar-development-loan"
+      ],
+      "source_stages": 7,
+      "prior_answer_count": 9,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/street-cleaning",
+      "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?",
+      "records": [
+        "intake-kz-street-cleaning-2022",
+        "intake-kz-street-cleaning-2025"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 6,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/street-lighting",
+      "title": "תיקון תקלות בתאורת הרחובות בקצרין",
+      "records": [
+        "intake-kz-tender-lighting-disqualification",
+        "intake-kz-lighting-contract-removed"
+      ],
+      "source_stages": 6,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/streets",
+      "title": "שיקום השכונות הוותיקות – מה הגיע לרחוב שלי?",
+      "records": [
+        "intake-kz-veteran-infrastructure-opening",
+        "intake-kz-veteran-infrastructure-2024",
+        "intake-kz-veteran-infrastructure-2025",
+        "intake-kz-veteran-infrastructure-july-2022",
+        "intake-kz-veteran-infrastructure-2023"
+      ],
+      "source_stages": 13,
+      "prior_answer_count": 12,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/student-scholarships",
+      "title": "מלגות בני קצרין – מי זכאי וכמה אושר?",
+      "records": [
+        "intake-kz-scholarship-study-hours",
+        "intake-kz-scholarship-open-university",
+        "intake-kz-scholarship-awards-2024"
+      ],
+      "source_stages": 4,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/tax",
+      "title": "ארנונה 2026–2027 – תעריפים, הנחות וחובות עבר",
+      "records": [
+        "intake-kz-arnona-order",
+        "intake-kz-arnona-discounts",
+        "intake-kz-arnona-implementation",
+        "intake-kz-arnona-order-2027",
+        "intake-kz-jubilee-tax-arrears"
+      ],
+      "source_stages": 11,
+      "prior_answer_count": 28,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/tenders-committee",
+      "title": "מי הוסמך לעמוד בראש ועדת המכרזים?",
+      "records": [
+        "intake-kz-tenders-acting-chair",
+        "intake-kz-tenders-chair-deputy"
+      ],
+      "source_stages": 2,
+      "prior_answer_count": 3,
+      "published_story": false
+    },
+    {
+      "issue": "katzrin/ulpana-agreement",
+      "title": "אולפנת קצרין – מי אחראי למורות ולמימון?",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "source_stages": 2,
+      "prior_answer_count": 5,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/veterinary-school",
+      "title": "בית הספר לווטרינריה בקצרין – מה התקדם מעבר להכרזה?",
+      "records": [
+        "intake-kz-vet-planning-budget",
+        "intake-kz-vet-tel-hai-planning"
+      ],
+      "source_stages": 2,
+      "prior_answer_count": 3,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/volunteer-relief",
+      "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "source_stages": 3,
+      "prior_answer_count": 4,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/yovel",
+      "title": "רובע היובל – מתי יושלמו הכבישים, המדרכות והטיילת?",
+      "records": [
+        "intake-kz-yovel-name",
+        "intake-kz-yovel-renaming"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 8,
+      "published_story": true
+    },
+    {
+      "issue": "katzrin/yovel-daycare",
+      "title": "המעון והמקווה ברובע היובל – מתי יהיה מקום לילדים?",
+      "records": [
+        "intake-kz-yovel-daycare-funding",
+        "intake-kz-yovel-daycare-budget-update"
+      ],
+      "source_stages": 5,
+      "prior_answer_count": 4,
+      "published_story": true
+    }
+  ],
+  "prior_scenarios": [
+    "municipality-katzrin:scenario:district",
+    "municipality-katzrin:scenario:center",
+    "municipality-katzrin:scenario:workspace",
+    "municipality-katzrin:scenario:employment",
+    "municipality-katzrin:scenario:dorms",
+    "municipality-katzrin:scenario:shopping-areas",
+    "municipality-katzrin:scenario:outcomes-housing",
+    "municipality-katzrin:scenario:outcomes-pool",
+    "municipality-katzrin:scenario:outcomes-museum",
+    "municipality-katzrin:scenario:outcomes-tax",
+    "municipality-katzrin:scenario:outcomes-staffing",
+    "municipality-katzrin:scenario:outcomes-care",
+    "municipality-katzrin:scenario:gaps-year",
+    "municipality-katzrin:scenario:gaps-posts",
+    "municipality-katzrin:scenario:gaps-inactive",
+    "municipality-katzrin:scenario:gaps-roads",
+    "municipality-katzrin:scenario:gaps-food",
+    "municipality-katzrin:scenario:gaps-park",
+    "municipality-katzrin:scenario:gaps-lighting",
+    "municipality-katzrin:scenario:gaps-district",
+    "municipality-katzrin:scenario:gaps-street-funding"
+  ],
+  "prior_financial_checks": [
+    "municipality-katzrin:capital-sum",
+    "municipality-katzrin:all-payees",
+    "municipality-katzrin:management",
+    "municipality-katzrin:annual-balance",
+    "municipality-katzrin:welfare-net",
+    "municipality-katzrin:food-base",
+    "municipality-katzrin:food-weight"
+  ],
+  "scope_note": "All prior issue, decision, study and story memberships were inventoried in one snapshot. Question menus, geography, financial comparisons and supporting documents informed selection. Only original sources specifically cited in the new articles support their factual claims. Topic overlap is not a chronology.",
+  "included_topics": [
+    "katzrin/budget",
+    "katzrin/country-club-finance",
+    "katzrin/daliyot-cycle",
+    "katzrin/district12",
+    "katzrin/eitan-small-shop",
+    "katzrin/family-park",
+    "katzrin/gamla-access",
+    "katzrin/health-services",
+    "katzrin/industrial-workspace",
+    "katzrin/industry",
+    "katzrin/keshet-school-transport",
+    "katzrin/mobile-vendors",
+    "katzrin/municipal-audit",
+    "katzrin/nofei",
+    "katzrin/rehab",
+    "katzrin/senior-day-centre",
+    "katzrin/shvilei-halev",
+    "katzrin/solar-roofs",
+    "katzrin/streets",
+    "katzrin/tax",
+    "katzrin/yovel-daycare"
+  ],
+  "linked_decisions": [
+    "intake-kz-audit-reports-2023-24",
+    "intake-kz-basalt-hub-agreement",
+    "intake-kz-clalit-clinic-lease",
+    "intake-kz-country-club-changing-rooms",
+    "intake-kz-daliyot-budget-cancellation",
+    "intake-kz-daliyot-head-acceptance",
+    "intake-kz-district12-branding",
+    "intake-kz-eitan-shop-reissue",
+    "intake-kz-food-truck-locations",
+    "intake-kz-gamla-elevator",
+    "intake-kz-industry-infrastructure",
+    "intake-kz-jubilee-tax-arrears",
+    "intake-kz-new-high-school",
+    "intake-kz-operating-budget-2026",
+    "intake-kz-park-finance",
+    "intake-kz-rehab-planning",
+    "intake-kz-school-choice-transport-rejected",
+    "intake-kz-senior-centre-capital-update",
+    "intake-kz-shvilei-halev-account",
+    "intake-kz-solar-development-loan",
+    "intake-kz-veteran-infrastructure-2025",
+    "intake-kz-yovel-daycare-budget-update"
+  ],
+  "selection": "Seven different resident choices: moving, accessing education, understanding public money, employment and business space, care services, travel through a built area and leisure. Every part has an independently supported reading, a real council or committee decision, and a stated limit. Prior topics without a concrete connection to one of these choices remain in their existing stories."
+}

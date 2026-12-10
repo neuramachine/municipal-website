@@ -1,0 +1,637 @@
+{
+  "pass_type": "Bounded independent Codex reviews of disjoint source packets. Only original references, neutral questions and stable item IDs were provided. All original per-item statements were committed separately before comparison. Prior unchanged source reading is attributed separately.",
+  "reviews": {
+    "homes": {
+      "status": "independent_judgments_committed_before_comparison",
+      "scope": "Two stable item IDs. Only the supplied packet, its cited original pages and the visible text of its three archived original webpages were consulted for substance.",
+      "reviewer": "Independent Codex source reviewer",
+      "verification_method": "SHA-256 matched every supplied original. Rendered each one-based PDF page in the packet at 120 dpi with pdftoppm. Visually read Hebrew headings, discussion, boxed decisions, vote tables, schedule cells and their row and column headers in page order. Read the cited articles or tender entries from the original archived HTML. The conclusions are Codex judgments. Local copies were authenticated against the packet, without a live check of present service availability.",
+      "items": {
+        "moving": {
+          "account": "Katzrin approved advertising to support growth in District 12, and the mayor later expected 400 new families there the following year. A company reported sales contracts and financial progress for its named HaRama, Katzrin, Phase A. The figures answer different questions. Parents can identify an existing secondary school in the records, but the evidence supplies no individual handover date, new secondary-school opening, or available childcare place. The childcare construction tender names District 11. The school-planning discussion names an alternative site after a District 12 school plot was transferred for defense use.",
+          "evidence": [
+            {
+              "id": "e70183",
+              "date": "2022-07-03",
+              "pages": [
+                7,
+                8,
+                9
+              ],
+              "observed": "Municipal meeting 325. On p7 the treasurer specifies NIS 2.5 million, entirely funded by the Housing Ministry, for branding and promotion of demographic growth in District 12. On p8 the chief executive describes marketing, media, developer tours and preparing material, with doubling Katzrin conveyed as the government decision’s objective. The resolution approves that designated budget by a majority. Its roll call crosses pp8–9: seven for, one abstained, one absent. The p7 vote above the opening of the item concerns a camping park. On p9 the mayor mentions a separate tender for 44 dwellings in District 11 in a discussion of local contractors."
+            },
+            {
+              "id": "532bb0",
+              "date": "2026-05-31",
+              "pages": [
+                16,
+                17
+              ],
+              "observed": "Meeting 360. The mayor says the town expects 400 new families in District 12 “next year”. He mentions residents, returning residents and young couples, and points to people waiting for apartments. This is a municipal expectation, with no occupancy register, household count already received or promised move-in date. On p17 school expansion at Shvilei HaLev is discussed. The mayor says another NIS 250,000 was raised from the Education Ministry. The discussion includes plans involving the Gvanim premises, portable buildings and renovation."
+            },
+            {
+              "id": "9d9844",
+              "date": "2026-09-30",
+              "pages": [
+                9
+              ],
+              "printed_page": 8,
+              "observed": "Company quarterly disclosure, Project HaRama (Katzrin), Phase A. In section 1.1 the Q3 financial completion measure, excluding land, is 68% (Q2 57%, Q1 45%). Expected completion of construction is Q1 2028. In section 1.2 the end-of-quarter cumulative apartment-contract rows are 185 on the open market and 356 in Target Price; together 541. The current-quarter new-contract column for Q3 shows 11 open-market contracts and a dash for Target Price. The table counts contracts and financial progress for a named development phase. It gives no handover or household-arrival count. This cited page calls the project HaRama, Katzrin, Phase A; it does not define its footprint against the whole of District 12."
+            },
+            {
+              "id": "fd1d39",
+              "date": "2025-07-29",
+              "pages": [
+                11,
+                12
+              ],
+              "observed": "Meeting 352, p11: a member asks about planning a day nursery in Rova HaYovel (the Jubilee quarter). The mayor describes a combined day nursery and mikveh; says NIS 2 million had already been raised from the Religious Services Ministry and a further NIS 3.2 million was still expected for the nursery. Housing and education funding also figure in the exchange. On p12 the package of designated project budgets passes unanimously. The pages contain no nursery-specific operating vote or opening date. These excerpts name the Jubilee quarter while the tender names District 11, so attribute the names to their respective records."
+            },
+            {
+              "id": "eb6f0a",
+              "pages": [],
+              "observed": "Katzrin municipal public tender archive, no. 54/2026. The entry explicitly names construction of a mikveh and day nursery in District 11. Publication 26 May 2026 at 10:02. The listed closing date is 18 June 2026 at noon. The notice is a construction procurement record."
+            },
+            {
+              "id": "d72499",
+              "date": "2026-06-04",
+              "pages": [
+                1,
+                2
+              ],
+              "observed": "Engineering record of the 4 June 2026 contractors’ visit. P1 item 1.4 makes authorization to start work conditional on contractor submissions. Item 1.8 sets a ten-month performance period through final handover, including Sabbaths, holidays and rain days. P2 lists 7 June noon for questions and 11 June noon for proposals. The dated visit record and archive give different proposal deadlines. Neither supplies a winning contractor, authorized start, completed handover, licensed operation or registration."
+            },
+            {
+              "id": "ad0369",
+              "date": "2023-09-26",
+              "pages": [
+                19,
+                20,
+                21
+              ],
+              "observed": "Meeting 335. P19: the treasurer describes NIS 2 million initially from the Housing Ministry under government decision 864 for planning a new high school. The mayor describes a roughly 40-dunam school site on the left near Yehudiya Street and a commercial center on the other side. P20: he says the site previously intended for a school in District 12 had been transferred for the Defense Ministry, and discusses a larger alternative and regional needs. P21: a five-year planning horizon, Nofei Golan mentioned as an intended beneficiary, and the future use of its existing building explicitly unresolved. The boxed decision approves a new designated budget for planning and establishing a high school by five in favor and one abstention. It records no construction completion or school opening."
+            },
+            {
+              "id": "3330c6",
+              "pages": [],
+              "observed": "The original Darca Nofei Golan school homepage names 1 Sion Street, Katzrin, posts links dated 2 February 2026 for its virtual school and course guide, and offers a bus-schedule link and contact details. This identifies the existing institution and a point of inquiry. The page supplies no opening notice for the proposed new building and establishes no family-specific placement."
+            }
+          ],
+          "uncertainties": [
+            "The municipal forecast and corporate construction estimate concern different units and geographical scopes. Neither source gives a complete occupancy register. The company page does not identify a specific apartment handover.",
+            "The contradictory bid deadlines cannot be reconciled from these two documents. The construction period supplies no actual start date, opening date, enrollment or number of available nursery places.",
+            "The September 2023 debate leaves final allocation of the present and future school buildings open. The school homepage cannot establish the status of construction or individual admissions."
+          ]
+        },
+        "school-day": {
+          "account": "The September 2025 local report describes children actually starting at Shvilei HaLev and girls walking into the Ulpana’s new building. Council minutes show the special-school banking decision, the procurement difficulty and later works update for the separate Gamla lift, and an earlier refusal to introduce broader publicly funded transport for preferred out-of-town schooling. A 2026/27 tender later specifies one named route. None of these documents confirms an individual placement, an accessible lift in service, or an awarded ride at a specific stop.",
+          "evidence": [
+            {
+              "id": "066d23",
+              "date": "2025-08-26",
+              "pages": [
+                3,
+                6
+              ],
+              "observed": "Meeting 353, p3. The mayor reports millions invested during the last two months in repairs and upgrades, describes work at Gamla on two classrooms, two protected spaces and a lift, and says three treatment rooms had already been made. He also discusses infrastructure and protected space at Darkei Noam and further expansion in the NIS 7–8 million range. The agenda statement is a progress report. P6: after a separate change of signatory for Darkei Noam, the treasurer describes a new school, Shvilei HaLev, a school account and a parents’ account, the principal as signatory and Bank Leumi. The plenary unanimously approves opening the Shvilei HaLev bank account. This is an administrative decision. P6 also begins discussion of the Ulpana teachers’ collective agreement during transfer of management from the Kiryat Hinukh Golan association to the Bnei Akiva network, which had won the tender; talks over final wording were ongoing on this page."
+            },
+            {
+              "id": "fdc7be",
+              "date": "2025-09-03",
+              "pages": [],
+              "observed": "Shishi BaGolan, “Education first”, describes the 1 September 2025 first school day. It reports roughly 20 pupils at newly opened special-education school Shvilei HaLev. The 2,237 figure is a municipality-wide total from kindergarten through secondary, special education and youth programs. It separately describes Bnei Akiva Ulpana students walking from the old building to the new building and an inauguration attended by both council heads. The principal describes joining Bnei Akiva. The mayor is quoted saying there had been a roughly NIS 7 million shortfall and NIS 3.5 million was passed at the preceding plenary to finish the Ulpana project. The article also names returning students at Darca Nofei Golan and Darca Odem and first-grade ceremonies at Darkei Noam and Gamla. It reports actual use at the school-year opening. It supplies no individual placement, current vacancies or capacity guarantee."
+            },
+            {
+              "id": "e79209",
+              "date": "2025-09-30",
+              "pages": [
+                12
+              ],
+              "observed": "Meeting 354. During discussion of a competitive funding application for a therapeutic pool, the mayor explicitly refers to the opening of Shvilei HaLev and to children there. This is later municipal corroboration of use at the school. The separate pool discussion concerns a proposed project, financing and support for a grant application. There is no operating pool described on this page."
+            },
+            {
+              "id": "b846cb",
+              "date": "2025-02-04",
+              "pages": [
+                6,
+                7
+              ],
+              "printed_pages": [
+                5,
+                6
+              ],
+              "observed": "Meeting 347. The Gamla school lift was needed by a pupil and a teacher with a physical disability. The mayor says Education Ministry funding was available; three previous tenders had attracted no applications. Officials sought a waiver from a further tender to approach firms for quotations and check technical standards, with interim accommodations at school and a September 1 target discussed. On PDF p7 the boxed decision unanimously approves the Gamla lift procurement. Together with the August update this establishes authorization and reported work, without a commissioning document or assurance of a usable lift on a given date."
+            },
+            {
+              "id": "7f5de3",
+              "date": "2022-04-03",
+              "pages": [
+                5,
+                10
+              ],
+              "observed": "Meeting 322. P5 distinguishes preferences for another recognized school and a second group seeking alternative education. P10 the legal adviser discusses wording to fund transport for groups studying outside Katzrin even in an educational stream that exists in town. Eli Mordechai’s proposal was rejected, with two in favor, five against and two absent. The mayor’s counterproposal that Katzrin continue to act under the law passed by majority. The decision did not create a general municipal promise for all out-of-town choices, and these pages do not decide statutory eligibility for an individual child."
+            },
+            {
+              "id": "cd3c09",
+              "pages": [
+                1,
+                27
+              ],
+              "observed": "Public school-transport tender 125/2026 for school year 5787 (2026/27). On p27 Appendix A gives two entries for route 310, Katzrin–HaTzvi School, Keshet–Katzrin. Both list collection at 07:15, dispersal at 14:30, Sunday–Friday. The first row lists 100 state-school pupils and a bus with maximum pre-VAT prices of NIS 620 per direction. The second lists 18 state-school pupils and a minibus with maximum pre-VAT prices of NIS 340 per direction. Bidder price fields are blank. These are procurement quantities and ceilings, without proof of the actual operator, boarded headcount, eligibility, a paid fare, contracted price or live timetable."
+            }
+          ],
+          "uncertainties": [
+            "Opening-day counts and statements are contemporary reports, not named pupil registers, school capacity, long-term availability or admission guarantees.",
+            "The minutes do not confirm final installation, inspection or daily availability of Gamla’s lift. The contractor tender routes and schedule concern the named Keshet school route, not every institution discussed.",
+            "The 2022 vote concerns a particular broader funding proposal and does not establish that every out-of-town journey was refused. There is no individual legal eligibility determination, route award, pickup address or proof of a completed ride."
+          ]
+        }
+      }
+    },
+    "finances": {
+      "review_type": "Independent Codex blind original-source review",
+      "status": "Reviewer judgments committed before comparison",
+      "scope": "Two packet items; no prior labels, suggested answers, site records, or other reviewers consulted. Source-page numbering is one-based PDF numbering.",
+      "items": {
+        "household-money": {
+          "item_id": "household-money",
+          "reviewer_judgment": "The operating account finished 2025 with a small annual surplus even as unpaid general municipal tax rose. Borrowing owed by the council fell over the same period. Council approvals in 2026 created options to finance energy projects and settle earlier tax debts. The 2026 spending plan and the household effect of a settlement are separate from the 2025 audited results.",
+          "source_evidence": [
+            {
+              "source": "401254",
+              "pdf_pages": [
+                1,
+                30,
+                31
+              ],
+              "locator": "2025 audited report, regular budget performance, financial year, thousands of NIS; PDF received stamp 6 October 2026.",
+              "reading": "2025 actual income 120,641 and actual expenditure 120,422 (NIS 120.641m and 120.422m); annual surplus 219 (NIS 219,000). 2024 comparison 115,834, 115,583 and 251. 2025 income rose NIS 4.807m, expenditure NIS 4.839m and surplus fell NIS 32,000. The 2025 approved/revised budget is 115,114 in this table, rounded in thousands; original 113,276, changes 1,838. Actuals are not the adopted budget. 2025 expenses included operating expenses 59,436 (49.36%), pay 30,727 (25.52%), participations and support 18,347 (15.24%), and debt service 2,487 (2.07%), all in thousands.",
+              "limit": "These are council-wide regular account flows in nominal shekels. They do not identify a household bill, service outcomes, or a capital project surplus."
+            },
+            {
+              "source": "401254",
+              "pdf_pages": [
+                30
+              ],
+              "locator": "Revenue by source, actual columns for 2025 and 2024; thousands of NIS.",
+              "reading": "2025 own-source income 38,850, 32.20% of total; government income 81,791, 67.80%. The government category breaks down into ministry participations 57,483, general grant 13,969 and special/earmarked grants 10,339. In 2024 own-source income 36,107 (31.17%) and government income 79,727 (68.83%). Government income rose NIS 2.064m while its share fell 1.03 percentage points. Own-source income includes direct collection and other income; direct collection 37,791 is broader than property tax.",
+              "limit": "The two separately labelled 2025 grant lines total NIS 24.308m. The full NIS 81.791m government category is not the sum of those two grants, and it is not the amount of household relief."
+            },
+            {
+              "source": "401254",
+              "pdf_pages": [
+                26,
+                27
+              ],
+              "locator": "Department collection accounts, general arnona (municipal property tax), current-year and old-arrears columns; amounts in thousands of NIS.",
+              "reading": "2025 residential tax receipts 9,969 current + 624 old = 10,593. Other property tax 10,664 current + 501 old = 11,165. All arnona 20,633 current + 1,125 old = 21,758. Page 26 grand total 29,007 also includes one-off and other accounts. Page 27 shows net potential current collection 22,375, old collectible pool 2,772, unpaid current year 1,742 and remaining old arrears 1,647. General arnona outstanding 3,389 at 31 December 2025 vs 2,658 a year earlier, up 731 (NIS 731,000). Current collection rate 92.21% vs 92.84%; arrears collection 40.58% vs 47.61%; combined collection 88.52% vs 88.25%.",
+              "limit": "3.389m is general arnona receivable across properties, not residential-only, not the council’s bank debt or a sum forgiven. Comparable rates have different denominators. Gross annual billed amount 26,944 is different from net potential current collection. No household count, typical bill or household arrears distribution is given."
+            },
+            {
+              "source": "401254",
+              "pdf_pages": [
+                21,
+                29,
+                31
+              ],
+              "locator": "Loan account, year-end balances and repayments, and note 14 on existing council solar installations; thousands of NIS.",
+              "reading": "The council’s total loan burden including interest/indexation was 13.565m at end-2023, 11.750m at end-2024, 10.140m at end-2025. End-2025 principal is 10.074m, plus 0.066m accrued interest/indexation. During 2025 a new 0.283m solar loan was received and total principal paid was 1.853m. Annual regular-budget principal plus interest paid was 2.487m (1.853m + 0.634m), vs 2.547m in 2024. The solar account ended with 1.143m principal. Note 14 records a 2.281m solar capital budget authorized 8 December 2020, building begun in 2022, cumulative establishment costs of 1.872m through 2025, loans of 1.133m (10 December 2023) and 0.283m (8 December 2025), and approximately 0.327m income in the reporting year.",
+              "limit": "Existing solar income is an annual recorded income figure, not a measured profit, cumulative return, household saving or income from the council action taken in 2026. Council-wide debt burden, cumulative installation cost, annual debt service and household property-tax arrears each measure different things."
+            },
+            {
+              "source": "593617",
+              "pdf_pages": [
+                35,
+                1,
+                2
+              ],
+              "locator": "Attachment records council meeting 356 on 25 December 2025 (PDF p35, meeting p12); Ministry of Interior northern district approval on 7 July 2026, p1; budget summary p2.",
+              "reading": "Council unanimously updated 2025 budget to NIS 115,114,360 and approved balanced 2026 budget NIS 108,407,000, a difference of NIS 6,707,360 between plans. Approved staffing plans are 163.5 positions/NIS 30.032m for 2025 and 164.5 positions/NIS 31.169m for 2026. The ministry approved the same NIS 108.407m 2026 figure, saying government participation lines were estimates to be finalized under applicable formulas. Its summary includes NIS 23.280m budgeted general arnona, NIS 64.441m in government receipts including NIS 11.663m balancing grant; NIS 5.648m arnona discounts is separately presented in the budget arithmetic.",
+              "limit": "Budget planning and staffing authorization do not measure actual 2026 spending, benefit take-up, employment, individual bills or service cuts. The audit rounds the precise 2025 plan to thousands."
+            },
+            {
+              "source": "532bb0",
+              "pdf_pages": [
+                1,
+                21,
+                22,
+                23,
+                26
+              ],
+              "locator": "Meeting 360, 31 May 2026, energy project and development borrowing. The exact vote is boxed on p26.",
+              "reading": "Members unanimously approved the energy project and development loan. Officials described about NIS 10.8m required investment and existing funding authorizations of about NIS 5.4m from government bodies. The exact loan request was NIS 5,367,387, roughly a ten-year loan; another funding application might avoid taking it. Officials described roughly NIS 1.2m–1.3m annual income before servicing the loan for the completed portfolio, and around NIS 750k after expenses/service, as projections.",
+              "limit": "This authorizes the project and borrowing option, and records funding authorizations as reported at the meeting. It does not record a loan drawdown, a transfer of every authorized grant, all systems connected, an audited return, a profit paid to households, or a 2026 year-end loan balance."
+            },
+            {
+              "source": "690f5f",
+              "pdf_pages": [
+                1,
+                6,
+                7,
+                14,
+                15
+              ],
+              "locator": "Extraordinary council meeting 29 June 2026, Jubilee policy for earlier arnona debts. Scope and anticipated application period pp6–7; principle and vote pp14–15.",
+              "reading": "Council unanimously approved a framework for arnona debts up to 31 December 2025. Its stated aim is to collect principal where possible, including by installments, deferral, reductions of late interest/indexation and individual settlements; principal write-off is reserved for exceptional cases. Applications are individually assessed. The treasurer spoke of a draft opening around 1 December, possibly earlier, and ending by 31 August 2027; publicity and a digital form were still being prepared. Page 7 discusses settling current 2026 payments and a standing order for 2027.",
+              "limit": "A policy vote does not establish the active filing channel or date, the number of approved cases, principal or interest forgiven, money collected, or an automatic discount. The 2025 receivable predates the policy. Obtain actual implementation and subsequent collection records to measure effects."
+            },
+            {
+              "source": "690f5f",
+              "pdf_pages": [
+                2,
+                3,
+                4
+              ],
+              "locator": "Separate agenda item, 2027 municipal property-tax order at the 29 June 2026 meeting.",
+              "reading": "The treasurer stated an automatic 3.05% annual update; council did not add an exceptional rate increase and voted unanimously. He described about NIS 600,000 additional aggregate revenue as an estimate. This concerns the 2027 rate schedule, in addition to the separate prior-debt settlement vote.",
+              "limit": "Neither the estimate nor the uniform rate adjustment gives an individual bill or establishes revenues collected in 2027."
+            }
+          ],
+          "uncertainties": [
+            "Audited totals are strong evidence of the named account and reporting date. The minutes and ministry letter establish policy and budget decisions. Estimates in a meeting or an approved budget do not establish execution.",
+            "No supplied account identifies relief recipients, realized household savings, bills on an individual home, subsequent settlement take-up, later solar cash flows or the amount actually drawn on the new loan."
+          ],
+          "verification_method": "Read the rendered Hebrew source pages, including row and column labels, dates, meeting decisions and footnotes. Inspected handwriting, and rotated the landscape audited tables. Source file identities independently checked by SHA-256. Cross-source conclusions depend on matching period, account, named property and type of record.",
+          "sources": {
+            "401254": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+              "sha256": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+              "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+            },
+            "593617": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/אישור תקציב מ.מ קצרין לשנת 2026.pdf",
+              "sha256": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+              "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+            },
+            "690f5f": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-6.pdf",
+              "sha256": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+              "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf"
+            },
+            "532bb0": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+              "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+              "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+            }
+          }
+        },
+        "work-and-trade": {
+          "item_id": "work-and-trade",
+          "reviewer_judgment": "The sources document public industrial works, a private electronics plant reporting an actual workforce, a building-use agreement, and separate tenders for construction and rent. One shop tender drew no bids, although the shop was described as already let. These records cannot be totaled into jobs created, local workers hired, occupancy or commercial success.",
+          "source_evidence": [
+            {
+              "source": "6b2f0a",
+              "pdf_pages": [
+                1,
+                18,
+                19,
+                20,
+                21
+              ],
+              "locator": "Meeting 329, 1 January 2023, Hub Bazalt/Bazalti, Katzrin industrial area.",
+              "reading": "The council approved a tender-exempt engagement between the Katzrin development company and the Golan development company. Members discussed a 15-year agreement, subject to Interior Ministry approval, for a regional business hub in part of a Katzrin development-company building. Golan would pay rent and fit out the space; Katzrin’s local finances would receive the property tax. A business rendered ניסק in the transcript was then using part of the advanced-technologies building while constructing its own premises; intended hub use followed its departure. The vote is unanimous among those voting; one member did not participate.",
+              "limit": "The minutes establish the deliberation, vote and an attributed account of use at the time. They do not establish receipt of rent, the start or end of the lease, the hub opening, active hub users or new local jobs. The prior user’s spelling is abbreviated relative to Nistec’s own publication. The proposed hub, private factory and later construction tender should not be treated as a single building or contract without a location/contract match."
+            },
+            {
+              "source": "3ba717",
+              "pdf_pages": [
+                1,
+                17,
+                18
+              ],
+              "locator": "Meeting 336, 3 December 2023, industrial-area development and capital budget 350; boxed decision p18.",
+              "reading": "Council approved an addition of NIS 5,097,054 to capital project budget 350 financed by the Ministry of Economy and Industry, for infrastructure rehabilitation and additional development for entrepreneurs in the industrial zone. The director described prior work and further work and referred to NIS 52.321m of previous program funding alongside the approximately NIS 5m increment. The discussion explicitly distinguishes the roughly NIS 57m multi-year scale from the amount of the vote. Two abstained and the other voting members supported it.",
+              "limit": "This is a public infrastructure funding decision. It is not a direct grant to Nistec or a certified expenditure total, and it supplies no number of firms, jobs or units completed because of it."
+            },
+            {
+              "source": "2b8477",
+              "pdf_pages": [
+                1
+              ],
+              "locator": "Nistec Group bulletin no. 28, 2024; page headline, plant photograph caption and company executive statement.",
+              "reading": "Nistec reported recently opening its electronics factory in Katzrin (Nistec Golan). The bulletin describes about NIS 45m investment, about 8,000 m² and about 150 workers, and an intention to increase employment to about 250 in roughly three years. The company described the building as serving operations of Nistec Golan and housing its Nistec Design northern branch. The bulletin also describes labs for start-ups and a visitor centre.",
+              "limit": "The workforce and opening are company reports, not independent payroll or proof of net new jobs. About 250 is a target. The source does not specify how many workers live in Katzrin, whether they were previously employed elsewhere, any present vacancy, or whether the target was reached. It gives no evidence that the industrial grant financed the plant."
+            },
+            {
+              "source": "4976c7",
+              "pdf_pages": [
+                1,
+                2
+              ],
+              "locator": "Tender 4/2024. Opening record 15 February 2024 and handwritten committee decision 31 March 2024.",
+              "reading": "Approximately 31.7 m² shop described as currently let to a computer shop. No bids were submitted. The March committee decided to put out a new tender.",
+              "limit": "No bids for this letting do not show the old shop was vacant, had closed or lacked customers. A decision to retender does not prove a replacement tenant, completed new lease, rent or a negative town-wide commerce trend."
+            },
+            {
+              "source": "38a261",
+              "pdf_pages": [
+                1,
+                2,
+                9
+              ],
+              "locator": "Tender/contract 16/2025: advanced-technologies building, Katzrin industrial zone. Invitation 25 February 2025; template contract clauses 3 and 6 on p9.",
+              "reading": "The development company sought construction bids. It scheduled a contractors’ tour on 26 March 2025, 12:00, meeting on HaRova Street in the industrial area. The draft stipulates 18 months from a work-start order and completion by an occupancy completion certificate. The price and signature fields are blank on the cited contract page.",
+              "limit": "An invitation and template contractual duration provide no actual order date, construction start, construction finish or occupancy certificate, final paid price, operator, tenants or workers. Sharing an industry label does not identify the building as Nistec’s private factory or as the 2023 hub."
+            },
+            {
+              "source": "2e2f5e",
+              "pdf_pages": [
+                1,
+                3
+              ],
+              "locator": "Development company’s November 2026 tender 85/2026; cover and rental terms.",
+              "reading": "The entire Eitan Centre office floor, about 222 m², was offered for a base 24 months, with a tenant option for three further one-year extensions. Minimum monthly rent NIS 13,500 plus VAT, with lower offers disqualified. The bid deadline shown is 16 December 2026 at noon. The NIS 10,000 bid guarantee and NIS 40,000 performance guarantee are distinct from the asking rent.",
+              "limit": "This is an asking floor and schedule. These pages name no winner or tenant and demonstrate no signed rent, payment, vacancy rate, office activity, customer or employment outcome. The Eitan floor and 31.7 m² shop tender are separate properties."
+            }
+          ],
+          "uncertainties": [
+            "Apart from the factory employer’s approximate workforce and the stated existing computer-shop use, these records do not count individual business users, resident employees, current jobs or hiring. The industrial development appropriation, private investment and offered monthly rent have different payers, purposes, units and dates.",
+            "There is no award or completion certificate, tenant register or administrative employment/residence series in these materials that could establish citywide outcomes. An announced project may have progressed after the document date."
+          ],
+          "verification_method": "Read the rendered Hebrew source pages, including row and column labels, dates, meeting decisions and footnotes. Inspected handwriting, and rotated the landscape audited tables. Source file identities independently checked by SHA-256. Cross-source conclusions depend on matching period, account, named property and type of record.",
+          "sources": {
+            "3ba717": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 336.pdf",
+              "sha256": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+              "url": "https://katsrin.com/uploads/n/1712213869.6818.pdf"
+            },
+            "2b8477": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/business_context/originals/factory_bulletin.pdf",
+              "sha256": "2b84773d697430283e891c73acb6da9fb8167759fd80020d18fb0764a2fc4a7e",
+              "url": "https://nistec.com/wp-content/uploads/2024/09/Newsletter28.pdf"
+            },
+            "4976c7": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 42024.pdf",
+              "sha256": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+              "url": "https://katsrin.com/uploads/n/1712037642.6437.pdf"
+            },
+            "2e2f5e": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז פומבי מס׳ 85-2026 להשכרה של קומת משרדים במרכז איתן בקצרין.pdf",
+              "sha256": "2e2f5e120d923d36761270a0f2d3db031e1c3d04d8671f92189af6b83dd86fa4",
+              "url": "https://katsrin.co.il/wp-content/uploads/2026/11/מכרז-85.26-חוברת-המכרז.pdf"
+            },
+            "6b2f0a": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+              "sha256": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+              "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf"
+            },
+            "38a261": {
+              "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/תעשיות מתקדמות חוזה 100 --.pdf",
+              "sha256": "38a261e8e191ea6bad3495d61c169bf9c83f4130891745377c1cc379195dd146",
+              "url": "https://katsrin.com/uploads/n/1742233099.1385.pdf"
+            }
+          }
+        }
+      }
+    },
+    "places": {
+      "care": {
+        "finding": "A resident can distinguish two reported local medical services and a municipal welfare contact route from three different kinds of public decision: a lease, funding for staff and a seniors’ club, and planning for facilities. Separate providers and programs have separate access rules.",
+        "sources": [
+          {
+            "source": "6b2f0a",
+            "pdf_pages_1_based": [
+              17,
+              18
+            ],
+            "finding": "Council 329, 1 January 2023. The council unanimously approved, among those voting, the agreement allowing Clalit Health Services to remain in the building for 25 years from 1 January 2022, paying rent based on an appraisal. One member did not take part. The legal adviser explained the Interior Ministry approval issue around a long agreement without a tender. The vote concerns use of premises, not a list of treatments, extended opening hours or admission to another provider.",
+            "sha256": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+            "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf"
+          },
+          {
+            "source": "532bb0",
+            "pdf_pages_1_based": [
+              1,
+              3
+            ],
+            "finding": "Council 360, 31 May 2026. The mayor and chief executive reported Clalit had introduced local pregnancy ultrasound, specifically first and second fetal surveys. When asked whether it was urgent care, the mayor explicitly said it was Clalit equipment. His expectation that other HMOs would participate is prospective. No booking protocol, fee, schedule or cross-insurer coverage was established.",
+            "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+            "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+          },
+          {
+            "source": "42d081",
+            "pdf_pages_1_based": [],
+            "finding": "Bikurofe’s own Katzrin urgent-care listing says it serves local and regional residents, at Eitan Center, second floor above Leumit, telephone 073-2400400. The opening-hours panel lists Sunday–Thursday 19:00–24:00, Fridays and holiday eves 14:00–21:00, Saturdays and holidays 17:00–24:00. A separate hyperlink is marked soldiers’ hours. The page lists a family doctor, nurse, X-ray, sutures, ECG, IV fluids and tests. This is a provider-published service listing, distinct from Clalit’s prenatal scans. The listing does not verify present-day coverage, appointment availability, charges or staffing on a particular shift.",
+            "sha256": "42d081dbc843f6db38c2d9862a1c1726eef5c43d7d5dcdcc8746d0f9bb1358b3",
+            "url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/"
+          },
+          {
+            "source": "4242f0",
+            "pdf_pages_1_based": [],
+            "finding": "The municipal Social Services original publishes named contacts. General department and secretary 04-6969646, administration/eligibility 04-6969647, families and older people 04-6969984, disabilities coordinator 04-6969642. These numbers give residents somewhere to ask, not automatic eligibility, a booked place, opening hours or caseloads.",
+            "sha256": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+            "url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D/"
+          },
+          {
+            "source": "e460b3",
+            "pdf_pages_1_based": [
+              9,
+              10,
+              16
+            ],
+            "finding": "Council 338, 7 April 2024. The treasurer described a change to the project budget for a seniors’ day centre (Beit Vatikim). The intended weekday day-care/meal model was distinguished from the existing seniors’ club. The mayor spoke of around 2,500 older residents and thought more than 100 might meet criteria, not attendance or capacity. The treasurer said execution had not started, planning was near its end, permits were ahead and the estimate was near NIS 11 million. About NIS 3 million more in Interior Ministry development budget and a roughly NIS 3.5 million National Insurance contribution were discussed. The council unanimously approved the project budgets as presented. The earlier NIS 9 million at the top of p.9 belongs to the preceding research-lab project (see p.8).",
+            "sha256": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+            "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf"
+          },
+          {
+            "source": "bbad2d",
+            "pdf_pages_1_based": [
+              80,
+              92
+            ],
+            "finding": "Cabinet decision 4057 of 16 April 2026, section 59, internal page 13 of 26. For Katzrin it directs posts at 75% community social worker, 50% youth-law social worker and 75% Yated social worker. Funding stated as NIS 1.65 million plus NIS 0.28 million from the Welfare Ministry over 2026–30 (0.13m in 2026 and 0.45m in each of 2027–30). Section 59(b) separately budgets a MOFET club for older adults under ministry rules, NIS 0.08m in 2026 and NIS 0.28m annually in 2027–30. Section 60 concerns matching costs. No hire, active roster, operating venue or open enrollment follows from these appropriations. The senior club is separately described from the municipal day-centre capital project.",
+            "sha256": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+            "url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf"
+          },
+          {
+            "source": "532bb0",
+            "pdf_pages_1_based": [
+              10,
+              11,
+              12,
+              13,
+              20
+            ],
+            "finding": "For the rehabilitation centre/therapeutic pool in May 2026, officials described final National Insurance approval for the project and a two-storey design with downstairs pool and treatments and upstairs family and therapy services. The mayor estimated NIS 20m total and described NIS 9m from National Insurance and NIS 2m from Negev–Galilee, with options to cover the rest. P.12 leaves operator choice and access by other HMOs unresolved. P.13 expressly limits the immediate NIS 500,000 project budget to planning. All project budgets were approved unanimously on p.20. The mayor’s projected revenues and choices of funding do not establish signed finance, an operator, a completed building, prices or appointments. A different speaker refers to NIS 21m from National Insurance on p.13, so avoid stating a reconciled grant or fully secured financing.",
+            "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+            "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+          }
+        ],
+        "uncertainties": [
+          "The 2024 planned senior day centre, 2026 MOFET operating allocation and pre-existing club have related audiences but the cited evidence does not establish that they have the same operator, venue or enrollment. The favorable passing remark about the Beit Vatikim’s appearance on 360 p.13 is not a dated operating notice.",
+          "The emergency provider listing and municipal contact directory lack a contemporaneous service test. Clalit’s ultrasound is supported as a dated council report. Timing or access on a particular day needs the provider.",
+          "Capital planning and an operational referral directory establish different things. For the rehabilitation pool, two statements about National Insurance amounts conflict internally. The NIS 500,000 design stage and unanimous group vote are explicit."
+        ],
+        "verification_method": "Independent Codex source judgment. I received the neutral question, stable identifiers and original-file references only. I verified SHA-256 for every original, rendered the cited PDF pages at 115 dpi and visually read them, including financial tables, handwritten decisions and vote records. I read the saved HTML originals, using the page structure for the clinic schedule. The judgment is documentary, without a site visit, a live phone/booking check or human adjudication."
+      },
+      "street-to-work": {
+        "finding": "The record reaches different stages at different addresses. The May area-wide renewal budget and June street-start update, the Daliyot cycle tender and the industrial-zone audit are separate projects. The industrial contract demonstrates why an award or payment cannot be counted as proof that each promised road was built.",
+        "sources": [
+          {
+            "source": "0f9184",
+            "pdf_pages_1_based": [
+              8,
+              9,
+              19
+            ],
+            "finding": "Council 350, 27 May 2025. NIS 4 million from the Housing Ministry for 2025 rehabilitation of older infrastructure; the mayor expressly said this was not roads-only and mentioned Lev Park as an example. Susita and Hamat came up, especially Susita, where a quotation was nearing approval. Neighborhood 11 potholes were raised in discussion, not scheduled individually. The whole project-budget list was approved (p.19); there is no NIS 4m allocation specifically to Susita or proof of a finished street.",
+            "sha256": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+            "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+          },
+          {
+            "source": "6d8d87",
+            "pdf_pages_1_based": [
+              3
+            ],
+            "finding": "Council 351, 25 June 2025. In his update the mayor said work had begun on Zion (ציון) and Susita (סוסיתא). He spoke about subsequently proceeding to Batra (בטרה), then parking and speed humps in District 10. This dates a reported start at the first two streets; it is not a resident inspection, completion certificate, or confirmation of all planned works. The statement supplies no road-by-road expenditure.",
+            "sha256": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+            "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf"
+          },
+          {
+            "source": "f7bb51",
+            "pdf_pages_1_based": [
+              10,
+              21
+            ],
+            "finding": "Council 316, 29 July 2021. Seven votes to two cancelled special budget 506, NIS 462,000 for the Daliyot cycle path. The treasurer said the Transport Ministry replaced the previous budget authority with a larger inclusive one in another special budget that also included cycling. This is an accounting change rather than a determination that the bicycle path was abandoned or delivered. For the identifier use the boxed decision and vote (p.21).",
+            "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+            "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf"
+          },
+          {
+            "source": "e12ecb",
+            "pdf_pages_1_based": [],
+            "finding": "Council tender 39/2023 was published on 14 February 2024 for both infrastructure rehabilitation and building a cycle path on Daliyot Street. The public notice gives a 29 February bidders’ tour and the then-stated 14 March filing deadline; the NIS 7,500 plus VAT is a document-purchase charge, not the price of construction.",
+            "sha256": "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8",
+            "url": "https://katsrin.com/bids/297/"
+          },
+          {
+            "source": "2f6461",
+            "pdf_pages_1_based": [
+              1,
+              2
+            ],
+            "finding": "Handwritten committee record for tender 39/2023. Bids were opened on 4 April 2024 (p.1). After engineering review the committee recommended the lowest offer on 20 June 2024, including after correction of an arithmetic error, and the mayor acceded to the recommendation on 25 June (p.2). This is evidence of the selection decision. It contains no as-built inspection, opening, or guarantee that the path is rideable.",
+            "sha256": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+            "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf"
+          },
+          {
+            "source": "125517",
+            "pdf_pages_1_based": [
+              3,
+              10,
+              11,
+              19,
+              23
+            ],
+            "finding": "Audit report 1 for 2024 concerns the Katzrin Development Company’s industrial-zone tender 55/2022. Road 103 was omitted from execution. A main water line serving Mey Eden had been known before tender, and moving it meant prolonged shutdown risk. The NIS 1,209,098 table on p.11 is the bid value for unperformed road 103 items. Road 109 works are shown in the final-account comparison (p.10). The CEO attributed substituted sidewalks, disability access and tree planting to the changed scope and said the ministry supervisor approved the change (p.19). P.23 records the company response, referring to high legal risk. The auditor questioned decision authority, risk management and the possible future cost. The contract figure was NIS 4,599,603 including VAT (p.19). The text and table differ by NIS 5 over the main-contractor total (3,193,072 and 3,193,077). Other suppliers and change of scope prevent describing the difference as savings.",
+            "sha256": "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06",
+            "url": "https://katsrin.com/uploads/n/1767718933.7324.pdf"
+          },
+          {
+            "source": "0c0d9d",
+            "pdf_pages_1_based": [
+              17,
+              18,
+              27
+            ],
+            "finding": "Council 355, 25 November 2025. The auditor described one road being dropped and other work undertaken under a contract, with dimensions and scope differing. She called for risk management, board reporting, legal involvement and retained work records. The council unanimously accepted the 2023/2024 audit reports (p.27). That approval establishes consideration of the findings, without certifying the original road as complete or retrospectively authorising every substitution.",
+            "sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+            "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf"
+          }
+        ],
+        "uncertainties": [
+          "The quoted street starts are from a mayoral update. The evidence does not establish subsequent completion or current conditions of Zion, Susita, Batra, District 10 or the Daliyot cycle path.",
+          "The industrial audit goes further than procurement, because its comparison identifies performed and unperformed items. Statements about the reason and substitute works are attributed to the auditor/company as appropriate. No independent site visit occurred in this review.",
+          "The audit does not establish the eventual additional cost of doing road 103 later. Its NIS 1,209,098 is neither a paid price for that road nor a proven saving. No fiscal identity between the three distinct projects was shown."
+        ],
+        "verification_method": "Independent Codex source judgment. I received the neutral question, stable identifiers and original-file references only. I verified SHA-256 for every original, rendered the cited PDF pages at 115 dpi and visually read them, including financial tables, handwritten decisions and vote records. I read the saved HTML originals, using the page structure for the clinic schedule. The judgment is documentary, without a site visit, a live phone/booking check or human adjudication."
+      },
+      "public-leisure": {
+        "finding": "Family Park has a resident-facing operator listing for free entry. The open-spaces capital grant, later mobile-vendor permits, the country-club changing-room renovation and annual municipal leisure spending each apply to a different transaction. Only the operator listing directly supplies public park access terms.",
+        "sources": [
+          {
+            "source": "9f1f2f",
+            "pdf_pages_1_based": [
+              15,
+              18,
+              19,
+              20,
+              21
+            ],
+            "finding": "Council 305, 30 April 2020. The treasurer described NIS 2.3m from the Israel Land Authority’s Open Spaces Fund to increase the Family Park capital budget, with no municipal match for that increment. Officials called this supplementary to existing finance. The vote authorized the special budget to receive this money; the mayor distinguished that from voting the full works specification. The discussion about NIS 65,000 in betterment levies was explicitly answered as no use of that source. No loan or final total project cost can be inferred. The resolution passed, with abstentions recorded on p.21.",
+            "sha256": "9f1f2f7158635a5127512a3c4cdfd30fb4d9d09da201b56e47e2ea2e3a443795",
+            "url": "https://katsrin.com/uploads/n/1591696384.9322.pdf"
+          },
+          {
+            "source": "3a18ec",
+            "pdf_pages_1_based": [],
+            "finding": "The Katzrin Development Company’s Family Park page puts it on Zavitan Street by the Daliyot roundabout and says admission is free, 08:00–22:00. It says the park was established on roughly 9,000 m² in front of the zoological garden. Numerous amenity descriptions use future tense (pump track, amphitheatre, picnic area, kiosk, shade); the page does not confirm completion/availability of each amenity or that a vendor is open on any given day.",
+            "sha256": "3a18ec6f9a79bd85c96350b59ebcc2a961235d3f0f66e6a9490d7d93ef49cfb3",
+            "url": "https://katsrin.co.il/portfolio-item/%d7%a4%d7%90%d7%a8%d7%a7-%d7%94%d7%9e%d7%a9%d7%a4%d7%97%d7%94/"
+          },
+          {
+            "source": "fd1d39",
+            "pdf_pages_1_based": [
+              18,
+              19,
+              20
+            ],
+            "finding": "Council 352, 29 July 2025. Members unanimously approved adding/changing food-truck locations. Discussion mentioned the Heroes lookout, Nahal Katzrin, the government complex/country-club area and the industrial-zone entrance. The mayor explicitly described first approving places and then tendering; he did not promise a vendor, a Saturday opening or a particular schedule. The NIS 7 million mentioned on p.19 was for wider Nahal Katzrin development and was not a price paid to a truck operator.",
+            "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+            "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf"
+          },
+          {
+            "source": "bd491f",
+            "pdf_pages_1_based": [
+              1,
+              2,
+              4,
+              5,
+              10
+            ],
+            "finding": "Tender 44/2026 called for applicants to operate food or shop trucks at designated sites. Annex D on p.10 names Gan Mikulov, Family Park, the far end of the District 10 mini-pitch parking lot, and the entrance to Nahal Katzrin; the last line stops after “from street”, without identifying a street. P.1 asks operators to commit to at least five days a week and requires licensing, one location per permit; initial term one year with options. Duration and weekdays are conditions on an operator once selected, not an actual service schedule. The 2025 proposals and 2026 listed sites are not identical. The call contains incompatible deadline text (9 June 2026 on p.4, 13 December 2026 in the timetable on p.5). Do not state an unqualified submission deadline, operating date or award from these pages.",
+            "sha256": "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142",
+            "url": "https://katsrin.com/uploads/n/1795192309.9673.pdf"
+          },
+          {
+            "source": "7e49d7",
+            "pdf_pages_1_based": [
+              9,
+              10,
+              11
+            ],
+            "finding": "Council 334, 23 July 2023. The historical ministry designation “community centre branch/community sports centre” meant renovation of the Katzrin Country Club changing rooms. The treasurer gave NIS 355,000 total including NIS 55,000 from the development-works fund, leaving NIS 300,000 from Housing Ministry finance (by subtraction). The development company managed the facility; the council director said the ministry did not transfer such money to economic companies. Approved by majority. This project budget is not an annual subsidy, a member price or proof the changing rooms were handed back to users.",
+            "sha256": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+            "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf"
+          },
+          {
+            "source": "4f2ecc",
+            "pdf_pages_1_based": [
+              16,
+              17
+            ],
+            "finding": "The 2026 proposal presents a 2025 updated-budget column and a separate 2026 proposal column (actual spending is not shown). Examples: general community-centre participation NIS 1.4m proposed versus NIS 1.5m updated for 2025 (account 1824000790), country-club maintenance NIS 310,000 in each (1829300784), sports management fee to the development company NIS 10,000 in each (1829300783), football-ground maintenance NIS 100,000 in each (1829300420), swimming project NIS 20,000 in each (1817900750), and youth advancement via the Golan community centre NIS 380,000 proposed vs NIS 350,000 (1817710785 on p.16). The table does not contain membership prices, participant numbers, final appropriation or expenditure, opening times or a dated list of delivered activities.",
+            "sha256": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+            "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf"
+          }
+        ],
+        "uncertainties": [
+          "A public park listing and an award opportunity support different things. Free park access does not establish free country-club or commercial offerings. Inclusion as a concession site does not establish that a business opened.",
+          "The source set does not supply a dated physical inspection of the park amenities, a signed concession award, actual realized budget expenditures, a changing-room handover, or any club membership/access tariff.",
+          "The provider page describes a mixture of existing and planned features, and the tender contradicts itself on deadline and some financial terms. No operational conclusion depends on those contradictions."
+        ],
+        "verification_method": "Independent Codex source judgment. I received the neutral question, stable identifiers and original-file references only. I verified SHA-256 for every original, rendered the cited PDF pages at 115 dpi and visually read them, including financial tables, handwritten decisions and vote records. I read the saved HTML originals, using the page structure for the clinic schedule. The judgment is documentary, without a site visit, a live phone/booking check or human adjudication."
+      }
+    }
+  },
+  "reused": [
+    {
+      "file": "development/municipal_intelligence_refresh/commercial_evidence/validation.json",
+      "sha256": "741b0697aae78b8820bb00b8c4c88fd6f1e12571bb82c3475e6c4e448d0d3cdf",
+      "item": "jobs",
+      "source": "88f4cff5349512b093943df0205335279e2cf859355bc20b9000409c03f64f52",
+      "reused_judgment": "TechTime on 5 July 2023 reported about 150 employees at that stage, before the planned transfer from a temporary building into the new plant in September 2023. It attributed a target of about 250 at the plant to the company, and reported about 900 at the GROUP. The company’s 2024 newsletter (issue 28) described the recently opened plant as employing about 150 and quoted group CEO Yitzhak Nisan’s intent to reach about 250 employees in the new building within about three years. The same paragraph says the building houses all Nistec Golan operations and Nistec Design’s northern branch. On 19 May 2025 TechTime reported from a plant visit that the new plant began operating in September 2023 and employed about 110 at the time of the visit. Site CEO Rafi Absov gave a target of about 250 and said about 80% of then-current plant employees lived in Katzrin. The incubator was expected to open in the following weeks. Nistec’s contact page independently lists Nistec Golan Ltd., Barnea Street, Katsrin Industrial Zone, Israel 1290000. Protocol 336 documents industrial infrastructure funding, without a Nistec-specific job count or a link between a funded work and recruitment.",
+      "limits": "The approximate figures are reported at different times and the sources do not define a consistently measured payroll population. The 2024 issue gives a year only. In particular, no matched personnel or separation records are supplied. Subtracting 110 from 150 cannot establish 40 layoffs or explain the difference. The sources do not establish exact local hires, current staffing, attainment of 250 jobs or employment caused by council infrastructure. The company contact page supports an address."
+    }
+  ]
+}

@@ -1,0 +1,1306 @@
+{
+  "as_of": "2026-12-10",
+  "city": "municipality-katzrin",
+  "archive_scope": "All prior issue, decision, study and story memberships were inventoried in one snapshot. Question menus, geography, financial comparisons and supporting documents informed selection. Only original sources specifically cited in the new articles support their factual claims. Topic overlap is not a chronology.",
+  "summary": {
+    "prior_topics": 52,
+    "prior_published_stories": 39,
+    "prior_protocol_decisions": 100,
+    "new_stories": 7,
+    "distinct_selected_topics": 21,
+    "distinct_selected_decisions": 22,
+    "distinct_archive_sources": 40,
+    "evidence_graph_links": 70,
+    "resident_questions_added": 7,
+    "geographic_answers_reused": 5
+  },
+  "directory": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin#city-stories=municipality-katzrin",
+  "stories": {
+    "cross-topic:katzrin/moving": {
+      "records": [
+        "intake-kz-district12-branding",
+        "intake-kz-yovel-daycare-budget-update",
+        "intake-kz-new-high-school"
+      ],
+      "topics": [
+        "katzrin/district12",
+        "katzrin/nofei",
+        "katzrin/yovel-daycare"
+      ],
+      "graph_edges": 11,
+      "sources": 8
+    },
+    "cross-topic:katzrin/school-day": {
+      "records": [
+        "intake-kz-shvilei-halev-account",
+        "intake-kz-gamla-elevator",
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "topics": [
+        "katzrin/gamla-access",
+        "katzrin/keshet-school-transport",
+        "katzrin/shvilei-halev"
+      ],
+      "graph_edges": 10,
+      "sources": 6
+    },
+    "cross-topic:katzrin/household-money": {
+      "records": [
+        "intake-kz-operating-budget-2026",
+        "intake-kz-jubilee-tax-arrears",
+        "intake-kz-solar-development-loan"
+      ],
+      "topics": [
+        "katzrin/budget",
+        "katzrin/solar-roofs",
+        "katzrin/tax"
+      ],
+      "graph_edges": 9,
+      "sources": 4
+    },
+    "cross-topic:katzrin/work-and-trade": {
+      "records": [
+        "intake-kz-industry-infrastructure",
+        "intake-kz-eitan-shop-reissue",
+        "intake-kz-basalt-hub-agreement"
+      ],
+      "topics": [
+        "katzrin/eitan-small-shop",
+        "katzrin/industrial-workspace",
+        "katzrin/industry"
+      ],
+      "graph_edges": 10,
+      "sources": 7
+    },
+    "cross-topic:katzrin/care": {
+      "records": [
+        "intake-kz-clalit-clinic-lease",
+        "intake-kz-senior-centre-capital-update",
+        "intake-kz-rehab-planning"
+      ],
+      "topics": [
+        "katzrin/health-services",
+        "katzrin/rehab",
+        "katzrin/senior-day-centre"
+      ],
+      "graph_edges": 10,
+      "sources": 6
+    },
+    "cross-topic:katzrin/street-to-work": {
+      "records": [
+        "intake-kz-veteran-infrastructure-2025",
+        "intake-kz-daliyot-budget-cancellation",
+        "intake-kz-daliyot-head-acceptance",
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "topics": [
+        "katzrin/daliyot-cycle",
+        "katzrin/municipal-audit",
+        "katzrin/streets"
+      ],
+      "graph_edges": 11,
+      "sources": 7
+    },
+    "cross-topic:katzrin/public-leisure": {
+      "records": [
+        "intake-kz-park-finance",
+        "intake-kz-food-truck-locations",
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "topics": [
+        "katzrin/country-club-finance",
+        "katzrin/family-park",
+        "katzrin/mobile-vendors"
+      ],
+      "graph_edges": 9,
+      "sources": 6
+    }
+  },
+  "source_checks": [
+    {
+      "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "publisher": "המועצה המקומית קצרין",
+      "title": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרוק",
+      "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "source_status": 200,
+      "pages": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאת קצרין 360 · 31 במאי 2026",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "source_status": 200,
+      "pages": [
+        3,
+        10,
+        11,
+        13,
+        16,
+        17,
+        20,
+        21,
+        26
+      ]
+    },
+    {
+      "sha": "9d984488ab58925a77154c338d90d3940d9cfc840c52b4a68eefd4a37544e912",
+      "publisher": "י.ד. ברזאני · מאיה · דיווח כספי של חברה ציבורית",
+      "title": "דוח רבעון שלישי 2026 · הרמה בקצרין",
+      "url": "https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785576-00.pdf",
+      "source_status": 200,
+      "pages": [
+        9
+      ]
+    },
+    {
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאה 352 · עדכון תקציבי הפיתוח ביולי 2025",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "source_status": 200,
+      "pages": [
+        11,
+        12,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "sha": "eb6f0a09b67a59dad7986fc9b97604b276bae4f759cf565edb0203bb8644f2ca",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מכרז 54/2026 · דף המכרז במועצה",
+      "url": "https://katsrin.com/bids/510/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "d7249933164906790ce954b9bdf510a30406962429f7ef12bc4a63c2c194fee9",
+      "publisher": "החברה לפיתוח קצרין",
+      "title": "מכרז 54/2026 · סיכום סיור הקבלנים, 4.6.2026",
+      "url": "https://katsrin.co.il/wp-content/uploads/2026/06/%D7%A4%D7%A8%D7%95%D7%98%D7%95%D7%A7%D7%95%D7%9C-%D7%A1%D7%99%D7%95%D7%A8-%D7%A7%D7%91%D7%9C%D7%A0%D7%99%D7%9D-%D7%9E%D7%A7%D7%95%D7%95%D7%94-%D7%95%D7%9E%D7%A2%D7%95%D7%9F-%D7%99%D7%95%D7%9D.pdf",
+      "source_status": 200,
+      "pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול מליאה מקורי",
+      "title": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335",
+      "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+      "source_status": 200,
+      "pages": [
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "sha": "3330c61ac9f8feacbb04d195ea4dfe317658925ae3b07a60b228285f168ab4c6",
+      "publisher": "בית הספר דרכא נופי גולן",
+      "title": "אתר בית הספר דרכא נופי גולן",
+      "url": "https://nofey-golan.org.il/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאת קצרין 353 · 26 באוגוסט 2025",
+      "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "source_status": 200,
+      "pages": [
+        3,
+        6
+      ]
+    },
+    {
+      "sha": "fdc7bec4161738fafa5866c4d14e195b5931a1dd8374922a19377002cecafebf",
+      "publisher": "שישי בגולן · עיתונות מקומית",
+      "title": "החינוך בראש · פתיחת שנת הלימודים בקצרין · 3.9.2025",
+      "url": "https://www.shishibagolan.co.il/%D7%94%D7%97%D7%99%D7%A0%D7%95%D7%9A-%D7%91%D7%A8%D7%90%D7%A9/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול מליאה מקורי",
+      "title": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354",
+      "url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+      "source_status": 200,
+      "pages": [
+        12
+      ]
+    },
+    {
+      "sha": "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאת קצרין 347 · 4 בפברואר 2025",
+      "url": "https://katsrin.com/uploads/n/1740419585.5806.pdf",
+      "source_status": 200,
+      "pages": [
+        6,
+        7
+      ]
+    },
+    {
+      "sha": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול מליאה",
+      "title": "פרוטוקול 322 מיום 3.4.2022",
+      "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+      "source_status": 200,
+      "pages": [
+        5,
+        10
+      ]
+    },
+    {
+      "sha": "cd3c09f8a3bb91a00c412ebf77ed269890fb472457e20acc54473d9109b9fa03",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מכרז הסעות 125/2026 · חוברת ונספח מסלולים",
+      "url": "https://katsrin.com/uploads/n/1796811456.2781.pdf",
+      "source_status": 200,
+      "pages": [
+        1,
+        27
+      ]
+    },
+    {
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "publisher": "מועצה מקומית קצרין · דוחות במאגר משרד הפנים",
+      "title": "דוחות כספיים מבוקרים של קצרין לשנת 2025 · סכומים באלפי ש״ח",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "source_status": 200,
+      "pages": [
+        21,
+        23,
+        26,
+        27,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאה 356 · עותק המצורף לאישור תקציב 2026 ולוח ההוצאות החתום",
+      "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+      "source_status": 200,
+      "pages": [
+        1,
+        35
+      ]
+    },
+    {
+      "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול מליאה מקורי במאגר",
+      "title": "פרוטוקול מליאת קצרין 29.6.2026",
+      "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+      "source_status": 200,
+      "pages": [
+        6,
+        14,
+        15
+      ]
+    },
+    {
+      "sha": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול מליאה",
+      "title": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 336",
+      "url": "https://katsrin.com/uploads/n/1712213869.6818.pdf",
+      "source_status": 200,
+      "pages": [
+        17,
+        18
+      ]
+    },
+    {
+      "sha": "2b84773d697430283e891c73acb6da9fb8167759fd80020d18fb0764a2fc4a7e",
+      "publisher": "Nistec Group",
+      "title": "עלון קבוצת ניסטק – העלון הישראלי לאאוטסורסינג, גיליון מס׳ 28",
+      "url": "https://nistec.com/wp-content/uploads/2024/09/Newsletter28.pdf",
+      "source_status": 200,
+      "pages": [
+        1
+      ]
+    },
+    {
+      "sha": "88f4cff5349512b093943df0205335279e2cf859355bc20b9000409c03f64f52",
+      "publisher": "TechTime",
+      "title": "מפעל ניסטק גולן מקים חממת סטארט-אפים",
+      "url": "https://techtime.co.il/2025/05/19/nistec-29/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "4976c7b5c53bfc72681a25012ad782d44f2a2df3680a475211bd5c0b48726a29",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול",
+      "title": "ועדת המכרזים, השכרת החנות במכרז 4/2024",
+      "url": "https://katsrin.com/uploads/n/1712037642.6437.pdf",
+      "source_status": 200,
+      "pages": [
+        1,
+        2
+      ]
+    },
+    {
+      "sha": "2e2f5e120d923d36761270a0f2d3db031e1c3d04d8671f92189af6b83dd86fa4",
+      "publisher": "Katzrin Development Company Ltd.",
+      "title": "מכרז פומבי מס׳ 85/2026 להשכרה של קומת משרדים במרכז איתן בקצרין",
+      "url": "https://katsrin.co.il/wp-content/uploads/2026/11/מכרז-85.26-חוברת-המכרז.pdf",
+      "source_status": 200,
+      "pages": [
+        1,
+        3
+      ]
+    },
+    {
+      "sha": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "ישיבת מליאת קצרין 329 · ינואר 2023",
+      "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+      "source_status": 200,
+      "pages": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "sha": "38a261e8e191ea6bad3495d61c169bf9c83f4130891745377c1cc379195dd146",
+      "publisher": "החברה לפיתוח קצרין",
+      "title": "מכרז להקמת מבנה לטכנולוגיות מתקדמות · חוזה הביצוע",
+      "url": "https://katsrin.com/uploads/n/1742233099.1385.pdf",
+      "source_status": 200,
+      "pages": [
+        2,
+        9
+      ]
+    },
+    {
+      "sha": "42d081dbc843f6db38c2d9862a1c1726eef5c43d7d5dcdcc8746d0f9bb1358b3",
+      "publisher": "ביקורופא · אתר המפעיל",
+      "title": "ביקורופא · מוקד לרפואה דחופה בקצרין",
+      "url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאה 338 · הדוח הכספי המבוקר לשנת 2022",
+      "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "source_status": 200,
+      "pages": [
+        9,
+        10,
+        16
+      ]
+    },
+    {
+      "sha": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+      "publisher": "ממשלת ישראל · עותק בארכיון הכנסת",
+      "title": "החלטת ממשלה 4057 · פיתוח נפת הגולן · 16.4.2026",
+      "url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf",
+      "source_status": 200,
+      "pages": [
+        92
+      ]
+    },
+    {
+      "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מדריך המחלקה לשירותים חברתיים בקצרין",
+      "url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%97%D7%91%D7%A8%D7%AA%D7%99%D7%99%D7%9D/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאה 350 · בקשות להנחה בארנונה · מאי 2025",
+      "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+      "source_status": 200,
+      "pages": [
+        8,
+        9,
+        19
+      ]
+    },
+    {
+      "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאה 351 · דיון בדוחות החברה לפיתוח קצרין",
+      "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "source_status": 200,
+      "pages": [
+        3
+      ]
+    },
+    {
+      "sha": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאה 316 · ביטול תקציב שביל האופניים בדליות",
+      "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+      "source_status": 200,
+      "pages": [
+        10,
+        21
+      ]
+    },
+    {
+      "sha": "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מכרז 39/2023 · תשתיות ושביל אופניים ברחוב דליות",
+      "url": "https://katsrin.com/bids/297/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "ועדת מכרזים · שיקום תשתיות בדליות, 39/2023",
+      "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf",
+      "source_status": 200,
+      "pages": [
+        2
+      ]
+    },
+    {
+      "sha": "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06",
+      "publisher": "מבקרת המועצה המקומית קצרין · דוח ביקורת מקומי",
+      "title": "דוח ביקורת 1/2024 – כבישים באזור התעשייה",
+      "url": "https://katsrin.com/uploads/n/1767718933.7324.pdf",
+      "source_status": 200,
+      "pages": [
+        11,
+        19,
+        23
+      ]
+    },
+    {
+      "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול מליאה",
+      "title": "פרוטוקול מליאת קצרין 355",
+      "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "source_status": 200,
+      "pages": [
+        17,
+        18,
+        27
+      ]
+    },
+    {
+      "sha": "9f1f2f7158635a5127512a3c4cdfd30fb4d9d09da201b56e47e2ea2e3a443795",
+      "publisher": "המועצה המקומית קצרין · פרוטוקול מליאה מקורי",
+      "title": "פרוטוקול ועדת ישיבת מועצה מן המניין מס' 305 · פרוטוקול דיונים סרוק",
+      "url": "https://katsrin.com/uploads/n/1591696384.9322.pdf",
+      "source_status": 200,
+      "pages": [
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "sha": "3a18ec6f9a79bd85c96350b59ebcc2a961235d3f0f66e6a9490d7d93ef49cfb3",
+      "publisher": "החברה לפיתוח קצרין",
+      "title": "החברה לפיתוח קצרין – פארק המשפחה",
+      "url": "https://katsrin.co.il/portfolio-item/%d7%a4%d7%90%d7%a8%d7%a7-%d7%94%d7%9e%d7%a9%d7%a4%d7%97%d7%94/",
+      "source_status": 200,
+      "pages": []
+    },
+    {
+      "sha": "bd491ff48c5e4d396a2626059dd558f49d17c41a1a23d2690018296c4bbca142",
+      "publisher": "המועצה המקומית קצרין · מפרט מכרז",
+      "title": "חוברת מכרז 44/2026 · נוסח נובמבר",
+      "url": "https://katsrin.com/uploads/n/1795192309.9673.pdf",
+      "source_status": 200,
+      "pages": [
+        10
+      ]
+    },
+    {
+      "sha": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "מליאה 334 · תקציב שיפוץ מרכז הספורט",
+      "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf",
+      "source_status": 200,
+      "pages": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+      "publisher": "מועצה מקומית קצרין",
+      "title": "הצעת תקציב קצרין 2026 · תחזוקת הקאנטרי והוצאות מד״א",
+      "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+      "source_status": 200,
+      "pages": [
+        16,
+        17
+      ]
+    }
+  ],
+  "independent_review": {
+    "status": "complete",
+    "judges": "Independent Codex reviewers reading archived originals; no human adjudication was requested or performed.",
+    "review_outcomes": {
+      "moving": "confirmed",
+      "school-day": "confirmed",
+      "household-money": "corrected",
+      "work-and-trade": "corrected",
+      "care": "confirmed",
+      "street-to-work": "confirmed",
+      "public-leisure": "confirmed"
+    },
+    "independently_adjudicated": [
+      "household-money"
+    ],
+    "previous_review_reused": "commercial_evidence/validation.json#jobs"
+  },
+  "checks": {
+    "database": {
+      "replay": "matches the candidate research snapshot, study memberships, original timelines and edition receipts",
+      "restore": "matches the candidate research snapshot, study memberships, original timelines and edition receipts",
+      "clean": "matches the candidate research snapshot, study memberships, original timelines and edition receipts",
+      "all_prior_table_rows_preserved": true,
+      "added_rows_in_existing_tables": {
+        "questions": 7,
+        "nodes": 7,
+        "edges": 70,
+        "research_results": 6,
+        "menu_questions": 7,
+        "research_scenarios": 7,
+        "scenario_question_index": 7,
+        "scenario_sources": 44
+      },
+      "decisions": 22,
+      "stories": {
+        "cross-topic:katzrin/moving": {
+          "records": [
+            "intake-kz-district12-branding",
+            "intake-kz-yovel-daycare-budget-update",
+            "intake-kz-new-high-school"
+          ],
+          "topics": [
+            "katzrin/district12",
+            "katzrin/nofei",
+            "katzrin/yovel-daycare"
+          ],
+          "graph_edges": 11,
+          "sources": 8
+        },
+        "cross-topic:katzrin/school-day": {
+          "records": [
+            "intake-kz-shvilei-halev-account",
+            "intake-kz-gamla-elevator",
+            "intake-kz-school-choice-transport-rejected"
+          ],
+          "topics": [
+            "katzrin/gamla-access",
+            "katzrin/keshet-school-transport",
+            "katzrin/shvilei-halev"
+          ],
+          "graph_edges": 10,
+          "sources": 6
+        },
+        "cross-topic:katzrin/household-money": {
+          "records": [
+            "intake-kz-operating-budget-2026",
+            "intake-kz-jubilee-tax-arrears",
+            "intake-kz-solar-development-loan"
+          ],
+          "topics": [
+            "katzrin/budget",
+            "katzrin/solar-roofs",
+            "katzrin/tax"
+          ],
+          "graph_edges": 9,
+          "sources": 4
+        },
+        "cross-topic:katzrin/work-and-trade": {
+          "records": [
+            "intake-kz-industry-infrastructure",
+            "intake-kz-eitan-shop-reissue",
+            "intake-kz-basalt-hub-agreement"
+          ],
+          "topics": [
+            "katzrin/eitan-small-shop",
+            "katzrin/industrial-workspace",
+            "katzrin/industry"
+          ],
+          "graph_edges": 10,
+          "sources": 7
+        },
+        "cross-topic:katzrin/care": {
+          "records": [
+            "intake-kz-clalit-clinic-lease",
+            "intake-kz-senior-centre-capital-update",
+            "intake-kz-rehab-planning"
+          ],
+          "topics": [
+            "katzrin/health-services",
+            "katzrin/rehab",
+            "katzrin/senior-day-centre"
+          ],
+          "graph_edges": 10,
+          "sources": 6
+        },
+        "cross-topic:katzrin/street-to-work": {
+          "records": [
+            "intake-kz-veteran-infrastructure-2025",
+            "intake-kz-daliyot-budget-cancellation",
+            "intake-kz-daliyot-head-acceptance",
+            "intake-kz-audit-reports-2023-24"
+          ],
+          "topics": [
+            "katzrin/daliyot-cycle",
+            "katzrin/municipal-audit",
+            "katzrin/streets"
+          ],
+          "graph_edges": 11,
+          "sources": 7
+        },
+        "cross-topic:katzrin/public-leisure": {
+          "records": [
+            "intake-kz-park-finance",
+            "intake-kz-food-truck-locations",
+            "intake-kz-country-club-changing-rooms"
+          ],
+          "topics": [
+            "katzrin/country-club-finance",
+            "katzrin/family-park",
+            "katzrin/mobile-vendors"
+          ],
+          "graph_edges": 9,
+          "sources": 6
+        }
+      },
+      "sources": 40,
+      "new_graph_edges": 70
+    },
+    "all_prior_presentation_data_and_all_other_cities_unchanged": true,
+    "ordinary_presentation_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "website_snapshot_sha256": "a85ecf18703d94086228689b59ad6a2f7e570eb26703822b018e8981614d7d85",
+    "installed_database_sha256": "2a135792dd0ca9d6c545d0a3992149199f573873329148ff34799120ae3d3e91",
+    "fresh_build_restored_and_idempotent": true,
+    "browser": [
+      {
+        "width": 1440,
+        "stories": [
+          {
+            "key": "moving",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fmoving&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fmoving",
+            "decisions": [
+              "intake-kz-district12-branding",
+              "intake-kz-yovel-daycare-budget-update",
+              "intake-kz-new-high-school"
+            ],
+            "sourceDocuments": 8,
+            "graphEdges": 11,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "school-day",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fschool-day&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fschool-day",
+            "decisions": [
+              "intake-kz-shvilei-halev-account",
+              "intake-kz-gamla-elevator",
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "sourceDocuments": 6,
+            "graphEdges": 10,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "household-money",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fhousehold-money&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fhousehold-money",
+            "decisions": [
+              "intake-kz-operating-budget-2026",
+              "intake-kz-jubilee-tax-arrears",
+              "intake-kz-solar-development-loan"
+            ],
+            "sourceDocuments": 4,
+            "graphEdges": 9,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "work-and-trade",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fwork-and-trade&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fwork-and-trade",
+            "decisions": [
+              "intake-kz-industry-infrastructure",
+              "intake-kz-eitan-shop-reissue",
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "sourceDocuments": 7,
+            "graphEdges": 10,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "care",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fcare&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fcare",
+            "decisions": [
+              "intake-kz-clalit-clinic-lease",
+              "intake-kz-senior-centre-capital-update",
+              "intake-kz-rehab-planning"
+            ],
+            "sourceDocuments": 6,
+            "graphEdges": 10,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "street-to-work",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fstreet-to-work&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fstreet-to-work",
+            "decisions": [
+              "intake-kz-veteran-infrastructure-2025",
+              "intake-kz-daliyot-budget-cancellation",
+              "intake-kz-daliyot-head-acceptance",
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "sourceDocuments": 7,
+            "graphEdges": 11,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "public-leisure",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fpublic-leisure&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fpublic-leisure",
+            "decisions": [
+              "intake-kz-park-finance",
+              "intake-kz-food-truck-locations",
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "sourceDocuments": 6,
+            "graphEdges": 9,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          }
+        ],
+        "checkedDecisionItems": [
+          "intake-kz-new-high-school",
+          "intake-kz-school-choice-transport-rejected",
+          "intake-kz-solar-development-loan",
+          "intake-kz-basalt-hub-agreement",
+          "intake-kz-rehab-planning",
+          "intake-kz-audit-reports-2023-24",
+          "intake-kz-country-club-changing-rooms"
+        ],
+        "checkedMapQuestions": [
+          {
+            "id": "yovel-daycare-district",
+            "feature": "רובע היובל (רובע 11)",
+            "status": "rendered"
+          },
+          {
+            "id": "keshet-school-destination",
+            "feature": "בית הספר הצבי בקשת",
+            "status": "rendered"
+          },
+          {
+            "id": "eitan-shop-center",
+            "feature": "מרכז מסחרי איתן",
+            "status": "rendered"
+          },
+          {
+            "id": "daliyot-street-position",
+            "feature": "רחוב דליות · נקודת ייחוס",
+            "status": "rendered"
+          },
+          {
+            "id": "katzrin-map-park-map",
+            "feature": "פארק המשפחה",
+            "status": "rendered"
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "stories": [
+          {
+            "key": "moving",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fmoving&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fmoving",
+            "decisions": [
+              "intake-kz-district12-branding",
+              "intake-kz-yovel-daycare-budget-update",
+              "intake-kz-new-high-school"
+            ],
+            "sourceDocuments": 8,
+            "graphEdges": 11,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "school-day",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fschool-day&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fschool-day",
+            "decisions": [
+              "intake-kz-shvilei-halev-account",
+              "intake-kz-gamla-elevator",
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "sourceDocuments": 6,
+            "graphEdges": 10,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "household-money",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fhousehold-money&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fhousehold-money",
+            "decisions": [
+              "intake-kz-operating-budget-2026",
+              "intake-kz-jubilee-tax-arrears",
+              "intake-kz-solar-development-loan"
+            ],
+            "sourceDocuments": 4,
+            "graphEdges": 9,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "work-and-trade",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fwork-and-trade&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fwork-and-trade",
+            "decisions": [
+              "intake-kz-industry-infrastructure",
+              "intake-kz-eitan-shop-reissue",
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "sourceDocuments": 7,
+            "graphEdges": 10,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "care",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fcare&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fcare",
+            "decisions": [
+              "intake-kz-clalit-clinic-lease",
+              "intake-kz-senior-centre-capital-update",
+              "intake-kz-rehab-planning"
+            ],
+            "sourceDocuments": 6,
+            "graphEdges": 10,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "street-to-work",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fstreet-to-work&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fstreet-to-work",
+            "decisions": [
+              "intake-kz-veteran-infrastructure-2025",
+              "intake-kz-daliyot-budget-cancellation",
+              "intake-kz-daliyot-head-acceptance",
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "sourceDocuments": 7,
+            "graphEdges": 11,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          },
+          {
+            "key": "public-leisure",
+            "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Across-topic%3Akatzrin%2Fpublic-leisure&scope=history%3Aresearch%3Across-topic%3Akatzrin%2Fpublic-leisure",
+            "decisions": [
+              "intake-kz-park-finance",
+              "intake-kz-food-truck-locations",
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "sourceDocuments": 6,
+            "graphEdges": 9,
+            "index": true,
+            "nativeStory": true,
+            "residentMenu": true,
+            "search": true
+          }
+        ],
+        "checkedDecisionItems": [
+          "intake-kz-new-high-school",
+          "intake-kz-school-choice-transport-rejected",
+          "intake-kz-solar-development-loan",
+          "intake-kz-basalt-hub-agreement",
+          "intake-kz-rehab-planning",
+          "intake-kz-audit-reports-2023-24",
+          "intake-kz-country-club-changing-rooms"
+        ],
+        "checkedMapQuestions": [
+          {
+            "id": "yovel-daycare-district",
+            "feature": "רובע היובל (רובע 11)",
+            "status": "rendered"
+          },
+          {
+            "id": "keshet-school-destination",
+            "feature": "בית הספר הצבי בקשת",
+            "status": "rendered"
+          },
+          {
+            "id": "eitan-shop-center",
+            "feature": "מרכז מסחרי איתן",
+            "status": "rendered"
+          },
+          {
+            "id": "daliyot-street-position",
+            "feature": "רחוב דליות · נקודת ייחוס",
+            "status": "rendered"
+          },
+          {
+            "id": "katzrin-map-park-map",
+            "feature": "פארק המשפחה",
+            "status": "rendered"
+          }
+        ]
+      }
+    ],
+    "each_source_image_and_reverse_link": [
+      {
+        "id": "intake-kz-district12-branding",
+        "story": "moving",
+        "crop": {
+          "width": 893,
+          "height": 1263,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-e70183e66b7c5a674c74%3Aintake-kz-district12-branding?page=7",
+          "sha256": "6c78ae46c0f3fbcb5d43bd980c9cc469db272cbff7bb99ee3d26ae394be94508",
+          "evidence": "citizen-source:progress-intake-kz-e70183e66b7c5a674c74:intake-kz-district12-branding",
+          "page": 7
+        }
+      },
+      {
+        "id": "intake-kz-yovel-daycare-budget-update",
+        "story": "moving",
+        "crop": {
+          "width": 1132,
+          "height": 1600,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-fd1d39eec1f3acbb1bd8%3Aintake-kz-yovel-daycare-budget-update?page=11",
+          "sha256": "1eae47c96bc6fce191b2e8ec264f9218ac43513b474aed326c0a9bcf525b118a",
+          "evidence": "citizen-source:progress-intake-kz-fd1d39eec1f3acbb1bd8:intake-kz-yovel-daycare-budget-update",
+          "page": 11
+        }
+      },
+      {
+        "id": "intake-kz-new-high-school",
+        "story": "moving",
+        "crop": {
+          "width": 804,
+          "height": 1137,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-ad036963f68fdfc9b38f%3Aintake-kz-new-high-school?page=19",
+          "sha256": "2ac6e1039fbe4fbf7f1dddff8bc09178fd5d55a060d9cf12fbad3d20a13b490d",
+          "evidence": "citizen-source:progress-intake-kz-ad036963f68fdfc9b38f:intake-kz-new-high-school",
+          "page": 19
+        }
+      },
+      {
+        "id": "intake-kz-shvilei-halev-account",
+        "story": "school-day",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-066d2395d2faefa0eed7%3Aintake-kz-shvilei-halev-account?page=6",
+          "sha256": "472b8737d60c04d9c351d37753a30f4c42e91a93fccc514d9523685d01163eae",
+          "evidence": "citizen-source:progress-intake-kz-066d2395d2faefa0eed7:intake-kz-shvilei-halev-account",
+          "page": 6
+        }
+      },
+      {
+        "id": "intake-kz-gamla-elevator",
+        "story": "school-day",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-b846cb7f973f1dcad3e8%3Aintake-kz-gamla-elevator?page=7",
+          "sha256": "7831c6fe994c14261f6f7a693fc7e2ab36b595242b29fc687c6e021b704279c9",
+          "evidence": "citizen-source:progress-intake-kz-b846cb7f973f1dcad3e8:intake-kz-gamla-elevator",
+          "page": 7
+        }
+      },
+      {
+        "id": "intake-kz-school-choice-transport-rejected",
+        "story": "school-day",
+        "crop": {
+          "width": 953,
+          "height": 1348,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-7f5de3e4268e7a54e470%3Aintake-kz-school-choice-transport-rejected?page=10",
+          "sha256": "1bfc571632889d4c24e084fc61636fce9c0d9f0364b271d8cb038ef6be1967ab",
+          "evidence": "citizen-source:progress-intake-kz-7f5de3e4268e7a54e470:intake-kz-school-choice-transport-rejected",
+          "page": 10
+        }
+      },
+      {
+        "id": "intake-kz-operating-budget-2026",
+        "story": "household-money",
+        "crop": {
+          "width": 806,
+          "height": 1137,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-593617551bd168a75a49%3Aintake-kz-operating-budget-2026?page=35",
+          "sha256": "57f09c9ee6abcfb0d95f9686a188c855708ae55dcc4c9937edfd77574469d78c",
+          "evidence": "citizen-source:progress-intake-kz-593617551bd168a75a49:intake-kz-operating-budget-2026",
+          "page": 35
+        }
+      },
+      {
+        "id": "intake-kz-jubilee-tax-arrears",
+        "story": "household-money",
+        "crop": {
+          "width": 804,
+          "height": 1137,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-690f5f26a89794eb9e80%3Aintake-kz-jubilee-tax-arrears?page=4",
+          "sha256": "f3510782e5f3ed07c7dfbcb0b29abaec5263c8e28ff8a7915e1a191aa0068d57",
+          "evidence": "citizen-source:progress-intake-kz-690f5f26a89794eb9e80:intake-kz-jubilee-tax-arrears",
+          "page": 4
+        }
+      },
+      {
+        "id": "intake-kz-solar-development-loan",
+        "story": "household-money",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-532bb0095ded89497362%3Aintake-kz-solar-development-loan?page=26",
+          "sha256": "8c1c8d84ebe40f7d9f8a09792698e2bc6d8f81c7be20a47b77c8c5d4cfff0cd6",
+          "evidence": "citizen-source:progress-intake-kz-532bb0095ded89497362:intake-kz-solar-development-loan",
+          "page": 26
+        }
+      },
+      {
+        "id": "intake-kz-industry-infrastructure",
+        "story": "work-and-trade",
+        "crop": {
+          "width": 804,
+          "height": 1137,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-3ba717124c50389b50e6%3Aintake-kz-industry-infrastructure?page=17",
+          "sha256": "9b3743a9fde9d8305b4c482587ffa29a67262f39a9475fb7e43a7fa5071355be",
+          "evidence": "citizen-source:progress-intake-kz-3ba717124c50389b50e6:intake-kz-industry-infrastructure",
+          "page": 17
+        }
+      },
+      {
+        "id": "intake-kz-eitan-shop-reissue",
+        "story": "work-and-trade",
+        "crop": {
+          "width": 1009,
+          "height": 1426,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-4976c7b5c53bfc72681a%3Aintake-kz-eitan-shop-reissue?page=2",
+          "sha256": "93173eee65dd62897d8ca7aa4a0c791a73e80e5121393a4c4dbe02de886cd404",
+          "evidence": "citizen-source:progress-intake-kz-4976c7b5c53bfc72681a:intake-kz-eitan-shop-reissue",
+          "page": 2
+        }
+      },
+      {
+        "id": "intake-kz-basalt-hub-agreement",
+        "story": "work-and-trade",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-6b2f0ac815bbb78f278d%3Aintake-kz-basalt-hub-agreement?page=21",
+          "sha256": "3e37a73a2b498bafcb421c59e354f387e18117c4cfd97a6f9b7ce1db181cb1ab",
+          "evidence": "citizen-source:progress-intake-kz-6b2f0ac815bbb78f278d:intake-kz-basalt-hub-agreement",
+          "page": 21
+        }
+      },
+      {
+        "id": "intake-kz-clalit-clinic-lease",
+        "story": "care",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-6b2f0ac815bbb78f278d%3Aintake-kz-clalit-clinic-lease?page=18",
+          "sha256": "607dba081f4ca5ddd956e9a91887425e68383a509bff2e47b9e4489826726fce",
+          "evidence": "citizen-source:progress-intake-kz-6b2f0ac815bbb78f278d:intake-kz-clalit-clinic-lease",
+          "page": 18
+        }
+      },
+      {
+        "id": "intake-kz-senior-centre-capital-update",
+        "story": "care",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-e460b30815473b00042f%3Aintake-kz-senior-centre-capital-update?page=16",
+          "sha256": "52f00d0b96b889492fb1492a9d8a48977c02fcb1f663f3a989dcb97bf023c6f3",
+          "evidence": "citizen-source:progress-intake-kz-e460b30815473b00042f:intake-kz-senior-centre-capital-update",
+          "page": 16
+        }
+      },
+      {
+        "id": "intake-kz-rehab-planning",
+        "story": "care",
+        "crop": {
+          "width": 804,
+          "height": 1137,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-532bb0095ded89497362%3Aintake-kz-rehab-planning?page=10",
+          "sha256": "d25b42d865a0712fb31c2469ce94202ac7a62174353612ff07af4d7dd1e2444a",
+          "evidence": "citizen-source:progress-intake-kz-532bb0095ded89497362:intake-kz-rehab-planning",
+          "page": 10
+        }
+      },
+      {
+        "id": "intake-kz-veteran-infrastructure-2025",
+        "story": "street-to-work",
+        "crop": {
+          "width": 804,
+          "height": 1137,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-0f91846626e4c76662d8%3Aintake-kz-veteran-infrastructure-2025?page=8",
+          "sha256": "6cc83a9faa468796f2aeb959d75e6368177c814b4a1cc7540286197c690c95a1",
+          "evidence": "citizen-source:progress-intake-kz-0f91846626e4c76662d8:intake-kz-veteran-infrastructure-2025",
+          "page": 8
+        }
+      },
+      {
+        "id": "intake-kz-daliyot-budget-cancellation",
+        "story": "street-to-work",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-f7bb510180d7ca4c861e%3Aintake-kz-daliyot-budget-cancellation?page=21",
+          "sha256": "3650fe0c8c24d1562a2a54d3c5b25900f84abc0fe684f98c626aa4c935d9ea25",
+          "evidence": "citizen-source:progress-intake-kz-f7bb510180d7ca4c861e:intake-kz-daliyot-budget-cancellation",
+          "page": 21
+        }
+      },
+      {
+        "id": "intake-kz-daliyot-head-acceptance",
+        "story": "street-to-work",
+        "crop": {
+          "width": 1188,
+          "height": 1670,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-2f6461e258202fe2a2a4%3Aintake-kz-daliyot-head-acceptance?page=2",
+          "sha256": "16d026937b8991285773d0f0d875e92d56ddb920a7c06161ec6c1225f55da447",
+          "evidence": "citizen-source:progress-intake-kz-2f6461e258202fe2a2a4:intake-kz-daliyot-head-acceptance",
+          "page": 2
+        }
+      },
+      {
+        "id": "intake-kz-audit-reports-2023-24",
+        "story": "street-to-work",
+        "crop": {
+          "width": 804,
+          "height": 1137,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-0c0d9d45a8d81ad49bad%3Aintake-kz-audit-reports-2023-24?page=12",
+          "sha256": "37b8f2cff6441ec50f16636a747ca18d895ccafb86843ac553d7fa972c5d0448",
+          "evidence": "citizen-source:progress-intake-kz-0c0d9d45a8d81ad49bad:intake-kz-audit-reports-2023-24",
+          "page": 12
+        }
+      },
+      {
+        "id": "intake-kz-park-finance",
+        "story": "public-leisure",
+        "crop": {
+          "width": 827,
+          "height": 1070,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-9f1f2f7158635a512751%3Aintake-kz-park-finance?page=15",
+          "sha256": "21a1515712ce5e866e3c0e81d1132acadd173208ba7bc090c217affda6394bea",
+          "evidence": "citizen-source:progress-intake-kz-9f1f2f7158635a512751:intake-kz-park-finance",
+          "page": 15
+        }
+      },
+      {
+        "id": "intake-kz-food-truck-locations",
+        "story": "public-leisure",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-fd1d39eec1f3acbb1bd8%3Aintake-kz-food-truck-locations?page=20",
+          "sha256": "5896d51318cf2f01dcfdb143b86f73daa6dc57d51e577fb8aece070633738215",
+          "evidence": "citizen-source:progress-intake-kz-fd1d39eec1f3acbb1bd8:intake-kz-food-truck-locations",
+          "page": 20
+        }
+      },
+      {
+        "id": "intake-kz-country-club-changing-rooms",
+        "story": "public-leisure",
+        "crop": {
+          "width": 1191,
+          "height": 1684,
+          "src": "http://127.0.0.1:8769/municipalities/api/ui/rag-dashboard/narratives/source/citizen-source%3Aprogress-intake-kz-7e49d77f7c9e5e546138%3Aintake-kz-country-club-changing-rooms?page=11",
+          "sha256": "eb08cd1ab3f960135d2b23cdb4fdd2e6011941a9c806d624c215b5d5596dcb96",
+          "evidence": "citizen-source:progress-intake-kz-7e49d77f7c9e5e546138:intake-kz-country-club-changing-rooms",
+          "page": 11
+        }
+      }
+    ],
+    "graph_decision_directory": {
+      "intake-kz-jubilee-tax-arrears": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-jubilee-tax-arrears&view=records&research=1&scope=record%3Aintake-kz-jubilee-tax-arrears&event=record-intake-kz-jubilee-tax-arrears",
+      "intake-kz-solar-development-loan": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-solar-development-loan&view=records&research=1&scope=record%3Aintake-kz-solar-development-loan&event=record-intake-kz-solar-development-loan",
+      "intake-kz-rehab-planning": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-rehab-planning&view=records&research=1&scope=record%3Aintake-kz-rehab-planning&event=record-intake-kz-rehab-planning",
+      "intake-kz-operating-budget-2026": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-operating-budget-2026&view=records&research=1&scope=record%3Aintake-kz-operating-budget-2026&event=record-intake-kz-operating-budget-2026",
+      "intake-kz-audit-reports-2023-24": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-audit-reports-2023-24&view=records&research=1&scope=record%3Aintake-kz-audit-reports-2023-24&event=record-intake-kz-audit-reports-2023-24",
+      "intake-kz-shvilei-halev-account": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-shvilei-halev-account&view=records&research=1&scope=record%3Aintake-kz-shvilei-halev-account&event=record-intake-kz-shvilei-halev-account",
+      "intake-kz-yovel-daycare-budget-update": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-yovel-daycare-budget-update&view=records&research=1&scope=record%3Aintake-kz-yovel-daycare-budget-update&event=record-intake-kz-yovel-daycare-budget-update",
+      "intake-kz-food-truck-locations": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-food-truck-locations&view=records&research=1&scope=record%3Aintake-kz-food-truck-locations&event=record-intake-kz-food-truck-locations",
+      "intake-kz-veteran-infrastructure-2025": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-veteran-infrastructure-2025&view=records&research=1&scope=record%3Aintake-kz-veteran-infrastructure-2025&event=record-intake-kz-veteran-infrastructure-2025",
+      "intake-kz-gamla-elevator": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-gamla-elevator&view=records&research=1&scope=record%3Aintake-kz-gamla-elevator&event=record-intake-kz-gamla-elevator",
+      "intake-kz-daliyot-head-acceptance": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-daliyot-head-acceptance&view=records&research=1&scope=record%3Aintake-kz-daliyot-head-acceptance&event=record-intake-kz-daliyot-head-acceptance",
+      "intake-kz-senior-centre-capital-update": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-senior-centre-capital-update&view=records&research=1&scope=record%3Aintake-kz-senior-centre-capital-update&event=record-intake-kz-senior-centre-capital-update",
+      "intake-kz-eitan-shop-reissue": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-eitan-shop-reissue&view=records&research=1&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue",
+      "intake-kz-industry-infrastructure": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-industry-infrastructure&view=records&research=1&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure",
+      "intake-kz-new-high-school": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-new-high-school&view=records&research=1&scope=record%3Aintake-kz-new-high-school&event=record-intake-kz-new-high-school",
+      "intake-kz-country-club-changing-rooms": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-country-club-changing-rooms&view=records&research=1&scope=record%3Aintake-kz-country-club-changing-rooms&event=record-intake-kz-country-club-changing-rooms",
+      "intake-kz-clalit-clinic-lease": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-clalit-clinic-lease&view=records&research=1&scope=record%3Aintake-kz-clalit-clinic-lease&event=record-intake-kz-clalit-clinic-lease",
+      "intake-kz-basalt-hub-agreement": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-basalt-hub-agreement&view=records&research=1&scope=record%3Aintake-kz-basalt-hub-agreement&event=record-intake-kz-basalt-hub-agreement",
+      "intake-kz-district12-branding": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-district12-branding&view=records&research=1&scope=record%3Aintake-kz-district12-branding&event=record-intake-kz-district12-branding",
+      "intake-kz-school-choice-transport-rejected": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-school-choice-transport-rejected&view=records&research=1&scope=record%3Aintake-kz-school-choice-transport-rejected&event=record-intake-kz-school-choice-transport-rejected",
+      "intake-kz-daliyot-budget-cancellation": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-daliyot-budget-cancellation&view=records&research=1&scope=record%3Aintake-kz-daliyot-budget-cancellation&event=record-intake-kz-daliyot-budget-cancellation",
+      "intake-kz-park-finance": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-park-finance&view=records&research=1&scope=record%3Aintake-kz-park-finance&event=record-intake-kz-park-finance"
+    }
+  },
+  "result_json_paths": [
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/cross-topic/edition.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/cross-topic-coverage.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/cross-topic-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/cross-topic-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/cross-topic-adjudication.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/cross-topic-validation.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/cross-topic-checks.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/site/progress-timeline/reviewed.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/katzrin_narratives/cross-topic/edition.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-narratives/cross-topic-coverage.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-narratives/cross-topic-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-narratives/cross-topic-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-narratives/cross-topic-adjudication.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-narratives/cross-topic-validation.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-narratives/cross-topic-checks.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/site/progress-timeline/reviewed.json"
+  ]
+}

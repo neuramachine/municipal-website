@@ -259,11 +259,12 @@ export function mountTimeline(doc, data, nav) {
     article.append(actions);
     return article;
   }
-  function recordLink(id) {
+  function recordLink(id, ownPage=false) {
     const r = records.get(id), e = events[r.milestone], i = issues.get(r.issue);
     if (!r.original_live) return detailLink(e.heading,'stage',e.id,'pt-decision-link');
     const a = link(e.heading,nav.href(routeFor(id,i.city)),'pt-decision-link');
     a.target = '_top';
+    if (ownPage === true) return a;
     a.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (!pickNative(id)) return;
@@ -299,6 +300,9 @@ export function mountTimeline(doc, data, nav) {
   function answer(q) {
     const body = [];
     const decisions = new Set(q.records.filter(id => records.get(id)?.is_decision));
+    const comparison=lookup('question',q.id)?.detail;
+    const broad=Boolean(comparison?.cross_topic_story);
+    if (broad) body.push(el('p',comparison.summary,'pt-main-answer'));
     const parts = q.parts.map(part => {
       const citedEvents = part.refs.map(ref => events[ref]).filter(Boolean);
       return {part, cited:[...new Set(citedEvents.map(event => event.record).filter(id => decisions.has(id)))],
@@ -317,7 +321,7 @@ export function mountTimeline(doc, data, nav) {
     for (const {part,cited,related} of parts) {
       const group = section(part.basis,el('p',part.text));
       const items = el('div','','pt-links');
-      for (const id of cited) items.append(recordLink(id));
+      for (const id of cited) items.append(recordLink(id,broad));
       if (cited.length) group.append(items);
       if (related.length) {
         const topicLinks = el('div','','pt-links pt-topic-decisions');
@@ -375,6 +379,8 @@ export function mountTimeline(doc, data, nav) {
       if (evidence.childElementCount>1) group.append(evidence);
       body.push(group);
     }
+    if (broad) body.push(section('מה עדיין פתוח',el('p',comparison.limitation)),
+      section('מה אפשר לבדוק',el('p',comparison.action)));
     if (unplaced.length) {
       const items = el('div','','pt-links');
       for (const id of unplaced) items.append(recordLink(id));
@@ -416,6 +422,11 @@ export function mountTimeline(doc, data, nav) {
     byCity.get(row.city).push(row);
   }
   const lookup=(kind,id)=>catalog.get(JSON.stringify([cityPicker.value,kind,id]));
+  const broadById=new Map((data.menu_questions || []).filter(row=>row.detail?.cross_topic_story)
+    .map(row=>[row.detail.cross_topic_story,row]));
+  function cityStories(city) {
+    return [...broadById.values()].filter(row=>row.city===city);
+  }
   let menuKey='', nativeControls=new Map(), findQuestions=()=>[];
   function menuLink(row) {
     let a;
@@ -504,6 +515,10 @@ export function mountTimeline(doc, data, nav) {
   progress.setAttribute('aria-controls','pt-content'); related.setAttribute('aria-controls',native.id);
   modes.append(progress,related);
   bar.append(modes);
+  const storyActions=el('div','','pt-links'), cityIndex=el('span'), readStory=el('span');
+  storyActions.append(cityIndex,readStory);
+  bar.append(storyActions);
+  let storyCity, activeStory, storyRecord;
   const body = el('div','','pt-body'); body.id = 'pt-content';
   const progressPanel = el('div','','pt-progress-panel');
   const progressHeader = el('div','','pt-progress-header');
@@ -709,6 +724,40 @@ export function mountTimeline(doc, data, nav) {
     if (root.dataset.loaded !== 'true') return;
     state = nativeContext();
     syncCityQuestions();
+    if (storyCity !== state.city) {
+      storyCity=state.city;
+      const total=cityStories(storyCity).length;
+      storyActions.hidden=!total;
+      cityIndex.replaceChildren();
+      if (total) cityIndex.append(detailLink('סיפורי רוחב ('+total+')','city-stories',storyCity,'pt-text-link'));
+    }
+    const broad=state.p.get('view')==='stories' && !state.p.has('record')
+      ? broadById.get(state.p.get('history')) : null;
+    const selected=broad?.city===state.city ? broad : null;
+    const articleRecord=state.explicitRecord ? state.current : '';
+    if (activeStory!==selected || storyRecord!==articleRecord) {
+      const entered=activeStory!==selected;
+      activeStory=selected;
+      storyRecord=articleRecord;
+      readStory.replaceChildren();
+      if (selected) {
+        const article=detailLink('לקריאת הסיפור והמקורות','question',selected.id,'pt-text-link');
+        readStory.append(article);
+        if (entered && !nav.detail().size) {
+          returnTo=article;
+          nav.open('question',selected.id,true);
+        }
+      } else if (articleRecord) {
+        const matches=cityStories(state.city).filter(row=>row.records.includes(articleRecord));
+        if (matches.length===1) {
+          const item=matches[0], article=detailLink('סיפור רוחב להחלטה זו','question',item.id,'pt-text-link');
+          article.title=item.title;
+          readStory.append(article);
+        } else if (matches.length>1) {
+          readStory.append(detailLink('סיפורי רוחב להחלטה זו ('+matches.length+')','decision-stories',articleRecord,'pt-text-link'));
+        }
+      }
+    }
     for (const card of native.querySelectorAll('.nTimelineEvent')) {
       card.setAttribute('aria-haspopup','dialog');
       card.setAttribute('aria-controls',modal.id);
@@ -756,6 +805,20 @@ export function mountTimeline(doc, data, nav) {
   function detailFor(kind,id) {
     const spatial=geography.detail(kind,id);
     if(spatial)return spatial;
+    if ((kind==='city-stories' && id===state.city) ||
+        (kind==='decision-stories' && id===state.current && state.explicitRecord)) {
+      const rows=cityStories(state.city).filter(row=>kind==='city-stories' || row.records.includes(id));
+      if (!rows.length) return null;
+      const list=el('ul','','pt-evidence-list');
+      for (const row of rows) {
+        const history=row.detail.cross_topic_story;
+        const route=new URLSearchParams({research:'1',municipality:state.city,view:'stories',history,scope:'history:'+history});
+        const a=link(row.title,nav.href(route,'question',row.id),'pt-question');
+        a.target='_top';
+        const li=el('li');li.append(a);list.append(li);
+      }
+      return {title:kind==='city-stories'?'סיפורי רוחב לתושבים':'סיפורי רוחב להחלטה זו',body:[list]};
+    }
     const i = issues.get(id);
     if (kind === 'decision') {
       const decision = root.timelineDecisionPreview?.(id);
