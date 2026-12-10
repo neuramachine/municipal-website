@@ -2,8 +2,10 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const editionName = ['public-space', 'resident-followup'].find(name => process.argv.includes('--' + name)) || 'community';
+const {createHash} = require('node:crypto');
+const editionName = ['public-space', 'resident-followup', 'public-money'].find(name => process.argv.includes('--' + name)) || 'community';
 const edition = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/edition.json');
+const registry = require('../../../municipal_intelligence_refresh/katzrin_narratives/' + editionName + '/source-registry.json');
 const snapshot = require('../../site/progress-timeline/reviewed.json');
 const revisedStories = (edition.story_updates || []).map(update => ({
   ...snapshot.issues.find(i => i.id === update.id), ...update
@@ -111,9 +113,28 @@ async function check() {
       await crop.click();
       const image = frame.locator('#source-snapshot-dialog[open] img:visible');
       await image.waitFor();
-      assert.ok(await image.evaluate(n=>n.naturalWidth>900 && n.naturalHeight>1000));
+      // Already published pages keep their original resolution. Verify the actual
+      // response bytes and decoded size, including older pages reused by a new vote.
+      const opened = await image.evaluate(async n => {
+        await n.decode();
+        return {src:n.currentSrc, width:n.naturalWidth, height:n.naturalHeight};
+      });
+      const url = new URL(opened.src);
+      const pageNumber = Number(url.searchParams.get('page'));
+      assert.ok(s.pages.includes(pageNumber), s.record);
+      const source = registry.sources.find(x => x.sha256 === edition.sources[s.source].sha);
+      const expected = source.images[pageNumber];
+      const response = await page.request.get(opened.src);
+      assert.equal(response.status(), 200);
+      const bytes = await response.body();
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), expected.sha256);
+      assert.equal(bytes.toString('ascii', 1, 4), 'PNG');
+      assert.deepEqual([opened.width, opened.height], [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]);
+      const reused = !expected.path.includes('/katzrin_narratives/' + editionName + '/');
+      if (!reused) assert.ok(opened.width > 900 && opened.height > 1000);
+      assert.ok(opened.width > 0 && opened.height > 0);
       await frame.locator('#source-snapshot-dialog').getByRole('button',{name:'סגירה'}).click();
-      result.decisions.push({id:s.record,chronology:edition.decision_histories[s.issue].length,source_crop:'opened'});
+      result.decisions.push({id:s.record,chronology:edition.decision_histories[s.issue].length,source_crop:'opened', pageNumber, source_sha256:expected.sha256, reused, width:opened.width, height:opened.height});
     }
     for (const i of stories) {
       const storyId = 'research:progress:' + i.id;

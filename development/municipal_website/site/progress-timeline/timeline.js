@@ -176,7 +176,12 @@ export function mountTimeline(doc, data, nav) {
     const seed = records.get(i.seed).milestone, links = seedLinks(i);
     const topicStages = i.history_stages || [seed, ...links.filter(l => l.relation === 'history').map(l => l.dst)];
     const record = records.get(state.current);
-    const selected = record?.issue === i.id ? record.milestone : null;
+    // The dashboard initially focuses one vote even when a reader opens the
+    // published story. Preserve that story's reviewed membership. An explicit
+    // record or a related card still follows only its own documented links.
+    const story = state.p.get('view') === 'stories' && state.p.get('history') === 'research:progress:' + i.id &&
+      !state.p.has('record') && !state.single && !state.paired && topicStages.includes(record?.milestone);
+    const selected = !story && record?.issue === i.id ? record.milestone : null;
     const history = selected ? decisionHistory(selected) : new Set(topicStages);
     const observed = e => (e.observed || '').replace('-H1','-01').replace('-H2','-07');
     const connected = [...history].map(id => events[id]).sort((a,b) =>

@@ -115,7 +115,16 @@ def add_connections(db, edition, receipt):
                         'שלב באותו עניין' if relation == 'history' else 'השוואה מוגבלת', reason)
 
     for a, b, why in edition['decision_pairs']:
-        issue = issues[stages[a]['issue']]
+        key = stages[a]['issue']
+        # A later archive pass can add a missing vote between two existing votes.
+        # Use the same checked city and history membership as for newly created issues.
+        issue = issues.get(key)
+        if issue is None:
+            row = db.execute('SELECT title,gap FROM issues WHERE id=? AND city=?', (key, CITY)).fetchone()
+            members = edition['decision_histories'].get(key, [])
+            if not row or not {stages[a]['id'], stages[b]['id']} <= set(members):
+                raise ValueError('Unreviewed addition to an existing timeline: ' + key)
+            issue = dict(id=key, title=row[0], gap=row[1])
         if stages[b]['issue'] != issue['id']:
             raise ValueError('History cannot cross reviewed topics')
         relate(a, b, 'history', why, issue['title'], issue['gap'])

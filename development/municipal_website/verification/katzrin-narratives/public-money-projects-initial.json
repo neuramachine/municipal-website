@@ -1,0 +1,253 @@
+{
+  "method": "Initial Codex project readings. Account overlap and site availability cannot be established just by comparing figures.",
+  "items": {
+    "P01": {
+      "label": "approved",
+      "reading": "31 May 2026. Council unanimously approved the energy project and a development loan. Treasurer motion NIS 5,367,387, estimate 10.8m with about 5.4m mentioned in authorizations. Application and roof approval counts in discussion are separate from a loan draw.",
+      "original_source_refs": {
+        "energy": [
+          1,
+          20,
+          21,
+          26
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P02": {
+      "label": "forecast_scenarios",
+      "reading": "Presentation mentions 7 existing roofs about 350kW/about 300k a year, previous 11 and plans for 20 roofs with mixed counts. Model 10 years 7.25%, about 750k after expenses, 1.2–1.3m before debt service and another 1.4m remark. Maintenance, Nofei Golan and possible government complex roof. Uncertainty in individual systems, rounding and forecast scopes.",
+      "original_source_refs": {
+        "energy": [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P03": {
+      "label": "approved",
+      "reading": "31 May 2026. Volunteer institution discussed at 67% for three years. Mayor did not vote, approval of committee requests subject to legal opinion. Estimated charges and concession not proof of a specific granted amount.",
+      "original_source_refs": {
+        "energy": [
+          1,
+          26,
+          27
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P04": {
+      "label": "approved",
+      "reading": "26 Sep 2023 unanimous NEW capital budget for veteran area structures/infrastructure, NIS 6.25m cited with resolution 864, Afek and Batra discussed, no account number in operative line.",
+      "original_source_refs": {
+        "autumn": [
+          1,
+          22,
+          23
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P05": {
+      "label": "possible_overlap",
+      "reading": "July 2022 describes 6.25 on top of 15, Sep 2023 6.25 new, June 2024 6.25 additional and industrial 2.101 separate in same package. 646 6250 and 647 2000 in thousands with no movement in 2023. Similar names/amounts cannot alone identify common funds, aggregate or prove progress.",
+      "original_source_refs": {
+        "july": [
+          9
+        ],
+        "autumn": [
+          22,
+          23
+        ],
+        "june": [
+          4,
+          5,
+          6
+        ],
+        "inactive": [
+          28
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P06": {
+      "label": "changed_scope",
+      "reading": "Road 103 priced NIS 1209098. Audit reports a known water line constraint, contract/field mismatch and extra work over 32% of implementation. Development company describes a delayed relocation, factory interruption risk, scope added by approval and 32%. Nine months nominal, certificate dated 22 Aug 2023, start date and completion of original scope not established.",
+      "original_source_refs": {
+        "roads": [
+          11,
+          13,
+          14,
+          19,
+          20,
+          23
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P07": {
+      "label": "conflicting_entries",
+      "reading": "4599603 incl VAT; contractor row sum 3193077 plus 220168 suppliers =3413245. Narrative 3193007 / 3193072; waiver 3100082.73 and 3% explanation, not complete reconciliation. 463200 appears dated 24 Oct vs 30 Apr 2023, first payments also have inconsistent dates. Original contract minus contractor 1406526. Not savings.",
+      "original_source_refs": {
+        "roads": [
+          16,
+          18,
+          19,
+          20
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P08": {
+      "label": "inconsistent_area_records",
+      "reading": "Phone/receipt and manual entry in audited process, online payment recommended. Five samples. Primary 200 vs 238.72, service 6 vs 22.16, primary 151.09 vs 154.09 and 69.68 vs 69.95. Response acknowledges mismatch. Not actual overcharge proof.",
+      "original_source_refs": {
+        "permit": [
+          29,
+          30,
+          31,
+          32,
+          33
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P09": {
+      "label": "income_progression",
+      "reading": "2023 cost to date 1852k and no reported income. FY24 cumulative cost 1872k and approximately 99k income. Same 2281k framework and initial 1133k loan. No cause for timing proved.",
+      "original_source_refs": {
+        "solar23": [
+          21
+        ],
+        "solar24": [
+          22
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P10": {
+      "label": "debate_not_allocation",
+      "reading": "November 2022 FY23 budget debate questioned proceeds going to development company, suggested alternative public uses. Later vote was on the ordinary budget and staffing. Discussion does not allocate solar proceeds to a named use or identify all roofs.",
+      "original_source_refs": {
+        "vote23": [
+          18,
+          19,
+          34,
+          35
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P11": {
+      "label": "case_specific",
+      "reading": "29 June 2026 old debts through 31 December 2025 discussed with planned application end 31 August 2027 or earlier. Individual procedure, no universal writeoff.",
+      "original_source_refs": {
+        "jubilee": [
+          6,
+          12,
+          14,
+          15
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "P12": {
+      "label": "business_plan_not_outcome",
+      "reading": "Proposed annual 600–700k retained income described as a business plan. Operator route deferred to further council decision, health fund arrangements and operating costs not established. A planning budget of NIS 500k in an approved package, not a vote for whole build or actual income.",
+      "original_source_refs": {
+        "energy": [
+          11,
+          12,
+          13,
+          20
+        ]
+      },
+      "validation": null,
+      "final": null
+    }
+  },
+  "sources": {
+    "energy": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+    },
+    "autumn": {
+      "corpus_id": "doc-ad036963f68fdfc9b38f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335.pdf",
+      "sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf"
+    },
+    "july": {
+      "corpus_id": "doc-e70183e66b7c5a674c74",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+      "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf"
+    },
+    "june": {
+      "corpus_id": "doc-5843b47be4d87091ae2d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 340.pdf",
+      "sha": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "url": "https://katsrin.com/uploads/n/1721547233.3081.pdf"
+    },
+    "inactive": {
+      "corpus_id": "doc-c139b4364aaac5a5691e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2023.pdf",
+      "sha": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "url": "https://katsrin.com/uploads/n/1738488167.4452.pdf"
+    },
+    "roads": {
+      "corpus_id": "doc-1255175b852231442085",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת – מספר 1 לשנת 2024-חכ-ל קצרין – ניהול פרויקט הנדסי-סלילה ופיתוח כבישים.pdf",
+      "sha": "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06",
+      "url": "https://katsrin.com/uploads/n/1767718933.7324.pdf"
+    },
+    "permit": {
+      "corpus_id": "doc-cca186600e815c9b8205",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת-הליך הרישוי למתן היתרי בניה בוועדה המקומית.pdf",
+      "sha": "cca186600e815c9b8205ee8d13d6553b025503b4d322ff21614084b01cb26571",
+      "url": "https://katsrin.com/uploads/n/1767718929.1531.pdf"
+    },
+    "solar23": {
+      "corpus_id": "doc-1473e44dc917a3df03d9",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2023.pdf",
+      "sha": "1473e44dc917a3df03d954b6bcb2cf937f0617ae82281d0d91bc1b20d32d299d",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    },
+    "solar24": {
+      "corpus_id": "doc-fcf81e43c9ffd4e25f70",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2024.pdf",
+      "sha": "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    },
+    "jubilee": {
+      "corpus_id": "doc-690f5f26a89794eb9e80",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-6.pdf",
+      "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+      "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf"
+    },
+    "vote23": {
+      "corpus_id": "doc-b231432a73cdcc499b38",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-3.pdf",
+      "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+      "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf"
+    }
+  }
+}

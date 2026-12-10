@@ -1,0 +1,4405 @@
+{
+  "sources": {
+    "fy25": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "דוחות כספיים מבוקרים של קצרין לשנת 2025 · סכומים באלפי ש״ח",
+      "publisher": "מועצה מקומית קצרין · דוחות במאגר משרד הפנים",
+      "pages": [
+        6,
+        7,
+        14,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        35,
+        36,
+        38,
+        39
+      ],
+      "reviews": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M13"
+      ]
+    },
+    "fy24": {
+      "corpus_id": "doc-fcf81e43c9ffd4e25f70",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2024.pdf",
+      "sha": "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "דוחות כספיים מבוקרים של קצרין לשנת 2024 · סכומים באלפי ש״ח",
+      "publisher": "מועצה מקומית קצרין · דוחות במאגר משרד הפנים",
+      "pages": [
+        7,
+        14,
+        17,
+        22,
+        30
+      ],
+      "reviews": [
+        "M06",
+        "M07",
+        "P09"
+      ]
+    },
+    "minutes": {
+      "corpus_id": "doc-c91a49eea2f30d3eeb64",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 309 · פרוטוקול דיונים נגי.pdf",
+      "sha": "c91a49eea2f30d3eeb645b887ec7d4aaaf1e3c6a7f3ced6a29fb4f171ab6a948",
+      "url": "https://katsrin.com/uploads/n/1604477100.3779.pdf",
+      "title": "מליאה 309 · בקשת הלוואה למערכות סולאריות על גגות ציבוריים",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        66,
+        73
+      ],
+      "reviews": [
+        "M12",
+        "M13"
+      ]
+    },
+    "audit": {
+      "corpus_id": "doc-200c70ac2111579e3a27",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח עיקרי הליקויים · מועצה מקומית קצרין.pdf",
+      "sha": "200c70ac2111579e3a2726271cfa9888f7b1e5f22896a7c74a767432674d021b",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "משרד הפנים · עיקרי הליקויים בקצרין לשנת 2024 · רשומה 502242",
+      "publisher": "משרד הפנים",
+      "pages": [
+        1
+      ],
+      "reviews": [
+        "M06",
+        "M07"
+      ],
+      "publisher_row": {
+        "id": 502242,
+        "documentName": "דוח עיקרי הליקויים",
+        "municipal": "קצרין",
+        "subSubject": "דוח ממצאי ביקורת עיקריים ברשויות מקומיות",
+        "year": 2024,
+        "documentDate": "2026-10-24T01:10:03.213",
+        "extension": ".pdf",
+        "subjectId": 70
+      },
+      "selection_receipt": {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/expansion_2020/finalization/checkpoint_4144/public-finance-502242.json",
+        "sha256": "422ad4630b4e159cb16a7feec04f1ae7824e3adf6b37b63726907bfbb8f85f80"
+      }
+    },
+    "energy": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "title": "מליאה 360 · תכנון מרכז השיקום, מימון אנרגיה ובקשות הנחה",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        10,
+        11,
+        12,
+        13,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32
+      ],
+      "reviews": [
+        "P01",
+        "P02",
+        "P03",
+        "P12",
+        "prior-r-D03",
+        "prior-r-E01"
+      ]
+    },
+    "autumn": {
+      "corpus_id": "doc-ad036963f68fdfc9b38f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335.pdf",
+      "sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+      "title": "מליאה 335 · שיקום בשכונות הוותיקות ותקציבי פיתוח",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        22,
+        23
+      ],
+      "reviews": [
+        "P04",
+        "P05"
+      ]
+    },
+    "july": {
+      "corpus_id": "doc-e70183e66b7c5a674c74",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+      "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "title": "מליאה 325 · תוספת לשיקום התשתיות הוותיקות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        2,
+        3,
+        9
+      ],
+      "reviews": [
+        "P05"
+      ]
+    },
+    "june": {
+      "corpus_id": "doc-5843b47be4d87091ae2d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 340.pdf",
+      "sha": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "title": "מליאת יוני 2024 · הרשאות לשכונות ולאזור התעשייה",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        4,
+        5,
+        6
+      ],
+      "reviews": [
+        "P05"
+      ]
+    },
+    "inactive": {
+      "corpus_id": "doc-c139b4364aaac5a5691e",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת מפורט לשנת 2023.pdf",
+      "sha": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "url": "https://katsrin.com/uploads/n/1738488167.4452.pdf",
+      "title": "דוח ביקורת מפורט לשנת 2023 · תקציבי פיתוח ללא תנועה",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        28
+      ],
+      "reviews": [
+        "P05"
+      ]
+    },
+    "roads": {
+      "corpus_id": "doc-1255175b852231442085",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת – מספר 1 לשנת 2024-חכ-ל קצרין – ניהול פרויקט הנדסי-סלילה ופיתוח כבישים.pdf",
+      "sha": "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06",
+      "url": "https://katsrin.com/uploads/n/1767718933.7324.pdf",
+      "title": "דוח ביקורת 1 לשנת 2024 · כבישי אזור התעשייה ותגובת החברה לפיתוח",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        11,
+        13,
+        14,
+        16,
+        18,
+        19,
+        20,
+        23
+      ],
+      "reviews": [
+        "P06",
+        "P07"
+      ]
+    },
+    "permit": {
+      "corpus_id": "doc-cca186600e815c9b8205",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח ביקורת-הליך הרישוי למתן היתרי בניה בוועדה המקומית.pdf",
+      "sha": "cca186600e815c9b8205ee8d13d6553b025503b4d322ff21614084b01cb26571",
+      "url": "https://katsrin.com/uploads/n/1767718929.1531.pdf",
+      "title": "דוח ביקורת על רישוי בנייה · בדיקת דרישות התשלום",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "reviews": [
+        "P08"
+      ]
+    },
+    "solar23": {
+      "corpus_id": "doc-1473e44dc917a3df03d9",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2023.pdf",
+      "sha": "1473e44dc917a3df03d954b6bcb2cf937f0617ae82281d0d91bc1b20d32d299d",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "דוחות כספיים מבוקרים של קצרין לשנת 2023 · ביאור 17",
+      "publisher": "מועצה מקומית קצרין · דוחות במאגר משרד הפנים",
+      "pages": [
+        21
+      ],
+      "reviews": [
+        "P09"
+      ]
+    },
+    "jubilee": {
+      "corpus_id": "doc-690f5f26a89794eb9e80",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-6.pdf",
+      "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+      "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+      "title": "מליאת 29 ביוני 2026 · צו הארנונה והסדרת חובות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        12,
+        14,
+        15
+      ],
+      "reviews": [
+        "P11",
+        "prior-c-T1",
+        "prior-c-T2"
+      ]
+    },
+    "vote23": {
+      "corpus_id": "doc-b231432a73cdcc499b38",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-3.pdf",
+      "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+      "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf",
+      "title": "מליאה 328 · הדיון בתקציב 2023 וההצבעות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        18,
+        19,
+        34,
+        35
+      ],
+      "reviews": [
+        "P10"
+      ]
+    },
+    "original": {
+      "corpus_id": "doc-600fe93e74d08ac6b854",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-4.pdf",
+      "sha": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+      "url": "https://katsrin.com/uploads/n/1737550331.6327.pdf",
+      "title": "מליאה בנושא התקציב הרגיל של 2025 · ההצבעה בינואר",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        23
+      ],
+      "reviews": [
+        "prior-r-D01"
+      ]
+    },
+    "signed25": {
+      "corpus_id": "doc-37e09b26bb1e0f0da6c8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/אישור תקציב מ.מ קצרין לשנת 2025 — עדכון מס' 1.pdf",
+      "sha": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+      "url": "https://katsrin.com/uploads/n/1783860129.5473.pdf",
+      "title": "מליאה 356 · עותק המצורף לאישור עדכון 2025 ומכתב המחוז",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        3,
+        13,
+        24
+      ],
+      "reviews": [
+        "prior-c-M5",
+        "prior-c-V5",
+        "prior-c-E5"
+      ]
+    },
+    "signed26": {
+      "corpus_id": "doc-593617551bd168a75a49",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/אישור תקציב מ.מ קצרין לשנת 2026.pdf",
+      "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+      "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+      "title": "מליאה 356 · עותק המצורף לאישור תקציב 2026 ולוח ההוצאות החתום",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        3,
+        24,
+        32,
+        35
+      ],
+      "reviews": [
+        "prior-c-F1",
+        "prior-c-F2",
+        "prior-c-F3",
+        "prior-c-F4",
+        "prior-c-E6",
+        "prior-c-G4"
+      ]
+    },
+    "auditvote": {
+      "corpus_id": "doc-0c0d9d45a8d81ad49bad",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+      "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "title": "מליאה 355 · אישור דוחות הביקורת לשנים 2023 ו־2024",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        12,
+        14,
+        17,
+        18,
+        27
+      ],
+      "reviews": [
+        "prior-c-A1"
+      ]
+    },
+    "industrial": {
+      "corpus_id": "doc-3ba717124c50389b50e6",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 336.pdf",
+      "sha": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+      "url": "https://katsrin.com/uploads/n/1712213869.6818.pdf",
+      "title": "מליאה 336 · פיתוח תשתיות ליזמים בתב״ר 350",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        17,
+        18
+      ],
+      "reviews": [
+        "prior-r-C01"
+      ]
+    },
+    "report": {
+      "corpus_id": "doc-6d8d879ff6ca04aac527",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 351.pdf",
+      "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "title": "עדכון ראש המועצה על עבודות ברחובות · יוני 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        3
+      ],
+      "reviews": [
+        "prior-c-R4"
+      ]
+    },
+    "may": {
+      "corpus_id": "doc-0f91846626e4c76662d8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 350.pdf",
+      "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+      "title": "מליאת מאי 2025 · שיקום התשתיות הוותיקות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        8,
+        9,
+        19
+      ],
+      "reviews": [
+        "prior-c-R3"
+      ]
+    },
+    "initialStreet": {
+      "corpus_id": "doc-c2888c961f93a4d81c60",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 323.pdf",
+      "sha": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+      "url": "https://katsrin.com/uploads/n/1655184412.7877.pdf",
+      "title": "מליאת 1 במאי 2022 · שיקום התשתיות בשכונות הוותיקות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        6
+      ],
+      "reviews": [
+        "prior-c-R1"
+      ]
+    },
+    "relief": {
+      "corpus_id": "doc-47df04465b5a31aa93a0",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה שלא מן המניין-5.pdf",
+      "sha": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+      "url": "https://katsrin.com/uploads/n/1752170665.5555.pdf",
+      "title": "מליאת יוני 2025 · הצבעות נפרדות על צו הארנונה וההנחות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        3,
+        13,
+        14,
+        15
+      ],
+      "reviews": [
+        "prior-r-C06"
+      ]
+    },
+    "pool": {
+      "corpus_id": "doc-e79209f844fd01a1086c",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354.pdf",
+      "sha": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+      "title": "מליאה 354 · הצעה לקידום הבריכה הטיפולית",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        11,
+        12,
+        15,
+        17
+      ],
+      "reviews": [
+        "prior-r-C05"
+      ]
+    },
+    "museum": {
+      "corpus_id": "doc-db4876c9a4338c2cdb74",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 312 · פרוטוקול דיונים סרו.pdf",
+      "sha": "db4876c9a4338c2cdb74c4e5e4cb294b672f5be72e5d548bfb4a6d7cd0d20cc2",
+      "url": "https://katsrin.com/uploads/n/1615804452.1297.pdf",
+      "title": "מליאה 312 · תוספת לשיפוץ המוזיאון",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        35,
+        36
+      ],
+      "reviews": [
+        "prior-r-B05"
+      ]
+    },
+    "clean": {
+      "corpus_id": "doc-e3c09d0002f1f4f07574",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 352025.pdf",
+      "sha": "e3c09d0002f1f4f0757409dbff9b4ee0385b481527d467cc63a5a048fe0577a9",
+      "url": "https://katsrin.com/uploads/n/1764712364.8380.pdf",
+      "title": "מכרז ניקיון הרחובות · קבלת ההמלצה ביולי 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "prior-s-S2"
+      ]
+    },
+    "spec": {
+      "corpus_id": "doc-03677d143787193049e8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הסכם סופי מכרז ניקיון --.pdf",
+      "sha": "03677d143787193049e886be77776984a8cd4ac27fd6515dcfca414439f10919",
+      "url": "https://katsrin.com/uploads/n/1748433150.9094.pdf",
+      "title": "מפרט הניקיון · שגרת העבודה ודיווח חודשי",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        11,
+        12,
+        29
+      ],
+      "reviews": [
+        "prior-s-S3"
+      ]
+    },
+    "oversight": {
+      "corpus_id": "doc-e460b30815473b00042f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+      "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "title": "מליאה 338 · הצבעה על הדוחות הכספיים לשנת 2022",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        16,
+        25,
+        26,
+        27,
+        30,
+        31,
+        40
+      ],
+      "reviews": [
+        "prior-a-A2"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/solar-roofs",
+      "lead_question": "katzrin/solar-roofs:forecast",
+      "status": "המועצה אישרה הלוואה נוספת. ההכנסות מהמערכות הקיימות כבר מופיעות בדוחות",
+      "summary": "ב־2020 הוצג אומדן ייצור בשווי כ־388 אלף ש״ח לשנה. ב־2023 לא נרשמו הכנסות מהמערכת, ב־2024 דווח על כ־99 אלף וב־2025 על כ־327 אלף. במאי 2026 אישרה המועצה הלוואת פיתוח לפרויקט רחב יותר.",
+      "why": "ההשוואה בין ההכנסה בפועל לבין התחזית לשלב הבא תלויה במספר הגגות המחוברים, בתקופת הייצור ובהחזרי ההלוואות. דרוש פירוט שנתי לכל מערכת.",
+      "seed": "intake-kz-solar-development-loan",
+      "latest": "katzrin/solar-roofs#development-loan",
+      "title": "כמה מכניסים הגגות הסולאריים של קצרין ומה תעלה ההרחבה?",
+      "place": "גגות של מבני ציבור בקצרין",
+      "affected": "כל מי שתלוי בשירותים שמממנת קופת המועצה.",
+      "gap": "האם נחתמה הלוואה ובאילו תנאים, כמה גגות חוברו ומה נשאר מהתקבולים אחרי מימון ותחזוקה?"
+    },
+    {
+      "id": "katzrin/volunteer-relief",
+      "lead_question": "katzrin/volunteer-relief:conditions",
+      "status": "המליאה התנתה את אישורה בחוות דעת משפטית",
+      "summary": "במאי 2026 הוצגה למליאה בקשת הנחה בארנונה למוסד מתנדב. בדיון הוזכרו שיעור של 67% ותקופה של שלוש שנים. ראש המועצה לא השתתף בהצבעה. אין כאן אסמכתה לזיכוי שבוצע.",
+      "why": "כדי לעקוב אחרי עלות ההנחה הציבורית יש להבחין בין בקשת המוסד, החלטת המליאה, חוות הדעת והרישום בפועל במחלקת הגבייה.",
+      "seed": "intake-kz-volunteer-institution-relief",
+      "latest": "katzrin/volunteer-relief#committee",
+      "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?",
+      "place": "קצרין",
+      "affected": "תושבים המבקשים להבין כיצד נבחנות הנחות למוסדות.",
+      "gap": "האם התקבלה חוות הדעת הנדרשת ומה נרשם לבסוף בחשבון ההנחות?"
+    }
+  ],
+  "story_updates": [
+    {
+      "id": "katzrin/streets",
+      "lead_question": "katzrin/streets:repeat-six",
+      "status": "שלוש הצבעות בסכום דומה ודיווח על תחילת עבודה ברחובות",
+      "summary": "הסכום 6.25 מיליון ש״ח הוצג ביולי 2022, בספטמבר 2023 וביוני 2024. בדוח הביקורת מופיע תקציב 646 בסכום הזה ללא תנועה ב־2023. ביוני 2025 דיווח ראש המועצה שעבודות החלו ברחובות ציון וסוסיתא.",
+      "why": "כדי לזהות כסף חדש צריך לעקוב אחרי מספרי ההרשאות והחשבונות. כדי לזהות מה הגיע לרחוב צריך להשוות הזמנות עבודה, כמויות ותעודות מסירה לכל מקטע.",
+      "previous_status": "מתקציב רב־שנתי לדיווח על תחילת עבודה",
+      "previous_why": "החלטות המליאה עוקבות אחר אותו תקציב תשתיות. לצד התקציב מוצגים מכרז מקומי, תיקון ממשלתי ודיווח על עבודה בשטח.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/municipal-audit",
+      "lead_question": "katzrin/municipal-audit:road-price",
+      "status": "בחוזה הכבישים השתנו העבודות ובבדיקת אגרות הבנייה נמצאו פערי שטח",
+      "summary": "כביש 103 תומחר בכ־1.21 מיליון ש״ח אך לא בוצע במסגרת שנבדקה. החברה תיארה עבודות אחרות והסבירה את הסיכון למפעל. בדוח נפרד נבדקו חמש בקשות להיתר ונמצאו הבדלים בין נתוני השטח. שני הדוחות אושרו במליאה.",
+      "why": "יש להבדיל בין אישור דוח לבין תיקון הליקויים. בכבישים נדרש חשבון לפי עבודה שבוצעה. באגרות נדרשת התאמה בין הבקשה, התשריט והחיוב.",
+      "previous_status": "הדוחות נדונו ואושרו במליאה",
+      "previous_why": "מליאה אחת דנה בשני דוחות מקור נפרדים. לכל ממצא מצוינים הדוח, התקופה והתגובה הרלוונטיים.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/budget",
+      "lead_question": "katzrin/budget:balance-bridge",
+      "status": "המועצה הוציאה 5.308 מיליון ש״ח מעל התקציב המעודכן וסיימה את 2025 בעודף קטן",
+      "summary": "ההכנסות העצמיות היו נמוכות ב־2.235 מיליון ש״ח מהתכנון. מקורות הממשלה היו גבוהים ב־7.762 מיליון מהתכנון. התוספת נטו כיסתה את הגידול בהוצאות והותירה 219 אלף ש״ח בתקציב הרגיל.",
+      "why": "השוואה בין הצבעת המועצה, האישור החתום והביצוע מסבירה את העודף. היא גם מראה מדוע פער בין עותקי הפרוטוקול מצריך תיקון, בעוד שני מספרי השכר בדוח ניתנים להתאמה מלאה.",
+      "previous_status": "הצבעות המועצה והאישורים החתומים של המחוז",
+      "previous_why": "החלטות המקור, שתי גרסאות הישיבה ומכתבי המשרד מאפשרים לזהות מי אישר כל סכום ולאיזו שנה.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/annual-audits",
+      "lead_question": "katzrin/annual-audits:coverage",
+      "status": "הפער המחושב בכיסוי כספי הפיתוח הצטמצם, והדוח אינו מאשר שהליקוי נסגר",
+      "summary": "משרד הפנים מצא פער בכיסוי כספי הפיתוח. בחישוב לפי שורות הדוחות הפער ירד מ־21.339 מיליון ש״ח בסוף 2024 ל־8.544 מיליון בסוף 2025. בנפרד אפשר לעקוב אחר 208 אלף ש״ח שהועברו מקרן תאגיד המים לתקציב השוטף ב־2024.",
+      "why": "החישוב משווה סכומים שיועדו לפיתוח ליתרות שהמועצה מדווחת עליהן. הוא אינו קובע שנעלם כסף. סגירת הממצא מצריכה התאמת חשבונות ואישור מעקב של משרד הפנים.",
+      "previous_status": "משרד הפנים דיווח על פער חוזר בכספי הפיתוח",
+      "previous_why": "המליאה אישרה דוחות שנתיים. בפרסומים מאוחרים יותר אפשר לבדוק בנפרד מה מצאה הביקורת בקרנות הפיתוח ומה חסר כדי לעקוב אחר הטיפול.",
+      "previous_summary": "המועצה אישרה את הדוחות המבוקרים ל־2020 ול־2022. בסיכומי משרד הפנים ל־2023 ול־2024 מופיע שוב פער של יותר ממיליון ש״ח בין היתרות המיועדות לפיתוח לבין ההשקעות כנגדן. בדוח ל־2024 מופיע גם ממצא נפרד על 208 אלף ש״ח שהתקבלו מתאגיד המים והביוב."
+    },
+    {
+      "id": "katzrin/tax",
+      "lead_question": "katzrin/tax:arrears-timing",
+      "status": "החוב בסוף 2025 הוא נקודת ההתחלה לבדיקת ההסדר",
+      "summary": "בסוף 2025 נותרו לגבייה 3.389 מיליון ש״ח בארנונה. כ־1.742 מיליון נוצרו בשנת החיוב עצמה. ביוני 2026 אישרה המועצה מדיניות לבחינת חובות קודמים, בנפרד מההצבעה על צו 2027.",
+      "why": "שינוי בתעריף, הנחה בשומה וגביית חוב עבר משפיעים בדרכים שונות על הקופה. כדי למדוד את תוצאות ההסדר צריך נתוני גבייה לפי שנת החוב וסוג ההקלה.",
+      "previous_status": "אושרו צו 2027 ומדיניות לטיפול בחובות עבר",
+      "previous_why": "הצו, הוראות ההנחות ומדיניות הסדרת חובות עונים על שאלות שונות באותו חשבון ארנונה.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/rehab",
+      "lead_question": "katzrin/rehab:funding-conflict",
+      "status": "חצי מיליון ש״ח לתכנון אושרו. היקף המימון להקמה טרם הותאם",
+      "summary": "בדיון על מרכז בעלות מוערכת של 20 מיליון ש״ח הוצגו תשעה מיליון מהביטוח הלאומי. באותה ישיבה הוזכרו גם 21 מיליון בלי פירוט תואם. הוצגה תחזית הכנסה שנתית, אך טרם נבחרה דרך הפעלה באותה החלטה.",
+      "why": "היעד למשפחות תלוי גם במימון הבנייה וגם בהסכם הפעלה. נדרשים כתבי התחייבות לפי פרויקט והסדרי גישה למטופלים לפני שמסתמכים על תחזית ההכנסה.",
+      "previous_status": "הפרויקט התרחב בדיון המאוחר",
+      "previous_why": "בדיון המאוחר חזרו לבריכה ותיארו מרכז רחב יותר. שינוי תכולה חשוב כשמשווים את האומדנים.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/industry",
+      "lead_question": "katzrin/industry:separate-sums",
+      "status": "תוספות המימון מתועדות. ההוצאה לפי כביש ומגרש עדיין דורשת התאמה",
+      "summary": "בדצמבר 2023 אושרה תוספת של 5,097,054 ש״ח לתקציב 350. ביוני 2024 תוארה תוספת של 2,101,000 ש״ח לפיתוח באזור התעשייה. בחשבון כבישים שבדקה המבקרת נכללו גם עבודות שהשתנו במהלך הביצוע.",
+      "why": "ליזם חשוב לדעת מתי תהיה גישה למגרש שלו. לשם כך צריך מספרי חשבון, הזמנת עבודה ואישור מסירה המתייחסים לאותו מקטע. סכומים לכל האזור אינם מספקים זאת.",
+      "previous_status": "תועד מפגש מציעים למכרז המסגרת",
+      "previous_why": "המועצה והחברה לפיתוח מזהות אותו אזור, ואילו היקף עבודות העפר, הכבישים והחשמל נמדד בנפרד.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/street-cleaning",
+      "lead_question": "katzrin/street-cleaning:sanitation-cost",
+      "status": "הוצאות התברואה עלו. המפרט מצביע על הדוחות שיכולים להראות מה קיבל כל רחוב",
+      "summary": "ב־2025 הוציאה המועצה 6.984 מיליון ש״ח על תברואה, 754 אלף יותר מבשנה הקודמת. החלטות המכרזים נוגעות לחלק מהשירותים בלבד. חשבונות חודשיים ודוחות ביצוע יאפשרו להפריד את עלות ניקיון השוק והרחובות.",
+      "why": "כדי לדעת אם השירות השתפר יש לחבר בין ימי העבודה, האזור שנוקה, קריאות המוקד והחשבון שאושר. גידול בתקציב העירוני אינו מדד לניקיון ליד הבית.",
+      "previous_status": "ראש המועצה קיבל את המלצת ועדת המכרזים",
+      "previous_why": "שני המכרזים נוגעים לאותו שירות עירוני של ניקיון רחובות, טיאוט ומנוף בשנים שונות. מסמכי 2025 מפרטים את החובות במרכזי המסחר ובשטח הציבורי.",
+      "previous_summary": "החלטות המכרזים מראות איך המועצה בחרה ספק בשני סבבים. תוכנית העבודה מוסיפה פרטים שתושב יכול לבדוק: ניקיון לאחר השוק, זמן טיפול בקריאה והדוח שצריך ללוות את החשבון החודשי."
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/solar-roofs#request",
+      "issue": "katzrin/solar-roofs",
+      "kind": "vote",
+      "record": "intake-kz-solar-loan-request",
+      "source": "minutes",
+      "pages": [
+        73,
+        66
+      ],
+      "date": "2020-09-06",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור בקשת הלוואה למערכות סולאריות על גגות ציבוריים",
+      "body": "המועצה אישרה פה אחד לבקש הלוואה. בנוסח שהוקרא הוצגה תקרה של שני מיליון ש״ח. בדיון הוצגה תחזית ייצור בשווי כ־388 אלף ש״ח בשנה. ההצבעה לבדה אינה מעידה על קבלת הכסף.",
+      "action": "approved",
+      "review_id": "M12",
+      "excerpt": "החלטה: המועצה אישרה פה אחד את הבקשה להלוואה לצורך התקנת מערכות PV במועצה המקומית קצרין.",
+      "topics": [
+        "capital_budgets",
+        "finance"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/solar-roofs#development-loan",
+      "issue": "katzrin/solar-roofs",
+      "kind": "vote",
+      "record": "intake-kz-solar-development-loan",
+      "source": "energy",
+      "pages": [
+        26,
+        21,
+        22,
+        23
+      ],
+      "date": "2026-05-31",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור פרויקט אנרגיה והלוואת פיתוח למערכות סולאריות",
+      "body": "הגזבר ביקש לאשר הלוואה של 5,367,387 ש״ח לייצור חשמל. המליאה אישרה פה אחד את פרויקט האנרגיה ואת הלוואת הפיתוח. תנאי המימון וההכנסה הצפויה הוצגו בדיון, לפני קבלת הצעות המימון.",
+      "action": "approved",
+      "review_id": "P01",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את פרויקט אנרגיה והלוואת פיתוח.",
+      "topics": [
+        "capital_budgets",
+        "finance"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/volunteer-relief#committee",
+      "issue": "katzrin/volunteer-relief",
+      "kind": "vote",
+      "record": "intake-kz-volunteer-institution-relief",
+      "source": "energy",
+      "pages": [
+        27,
+        26
+      ],
+      "date": "2026-05-31",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור בקשות ועדת ההנחות בכפוף לחוות דעת משפטית",
+      "body": "המליאה אישרה את בקשות ועדת ההנחות בכפוף לחוות דעת היועץ המשפטי. בדיון הוצגה בקשת מוסד מתנדב להנחה בארנונה. ראש המועצה לא הצביע בסעיף זה. אין בהחלטה אישור שחשבון מסוים כבר זוכה.",
+      "action": "approved",
+      "review_id": "P03",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את הבקשות של ועדת ההנחות, בכפוף לחוות דעת יועמ\"ש.\nיהודה דואה, ראש המועצה, לא הצביע בסעיף זה.",
+      "topics": [
+        "budget_management"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/streets#september-2023",
+      "issue": "katzrin/streets",
+      "kind": "vote",
+      "record": "intake-kz-veteran-infrastructure-2023",
+      "source": "autumn",
+      "pages": [
+        23,
+        22
+      ],
+      "date": "2023-09-26",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור תקציב פיתוח חדש לשיקום מבנים ותשתיות במרקם הוותיק",
+      "body": "המועצה אישרה פה אחד פתיחת תקציב חדש. הגזבר הציג 6.25 מיליון ש״ח מכוח החלטת ממשלה 864. בדיון הוזכרו אפק ובתרה. מספר החשבון וחלוקת הסכום בין הרחובות אינם מופיעים בתיבת ההחלטה.",
+      "action": "approved",
+      "review_id": "P04",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את תב\"ר חדש- שיקום מבנים ותשתיות במרקם ותיק. אושר פה אחד.",
+      "topics": [
+        "roads",
+        "capital_budgets"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/solar-roofs#solar-2023",
+      "issue": "katzrin/solar-roofs",
+      "kind": "report",
+      "record": null,
+      "source": "solar23",
+      "pages": [
+        21
+      ],
+      "date": "2023-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "ההקמה החלה ובשנת 2023 טרם נרשמה הכנסה",
+      "body": "עלות ההקמה המצטברת הגיעה ל־1.852 מיליון ש״ח. בדצמבר התקבלו 1.133 מיליון ש״ח בהלוואה. בדוח צוין שבאותה שנה לא היו הכנסות מהמערכת."
+    },
+    {
+      "id": "katzrin/solar-roofs#solar-2024",
+      "issue": "katzrin/solar-roofs",
+      "kind": "report",
+      "record": null,
+      "source": "fy24",
+      "pages": [
+        22
+      ],
+      "date": "2024-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "בשנת 2024 נרשמה הכנסה של כ־99 אלף ש״ח",
+      "body": "עלות ההקמה המצטברת הגיעה ל־1.872 מיליון ש״ח. ההכנסה המופיעה בביאור היא לשנה אחת."
+    },
+    {
+      "id": "katzrin/solar-roofs#solar-2025",
+      "issue": "katzrin/solar-roofs",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        21,
+        29
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "ב־2025 נרשמו כ־327 אלף ש״ח הכנסה ונותרה קרן הלוואה של 1.143 מיליון",
+      "body": "התקבלו עוד 283 אלף ש״ח בהלוואה ונפרעו 156 אלף ש״ח מקרן ההלוואות הסולאריות. הכנסות מחשמל אינן רווח נקי."
+    },
+    {
+      "id": "katzrin/solar-roofs#solar-debate",
+      "issue": "katzrin/solar-roofs",
+      "kind": "report",
+      "record": null,
+      "source": "vote23",
+      "pages": [
+        18,
+        19,
+        35
+      ],
+      "date": "2022-11-27",
+      "date_role": "ישיבת התקציב לשנת 2023",
+      "title": "בדיון על התקציב נשאלה השאלה מי נהנה מהכנסות הגגות",
+      "body": "חבר מועצה העלה את שאלת ההכנסות שמגיעות לחברה לפיתוח והציע שימושים אחרים. ההצבעה על התקציב לא ייעדה תקבולים מגגות מסוימים לנוער או לספורט."
+    },
+    {
+      "id": "katzrin/solar-roofs#solar-model",
+      "issue": "katzrin/solar-roofs",
+      "kind": "report",
+      "record": null,
+      "source": "energy",
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "date": "2026-05-31",
+      "date_role": "דיון לפני ההצבעה",
+      "title": "מה נכלל בתחזית לגגות החדשים?",
+      "body": "הדיון הבחין בין הכנסה לפני החזר הלוואה לבין תחזית לאחר הוצאות. חברי המועצה שאלו על תחזוקה ובקרה. נזכרו ספירות שונות של מבנים, אישורים ומערכות."
+    },
+    {
+      "id": "katzrin/volunteer-relief#prior-exemptions",
+      "issue": "katzrin/volunteer-relief",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        28
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "שנים־עשר מקרי פטור בשיעור 67% נרשמו בשנה הקודמת",
+      "body": "בדוח לשנת 2025 הסכום המצטבר בקטגוריה היה 1.347 מיליון ש״ח. הדוח קודם לדיון ב־2026 ואינו מזהה מוסד מסוים."
+    },
+    {
+      "id": "katzrin/streets#account-646",
+      "issue": "katzrin/streets",
+      "kind": "report",
+      "record": null,
+      "source": "inactive",
+      "pages": [
+        28
+      ],
+      "date": "2023-12-31",
+      "date_role": "תאריך החתך של דוח הביקורת",
+      "title": "חשבון 646 מופיע ברשימת התקציבים ללא תנועה ב־2023",
+      "body": "הסכום הוא 6.25 מיליון ש״ח. הגזבר צפה תחילת פעילות ב־2024. שנת הדוח מראה מתי לא נרשמה תנועה בחשבון. היא אינה מזהה לבדה את שנת ההצבעה."
+    },
+    {
+      "id": "katzrin/streets#later-work",
+      "issue": "katzrin/streets",
+      "kind": "report",
+      "record": null,
+      "source": "report",
+      "pages": [
+        3
+      ],
+      "date": "2025-06-25",
+      "date_role": "עדכון בישיבת המליאה",
+      "title": "ראש המועצה דיווח על התחלת עבודה ברחובות ציון וסוסיתא",
+      "body": "הדיווח ביוני 2025 הזכיר את בטרה בהמשך. אין בו ייחוס הוצאות לחשבון 646 או אישור מסירה של כל הרחובות."
+    },
+    {
+      "id": "katzrin/municipal-audit#field-check",
+      "issue": "katzrin/municipal-audit",
+      "kind": "report",
+      "record": null,
+      "source": "roads",
+      "pages": [
+        11,
+        13,
+        14,
+        19,
+        20,
+        23
+      ],
+      "date": "2024",
+      "date_role": "שנת דוח ביקורת הכבישים",
+      "title": "כביש 103 לא בוצע ותכולת הפרויקט השתנתה",
+      "body": "הביקורת השוותה את המפרט לשטח. החברה הסבירה מדוע נמנעה מהשבתת המפעל ומדוע נוספו עבודות אחרות. יש לבדוק את הכמויות שאושרו לעומת הביצוע."
+    },
+    {
+      "id": "katzrin/municipal-audit#permit-sample",
+      "issue": "katzrin/municipal-audit",
+      "kind": "report",
+      "record": null,
+      "source": "permit",
+      "pages": [
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "date": "2024",
+      "date_role": "שנת דוח הביקורת על הרישוי",
+      "title": "בחמש בקשות שנבדקו נמצאו הבדלים בין רישומי השטחים",
+      "body": "הביקורת השוותה בין תיאור הבקשה, טבלת השטחים ודרישת התשלום. גם בתגובת הוועדה הוכרו אי־התאמות. הדוח אינו מחשב החזר לתושב."
+    },
+    {
+      "id": "katzrin/municipal-audit#permit-exposure",
+      "issue": "katzrin/municipal-audit",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        22
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "בדוח הכספי הופיעה גם תביעה בעניין אגרת היתר",
+      "body": "התביעה והמדגם של הביקורת עוסקים באגרות בנייה. אין אסמכתה שמדובר באותן בקשות או באותה טענה."
+    },
+    {
+      "id": "katzrin/budget#income-bridge",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        30,
+        31
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "הכנסות הממשלה עלו מעבר לתכנון וההכנסות העצמיות נפלו ממנו",
+      "body": "מול תקציב מעודכן של 115.114 מיליון ש״ח נרשמו 120.641 מיליון הכנסות ו־120.422 מיליון הוצאות. ההפרש ביניהן הוא העודף בתקציב הרגיל."
+    },
+    {
+      "id": "katzrin/budget#payroll-bridge",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        31,
+        35,
+        36
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "החזרי שכר ושינוי בהפרשות מסבירים פער של 869 אלף ש״ח",
+      "body": "התאמת השכר בדוח מורידה 31.596 מיליון ש״ח ל־30.727 מיליון. גם לאחר ההתאמה ההוצאה גבוהה ב־695 אלף ש״ח מהתקציב."
+    },
+    {
+      "id": "katzrin/budget#school-welfare",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        6,
+        18
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "בחינוך וברווחה ההכנסות עלו יותר מההוצאות ביחס לתכנון",
+      "body": "בחינוך ירד ההפרש בין הוצאות להכנסות ב־2.327 מיליון ש״ח לעומת התכנון וברווחה ב־788 אלף. הסכומים כוללים גם פעילות של משרדי הממשלה."
+    },
+    {
+      "id": "katzrin/budget#participation",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        31,
+        39
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "בסעיף ההשתתפויות נרשמו 1.406 מיליון ש״ח מעל התכנון",
+      "body": "הנחות ארנונה, השתתפויות אחרות והשתתפויות לפי חוק מסבירות יחד את הפער. בשיקום אתר תאנים נרשם ביצוע כפול מתקציב הסעיף."
+    },
+    {
+      "id": "katzrin/budget#capital-chapters",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        7,
+        38
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "איפה נוצר הפער בתקציבי הפיתוח?",
+      "body": "בסוף השנה נותרו 108 תקציבי פיתוח פתוחים. הפער המצטבר בפרק תכנון ובנייה עמד על 9.899 מיליון ש״ח ובחינוך על 2.49 מיליון ש״ח. אלה סכומים נפרדים מהתקציב השוטף."
+    },
+    {
+      "id": "katzrin/budget#debt-service",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        29,
+        31
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "החזרי הקרן היו גבוהים מההלוואות החדשות ב־2025",
+      "body": "המועצה פרעה קרן בסך 1.853 מיליון ש״ח וקיבלה 283 אלף ש״ח בהלוואה. בנוסף שילמה 634 אלף ש״ח ריבית."
+    },
+    {
+      "id": "katzrin/budget#irregular",
+      "issue": "katzrin/budget",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        6,
+        32
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "הפער בסעיפים הלא רגילים גדל משני כיוונים",
+      "body": "הכנסות נמוכות והוצאות גבוהות מהמתוכנן הגדילו את ההפרש בסעיפים האלה ב־4.04 מיליון ש״ח. הם מופיעים בתוך התקציב הרגיל."
+    },
+    {
+      "id": "katzrin/annual-audits#funds-2024",
+      "issue": "katzrin/annual-audits",
+      "kind": "report",
+      "record": null,
+      "source": "fy24",
+      "pages": [
+        7,
+        14,
+        17,
+        30
+      ],
+      "date": "2024-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "בסוף 2024 נרשמו 292 אלף ש״ח כהשקעות שיועדו לכיסוי",
+      "body": "בקרנות הפיתוח נרשמו 11.678 מיליון ש״ח ובתקציבי הפיתוח בעלי היתרה החיובית עוד 9.953 מיליון. באותה שנה הועברו 208 אלף ש״ח מקרן הלוואות תאגיד התנור לתקציב הרגיל."
+    },
+    {
+      "id": "katzrin/annual-audits#funds-2025",
+      "issue": "katzrin/annual-audits",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        7,
+        14,
+        17,
+        30
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "בסוף 2025 השורה המיועדת לכיסוי הגיעה ל־13.83 מיליון ש״ח",
+      "body": "יתרת קרנות הפיתוח הייתה 13.83 מיליון ש״ח. בתקציבי הפיתוח בעלי העודף נרשמו 8.544 מיליון נוספים. לא מוצגת העברה נוספת מקרן תאגיד התנור לתקציב השוטף."
+    },
+    {
+      "id": "katzrin/annual-audits#counterparties",
+      "issue": "katzrin/annual-audits",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        19,
+        20
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "המועצה והגופים העירוניים מציגים יתרות שונות",
+      "body": "הדוח מפרט פערים מול החברה לפיתוח, המתנ״ס, קריית חינוך גולן ועמותת המוזיאון ומייחס אותם לרישומים שטרם הותאמו. לא פורסמה בביאור התאמה סופית לכל חשבונית."
+    },
+    {
+      "id": "katzrin/museum#operating-vs-renovation",
+      "issue": "katzrin/museum",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        20,
+        39
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "השתתפות במוזיאון והוצאות שיפוץ נרשמות במסלולים שונים",
+      "body": "ב־2025 דווח על חצי מיליון ש״ח השתתפות במוזיאון הגולן. הדוח אינו מזהה את הסכום כתשלום על סעיף השיפוץ משנת 2021."
+    },
+    {
+      "id": "katzrin/tax#old-and-new",
+      "issue": "katzrin/tax",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        27
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "יותר ממחצית יתרת הארנונה שלא נגבתה נוצרה ב־2025",
+      "body": "מתוך יתרה של 3.389 מיליון ש״ח, 1.742 מיליון נבעו מהשנה השוטפת ו־1.647 מיליון משנים קודמות. יתרה זו קדמה להצבעה על הסדר היובל."
+    },
+    {
+      "id": "katzrin/tax#discount-accounts",
+      "issue": "katzrin/tax",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        28,
+        33
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "ההנחות מופיעות בבסיס שונה בהכנסות ובהוצאות",
+      "body": "צד ההכנסות כולל הנחות מימון בסך מחושב של 295 אלף ש״ח. בצד ההוצאות הן נרשמות בהוצאות המימון."
+    },
+    {
+      "id": "katzrin/tax#settlement-window",
+      "issue": "katzrin/tax",
+      "kind": "report",
+      "record": null,
+      "source": "jubilee",
+      "pages": [
+        6,
+        12,
+        14,
+        15
+      ],
+      "date": "2026-06-29",
+      "date_role": "מועד הצגת המדיניות וההצבעה",
+      "title": "מה המועד הקובע לחוב ומהו החלון שתוכנן להגשה?",
+      "body": "בדיון הוזכרו חובות עד סוף 2025, תשלום שוטף ב־2026, פתיחה מתוכננת ב־1 בדצמבר 2026 או קודם וסיום ב־31 באוגוסט 2027. הפרוטוקול לבדו אינו מאשר שהטופס נפתח."
+    },
+    {
+      "id": "katzrin/rehab#operating-model",
+      "issue": "katzrin/rehab",
+      "kind": "report",
+      "record": null,
+      "source": "energy",
+      "pages": [
+        11,
+        12,
+        13,
+        20
+      ],
+      "date": "2026-05-31",
+      "date_role": "דיון בתוכנית העסקית ובהצבעה על תקציבי הפיתוח",
+      "title": "תחזית ההכנסה מהמרכז תלויה במי שיפעיל אותו",
+      "body": "ראש המועצה הציג תחזית של כ־600 עד 700 אלף ש״ח בשנה לאחר הוצאות. בדיון נזכרו כמה חלופות הפעלה. חבילת התקציבים כללה חצי מיליון ש״ח לתכנון."
+    },
+    {
+      "id": "katzrin/industry#june-funding",
+      "issue": "katzrin/industry",
+      "kind": "report",
+      "record": null,
+      "source": "june",
+      "pages": [
+        4,
+        5,
+        6
+      ],
+      "date": "2024-06-06",
+      "date_role": "הצבעה על ארבעה תקציבי פיתוח",
+      "title": "בהצבעה ביוני 2024 נכלל גם פיתוח אזור התעשייה",
+      "body": "הגזבר הציג 2.101 מיליון ש״ח ממשרד הכלכלה לעבודות באזור התעשייה. זהו סעיף נפרד משיקום השכונות הוותיקות שנכלל באותה חבילת הצבעה."
+    },
+    {
+      "id": "katzrin/industry#industry-work",
+      "issue": "katzrin/industry",
+      "kind": "report",
+      "record": null,
+      "source": "roads",
+      "pages": [
+        11,
+        14,
+        19,
+        23
+      ],
+      "date": "2024",
+      "date_role": "שנת דוח הביקורת",
+      "title": "מה עמד מאחורי שינוי בתוואי הכבישים?",
+      "body": "לפי תגובת החברה, הדחייה בהעתקת קו המים שינתה את התוכנית ונוספו עבודות הנגשה בצמתים. הדוח אינו מקשר את תשלומי הקבלן לתוספת שאושרה לתקציב 350."
+    },
+    {
+      "id": "katzrin/street-cleaning#sanitation-actual",
+      "issue": "katzrin/street-cleaning",
+      "kind": "report",
+      "record": null,
+      "source": "fy25",
+      "pages": [
+        6,
+        32
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "התברואה עלתה ב־754 אלף ש״ח לעומת השנה הקודמת",
+      "body": "ההוצאה הייתה 6.984 מיליון ש״ח, לעומת 6.643 מיליון בתכנון ו־6.23 מיליון בביצוע 2024. לוח התברואה אינו מזהה את התשלום לקבלן הניקיון."
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/solar-roofs:earnings",
+      "issue": "katzrin/solar-roofs",
+      "audience": "resident",
+      "rank": 5.85,
+      "title": "כמה כסף כבר נכנס לקופה מהגגות הסולאריים בקצרין?",
+      "terms": "אנרגיה ירוקה גגות פאנלים סולאריים סולריים חשמל הכנסות רווח הלוואה",
+      "records": [
+        "intake-kz-solar-development-loan",
+        "intake-kz-solar-loan-request"
+      ],
+      "parts": [
+        {
+          "basis": "ההכנסות המדווחות",
+          "text": "ב־2023 המועצה דיווחה שלא היו הכנסות מהמערכת. ב־2024 נרשמו כ־99 אלף ש״ח וב־2025 כ־327 אלף ש״ח. זו עלייה של כ־228 אלף ש״ח בשנה אחת. כדי לחשב רווח צריך גם הוצאות תפעול ומימון.",
+          "refs": [
+            "katzrin/solar-roofs#solar-2023",
+            "katzrin/solar-roofs#solar-2024",
+            "katzrin/solar-roofs#solar-2025"
+          ],
+          "cites": {
+            "solar23": [
+              21
+            ],
+            "fy24": [
+              22
+            ],
+            "fy25": [
+              21
+            ]
+          }
+        },
+        {
+          "basis": "מה עדיין בגדר תחזית",
+          "text": "הסכומים האלה שייכים לשנים שלפני ההצבעה במאי 2026. באותה ישיבה אושרה הלוואת פיתוח להרחבה. אין לזקוף לזכות ההרחבה הכנסות מהגגות שכבר פעלו.",
+          "refs": [
+            "katzrin/solar-roofs#request",
+            "katzrin/solar-roofs#development-loan"
+          ],
+          "cites": {
+            "minutes": [
+              73
+            ],
+            "energy": [
+              20,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:earnings"
+    },
+    {
+      "id": "katzrin/solar-roofs:forecast",
+      "issue": "katzrin/solar-roofs",
+      "audience": "decision",
+      "rank": 0.73,
+      "title": "בפרויקט הגגות דובר על 750 אלף וגם על 1.3 מיליון ש״ח בשנה. כמה אמור להישאר?",
+      "terms": "גגות סולאריים מיליון הלוואה הכנסות תחזית החזר הוצאות תחזוקה",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ],
+      "parts": [
+        {
+          "basis": "שני שלבים בחישוב",
+          "text": "הגזבר דיבר על כ־1.2–1.3 מיליון ש״ח בשנה לפני החזר ההלוואה. בהצגת התוכנית נאמר שכ־750 אלף ש״ח אמורים להישאר אחרי ההוצאות, כולל תחזוקה. בהמשך הוזכרו גם 1.4 מיליון ש״ח בלי טבלה שמסבירה את המעבר בין התחזיות.",
+          "refs": [
+            "katzrin/solar-roofs#solar-model"
+          ],
+          "cites": {
+            "energy": [
+              22,
+              23,
+              25
+            ]
+          }
+        },
+        {
+          "basis": "מה צריך לפרסם אחרי ההצבעה",
+          "text": "התחשיב הוצג בהנחה של עשר שנים וריבית של 7.25%. ההצבעה אישרה את הפרויקט ואת ההלוואה. כדי לבדוק את הסכום שיישאר, צריך את הריבית שנקבעה בהסכם, אם נחתם, לוח ההחזרים, חוזה התחזוקה ומועדי החיבור של הגגות.",
+          "refs": [
+            "katzrin/solar-roofs#development-loan"
+          ],
+          "cites": {
+            "energy": [
+              21,
+              22,
+              24,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:forecast"
+    },
+    {
+      "id": "katzrin/solar-roofs:loan-bridge",
+      "issue": "katzrin/solar-roofs",
+      "audience": "decision",
+      "rank": 1.18,
+      "title": "אושרה הלוואה של כ־5.37 מיליון ש״ח לגגות. מה מממן את שאר הפרויקט?",
+      "terms": "פרויקט אנרגיה הלוואת פיתוח 5367387 מימון עצמי הרשאות מענקים",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ],
+      "parts": [
+        {
+          "basis": "המספרים שהוצגו למליאה",
+          "text": "בדיון הוערך הפרויקט בכ־10.8 מיליון ש״ח. הגזבר תיאר כ־5.4 מיליון ש״ח בהרשאות מכמה משרדי ממשלה. לפני ההצבעה הוא נקב בסכום הלוואה מדויק של 5,367,387 ש״ח.",
+          "refs": [
+            "katzrin/solar-roofs#development-loan"
+          ],
+          "cites": {
+            "energy": [
+              21,
+              26
+            ]
+          }
+        },
+        {
+          "basis": "מה יכריע את הבדיקה",
+          "text": "הנתונים המעוגלים מתארים מימון לכמחצית הפרויקט מכל צד. אי אפשר להסיק מהם כמה חסר עד השקל. לכל הרשאה צריך להתאים את תנאי המימוש ואת הכסף שהתקבל, ולצדם את סכום ההלוואה שנמשך בפועל.",
+          "refs": [
+            "katzrin/solar-roofs#solar-model"
+          ],
+          "cites": {
+            "energy": [
+              21,
+              22
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:loan-bridge"
+    },
+    {
+      "id": "katzrin/solar-roofs:estimate",
+      "issue": "katzrin/solar-roofs",
+      "audience": "decision",
+      "rank": 2.17,
+      "title": "האם הגגות הראשונים הגיעו לתחזית של 388 אלף ש״ח בשנה?",
+      "terms": "תפוקת גגות חשמל הכנסה פער 388 327 תשואה",
+      "records": [
+        "intake-kz-solar-development-loan",
+        "intake-kz-solar-loan-request"
+      ],
+      "parts": [
+        {
+          "basis": "אומדן מול דוח ביצוע",
+          "text": "ב־2020 דובר על הספק מבוקש של 500 קילוואט ועל ייצור שנתי בשווי כ־388 אלף ש״ח. ב־2025 דווחה הכנסה של כ־327 אלף ש״ח. הפער החשבוני הוא כ־61 אלף ש״ח.",
+          "refs": [
+            "katzrin/solar-roofs#request",
+            "katzrin/solar-roofs#solar-2025"
+          ],
+          "cites": {
+            "minutes": [
+              66,
+              73
+            ],
+            "fy25": [
+              21
+            ]
+          }
+        },
+        {
+          "basis": "מה חסר להשוואה הוגנת",
+          "text": "בדיון ב־2026 תוארו שבעה גגות פעילים בהספק של כ־350 קילוואט ובהכנסה שנתית של כ־300 אלף ש״ח. לא הוצגה התאמה בין הרשימה הזאת, הגגות שתוכננו ב־2020 ותקופת הפעילות בדוח. זו סיבה לבדוק את נתוני המונים לפני שמייחסים לפרויקט הפסד.",
+          "refs": [
+            "katzrin/solar-roofs#development-loan",
+            "katzrin/solar-roofs#solar-model"
+          ],
+          "cites": {
+            "energy": [
+              22,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:estimate"
+    },
+    {
+      "id": "katzrin/solar-roofs:outstanding",
+      "issue": "katzrin/solar-roofs",
+      "audience": "resident",
+      "rank": 12.43,
+      "title": "אם הגגות כבר מייצרים הכנסה, כמה עוד חייבים על ההתקנה הקודמת?",
+      "terms": "קרן חוב גגות ציבוריים אנרגיה סולארית החזר הלוואה השקעה ריבית",
+      "records": [
+        "intake-kz-solar-loan-request"
+      ],
+      "parts": [
+        {
+          "basis": "החוב בסוף 2025",
+          "text": "נותרו 1.143 מיליון ש״ח בקרן ההלוואות הסולאריות. בתחילת השנה נותרו 1.016 מיליון, בדצמבר התקבלו עוד 283 אלף ובמהלך השנה נפרעו 156 אלף ש״ח מהקרן. הריבית הסולארית אינה מפורטת בנפרד בטבלה.",
+          "refs": [
+            "katzrin/solar-roofs#solar-2025"
+          ],
+          "cites": {
+            "fy25": [
+              21,
+              29
+            ]
+          }
+        },
+        {
+          "basis": "שלושה סכומים שונים",
+          "text": "ב־2020 הוצע לבקש הלוואה עד שני מיליון ש״ח. בהמשך אישר משרד הפנים תקציב פרויקט של 2.281 מיליון. עלות ההקמה המצטברת עד 2025 הייתה 1.872 מיליון. תקרת הלוואה, תקציב ועלות בפועל עונים על שאלות שונות.",
+          "refs": [
+            "katzrin/solar-roofs#request",
+            "katzrin/solar-roofs#solar-2025"
+          ],
+          "cites": {
+            "minutes": [
+              73
+            ],
+            "fy25": [
+              21
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:outstanding"
+    },
+    {
+      "id": "katzrin/solar-roofs:roof-count",
+      "issue": "katzrin/solar-roofs",
+      "audience": "resident",
+      "rank": 18.67,
+      "title": "האם כל הגגות שאושרו לייצור חשמל כבר מכניסים כסף?",
+      "terms": "מודולים קירוי גגות בתי ספר חיבור רשת חשמל פאנלים כמה גגות",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ],
+      "parts": [
+        {
+          "basis": "כמה פעלו לפי הדיון",
+          "text": "במאי 2026 מנהל הפרויקטים תיאר שבעה גגות שכבר מניבים הכנסה. הוא דיווח גם על 11 גגות שההתקנה בהם הושלמה ועדיין המתינו לחיבור לרשת. במהלך הישיבה הוזכרו 24 בקשות, 21 אישורים וגם 20 גגות. אין רשימה שמיישבת בין הספירות.",
+          "refs": [
+            "katzrin/solar-roofs#solar-model"
+          ],
+          "cites": {
+            "energy": [
+              20,
+              22,
+              23
+            ]
+          }
+        },
+        {
+          "basis": "איך לבדוק גג ליד הבית",
+          "text": "לגבי כל מבנה כדאי לבקש תאריך חיבור, הספק מותקן ודוח מכירת חשמל שנתי לפי מונה. אישור ההלוואה לבדו לא מספק את הפרטים האלה.",
+          "refs": [
+            "katzrin/solar-roofs#development-loan"
+          ],
+          "cites": {
+            "energy": [
+              24,
+              25,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:roof-count"
+    },
+    {
+      "id": "katzrin/solar-roofs:destination",
+      "issue": "katzrin/solar-roofs",
+      "audience": "decision",
+      "rank": 5.25,
+      "title": "האם הכסף מהחשמל הוקצה לנוער ולספורט כפי שהוצע בדיון?",
+      "terms": "ייעוד הכנסות סולארי כספי ציבור תקציב גגות חברה לפיתוח נוער ספורט",
+      "records": [
+        "intake-kz-solar-loan-request"
+      ],
+      "parts": [
+        {
+          "basis": "מה עלה בישיבה",
+          "text": "בדיון על תקציב 2023 חבר מועצה העלה את נושא ההכנסות הסולאריות והציע להפנות כסף גם לנוער ולספורט. ההצבעות בסיום הישיבה היו על התקציב הכולל ועל כוח האדם. אין בהן הקצאה כזאת מחשבון הגגות.",
+          "refs": [
+            "katzrin/solar-roofs#solar-debate",
+            "katzrin/solar-roofs#request"
+          ],
+          "cites": {
+            "vote23": [
+              18,
+              19,
+              35
+            ],
+            "minutes": [
+              73
+            ]
+          }
+        },
+        {
+          "basis": "מה מראים הדוחות",
+          "text": "המועצה דיווחה על אפס הכנסות מהמערכת ב־2023 ועל כ־327 אלף ש״ח ב־2025. לא ידוע אם הדיון עסק בדיוק באותם מתקנים. כרטסת הכנסות לפי בעל המערכת וסעיף ההוצאה תאפשר לברר לאן הכסף הופנה.",
+          "refs": [
+            "katzrin/solar-roofs#solar-2023",
+            "katzrin/solar-roofs#solar-2025"
+          ],
+          "cites": {
+            "solar23": [
+              21
+            ],
+            "fy25": [
+              21
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:destination",
+      "year_stage": "katzrin/solar-roofs#solar-2025"
+    },
+    {
+      "id": "katzrin/volunteer-relief:conditions",
+      "issue": "katzrin/volunteer-relief",
+      "audience": "decision",
+      "rank": 3.16,
+      "title": "מי השתתף בהצבעה על הנחת הארנונה למוסד, ומה התנאי למתן ההנחה?",
+      "terms": "מוסד מתנדב ועדת הנחות ארנונה חוות דעת הצבעה מניעת ניגוד עניינים",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "parts": [
+        {
+          "basis": "ההחלטה עצמה",
+          "text": "בתיבת ההחלטה נרשם שראש המועצה לא הצביע בסעיף. המליאה אישרה את בקשות ועדת ההנחות בכפוף לחוות דעת היועץ המשפטי. אי־השתתפות בהצבעה אינה כשלעצמה ראיה לניגוד עניינים.",
+          "refs": [
+            "katzrin/volunteer-relief#committee"
+          ],
+          "cites": {
+            "energy": [
+              27
+            ]
+          }
+        },
+        {
+          "basis": "מה אפשר לבדוק",
+          "text": "הגזבר תיאר הנחה של 67% לשלוש שנים למוסד מתנדב. כדי לדעת מה הייתה העלות לקופה יש לבדוק את חוות הדעת, את תקופת הזכאות שאושרה ואת הזיכוי שנרשם בפועל.",
+          "refs": [
+            "katzrin/volunteer-relief#committee"
+          ],
+          "cites": {
+            "energy": [
+              26,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/volunteer-relief:conditions"
+    },
+    {
+      "id": "katzrin/volunteer-relief:institution-total",
+      "issue": "katzrin/volunteer-relief",
+      "audience": "resident",
+      "rank": 18.34,
+      "title": "האם הנחה של 67% למוסד אחד עלתה לקצרין יותר ממיליון ש״ח?",
+      "terms": "הנחות מוסד מתנדב מלכרים פטור 67 ארנונה מוסדות",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "parts": [
+        {
+          "basis": "למי מתייחס המיליון",
+          "text": "בדוח 2025 מופיע סכום כולל של 1.347 מיליון ש״ח ל־12 מקרי פטור בשיעור 67%. אין בטבלה שמות שמאפשרים לשייך את הסכום למוסד מסוים.",
+          "refs": [
+            "katzrin/volunteer-relief#prior-exemptions"
+          ],
+          "cites": {
+            "fy25": [
+              28
+            ]
+          }
+        },
+        {
+          "basis": "למה התאריך חשוב",
+          "text": "הבקשה הפרטנית הוצגה במאי 2026, אחרי שנת הדוח. ההחלטה מותנית בחוות דעת, ואינה מוכיחה שהזיכוי בוצע או שאותו מוסד נכלל בנתוני השנה הקודמת.",
+          "refs": [
+            "katzrin/volunteer-relief#committee"
+          ],
+          "cites": {
+            "energy": [
+              26,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/volunteer-relief:institution-total"
+    },
+    {
+      "id": "katzrin/streets:repeat-six",
+      "issue": "katzrin/streets",
+      "audience": "decision",
+      "rank": 0.98,
+      "title": "6.25 מיליון ש״ח לשכונות הופיעו בשלוש שנים. האם קצרין קיבלה 18.75 מיליון?",
+      "terms": "שיקום ותיקות כפילות 6.25 6250000 תבר 646 תקציב 864 אפק בתרה דליות",
+      "records": [
+        "intake-kz-veteran-infrastructure-2023",
+        "intake-kz-veteran-infrastructure-july-2022",
+        "intake-kz-veteran-infrastructure-2024",
+        "intake-kz-veteran-infrastructure-opening"
+      ],
+      "parts": [
+        {
+          "basis": "מה נאמר בכל הצבעה",
+          "text": "במאי 2022 דובר על 15 מיליון ש״ח לשלב הראשון. ביולי הגזבר הציג תוספת של 6.25 מיליון. בספטמבר 2023 הוא שוב הזכיר כ־15 מיליון שאושרו קודם והציג 6.25 מיליון בתקציב חדש. ביוני 2024 הוזכרו כ־21 מיליון והרשאה נוספת של 6.25 מיליון.",
+          "refs": [
+            "katzrin/streets#c-r1",
+            "katzrin/streets#gap-july-streets",
+            "katzrin/streets#september-2023",
+            "katzrin/streets#c-r2"
+          ],
+          "cites": {
+            "initialStreet": [
+              6
+            ],
+            "july": [
+              2,
+              3,
+              9
+            ],
+            "autumn": [
+              22,
+              23
+            ],
+            "june": [
+              4,
+              5,
+              6
+            ]
+          }
+        },
+        {
+          "basis": "למה אי אפשר לסכם את הכותרות",
+          "text": "בדוח הביקורת מופיעים 6.25 מיליון ש״ח בחשבון 646 לשיקום מבנים ותשתיות במרקם הוותיק, ללא תנועה ב־2023. השם והסכום מתאימים לנוסח מספטמבר, אבל אין מספר חשבון בתיבת ההחלטה. רק השוואת מספרי ההרשאות, השינויים בחשבון והתקבולים תראה אם מדובר במנות נפרדות.",
+          "refs": [
+            "katzrin/streets#account-646"
+          ],
+          "cites": {
+            "inactive": [
+              28
+            ],
+            "autumn": [
+              23
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/streets:repeat-six"
+    },
+    {
+      "id": "katzrin/streets:streets-delivery",
+      "issue": "katzrin/streets",
+      "audience": "resident",
+      "rank": 4.61,
+      "title": "אני גר באפק או בבתרה. האם תקציב השיקום הגיע לרחוב שלי?",
+      "terms": "שכונות ותיקות רחובות אפק בתרה בטרה דליות סוסיתא ציון כבישים מדרכות ביצוע",
+      "records": [
+        "intake-kz-veteran-infrastructure-2023",
+        "intake-kz-veteran-infrastructure-2025"
+      ],
+      "parts": [
+        {
+          "basis": "מה דווח בשטח",
+          "text": "ב־25 ביוני 2025 ראש המועצה דיווח שכבר החלו עבודות ברחובות ציון וסוסיתא. את העבודות בבטרה הזכיר כשלב הבא. הדיווח אינו מתעד סיום או מסירה.",
+          "refs": [
+            "katzrin/streets#later-work",
+            "katzrin/streets#c-r3"
+          ],
+          "cites": {
+            "report": [
+              3
+            ],
+            "may": [
+              8,
+              9,
+              19
+            ]
+          }
+        },
+        {
+          "basis": "מה הובטח קודם",
+          "text": "בספטמבר 2023 דובר על אפק ועל הכניסה לבתרה. ההצבעה לא קבעה כמה יקבל כל רחוב. בדוח אותה שנה מופיע סעיף שיקום מתאים בלי תנועה. כדי לבדוק כתובת מסוימת כדאי לבקש את מספר הזמנת העבודה ואת המקטע שנמסר לקבלן.",
+          "refs": [
+            "katzrin/streets#september-2023",
+            "katzrin/streets#account-646"
+          ],
+          "cites": {
+            "autumn": [
+              22,
+              23
+            ],
+            "inactive": [
+              28
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/streets:streets-delivery"
+    },
+    {
+      "id": "katzrin/streets:year-without-movement",
+      "issue": "katzrin/streets",
+      "audience": "decision",
+      "rank": 3.41,
+      "title": "מה אפשר ללמוד מכך שתקציב השיקום נשאר ללא תנועה בסוף 2023?",
+      "terms": "הרשאות פיתוח רחובות תבר 646 ללא תנועה 2023 2024",
+      "records": [
+        "intake-kz-veteran-infrastructure-2023",
+        "intake-kz-veteran-infrastructure-2024"
+      ],
+      "parts": [
+        {
+          "basis": "הבדיקה לפי שם וסכום",
+          "text": "בספטמבר אושר תקציב חדש לשיקום מבנים ותשתיות במרקם הוותיק. בדוח לסוף השנה חשבון 646 נושא את אותו שם ואת הסכום שהוצג בדיון. הגזבר צפה פעילות ב־2024. לא נרשמה בו תנועה בשנת 2023.",
+          "refs": [
+            "katzrin/streets#september-2023",
+            "katzrin/streets#account-646"
+          ],
+          "cites": {
+            "autumn": [
+              22,
+              23
+            ],
+            "inactive": [
+              28
+            ]
+          }
+        },
+        {
+          "basis": "החוליה הבאה",
+          "text": "ביוני 2024 המועצה אישרה חבילת תקציבים ובדיון תואר מיפוי מחדש של העבודות. המספר 646 לא הוצמד להצבעה. דף התנועות של החשבון יוכל להראות מתי נרשמו בו תקבול ראשון ותשלום ראשון. העדר תנועה בחשבון בודד אינו מוכיח שבכל השכונות לא נעשתה עבודה.",
+          "refs": [
+            "katzrin/streets#c-r2"
+          ],
+          "cites": {
+            "june": [
+              4,
+              5,
+              6
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/streets:year-without-movement"
+    },
+    {
+      "id": "katzrin/municipal-audit:road-price",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 0.79,
+      "title": "חוזה הכבישים היה 4.6 מיליון ש״ח. האם התשלום הנמוך יותר הוא חיסכון?",
+      "terms": "אזור תעשייה כביש 103 מחיר מכרז תשלום קבלן חשבון סופי פער חיסכון",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "החשבון לקבלן",
+          "text": "מול חוזה של 4,599,603 ש״ח, חיבור שורות הקבלן נותן 3,193,077 ש״ח. ההפרש הוא 1,406,526 ש״ח. עוד 220,168 ש״ח נרשמו לספקים אחרים. לכן גם היקף התשלומים בפרויקט שונה מסכום התשלום לקבלן.",
+          "refs": [
+            "katzrin/municipal-audit#gap-roads-paid"
+          ],
+          "cites": {
+            "roads": [
+              18,
+              19,
+              20
+            ]
+          }
+        },
+        {
+          "basis": "מה השתנה בשטח",
+          "text": "עבודות כביש 103 במחיר הצעה של 1,209,098 ש״ח לא בוצעו במסגרת שנבדקה. נוספו עבודות אחרות. כדי לכנות את ההפרש חיסכון צריך להשוות את אותה כמות עבודה, כולל עלות השלמה עתידית אם תהיה.",
+          "refs": [
+            "katzrin/municipal-audit#field-check",
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "roads": [
+              11,
+              14,
+              19,
+              23
+            ],
+            "auditvote": [
+              17,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:road-price"
+    },
+    {
+      "id": "katzrin/municipal-audit:road-why",
+      "issue": "katzrin/municipal-audit",
+      "audience": "resident",
+      "rank": 6.18,
+      "title": "למה ויתרו על כביש 103 באזור התעשייה ומה בוצע במקום?",
+      "terms": "מי עדן צינור מים מפעל ניסטק אזור התעשייה כביש 103 109 מדרכות נגישות",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "הסיבה שהציגה החברה לפיתוח",
+          "text": "קו מים של מפעל מי עדן עבר בתוואי. לפי החברה, העתקת הקו נדחתה וביצוע הכביש היה עלול להשבית את המפעל לחודשים. החברה תיארה תוספות לצורכי נגישות בצמתים עם סיום בניית מפעל ניסטק. בדוח נזכרו בין השאר מדרכות.",
+          "refs": [
+            "katzrin/municipal-audit#field-check"
+          ],
+          "cites": {
+            "roads": [
+              11,
+              19,
+              23
+            ]
+          }
+        },
+        {
+          "basis": "איפה המחלוקת",
+          "text": "המבקרת כתבה שהקו היה ידוע לפני המכרז ושבדיקת השטח העלתה שהביצוע שונה מהחוזה. החברה מסרה שהתקבל אישור משרד הכלכלה לתוספות. כדי לבדוק את השינוי צריך את האישור, כתב הכמויות המעודכן ומפת העבודות שנמסרו.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1",
+            "katzrin/municipal-audit#field-check"
+          ],
+          "cites": {
+            "auditvote": [
+              17,
+              27
+            ],
+            "roads": [
+              14,
+              20,
+              23
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:road-why"
+    },
+    {
+      "id": "katzrin/municipal-audit:road-dates",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 2.08,
+      "title": "מתי שולם החשבון האחרון על הכבישים, ולמה מופיעים שני תאריכים?",
+      "terms": "תשלום סופי כבישים 463200 תעודת מסירה תאריך חשבונית כפילות",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "שורה אחת, שני מועדים",
+          "text": "באותו דוח מופיע תשלום סופי בסך 463,200 ש״ח בטבלה אחת ב־24 באוקטובר 2023 ובשנייה ב־30 באפריל 2023. גם שני התשלומים הראשונים מופיעים ב־19 בפברואר בטבלה אחת וב־15 בפברואר באחרת.",
+          "refs": [
+            "katzrin/municipal-audit#gap-roads-paid"
+          ],
+          "cites": {
+            "roads": [
+              18,
+              19
+            ]
+          }
+        },
+        {
+          "basis": "כיצד להכריע",
+          "text": "תעודת המסירה מתוארכת ל־22 באוגוסט 2023, בין שני המועדים. אין להסיק ששולם פעמיים או לפני המסירה. יש להשוות מספר חשבונית, מועד אישור ומועד העברה בבנק.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1",
+            "katzrin/municipal-audit#field-check"
+          ],
+          "cites": {
+            "roads": [
+              13,
+              18,
+              19
+            ],
+            "auditvote": [
+              17,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:road-dates"
+    },
+    {
+      "id": "katzrin/municipal-audit:road-deadline",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 4.51,
+      "title": "תעודת המסירה הוצאה בתוך פחות מתשעה חודשים. האם הקבלן עמד בלוח הזמנים?",
+      "terms": "כביש 103 קבלן לו״ז חוזה מסירה תיקונים שמונה חודשים",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "ציר הזמן שניתן לשחזר",
+          "text": "החוזה נחתם ב־17 בינואר 2023, תקופת הביצוע שנקבעה הייתה תשעה חודשים ותעודת המסירה נושאת את התאריך 22 באוגוסט. לפי המבקרת לא ניתן לאמת את תחילת העבודה בפועל על סמך התיעוד שנמצא.",
+          "refs": [
+            "katzrin/municipal-audit#field-check"
+          ],
+          "cites": {
+            "roads": [
+              13
+            ]
+          }
+        },
+        {
+          "basis": "מה חסר בתעודה",
+          "text": "נרשמו ליקויים והשלמות, וההשוואה בשטח העלתה שינוי ניכר בתכולה. גם אם התעודה ניתנה בתוך התקופה, היא לבדה אינה מוכיחה שכל הסעיפים המקוריים בוצעו בזמן. דרושים צו התחלה, יומני עבודה ואישור תיקון הליקויים.",
+          "refs": [
+            "katzrin/municipal-audit#field-check",
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "roads": [
+              13,
+              14,
+              20
+            ],
+            "auditvote": [
+              17,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:road-deadline"
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-bill",
+      "issue": "katzrin/municipal-audit",
+      "audience": "resident",
+      "rank": 4.72,
+      "title": "קיבלתי דרישה לאגרת בנייה. אילו שטחים כדאי להשוות לפני התשלום?",
+      "terms": "היתר בניה בנייה תשלום אגרה שטח עיקרי שירות מטרים תשריט רישוי זמין",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "שלושת המסמכים שכדאי לפתוח",
+          "text": "השוו את תיאור הבקשה, טבלת השטחים בתוכנית ודרישת התשלום. בדקו בנפרד שטח עיקרי ושטחי שירות. בדוגמה אחת נרשמו 200 מ״ר בתיאור מול 238.72 מ״ר בתוכנית ובדרישה. באחרת הופיעו 6 מ״ר שירות בדרישה מול 22.16 מ״ר בתוכנית.",
+          "refs": [
+            "katzrin/municipal-audit#permit-sample"
+          ],
+          "cites": {
+            "permit": [
+              31,
+              32,
+              33
+            ]
+          }
+        },
+        {
+          "basis": "מה לעשות אם הסכומים שונים",
+          "text": "כדאי לבקש מהוועדה פירוט של הגרסה והשטח שלפיהם חושב החיוב. הביקורת בדקה חמש בקשות. הבדל בין שדות מחייב בירור של הסיווג ואופן החישוב, ואינו קובע שמגיע החזר.",
+          "refs": [
+            "katzrin/municipal-audit#permit-sample",
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "permit": [
+              31,
+              32,
+              33
+            ],
+            "auditvote": [
+              12,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:permit-bill"
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-three",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 1.82,
+      "title": "דרישת האגרה, התוכנית והבקשה מציגות שלושה שטחים שונים. מה בדקה הוועדה?",
+      "terms": "אגרות בניה רישוי פער חישוב שטח חיוב ביקורת תכנון והנדסה",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "דוגמה ממדגם הביקורת",
+          "text": "בדרישת התשלום באחד התיקים נרשמו 151.09 מ״ר עיקריים. בטבלת התוכנית נרשמו 154.09 ובתיאור הבקשה 149.09. בתגובת הגורם המבוקר נכתב שהמקרים נבדקו עם בודק ההיתרים ונמצאה אי־התאמה בין הרישומים.",
+          "refs": [
+            "katzrin/municipal-audit#permit-sample"
+          ],
+          "cites": {
+            "permit": [
+              32,
+              33
+            ]
+          }
+        },
+        {
+          "basis": "מה עדיין לא פורסם בדוח",
+          "text": "כדי לדעת אם התושבים שילמו סכום שגוי נחוצה השוואה לגרסה המאושרת, לתעריף ולסכום שנגבה בכל מקרה. מההצבעה על הדוח אי אפשר לדעת כמה חיובים תוקנו.",
+          "refs": [
+            "katzrin/municipal-audit#permit-sample",
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "permit": [
+              31,
+              32,
+              33
+            ],
+            "auditvote": [
+              12,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:permit-three"
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-claim",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 1.64,
+      "title": "בדוח מופיעה תביעה על אגרות בנייה עד מיליון ש״ח. למה הופרשו רק 200 אלף?",
+      "terms": "אגרות היתרים אגרת היתר תביעה ייצוגית מיליון שח הפרשה סיכון משפטי",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "סכום תביעה מול הערכת סיכון",
+          "text": "הדוח ל־2025 מציין תביעה ייצוגית בעניין חיוב באגרת היתר בנייה עד מיליון ש״ח. ההפרשה של 200 אלף ש״ח מבוססת על הערכת הסיכון המצטבר לתביעות המפורטות בביאור. היא אינה סכום שהוקצה לתביעה הזאת לבדה או פיצוי שכבר שולם.",
+          "refs": [
+            "katzrin/municipal-audit#permit-exposure"
+          ],
+          "cites": {
+            "fy25": [
+              22
+            ]
+          }
+        },
+        {
+          "basis": "האם יש קשר לממצאי הביקורת",
+          "text": "הביקורת על הרישוי מצאה הבדלים בשטחים שנרשמו בחמש בקשות שנבדקו. אין בדוח הכספי זיהוי שמקשר את התביעה לתיקים האלה. נדרשים מספר ההליך, עילת התביעה ועדכון משפטי לפני שמייחסים לה תוצאה.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1",
+            "katzrin/municipal-audit#permit-sample"
+          ],
+          "cites": {
+            "permit": [
+              31,
+              32,
+              33
+            ],
+            "auditvote": [
+              12,
+              27
+            ],
+            "fy25": [
+              22
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:permit-claim",
+      "year_stage": "katzrin/municipal-audit#permit-exposure"
+    },
+    {
+      "id": "katzrin/budget:balance-bridge",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 0.62,
+      "title": "איך קצרין הוציאה 5.3 מיליון ש״ח מעל התקציב ובכל זאת סיימה בעודף?",
+      "terms": "גירעון גרעון עודף פער הוצאות הכנסה עצמית ממשלה תקציב ביצוע מענקים",
+      "records": [
+        "intake-kz-revised-budget-2025",
+        "intake-kz-operating-budget"
+      ],
+      "parts": [
+        {
+          "basis": "מה השתנה מול ההחלטות",
+          "text": "בינואר אושרו 113.276 מיליון ש״ח. לאחר העדכון בדצמבר, מסגרת ההשוואה בדוח המבוקר היא 115.114 מיליון. ההוצאות הגיעו ל־120.422 מיליון ש״ח, כלומר 5.308 מיליון מעל המסגרת המעודכנת.",
+          "refs": [
+            "katzrin/budget#1",
+            "katzrin/budget#c-f1",
+            "katzrin/budget#c-m5",
+            "katzrin/budget#income-bridge"
+          ],
+          "cites": {
+            "original": [
+              23
+            ],
+            "signed25": [
+              1
+            ],
+            "signed26": [
+              35
+            ],
+            "fy25": [
+              30,
+              31
+            ]
+          }
+        },
+        {
+          "basis": "איך נוצר העודף",
+          "text": "ההכנסות העצמיות היו נמוכות מהמתוכנן ב־2.235 מיליון ש״ח. ממקורות הממשלה נרשמו 7.762 מיליון ש״ח יותר מהתכנון. יחד התקבלו הכנסות של 5.527 מיליון מעל התקציב. לאחר תוספת ההוצאות נותרו 219 אלף ש״ח בתקציב הרגיל. זהו מאזן לשנה, והוא אינו מלמד כמה כסף פנוי לפרויקט חדש.",
+          "refs": [
+            "katzrin/budget#income-bridge"
+          ],
+          "cites": {
+            "fy25": [
+              30,
+              31
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:balance-bridge",
+      "year_stage": "katzrin/budget#c-m5"
+    },
+    {
+      "id": "katzrin/budget:reliance",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 6.49,
+      "title": "כמה מכל שקל שנכנס לקצרין תלוי בממשלה?",
+      "terms": "מקורות תקציב מימון ממשלה מענקים הכנסות העיר ארנונה מהיכן כסף",
+      "records": [
+        "intake-kz-revised-budget-2025",
+        "intake-kz-operating-budget-2026"
+      ],
+      "parts": [
+        {
+          "basis": "כשני שלישים מההכנסה השוטפת",
+          "text": "ב־2025 נרשמו 81.791 מיליון ש״ח ממקורות ממשלתיים מתוך 120.641 מיליון הכנסות בתקציב הרגיל. כלומר כ־68 אגורות מכל שקל. כ־32 אגורות היו הכנסות עצמיות, שכוללות גם מקורות מלבד ארנונה.",
+          "refs": [
+            "katzrin/budget#income-bridge",
+            "katzrin/budget#c-f1"
+          ],
+          "cites": {
+            "fy25": [
+              30
+            ],
+            "signed26": [
+              35
+            ]
+          }
+        },
+        {
+          "basis": "למה זה משנה לשנה הבאה",
+          "text": "ההכנסות ממקורות המדינה עלו על התחזית למקורות אלה ב־2025, אבל המענקים המיוחדים והמיועדים דווקא היו נמוכים מהתכנון ב־2.153 מיליון ש״ח. התקציב שאושר ל־2026 מציג תוכנית חדשה. המימון בפועל של כל שירות תלוי בביצוע באותה שנה.",
+          "refs": [
+            "katzrin/budget#c-f3",
+            "katzrin/budget#income-bridge"
+          ],
+          "cites": {
+            "signed26": [
+              1,
+              3,
+              35
+            ],
+            "fy25": [
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:reliance"
+    },
+    {
+      "id": "katzrin/budget:minutes-or-audit",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 0.85,
+      "title": "איזה משני סכומי ההחלטה שימש בפועל למדידת החריגה בתקציב 2025?",
+      "terms": "גרסאות סותרות מליאה 356 תקציב מתוקן טעות 114460000 115114360 115114000",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "המבחן בדוח המבוקר",
+          "text": "עמודת התקציב המעודכן בדוח מציגה 115.114 מיליון ש״ח. זהו גם הסכום במכתב המחוז. ההפרש מול ההוצאות הוא לכן 5.308 מיליון ש״ח.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#c-m5",
+            "katzrin/budget#income-bridge"
+          ],
+          "cites": {
+            "fy25": [
+              30,
+              31
+            ],
+            "signed25": [
+              1
+            ]
+          }
+        },
+        {
+          "basis": "הפער שעדיין דורש תיקון",
+          "text": "בעותק המצורף לאישור 2026 כתוב 115,114,360 ש״ח. בעותק המצורף לאישור 2025 כתוב 114,460,000 ש״ח. הפער בין התיבות הוא 654,360 ש״ח. עיגול לאלפים מתאים למספר הראשון בלבד. הדוח מבהיר את בסיס החישוב, אך אינו מתקן את נוסח הפרוטוקול.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#c-v5"
+          ],
+          "cites": {
+            "signed25": [
+              24
+            ],
+            "signed26": [
+              35
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:minutes-or-audit",
+      "year_stage": "katzrin/budget#c-m5"
+    },
+    {
+      "id": "katzrin/budget:wages-match",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 2.25,
+      "title": "הדוח מציג שני סכומי שכר בהפרש של 869 אלף ש״ח. האם כסף נספר פעמיים?",
+      "terms": "שכר עובדים משכורות כפילות עלויות מעביד תקנים החזרים ביטוח לאומי 66",
+      "records": [
+        "intake-kz-revised-posts-2025",
+        "intake-kz-staff-budget"
+      ],
+      "parts": [
+        {
+          "basis": "ההפרש מוסבר במלואו",
+          "text": "בדיווחי השכר נרשמו 31.596 מיליון ש״ח. בדוח ההוצאות נרשמו 30.727 מיליון. כדי לעבור ביניהם מנכים 489 אלף מביטוח לאומי, 218 אלף בגין פנסיה ועוד 195 אלף החזרים אחרים. מנכים גם הפרשה קודמת של 492 אלף ומוסיפים הפרשה בסוף השנה של 525 אלף.",
+          "refs": [
+            "katzrin/budget#payroll-bridge"
+          ],
+          "cites": {
+            "fy25": [
+              35,
+              36
+            ]
+          }
+        },
+        {
+          "basis": "מה בכל זאת עבר את התקציב",
+          "text": "בינואר אושרה מצבת כוח אדם בנפרד מהתקציב. בדוח המעודכן נקודת ההשוואה לשכר היא 30.032 מיליון ש״ח. אחרי ההתאמות נותר פער של 695 אלף ש״ח מעל התקציב. אין לחבר את שני דיווחי השכר.",
+          "refs": [
+            "katzrin/budget#c-f2",
+            "katzrin/budget#2",
+            "katzrin/budget#payroll-bridge"
+          ],
+          "cites": {
+            "original": [
+              23
+            ],
+            "signed26": [
+              35
+            ],
+            "fy25": [
+              31,
+              36
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:wages-match"
+    },
+    {
+      "id": "katzrin/budget:education-share",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 5.21,
+      "title": "ההוצאה על חינוך גדלה ביותר משלושה מיליון ש״ח. כמה מזה נפל על קופת העיר?",
+      "terms": "ילדים בתי ספר חינוך תלמידים תקציב גפן שכר לימוד עלות נטו",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "ההפרש דווקא קטן",
+          "text": "ב־2025 הוצאות החינוך השוטפות היו גבוהות ב־3.099 מיליון ש״ח מהתקציב המעודכן. ההכנסות שנרשמו לחינוך היו גבוהות ב־5.426 מיליון מהתכנון. לכן ההוצאות מעבר להכנסות הסתכמו ב־10.805 מיליון במקום 13.132 מיליון ש״ח. הפער קטן ב־2.327 מיליון.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#school-welfare"
+          ],
+          "cites": {
+            "signed25": [
+              3
+            ],
+            "signed26": [
+              35
+            ],
+            "fy25": [
+              6
+            ]
+          }
+        },
+        {
+          "basis": "מה כלול בסכומים",
+          "text": "כ־1.011 מיליון ש״ח ששילם משרד החינוך ישירות לבתי ספר במסגרת גפ״ן נרשמו בשני צדי החשבון. ההפרש משקף את פרק החינוך העירוני. הוא לא אומר כמה קיבל בית ספר מסוים או כמה שעות לימוד נוספו.",
+          "refs": [
+            "katzrin/budget#school-welfare"
+          ],
+          "cites": {
+            "fy25": [
+              18
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:education-share"
+    },
+    {
+      "id": "katzrin/budget:next-education",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 1.26,
+      "title": "תקציב החינוך ל־2026 נמוך בכמעט שמונה מיליון ש״ח מהביצוע ב־2025. מה צריך לבדוק?",
+      "terms": "הפחתה קיצוץ חינוך בתי ספר 2026 2025 49405 57252 שירותים",
+      "records": [
+        "intake-kz-operating-budget-2026",
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "שתי נקודות מוצא שונות",
+          "text": "ב־2025 אושרו לחינוך 54.153 מיליון ש״ח בתקציב המעודכן ובפועל נרשמו 57.252 מיליון. ב־2026 אושרו 49.405 מיליון. ההפרש הוא 4.748 מיליון מתקציב לתקציב, או 7.847 מיליון בין ביצוע השנה הקודמת לתוכנית החדשה.",
+          "refs": [
+            "katzrin/budget#c-f3",
+            "katzrin/budget#c-f1",
+            "katzrin/budget#school-welfare",
+            "katzrin/budget#c-e6"
+          ],
+          "cites": {
+            "signed25": [
+              3
+            ],
+            "signed26": [
+              3,
+              35
+            ],
+            "fy25": [
+              6
+            ]
+          }
+        },
+        {
+          "basis": "האם השירות לתלמידים הצטמצם",
+          "text": "המסגרת החדשה מחולקת ל־15.839 מיליון ש״ח לשכר ו־33.566 מיליון לפעולות. כדי לקבוע אם צומצם שירות, צריך להשוות ביצוע באותם סעיפים, תשלומים ישירים של המשרד ומספר תלמידים ושעות בכל מסגרת.",
+          "refs": [
+            "katzrin/budget#c-e6",
+            "katzrin/budget#school-welfare"
+          ],
+          "cites": {
+            "signed26": [
+              3
+            ],
+            "fy25": [
+              18
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:next-education",
+      "year_stage": "katzrin/budget#c-e6"
+    },
+    {
+      "id": "katzrin/budget:welfare-share",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 8.24,
+      "title": "כשהמועצה הוציאה יותר על רווחה, האם גם חלקה במימון גדל?",
+      "terms": "רווחה סיוע למשפחות תושבים תקציב הוצאות מימון משרד הרווחה",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "מה נשאר לממן",
+          "text": "ב־2025 ההוצאה עלתה מ־13.733 מיליון ש״ח בתכנון ל־14.299 מיליון בביצוע. ההכנסה עלתה מ־10.041 ל־11.395 מיליון. ההפרש בין ההוצאה להכנסה ירד מ־3.692 ל־2.904 מיליון ש״ח, ירידה של 788 אלף לעומת המתוכנן.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#school-welfare"
+          ],
+          "cites": {
+            "signed25": [
+              3
+            ],
+            "signed26": [
+              35
+            ],
+            "fy25": [
+              6
+            ]
+          }
+        },
+        {
+          "basis": "איך לקרוא את המספר",
+          "text": "בביאור מוסבר שחלק מהסכומים מוצגים במלואם, כולל חלקו של משרד הרווחה. כדי לבדוק אם יותר משפחות קיבלו שירות דרושים נתוני טיפול והמתנה, לצד הסכומים.",
+          "refs": [
+            "katzrin/budget#school-welfare"
+          ],
+          "cites": {
+            "fy25": [
+              18
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:welfare-share"
+    },
+    {
+      "id": "katzrin/budget:support-gap",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 2.65,
+      "title": "איפה נוצרה התוספת של 1.406 מיליון ש״ח להשתתפויות ולהנחות?",
+      "terms": "תמיכות השתתפויות מוסדות רווחה חריגה הוצאות הנחות תקציב",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "שלושת חלקי ההפרש",
+          "text": "הסעיף עמד על 16.941 מיליון ש״ח בתכנון ו־18.347 מיליון בביצוע. ההנחות בארנונה הוסיפו 699 אלף מעל התכנון, השתתפויות אחרות הוסיפו 714 אלף, וההשתתפויות לפי חוק היו נמוכות ב־7,000 ש״ח מהמתוכנן.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#participation"
+          ],
+          "cites": {
+            "signed26": [
+              35
+            ],
+            "fy25": [
+              31,
+              39
+            ]
+          }
+        },
+        {
+          "basis": "איפה לחפש את ההסבר",
+          "text": "בתוך קבוצת ההשתתפויות האחרות בולטת הרווחה עם תוספת של 593 אלף ש״ח. הסכום הזה כלול ב־714 אלף. פירוט לפי גוף מקבל והחלטת העדכון יאפשרו להבין מה השתנה במהלך השנה.",
+          "refs": [
+            "katzrin/budget#participation"
+          ],
+          "cites": {
+            "fy25": [
+              39
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:support-gap"
+    },
+    {
+      "id": "katzrin/budget:teenim",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 1.92,
+      "title": "מדוע ההשתתפות בשיקום אתר תאנים הייתה כפולה מהתקציב?",
+      "terms": "שיקום אתר תאנים פסולת עלות כפולה השתתפות הוצאה ביצוע",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "מה ניתן לאמת",
+          "text": "בדוח ההשתתפויות ל־2025 הוקצבו 126 אלף ש״ח לשיקום אתר תאנים ונרשמו 252 אלף ש״ח בביצוע. הפער הוא 126 אלף ש״ח, והוא נכלל בסך ההשתתפויות של המועצה.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#participation"
+          ],
+          "cites": {
+            "signed26": [
+              35
+            ],
+            "fy25": [
+              31,
+              39
+            ]
+          }
+        },
+        {
+          "basis": "איזו אסמכתה חסרה",
+          "text": "הדוח אינו מפרט אם הסכום מכסה יותר מתקופת חיוב אחת או שינוי בהיקף השיקום. כדי להבחין בין האפשרויות יש להשוות את דרישות התשלום לפי תקופה להחלטת המימון ולדוח התקדמות העבודות.",
+          "refs": [
+            "katzrin/budget#participation"
+          ],
+          "cites": {
+            "fy25": [
+              39
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:teenim"
+    },
+    {
+      "id": "katzrin/budget:irregular-net",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 2.41,
+      "title": "איך גדל הפער בסעיפים הלא רגילים בכ־4 מיליון ש״ח בתוך התקציב השוטף?",
+      "terms": "הכנסות בלתי רגילות הוצאות פער תקציב שוטף ביצוע חד פעמי",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "גם ההכנסות וגם ההוצאות השתנו",
+          "text": "ההכנסות בפרק ירדו מ־3.451 מיליון ש״ח בתכנון ל־1.059 מיליון בפועל. ההוצאות עלו מ־8.107 ל־9.755 מיליון. ההוצאה מעבר להכנסה גדלה מ־4.656 ל־8.696 מיליון, הפרש של 4.04 מיליון ש״ח.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#irregular"
+          ],
+          "cites": {
+            "signed26": [
+              35
+            ],
+            "fy25": [
+              6,
+              32
+            ]
+          }
+        },
+        {
+          "basis": "איך להימנע מספירה כפולה",
+          "text": "הפרק מופיע בתוך התקציב הרגיל. אין להוסיף את הפער שוב לחריגה הכוללת או לייחס אותו לתקציבי בנייה. נדרש פירוט התנועות בפרק כדי לגלות אילו אירועים יצרו אותו.",
+          "refs": [
+            "katzrin/budget#irregular"
+          ],
+          "cites": {
+            "fy25": [
+              6,
+              32
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:irregular-net"
+    },
+    {
+      "id": "katzrin/budget:capital-sectors",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 7.12,
+      "title": "באילו תחומים המועצה כבר הוציאה על פיתוח יותר ממה שקיבלה?",
+      "terms": "פיתוח בנייה שכונות חינוך פרויקטים תבר תברים גירעון מימון תקציב",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "הפער המצטבר בסוף 2025",
+          "text": "בפרק תכנון ובנייה התשלומים המצטברים עלו על התקבולים ב־9.899 מיליון ש״ח. בחינוך הפער היה 2.49 מיליון וברווחה 866 אלף. בכל תקציבי הפיתוח יחד, אחרי קיזוז חשבונות עם עודפים, הפער עמד על 14.801 מיליון ש״ח.",
+          "refs": [
+            "katzrin/budget#capital-chapters"
+          ],
+          "cites": {
+            "fy25": [
+              7,
+              38
+            ]
+          }
+        },
+        {
+          "basis": "מה קרה בשנה אחת",
+          "text": "בתכנון ובנייה בלבד שולמו במהלך 2025 כ־56.37 מיליון ש״ח והתקבלו 52.643 מיליון. ההפרש השנתי כבר כלול בפער המצטבר. אלה חשבונות פיתוח נפרדים מהתקציב השוטף שעליו הצביעה המועצה. אין כאן שיוך של הפער לשכונה אחת.",
+          "refs": [
+            "katzrin/budget#capital-chapters",
+            "katzrin/budget#c-f1"
+          ],
+          "cites": {
+            "fy25": [
+              7,
+              38
+            ],
+            "signed26": [
+              35
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:capital-sectors"
+    },
+    {
+      "id": "katzrin/budget:inactive-capital",
+      "issue": "katzrin/budget",
+      "audience": "decision",
+      "rank": 1.49,
+      "title": "כמה כסף רשום בפרויקטים שלא הייתה בהם תנועה יותר משנה?",
+      "terms": "תקציב בלתי רגיל ללא תנועה תבר פיתוח סגירת פרויקטים סכום יתרה",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "חשבונות פתוחים לעומת חשבונות בלי תנועה",
+          "text": "במהלך 2025 נסגרו 38 מתוך 146 תקציבי פיתוח ו־108 נותרו פתוחים. בחשבונות ללא תנועה מעל 12 חודשים הסתכמו העודפים ב־904 אלף ש״ח והגירעונות ב־1.323 מיליון. הנתונים מתייחסים ליתרות, לא למלוא תקציבי הפרויקטים.",
+          "refs": [
+            "katzrin/budget#capital-chapters"
+          ],
+          "cites": {
+            "fy25": [
+              7,
+              38
+            ]
+          }
+        },
+        {
+          "basis": "מה לבקש מהמועצה",
+          "text": "כל תקציב פיתוח מיועד למטרה משלו. קיזוז בין יתרות מסתיר אילו פרויקטים מחכים לתשלום, לסגירה או להמשך עבודה. כדאי לבקש רשימה עם מספר החשבון, מועד התנועה האחרונה, יתרת המימון והשלב בשטח, בנפרד מהתקציב הרגיל.",
+          "refs": [
+            "katzrin/budget#capital-chapters",
+            "katzrin/budget#c-f1"
+          ],
+          "cites": {
+            "fy25": [
+              7,
+              38
+            ],
+            "signed26": [
+              35
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:inactive-capital"
+    },
+    {
+      "id": "katzrin/budget:debt",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 10.67,
+      "title": "כמה מהתקציב הלך להחזר חובות והאם החוב של קצרין גדל?",
+      "terms": "חובות מועצה הלוואות קרן וריבית החזר שנתי חוב עירוני",
+      "records": [
+        "intake-kz-revised-budget-2025",
+        "intake-kz-operating-budget-2026"
+      ],
+      "parts": [
+        {
+          "basis": "התשלום ב־2025",
+          "text": "החזר ההלוואות בתקציב הרגיל הסתכם ב־2.487 מיליון ש״ח. מתוכם 1.853 מיליון ש״ח היו החזר קרן ו־634 אלף ריבית. התקציב המעודכן לסעיף היה 2.525 מיליון.",
+          "refs": [
+            "katzrin/budget#c-f1",
+            "katzrin/budget#debt-service"
+          ],
+          "cites": {
+            "fy25": [
+              29,
+              31
+            ],
+            "signed26": [
+              35
+            ]
+          }
+        },
+        {
+          "basis": "החוב שנותר",
+          "text": "יתרת המלוות הכוללת ירדה מ־11.75 מיליון ש״ח בסוף 2024 ל־10.14 מיליון בסוף 2025, כולל ריבית והצמדה שנצברו. המדד הזה מתייחס להלוואות בלבד. את החוב לאחר החלטות 2026 צריך לבדוק לפי המשיכות והפירעונות בשנה החדשה.",
+          "refs": [
+            "katzrin/budget#debt-service",
+            "katzrin/budget#c-f3"
+          ],
+          "cites": {
+            "fy25": [
+              29
+            ],
+            "signed26": [
+              35
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:debt"
+    },
+    {
+      "id": "katzrin/annual-audits:coverage",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 0.67,
+      "title": "משרד הפנים התריע על כספי הפיתוח. האם הפער נסגר בדוח הבא?",
+      "terms": "משרד הפנים השקעות מיועדות פיתוח חסר כיסוי קרנות תברים 21.339 8.544 ביקורת",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "מה מצא משרד הפנים",
+          "text": "בסיכום לשנת 2024 נכתב שההשקעות המיועדות לפיתוח נמוכות ביותר ממיליון ש״ח מיתרת קרנות הפיתוח בתוספת העודפים הזמניים בתקציבי הפיתוח. המשרד ציין רף בלבד. הסכומים הבאים הם חישוב שלנו לפי שורות הדוחות.",
+          "refs": [
+            "katzrin/annual-audits#ministry-2024"
+          ],
+          "cites": {
+            "audit": [
+              1
+            ]
+          }
+        },
+        {
+          "basis": "אותו חישוב לשתי שנים",
+          "text": "בסוף 2024 נרשמו 11.678 מיליון ש״ח בקרנות ועוד 9.953 מיליון ביתרות החיוביות. לאחר הפחתת 292 אלף שיועדו לכיסוי נשאר פער של 21.339 מיליון. בסוף 2025 נרשמו 13.83 מיליון בקרנות ועוד 8.544 מיליון ביתרות החיוביות. אחרי הפחתת 13.83 מיליון שיועדו לכיסוי, הפער היה 8.544 מיליון ש״ח.",
+          "refs": [
+            "katzrin/annual-audits#funds-2024",
+            "katzrin/annual-audits#funds-2025"
+          ],
+          "cites": {
+            "fy24": [
+              7,
+              14,
+              17
+            ],
+            "fy25": [
+              7,
+              14,
+              17
+            ]
+          }
+        },
+        {
+          "basis": "מה אפשר להסיק",
+          "text": "הפער לפי החישוב הצטמצם ב־12.795 מיליון ש״ח. הוא אינו מעיד שכסף נעלם. כדי לקבוע שהליקוי תוקן נחוצים התאמה לבנקים ומענה המשרד. ההצבעה המקושרת היא על דוחות 2022, והיא אינה מאשרת את התיקון.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022",
+            "katzrin/annual-audits#funds-2025"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ],
+            "fy25": [
+              14,
+              17
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:coverage",
+      "year_stage": "katzrin/annual-audits#ministry-2024"
+    },
+    {
+      "id": "katzrin/annual-audits:available-cash",
+      "issue": "katzrin/annual-audits",
+      "audience": "resident",
+      "rank": 6.13,
+      "title": "אם יש כמעט 26 מיליון ש״ח בבנקים, למה אי אפשר להבטיח את כולם לשירותים בעיר?",
+      "terms": "כסף פנוי בנק קופת העיר יתרות מזומנים פיתוח שוטף קופה תקציב",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "מה נשאר אחרי הייעוד לפיתוח",
+          "text": "בסוף 2025 דווחו 25.759 מיליון ש״ח בבנקים. לאחר שהמועצה ייעדה 13.83 מיליון לכיסוי כספי פיתוח, שורת הכספים הנזילים עמדה על 11.929 מיליון. שנה קודם השורה הזאת עמדה על 17.622 מיליון. למרות העלייה בבנקים היא ירדה ב־5.693 מיליון ש״ח.",
+          "refs": [
+            "katzrin/annual-audits#funds-2024",
+            "katzrin/annual-audits#funds-2025"
+          ],
+          "cites": {
+            "fy24": [
+              14
+            ],
+            "fy25": [
+              14
+            ]
+          }
+        },
+        {
+          "basis": "כמה מזה אפשר להוציא",
+          "text": "גם היתרה לאחר הניכוי אינה קופה לחלוקה. כדי לאמוד מה זמין צריך להשוות אותה להתחייבויות ולמועדי התשלומים. הדוח מתאר גם כספים שמנוהלים יחד בחשבונות שוטפים.",
+          "refs": [
+            "katzrin/annual-audits#funds-2025"
+          ],
+          "cites": {
+            "fy25": [
+              14,
+              17
+            ]
+          }
+        },
+        {
+          "basis": "אילו שנים נבדקו",
+          "text": "החלטת המליאה המקושרת עוסקת בדוחות 2022. הנתונים המאוחרים יותר מקורם בדוחות הכספיים עצמם. ההצבעה הישנה אינה אישור לדוחות של שנה מאוחרת.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:available-cash"
+    },
+    {
+      "id": "katzrin/annual-audits:bank-restrictions",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 2.63,
+      "title": "מה ההבדל בין 13.83 מיליון ש״ח שיועדו לפיתוח לבין 2,000 ש״ח בחשבונות מוגבלים?",
+      "terms": "חשבון בנק נפרד מוגבל קרנות פיתוח הפרדה כספים מיועדים נזילות",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "שתי שורות שונות באותו ביאור",
+          "text": "בסוף 2025 המועצה דיווחה על 13.83 מיליון ש״ח כהשקעות מיועדות. בהערת השוליים מתוך הסכום הזה צוינו 2,000 ש״ח בחשבונות בנק שהוגבלו לפיתוח. הטבלה נקובה באלפי ש״ח. שנה קודם הסכום המוגבל היה 292 אלף.",
+          "refs": [
+            "katzrin/annual-audits#funds-2025",
+            "katzrin/annual-audits#funds-2024"
+          ],
+          "cites": {
+            "fy25": [
+              14
+            ],
+            "fy24": [
+              14
+            ]
+          }
+        },
+        {
+          "basis": "איזה מסמך יסגור את הבדיקה",
+          "text": "ביאור הקרנות מתאר ניהול משותף של כספים בחשבונות השוטפים למעט שני חשבונות ייעודיים. כדי לבדוק את ההפרדה בפועל דרושים אישורי הבנק והתאמה לכל קרן. מן המספרים לבדם אין בסיס לקבוע שימוש אסור.",
+          "refs": [
+            "katzrin/annual-audits#funds-2025"
+          ],
+          "cites": {
+            "fy25": [
+              17
+            ]
+          }
+        },
+        {
+          "basis": "אילו שנים נבדקו",
+          "text": "החלטת המליאה המקושרת עוסקת בדוחות 2022. הנתונים המאוחרים יותר מקורם בדוחות הכספיים עצמם. ההצבעה הישנה אינה אישור לדוחות של שנה מאוחרת.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:bank-restrictions",
+      "year_stage": "katzrin/annual-audits#funds-2025"
+    },
+    {
+      "id": "katzrin/annual-audits:water-trace",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 0.94,
+      "title": "לאן עברו 208 אלף ש״ח מתאגיד המים, והאם ההעברה חזרה כעבור שנה?",
+      "terms": "התנור מים ביוב כספים ללא אישור משרד הפנים 208000 תאגיד קרן הלוואות תקציב רגיל",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "ב־2024 אפשר לעקוב אחרי שני צדי ההעברה",
+          "text": "בקרן הלוואות תאגיד התנור התקבלו 208 אלף ש״ח והועבר סכום זהה לתקציב הרגיל. אותו סכום מופיע שם כהכנסה מקרנות הפיתוח. יתרת הקרן נשארה 1.872 מיליון ש״ח. משרד הפנים מצא שהמועצה השתמשה בכסף בלי שקיבלה את אישורו.",
+          "refs": [
+            "katzrin/annual-audits#ministry-2024",
+            "katzrin/annual-audits#funds-2024"
+          ],
+          "cites": {
+            "audit": [
+              1
+            ],
+            "fy24": [
+              17,
+              30
+            ]
+          }
+        },
+        {
+          "basis": "מה השתנה ב־2025",
+          "text": "נכנסו לקרן 191 אלף ש״ח והיתרה עלתה ל־2.063 מיליון. אין בשורה העברה נוספת. בתקציב הרגיל תוכננו 200 אלף מקרנות הפיתוח כולן, ועמודת הביצוע ריקה. אין בכך ראיה לאישור בדיעבד או להשבה של כספי 2024.",
+          "refs": [
+            "katzrin/annual-audits#funds-2025"
+          ],
+          "cites": {
+            "fy25": [
+              17,
+              30
+            ]
+          }
+        },
+        {
+          "basis": "אילו שנים נבדקו",
+          "text": "החלטת המליאה המקושרת עוסקת בדוחות 2022. הנתונים המאוחרים יותר מקורם בדוחות הכספיים עצמם. ההצבעה הישנה אינה אישור לדוחות של שנה מאוחרת.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:water-trace",
+      "year_stage": "katzrin/annual-audits#ministry-2024"
+    },
+    {
+      "id": "katzrin/annual-audits:development-ledger",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 1.47,
+      "title": "למה החברה לפיתוח רשמה שהמועצה חייבת לה כ־3.8 מיליון ש״ח יותר מהסכום בספרי המועצה?",
+      "terms": "חברה לפיתוח חפק יתרת חוב התאמת כרטסות 3783 חיובים פער",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "הפער בין שני ספרי החשבונות",
+          "text": "בסוף 2025 נרשמו במועצה 2.066 מיליון ש״ח לזכות החברה לפיתוח קצרין. בספרי החברה נרשמו 5.849 מיליון לחובת המועצה. שני הרישומים מצביעים באותו כיוון, אבל ההפרש הוא 3.783 מיליון ש״ח.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "ההסבר שניתן ומה אפשר לאמת",
+          "text": "הדוח מייחס את ההפרש לחיובים שהחברה רשמה והמועצה טרם רשמה. כדי לברר כמה נותר לתשלום צריך כרטסות משני הצדדים ותאריכי קליטה ותשלום של אותן חשבוניות. אין לייחס את הפער לקבלן או לכביש מסוים.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "אילו שנים נבדקו",
+          "text": "החלטת המליאה המקושרת עוסקת בדוחות 2022. הנתונים המאוחרים יותר מקורם בדוחות הכספיים עצמם. ההצבעה הישנה אינה אישור לדוחות של שנה מאוחרת.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:development-ledger",
+      "year_stage": "katzrin/annual-audits#funds-2025"
+    },
+    {
+      "id": "katzrin/annual-audits:company-result",
+      "issue": "katzrin/annual-audits",
+      "audience": "resident",
+      "rank": 11.23,
+      "title": "החברה העירונית מכרה למועצה יותר שירותים. האם היא הרוויחה מכך?",
+      "terms": "חברה לפיתוח קצרין חפק מכירות רווח הפסד שירותים לעירייה חברה כלכלית",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "הכנסות גדולות יותר לצד הפסד",
+          "text": "החברה לפיתוח נמצאת בבעלות מלאה של המועצה. מכירת השירותים למועצה עלתה מ־4.563 מיליון ש״ח ב־2024 ל־7.652 מיליון ב־2025. החברה דיווחה על הפסד שנתי של 306 אלף ש״ח ב־2025.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "מה הנתונים לא מפרידים",
+          "text": "המכירות למועצה הן חלק מפעילות החברה. התוצאה השנתית כוללת גם פעילות והוצאות אחרות. כדי לבדוק אם ההתקשרויות עם המועצה רווחיות לחברה צריך הכנסות ועלויות לכל שירות.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "אילו שנים נבדקו",
+          "text": "החלטת המליאה המקושרת עוסקת בדוחות 2022. הנתונים המאוחרים יותר מקורם בדוחות הכספיים עצמם. ההצבעה הישנה אינה אישור לדוחות של שנה מאוחרת.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:company-result"
+    },
+    {
+      "id": "katzrin/annual-audits:community-ledger",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 3.22,
+      "title": "איך ייתכן שגם המתנ״ס וגם המועצה רשמו שהצד השני חייב להם כסף?",
+      "terms": "מתנס מתנ״ס חוב חיוב זיכוי ספרים הנהלת חשבונות התאמה",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "שני כיוונים מנוגדים",
+          "text": "בסוף 2025 המועצה רשמה 90 אלף ש״ח לחובת המתנ״ס. המתנ״ס רשם 1.2 מיליון ש״ח לחובת המועצה. חיסור פשוט של המספר הקטן מהגדול יטעה, כי כל צד מציג את עצמו כמי שצריך לקבל כסף.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "מה מקור ההבדל לפי הדוח",
+          "text": "הביאור מתאר חיובים שטרם נרשמו במועצה, וכן חיובים וזיכויים שהמתנ״ס טרם רשם. דרוש דוח התאמה שמזהה אילו רישומים נקלטו מאז בשני הצדדים.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "אילו שנים נבדקו",
+          "text": "החלטת המליאה המקושרת עוסקת בדוחות 2022. הנתונים המאוחרים יותר מקורם בדוחות הכספיים עצמם. ההצבעה הישנה אינה אישור לדוחות של שנה מאוחרת.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:community-ledger",
+      "year_stage": "katzrin/annual-audits#funds-2025"
+    },
+    {
+      "id": "katzrin/annual-audits:school-ledger",
+      "issue": "katzrin/annual-audits",
+      "audience": "decision",
+      "rank": 3.09,
+      "title": "מה מסביר פער של יותר משני מיליון ש״ח מול קריית חינוך גולן?",
+      "terms": "קריית חינוך גולן בית ספר עמותה כרטיס חוב התאמה חיובים זיכויים",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ],
+      "parts": [
+        {
+          "basis": "כמה רשום בכל צד",
+          "text": "המועצה רשמה 1.035 מיליון ש״ח לחובת עמותת קריית חינוך גולן. לפי הביאור, העמותה רשמה 3.104 מיליון לזכות המועצה. שני הצדדים מציגים את המועצה כזכאית לכסף, אך הסכומים שונים ב־2.069 מיליון ש״ח.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "מה נשאר לאימות",
+          "text": "הדוח מייחס את הפער לזיכויים שרשמה המועצה וטרם נרשמו בעמותה. נתוני היתרה בצד העמותה מסומנים כבלתי מבוקרים. צריך התאמה חתומה כדי לקבוע מה נותר לגבייה.",
+          "refs": [
+            "katzrin/annual-audits#counterparties"
+          ],
+          "cites": {
+            "fy25": [
+              19
+            ]
+          }
+        },
+        {
+          "basis": "אילו שנים נבדקו",
+          "text": "החלטת המליאה המקושרת עוסקת בדוחות 2022. הנתונים המאוחרים יותר מקורם בדוחות הכספיים עצמם. ההצבעה הישנה אינה אישור לדוחות של שנה מאוחרת.",
+          "refs": [
+            "katzrin/annual-audits#accounts-2022"
+          ],
+          "cites": {
+            "oversight": [
+              26,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/annual-audits:school-ledger",
+      "year_stage": "katzrin/annual-audits#funds-2025"
+    },
+    {
+      "id": "katzrin/museum:museum-participation",
+      "issue": "katzrin/museum",
+      "audience": "resident",
+      "rank": 15.41,
+      "title": "האם חצי מיליון השקלים שנרשמו למוזיאון הגולן שילמו על השיפוץ?",
+      "terms": "מוזיאון עתיקות הגולן פארק קצרין השתתפות שיפוץ הוצאות תקציב",
+      "records": [
+        "intake-kz-museum-renovation"
+      ],
+      "parts": [
+        {
+          "basis": "מה רשום בדוחות",
+          "text": "בדוח ההשתתפויות של 2025 רשומים למוזיאון הגולן 500 אלף ש״ח בתכנון וגם בביצוע. השתתפות במוסד יכולה לממן פעילות רחבה יותר מעבודת שיפוץ.",
+          "refs": [
+            "katzrin/museum#operating-vs-renovation"
+          ],
+          "cites": {
+            "fy25": [
+              20,
+              39
+            ]
+          }
+        },
+        {
+          "basis": "החלטת השיפוץ",
+          "text": "ב־2021 המועצה אישרה את סעיף הפיתוח 465, ובדיון הוצגה תוספת של 50 אלף ש״ח לשיפוץ. בדוח ההשתתפויות אין מספר חשבון שמחבר בין הסכומים. חשבון סופי של סעיף 465 יאפשר לבדוק מה נרכש מכספי השיפוץ.",
+          "refs": [
+            "katzrin/museum#1",
+            "katzrin/museum#operating-vs-renovation"
+          ],
+          "cites": {
+            "museum": [
+              35,
+              36
+            ],
+            "fy25": [
+              39
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/museum:museum-participation"
+    },
+    {
+      "id": "katzrin/museum:museum-books",
+      "issue": "katzrin/museum",
+      "audience": "decision",
+      "rank": 4.13,
+      "title": "מי חייב למי כסף לפי ספרי המועצה ועמותת המוזיאון?",
+      "terms": "מוזיאון עתיקות הגולן עמותה כרטסת חוב יתרות רישום",
+      "records": [
+        "intake-kz-museum-renovation"
+      ],
+      "parts": [
+        {
+          "basis": "כל צד רשם את האחר כחייב",
+          "text": "המועצה רשמה בסוף 2025 כ־426 אלף ש״ח לחובת העמותה. לפי ביאור הדוח, העמותה רשמה כ־260 אלף לחובת המועצה. אלה כיוונים מנוגדים. הסכומים אינם שתי הערכות של אותו חוב בכיוון אחד.",
+          "refs": [
+            "katzrin/museum#operating-vs-renovation"
+          ],
+          "cites": {
+            "fy25": [
+              20
+            ]
+          }
+        },
+        {
+          "basis": "מה ידוע על המקור",
+          "text": "הביאור מציין חיובים של המוזיאון שהמועצה טרם רשמה ומסייג את נתוני העמותה כבלתי מבוקרים. לבדיקת הזיקה לשיפוץ צריך התאמה לפי מספר חשבונית וחשבון פרויקט. הצבעת השיפוץ אינה ראיה למקור היתרה.",
+          "refs": [
+            "katzrin/museum#1",
+            "katzrin/museum#operating-vs-renovation"
+          ],
+          "cites": {
+            "museum": [
+              35,
+              36
+            ],
+            "fy25": [
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/museum:museum-books",
+      "year_stage": "katzrin/museum#operating-vs-renovation"
+    },
+    {
+      "id": "katzrin/tax:arrears-timing",
+      "issue": "katzrin/tax",
+      "audience": "decision",
+      "rank": 1.37,
+      "title": "הסדר החובות אושר. איזה נתון יראה אם הוא באמת החזיר כסף לקופה?",
+      "terms": "הסדר יובל גביית ארנונה פריסה חובות 2025 2026 דוח רבעוני ריבית מדידה",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ],
+      "parts": [
+        {
+          "basis": "הבסיס להשוואה",
+          "text": "ערב שנת ההסדר נותרו 3.389 מיליון ש״ח שלא נגבו. 1.647 מיליון היו חובות משנים קודמות ו־1.742 מיליון משנת 2025. הסכום הכולל אינו אומדן לסכום שניתן לגבות במסגרת ההסדר.",
+          "refs": [
+            "katzrin/tax#old-and-new"
+          ],
+          "cites": {
+            "fy25": [
+              27
+            ]
+          }
+        },
+        {
+          "basis": "מה לחפש בדיווח הרבעוני",
+          "text": "בדיון הוזכר עדכון רבעוני למליאה. בכל דיווח כדאי להפריד בין קרן ששולמה בפועל, תשלומים עתידיים שהובטחו, ויתורים על ריבית וחובות חדשים. יתרת חוב יכולה לרדת גם בלי שהסכום כולו נכנס לקופה.",
+          "refs": [
+            "katzrin/tax#c-t2",
+            "katzrin/tax#settlement-window"
+          ],
+          "cites": {
+            "jubilee": [
+              6,
+              12,
+              14,
+              15
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:arrears-timing"
+    },
+    {
+      "id": "katzrin/tax:debt-date",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 3.23,
+      "title": "יש לי חוב ארנונה מ־2025 וגם חשבון מ־2026. מה מהם נכלל בהסדר היובל?",
+      "terms": "ארנונה חובות ישנים 2025 2026 זכאות בקשה הסדר יובל 2027 דצמבר מועדים",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ],
+      "parts": [
+        {
+          "basis": "השנה שבה נוצר החוב קובעת",
+          "text": "לפי ההסבר במליאה, המדיניות מתייחסת לחובות ארנונה עד 31 בדצמבר 2025. לגבי 2026 נדרש להסדיר את התשלום השוטף. ההצבעה אישרה מדיניות לבדיקה אישית ולא מחיקה אוטומטית.",
+          "refs": [
+            "katzrin/tax#c-t2",
+            "katzrin/tax#settlement-window"
+          ],
+          "cites": {
+            "jubilee": [
+              6,
+              12,
+              14,
+              15
+            ]
+          }
+        },
+        {
+          "basis": "לפני פנייה לגבייה",
+          "text": "כדאי לבקש כרטסת לפי שנת חיוב ולהפריד קרן מריבית והצמדה. במליאה דובר על פתיחת בקשות ב־1 בדצמבר 2026 או קודם ועל סיום ב־31 באוגוסט 2027. אלה מועדים שהוצגו בתכנון. יש לוודא במחלקת הגבייה שההגשה פעילה.",
+          "refs": [
+            "katzrin/tax#settlement-window"
+          ],
+          "cites": {
+            "jubilee": [
+              6,
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:debt-date"
+    },
+    {
+      "id": "katzrin/tax:two-discounts",
+      "issue": "katzrin/tax",
+      "audience": "decision",
+      "rank": 2.12,
+      "title": "למה הנחות הארנונה מופיעות פעם כ־5.927 מיליון ופעם כ־5.632 מיליון ש״ח?",
+      "terms": "הנחות ארנונה פער גבייה מימון 295 אלף פטורים התאמה",
+      "records": [
+        "intake-kz-arnona-implementation",
+        "intake-kz-arnona-discounts"
+      ],
+      "parts": [
+        {
+          "basis": "הפער מסווג בסעיף אחר",
+          "text": "בדוח 2025 נכללו בצד ההכנסות גם הנחות מימון. בצד ההוצאות הן נרשמו בהוצאות המימון. ההפרש בין שתי השורות הוא 295 אלף ש״ח. זה מסביר מדוע הסכומים שונים בלי להצביע על הנחה שנעלמה.",
+          "refs": [
+            "katzrin/tax#discount-accounts"
+          ],
+          "cites": {
+            "fy25": [
+              33
+            ]
+          }
+        },
+        {
+          "basis": "בדיקה נוספת של הסכום",
+          "text": "פירוט ההקלות כולל 3.863 מיליון ש״ח בהנחות ו־1.769 מיליון בפטורים. יחד מתקבלים 5.632 מיליון. הצבעות המועצה על כללי ההנחה ויישומם ב־2026 שייכות לשנה הבאה ואין להחיל אותן על נתוני 2025.",
+          "refs": [
+            "katzrin/tax#discount-accounts",
+            "katzrin/tax#2",
+            "katzrin/tax#4"
+          ],
+          "cites": {
+            "fy25": [
+              28
+            ],
+            "relief": [
+              14,
+              15
+            ],
+            "energy": [
+              29,
+              30,
+              32
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:two-discounts"
+    },
+    {
+      "id": "katzrin/tax:senior-cases",
+      "issue": "katzrin/tax",
+      "audience": "resident",
+      "rank": 9.63,
+      "title": "כמה הנחות מלאות בארנונה נרשמו לאזרחים ותיקים בקצרין?",
+      "terms": "אזרח ותיק פנסיונרים הנחת ארנונה מאה אחוז כמה מקבלים ותיקים",
+      "records": [
+        "intake-kz-arnona-discounts"
+      ],
+      "parts": [
+        {
+          "basis": "נתוני 2025",
+          "text": "במסלול של הנחה בשיעור 100% לאזרחים ותיקים רשמה המועצה 424 מקרים בסך 1.28 מיליון ש״ח. בלוח יש גם מסלולים בשיעורים אחרים. לכן זו רק שורה אחת מתוך ההנחות לאזרחים ותיקים.",
+          "refs": [
+            "katzrin/tax#discount-accounts"
+          ],
+          "cites": {
+            "fy25": [
+              28
+            ]
+          }
+        },
+        {
+          "basis": "מה זה אומר לגבי החשבון שלי",
+          "text": "הטבלה סופרת מקרים. היא אינה מזהה משקי בית נפרדים או קובעת את הזכאות בשנה חדשה. המועצה הצביעה על פרק ההנחות לשנת 2026 בנפרד מתעריפי הארנונה.",
+          "refs": [
+            "katzrin/tax#2",
+            "katzrin/tax#discount-accounts"
+          ],
+          "cites": {
+            "fy25": [
+              28
+            ],
+            "relief": [
+              14,
+              15
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/tax:senior-cases"
+    },
+    {
+      "id": "katzrin/rehab:funding-conflict",
+      "issue": "katzrin/rehab",
+      "audience": "decision",
+      "rank": 0.54,
+      "title": "למרכז השיקום הוזכרו גם 9 וגם 21 מיליון ש״ח מהביטוח הלאומי. מה אושר?",
+      "terms": "בריכה טיפולית שיקום ביטוח לאומי 9 מיליון 21 מיליון חוסר מימון תכנון תקציב",
+      "records": [
+        "intake-kz-rehab-planning",
+        "intake-kz-therapy-pool"
+      ],
+      "parts": [
+        {
+          "basis": "שני מספרים באותה ישיבה",
+          "text": "ראש המועצה הציג למרכז כולו אומדן של 20 מיליון ש״ח, ובתוכו 9 מיליון מהביטוח הלאומי ושני מיליון מנגב וגליל. בהמשך הזכיר המנכ״ל 21 מיליון מהביטוח הלאומי בלי לפרט לאילו פרויקטים הם מתייחסים. אי אפשר לצרף את הסכומים או להניח שכל המימון הובטח למרכז.",
+          "refs": [
+            "katzrin/rehab#operating-model"
+          ],
+          "cites": {
+            "energy": [
+              11,
+              13
+            ]
+          }
+        },
+        {
+          "basis": "הסכום שאפשר לקשור להצבעה",
+          "text": "בספטמבר 2025 אושר להתקדם עם הבריכה. במאי 2026 אושרה חבילת תקציבים ובה 500 אלף ש״ח לתכנון המרכז. כדי לברר את היתרה להקמה צריך כתבי התחייבות עם מספר פרויקט, מוטב, סכום ותנאי תשלום.",
+          "refs": [
+            "katzrin/rehab#1",
+            "katzrin/rehab#3"
+          ],
+          "cites": {
+            "pool": [
+              11,
+              12,
+              15,
+              17
+            ],
+            "energy": [
+              13,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/rehab:funding-conflict"
+    },
+    {
+      "id": "katzrin/rehab:service-model",
+      "issue": "katzrin/rehab",
+      "audience": "resident",
+      "rank": 4.39,
+      "title": "האם משפחות מכל קופות החולים יוכלו לקבל טיפול בבריכה החדשה?",
+      "terms": "בריכה טיפולית הידרותרפיה טיפול משפחה קופות חולים קאנטרי מתנס שימוש שירות",
+      "records": [
+        "intake-kz-rehab-planning"
+      ],
+      "parts": [
+        {
+          "basis": "מה הוצג למשפחות",
+          "text": "בדיון הוצגה כוונה שהשירות יתאים לחברי כל הקופות. בין החלופות הוזכרו הפעלה בידי המתנ״ס, קופה או עמותה שתיבחר במכרז. ראש המועצה אמר שההכרעה על המפעיל תידרש בהמשך.",
+          "refs": [
+            "katzrin/rehab#operating-model"
+          ],
+          "cites": {
+            "energy": [
+              11,
+              12
+            ]
+          }
+        },
+        {
+          "basis": "מה טרם נקבע",
+          "text": "ההצבעה כללה תקציב תכנון. אין בה הסכם עם קופה מסוימת, מחיר לתושב או מועד לפתיחת תורים. הפרטים שיכריעו הם זהות המפעיל ותנאי השירות שיפרסמו הקופות והמרכז.",
+          "refs": [
+            "katzrin/rehab#3"
+          ],
+          "cites": {
+            "energy": [
+              12,
+              13,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/rehab:service-model"
+    },
+    {
+      "id": "katzrin/rehab:income-model",
+      "issue": "katzrin/rehab",
+      "audience": "decision",
+      "rank": 1.09,
+      "title": "איך נבדקה תחזית הכנסה של 600–700 אלף ש״ח בשנה ממרכז שטרם נבחר לו מפעיל?",
+      "terms": "מרכז שיקום בריכה תפעול עסקי תשואה הכנסה אחזקה תחזוקה תוכנית עסקית",
+      "records": [
+        "intake-kz-rehab-planning"
+      ],
+      "parts": [
+        {
+          "basis": "מה נאמר על התוכנית העסקית",
+          "text": "ראש המועצה תיאר הכנסה שנתית צפויה של כ־600 עד 700 אלף ש״ח למועצה. כשנשאל על התחזוקה השיב שמדובר בסכום לאחר ההוצאות. באותה שיחה הוזכרו דמי שכירות וחלוקת הכנסות כאפשרויות.",
+          "refs": [
+            "katzrin/rehab#operating-model"
+          ],
+          "cites": {
+            "energy": [
+              12
+            ]
+          }
+        },
+        {
+          "basis": "הבדיקה הנדרשת",
+          "text": "צריך להשוות את התוכנית שתמכה בבקשת המימון לחוזה שייחתם. מי משלם על חימום הבריכה, מי נושא בסיכון של תפוסה נמוכה ומה חלק המועצה בהכנסות? אלה תנאים שישפיעו על היתרה ועל המחיר למשפחות. בהצבעה אושר שלב התכנון.",
+          "refs": [
+            "katzrin/rehab#3"
+          ],
+          "cites": {
+            "energy": [
+              12,
+              13,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/rehab:income-model"
+    },
+    {
+      "id": "katzrin/industry:separate-sums",
+      "issue": "katzrin/industry",
+      "audience": "decision",
+      "rank": 2.39,
+      "title": "האם שתי תוספות הפיתוח לאזור התעשייה מסתכמות ביותר משבעה מיליון ש״ח חדשים?",
+      "terms": "תבר 350 תעשייה תוספת 5097054 2101000 יזמים משרד הכלכלה כבישים כסף חדש",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ],
+      "parts": [
+        {
+          "basis": "מה מזוהה במספר חשבון",
+          "text": "בדצמבר 2023 אושרה תוספת של 5,097,054 ש״ח לתקציב 350 לפיתוח תשתיות ליזמים. ביוני 2024 הגזבר הציג עוד 2,101,000 ש״ח ממשרד הכלכלה לתקציב מתמשך באזור התעשייה. ההצבעה על ארבעת תקציבי הפיתוח התקיימה יחד.",
+          "refs": [
+            "katzrin/industry#3",
+            "katzrin/industry#june-funding"
+          ],
+          "cites": {
+            "industrial": [
+              17,
+              18
+            ],
+            "june": [
+              4,
+              6
+            ]
+          }
+        },
+        {
+          "basis": "מדוע לא להציג 7,198,054 ש״ח כהכנסה",
+          "text": "זהו חיבור הסכומים שהוצגו. בסעיף מיוני לא מופיע מספר החשבון. כדי לוודא שמדובר בכסף חדש ונפרד שהתקבל דרושים מספרי ההרשאות, יומן השינויים בתקציב 350 ותאריכי התקבולים.",
+          "refs": [
+            "katzrin/industry#june-funding"
+          ],
+          "cites": {
+            "june": [
+              6
+            ],
+            "industrial": [
+              18
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industry:separate-sums",
+      "year_stage": "katzrin/industry#june-funding"
+    },
+    {
+      "id": "katzrin/industry:business-access",
+      "issue": "katzrin/industry",
+      "audience": "resident",
+      "rank": 7.85,
+      "title": "אני שוקל לפתוח עסק באזור התעשייה. האם תקציב הכבישים מבטיח גישה למגרש שלי?",
+      "terms": "פתיחת עסק גישה מגרש אזור תעשייה יזמים כביש ניסטק תשתית חיבור מדרכה",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ],
+      "parts": [
+        {
+          "basis": "דוגמה שמשנה את התשובה",
+          "text": "בפרויקט שבדקה המבקרת לא בוצע כביש 103 בגלל קו מים. החברה לפיתוח דיווחה שבמקום חלק מהעבודה נוספו עבודות נגישות בצמתים באזור. אישור תקציב לכל האזור אינו מבטיח שתוואי מסוים נמסר לעסקים.",
+          "refs": [
+            "katzrin/industry#industry-work"
+          ],
+          "cites": {
+            "roads": [
+              11,
+              14,
+              19,
+              23
+            ]
+          }
+        },
+        {
+          "basis": "מה לבדוק לפני התחייבות",
+          "text": "כדאי לבקש מהחברה לפיתוח תוכנית ביצוע עדכנית לפי מספר המגרש, מיקום הכניסה ואישור מסירת מקטע הדרך. החלטת המימון לתקציב 350 עוסקת בתשתיות ליזמים. אין בה פירוט שמחבר את התוספת לכביש 103.",
+          "refs": [
+            "katzrin/industry#3"
+          ],
+          "cites": {
+            "industrial": [
+              17,
+              18
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industry:business-access"
+    },
+    {
+      "id": "katzrin/street-cleaning:sanitation-cost",
+      "issue": "katzrin/street-cleaning",
+      "audience": "decision",
+      "rank": 3.23,
+      "title": "ההוצאה על תברואה עלתה ב־754 אלף ש״ח. כמה מזה שולם לקבלן הרחובות?",
+      "terms": "תברואה ניקיון מכרז תשלום קבלן חריגה חשבונות חודשיים שוק רחובות",
+      "records": [
+        "intake-kz-street-cleaning-2025"
+      ],
+      "parts": [
+        {
+          "basis": "מה הנתונים מאפשרים לקבוע",
+          "text": "הוצאות התברואה גדלו מ־6.23 מיליון ש״ח ב־2024 ל־6.984 מיליון ב־2025. מול תקציב אותה שנה התוספת קטנה יותר, 341 אלף ש״ח. שני ההפרשים מתייחסים לכל הפרק, ולא רק לחוזה הניקיון.",
+          "refs": [
+            "katzrin/street-cleaning#sanitation-actual"
+          ],
+          "cites": {
+            "fy25": [
+              6,
+              32
+            ]
+          }
+        },
+        {
+          "basis": "איך לזהות את חלקו של הקבלן",
+          "text": "ההמלצה במכרז התקבלה ביולי 2025. המפרט דורש דוח ביצוע עם החשבון החודשי. צריך את מועד תחילת השירות בפועל ואת החשבונות המאושרים מאותו מועד, לאחר קיזוזים, ולא את כל הוצאות השנה.",
+          "refs": [
+            "katzrin/street-cleaning#second",
+            "katzrin/street-cleaning#spec"
+          ],
+          "cites": {
+            "clean": [
+              1,
+              2
+            ],
+            "spec": [
+              11,
+              12,
+              29
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-cleaning:sanitation-cost"
+    },
+    {
+      "id": "katzrin/street-cleaning:street-value",
+      "issue": "katzrin/street-cleaning",
+      "audience": "resident",
+      "rank": 9.74,
+      "title": "העיר הוציאה יותר על תברואה. איך אדע אם ניקו את הרחוב שלי בתדירות שהובטחה?",
+      "terms": "ניקיון רחובות שוק מרכז מסחרי 106 תלונות תברואה דוחות עבודה תדירות",
+      "records": [
+        "intake-kz-street-cleaning-2025"
+      ],
+      "parts": [
+        {
+          "basis": "מה לבקש לפי מקום ותאריך",
+          "text": "כדאי לציין רחוב ושבוע ולהשוות בין תוכנית הניקיון, דוח הביצוע שצורף לחשבון וקריאות מוקד 106 באותו שבוע. במפרט יש הוראות גם למרכזי המסחר ולרחבת השוק. כך אפשר לבדוק מה דווח לגבי המקום עצמו.",
+          "refs": [
+            "katzrin/street-cleaning#second",
+            "katzrin/street-cleaning#spec"
+          ],
+          "cites": {
+            "clean": [
+              1,
+              2
+            ],
+            "spec": [
+              11,
+              12,
+              29
+            ]
+          }
+        },
+        {
+          "basis": "מה הסכום העירוני לא מגלה",
+          "text": "הגידול של 754 אלף ש״ח בהוצאות התברואה לעומת 2024 אינו מלמד כמה פעמים נוקה רחוב אחד, אם טופלה פנייה או מה היה מצב הרחוב לאחר הביקור.",
+          "refs": [
+            "katzrin/street-cleaning#sanitation-actual"
+          ],
+          "cites": {
+            "fy25": [
+              6
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/street-cleaning:street-value"
+    },
+    {
+      "id": "katzrin/solar-roofs:school-storage",
+      "issue": "katzrin/solar-roofs",
+      "audience": "resident",
+      "rank": 8.82,
+      "title": "האם בנופי גולן ובאולפנה כבר פועלות מערכות לאגירת חשמל?",
+      "terms": "אנרגיה גיבוי חשמל בתי ספר אגירה סוללות נופי גולן אולפנה גג סולארי",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ],
+      "parts": [
+        {
+          "basis": "מה תואר לגבי בתי הספר",
+          "text": "בדיון במאי 2026 תוארו תשובות חיוביות לגבי שני בתי הספר. בהמשך הוצגו נופי גולן והאולפנה כאתרים שבהם מתכננים אגירה. התיאור מתייחס לתכנון עתידי ואינו מאשר שמערכת אגירה כבר הופעלה.",
+          "refs": [
+            "katzrin/solar-roofs#solar-model"
+          ],
+          "cites": {
+            "energy": [
+              24,
+              25
+            ]
+          }
+        },
+        {
+          "basis": "מה ייחשב הוכחת הפעלה",
+          "text": "ההצבעה נגעה לפרויקט ולהלוואת פיתוח. לכל בית ספר צריך אישור מסירה ובדיקת הפעלה של מערכת האגירה עצמה. גם חיבור של לוחות לייצור חשמל לא מוכיח שיש גיבוי פעיל בזמן הפסקת חשמל.",
+          "refs": [
+            "katzrin/solar-roofs#development-loan",
+            "katzrin/solar-roofs#solar-model"
+          ],
+          "cites": {
+            "energy": [
+              24,
+              25,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:school-storage"
+    },
+    {
+      "id": "katzrin/solar-roofs:alternative-funding",
+      "issue": "katzrin/solar-roofs",
+      "audience": "decision",
+      "rank": 1.32,
+      "title": "האם המועצה עדיין צריכה לקחת הלוואה אם תקבל מימון ממפעל הפיס?",
+      "terms": "גגות מאצינג תחליף הלוואת פיתוח מפעל הפיס מענק קול קורא אישור משיכה",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ],
+      "parts": [
+        {
+          "basis": "החלופה שהועלתה",
+          "text": "הגזבר הסביר שבזמן הבאת הבקשה למליאה פורסם קול קורא של מפעל הפיס. הוא הציג אפשרות שמימון כזה ייתר את הצורך בהלוואה. באותה ישיבה המליאה אישרה את הפרויקט ואת הלוואת הפיתוח.",
+          "refs": [
+            "katzrin/solar-roofs#development-loan"
+          ],
+          "cites": {
+            "energy": [
+              21,
+              26
+            ]
+          }
+        },
+        {
+          "basis": "איך מבחינים בין אישור להתחייבות",
+          "text": "לפני שסופרים את ההלוואה כחוב חדש צריך לראות את תשובת מפעל הפיס, הסכם המימון ודף המשיכות. בפרוטוקול הזה אין אישור שנשלחה בקשה למפעל הפיס או שנמשכו 5,367,387 ש״ח.",
+          "refs": [
+            "katzrin/solar-roofs#solar-model",
+            "katzrin/solar-roofs#development-loan"
+          ],
+          "cites": {
+            "energy": [
+              21,
+              22,
+              26
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/solar-roofs:alternative-funding"
+    },
+    {
+      "id": "katzrin/municipal-audit:fee-exact",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 3.09,
+      "title": "האם עמלה של 3% מסבירה עד השקל את הפער בחשבון הכבישים?",
+      "terms": "עמלת ניהול העדר תביעות 92995 קבלן פער חישוב חשבון אחרון",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "בדיקת הסכומים המדויקים",
+          "text": "סכום שורות התשלום לקבלן הוא 3,193,077 ש״ח. באישור העדר התביעות צוין סכום של 3,100,082.73 ש״ח. ההפרש הוא 92,994.27 ש״ח. בטבלת הסיכום, שבה הושמטו האגורות, הפער המוצג הוא 92,995 ש״ח.",
+          "refs": [
+            "katzrin/municipal-audit#gap-roads-paid"
+          ],
+          "cites": {
+            "roads": [
+              16,
+              18,
+              19,
+              20
+            ]
+          }
+        },
+        {
+          "basis": "בדיקת ההסבר של החברה",
+          "text": "אם מחשבים 3% מסכום האישור המדויק, מקבלים כ־93,002.48 ש״ח, כ־8.21 ש״ח יותר מההפרש. ההסבר קרוב מאוד בסדר הגודל. בסיס החישוב בפועל אינו מוכח, והפרש כזה אינו ראיה לחיוב מופרז. חשבונית העמלה תראה מה היה הבסיס המדויק.",
+          "refs": [
+            "katzrin/municipal-audit#field-check",
+            "katzrin/municipal-audit#c-a1"
+          ],
+          "cites": {
+            "roads": [
+              18,
+              19,
+              20
+            ],
+            "auditvote": [
+              17,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:fee-exact"
+    },
+    {
+      "id": "katzrin/municipal-audit:field-risk",
+      "issue": "katzrin/municipal-audit",
+      "audience": "decision",
+      "rank": 2.39,
+      "title": "אם ידעו על קו המים לפני המכרז, מדוע השינוי בכביש 103 הגיע רק לביצוע?",
+      "terms": "סיכון תכנון קו מי עדן כביש 109 העתקה עבודות נוספות אישור תוספת",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "הסדר שתוכנן מראש",
+          "text": "לפי הדוח ותגובת החברה, ידעו על הקו והניחו שיועתק בתוך חצי שנה. לכן נקבע שיבצעו קודם את כביש 109 ואחריו את 103. לפי החברה, כשהמפעל הודיע על דחייה הוחלט שלא לבצע את 103 כדי להימנע מהשבתה ממושכת של המפעל.",
+          "refs": [
+            "katzrin/municipal-audit#field-check"
+          ],
+          "cites": {
+            "roads": [
+              11,
+              23
+            ]
+          }
+        },
+        {
+          "basis": "מה שנוי במחלוקת",
+          "text": "המבקרת הצביעה על חולשה בתכנון ובניהול הסיכון. החברה טענה שנוכח הפיקוח של משרד הכלכלה לא נדרש ניהול סיכונים נפרד. כדי להכריע לגבי העלות צריך את ההתחייבות להעתקת הקו, את אישור השינוי ואת התמחור המעודכן.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1",
+            "katzrin/municipal-audit#field-check"
+          ],
+          "cites": {
+            "roads": [
+              11,
+              14,
+              20,
+              23
+            ],
+            "auditvote": [
+              17,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:field-risk"
+    },
+    {
+      "id": "katzrin/rehab:funding-options",
+      "issue": "katzrin/rehab",
+      "audience": "decision",
+      "rank": 1.78,
+      "title": "למה אי אפשר לחבר את כל מקורות המימון שהוזכרו למרכז השיקום?",
+      "terms": "מרכז משפחה שיקום בריכה תרומה קקל מימון משלים נגב גליל משרד השיכון",
+      "records": [
+        "intake-kz-rehab-planning"
+      ],
+      "parts": [
+        {
+          "basis": "הפער שהוצג בדיון",
+          "text": "מתוך אומדן של 20 מיליון ש״ח פירט ראש המועצה תשעה מיליון מהביטוח הלאומי ושניים מנגב וגליל. בחישוב לפי ההצגה הזאת נותרו תשעה מיליון. ראש המועצה תיאר העדפה לתרומה לצד אפשרויות ממשרדי הממשלה ומקק״ל.",
+          "refs": [
+            "katzrin/rehab#operating-model"
+          ],
+          "cites": {
+            "energy": [
+              11
+            ]
+          }
+        },
+        {
+          "basis": "מה עלול להיספר פעמיים",
+          "text": "האפשרויות נועדו לכסות את אותו פער. גם ההסדר הרחב יותר עם קק״ל אינו הקצאה מלאה למרכז. לכל מקור נדרש מסמך שמזהה את הרכיב שהוא מממן ואת חלקה של המועצה. סכום התכנון שאושר אינו אישור לכל חלופות המימון.",
+          "refs": [
+            "katzrin/rehab#operating-model",
+            "katzrin/rehab#3"
+          ],
+          "cites": {
+            "energy": [
+              11,
+              13,
+              20
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/rehab:funding-options"
+    },
+    {
+      "id": "katzrin/budget:school-building",
+      "issue": "katzrin/budget",
+      "audience": "resident",
+      "rank": 13.31,
+      "title": "כמה תקציבי פיתוח בחינוך נותרו פתוחים בקצרין בסוף 2025?",
+      "terms": "כיתות בנייה בית ספר הגדלת תקציב חינוך הורים תקציב בלתי רגיל פרויקטים",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ],
+      "parts": [
+        {
+          "basis": "הבנייה מופיעה בחשבון נפרד",
+          "text": "לעומת 57.252 מיליון ש״ח הוצאות חינוך בתקציב הרגיל של 2025, בפרק החינוך של תקציבי הפיתוח נרשמו תשלומים של 1.932 מיליון ותקבולים של 100 אלף ש״ח באותה שנה. נותרו פתוחים 23 תקציבי פיתוח בחינוך.",
+          "refs": [
+            "katzrin/budget#capital-chapters",
+            "katzrin/budget#school-welfare",
+            "katzrin/budget#c-f1"
+          ],
+          "cites": {
+            "fy25": [
+              6,
+              38
+            ],
+            "signed26": [
+              35
+            ]
+          }
+        },
+        {
+          "basis": "המספר שחסר להורים",
+          "text": "תקציב פיתוח בחינוך יכול לממן גם תכנון או שיפוץ. הוא אינו בהכרח כיתה חדשה. כדי לבדוק כמה כיתות נוספו צריך את רשימת הפרויקטים, תעודות המסירה ומועד השימוש הראשון בכל בית ספר.",
+          "refs": [
+            "katzrin/budget#capital-chapters"
+          ],
+          "cites": {
+            "fy25": [
+              7,
+              38
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/budget:school-building"
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-receipt",
+      "issue": "katzrin/municipal-audit",
+      "audience": "resident",
+      "rank": 15.37,
+      "title": "שילמתי אגרת בנייה. למה חשוב לבדוק שהקבלה נקלטה גם בתיק ההיתר?",
+      "terms": "קבלה היתר בנייה תשלום טלפוני מילגם רישוי זמין קליטת אגרה",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "parts": [
+        {
+          "basis": "איפה עלול להיווצר עיכוב",
+          "text": "לפי התהליך שמצאה הביקורת, התשלום בוצע בטלפון, חברת הגבייה שלחה קבלה והמבקש נדרש להזין את פרטיה ידנית במערכת רישוי זמין. לכן אישור תשלום ואישור קליטת התשלום בתיק היו שני שלבים שונים.",
+          "refs": [
+            "katzrin/municipal-audit#permit-sample"
+          ],
+          "cites": {
+            "permit": [
+              29,
+              30
+            ]
+          }
+        },
+        {
+          "basis": "מה לבדוק בתיק",
+          "text": "כדאי לשמור את הקבלה ולבדוק אם הסטטוס עודכן בבקשה המתאימה. המבקרת המליצה לחבר בין המערכות ולאפשר תשלום מקוון לצד המענה הטלפוני. אישור הדוח במועצה אינו מלמד אילו מההמלצות כבר יושמו.",
+          "refs": [
+            "katzrin/municipal-audit#c-a1",
+            "katzrin/municipal-audit#permit-sample"
+          ],
+          "cites": {
+            "permit": [
+              30,
+              31
+            ],
+            "auditvote": [
+              12,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/municipal-audit:permit-receipt"
+    },
+    {
+      "id": "katzrin/gaps:street-funding",
+      "issue": "katzrin/streets",
+      "audience": "decision",
+      "rank": 34.0,
+      "title": "מה הקשר בין 50 מיליון ש״ח לשיקום השכונות לבין 6.25 מיליון שמופיעים בביקורת?",
+      "terms": "שיקום השכונות הוותיקות – מה הגיע לרחוב שלי? שכונות ותיקות שיקום רחובות תשתיות 646 תקציב כרטסת 6.25 מיליון ספטמבר 2023",
+      "records": [
+        "intake-kz-veteran-infrastructure-july-2022",
+        "intake-kz-veteran-infrastructure-opening",
+        "intake-kz-veteran-infrastructure-2023"
+      ],
+      "parts": [
+        {
+          "basis": "המסגרת והשלבים",
+          "text": "במאי 2022 אושרה מסגרת של 50 מיליון ש״ח לשיקום התשתיות הוותיקות. הגזבר דיבר על 15 מיליון לשנת 2022 וביולי הציג תוספת של 6.25 מיליון. המספר 646 אינו מופיע בתיבת ההצבעה ביולי.",
+          "refs": [
+            "katzrin/streets#c-r1",
+            "katzrin/streets#gap-july-streets"
+          ],
+          "cites": {
+            "initialStreet": [
+              6
+            ],
+            "july": [
+              2,
+              3,
+              9
+            ]
+          }
+        },
+        {
+          "basis": "החלטה אחרת מתאימה גם בשם וגם בסכום",
+          "text": "בספטמבר 2023 אושר תקציב חדש לשיקום מבנים ותשתיות במרקם הוותיק. זהו גם שם חשבון 646 בדוח לשנת 2023. בשני המסמכים מוזכרים 6.25 מיליון ש״ח. בדוח לא נרשמה תנועה בחשבון באותה שנה. בלי מספר הרשאה משותף אי אפשר לקבוע איזו הצבעה פתחה אותו.",
+          "refs": [
+            "katzrin/streets#september-2023",
+            "katzrin/streets#account-646"
+          ],
+          "cites": {
+            "autumn": [
+              22,
+              23
+            ],
+            "inactive": [
+              28
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/gaps:street-funding"
+    }
+  ],
+  "decision_histories": {
+    "katzrin/solar-roofs": [
+      "katzrin/solar-roofs#request",
+      "katzrin/solar-roofs#development-loan"
+    ],
+    "katzrin/volunteer-relief": [
+      "katzrin/volunteer-relief#committee"
+    ],
+    "katzrin/streets": [
+      "katzrin/streets#c-r1",
+      "katzrin/streets#gap-july-streets",
+      "katzrin/streets#september-2023",
+      "katzrin/streets#c-r2",
+      "katzrin/streets#c-r3"
+    ],
+    "katzrin/municipal-audit": [
+      "katzrin/municipal-audit#c-a1"
+    ],
+    "katzrin/budget": [
+      "katzrin/budget#1",
+      "katzrin/budget#2",
+      "katzrin/budget#c-f1",
+      "katzrin/budget#c-f2",
+      "katzrin/budget#c-f3",
+      "katzrin/budget#c-f4"
+    ],
+    "katzrin/tax": [
+      "katzrin/tax#1",
+      "katzrin/tax#2",
+      "katzrin/tax#4",
+      "katzrin/tax#c-t1",
+      "katzrin/tax#c-t2"
+    ],
+    "katzrin/rehab": [
+      "katzrin/rehab#1",
+      "katzrin/rehab#3"
+    ],
+    "katzrin/industry": [
+      "katzrin/industry#3"
+    ]
+  },
+  "prior_histories": {
+    "katzrin/streets": [
+      "katzrin/streets#c-r0",
+      "katzrin/streets#c-r1",
+      "katzrin/streets#c-r2",
+      "katzrin/streets#c-r6",
+      "katzrin/streets#c-r3",
+      "katzrin/streets#c-r4",
+      "katzrin/streets#gap-july-streets"
+    ],
+    "katzrin/municipal-audit": [
+      "katzrin/municipal-audit#c-a2",
+      "katzrin/municipal-audit#c-a3",
+      "katzrin/municipal-audit#c-a1",
+      "katzrin/municipal-audit#gap-roads-paid"
+    ],
+    "katzrin/budget": [
+      "katzrin/budget#1",
+      "katzrin/budget#2",
+      "katzrin/budget#3",
+      "katzrin/budget#c-f1",
+      "katzrin/budget#c-f2",
+      "katzrin/budget#c-f3",
+      "katzrin/budget#c-f4",
+      "katzrin/budget#c-m5",
+      "katzrin/budget#c-m6",
+      "katzrin/budget#gap-staff25"
+    ],
+    "katzrin/tax": [
+      "katzrin/tax#1",
+      "katzrin/tax#2",
+      "katzrin/tax#3",
+      "katzrin/tax#4",
+      "katzrin/tax#c-t1",
+      "katzrin/tax#c-t2"
+    ],
+    "katzrin/industry": [
+      "katzrin/industry#3",
+      "katzrin/industry#trade-briefing",
+      "katzrin/industry#trade-factory-report"
+    ]
+  },
+  "decision_pairs": [
+    [
+      "intake-kz-solar-loan-request",
+      "intake-kz-solar-development-loan",
+      "שתי ההצבעות עוסקות במימון ייצור חשמל על גגות ציבוריים. ב־2020 אושרה בקשת הלוואה. ב־2026 הוצגו גגות פעילים לצד הרחבה ואושרה הלוואת פיתוח. אלה שני סבבי מימון, ולכן אי אפשר לייחס להלוואה החדשה הכנסה שנרשמה ב־2025."
+    ],
+    [
+      "intake-kz-veteran-infrastructure-july-2022",
+      "intake-kz-veteran-infrastructure-2023",
+      "ביולי 2022 ובספטמבר 2023 דובר על 6.25 מיליון ש״ח לשיקום בשכונות הוותיקות. ב־2023 ההחלטה מנוסחת כתקציב חדש. אף אחת מתיבות ההחלטה אינה נוקבת במספר החשבון, ולכן אין כאן הוכחה לשתי העברות נפרדות."
+    ],
+    [
+      "intake-kz-veteran-infrastructure-2023",
+      "intake-kz-veteran-infrastructure-2024",
+      "ב־2023 הוזכרו אפק ובתרה. ביוני 2024 הוצגה תוספת הרשאה של 6.25 מיליון ותואר שינוי בפיזור העבודות שתוכננו בדליות. המספר הזהה מצדיק בדיקת הרשאות לפני שמחברים סכומים."
+    ],
+    [
+      "intake-kz-veteran-infrastructure-2023",
+      "intake-kz-veteran-infrastructure-opening",
+      "שתי ההחלטות עוסקות בשיקום השכונות הוותיקות. במאי 2022 הוזכרו 15 מיליון ש״ח לשלב הראשון, ובספטמבר 2023 הגזבר הזכיר היקף דומה של אישורים קודמים כשביקש תקציב חדש. אין בכך זיהוי של חשבון משותף."
+    ],
+    [
+      "intake-kz-veteran-infrastructure-2023",
+      "intake-kz-veteran-infrastructure-2025",
+      "ב־2023 דובר על שיקום באפק ובבתרה. ב־2025 המועצה אישרה חבילת תקציבים ובה ארבעה מיליון ש״ח לשיקום, והדיון עבר גם לסוסיתא. אין חלוקה כספית סופית לפי רחוב בשתי ההצבעות."
+    ]
+  ],
+  "comparison_anchors": {
+    "intake-kz-operating-budget-2023": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+    "intake-kz-arnona-discounts": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+    "intake-kz-veteran-infrastructure-july-2022": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+    "intake-kz-veteran-infrastructure-2024": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+    "intake-kz-veteran-infrastructure-opening": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+    "intake-kz-veteran-infrastructure-2025": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+    "intake-kz-audit-reports-2023-24": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+    "intake-kz-operating-budget": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+    "intake-kz-revised-budget-2025": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "intake-kz-operating-budget-2026": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "intake-kz-revised-posts-2025": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "intake-kz-staff-budget": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+    "intake-kz-audited-accounts-2022": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+    "intake-kz-museum-renovation": "db4876c9a4338c2cdb74c4e5e4cb294b672f5be72e5d548bfb4a6d7cd0d20cc2",
+    "intake-kz-jubilee-tax-arrears": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+    "intake-kz-arnona-order-2027": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+    "intake-kz-arnona-implementation": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "intake-kz-therapy-pool": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+    "intake-kz-rehab-planning": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "intake-kz-industry-infrastructure": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+    "intake-kz-street-cleaning-2025": "e3c09d0002f1f4f0757409dbff9b4ee0385b481527d467cc63a5a048fe0577a9"
+  },
+  "comparisons": [
+    {
+      "records": [
+        "intake-kz-solar-loan-request",
+        "intake-kz-operating-budget-2023"
+      ],
+      "theme": "הכנסות מחשמל בתקציב העיר",
+      "reason": "בעקבות ההחלטה לממן מערכות סולאריות עלו בדיון בתקציב 2023 שאלות למי מגיעות הכנסות הגגות. בדוח הכספי של המועצה לא נרשמה הכנסה מהמערכת באותה שנה.",
+      "limit": "הדיון אינו מזהה את כל הגגות או את ההסכמים של החברה לפיתוח. אין להסיק ממנו שהכנסה מסוימת הועברה לגוף אחר."
+    },
+    {
+      "records": [
+        "intake-kz-volunteer-institution-relief",
+        "intake-kz-arnona-discounts"
+      ],
+      "theme": "הנחות בארנונה לשנת 2026",
+      "reason": "המליאה הצביעה בנפרד על מסגרת ההנחות לשנת 2026 ועל בקשות ועדת ההנחות. בבקשת המוסד המתנדב האישור הותנה בחוות דעת משפטית.",
+      "limit": "מסגרת שנתית אינה מכריעה בקשה מסוימת. שיעור שנדון לגבי מוסד אינו תעריף למשק בית."
+    },
+    {
+      "records": [
+        "intake-kz-solar-loan-request",
+        "intake-kz-revised-budget-2025"
+      ],
+      "theme": "סעיף החזר ההלוואות",
+      "reason": "לוח המלוות מפריד את המערכות הסולאריות משאר ההלוואות. בשנת 2025 שולמו 156 אלף ש״ח מקרן ההלוואות הסולאריות, מתוך 1.853 מיליון ש״ח החזרי קרן בכל המועצה.",
+      "limit": "בתקציב הרגיל נכללים גם החזרי ריבית. ההצבעה על התקציב לא אישרה מחדש את מימון הגגות."
+    },
+    {
+      "records": [
+        "intake-kz-industry-infrastructure",
+        "intake-kz-veteran-infrastructure-2024"
+      ],
+      "theme": "תקציבי הפיתוח באזור התעשייה",
+      "reason": "בדצמבר 2023 אושרה תוספת של 5,097,054 ש״ח לחשבון 350. חבילת יוני 2024 כללה גם סעיף נפרד של 2,101,000 ש״ח לאזור התעשייה, לצד השיקום בשכונות. הזיקה היא לסעיף התעשייה בלבד.",
+      "limit": "הסכום לשכונות נשאר נפרד. בעמוד ההצבעה ביוני לא מזוהה מספר חשבון התעשייה, ואין בו אישור ביצוע למגרש מסוים."
+    }
+  ],
+  "contexts": {
+    "intake-kz-solar-loan-request": [
+      "katzrin/solar-roofs#solar-2023",
+      "katzrin/solar-roofs#solar-2024",
+      "katzrin/solar-roofs#solar-2025",
+      "katzrin/solar-roofs#solar-debate"
+    ],
+    "intake-kz-solar-development-loan": [
+      "katzrin/solar-roofs#solar-2025",
+      "katzrin/solar-roofs#solar-model"
+    ],
+    "intake-kz-volunteer-institution-relief": [
+      "katzrin/volunteer-relief#prior-exemptions"
+    ],
+    "intake-kz-veteran-infrastructure-july-2022": [
+      "katzrin/streets#account-646"
+    ],
+    "intake-kz-veteran-infrastructure-2023": [
+      "katzrin/streets#account-646",
+      "katzrin/streets#later-work"
+    ],
+    "intake-kz-veteran-infrastructure-2024": [
+      "katzrin/streets#account-646"
+    ],
+    "intake-kz-audit-reports-2023-24": [
+      "katzrin/municipal-audit#field-check",
+      "katzrin/municipal-audit#permit-sample",
+      "katzrin/municipal-audit#permit-exposure"
+    ],
+    "intake-kz-operating-budget": [
+      "katzrin/budget#income-bridge"
+    ],
+    "intake-kz-revised-budget-2025": [
+      "katzrin/budget#income-bridge",
+      "katzrin/budget#school-welfare",
+      "katzrin/budget#participation",
+      "katzrin/budget#capital-chapters",
+      "katzrin/budget#debt-service",
+      "katzrin/budget#irregular"
+    ],
+    "intake-kz-operating-budget-2026": [
+      "katzrin/budget#income-bridge",
+      "katzrin/budget#school-welfare",
+      "katzrin/budget#debt-service"
+    ],
+    "intake-kz-revised-posts-2025": [
+      "katzrin/budget#payroll-bridge"
+    ],
+    "intake-kz-staff-budget": [
+      "katzrin/budget#payroll-bridge"
+    ],
+    "intake-kz-audited-accounts-2022": [
+      "katzrin/annual-audits#funds-2024",
+      "katzrin/annual-audits#funds-2025",
+      "katzrin/annual-audits#counterparties"
+    ],
+    "intake-kz-museum-renovation": [
+      "katzrin/museum#operating-vs-renovation"
+    ],
+    "intake-kz-jubilee-tax-arrears": [
+      "katzrin/tax#old-and-new",
+      "katzrin/tax#settlement-window"
+    ],
+    "intake-kz-arnona-order-2027": [
+      "katzrin/tax#old-and-new"
+    ],
+    "intake-kz-arnona-discounts": [
+      "katzrin/tax#discount-accounts"
+    ],
+    "intake-kz-arnona-implementation": [
+      "katzrin/tax#discount-accounts"
+    ],
+    "intake-kz-therapy-pool": [
+      "katzrin/rehab#operating-model"
+    ],
+    "intake-kz-rehab-planning": [
+      "katzrin/rehab#operating-model"
+    ],
+    "intake-kz-industry-infrastructure": [
+      "katzrin/industry#june-funding",
+      "katzrin/industry#industry-work"
+    ],
+    "intake-kz-street-cleaning-2025": [
+      "katzrin/street-cleaning#sanitation-actual"
+    ]
+  },
+  "geo": {},
+  "maps": [],
+  "record_places": {},
+  "office_reference": "intake-kz-scholarship-study-hours",
+  "office_records": [
+    "intake-kz-solar-loan-request",
+    "intake-kz-solar-development-loan",
+    "intake-kz-volunteer-institution-relief",
+    "intake-kz-veteran-infrastructure-2023"
+  ]
+}
