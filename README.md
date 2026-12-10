@@ -27,6 +27,10 @@ Download the manifest and its encrypted volumes. Install `age` 1.3 or newer and 
 
 Pass `NEW_DATA_FOLDER` to `attach-local-data.py` in the startup instructions. Configure GovMap and Ollama for the host before using their live features.
 
+For a model host configured for ten concurrent requests, start the website with `MUNICIPAL_AI_MAX_CONCURRENT=10`. The default is one. Set Ollama parallelism and memory capacity on the model host separately. Requests beyond the website limit receive the existing busy response. The website limit counts admitted visitors; set `OLLAMA_NUM_PARALLEL` independently on the Ollama server to control model slots.
+
+Set `MUNICIPAL_AI_SHARE_REQUESTS=1` to share identical passage selections and answers in this website process. Search and citation construction run for each request. The cache checks the installed model digest and the exact model input, municipality, and selected record. Up to 256 successful generations are kept for five minutes. Leave the variable unset to disable sharing.
+
 ## Local validation changes
 
 The final answer instructions and four-source / 6,000-character evidence budget remain unchanged. The answer output ceiling is 512 tokens, allowing lists and contact details to finish. Longer output is not a guarantee of factual accuracy.

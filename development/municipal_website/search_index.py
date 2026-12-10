@@ -481,41 +481,45 @@ def retrieve(query, city, expansions=(), preferred=(), *, full=False, anchor='',
     if city and city not in cities:
         raise ValueError('Unknown municipality')
     queries = list(dict.fromkeys([query, *expansions]))
-    groups = [(2.6 if i==0 else 1.1, index.query(q,city)) for i,q in enumerate(queries)]
-    if anchor in records and records[anchor][0] == city:
-        groups.append((4.5,index.query(anchor,city,8,record_id=anchor)))
     warnings = []
     scope_words = ()
+    registered = False
     if full or city:
         catalog = corpus_api.catalog(recent=not full)
         name = next((name for name,ident in names.items() if ident==city),None) if city else ''
         # Website-only authorities have no catalog. They must not expand to all cities.
-        if not city or name in corpus_api.registered_city_names(catalog):
-            meta = metadata_index(catalog, name, names)
-            for i,q in enumerate(queries):
-                matches = meta.query(q, city, 10)
-                rows = []
-                for r in matches:
-                    try:
-                        if hasattr(catalog, 'check_current'):
-                            catalog.check_current(r['ident'])
-                        rows.append(r)
-                    except (ValueError, KeyError):
-                        continue
-                groups.append((1.25 if i==0 else .75, rows))
-            if full:
+        registered = not city or name in corpus_api.registered_city_names(catalog)
+        if registered and full and city:
+            scope_words = set(words(name) + words(cities[city]))
+            try:
+                pages = city_page_hits(catalog, name, city, scope_words, queries[:3], select_sources)
+            except sqlite3.OperationalError:
+                warnings.append('pages_unavailable')
+            else:
+                for page in pages:
+                    page['municipality'] = cities[city]
+                return pages, warnings
+
+    groups = [(2.6 if i==0 else 1.1, index.query(q,city)) for i,q in enumerate(queries)]
+    if anchor in records and records[anchor][0] == city:
+        groups.append((4.5,index.query(anchor,city,8,record_id=anchor)))
+    if registered:
+        meta = metadata_index(catalog, name, names)
+        for i,q in enumerate(queries):
+            matches = meta.query(q, city, 10)
+            rows = []
+            for r in matches:
                 try:
-                    if city:
-                        scope_words = set(words(name) + words(cities[city]))
-                        pages = city_page_hits(catalog, name, city, scope_words, queries[:3], select_sources)
-                        # Answer evidence comes from original source spans. The
-                        # navigation/graph search above remains for ordinary UI search.
-                        for page in pages:
-                            page['municipality'] = cities[city]
-                        return pages, warnings
-                    else:
-                        pages = page_hits(catalog,name,names,[*expansions,query] if expansions else queries)
-                        groups.append((1.6,pages))
-                except sqlite3.OperationalError:
-                    warnings.append('pages_unavailable')
+                    if hasattr(catalog, 'check_current'):
+                        catalog.check_current(r['ident'])
+                    rows.append(r)
+                except (ValueError, KeyError):
+                    continue
+            groups.append((1.25 if i==0 else .75, rows))
+        if full and not city:
+            try:
+                pages = page_hits(catalog,name,names,[*expansions,query] if expansions else queries)
+                groups.append((1.6,pages))
+            except sqlite3.OperationalError:
+                warnings.append('pages_unavailable')
     return rank(groups,preferred,query,18 if full else 9,cities,scope_words), warnings

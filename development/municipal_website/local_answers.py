@@ -1,6 +1,8 @@
 """On-demand local generation. The database supplies destinations and citation text."""
+from hashlib import sha256
 import json
 import logging
+import os
 import re
 import threading
 from datetime import datetime, timezone
@@ -9,12 +11,21 @@ from urllib.request import Request, urlopen
 import search_index
 import source_passages
 import answer_prompt
+from shared_generation import SharedGeneration
+
+_shared = SharedGeneration()
+SHARE_REQUESTS = os.environ.get("MUNICIPAL_AI_SHARE_REQUESTS") == "1"
 
 MODEL = 'qwen3-vl:8b-instruct-q4_K_M'
 OLLAMA = 'http://127.0.0.1:11434/api/'
 CONTEXT = 4096
 IDLE_SECONDS = 30
-_slot = threading.BoundedSemaphore(1)
+# Match the serving capacity of the configured model host. Default to one
+# in-flight answer for existing single-user local installations.
+MAX_CONCURRENT = int(os.environ.get('MUNICIPAL_AI_MAX_CONCURRENT', '1'))
+if MAX_CONCURRENT < 1:
+    raise ValueError('MUNICIPAL_AI_MAX_CONCURRENT must be positive')
+_slot = threading.BoundedSemaphore(MAX_CONCURRENT)
 _log = logging.getLogger(__name__)
 KINDS = ('decision','question','address','topic','person','document','story','connection','entity','municipality')
 
@@ -139,8 +150,27 @@ def ask_from_passages(query, city, city_label, record, selected_title):
     if _slot.acquire(blocking=False):
         try:
             keep = lease()
+            def passage_chat(instruction, content, shape, max_tokens, keep, *, timeout):
+                def generate():
+                    return chat(instruction, content, shape, max_tokens, keep, timeout=timeout)
+                if not SHARE_REQUESTS:
+                    return generate()
+                # Reuse only a generation over the same freshly retrieved text,
+                # scope, inference settings and installed model version.
+                try:
+                    with urlopen(OLLAMA + 'tags', timeout=3) as response:
+                        tags = json.load(response)['models']
+                    digest = next((m['digest'] for m in tags if m['name'] == MODEL), None)
+                except (OSError, ValueError, KeyError):
+                    digest = None
+                if not digest:
+                    return generate()
+                key = sha256(json.dumps([OLLAMA, MODEL, digest, city, record, instruction,
+                    content, shape, max_tokens, CONTEXT], ensure_ascii=False).encode()).digest()
+                return _shared.run(key, generate, timeout)
+
             def select_sources(question, candidates):
-                result = chat(
+                result = passage_chat(
                     'Select the smallest set of source passages that directly supports a complete answer, at most four. '
                     'Each item has an integer identifier, a source title and actual source text. '
                     'Prefer complete, specific evidence for the requested relationship over general topic matches. '
@@ -156,7 +186,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
             hits, warnings = search_index.retrieve(query, city, full=True, select_sources=select_sources)
             evidence = passage_evidence(hits)[:4]
             answer = answer_prompt.answer(
-                chat, {'question':query, 'municipality':city_label,
+                passage_chat, {'question':query, 'municipality':city_label,
                        'selected_record_title':selected_title, 'passages':evidence},
                 keep, timeout=25, explicit_claim_check=True, source_limit=4)
             map_lookup = answer['address_lookup'] is True

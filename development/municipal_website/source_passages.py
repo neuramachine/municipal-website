@@ -16,6 +16,17 @@ import source_html
 
 
 PASSAGE_CHARS = 1500
+SELECTOR_CANDIDATES = 8
+
+
+def clear_web_match(semantic_first, strongest_blocks, block_scores, word_coverage):
+    """Use one original passage only when independent ranking signals agree."""
+    best = strongest_blocks[0]
+    if best != semantic_first or word_coverage[best] < .5 or word_coverage[best] < max(word_coverage.values()):
+        return False
+    # Compare distinct pages. Overlapping blocks in one document are not rivals.
+    return len(strongest_blocks) == 1 or block_scores[best] - block_scores[strongest_blocks[1]] >= .04
+
 CACHE = Path(__file__).resolve().parents[2] / ".local" / "source-text-v2"
 # Grammatical question words, shared across subjects and municipalities.
 QUESTION_WORDS = set('מה מי מתי איפה כיצד איך מדוע איזה איזו אילו האם כמה לכמה למי מהו מהי ומה ומי של את עם על אל או זה זו לי שלי אם the what who when where how why which of to for in at and'.split())
@@ -212,6 +223,7 @@ class SourceIndex:
     def __init__(self, corpus, catalog, name, city):
         self.rows, self.postings = [], defaultdict(set)
         self.pages, self.full_text, self.boundaries = {}, {}, {}
+        self.document_keys = {}
         self.paragraphs = {}
         self.web_vectors = None
         self.catalog, self.city = catalog, city
@@ -275,10 +287,14 @@ class SourceIndex:
                     self.add(dict(base, page=span_pages[0], pages=span_pages, body=body,
                                   start=start, end=end, unit='text'))
             self.full_text[ident], self.boundaries[ident] = full, boundaries
+            self.document_keys[ident] = base['canonical'] or compact(full)
         self.web_ids = [n for n, row in enumerate(self.rows) if row['web'] and row['html']]
 
     def add(self, row):
         row['body_words'] = vocabulary(row['body'])
+        # Decision-summary windows are fixed source text; only query weights vary.
+        row['decision_windows'] = tuple(vocabulary(row['body'][m.end():m.end() + 350])
+            for m in re.finditer(r'\b(?:החלטה|decision)\b', row['body'], re.I))
         row['dates'] = row['dates'] | date_context(row['body'][:180])
         number = len(self.rows)
         self.rows.append(row)
@@ -346,19 +362,14 @@ class SourceIndex:
                 scores[number] += weight * (1 if variants & row['body_words'] else .15)
                 if variants & row['title_words']:
                     scores[number] += (3 if row['web'] else .8) * weight
-        numbered = {n for n in scores if identifiers & set(tokens(self.rows[n]['title']))}
+        numbered = {n for n in scores if identifiers & set(tokens(self.rows[n]['title']))} if identifiers else set()
         pairs = re.findall(r'\b(\d{1,4})/(20\d{2})\b', query)
         total_weight = sum(group[2] for group in groups) or 1
-        def content_score(text):
-            visible = vocabulary(text)
-            basic = sum(weight for _, variants, weight, _ in groups if variants & visible)
-            # Municipal minutes commonly publish an explicit decision summary.
-            # Score its own short text, so an unrelated earlier vote cannot
-            # promote the surrounding discussion of another subject.
-            decision = max((sum(weight for _, variants, weight, _ in groups
-                                if variants & vocabulary(text[match.end():match.end() + 350]))
-                            for match in re.finditer(r'\b(?:החלטה|decision)\b', text, re.I)), default=0)
-            return basic + decision
+        def match_weight(words):
+            return sum(weight for _, variants, weight, _ in groups if variants & words)
+
+        def decision_weight(row):
+            return max((match_weight(words) for words in row['decision_windows']), default=0)
         current = set()
         identity = bool(re.match(r'^(?:מי|מהו|מהי|האם|who|is|are)\b', query.strip(), re.I))
         for number in list(scores):
@@ -370,8 +381,7 @@ class SourceIndex:
                 del scores[number]
                 continue
             scores[number] *= coverage
-            scores[number] += max(0, content_score(row['body']) - sum(
-                weight for _, variants, weight, _ in groups if variants & row['body_words']))
+            scores[number] += decision_weight(row)
             if years and (row['dates'] or row['years']):
                 observed = {str(year) for year, _ in row['dates']} or set(row['years'])
                 scores[number] *= 1.8 if years & observed else .2
@@ -428,13 +438,16 @@ class SourceIndex:
             for i in similarities.argsort()[::-1]:
                 n = self.web_ids[int(i)]
                 row = self.rows[n]
-                key = row['canonical'] or compact(self.full_text[row['ident']])
-                if key not in web_documents and len(web_documents) < 32:
+                key = self.document_keys[row['ident']]
+                if key not in web_documents:
                     web_documents[key] = n
+                    if len(web_documents) == 32:
+                        break
             representative_scores = {}
+            representative_coverage = {}
             for i, n in enumerate(self.web_ids):
                 row = self.rows[n]
-                key = row['canonical'] or compact(self.full_text[row['ident']])
+                key = self.document_keys[row['ident']]
                 if key not in web_documents:
                     continue
                 coverage = sum(weight for _, variants, weight, _ in groups
@@ -443,25 +456,38 @@ class SourceIndex:
                 # matching contact row. Prefer a short complete content block
                 # with the requested words, within the same retrieved document.
                 score = .5 * float(similarities[i]) + .5 * coverage - .00005 * len(row['body'])
-                if score > representative_scores.get(key, -1):
+                if score > representative_scores.get(key, -math.inf):
                     web_documents[key] = n
                     representative_scores[key] = score
+                    representative_coverage[key] = coverage
             semantic_web = list(web_documents.values())
             ranked = list(dict.fromkeys([*ranked, *semantic_web]))
             eligible.update(semantic_web)
             if select_sources:
+                # Reserve half the slots for the closest pages by meaning. Fill
+                # the rest using the evidence block's similarity and word coverage.
+                # The wider pool remains available when the selector abstains.
+                strongest_blocks = sorted(web_documents, key=representative_scores.__getitem__, reverse=True)
+                shortlist = list(dict.fromkeys([*semantic_web[:SELECTOR_CANDIDATES // 2],
+                    *(web_documents[key] for key in strongest_blocks)]))[:SELECTOR_CANDIDATES]
                 candidates = []
-                for position, n in enumerate(semantic_web, 1):
+                for position, n in enumerate(shortlist, 1):
                     row = self.rows[n]
                     # The model selects an existing passage identifier. The
                     # full original passage, never generated text, is then sent
                     # to the answer model with its verified source link.
                     candidates.append([position, row['title'], row['body'][:220]])
-                chosen = select_sources(query, candidates)
+                # The first shortlist entry is the closest document by meaning.
+                # All other requests still get the model's eight-passage comparison.
+                if clear_web_match(next(iter(web_documents)), strongest_blocks,
+                                   representative_scores, representative_coverage):
+                    chosen = [1]
+                else:
+                    chosen = select_sources(query, candidates)
                 selected = []
                 for position in chosen[:4]:
-                    if type(position) is int and 1 <= position <= len(semantic_web):
-                        n = semantic_web[position - 1]
+                    if type(position) is int and 1 <= position <= len(shortlist):
+                        n = shortlist[position - 1]
                         if n not in selected:
                             selected.append(n)
                 if selected:
@@ -497,7 +523,7 @@ class SourceIndex:
             preferred, seen = [], set()
             for n in ordered:
                 source = self.rows[n]
-                key = source['canonical'] or compact(self.full_text[source['ident']])
+                key = self.document_keys[source['ident']]
                 if source['web'] and source['html'] and key not in seen:
                     preferred.append(n)
                     seen.add(key)
@@ -511,7 +537,7 @@ class SourceIndex:
             if row['ident'] not in documents:
                 if len(documents) >= 4:
                     continue
-                key = row['canonical'] or compact(self.full_text[row['ident']])
+                key = self.document_keys[row['ident']]
                 if key in document_keys:
                     continue
                 if documents and number not in current and semantic[number] < .85 * max(d['score'] for d in documents.values()):
@@ -535,7 +561,8 @@ class SourceIndex:
             # candidates so their labeled values can survive that first cut.
             table_ids = sorted((n for n in eligible if self.rows[n]['ident'] == ident
                                 and self.rows[n]['unit'] == 'table'),
-                               key=lambda n: -content_score(self.rows[n]['body']))[:2]
+                               key=lambda n: -(match_weight(self.rows[n]['body_words'])
+                                               + decision_weight(self.rows[n])))[:2]
             row['seeds'] = list(dict.fromkeys([*row['seeds'], *table_ids]))
             seed_pages = {page for number in row['seeds'] for page in self.rows[number]['pages']}
             dialogue = self.dialogue_spans(ident, seed_pages) if not row['html'] else []
