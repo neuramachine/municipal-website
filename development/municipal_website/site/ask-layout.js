@@ -194,6 +194,7 @@
   // Only the separate research page registers a reviewed question catalogue.
   let menuSearch, menuBox, menuExtras, menuHits = [];
   let completedQuery = null;
+  const questionRouteKeys = ['citizen_question', 'answer', 'search_place', 'search_label'];
   let linkedLabel = new URLSearchParams(location.search).get('search_label');
   // GovMap and pending requests compare the original query even after the
   // input shows the provider's full spelling.
@@ -342,11 +343,33 @@
     showMatch, selectMatch,
     selectResidentQuestion(label) {
       const url = new URL(location.href);
-      for (const key of ['citizen_question', 'answer', 'search_place']) url.searchParams.delete(key);
+      for (const name of questionRouteKeys) url.searchParams.delete(name);
       linkedLabel = label;
       url.searchParams.set('search_label', label);
       history.replaceState(history.state, '', url);
       selectMatch(label);
+    },
+    captureQuestionSearch() {
+      const previous = new URLSearchParams(location.search);
+      const value = searchInput.value, label = linkedLabel, match = matchText.textContent, query = completedQuery;
+      return () => {
+        const url = new URL(location.href);
+        for (const name of questionRouteKeys) {
+          if (previous.has(name)) url.searchParams.set(name, previous.get(name));
+          else url.searchParams.delete(name);
+        }
+        if (location.href !== url.href) history.replaceState(history.state, '', url);
+        if (value === searchInput.value && label === linkedLabel && match === matchText.textContent && query === completedQuery) return;
+        linkedLabel = label;
+        searchInput.value = value;
+        resetSearch();
+        if (match) {
+          showMatch(match);
+          stage = 'selected';
+        }
+        completedQuery = query;
+        key = currentKey();
+      };
     },
     registerMenuQuestions(provider) {
       menuSearch = provider;

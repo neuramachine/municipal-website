@@ -144,6 +144,21 @@
     }
     return true;
   };
+  $('rag-dashboard').captureQuestionDecision = () => {
+    // A question can change both the selected scope and the focused event within it.
+    const previous = {...state};
+    const single = singleDecisionId;
+    const readingOpen = panelState.reading;
+    return () => {
+      if (state.city !== previous.city) return;
+      if (singleDecisionId !== single || Object.keys(previous).some(key => state[key] !== previous[key])) {
+        Object.assign(state, previous);
+        singleDecisionId = single;
+        render();
+      }
+      setPanel('reading', readingOpen);
+    };
+  };
   function syncDecisionSelection(selectedEvent) {
     for (const {event, node} of timelineEntries) {
       node.setAttribute('aria-pressed', String(event.id === selectedEvent.id));

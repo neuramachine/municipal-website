@@ -10,6 +10,7 @@ export function mountTimeline(doc, data, nav) {
   const get = id => doc.getElementById(id);
   const root = get('rag-dashboard'), native = get('narrative-timeline');
   const panel = native.closest('.timelinePanel'), reader = get('narrative-timeline-detail');
+  const compactAnswerLayout = win.matchMedia('(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse)');
   const cityPicker = get('narrative-municipality');
   const nativeAnswer = get('question-answer-dialog');
   const reading = get('narrative-reading');
@@ -25,7 +26,7 @@ export function mountTimeline(doc, data, nav) {
   sourcePane.hidden = true;
   reading.after(sourcePane);
   let sourceOwner, sourceQuestion, sourceRecord;
-  let nativeMenuButton;
+  let nativeMenuButton, menuReturn;
   const menuQuestionLinks = new WeakSet();
   const questionKinds = new Set(['question','council-question','comparison-question','service-question','map-question','renter-question']);
   // The native answer renderer closes its own dialog on selection changes.
@@ -36,11 +37,17 @@ export function mountTimeline(doc, data, nav) {
   // Clear the bookmark first. A map or selection refresh can otherwise
   // reopen the same answer before the browser delivers the close event.
   const dismiss = ()=>{
+    takeMenuReturn(modal);
     const key=nav.detail().get('evidence-key');
     if(key)nav.open('evidence-map',key,true);
     else nav.open('','',true);
   };
-  const close = button('סגירה',dismiss,'qaClose');
+  function closeResearchAnswer() {
+    const restoreContext = takeMenuReturn(modal);
+    dismiss();
+    restoreContext?.();
+  }
+  const close = button('סגירה',closeResearchAnswer,'qaClose');
   close.setAttribute('aria-label','סגירת החלון');
   const answerHeading = el('h2');
   answerHeading.id = 'pt-dialog-title';
@@ -72,6 +79,7 @@ export function mountTimeline(doc, data, nav) {
   const nativeClose = nativeAnswer.querySelector('.qaClose');
   nativeClose.before(nativeActions);
   nativeActions.append(nativeDetails,nativeClose);
+  nativeClose.addEventListener('click',()=>takeMenuReturn(nativeAnswer)?.());
   function clearQuestionSources(dialog) {
     if (sourceOwner !== dialog) return;
     const preview = get('source-snapshot-dialog');
@@ -124,7 +132,7 @@ export function mountTimeline(doc, data, nav) {
     dialog.querySelector('.qaContent').scrollTop = 0;
     if(!dialog.open){
       dialog.show();
-      if(win.matchMedia('(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse)').matches){
+      if(compactAnswerLayout.matches){
         // Wait until the responsive panels and the question's header settle.
         win.requestAnimationFrame(()=>{
           if (dialog.open) panel.scrollIntoView({block:'nearest'});
@@ -140,10 +148,15 @@ export function mountTimeline(doc, data, nav) {
     const dialog=event.target.closest('dialog.pt-docked-answer[open]');
     if(event.key==='Escape'&&dialog){
       event.preventDefault();event.stopPropagation();
-      if(dialog===modal)dismiss();else dialog.close();
+      if (dialog === modal) closeResearchAnswer();
+      else {
+        const restoreContext = takeMenuReturn(nativeAnswer);
+        dialog.close();
+        restoreContext?.();
+      }
     }
   },true);
-  modal.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+  modal.addEventListener('cancel',event=>{event.preventDefault();closeResearchAnswer();});
   modal.addEventListener('click',ev => {
     if (ev.target !== modal) return;
     const r = modal.getBoundingClientRect();
@@ -165,6 +178,7 @@ export function mountTimeline(doc, data, nav) {
     if (!nativeAnswer.open) {
       nativeMenuButton = null;
       nativeDetails.hidden = true;
+      takeMenuReturn(nativeAnswer);
       clearQuestionSources(nativeAnswer);
     }
   },true);
@@ -181,6 +195,40 @@ export function mountTimeline(doc, data, nav) {
   let questionSubjects = {}, subjectLabels = new Map();
   let nativeRecords, linksByRecord, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
+
+  function rememberMenuContext(dialog) {
+    const city = state.city;
+    const restoreDecision = root.captureQuestionDecision?.();
+    const restoreSearch = root.layoutSearch?.captureQuestionSearch?.();
+    const previousChoice = choice, previousChoiceRecord = choiceRecord;
+    const timelineScroll = native.scrollLeft, readingScroll = reading.scrollTop;
+    const contextOpen = progressContext.open;
+    menuReturn = {dialog, restore() {
+      if (cityPicker.value !== city) return;
+      clearQuestionSources(dialog);
+      restoreSearch?.();
+      restoreDecision?.();
+      choice = previousChoice;
+      choiceRecord = previousChoiceRecord;
+      render({restoringMenu:true});
+      progressContext.open = contextOpen;
+      native.scrollLeft = timelineScroll;
+      reading.scrollTop = readingScroll;
+      // On phones the docked answer moves the panel ahead of the reading area.
+      // Let the browser paint the restored order before scrolling to the panel.
+      if (compactAnswerLayout.matches) win.requestAnimationFrame(()=>{
+        win.requestAnimationFrame(()=>{
+          if (!panel.querySelector('.pt-docked-answer[open]')) panel.scrollIntoView({block:'nearest'});
+        });
+      });
+    }};
+  }
+  function takeMenuReturn(dialog) {
+    if (menuReturn?.dialog !== dialog) return;
+    const {restore} = menuReturn;
+    menuReturn = null;
+    return restore;
+  }
 
   function el(tag, text, cls) {
     const result = doc.createElement(tag);
@@ -546,6 +594,7 @@ export function mountTimeline(doc, data, nav) {
     a.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const menu = a.closest('.pt-question-header > details');
+      if (menuQuestionLinks.has(a)) rememberMenuContext(modal);
       if (menu) menu.open = false;
       // A guiding question can already belong to the open decision. Preserve
       // that selection and the panel the resident was reading.
@@ -578,6 +627,8 @@ export function mountTimeline(doc, data, nav) {
     if(row.kind==='dashboard-question'){
       const original=nativeControls.get(row.id);
       const follow=()=>{
+        if (fromMenu) rememberMenuContext(nativeAnswer);
+        else takeMenuReturn(nativeAnswer);
         nav.open('','',true);
         nativeMenuButton = fromMenu ? original : null;
         original.click();
@@ -1000,7 +1051,7 @@ export function mountTimeline(doc, data, nav) {
       detailLink((event.display_date || 'ללא תאריך')+' · '+event.heading,'stage',event.id,'pt-topic'))));
     return {title:'פרטים נוספים · '+view.title,body:details};
   }
-  function render() {
+  function render({restoringMenu = false} = {}) {
     pending = false;
     if (root.dataset.loaded !== 'true') return;
     state = nativeContext();
@@ -1030,7 +1081,7 @@ export function mountTimeline(doc, data, nav) {
         readStory.append(article);
         const map=geography.entryLink('question',selected.id);
         if(map?.tagName==='A')readStory.append(doc.createTextNode(' · '),map);
-        if (entered && !nav.detail().size) {
+        if (entered && !restoringMenu && !nav.detail().size) {
           returnTo=article;
           nav.open('question',selected.id,true);
         }
@@ -1252,10 +1303,15 @@ export function mountTimeline(doc, data, nav) {
     const detail = kind && !showGuide && detailFor(kind,id);
     if (!detail) {
       clearQuestionSources(modal);
-      if (opened && modal.open) { dismissForRoute = true; modal.close(); }
+      if (opened && modal.open) {
+        takeMenuReturn(modal);
+        dismissForRoute = true;
+        modal.close();
+      }
       return;
     }
     const menuAnswer = questionKinds.has(kind) && nav.fromQuestionMenu();
+    if (!menuAnswer) takeMenuReturn(modal);
     answerDetails.hidden = !menuAnswer || !state.issue;
     const signature = [state.city,kind,id,geography.ready(),['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer].join('|');
     if (opened === signature && modal.open) return;
