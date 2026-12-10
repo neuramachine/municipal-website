@@ -1,0 +1,196 @@
+{
+  "items": {
+    "P01": {
+      "label": "Unanimous project and development-loan authorization",
+      "date": "2026-05-31",
+      "english": "At session 360 item 5 the treasurer put a NIS 5,367,387 electricity-generation development loan to the vote. The boxed resolution approves the energy project and development loan together, unanimously. The treasurer put total investment at about NIS 10.8m, with about NIS 5.4m in government authorizations already in hand and the balance sought as borrowing. He mentioned a Mifal HaPais call that might remove the need for borrowing. The chair said 24 utility applications, project manager Gil replied 21 approvals, and the chair also said 20 approved roofs and 11 systems. These counts concern photovoltaic utility approvals, separate from the council vote.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את פרויקט אנרגיה והלוואת פיתוח.",
+      "uncertainty": "The amount is in the immediately preceding oral motion. No proof the loan was signed, drawn or necessary in the end, that approvals were identical to funding received, or that systems were connected.",
+      "source_pages": {
+        "energy": [
+          1,
+          20,
+          21,
+          26
+        ]
+      }
+    },
+    "P02": {
+      "label": "Existing production, systems awaiting connection and forecasts have different bases",
+      "date": "2026-05-31",
+      "english": "The chair reported 24 applications, Gil 21 approvals, and the chair then 20 approved roofs (p20). Gil later described 21 mapped buildings, 20 submissions with positive responses and 11 installations awaiting grid connection, almost 2 MW planned. His existing comparator was seven roofs, about 350 kW bringing about NIS 300,000 a year. The treasurer described NIS 5,367,387 over 10 years (15 possible), a conservative 7.25% assumption, and market terms around prime minus 0.5 percentage point. He distinguished annual receipts before debt service of NIS 1.2m–1.3m across the roofs from roughly NIS 750,000 a year after expenses from the first operating year. The conversation includes principal and interest, maintenance, a 20-year horizon and a claimed near-13% return. When discussing 20 roofs with the loan, the chair floated \"751\" without a stated unit and Gil agreed. A member asked about a NIS 1.25m annual average. The chair also says NIS 70,000 a year on p23 without a clear reconciliation, and later gives broad NIS 1.4m and 1.5m figures. Gil described panel checks and cleaning once or twice a year included in the plan. The chair proposed the economic company for maintenance and assented when 3% was suggested. Gil reported approvals for the Nofei Golan and Ulpana schools. His p24 wording says they lack storage, while the p25 discussion explicitly names both as planned storage sites. The chair described Nofei Golan at 400 kW and about 900 'kilowatts' of storage, and Ulpana roof plus sports-ground canopy. Gil estimated NIS 350,000 annually for each of those two systems and NIS 70,000–80,000 for a planned government-complex roof. The skate park was an aspiration.",
+      "excerpt_he": "הקמנו כבר 11 גגות מוקמים, אנחנו רק מחכים לחיבור לרשת.",
+      "uncertainty": "The speakers' application and approval counts differ. Existing and planned installations may overlap. Do not sum site and portfolio estimates or treat forecasts, near-13% return, interest, service fees or duration as realized or contracted. The minutes do not support changing the stated storage unit to kWh or deriving a reliable cash-flow schedule.",
+      "source_pages": {
+        "energy": [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ]
+      }
+    },
+    "P03": {
+      "label": "Conditional committee approval with chair not voting",
+      "date": "2026-05-31",
+      "english": "Session 360 item 6. The treasurer described the 20 May discounts committee, generally confidential files, two requests reaching the council, and request 24 under section 5(yod) for a volunteer welfare institution. He discussed Keren Or Shel Hesed using a small warehouse to assist residents, a 67% municipal property-tax discount for three years, and rough annual figures of NIS 4,000 charged and NIS 3,000 relief. He explicitly said this was not a debt. The chair mentioned his mother-in-law's long association with the nonprofit and said he would not participate in the vote. The oral vote was unanimous among those voting. Legal counsel reiterated the condition and the resolution covers the committee's requests subject to a legal opinion. The record says the chair did not vote.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את הבקשות של ועדת ההנחות, בכפוף לחוות דעת יועמ\"ש.\nיהודה דואה, ראש המועצה, לא הצביע בסעיף זה.",
+      "uncertainty": "No roll-call count in this resolution, no basis for finding a personal interest, and no final legal opinion, personal assessment or bill. The stated amounts are rough illustrations, not exact arithmetic. The other request is not fully identified here.",
+      "source_pages": {
+        "energy": [
+          1,
+          26,
+          27
+        ]
+      }
+    },
+    "P04": {
+      "label": "New capital budget for rehabilitation of older neighborhoods",
+      "date": "2023-09-26",
+      "english": "In session 335 the council unanimously approved a new special budget for restoring buildings and infrastructure in the established urban area. The treasurer described NIS 6.250m under government decision 864, additional to earlier approvals he put at about NIS 15m. The chair mentioned continuing work in Afek and the entrance to Batra, the treasurer referred to upper Afek, roads and sidewalks, and other neighborhoods were discussed. The separate following vote on government complex 2 (budget 644) was by majority.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את תב\"ר חדש- שיקום מבנים ותשתיות במרקם ותיק. אושר פה אחד.",
+      "uncertainty": "The vote names the purpose without an amount, budget number, street list, division by location or completion date. Places in the discussion are not binding work orders or evidence of completed work.",
+      "source_pages": {
+        "autumn": [
+          1,
+          22,
+          23
+        ]
+      }
+    },
+    "P05": {
+      "label": "Distinct authorizations and inactive accounting rows, with a plausible unproven match",
+      "date": "2022-07-03 to 2024-06-06, audit cut-off 2023-12-31",
+      "english": "On 3 July 2022 session 325 approved the old-infrastructure special budget unanimously (8 for, 1 absent). The treasurer stated NIS 6.25m from Housing. The chair called it a continuation, and discussion referred to a broader NIS 55m and NIS 12m initially intended for Afek. The resolution does not say new or increase. On 26 September 2023 a separately worded new budget for buildings and infrastructure in the older urban area was approved unanimously, presented as another NIS 6.25m under decision 864. In the 2023 detailed audit, p28 lists 11 special budgets with no movement in the reporting year. Units are thousands of shekels. No. 646 שיקום מבנים ותשתיות במרקם ותיק is 6,250 (NIS 6.25m) and no. 647 תכנון והקמת בית ספר תיכון is 2,000 (NIS 2m). The treasurer says activity will begin in 2024 for both. On 6 June 2024 the treasurer described an ongoing rehabilitation budget, Housing NIS 21m to date plus an additional authorization of NIS 6.25m. The chair described revisiting concentration on Daliyot Street and distributing work to central streets, with a plan in preparation. The work plan was being remapped with Housing. A separate continuing industrial-zone roads and infrastructure budget through the Katzrin development company had an additional NIS 2,101,000 from the Economy Ministry. Four special budgets passed together unanimously.",
+      "excerpt_he": "מליאת המועצה מאשרת את תב\"ר שיקום תשתיות ותיקות קצרין. אושר פה אחד\nהחלטה: מליאת המועצה מאשרת את תב\"ר חדש- שיקום מבנים ותשתיות במרקם ותיק. אושר פה אחד.\nהחלטה: מליאת המועצה מאשרת פה אחד את התב\"רים כפי שהוצגו ע\"י הגזבר.",
+      "uncertainty": "The 2023 title and amount suggest no. 646, but these motions do not supply a common project or grant identifier. Do not combine the three equal amounts as unique spending or equate the industrial authorization with a specific works contract. No budget movement does not rule out preliminary work. The eleven printed budget values add to 54,334 in thousands, conflicting with the table's printed total of 24,933.",
+      "source_pages": {
+        "july": [
+          9
+        ],
+        "autumn": [
+          22,
+          23
+        ],
+        "june": [
+          4,
+          5,
+          6
+        ],
+        "inactive": [
+          28
+        ]
+      }
+    },
+    "P06": {
+      "label": "Road 103 omitted, substitute works observed, responsibility contested",
+      "date": "Tender 55/2022, works in 2023, audit 2024",
+      "english": "The audit says the Mei Eden plant's water main was known before tender. The intended sequence was road 109 then 103, with relocation agreed within six months of tender issuance. Postponement threatened a months-long plant shutdown and high costs. The development company's chief executive decided not to proceed with road 103 citing legal risk. The ten bid items listed as unperformed are NIS 168,000, 102,200, 13,875, 24,000, 290,750, 80,300, 180,000, 7,500, 128,073 for electricity and 214,400 for water/sewer. They total NIS 1,209,098. Sidewalks, disability access and tree planting are described as replacements. The audit's field comparison found a major part of the original scope missing and extra work exceeding 32% of actual execution. Tender award was 31 Oct 2022, contract 17 Jan 2023, delivery certificate 22 Aug 2023. The audit notes apparent delivery after about eight months against a nine-month term, but no verifiable actual start or full progress record and more than half the work omitted. The certificate described satisfactory completion with listed defects, not full performance of the original bill. The audit blamed planning and absent risk management, noted no guarantees from Mei Eden, and warned of possible future extra costs of hundreds of thousands. Management said relocation was delayed by Mei Eden, plant shutdown posed economic, social and legal risks, and likely extra cost was only tens of thousands. It said diaries went to the supervisor, ministry supervision applied, formal risk management was unnecessary, and completion of the Nistec plant and junction accessibility needs prompted ministry-approved additions of 32%.",
+      "excerpt_he": "כל הסעיפים בטבלה לא בוצעו בפועל",
+      "uncertainty": "The original bid amount omitted is neither a measured loss nor necessarily a payment. The audit and the response differ on approval, risk and scale of possible future costs. The certificate and claims of repairs do not resolve the field finding. The source does not establish completion of road 103 at a later date.",
+      "source_pages": {
+        "roads": [
+          11,
+          13,
+          14,
+          19,
+          20,
+          23
+        ]
+      }
+    },
+    "P07": {
+      "label": "Payments reconcile by row, with contradictory dates and amounts in the report",
+      "date": "2023 payments, 2024 audit",
+      "english": "The VAT-inclusive winning contract was NIS 4,599,603. The tables list contractor/company rows of NIS 305,734, 550,919, 1,231,303, 641,921 and 463,200. These total NIS 3,193,077, or NIS 1,406,526 below the contract. Adding the separate supplier payment of NIS 220,168 gives NIS 3,413,245, a different scope. Both first entries are dated 19 Feb 2023 on p18 and 15 Feb 2023 on p19. The middle entries agree on 27 Apr, 28 May and 20 Jul. The final row says 24 Oct 2023 in the first table and 30 Apr 2023 in the second. Section 15.6 prints NIS 3,193,007 and section 16.3 NIS 3,193,072, neither matching the line sum. The signed no-claims declaration gives NIS 3,100,082.73 including VAT (pre-tax printed with irregular punctuation, consistent with NIS 2,649,643.36). The gap to the row sum is NIS 92,994.27. Page 20 uses NIS 3,100,082 and NIS 92,995, attributing this to the development company's 3% management fee, an explanation the audit accepts. The literal contract-to-declaration difference is NIS 1,499,520.27, inconsistent with the p19 note printed '1,498.786'. The audit reports a signed waiver, missing legal approval in the specified appendix, project supervision and a final account approved by officials, but no competent authorization for the material reduction/changes on p18. Management claimed supervisory approval on p19. Completion and handover documents describe two defects as corrected, but the audit says delivery documentation followed invoices rather than the contract.",
+      "excerpt_he": "התיעוד של המסירה והסיום לא בהתאם לכתוב בחוזה אלא בהתאם לחשבוניות שהוגשו.",
+      "uncertainty": "Three percent of the exact waiver amount is about NIS 93,002.48, so the fee is an attributed explanation, not an independently exact tie. No definitive payment date or proof of full original delivery follows from these pages. Do not treat a difference between contract and payments as a saving, loss, or amount paid for the omitted road.",
+      "source_pages": {
+        "roads": [
+          16,
+          18,
+          19,
+          20
+        ]
+      }
+    },
+    "P08": {
+      "label": "Telephone collection and inconsistent area records in five applications",
+      "date": "Permit audit, applications at fee-payment stage",
+      "english": "The reported process was telephone-only payment through Milgam, then receipt and manual entry by the applicant in Rishui Zamin. There was no online payment through the committee engineering site. The audit identified potential delays, lost receipt or entry problems and call-centre burden. It recommended 24/7 online payment, integrated records, keeping the telephone option, staff training, public guidance and controls. It compared the payment demand, plan area schedule and application description for five cases, in square metres. In 10000195038 demand and plan list 58.10 main and 14.17 service, while the description splits out 43.62 + 14.35, protected-space and fence details. In 10000233270 the main area is 238.72 in demand and plan versus 200 in the description. In 10000276075 service area is 6, 22.16 and 6 respectively. For 10000148073 the demand and plan share 421.42 but show 15.46 vs 17.99, 24.67 vs 23.57 and 105.89 vs 103.35. The description separates 215.45 and 205.97, which add to 421.42. For 10000207028 main areas are 151.09, 154.09 and 149.09, and secondary-unit figures 69.68, 69.95 and 78.07. The response records a joint Zoom review with the permit examiner acknowledging the recorded discrepancies.",
+      "excerpt_he": "נדגמו 5 בקשות הנמצאות ברישוי הזמין בשלב תשלום אגרות.",
+      "uncertainty": "The p33 narrative shortens 10000148073 to 1000014807. No authoritative recalculation, actual collection, entitlement to refunds, measurement of delay, evidence of system changes, or population-wide error rate is established. Some differences may be classification or presentation differences.",
+      "source_pages": {
+        "permit": [
+          29,
+          30,
+          31,
+          32,
+          33
+        ]
+      }
+    },
+    "P09": {
+      "label": "Cumulative capital costs, one loan and separate annual revenue",
+      "date": "2020-12-08 through financial years 2023 and 2024",
+      "english": "Note 17 in both sets of accounts describes solar generation on public buildings. On 8 Dec 2020 the Interior Ministry approved a NIS 2,281,000 capital budget, with installation starting in 2022. Cumulative construction costs were NIS 1,852,000 by end-2023 and NIS 1,872,000 by end-2024, a NIS 20,000 increase. Both notes refer to the same NIS 1,133,000 loan received 10 Dec 2023 to finance construction. The 2023 note says no solar income in the reporting year. The 2024 note reports about NIS 99,000 in that year. The source values are in thousands of shekels.",
+      "excerpt_he": "לא היו הכנסות בשנת הדוח ממערכת סולארית.\nההכנסות ממערכת סולארית בשנת הדוח היו כ-99 אש\"ח.",
+      "uncertainty": "A budget authorization is not a receipt. The loan is not operating income. Costs are cumulative and cannot be summed across the two notes. These notes do not identify individual roofs, company receipts, net profit or continuity with a later proposal.",
+      "source_pages": {
+        "solar23": [
+          21
+        ],
+        "solar24": [
+          22
+        ]
+      }
+    },
+    "P10": {
+      "label": "Member's claim and proposals distinct from the majority budget vote",
+      "date": "2022-11-27",
+      "english": "In meeting 328 discussing the 2023 budget, Shimi Nemimi said solar systems earned money going to the Katzrin development company and alleged that the company had not reinvested it in residents for many years. He suggested receiving the revenue at the council and discussed alternative priorities including youth, sports and security, alongside other savings. The later resolution approved the 2023 budget presented by the treasurer, NIS 98,655,000 in income and expenditure, by a 6–2 majority with one absent. A separate personnel vote followed.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את תקציב 2023, סה\"כ התקציב 98,655,000 ₪, כפי שהוצג על ידי הגזבר. אושר ברוב קולות",
+      "uncertainty": "No identified site, project identifier, receipt amount, substantiation of the allegation, direction assigning solar proceeds or dedicated solar-funded appropriation in these passages. The nearby NIS 300,000 discussion concerns gardening or water expenses.",
+      "source_pages": {
+        "vote23": [
+          18,
+          19,
+          34,
+          35
+        ]
+      }
+    },
+    "P11": {
+      "label": "Unanimous arrears policy, individual review required",
+      "date": "2026-06-29",
+      "english": "The treasurer described the Jubilee arrangement as covering municipal property-tax debts through 31 Dec 2025. Applicants were expected to be current for 2026. Applications were envisaged from 1 Dec 2026, possibly earlier, through 31 Aug 2027. Digital filing and publicity were planned. The stated priority was collecting principal where possible through installments, deferral, reduced arrears interest and indexation, or individual settlements. Principal cancellation was reserved for exceptional cases. Collections staff and the property-tax manager would examine each application, with recommendations to the discounts committee and quarterly council reporting. The discussion includes a below-50% collection-prospect test for the routes under discussion. Breach, new debt or false information could reverse relief including indexation and interest. The chair called a vote on the policy and announced unanimity.",
+      "excerpt_he": "מי מאשר את הסדר המדיניות יובל לקצרין בבקשה? פה אחד, תודה רבה.",
+      "uncertainty": "This is an oral vote on policy. No automatic debt deletion, individual approval, guarantee of a concession, final application launch, or proof of an operating portal. The opening date was described as a target and the policy discussion here specifically concerned property tax.",
+      "source_pages": {
+        "jubilee": [
+          6,
+          12,
+          14,
+          15
+        ]
+      }
+    },
+    "P12": {
+      "label": "Planning only approved in a grouped vote, with operation deferred",
+      "date": "2026-05-31",
+      "english": "The chair described a two-storey rehabilitation facility near the old tennis courts, a therapeutic pool, treatment rooms and a family services centre. He described a NIS 20m scheme, including NIS 9m from National Insurance, NIS 2m from Negev and Galilee and alternative ways to cover another NIS 9m, with a donor preferred over the other possibilities he named (Housing, Interior or KKL). He also referred to NIS 10m matching funds within a broader NIS 60m KKL arrangement. He cited a business-plan estimate of NIS 600,000–700,000 annual council income after maintenance and other costs. He said the council would decide after construction whether the community centre, a health fund or a nonprofit selected through tender would run it. Rental and shared earnings were discussed, with access across health funds an intended future tender condition. The chair specified NIS 500,000 for planning and the chief executive explicitly confirmed planning only. On p20 the council unanimously approved all special budgets together.",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את כל הת\"ברים.",
+      "uncertainty": "The chief executive also mentions NIS 21m from National Insurance on p13, unexplained beside the earlier NIS 9m statement. No clean funding reconciliation, final operator, tender award, actual net income, opening date or guaranteed public access can be inferred.",
+      "source_pages": {
+        "energy": [
+          11,
+          12,
+          13,
+          20
+        ]
+      }
+    }
+  }
+}

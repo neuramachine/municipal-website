@@ -1,0 +1,193 @@
+{
+  "items": {
+    "M01": {
+      "label": "Ordinary-budget surplus despite higher spending and lower own receipts",
+      "english": "NIS thousands. Both sides started at 113,276 and rose by 1,838 to 115,114. Actual receipts 120,641 (+5,527) included own receipts 38,850 (32.20% vs budget 41,085, short 2,235) and government 81,791 (67.80% vs 74,029, up 7,762). Own components, actual vs budget, were direct collection 37,791 vs 40,134, interest/miscellaneous/irregular 1,059 vs 751 and development-fund transfers blank vs 200. Government components were ministry participation 57,483 vs 49,536, general grant 13,969 vs 12,000, special/earmarked grants 10,339 vs 12,492 and replacement property-tax income blank vs 1. Outlays 120,422 exceeded budget by 5,308. Actual vs budget were operations 59,436 vs 57,407 (+2,029), participation/support 18,347 vs 16,941 (+1,406), payroll 30,727 vs 30,032 (+695), one-off outlays 1,113 vs 491 (+622), upkeep/administration 7,871 vs 7,364 (+507), finance 441 vs 354 (+87), debt service 2,487 vs 2,525 (-38). Net surplus 219 (2024 surplus 251).",
+      "source_pages": {
+        "fy25": [
+          30,
+          31
+        ]
+      },
+      "excerpt_he": "עודף בשנת הדוח | הכנסה עצמית | הכנסות מהממשלה | סה״כ הוצאות",
+      "uncertainty": "These are annual budget comparisons. The zero contributions of blank actual cells follow from the totals. No causal explanation or free-cash balance is established.",
+      "date": "Year ended 2025-12-31, with 2024 comparison"
+    },
+    "M02": {
+      "label": "Different payroll bases reconcile exactly",
+      "english": "NIS thousands. Form 66 payroll 31,596 (23,959 pay and payments plus 7,637 related costs), including 213 employment-termination costs, vs 30,032 budget (+1,564). The table shows 176 positions vs 168 budgeted including pensioners. Deduct National Insurance reimbursements 489, pension reimbursements from bodies 218 and other reimbursements 195. Remove opening provision for clothing, convalescence and long-service grant 492 and add closing provision 525. Net adjustment -869 yields 30,727 in annex 1 to form 2, +695 against the same budget. The transfer to an extraordinary budget is blank in 2025. The -39 belongs to 2024, when 28,744 reconciled to 27,830.",
+      "source_pages": {
+        "fy25": [
+          31,
+          35,
+          36
+        ]
+      },
+      "excerpt_he": "סה״כ שכר ומשכורות לפי דוחות 66 החודשיים | החזרים מביטוח לאומי | הוצאות שכר לפי נספח 1 לטופס 2",
+      "uncertainty": "The two expense bases must not be added together. Position totals include pensioners and do not establish a headcount of active employees.",
+      "date": "Year ended 2025-12-31"
+    },
+    "M03": {
+      "label": "Education and welfare net costs below budget despite higher payments",
+      "english": "NIS thousands, actual vs budget. Education (31/81) receipts 46,447 vs 41,021, payments 57,252 vs 54,153. Payments less receipts 10,805 vs 13,132, down 2,327. Welfare (34/84) receipts 11,395 vs 10,041, payments 14,299 vs 13,733. Net cost 2,904 vs 3,692, down 788. Note 7 includes ministry GEFEN management-flexibility payments directly to primary and middle schools of 1,011 (prior year 962), recorded on both sides of education from school systems, and reports deductions of 69 (prior year 68) for ministry offsets from the local authority budget. Note 6 uses Welfare Ministry reports and grosses up some charges using normal council participation rates of 0–25% to reflect 100% of ministry and council costs.",
+      "source_pages": {
+        "fy25": [
+          6,
+          18
+        ]
+      },
+      "excerpt_he": "גמישות ניהולית (\"גפ\"ן\") | נרשמו כהכנסה וכהוצאה בפרק החינוך | מלוא סכום ההוצאות (100%)",
+      "uncertainty": "Net chapter cost is an arithmetic difference. The two reported sides include ministry flows and are not a measure of cash paid directly by the council or service outcomes.",
+      "date": "Year ended 2025-12-31"
+    },
+    "M04": {
+      "label": "Irregular net cost and sanitation spending higher, planning margin lower",
+      "english": "NIS thousands, actual vs budget. Ordinary-budget irregular receipts 1,059 vs 3,451 (-2,392), payments 9,755 vs 8,107 (+1,648). Net cost 8,696 vs 4,656, an adverse 4,040 difference. Town planning and building (23/73) receipts 3,107 vs 4,070, payments 2,270 vs 2,544. Receipts less spending 837 vs 1,526, down 689. Sanitation (21/71) receipts 45 vs 55 and payments 6,984 vs 6,643 (+341), compared with 45 and 6,230 in 2024. Net sanitation cost 6,939 vs budget 6,588 (+351), vs prior year 6,185 (+754).",
+      "source_pages": {
+        "fy25": [
+          6,
+          32
+        ]
+      },
+      "excerpt_he": "תקבולים בלתי רגילים | תשלומים בלתי רגילים | תכנון ובנין העיר | תברואה",
+      "uncertainty": "These are chapter totals within the ordinary budget. They do not identify the projects causing the changes or establish a change in service quality.",
+      "date": "Year ended 2025-12-31, with 2024 comparison"
+    },
+    "M05": {
+      "label": "Annual capital shortfall increased cumulative temporary deficit",
+      "english": "NIS thousands. For 2025 government 40,422 + own/other 19,105 + borrowing 283 = receipts 59,810. Work 57,035 + planning 8,143 + completed-budget surpluses to funds 297 + transfer to ordinary budget 433 = payments 65,908. Net -6,098 (2024 +11,975). Opening cumulative 181,376 receipts and 190,079 payments gave -8,703. Before removing completed projects, cumulative receipts/payments were 241,186/255,987. Removing 30,809 from both gives 210,377/225,178, net -14,801, or positive balances 8,544 less deficits 23,345. Of these, 904 positive and 1,323 negative had no movement for over 12 months. Of 146 special budgets (approved 426,274), 38 closed (approved 38,364) and 108 remained open (approved 387,910). Chapter 73 planning/building had 52 open, 13 closed, approved 282,122, year receipts/payments 52,643/56,370 (-3,727), cumulative 144,813/154,712 (-9,899). Education 81 had 23 open, 5 closed, approved 25,224, year 100/1,932 (-1,832), cumulative 11,391/13,881 (-2,490). Welfare 84 had 3 open, 1 closed, approved 4,033, year 850/250 (+600), cumulative 2,850/3,716 (-866).",
+      "source_pages": {
+        "fy25": [
+          7,
+          38
+        ]
+      },
+      "excerpt_he": "יתרות זמניות נטו לסוף השנה | כולל יתרות זמניות ללא תנועה מעל 12 חודשים | תב״רים שנסתיימו",
+      "uncertainty": "The 8,143 expenditure type and chapter 73 cover different groupings. Chapter rows precede the deduction for completed budgets. These are temporary financing balances, not evidence of permanent loss or specific project delays.",
+      "date": "Year ended 2025-12-31"
+    },
+    "M06": {
+      "label": "Coverage shortfall in ministry finding and separately calculated year-end gaps",
+      "english": "The one-page Ministry summary, item 11.1 (deficiency since 2021), says at audit year-end investments designated for development fell short of development fund balances plus temporary project surpluses by over NIS 1 million. Using NIS thousands for an independent comparison, at 2024-12-31 development funds 11,678 + gross positive temporary project balances 9,953 = 21,631. Designated current-account investments 292 leave 21,339 uncovered by that line. At 2025-12-31, 13,830 + 8,544 = 22,374 against 13,830 designated, leaving 8,544, a reduction of 12,795. Commercial-bank totals less these designated amounts were 17,914 - 292 = 17,622 in 2024 and 25,759 - 13,830 = 11,929 in 2025. The 2025 note 3(d) separately reports included funds in accounts restricted for development at just 2 for 2025 and 292 for 2024. Note 5 describes pooled current bank accounts except two designated development accounts and funding of extraordinary budgets subject to council and ministry approvals.",
+      "source_pages": {
+        "fy24": [
+          7,
+          14,
+          17
+        ],
+        "fy25": [
+          7,
+          14,
+          17
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "excerpt_he": "נמוך מיתרת קרנות הפיתוח ועודפי תב״רים זמניים בסכום העולה על מיליון ש״ח | כולל כספים בחשבונות בנק שהוגבלו לפיתוח",
+      "uncertainty": "The exact gaps are computed from disclosed rows. The Ministry sheet supplies a threshold and historical tag, no exact amount, issue date or 2025 re-audit. The 2 in the restriction footnote is NIS 2 thousand. The separate reference to two accounts counts accounts. Designation, bank restriction and the amount available to spend are different. No inference of missing cash, unauthorized use of the calculated gaps or formal correction.",
+      "date": "2024-12-31 and 2025-12-31. Undated Ministry summary identifies finding 11.1 as dating from 2021."
+    },
+    "M07": {
+      "label": "2024 transfer matches the Ministry finding, 2025 receipt stayed in fund",
+      "english": "NIS thousands. HaTanur water corporation loan fund in 2024 opened at 1,872, received 208, transferred 208 to the ordinary budget and closed at 1,872. This was the entire development-fund transfer shown in ordinary receipts (actual 208 vs budget 202, of own receipts 36,107 and total receipts 115,834). The Ministry calls use of 208 received in 2024 from the water and sewer corporation without Ministry of Interior approval a new finding (11.0). In 2025 the same fund opened at 1,872, received 191 and ended at 2,063. No transfer out is shown. Ordinary receipts from development funds are blank against a 200 budget (short by 200), with own receipts 38,850 and total receipts 120,641. The 208 shown as prior year in the 2025 tables is the 2024 flow.",
+      "source_pages": {
+        "fy24": [
+          17,
+          30
+        ],
+        "fy25": [
+          17,
+          30
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "excerpt_he": "קרן הלוואות תאגיד התנור | העברה לתקציב הרגיל | מבלי שקיבלה לכך אישור ממשרד הפנים",
+      "uncertainty": "The 2025 figures do not show a repeated transfer. They cannot establish retrospective permission, repayment, correction or closure of the 2024 finding.",
+      "date": "Fiscal years ending 2024-12-31 and 2025-12-31. Ministry finding explicitly refers to 2024 receipts."
+    },
+    "M08": {
+      "label": "Two concession presentations reconcile, unpaid balances reported separately",
+      "english": "NIS thousands except counts. Property-tax concessions in the revenue section were 5,927 vs 5,162 budget. This includes committee, statutory and financing discounts and exemptions. Expense concessions were 5,632 vs 4,933 budget, as financing discounts are in finance expenses. Difference 295 actual and 229 budget. The statutory schedule shows 1,760 discount cases worth 3,863, including 424 senior 100% cases worth 1,280, and 49 exemption cases worth 1,769, including 12 at 67% (two thirds) worth 1,347. Total 1,809 cases worth 5,632. The collection statement for general arnona shows current potential 22,375 less collections 20,633 = 1,742 unpaid (92.21% collected), and old potential 2,772 less collections 1,125 = 1,647 unpaid (40.58% collected). Closing uncollected total 3,389 vs 2,658 in 2024. Overall reported collection rate 86.52%. The broader collection adjustments of 5,711 current and 216 old total 5,927.",
+      "source_pages": {
+        "fy25": [
+          27,
+          28,
+          33
+        ]
+      },
+      "excerpt_he": "הנחות מימון נכללו בסעיף הוצאות מימון | אזרח ותיק 100% | פטור 67% (2/3) | יתרת חובות שטרם נגבו לסוף התקופה",
+      "uncertainty": "Counts are cases, not identified distinct persons or households. The collection rows include credits and write-offs. They are not each exclusively statutory discounts. The 295 is derived from the presentation difference. Unpaid balances do not establish irrecoverability.",
+      "date": "2025, balances at 2025-12-31"
+    },
+    "M09": {
+      "label": "Other participation and arnona relief explain most of the excess",
+      "english": "NIS thousands, actual vs budget. Total supports and participations 18,347 vs 16,941 (+1,406). Statutory group 941 vs 948 (-7) includes civil defence 51 vs 58 and religious council 890 vs 890. Other participation 11,774 vs 11,060 (+714) includes education 389 vs 375 (+14), welfare 10,215 vs 9,622 (+593), community centre 177 vs 195 (-18), Golan museum 500 vs 500 (unchanged), Hasbara association 241 vs 242 (-1) and Te’enim site rehabilitation 252 vs 126 (+126, double budget). Property-tax relief 5,632 vs 4,933 (+699). The three group differences sum to +1,406.",
+      "source_pages": {
+        "fy25": [
+          39
+        ]
+      },
+      "excerpt_he": "השתתפויות לפי חוקים ותקנות | השתתפויות אחרות | שיקום אתר תאנים | מוזיאון הגולן | הנחות בארנונה",
+      "uncertainty": "The comparison is to the 2025 budget. Reasons for the variances, project completion and outcomes are not stated. Page 39 does not restate the unit. Its totals agree with the NIS-thousands and concessions schedules.",
+      "date": "Fiscal year 2025"
+    },
+    "M10": {
+      "label": "Related-party book balances differ, with stated posting explanations and audit limits",
+      "english": "NIS thousands except shares. The council fully owns Katzrin Development Company Ltd, founded in 1980, with 17,396,191 NIS 1 nominal shares issued to the council. Reported equity/net assets 7,979. Council books credit the company 2,066 (prior year 1,124), while company books debit the council 5,849. Both show a council obligation but differ by 3,783. The note attributes this to company charges not yet recorded by the council. Company sold services to the council for 7,652 (4,563 prior), purchased 87 (103 prior), and reported a 2025 loss of 306 (2024 figure 245). For the Golan Antiquities Museum the council debits the association 426 while the museum debits the council 260, opposite claims. The note cites museum charges not yet posted by the council. For Kiryat Hinuch Golan the council debits the association 1,035 and the association credits the council 3,104, same direction but 2,069 apart, attributed to council credits not yet posted by the association. For the community centre the council debits the centre 90 while the centre debits the council 1,200, opposite claims. The note cites charges posted only by the centre and credits and charges posted only by the council. Nominal net assets in the table are 1,043 museum, -57 education and 593 community centre.",
+      "source_pages": {
+        "fy25": [
+          19,
+          20
+        ]
+      },
+      "excerpt_he": "החברה בבעלות מלאה של המועצה | ההפרש נובע מחיובים שנרשמו ע״י החברה וטרם נרשמו ע״י הרשות | הנתונים אינם מבוקרים",
+      "uncertainty": "The starred equity/net-asset amounts are attributed to audited 2025 financial statements. The museum and education counterpart balance passages explicitly flag unaudited data. The community centre passage has no corresponding express warning. Do not treat explanations as independently reconciled or balances as settled debts.",
+      "date": "Year and balances at 2025-12-31, comparison to 2024"
+    },
+    "M11": {
+      "label": "Pending claims with a combined estimated risk and provision",
+      "english": "NIS thousands. Note 15 cites the council legal adviser’s letter of 2026-02-23. Five listed claim categories are copyright infringement 300, alleged defamation 395, class action over charging a building permit fee 1,000, miscellaneous claims 300 and alleged failure to recognise a council employee 312. Stated face amounts sum to 2,307. Aggregate risk estimate about 200 excludes section 197 Planning and Building Law claims. A 200 provision was booked at 2025-12-31 for the listed claims. The letter reports that no section 197 compensation claim was received against the council.",
+      "source_pages": {
+        "fy25": [
+          22
+        ]
+      },
+      "excerpt_he": "תובענה ייצוגית בגין חיוב באגרת היתר בניה על סך 1,000 אש״ח. | המועצה ביצעה הפרשה להוצאות לפי הערכת יועצה המשפטי בסך 200 אש״ח",
+      "uncertainty": "No ruling, certification, liability determination, settlement, payment, refund or case-specific portion of the provision is stated. The miscellaneous line can cover multiple claims.",
+      "date": "Balance date 2025-12-31, legal letter 2026-02-23"
+    },
+    "M12": {
+      "label": "Unanimous approval of the PV loan request",
+      "english": "Council meeting 6 September 2020. Page 66 presents public-building rooftop photovoltaic systems, 500 kW sought, Mifal HaPais assistance described as NIS 3,500 plus VAT per kW, prime minus 1 over 7.5 years, advance and no-advance tracks, an indicated framework of NIS 2,280,000 and estimated annual production value of about NIS 388,000. On p.73 the spoken motion was to ask the Interior Ministry for a permit for a loan up to NIS 2,000,000 from Mercantile Bank at prime minus 1, guaranteed by Mifal HaPais, for public building rooftop PV. The boxed resolution unanimously approved the loan request for PV installation. It does not repeat the figure, lender, rate or guarantee.",
+      "source_pages": {
+        "minutes": [
+          66,
+          73
+        ]
+      },
+      "excerpt_he": "החלטה: המועצה אישרה פה אחד את הבקשה להלוואה לצורך התקנת מערכות PV במועצה המקומית קצרין.",
+      "uncertainty": "The discussion, proposed loan ceiling and operative vote have different scope. Approval of a request does not demonstrate Ministry approval, final contracted terms, borrowing, installation, capacity delivered or actual income.",
+      "date": "2020-09-06 (meeting header 6.9.20)"
+    },
+    "M13": {
+      "label": "Solar authorisation, construction, borrowing, income and all-loan balances are distinct",
+      "english": "NIS thousands unless stated. The 2020-09-06 discussion covered 500 kW, a 2,280 framework, estimated annual production value about 388, and a proposed loan up to 2,000. Council unanimously approved the request. Note 14 reports Ministry approval on 2020-12-08 of a 2,281 extraordinary budget for solar systems on public buildings. Work began in 2022. Cumulative installation costs through 2025 were 1,872. Loans received were 1,133 on 2023-12-10 and 283 on 2025-12-08, total 1,416. Reported 2025 solar income about 327 is numerically about 61 less than the discussion estimate. The solar column opens with principal 1,016, adds 283, deducts principal paid 156 and closes at 1,143. For all loans 11,644 opening principal + 283 received - 1,853 principal paid = 10,074 principal outstanding. Add 66 accrued interest/indexation to reach 10,140 (solar 1,143 + development 2,235 + other 6,762). Principal payments split into 156 solar, 248 development and 1,449 other. All-loan 2025 ordinary-budget service was 1,853 principal + 634 interest = 2,487 (2024 1,801 + 746 = 2,547, 2023 1,672 + 780 = 2,452). All-loan maturity forecast for years 1 to 5 and 6 onward is 2,133, 1,645, 1,579, 1,445, 1,117 and 2,221, summing to 10,140.",
+      "source_pages": {
+        "fy25": [
+          21,
+          29
+        ],
+        "minutes": [
+          66,
+          73
+        ]
+      },
+      "excerpt_he": "בתאריך 08/12/2020 אושר תב״ר ע״י משרד הפנים להקמת מערכות סולאריות | ההכנסות ממערכת סולארית בשנת הדוח היו כ-327 אש״ח. | החלטה: המועצה אישרה פה אחד את הבקשה להלוואה לצורך התקנת מערכות PV במועצה המקומית קצרין.",
+      "uncertainty": "The discussion used individual shekels, the financial reports use thousands. The reported income and earlier estimate have no confirmed common capacity, operating period or cost basis. Solar-specific interest and operating expenses are not separately shown. A 156 principal payment is not total solar debt service. Profit, payback, forecast attainment, funding of the cost difference and equivalence of approval to loan terms are unable_to_judge.",
+      "date": "Meeting 2020-09-06, authorisation 2020-12-08, installation from 2022, solar borrowing 2023-12-10 and 2025-12-08, balances 2025-12-31"
+    }
+  }
+}

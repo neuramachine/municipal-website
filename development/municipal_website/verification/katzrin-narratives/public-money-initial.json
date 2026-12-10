@@ -1,0 +1,207 @@
+{
+  "method": "First Codex reading of archived originals, before independent review. Monetary units are thousands of shekels unless stated otherwise. No account entry alone proves physical delivery.",
+  "sources": {
+    "fy25": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    },
+    "fy24": {
+      "corpus_id": "doc-fcf81e43c9ffd4e25f70",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2024.pdf",
+      "sha": "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    },
+    "minutes": {
+      "corpus_id": "doc-c91a49eea2f30d3eeb64",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 309 · פרוטוקול דיונים נגי.pdf",
+      "sha": "c91a49eea2f30d3eeb645b887ec7d4aaaf1e3c6a7f3ced6a29fb4f171ab6a948",
+      "url": "https://katsrin.com/uploads/n/1604477100.3779.pdf"
+    },
+    "audit": {
+      "corpus_id": "doc-200c70ac2111579e3a27",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/דוח עיקרי הליקויים · מועצה מקומית קצרין.pdf",
+      "sha": "200c70ac2111579e3a2726271cfa9888f7b1e5f22896a7c74a767432674d021b",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    }
+  },
+  "items": {
+    "M01": {
+      "label": "offsetting_variances",
+      "reading": "Thousands of NIS. 113276+1838=115114. Local 41085→38850, government 74029→81791. Receipts 120641 vs outlays 120422 (over plan 5527 and 5308). Surplus 219. Operations +2029, support +1406, wages +695.",
+      "original_source_refs": {
+        "fy25": [
+          30,
+          31
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M02": {
+      "label": "reconciled_payroll",
+      "reading": "Form 66 31596 less 489,218,195,492 plus 525 = 30727. Two reporting bases. Budget 30032 nets to 695 above.",
+      "original_source_refs": {
+        "fy25": [
+          31,
+          35,
+          36
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M03": {
+      "label": "net_service_cost",
+      "reading": "Education 54153–41021 vs 57252–46447, net gap down 2327. Ministry school funds 1011 gross on both sides. Welfare 13733–10041 vs 14299–11395, gap down 788, gross presentation.",
+      "original_source_refs": {
+        "fy25": [
+          6,
+          18
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M04": {
+      "label": "chapter_variance",
+      "reading": "Non-routine receipts 3451→1059 and payments 8107→9755 together worsen net by 4040. Planning 4070→3107 and 2544→2270 worsens by 689. Sanitation 6643→6984 vs prior 6230. No attributed contract cost.",
+      "original_source_refs": {
+        "fy25": [
+          6,
+          32
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M05": {
+      "label": "capital_rollforward",
+      "reading": "Annual 59810–65908=-6098, gross temporary deficits 23345 less surpluses 8544 give 14801 cumulative shortfall, formerly 8703. 108 open, 38 closed. Inactive over 12 months 904 positive and 1323 negative. Planning 52643–56370 and cumulative -9899, 52 open. Education 100–1932 and -2490, 23 open. Welfare 850–250 and -866, 3 open.",
+      "original_source_refs": {
+        "fy25": [
+          7,
+          38
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M06": {
+      "label": "coverage_comparison",
+      "reading": "Published threshold above 1000. Independent table reconstruction 2024 11678+9953−292=21339, 2025 13830+8544−13830=8544. Not an official quantified finding or proof of cure. Gross bank 17914→25759, net reported liquidity 17622→11929. Restricted bank amounts 292→2.",
+      "original_source_refs": {
+        "fy24": [
+          7,
+          14,
+          17
+        ],
+        "fy25": [
+          7,
+          14,
+          17
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M07": {
+      "label": "reported_transfer",
+      "reading": "FY24 fund 1872+208−208=1872, precise transfer to regular budget, Ministry flags use without its approval. FY25 1872+191=2063, no transfer shown. Budgeted 200 from funds overall in 2025. Later approval or destination not shown.",
+      "original_source_refs": {
+        "fy24": [
+          17,
+          30
+        ],
+        "fy25": [
+          17,
+          30
+        ],
+        "audit": [
+          1
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M08": {
+      "label": "tax_bases",
+      "reading": "5927 vs 5632 difference 295 financing discounts. 1760/3863 discounts, 49/1769 exemptions. 424/1280 senior, 12/1347 exemptions. 1647 old vs 1742 new of 3389. Counts are cases, not residents.",
+      "original_source_refs": {
+        "fy25": [
+          27,
+          28,
+          33
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M09": {
+      "label": "participation_variance",
+      "reading": "16941→18347, +1406 split -7 statutory +714 other +699 tax relief. Rehabilitation 126→252, welfare 9622→10215, museum 500→500. Not evidence of completion.",
+      "original_source_refs": {
+        "fy25": [
+          39
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M10": {
+      "label": "counterparty_balances",
+      "reading": "Wholly owned company, 2066 credit vs 5849 debit, gap 3783 attributed to timing, 7652 sales vs prior 4563, annual loss 306. Museum 426 vs 260 difference 166, education 1035 vs 3104, community centre 90 vs 1200. Preserve exact account directions and unaudited status rather than inferring dues.",
+      "original_source_refs": {
+        "fy25": [
+          19,
+          20
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M11": {
+      "label": "contingent_exposure",
+      "reading": "Claims include class proceeding on building permit fees up to 1000. Counsel letter 23 Feb 2026, estimated stated risk and 200 provision at FY25 close. Not a judgment or payout.",
+      "original_source_refs": {
+        "fy25": [
+          22
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M12": {
+      "label": "approved_request",
+      "reading": "6 September 2020 council unanimously approved a request for a loan for PV systems. Wording proposed up to NIS 2m, public roofs, 500kW and estimated annual production about NIS 388k discussed. Does not approve an actual disbursement.",
+      "original_source_refs": {
+        "minutes": [
+          66,
+          73
+        ]
+      },
+      "validation": null,
+      "final": null
+    },
+    "M13": {
+      "label": "observed_project_finance",
+      "reading": "Ministry project approval 8 Dec 2020 for 2281. Installation cost 1872 through 2025, loan receipts 1133 Dec 2023 + 283 Dec 2025, income approx 327 vs estimate 388 not strict like-for-like. Solar principal 1016+283−156=1143. Overall 11644+283−1853+66=10140 incl additions. Pledge table is not a drawdown.",
+      "original_source_refs": {
+        "fy25": [
+          21,
+          29
+        ],
+        "minutes": [
+          66,
+          73
+        ]
+      },
+      "validation": null,
+      "final": null
+    }
+  }
+}

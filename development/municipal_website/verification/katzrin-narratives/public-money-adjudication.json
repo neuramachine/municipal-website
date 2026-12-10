@@ -1,0 +1,50 @@
+{
+  "items": {
+    "P02": {
+      "decision": "At meeting 360 on 31 May 2026, project manager Gil reported 11 rooftop installations built and still waiting for grid connection. His operating comparison was seven existing roofs, about 350 kW and roughly NIS 300,000 a year. He described 21 buildings identified, submissions for 20 with positive responses and nearly 2 MW planned. Separately, on p20 the chair cited 24 applications, Gil answered 21 approvals, and the chair then cited 20 approved roofs. Gil reported positive responses for Ulpana and Nofei Golan. His p24 wording says there is no storage there. On p25 he identifies both as future storage sites. The chair described a 400 kW Nofei Golan installation with about 900 ‘kilowatts’ of storage and solar on the Ulpana roof and planned sports canopy. Treat both schools’ storage as planned, with no verified commissioning. On p26 the council unanimously approved the energy project and development loan. The treasurer presented NIS 5,367,387 immediately before the vote.",
+      "reason": "Gil specifies the connection status on p22, unlike the chair’s shorter count on p20. The discussion on pp24–25 distinguishes approvals and future plans, despite inconsistent present-tense descriptions of storage. The treasurer’s NIS 1.2–1.3 million before loan repayment and about NIS 750,000 after expenses from the first operating year are projections. Gil’s roughly NIS 350,000 per school per year was an estimate. The vote does not certify generation, receipts, borrowing or completion.",
+      "source_pages": {
+        "energy": [
+          1,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ]
+      },
+      "excerpt_he": "הקמנו כבר 11 גגות מוקמים, אנחנו רק מחכים לחיבור לרשת. … שם אין לנו גם אגירה. … אז כרגע זה יהיה בנופי גולן ובאולפנה.",
+      "uncertainty": "The minutes do not reconcile the application, approval and roof counts or identify all 11 sites. Do not add these counts. They do not resolve the storage wording or establish its energy capacity in kWh. The chair’s other revenue remarks have no consistent reconciliation in these pages."
+    },
+    "P05": {
+      "decision": "At meeting 325 on 3 July 2022, treasurer Maor Ohana explicitly described an increase of NIS 6,250,000 to a previously approved NIS 15 million special budget for rehabilitating older infrastructure in Katzrin. The statement starts on p2 and continues on p3. On p9 he reiterated the amount and named the Ministry of Construction and Housing as the source. Chair Dimi Apartsev called it a continuation. Council director-general Lilach Geva described a wider NIS 55 million framework with NIS 12 million intended first for Afek. The p9 resolution approves the named special budget unanimously, with eight votes for and one absent. The resolution itself gives no amount, funding source, new-versus-increase designation or account number. It does not identify account 646.",
+      "reason": "The treasurer expressly links the additional amount to the earlier NIS 15 million. That link is evidence from his presentation. The chair and director-general give context. The boxed vote and its own roll call on p9 establish only the named approval and the voting result.",
+      "source_pages": {
+        "july": [
+          2,
+          3,
+          9
+        ]
+      },
+      "excerpt_he": "כבר אישרנו תב״ר על סך 15 מלש״ח … תוספת לתב״ר עוד 6,250,000 … זה המשך של מה שהיה. … מליאת המועצה מאשרת את תב״ר שיקום תשתיות ותיקות קצרין.",
+      "uncertainty": "These pages do not establish that the money was received, spent or delivered as work. They cannot establish account identity or whether later similar amounts refer to the same funds. Do not add the broader figures to this approval."
+    },
+    "P11": {
+      "decision": "On 29 June 2026 the chair announced unanimous approval of the Jubilee policy. Treasurer Maor Ohana described a planned application window opening on 1 December 2026, possibly earlier, and ending on 31 August 2027. The possible earlier date refers to opening only. The debt cutoff was 31 December 2025 inclusive for municipal property tax. Applicants were expected to be current for 2026. Applications were to be examined individually, with cancellation of principal reserved for exceptions.",
+      "reason": "On p6 Ohana first gives the December start, then mentions moving it forward, then separately states the August 2027 closing date. His repetition across pp6–7 explicitly links an earlier date to opening this year. Pages 7 and 12 distinguish current payments from past debt. Page 14 limits the scope and p15 records the policy vote without restating dates.",
+      "source_pages": {
+        "jubilee": [
+          6,
+          7,
+          12,
+          14,
+          15
+        ]
+      },
+      "excerpt_he": "כרגע כתוב פה הראשון לדצמבר, אנחנו נשתדל לעשות את זה אולי אפילו טיפה קודם. סיום הגשת הבקשות עד ה-31 לאוגוסט 2027. … בשאיפה לפני הראשון לדצמבר",
+      "uncertainty": "This is the timetable presented at the meeting. The vote does not independently establish actual opening or closing, public notice or relief granted to any applicant."
+    }
+  }
+}

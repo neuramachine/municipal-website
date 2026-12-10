@@ -1,0 +1,2769 @@
+{
+  "municipality": "municipality-katzrin",
+  "before": {
+    "katzrin_decisions": 73,
+    "katzrin_topics": 35,
+    "katzrin_stories": 9,
+    "katzrin_question_menus": {
+      "decision": 173,
+      "resident": 208
+    },
+    "katzrin_graph_edges": 2231
+  },
+  "after": {
+    "katzrin_decisions": 77,
+    "katzrin_topics": 37,
+    "katzrin_stories": 17,
+    "katzrin_question_menus": {
+      "decision": 210,
+      "resident": 231
+    },
+    "katzrin_graph_edges": 2619
+  },
+  "stories": [
+    {
+      "issue": "katzrin/solar-roofs",
+      "title": "כמה מכניסים הגגות הסולאריים של קצרין ומה תעלה ההרחבה?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fsolar-roofs&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fsolar-roofs",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fsolar-roofs&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fsolar-roofs#question=katzrin%2Fsolar-roofs%3Aforecast",
+      "records": [
+        "intake-kz-solar-loan-request",
+        "intake-kz-solar-development-loan"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fsolar-roofs&entity=q%3Akatzrin%2Fsolar-roofs%3Aforecast",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/volunteer-relief",
+      "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fvolunteer-relief&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fvolunteer-relief#summary=katzrin%2Fvolunteer-relief",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fvolunteer-relief&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fvolunteer-relief#question=katzrin%2Fvolunteer-relief%3Aconditions",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fvolunteer-relief&entity=q%3Akatzrin%2Fvolunteer-relief%3Aconditions",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/streets",
+      "title": "שיקום השכונות הוותיקות – מה הגיע לרחוב שלי?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreets&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreets",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreets&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreets#question=katzrin%2Fstreets%3Arepeat-six",
+      "records": [
+        "intake-kz-veteran-infrastructure-opening",
+        "intake-kz-veteran-infrastructure-july-2022",
+        "intake-kz-veteran-infrastructure-2023",
+        "intake-kz-veteran-infrastructure-2024",
+        "intake-kz-veteran-infrastructure-2025"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fstreets&entity=q%3Akatzrin%2Fstreets%3Arepeat-six",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/municipal-audit",
+      "title": "מה מצאה הביקורת בהיתרי בנייה ובעבודות הכבישים?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmunicipal-audit&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmunicipal-audit#summary=katzrin%2Fmunicipal-audit",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmunicipal-audit&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmunicipal-audit#question=katzrin%2Fmunicipal-audit%3Aroad-price",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fmunicipal-audit&entity=q%3Akatzrin%2Fmunicipal-audit%3Aroad-price",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/budget",
+      "title": "תקציבי 2025 ו־2026 – מסגרות, שכר וביצוע",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fbudget&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fbudget",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fbudget&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fbudget#question=katzrin%2Fbudget%3Abalance-bridge",
+      "records": [
+        "intake-kz-operating-budget",
+        "intake-kz-staff-budget",
+        "intake-kz-revised-budget-2025",
+        "intake-kz-revised-posts-2025",
+        "intake-kz-operating-budget-2026",
+        "intake-kz-staff-posts-2026"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fbudget&entity=q%3Akatzrin%2Fbudget%3Abalance-bridge",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/annual-audits",
+      "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fannual-audits&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fannual-audits",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fannual-audits&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fannual-audits#question=katzrin%2Fannual-audits%3Acoverage",
+      "records": [
+        "intake-kz-audited-accounts-2020",
+        "intake-kz-audited-accounts-2022"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fannual-audits&entity=q%3Akatzrin%2Fannual-audits%3Acoverage",
+      "updated_existing": true
+    },
+    {
+      "issue": "katzrin/tax",
+      "title": "ארנונה 2026–2027 – תעריפים, הנחות וחובות עבר",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Ftax&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Ftax",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Ftax&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Ftax#question=katzrin%2Ftax%3Aarrears-timing",
+      "records": [
+        "intake-kz-arnona-order",
+        "intake-kz-arnona-discounts",
+        "intake-kz-arnona-implementation",
+        "intake-kz-arnona-order-2027",
+        "intake-kz-jubilee-tax-arrears"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Ftax&entity=q%3Akatzrin%2Ftax%3Aarrears-timing",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/rehab",
+      "title": "הבריכה הטיפולית ומרכז השיקום למשפחה",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Frehab&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Frehab",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Frehab&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Frehab#question=katzrin%2Frehab%3Afunding-conflict",
+      "records": [
+        "intake-kz-therapy-pool",
+        "intake-kz-rehab-planning"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Frehab&entity=q%3Akatzrin%2Frehab%3Afunding-conflict",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/industry",
+      "title": "אזור התעשייה – מה מממנים ליזמים?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustry&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustry#summary=katzrin%2Findustry",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustry&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustry#question=katzrin%2Findustry%3Aseparate-sums",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Findustry&entity=q%3Akatzrin%2Findustry%3Aseparate-sums",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/street-cleaning",
+      "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreet-cleaning&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreet-cleaning",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreet-cleaning&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreet-cleaning#question=katzrin%2Fstreet-cleaning%3Asanitation-cost",
+      "records": [
+        "intake-kz-street-cleaning-2022",
+        "intake-kz-street-cleaning-2025"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fstreet-cleaning&entity=q%3Akatzrin%2Fstreet-cleaning%3Asanitation-cost",
+      "updated_existing": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/solar-roofs:earnings",
+      "title": "כמה כסף כבר נכנס לקופה מהגגות הסולאריים בקצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-solar-development-loan",
+        "intake-kz-solar-loan-request"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:forecast",
+      "title": "בפרויקט הגגות דובר על 750 אלף וגם על 1.3 מיליון ש״ח בשנה. כמה אמור להישאר?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:loan-bridge",
+      "title": "אושרה הלוואה של כ־5.37 מיליון ש״ח לגגות. מה מממן את שאר הפרויקט?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:estimate",
+      "title": "האם הגגות הראשונים הגיעו לתחזית של 388 אלף ש״ח בשנה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-solar-development-loan",
+        "intake-kz-solar-loan-request"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:outstanding",
+      "title": "אם הגגות כבר מייצרים הכנסה, כמה עוד חייבים על ההתקנה הקודמת?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-solar-loan-request"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:roof-count",
+      "title": "האם כל הגגות שאושרו לייצור חשמל כבר מכניסים כסף?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:destination",
+      "title": "האם הכסף מהחשמל הוקצה לנוער ולספורט כפי שהוצע בדיון?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-solar-loan-request"
+      ]
+    },
+    {
+      "id": "katzrin/volunteer-relief:conditions",
+      "title": "מי השתתף בהצבעה על הנחת הארנונה למוסד, ומה התנאי למתן ההנחה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ]
+    },
+    {
+      "id": "katzrin/volunteer-relief:institution-total",
+      "title": "האם הנחה של 67% למוסד אחד עלתה לקצרין יותר ממיליון ש״ח?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ]
+    },
+    {
+      "id": "katzrin/streets:repeat-six",
+      "title": "6.25 מיליון ש״ח לשכונות הופיעו בשלוש שנים. האם קצרין קיבלה 18.75 מיליון?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-veteran-infrastructure-2023",
+        "intake-kz-veteran-infrastructure-july-2022",
+        "intake-kz-veteran-infrastructure-2024",
+        "intake-kz-veteran-infrastructure-opening"
+      ]
+    },
+    {
+      "id": "katzrin/streets:streets-delivery",
+      "title": "אני גר באפק או בבתרה. האם תקציב השיקום הגיע לרחוב שלי?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-veteran-infrastructure-2023",
+        "intake-kz-veteran-infrastructure-2025"
+      ]
+    },
+    {
+      "id": "katzrin/streets:year-without-movement",
+      "title": "מה אפשר ללמוד מכך שתקציב השיקום נשאר ללא תנועה בסוף 2023?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-veteran-infrastructure-2023",
+        "intake-kz-veteran-infrastructure-2024"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:road-price",
+      "title": "חוזה הכבישים היה 4.6 מיליון ש״ח. האם התשלום הנמוך יותר הוא חיסכון?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:road-why",
+      "title": "למה ויתרו על כביש 103 באזור התעשייה ומה בוצע במקום?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:road-dates",
+      "title": "מתי שולם החשבון האחרון על הכבישים, ולמה מופיעים שני תאריכים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:road-deadline",
+      "title": "תעודת המסירה הוצאה בתוך פחות מתשעה חודשים. האם הקבלן עמד בלוח הזמנים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-bill",
+      "title": "קיבלתי דרישה לאגרת בנייה. אילו שטחים כדאי להשוות לפני התשלום?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-three",
+      "title": "דרישת האגרה, התוכנית והבקשה מציגות שלושה שטחים שונים. מה בדקה הוועדה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-claim",
+      "title": "בדוח מופיעה תביעה על אגרות בנייה עד מיליון ש״ח. למה הופרשו רק 200 אלף?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/budget:balance-bridge",
+      "title": "איך קצרין הוציאה 5.3 מיליון ש״ח מעל התקציב ובכל זאת סיימה בעודף?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025",
+        "intake-kz-operating-budget"
+      ]
+    },
+    {
+      "id": "katzrin/budget:reliance",
+      "title": "כמה מכל שקל שנכנס לקצרין תלוי בממשלה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025",
+        "intake-kz-operating-budget-2026"
+      ]
+    },
+    {
+      "id": "katzrin/budget:minutes-or-audit",
+      "title": "איזה משני סכומי ההחלטה שימש בפועל למדידת החריגה בתקציב 2025?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:wages-match",
+      "title": "הדוח מציג שני סכומי שכר בהפרש של 869 אלף ש״ח. האם כסף נספר פעמיים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-posts-2025",
+        "intake-kz-staff-budget"
+      ]
+    },
+    {
+      "id": "katzrin/budget:education-share",
+      "title": "ההוצאה על חינוך גדלה ביותר משלושה מיליון ש״ח. כמה מזה נפל על קופת העיר?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:next-education",
+      "title": "תקציב החינוך ל־2026 נמוך בכמעט שמונה מיליון ש״ח מהביצוע ב־2025. מה צריך לבדוק?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-operating-budget-2026",
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:welfare-share",
+      "title": "כשהמועצה הוציאה יותר על רווחה, האם גם חלקה במימון גדל?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:support-gap",
+      "title": "איפה נוצרה התוספת של 1.406 מיליון ש״ח להשתתפויות ולהנחות?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:teenim",
+      "title": "מדוע ההשתתפות בשיקום אתר תאנים הייתה כפולה מהתקציב?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:irregular-net",
+      "title": "איך גדל הפער בסעיפים הלא רגילים בכ־4 מיליון ש״ח בתוך התקציב השוטף?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:capital-sectors",
+      "title": "באילו תחומים המועצה כבר הוציאה על פיתוח יותר ממה שקיבלה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:inactive-capital",
+      "title": "כמה כסף רשום בפרויקטים שלא הייתה בהם תנועה יותר משנה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/budget:debt",
+      "title": "כמה מהתקציב הלך להחזר חובות והאם החוב של קצרין גדל?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025",
+        "intake-kz-operating-budget-2026"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:coverage",
+      "title": "משרד הפנים התריע על כספי הפיתוח. האם הפער נסגר בדוח הבא?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:available-cash",
+      "title": "אם יש כמעט 26 מיליון ש״ח בבנקים, למה אי אפשר להבטיח את כולם לשירותים בעיר?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:bank-restrictions",
+      "title": "מה ההבדל בין 13.83 מיליון ש״ח שיועדו לפיתוח לבין 2,000 ש״ח בחשבונות מוגבלים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:water-trace",
+      "title": "לאן עברו 208 אלף ש״ח מתאגיד המים, והאם ההעברה חזרה כעבור שנה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:development-ledger",
+      "title": "למה החברה לפיתוח רשמה שהמועצה חייבת לה כ־3.8 מיליון ש״ח יותר מהסכום בספרי המועצה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:company-result",
+      "title": "החברה העירונית מכרה למועצה יותר שירותים. האם היא הרוויחה מכך?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:community-ledger",
+      "title": "איך ייתכן שגם המתנ״ס וגם המועצה רשמו שהצד השני חייב להם כסף?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/annual-audits:school-ledger",
+      "title": "מה מסביר פער של יותר משני מיליון ש״ח מול קריית חינוך גולן?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audited-accounts-2022"
+      ]
+    },
+    {
+      "id": "katzrin/museum:museum-participation",
+      "title": "האם חצי מיליון השקלים שנרשמו למוזיאון הגולן שילמו על השיפוץ?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-museum-renovation"
+      ]
+    },
+    {
+      "id": "katzrin/museum:museum-books",
+      "title": "מי חייב למי כסף לפי ספרי המועצה ועמותת המוזיאון?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-museum-renovation"
+      ]
+    },
+    {
+      "id": "katzrin/tax:arrears-timing",
+      "title": "הסדר החובות אושר. איזה נתון יראה אם הוא באמת החזיר כסף לקופה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ]
+    },
+    {
+      "id": "katzrin/tax:debt-date",
+      "title": "יש לי חוב ארנונה מ־2025 וגם חשבון מ־2026. מה מהם נכלל בהסדר היובל?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-jubilee-tax-arrears"
+      ]
+    },
+    {
+      "id": "katzrin/tax:two-discounts",
+      "title": "למה הנחות הארנונה מופיעות פעם כ־5.927 מיליון ופעם כ־5.632 מיליון ש״ח?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-arnona-implementation",
+        "intake-kz-arnona-discounts"
+      ]
+    },
+    {
+      "id": "katzrin/tax:senior-cases",
+      "title": "כמה הנחות מלאות בארנונה נרשמו לאזרחים ותיקים בקצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-arnona-discounts"
+      ]
+    },
+    {
+      "id": "katzrin/rehab:funding-conflict",
+      "title": "למרכז השיקום הוזכרו גם 9 וגם 21 מיליון ש״ח מהביטוח הלאומי. מה אושר?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-rehab-planning",
+        "intake-kz-therapy-pool"
+      ]
+    },
+    {
+      "id": "katzrin/rehab:service-model",
+      "title": "האם משפחות מכל קופות החולים יוכלו לקבל טיפול בבריכה החדשה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-rehab-planning"
+      ]
+    },
+    {
+      "id": "katzrin/rehab:income-model",
+      "title": "איך נבדקה תחזית הכנסה של 600–700 אלף ש״ח בשנה ממרכז שטרם נבחר לו מפעיל?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-rehab-planning"
+      ]
+    },
+    {
+      "id": "katzrin/industry:separate-sums",
+      "title": "האם שתי תוספות הפיתוח לאזור התעשייה מסתכמות ביותר משבעה מיליון ש״ח חדשים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ]
+    },
+    {
+      "id": "katzrin/industry:business-access",
+      "title": "אני שוקל לפתוח עסק באזור התעשייה. האם תקציב הכבישים מבטיח גישה למגרש שלי?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-industry-infrastructure"
+      ]
+    },
+    {
+      "id": "katzrin/street-cleaning:sanitation-cost",
+      "title": "ההוצאה על תברואה עלתה ב־754 אלף ש״ח. כמה מזה שולם לקבלן הרחובות?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-street-cleaning-2025"
+      ]
+    },
+    {
+      "id": "katzrin/street-cleaning:street-value",
+      "title": "העיר הוציאה יותר על תברואה. איך אדע אם ניקו את הרחוב שלי בתדירות שהובטחה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-street-cleaning-2025"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:school-storage",
+      "title": "האם בנופי גולן ובאולפנה כבר פועלות מערכות לאגירת חשמל?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ]
+    },
+    {
+      "id": "katzrin/solar-roofs:alternative-funding",
+      "title": "האם המועצה עדיין צריכה לקחת הלוואה אם תקבל מימון ממפעל הפיס?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-solar-development-loan"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:fee-exact",
+      "title": "האם עמלה של 3% מסבירה עד השקל את הפער בחשבון הכבישים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:field-risk",
+      "title": "אם ידעו על קו המים לפני המכרז, מדוע השינוי בכביש 103 הגיע רק לביצוע?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/rehab:funding-options",
+      "title": "למה אי אפשר לחבר את כל מקורות המימון שהוזכרו למרכז השיקום?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-rehab-planning"
+      ]
+    },
+    {
+      "id": "katzrin/budget:school-building",
+      "title": "כמה תקציבי פיתוח בחינוך נותרו פתוחים בקצרין בסוף 2025?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-revised-budget-2025"
+      ]
+    },
+    {
+      "id": "katzrin/municipal-audit:permit-receipt",
+      "title": "שילמתי אגרת בנייה. למה חשוב לבדוק שהקבלה נקלטה גם בתיק ההיתר?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-audit-reports-2023-24"
+      ]
+    },
+    {
+      "id": "katzrin/gaps:street-funding",
+      "title": "מה הקשר בין 50 מיליון ש״ח לשיקום השכונות לבין 6.25 מיליון שמופיעים בביקורת?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-veteran-infrastructure-july-2022",
+        "intake-kz-veteran-infrastructure-opening",
+        "intake-kz-veteran-infrastructure-2023"
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "id": "fy25",
+      "origin": "מועצה מקומית קצרין · דוחות במאגר משרד הפנים",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "http_status": 200
+    },
+    {
+      "id": "fy24",
+      "origin": "מועצה מקומית קצרין · דוחות במאגר משרד הפנים",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "fcf81e43c9ffd4e25f708fbbb7f12a274bad4fa4bb76d2534ea8127ffb4fca27",
+      "http_status": 200
+    },
+    {
+      "id": "minutes",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1604477100.3779.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c91a49eea2f30d3eeb645b887ec7d4aaaf1e3c6a7f3ced6a29fb4f171ab6a948",
+      "http_status": 200
+    },
+    {
+      "id": "audit",
+      "origin": "משרד הפנים",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "200c70ac2111579e3a2726271cfa9888f7b1e5f22896a7c74a767432674d021b",
+      "http_status": 200
+    },
+    {
+      "id": "energy",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "http_status": 200
+    },
+    {
+      "id": "autumn",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "http_status": 200
+    },
+    {
+      "id": "july",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "http_status": 200
+    },
+    {
+      "id": "june",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "http_status": 200
+    },
+    {
+      "id": "inactive",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1738488167.4452.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c139b4364aaac5a5691ec51e3be9bcfb739810f862c6c1c95c78c81d91ab2911",
+      "http_status": 200
+    },
+    {
+      "id": "roads",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1767718933.7324.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06",
+      "http_status": 200
+    },
+    {
+      "id": "permit",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1767718929.1531.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "cca186600e815c9b8205ee8d13d6553b025503b4d322ff21614084b01cb26571",
+      "http_status": 200
+    },
+    {
+      "id": "solar23",
+      "origin": "מועצה מקומית קצרין · דוחות במאגר משרד הפנים",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "1473e44dc917a3df03d954b6bcb2cf937f0617ae82281d0d91bc1b20d32d299d",
+      "http_status": 200
+    },
+    {
+      "id": "jubilee",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+      "http_status": 200
+    },
+    {
+      "id": "vote23",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1683186204.6092.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+      "http_status": 200
+    },
+    {
+      "id": "original",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1737550331.6327.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+      "http_status": 200
+    },
+    {
+      "id": "signed25",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1783860129.5473.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+      "http_status": 200
+    },
+    {
+      "id": "signed26",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+      "http_status": 200
+    },
+    {
+      "id": "auditvote",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+      "http_status": 200
+    },
+    {
+      "id": "industrial",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1712213869.6818.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+      "http_status": 200
+    },
+    {
+      "id": "report",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "http_status": 200
+    },
+    {
+      "id": "may",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "http_status": 200
+    },
+    {
+      "id": "initialStreet",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1655184412.7877.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+      "http_status": 200
+    },
+    {
+      "id": "relief",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1752170665.5555.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+      "http_status": 200
+    },
+    {
+      "id": "pool",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "http_status": 200
+    },
+    {
+      "id": "museum",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1615804452.1297.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "db4876c9a4338c2cdb74c4e5e4cb294b672f5be72e5d548bfb4a6d7cd0d20cc2",
+      "http_status": 200
+    },
+    {
+      "id": "clean",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1764712364.8380.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e3c09d0002f1f4f0757409dbff9b4ee0385b481527d467cc63a5a048fe0577a9",
+      "http_status": 200
+    },
+    {
+      "id": "spec",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1748433150.9094.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "03677d143787193049e886be77776984a8cd4ac27fd6515dcfca414439f10919",
+      "http_status": 200
+    },
+    {
+      "id": "oversight",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "http_status": 200
+    }
+  ],
+  "crop_checks": [
+    {
+      "record": "intake-kz-solar-loan-request",
+      "page": 73,
+      "source_sha256": "d4e1ba8138f7ab5501ffd80e3e55d47810f2572d941b8eccc47208aea2feb6ba",
+      "regions": [
+        [
+          0.103,
+          0.676,
+          0.9,
+          0.777
+        ],
+        [
+          0.102,
+          0.211,
+          0.9,
+          0.352
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-solar-loan-request",
+      "page": 66,
+      "source_sha256": "289f10e8ca4a0e623301b17d7fc27627c06b9c33f0a97a22f11da8abadbe3a70",
+      "regions": [
+        [
+          0.102,
+          0.347,
+          0.9,
+          0.479
+        ],
+        [
+          0.102,
+          0.641,
+          0.9,
+          0.872
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-solar-development-loan",
+      "page": 26,
+      "source_sha256": "8c1c8d84ebe40f7d9f8a09792698e2bc6d8f81c7be20a47b77c8c5d4cfff0cd6",
+      "regions": [
+        [
+          0.089,
+          0.163,
+          0.916,
+          0.302
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-solar-development-loan",
+      "page": 21,
+      "source_sha256": "6793920da4fa7999938a9e6796f0ff995653596fba8c3df1928403d8b93b389e",
+      "regions": [
+        [
+          0.089,
+          0.744,
+          0.916,
+          0.887
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-solar-development-loan",
+      "page": 22,
+      "source_sha256": "c8809cd6fd17a023f8c3be9db30d50c60e56fbf9aa941910a33e5606743484da",
+      "regions": [
+        [
+          0.089,
+          0.163,
+          0.916,
+          0.346
+        ],
+        [
+          0.089,
+          0.72,
+          0.916,
+          0.864
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-solar-development-loan",
+      "page": 23,
+      "source_sha256": "5c525ad89ed93f6ee5d561898c39b5645fbba3a69ff9bbf2141fecab8fc2529c",
+      "regions": [
+        [
+          0.089,
+          0.237,
+          0.916,
+          0.472
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-volunteer-institution-relief",
+      "page": 27,
+      "source_sha256": "0d78026fbc127b19df9e124e0d932f0c495bbd0bf7364c04f896b9c17cb04a71",
+      "regions": [
+        [
+          0.089,
+          0.281,
+          0.916,
+          0.459
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-volunteer-institution-relief",
+      "page": 26,
+      "source_sha256": "8c1c8d84ebe40f7d9f8a09792698e2bc6d8f81c7be20a47b77c8c5d4cfff0cd6",
+      "regions": [
+        [
+          0.089,
+          0.394,
+          0.916,
+          0.571
+        ],
+        [
+          0.089,
+          0.74,
+          0.916,
+          0.874
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-veteran-infrastructure-2023",
+      "page": 23,
+      "source_sha256": "46fa28f239c44e13e8e3fa8f7ae526779116d8ae4069d3220fd0c69c5d0f5253",
+      "regions": [
+        [
+          0.089,
+          0.333,
+          0.916,
+          0.402
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-veteran-infrastructure-2023",
+      "page": 22,
+      "source_sha256": "f94250505e3cb4eac0098003c1715e028f6cac0bbbd648820fe9befa290420b1",
+      "regions": [
+        [
+          0.089,
+          0.163,
+          0.916,
+          0.277
+        ]
+      ],
+      "http_status": 200
+    }
+  ],
+  "new_questions": 60,
+  "revised_answers": 1,
+  "decision_pairs": 5,
+  "cross_topic_comparisons": 4,
+  "independent_reading": {
+    "items": 50,
+    "new_readings": 25,
+    "unchanged_reuse": 25,
+    "confirmed_new": 23,
+    "corrected_new": 2,
+    "adjudicated": [
+      "P02",
+      "P05",
+      "P11"
+    ],
+    "reviewer": "Independent Codex judgments, no human certification",
+    "file": "public-money-validation.json"
+  },
+  "database_checks": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "published_db_sha256": "df9803dae2b4a876cb9547c02baee03ef91212925f14b8ab1635f36f65c308c3",
+    "live_served_snapshot_sha256": "2005150333807da58f8d2d55de57611e7f5f00d14fd6039a13438d8c88feb898",
+    "ordinary_presentation_byte_identical": true,
+    "ordinary_presentation_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "all_previous_decisions_unchanged": true,
+    "other_municipalities_unchanged": true,
+    "staging": "Incremental install, clean build, release archive restore and idempotent replay have matching research snapshots, native stories and edition receipts. The incremental release retains earlier independent verification receipts.",
+    "receipts": {
+      "katzrin-narratives/public-money/public-money-validation.json": "6cad9cd52a8d17172be8e08d4688b8bb68338a5fec74980cf8f4af1fe02e97df",
+      "katzrin-narratives/public-money/edition.json": "8a007df5cabf451f4e1e32d2512436c5a91c871f73427b97f59e9106c0c62158",
+      "katzrin-narratives/public-money/source-registry.json": "95a43afa74d01574520887848bb1c68e728d03cdf19eca38db7ac1d73c930166",
+      "katzrin-narratives/public-money/public-money-initial.json": "9981d85cfa0b60dba06865d2b581a64c19fcd5433de2f18a66b40b421b5d9f2f",
+      "katzrin-narratives/public-money/public-money-projects-initial.json": "d4801b4531652575bfc7f198f6b34850d6035b570372e5d465fc2a1e44fd24d0",
+      "katzrin-narratives/public-money/public-money-independent.json": "ca558b21e065b9f3781a0735ae88f834e3e5f372dcf66895dfd46bb7954f8b80",
+      "katzrin-narratives/public-money/public-money-projects-independent.json": "578398d2e427c9690bae182a2ae9ce80afb02b3bf18b66bb3e5e562680438011",
+      "katzrin-narratives/public-money/public-money-adjudication.json": "0a9c34969af3b7df1ef76e4f1f2759f15a98bca0bb01b1b3b47d339a5f194fef"
+    }
+  },
+  "browser": {
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/solar-roofs",
+            "title": "כמה מכניסים הגגות הסולאריים של קצרין ומה תעלה ההרחבה?"
+          },
+          {
+            "id": "research:progress:katzrin/volunteer-relief",
+            "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?"
+          },
+          {
+            "id": "research:progress:katzrin/streets",
+            "title": "שיקום השכונות הוותיקות – מה הגיע לרחוב שלי?"
+          },
+          {
+            "id": "research:progress:katzrin/municipal-audit",
+            "title": "מה מצאה הביקורת בהיתרי בנייה ובעבודות הכבישים?"
+          },
+          {
+            "id": "research:progress:katzrin/budget",
+            "title": "תקציבי 2025 ו־2026 – מסגרות, שכר וביצוע"
+          },
+          {
+            "id": "research:progress:katzrin/annual-audits",
+            "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?"
+          },
+          {
+            "id": "research:progress:katzrin/tax",
+            "title": "ארנונה 2026–2027 – תעריפים, הנחות וחובות עבר"
+          },
+          {
+            "id": "research:progress:katzrin/rehab",
+            "title": "הבריכה הטיפולית ומרכז השיקום למשפחה"
+          },
+          {
+            "id": "research:progress:katzrin/industry",
+            "title": "אזור התעשייה – מה מממנים ליזמים?"
+          },
+          {
+            "id": "research:progress:katzrin/street-cleaning",
+            "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-solar-loan-request",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 73,
+            "source_sha256": "d4e1ba8138f7ab5501ffd80e3e55d47810f2572d941b8eccc47208aea2feb6ba",
+            "reused": false,
+            "width": 1224,
+            "height": 1584
+          },
+          {
+            "id": "intake-kz-solar-development-loan",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 26,
+            "source_sha256": "8c1c8d84ebe40f7d9f8a09792698e2bc6d8f81c7be20a47b77c8c5d4cfff0cd6",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-volunteer-institution-relief",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 27,
+            "source_sha256": "0d78026fbc127b19df9e124e0d932f0c495bbd0bf7364c04f896b9c17cb04a71",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-veteran-infrastructure-2023",
+            "chronology": 5,
+            "source_crop": "opened",
+            "pageNumber": 23,
+            "source_sha256": "46fa28f239c44e13e8e3fa8f7ae526779116d8ae4069d3220fd0c69c5d0f5253",
+            "reused": true,
+            "width": 804,
+            "height": 1137
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/solar-roofs:earnings",
+            "menu": "resident",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-loan-request",
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:forecast",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:loan-bridge",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:estimate",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-loan-request",
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:outstanding",
+            "menu": "resident",
+            "selected": "intake-kz-solar-loan-request",
+            "decision_links": [
+              "intake-kz-solar-loan-request"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:roof-count",
+            "menu": "resident",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:destination",
+            "menu": "decision",
+            "selected": "intake-kz-solar-loan-request",
+            "decision_links": [
+              "intake-kz-solar-loan-request"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:conditions",
+            "menu": "decision",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief",
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:institution-total",
+            "menu": "resident",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/streets:repeat-six",
+            "menu": "decision",
+            "selected": "intake-kz-veteran-infrastructure-2023",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-opening",
+              "intake-kz-veteran-infrastructure-july-2022",
+              "intake-kz-veteran-infrastructure-2023",
+              "intake-kz-veteran-infrastructure-2024"
+            ],
+            "archived_sources": 6,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/streets:streets-delivery",
+            "menu": "resident",
+            "selected": "intake-kz-veteran-infrastructure-2023",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-2025",
+              "intake-kz-veteran-infrastructure-2023"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/streets:year-without-movement",
+            "menu": "decision",
+            "selected": "intake-kz-veteran-infrastructure-2023",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-2023",
+              "intake-kz-veteran-infrastructure-2024"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-price",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-why",
+            "menu": "resident",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-dates",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-deadline",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-bill",
+            "menu": "resident",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-three",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-claim",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:balance-bridge",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-operating-budget",
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:reliance",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025",
+              "intake-kz-operating-budget-2026"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:minutes-or-audit",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025",
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:wages-match",
+            "menu": "decision",
+            "selected": "intake-kz-revised-posts-2025",
+            "decision_links": [
+              "intake-kz-revised-posts-2025",
+              "intake-kz-staff-budget"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:education-share",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:next-education",
+            "menu": "decision",
+            "selected": "intake-kz-operating-budget-2026",
+            "decision_links": [
+              "intake-kz-operating-budget-2026",
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:welfare-share",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:support-gap",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:teenim",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:irregular-net",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:capital-sectors",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:inactive-capital",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:debt",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025",
+              "intake-kz-operating-budget-2026"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:coverage",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:available-cash",
+            "menu": "resident",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:bank-restrictions",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:water-trace",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:development-ledger",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:company-result",
+            "menu": "resident",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:community-ledger",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:school-ledger",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/museum:museum-participation",
+            "menu": "resident",
+            "selected": "intake-kz-museum-renovation",
+            "decision_links": [
+              "intake-kz-museum-renovation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/museum:museum-books",
+            "menu": "decision",
+            "selected": "intake-kz-museum-renovation",
+            "decision_links": [
+              "intake-kz-museum-renovation"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:arrears-timing",
+            "menu": "decision",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:debt-date",
+            "menu": "resident",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:two-discounts",
+            "menu": "decision",
+            "selected": "intake-kz-arnona-implementation",
+            "decision_links": [
+              "intake-kz-arnona-discounts",
+              "intake-kz-arnona-implementation"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:senior-cases",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-discounts",
+            "decision_links": [
+              "intake-kz-arnona-discounts"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:funding-conflict",
+            "menu": "decision",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-therapy-pool",
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:service-model",
+            "menu": "resident",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:income-model",
+            "menu": "decision",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:separate-sums",
+            "menu": "decision",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:business-access",
+            "menu": "resident",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:sanitation-cost",
+            "menu": "decision",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:street-value",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:school-storage",
+            "menu": "resident",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:alternative-funding",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan",
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:fee-exact",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:field-risk",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:funding-options",
+            "menu": "decision",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:school-building",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-receipt",
+            "menu": "resident",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gaps:street-funding",
+            "menu": "decision",
+            "selected": "intake-kz-veteran-infrastructure-july-2022",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-opening",
+              "intake-kz-veteran-infrastructure-july-2022",
+              "intake-kz-veteran-infrastructure-2023"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/solar-roofs",
+            "source": "energy",
+            "source_status": 200,
+            "source_links": 4
+          },
+          {
+            "issue": "katzrin/volunteer-relief",
+            "source": "energy",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/streets",
+            "source": "initialStreet",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/municipal-audit",
+            "source": "roads",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/budget",
+            "source": "original",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/annual-audits",
+            "source": "audit",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/tax",
+            "source": "fy25",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/rehab",
+            "source": "energy",
+            "source_status": 200,
+            "source_links": 4
+          },
+          {
+            "issue": "katzrin/industry",
+            "source": "industrial",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/street-cleaning",
+            "source": "fy25",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/solar-roofs",
+            "title": "כמה מכניסים הגגות הסולאריים של קצרין ומה תעלה ההרחבה?"
+          },
+          {
+            "id": "research:progress:katzrin/volunteer-relief",
+            "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?"
+          },
+          {
+            "id": "research:progress:katzrin/streets",
+            "title": "שיקום השכונות הוותיקות – מה הגיע לרחוב שלי?"
+          },
+          {
+            "id": "research:progress:katzrin/municipal-audit",
+            "title": "מה מצאה הביקורת בהיתרי בנייה ובעבודות הכבישים?"
+          },
+          {
+            "id": "research:progress:katzrin/budget",
+            "title": "תקציבי 2025 ו־2026 – מסגרות, שכר וביצוע"
+          },
+          {
+            "id": "research:progress:katzrin/annual-audits",
+            "title": "מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?"
+          },
+          {
+            "id": "research:progress:katzrin/tax",
+            "title": "ארנונה 2026–2027 – תעריפים, הנחות וחובות עבר"
+          },
+          {
+            "id": "research:progress:katzrin/rehab",
+            "title": "הבריכה הטיפולית ומרכז השיקום למשפחה"
+          },
+          {
+            "id": "research:progress:katzrin/industry",
+            "title": "אזור התעשייה – מה מממנים ליזמים?"
+          },
+          {
+            "id": "research:progress:katzrin/street-cleaning",
+            "title": "מי אחראי לניקיון הרחובות והשוק בקצרין?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-solar-loan-request",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 73,
+            "source_sha256": "d4e1ba8138f7ab5501ffd80e3e55d47810f2572d941b8eccc47208aea2feb6ba",
+            "reused": false,
+            "width": 1224,
+            "height": 1584
+          },
+          {
+            "id": "intake-kz-solar-development-loan",
+            "chronology": 2,
+            "source_crop": "opened",
+            "pageNumber": 26,
+            "source_sha256": "8c1c8d84ebe40f7d9f8a09792698e2bc6d8f81c7be20a47b77c8c5d4cfff0cd6",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-volunteer-institution-relief",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 27,
+            "source_sha256": "0d78026fbc127b19df9e124e0d932f0c495bbd0bf7364c04f896b9c17cb04a71",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-veteran-infrastructure-2023",
+            "chronology": 5,
+            "source_crop": "opened",
+            "pageNumber": 23,
+            "source_sha256": "46fa28f239c44e13e8e3fa8f7ae526779116d8ae4069d3220fd0c69c5d0f5253",
+            "reused": true,
+            "width": 804,
+            "height": 1137
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/solar-roofs:earnings",
+            "menu": "resident",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-loan-request",
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:forecast",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:loan-bridge",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:estimate",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-loan-request",
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:outstanding",
+            "menu": "resident",
+            "selected": "intake-kz-solar-loan-request",
+            "decision_links": [
+              "intake-kz-solar-loan-request"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:roof-count",
+            "menu": "resident",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:destination",
+            "menu": "decision",
+            "selected": "intake-kz-solar-loan-request",
+            "decision_links": [
+              "intake-kz-solar-loan-request"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:conditions",
+            "menu": "decision",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief",
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:institution-total",
+            "menu": "resident",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/streets:repeat-six",
+            "menu": "decision",
+            "selected": "intake-kz-veteran-infrastructure-2023",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-opening",
+              "intake-kz-veteran-infrastructure-july-2022",
+              "intake-kz-veteran-infrastructure-2023",
+              "intake-kz-veteran-infrastructure-2024"
+            ],
+            "archived_sources": 6,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/streets:streets-delivery",
+            "menu": "resident",
+            "selected": "intake-kz-veteran-infrastructure-2023",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-2025",
+              "intake-kz-veteran-infrastructure-2023"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/streets:year-without-movement",
+            "menu": "decision",
+            "selected": "intake-kz-veteran-infrastructure-2023",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-2023",
+              "intake-kz-veteran-infrastructure-2024"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-price",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-why",
+            "menu": "resident",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-dates",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:road-deadline",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-bill",
+            "menu": "resident",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-three",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-claim",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:balance-bridge",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-operating-budget",
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:reliance",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025",
+              "intake-kz-operating-budget-2026"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:minutes-or-audit",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025",
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:wages-match",
+            "menu": "decision",
+            "selected": "intake-kz-revised-posts-2025",
+            "decision_links": [
+              "intake-kz-revised-posts-2025",
+              "intake-kz-staff-budget"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:education-share",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:next-education",
+            "menu": "decision",
+            "selected": "intake-kz-operating-budget-2026",
+            "decision_links": [
+              "intake-kz-operating-budget-2026",
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:welfare-share",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:support-gap",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:teenim",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:irregular-net",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:capital-sectors",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:inactive-capital",
+            "menu": "decision",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:debt",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025",
+              "intake-kz-operating-budget-2026"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:coverage",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:available-cash",
+            "menu": "resident",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:bank-restrictions",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:water-trace",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:development-ledger",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:company-result",
+            "menu": "resident",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:community-ledger",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/annual-audits:school-ledger",
+            "menu": "decision",
+            "selected": "intake-kz-audited-accounts-2022",
+            "decision_links": [
+              "intake-kz-audited-accounts-2022"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/museum:museum-participation",
+            "menu": "resident",
+            "selected": "intake-kz-museum-renovation",
+            "decision_links": [
+              "intake-kz-museum-renovation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/museum:museum-books",
+            "menu": "decision",
+            "selected": "intake-kz-museum-renovation",
+            "decision_links": [
+              "intake-kz-museum-renovation"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:arrears-timing",
+            "menu": "decision",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:debt-date",
+            "menu": "resident",
+            "selected": "intake-kz-jubilee-tax-arrears",
+            "decision_links": [
+              "intake-kz-jubilee-tax-arrears"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:two-discounts",
+            "menu": "decision",
+            "selected": "intake-kz-arnona-implementation",
+            "decision_links": [
+              "intake-kz-arnona-discounts",
+              "intake-kz-arnona-implementation"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/tax:senior-cases",
+            "menu": "resident",
+            "selected": "intake-kz-arnona-discounts",
+            "decision_links": [
+              "intake-kz-arnona-discounts"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:funding-conflict",
+            "menu": "decision",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-therapy-pool",
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:service-model",
+            "menu": "resident",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:income-model",
+            "menu": "decision",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:separate-sums",
+            "menu": "decision",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industry:business-access",
+            "menu": "resident",
+            "selected": "intake-kz-industry-infrastructure",
+            "decision_links": [
+              "intake-kz-industry-infrastructure"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:sanitation-cost",
+            "menu": "decision",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/street-cleaning:street-value",
+            "menu": "resident",
+            "selected": "intake-kz-street-cleaning-2025",
+            "decision_links": [
+              "intake-kz-street-cleaning-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:school-storage",
+            "menu": "resident",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/solar-roofs:alternative-funding",
+            "menu": "decision",
+            "selected": "intake-kz-solar-development-loan",
+            "decision_links": [
+              "intake-kz-solar-development-loan",
+              "intake-kz-solar-development-loan"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:fee-exact",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:field-risk",
+            "menu": "decision",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/rehab:funding-options",
+            "menu": "decision",
+            "selected": "intake-kz-rehab-planning",
+            "decision_links": [
+              "intake-kz-rehab-planning"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/budget:school-building",
+            "menu": "resident",
+            "selected": "intake-kz-revised-budget-2025",
+            "decision_links": [
+              "intake-kz-revised-budget-2025"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/municipal-audit:permit-receipt",
+            "menu": "resident",
+            "selected": "intake-kz-audit-reports-2023-24",
+            "decision_links": [
+              "intake-kz-audit-reports-2023-24"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gaps:street-funding",
+            "menu": "decision",
+            "selected": "intake-kz-veteran-infrastructure-july-2022",
+            "decision_links": [
+              "intake-kz-veteran-infrastructure-opening",
+              "intake-kz-veteran-infrastructure-july-2022",
+              "intake-kz-veteran-infrastructure-2023"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/solar-roofs",
+            "source": "energy",
+            "source_status": 200,
+            "source_links": 4
+          },
+          {
+            "issue": "katzrin/volunteer-relief",
+            "source": "energy",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/streets",
+            "source": "initialStreet",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/municipal-audit",
+            "source": "roads",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/budget",
+            "source": "original",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/annual-audits",
+            "source": "audit",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/tax",
+            "source": "fy25",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/rehab",
+            "source": "energy",
+            "source_status": 200,
+            "source_links": 4
+          },
+          {
+            "issue": "katzrin/industry",
+            "source": "industrial",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/street-cleaning",
+            "source": "fy25",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      }
+    ],
+    "summary_and_lower_guidance": [
+      {
+        "issue": "katzrin/solar-roofs",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fsolar-roofs&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fsolar-roofs#summary=katzrin%2Fsolar-roofs",
+        "decision": "intake-kz-solar-development-loan",
+        "lower_question": "katzrin/solar-roofs:forecast",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/volunteer-relief",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fvolunteer-relief&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fvolunteer-relief#summary=katzrin%2Fvolunteer-relief",
+        "decision": "intake-kz-volunteer-institution-relief",
+        "lower_question": "katzrin/volunteer-relief:conditions",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/streets",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreets&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreets#summary=katzrin%2Fstreets",
+        "decision": "intake-kz-veteran-infrastructure-2023",
+        "lower_question": "katzrin/streets:repeat-six",
+        "decision_timeline_count": 5
+      },
+      {
+        "issue": "katzrin/municipal-audit",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fmunicipal-audit&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fmunicipal-audit#summary=katzrin%2Fmunicipal-audit",
+        "decision": "intake-kz-audit-reports-2023-24",
+        "lower_question": "katzrin/municipal-audit:road-price",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/budget",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fbudget&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fbudget#summary=katzrin%2Fbudget",
+        "decision": "intake-kz-revised-budget-2025",
+        "lower_question": "katzrin/budget:balance-bridge",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/annual-audits",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fannual-audits&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fannual-audits#summary=katzrin%2Fannual-audits",
+        "decision": "intake-kz-audited-accounts-2022",
+        "lower_question": "katzrin/annual-audits:coverage",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/tax",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Ftax&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Ftax#summary=katzrin%2Ftax",
+        "decision": "intake-kz-jubilee-tax-arrears",
+        "lower_question": "katzrin/tax:arrears-timing",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/rehab",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Frehab&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Frehab#summary=katzrin%2Frehab",
+        "decision": "intake-kz-rehab-planning",
+        "lower_question": "katzrin/rehab:funding-conflict",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/industry",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustry&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustry#summary=katzrin%2Findustry",
+        "decision": "intake-kz-industry-infrastructure",
+        "lower_question": "katzrin/industry:separate-sums",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/street-cleaning",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fstreet-cleaning&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fstreet-cleaning#summary=katzrin%2Fstreet-cleaning",
+        "decision": "intake-kz-street-cleaning-2025",
+        "lower_question": "katzrin/street-cleaning:sanitation-cost",
+        "decision_timeline_count": 2
+      }
+    ],
+    "focused_decisions": [
+      {
+        "record": "intake-kz-operating-budget",
+        "actual": [
+          "katzrin/budget#1",
+          "katzrin/budget#c-f1"
+        ],
+        "disabled": false
+      },
+      {
+        "record": "intake-kz-arnona-order",
+        "actual": [
+          "katzrin/tax#1",
+          "katzrin/tax#2",
+          "katzrin/tax#4"
+        ],
+        "disabled": false
+      },
+      {
+        "record": "intake-kz-veteran-infrastructure-opening",
+        "actual": [
+          "katzrin/streets#c-r1",
+          "katzrin/streets#september-2023",
+          "katzrin/streets#c-r2",
+          "katzrin/streets#c-r3"
+        ],
+        "disabled": false
+      },
+      {
+        "record": "intake-kz-jubilee-tax-arrears",
+        "actual": [
+          "katzrin/tax#c-t2"
+        ],
+        "disabled": true
+      }
+    ]
+  },
+  "limitations": [
+    "The development reserve comparison is a reconstruction. The Ministry did not quantify this exact difference or identify missing cash.",
+    "Solar forecasts do not establish loan drawdown, installed capacity or actual receipts. The rehabilitation center funding statements remain unreconciled.",
+    "Site evidence comes from the official road audit. We did not inspect the site. Different dates in the report do not prove a duplicate payment.",
+    "Five fee examples cannot establish universal overcharging."
+  ]
+}
