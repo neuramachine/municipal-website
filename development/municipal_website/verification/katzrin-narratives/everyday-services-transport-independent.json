@@ -1,0 +1,40 @@
+{
+  "items": {
+    "B1": {
+      "label": "Matching tender specifications and conditional ceiling calculation",
+      "english": "The covers identify tenders 98/2026 and 125/2026 for school year 5787. Both appendices show two rows of route 310, Katzrin–HaTzvi school in Keshet–Katzrin. Both specify Sunday through Friday, collection 07:15 and dispersal 14:30. The rows give 100 and 18 in the authority's column for pupils and/or teaching staff being transported (marked state education); the vehicle columns give one bus and one minibus respectively. Neither 100 nor 18 is printed in the vehicle-capacity column. The authority's maximum excluding VAT is ₪620 for collection and ₪620 for dispersal by bus, ₪340 and ₪340 by minibus. If each of the two listed vehicles runs both scheduled legs for one day at the caps, the combined ceiling before VAT is ₪1,920 (₪960 per direction, or ₪1,240 bus plus ₪680 minibus).",
+      "uncertainty": "The contractor's offer fields are blank. These are planned figures, without evidence of attendance, actual vehicle capacity or trips, a winning bid, award, invoice or payment. Repeated specifications do not establish what happened to the earlier tender, why the later one appeared or who was operating the service.",
+      "date": "School year 5787 (2026–27); tender numbers 98/2026 and 125/2026",
+      "source_pages": {
+        "route98": [
+          1,
+          25
+        ],
+        "route125": [
+          1,
+          27
+        ]
+      },
+      "excerpt_he": "המחיר המרבי ללא מע״מ | מס׳ התלמידים ו/או עובדי הוראה המוסעים וסיווגם | איסוף: 620 ₪; פיזור: 620 ₪ | איסוף: 340 ₪; פיזור: 340 ₪"
+    },
+    "B2": {
+      "label": "Invitation to bid, public education contacts and separate historical school-choice vote",
+      "english": "The municipal notice for 125/2026 lists publication on 9 December 2026 at 12:00, clarification questions due 17 December at 12:00 and offers due 27 December at 12:00. It invites bids for school transport in 5787 and lists ₪500 to purchase the tender documents. The public education directory gives department secretary Rachel Shoham (רחל שוהם), 04-6969640, and director Marcel Lev (מרסל לב), 04-6969602. Both directory rows carry the department email Chinuch@Qatzrin.muni.il. On 3 April 2022 meeting 322 considered Eli Mordechai's school-choice motion covering alternatives for pupils studying outside Katzrin and alternative learning arrangements for groups of at least 30. The discussion included council financing of travel where an education stream already existed locally. Members rejected his motion (five against, two for, two absent) and adopted the mayor's counterproposal that the council continue to act according to law. This decision concerned education choice and funding, years before tender 125/2026.",
+      "uncertainty": "The notice establishes solicitation and published deadlines. No identified contractor, award, route operation, participation, amount paid, registration rules, entitlement for an individual child, or relationship between the tenders follows from it. The contacts are for general education inquiries. The 2022 vote does not decide the 2026 tender or establish current eligibility.",
+      "date": "2026-12-09 (publication), 2026-12-17 (questions), 2026-12-27 (offers); 2022-04-03 (council); education directory undated",
+      "source_pages": {
+        "notice125": [],
+        "edu": [],
+        "choice": [
+          1,
+          4,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "excerpt_he": "מועד אחרון להגשת שאלות הבהרה: 17.12.2026 בשעה 12:00. מועד אחרון להגשת הצעות: 27.12.2026 בשעה 12:00. | רחל שוהם — מזכירת מחלקת חינוך — 04-6969640 | נדחה ברוב קולות | המועצה המקומית קצרין תמשיך לפעול לפי החוק."
+    }
+  }
+}

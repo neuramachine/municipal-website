@@ -279,6 +279,17 @@ def publish_question(db, q, sources, map_questions, geography):
             mapped = map_questions[bit['map']]
             part['map_question'] = dict(id=mapped['id'], title=mapped['title'])
         parts.append(part)
+    new_parts = list(parts)
+    retained = q.get('retain_parts_sha256')
+    if retained:
+        # A dated update can supplement a previously sourced answer and keep
+        # its verified map action, original citations and graph relationships.
+        old = db.execute('SELECT parts,records FROM questions WHERE id=? AND issue=? AND city=?',
+                         (q['id'], q['issue'], CITY)).fetchone()
+        if (not q['revise'] or not old or json.loads(old[1]) != records or
+                hashlib.sha256(old[0].encode()).hexdigest() != retained):
+            raise ValueError('Earlier answer or its destinations have changed: ' + q['id'])
+        parts.extend(json.loads(old[0]))
     refs = list(dict.fromkeys(ref for part in parts for ref in part['refs']))
     milestones = {r[0] for r in db.execute('SELECT id FROM milestones WHERE issue=?', (q['issue'],))}
     if not set(refs) <= milestones:
@@ -311,7 +322,8 @@ def publish_question(db, q, sources, map_questions, geography):
             (q['title'], q['rank'], q['terms'], record_json, graph_detail, CITY, 'question', q['id']),
         )
         # Only replace this question's own evidence assertions. Other graph evidence survives.
-        db.execute('DELETE FROM edges WHERE a=?', ('q:' + q['id'],))
+        if not retained:
+            db.execute('DELETE FROM edges WHERE a=?', ('q:' + q['id'],))
         db.execute('UPDATE nodes SET label=? WHERE id=?', (q['title'], 'q:' + q['id']))
     else:
         db.execute('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)', (q['id'], *fields))
@@ -346,7 +358,7 @@ def publish_question(db, q, sources, map_questions, geography):
         if sid not in refs:
             raise ValueError('Answer must cite each linked decision: ' + rid)
         edge(db, q['issue'], qnode, sid, 'החלטה שנוגעת לשאלה', q['title'])
-    for part in parts:
+    for part in new_parts:
         for src in part['sources']:
             edge(db, q['issue'], qnode, 'doc:' + src['sha'], part['basis'], part['text'])
         if 'map_question' in part:

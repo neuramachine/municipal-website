@@ -1,0 +1,65 @@
+{
+  "sources": {
+    "choice": {
+      "corpus_id": "doc-7f5de3e4268e7a54e470",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 322.pdf",
+      "sha": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+      "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf"
+    },
+    "edu": {
+      "corpus_id": "doc-e0f30783b38367cf7675",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חינוך.html",
+      "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+      "url": "https://katsrin.com/%D7%97%D7%99%D7%A0%D7%95%D7%9A/"
+    },
+    "notice125": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/everyday-services/evidence/dec.html",
+      "url": "https://katsrin.com/bids/577/",
+      "sha": "2920c39320744f3dc162e0c8a5380bf8072ca2425635429f4fe6dceee52c8783",
+      "corpus_id": null
+    },
+    "route125": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/everyday-services/evidence/december.pdf",
+      "url": "https://katsrin.com/uploads/n/1796811456.2781.pdf",
+      "sha": "cd3c09f8a3bb91a00c412ebf77ed269890fb472457e20acc54473d9109b9fa03",
+      "corpus_id": null
+    },
+    "route98": {
+      "corpus_id": "doc-2afc73be38bb6ff3b547",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת מכרז תשפז הסעות - כולל ביטוח (005) ----.pdf",
+      "sha": "2afc73be38bb6ff3b547b4f7cf333adbb0625ab5857f140a40e23296b836b1fa",
+      "url": "https://katsrin.com/uploads/n/1791362410.9745.pdf"
+    }
+  },
+  "items": {
+    "B1": {
+      "initial": "matching_tender_specifications",
+      "reading": "Route 310 to HaTzvi at Keshet: both show times 07:15 and 14:30 Sun–Fri, rows marked 100 and 18, one bus and one minibus; caps 620 and 340 shekels per direction before VAT, contracted bid fields blank. 1,920 daily max if each runs twice at both maximums. No inference about individual child, actual passengers or fares.",
+      "source_references": {
+        "route98": [
+          1,
+          25
+        ],
+        "route125": [
+          1,
+          27
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "B2": {
+      "initial": "invitation_not_award",
+      "reading": "Notice 125/2026 published Dec 9 with deadline Dec 27 2026 noon. April 3 2022 general school choice proposal rejected 5–2; it does not decide named 2026 route award or entitlement. Katzrin Education secretary telephone 04-6969640. The documents do not establish cancellation of tender 98, award to operator or daily runs.",
+      "source_references": {
+        "notice125": [],
+        "edu": [],
+        "choice": [
+          10
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

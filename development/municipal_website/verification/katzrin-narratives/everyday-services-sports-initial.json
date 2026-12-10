@@ -1,0 +1,95 @@
+{
+  "sources": {
+    "budget25": {
+      "corpus_id": "doc-2f4294b79a24e1306574",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הצעת תקציב המועצה 2025.pdf",
+      "sha": "2f4294b79a24e13065740ffb53411026fb0b17cb8b4f5c7bd12ae78818c87b86",
+      "url": "https://katsrin.com/uploads/n/1770760948.7019.pdf"
+    },
+    "budget26": {
+      "corpus_id": "doc-4f2ecc88a34fc948dab3",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הצעת תקציב המועצה 2026.pdf",
+      "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+      "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf"
+    },
+    "cancel": {
+      "corpus_id": "doc-e542a3697e985ba95165",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 182024.pdf",
+      "sha": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+      "url": "https://katsrin.com/uploads/n/1722148222.4718.pdf"
+    },
+    "notice24": {
+      "corpus_id": "doc-c0d61fcf2aa6d9a0c54f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 24-2023 שיפוץ מלתחות בקאנטרי קצרין.html",
+      "sha": "c0d61fcf2aa6d9a0c54f40025a03ea90d2369f3beb7cb2f78c0333610bf11608",
+      "url": "https://katsrin.com/0-1685519394-%D7%9E%D7%9B%D7%A8%D7%96-24-2023-%D7%A9%D7%99%D7%A4%D7%95%D7%A5-%D7%9E%D7%9C%D7%AA%D7%97%D7%95%D7%AA-%D7%91%D7%A7%D7%90%D7%A0%D7%98%D7%A8%D7%99-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/"
+    },
+    "op25": {
+      "corpus_id": "doc-6d8d879ff6ca04aac527",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 351.pdf",
+      "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf"
+    },
+    "reissue": {
+      "corpus_id": "doc-23dd1e331afb9fbdcc9f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים מס' 182024.pdf",
+      "sha": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+      "url": "https://katsrin.com/uploads/n/1718012442.7088.pdf"
+    },
+    "sport23": {
+      "corpus_id": "doc-7e49d77f7c9e5e546138",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 334.pdf",
+      "sha": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+      "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf"
+    }
+  },
+  "items": {
+    "S1": {
+      "initial": "approved",
+      "reading": "23 July 2023 council approved a capital budget discussed as Country Club changing rooms, NIS 355,000 total including NIS 55,000 from the development fund. Six for, one against and one abstention. It is an authorization.",
+      "source_references": {
+        "sport23": [
+          9,
+          10,
+          11
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "S2": {
+      "initial": "separate_operating_and_capital",
+      "reading": "June 2025 mayor described about NIS 300,000 annual subsidy; CEO called NIS 261,000 ongoing operations; accountant explained depreciation is noncash. Card 1829300784 shows 310,000 NIS for updated 2025 and proposed 2026. 2025 proposal separately displayed 310,306,310 thousand for approved 2024, updated execution 2024 and proposed 2025. These are not the 355,000 capital authorization or proof of final cash payments.",
+      "source_references": {
+        "op25": [
+          9,
+          10
+        ],
+        "budget25": [
+          25
+        ],
+        "budget26": [
+          16,
+          17
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "S3": {
+      "initial": "distinct_procurements",
+      "reading": "Tender 24/2023 specifically covers changing rooms. The June and July 2024 committee actions relate to the broader sports centre tender, excessive price/estimate and repeating/cancelling. The records do not prove exact identity of spending lines, final invoice or reopening.",
+      "source_references": {
+        "notice24": [],
+        "reissue": [
+          2
+        ],
+        "cancel": [
+          2
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

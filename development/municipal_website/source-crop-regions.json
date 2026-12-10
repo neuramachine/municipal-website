@@ -828,5 +828,101 @@
         0.797
       ]
     ]
+  },
+  "intake-kz-shamir-institute-relief": {
+    "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29": [
+      [
+        0.083,
+        0.534,
+        0.922,
+        0.614
+      ]
+    ],
+    "15ed2cbcd22d379bcd7c7002bed834c6227ef14c81dfc12a3b9ecb88a06ded65": [
+      [
+        0.083,
+        0.45,
+        0.922,
+        0.57
+      ]
+    ],
+    "69cb74456274d717d1825f45f780a5449786008fd67936fff9f2cf2ae660adde": [
+      [
+        0.083,
+        0.319,
+        0.922,
+        0.457
+      ]
+    ]
+  },
+  "intake-kz-mda-property-tax-relief": {
+    "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29": [
+      [
+        0.083,
+        0.641,
+        0.922,
+        0.726
+      ]
+    ]
+  },
+  "intake-kz-tamir-property-tax-relief": {
+    "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6": [
+      [
+        0.083,
+        0.161,
+        0.922,
+        0.28
+      ]
+    ],
+    "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29": [
+      [
+        0.083,
+        0.795,
+        0.922,
+        0.867
+      ]
+    ]
+  },
+  "intake-kz-hut-shel-hesed-property-relief": {
+    "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6": [
+      [
+        0.083,
+        0.575,
+        0.922,
+        0.718
+      ],
+      [
+        0.083,
+        0.285,
+        0.922,
+        0.503
+      ]
+    ]
+  },
+  "intake-kz-country-club-changing-rooms": {
+    "eb08cd1ab3f960135d2b23cdb4fdd2e6011941a9c806d624c215b5d5596dcb96": [
+      [
+        0.083,
+        0.195,
+        0.922,
+        0.325
+      ]
+    ],
+    "6a0f9e317bff2f495010b81a708b810d56fc81a2f99a52f73381d1ce2cadb012": [
+      [
+        0.083,
+        0.444,
+        0.922,
+        0.62
+      ]
+    ],
+    "54b7e328ea33e57ba9a01e8674625aca51ccdd684c3e6fe8278e9168cfe84cca": [
+      [
+        0.083,
+        0.6,
+        0.922,
+        0.865
+      ]
+    ]
   }
 }

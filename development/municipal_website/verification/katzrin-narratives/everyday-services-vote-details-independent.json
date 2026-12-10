@@ -1,0 +1,47 @@
+{
+  "items": {
+    "T6": {
+      "label": "Shamir discount approved unanimously for existing building; annual relief estimated",
+      "english": "The treasurer described a 67% discount under section 5 for a volunteer institution, estimated the Shamir Research Institute’s annual discount at about NIS 70,000–80,000, and limited the estimate and present coverage to its existing building. A future additional building would require another application. The council unanimously approved the Shamir municipal property-tax discount.",
+      "uncertainty": "The amount is the treasurer’s approximate annual discount. Neither a final assessment or posting nor an individual resident’s bill appears here. No future building approval is recorded.",
+      "date": "2025-05-27",
+      "source_pages": {
+        "tax25": [
+          24,
+          30
+        ]
+      },
+      "excerpt_he": "גובה ההנחה לפי סעיף 5 למוסד מתנדב הוא 67 אחוז ... סדר גודל של בין 70 ל-80 אלף שקלים הנחה שנתית ... זה רק על המבנה הקיים היום ... הם יצטרכו להגיש בקשה פעם נוספת על המבנה הנוסף"
+    },
+    "T7": {
+      "label": "Majority approval; spoken and boxed affirmative lists differ by one name",
+      "english": "The formal decision approves the Yeshivat Hut Shel Hesed discount by majority. Its box lists Haim Hominer, Shai Batelman, Nissim Ezran, Yehuda Doa, Avihai Yaakov and Viki Kogan in favor and Yael Ozon abstaining. In the discussion the chair names those six, confirms Yael abstains and also says Yogev Suissa is in favor. No opposing vote is listed. The chair describes the request as subject to approval and accompanying discount-committee approvals.",
+      "uncertainty": "The box lists six affirmative names, whereas the chair names seven. The minutes establish majority approval and Yael’s abstention. They do not resolve Yogev’s omission from the formal list or justify a single undisputed tally.",
+      "date": "2025-05-27",
+      "source_pages": {
+        "tax25": [
+          31
+        ]
+      },
+      "excerpt_he": "ויוגב סוויסה כמובן בעד. ... אושר ברוב קולות. בעד- חיים הומינר, שי בטלמן, ניסים עזרן, יהודה דואה, אביחי יעקב, ויקי קוגן. נמנעת- יעל אוזן."
+    },
+    "T8": {
+      "label": "Two separately documented charitable requests; identity link and posted credit unestablished",
+      "english": "In 2025 the council names ישיבת חוט של חסד (Yeshivat Hut Shel Hesed). The mayor describes an industrial-zone building giving goods away free. In 2026 the treasurer calls application 24 קרן אור, קרן אור של חסד (Keren Or, Keren Or Shel Hesed); the mayor’s transcribed wording is קרן ראש של חסד and he names Erez Cohen as the person leading the association. Speakers describe an industrial-zone operation giving food and clothing and lending medical or rehabilitation aids without charge. The treasurer describes a small warehouse paying roughly NIS 4,000 in annual municipal property tax and a 67% volunteer-institution discount for three years, roughly NIS 3,000 a year in relief. The council approved the discounts committee requests subject to a legal opinion. The mayor said he would not participate because his wife volunteers with Erez in the association, and the decision records he did not vote.",
+      "uncertainty": "Similar activities and industrial-zone descriptions do not establish a shared legal applicant, parcel, address or tax account. The 2026 sums are rounded figures from the discussion. A final legal opinion, posted tax credit and exact billed amount are not shown.",
+      "date": "2025-05-27 and 2026-05-31",
+      "source_pages": {
+        "tax25": [
+          29,
+          30,
+          31
+        ],
+        "tax26": [
+          26,
+          27
+        ]
+      },
+      "excerpt_he": "2025: ישיבת חוט של חסד ... סופר בחינם לכל מי שצריך. 2026: בשם קרן אור, קרן אור של חסד ... ההנחה הזאת של מוסד מתנדב היא 67% במשך שלוש שנים ... סדר גודל של 4,000 שקל ... סדר גודל של 3,000 שקל בשנה ... בכפוף לחוות דעת יועמ״ש."
+    }
+  }
+}

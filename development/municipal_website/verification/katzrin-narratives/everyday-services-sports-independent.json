@@ -1,0 +1,28 @@
+{
+  "items": {
+    "S1": {
+      "label": "CAPITAL_BUDGET_APPROVED_BY_MAJORITY",
+      "english": "At council meeting 334 on 23 July 2023 the council approved a new extraordinary project budget for renovation of the community sports centre, labelled a community-centre branch. The treasurer identified the work as renovation of the country club changing rooms. He gave a total of NIS 355,000 and a NIS 55,000 council development-works fund supplement to Ministry of Housing funding. The remaining NIS 300,000 is arithmetic, not a separately stated figure. Six voted in favour, Eli Mordechai abstained and Shimi Nemimi voted against.",
+      "uncertainty": "The motion authorized a project budget. The cited pages do not establish disbursement, an award, completion or reopening. Another speaker refers to NIS 50,000; the treasurer says NIS 55,000.",
+      "date": "2023-07-23",
+      "source_pages": {"sport23": [1, 9, 10, 11]},
+      "excerpt_he": "אושר ברוב קולות."
+    },
+    "S2": {
+      "label": "OPERATING_SUBSIDY_DISCUSSION_AND_MAINTENANCE_BUDGET_LINES",
+      "english": "At meeting 351 on 25 June 2025 the mayor placed the annual country club subsidy at about NIS 300,000. The council director described NIS 261,000 as fixed operational support transferred through the economic/development company. He distinguished this from renovation. In the 2025 proposal, sports account 1829300784, country club maintenance – development company, prints 310 approved for 2024, 306 in the updated 2024 execution column and 310 proposed for 2025 (thousands of NIS). The 2026 proposal, p. 17, prints NIS 310,000 as the updated 2025 budget and NIS 310,000 as the 2026 proposal for that same account. Page 16 has column headings but the relevant row is on p. 17. Discussion identified affordability for subscribers and attracting operators as purposes of the subsidy.",
+      "uncertainty": "The officials' figures and the maintenance account are related, but the sources do not reconcile them or establish that they are identical. Only the 2024 execution-update figure carries an execution heading. The budget columns do not demonstrate payment of the 2025 or 2026 amounts, a particular saving or the size of the subscriber base. No country club funding motion appears in the cited discussion.",
+      "date": "2025-06-25",
+      "source_pages": {"op25": [1, 9, 10], "budget25": [4, 25], "budget26": [16, 17]},
+      "excerpt_he": "לא, זה תפעול קבוע, אנחנו מסבסדים"
+    },
+    "S3": {
+      "label": "NOTICE_24_2023_AND_SEPARATE_TENDER_18_2024_RETENDERED_THEN_CANCELLED",
+      "english": "The archived HTML advertised tender 24/2023 for renovating the country club changing rooms. It scheduled a site visit for 5 June 2023 at noon and a bid deadline of 12 June 2023 at 15:00. Tender 18/2024 is titled renovation and upgrading of the Katzrin community sports centre. On 5 June 2024 the tenders committee recommended accepting the engineer’s opinion and issuing a new tender because the bid exceeded the estimate. The council head's acceptance option is circled. The repeated tender was opened on 14 July 2024 with two offers plus the estimate. On 24 July 2024 the committee approved cancellation because offers materially exceeded the estimate, citing the engineer’s recommendation. The discussion proposed recalculation based on the works and a new tender. The council head signed the form dated 25 July.",
+      "uncertainty": "The June versus July 2024 relationship is explicit: the July opening form calls itself a repeat tender. The 2023 notice and the 2024 records have different tender identifiers and descriptions. They do not establish that the 2024 scope exactly matched the changing-room contract, the outcome of 24/2023, a later procurement following the July cancellation, an award, construction or completion. The 2023 site visit and deadline are scheduled events. The dated signature on the July form does not unambiguously mark a specific printed decision option.",
+      "date": "2024-07-24",
+      "source_pages": {"notice24": [], "reissue": [1, 2], "cancel": [1, 2]},
+      "excerpt_he": "ולצאת למכרז חדש | מאשרת ביטול המכרז."
+    }
+  }
+}

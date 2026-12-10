@@ -1,0 +1,1566 @@
+{
+  "municipality": "municipality-katzrin",
+  "before": {
+    "katzrin_decisions": 95,
+    "katzrin_topics": 50,
+    "katzrin_stories": 35,
+    "katzrin_question_menus": {
+      "decision": 256,
+      "resident": 278
+    },
+    "katzrin_graph_edges": 3083
+  },
+  "after": {
+    "katzrin_decisions": 100,
+    "katzrin_topics": 52,
+    "katzrin_stories": 39,
+    "katzrin_question_menus": {
+      "decision": 267,
+      "resident": 290
+    },
+    "katzrin_graph_edges": 3210
+  },
+  "stories": [
+    {
+      "issue": "katzrin/institution-tax-2025",
+      "title": "אילו מוסדות קיבלו אישור להנחת ארנונה וכמה זה עלה לקצרין?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Finstitution-tax-2025&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Finstitution-tax-2025",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Finstitution-tax-2025&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Finstitution-tax-2025#question=katzrin%2Finstitution-tax-2025%3Afour",
+      "records": [
+        "intake-kz-shamir-institute-relief",
+        "intake-kz-mda-property-tax-relief",
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-hut-shel-hesed-property-relief"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Finstitution-tax-2025&entity=q%3Akatzrin%2Finstitution-tax-2025%3Afour",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/country-club-finance",
+      "title": "כמה משלמת קצרין כדי להחזיק את הקאנטרי ומה הוקצה לשיפוץ?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcountry-club-finance&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcountry-club-finance#summary=katzrin%2Fcountry-club-finance",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcountry-club-finance&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcountry-club-finance#question=katzrin%2Fcountry-club-finance%3Aannual",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fcountry-club-finance&entity=q%3Akatzrin%2Fcountry-club-finance%3Aannual",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/community-sports-renovation",
+      "title": "שיפוץ מרכז הספורט הקהילתי",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcommunity-sports-renovation&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcommunity-sports-renovation",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcommunity-sports-renovation&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcommunity-sports-renovation#question=katzrin%2Fcommunity-sports-renovation%3Awhich-works",
+      "records": [
+        "intake-kz-sports-centre-reissue",
+        "intake-kz-sports-centre-cancellation"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fcommunity-sports-renovation&entity=q%3Akatzrin%2Fcommunity-sports-renovation%3Awhich-works",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/keshet-school-transport",
+      "title": "הסעות תלמידים מקצרין לבית הספר הצבי בקשת",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fkeshet-school-transport&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fkeshet-school-transport#summary=katzrin%2Fkeshet-school-transport",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fkeshet-school-transport&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fkeshet-school-transport#question=katzrin%2Fkeshet-school-transport%3Adecember",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fkeshet-school-transport&entity=q%3Akatzrin%2Fkeshet-school-transport%3Adecember",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/volunteer-relief",
+      "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fvolunteer-relief&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fvolunteer-relief#summary=katzrin%2Fvolunteer-relief",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fvolunteer-relief&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fvolunteer-relief#question=katzrin%2Fvolunteer-relief%3Awhich-year",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fvolunteer-relief&entity=q%3Akatzrin%2Fvolunteer-relief%3Awhich-year",
+      "updated_existing": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/institution-tax-2025:four",
+      "title": "אילו מוסדות קיבלו אישור להנחת ארנונה בקצרין ב־2025?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-shamir-institute-relief",
+        "intake-kz-mda-property-tax-relief",
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-hut-shel-hesed-property-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:actual-total",
+      "title": "כמה מתוך 1.347 מיליון ש״ח בפטורי הארנונה אפשר לייחס לארבעת המוסדות?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-shamir-institute-relief",
+        "intake-kz-mda-property-tax-relief",
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-hut-shel-hesed-property-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:estimate",
+      "title": "איזה סדר גודל של הנחה בארנונה הוצג עבור מכון שמיר?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-shamir-institute-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:public-return",
+      "title": "איך אפשר לבדוק איזו תמורה קיבלה הקהילה בעקבות ההנחה למכון שמיר?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-shamir-institute-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:mda",
+      "title": "מה מסבירים 103 אלף השקלים שמופיעים בתקציב של קצרין למד״א?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-mda-property-tax-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:mda-reconcile",
+      "title": "כמה עלתה לקצרין התמיכה במד״א דרך התקציב ודרך הארנונה יחד?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-mda-property-tax-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:participation",
+      "title": "איך תועדה ההצבעה כאשר יושב ראש העמותה היה חבר מועצה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-tamir-property-tax-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:roll-call",
+      "title": "מדוע מספר התומכים בהנחה לישיבה שונה בין הדיון לבין תיבת ההחלטה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-hut-shel-hesed-property-relief"
+      ]
+    },
+    {
+      "id": "katzrin/institution-tax-2025:eligibility-check",
+      "title": "האם הצבעה בעד ההנחה הספיקה כדי לזכות את חשבון הארנונה של הישיבה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-hut-shel-hesed-property-relief"
+      ]
+    },
+    {
+      "id": "katzrin/volunteer-relief:which-year",
+      "title": "האם ההנחה שנדונה במאי 2026 הייתה חידוש של ההנחה לחוט של חסד?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ]
+    },
+    {
+      "id": "katzrin/volunteer-relief:three-year",
+      "title": "האם אושרו ושולמו תשעת אלפים ש״ח בגין בקשת מוסד החסד ב־2026?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ]
+    },
+    {
+      "id": "katzrin/country-club-finance:annual",
+      "title": "כמה כסף מופיע בתקציב העירוני לתחזוקת הקאנטרי שלי?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ]
+    },
+    {
+      "id": "katzrin/country-club-finance:local-share",
+      "title": "כמה מהכסף לשיפוץ מלתחות הקאנטרי נועד להגיע מהקופה המקומית?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ]
+    },
+    {
+      "id": "katzrin/country-club-finance:three-figures",
+      "title": "כיצד מיישבים בין 261, 300 ו־310 אלף ש״ח שהוזכרו לגבי הפעלת הקאנטרי?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ]
+    },
+    {
+      "id": "katzrin/country-club-finance:maintenance-trend",
+      "title": "האם תקציב התחזוקה של הקאנטרי עלה בהצעת 2026?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ]
+    },
+    {
+      "id": "katzrin/country-club-finance:cash-cost",
+      "title": "האם הוצאה חשבונאית על הקאנטרי פירושה שהסכום יצא השנה מחשבון המועצה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ]
+    },
+    {
+      "id": "katzrin/community-sports-renovation:which-works",
+      "title": "אילו עבודות ביקשה קצרין בקאנטרי, ואילו מהן אפשר לזהות בוודאות?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-sports-centre-cancellation",
+        "intake-kz-sports-centre-reissue"
+      ]
+    },
+    {
+      "id": "katzrin/community-sports-renovation:budget-scope",
+      "title": "האם תקציב המלתחות שאושר ב־2023 הספיק לעבודות שנדונו במכרז של 2024?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-sports-centre-cancellation"
+      ]
+    },
+    {
+      "id": "katzrin/community-sports-renovation:resident-use",
+      "title": "האם השיפוץ במרכז הספורט הקהילתי הושלם ואפשר להשתמש במתקנים?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-sports-centre-cancellation",
+        "intake-kz-sports-centre-reissue"
+      ]
+    },
+    {
+      "id": "katzrin/keshet-school-transport:december",
+      "title": "מה השתנה בדצמבר בהסעה מקצרין לבית הספר הצבי בקשת?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ]
+    },
+    {
+      "id": "katzrin/keshet-school-transport:family",
+      "title": "האם הילד שלי יכול לנסוע בהסעה לבית הספר הצבי בקשת, ומי משלם?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ]
+    },
+    {
+      "id": "katzrin/keshet-school-transport:daily-ceiling",
+      "title": "מהי תקרת העלות ליום לפי מפרט ההסעות, ומה צריך כדי לדעת כמה באמת שולם?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ]
+    },
+    {
+      "id": "katzrin/keshet-school-transport:riders",
+      "title": "האם 100 תלמידים ועוד 18 במסמכי ההסעה פירושם שכולם כבר שובצו?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ]
+    },
+    {
+      "id": "katzrin/keshet-school-transport:two-tenders",
+      "title": "האם פרסום מכרז הסעות נוסף מוכיח שהמכרז הקודם בוטל?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ]
+    },
+    {
+      "id": "katzrin/keshet-school-transport:school-choice",
+      "title": "האם דחיית ההצעה לבחירת בית ספר ב־2022 סגרה את האפשרות להסעה לקשת?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "id": "tax25",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "http_status": 200
+    },
+    {
+      "id": "audit",
+      "origin": "משרד הפנים · דוחות כספיים לרשויות",
+      "publisher_url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "http_status": 200
+    },
+    {
+      "id": "tax26",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "http_status": 200
+    },
+    {
+      "id": "sport23",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1701771007.9020.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+      "http_status": 200
+    },
+    {
+      "id": "op25",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "http_status": 200
+    },
+    {
+      "id": "notice24",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/0-1685519394-%D7%9E%D7%9B%D7%A8%D7%96-24-2023-%D7%A9%D7%99%D7%A4%D7%95%D7%A5-%D7%9E%D7%9C%D7%AA%D7%97%D7%95%D7%AA-%D7%91%D7%A7%D7%90%D7%A0%D7%98%D7%A8%D7%99-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "c0d61fcf2aa6d9a0c54f40025a03ea90d2369f3beb7cb2f78c0333610bf11608",
+      "http_status": 200
+    },
+    {
+      "id": "cancel",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1722148222.4718.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+      "http_status": 200
+    },
+    {
+      "id": "reissue",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1718012442.7088.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+      "http_status": 200
+    },
+    {
+      "id": "route98",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1791362410.9745.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "2afc73be38bb6ff3b547b4f7cf333adbb0625ab5857f140a40e23296b836b1fa",
+      "http_status": 200
+    },
+    {
+      "id": "edu",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/%D7%97%D7%99%D7%A0%D7%95%D7%9A/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+      "http_status": 200
+    },
+    {
+      "id": "choice",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+      "http_status": 200
+    },
+    {
+      "id": "route125",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1796811456.2781.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "cd3c09f8a3bb91a00c412ebf77ed269890fb472457e20acc54473d9109b9fa03",
+      "http_status": 200
+    },
+    {
+      "id": "notice125",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/bids/577/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "2920c39320744f3dc162e0c8a5380bf8072ca2425635429f4fe6dceee52c8783",
+      "http_status": 200
+    },
+    {
+      "id": "budget26",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+      "http_status": 200
+    },
+    {
+      "id": "budget25",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1770760948.7019.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "2f4294b79a24e13065740ffb53411026fb0b17cb8b4f5c7bd12ae78818c87b86",
+      "http_status": 200
+    }
+  ],
+  "crop_checks": [
+    {
+      "record": "intake-kz-shamir-institute-relief",
+      "page": 30,
+      "source_sha256": "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29",
+      "regions": [
+        [
+          0.083,
+          0.534,
+          0.922,
+          0.614
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-shamir-institute-relief",
+      "page": 24,
+      "source_sha256": "15ed2cbcd22d379bcd7c7002bed834c6227ef14c81dfc12a3b9ecb88a06ded65",
+      "regions": [
+        [
+          0.083,
+          0.45,
+          0.922,
+          0.57
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-shamir-institute-relief",
+      "page": 25,
+      "source_sha256": "69cb74456274d717d1825f45f780a5449786008fd67936fff9f2cf2ae660adde",
+      "regions": [
+        [
+          0.083,
+          0.319,
+          0.922,
+          0.457
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-mda-property-tax-relief",
+      "page": 30,
+      "source_sha256": "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29",
+      "regions": [
+        [
+          0.083,
+          0.641,
+          0.922,
+          0.726
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-tamir-property-tax-relief",
+      "page": 31,
+      "source_sha256": "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6",
+      "regions": [
+        [
+          0.083,
+          0.161,
+          0.922,
+          0.28
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-tamir-property-tax-relief",
+      "page": 30,
+      "source_sha256": "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29",
+      "regions": [
+        [
+          0.083,
+          0.795,
+          0.922,
+          0.867
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-hut-shel-hesed-property-relief",
+      "page": 31,
+      "source_sha256": "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6",
+      "regions": [
+        [
+          0.083,
+          0.575,
+          0.922,
+          0.718
+        ],
+        [
+          0.083,
+          0.285,
+          0.922,
+          0.503
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-country-club-changing-rooms",
+      "page": 11,
+      "source_sha256": "eb08cd1ab3f960135d2b23cdb4fdd2e6011941a9c806d624c215b5d5596dcb96",
+      "regions": [
+        [
+          0.083,
+          0.195,
+          0.922,
+          0.325
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-country-club-changing-rooms",
+      "page": 9,
+      "source_sha256": "6a0f9e317bff2f495010b81a708b810d56fc81a2f99a52f73381d1ce2cadb012",
+      "regions": [
+        [
+          0.083,
+          0.444,
+          0.922,
+          0.62
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-country-club-changing-rooms",
+      "page": 10,
+      "source_sha256": "54b7e328ea33e57ba9a01e8674625aca51ccdd684c3e6fe8278e9168cfe84cca",
+      "regions": [
+        [
+          0.083,
+          0.6,
+          0.922,
+          0.865
+        ]
+      ],
+      "http_status": 200
+    }
+  ],
+  "new_questions": 23,
+  "revised_answers": 2,
+  "decision_pairs": 0,
+  "cross_topic_comparisons": 3,
+  "independent_reading": {
+    "new_readings": 13,
+    "confirmed": 13,
+    "corrected": 0,
+    "adjudicated": [],
+    "reviewer": "Independent Codex judgments with original sources",
+    "file": "everyday-services-validation.json",
+    "reused_prior": []
+  },
+  "database_checks": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "published_db_sha256": "5180d8e7fd1df600aebfa3b9aa84fed0d02a3c43ebb618f837698e82948e8690",
+    "live_served_snapshot_sha256": "2682c498170ff97e95114bc393ee9473afaf20292abc5d9fd9d0441c9e0cec11",
+    "ordinary_presentation_byte_identical": true,
+    "ordinary_presentation_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "all_previous_decisions_unchanged": true,
+    "other_municipalities_unchanged": true,
+    "staging": "Incremental install, clean build, release archive restore and idempotent replay have matching research snapshots, native stories and edition receipts. The incremental release retains earlier independent verification receipts.",
+    "receipts": {
+      "katzrin-narratives/everyday-services/everyday-services-validation.json": "df782923c3a780c0bb6ae1235937b0968389d338a36f4898a9a1890975670f3f",
+      "katzrin-narratives/everyday-services/edition.json": "fd6e05cff4ae3ca69c5251c4a1d3b0f253e6bbb586a738c3aa8e6c8aea4af361",
+      "katzrin-narratives/everyday-services/source-registry.json": "fd356aab8853ccef02de21f56923e7f500e40b9ae9676099b471e4e99ff51395",
+      "katzrin-narratives/everyday-services/everyday-services-tax-initial.json": "9b0f2572d1777e4aa3269076fdae8fbccfcb8982a7e4854447fd5512c27b2070",
+      "katzrin-narratives/everyday-services/everyday-services-tax-independent.json": "317891295f37962592ad2ae0670b8191dc940d0513757a2722dbec8ca49fb060",
+      "katzrin-narratives/everyday-services/everyday-services-sports-initial.json": "b448998d61096f9701ca2ef6de27eff16009eb521366ccbf228d4e828a9b8894",
+      "katzrin-narratives/everyday-services/everyday-services-sports-independent.json": "8689e46d86eee9c03102ddabf73bab9d540b4e94c8925d0d2817976b5fe0898d",
+      "katzrin-narratives/everyday-services/everyday-services-transport-initial.json": "3b42c1ced7b8f742c5ec8cdc72fc9b74a3a23a052ac8eefeb25564b47a9868b4",
+      "katzrin-narratives/everyday-services/everyday-services-transport-independent.json": "1d268f05b1e56e8e8eea7d8d180a78bfb5ed9ec248157efbff06392b2eea9d53",
+      "katzrin-narratives/everyday-services/everyday-services-vote-details-initial.json": "9915e4129d99a3daf2f688431e9dc70890f273f889ba2f9a85758c81df5635ac",
+      "katzrin-narratives/everyday-services/everyday-services-vote-details-independent.json": "927713d35b319b81347f1dc2cd8ddff43d54a348c0eec0e65ecde1fc218551ff",
+      "katzrin-narratives/everyday-services/everyday-services-discovery.json": "abaa11a26e03a08ce18653a35af048d40e1f2499ba8b29e139c9d7d968ea90d0"
+    },
+    "decision_question_years": {
+      "2025": 4,
+      "2026": 6,
+      "2024": 1
+    }
+  },
+  "browser": {
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/institution-tax-2025",
+            "title": "אילו מוסדות קיבלו אישור להנחת ארנונה וכמה זה עלה לקצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/country-club-finance",
+            "title": "כמה משלמת קצרין כדי להחזיק את הקאנטרי ומה הוקצה לשיפוץ?"
+          },
+          {
+            "id": "research:progress:katzrin/community-sports-renovation",
+            "title": "שיפוץ מרכז הספורט הקהילתי"
+          },
+          {
+            "id": "research:progress:katzrin/keshet-school-transport",
+            "title": "הסעות תלמידים מקצרין לבית הספר הצבי בקשת"
+          },
+          {
+            "id": "research:progress:katzrin/volunteer-relief",
+            "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-shamir-institute-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#shamir"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 30,
+            "source_sha256": "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-mda-property-tax-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#mda"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 30,
+            "source_sha256": "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-tamir-property-tax-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#tamir"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 31,
+            "source_sha256": "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6",
+            "reused": true,
+            "width": 804,
+            "height": 1137
+          },
+          {
+            "id": "intake-kz-hut-shel-hesed-property-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#hut-shel-hesed"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 31,
+            "source_sha256": "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6",
+            "reused": true,
+            "width": 804,
+            "height": 1137
+          },
+          {
+            "id": "intake-kz-country-club-changing-rooms",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/country-club-finance#changing-rooms"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 11,
+            "source_sha256": "eb08cd1ab3f960135d2b23cdb4fdd2e6011941a9c806d624c215b5d5596dcb96",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/institution-tax-2025:four",
+            "menu": "resident",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief",
+              "intake-kz-mda-property-tax-relief",
+              "intake-kz-tamir-property-tax-relief",
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:actual-total",
+            "menu": "decision",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief",
+              "intake-kz-mda-property-tax-relief",
+              "intake-kz-tamir-property-tax-relief",
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:estimate",
+            "menu": "resident",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:public-return",
+            "menu": "decision",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:mda",
+            "menu": "resident",
+            "selected": "intake-kz-mda-property-tax-relief",
+            "decision_links": [
+              "intake-kz-mda-property-tax-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:mda-reconcile",
+            "menu": "decision",
+            "selected": "intake-kz-mda-property-tax-relief",
+            "decision_links": [
+              "intake-kz-mda-property-tax-relief"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:participation",
+            "menu": "decision",
+            "selected": "intake-kz-tamir-property-tax-relief",
+            "decision_links": [
+              "intake-kz-tamir-property-tax-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:roll-call",
+            "menu": "decision",
+            "selected": "intake-kz-hut-shel-hesed-property-relief",
+            "decision_links": [
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:eligibility-check",
+            "menu": "resident",
+            "selected": "intake-kz-hut-shel-hesed-property-relief",
+            "decision_links": [
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:which-year",
+            "menu": "resident",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:three-year",
+            "menu": "decision",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:annual",
+            "menu": "resident",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:local-share",
+            "menu": "resident",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:three-figures",
+            "menu": "decision",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:maintenance-trend",
+            "menu": "decision",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:cash-cost",
+            "menu": "resident",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/community-sports-renovation:which-works",
+            "menu": "resident",
+            "selected": "intake-kz-sports-centre-cancellation",
+            "decision_links": [
+              "intake-kz-sports-centre-cancellation",
+              "intake-kz-sports-centre-reissue"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/community-sports-renovation:budget-scope",
+            "menu": "decision",
+            "selected": "intake-kz-sports-centre-cancellation",
+            "decision_links": [
+              "intake-kz-sports-centre-cancellation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/community-sports-renovation:resident-use",
+            "menu": "resident",
+            "selected": "intake-kz-sports-centre-cancellation",
+            "decision_links": [
+              "intake-kz-sports-centre-cancellation",
+              "intake-kz-sports-centre-reissue",
+              "intake-kz-sports-centre-reissue",
+              "intake-kz-sports-centre-cancellation"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:december",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:family",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected",
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:daily-ceiling",
+            "menu": "decision",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:riders",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:two-tenders",
+            "menu": "decision",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:school-choice",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/institution-tax-2025",
+            "source": "tax25",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/country-club-finance",
+            "source": "budget26",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/community-sports-renovation",
+            "source": "notice24",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/keshet-school-transport",
+            "source": "route98",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/volunteer-relief",
+            "source": "tax25",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/institution-tax-2025",
+            "title": "אילו מוסדות קיבלו אישור להנחת ארנונה וכמה זה עלה לקצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/country-club-finance",
+            "title": "כמה משלמת קצרין כדי להחזיק את הקאנטרי ומה הוקצה לשיפוץ?"
+          },
+          {
+            "id": "research:progress:katzrin/community-sports-renovation",
+            "title": "שיפוץ מרכז הספורט הקהילתי"
+          },
+          {
+            "id": "research:progress:katzrin/keshet-school-transport",
+            "title": "הסעות תלמידים מקצרין לבית הספר הצבי בקשת"
+          },
+          {
+            "id": "research:progress:katzrin/volunteer-relief",
+            "title": "הנחת ארנונה למוסד מתנדב בקצרין. מה הותנה בחוות דעת?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-shamir-institute-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#shamir"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 30,
+            "source_sha256": "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-mda-property-tax-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#mda"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 30,
+            "source_sha256": "3f06c62e4f190cc8170eeb109f3b12ba7b2bfce64518feea0c2393df4788fa29",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-tamir-property-tax-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#tamir"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 31,
+            "source_sha256": "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6",
+            "reused": true,
+            "width": 804,
+            "height": 1137
+          },
+          {
+            "id": "intake-kz-hut-shel-hesed-property-relief",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/institution-tax-2025#hut-shel-hesed"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 31,
+            "source_sha256": "36737e6a9b58a5cb16b0308e037102a247ff1cb7ec3e4e0ac4389153147b22e6",
+            "reused": true,
+            "width": 804,
+            "height": 1137
+          },
+          {
+            "id": "intake-kz-country-club-changing-rooms",
+            "chronology": 1,
+            "stage_ids": [
+              "katzrin/country-club-finance#changing-rooms"
+            ],
+            "source_crop": "opened",
+            "pageNumber": 9,
+            "source_sha256": "6a0f9e317bff2f495010b81a708b810d56fc81a2f99a52f73381d1ce2cadb012",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/institution-tax-2025:four",
+            "menu": "resident",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief",
+              "intake-kz-mda-property-tax-relief",
+              "intake-kz-tamir-property-tax-relief",
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:actual-total",
+            "menu": "decision",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief",
+              "intake-kz-mda-property-tax-relief",
+              "intake-kz-tamir-property-tax-relief",
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:estimate",
+            "menu": "resident",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:public-return",
+            "menu": "decision",
+            "selected": "intake-kz-shamir-institute-relief",
+            "decision_links": [
+              "intake-kz-shamir-institute-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:mda",
+            "menu": "resident",
+            "selected": "intake-kz-mda-property-tax-relief",
+            "decision_links": [
+              "intake-kz-mda-property-tax-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:mda-reconcile",
+            "menu": "decision",
+            "selected": "intake-kz-mda-property-tax-relief",
+            "decision_links": [
+              "intake-kz-mda-property-tax-relief"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:participation",
+            "menu": "decision",
+            "selected": "intake-kz-tamir-property-tax-relief",
+            "decision_links": [
+              "intake-kz-tamir-property-tax-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:roll-call",
+            "menu": "decision",
+            "selected": "intake-kz-hut-shel-hesed-property-relief",
+            "decision_links": [
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/institution-tax-2025:eligibility-check",
+            "menu": "resident",
+            "selected": "intake-kz-hut-shel-hesed-property-relief",
+            "decision_links": [
+              "intake-kz-hut-shel-hesed-property-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:which-year",
+            "menu": "resident",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/volunteer-relief:three-year",
+            "menu": "decision",
+            "selected": "intake-kz-volunteer-institution-relief",
+            "decision_links": [
+              "intake-kz-volunteer-institution-relief"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:annual",
+            "menu": "resident",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:local-share",
+            "menu": "resident",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:three-figures",
+            "menu": "decision",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:maintenance-trend",
+            "menu": "decision",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/country-club-finance:cash-cost",
+            "menu": "resident",
+            "selected": "intake-kz-country-club-changing-rooms",
+            "decision_links": [
+              "intake-kz-country-club-changing-rooms"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/community-sports-renovation:which-works",
+            "menu": "resident",
+            "selected": "intake-kz-sports-centre-cancellation",
+            "decision_links": [
+              "intake-kz-sports-centre-cancellation",
+              "intake-kz-sports-centre-reissue"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/community-sports-renovation:budget-scope",
+            "menu": "decision",
+            "selected": "intake-kz-sports-centre-cancellation",
+            "decision_links": [
+              "intake-kz-sports-centre-cancellation"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/community-sports-renovation:resident-use",
+            "menu": "resident",
+            "selected": "intake-kz-sports-centre-cancellation",
+            "decision_links": [
+              "intake-kz-sports-centre-cancellation",
+              "intake-kz-sports-centre-reissue",
+              "intake-kz-sports-centre-reissue",
+              "intake-kz-sports-centre-cancellation"
+            ],
+            "archived_sources": 5,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:december",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:family",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected",
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:daily-ceiling",
+            "menu": "decision",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:riders",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:two-tenders",
+            "menu": "decision",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/keshet-school-transport:school-choice",
+            "menu": "resident",
+            "selected": "intake-kz-school-choice-transport-rejected",
+            "decision_links": [
+              "intake-kz-school-choice-transport-rejected"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/institution-tax-2025",
+            "source": "tax25",
+            "source_status": 200,
+            "source_links": 3
+          },
+          {
+            "issue": "katzrin/country-club-finance",
+            "source": "budget26",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/community-sports-renovation",
+            "source": "notice24",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/keshet-school-transport",
+            "source": "route98",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/volunteer-relief",
+            "source": "tax25",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      }
+    ],
+    "summary_and_lower_guidance": [
+      {
+        "issue": "katzrin/institution-tax-2025",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Finstitution-tax-2025&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Finstitution-tax-2025#summary=katzrin%2Finstitution-tax-2025",
+        "decision": "intake-kz-shamir-institute-relief",
+        "lower_question": "katzrin/institution-tax-2025:actual-total",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/country-club-finance",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcountry-club-finance&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcountry-club-finance#summary=katzrin%2Fcountry-club-finance",
+        "decision": "intake-kz-country-club-changing-rooms",
+        "lower_question": "katzrin/country-club-finance:three-figures",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/community-sports-renovation",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fcommunity-sports-renovation&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fcommunity-sports-renovation#summary=katzrin%2Fcommunity-sports-renovation",
+        "decision": "intake-kz-sports-centre-cancellation",
+        "lower_question": "katzrin/community-sports-renovation:budget-scope",
+        "decision_timeline_count": 2
+      },
+      {
+        "issue": "katzrin/keshet-school-transport",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fkeshet-school-transport&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fkeshet-school-transport#summary=katzrin%2Fkeshet-school-transport",
+        "decision": "intake-kz-school-choice-transport-rejected",
+        "lower_question": "katzrin/keshet-school-transport:daily-ceiling",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/volunteer-relief",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fvolunteer-relief&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fvolunteer-relief#summary=katzrin%2Fvolunteer-relief",
+        "decision": "intake-kz-volunteer-institution-relief",
+        "lower_question": "katzrin/volunteer-relief:three-year",
+        "decision_timeline_count": 1
+      }
+    ],
+    "reviewed_location": {
+      "intake-kz-country-club-changing-rooms": {
+        "record": "intake-kz-sports-centre-cancellation",
+        "place": "poi|POI_MID_POINT|14703",
+        "node": "poi|POI_MID_POINT|14703"
+      }
+    },
+    "retained_maps": [
+      {
+        "width": 1440,
+        "question": "katzrin/community-sports-renovation:resident-use",
+        "map": "sports-tour",
+        "feature": "הקאנטרי בקצרין · נקודת ייחוס",
+        "wkt": "POINT (264614.488 766897.69)",
+        "status": "rendered"
+      },
+      {
+        "width": 1440,
+        "question": "katzrin/keshet-school-transport:family",
+        "map": "keshet-school-destination",
+        "feature": "בית הספר הצבי בקשת",
+        "wkt": "POINT (275877.637 765358.524)",
+        "status": "rendered"
+      },
+      {
+        "width": 430,
+        "question": "katzrin/community-sports-renovation:resident-use",
+        "map": "sports-tour",
+        "feature": "הקאנטרי בקצרין · נקודת ייחוס",
+        "wkt": "POINT (264614.488 766897.69)",
+        "status": "rendered"
+      },
+      {
+        "width": 430,
+        "question": "katzrin/keshet-school-transport:family",
+        "map": "keshet-school-destination",
+        "feature": "בית הספר הצבי בקשת",
+        "wkt": "POINT (275877.637 765358.524)",
+        "status": "rendered"
+      }
+    ],
+    "map_api": [
+      {
+        "record": "intake-kz-shamir-institute-relief",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-mda-property-tax-relief",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-tamir-property-tax-relief",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-hut-shel-hesed-property-relief",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-country-club-changing-rooms",
+        "site_ids": [
+          "poi|POI_MID_POINT|14703"
+        ],
+        "office_fallback": false
+      }
+    ],
+    "source_graph_decision_directory": [
+      {
+        "id": "intake-kz-tamir-property-tax-relief",
+        "label": "אישור הנחת ארנונה למכינת תמיר",
+        "municipality": "Katzrin",
+        "date": "2025-05-27",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-tamir-property-tax-relief&view=records&research=1&scope=record%3Aintake-kz-tamir-property-tax-relief&event=record-intake-kz-tamir-property-tax-relief"
+      },
+      {
+        "id": "intake-kz-shamir-institute-relief",
+        "label": "אישור הנחת ארנונה למכון שמיר למחקר",
+        "municipality": "Katzrin",
+        "date": "2025-05-27",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-shamir-institute-relief&view=records&research=1&scope=record%3Aintake-kz-shamir-institute-relief&event=record-intake-kz-shamir-institute-relief"
+      },
+      {
+        "id": "intake-kz-mda-property-tax-relief",
+        "label": "אישור הנחת ארנונה למגן דוד אדום",
+        "municipality": "Katzrin",
+        "date": "2025-05-27",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-mda-property-tax-relief&view=records&research=1&scope=record%3Aintake-kz-mda-property-tax-relief&event=record-intake-kz-mda-property-tax-relief"
+      },
+      {
+        "id": "intake-kz-hut-shel-hesed-property-relief",
+        "label": "אישור בתנאים של הנחת ארנונה לישיבת חוט של חסד",
+        "municipality": "Katzrin",
+        "date": "2025-05-27",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-hut-shel-hesed-property-relief&view=records&research=1&scope=record%3Aintake-kz-hut-shel-hesed-property-relief&event=record-intake-kz-hut-shel-hesed-property-relief"
+      },
+      {
+        "id": "intake-kz-country-club-changing-rooms",
+        "label": "אישור תקציב פיתוח לשיפוץ המלתחות בקאנטרי",
+        "municipality": "Katzrin",
+        "date": "2023-07-23",
+        "graph_id": null,
+        "reviewed_connections": false,
+        "decision_href": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&record=intake-kz-country-club-changing-rooms&view=records&research=1&scope=record%3Aintake-kz-country-club-changing-rooms&event=record-intake-kz-country-club-changing-rooms"
+      }
+    ]
+  },
+  "limitations": [
+    "Recipient-level tax credits and the reason for the roll-call discrepancy remain open.",
+    "Capital budgets, proposed maintenance funding and expenditure are separate. A signed final account is needed to confirm renovation delivery.",
+    "Transport prices are tender ceilings. Awards, daily pickup arrangements and parent charges require separate records."
+  ],
+  "source_discovery": {
+    "provider": "Brave Search API",
+    "queries": 6,
+    "independently_read_publisher_pages": [
+      "notice125",
+      "route125"
+    ]
+  },
+  "review_json_files": [
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-discovery.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-sports-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-sports-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-tax-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-tax-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-transport-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-transport-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-vote-details-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-vote-details-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/everyday-services-validation.json"
+  ]
+}

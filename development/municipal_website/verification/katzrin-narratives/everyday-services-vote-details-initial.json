@@ -1,0 +1,57 @@
+{
+  "sources": {
+    "tax25": {
+      "corpus_id": "doc-0f91846626e4c76662d8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 350.pdf",
+      "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+    },
+    "tax26": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+    }
+  },
+  "items": {
+    "T6": {
+      "initial": "estimate",
+      "reading": "At the 2025 meeting the treasurer gave 67% and estimated 70–80 thousand shekels in annual relief on the existing building. A new building would require another application.",
+      "source_references": {
+        "tax25": [
+          24,
+          30
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "T7": {
+      "initial": "roll_call_difference",
+      "reading": "The box lists six supporters and an abstention; during the spoken tally the chair also named Yogev Suissa in favor. The majority is recorded in the box. The reason for the difference is undetermined.",
+      "source_references": {
+        "tax25": [
+          31
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "T8": {
+      "initial": "identity_unconfirmed",
+      "reading": "May 2025 names Yeshivat Hut Shel Hesed. May 2026 names Keren Or Shel Hesed in the treasurer’s account, discusses 67% over 3 years and about 3,000 shekels annually. No registration/property account identifier establishes a renewal or identity; the annual amount is an estimate.",
+      "source_references": {
+        "tax25": [
+          30,
+          31
+        ],
+        "tax26": [
+          26,
+          27
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

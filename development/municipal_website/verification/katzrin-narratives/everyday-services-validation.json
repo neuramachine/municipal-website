@@ -1,0 +1,480 @@
+{
+  "method": "Initial readings were saved before four blind Codex reviews of the archived originals and rendered pages. Reviewers received neutral tasks, stable identifiers, and original sources only. The final comparison assessed the meaning of the readings. All thirteen agreed in substance. No adjudication was needed. Earlier unchanged bid figures and the sports map retain their original source evidence.",
+  "reused": {},
+  "earlier_evidence": {
+    "tender_prices": {
+      "file": "independent.json",
+      "item": "KZ-N4",
+      "sha256": "6564682e9e1620779818a680f99f33ce00a6da34a48bb4803f4d33f572e2686c"
+    },
+    "venue": {
+      "existing_record": "intake-kz-sports-centre-cancellation",
+      "geometry_id": "poi|POI_MID_POINT|14703"
+    }
+  },
+  "items": {
+    "T1": {
+      "initial": "approved",
+      "initial_reading": "May 27 2025 council approved an arnona discount for Shamir unanimously. Discussion distinguished separate support for the archive from the institution’s property tax. Exact credited amount unproven.",
+      "independent": "approved",
+      "independent_reading": "Katzrin council plenum 350 unanimously approved a municipal property-tax discount for the Shamir Research Institute. The treasurer described a section 5 volunteer-institution reduction of 67% and estimated the annual discount on the existing building at about NIS 70,000–80,000. Another building would require a fresh application. The applications were discussed for the 2025–2027 cycle. The treasurer stated that all four applications were subject to the legal adviser’s opinion.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-05-27",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה למכון שמיר. אושר פה אחד.",
+      "reason": "Katzrin council plenum 350 unanimously approved a municipal property-tax discount for the Shamir Research Institute. The treasurer described a section 5 volunteer-institution reduction of 67% and estimated the annual discount on the existing building at about NIS 70,000–80,000. Another building would require a fresh application. The applications were discussed for the 2025–2027 cycle. The treasurer stated that all four applications were subject to the legal adviser’s opinion.",
+      "validated_english": "Katzrin council plenum 350 unanimously approved a municipal property-tax discount for the Shamir Research Institute. The treasurer described a section 5 volunteer-institution reduction of 67% and estimated the annual discount on the existing building at about NIS 70,000–80,000. Another building would require a fresh application. The applications were discussed for the 2025–2027 cycle. The treasurer stated that all four applications were subject to the legal adviser’s opinion.",
+      "source_hashes": {
+        "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e": [
+          1,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          30
+        ]
+      },
+      "source_references": {
+        "tax25": [
+          1,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          30
+        ]
+      },
+      "uncertainty": "The annual amount is the treasurer’s estimate. No bill, final legal opinion, posting, payment, or realized financial effect is shown. A discussion about the value of community contributions does not prove their subsequent delivery.",
+      "adjudication": null
+    },
+    "T2": {
+      "initial": "approved",
+      "initial_reading": "The council voted unanimously for the MDA arnona discount on May 27 2025. Card 1836100780 separately lists MDA expenses of NIS 103,000 in 2025 update and 2026 proposal, not a tax-credit amount.",
+      "independent": "approved",
+      "independent_reading": "Katzrin council plenum 350 unanimously approved a property-tax discount for Magen David Adom (MDA), subject to legal opinion. The treasurer identified the existing caravan and mentioned roughly NIS 1,000 a year in that discussion. The chair said MDA would have to apply for the planned building. The request was discussed in the general 2025–2027 cycle. Separately, account 1836100780, מד״א הוצאות, in the 2026 proposed budget shows NIS 103,000 for both the updated 2025 budget and proposed 2026 budget. This is an expenditure allocation with a separate account.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-05-27",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה למד״א. אושר פה אחד.",
+      "reason": "Katzrin council plenum 350 unanimously approved a property-tax discount for Magen David Adom (MDA), subject to legal opinion. The treasurer identified the existing caravan and mentioned roughly NIS 1,000 a year in that discussion. The chair said MDA would have to apply for the planned building. The request was discussed in the general 2025–2027 cycle. Separately, account 1836100780, מד״א הוצאות, in the 2026 proposed budget shows NIS 103,000 for both the updated 2025 budget and proposed 2026 budget. This is an expenditure allocation with a separate account.",
+      "validated_english": "Katzrin council plenum 350 unanimously approved a property-tax discount for Magen David Adom (MDA), subject to legal opinion. The treasurer identified the existing caravan and mentioned roughly NIS 1,000 a year in that discussion. The chair said MDA would have to apply for the planned building. The request was discussed in the general 2025–2027 cycle. Separately, account 1836100780, מד״א הוצאות, in the 2026 proposed budget shows NIS 103,000 for both the updated 2025 budget and proposed 2026 budget. This is an expenditure allocation with a separate account.",
+      "source_hashes": {
+        "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e": [
+          1,
+          22,
+          27,
+          28,
+          30
+        ],
+        "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2": [
+          1,
+          16,
+          17
+        ]
+      },
+      "source_references": {
+        "tax25": [
+          1,
+          22,
+          27,
+          28,
+          30
+        ],
+        "budget26": [
+          1,
+          16,
+          17
+        ]
+      },
+      "uncertainty": "The vote did not assign NIS 103,000 of tax relief. The minutes do not supply a tax-account posting, an actual MDA expenditure or a precise billed-versus-discounted breakdown of the approximately NIS 1,000 estimate, and the proposal does not establish expenditure execution.",
+      "adjudication": null
+    },
+    "T3": {
+      "initial": "approved",
+      "initial_reading": "Unanimous among voters on May 27 2025. The minutes identify the association chair. They explicitly record he did not participate in this vote; this establishes a disclosed nonparticipation, not misconduct.",
+      "independent": "approved",
+      "independent_reading": "Katzrin council plenum 350 approved the property-tax discount for the Tamir preparatory academy unanimously among participating members. Chaim Hominer did not participate in this vote because he chaired the association. The treasurer said the previous three-year term ended in 2024 and described the new applications as covering 2025–2027. The treasurer made all applications subject to legal opinion.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-05-27",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה למכינת תמיר. אושר פה אחד. חיים הומינר לא השתתף בהצבעה.",
+      "reason": "Katzrin council plenum 350 approved the property-tax discount for the Tamir preparatory academy unanimously among participating members. Chaim Hominer did not participate in this vote because he chaired the association. The treasurer said the previous three-year term ended in 2024 and described the new applications as covering 2025–2027. The treasurer made all applications subject to legal opinion.",
+      "validated_english": "Katzrin council plenum 350 approved the property-tax discount for the Tamir preparatory academy unanimously among participating members. Chaim Hominer did not participate in this vote because he chaired the association. The treasurer said the previous three-year term ended in 2024 and described the new applications as covering 2025–2027. The treasurer made all applications subject to legal opinion.",
+      "source_hashes": {
+        "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e": [
+          1,
+          22,
+          29,
+          30,
+          31
+        ]
+      },
+      "source_references": {
+        "tax25": [
+          1,
+          22,
+          29,
+          30,
+          31
+        ]
+      },
+      "uncertainty": "His recorded nonparticipation is distinct from an abstention. The decision gives no individual shekel amount and establishes no later tax posting or service delivery.",
+      "adjudication": null
+    },
+    "T4": {
+      "initial": "approved",
+      "initial_reading": "May 27 2025 Hut Shel Hesed approved by majority, Yael Ozen abstained. Conditions concerning committee approvals and legal opinion were stated. No execution proof.",
+      "independent": "approved",
+      "independent_reading": "Katzrin council plenum 350 approved by majority a property-tax discount for Yeshivat Hut Shel Hesed. Yael Ozen abstained. The chair put it to the vote subject to the outstanding Discounts Committee approvals, and the treasurer said that this application had not yet been examined by that committee and that all four applications were subject to the legal adviser’s opinion. Six supporters are listed in the boxed resolution. In the spoken vote the chair additionally names Yogev Suissa as supporting.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-05-27",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה לישיבת חוט של חסד. אושר ברוב קולות.",
+      "reason": "Katzrin council plenum 350 approved by majority a property-tax discount for Yeshivat Hut Shel Hesed. Yael Ozen abstained. The chair put it to the vote subject to the outstanding Discounts Committee approvals, and the treasurer said that this application had not yet been examined by that committee and that all four applications were subject to the legal adviser’s opinion. Six supporters are listed in the boxed resolution. In the spoken vote the chair additionally names Yogev Suissa as supporting.",
+      "validated_english": "Katzrin council plenum 350 approved by majority a property-tax discount for Yeshivat Hut Shel Hesed. Yael Ozen abstained. The chair put it to the vote subject to the outstanding Discounts Committee approvals, and the treasurer said that this application had not yet been examined by that committee and that all four applications were subject to the legal adviser’s opinion. Six supporters are listed in the boxed resolution. In the spoken vote the chair additionally names Yogev Suissa as supporting.",
+      "source_hashes": {
+        "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e": [
+          1,
+          22,
+          29,
+          30,
+          31
+        ]
+      },
+      "source_references": {
+        "tax25": [
+          1,
+          22,
+          29,
+          30,
+          31
+        ]
+      },
+      "uncertainty": "The boxed list and spoken tally differ over inclusion of Yogev Suissa. Use majority, one abstention, and the stated conditions. These minutes do not establish completion of the committee or legal reviews, posting of a discount, its value, or subsequent program delivery.",
+      "adjudication": null
+    },
+    "T5": {
+      "initial": "aggregate_only",
+      "initial_reading": "At 31 Dec 2025 the audit lists 12 cases totalling NIS 1.347m under the two-thirds exemption category without recipient amounts. May 2026 approval of committee requests was subject to legal opinion. No recipient-level identity or actual 2025 credit follows from these sources.",
+      "independent": "approved",
+      "independent_reading": "On 31 May 2026, Katzrin council plenum 360 approved the Discounts Committee requests subject to the legal adviser’s opinion. The chair did not vote. The treasurer described request 24, Keren Or Shel Hesed, which the committee had examined. He described a 67% volunteer-institution exemption for three years, about NIS 4,000 in annual property tax for its small storehouse and about NIS 3,000 as the order of magnitude of the annual relief. The 2025 audit, at 31 December 2025, reports actual exempt amounts in thousands of shekels across anonymous categories. The 67% exemption row shows 12 cases and NIS 1.347 million. All exemption rows together total 49 cases and NIS 1.769 million. All discount and exemption rows combined total 1,809 cases and NIS 5.632 million.",
+      "result": "confirmed",
+      "final": "aggregate_only",
+      "date": "2026-05-31",
+      "excerpt": "מליאת המועצה מאשרת את הבקשות של ועדת ההנחות, בכפוף לחוות דעת יועמ״ש.",
+      "reason": "On 31 May 2026, Katzrin council plenum 360 approved the Discounts Committee requests subject to the legal adviser’s opinion. The chair did not vote. The treasurer described request 24, Keren Or Shel Hesed, which the committee had examined. He described a 67% volunteer-institution exemption for three years, about NIS 4,000 in annual property tax for its small storehouse and about NIS 3,000 as the order of magnitude of the annual relief. The 2025 audit, at 31 December 2025, reports actual exempt amounts in thousands of shekels across anonymous categories. The 67% exemption row shows 12 cases and NIS 1.347 million. All exemption rows together total 49 cases and NIS 1.769 million. All discount and exemption rows combined total 1,809 cases and NIS 5.632 million.",
+      "validated_english": "On 31 May 2026, Katzrin council plenum 360 approved the Discounts Committee requests subject to the legal adviser’s opinion. The chair did not vote. The treasurer described request 24, Keren Or Shel Hesed, which the committee had examined. He described a 67% volunteer-institution exemption for three years, about NIS 4,000 in annual property tax for its small storehouse and about NIS 3,000 as the order of magnitude of the annual relief. The 2025 audit, at 31 December 2025, reports actual exempt amounts in thousands of shekels across anonymous categories. The 67% exemption row shows 12 cases and NIS 1.347 million. All exemption rows together total 49 cases and NIS 1.769 million. All discount and exemption rows combined total 1,809 cases and NIS 5.632 million.",
+      "source_hashes": {
+        "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4": [
+          1,
+          28
+        ],
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          1,
+          26,
+          27
+        ]
+      },
+      "source_references": {
+        "audit": [
+          1,
+          28
+        ],
+        "tax26": [
+          1,
+          26,
+          27
+        ]
+      },
+      "uncertainty": "The audited table has no names or individual accounts. It cannot establish implementation, amount saved, or payment for any of the four 2025 applicants. The 2026 discussion names a different organization, Keren Or Shel Hesed, and provides rounded figures specific to that application. It does not demonstrate that the 2025 Yeshivat Hut Shel Hesed case was settled, that one organization is the other, or that any 2025 discount was posted. Date is the later meeting date.",
+      "adjudication": null
+    },
+    "S1": {
+      "initial": "approved",
+      "initial_reading": "23 July 2023 council approved a capital budget discussed as Country Club changing rooms, NIS 355,000 total including NIS 55,000 from the development fund. Six for, one against and one abstention. It is an authorization.",
+      "independent": "CAPITAL_BUDGET_APPROVED_BY_MAJORITY",
+      "independent_reading": "At council meeting 334 on 23 July 2023 the council approved a new extraordinary project budget for renovation of the community sports centre, labelled a community-centre branch. The treasurer identified the work as renovation of the country club changing rooms. He gave a total of NIS 355,000 and a NIS 55,000 council development-works fund supplement to Ministry of Housing funding. The remaining NIS 300,000 is arithmetic, not a separately stated figure. Six voted in favour, Eli Mordechai abstained and Shimi Nemimi voted against.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2023-07-23",
+      "excerpt": "מליאת המועצה מאשרת את תב״ר חדש – שלוחת מתנ״ס מרכז ספורט קהילתי שיפוץ. אושר ברוב קולות.",
+      "reason": "At council meeting 334 on 23 July 2023 the council approved a new extraordinary project budget for renovation of the community sports centre, labelled a community-centre branch. The treasurer identified the work as renovation of the country club changing rooms. He gave a total of NIS 355,000 and a NIS 55,000 council development-works fund supplement to Ministry of Housing funding. The remaining NIS 300,000 is arithmetic, not a separately stated figure. Six voted in favour, Eli Mordechai abstained and Shimi Nemimi voted against.",
+      "validated_english": "At council meeting 334 on 23 July 2023 the council approved a new extraordinary project budget for renovation of the community sports centre, labelled a community-centre branch. The treasurer identified the work as renovation of the country club changing rooms. He gave a total of NIS 355,000 and a NIS 55,000 council development-works fund supplement to Ministry of Housing funding. The remaining NIS 300,000 is arithmetic, not a separately stated figure. Six voted in favour, Eli Mordechai abstained and Shimi Nemimi voted against.",
+      "source_hashes": {
+        "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00": [
+          1,
+          9,
+          10,
+          11
+        ]
+      },
+      "source_references": {
+        "sport23": [
+          1,
+          9,
+          10,
+          11
+        ]
+      },
+      "uncertainty": "The motion authorized a project budget. The cited pages do not establish disbursement, an award, completion or reopening. Another speaker refers to NIS 50,000; the treasurer says NIS 55,000.",
+      "adjudication": null
+    },
+    "S2": {
+      "initial": "separate_operating_and_capital",
+      "initial_reading": "June 2025 mayor described about NIS 300,000 annual subsidy; CEO called NIS 261,000 ongoing operations; accountant explained depreciation is noncash. Card 1829300784 shows 310,000 NIS for updated 2025 and proposed 2026. 2025 proposal separately displayed 310,306,310 thousand for approved 2024, updated execution 2024 and proposed 2025. These are not the 355,000 capital authorization or proof of final cash payments.",
+      "independent": "OPERATING_SUBSIDY_DISCUSSION_AND_MAINTENANCE_BUDGET_LINES",
+      "independent_reading": "At meeting 351 on 25 June 2025 the mayor placed the annual country club subsidy at about NIS 300,000. The council director described NIS 261,000 as fixed operational support transferred through the economic/development company. He distinguished this from renovation. In the 2025 proposal, sports account 1829300784, country club maintenance – development company, prints 310 approved for 2024, 306 in the updated 2024 execution column and 310 proposed for 2025 (thousands of NIS). The 2026 proposal, p. 17, prints NIS 310,000 as the updated 2025 budget and NIS 310,000 as the 2026 proposal for that same account. Page 16 has column headings but the relevant row is on p. 17. Discussion identified affordability for subscribers and attracting operators as purposes of the subsidy.",
+      "result": "confirmed",
+      "final": "separate_operating_and_capital",
+      "date": "2025-06-25",
+      "excerpt": "לא, זה תפעול קבוע, אנחנו מסבסדים",
+      "reason": "At meeting 351 on 25 June 2025 the mayor placed the annual country club subsidy at about NIS 300,000. The council director described NIS 261,000 as fixed operational support transferred through the economic/development company. He distinguished this from renovation. In the 2025 proposal, sports account 1829300784, country club maintenance – development company, prints 310 approved for 2024, 306 in the updated 2024 execution column and 310 proposed for 2025 (thousands of NIS). The 2026 proposal, p. 17, prints NIS 310,000 as the updated 2025 budget and NIS 310,000 as the 2026 proposal for that same account. Page 16 has column headings but the relevant row is on p. 17. Discussion identified affordability for subscribers and attracting operators as purposes of the subsidy.",
+      "validated_english": "At meeting 351 on 25 June 2025 the mayor placed the annual country club subsidy at about NIS 300,000. The council director described NIS 261,000 as fixed operational support transferred through the economic/development company. He distinguished this from renovation. In the 2025 proposal, sports account 1829300784, country club maintenance – development company, prints 310 approved for 2024, 306 in the updated 2024 execution column and 310 proposed for 2025 (thousands of NIS). The 2026 proposal, p. 17, prints NIS 310,000 as the updated 2025 budget and NIS 310,000 as the 2026 proposal for that same account. Page 16 has column headings but the relevant row is on p. 17. Discussion identified affordability for subscribers and attracting operators as purposes of the subsidy.",
+      "source_hashes": {
+        "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3": [
+          1,
+          9,
+          10
+        ],
+        "2f4294b79a24e13065740ffb53411026fb0b17cb8b4f5c7bd12ae78818c87b86": [
+          4,
+          25
+        ],
+        "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2": [
+          16,
+          17
+        ]
+      },
+      "source_references": {
+        "op25": [
+          1,
+          9,
+          10
+        ],
+        "budget25": [
+          4,
+          25
+        ],
+        "budget26": [
+          16,
+          17
+        ]
+      },
+      "uncertainty": "The officials' figures and the maintenance account are related, but the sources do not reconcile them or establish that they are identical. Only the 2024 execution-update figure carries an execution heading. The budget columns do not demonstrate payment of the 2025 or 2026 amounts, a particular saving or the size of the subscriber base. No country club funding motion appears in the cited discussion.",
+      "adjudication": null
+    },
+    "S3": {
+      "initial": "distinct_procurements",
+      "initial_reading": "Tender 24/2023 specifically covers changing rooms. The June and July 2024 committee actions relate to the broader sports centre tender, excessive price/estimate and repeating/cancelling. The records do not prove exact identity of spending lines, final invoice or reopening.",
+      "independent": "NOTICE_24_2023_AND_SEPARATE_TENDER_18_2024_RETENDERED_THEN_CANCELLED",
+      "independent_reading": "The archived HTML advertised tender 24/2023 for renovating the country club changing rooms. It scheduled a site visit for 5 June 2023 at noon and a bid deadline of 12 June 2023 at 15:00. Tender 18/2024 is titled renovation and upgrading of the Katzrin community sports centre. On 5 June 2024 the tenders committee recommended accepting the engineer’s opinion and issuing a new tender because the bid exceeded the estimate. The council head's acceptance option is circled. The repeated tender was opened on 14 July 2024 with two offers plus the estimate. On 24 July 2024 the committee approved cancellation because offers materially exceeded the estimate, citing the engineer’s recommendation. The discussion proposed recalculation based on the works and a new tender. The council head signed the form dated 25 July.",
+      "result": "confirmed",
+      "final": "distinct_procurements",
+      "date": "2024-07-24",
+      "excerpt": "ולצאת למכרז חדש | מאשרת ביטול המכרז.",
+      "reason": "The archived HTML advertised tender 24/2023 for renovating the country club changing rooms. It scheduled a site visit for 5 June 2023 at noon and a bid deadline of 12 June 2023 at 15:00. Tender 18/2024 is titled renovation and upgrading of the Katzrin community sports centre. On 5 June 2024 the tenders committee recommended accepting the engineer’s opinion and issuing a new tender because the bid exceeded the estimate. The council head's acceptance option is circled. The repeated tender was opened on 14 July 2024 with two offers plus the estimate. On 24 July 2024 the committee approved cancellation because offers materially exceeded the estimate, citing the engineer’s recommendation. The discussion proposed recalculation based on the works and a new tender. The council head signed the form dated 25 July.",
+      "validated_english": "The archived HTML advertised tender 24/2023 for renovating the country club changing rooms. It scheduled a site visit for 5 June 2023 at noon and a bid deadline of 12 June 2023 at 15:00. Tender 18/2024 is titled renovation and upgrading of the Katzrin community sports centre. On 5 June 2024 the tenders committee recommended accepting the engineer’s opinion and issuing a new tender because the bid exceeded the estimate. The council head's acceptance option is circled. The repeated tender was opened on 14 July 2024 with two offers plus the estimate. On 24 July 2024 the committee approved cancellation because offers materially exceeded the estimate, citing the engineer’s recommendation. The discussion proposed recalculation based on the works and a new tender. The council head signed the form dated 25 July.",
+      "source_hashes": {
+        "c0d61fcf2aa6d9a0c54f40025a03ea90d2369f3beb7cb2f78c0333610bf11608": [],
+        "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363": [
+          1,
+          2
+        ],
+        "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65": [
+          1,
+          2
+        ]
+      },
+      "source_references": {
+        "notice24": [],
+        "reissue": [
+          1,
+          2
+        ],
+        "cancel": [
+          1,
+          2
+        ]
+      },
+      "uncertainty": "The June versus July 2024 relationship is explicit: the July opening form calls itself a repeat tender. The 2023 notice and the 2024 records have different tender identifiers and descriptions. They do not establish that the 2024 scope exactly matched the changing-room contract, the outcome of 24/2023, a later procurement following the July cancellation, an award, construction or completion. The 2023 site visit and deadline are scheduled events. The dated signature on the July form does not unambiguously mark a specific printed decision option.",
+      "adjudication": null
+    },
+    "B1": {
+      "initial": "matching_tender_specifications",
+      "initial_reading": "Route 310 to HaTzvi at Keshet: both show times 07:15 and 14:30 Sun–Fri, rows marked 100 and 18, one bus and one minibus; caps 620 and 340 shekels per direction before VAT, contracted bid fields blank. 1,920 daily max if each runs twice at both maximums. No inference about individual child, actual passengers or fares.",
+      "independent": "Matching tender specifications and conditional ceiling calculation",
+      "independent_reading": "The covers identify tenders 98/2026 and 125/2026 for school year 5787. Both appendices show two rows of route 310, Katzrin–HaTzvi school in Keshet–Katzrin. Both specify Sunday through Friday, collection 07:15 and dispersal 14:30. The rows give 100 and 18 in the authority's column for pupils and/or teaching staff being transported (marked state education); the vehicle columns give one bus and one minibus respectively. Neither 100 nor 18 is printed in the vehicle-capacity column. The authority's maximum excluding VAT is ₪620 for collection and ₪620 for dispersal by bus, ₪340 and ₪340 by minibus. If each of the two listed vehicles runs both scheduled legs for one day at the caps, the combined ceiling before VAT is ₪1,920 (₪960 per direction, or ₪1,240 bus plus ₪680 minibus).",
+      "result": "confirmed",
+      "final": "matching_tender_specifications",
+      "date": "School year 5787 (2026–27); tender numbers 98/2026 and 125/2026",
+      "excerpt": "המחיר המרבי ללא מע״מ | מס׳ התלמידים ו/או עובדי הוראה המוסעים וסיווגם | איסוף: 620 ₪; פיזור: 620 ₪ | איסוף: 340 ₪; פיזור: 340 ₪",
+      "reason": "The covers identify tenders 98/2026 and 125/2026 for school year 5787. Both appendices show two rows of route 310, Katzrin–HaTzvi school in Keshet–Katzrin. Both specify Sunday through Friday, collection 07:15 and dispersal 14:30. The rows give 100 and 18 in the authority's column for pupils and/or teaching staff being transported (marked state education); the vehicle columns give one bus and one minibus respectively. Neither 100 nor 18 is printed in the vehicle-capacity column. The authority's maximum excluding VAT is ₪620 for collection and ₪620 for dispersal by bus, ₪340 and ₪340 by minibus. If each of the two listed vehicles runs both scheduled legs for one day at the caps, the combined ceiling before VAT is ₪1,920 (₪960 per direction, or ₪1,240 bus plus ₪680 minibus).",
+      "validated_english": "The covers identify tenders 98/2026 and 125/2026 for school year 5787. Both appendices show two rows of route 310, Katzrin–HaTzvi school in Keshet–Katzrin. Both specify Sunday through Friday, collection 07:15 and dispersal 14:30. The rows give 100 and 18 in the authority's column for pupils and/or teaching staff being transported (marked state education); the vehicle columns give one bus and one minibus respectively. Neither 100 nor 18 is printed in the vehicle-capacity column. The authority's maximum excluding VAT is ₪620 for collection and ₪620 for dispersal by bus, ₪340 and ₪340 by minibus. If each of the two listed vehicles runs both scheduled legs for one day at the caps, the combined ceiling before VAT is ₪1,920 (₪960 per direction, or ₪1,240 bus plus ₪680 minibus).",
+      "source_hashes": {
+        "2afc73be38bb6ff3b547b4f7cf333adbb0625ab5857f140a40e23296b836b1fa": [
+          1,
+          25
+        ],
+        "cd3c09f8a3bb91a00c412ebf77ed269890fb472457e20acc54473d9109b9fa03": [
+          1,
+          27
+        ]
+      },
+      "source_references": {
+        "route98": [
+          1,
+          25
+        ],
+        "route125": [
+          1,
+          27
+        ]
+      },
+      "uncertainty": "The contractor's offer fields are blank. These are planned figures, without evidence of attendance, actual vehicle capacity or trips, a winning bid, award, invoice or payment. Repeated specifications do not establish what happened to the earlier tender, why the later one appeared or who was operating the service.",
+      "adjudication": null
+    },
+    "B2": {
+      "initial": "invitation_not_award",
+      "initial_reading": "Notice 125/2026 published Dec 9 with deadline Dec 27 2026 noon. April 3 2022 general school choice proposal rejected 5–2; it does not decide named 2026 route award or entitlement. Katzrin Education secretary telephone 04-6969640. The documents do not establish cancellation of tender 98, award to operator or daily runs.",
+      "independent": "Invitation to bid, public education contacts and separate historical school-choice vote",
+      "independent_reading": "The municipal notice for 125/2026 lists publication on 9 December 2026 at 12:00, clarification questions due 17 December at 12:00 and offers due 27 December at 12:00. It invites bids for school transport in 5787 and lists ₪500 to purchase the tender documents. The public education directory gives department secretary Rachel Shoham (רחל שוהם), 04-6969640, and director Marcel Lev (מרסל לב), 04-6969602. Both directory rows carry the department email Chinuch@Qatzrin.muni.il. On 3 April 2022 meeting 322 considered Eli Mordechai's school-choice motion covering alternatives for pupils studying outside Katzrin and alternative learning arrangements for groups of at least 30. The discussion included council financing of travel where an education stream already existed locally. Members rejected his motion (five against, two for, two absent) and adopted the mayor's counterproposal that the council continue to act according to law. This decision concerned education choice and funding, years before tender 125/2026.",
+      "result": "confirmed",
+      "final": "invitation_not_award",
+      "date": "2026-12-09 (publication), 2026-12-17 (questions), 2026-12-27 (offers); 2022-04-03 (council); education directory undated",
+      "excerpt": "מועד אחרון להגשת שאלות הבהרה: 17.12.2026 בשעה 12:00. מועד אחרון להגשת הצעות: 27.12.2026 בשעה 12:00. | רחל שוהם — מזכירת מחלקת חינוך — 04-6969640 | נדחה ברוב קולות | המועצה המקומית קצרין תמשיך לפעול לפי החוק.",
+      "reason": "The municipal notice for 125/2026 lists publication on 9 December 2026 at 12:00, clarification questions due 17 December at 12:00 and offers due 27 December at 12:00. It invites bids for school transport in 5787 and lists ₪500 to purchase the tender documents. The public education directory gives department secretary Rachel Shoham (רחל שוהם), 04-6969640, and director Marcel Lev (מרסל לב), 04-6969602. Both directory rows carry the department email Chinuch@Qatzrin.muni.il. On 3 April 2022 meeting 322 considered Eli Mordechai's school-choice motion covering alternatives for pupils studying outside Katzrin and alternative learning arrangements for groups of at least 30. The discussion included council financing of travel where an education stream already existed locally. Members rejected his motion (five against, two for, two absent) and adopted the mayor's counterproposal that the council continue to act according to law. This decision concerned education choice and funding, years before tender 125/2026.",
+      "validated_english": "The municipal notice for 125/2026 lists publication on 9 December 2026 at 12:00, clarification questions due 17 December at 12:00 and offers due 27 December at 12:00. It invites bids for school transport in 5787 and lists ₪500 to purchase the tender documents. The public education directory gives department secretary Rachel Shoham (רחל שוהם), 04-6969640, and director Marcel Lev (מרסל לב), 04-6969602. Both directory rows carry the department email Chinuch@Qatzrin.muni.il. On 3 April 2022 meeting 322 considered Eli Mordechai's school-choice motion covering alternatives for pupils studying outside Katzrin and alternative learning arrangements for groups of at least 30. The discussion included council financing of travel where an education stream already existed locally. Members rejected his motion (five against, two for, two absent) and adopted the mayor's counterproposal that the council continue to act according to law. This decision concerned education choice and funding, years before tender 125/2026.",
+      "source_hashes": {
+        "2920c39320744f3dc162e0c8a5380bf8072ca2425635429f4fe6dceee52c8783": [],
+        "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417": [],
+        "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662": [
+          1,
+          4,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "source_references": {
+        "notice125": [],
+        "edu": [],
+        "choice": [
+          1,
+          4,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "uncertainty": "The notice establishes solicitation and published deadlines. No identified contractor, award, route operation, participation, amount paid, registration rules, entitlement for an individual child, or relationship between the tenders follows from it. The contacts are for general education inquiries. The 2022 vote does not decide the 2026 tender or establish current eligibility.",
+      "adjudication": null
+    },
+    "T6": {
+      "initial": "estimate",
+      "initial_reading": "At the 2025 meeting the treasurer gave 67% and estimated 70–80 thousand shekels in annual relief on the existing building. A new building would require another application.",
+      "independent": "Shamir discount approved unanimously for existing building; annual relief estimated",
+      "independent_reading": "The treasurer described a 67% discount under section 5 for a volunteer institution, estimated the Shamir Research Institute’s annual discount at about NIS 70,000–80,000, and limited the estimate and present coverage to its existing building. A future additional building would require another application. The council unanimously approved the Shamir municipal property-tax discount.",
+      "result": "confirmed",
+      "final": "estimate",
+      "date": "2025-05-27",
+      "excerpt": "גובה ההנחה לפי סעיף 5 למוסד מתנדב הוא 67 אחוז ... סדר גודל של בין 70 ל-80 אלף שקלים הנחה שנתית ... זה רק על המבנה הקיים היום ... הם יצטרכו להגיש בקשה פעם נוספת על המבנה הנוסף",
+      "reason": "The treasurer described a 67% discount under section 5 for a volunteer institution, estimated the Shamir Research Institute’s annual discount at about NIS 70,000–80,000, and limited the estimate and present coverage to its existing building. A future additional building would require another application. The council unanimously approved the Shamir municipal property-tax discount.",
+      "validated_english": "The treasurer described a 67% discount under section 5 for a volunteer institution, estimated the Shamir Research Institute’s annual discount at about NIS 70,000–80,000, and limited the estimate and present coverage to its existing building. A future additional building would require another application. The council unanimously approved the Shamir municipal property-tax discount.",
+      "source_hashes": {
+        "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e": [
+          24,
+          30
+        ]
+      },
+      "source_references": {
+        "tax25": [
+          24,
+          30
+        ]
+      },
+      "uncertainty": "The amount is the treasurer’s approximate annual discount. Neither a final assessment or posting nor an individual resident’s bill appears here. No future building approval is recorded.",
+      "adjudication": null
+    },
+    "T7": {
+      "initial": "roll_call_difference",
+      "initial_reading": "The box lists six supporters and an abstention; during the spoken tally the chair also named Yogev Suissa in favor. The majority is recorded in the box. The reason for the difference is undetermined.",
+      "independent": "Majority approval; spoken and boxed affirmative lists differ by one name",
+      "independent_reading": "The formal decision approves the Yeshivat Hut Shel Hesed discount by majority. Its box lists Haim Hominer, Shai Batelman, Nissim Ezran, Yehuda Doa, Avihai Yaakov and Viki Kogan in favor and Yael Ozon abstaining. In the discussion the chair names those six, confirms Yael abstains and also says Yogev Suissa is in favor. No opposing vote is listed. The chair describes the request as subject to approval and accompanying discount-committee approvals.",
+      "result": "confirmed",
+      "final": "roll_call_difference",
+      "date": "2025-05-27",
+      "excerpt": "ויוגב סוויסה כמובן בעד. ... אושר ברוב קולות. בעד- חיים הומינר, שי בטלמן, ניסים עזרן, יהודה דואה, אביחי יעקב, ויקי קוגן. נמנעת- יעל אוזן.",
+      "reason": "The formal decision approves the Yeshivat Hut Shel Hesed discount by majority. Its box lists Haim Hominer, Shai Batelman, Nissim Ezran, Yehuda Doa, Avihai Yaakov and Viki Kogan in favor and Yael Ozon abstaining. In the discussion the chair names those six, confirms Yael abstains and also says Yogev Suissa is in favor. No opposing vote is listed. The chair describes the request as subject to approval and accompanying discount-committee approvals.",
+      "validated_english": "The formal decision approves the Yeshivat Hut Shel Hesed discount by majority. Its box lists Haim Hominer, Shai Batelman, Nissim Ezran, Yehuda Doa, Avihai Yaakov and Viki Kogan in favor and Yael Ozon abstaining. In the discussion the chair names those six, confirms Yael abstains and also says Yogev Suissa is in favor. No opposing vote is listed. The chair describes the request as subject to approval and accompanying discount-committee approvals.",
+      "source_hashes": {
+        "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e": [
+          31
+        ]
+      },
+      "source_references": {
+        "tax25": [
+          31
+        ]
+      },
+      "uncertainty": "The box lists six affirmative names, whereas the chair names seven. The minutes establish majority approval and Yael’s abstention. They do not resolve Yogev’s omission from the formal list or justify a single undisputed tally.",
+      "adjudication": null
+    },
+    "T8": {
+      "initial": "identity_unconfirmed",
+      "initial_reading": "May 2025 names Yeshivat Hut Shel Hesed. May 2026 names Keren Or Shel Hesed in the treasurer’s account, discusses 67% over 3 years and about 3,000 shekels annually. No registration/property account identifier establishes a renewal or identity; the annual amount is an estimate.",
+      "independent": "Two separately documented charitable requests; identity link and posted credit unestablished",
+      "independent_reading": "In 2025 the council names ישיבת חוט של חסד (Yeshivat Hut Shel Hesed). The mayor describes an industrial-zone building giving goods away free. In 2026 the treasurer calls application 24 קרן אור, קרן אור של חסד (Keren Or, Keren Or Shel Hesed); the mayor’s transcribed wording is קרן ראש של חסד and he names Erez Cohen as the person leading the association. Speakers describe an industrial-zone operation giving food and clothing and lending medical or rehabilitation aids without charge. The treasurer describes a small warehouse paying roughly NIS 4,000 in annual municipal property tax and a 67% volunteer-institution discount for three years, roughly NIS 3,000 a year in relief. The council approved the discounts committee requests subject to a legal opinion. The mayor said he would not participate because his wife volunteers with Erez in the association, and the decision records he did not vote.",
+      "result": "confirmed",
+      "final": "identity_unconfirmed",
+      "date": "2025-05-27 and 2026-05-31",
+      "excerpt": "2025: ישיבת חוט של חסד ... סופר בחינם לכל מי שצריך. 2026: בשם קרן אור, קרן אור של חסד ... ההנחה הזאת של מוסד מתנדב היא 67% במשך שלוש שנים ... סדר גודל של 4,000 שקל ... סדר גודל של 3,000 שקל בשנה ... בכפוף לחוות דעת יועמ״ש.",
+      "reason": "In 2025 the council names ישיבת חוט של חסד (Yeshivat Hut Shel Hesed). The mayor describes an industrial-zone building giving goods away free. In 2026 the treasurer calls application 24 קרן אור, קרן אור של חסד (Keren Or, Keren Or Shel Hesed); the mayor’s transcribed wording is קרן ראש של חסד and he names Erez Cohen as the person leading the association. Speakers describe an industrial-zone operation giving food and clothing and lending medical or rehabilitation aids without charge. The treasurer describes a small warehouse paying roughly NIS 4,000 in annual municipal property tax and a 67% volunteer-institution discount for three years, roughly NIS 3,000 a year in relief. The council approved the discounts committee requests subject to a legal opinion. The mayor said he would not participate because his wife volunteers with Erez in the association, and the decision records he did not vote.",
+      "validated_english": "In 2025 the council names ישיבת חוט של חסד (Yeshivat Hut Shel Hesed). The mayor describes an industrial-zone building giving goods away free. In 2026 the treasurer calls application 24 קרן אור, קרן אור של חסד (Keren Or, Keren Or Shel Hesed); the mayor’s transcribed wording is קרן ראש של חסד and he names Erez Cohen as the person leading the association. Speakers describe an industrial-zone operation giving food and clothing and lending medical or rehabilitation aids without charge. The treasurer describes a small warehouse paying roughly NIS 4,000 in annual municipal property tax and a 67% volunteer-institution discount for three years, roughly NIS 3,000 a year in relief. The council approved the discounts committee requests subject to a legal opinion. The mayor said he would not participate because his wife volunteers with Erez in the association, and the decision records he did not vote.",
+      "source_hashes": {
+        "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e": [
+          29,
+          30,
+          31
+        ],
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          26,
+          27
+        ]
+      },
+      "source_references": {
+        "tax25": [
+          29,
+          30,
+          31
+        ],
+        "tax26": [
+          26,
+          27
+        ]
+      },
+      "uncertainty": "Similar activities and industrial-zone descriptions do not establish a shared legal applicant, parcel, address or tax account. The 2026 sums are rounded figures from the discussion. A final legal opinion, posted tax credit and exact billed amount are not shown.",
+      "adjudication": null
+    }
+  },
+  "reviews": {
+    "everyday-services-tax-initial.json": "9b0f2572d1777e4aa3269076fdae8fbccfcb8982a7e4854447fd5512c27b2070",
+    "everyday-services-tax-independent.json": "317891295f37962592ad2ae0670b8191dc940d0513757a2722dbec8ca49fb060",
+    "everyday-services-sports-initial.json": "b448998d61096f9701ca2ef6de27eff16009eb521366ccbf228d4e828a9b8894",
+    "everyday-services-sports-independent.json": "8689e46d86eee9c03102ddabf73bab9d540b4e94c8925d0d2817976b5fe0898d",
+    "everyday-services-transport-initial.json": "3b42c1ced7b8f742c5ec8cdc72fc9b74a3a23a052ac8eefeb25564b47a9868b4",
+    "everyday-services-transport-independent.json": "1d268f05b1e56e8e8eea7d8d180a78bfb5ed9ec248157efbff06392b2eea9d53",
+    "everyday-services-vote-details-initial.json": "9915e4129d99a3daf2f688431e9dc70890f273f889ba2f9a85758c81df5635ac",
+    "everyday-services-vote-details-independent.json": "927713d35b319b81347f1dc2cd8ddff43d54a348c0eec0e65ecde1fc218551ff",
+    "everyday-services-discovery.json": "abaa11a26e03a08ce18653a35af048d40e1f2499ba8b29e139c9d7d968ea90d0"
+  },
+  "publication": {
+    "edition.json": "fd6e05cff4ae3ca69c5251c4a1d3b0f253e6bbb586a738c3aa8e6c8aea4af361",
+    "source-registry.json": "fd356aab8853ccef02de21f56923e7f500e40b9ae9676099b471e4e99ff51395"
+  }
+}

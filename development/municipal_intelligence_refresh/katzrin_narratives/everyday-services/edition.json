@@ -1,0 +1,1473 @@
+{
+  "sources": {
+    "tax25": {
+      "corpus_id": "doc-0f91846626e4c76662d8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 350.pdf",
+      "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+      "title": "מליאה 350 · בקשות להנחה בארנונה · מאי 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        24,
+        25,
+        30,
+        31
+      ],
+      "reviews": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T6",
+        "T7",
+        "T8"
+      ]
+    },
+    "audit": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1",
+      "title": "דוח כספי מבוקר 2025 · נספח הנחות ופטורים",
+      "publisher": "משרד הפנים · דוחות כספיים לרשויות",
+      "pages": [
+        28
+      ],
+      "reviews": [
+        "T5"
+      ]
+    },
+    "tax26": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "title": "מליאה 360 · החלטת ועדת ההנחות · מאי 2026",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        26,
+        27
+      ],
+      "reviews": [
+        "T5",
+        "T8"
+      ]
+    },
+    "sport23": {
+      "corpus_id": "doc-7e49d77f7c9e5e546138",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 334.pdf",
+      "sha": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+      "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf",
+      "title": "מליאה 334 · תקציב שיפוץ מרכז הספורט",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        9,
+        10,
+        11
+      ],
+      "reviews": [
+        "S1"
+      ]
+    },
+    "op25": {
+      "corpus_id": "doc-6d8d879ff6ca04aac527",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 351.pdf",
+      "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+      "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+      "title": "מליאה 351 · דיון בדוחות החברה לפיתוח קצרין",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        9,
+        10
+      ],
+      "reviews": [
+        "S2"
+      ]
+    },
+    "notice24": {
+      "corpus_id": "doc-c0d61fcf2aa6d9a0c54f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 24-2023 שיפוץ מלתחות בקאנטרי קצרין.html",
+      "sha": "c0d61fcf2aa6d9a0c54f40025a03ea90d2369f3beb7cb2f78c0333610bf11608",
+      "url": "https://katsrin.com/0-1685519394-%D7%9E%D7%9B%D7%A8%D7%96-24-2023-%D7%A9%D7%99%D7%A4%D7%95%D7%A5-%D7%9E%D7%9C%D7%AA%D7%97%D7%95%D7%AA-%D7%91%D7%A7%D7%90%D7%A0%D7%98%D7%A8%D7%99-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "title": "מכרז 24/2023 לשיפוץ המלתחות בקאנטרי",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [],
+      "reviews": [
+        "S3"
+      ]
+    },
+    "cancel": {
+      "corpus_id": "doc-e542a3697e985ba95165",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 182024.pdf",
+      "sha": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+      "url": "https://katsrin.com/uploads/n/1722148222.4718.pdf",
+      "title": "ועדת המכרזים · ביטול מכרז חוזר לשיפוץ מרכז הספורט",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        2
+      ],
+      "reviews": [
+        "S3"
+      ]
+    },
+    "reissue": {
+      "corpus_id": "doc-23dd1e331afb9fbdcc9f",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים מס' 182024.pdf",
+      "sha": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+      "url": "https://katsrin.com/uploads/n/1718012442.7088.pdf",
+      "title": "ועדת המכרזים · המלצה לפרסם מכרז שיפוץ חדש",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        2
+      ],
+      "reviews": [
+        "S3"
+      ]
+    },
+    "route98": {
+      "corpus_id": "doc-2afc73be38bb6ff3b547",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חוברת מכרז תשפז הסעות - כולל ביטוח (005) ----.pdf",
+      "sha": "2afc73be38bb6ff3b547b4f7cf333adbb0625ab5857f140a40e23296b836b1fa",
+      "url": "https://katsrin.com/uploads/n/1791362410.9745.pdf",
+      "title": "מכרז הסעות 98/2026 · מפרט מסלול 310",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        25
+      ],
+      "reviews": [
+        "B1"
+      ]
+    },
+    "edu": {
+      "corpus_id": "doc-e0f30783b38367cf7675",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/חינוך.html",
+      "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+      "url": "https://katsrin.com/%D7%97%D7%99%D7%A0%D7%95%D7%9A/",
+      "title": "מועצה מקומית קצרין · פרטי הקשר של מחלקת החינוך",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [],
+      "reviews": [
+        "B2"
+      ]
+    },
+    "choice": {
+      "corpus_id": "doc-7f5de3e4268e7a54e470",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 322.pdf",
+      "sha": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+      "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+      "title": "מליאה 322 · הצעה בנושא בחירת בית ספר והסעות",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        10
+      ],
+      "reviews": [
+        "B2"
+      ]
+    },
+    "route125": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/everyday-services/evidence/december.pdf",
+      "url": "https://katsrin.com/uploads/n/1796811456.2781.pdf",
+      "sha": "cd3c09f8a3bb91a00c412ebf77ed269890fb472457e20acc54473d9109b9fa03",
+      "corpus_id": null,
+      "title": "מכרז הסעות 125/2026 · חוברת ונספח מסלולים",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        1,
+        27
+      ],
+      "reviews": [
+        "B1"
+      ]
+    },
+    "notice125": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/everyday-services/evidence/dec.html",
+      "url": "https://katsrin.com/bids/577/",
+      "sha": "2920c39320744f3dc162e0c8a5380bf8072ca2425635429f4fe6dceee52c8783",
+      "corpus_id": null,
+      "title": "הודעת המועצה על מכרז 125/2026 · 9 בדצמבר",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [],
+      "reviews": [
+        "B2"
+      ]
+    },
+    "budget26": {
+      "corpus_id": "doc-4f2ecc88a34fc948dab3",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הצעת תקציב המועצה 2026.pdf",
+      "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+      "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+      "title": "הצעת תקציב קצרין 2026 · תחזוקת הקאנטרי והוצאות מד״א",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        16,
+        17
+      ],
+      "reviews": [
+        "T2",
+        "S2"
+      ]
+    },
+    "budget25": {
+      "corpus_id": "doc-2f4294b79a24e1306574",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הצעת תקציב המועצה 2025.pdf",
+      "sha": "2f4294b79a24e13065740ffb53411026fb0b17cb8b4f5c7bd12ae78818c87b86",
+      "url": "https://katsrin.com/uploads/n/1770760948.7019.pdf",
+      "title": "הצעת תקציב קצרין 2025 · כרטיס תחזוקת הקאנטרי",
+      "publisher": "מועצה מקומית קצרין",
+      "pages": [
+        25
+      ],
+      "reviews": [
+        "S2"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/institution-tax-2025",
+      "lead_question": "katzrin/institution-tax-2025:four",
+      "status": "ארבע בקשות קיבלו אישור במאי 2025. הדוח השנתי מרכז את הפטורים בלי חלוקה למוסד.",
+      "summary": "המליאה הצביעה בנפרד על המכון, שירות החירום, המכינה והישיבה. הפרוטוקול מאפשר לראות מי הצביע ועל מה הותנה האישור. בדוח הכספי מופיעים 12 מקרים בקטגוריית הפטור של שני שלישים, בסכום כולל של 1.347 מיליון ש״ח. אין בו התאמה בין מקרה למוסד.",
+      "why": "כדי לדעת מה עלה כל פטור לקופה הציבורית, נדרש פירוט מצטבר לפי מוסד ושנה ואישור שהחיוב עודכן.",
+      "seed": "intake-kz-hut-shel-hesed-property-relief",
+      "latest": "katzrin/institution-tax-2025#hut-shel-hesed",
+      "title": "אילו מוסדות קיבלו אישור להנחת ארנונה וכמה זה עלה לקצרין?",
+      "place": "קצרין",
+      "affected": "משלמי ארנונה ומשתמשי שירותי הקהילה.",
+      "gap": "חסרים הסכומים שנזקפו לכל זכאי והאישורים הסופיים לכל בקשה."
+    },
+    {
+      "id": "katzrin/country-club-finance",
+      "lead_question": "katzrin/country-club-finance:annual",
+      "status": "בהצעת תקציב 2026 נכללו 310 אלף ש״ח לתחזוקת הקאנטרי",
+      "summary": "ב־2023 אושרה מסגרת של 355 אלף ש״ח לשיפוץ מלתחות. ב־2025 נשאלה המועצה כמה עולה להחזיק את הקאנטרי פעיל. הצעת התקציב ל־2026 מאפשרת לזהות את סעיף התחזוקה השוטף ולבדוק אותו בנפרד מעלות השיפוץ.",
+      "why": "מחיר המנוי והסבסוד מתקציב המועצה הם שני מקורות מימון של אותו שירות. הוצאה שוטפת, מחיר עבודות השיפוץ ופחת מתארים דברים שונים.",
+      "seed": "intake-kz-country-club-changing-rooms",
+      "latest": "katzrin/country-club-finance#changing-rooms",
+      "title": "כמה משלמת קצרין כדי להחזיק את הקאנטרי ומה הוקצה לשיפוץ?",
+      "place": "קאנטרי קצרין",
+      "affected": "משפחות, מנויים ומשלמי ארנונה.",
+      "gap": "דרושים ביצוע שנתי לפי כרטיס התקציב, חשבון סופי של השיפוץ ומועד מסירה."
+    }
+  ],
+  "story_updates": [
+    {
+      "id": "katzrin/community-sports-renovation",
+      "lead_question": "katzrin/community-sports-renovation:which-works",
+      "status": "ב־2024 נרשמו שני סבבי רכש והצעות גבוהות מהאומדן",
+      "summary": "החלטות ועדת המכרזים מאפשרות לעקוב אחר סבבי ההצעות. פרסום נפרד מ־2023 נקב במפורש בשיפוץ מלתחות. בדיון כספי ב־2025 תואר גם סבסוד הפעלה שנתי. כדי לייחס תשלום לשיפוץ מסוים יש להתאים מספר מכרז, סעיפי עבודה וחשבון סופי.",
+      "why": "מי שמגיע לבריכה צריך לדעת איזה חלק שופץ ומתי נמסר. הצעת מחיר או תקציב הפעלה לא מספקים את התשובה.",
+      "previous_status": "פורסמה הזמנה נוספת להציע הצעות",
+      "previous_why": "שני פרוטוקולים מתעדים סבבים של מכרז 18/2024 לשיפוץ אותו מרכז.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/keshet-school-transport",
+      "lead_question": "katzrin/keshet-school-transport:december",
+      "status": "מכרז דצמבר 2026 חוזר על זמני מסלול 310 ועל תקרות המחיר מאוקטובר",
+      "summary": "ב־9 בדצמבר פורסם מפרט נוסף להסעת תלמידים לבית הספר הצבי בקשת. בשני המפרטים מופיעים אותם כיוון נסיעה, שעות, סוגי רכב ותקרות מחיר. המודעה קובעת מועד להגשת הצעות. לוח האיסוף בפועל, הזכאות והחיוב למשפחה דורשים אישור ממחלקת החינוך.",
+      "why": "משפחות יכולות לברר את פרטי המסלול לפי מספרו ולבקש תשובה נפרדת על תחנה, שיבוץ ותשלום.",
+      "previous_status": "פורסם מכרז",
+      "previous_why": "דיון במימון הסעות לצד מפרט למסלול אחד בשנה אחרת.",
+      "previous_summary": null
+    },
+    {
+      "id": "katzrin/volunteer-relief",
+      "lead_question": "katzrin/volunteer-relief:which-year",
+      "status": "הבקשות במאי 2026 אושרו בכפוף לחוות דעת. במאי 2025 תועדו ארבע הצבעות נפרדות.",
+      "summary": "השוואת שתי הישיבות מראה איזה מידע אפשר לקבל על הליך ההנחה. ב־2025 נרשמו שמות המוסדות והצבעות נפרדות. ב־2026 נרשם אישור מותנה של בקשות הוועדה. טבלת הפטורים בדוח השנתי מסכמת סכומים לפי סוג פטור.",
+      "why": "הבדיקה החשובה למשלמי הארנונה היא ההתאמה בין החלטה, חוות הדעת והזיכוי בפועל.",
+      "previous_status": "המליאה התנתה את אישורה בחוות דעת משפטית",
+      "previous_why": "כדי לעקוב אחרי עלות ההנחה הציבורית יש להבחין בין בקשת המוסד, החלטת המליאה, חוות הדעת והרישום בפועל במחלקת הגבייה.",
+      "previous_summary": "במאי 2026 הוצגה למליאה בקשת הנחה בארנונה למוסד מתנדב. בדיון הוזכרו שיעור של 67% ותקופה של שלוש שנים. ראש המועצה לא השתתף בהצבעה. אין כאן אסמכתה לזיכוי שבוצע."
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/institution-tax-2025#shamir",
+      "issue": "katzrin/institution-tax-2025",
+      "kind": "vote",
+      "record": "intake-kz-shamir-institute-relief",
+      "source": "tax25",
+      "pages": [
+        30,
+        24,
+        25
+      ],
+      "date": "2025-05-27",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור הנחת ארנונה למכון שמיר למחקר",
+      "body": "המליאה אישרה פה אחד. בדיון הובחנה התמיכה בארכיון מהנחת הארנונה של המכון.",
+      "action": "approved",
+      "review_id": "T1",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה למכון שמיר. אושר פה אחד.",
+      "topics": [
+        "budget_management"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/institution-tax-2025#mda",
+      "issue": "katzrin/institution-tax-2025",
+      "kind": "vote",
+      "record": "intake-kz-mda-property-tax-relief",
+      "source": "tax25",
+      "pages": [
+        30
+      ],
+      "date": "2025-05-27",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור הנחת ארנונה למגן דוד אדום",
+      "body": "המליאה אישרה פה אחד את בקשת מד״א. בדיון הוזכר הצורך בחוות דעת משפטית.",
+      "action": "approved",
+      "review_id": "T2",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה למד״א. אושר פה אחד.",
+      "topics": [
+        "budget_management"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/institution-tax-2025#tamir",
+      "issue": "katzrin/institution-tax-2025",
+      "kind": "vote",
+      "record": "intake-kz-tamir-property-tax-relief",
+      "source": "tax25",
+      "pages": [
+        31,
+        30
+      ],
+      "date": "2025-05-27",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור הנחת ארנונה למכינת תמיר",
+      "body": "ההחלטה התקבלה פה אחד בין המצביעים. בפרוטוקול נרשם שיושב ראש העמותה לא השתתף בהצבעה.",
+      "action": "approved",
+      "review_id": "T3",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה למכינת תמיר. אושר פה אחד. חיים הומינר לא השתתף בהצבעה.",
+      "topics": [
+        "budget_management"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/institution-tax-2025#hut-shel-hesed",
+      "issue": "katzrin/institution-tax-2025",
+      "kind": "vote",
+      "record": "intake-kz-hut-shel-hesed-property-relief",
+      "source": "tax25",
+      "pages": [
+        31
+      ],
+      "date": "2025-05-27",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור בתנאים של הנחת ארנונה לישיבת חוט של חסד",
+      "body": "ההחלטה התקבלה ברוב קולות. יעל אוזן נמנעה. בדיון הותנתה ההנחה בהשלמת האישורים הנלווים.",
+      "action": "approved",
+      "review_id": "T4",
+      "excerpt": "מליאת המועצה מאשרת הנחה בארנונה לישיבת חוט של חסד. אושר ברוב קולות.",
+      "topics": [
+        "budget_management"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/country-club-finance#changing-rooms",
+      "issue": "katzrin/country-club-finance",
+      "kind": "vote",
+      "record": "intake-kz-country-club-changing-rooms",
+      "source": "sport23",
+      "pages": [
+        11,
+        9,
+        10
+      ],
+      "date": "2023-07-23",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור תקציב פיתוח לשיפוץ המלתחות בקאנטרי",
+      "body": "המליאה אישרה ברוב של שישה בעד, אחד נגד ואחד נמנע. הגזבר הציג מסגרת של 355 אלף ש״ח, ובה 55 אלף מקרן עבודות הפיתוח.",
+      "action": "approved",
+      "review_id": "S1",
+      "excerpt": "מליאת המועצה מאשרת את תב״ר חדש – שלוחת מתנ״ס מרכז ספורט קהילתי שיפוץ. אושר ברוב קולות.",
+      "topics": [
+        "sports_facilities",
+        "finance"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/country-club-finance#maintenance-2026",
+      "issue": "katzrin/country-club-finance",
+      "kind": "report",
+      "record": null,
+      "source": "budget26",
+      "pages": [
+        16,
+        17
+      ],
+      "date": "2026",
+      "date_role": "שנת היעד בהצעת התקציב",
+      "title": "עדכון 2025 והצעת 2026 · כרטיס תחזוקת קאנטרי",
+      "body": "בשתי העמודות בכרטיס 1829300784 מופיעים 310 אלף ש״ח. בעמוד הקודם מפורט סדר העמודות."
+    },
+    {
+      "id": "katzrin/country-club-finance#maintenance-2025",
+      "issue": "katzrin/country-club-finance",
+      "kind": "report",
+      "record": null,
+      "source": "budget25",
+      "pages": [
+        25
+      ],
+      "date": "2025",
+      "date_role": "שנת היעד בהצעת התקציב",
+      "title": "כרטיס התחזוקה בהצעת תקציב 2025",
+      "body": "בטבלת 2025 אפשר להשוות בין תקציב 2024, נתון הביצוע המעודכן וההצעה לשנה הבאה."
+    },
+    {
+      "id": "katzrin/country-club-finance#subsidy",
+      "issue": "katzrin/country-club-finance",
+      "kind": "report",
+      "record": null,
+      "source": "op25",
+      "pages": [
+        9,
+        10
+      ],
+      "date": "2025-06-25",
+      "date_role": "מועד הדיון בדוחות התאגיד",
+      "title": "הדיון בסבסוד הקאנטרי ובהוצאות הפחת",
+      "body": "ראש המועצה תיאר סבסוד של כ־300 אלף ש״ח לשנה. בדיון הובהר שהוצאה על פחת מייצגת השקעות עבר ושונה מתשלום בנקאי."
+    },
+    {
+      "id": "katzrin/community-sports-renovation#locker-tender",
+      "issue": "katzrin/community-sports-renovation",
+      "kind": "report",
+      "record": null,
+      "source": "notice24",
+      "pages": [],
+      "date": "2023-06-12",
+      "date_role": "מועד אחרון להגשת הצעות במודעה",
+      "title": "מה ביקש מכרז המלתחות",
+      "body": "במכרז 24/2023 הוזמנו הצעות לשיפוץ מלתחות וסיור מציעים בקאנטרי. הזמנה זו מאפשרת להבדיל בין רכיבי העבודה במקום."
+    },
+    {
+      "id": "katzrin/institution-tax-2025#audit-cases",
+      "issue": "katzrin/institution-tax-2025",
+      "kind": "report",
+      "record": null,
+      "source": "audit",
+      "pages": [
+        28
+      ],
+      "date": "2025-12-31",
+      "date_role": "סוף שנת הדוח הכספי",
+      "title": "הפטורים לשנת 2025 לפי שיעור הנחה",
+      "body": "בטור הפטור בשיעור שני שלישים נרשמו 12 מקרים ו־1.347 מיליון ש״ח. הטבלה אינה מפרטת את המוסדות."
+    },
+    {
+      "id": "katzrin/institution-tax-2025#mda-operating",
+      "issue": "katzrin/institution-tax-2025",
+      "kind": "report",
+      "record": null,
+      "source": "budget26",
+      "pages": [
+        16,
+        17
+      ],
+      "date": "2026",
+      "date_role": "שנת היעד בהצעת התקציב",
+      "title": "כרטיס הוצאות מד״א בהצעת התקציב",
+      "body": "103 אלף ש״ח מופיעים בכרטיס הוצאות מד״א הן בעדכון 2025 והן בהצעת 2026. הסעיף אינו מפרט את גובה הנחת הארנונה."
+    },
+    {
+      "id": "katzrin/volunteer-relief#previous-institutions",
+      "issue": "katzrin/volunteer-relief",
+      "kind": "report",
+      "record": null,
+      "source": "tax25",
+      "pages": [
+        30,
+        31
+      ],
+      "date": "2025-05-27",
+      "date_role": "מועד ההצבעות במליאה",
+      "title": "כך נרשמו החלטות נפרדות על מוסדות ב־2025",
+      "body": "השמות וההצבעות מופיעים בנפרד, ובהחלטה על מכינת תמיר צוין במפורש מי לא השתתף."
+    },
+    {
+      "id": "katzrin/keshet-school-transport#december-spec",
+      "issue": "katzrin/keshet-school-transport",
+      "kind": "report",
+      "record": null,
+      "source": "route125",
+      "pages": [
+        1,
+        27
+      ],
+      "date": "2026-12-09",
+      "date_role": "מועד פרסום המכרז באתר המועצה",
+      "title": "מסלול 310 במכרז 125/2026",
+      "body": "נספח א׳ מונה אוטובוס ומיניבוס עם מחיר מרבי לכל כיוון. תאי ההצעה והחתימה ריקים בעותק שפרסמה המועצה."
+    },
+    {
+      "id": "katzrin/keshet-school-transport#december-call",
+      "issue": "katzrin/keshet-school-transport",
+      "kind": "report",
+      "record": null,
+      "source": "notice125",
+      "pages": [],
+      "date": "2026-12-09",
+      "date_role": "מועד הפרסום באתר המועצה",
+      "title": "פורסמה הזמנה נוספת להצעות להסעת תלמידים",
+      "body": "המועצה פרסמה את המסמכים ב־9 בדצמבר וקבעה את 27 בדצמבר בשעה 12:00 כמועד הסיום."
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/institution-tax-2025:four",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "resident",
+      "rank": 1.92,
+      "title": "אילו מוסדות קיבלו אישור להנחת ארנונה בקצרין ב־2025?",
+      "terms": "אילו מוסדות קיבלו אישור להנחת ארנונה בקצרין ב־2025? ב־27 במאי הצביעה המועצה בנפרד על מכון שמיר, מד״א, מכינת תמיר וישיבת חוט של חסד. אפשר לפתוח כאן כל החלטה. האישור לישיבה הותנה באישורים נלווים. בדוח המבוקר מופיעים סכומים לפי שיעור הפטור בלבד, ולכן אין בו רשימת זיכויים של ארבעת המוסדות.",
+      "records": [
+        "intake-kz-shamir-institute-relief",
+        "intake-kz-mda-property-tax-relief",
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-hut-shel-hesed-property-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ב־27 במאי הצביעה המועצה בנפרד על מכון שמיר, מד״א, מכינת תמיר וישיבת חוט של חסד. אפשר לפתוח כאן כל החלטה. האישור לישיבה הותנה באישורים נלווים. בדוח המבוקר מופיעים סכומים לפי שיעור הפטור בלבד, ולכן אין בו רשימת זיכויים של ארבעת המוסדות.",
+          "refs": [
+            "katzrin/institution-tax-2025#shamir",
+            "katzrin/institution-tax-2025#mda",
+            "katzrin/institution-tax-2025#tamir",
+            "katzrin/institution-tax-2025#hut-shel-hesed",
+            "katzrin/institution-tax-2025#audit-cases"
+          ],
+          "cites": {
+            "tax25": [
+              30,
+              31
+            ],
+            "audit": [
+              28
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:four"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:actual-total",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "decision",
+      "rank": 1.16,
+      "title": "כמה מתוך 1.347 מיליון ש״ח בפטורי הארנונה אפשר לייחס לארבעת המוסדות?",
+      "terms": "כמה מתוך 1.347 מיליון ש״ח בפטורי הארנונה אפשר לייחס לארבעת המוסדות? הדוח ל־2025 מציג 12 מקרים בקטגוריית הפטור בשיעור שני שלישים וסכום מצטבר של 1.347 מיליון ש״ח. בהחלטות המליאה מופיעים שמות של ארבעה מוסדות, אך בטבלה אין שמות או מספרי נכס. כדי לכמת את ההשפעה לקופה צריך התאמה בין ההחלטות לזיכויים בשנת הכספים, כולל תקופת הזכאות.",
+      "records": [
+        "intake-kz-shamir-institute-relief",
+        "intake-kz-mda-property-tax-relief",
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-hut-shel-hesed-property-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "הדוח ל־2025 מציג 12 מקרים בקטגוריית הפטור בשיעור שני שלישים וסכום מצטבר של 1.347 מיליון ש״ח. בהחלטות המליאה מופיעים שמות של ארבעה מוסדות, אך בטבלה אין שמות או מספרי נכס. כדי לכמת את ההשפעה לקופה צריך התאמה בין ההחלטות לזיכויים בשנת הכספים, כולל תקופת הזכאות.",
+          "refs": [
+            "katzrin/institution-tax-2025#shamir",
+            "katzrin/institution-tax-2025#mda",
+            "katzrin/institution-tax-2025#tamir",
+            "katzrin/institution-tax-2025#hut-shel-hesed",
+            "katzrin/institution-tax-2025#audit-cases"
+          ],
+          "cites": {
+            "audit": [
+              28
+            ],
+            "tax25": [
+              30,
+              31
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:actual-total",
+      "year_stage": "katzrin/institution-tax-2025#audit-cases"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:estimate",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "resident",
+      "rank": 3.38,
+      "title": "איזה סדר גודל של הנחה בארנונה הוצג עבור מכון שמיר?",
+      "terms": "איזה סדר גודל של הנחה בארנונה הוצג עבור מכון שמיר? הגזבר העריך במאי 2025 הנחה של 70–80 אלף ש״ח לשנה לפי שיעור של 67% על המבנה הקיים. לדבריו, למבנה נוסף יהיה צורך בבקשה נוספת. למי שרוצה לדעת כמה נזקף בפועל דרושים סכום הזיכוי השנתי ותאריך תחילת הזכאות.",
+      "records": [
+        "intake-kz-shamir-institute-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "הגזבר העריך במאי 2025 הנחה של 70–80 אלף ש״ח לשנה לפי שיעור של 67% על המבנה הקיים. לדבריו, למבנה נוסף יהיה צורך בבקשה נוספת. למי שרוצה לדעת כמה נזקף בפועל דרושים סכום הזיכוי השנתי ותאריך תחילת הזכאות.",
+          "refs": [
+            "katzrin/institution-tax-2025#shamir"
+          ],
+          "cites": {
+            "tax25": [
+              24,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:estimate"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:public-return",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "decision",
+      "rank": 2.42,
+      "title": "איך אפשר לבדוק איזו תמורה קיבלה הקהילה בעקבות ההנחה למכון שמיר?",
+      "terms": "איך אפשר לבדוק איזו תמורה קיבלה הקהילה בעקבות ההנחה למכון שמיר? הגזבר אמר שהמועצה מבקשת לראות תרומה לקהילה בהיקף של לפחות ההנחה. באותו דיון נאמר שהמועצה תומכת גם בפעילות הארכיון. כדי לבדוק את התמורה להנחה עצמה נדרש פירוט שירותים, משתתפים ושווי, בנפרד מפעילות שכבר תוקצבה בהסדר אחר.",
+      "records": [
+        "intake-kz-shamir-institute-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "הגזבר אמר שהמועצה מבקשת לראות תרומה לקהילה בהיקף של לפחות ההנחה. באותו דיון נאמר שהמועצה תומכת גם בפעילות הארכיון. כדי לבדוק את התמורה להנחה עצמה נדרש פירוט שירותים, משתתפים ושווי, בנפרד מפעילות שכבר תוקצבה בהסדר אחר.",
+          "refs": [
+            "katzrin/institution-tax-2025#shamir"
+          ],
+          "cites": {
+            "tax25": [
+              24,
+              25,
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:public-return"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:mda",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "resident",
+      "rank": 3.17,
+      "title": "מה מסבירים 103 אלף השקלים שמופיעים בתקציב של קצרין למד״א?",
+      "terms": "מה מסבירים 103 אלף השקלים שמופיעים בתקציב של קצרין למד״א? בהצעת 2026 מופיע בכרטיס 1836100780, ״מד״א הוצאות״, סכום של 103 אלף ש״ח גם בעדכון 2025 וגם בהצעה ל־2026. בנפרד אישרה המליאה הנחת ארנונה למד״א. כרטיס ההוצאות אינו מפרט את סכום ההנחה, את מספר האמבולנסים או את שעות הכיסוי ביישוב.",
+      "records": [
+        "intake-kz-mda-property-tax-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בהצעת 2026 מופיע בכרטיס 1836100780, ״מד״א הוצאות״, סכום של 103 אלף ש״ח גם בעדכון 2025 וגם בהצעה ל־2026. בנפרד אישרה המליאה הנחת ארנונה למד״א. כרטיס ההוצאות אינו מפרט את סכום ההנחה, את מספר האמבולנסים או את שעות הכיסוי ביישוב.",
+          "refs": [
+            "katzrin/institution-tax-2025#mda",
+            "katzrin/institution-tax-2025#mda-operating"
+          ],
+          "cites": {
+            "budget26": [
+              16,
+              17
+            ],
+            "tax25": [
+              30
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:mda"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:mda-reconcile",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "decision",
+      "rank": 1.69,
+      "title": "כמה עלתה לקצרין התמיכה במד״א דרך התקציב ודרך הארנונה יחד?",
+      "terms": "כמה עלתה לקצרין התמיכה במד״א דרך התקציב ודרך הארנונה יחד? אפשר לזהות שני מסלולים. בהצעת התקציב נרשמו 103 אלף ש״ח בהוצאות מד״א, ובפרוטוקול אושרה הנחת ארנונה ללא סכום אישי. לחישוב סך התמיכה באותה שנה צריך את ביצוע סעיף ההוצאות ואת כרטסת הפטור לאותה תקופה. חיבור ההצעה לסכום הפטורים של כלל המוסדות ייתן תשובה שגויה.",
+      "records": [
+        "intake-kz-mda-property-tax-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "אפשר לזהות שני מסלולים. בהצעת התקציב נרשמו 103 אלף ש״ח בהוצאות מד״א, ובפרוטוקול אושרה הנחת ארנונה ללא סכום אישי. לחישוב סך התמיכה באותה שנה צריך את ביצוע סעיף ההוצאות ואת כרטסת הפטור לאותה תקופה. חיבור ההצעה לסכום הפטורים של כלל המוסדות ייתן תשובה שגויה.",
+          "refs": [
+            "katzrin/institution-tax-2025#mda",
+            "katzrin/institution-tax-2025#audit-cases",
+            "katzrin/institution-tax-2025#mda-operating"
+          ],
+          "cites": {
+            "budget26": [
+              16,
+              17
+            ],
+            "tax25": [
+              30
+            ],
+            "audit": [
+              28
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:mda-reconcile",
+      "year_stage": "katzrin/institution-tax-2025#mda-operating"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:participation",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "decision",
+      "rank": 2.13,
+      "title": "איך תועדה ההצבעה כאשר יושב ראש העמותה היה חבר מועצה?",
+      "terms": "איך תועדה ההצבעה כאשר יושב ראש העמותה היה חבר מועצה? לפני ההצבעה על מכינת תמיר ציין ראש המועצה שחיים הומינר מכהן כיושב ראש העמותה. בתיבת ההחלטה נכתב שלא השתתף. האישור פה אחד מתייחס לחברים שהצביעו. התיעוד מאפשר לבדוק את ההליך בלי לייחס לאדם הצבעה שלא הצביע.",
+      "records": [
+        "intake-kz-tamir-property-tax-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "לפני ההצבעה על מכינת תמיר ציין ראש המועצה שחיים הומינר מכהן כיושב ראש העמותה. בתיבת ההחלטה נכתב שלא השתתף. האישור פה אחד מתייחס לחברים שהצביעו. התיעוד מאפשר לבדוק את ההליך בלי לייחס לאדם הצבעה שלא הצביע.",
+          "refs": [
+            "katzrin/institution-tax-2025#tamir"
+          ],
+          "cites": {
+            "tax25": [
+              30,
+              31
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:participation"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:roll-call",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "decision",
+      "rank": 1.64,
+      "title": "מדוע מספר התומכים בהנחה לישיבה שונה בין הדיון לבין תיבת ההחלטה?",
+      "terms": "מדוע מספר התומכים בהנחה לישיבה שונה בין הדיון לבין תיבת ההחלטה? בתיבת ההחלטה על חוט של חסד רשומים שישה תומכים ויעל אוזן כנמנעת. במהלך המנייה בעל פה הזכיר ראש המועצה גם את יוגב סוויסה כתומך. בשני המקומות התוצאה היא אישור ברוב. כדי לדעת מהו המניין הרשמי ומדוע הרשימות שונות צריך רישום הצבעה מאושר או הבהרה לפרוטוקול.",
+      "records": [
+        "intake-kz-hut-shel-hesed-property-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בתיבת ההחלטה על חוט של חסד רשומים שישה תומכים ויעל אוזן כנמנעת. במהלך המנייה בעל פה הזכיר ראש המועצה גם את יוגב סוויסה כתומך. בשני המקומות התוצאה היא אישור ברוב. כדי לדעת מהו המניין הרשמי ומדוע הרשימות שונות צריך רישום הצבעה מאושר או הבהרה לפרוטוקול.",
+          "refs": [
+            "katzrin/institution-tax-2025#hut-shel-hesed"
+          ],
+          "cites": {
+            "tax25": [
+              31
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:roll-call"
+    },
+    {
+      "id": "katzrin/institution-tax-2025:eligibility-check",
+      "issue": "katzrin/institution-tax-2025",
+      "audience": "resident",
+      "rank": 3.52,
+      "title": "האם הצבעה בעד ההנחה הספיקה כדי לזכות את חשבון הארנונה של הישיבה?",
+      "terms": "האם הצבעה בעד ההנחה הספיקה כדי לזכות את חשבון הארנונה של הישיבה? הגזבר אמר שהבקשה טרם נבדקה בוועדת ההנחות. ראש המועצה התנה את האישור בהשלמת האישורים הנלווים. הפרוטוקול מתעד רוב בעד; לבדיקת מימוש ההנחה דרושים אישור הוועדה, חוות הדעת ועדכון חשבון הנכס.",
+      "records": [
+        "intake-kz-hut-shel-hesed-property-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "הגזבר אמר שהבקשה טרם נבדקה בוועדת ההנחות. ראש המועצה התנה את האישור בהשלמת האישורים הנלווים. הפרוטוקול מתעד רוב בעד; לבדיקת מימוש ההנחה דרושים אישור הוועדה, חוות הדעת ועדכון חשבון הנכס.",
+          "refs": [
+            "katzrin/institution-tax-2025#hut-shel-hesed"
+          ],
+          "cites": {
+            "tax25": [
+              30,
+              31
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/institution-tax-2025:eligibility-check"
+    },
+    {
+      "id": "katzrin/volunteer-relief:which-year",
+      "issue": "katzrin/volunteer-relief",
+      "audience": "resident",
+      "rank": 3.68,
+      "title": "האם ההנחה שנדונה במאי 2026 הייתה חידוש של ההנחה לחוט של חסד?",
+      "terms": "האם ההנחה שנדונה במאי 2026 הייתה חידוש של ההנחה לחוט של חסד? במאי 2025 נרשם השם ישיבת חוט של חסד. במאי 2026 הזכיר הגזבר את קרן אור של חסד ותיאר כ־3,000 ש״ח לשנה, בשיעור 67% לשלוש שנים. שמות דומים ופעילות רווחה אינם מספיקים לזיהוי אותה בקשה. מספר עמותה, חשבון נכס והתקופה המאושרת יאפשרו לבדוק אם יש רצף.",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "במאי 2025 נרשם השם ישיבת חוט של חסד. במאי 2026 הזכיר הגזבר את קרן אור של חסד ותיאר כ־3,000 ש״ח לשנה, בשיעור 67% לשלוש שנים. שמות דומים ופעילות רווחה אינם מספיקים לזיהוי אותה בקשה. מספר עמותה, חשבון נכס והתקופה המאושרת יאפשרו לבדוק אם יש רצף.",
+          "refs": [
+            "katzrin/volunteer-relief#committee",
+            "katzrin/volunteer-relief#previous-institutions"
+          ],
+          "cites": {
+            "tax25": [
+              30,
+              31
+            ],
+            "tax26": [
+              26,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/volunteer-relief:which-year"
+    },
+    {
+      "id": "katzrin/volunteer-relief:three-year",
+      "issue": "katzrin/volunteer-relief",
+      "audience": "decision",
+      "rank": 2.31,
+      "title": "האם אושרו ושולמו תשעת אלפים ש״ח בגין בקשת מוסד החסד ב־2026?",
+      "terms": "האם אושרו ושולמו תשעת אלפים ש״ח בגין בקשת מוסד החסד ב־2026? בדיון הוצג סדר גודל של 3,000 ש״ח לשנה ושלוש שנות הנחה. הכפלה פשוטה נותנת כ־9,000 ש״ח על פני התקופה אם הבסיס והתנאים נשארים זהים. מדובר בהערכת הקלה בחיוב ארנונה. חוות הדעת, מועד תחולה וזיכויים בפועל דרושים לפני הצגת סכום סופי.",
+      "records": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בדיון הוצג סדר גודל של 3,000 ש״ח לשנה ושלוש שנות הנחה. הכפלה פשוטה נותנת כ־9,000 ש״ח על פני התקופה אם הבסיס והתנאים נשארים זהים. מדובר בהערכת הקלה בחיוב ארנונה. חוות הדעת, מועד תחולה וזיכויים בפועל דרושים לפני הצגת סכום סופי.",
+          "refs": [
+            "katzrin/volunteer-relief#committee"
+          ],
+          "cites": {
+            "tax26": [
+              26,
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/volunteer-relief:three-year"
+    },
+    {
+      "id": "katzrin/country-club-finance:annual",
+      "issue": "katzrin/country-club-finance",
+      "audience": "resident",
+      "rank": 1.88,
+      "title": "כמה כסף מופיע בתקציב העירוני לתחזוקת הקאנטרי שלי?",
+      "terms": "כמה כסף מופיע בתקציב העירוני לתחזוקת הקאנטרי שלי? בכרטיס תחזוקת הקאנטרי 1829300784 רשומים 310 אלף ש״ח בעדכון 2025 ואותו סכום בהצעת 2026. בדיון ביוני 2025 הסביר ראש המועצה שהסבסוד השנתי נועד לאפשר הפעלה ביישוב קטן. סכום ההעברה בפועל והשפעתה על מחיר מנוי מצריכים דוח ביצוע והסכם הפעלה.",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בכרטיס תחזוקת הקאנטרי 1829300784 רשומים 310 אלף ש״ח בעדכון 2025 ואותו סכום בהצעת 2026. בדיון ביוני 2025 הסביר ראש המועצה שהסבסוד השנתי נועד לאפשר הפעלה ביישוב קטן. סכום ההעברה בפועל והשפעתה על מחיר מנוי מצריכים דוח ביצוע והסכם הפעלה.",
+          "refs": [
+            "katzrin/country-club-finance#changing-rooms",
+            "katzrin/country-club-finance#maintenance-2026",
+            "katzrin/country-club-finance#subsidy"
+          ],
+          "cites": {
+            "budget26": [
+              16,
+              17
+            ],
+            "op25": [
+              9,
+              10
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/country-club-finance:annual"
+    },
+    {
+      "id": "katzrin/country-club-finance:local-share",
+      "issue": "katzrin/country-club-finance",
+      "audience": "resident",
+      "rank": 3.49,
+      "title": "כמה מהכסף לשיפוץ מלתחות הקאנטרי נועד להגיע מהקופה המקומית?",
+      "terms": "כמה מהכסף לשיפוץ מלתחות הקאנטרי נועד להגיע מהקופה המקומית? הגזבר הציג תקציב פיתוח של 355 אלף ש״ח, מתוכם 55 אלף מקרן עבודות הפיתוח והיתרה מתקציב משרד השיכון. החלק המקומי במסגרת שאושרה היה כ־15.5%. המסגרת נספרת בנפרד מהתחזוקה השנתית. לחשבון ששולם בפועל צריך את ביצוע תקציב הפיתוח.",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "הגזבר הציג תקציב פיתוח של 355 אלף ש״ח, מתוכם 55 אלף מקרן עבודות הפיתוח והיתרה מתקציב משרד השיכון. החלק המקומי במסגרת שאושרה היה כ־15.5%. המסגרת נספרת בנפרד מהתחזוקה השנתית. לחשבון ששולם בפועל צריך את ביצוע תקציב הפיתוח.",
+          "refs": [
+            "katzrin/country-club-finance#changing-rooms"
+          ],
+          "cites": {
+            "sport23": [
+              9,
+              10,
+              11
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/country-club-finance:local-share"
+    },
+    {
+      "id": "katzrin/country-club-finance:three-figures",
+      "issue": "katzrin/country-club-finance",
+      "audience": "decision",
+      "rank": 1.27,
+      "title": "כיצד מיישבים בין 261, 300 ו־310 אלף ש״ח שהוזכרו לגבי הפעלת הקאנטרי?",
+      "terms": "כיצד מיישבים בין 261, 300 ו־310 אלף ש״ח שהוזכרו לגבי הפעלת הקאנטרי? בדיון ביוני 2025 התייחס המנכ״ל ל־261 אלף ש״ח כתפעול שוטף. ראש המועצה תיאר סבסוד שנתי של כ־300 אלף. כרטיס התחזוקה בהצעת התקציב מציג 310 אלף בעדכון 2025 ובהצעת 2026. כל מסמך מתאר נתון אחר. התאמה דורשת כרטסת תשלומים, תקופת שירות וההסכם עם החברה לפיתוח.",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בדיון ביוני 2025 התייחס המנכ״ל ל־261 אלף ש״ח כתפעול שוטף. ראש המועצה תיאר סבסוד שנתי של כ־300 אלף. כרטיס התחזוקה בהצעת התקציב מציג 310 אלף בעדכון 2025 ובהצעת 2026. כל מסמך מתאר נתון אחר. התאמה דורשת כרטסת תשלומים, תקופת שירות וההסכם עם החברה לפיתוח.",
+          "refs": [
+            "katzrin/country-club-finance#changing-rooms",
+            "katzrin/country-club-finance#maintenance-2026",
+            "katzrin/country-club-finance#subsidy"
+          ],
+          "cites": {
+            "op25": [
+              9,
+              10
+            ],
+            "budget26": [
+              16,
+              17
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/country-club-finance:three-figures",
+      "year_stage": "katzrin/country-club-finance#maintenance-2026"
+    },
+    {
+      "id": "katzrin/country-club-finance:maintenance-trend",
+      "issue": "katzrin/country-club-finance",
+      "audience": "decision",
+      "rank": 1.82,
+      "title": "האם תקציב התחזוקה של הקאנטרי עלה בהצעת 2026?",
+      "terms": "האם תקציב התחזוקה של הקאנטרי עלה בהצעת 2026? בכרטיס התחזוקה נרשמו ל־2024 תקציב מאושר של 310 אלף ש״ח וביצוע מעודכן של 306 אלף. בהצעת 2025 הוצגו 310 אלף. במסמך הבא מופיעים שוב 310 אלף גם בעדכון 2025 וגם בהצעת 2026. ההשוואה מראה יציבות בסעיף התקציבי; לתוצאה הכספית של 2026 דרוש דוח ביצוע.",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בכרטיס התחזוקה נרשמו ל־2024 תקציב מאושר של 310 אלף ש״ח וביצוע מעודכן של 306 אלף. בהצעת 2025 הוצגו 310 אלף. במסמך הבא מופיעים שוב 310 אלף גם בעדכון 2025 וגם בהצעת 2026. ההשוואה מראה יציבות בסעיף התקציבי; לתוצאה הכספית של 2026 דרוש דוח ביצוע.",
+          "refs": [
+            "katzrin/country-club-finance#changing-rooms",
+            "katzrin/country-club-finance#maintenance-2026",
+            "katzrin/country-club-finance#maintenance-2025"
+          ],
+          "cites": {
+            "budget25": [
+              25
+            ],
+            "budget26": [
+              16,
+              17
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/country-club-finance:maintenance-trend",
+      "year_stage": "katzrin/country-club-finance#maintenance-2026"
+    },
+    {
+      "id": "katzrin/country-club-finance:cash-cost",
+      "issue": "katzrin/country-club-finance",
+      "audience": "resident",
+      "rank": 3.79,
+      "title": "האם הוצאה חשבונאית על הקאנטרי פירושה שהסכום יצא השנה מחשבון המועצה?",
+      "terms": "האם הוצאה חשבונאית על הקאנטרי פירושה שהסכום יצא השנה מחשבון המועצה? רואה החשבון הסביר ביוני 2025 שחלק מהוצאות החברה משקף פחת על השקעות קודמות. פחת מחלק את עלות הנכס לאורך זמן. כדי לברר כמה כסף עבר השנה להפעלה, צריך לבדוק העברות ותשלומים בפועל. כך נשמרת ההבחנה בין החזקת המתקן לשימוש היום ובין העלות החשבונאית של הבנייה בעבר.",
+      "records": [
+        "intake-kz-country-club-changing-rooms"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "רואה החשבון הסביר ביוני 2025 שחלק מהוצאות החברה משקף פחת על השקעות קודמות. פחת מחלק את עלות הנכס לאורך זמן. כדי לברר כמה כסף עבר השנה להפעלה, צריך לבדוק העברות ותשלומים בפועל. כך נשמרת ההבחנה בין החזקת המתקן לשימוש היום ובין העלות החשבונאית של הבנייה בעבר.",
+          "refs": [
+            "katzrin/country-club-finance#changing-rooms",
+            "katzrin/country-club-finance#subsidy"
+          ],
+          "cites": {
+            "op25": [
+              9,
+              10
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/country-club-finance:cash-cost"
+    },
+    {
+      "id": "katzrin/community-sports-renovation:which-works",
+      "issue": "katzrin/community-sports-renovation",
+      "audience": "resident",
+      "rank": 3.12,
+      "title": "אילו עבודות ביקשה קצרין בקאנטרי, ואילו מהן אפשר לזהות בוודאות?",
+      "terms": "אילו עבודות ביקשה קצרין בקאנטרי, ואילו מהן אפשר לזהות בוודאות? המכרז מ־2023 נקב במלתחות, והגזבר הגדיר כך גם את תקציב הפיתוח שהוצג למליאה. פרוטוקולי 2024 עוסקים בשיפוץ מרכז הספורט ובחריגה של הצעות מהאומדן. כדי לקשור עבודות מסוימות לחשבון מאושר דרושים כתב כמויות, מספר מכרז וחשבון סופי תואמים.",
+      "records": [
+        "intake-kz-sports-centre-cancellation",
+        "intake-kz-sports-centre-reissue"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "המכרז מ־2023 נקב במלתחות, והגזבר הגדיר כך גם את תקציב הפיתוח שהוצג למליאה. פרוטוקולי 2024 עוסקים בשיפוץ מרכז הספורט ובחריגה של הצעות מהאומדן. כדי לקשור עבודות מסוימות לחשבון מאושר דרושים כתב כמויות, מספר מכרז וחשבון סופי תואמים.",
+          "refs": [
+            "katzrin/community-sports-renovation#cancel-repeat",
+            "katzrin/community-sports-renovation#reissue",
+            "katzrin/community-sports-renovation#locker-tender"
+          ],
+          "cites": {
+            "notice24": [],
+            "sport23": [
+              9,
+              11
+            ],
+            "reissue": [
+              2
+            ],
+            "cancel": [
+              2
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/community-sports-renovation:which-works"
+    },
+    {
+      "id": "katzrin/community-sports-renovation:budget-scope",
+      "issue": "katzrin/community-sports-renovation",
+      "audience": "decision",
+      "rank": 2.17,
+      "title": "האם תקציב המלתחות שאושר ב־2023 הספיק לעבודות שנדונו במכרז של 2024?",
+      "terms": "האם תקציב המלתחות שאושר ב־2023 הספיק לעבודות שנדונו במכרז של 2024? ב־2023 אושרו 355 אלף ש״ח לשיפוץ המלתחות. במכרז השיפוץ של מרכז הספורט ב־2024 עמדה ההצעה הזולה בסבב החוזר על 543,318 ש״ח מול אומדן של 368,988.75 ש״ח, פער של 174,329.25 ש״ח. הוועדה אישרה ביטול. כדי לבדוק אם היה חסר כסף למלתחות צריך כתב כמויות שקושר את העבודות לאותו תקציב. ההפרש בהצעות אינו הוצאה ששולמה.",
+      "records": [
+        "intake-kz-sports-centre-cancellation"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ב־2023 אושרו 355 אלף ש״ח לשיפוץ המלתחות. במכרז השיפוץ של מרכז הספורט ב־2024 עמדה ההצעה הזולה בסבב החוזר על 543,318 ש״ח מול אומדן של 368,988.75 ש״ח, פער של 174,329.25 ש״ח. הוועדה אישרה ביטול. כדי לבדוק אם היה חסר כסף למלתחות צריך כתב כמויות שקושר את העבודות לאותו תקציב. ההפרש בהצעות אינו הוצאה ששולמה.",
+          "refs": [
+            "katzrin/community-sports-renovation#cancel-repeat",
+            "katzrin/community-sports-renovation#locker-tender"
+          ],
+          "cites": {
+            "sport23": [
+              9,
+              11
+            ],
+            "cancel": [
+              1,
+              2
+            ],
+            "notice24": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/community-sports-renovation:budget-scope"
+    },
+    {
+      "id": "katzrin/community-sports-renovation:resident-use",
+      "issue": "katzrin/community-sports-renovation",
+      "audience": "resident",
+      "rank": 3.32,
+      "title": "האם השיפוץ במרכז הספורט הקהילתי הושלם ואפשר להשתמש במתקנים?",
+      "terms": "האם השיפוץ במרכז הספורט הקהילתי הושלם ואפשר להשתמש במתקנים? גם לאחר שני סבבי המכרז, הדיווח הכספי במליאה ביוני 2025 עוסק בעלות התפעול השוטפת של הקאנטרי. מי שזקוק למלתחות נגישות או רוצה להשתמש בחלק ששופץ, צריך אישור מסירה או עדכון מפעיל שיזהה את המתקן. אזכור הסבסוד אינו מאשר מסירה.",
+      "records": [
+        "intake-kz-sports-centre-cancellation",
+        "intake-kz-sports-centre-reissue"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "גם לאחר שני סבבי המכרז, הדיווח הכספי במליאה ביוני 2025 עוסק בעלות התפעול השוטפת של הקאנטרי. מי שזקוק למלתחות נגישות או רוצה להשתמש בחלק ששופץ, צריך אישור מסירה או עדכון מפעיל שיזהה את המתקן. אזכור הסבסוד אינו מאשר מסירה.",
+          "refs": [
+            "katzrin/community-sports-renovation#cancel-repeat",
+            "katzrin/community-sports-renovation#reissue"
+          ],
+          "cites": {
+            "op25": [
+              9,
+              10
+            ],
+            "cancel": [
+              2
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/community-sports-renovation:resident-use",
+      "retain_parts_sha256": "0b5125beedfc0d3b6e2affa933d557ef59562b44c99fe0d920c7f0a7aea78b76"
+    },
+    {
+      "id": "katzrin/keshet-school-transport:december",
+      "issue": "katzrin/keshet-school-transport",
+      "audience": "resident",
+      "rank": 1.36,
+      "title": "מה השתנה בדצמבר בהסעה מקצרין לבית הספר הצבי בקשת?",
+      "terms": "מה השתנה בדצמבר בהסעה מקצרין לבית הספר הצבי בקשת? ב־9 בדצמבר 2026 פורסם מכרז נוסף. במפרטי אוקטובר ודצמבר מסלול 310 מופיע עם איסוף ב־07:15 ופיזור ב־14:30 בימים א׳–ו׳. גם סוגי הרכב ותקרות המחיר חזרו. המודעה קבעה הגשה עד 27 בדצמבר בשעה 12:00. לברור שיבוץ, תחנת עלייה או שינוי יומי אפשר לפנות למזכירות החינוך בטלפון 04-6969640.",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ב־9 בדצמבר 2026 פורסם מכרז נוסף. במפרטי אוקטובר ודצמבר מסלול 310 מופיע עם איסוף ב־07:15 ופיזור ב־14:30 בימים א׳–ו׳. גם סוגי הרכב ותקרות המחיר חזרו. המודעה קבעה הגשה עד 27 בדצמבר בשעה 12:00. לברור שיבוץ, תחנת עלייה או שינוי יומי אפשר לפנות למזכירות החינוך בטלפון 04-6969640.",
+          "refs": [
+            "katzrin/keshet-school-transport#school-choice-vote",
+            "katzrin/keshet-school-transport#december-spec",
+            "katzrin/keshet-school-transport#december-call"
+          ],
+          "cites": {
+            "route98": [
+              25
+            ],
+            "route125": [
+              27
+            ],
+            "notice125": [],
+            "edu": []
+          },
+          "action": [
+            "edu",
+            "פרטי הקשר של מחלקת החינוך בקצרין"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/keshet-school-transport:december"
+    },
+    {
+      "id": "katzrin/keshet-school-transport:family",
+      "issue": "katzrin/keshet-school-transport",
+      "audience": "resident",
+      "rank": 1.55,
+      "title": "האם הילד שלי יכול לנסוע בהסעה לבית הספר הצבי בקשת, ומי משלם?",
+      "terms": "האם הילד שלי יכול לנסוע בהסעה לבית הספר הצבי בקשת, ומי משלם? גם במפרט דצמבר 2026 מופיע יעד ההסעה בבית הספר הצבי. המחירים בטבלה מיועדים להצעות המפעילים. לזכאות אישית, לתחנה ולחיוב הורים נדרש אישור ממחלקת החינוך. אפשר לפנות למזכירות ב־04-6969640 ולציין שמדובר במסלול 310 בשנת תשפ״ז.",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "גם במפרט דצמבר 2026 מופיע יעד ההסעה בבית הספר הצבי. המחירים בטבלה מיועדים להצעות המפעילים. לזכאות אישית, לתחנה ולחיוב הורים נדרש אישור ממחלקת החינוך. אפשר לפנות למזכירות ב־04-6969640 ולציין שמדובר במסלול 310 בשנת תשפ״ז.",
+          "refs": [
+            "katzrin/keshet-school-transport#school-choice-vote",
+            "katzrin/keshet-school-transport#december-spec"
+          ],
+          "cites": {
+            "route125": [
+              27
+            ],
+            "edu": []
+          },
+          "action": [
+            "edu",
+            "בירור מול מחלקת החינוך"
+          ]
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/keshet-school-transport:family",
+      "retain_parts_sha256": "a213cbdc9ebc12a8fdfca08f8ff34af69743e65a19d5147dabbbf91bb4d9019e"
+    },
+    {
+      "id": "katzrin/keshet-school-transport:daily-ceiling",
+      "issue": "katzrin/keshet-school-transport",
+      "audience": "decision",
+      "rank": 1.48,
+      "title": "מהי תקרת העלות ליום לפי מפרט ההסעות, ומה צריך כדי לדעת כמה באמת שולם?",
+      "terms": "מהי תקרת העלות ליום לפי מפרט ההסעות, ומה צריך כדי לדעת כמה באמת שולם? המחיר המרבי הוא 620 ש״ח לאוטובוס ו־340 ש״ח למיניבוס בכל כיוון, לפני מע״מ. אם שני כלי הרכב נוסעים גם בהלוך וגם בחזור, ושניהם מחויבים בתקרה, החישוב הוא 1,920 ש״ח ליום לפני מע״מ. לבדיקת הוצאה בפועל צריך הצעה זוכה ודוח נסיעות שבוצעו. אין בטופס שפורסם מחיר זוכה.",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "המחיר המרבי הוא 620 ש״ח לאוטובוס ו־340 ש״ח למיניבוס בכל כיוון, לפני מע״מ. אם שני כלי הרכב נוסעים גם בהלוך וגם בחזור, ושניהם מחויבים בתקרה, החישוב הוא 1,920 ש״ח ליום לפני מע״מ. לבדיקת הוצאה בפועל צריך הצעה זוכה ודוח נסיעות שבוצעו. אין בטופס שפורסם מחיר זוכה.",
+          "refs": [
+            "katzrin/keshet-school-transport#school-choice-vote",
+            "katzrin/keshet-school-transport#december-spec"
+          ],
+          "cites": {
+            "route125": [
+              27
+            ],
+            "route98": [
+              25
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/keshet-school-transport:daily-ceiling",
+      "year_stage": "katzrin/keshet-school-transport#december-spec"
+    },
+    {
+      "id": "katzrin/keshet-school-transport:riders",
+      "issue": "katzrin/keshet-school-transport",
+      "audience": "resident",
+      "rank": 3.26,
+      "title": "האם 100 תלמידים ועוד 18 במסמכי ההסעה פירושם שכולם כבר שובצו?",
+      "terms": "האם 100 תלמידים ועוד 18 במסמכי ההסעה פירושם שכולם כבר שובצו? אלה המספרים שהמועצה רשמה בשתי שורות המפרט בעמודת התלמידים או עובדי ההוראה. לצד השורות מופיעים אוטובוס אחד ומיניבוס אחד. הרשימה אינה מכילה שמות או תחנות ואינה מאשרת מספר נוסעים ביום מסוים. לסידור האיסוף האישי כדאי לבקש מהמחלקה הודעת שיבוץ ותחנה.",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "אלה המספרים שהמועצה רשמה בשתי שורות המפרט בעמודת התלמידים או עובדי ההוראה. לצד השורות מופיעים אוטובוס אחד ומיניבוס אחד. הרשימה אינה מכילה שמות או תחנות ואינה מאשרת מספר נוסעים ביום מסוים. לסידור האיסוף האישי כדאי לבקש מהמחלקה הודעת שיבוץ ותחנה.",
+          "refs": [
+            "katzrin/keshet-school-transport#school-choice-vote",
+            "katzrin/keshet-school-transport#december-spec"
+          ],
+          "cites": {
+            "route125": [
+              27
+            ],
+            "route98": [
+              25
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/keshet-school-transport:riders"
+    },
+    {
+      "id": "katzrin/keshet-school-transport:two-tenders",
+      "issue": "katzrin/keshet-school-transport",
+      "audience": "decision",
+      "rank": 2.16,
+      "title": "האם פרסום מכרז הסעות נוסף מוכיח שהמכרז הקודם בוטל?",
+      "terms": "האם פרסום מכרז הסעות נוסף מוכיח שהמכרז הקודם בוטל? מכרזי אוקטובר ודצמבר נושאים מספרים שונים, ושניהם כוללים את מסלול 310. בהודעת דצמבר נקבע מועד להגשת הצעות. במסמכים האלה אין החלטת ביטול של אוקטובר, תוצאת זכייה או הסכם חתום. פרוטוקול ועדת המכרזים והודעת זכייה יאפשרו לקבוע את רצף הרכש.",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "מכרזי אוקטובר ודצמבר נושאים מספרים שונים, ושניהם כוללים את מסלול 310. בהודעת דצמבר נקבע מועד להגשת הצעות. במסמכים האלה אין החלטת ביטול של אוקטובר, תוצאת זכייה או הסכם חתום. פרוטוקול ועדת המכרזים והודעת זכייה יאפשרו לקבוע את רצף הרכש.",
+          "refs": [
+            "katzrin/keshet-school-transport#school-choice-vote",
+            "katzrin/keshet-school-transport#december-spec",
+            "katzrin/keshet-school-transport#december-call"
+          ],
+          "cites": {
+            "route98": [
+              1,
+              25
+            ],
+            "route125": [
+              1,
+              27
+            ],
+            "notice125": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/keshet-school-transport:two-tenders",
+      "year_stage": "katzrin/keshet-school-transport#december-call"
+    },
+    {
+      "id": "katzrin/keshet-school-transport:school-choice",
+      "issue": "katzrin/keshet-school-transport",
+      "audience": "resident",
+      "rank": 3.59,
+      "title": "האם דחיית ההצעה לבחירת בית ספר ב־2022 סגרה את האפשרות להסעה לקשת?",
+      "terms": "האם דחיית ההצעה לבחירת בית ספר ב־2022 סגרה את האפשרות להסעה לקשת? ב־2022 נדחתה בחמישה קולות מול שניים הצעה רחבה על בחירת בית ספר מחוץ לקצרין ומימון הסעות. ב־2026 המועצה בכל זאת ביקשה הצעות למסלול מוגדר לבית הספר הצבי. המכרז עוזר לזהות יעד ושעות מתוכננות, אך אינו נותן לכל תלמיד שבוחר מוסד מחוץ ליישוב זכות אישית להסעה.",
+      "records": [
+        "intake-kz-school-choice-transport-rejected"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ב־2022 נדחתה בחמישה קולות מול שניים הצעה רחבה על בחירת בית ספר מחוץ לקצרין ומימון הסעות. ב־2026 המועצה בכל זאת ביקשה הצעות למסלול מוגדר לבית הספר הצבי. המכרז עוזר לזהות יעד ושעות מתוכננות, אך אינו נותן לכל תלמיד שבוחר מוסד מחוץ ליישוב זכות אישית להסעה.",
+          "refs": [
+            "katzrin/keshet-school-transport#school-choice-vote",
+            "katzrin/keshet-school-transport#december-spec"
+          ],
+          "cites": {
+            "choice": [
+              10
+            ],
+            "route125": [
+              27
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/keshet-school-transport:school-choice"
+    }
+  ],
+  "decision_histories": {
+    "katzrin/institution-tax-2025": [
+      "katzrin/institution-tax-2025#shamir",
+      "katzrin/institution-tax-2025#mda",
+      "katzrin/institution-tax-2025#tamir",
+      "katzrin/institution-tax-2025#hut-shel-hesed"
+    ],
+    "katzrin/country-club-finance": [
+      "katzrin/country-club-finance#changing-rooms"
+    ],
+    "katzrin/community-sports-renovation": [
+      "katzrin/community-sports-renovation#reissue",
+      "katzrin/community-sports-renovation#cancel-repeat"
+    ],
+    "katzrin/keshet-school-transport": [
+      "katzrin/keshet-school-transport#school-choice-vote"
+    ],
+    "katzrin/volunteer-relief": [
+      "katzrin/volunteer-relief#committee"
+    ]
+  },
+  "prior_histories": {
+    "katzrin/community-sports-renovation": [
+      "katzrin/community-sports-renovation#reissue",
+      "katzrin/community-sports-renovation#cancel-repeat"
+    ],
+    "katzrin/keshet-school-transport": [
+      "katzrin/keshet-school-transport#school-choice-vote"
+    ],
+    "katzrin/volunteer-relief": [
+      "katzrin/volunteer-relief#committee"
+    ]
+  },
+  "decision_pairs": [],
+  "comparison_anchors": {
+    "intake-kz-sports-centre-reissue": "23dd1e331afb9fbdcc9f435936b86188d4fac0a8cb117c92d84ffcf836195363",
+    "intake-kz-sports-centre-cancellation": "e542a3697e985ba95165395a43809e03322abd7bfecc2d8c30f2c67f31fecb65",
+    "intake-kz-volunteer-institution-relief": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "intake-kz-school-choice-transport-rejected": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662"
+  },
+  "comparisons": [
+    {
+      "records": [
+        "intake-kz-country-club-changing-rooms",
+        "intake-kz-sports-centre-cancellation"
+      ],
+      "theme": "אותו קאנטרי, מסגרת פיתוח וסבב רכש",
+      "reason": "מכרז השיפוץ של מרכז הספורט נידון לאחר אישור תקציב המלתחות בקאנטרי. מסמכי שני המהלכים מזהים את המרכז.",
+      "limit": "אין פירוט שמאפשר לייחס כל רכיב במכרז המאוחר לתקציב המלתחות. רק חוזה וחשבון לפי סעיף מאפשרים התאמה."
+    },
+    {
+      "records": [
+        "intake-kz-hut-shel-hesed-property-relief",
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "theme": "אישורים משלימים להנחת מוסד מתנדב",
+      "reason": "בשתי הישיבות הוזכרה חוות דעת משפטית כתנאי. בבקשת חוט של חסד נדרשו גם אישורי ועדת ההנחות.",
+      "limit": "ההחלטה ב־2026 אינה מזהה חידוש של ההנחה לישיבה; נדרש מסמך שמקשר בין הבקשות."
+    },
+    {
+      "records": [
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "theme": "תיעוד ההשתתפות בהחלטות על הנחות",
+      "reason": "בהחלטה למכינת תמיר נרשם שנציג העמותה לא השתתף. גם בפרוטוקול מאי 2026 מתועדת הימנעות ראש המועצה מהשתתפות בסעיף.",
+      "limit": "אלה הצבעות נפרדות. ההשוואה עוסקת בתיעוד ההליך, ואינה קובעת שהבקשות שייכות לאותו מוסד."
+    }
+  ],
+  "contexts": {
+    "intake-kz-country-club-changing-rooms": [
+      "katzrin/country-club-finance#maintenance-2026",
+      "katzrin/country-club-finance#maintenance-2025",
+      "katzrin/country-club-finance#subsidy"
+    ],
+    "intake-kz-sports-centre-reissue": [
+      "katzrin/community-sports-renovation#locker-tender"
+    ],
+    "intake-kz-sports-centre-cancellation": [
+      "katzrin/community-sports-renovation#locker-tender"
+    ],
+    "intake-kz-shamir-institute-relief": [
+      "katzrin/institution-tax-2025#audit-cases"
+    ],
+    "intake-kz-mda-property-tax-relief": [
+      "katzrin/institution-tax-2025#audit-cases",
+      "katzrin/institution-tax-2025#mda-operating"
+    ],
+    "intake-kz-tamir-property-tax-relief": [
+      "katzrin/institution-tax-2025#audit-cases"
+    ],
+    "intake-kz-hut-shel-hesed-property-relief": [
+      "katzrin/institution-tax-2025#audit-cases"
+    ],
+    "intake-kz-volunteer-institution-relief": [
+      "katzrin/volunteer-relief#previous-institutions"
+    ],
+    "intake-kz-school-choice-transport-rejected": [
+      "katzrin/keshet-school-transport#december-spec",
+      "katzrin/keshet-school-transport#december-call"
+    ]
+  },
+  "geo": {},
+  "maps": [],
+  "record_places": {},
+  "office_reference": "intake-kz-scholarship-study-hours",
+  "office_records": [
+    "intake-kz-shamir-institute-relief",
+    "intake-kz-mda-property-tax-relief",
+    "intake-kz-tamir-property-tax-relief",
+    "intake-kz-hut-shel-hesed-property-relief"
+  ],
+  "previous_context_latest": {
+    "katzrin/community-sports-renovation": "katzrin/community-sports-renovation#notice-49",
+    "katzrin/keshet-school-transport": "katzrin/keshet-school-transport#route-310-tender"
+  },
+  "existing_places": {
+    "intake-kz-country-club-changing-rooms": {
+      "record": "intake-kz-sports-centre-cancellation",
+      "place": "poi|POI_MID_POINT|14703",
+      "node": "poi|POI_MID_POINT|14703"
+    }
+  }
+}

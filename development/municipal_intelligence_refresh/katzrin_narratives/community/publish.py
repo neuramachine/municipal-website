@@ -196,10 +196,14 @@ def publish_history(db, issue, ordered, prior=None, previous_context=None):
     latest = db.execute('SELECT latest FROM issues WHERE id=?', (issue,)).fetchone()[0]
     if prior is not None:
         old = db.execute('SELECT stages_json FROM published_preview_histories WHERE issue=?', (issue,)).fetchone()
-        if not old or json.loads(old[0]) != prior or latest not in prior:
+        if not old or json.loads(old[0]) != prior:
             raise ValueError('Existing history differs from the reviewed version: ' + issue)
         supporting = {r[0] for r in db.execute('''SELECT c.stage_id FROM preview_context_documents c
             JOIN records r ON r.id=c.record_id WHERE r.issue=?''', (issue,))}
+        # Earlier topics can already have a decision-only history while still opening
+        # on a supporting document. Check its identity and attachment before promotion.
+        if latest not in prior and (latest != previous_context or latest not in supporting):
+            raise ValueError('Previous latest stage must belong to this history or its evidence: ' + issue)
         if not (set(prior) - dates.keys()) <= supporting:
             raise ValueError('Supporting stages must remain available from a decision: ' + issue)
         db.execute('UPDATE issues SET latest=? WHERE id=?', (ordered[-1], issue))

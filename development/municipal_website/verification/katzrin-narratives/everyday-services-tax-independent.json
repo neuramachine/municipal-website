@@ -1,0 +1,94 @@
+{
+  "items": {
+    "T1": {
+      "label": "approved",
+      "english": "Katzrin council plenum 350 unanimously approved a municipal property-tax discount for the Shamir Research Institute. The treasurer described a section 5 volunteer-institution reduction of 67% and estimated the annual discount on the existing building at about NIS 70,000–80,000. Another building would require a fresh application. The applications were discussed for the 2025–2027 cycle. The treasurer stated that all four applications were subject to the legal adviser’s opinion.",
+      "uncertainty": "The annual amount is the treasurer’s estimate. No bill, final legal opinion, posting, payment, or realized financial effect is shown. A discussion about the value of community contributions does not prove their subsequent delivery.",
+      "date": "2025-05-27",
+      "source_pages": {
+        "tax25": [
+          1,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          30
+        ]
+      },
+      "excerpt_he": "מליאת המועצה מאשרת הנחה בארנונה למכון שמיר. אושר פה אחד."
+    },
+    "T2": {
+      "label": "approved",
+      "english": "Katzrin council plenum 350 unanimously approved a property-tax discount for Magen David Adom (MDA), subject to legal opinion. The treasurer identified the existing caravan and mentioned roughly NIS 1,000 a year in that discussion. The chair said MDA would have to apply for the planned building. The request was discussed in the general 2025–2027 cycle. Separately, account 1836100780, מד״א הוצאות, in the 2026 proposed budget shows NIS 103,000 for both the updated 2025 budget and proposed 2026 budget. This is an expenditure allocation with a separate account.",
+      "uncertainty": "The vote did not assign NIS 103,000 of tax relief. The minutes do not supply a tax-account posting, an actual MDA expenditure or a precise billed-versus-discounted breakdown of the approximately NIS 1,000 estimate, and the proposal does not establish expenditure execution.",
+      "date": "2025-05-27",
+      "source_pages": {
+        "tax25": [
+          1,
+          22,
+          27,
+          28,
+          30
+        ],
+        "budget26": [
+          1,
+          16,
+          17
+        ]
+      },
+      "excerpt_he": "מליאת המועצה מאשרת הנחה בארנונה למד״א. אושר פה אחד."
+    },
+    "T3": {
+      "label": "approved",
+      "english": "Katzrin council plenum 350 approved the property-tax discount for the Tamir preparatory academy unanimously among participating members. Chaim Hominer did not participate in this vote because he chaired the association. The treasurer said the previous three-year term ended in 2024 and described the new applications as covering 2025–2027. The treasurer made all applications subject to legal opinion.",
+      "uncertainty": "His recorded nonparticipation is distinct from an abstention. The decision gives no individual shekel amount and establishes no later tax posting or service delivery.",
+      "date": "2025-05-27",
+      "source_pages": {
+        "tax25": [
+          1,
+          22,
+          29,
+          30,
+          31
+        ]
+      },
+      "excerpt_he": "מליאת המועצה מאשרת הנחה בארנונה למכינת תמיר. אושר פה אחד. חיים הומינר לא השתתף בהצבעה."
+    },
+    "T4": {
+      "label": "approved",
+      "english": "Katzrin council plenum 350 approved by majority a property-tax discount for Yeshivat Hut Shel Hesed. Yael Ozen abstained. The chair put it to the vote subject to the outstanding Discounts Committee approvals, and the treasurer said that this application had not yet been examined by that committee and that all four applications were subject to the legal adviser’s opinion. Six supporters are listed in the boxed resolution. In the spoken vote the chair additionally names Yogev Suissa as supporting.",
+      "uncertainty": "The boxed list and spoken tally differ over inclusion of Yogev Suissa. Use majority, one abstention, and the stated conditions. These minutes do not establish completion of the committee or legal reviews, posting of a discount, its value, or subsequent program delivery.",
+      "date": "2025-05-27",
+      "source_pages": {
+        "tax25": [
+          1,
+          22,
+          29,
+          30,
+          31
+        ]
+      },
+      "excerpt_he": "מליאת המועצה מאשרת הנחה בארנונה לישיבת חוט של חסד. אושר ברוב קולות."
+    },
+    "T5": {
+      "label": "approved",
+      "english": "On 31 May 2026, Katzrin council plenum 360 approved the Discounts Committee requests subject to the legal adviser’s opinion. The chair did not vote. The treasurer described request 24, Keren Or Shel Hesed, which the committee had examined. He described a 67% volunteer-institution exemption for three years, about NIS 4,000 in annual property tax for its small storehouse and about NIS 3,000 as the order of magnitude of the annual relief. The 2025 audit, at 31 December 2025, reports actual exempt amounts in thousands of shekels across anonymous categories. The 67% exemption row shows 12 cases and NIS 1.347 million. All exemption rows together total 49 cases and NIS 1.769 million. All discount and exemption rows combined total 1,809 cases and NIS 5.632 million.",
+      "uncertainty": "The audited table has no names or individual accounts. It cannot establish implementation, amount saved, or payment for any of the four 2025 applicants. The 2026 discussion names a different organization, Keren Or Shel Hesed, and provides rounded figures specific to that application. It does not demonstrate that the 2025 Yeshivat Hut Shel Hesed case was settled, that one organization is the other, or that any 2025 discount was posted. Date is the later meeting date.",
+      "date": "2026-05-31",
+      "source_pages": {
+        "audit": [
+          1,
+          28
+        ],
+        "tax26": [
+          1,
+          26,
+          27
+        ]
+      },
+      "excerpt_he": "מליאת המועצה מאשרת את הבקשות של ועדת ההנחות, בכפוף לחוות דעת יועמ״ש."
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "sources": {
+    "audit": {
+      "corpus_id": "doc-4012543d4242cbd98f51",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מועצה מקומית קצרין - דוחות כספיים מבוקרים - ליום 31 בדצמבר 2025.pdf",
+      "sha": "4012543d4242cbd98f51b3415cd97409189a2a21a9074617475f6e6628db76d4",
+      "url": "https://mabat-pnim.moin.gov.il/results/DocumentSearch/3/1"
+    },
+    "budget26": {
+      "corpus_id": "doc-4f2ecc88a34fc948dab3",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/הצעת תקציב המועצה 2026.pdf",
+      "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+      "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf"
+    },
+    "tax25": {
+      "corpus_id": "doc-0f91846626e4c76662d8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 350.pdf",
+      "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+    },
+    "tax26": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+    }
+  },
+  "items": {
+    "T1": {
+      "initial": "approved",
+      "reading": "May 27 2025 council approved an arnona discount for Shamir unanimously. Discussion distinguished separate support for the archive from the institution’s property tax. Exact credited amount unproven.",
+      "source_references": {
+        "tax25": [
+          24,
+          25,
+          30
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "T2": {
+      "initial": "approved",
+      "reading": "The council voted unanimously for the MDA arnona discount on May 27 2025. Card 1836100780 separately lists MDA expenses of NIS 103,000 in 2025 update and 2026 proposal, not a tax-credit amount.",
+      "source_references": {
+        "tax25": [
+          30
+        ],
+        "budget26": [
+          16,
+          17
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "T3": {
+      "initial": "approved",
+      "reading": "Unanimous among voters on May 27 2025. The minutes identify the association chair. They explicitly record he did not participate in this vote; this establishes a disclosed nonparticipation, not misconduct.",
+      "source_references": {
+        "tax25": [
+          30,
+          31
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "T4": {
+      "initial": "approved",
+      "reading": "May 27 2025 Hut Shel Hesed approved by majority, Yael Ozen abstained. Conditions concerning committee approvals and legal opinion were stated. No execution proof.",
+      "source_references": {
+        "tax25": [
+          30,
+          31
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "T5": {
+      "initial": "aggregate_only",
+      "reading": "At 31 Dec 2025 the audit lists 12 cases totalling NIS 1.347m under the two-thirds exemption category without recipient amounts. May 2026 approval of committee requests was subject to legal opinion. No recipient-level identity or actual 2025 credit follows from these sources.",
+      "source_references": {
+        "audit": [
+          28
+        ],
+        "tax26": [
+          26,
+          27
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}
