@@ -1,0 +1,59 @@
+{
+  "item_id": "intake-kz-food-truck-locations",
+  "disputed_site": "Katzrin government complex",
+  "review_kind": "independent Codex adjudication",
+  "source": {
+    "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+    "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+    "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+    "physical_pages_inspected_visually": [
+      18,
+      19,
+      20
+    ],
+    "agenda_item": 9,
+    "meeting_date": "2025-07-29"
+  },
+  "competing_readings": [
+    "Map the complex as a candidate location at complex-level precision",
+    "Omit the complex because the motion does not establish it as a location"
+  ],
+  "adjudication": "Map the Katzrin government complex as a named candidate location for a coffee cart. The council approved the changes and additions to food-truck locations in general. Use the complex point only to locate the discussion.",
+  "evidence": [
+    {
+      "page": 18,
+      "description": "Item 9 begins. It concerns changing and adding food-truck locations across Katzrin."
+    },
+    {
+      "page": 19,
+      "quote_he": "קרית הממשלה, יש לנו שם איזה 70 מטר להשכרה, לקפה, לקריית הממשלה, ולעוברים ושבים.",
+      "description": "After discussing the second site, the mayor names Government Complex, describes a roughly 70-meter rental space for coffee and says they could try a coffee cart because they have been unable to lease the space. The next exchange discusses serving the country club as well. The mayor then introduces another location in the industrial area."
+    },
+    {
+      "page": 20,
+      "quote_he": "אישור מיקומים.",
+      "description": "In response to what they are voting on, the mayor says approval of locations. The boxed unanimous decision approves changes and additions across Katzrin without enumerating plots. The mayor says that changes would come back before council."
+    }
+  ],
+  "geo_evidence": {
+    "govmap": {
+      "id": "poi|POI_MID_POINT|125287",
+      "name": "קריית הממשלה קצרין",
+      "point_3857": "POINT(3972770.554723395 3894942.958058698)",
+      "lat_lon_wgs84": [
+        32.9972802,
+        35.6880051
+      ]
+    },
+    "google_maps": {
+      "name": "קרית הממשלה קצרין",
+      "lat_lon_wgs84": [
+        32.9972779,
+        35.6880577
+      ],
+      "other_hit": "The similarly named result at 32.0727902,34.789594 is outside Katzrin."
+    }
+  },
+  "precision": "Named complex or landmark only. The minutes do not give a unit address, parcel, cart coordinates, selected operator, or confirmation that a cart opened. The Google search query includes a house number that the minutes do not substantiate.",
+  "review_scope": "Consulted the original PDF images and supplied map search records. The competing readings were supplied for adjudication. No prior reviews were consulted. This is a Codex judgment."
+}

@@ -1,0 +1,155 @@
+[
+  {
+    "selection": "intake-kz-government-complex",
+    "kind": "poi",
+    "primary": [
+      {
+        "label": "קריית הממשלה הקיימת · נקודת ייחוס למבנה השני",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=890cc140124768effe7b5c66f050cc88e1afe4aba18be967e95adfe8b567a1d1",
+          "https://katsrin.com/uploads/n/1701759538.3099.pdf#page=23",
+          "https://katsrin.com/uploads/n/1676289367.4470.pdf#page=2",
+          "https://www.google.com/maps/place/%D7%A7%D7%A8%D7%99%D7%AA+%D7%94%D7%9E%D7%9E%D7%A9%D7%9C%D7%94+%D7%A7%D7%A6%D7%A8%D7%99%D7%9F%E2%80%AD/data=!4m7!3m6!1s0x151c1d5d22c4f43b:0x29c60838ac0aba77!8m2!3d32.9972779!4d35.6880577!16s%2Fg%2F11ks2497xj!19sChIJO_TEIl0dHBURd7oKrDgIxik",
+          "https://www.gov.il/he/government-service-branches/katzerin_piba"
+        ],
+        "note": "קריית הממשלה הקיימת הוזכרה בדיון. מסמך התכנון מזהה את אתר המבנה השני בתא שטח 401, גוש 201000 חלקה 103. הסימון הוא נקודת ייחוס למתחם הקיים; גבול תא 401 ומיקום הבניין השני טרם אומתו במפה."
+      }
+    ],
+    "level": 10
+  },
+  {
+    "selection": "intake-kz-school-capital-august-2025",
+    "kind": "locations",
+    "primary": [
+      {
+        "label": "בית הספר גמלא",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd",
+          "https://katsrin.com/uploads/n/1757170342.2857.pdf#page=9"
+        ],
+        "note": "העברה למבנים היבילים בבית הספר גמלא במסגרת חבילת תקציבי הפיתוח."
+      },
+      {
+        "label": "מרכז מסחרי איתן",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+          "https://katsrin.com/uploads/n/1757170342.2857.pdf#page=9"
+        ],
+        "note": "תוספת לתכנון, פיתוח ושיקום מרכז איתן במסגרת אותה חבילת תקציבים."
+      },
+      {
+        "label": "הקאנטרי בקצרין · נקודת ייחוס",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59",
+          "https://katsrin.com/uploads/n/1757170342.2857.pdf#page=9"
+        ],
+        "note": "תוספת לשיקום מרכז הספורט הקהילתי, שהגזבר זיהה כקאנטרי. אולם הספורט שנדון בנפרד אינו מזוהה באמצעות הסימון הזה."
+      }
+    ],
+    "level": 9
+  },
+  {
+    "selection": "intake-kz-food-truck-locations",
+    "kind": "locations",
+    "primary": [
+      {
+        "label": "קריית הממשלה הקיימת",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=890cc140124768effe7b5c66f050cc88e1afe4aba18be967e95adfe8b567a1d1",
+          "https://katsrin.com/uploads/n/1765232165.6561.pdf#page=19"
+        ],
+        "note": "קריית הממשלה הוצגה כאחד המקומות לעגלת קפה. לא נקבעה כאן נקודת העמדה ולא אושר מפעיל."
+      },
+      {
+        "label": "בית הבד של הגולן · ליד החורשה שנדונה",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=d4af495a17dfb40f72f91f8f7be173313a83ad22fb676c1229b87c296083f1df",
+          "https://katsrin.com/uploads/n/1765232165.6561.pdf#page=19"
+        ],
+        "note": "בית הבד הוזכר כנקודת ייחוס לחורשה בכניסה לאזור התעשייה. הסימון מציג את בית הבד; הוא אינו מיקום דוכן מאושר."
+      }
+    ],
+    "level": 8
+  },
+  {
+    "selection": "intake-kz-schools-capital-december",
+    "kind": "locations",
+    "primary": [
+      {
+        "label": "בית הספר גמלא",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+        ],
+        "note": "נקודת בית הספר הרשום כיום. אינה מזהה שער או כיתה מסוימים."
+      },
+      {
+        "label": "רובע 11 – רובע היובל",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=d8075bd8d1ee9526411ab004d62a2a9ac4d51b32f465d4278f62362ca1baf813"
+        ],
+        "note": "נקודה מייצגת ברובע. אין כאן גבול רשמי, שם רחוב חדש או כתובת בית."
+      },
+      {
+        "label": "גן כחל · גן צופית",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=e9fa003d3e1abcf9b8aec1623ed19cc7197d1aac49609b2d29baae8dd7002613",
+          "https://katsrin.com/uploads/n/1783860129.7209.pdf#page=29",
+          "http://127.0.0.1:8794/source?id=0c0fff6ffa5ba6c95bb415b0d06637b1072b1a5ea0508fe0f6b2bd159ad481e0",
+          "https://katsrin.com/uploads/n/1783860129.7209.pdf#page=29"
+        ],
+        "note": "איטום בגני כחל וצופית נכלל בחבילה. לשני הגנים אותה נקודת רישום ברחוב איה; לא אומתו הכניסות הנפרדות."
+      },
+      {
+        "label": "גן רימון",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=f0a021c8ef7402a1f529266018d5172a0616504c56f8e66508ea53e3f088bef2",
+          "https://katsrin.com/uploads/n/1783860129.7209.pdf#page=29"
+        ],
+        "note": "הגזבר הציג ריהוט וציוד לגן רימון. הסימון הוא נקודת הגן ברחוב דרור לפי משרד החינוך."
+      }
+    ],
+    "level": 9
+  },
+  {
+    "selection": "intake-kz-perach-rehab-daycare-land",
+    "kind": "street",
+    "primary": [
+      {
+        "label": "רחוב עגור · סביבת אשכול הגנים",
+        "refs": [
+          "http://127.0.0.1:8794/source?id=8095a3b655ffbf8ad8c8e51224940694eaa3147116466eaffbfa2c0daf014b74",
+          "https://katsrin.com/uploads/n/1764947102.4301.pdf#page=42",
+          "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=18"
+        ],
+        "note": "לפי הדיון המעון השיקומי מתוכנן מעל אשכול גני עגור. מסומנת נקודת הרחוב להתמצאות בלבד; המגרש, הבניין והכניסה לא אומתו."
+      }
+    ],
+    "level": 10
+  },
+  {
+    "selection": "school-day story",
+    "kind": "resident-question",
+    "primary": [
+      {
+        "label": "שבילי הלב",
+        "refs": [
+          "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-shvilei-halev-account&event=record-intake-kz-shvilei-halev-account&record=intake-kz-shvilei-halev-account",
+          "https://katsrin.com/uploads/n/1757170342.2857.pdf#page=6",
+          "http://127.0.0.1:8794/source?id=3c47e2ab3e137c84bfce92792dde5c6584253cfd5326b22a495d254d1f6dba2b",
+          "https://www.over.org.il/api/versions/166c04a4-0b52-4f39-9ec9-f978dced4259/download/_geojson"
+        ],
+        "note": "מיקום בית הספר שבילי הלב שלפתיחת חשבונותיו ניתן האישור."
+      },
+      {
+        "label": "בית הספר גמלא",
+        "refs": [
+          "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-gamla-elevator&event=record-intake-kz-gamla-elevator&record=intake-kz-gamla-elevator",
+          "http://127.0.0.1:8794/source?id=dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd",
+          "https://www.govmap.gov.il/?c=265234%2C766235&z=10"
+        ],
+        "note": "נקודת בית הספר הרשום כיום. אינה מזהה שער או כיתה מסוימים."
+      }
+    ],
+    "level": 9
+  }
+]

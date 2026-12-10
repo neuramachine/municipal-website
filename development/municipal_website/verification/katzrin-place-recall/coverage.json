@@ -1,0 +1,79 @@
+{
+  "city": "municipality-katzrin",
+  "total": 100,
+  "mapped_before": 45,
+  "mapped_after": 54,
+  "changed": {
+    "intake-kz-camp-and-hubs": {
+      "before": [],
+      "after": [
+        "פארק קצרין העתיקה"
+      ]
+    },
+    "intake-kz-food-truck-locations": {
+      "before": [],
+      "after": [
+        "קריית הממשלה הקיימת",
+        "בית הבד של הגולן · ליד החורשה שנדונה"
+      ]
+    },
+    "intake-kz-government-complex": {
+      "before": [],
+      "after": [
+        "קריית הממשלה הקיימת · נקודת ייחוס למבנה השני"
+      ]
+    },
+    "intake-kz-perach-rehab-daycare-land": {
+      "before": [],
+      "after": [
+        "רחוב עגור · סביבת אשכול הגנים"
+      ]
+    },
+    "intake-kz-school-capital-august-2025": {
+      "before": [],
+      "after": [
+        "בית הספר גמלא",
+        "מרכז מסחרי איתן",
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ]
+    },
+    "intake-kz-schools-capital-december": {
+      "before": [
+        "בית הספר גמלא",
+        "רובע 11 – רובע היובל"
+      ],
+      "after": [
+        "בית הספר גמלא",
+        "רובע 11 – רובע היובל",
+        "גן כחל",
+        "גן צופית",
+        "גן רימון"
+      ]
+    },
+    "intake-kz-shamir-institute-relief": {
+      "before": [],
+      "after": [
+        "מכון שמיר למחקר"
+      ]
+    },
+    "intake-kz-shvilei-halev-account": {
+      "before": [],
+      "after": [
+        "שבילי הלב"
+      ]
+    },
+    "intake-kz-veteran-infrastructure-2023": {
+      "before": [],
+      "after": [
+        "רובע אפק · גבול תכנית 220-0876730",
+        "בתרא"
+      ]
+    },
+    "intake-kz-veteran-infrastructure-july-2022": {
+      "before": [],
+      "after": [
+        "רובע אפק · גבול תכנית 220-0876730"
+      ]
+    }
+  }
+}

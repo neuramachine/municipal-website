@@ -1,0 +1,375 @@
+{
+  "review_kind": "Independent Codex source judgments, not human ground truth",
+  "method": "A bounded validation reviewer inspected page images rendered from the original documents and named source geometry attributes. The reviewer received stable IDs, document references, designated source files and review scope, without initial labels, proposed implementation or initial reasoning. Source indexing used only record identifier, PDF path, URL and page numbers. Source counts include an added December record. This file contains the independent judgments before comparison or adjudication.",
+  "coordinate_order": "longitude, latitude (WGS84) for numeric point references",
+  "geographic_sources": {
+    "complex": {
+      "source_file": "/private/tmp/katzrin-place-recall/complex.json",
+      "sha256": "513078ec48aafe2695e14fc37b54472c04c1692427645b193aa9203cc8ddfb48"
+    },
+    "shamir": {
+      "source_file": "/private/tmp/katzrin-place-recall/shamir.json",
+      "sha256": "a613c5b90462afbe9249e452d3bdc67dc595c74dba500e8f3da5c7820182104e"
+    },
+    "afek-plan": {
+      "source_file": "/private/tmp/katzrin-place-recall/afek-plan.json",
+      "sha256": "1f2e1ffb9d73133e7f1311b2942763a9163565c752d7e1eec6055fb7f70c0891"
+    },
+    "govmap-17": {
+      "source_file": "/private/tmp/katzrin-place-recall/govmap-17.json",
+      "sha256": "28c93a4bbbc205c8598a010c73e562a8062783b0cae435e80982e5ae4de4f9f3"
+    },
+    "govmap-18": {
+      "source_file": "/private/tmp/katzrin-place-recall/govmap-18.json",
+      "sha256": "a0fcdf8bb9091e3e74eb4fc3539304f060fc7578398ec9c4b1898a528994e0db"
+    },
+    "govmap-22": {
+      "source_file": "/private/tmp/katzrin-place-recall/govmap-22.json",
+      "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+    },
+    "detail-oil": {
+      "source_file": "/private/tmp/katzrin-place-recall/detail-oil.json",
+      "sha256": "9b762eea7c177693906997d7c6a9ab2ad17166008d5213c558a0043d73efb9e1"
+    },
+    "google-government": {
+      "source_file": "/private/tmp/katzrin-place-recall/google-government.json",
+      "sha256": "1c83d41d5730d11bbd3e6ed8c36fe894540e69c469776d6ec66786f34f41a7e8"
+    },
+    "gamla": {
+      "source_file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/gamla.json",
+      "sha256": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+    },
+    "country-club": {
+      "source_file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/country-club.json",
+      "sha256": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+    },
+    "ancient-park-boundary": {
+      "source_file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/ancient-park-boundary.json",
+      "sha256": "88c6e43f0e448da253f992c4b27b5e8897716fa92e34a7d5e8c9996eac1fd4ff"
+    },
+    "eitan-center": {
+      "source_file": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/services/evidence/eitan-center.json",
+      "sha256": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3"
+    },
+    "procurement": {
+      "source_file": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ועדת התקשרויות מס' 12022023.pdf",
+      "sha256": "4dda5d3f0377359e603c521129d8500c634d990f734555307c47bc94dd5562e3"
+    }
+  },
+  "items": [
+    {
+      "id": "intake-kz-government-complex",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+      "pdf_sha256": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "visually_reviewed_pdf_pages": [
+        23
+      ],
+      "source_observation": "Meeting 335, p23 distinguishes the newly funded multipurpose building Government Complex 2 from building 1. The committee decision of 12 February 2023, PDF p1, independently names the detailed planning assignment. Its engineering request, PDF p2, specifies a proposed new building of about 2,000 square metres in land cell 401, part of parcel 103, block 201000.",
+      "independent_places": [
+        {
+          "place": "קריית הממשלה קצרין",
+          "role": "landmark for Government Complex 2",
+          "precision": "complex-level point",
+          "location_source": "complex / 125287; google-government / קרית הממשלה קצרין",
+          "evidence_and_limits": "The point is explicitly labelled for Katzrin and supported by its Google listing. The generic Google result is near Tel Aviv. Neither point identifies building 2 or cell 401. The committee identifies the land cell in text. No cell geometry was provided.",
+          "location_reference": [
+            35.6880050961,
+            32.9972801779
+          ]
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "Exact building outline, cell limits and ownership unresolved. The Eitan Center address in the procurement footer is the council correspondence address."
+      ]
+    },
+    {
+      "id": "intake-kz-camp-and-hubs",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 315.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1628405262.2060.pdf",
+      "pdf_sha256": "c7fe818f2e1783a2d34b8932f9cfce0629d65c69fa501890f52e84574909194b",
+      "visually_reviewed_pdf_pages": [
+        9,
+        10
+      ],
+      "source_observation": "Meeting 315, p9 associates the camping-station planning budget with the Talmudic park. The joint resolution on p10 approves shared-work hubs separately and increases capital budget 578 for the Talmudic park. Meeting 325 pp2–3 also describes planning for a camping park in Katzrin and the Ancient Katzrin Park association.",
+      "independent_places": [
+        {
+          "place": "פארק קצרין העתיקה / הפארק התלמודי",
+          "role": "wider park containing the proposed camping project",
+          "precision": "park planning area",
+          "location_source": "ancient-park-boundary / 14700; GovMap 22 / 24433",
+          "evidence_and_limits": "The statutory expansion plan names the public Ancient Katzrin Park, under Katzrin jurisdiction. The general area is also named in the neighborhood layer. Neither gives a camping-station footprint.",
+          "location_reference": "plan 220-0804062"
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "The park location cannot be assigned to the coworking hubs. Their site remains unspecified. The antiquities museum is also a funding participant on p10."
+      ]
+    },
+    {
+      "id": "intake-kz-school-capital-august-2025",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 353.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "pdf_sha256": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "visually_reviewed_pdf_pages": [
+        9,
+        10,
+        12
+      ],
+      "source_observation": "Meeting 353 p9 explicitly links portable classrooms to Gamla. It separately discusses Eitan Center development, community sports center (the country club), sports hall and synagogue. P10 describes Ulpana school construction funds and says the synagogue serves quarters 10 and 11. P12 approves the capital budget list as a package.",
+      "independent_places": [
+        {
+          "place": "בית ספר גמלא",
+          "role": "named school",
+          "precision": "school point",
+          "location_source": "GovMap 17 / 560; gamla / 125295",
+          "evidence_and_limits": "Both features name Gamla in Katzrin. The education layer gives 9 Gilbon. The two published points differ by about 107 m; neither specifies the particular structure being funded.",
+          "location_reference": [
+            35.69312854271202,
+            32.98990364224436
+          ]
+        },
+        {
+          "place": "מרכז איתן",
+          "role": "other named capital project in the same vote",
+          "precision": "commercial center point",
+          "location_source": "eitan-center / 13917",
+          "evidence_and_limits": "Katzrin Eitan commercial center locates the development and rehabilitation budget mentioned on p9. It is separate from the school works.",
+          "location_reference": [
+            35.6896863567,
+            32.9948940005
+          ]
+        },
+        {
+          "place": "קאנטרי קצרין",
+          "role": "other named capital project in the same vote",
+          "precision": "facility point",
+          "location_source": "country-club / 14703",
+          "evidence_and_limits": "Pp9–10 explicitly identify the Katzrin community sports center as the country club. The separately discussed sports hall has no established site here.",
+          "location_reference": [
+            35.6876291682,
+            32.9962005049
+          ]
+        },
+        {
+          "place": "רבעים 10 ו-11",
+          "role": "catchment of separately discussed synagogue project",
+          "precision": "service areas only",
+          "location_source": "GovMap 22 / 24423 and 24424",
+          "evidence_and_limits": "P10 says the project is called quarters 10 and 11 because it serves both. The quarter polygons locate that context only; building placement is unresolved."
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "Ulpana is named on p10; none of the supplied school points reliably establishes its campus. The sports hall on p9 has no identified location here. Attach grouped projects only if the record covers their component."
+      ]
+    },
+    {
+      "id": "intake-kz-shvilei-halev-account",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 353.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "pdf_sha256": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "visually_reviewed_pdf_pages": [
+        6
+      ],
+      "source_observation": "Meeting 353 p6 explicitly introduces the new school Shvilei HaLev and votes to open its bank account.",
+      "independent_places": [
+        {
+          "place": "שבילי הלב",
+          "role": "institution whose account was approved",
+          "precision": "school location, administrative context",
+          "location_source": "GovMap 17 / 4255",
+          "evidence_and_limits": "School registry identifies Shvilei HaLev in Katzrin at 1 Dvoranit, institution 681908. The account decision concerns school administration. The location gives no bank-branch address or building works.",
+          "location_reference": [
+            35.6863517535,
+            32.9930497078
+          ]
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "The preceding signatory vote on the same page concerns a different school, Darkei Noam."
+      ]
+    },
+    {
+      "id": "intake-kz-veteran-infrastructure-july-2022",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+      "pdf_sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+      "visually_reviewed_pdf_pages": [
+        2,
+        3,
+        9
+      ],
+      "source_observation": "Meeting 325 p9 approves rehabilitation of older infrastructure in Katzrin. The discussion prioritizes Afek as having the worst conditions and says the first 12 million are intended there. The 6.25 million under discussion is a budget authorization, not a geographic boundary.",
+      "independent_places": [
+        {
+          "place": "רובע אפק",
+          "role": "priority area",
+          "precision": "district planning context",
+          "location_source": "afek-plan / 19889",
+          "evidence_and_limits": "The approved local plan names Katzrin and Afek and covers 247.613 dunams. Its boundary locates the district in this context. The project area or individual works may differ.",
+          "location_reference": "plan 220-0876730"
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "No street, parcel or list of exact funded works on the source page. Quarter 11 construction appears in the mayor’s general progress comments, unrelated to the Afek priority. The park on p3 belongs to another budget."
+      ]
+    },
+    {
+      "id": "intake-kz-veteran-infrastructure-2023",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+      "pdf_sha256": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+      "visually_reviewed_pdf_pages": [
+        22,
+        23
+      ],
+      "source_observation": "Meeting 335 p22 discusses 6.250 million for rehabilitation in the older urban fabric. Speakers say the current phase is Afek and Batra, and identify an entrance into Batra. P23 approves the budget. Upper Afek is discussed in the context of future continuity.",
+      "independent_places": [
+        {
+          "place": "רובע אפק",
+          "role": "named current phase",
+          "precision": "district planning context",
+          "location_source": "afek-plan / 19889",
+          "evidence_and_limits": "The approved local plan names Katzrin and Afek and covers 247.613 dunams. Its boundary locates the district in this context. The project area or individual works may differ.",
+          "location_reference": "plan 220-0876730"
+        },
+        {
+          "place": "בתרא",
+          "role": "named current phase, including entrance",
+          "precision": "neighborhood area",
+          "location_source": "GovMap 22 / 24425",
+          "evidence_and_limits": "Katzrin Batra boundary locates the neighborhood in the discussion. The minutes do not geometrically specify the entrance or the roads and sidewalks.",
+          "location_reference": "24425"
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "Gamla and Nave are discussed as neighborhoods that had already received improvements. A speaker raises the Psagot synagogue as a concern; the mayor says to check it. Neither establishes new work at those locations."
+      ]
+    },
+    {
+      "id": "intake-kz-food-truck-locations",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pdf_sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "visually_reviewed_pdf_pages": [
+        18,
+        19,
+        20
+      ],
+      "source_observation": "Meeting 352 pp18–19 discusses Heroes Lookout, the Katzrin stream and a move in the industrial area toward a grove, in the vicinity of the oil mill and gas station and on the right on entry. P20 records the vote approving location changes/additions generally.",
+      "independent_places": [
+        {
+          "place": "אזור התעשייה קצרין",
+          "role": "district containing the proposed relocation",
+          "precision": "district area",
+          "location_source": "GovMap 22 / 24434",
+          "evidence_and_limits": "The layer identifies Katzrin industrial area. Only a portion at its entrance is discussed; the entire area is not the site.",
+          "location_reference": "24434"
+        },
+        {
+          "place": "בית הבד של הגולן",
+          "role": "orientation landmark near proposed industrial-area location",
+          "precision": "landmark point",
+          "location_source": "detail-oil / בית הבד של הגולן",
+          "evidence_and_limits": "Google Maps identifies the named oil mill in Katzrin. The discussion describes the grove near the mill and gas station. The business point is not a truck position.",
+          "location_reference": [
+            35.7088121,
+            32.9869015
+          ]
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "Heroes Lookout and Nahal Katzrin are named prospective locations but lack matching site geometry in the supplied sources. Existing or comparative mentions of the ancient park, country club and government complex do not establish approved new pitches there. No tender award, operator, right or exact parking point is established."
+      ]
+    },
+    {
+      "id": "intake-kz-shamir-institute-relief",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 350.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+      "pdf_sha256": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+      "visually_reviewed_pdf_pages": [
+        24,
+        25,
+        30
+      ],
+      "source_observation": "Meeting 350 p24 explicitly distinguishes the institute’s existing building from a potential additional building that would require a fresh application. P30 approves the institute’s municipal property tax relief.",
+      "independent_places": [
+        {
+          "place": "מכון שמיר קצרין",
+          "role": "institution receiving relief",
+          "precision": "institution landmark",
+          "location_source": "shamir / suggestion 125293",
+          "evidence_and_limits": "Although the exact query returned zero results, GovMap returned a suggestion explicitly labelled מכון שמיר קצרין. Its coordinates locate the institute only. The separate settlement named Shamir is a different feature.",
+          "location_reference": [
+            35.6960454708,
+            32.9894907668
+          ]
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "The taxable premises, ownership, tax boundary and any future building cannot be determined from the POI. The Tel-Hai asset discussed separately on pp24–25 does not identify Shamir property."
+      ]
+    },
+    {
+      "id": "intake-kz-schools-capital-december",
+      "source_pdf": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/אישור תקציב מ.מ קצרין לשנת 2026.pdf",
+      "source_url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+      "pdf_sha256": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+      "visually_reviewed_pdf_pages": [
+        29,
+        30
+      ],
+      "source_observation": "Meeting 356, PDF p29 (printed p6) lists waterproofing at Gamla School and Kahal and Tzofit preschools, furnishings/equipment at Rimon, play equipment at Ga’aton and Arbel. PDF p30 (printed p7) approves the package together.",
+      "independent_places": [
+        {
+          "place": "בית ספר גמלא",
+          "role": "named school",
+          "precision": "school point",
+          "location_source": "GovMap 17 / 560; gamla / 125295",
+          "evidence_and_limits": "Both features name Gamla in Katzrin. The education layer gives 9 Gilbon. The two published points differ by about 107 m; neither specifies the particular structure being funded.",
+          "location_reference": [
+            35.69312854271202,
+            32.98990364224436
+          ]
+        },
+        {
+          "place": "גן כחל",
+          "role": "waterproofing site",
+          "precision": "preschool registry point",
+          "location_source": "GovMap 18 / 21199",
+          "evidence_and_limits": "The layer identifies Gan Kahal, institution 805655, in Katzrin on Aya Street. It shares the registry coordinates of Gan Tzofit and others; individual rooms or entrances cannot be separated.",
+          "location_reference": [
+            35.6895147459,
+            32.9918271591
+          ]
+        },
+        {
+          "place": "גן צופית",
+          "role": "waterproofing site",
+          "precision": "preschool registry point",
+          "location_source": "GovMap 18 / 9400",
+          "evidence_and_limits": "The layer identifies Gan Tzofit, institution 509695, in Katzrin on Aya Street at the same coordinates as Kahal. They are two institutions.",
+          "location_reference": [
+            35.6895147459,
+            32.9918271591
+          ]
+        },
+        {
+          "place": "גן רימון",
+          "role": "furnishings/equipment beneficiary",
+          "precision": "preschool registry point",
+          "location_source": "GovMap 18 / 9402",
+          "evidence_and_limits": "The layer identifies Gan Rimon, institution 509737, Katzrin, Dror Street.",
+          "location_reference": [
+            35.6894463283,
+            32.9895843887
+          ]
+        }
+      ],
+      "unresolved_or_other_mentions": [
+        "Gan Ga’aton and Gan Arbel have no matching Katzrin records in the supplied preschool file. The sports hall is described relative to the community center; a hall or room has no direct geometry in the supplied files. Discussion of planned daycare and quarters 11/12 does not pin the six named educational institutions there."
+      ]
+    }
+  ]
+}

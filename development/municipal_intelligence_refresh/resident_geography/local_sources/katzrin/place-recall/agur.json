@@ -1,0 +1,116 @@
+{
+  "query": "אשכול עגור קצרין",
+  "response": {
+    "resultsCount": 0,
+    "results": [],
+    "suggestions": [
+      {
+        "id": "street|STREET_MID_POINT|35881",
+        "text": "עגור קצרין",
+        "type": "street",
+        "score": 497.9176,
+        "shape": "POINT(3973205.149381902 3894192.6643427205)",
+        "data": {}
+      },
+      {
+        "id": "settlement|SETL_MID_POINT|591",
+        "text": "עגור",
+        "type": "settlement",
+        "subTypeText": "מושב",
+        "score": 374.13278,
+        "shape": "POINT(3886421.061746737 3723632.500665148)",
+        "data": {}
+      },
+      {
+        "id": "street|STREET_MID_POINT|46231|עגור|AFULA",
+        "text": "עגור AFULA",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3933134.94788703 3845173.487326207)",
+        "data": {},
+        "originalText": "עגור עפולה"
+      },
+      {
+        "id": "street|STREET_MID_POINT|15240|עגור|ENSARID",
+        "text": "עגור ENSARID",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3888939.7500179512 3799305.6362241344)",
+        "data": {},
+        "originalText": "עגור עין שריד"
+      },
+      {
+        "id": "street|STREET_MID_POINT|17993|עגור|KARMI'EL",
+        "text": "עגור KARMI'EL",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3928228.870531574 3882688.148117115)",
+        "data": {},
+        "originalText": "עגור כרמיאל"
+      },
+      {
+        "id": "street|STREET_MID_POINT|20563|עגור|LEHAVIM",
+        "text": "עגור LEHAVIM",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3876203.7242643395 3680551.5265710703)",
+        "data": {},
+        "originalText": "עגור להבים"
+      },
+      {
+        "id": "street|STREET_MID_POINT|26654|עגור|RAMATHASHARON",
+        "text": "עגור RAMATHASHARON",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3876706.134868178 3781905.3523289696)",
+        "data": {},
+        "originalText": "עגור רמת השרון"
+      },
+      {
+        "id": "street|STREET_MID_POINT|37750|עגור|TELAVIV",
+        "text": "עגור TELAVIV",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3868150.8894913546 3768936.0567045007)",
+        "data": {},
+        "originalText": "עגור תל אביב-יפו"
+      },
+      {
+        "id": "street|STREET_MID_POINT|11239|עגור|YADBINYAMIN",
+        "text": "עגור YADBINYAMIN",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3876545.0789364483 3737190.2369472873)",
+        "data": {},
+        "originalText": "עגור יד בנימין"
+      },
+      {
+        "id": "street|STREET_MID_POINT|26975|עגור|YAVNEH",
+        "text": "עגור YAVNEH",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3867613.1253677984 3747127.181084667)",
+        "data": {},
+        "originalText": "העגור יבנה"
+      },
+      {
+        "id": "street|STREET_MID_POINT|54097|עגור|ZIKHRONYA'AQOV",
+        "text": "עגור ZIKHRONYA'AQOV",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3891947.2031840663 3837731.3197442237)",
+        "data": {},
+        "originalText": "עגור זיכרון יעקב"
+      },
+      {
+        "id": "street|STREET_MID_POINT|24849",
+        "text": "עגור אילת",
+        "type": "street",
+        "score": 299.40512,
+        "shape": "POINT(3890812.3368326556 3445954.2932457486)",
+        "data": {}
+      }
+    ],
+    "aggregations": []
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "provider": "GovMap",
+  "endpoint": "https://www.govmap.gov.il/api/search-service/autocomplete",
+  "query": "מכון שמיר למחקר קצרין",
+  "response": {
+    "resultsCount": 0,
+    "results": [],
+    "suggestions": [
+      {
+        "id": "poi|POI_MID_POINT|125293",
+        "text": "מכון שמיר קצרין",
+        "type": "poi",
+        "score": 432.64557,
+        "shape": "POINT(3973665.605140124 3893909.121525613)",
+        "data": {}
+      },
+      {
+        "id": "settlement|SETL_MID_POINT|257",
+        "text": "שמיר",
+        "type": "settlement",
+        "subTypeText": "קיבוץ",
+        "score": 343.11703,
+        "shape": "POINT(3969664.3984995596 3917332.2651701276)",
+        "data": {}
+      },
+      {
+        "id": "neighborhood|LAYER_NEIGHBORHOODS_AREA|74522618|מכון וייצמן|RECHOVOT",
+        "text": "מכון וייצמן RECHOVOT",
+        "type": "neighborhood",
+        "score": 327.05307,
+        "shape": "POINT(3875399.823205387 3751217.916426824)",
+        "data": {},
+        "originalText": "מכון וייצמן רחובות"
+      },
+      {
+        "id": "neighborhood|LAYER_NEIGHBORHOODS_AREA|65868399",
+        "text": "מכון ויצמן רחובות",
+        "type": "neighborhood",
+        "score": 321.6485,
+        "shape": "POINT(3875366.927098617 3751246.363695708)",
+        "data": {}
+      },
+      {
+        "id": "institutes|POI_BLDG|32840",
+        "text": "המכון - למחקר הדסה ירושלים",
+        "type": "institutes",
+        "score": 317.17172,
+        "shape": "POINT(3919528.855571488 3734199.973907045)",
+        "data": {}
+      },
+      {
+        "id": "street|STREET_MID_POINT|45452|מכון וינגייט|NETANIYA",
+        "text": "מכון וינגייט NETANIYA",
+        "type": "street",
+        "score": 308.87607,
+        "shape": "POINT(3877614.975234634 3797589.461686232)",
+        "data": {},
+        "originalText": "מכון וינגייט נתניה"
+      },
+      {
+        "id": "poi|POI_MID_POINT|95710",
+        "text": "מכון רישוי קצרין",
+        "type": "poi",
+        "score": 287.65067,
+        "shape": "POINT(3975595.1327456892 3893630.961371354)",
+        "data": {}
+      },
+      {
+        "id": "institutes|POI_BLDG|19482",
+        "text": "מכון ירושלים",
+        "type": "institutes",
+        "score": 278.66943,
+        "shape": "POINT(3917018.828527216 3732255.357948413)",
+        "data": {}
+      },
+      {
+        "id": "neighborhood|LAYER_NEIGHBORHOODS_AREA|65868552|אזור תעשייה מכון טיהור|HAIFA",
+        "text": "אזור תעשייה מכון טיהור HAIFA",
+        "type": "neighborhood",
+        "score": 275.27597,
+        "shape": "POINT(3901124.0445021596 3867582.0019797827)",
+        "data": {},
+        "originalText": "אזור תעשייה מכון טיהור חיפה"
+      },
+      {
+        "id": "street|STREET_MID_POINT|36693|שמיר|TLV",
+        "text": "שמיר TLV",
+        "type": "street",
+        "score": 273.3363,
+        "shape": "POINT(3874351.28987896 3778863.969813625)",
+        "data": {},
+        "originalText": "שמיר תל אביב-יפו"
+      },
+      {
+        "id": "street|STREET_MID_POINT|30422|שמיר|אוםטובה",
+        "text": "שמיר אוםטובה",
+        "type": "street",
+        "score": 273.3363,
+        "shape": "POINT(3917766.1249705814 3728359.936123318)",
+        "data": {},
+        "originalText": "שמיר ירושלים"
+      },
+      {
+        "id": "street|STREET_MID_POINT|41161|שמיר|חולון",
+        "text": "שמיר חולון",
+        "type": "street",
+        "score": 271.9435,
+        "shape": "POINT(3872735.516507155 3765292.2170315455)",
+        "data": {},
+        "originalText": "השמיר חולון"
+      }
+    ],
+    "aggregations": []
+  }
+}

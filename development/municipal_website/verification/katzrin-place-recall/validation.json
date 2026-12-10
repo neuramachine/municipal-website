@@ -1,0 +1,578 @@
+{
+  "intake-kz-government-complex": {
+    "initial": [
+      [
+        "government",
+        23,
+        "Existing government complex discussed during vote. Orientation only. Technical specification (procurement committee p2) names cell 401, parcel 103, block 201000. No geometry verified for that cell."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "קריית הממשלה קצרין",
+        "role": "landmark for Government Complex 2",
+        "precision": "complex-level point",
+        "location_source": "complex / 125287; google-government / קרית הממשלה קצרין",
+        "evidence_and_limits": "The point is explicitly labelled for Katzrin and supported by its Google listing. The generic Google result is near Tel Aviv. Neither point identifies building 2 or cell 401. The committee identifies the land cell in text. No cell geometry was provided.",
+        "location_reference": [
+          35.6880050961,
+          32.9972801779
+        ]
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "government",
+        "name": "קריית הממשלה הקיימת · נקודת ייחוס למבנה השני",
+        "page": 23,
+        "role": "קריית הממשלה הקיימת הוזכרה בדיון. מסמך התכנון מזהה את אתר המבנה השני בתא שטח 401, גוש 201000 חלקה 103. הסימון הוא נקודת ייחוס למתחם הקיים; גבול תא 401 ומיקום הבניין השני טרם אומתו במפה.",
+        "locator_sha": "890cc140124768effe7b5c66f050cc88e1afe4aba18be967e95adfe8b567a1d1"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision.",
+    "minutes": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+    "protocol_sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+    "remaining": [
+      "Exact building outline, cell limits and ownership unresolved. The Eitan Center address in the procurement footer is the council correspondence address."
+    ]
+  },
+  "intake-kz-camp-and-hubs": {
+    "initial": [
+      [
+        "park",
+        9,
+        "Talmudic park for camping planning, site-wide reference, not individual camping units or work hubs."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "פארק קצרין העתיקה / הפארק התלמודי",
+        "role": "wider park containing the proposed camping project",
+        "precision": "park planning area",
+        "location_source": "ancient-park-boundary / 14700; GovMap 22 / 24433",
+        "evidence_and_limits": "The statutory expansion plan names the public Ancient Katzrin Park, under Katzrin jurisdiction. The general area is also named in the neighborhood layer. Neither gives a camping-station footprint.",
+        "location_reference": "plan 220-0804062"
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "park",
+        "name": "פארק קצרין העתיקה",
+        "page": 9,
+        "role": "תכנון הקמפינג בפארק התלמודי הוא אחד משני סעיפי ההצבעה. מוצג תחום תכנית הפארק; מיקום האוהלים ומתחמי העבודה לא נקבע כאן.",
+        "locator_sha": "88c6e43f0e448da253f992c4b27b5e8897716fa92e34a7d5e8c9996eac1fd4ff"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision.",
+    "minutes": "https://katsrin.com/uploads/n/1628405262.2060.pdf",
+    "protocol_sha": "c7fe818f2e1783a2d34b8932f9cfce0629d65c69fa501890f52e84574909194b",
+    "remaining": [
+      "The park location cannot be assigned to the coworking hubs. Their site remains unspecified. The antiquities museum is also a funding participant on p10."
+    ]
+  },
+  "intake-kz-school-capital-august-2025": {
+    "initial": [
+      [
+        "gamla",
+        9,
+        "School receiving mobile classrooms."
+      ],
+      [
+        "eitan",
+        9,
+        "Commercial center development and rehabilitation."
+      ],
+      [
+        "country",
+        9,
+        "Community sports centre rehabilitation, country club."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "בית ספר גמלא",
+        "role": "named school",
+        "precision": "school point",
+        "location_source": "GovMap 17 / 560; gamla / 125295",
+        "evidence_and_limits": "Both features name Gamla in Katzrin. The education layer gives 9 Gilbon. The two published points differ by about 107 m; neither specifies the particular structure being funded.",
+        "location_reference": [
+          35.69312854271202,
+          32.98990364224436
+        ]
+      },
+      {
+        "place": "מרכז איתן",
+        "role": "other named capital project in the same vote",
+        "precision": "commercial center point",
+        "location_source": "eitan-center / 13917",
+        "evidence_and_limits": "Katzrin Eitan commercial center locates the development and rehabilitation budget mentioned on p9. It is separate from the school works.",
+        "location_reference": [
+          35.6896863567,
+          32.9948940005
+        ]
+      },
+      {
+        "place": "קאנטרי קצרין",
+        "role": "other named capital project in the same vote",
+        "precision": "facility point",
+        "location_source": "country-club / 14703",
+        "evidence_and_limits": "Pp9–10 explicitly identify the Katzrin community sports center as the country club. The separately discussed sports hall has no established site here.",
+        "location_reference": [
+          35.6876291682,
+          32.9962005049
+        ]
+      },
+      {
+        "place": "רבעים 10 ו-11",
+        "role": "catchment of separately discussed synagogue project",
+        "precision": "service areas only",
+        "location_source": "GovMap 22 / 24423 and 24424",
+        "evidence_and_limits": "P10 says the project is called quarters 10 and 11 because it serves both. The quarter polygons locate that context only; building placement is unresolved."
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "gamla",
+        "name": "בית הספר גמלא",
+        "page": 9,
+        "role": "העברה למבנים היבילים בבית הספר גמלא במסגרת חבילת תקציבי הפיתוח.",
+        "locator_sha": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd"
+      },
+      {
+        "site": "eitan",
+        "name": "מרכז מסחרי איתן",
+        "page": 9,
+        "role": "תוספת לתכנון, פיתוח ושיקום מרכז איתן במסגרת אותה חבילת תקציבים.",
+        "locator_sha": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3"
+      },
+      {
+        "site": "country",
+        "name": "הקאנטרי בקצרין · נקודת ייחוס",
+        "page": 9,
+        "role": "תוספת לשיקום מרכז הספורט הקהילתי, שהגזבר זיהה כקאנטרי. אולם הספורט שנדון בנפרד אינו מזוהה באמצעות הסימון הזה.",
+        "locator_sha": "5de4650efd3e536e333af7a62aa7fa806ab8903665a1b154474b2f6016e34a59"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision. Quarters 10 and 11 describe service coverage and do not establish a synagogue site.",
+    "minutes": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+    "protocol_sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+    "remaining": [
+      "Ulpana is named on p10; none of the supplied school points reliably establishes its campus. The sports hall on p9 has no identified location here. Attach grouped projects only if the record covers their component."
+    ]
+  },
+  "intake-kz-shvilei-halev-account": {
+    "initial": [
+      [
+        "shvilei",
+        6,
+        "School whose account is approved, not a bank branch."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "שבילי הלב",
+        "role": "institution whose account was approved",
+        "precision": "school location, administrative context",
+        "location_source": "GovMap 17 / 4255",
+        "evidence_and_limits": "School registry identifies Shvilei HaLev in Katzrin at 1 Dvoranit, institution 681908. The account decision concerns school administration. The location gives no bank-branch address or building works.",
+        "location_reference": [
+          35.6863517535,
+          32.9930497078
+        ]
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "shvilei",
+        "name": "שבילי הלב",
+        "page": 6,
+        "role": "מיקום בית הספר שבילי הלב שלפתיחת חשבונותיו ניתן האישור.",
+        "locator_sha": "3c47e2ab3e137c84bfce92792dde5c6584253cfd5326b22a495d254d1f6dba2b"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision.",
+    "minutes": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+    "protocol_sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+    "remaining": [
+      "The preceding signatory vote on the same page concerns a different school, Darkei Noam."
+    ]
+  },
+  "intake-kz-veteran-infrastructure-july-2022": {
+    "initial": [
+      [
+        "afek",
+        9,
+        "Neighborhood prioritized; use later planning boundary as neighborhood context only."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "רובע אפק",
+        "role": "priority area",
+        "precision": "district planning context",
+        "location_source": "afek-plan / 19889",
+        "evidence_and_limits": "The approved local plan names Katzrin and Afek and covers 247.613 dunams. Its boundary locates the district in this context. The project area or individual works may differ.",
+        "location_reference": "plan 220-0876730"
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "afek",
+        "name": "רובע אפק · גבול תכנית 220-0876730",
+        "page": 9,
+        "role": "שכונת אפק קיבלה קדימות בדיון. גבול תכנית רובע אפק משמש להתמצאות; רק חלק מהשכונה עשוי להיכלל בעבודות.",
+        "locator_sha": "32f1c088177f4f009cbaacc47ac3f7983a9ebc7a6154a7fb51d3ff2372d660f4"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision.",
+    "minutes": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+    "protocol_sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+    "remaining": [
+      "No street, parcel or list of exact funded works on the source page. Quarter 11 construction appears in the mayor’s general progress comments, unrelated to the Afek priority. The park on p3 belongs to another budget."
+    ]
+  },
+  "intake-kz-veteran-infrastructure-2023": {
+    "initial": [
+      [
+        "afek",
+        22,
+        "Neighborhood named as upcoming works area, use plan outline for orientation."
+      ],
+      [
+        "batra",
+        22,
+        "Entrance to Batra, neighborhood outline for orientation."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "רובע אפק",
+        "role": "named current phase",
+        "precision": "district planning context",
+        "location_source": "afek-plan / 19889",
+        "evidence_and_limits": "The approved local plan names Katzrin and Afek and covers 247.613 dunams. Its boundary locates the district in this context. The project area or individual works may differ.",
+        "location_reference": "plan 220-0876730"
+      },
+      {
+        "place": "בתרא",
+        "role": "named current phase, including entrance",
+        "precision": "neighborhood area",
+        "location_source": "GovMap 22 / 24425",
+        "evidence_and_limits": "Katzrin Batra boundary locates the neighborhood in the discussion. The minutes do not geometrically specify the entrance or the roads and sidewalks.",
+        "location_reference": "24425"
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "afek",
+        "name": "רובע אפק · גבול תכנית 220-0876730",
+        "page": 22,
+        "role": "המשך שיפוץ באפק נדון במסגרת התקציב. מוצג תחום תכנית הרובע להתמצאות; אין תוואי עבודות מאומת.",
+        "locator_sha": "32f1c088177f4f009cbaacc47ac3f7983a9ebc7a6154a7fb51d3ff2372d660f4"
+      },
+      {
+        "site": "batra",
+        "name": "בתרא",
+        "page": 22,
+        "role": "בדיון הוזכרה הכניסה לבתרה. מסומן גבול השכונה להתמצאות; מיקום הכניסה ותוואי העבודה לא סומנו.",
+        "locator_sha": "6d75a817872cb5a126d8f54cc3b8c5ba903c75ec9924245f5959e9291b096655"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision.",
+    "minutes": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+    "protocol_sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+    "remaining": [
+      "Gamla and Nave are discussed as neighborhoods that had already received improvements. A speaker raises the Psagot synagogue as a concern; the mayor says to check it. Neither establishes new work at those locations."
+    ]
+  },
+  "intake-kz-food-truck-locations": {
+    "initial": [
+      [
+        "government",
+        19,
+        "Existing government complex discussed for a coffee cart."
+      ],
+      [
+        "oil",
+        19,
+        "Local olive oil mill is a landmark for proposed grove by industrial-zone entrance, not the concession location."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "אזור התעשייה קצרין",
+        "role": "district containing the proposed relocation",
+        "precision": "district area",
+        "location_source": "GovMap 22 / 24434",
+        "evidence_and_limits": "The layer identifies Katzrin industrial area. Only a portion at its entrance is discussed; the entire area is not the site.",
+        "location_reference": "24434"
+      },
+      {
+        "place": "בית הבד של הגולן",
+        "role": "orientation landmark near proposed industrial-area location",
+        "precision": "landmark point",
+        "location_source": "detail-oil / בית הבד של הגולן",
+        "evidence_and_limits": "Google Maps identifies the named oil mill in Katzrin. The discussion describes the grove near the mill and gas station. The business point is not a truck position.",
+        "location_reference": [
+          35.7088121,
+          32.9869015
+        ]
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "government",
+        "name": "קריית הממשלה הקיימת",
+        "page": 19,
+        "role": "קריית הממשלה הוצגה כאחד המקומות לעגלת קפה. לא נקבעה כאן נקודת העמדה ולא אושר מפעיל.",
+        "locator_sha": "890cc140124768effe7b5c66f050cc88e1afe4aba18be967e95adfe8b567a1d1"
+      },
+      {
+        "site": "oil",
+        "name": "בית הבד של הגולן · ליד החורשה שנדונה",
+        "page": 19,
+        "role": "בית הבד הוזכר כנקודת ייחוס לחורשה בכניסה לאזור התעשייה. הסימון מציג את בית הבד; הוא אינו מיקום דוכן מאושר.",
+        "locator_sha": "d4af495a17dfb40f72f91f8f7be173313a83ad22fb676c1229b87c296083f1df"
+      }
+    ],
+    "reason": "Adjudication confirmed the complex as a proposed location and the oil mill as a landmark. The industrial district provides wider context. No operator or exact pitch was established.",
+    "minutes": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+    "protocol_sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+    "remaining": [
+      "Heroes Lookout and Nahal Katzrin are named prospective locations but lack matching site geometry in the supplied sources. Existing or comparative mentions of the ancient park, country club and government complex do not establish approved new pitches there. No tender award, operator, right or exact parking point is established."
+    ],
+    "adjudication": {
+      "item_id": "intake-kz-food-truck-locations",
+      "disputed_site": "Katzrin government complex",
+      "review_kind": "independent Codex adjudication",
+      "source": {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+        "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+        "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+        "physical_pages_inspected_visually": [
+          18,
+          19,
+          20
+        ],
+        "agenda_item": 9,
+        "meeting_date": "2025-07-29"
+      },
+      "competing_readings": [
+        "Map the complex as a candidate location at complex-level precision",
+        "Omit the complex because the motion does not establish it as a location"
+      ],
+      "adjudication": "Map the Katzrin government complex as a named candidate location for a coffee cart. The council approved the changes and additions to food-truck locations in general. Use the complex point only to locate the discussion.",
+      "evidence": [
+        {
+          "page": 18,
+          "description": "Item 9 begins. It concerns changing and adding food-truck locations across Katzrin."
+        },
+        {
+          "page": 19,
+          "quote_he": "קרית הממשלה, יש לנו שם איזה 70 מטר להשכרה, לקפה, לקריית הממשלה, ולעוברים ושבים.",
+          "description": "After discussing the second site, the mayor names Government Complex, describes a roughly 70-meter rental space for coffee and says they could try a coffee cart because they have been unable to lease the space. The next exchange discusses serving the country club as well. The mayor then introduces another location in the industrial area."
+        },
+        {
+          "page": 20,
+          "quote_he": "אישור מיקומים.",
+          "description": "In response to what they are voting on, the mayor says approval of locations. The boxed unanimous decision approves changes and additions across Katzrin without enumerating plots. The mayor says that changes would come back before council."
+        }
+      ],
+      "geo_evidence": {
+        "govmap": {
+          "id": "poi|POI_MID_POINT|125287",
+          "name": "קריית הממשלה קצרין",
+          "point_3857": "POINT(3972770.554723395 3894942.958058698)",
+          "lat_lon_wgs84": [
+            32.9972802,
+            35.6880051
+          ]
+        },
+        "google_maps": {
+          "name": "קרית הממשלה קצרין",
+          "lat_lon_wgs84": [
+            32.9972779,
+            35.6880577
+          ],
+          "other_hit": "The similarly named result at 32.0727902,34.789594 is outside Katzrin."
+        }
+      },
+      "precision": "Named complex or landmark only. The minutes do not give a unit address, parcel, cart coordinates, selected operator, or confirmation that a cart opened. The Google search query includes a house number that the minutes do not substantiate.",
+      "review_scope": "Consulted the original PDF images and supplied map search records. The competing readings were supplied for adjudication. No prior reviews were consulted. This is a Codex judgment."
+    }
+  },
+  "intake-kz-shamir-institute-relief": {
+    "initial": [
+      [
+        "shamir",
+        30,
+        "Shamir institute is beneficiary; locator for institution, not taxable property."
+      ]
+    ],
+    "independent": [
+      {
+        "place": "מכון שמיר קצרין",
+        "role": "institution receiving relief",
+        "precision": "institution landmark",
+        "location_source": "shamir / suggestion 125293",
+        "evidence_and_limits": "Although the exact query returned zero results, GovMap returned a suggestion explicitly labelled מכון שמיר קצרין. Its coordinates locate the institute only. The separate settlement named Shamir is a different feature.",
+        "location_reference": [
+          35.6960454708,
+          32.9894907668
+        ]
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "shamir",
+        "name": "מכון שמיר למחקר",
+        "page": 30,
+        "role": "ההצבעה עסקה בהנחת ארנונה למכון. מוצג מיקום המוסד להתמצאות; לא נקבע כאן זיהוי של נכס השומה.",
+        "locator_sha": "bafde9f99a501fbe9de07a97db70087e396ab1fcf20c95449cc9c6384e28f398"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision.",
+    "minutes": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+    "protocol_sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+    "remaining": [
+      "The taxable premises, ownership, tax boundary and any future building cannot be determined from the POI. The Tel-Hai asset discussed separately on pp24–25 does not identify Shamir property."
+    ]
+  },
+  "intake-kz-schools-capital-december": {
+    "initial": [
+      "Published GovMap preschool sites כחל and צופית, roof sealing within bundled budget; other sites already mapped."
+    ],
+    "independent": [
+      {
+        "place": "בית ספר גמלא",
+        "role": "named school",
+        "precision": "school point",
+        "location_source": "GovMap 17 / 560; gamla / 125295",
+        "evidence_and_limits": "Both features name Gamla in Katzrin. The education layer gives 9 Gilbon. The two published points differ by about 107 m; neither specifies the particular structure being funded.",
+        "location_reference": [
+          35.69312854271202,
+          32.98990364224436
+        ]
+      },
+      {
+        "place": "גן כחל",
+        "role": "waterproofing site",
+        "precision": "preschool registry point",
+        "location_source": "GovMap 18 / 21199",
+        "evidence_and_limits": "The layer identifies Gan Kahal, institution 805655, in Katzrin on Aya Street. It shares the registry coordinates of Gan Tzofit and others; individual rooms or entrances cannot be separated.",
+        "location_reference": [
+          35.6895147459,
+          32.9918271591
+        ]
+      },
+      {
+        "place": "גן צופית",
+        "role": "waterproofing site",
+        "precision": "preschool registry point",
+        "location_source": "GovMap 18 / 9400",
+        "evidence_and_limits": "The layer identifies Gan Tzofit, institution 509695, in Katzrin on Aya Street at the same coordinates as Kahal. They are two institutions.",
+        "location_reference": [
+          35.6895147459,
+          32.9918271591
+        ]
+      },
+      {
+        "place": "גן רימון",
+        "role": "furnishings/equipment beneficiary",
+        "precision": "preschool registry point",
+        "location_source": "GovMap 18 / 9402",
+        "evidence_and_limits": "The layer identifies Gan Rimon, institution 509737, Katzrin, Dror Street.",
+        "location_reference": [
+          35.6894463283,
+          32.9895843887
+        ]
+      }
+    ],
+    "result": "corrected",
+    "final": [
+      {
+        "site": "khal",
+        "name": "גן כחל",
+        "page": 29,
+        "role": "איטום בגני כחל וצופית נכלל בחבילה. לשני הגנים אותה נקודת רישום ברחוב איה; לא אומתו הכניסות הנפרדות.",
+        "locator_sha": "e9fa003d3e1abcf9b8aec1623ed19cc7197d1aac49609b2d29baae8dd7002613"
+      },
+      {
+        "site": "tzofit",
+        "name": "גן צופית",
+        "page": 29,
+        "role": "איטום בגני כחל וצופית נכלל בחבילה. לשני הגנים אותה נקודת רישום ברחוב איה; לא אומתו הכניסות הנפרדות.",
+        "locator_sha": "0c0fff6ffa5ba6c95bb415b0d06637b1072b1a5ea0508fe0f6b2bd159ad481e0"
+      },
+      {
+        "site": "rimon",
+        "name": "גן רימון",
+        "page": 29,
+        "role": "הגזבר הציג ריהוט וציוד לגן רימון. הסימון הוא נקודת הגן ברחוב דרור לפי משרד החינוך.",
+        "locator_sha": "f0a021c8ef7402a1f529266018d5172a0616504c56f8e66508ea53e3f088bef2"
+      }
+    ],
+    "reason": "Added Gan Rimon after checking the original image, p29. Kahal and Tzofit share one registry point. Ga’aton and Arbel lack a verified registry match.",
+    "minutes": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+    "protocol_sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "remaining": [
+      "Gan Ga’aton and Gan Arbel have no matching Katzrin records in the supplied preschool file. The sports hall is described relative to the community center; a hall or room has no direct geometry in the supplied files. Discussion of planned daycare and quarters 11/12 does not pin the six named educational institutions there."
+    ]
+  },
+  "intake-kz-perach-rehab-daycare-land": {
+    "initial": "Agur Street preschool registry point, neighborhood landmark only; no building/parcel or work footprint.",
+    "independent": [
+      {
+        "name": "אשכול עגור",
+        "role": "Existing landmark beneath the proposed rehab daycare",
+        "precision": "Approximate cluster vicinity from Agur Street preschools",
+        "source_page": 42,
+        "map_use": "An approximate school-cluster point can orient the reader; label the planned upstairs use and the source of the approximation."
+      }
+    ],
+    "result": "confirmed",
+    "final": [
+      {
+        "site": "agur",
+        "name": "רחוב עגור · סביבת אשכול הגנים",
+        "page": 42,
+        "role": "לפי הדיון המעון השיקומי מתוכנן מעל אשכול גני עגור. מסומנת נקודת הרחוב להתמצאות בלבד; המגרש, הבניין והכניסה לא אומתו.",
+        "locator_sha": "8095a3b655ffbf8ad8c8e51224940694eaa3147116466eaffbfa2c0daf014b74"
+      }
+    ],
+    "reason": "Original minutes and independent locator review support the named places at the stated precision.",
+    "minutes": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+    "protocol_sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+    "remaining": [
+      "The available location evidence does not identify which preschool building, a cadastral extent, construction, ownership, occupancy or a precise unit. “Behind the police station” answers a separate question about United Hatzalah."
+    ]
+  },
+  "intake-kz-summer-schools-ratification": {
+    "initial": "Agur Street preschool registry point, neighborhood landmark only; no building/parcel or work footprint.",
+    "independent": [
+      {
+        "name": "אשכול עגור",
+        "role": "A September renovation mentioned in the preceding mayoral update",
+        "precision": "Approximate school-cluster vicinity for contextual display only",
+        "source_page": 3,
+        "map_use": "May be shown only with an explicit preceding-update label; the ratification itself has no named location. A map that represents funded sites should leave this item unpinned."
+      }
+    ],
+    "result": "corrected",
+    "final": [],
+    "reason": "The named September work belongs to a separate agenda item. The July vote itself gives no site. Keep its existing fallback.",
+    "minutes": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+    "protocol_sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+    "remaining": [
+      "The transcript does not establish the September renovation as an expenditure covered by the July vote, or identify which Agur kindergarten would be renovated. Shvilei HaLev is another opening announcement, with no link to the budget ratification."
+    ]
+  }
+}
