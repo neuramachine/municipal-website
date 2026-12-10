@@ -15,7 +15,9 @@ development/municipal_website/.venv/bin/python start-local.py
 
 Open the [Katzrin rehabilitation-planning record](http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-rehab-planning&event=record-intake-kz-rehab-planning&record=intake-kz-rehab-planning). The launcher starts the local services on ports 8767, 8768, 8769, 8770, 8785, and 8794. Each port must be free. Press Ctrl+C to stop the services started by the launcher.
 
-GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FILE`, or a one-line key in `development/municipal_website/.local/govmap-key`. Live AI answers use the existing `qwen3.8:27b-q4_K_M` Ollama model at port 11434.
+GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FILE`, or a one-line key in `development/municipal_website/.local/govmap-key`. Live AI answers use the existing `qwen3-vl:8b-instruct-q4_K_M` Ollama model at port 11434.
+
+The local evidence-search patch also requires `ollama pull bge-m3:latest` for multilingual passage embeddings. It reads admitted original documents, preserves table column labels, HTML contact rows and form links, and caches source text and vectors under the checkout's `.local` directory. The first index build can take several minutes; warm the index before serving users. Answer generation receives at most four source references and 6,000 excerpt characters in total. For undated questions, the 8B model selects existing numbered passages from a diverse list of official web pages before the fixed answer step. No generated text becomes source evidence. The answer model and prompt are separate from the retrieval encoder. Keep both models available in Ollama to avoid reloading between search and answering.
 
 [runtime-data.json](runtime-data.json) lists the database, source, and evidence locations paired with the code. The local setup links the established archive and makes private snapshots of the two writable caches. Saved references resolve against the attached archive so a verified backup can be restored in another folder.
 
@@ -24,3 +26,9 @@ GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FIL
 Download the manifest and its encrypted volumes. Install `age` 1.3 or newer and `zstd`. Save the recovery key on its own line in a private file and use its path for `KEY_FILE`. Run `python3.14 restore-backup.py DOWNLOAD_FOLDER NEW_DATA_FOLDER --identity KEY_FILE`. The restore checks the volume and file checksums before moving the restored files to the destination.
 
 Pass `NEW_DATA_FOLDER` to `attach-local-data.py` in the startup instructions. Configure GovMap and Ollama for the host before using their live features.
+
+## Local validation changes
+
+The final answer instructions and four-source / 6,000-character evidence budget remain unchanged. The answer output ceiling is 512 tokens, allowing lists and contact details to finish. Longer output is not a guarantee of factual accuracy.
+
+Catalog membership remains pinned by default. To prepare a separate local refresh, run `development/municipal_website/refresh_catalog.py --config OLD_CONFIG --source CORPUS_SQLITE --output NEW_DIRECTORY --municipality REGISTERED_NAME`. It preserves the old snapshot and owner database, and updates metadata only for the selected municipality. Set `MUNICIPAL_CATALOG_CONFIG` to the resulting `catalog.json` only when explicitly testing that snapshot. Existing path, SHA-256 and current exclusion checks still apply. The refreshed catalog is not enabled by default: its retrieval quality needs separate qualification.
