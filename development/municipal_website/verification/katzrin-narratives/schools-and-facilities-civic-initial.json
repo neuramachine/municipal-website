@@ -1,0 +1,128 @@
+{
+  "sources": {
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "cab": {
+      "path": "/private/tmp/katzrin-school-buildings/cabinet.pdf",
+      "sha": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+      "url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    },
+    "urgent": {
+      "corpus_id": "doc-a73190e47a43f43f9932",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 5-2026 רפואה דחופה 11.3.2026 ----.pdf",
+      "sha": "a73190e47a43f43f99323de20ad6b09ca72179ac7f4698c25772b5e851b5c899",
+      "url": "https://katsrin.com/uploads/n/1773521222.8778.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "qa": {
+      "corpus_id": "doc-57a78d46c66ed3a86bd2",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שאלות הבהרה - מכרז 5-2026 - רפואה דחופה----.pdf",
+      "sha": "57a78d46c66ed3a86bd267a166bf9eaef9ab07d309680100699bfa2733d0d67c",
+      "url": "https://katsrin.com/uploads/n/1777230718.6478.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "jan": {
+      "corpus_id": "doc-6b2f0ac815bbb78f278d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+      "sha": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+      "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "F1": {
+      "initial": "approved",
+      "reading": "The council voted unanimously to honour Minister Elkin. The budget discussion was not a resolution to allocate funds.",
+      "source_references": {
+        "may": [
+          4,
+          5,
+          6,
+          8
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "F2": {
+      "initial": "conditional_funding",
+      "reading": "Decision 4057 sets conditional marketing thresholds, 1,500 units for Katzrin, no 2025–26 number in the local column. NIS 27,466 per eligible unit and up to 40% advances with plans.",
+      "source_references": {
+        "cab": [
+          80,
+          81,
+          82
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "F3": {
+      "initial": "earmarked_allocation",
+      "reading": "NIS 27.8m over 2026–27 for named Katzrin public facilities and planning, conditioned on work plan. Separate Golan regional allocation 50m. No proof of money paid or per-project amounts.",
+      "source_references": {
+        "cab": [
+          82
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "F4": {
+      "initial": "conditional_service_budget",
+      "reading": "Clause 56 places a cap of 6.5m over 2026–30 for extension of urgent care for regional residents, including operator and premises support. No opening date established here.",
+      "source_references": {
+        "cab": [
+          91,
+          92
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "F5": {
+      "initial": "service_specification",
+      "reading": "The council procurement sets service requirements and its clarification excludes prenatal ultrasound and fetal monitoring from that requirement. Equipment fulfilment and awards unconfirmed.",
+      "source_references": {
+        "urgent": [
+          4,
+          31
+        ],
+        "qa": [
+          1,
+          5,
+          6
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "F6": {
+      "initial": "approved",
+      "reading": "The council approved the revised Clalit clinic lease on a 25-year term, ministry approval mentioned. A 2026 mayoral update describes obstetric ultrasounds at Clalit. The minute does not approve the separate urgent-care tender.",
+      "source_references": {
+        "jan": [
+          17,
+          18
+        ],
+        "may": [
+          3
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

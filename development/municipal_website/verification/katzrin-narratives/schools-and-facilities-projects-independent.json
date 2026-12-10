@@ -1,0 +1,90 @@
+{
+  "items": {
+    "P1": {
+      "label": "approved",
+      "date": "2025-08-26",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את פתיחת חשבון בנק בית ספר \"שבילי הלב\", אושר פה אחד",
+      "interpretation": "The plenum unanimously authorized opening a bank account for the new Shvilei Halev school. The treasurer requested a school account and a parents’ account at Bank Leumi and named the principal, Ilanit Gat, as the requested authorized signatory. The boxed decision is phrased in the singular. A separate vote on a change of signing authority at Darkei Noam appears immediately above.",
+      "uncertainty": "The resolution documents authorization. It supplies no confirmation from the bank that either account opened, no first day of school and no building acceptance.",
+      "source_pages": {
+        "aug": [
+          5,
+          6
+        ]
+      }
+    },
+    "P2": {
+      "label": "descriptive",
+      "date": null,
+      "excerpt_he": "אנחנו פותחים בית ספר | יש את הילדים שלהם שם",
+      "interpretation": "On 2025-07-29 the council head announced that Shvilei Halev was opening for children with special needs, describing it as a communication school for autistic children and the first of its kind in Katzrin and the Golan. On 2025-09-30 he referred retrospectively to the school’s opening and said that people known to the councillors had children there. This is attributed council testimony supporting the school being in use with children by September 30.",
+      "uncertainty": "The minutes supply no precise opening date, student count, attendance list, independent attendance record, or evidence that another school or building was opened.",
+      "source_pages": {
+        "july": [
+          3
+        ],
+        "sept": [
+          12
+        ]
+      }
+    },
+    "P3": {
+      "label": "approved",
+      "date": "2025-07-29",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת את מליאה שלא מן המניין בנושא אישור תב\"ר - לשיפוצי קיץ (01.07.2025). אושר פה אחד.",
+      "interpretation": "The plenum unanimously ratified the special-session decision of 2025-07-01 concerning the special project budget for summer renovations. The council head described an email round and a budget of close to one million shekels raised for educational institutions. In his update he spoke of summer renovations across the educational institutions and of a further kindergarten renovation in the Agur cluster intended to start in September. The quoted amount and plan appear in the discussion, outside the resolution.",
+      "uncertainty": "The minutes name no funding body, exact sum, school-by-school allocation, invoices, completed work or proof that the September start occurred.",
+      "source_pages": {
+        "july": [
+          3
+        ]
+      }
+    },
+    "P4": {
+      "label": "approved",
+      "date": "2023-01-01",
+      "excerpt_he": "החלטה: המליאה מאשרת פה אחד את ההתקשרות בפטור ממכרז בין החכ\"ל קצרין לבין החברה לפיתוח הגולן כפי שהוצגה ע\"י היועמ\"ש",
+      "interpretation": "The plenum unanimously approved among those voting the tender-exempt agreement between Katzrin’s economic company and the Golan Development Company as presented by counsel. Shani Chen did not participate. The discussion describes a 15-year lease for the Hub-Bazelet (Basalt Hub) serving Katzrin and Golan residents, in Katzrin’s industrial area. It described projected rent and municipal property-tax revenue for the Katzrin side, with the Golan side paying rent and adapting the space. The Katzrin side was said to retain the building/improvements. The speakers referred to an existing advanced-technologies building partly used by Nistec and its anticipated vacation, to work on a hub at the youth centre, and to a planned advanced-technologies centre of over 2,000 square metres. These references describe different proposals or physical spaces and supply no evidence that the later tender delivered this hub.",
+      "uncertainty": "A speaker described Interior Ministry approval as a condition. No approval from that ministry, signed lease, handover, rent receipts, municipality tax receipts or actual occupancy is shown. The rent/area wording on page 18 does not provide an unambiguous rate; do not present it as a verified cash flow.",
+      "source_pages": {
+        "jan": [
+          18,
+          19,
+          20,
+          21
+        ]
+      }
+    },
+    "P5": {
+      "label": "approved",
+      "date": "2024-06-06",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את התב\"רים כפי שהוצגו ע\"י הגזבר.",
+      "interpretation": "The plenum unanimously approved all four updates to existing project budgets as presented by the treasurer. The advanced-technologies building was the first. Its estimate of NIS 13.8 million comprised NIS 12 million of Interior Ministry budget authorization and an already committed NIS 1.8 million from the Katzrin Development Company. The earlier NIS 1.1 million Interior Ministry planning authorization was replaced by the corrected NIS 12 million authorization. Katzrin Development Company tender/contract 16/2025 calls for construction in the industrial zone. The invitation is dated 2025-02-25 and scheduled a contractors’ tour for 2025-03-26 at 12:00 on Bareket Street. Under the form, work starts on a notice to proceed, has an 18-month execution term and ends on issuance of a completion certificate for occupancy. Final account requirements include occupancy approvals (Form 4).",
+      "uncertainty": "The vote, dated invitation and proposed schedule are supported. The tender papers examined contain no signed award, executed notice to proceed, actual tour or works start, calendar completion date, issued occupancy certificate, actual occupancy, or final expenditure. The amount payable is blank on contract page 9. Do not calculate completion from the invitation or site-tour date.",
+      "source_pages": {
+        "jun24": [
+          3,
+          4,
+          6
+        ],
+        "tech": [
+          1,
+          2,
+          9
+        ]
+      }
+    },
+    "P6": {
+      "label": "descriptive",
+      "date": null,
+      "excerpt_he": "מרחיבים בבית ספר גמלא שתי כיתות לימוד, שני מרחבים מוגנים, מעלית | שלושה חדרי טיפול | גם דרכי נועם, תשתיות, מזגנים",
+      "interpretation": "On 2025-08-26 the council head reported spending millions of shekels over the preceding two months on renovating and upgrading educational institutions. He described expansion at Gamla School, listing two classrooms, two protected spaces and a lift. He specifically said three therapy rooms had already been made there. He mentioned infrastructure and air conditioners at Darkei Noam and spoke of a further expansion of NIS 7–8 million as ahead.",
+      "uncertainty": "This update contains no explicit commissioning, handover or entry into service for the Gamla classrooms, protected spaces or lift, the therapy rooms, or Darkei Noam infrastructure/air conditioning. The therapy-room statement establishes reported physical work only; the additional expansion sum is prospective.",
+      "source_pages": {
+        "aug": [
+          3
+        ]
+      }
+    }
+  }
+}

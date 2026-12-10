@@ -1,0 +1,525 @@
+{
+  "method": "Initial labels were saved before three blind Codex reviews of original PDFs or full publisher HTML. The reviewers saw only original files, their hashes, page references and neutral tasks. Main session compared all judgments. A separate adjudicator resolved the name of the kindergarten cluster and the area of the proposed technology property. D01 and D05 reuse unchanged independent source judgments for the elevator procurement and teaching agreement. Results are Codex judgments.",
+  "reused": {
+    "D01": {
+      "receipt": "municipal-balances-validation.json",
+      "sha256": "53f8750d621d0161639375b02d8e90c8b6af7e33a2cc641055b64533c5f09082"
+    },
+    "D05": {
+      "receipt": "municipal-balances-validation.json",
+      "sha256": "53f8750d621d0161639375b02d8e90c8b6af7e33a2cc641055b64533c5f09082"
+    }
+  },
+  "items": {
+    "F1": {
+      "initial": "approved",
+      "initial_reading": "The council voted unanimously to honour Minister Elkin. The budget discussion was not a resolution to allocate funds.",
+      "independent": "approved",
+      "independent_reading": "On 31 May 2026 the Katzrin plenary unanimously approved awarding Minister Ze’ev Elkin the distinction of Honorary Citizen of Katzrin and the Golan. This was the only operative decision on this item. In the discussion, the mayor spoke of two national development decisions of about NIS 1 billion each for Katzrin and the Golan, and described the newer decision as NIS 500 million for each authority plus 1,500 housing units in context. Asked about receipts, he said that the money had been used and had reached Katzrin, while also naming two remaining items for which work plans had been submitted: NIS 18 million for upgrading educational institutions and NIS 10 million for removing barriers. He cited cultural-hall renovations, Independence Day and capital budgets as signs of the new decision. Page 4 separately records a proposed NIS 20 million JNF/KKL STEM, technology, high-tech and cyber excellence center. These statements did not award construction funding or certify disbursement or completion.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2026-05-31",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את הענקת אות יקיר קצרין והגולן לשר זאב אלקין.",
+      "reason": "On 31 May 2026 the Katzrin plenary unanimously approved awarding Minister Ze’ev Elkin the distinction of Honorary Citizen of Katzrin and the Golan. This was the only operative decision on this item. In the discussion, the mayor spoke of two national development decisions of about NIS 1 billion each for Katzrin and the Golan, and described the newer decision as NIS 500 million for each authority plus 1,500 housing units in context. Asked about receipts, he said that the money had been used and had reached Katzrin, while also naming two remaining items for which work plans had been submitted: NIS 18 million for upgrading educational institutions and NIS 10 million for removing barriers. He cited cultural-hall renovations, Independence Day and capital budgets as signs of the new decision. Page 4 separately records a proposed NIS 20 million JNF/KKL STEM, technology, high-tech and cyber excellence center. These statements did not award construction funding or certify disbursement or completion.",
+      "validated_english": "On 31 May 2026 the Katzrin plenary unanimously approved awarding Minister Ze’ev Elkin the distinction of Honorary Citizen of Katzrin and the Golan. This was the only operative decision on this item. In the discussion, the mayor spoke of two national development decisions of about NIS 1 billion each for Katzrin and the Golan, and described the newer decision as NIS 500 million for each authority plus 1,500 housing units in context. Asked about receipts, he said that the money had been used and had reached Katzrin, while also naming two remaining items for which work plans had been submitted: NIS 18 million for upgrading educational institutions and NIS 10 million for removing barriers. He cited cultural-hall renovations, Independence Day and capital budgets as signs of the new decision. Page 4 separately records a proposed NIS 20 million JNF/KKL STEM, technology, high-tech and cyber excellence center. These statements did not award construction funding or certify disbursement or completion.",
+      "source_hashes": {
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          4,
+          5,
+          6,
+          8
+        ]
+      },
+      "source_references": {
+        "may": [
+          4,
+          5,
+          6,
+          8
+        ]
+      },
+      "uncertainty": "The two NIS 1 billion figures and the statement on cash came from the mayor. There are no payment records in these pages. The NIS 18 million and NIS 10 million items are discussed together, without a campus list, completion record or a common itemized accounting for both government decisions.",
+      "adjudication": null
+    },
+    "F2": {
+      "initial": "conditional_funding",
+      "initial_reading": "Decision 4057 sets conditional marketing thresholds, 1,500 units for Katzrin, no 2025–26 number in the local column. NIS 27,466 per eligible unit and up to 40% advances with plans.",
+      "independent": "conditional_national_housing_incentive",
+      "independent_reading": "Government Decision 4057 of 16 April 2026 covers Katzrin Local Council and Golan Regional Council. Its stated aim includes building and marketing 3,000 new units in existing communities across both authorities. Clause 2 sets separate marketing targets of 1,500 units each. Katzrin has a blank cell for 2025–26, then targets of 200, 350, 450 and 500 in 2027–30. Golan has 200 in 2025–26, then 250, 300, 350 and 400. The incentive is NIS 27,466 per unit according to achievement of the marketing target. In an urban area, marketing means publication of a land tender. In a rural area, it means Ministry of Construction and Housing approval of development costs and publication of a development-works tender, counted by plots developed. A failed marketing attempt may not be counted again when republished. Each authority must submit an annual or multiyear work plan supporting demographic goals, attracting residents, economic development or upgrading infrastructure and public buildings; the joint ministry and Tnufa LaTzafon forum approves plans. The ministry may advance up to 40% of the incentive for units it considers highly likely to be marketed, based on the work plan, actual field activity and approval of development costs. Ordinary operating costs are excluded. Transfers are coordinated with the Accountant General. To finance this mechanism the decision specifies NIS 70 million plus NIS 12.4 million from ministry resources in 2026–30, conditional on meeting marketing targets.",
+      "result": "confirmed",
+      "final": "conditional_national_housing_incentive",
+      "date": null,
+      "excerpt": "יוקצה תמרוץ בסך של 27,466 ש״ח ליחידת דיור, בהתאם להיקף עמידת הרשות ביעד השיווק המפורט בסעיף (ז).",
+      "reason": "Government Decision 4057 of 16 April 2026 covers Katzrin Local Council and Golan Regional Council. Its stated aim includes building and marketing 3,000 new units in existing communities across both authorities. Clause 2 sets separate marketing targets of 1,500 units each. Katzrin has a blank cell for 2025–26, then targets of 200, 350, 450 and 500 in 2027–30. Golan has 200 in 2025–26, then 250, 300, 350 and 400. The incentive is NIS 27,466 per unit according to achievement of the marketing target. In an urban area, marketing means publication of a land tender. In a rural area, it means Ministry of Construction and Housing approval of development costs and publication of a development-works tender, counted by plots developed. A failed marketing attempt may not be counted again when republished. Each authority must submit an annual or multiyear work plan supporting demographic goals, attracting residents, economic development or upgrading infrastructure and public buildings; the joint ministry and Tnufa LaTzafon forum approves plans. The ministry may advance up to 40% of the incentive for units it considers highly likely to be marketed, based on the work plan, actual field activity and approval of development costs. Ordinary operating costs are excluded. Transfers are coordinated with the Accountant General. To finance this mechanism the decision specifies NIS 70 million plus NIS 12.4 million from ministry resources in 2026–30, conditional on meeting marketing targets.",
+      "validated_english": "Government Decision 4057 of 16 April 2026 covers Katzrin Local Council and Golan Regional Council. Its stated aim includes building and marketing 3,000 new units in existing communities across both authorities. Clause 2 sets separate marketing targets of 1,500 units each. Katzrin has a blank cell for 2025–26, then targets of 200, 350, 450 and 500 in 2027–30. Golan has 200 in 2025–26, then 250, 300, 350 and 400. The incentive is NIS 27,466 per unit according to achievement of the marketing target. In an urban area, marketing means publication of a land tender. In a rural area, it means Ministry of Construction and Housing approval of development costs and publication of a development-works tender, counted by plots developed. A failed marketing attempt may not be counted again when republished. Each authority must submit an annual or multiyear work plan supporting demographic goals, attracting residents, economic development or upgrading infrastructure and public buildings; the joint ministry and Tnufa LaTzafon forum approves plans. The ministry may advance up to 40% of the incentive for units it considers highly likely to be marketed, based on the work plan, actual field activity and approval of development costs. Ordinary operating costs are excluded. Transfers are coordinated with the Accountant General. To finance this mechanism the decision specifies NIS 70 million plus NIS 12.4 million from ministry resources in 2026–30, conditional on meeting marketing targets.",
+      "source_hashes": {
+        "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b": [
+          80,
+          81,
+          82
+        ]
+      },
+      "source_references": {
+        "cab": [
+          80,
+          81,
+          82
+        ]
+      },
+      "uncertainty": "The tables set targets; they do not count homes already occupied, completed or sold. A blank Katzrin cell is not a separate reported zero. Neither source page gives a receipt for an incentive or a housing completion.",
+      "adjudication": null
+    },
+    "F3": {
+      "initial": "earmarked_allocation",
+      "initial_reading": "NIS 27.8m over 2026–27 for named Katzrin public facilities and planning, conditioned on work plan. Separate Golan regional allocation 50m. No proof of money paid or per-project amounts.",
+      "independent": "conditional_national_infrastructure_allocations",
+      "independent_reading": "Under clause 4 the Ministry of Construction and Housing is directed to allocate NIS 27.8 million to Katzrin Local Council in equal installments in 2026 and 2027 to prepare for expected population growth. Eligible uses include buildings and infrastructure, public buildings, an area sports precinct, renewal of the municipal market and reinforcement of the local planning and building committee. The local authority must submit a work plan that the ministry approves. The text identifies NIS 4.2 million from the ministry and NIS 23.62 million under clause 81(a), both spread equally over the two years. Under clause 5 the Ministry of Settlement and National Missions is directed to allocate NIS 50 million to Golan Regional Council, equally across 2026 and 2027, from clause 81(a). Eligible uses are detailed planning, construction, renovation, upgrading and equipping regional public buildings, employment zones in communities, and equipment protecting agricultural land such as fences and cameras. Golan Regional Council must submit its plan for approval to that ministry.",
+      "result": "confirmed",
+      "final": "conditional_national_infrastructure_allocations",
+      "date": null,
+      "excerpt": "בכפוף לתוכנית עבודה שתוגש על ידי הרשות המקומית ותאושר על ידי משרד הבינוי והשיכון",
+      "reason": "Under clause 4 the Ministry of Construction and Housing is directed to allocate NIS 27.8 million to Katzrin Local Council in equal installments in 2026 and 2027 to prepare for expected population growth. Eligible uses include buildings and infrastructure, public buildings, an area sports precinct, renewal of the municipal market and reinforcement of the local planning and building committee. The local authority must submit a work plan that the ministry approves. The text identifies NIS 4.2 million from the ministry and NIS 23.62 million under clause 81(a), both spread equally over the two years. Under clause 5 the Ministry of Settlement and National Missions is directed to allocate NIS 50 million to Golan Regional Council, equally across 2026 and 2027, from clause 81(a). Eligible uses are detailed planning, construction, renovation, upgrading and equipping regional public buildings, employment zones in communities, and equipment protecting agricultural land such as fences and cameras. Golan Regional Council must submit its plan for approval to that ministry.",
+      "validated_english": "Under clause 4 the Ministry of Construction and Housing is directed to allocate NIS 27.8 million to Katzrin Local Council in equal installments in 2026 and 2027 to prepare for expected population growth. Eligible uses include buildings and infrastructure, public buildings, an area sports precinct, renewal of the municipal market and reinforcement of the local planning and building committee. The local authority must submit a work plan that the ministry approves. The text identifies NIS 4.2 million from the ministry and NIS 23.62 million under clause 81(a), both spread equally over the two years. Under clause 5 the Ministry of Settlement and National Missions is directed to allocate NIS 50 million to Golan Regional Council, equally across 2026 and 2027, from clause 81(a). Eligible uses are detailed planning, construction, renovation, upgrading and equipping regional public buildings, employment zones in communities, and equipment protecting agricultural land such as fences and cameras. Golan Regional Council must submit its plan for approval to that ministry.",
+      "source_hashes": {
+        "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b": [
+          82
+        ]
+      },
+      "source_references": {
+        "cab": [
+          82
+        ]
+      },
+      "uncertainty": "Clause 4 prints NIS 27.8 million at headline precision and its funding components add to NIS 27.82 million. Clause 5 names the separate Golan authority. Neither clause identifies a Katzrin school project, contract, payment or completed asset.",
+      "adjudication": null
+    },
+    "F4": {
+      "initial": "conditional_service_budget",
+      "initial_reading": "Clause 56 places a cap of 6.5m over 2026–30 for extension of urgent care for regional residents, including operator and premises support. No opening date established here.",
+      "independent": "conditional_national_urgent_care_funding",
+      "independent_reading": "Clause 56 provides up to NIS 6.5 million to improve and expand care for Golan district residents, including extending hours and services at the urgent-care center operating in Katzrin. It is subject to Health Ministry guidelines and support criteria, including only one urgent-care center within a 15-km radius. The Health Ministry is to allocate up to NIS 3 million of its own funds, equally over 2026–30, to the operator, which is to operate the center. The Negev and Galilee Ministry is to allocate up to NIS 0.75 million from its budget to Katzrin Local Council in 2026, including NIS 0.5 million for renovations and equipment in coordination with the Health Ministry. A further NIS 2.75 million from clause 81(a) is to be allocated to the Negev and Galilee Ministry in equal installments across 2027–30.",
+      "result": "confirmed",
+      "final": "conditional_national_urgent_care_funding",
+      "date": null,
+      "excerpt": "להקצות סך של עד 6.5 מיליון ש״ח, בכפוף לעמידה באמת המידה של משרד הבריאות",
+      "reason": "Clause 56 provides up to NIS 6.5 million to improve and expand care for Golan district residents, including extending hours and services at the urgent-care center operating in Katzrin. It is subject to Health Ministry guidelines and support criteria, including only one urgent-care center within a 15-km radius. The Health Ministry is to allocate up to NIS 3 million of its own funds, equally over 2026–30, to the operator, which is to operate the center. The Negev and Galilee Ministry is to allocate up to NIS 0.75 million from its budget to Katzrin Local Council in 2026, including NIS 0.5 million for renovations and equipment in coordination with the Health Ministry. A further NIS 2.75 million from clause 81(a) is to be allocated to the Negev and Galilee Ministry in equal installments across 2027–30.",
+      "validated_english": "Clause 56 provides up to NIS 6.5 million to improve and expand care for Golan district residents, including extending hours and services at the urgent-care center operating in Katzrin. It is subject to Health Ministry guidelines and support criteria, including only one urgent-care center within a 15-km radius. The Health Ministry is to allocate up to NIS 3 million of its own funds, equally over 2026–30, to the operator, which is to operate the center. The Negev and Galilee Ministry is to allocate up to NIS 0.75 million from its budget to Katzrin Local Council in 2026, including NIS 0.5 million for renovations and equipment in coordination with the Health Ministry. A further NIS 2.75 million from clause 81(a) is to be allocated to the Negev and Galilee Ministry in equal installments across 2027–30.",
+      "source_hashes": {
+        "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b": [
+          91,
+          92
+        ]
+      },
+      "source_references": {
+        "cab": [
+          91,
+          92
+        ]
+      },
+      "uncertainty": "Clause 56 is on physical page 91; physical page 92 continues with clause 59 onward. The amounts are public funding terms and ceilings where stated, and the text provides no bank transfer, service start, measured hours or patient counts.",
+      "adjudication": null
+    },
+    "F5": {
+      "initial": "service_specification",
+      "initial_reading": "The council procurement sets service requirements and its clarification excludes prenatal ultrasound and fetal monitoring from that requirement. Equipment fulfilment and awards unconfirmed.",
+      "independent": "urgent_care_tender_and_binding_clarifications",
+      "independent_reading": "Tender 5/2026 seeks an operator to manage and run an existing Katzrin urgent-care center when health-fund clinics are closed. The tender’s normal eligible population is Katzrin and Golan Regional Council residents, with a copayment at the health-fund rates. Urgent medical emergencies receive treatment without discrimination; if prepayment cannot be collected, treatment precedes payment. Other treatment of a nonresident requires prior written Katzrin council approval, financed by the council under an agreed tariff. Normal hours are Sunday–Thursday 19:00–00:00, Friday and holiday eves 14:00–00:00, and Saturdays and holidays 08:00–00:00. Declared emergencies, war or a declared special home-front situation require 24-hour operation. The council can review hours quarterly and coordinate additions; the contract permits changes in scope with Health Ministry approval and 60 days’ notice. In emergencies Katzrin reserves use of the protected room for an intake center or field hospital until seven days after the emergency, and the operator must provide accessible separate reception stations for each health fund at its expense. In the binding clarification of 23 April 2026, question 8, the council said the listed A.S. device and fetal monitor were unnecessary. It said it knew the condition of the X-ray machine and would address it with the winning supplier. It reserved the right to buy a new one, with the supplier responsible for maintenance and operation. The description that the existing unit was very old, low quality and missing important parts came from the bidder. The clarification gives 26 April 2026 at noon as the bid deadline.",
+      "result": "confirmed",
+      "final": "urgent_care_tender_and_binding_clarifications",
+      "date": null,
+      "excerpt": "בנוסף הרשות שומרת את הזכות לרכוש מכשיר חדש ועל הספק תהיה האחריות של החזקה והתפעול של המכשיר",
+      "reason": "Tender 5/2026 seeks an operator to manage and run an existing Katzrin urgent-care center when health-fund clinics are closed. The tender’s normal eligible population is Katzrin and Golan Regional Council residents, with a copayment at the health-fund rates. Urgent medical emergencies receive treatment without discrimination; if prepayment cannot be collected, treatment precedes payment. Other treatment of a nonresident requires prior written Katzrin council approval, financed by the council under an agreed tariff. Normal hours are Sunday–Thursday 19:00–00:00, Friday and holiday eves 14:00–00:00, and Saturdays and holidays 08:00–00:00. Declared emergencies, war or a declared special home-front situation require 24-hour operation. The council can review hours quarterly and coordinate additions; the contract permits changes in scope with Health Ministry approval and 60 days’ notice. In emergencies Katzrin reserves use of the protected room for an intake center or field hospital until seven days after the emergency, and the operator must provide accessible separate reception stations for each health fund at its expense. In the binding clarification of 23 April 2026, question 8, the council said the listed A.S. device and fetal monitor were unnecessary. It said it knew the condition of the X-ray machine and would address it with the winning supplier. It reserved the right to buy a new one, with the supplier responsible for maintenance and operation. The description that the existing unit was very old, low quality and missing important parts came from the bidder. The clarification gives 26 April 2026 at noon as the bid deadline.",
+      "validated_english": "Tender 5/2026 seeks an operator to manage and run an existing Katzrin urgent-care center when health-fund clinics are closed. The tender’s normal eligible population is Katzrin and Golan Regional Council residents, with a copayment at the health-fund rates. Urgent medical emergencies receive treatment without discrimination; if prepayment cannot be collected, treatment precedes payment. Other treatment of a nonresident requires prior written Katzrin council approval, financed by the council under an agreed tariff. Normal hours are Sunday–Thursday 19:00–00:00, Friday and holiday eves 14:00–00:00, and Saturdays and holidays 08:00–00:00. Declared emergencies, war or a declared special home-front situation require 24-hour operation. The council can review hours quarterly and coordinate additions; the contract permits changes in scope with Health Ministry approval and 60 days’ notice. In emergencies Katzrin reserves use of the protected room for an intake center or field hospital until seven days after the emergency, and the operator must provide accessible separate reception stations for each health fund at its expense. In the binding clarification of 23 April 2026, question 8, the council said the listed A.S. device and fetal monitor were unnecessary. It said it knew the condition of the X-ray machine and would address it with the winning supplier. It reserved the right to buy a new one, with the supplier responsible for maintenance and operation. The description that the existing unit was very old, low quality and missing important parts came from the bidder. The clarification gives 26 April 2026 at noon as the bid deadline.",
+      "source_hashes": {
+        "a73190e47a43f43f99323de20ad6b09ca72179ac7f4698c25772b5e851b5c899": [
+          4,
+          31
+        ],
+        "57a78d46c66ed3a86bd267a166bf9eaef9ab07d309680100699bfa2733d0d67c": [
+          1,
+          5,
+          6
+        ]
+      },
+      "source_references": {
+        "urgent": [
+          4,
+          31
+        ],
+        "qa": [
+          1,
+          5,
+          6
+        ]
+      },
+      "uncertainty": "The assigned pages establish procurement requirements. They do not identify the winner, demonstrate the equipment is functional, commit the council to buying an X-ray machine or show actual service delivery or 24-hour operation on ordinary days. The Q&A heading identifies tender 5/2026; the signature template on the final page inconsistently refers to 48/2025.",
+      "adjudication": null
+    },
+    "F6": {
+      "initial": "approved",
+      "initial_reading": "The council approved the revised Clalit clinic lease on a 25-year term, ministry approval mentioned. A 2026 mayoral update describes obstetric ultrasounds at Clalit. The minute does not approve the separate urgent-care tender.",
+      "independent": "approved",
+      "independent_reading": "On 1 January 2023, plenary meeting 329 unanimously approved the agreement with Clalit Health Services as presented by the legal adviser. Five members voted in favor and Eli Mordechai did not take part. The adviser described continued occupation of the existing building in Katzrin’s old center for 25 years from 1 January 2022, with rent set by an appraiser. The agreement had been reached through mediation and brought back after amendments concerning the term of occupancy; the long-term no-tender arrangement required Interior Ministry approval. The council declined Clalit’s demand for exemption from taxes or levies; the reported settlement required payment or departure. No street address is supplied. In meeting 360 in May 2026, the mayor reported that Clalit had introduced pregnancy ultrasound in Katzrin and the Golan, and specifically distinguished it from urgent-care equipment. The council director named first and second prenatal scans. The mayor expressed hope that other health funds would join.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2023-01-01",
+      "excerpt": "החלטה: המליאה מאשרת פה אחד את ההסכם עם שירותי בריאות כללית כפי שהוצג ע\"י היועמ\"ש",
+      "reason": "On 1 January 2023, plenary meeting 329 unanimously approved the agreement with Clalit Health Services as presented by the legal adviser. Five members voted in favor and Eli Mordechai did not take part. The adviser described continued occupation of the existing building in Katzrin’s old center for 25 years from 1 January 2022, with rent set by an appraiser. The agreement had been reached through mediation and brought back after amendments concerning the term of occupancy; the long-term no-tender arrangement required Interior Ministry approval. The council declined Clalit’s demand for exemption from taxes or levies; the reported settlement required payment or departure. No street address is supplied. In meeting 360 in May 2026, the mayor reported that Clalit had introduced pregnancy ultrasound in Katzrin and the Golan, and specifically distinguished it from urgent-care equipment. The council director named first and second prenatal scans. The mayor expressed hope that other health funds would join.",
+      "validated_english": "On 1 January 2023, plenary meeting 329 unanimously approved the agreement with Clalit Health Services as presented by the legal adviser. Five members voted in favor and Eli Mordechai did not take part. The adviser described continued occupation of the existing building in Katzrin’s old center for 25 years from 1 January 2022, with rent set by an appraiser. The agreement had been reached through mediation and brought back after amendments concerning the term of occupancy; the long-term no-tender arrangement required Interior Ministry approval. The council declined Clalit’s demand for exemption from taxes or levies; the reported settlement required payment or departure. No street address is supplied. In meeting 360 in May 2026, the mayor reported that Clalit had introduced pregnancy ultrasound in Katzrin and the Golan, and specifically distinguished it from urgent-care equipment. The council director named first and second prenatal scans. The mayor expressed hope that other health funds would join.",
+      "source_hashes": {
+        "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8": [
+          17,
+          18
+        ],
+        "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9": [
+          3
+        ]
+      },
+      "source_references": {
+        "jan": [
+          17,
+          18
+        ],
+        "may": [
+          3
+        ]
+      },
+      "uncertainty": "The 2023 vote does not itself establish subsequent Interior Ministry approval, collection of rent, actual length of occupancy or a fixed annual rent. The later mayoral update is evidence of a reported Clalit service, without appointment records or a statement tying delivery to this particular building.",
+      "adjudication": null
+    },
+    "P1": {
+      "initial": "approved",
+      "initial_reading": "Unanimous approval for the new Shvilei Halev school bank account, after discussion of separate school and parent accounts.",
+      "independent": "approved",
+      "independent_reading": "The plenum unanimously authorized opening a bank account for the new Shvilei Halev school. The treasurer requested a school account and a parents’ account at Bank Leumi and named the principal, Ilanit Gat, as the requested authorized signatory. The boxed decision is phrased in the singular. A separate vote on a change of signing authority at Darkei Noam appears immediately above.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-08-26",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את פתיחת חשבון בנק בית ספר \"שבילי הלב\", אושר פה אחד",
+      "reason": "The plenum unanimously authorized opening a bank account for the new Shvilei Halev school. The treasurer requested a school account and a parents’ account at Bank Leumi and named the principal, Ilanit Gat, as the requested authorized signatory. The boxed decision is phrased in the singular. A separate vote on a change of signing authority at Darkei Noam appears immediately above.",
+      "validated_english": "The plenum unanimously authorized opening a bank account for the new Shvilei Halev school. The treasurer requested a school account and a parents’ account at Bank Leumi and named the principal, Ilanit Gat, as the requested authorized signatory. The boxed decision is phrased in the singular. A separate vote on a change of signing authority at Darkei Noam appears immediately above.",
+      "source_hashes": {
+        "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663": [
+          5,
+          6
+        ]
+      },
+      "source_references": {
+        "aug": [
+          5,
+          6
+        ]
+      },
+      "uncertainty": "The resolution documents authorization. It supplies no confirmation from the bank that either account opened, no first day of school and no building acceptance.",
+      "adjudication": null
+    },
+    "P2": {
+      "initial": "reported_operation",
+      "initial_reading": "The council anticipated a local communication-oriented special school in the summer. By September the mayor reported that children were already there, without attendance or capacity confirmation.",
+      "independent": "descriptive",
+      "independent_reading": "On 2025-07-29 the council head announced that Shvilei Halev was opening for children with special needs, describing it as a communication school for autistic children and the first of its kind in Katzrin and the Golan. On 2025-09-30 he referred retrospectively to the school’s opening and said that people known to the councillors had children there. This is attributed council testimony supporting the school being in use with children by September 30.",
+      "result": "confirmed",
+      "final": "descriptive",
+      "date": null,
+      "excerpt": "אנחנו פותחים בית ספר | יש את הילדים שלהם שם",
+      "reason": "On 2025-07-29 the council head announced that Shvilei Halev was opening for children with special needs, describing it as a communication school for autistic children and the first of its kind in Katzrin and the Golan. On 2025-09-30 he referred retrospectively to the school’s opening and said that people known to the councillors had children there. This is attributed council testimony supporting the school being in use with children by September 30.",
+      "validated_english": "On 2025-07-29 the council head announced that Shvilei Halev was opening for children with special needs, describing it as a communication school for autistic children and the first of its kind in Katzrin and the Golan. On 2025-09-30 he referred retrospectively to the school’s opening and said that people known to the councillors had children there. This is attributed council testimony supporting the school being in use with children by September 30.",
+      "source_hashes": {
+        "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b": [
+          3
+        ],
+        "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d": [
+          12
+        ]
+      },
+      "source_references": {
+        "july": [
+          3
+        ],
+        "sept": [
+          12
+        ]
+      },
+      "uncertainty": "The minutes supply no precise opening date, student count, attendance list, independent attendance record, or evidence that another school or building was opened.",
+      "adjudication": null
+    },
+    "P3": {
+      "initial": "approved",
+      "initial_reading": "July plenary ratified the July 1 summer refurbishment budget for educational institutions. Mayor described close to NIS 1m, with kindergarten work in Eshkol Egon expected in September. No per-school payment stated.",
+      "independent": "approved",
+      "independent_reading": "The plenum unanimously ratified the special-session decision of 2025-07-01 concerning the special project budget for summer renovations. The council head described an email round and a budget of close to one million shekels raised for educational institutions. In his update he spoke of summer renovations across the educational institutions and of a further kindergarten renovation in the Agur cluster intended to start in September. The quoted amount and plan appear in the discussion, outside the resolution.",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2025-07-29",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את מליאה שלא מן המניין בנושא אישור תב\"ר - לשיפוצי קיץ (01.07.2025). אושר פה אחד.",
+      "reason": "The mayor said another kindergarten renovation would start in September at the Agur cluster (אשכול עגור). The boxed decision unanimously ratified the 1 July 2025 extraordinary plenary decision approving the special budget for summer renovations. The mayor described close to NIS 1 million for educational institutions collectively. The boxed vote gives neither a separate amount nor a separate approval for the Agur kindergarten.",
+      "validated_english": "The mayor said another kindergarten renovation would start in September at the Agur cluster (אשכול עגור). The boxed decision unanimously ratified the 1 July 2025 extraordinary plenary decision approving the special budget for summer renovations. The mayor described close to NIS 1 million for educational institutions collectively. The boxed vote gives neither a separate amount nor a separate approval for the Agur kindergarten.",
+      "source_hashes": {
+        "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b": [
+          3
+        ]
+      },
+      "source_references": {
+        "july": [
+          3
+        ]
+      },
+      "uncertainty": "Projected September start. The page does not establish that work started or finished.",
+      "adjudication": {
+        "label": "Agur cluster; broader summer-renovation budget ratified unanimously",
+        "english": "The mayor said another kindergarten renovation would start in September at the Agur cluster (אשכול עגור). The boxed decision unanimously ratified the 1 July 2025 extraordinary plenary decision approving the special budget for summer renovations. The mayor described close to NIS 1 million for educational institutions collectively. The boxed vote gives neither a separate amount nor a separate approval for the Agur kindergarten.",
+        "uncertainty": "Projected September start. The page does not establish that work started or finished.",
+        "source_pages": {
+          "july": [
+            3
+          ]
+        }
+      }
+    },
+    "P4": {
+      "initial": "approved",
+      "initial_reading": "Council approved a tender-exempt contract between the two development companies for HUB Bazalt, described as a 15-year lease conditional on Interior Ministry approval. Municipal tax entitlement and rental payment were discussed. A separate 2,000 sqm advanced technology building was also envisaged.",
+      "independent": "approved",
+      "independent_reading": "The plenum unanimously approved among those voting the tender-exempt agreement between Katzrin’s economic company and the Golan Development Company as presented by counsel. Shani Chen did not participate. The discussion describes a 15-year lease for the Hub-Bazelet (Basalt Hub) serving Katzrin and Golan residents, in Katzrin’s industrial area. It described projected rent and municipal property-tax revenue for the Katzrin side, with the Golan side paying rent and adapting the space. The Katzrin side was said to retain the building/improvements. The speakers referred to an existing advanced-technologies building partly used by Nistec and its anticipated vacation, to work on a hub at the youth centre, and to a planned advanced-technologies centre of over 2,000 square metres. These references describe different proposals or physical spaces and supply no evidence that the later tender delivered this hub.",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2023-01-01",
+      "excerpt": "החלטה: המליאה מאשרת פה אחד את ההתקשרות בפטור ממכרז בין החכ\"ל קצרין לבין החברה לפיתוח הגולן כפי שהוצגה ע\"י היועמ\"ש",
+      "reason": "On page 20 the mayor said the planned advanced-technology centre would add ‘2,000 and some’ metres, had a budget and was approaching implementation. The 15-year Hub-Bazalt tenancy discussed on pages 18–19 involved the Golan company paying rent and undertaking the required adaptations in the Katzrin economic company's building after the existing occupant vacated. Lilach Geva described the arrangement as conditional on ministry approval (משה״פ in the transcript). When asked who would receive the municipal property tax (arnona), the mayor and legal adviser identified the council. On page 21 the participating members unanimously approved contracting between the Katzrin economic company and the Golan Development Company under a tender exemption. Shani Chen did not participate.",
+      "validated_english": "On page 20 the mayor said the planned advanced-technology centre would add ‘2,000 and some’ metres, had a budget and was approaching implementation. The 15-year Hub-Bazalt tenancy discussed on pages 18–19 involved the Golan company paying rent and undertaking the required adaptations in the Katzrin economic company's building after the existing occupant vacated. Lilach Geva described the arrangement as conditional on ministry approval (משה״פ in the transcript). When asked who would receive the municipal property tax (arnona), the mayor and legal adviser identified the council. On page 21 the participating members unanimously approved contracting between the Katzrin economic company and the Golan Development Company under a tender exemption. Shani Chen did not participate.",
+      "source_hashes": {
+        "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8": [
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "source_references": {
+        "jan": [
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "uncertainty": "The separate centre's exact floor area and construction outcome are unspecified. The minutes frame the size as ‘2,000 and some’ and omit the word ‘square.’ The ministry is abbreviated. These pages do not document receipt of ministry approval, actual rent or tax collection, or a separate vote authorizing construction of the advanced-technology centre.",
+      "adjudication": {
+        "label": "Separate proposed advanced-technology centre of over 2,000 square metres; the vote approved the Hub-Bazalt agreement with a tender exemption",
+        "english": "On page 20 the mayor said the planned advanced-technology centre would add ‘2,000 and some’ metres, had a budget and was approaching implementation. The 15-year Hub-Bazalt tenancy discussed on pages 18–19 involved the Golan company paying rent and undertaking the required adaptations in the Katzrin economic company's building after the existing occupant vacated. Lilach Geva described the arrangement as conditional on ministry approval (משה״פ in the transcript). When asked who would receive the municipal property tax (arnona), the mayor and legal adviser identified the council. On page 21 the participating members unanimously approved contracting between the Katzrin economic company and the Golan Development Company under a tender exemption. Shani Chen did not participate.",
+        "uncertainty": "The separate centre's exact floor area and construction outcome are unspecified. The minutes frame the size as ‘2,000 and some’ and omit the word ‘square.’ The ministry is abbreviated. These pages do not document receipt of ministry approval, actual rent or tax collection, or a separate vote authorizing construction of the advanced-technology centre.",
+        "source_pages": {
+          "jan": [
+            18,
+            19,
+            20,
+            21
+          ]
+        }
+      }
+    },
+    "P5": {
+      "initial": "budget_and_procurement",
+      "initial_reading": "The 2024 budget for the new technology building uses 12m ministry funding plus 1.8m company participation. 2025 draft contract specifies 18 months from a works order and completion tied to occupancy certificate. No executed notice or completion established.",
+      "independent": "approved",
+      "independent_reading": "The plenum unanimously approved all four updates to existing project budgets as presented by the treasurer. The advanced-technologies building was the first. Its estimate of NIS 13.8 million comprised NIS 12 million of Interior Ministry budget authorization and an already committed NIS 1.8 million from the Katzrin Development Company. The earlier NIS 1.1 million Interior Ministry planning authorization was replaced by the corrected NIS 12 million authorization. Katzrin Development Company tender/contract 16/2025 calls for construction in the industrial zone. The invitation is dated 2025-02-25 and scheduled a contractors’ tour for 2025-03-26 at 12:00 on Bareket Street. Under the form, work starts on a notice to proceed, has an 18-month execution term and ends on issuance of a completion certificate for occupancy. Final account requirements include occupancy approvals (Form 4).",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2024-06-06",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את התב\"רים כפי שהוצגו ע\"י הגזבר.",
+      "reason": "The plenum unanimously approved all four updates to existing project budgets as presented by the treasurer. The advanced-technologies building was the first. Its estimate of NIS 13.8 million comprised NIS 12 million of Interior Ministry budget authorization and an already committed NIS 1.8 million from the Katzrin Development Company. The earlier NIS 1.1 million Interior Ministry planning authorization was replaced by the corrected NIS 12 million authorization. Katzrin Development Company tender/contract 16/2025 calls for construction in the industrial zone. The invitation is dated 2025-02-25 and scheduled a contractors’ tour for 2025-03-26 at 12:00 on Bareket Street. Under the form, work starts on a notice to proceed, has an 18-month execution term and ends on issuance of a completion certificate for occupancy. Final account requirements include occupancy approvals (Form 4).",
+      "validated_english": "The plenum unanimously approved all four updates to existing project budgets as presented by the treasurer. The advanced-technologies building was the first. Its estimate of NIS 13.8 million comprised NIS 12 million of Interior Ministry budget authorization and an already committed NIS 1.8 million from the Katzrin Development Company. The earlier NIS 1.1 million Interior Ministry planning authorization was replaced by the corrected NIS 12 million authorization. Katzrin Development Company tender/contract 16/2025 calls for construction in the industrial zone. The invitation is dated 2025-02-25 and scheduled a contractors’ tour for 2025-03-26 at 12:00 on Bareket Street. Under the form, work starts on a notice to proceed, has an 18-month execution term and ends on issuance of a completion certificate for occupancy. Final account requirements include occupancy approvals (Form 4).",
+      "source_hashes": {
+        "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b": [
+          3,
+          4,
+          6
+        ],
+        "38a261e8e191ea6bad3495d61c169bf9c83f4130891745377c1cc379195dd146": [
+          1,
+          2,
+          9
+        ]
+      },
+      "source_references": {
+        "jun24": [
+          3,
+          4,
+          6
+        ],
+        "tech": [
+          1,
+          2,
+          9
+        ]
+      },
+      "uncertainty": "The vote, dated invitation and proposed schedule are supported. The tender papers examined contain no signed award, executed notice to proceed, actual tour or works start, calendar completion date, issued occupancy certificate, actual occupancy, or final expenditure. The amount payable is blank on contract page 9. Do not calculate completion from the invitation or site-tour date.",
+      "adjudication": null
+    },
+    "P6": {
+      "initial": "reported_works",
+      "initial_reading": "In August the mayor listed the Gamla elevator with other school work, and named three treatment rooms already built. No explicit proof of operational lift.",
+      "independent": "descriptive",
+      "independent_reading": "On 2025-08-26 the council head reported spending millions of shekels over the preceding two months on renovating and upgrading educational institutions. He described expansion at Gamla School, listing two classrooms, two protected spaces and a lift. He specifically said three therapy rooms had already been made there. He mentioned infrastructure and air conditioners at Darkei Noam and spoke of a further expansion of NIS 7–8 million as ahead.",
+      "result": "confirmed",
+      "final": "descriptive",
+      "date": null,
+      "excerpt": "מרחיבים בבית ספר גמלא שתי כיתות לימוד, שני מרחבים מוגנים, מעלית | שלושה חדרי טיפול | גם דרכי נועם, תשתיות, מזגנים",
+      "reason": "On 2025-08-26 the council head reported spending millions of shekels over the preceding two months on renovating and upgrading educational institutions. He described expansion at Gamla School, listing two classrooms, two protected spaces and a lift. He specifically said three therapy rooms had already been made there. He mentioned infrastructure and air conditioners at Darkei Noam and spoke of a further expansion of NIS 7–8 million as ahead.",
+      "validated_english": "On 2025-08-26 the council head reported spending millions of shekels over the preceding two months on renovating and upgrading educational institutions. He described expansion at Gamla School, listing two classrooms, two protected spaces and a lift. He specifically said three therapy rooms had already been made there. He mentioned infrastructure and air conditioners at Darkei Noam and spoke of a further expansion of NIS 7–8 million as ahead.",
+      "source_hashes": {
+        "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663": [
+          3
+        ]
+      },
+      "source_references": {
+        "aug": [
+          3
+        ]
+      },
+      "uncertainty": "This update contains no explicit commissioning, handover or entry into service for the Gamla classrooms, protected spaces or lift, the therapy rooms, or Darkei Noam infrastructure/air conditioning. The therapy-room statement establishes reported physical work only; the additional expansion sum is prospective.",
+      "adjudication": null
+    },
+    "W1": {
+      "initial": "reported_opening",
+      "initial_reading": "3 Sep 2025 local report places about 20 pupils in Shvilei Halev at the opening, renovated youth centre premises and Ulpana pupils moving to the new building, joining Bnei Akiva. Same local reporting source, not attendance register.",
+      "independent": "school_openings_reported_by_local_outlet",
+      "independent_reading": "Shishi BaGolan's editorial team reported on 3 September 2025 that about 20 pupils started the year at Shvilei HaLev, a school for children with special needs in Katzrin, on Monday 1 September. The Bnei Akiva Katzrin–Golan girls’ religious school inaugurated its new building. Students walked there from the old building. Youth Advancement opened the year with newly renovated premises. The reported 2,237 pupils cover the town's educational institutions together, including kindergartens, elementary and secondary schools, special education and Youth Advancement.",
+      "result": "confirmed",
+      "final": "school_openings_reported_by_local_outlet",
+      "date": "2025-09-03",
+      "excerpt": "כ-20 תלמידות ותלמידים פתחו את שנת הלימודים בבית הספר החדש והצומח.",
+      "reason": "Shishi BaGolan's editorial team reported on 3 September 2025 that about 20 pupils started the year at Shvilei HaLev, a school for children with special needs in Katzrin, on Monday 1 September. The Bnei Akiva Katzrin–Golan girls’ religious school inaugurated its new building. Students walked there from the old building. Youth Advancement opened the year with newly renovated premises. The reported 2,237 pupils cover the town's educational institutions together, including kindergartens, elementary and secondary schools, special education and Youth Advancement.",
+      "validated_english": "Shishi BaGolan's editorial team reported on 3 September 2025 that about 20 pupils started the year at Shvilei HaLev, a school for children with special needs in Katzrin, on Monday 1 September. The Bnei Akiva Katzrin–Golan girls’ religious school inaugurated its new building. Students walked there from the old building. Youth Advancement opened the year with newly renovated premises. The reported 2,237 pupils cover the town's educational institutions together, including kindergartens, elementary and secondary schools, special education and Youth Advancement.",
+      "source_hashes": {
+        "fdc7bec4161738fafa5866c4d14e195b5931a1dd8374922a19377002cecafebf": []
+      },
+      "source_references": {
+        "schoolnews": []
+      },
+      "uncertainty": "The outlet quotes officials and the girls’ school principal. It supplies no attendance register, precise address for the new special school, independently checked counts, or attendance totals for the girls’ school or Youth Advancement.",
+      "adjudication": null
+    },
+    "W2": {
+      "initial": "provider_listing",
+      "initial_reading": "The official Bikurofe listing describes a resident urgent care service at Eitan centre floor 2 above Leumit, gives a branch phone; the hours text includes a soldiers heading so avoid publishing civilian hours without corroboration. No 2026 municipal procurement award shown.",
+      "independent": "provider_advertises_local_urgent_care",
+      "independent_reading": "Bikurofe's own Katzrin urgent care page advertises service to residents of Katzrin and the surrounding area. It lists the accessible Eitan Center site, on the second floor above Leumit Health Services, and 073-2400400. The posted hours are Sunday–Thursday 19:00–24:00, Fridays/holiday eves 14:00–21:00, and Saturdays/holidays 17:00–24:00. They follow a heading specifying soldiers. Metadata dates publication to 15 January 2021 and modification to 28 June 2026.",
+      "result": "confirmed",
+      "final": "provider_advertises_local_urgent_care",
+      "date": "2021-01-15",
+      "excerpt": "שעות פעילות חיילים",
+      "reason": "Bikurofe's own Katzrin urgent care page advertises service to residents of Katzrin and the surrounding area. It lists the accessible Eitan Center site, on the second floor above Leumit Health Services, and 073-2400400. The posted hours are Sunday–Thursday 19:00–24:00, Fridays/holiday eves 14:00–21:00, and Saturdays/holidays 17:00–24:00. They follow a heading specifying soldiers. Metadata dates publication to 15 January 2021 and modification to 28 June 2026.",
+      "validated_english": "Bikurofe's own Katzrin urgent care page advertises service to residents of Katzrin and the surrounding area. It lists the accessible Eitan Center site, on the second floor above Leumit Health Services, and 073-2400400. The posted hours are Sunday–Thursday 19:00–24:00, Fridays/holiday eves 14:00–21:00, and Saturdays/holidays 17:00–24:00. They follow a heading specifying soldiers. Metadata dates publication to 15 January 2021 and modification to 28 June 2026.",
+      "source_hashes": {
+        "42d081dbc843f6db38c2d9862a1c1726eef5c43d7d5dcdcc8746d0f9bb1358b3": []
+      },
+      "source_references": {
+        "provider": []
+      },
+      "uncertainty": "The page does not clearly specify civilian hours. It provides no municipal contract award, start or performance record, utilization, or confirmation of service availability at a given time.",
+      "adjudication": null
+    },
+    "W3": {
+      "initial": "existing_property",
+      "initial_reading": "The development company describes an approximately 3000 sqm two-storey property and specific tenants; an old portfolio listing cannot establish delivery of the 2025 building tender or current availability.",
+      "independent": "historical_development_company_facility_description",
+      "independent_reading": "The Katzrin Development Company’s portfolio page describes the Advanced Technologies Building as two storeys totalling approximately 3,000 square metres. At the time described, it was rented to a technology incubator, Salzman Capital Ventures and Nistec Golan Ltd. Structured page metadata dates publication to 17 September 2018 and modification to 14 February 2019.",
+      "result": "confirmed",
+      "final": "historical_development_company_facility_description",
+      "date": "2018-09-17",
+      "excerpt": "בגודל של כ-3,000 מ\"ר, בעל 2 קומות.",
+      "reason": "The Katzrin Development Company’s portfolio page describes the Advanced Technologies Building as two storeys totalling approximately 3,000 square metres. At the time described, it was rented to a technology incubator, Salzman Capital Ventures and Nistec Golan Ltd. Structured page metadata dates publication to 17 September 2018 and modification to 14 February 2019.",
+      "validated_english": "The Katzrin Development Company’s portfolio page describes the Advanced Technologies Building as two storeys totalling approximately 3,000 square metres. At the time described, it was rented to a technology incubator, Salzman Capital Ventures and Nistec Golan Ltd. Structured page metadata dates publication to 17 September 2018 and modification to 14 February 2019.",
+      "source_hashes": {
+        "bb515777f32ada29ad9ea5ce3a7953ba96a0d2e0f3436fa0cd2a69b252cda50a": []
+      },
+      "source_references": {
+        "techportfolio": []
+      },
+      "uncertainty": "These are page dates. The page gives no works start, handover or completion date, present-day tenant or available space, street address, or basis to identify it with a separately described project. Eitan Center projects appear among related links. The page heading differs from the URL slug.",
+      "adjudication": null
+    },
+    "D01": {
+      "initial": "approved",
+      "initial_reading": "4 February 2025. Following three unsuccessful rounds, the council unanimously approved the Gamla school elevator tender. Quotes outside a further tender were discussed. The chair wanted a solution before September. Tender 52/2024 concerned supply and installation. No handover shown.",
+      "independent": "approved",
+      "independent_reading": "The council unanimously approved the Gamla School elevator procurement item. The head said Education Ministry accessibility money had been obtained for a pupil and a teacher with a physical disability. Three advertised tenders drew no bidders. He requested an exemption to solicit companies directly. The CEO proposed comparing several quotations for price and compliance and completing the work before the next September 1. Notice 52/2024 advertises supply and installation, published December 18, 2024 at 08:00 and closing January 18, 2025 at 12:00.",
+      "result": "corrected",
+      "final": "approved",
+      "date": "2025-02-04",
+      "excerpt": "החלטה: מליאת המועצה מאשרת מכרז מעלית בית ספר גמלא. אושר פה אחד.",
+      "reason": "The CEO described the September objective. The resolution approved the tender.",
+      "validated_english": "Council CEO Yishai Libshtein said they had to finish the Gamla School lift before 1 September of the coming year. He described seeking offers, checking compliance and proceeding to execution. The boxed vote unanimously approved the lift tender. The mayor described the preceding unsuccessful tenders and seeking an exemption to approach companies.",
+      "source_hashes": {
+        "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74": [
+          1,
+          6,
+          7
+        ],
+        "c819ff0c383e67b88685d6597319c4d7c9502cd5e4451e36fc4d02771507c25a": []
+      },
+      "source_references": {
+        "feb": [
+          1,
+          6,
+          7
+        ],
+        "liftTender": []
+      },
+      "uncertainty": "No explicit calendar year follows the phrase and no installation or actual completion date is evidenced. PDF pages 6–7 carry printed numbers 5–6.",
+      "adjudication": {
+        "english": "Council CEO Yishai Libshtein said they had to finish the Gamla School lift before 1 September of the coming year. He described seeking offers, checking compliance and proceeding to execution. The boxed vote unanimously approved the lift tender. The mayor described the preceding unsuccessful tenders and seeking an exemption to approach companies.",
+        "excerpt_he": "ישי ליבשטיין [מנכ״ל המועצה]: ... אנחנו חייבים לסיים זאת לפני ה-1 בספטמבר שנה הבאה. | מליאת המועצה מאשרת מכרז מעלית בית ספר גמלא. אושר פה אחד.",
+        "source_pages": [
+          6,
+          7
+        ],
+        "label": "CEO_completion_target_and_tender_vote",
+        "uncertainty": "No explicit calendar year follows the phrase and no installation or actual completion date is evidenced. PDF pages 6–7 carry printed numbers 5–6."
+      }
+    },
+    "D05": {
+      "initial": "approved",
+      "initial_reading": "26 August 2025 approved collective agreement with teachers organization relating to transfer of ownership of Ulpana. Golan and Katzrin joint operation, cost-sharing formula by number of pupils. Final changes discussed, no actual shares or completion shown.",
+      "independent": "approved",
+      "independent_reading": "The council unanimously approved a collective agreement for Ulpana Katzrin with the teachers' organization. Counsel said it concerned the transfer of the school from the Kiryat Hinuch Golan association to the Bnei Akiva network association, which had won the tender. Katzrin and the Golan Regional Council had managed the school jointly and would divide costs according to pupil numbers, like the Darca formula. Counsel said final negotiations with the teachers' organization remained open and sought discretion for the CEO, treasurer and legal adviser to make minor adjustments if necessary.",
+      "result": "confirmed",
+      "final": "approved",
+      "date": "2025-08-26",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את אישור הסכם קיבוצי עבור אולפנה קצרין (ארגון מורים). אושר פה אחד",
+      "reason": "The council unanimously approved a collective agreement for Ulpana Katzrin with the teachers' organization. Counsel said it concerned the transfer of the school from the Kiryat Hinuch Golan association to the Bnei Akiva network association, which had won the tender. Katzrin and the Golan Regional Council had managed the school jointly and would divide costs according to pupil numbers, like the Darca formula. Counsel said final negotiations with the teachers' organization remained open and sought discretion for the CEO, treasurer and legal adviser to make minor adjustments if necessary.",
+      "validated_english": "The council unanimously approved a collective agreement for Ulpana Katzrin with the teachers' organization. Counsel said it concerned the transfer of the school from the Kiryat Hinuch Golan association to the Bnei Akiva network association, which had won the tender. Katzrin and the Golan Regional Council had managed the school jointly and would divide costs according to pupil numbers, like the Darca formula. Counsel said final negotiations with the teachers' organization remained open and sought discretion for the CEO, treasurer and legal adviser to make minor adjustments if necessary.",
+      "source_hashes": {
+        "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663": [
+          1,
+          6,
+          7
+        ]
+      },
+      "source_references": {
+        "aug": [
+          1,
+          6,
+          7
+        ]
+      },
+      "uncertainty": "The text does not prove final signatures, a completed handover, the revised agreement's final wording, or a change in student outcomes.",
+      "adjudication": null
+    }
+  },
+  "reviews": {
+    "schools-and-facilities-civic-initial.json": "eff0ed0573578caa06625936d3888476978607d62f0c0a4802490f8dcfcf8c3c",
+    "schools-and-facilities-civic-independent.json": "0dd3f46f0890f6f5fd18e7449642aa76bb7423e4a23cf144e352df338c1a5389",
+    "schools-and-facilities-projects-initial.json": "ac2224b2ce18ca16916f9c4871f60c61495db725fde0c8bd63d1414a510c4586",
+    "schools-and-facilities-projects-independent.json": "5c82949b23930c76b8ba4860aad68ce830e79b7397bea95ca2279512085f55dd",
+    "schools-and-facilities-web-initial.json": "0886f361c8b371a413a3597ef8ccd2aa3e6d38a19947432359ae53a266f5a7ac",
+    "schools-and-facilities-web-independent.json": "84e915448e9e4ff5580ddc24ab2275873bdb2d7f28f8b575e5755568330037af",
+    "schools-and-facilities-adjudication.json": "4d2a0249105082f9440b78de68ddf7eb338d9878962c69b98b73356a8743a40c",
+    "schools-and-facilities-discovery.json": "b4ed7b39a969f0cf5a4ffaab3d4ea65965df2599192338391f7043f1304522e1"
+  },
+  "publication": {
+    "edition.json": "494dd12eaa4583fde5455ed6022d0babef407ee3d15eb8282ae904a152c97aa1",
+    "source-registry.json": "266471bf092b1b92aece64e02817f2c466879e414c86e166324e02342af5126c"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "items": {
+    "F1": {
+      "label": "approved",
+      "english": "On 31 May 2026 the Katzrin plenary unanimously approved awarding Minister Ze’ev Elkin the distinction of Honorary Citizen of Katzrin and the Golan. This was the only operative decision on this item. In the discussion, the mayor spoke of two national development decisions of about NIS 1 billion each for Katzrin and the Golan, and described the newer decision as NIS 500 million for each authority plus 1,500 housing units in context. Asked about receipts, he said that the money had been used and had reached Katzrin, while also naming two remaining items for which work plans had been submitted: NIS 18 million for upgrading educational institutions and NIS 10 million for removing barriers. He cited cultural-hall renovations, Independence Day and capital budgets as signs of the new decision. Page 4 separately records a proposed NIS 20 million JNF/KKL STEM, technology, high-tech and cyber excellence center. These statements did not award construction funding or certify disbursement or completion.",
+      "uncertainty": "The two NIS 1 billion figures and the statement on cash came from the mayor. There are no payment records in these pages. The NIS 18 million and NIS 10 million items are discussed together, without a campus list, completion record or a common itemized accounting for both government decisions.",
+      "source_pages": {
+        "may": [
+          4,
+          5,
+          6,
+          8
+        ]
+      },
+      "date": "2026-05-31",
+      "excerpt_he": "החלטה: מליאת המועצה מאשרת פה אחד את הענקת אות יקיר קצרין והגולן לשר זאב אלקין."
+    },
+    "F2": {
+      "label": "conditional_national_housing_incentive",
+      "english": "Government Decision 4057 of 16 April 2026 covers Katzrin Local Council and Golan Regional Council. Its stated aim includes building and marketing 3,000 new units in existing communities across both authorities. Clause 2 sets separate marketing targets of 1,500 units each. Katzrin has a blank cell for 2025–26, then targets of 200, 350, 450 and 500 in 2027–30. Golan has 200 in 2025–26, then 250, 300, 350 and 400. The incentive is NIS 27,466 per unit according to achievement of the marketing target. In an urban area, marketing means publication of a land tender. In a rural area, it means Ministry of Construction and Housing approval of development costs and publication of a development-works tender, counted by plots developed. A failed marketing attempt may not be counted again when republished. Each authority must submit an annual or multiyear work plan supporting demographic goals, attracting residents, economic development or upgrading infrastructure and public buildings; the joint ministry and Tnufa LaTzafon forum approves plans. The ministry may advance up to 40% of the incentive for units it considers highly likely to be marketed, based on the work plan, actual field activity and approval of development costs. Ordinary operating costs are excluded. Transfers are coordinated with the Accountant General. To finance this mechanism the decision specifies NIS 70 million plus NIS 12.4 million from ministry resources in 2026–30, conditional on meeting marketing targets.",
+      "uncertainty": "The tables set targets; they do not count homes already occupied, completed or sold. A blank Katzrin cell is not a separate reported zero. Neither source page gives a receipt for an incentive or a housing completion.",
+      "source_pages": {
+        "cab": [
+          80,
+          81,
+          82
+        ]
+      },
+      "date": null,
+      "excerpt_he": "יוקצה תמרוץ בסך של 27,466 ש״ח ליחידת דיור, בהתאם להיקף עמידת הרשות ביעד השיווק המפורט בסעיף (ז)."
+    },
+    "F3": {
+      "label": "conditional_national_infrastructure_allocations",
+      "english": "Under clause 4 the Ministry of Construction and Housing is directed to allocate NIS 27.8 million to Katzrin Local Council in equal installments in 2026 and 2027 to prepare for expected population growth. Eligible uses include buildings and infrastructure, public buildings, an area sports precinct, renewal of the municipal market and reinforcement of the local planning and building committee. The local authority must submit a work plan that the ministry approves. The text identifies NIS 4.2 million from the ministry and NIS 23.62 million under clause 81(a), both spread equally over the two years. Under clause 5 the Ministry of Settlement and National Missions is directed to allocate NIS 50 million to Golan Regional Council, equally across 2026 and 2027, from clause 81(a). Eligible uses are detailed planning, construction, renovation, upgrading and equipping regional public buildings, employment zones in communities, and equipment protecting agricultural land such as fences and cameras. Golan Regional Council must submit its plan for approval to that ministry.",
+      "uncertainty": "Clause 4 prints NIS 27.8 million at headline precision and its funding components add to NIS 27.82 million. Clause 5 names the separate Golan authority. Neither clause identifies a Katzrin school project, contract, payment or completed asset.",
+      "source_pages": {
+        "cab": [
+          82
+        ]
+      },
+      "date": null,
+      "excerpt_he": "בכפוף לתוכנית עבודה שתוגש על ידי הרשות המקומית ותאושר על ידי משרד הבינוי והשיכון"
+    },
+    "F4": {
+      "label": "conditional_national_urgent_care_funding",
+      "english": "Clause 56 provides up to NIS 6.5 million to improve and expand care for Golan district residents, including extending hours and services at the urgent-care center operating in Katzrin. It is subject to Health Ministry guidelines and support criteria, including only one urgent-care center within a 15-km radius. The Health Ministry is to allocate up to NIS 3 million of its own funds, equally over 2026–30, to the operator, which is to operate the center. The Negev and Galilee Ministry is to allocate up to NIS 0.75 million from its budget to Katzrin Local Council in 2026, including NIS 0.5 million for renovations and equipment in coordination with the Health Ministry. A further NIS 2.75 million from clause 81(a) is to be allocated to the Negev and Galilee Ministry in equal installments across 2027–30.",
+      "uncertainty": "Clause 56 is on physical page 91; physical page 92 continues with clause 59 onward. The amounts are public funding terms and ceilings where stated, and the text provides no bank transfer, service start, measured hours or patient counts.",
+      "source_pages": {
+        "cab": [
+          91,
+          92
+        ]
+      },
+      "date": null,
+      "excerpt_he": "להקצות סך של עד 6.5 מיליון ש״ח, בכפוף לעמידה באמת המידה של משרד הבריאות"
+    },
+    "F5": {
+      "label": "urgent_care_tender_and_binding_clarifications",
+      "english": "Tender 5/2026 seeks an operator to manage and run an existing Katzrin urgent-care center when health-fund clinics are closed. The tender’s normal eligible population is Katzrin and Golan Regional Council residents, with a copayment at the health-fund rates. Urgent medical emergencies receive treatment without discrimination; if prepayment cannot be collected, treatment precedes payment. Other treatment of a nonresident requires prior written Katzrin council approval, financed by the council under an agreed tariff. Normal hours are Sunday–Thursday 19:00–00:00, Friday and holiday eves 14:00–00:00, and Saturdays and holidays 08:00–00:00. Declared emergencies, war or a declared special home-front situation require 24-hour operation. The council can review hours quarterly and coordinate additions; the contract permits changes in scope with Health Ministry approval and 60 days’ notice. In emergencies Katzrin reserves use of the protected room for an intake center or field hospital until seven days after the emergency, and the operator must provide accessible separate reception stations for each health fund at its expense. In the binding clarification of 23 April 2026, question 8, the council said the listed A.S. device and fetal monitor were unnecessary. It said it knew the condition of the X-ray machine and would address it with the winning supplier. It reserved the right to buy a new one, with the supplier responsible for maintenance and operation. The description that the existing unit was very old, low quality and missing important parts came from the bidder. The clarification gives 26 April 2026 at noon as the bid deadline.",
+      "uncertainty": "The assigned pages establish procurement requirements. They do not identify the winner, demonstrate the equipment is functional, commit the council to buying an X-ray machine or show actual service delivery or 24-hour operation on ordinary days. The Q&A heading identifies tender 5/2026; the signature template on the final page inconsistently refers to 48/2025.",
+      "source_pages": {
+        "urgent": [
+          4,
+          31
+        ],
+        "qa": [
+          1,
+          5,
+          6
+        ]
+      },
+      "date": null,
+      "excerpt_he": "בנוסף הרשות שומרת את הזכות לרכוש מכשיר חדש ועל הספק תהיה האחריות של החזקה והתפעול של המכשיר"
+    },
+    "F6": {
+      "label": "approved",
+      "english": "On 1 January 2023, plenary meeting 329 unanimously approved the agreement with Clalit Health Services as presented by the legal adviser. Five members voted in favor and Eli Mordechai did not take part. The adviser described continued occupation of the existing building in Katzrin’s old center for 25 years from 1 January 2022, with rent set by an appraiser. The agreement had been reached through mediation and brought back after amendments concerning the term of occupancy; the long-term no-tender arrangement required Interior Ministry approval. The council declined Clalit’s demand for exemption from taxes or levies; the reported settlement required payment or departure. No street address is supplied. In meeting 360 in May 2026, the mayor reported that Clalit had introduced pregnancy ultrasound in Katzrin and the Golan, and specifically distinguished it from urgent-care equipment. The council director named first and second prenatal scans. The mayor expressed hope that other health funds would join.",
+      "uncertainty": "The 2023 vote does not itself establish subsequent Interior Ministry approval, collection of rent, actual length of occupancy or a fixed annual rent. The later mayoral update is evidence of a reported Clalit service, without appointment records or a statement tying delivery to this particular building.",
+      "source_pages": {
+        "jan": [
+          17,
+          18
+        ],
+        "may": [
+          3
+        ]
+      },
+      "date": "2023-01-01",
+      "excerpt_he": "החלטה: המליאה מאשרת פה אחד את ההסכם עם שירותי בריאות כללית כפי שהוצג ע\"י היועמ\"ש"
+    }
+  },
+  "source_sha256": {
+    "may": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "cab": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+    "urgent": "a73190e47a43f43f99323de20ad6b09ca72179ac7f4698c25772b5e851b5c899",
+    "qa": "57a78d46c66ed3a86bd267a166bf9eaef9ab07d309680100699bfa2733d0d67c",
+    "jan": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8"
+  },
+  "method": "Independent visual reading of the supplied original PDF pages. All five original SHA-256 digests matched the packet."
+}

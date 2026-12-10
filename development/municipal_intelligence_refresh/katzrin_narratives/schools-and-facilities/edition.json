@@ -1,0 +1,1620 @@
+{
+  "sources": {
+    "may": {
+      "corpus_id": "doc-532bb0095ded89497362",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מליאת מועצה מס׳ 360 - 31.5.26.pdf.pdf",
+      "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "pages": [
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "reviews": [
+        "F1",
+        "F6"
+      ],
+      "title": "ישיבת מליאת קצרין 360 · מאי 2026",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "cab": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/schools-and-facilities/evidence/cabinet-4057.pdf",
+      "sha": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+      "url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf",
+      "corpus_id": null,
+      "pages": [
+        80,
+        81,
+        82,
+        91,
+        92
+      ],
+      "reviews": [
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "title": "החלטת ממשלה 4057 · פיתוח נפת הגולן · 16.4.2026",
+      "publisher": "ממשלת ישראל · עותק בארכיון הכנסת"
+    },
+    "urgent": {
+      "corpus_id": "doc-a73190e47a43f43f9932",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 5-2026 רפואה דחופה 11.3.2026 ----.pdf",
+      "sha": "a73190e47a43f43f99323de20ad6b09ca72179ac7f4698c25772b5e851b5c899",
+      "url": "https://katsrin.com/uploads/n/1773521222.8778.pdf",
+      "pages": [
+        4,
+        31
+      ],
+      "reviews": [
+        "F5"
+      ],
+      "title": "מכרז 5/2026 לניהול ולהפעלת מוקד רפואה דחופה",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "qa": {
+      "corpus_id": "doc-57a78d46c66ed3a86bd2",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שאלות הבהרה - מכרז 5-2026 - רפואה דחופה----.pdf",
+      "sha": "57a78d46c66ed3a86bd267a166bf9eaef9ab07d309680100699bfa2733d0d67c",
+      "url": "https://katsrin.com/uploads/n/1777230718.6478.pdf",
+      "pages": [
+        1,
+        5,
+        6
+      ],
+      "reviews": [
+        "F5"
+      ],
+      "title": "תשובות הבהרה למכרז 5/2026 · 23.4.2026",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "jan": {
+      "corpus_id": "doc-6b2f0ac815bbb78f278d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+      "sha": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+      "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+      "pages": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "reviews": [
+        "F6",
+        "P4"
+      ],
+      "title": "ישיבת מליאת קצרין 329 · ינואר 2023",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "aug": {
+      "corpus_id": "doc-066d2395d2faefa0eed7",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 353.pdf",
+      "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "pages": [
+        3,
+        5,
+        6,
+        7
+      ],
+      "reviews": [
+        "P1",
+        "P6",
+        "D05"
+      ],
+      "title": "ישיבת מליאת קצרין 353 · אוגוסט 2025",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "july": {
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pages": [
+        3
+      ],
+      "reviews": [
+        "P2",
+        "P3"
+      ],
+      "title": "ישיבת מליאת קצרין 352 · יולי 2025",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "sept": {
+      "corpus_id": "doc-e79209f844fd01a1086c",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354.pdf",
+      "sha": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+      "pages": [
+        12
+      ],
+      "reviews": [
+        "P2"
+      ],
+      "title": "ישיבת מליאת קצרין 354 · ספטמבר 2025",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "jun24": {
+      "corpus_id": "doc-5843b47be4d87091ae2d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 340.pdf",
+      "sha": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "pages": [
+        3,
+        4,
+        6
+      ],
+      "reviews": [
+        "P5"
+      ],
+      "title": "מליאת קצרין · תקציבי פיתוח ביוני 2024",
+      "publisher": "מועצה מקומית קצרין"
+    },
+    "tech": {
+      "corpus_id": "doc-38a261e8e191ea6bad34",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/תעשיות מתקדמות חוזה 100 --.pdf",
+      "sha": "38a261e8e191ea6bad3495d61c169bf9c83f4130891745377c1cc379195dd146",
+      "url": "https://katsrin.com/uploads/n/1742233099.1385.pdf",
+      "pages": [
+        1,
+        2,
+        9
+      ],
+      "reviews": [
+        "P5"
+      ],
+      "title": "מכרז להקמת מבנה לטכנולוגיות מתקדמות · חוזה הביצוע",
+      "publisher": "החברה לפיתוח קצרין"
+    },
+    "provider": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/schools-and-facilities/evidence/urgent-care-listing.html",
+      "url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "sha": "42d081dbc843f6db38c2d9862a1c1726eef5c43d7d5dcdcc8746d0f9bb1358b3",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": [
+        "W2"
+      ],
+      "title": "ביקורופא · מוקד לרפואה דחופה בקצרין",
+      "publisher": "ביקורופא · אתר המפעיל"
+    },
+    "schoolnews": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/schools-and-facilities/evidence/school-opening.html",
+      "url": "https://www.shishibagolan.co.il/%D7%94%D7%97%D7%99%D7%A0%D7%95%D7%9A-%D7%91%D7%A8%D7%90%D7%A9/",
+      "sha": "fdc7bec4161738fafa5866c4d14e195b5931a1dd8374922a19377002cecafebf",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": [
+        "W1"
+      ],
+      "title": "החינוך בראש · פתיחת שנת הלימודים בקצרין · 3.9.2025",
+      "publisher": "שישי בגולן · עיתונות מקומית"
+    },
+    "techportfolio": {
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_narratives/schools-and-facilities/evidence/industrial-portfolio.html",
+      "url": "https://katsrin.co.il/portfolio-item/%D7%A9%D7%99%D7%A4%D7%95%D7%A5-%D7%97%D7%9C%D7%A7%D7%95-%D7%94%D7%99%D7%A9%D7%9F-%D7%A9%D7%9C-%D7%90%D7%96%D7%95%D7%A8-%D7%AA%D7%A2%D7%A9%D7%99%D7%99%D7%94-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "sha": "bb515777f32ada29ad9ea5ce3a7953ba96a0d2e0f3436fa0cd2a69b252cda50a",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": [
+        "W3"
+      ],
+      "title": "המבנה לטכנולוגיות מתקדמות · תיק נכסי החברה לפיתוח",
+      "publisher": "החברה לפיתוח קצרין"
+    },
+    "feb": {
+      "corpus_id": "doc-b846cb7f973f1dcad3e8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 347.pdf",
+      "sha": "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74",
+      "url": "https://katsrin.com/uploads/n/1740419585.5806.pdf",
+      "title": "מליאת קצרין 347 · 4 בפברואר 2025",
+      "publisher": "מועצה מקומית קצרין",
+      "reviews": [
+        "D01"
+      ],
+      "pages": [
+        6,
+        7
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "katzrin/golan-growth-funds",
+      "lead_question": "katzrin/golan-growth-funds:market",
+      "status": "הממשלה ייעדה 27.8 מיליון ש״ח לקצרין בשנים 2026–2027 בכפוף לתוכנית עבודה",
+      "summary": "כשנשאלה המליאה כמה כסף הגיע, ראש המועצה דיבר על חבילות אזוריות גדולות. בהחלטת הממשלה אפשר לזהות אילו סעיפים שייכים לקצרין בלבד, אילו מותנים בשיווק קרקע ואיפה לחפש תשלום בפועל.",
+      "why": "ההבחנה קובעת אם אפשר לצפות לעבודות בשוק, למתקני ספורט או לתשתיות בשכונה מסוימת.",
+      "seed": "intake-kz-golan-development-debate",
+      "latest": "katzrin/golan-growth-funds#honor",
+      "title": "מכספי הפיתוח לגולן, מה באמת מיועד לקצרין?",
+      "place": "קצרין · השוק העירוני, מבני הציבור ומתחם הספורט",
+      "affected": "משפחות, בעלי עסקים ומשתמשי מתקני הציבור.",
+      "gap": "דרושים תוכנית העבודה המאושרת, פירוט לפי פרויקט ודוח תקבולים וביצוע."
+    },
+    {
+      "id": "katzrin/health-services",
+      "lead_question": "katzrin/health-services:where",
+      "status": "ב־2026 פורסמו תנאי הרחבת המוקד ועדכון נפרד על שירות בכללית",
+      "summary": "הסכם המרפאה במרכז הוותיק, המכרז למוקד הדחוף והדיווח על בדיקות הריון עוסקים בשירותי בריאות שונים. לכל אחד מהם כתובת לבירור ומקור מימון משלו.",
+      "why": "תושב הזקוק לשירות בערב והורה המחפש בדיקה מתוכננת צריכים לדעת למי לפנות.",
+      "seed": "intake-kz-clalit-clinic-lease",
+      "latest": "katzrin/health-services#clinic-lease",
+      "title": "רפואה בקצרין – מה מקבלים במוקד ומה בקופת החולים?",
+      "place": "קצרין · המרכז הוותיק ומרכז איתן",
+      "affected": "תושבי קצרין והגולן המשתמשים בשירותי הבריאות המקומיים.",
+      "gap": "דרושים הסכם הפעלה חתום, לוח שעות אזרחי מאומת ודיווח תשלומים לפי מקבל."
+    },
+    {
+      "id": "katzrin/shvilei-halev",
+      "lead_question": "katzrin/shvilei-halev:open",
+      "status": "בספטמבר 2025 דווח שכ־20 תלמידות ותלמידים התחילו ללמוד בבית הספר",
+      "summary": "ביולי הוכרז על בית ספר לתקשורת בקצרין. באוגוסט אושר חשבון הבנק. בספטמבר פורסם דיווח על קבלת תלמידים, ובהמשך החודש ראש המועצה התייחס לילדים שכבר לומדים בו.",
+      "why": "למשפחה יש הבדל בין הקמת מסגרת על הנייר לבין לימודים בפועל באזור המגורים.",
+      "seed": "intake-kz-shvilei-halev-account",
+      "latest": "katzrin/shvilei-halev#account",
+      "title": "שבילי הלב – מתי החלו הלימודים בפועל ומה ידוע על המקום לתלמידים?",
+      "place": "בית הספר שבילי הלב · קצרין",
+      "affected": "משפחות המחפשות מסגרת חינוך מיוחד בקצרין ובגולן.",
+      "gap": "מספר המקומות הפנויים, תנאי השיבוץ והיקף ההסעות לשנה הנוכחית טעונים בירור."
+    },
+    {
+      "id": "katzrin/school-summer-works",
+      "lead_question": "katzrin/school-summer-works:works",
+      "status": "בקיץ 2025 אושר תקציב מוסדות חינוך ובהמשך פורסמו עדכונים על עבודות",
+      "summary": "תקציב השיפוצים שאושר ביולי תואר כקרוב למיליון ש״ח. עדכון אוגוסט מפרט עבודות בגמלא ודיווח מפתיחת שנת הלימודים מתעד שימוש במבנה ששופץ לקידום נוער.",
+      "why": "הורים יכולים לזהות שיפור שהגיע לתלמידים ולשאול כמה שולם לכל מוסד.",
+      "seed": "intake-kz-summer-schools-ratification",
+      "latest": "katzrin/school-summer-works#ratify",
+      "title": "שיפוצי הקיץ – מה קיבלו התלמידים תמורת תקציב החינוך?",
+      "place": "מוסדות החינוך בקצרין",
+      "affected": "משפחות, תלמידים וצוותי חינוך ברחבי היישוב.",
+      "gap": "נדרש חשבון סופי לפי מוסד כדי לייחס כל הוצאה לתקציב המתאים."
+    },
+    {
+      "id": "katzrin/industrial-workspace",
+      "lead_question": "katzrin/industrial-workspace:delivery",
+      "status": "יש תקציב ומסמכי מכרז לבנייה, לצד הסכם קודם לנכס אחר",
+      "summary": "בדיון על האב בזלת הופרדו הסבת נכס קיים ותוכנית למבנה טכנולוגי נוסף. ב־2024 הוצג תקציב של 13.8 מיליון ש״ח ובמכרז מ־2025 נקבע איך יימדד מועד השלמת המבנה החדש.",
+      "why": "עסק המחפש מקום זקוק למועד אכלוס וזמינות של הנכס המדויק. למועצה חשוב לדעת מי משלם שכירות וארנונה.",
+      "seed": "intake-kz-basalt-hub-agreement",
+      "latest": "katzrin/industrial-workspace#hub",
+      "title": "שטחים לעסקים – איזה מבנה קיים ואיזה עדיין צריך תעודת גמר?",
+      "place": "אזור התעשייה בקצרין",
+      "affected": "מעסיקים, יזמים ותושבים המחפשים תעסוקה מקומית.",
+      "gap": "למבנה החדש דרושים צו התחלת עבודה, תעודת גמר ורשימת שטחים זמינים."
+    }
+  ],
+  "story_updates": [
+    {
+      "id": "katzrin/gamla-access",
+      "lead_question": "katzrin/gamla-access:pupil-access",
+      "status": "עדכון אוגוסט 2025 הזכיר מעלית והבחין בינה לבין חדרי טיפול שכבר הוקמו",
+      "summary": "בפברואר אישרה המועצה מכרז למעלית בגמלא. באוגוסט נכללה המעלית בעדכון על הרחבת בית הספר. ראש המועצה ציין במפורש שכבר הוקמו שלושה חדרי טיפול. מועד הפעלת המעלית נשאר פתוח.",
+      "why": "משפחה צריכה לדעת אם המעלית זמינה ביום ההגעה ובאיזו דרך אפשר להגיע לכיתה.",
+      "previous_status": "מכרז המעלית אושר בפברואר 2025",
+      "previous_why": "הורים ותלמידים זקוקים למועד שממנו אפשר לעבור בין הקומות בנגישות.",
+      "previous_summary": "מכרז 52/2024 נועד לספק ולהתקין מעלית בגמלא. בפברואר 2025 דיווחה המועצה על שלושה פרסומים שלא הצליחו ואישרה את המכרז."
+    },
+    {
+      "id": "katzrin/ulpana-agreement",
+      "lead_question": "katzrin/ulpana-agreement:first-day",
+      "status": "בתחילת ספטמבר 2025 דווח שהתלמידות עברו מהמבנה הישן לחדש",
+      "summary": "באוגוסט אושרה ההתקשרות הקיבוצית עם ארגון המורים. בדיווח מפתיחת שנת הלימודים תיארה מנהלת האולפנה את הכניסה למבנה החדש ואת ההצטרפות לרשת בני עקיבא.",
+      "why": "למשפחות יש עדות למעבר שהתרחש. חלוקת העלות בין הרשויות עדיין מצריכה פירוט כספי.",
+      "previous_status": "באוגוסט 2025 אושר הסכם עם ארגון המורים",
+      "previous_why": "ההסכם נוגע להמשכיות ההוראה ולחלוקת עלויות בין הרשויות.",
+      "previous_summary": "בדיון על מעבר האולפנה תיארה המועצה אחריות משותפת עם הגולן וחלוקה לפי מספר התלמידים. המליאה אישרה את ההסכם הקיבוצי."
+    }
+  ],
+  "stages": [
+    {
+      "id": "katzrin/golan-growth-funds#honor",
+      "issue": "katzrin/golan-growth-funds",
+      "kind": "vote",
+      "record": "intake-kz-golan-development-debate",
+      "source": "may",
+      "pages": [
+        8,
+        6
+      ],
+      "date": "2026-05-31",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "הענקת אות יקיר קצרין והגולן לשר זאב אלקין",
+      "body": "בדיון בהענקת האות נשאל ראש המועצה כמה מכספי הפיתוח הגיעו לקצרין. המליאה הצביעה על הענקת האות. סכומי המימון ותנאי המימוש מפורטים בנפרד בהחלטת הממשלה.",
+      "action": "approved",
+      "review_id": "F1",
+      "excerpt": "החלטה: מליאת המועצה מאשרת פה אחד את הענקת אות יקיר קצרין והגולן לשר זאב אלקין.",
+      "topics": [
+        "administration",
+        "community"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/health-services#clinic-lease",
+      "issue": "katzrin/health-services",
+      "kind": "vote",
+      "record": "intake-kz-clalit-clinic-lease",
+      "source": "jan",
+      "pages": [
+        18,
+        17
+      ],
+      "date": "2023-01-01",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור ההסכם עם כללית למרפאה במרכז הוותיק",
+      "body": "המליאה אישרה את ההסכם שהציג היועץ המשפטי. נדונו תקופת שימוש של 25 שנה מ־1 בינואר 2022 ושכר דירה לפי שמאות.",
+      "action": "approved",
+      "review_id": "F6",
+      "excerpt": "החלטה: המליאה מאשרת פה אחד את ההסכם עם שירותי בריאות כללית כפי שהוצג ע\"י היועמ\"ש",
+      "topics": [
+        "property_agreements",
+        "municipal_buildings"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/shvilei-halev#account",
+      "issue": "katzrin/shvilei-halev",
+      "kind": "vote",
+      "record": "intake-kz-shvilei-halev-account",
+      "source": "aug",
+      "pages": [
+        6
+      ],
+      "date": "2025-08-26",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור פתיחת חשבון לבית הספר שבילי הלב",
+      "body": "המליאה אישרה פה אחד פתיחת חשבון לבית הספר החדש. הגזבר הסביר כיצד מופרדים חשבון המוסד וכספי ההורים.",
+      "action": "approved",
+      "review_id": "P1",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את פתיחת חשבון בנק בית ספר \"שבילי הלב\", אושר פה אחד",
+      "topics": [
+        "special_education",
+        "school_administration"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/school-summer-works#ratify",
+      "issue": "katzrin/school-summer-works",
+      "kind": "vote",
+      "record": "intake-kz-summer-schools-ratification",
+      "source": "july",
+      "pages": [
+        3
+      ],
+      "date": "2025-07-29",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אשרור תקציב הפיתוח לשיפוצי קיץ במוסדות החינוך",
+      "body": "המליאה אשררה פה אחד את ההחלטה מ־1 ביולי. ראש המועצה תיאר תקציב של קרוב למיליון ש״ח לשיפוצי קיץ.",
+      "action": "approved",
+      "review_id": "P3",
+      "excerpt": "החלטה: מליאת המועצה מאשרת את מליאה שלא מן המניין בנושא אישור תב\"ר - לשיפוצי קיץ (01.07.2025). אושר פה אחד.",
+      "topics": [
+        "education",
+        "capital_budgets"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/industrial-workspace#hub",
+      "issue": "katzrin/industrial-workspace",
+      "kind": "vote",
+      "record": "intake-kz-basalt-hub-agreement",
+      "source": "jan",
+      "pages": [
+        21,
+        19,
+        20
+      ],
+      "date": "2023-01-01",
+      "date_role": "ישיבת מליאת המועצה",
+      "title": "אישור התקשרות בפטור ממכרז להאב בזלת",
+      "body": "המליאה אישרה את ההתקשרות שהציג היועץ המשפטי בין החברות לפיתוח קצרין והגולן. בדיון תוארו שכירות, התאמות למבנה ושימור הארנונה בקצרין.",
+      "action": "approved",
+      "review_id": "P4",
+      "excerpt": "החלטה: המליאה מאשרת פה אחד את ההתקשרות בפטור ממכרז בין החכ\"ל קצרין לבין החברה לפיתוח הגולן כפי שהוצגה ע\"י היועמ\"ש",
+      "topics": [
+        "local_economy",
+        "property_agreements"
+      ],
+      "role": "החלטת מליאת המועצה",
+      "record_date_role": "plenary_meeting_date"
+    },
+    {
+      "id": "katzrin/golan-growth-funds#public-facilities",
+      "issue": "katzrin/golan-growth-funds",
+      "kind": "report",
+      "record": null,
+      "source": "cab",
+      "pages": [
+        82
+      ],
+      "date": "2026-04-16",
+      "date_role": "מועד החלטת הממשלה",
+      "title": "סעיף 4 · מימון מתקני ציבור, שוק ותכנון בקצרין",
+      "body": "נקבעה הקצאה לשנתיים. תוכנית העבודה של קצרין טעונה אישור משרד הבינוי והשיכון."
+    },
+    {
+      "id": "katzrin/golan-growth-funds#housing-marketing",
+      "issue": "katzrin/golan-growth-funds",
+      "kind": "report",
+      "record": null,
+      "source": "cab",
+      "pages": [
+        80,
+        81,
+        82
+      ],
+      "date": "2026-04-16",
+      "date_role": "מועד החלטת הממשלה",
+      "title": "סעיף 2 · מה נחשב לשיווק ומה מפעיל את מענק הדיור",
+      "body": "לקצרין ולמועצה האזורית נקבעו יעדי שיווק נפרדים. המענק מותנה בפעולות שיווק ובתוכנית עבודה."
+    },
+    {
+      "id": "katzrin/health-services#scan-update",
+      "issue": "katzrin/health-services",
+      "kind": "report",
+      "record": null,
+      "source": "may",
+      "pages": [
+        3
+      ],
+      "date": "2026-05-31",
+      "date_role": "עדכון במליאת המועצה",
+      "title": "כללית · דיווח על בדיקות הריון בקצרין",
+      "body": "ראש המועצה דיווח על אולטרסאונד להריון בכללית. בתשובה לשאלה הובהר שעודכן שירות הקופה."
+    },
+    {
+      "id": "katzrin/health-services#state-funding",
+      "issue": "katzrin/health-services",
+      "kind": "report",
+      "record": null,
+      "source": "cab",
+      "pages": [
+        91
+      ],
+      "date": "2026-04-16",
+      "date_role": "מועד החלטת הממשלה",
+      "title": "סעיף 56 · חלוקת מימון להרחבת הרפואה הדחופה",
+      "body": "נקבעה תקרת מימון רב־שנתית הכוללת רכיב למפעיל ורכיב למועצה המיועד בחלקו לשיפוץ ולהצטיידות."
+    },
+    {
+      "id": "katzrin/health-services#service-clarification",
+      "issue": "katzrin/health-services",
+      "kind": "report",
+      "record": null,
+      "source": "qa",
+      "pages": [
+        1,
+        5,
+        6
+      ],
+      "date": "2026-04-23",
+      "date_role": "מועד תשובת ההבהרה",
+      "title": "מכרז 5/2026 · מה נדרש מהמפעיל",
+      "body": "המועצה הבהירה אילו מכשירים נדרשים ומה ייבדק עם הספק בקשר לציוד הרנטגן."
+    },
+    {
+      "id": "katzrin/health-services#operator-listing",
+      "issue": "katzrin/health-services",
+      "kind": "report",
+      "record": null,
+      "source": "provider",
+      "pages": [],
+      "date": "2026-12-10",
+      "date_role": "מועד בדיקת דף המפרסם",
+      "title": "מדריך הסניפים · מוקד ביקורופא במרכז איתן",
+      "body": "הספק מפרסם כתובת וטלפון למוקד. אישור שעה זמינה למטופל צריך לקבל מהמוקד עצמו."
+    },
+    {
+      "id": "katzrin/shvilei-halev#september-opening",
+      "issue": "katzrin/shvilei-halev",
+      "kind": "report",
+      "record": null,
+      "source": "schoolnews",
+      "pages": [],
+      "date": "2025-09-03",
+      "date_role": "מועד פרסום בשישי בגולן",
+      "title": "דיווח מפתיחת שבילי הלב",
+      "body": "בדיווח שפורסם לאחר פתיחת שנת הלימודים נמנו כ־20 תלמידות ותלמידים בבית הספר החדש."
+    },
+    {
+      "id": "katzrin/shvilei-halev#september-minutes",
+      "issue": "katzrin/shvilei-halev",
+      "kind": "report",
+      "record": null,
+      "source": "sept",
+      "pages": [
+        12
+      ],
+      "date": "2025-09-30",
+      "date_role": "עדכון במליאת המועצה",
+      "title": "ראש המועצה מתייחס לתלמידים שכבר לומדים במסגרת",
+      "body": "האזכור בישיבה מספק עדות עירונית נוספת לפעילות בית הספר בספטמבר."
+    },
+    {
+      "id": "katzrin/school-summer-works#school-update",
+      "issue": "katzrin/school-summer-works",
+      "kind": "report",
+      "record": null,
+      "source": "aug",
+      "pages": [
+        3
+      ],
+      "date": "2025-08-26",
+      "date_role": "עדכון במליאת המועצה",
+      "title": "מה נמסר למליאה על העבודות בגמלא",
+      "body": "ראש המועצה תיאר שלושה חדרי טיפול שכבר נעשו וציין רכיבים נוספים בהרחבה."
+    },
+    {
+      "id": "katzrin/school-summer-works#youth-premises",
+      "issue": "katzrin/school-summer-works",
+      "kind": "report",
+      "record": null,
+      "source": "schoolnews",
+      "pages": [],
+      "date": "2025-09-03",
+      "date_role": "מועד פרסום בשישי בגולן",
+      "title": "דיווח על מבנה קידום נוער ששופץ ושודרג",
+      "body": "פורסם על שימוש במבנה המשופץ. הכתבה אינה מפרטת תקציב או חשבונות ששולמו."
+    },
+    {
+      "id": "katzrin/industrial-workspace#technology-budget",
+      "issue": "katzrin/industrial-workspace",
+      "kind": "report",
+      "record": null,
+      "source": "jun24",
+      "pages": [
+        4,
+        6
+      ],
+      "date": "2024-06-06",
+      "date_role": "עדכון במליאת המועצה",
+      "title": "עדכון תקציב המבנה לטכנולוגיות מתקדמות",
+      "body": "ההרשאה המתוקנת ממשרד הפנים היא 12 מיליון ש״ח. החברה לפיתוח התחייבה להשתתפות של 1.8 מיליון ש״ח."
+    },
+    {
+      "id": "katzrin/industrial-workspace#works-terms",
+      "issue": "katzrin/industrial-workspace",
+      "kind": "report",
+      "record": null,
+      "source": "tech",
+      "pages": [
+        1,
+        2,
+        9
+      ],
+      "date": "2025-02-25",
+      "date_role": "תאריך ההזמנה להציע הצעות",
+      "title": "מכרז הבנייה · נקודת ההתחלה והמסמך לסיום",
+      "body": "מסמכי המכרז קובעים 18 חודשים מצו התחלת עבודה, וסיום עם מתן תעודת גמר לאכלוס."
+    },
+    {
+      "id": "katzrin/industrial-workspace#older-property",
+      "issue": "katzrin/industrial-workspace",
+      "kind": "report",
+      "record": null,
+      "source": "techportfolio",
+      "pages": [],
+      "date": "2019-02-14",
+      "date_role": "מועד העדכון המתועד בדף החברה",
+      "title": "תיק הנכסים · מבנה ותיק לטכנולוגיות מתקדמות",
+      "body": "החברה מתארת נכס בן שתי קומות בשטח כ־3,000 מ״ר. רשימת השוכרים בעמוד אינה תעודת אכלוס לפרויקט החדש."
+    },
+    {
+      "id": "katzrin/gamla-access#august-update",
+      "issue": "katzrin/gamla-access",
+      "kind": "report",
+      "record": null,
+      "source": "aug",
+      "pages": [
+        3
+      ],
+      "date": "2025-08-26",
+      "date_role": "עדכון במליאת המועצה",
+      "title": "עדכון אוגוסט על הרחבת בית הספר גמלא",
+      "body": "מעלית נמנתה במסגרת ההרחבה. אמירה מפורשת על עבודה שכבר נעשתה מתייחסת לשלושה חדרי טיפול."
+    },
+    {
+      "id": "katzrin/ulpana-agreement#opening-day",
+      "issue": "katzrin/ulpana-agreement",
+      "kind": "report",
+      "record": null,
+      "source": "schoolnews",
+      "pages": [],
+      "date": "2025-09-03",
+      "date_role": "מועד פרסום בשישי בגולן",
+      "title": "דיווח פתיחת שנת הלימודים באולפנה במשכנה החדש",
+      "body": "דווח על צעדת התלמידות מהמבנה הישן אל החדש. מנהלת האולפנה תיארה את ההצטרפות לרשת בני עקיבא."
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/golan-growth-funds:market",
+      "issue": "katzrin/golan-growth-funds",
+      "audience": "resident",
+      "rank": 1.62,
+      "title": "מה מהכסף לפיתוח הגולן אמור להגיע לשוק ולמתקני הציבור בקצרין?",
+      "terms": "מה מהכסף לפיתוח הגולן אמור להגיע לשוק ולמתקני הציבור בקצרין? סעיף 4 בהחלטת הממשלה מייעד 27.8 מיליון ש״ח לקצרין ב־2026–2027 בחלוקה שווה בין השנים. השוק העירוני, מתחם הספורט, מבני הציבור והוועדה המקומית לתכנון נמנים יחד. כדי לדעת כמה יקבל השוק ומתי תתחיל העבודה, דרושה תוכנית העבודה שמשרד הבינוי והשיכון אישר לקצרין.",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "סעיף 4 בהחלטת הממשלה מייעד 27.8 מיליון ש״ח לקצרין ב־2026–2027 בחלוקה שווה בין השנים. השוק העירוני, מתחם הספורט, מבני הציבור והוועדה המקומית לתכנון נמנים יחד. כדי לדעת כמה יקבל השוק ומתי תתחיל העבודה, דרושה תוכנית העבודה שמשרד הבינוי והשיכון אישר לקצרין.",
+          "refs": [
+            "katzrin/golan-growth-funds#honor",
+            "katzrin/golan-growth-funds#public-facilities",
+            "katzrin/golan-growth-funds#housing-marketing"
+          ],
+          "cites": {
+            "cab": [
+              82
+            ],
+            "may": [
+              6,
+              8
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/golan-growth-funds:market"
+    },
+    {
+      "id": "katzrin/golan-growth-funds:homes",
+      "issue": "katzrin/golan-growth-funds",
+      "audience": "resident",
+      "rank": 2.16,
+      "title": "כשמבטיחים 1,500 יחידות דיור לקצרין, מתי באמת ייכנסו דיירים?",
+      "terms": "כשמבטיחים 1,500 יחידות דיור לקצרין, מתי באמת ייכנסו דיירים? המספר בהחלטת הממשלה הוא יעד לשיווק קרקע עד 2030. בשטח עירוני הפעולה הנספרת היא פרסום מכרז קרקע. בטבלה של קצרין מופיעות 200 יחידות ב־2027, אחר כך 350, 450 ו־500. כדי לדעת מתי אפשר לעבור לבניין מסוים צריך היתר, לוח ביצוע ומועד מסירה מאותו פרויקט.",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "המספר בהחלטת הממשלה הוא יעד לשיווק קרקע עד 2030. בשטח עירוני הפעולה הנספרת היא פרסום מכרז קרקע. בטבלה של קצרין מופיעות 200 יחידות ב־2027, אחר כך 350, 450 ו־500. כדי לדעת מתי אפשר לעבור לבניין מסוים צריך היתר, לוח ביצוע ומועד מסירה מאותו פרויקט.",
+          "refs": [
+            "katzrin/golan-growth-funds#honor",
+            "katzrin/golan-growth-funds#public-facilities",
+            "katzrin/golan-growth-funds#housing-marketing"
+          ],
+          "cites": {
+            "cab": [
+              80,
+              81
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/golan-growth-funds:homes"
+    },
+    {
+      "id": "katzrin/golan-growth-funds:regional",
+      "issue": "katzrin/golan-growth-funds",
+      "audience": "resident",
+      "rank": 4.03,
+      "title": "האם 50 מיליון השקלים למבני ציבור בגולן זמינים גם לשכונה שלי בקצרין?",
+      "terms": "האם 50 מיליון השקלים למבני ציבור בגולן זמינים גם לשכונה שלי בקצרין? סעיף 5 מייעד את 50 המיליון למועצה האזורית גולן, לפי תוכנית משלה. קצרין מופיעה בנפרד בסעיף 4 עם 27.8 מיליון ש״ח. בדיקה לגבי שכונה בקצרין מתחילה ברשימת הפרויקטים של המועצה המקומית ובתקציב שאושר לפרויקט.",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "סעיף 5 מייעד את 50 המיליון למועצה האזורית גולן, לפי תוכנית משלה. קצרין מופיעה בנפרד בסעיף 4 עם 27.8 מיליון ש״ח. בדיקה לגבי שכונה בקצרין מתחילה ברשימת הפרויקטים של המועצה המקומית ובתקציב שאושר לפרויקט.",
+          "refs": [
+            "katzrin/golan-growth-funds#honor",
+            "katzrin/golan-growth-funds#public-facilities",
+            "katzrin/golan-growth-funds#housing-marketing"
+          ],
+          "cites": {
+            "cab": [
+              82
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/golan-growth-funds:regional"
+    },
+    {
+      "id": "katzrin/golan-growth-funds:work-plan",
+      "issue": "katzrin/golan-growth-funds",
+      "audience": "decision",
+      "rank": 1.3,
+      "title": "כמה מתוך 27.8 מיליון ש״ח לקצרין תוקצב, התקבל ושולם לכל פרויקט?",
+      "terms": "כמה מתוך 27.8 מיליון ש״ח לקצרין תוקצב, התקבל ושולם לכל פרויקט? החלטת הממשלה קובעת חלוקה שווה בין 2026 ל־2027, כלומר 13.9 מיליון ש״ח לכל שנה לפי הסכום הראשי. נדרש אישור משרד הבינוי והשיכון לתוכנית המקומית. הפרוטוקול מתעד שאלה על תקבולים, אך ההחלטה בסופו מעניקה אות הוקרה. פירוט התוכנית, אישורי ההעברה והחשבונות ששולמו יאפשרו להשוות בין אישור לביצוע.",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "החלטת הממשלה קובעת חלוקה שווה בין 2026 ל־2027, כלומר 13.9 מיליון ש״ח לכל שנה לפי הסכום הראשי. נדרש אישור משרד הבינוי והשיכון לתוכנית המקומית. הפרוטוקול מתעד שאלה על תקבולים, אך ההחלטה בסופו מעניקה אות הוקרה. פירוט התוכנית, אישורי ההעברה והחשבונות ששולמו יאפשרו להשוות בין אישור לביצוע.",
+          "refs": [
+            "katzrin/golan-growth-funds#honor",
+            "katzrin/golan-growth-funds#public-facilities",
+            "katzrin/golan-growth-funds#housing-marketing"
+          ],
+          "cites": {
+            "cab": [
+              82
+            ],
+            "may": [
+              6,
+              8
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/golan-growth-funds:work-plan",
+      "year_stage": "katzrin/golan-growth-funds#public-facilities"
+    },
+    {
+      "id": "katzrin/golan-growth-funds:schools-receipt",
+      "issue": "katzrin/golan-growth-funds",
+      "audience": "decision",
+      "rank": 1.72,
+      "title": "האם 18 מיליון ש״ח לשדרוג מוסדות חינוך כבר שולמו לקצרין?",
+      "terms": "האם 18 מיליון ש״ח לשדרוג מוסדות חינוך כבר שולמו לקצרין? כשנשאל על כספי הפיתוח, ראש המועצה מנה 18 מיליון ש״ח לשדרוג מוסדות חינוך ועוד 10 מיליון להסרת חסמים כשני פרויקטים שנותרו ושעבורם הוגשו תוכניות עבודה. אלה דברים שנאמרו בישיבה על המימון הקודם. ההצבעה באותו סעיף הייתה על אות הוקרה. אישור העברה ומספרי תקציבי הפרויקטים נחוצים כדי לקבוע כמה כסף התקבל בפועל.",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "כשנשאל על כספי הפיתוח, ראש המועצה מנה 18 מיליון ש״ח לשדרוג מוסדות חינוך ועוד 10 מיליון להסרת חסמים כשני פרויקטים שנותרו ושעבורם הוגשו תוכניות עבודה. אלה דברים שנאמרו בישיבה על המימון הקודם. ההצבעה באותו סעיף הייתה על אות הוקרה. אישור העברה ומספרי תקציבי הפרויקטים נחוצים כדי לקבוע כמה כסף התקבל בפועל.",
+          "refs": [
+            "katzrin/golan-growth-funds#honor"
+          ],
+          "cites": {
+            "may": [
+              5,
+              6,
+              8
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/golan-growth-funds:schools-receipt"
+    },
+    {
+      "id": "katzrin/golan-growth-funds:grant-math",
+      "issue": "katzrin/golan-growth-funds",
+      "audience": "decision",
+      "rank": 2.78,
+      "title": "מה צריכה קצרין להראות כדי לקבל מענק על שיווק 200 יחידות דיור?",
+      "terms": "מה צריכה קצרין להראות כדי לקבל מענק על שיווק 200 יחידות דיור? לפי סעיף 2, התמריץ הוא 27,466 ש״ח ליחידה. עבור 200 יחידות זכאיות מדובר ב־5,493,200 ש״ח בחישוב מותנה. מכרז שלא צלח ופורסם שוב אינו נספר פעם נוספת. המשרד רשאי לשלם מקדמה של עד 40% בתנאים מוגדרים. נדרשים רשימת מכרזים מזכה, תוכנית עבודה ואישור העברה כדי לזהות הכנסה בפועל.",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "לפי סעיף 2, התמריץ הוא 27,466 ש״ח ליחידה. עבור 200 יחידות זכאיות מדובר ב־5,493,200 ש״ח בחישוב מותנה. מכרז שלא צלח ופורסם שוב אינו נספר פעם נוספת. המשרד רשאי לשלם מקדמה של עד 40% בתנאים מוגדרים. נדרשים רשימת מכרזים מזכה, תוכנית עבודה ואישור העברה כדי לזהות הכנסה בפועל.",
+          "refs": [
+            "katzrin/golan-growth-funds#honor",
+            "katzrin/golan-growth-funds#public-facilities",
+            "katzrin/golan-growth-funds#housing-marketing"
+          ],
+          "cites": {
+            "cab": [
+              81
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/golan-growth-funds:grant-math",
+      "year_stage": "katzrin/golan-growth-funds#housing-marketing"
+    },
+    {
+      "id": "katzrin/health-services:where",
+      "issue": "katzrin/health-services",
+      "audience": "resident",
+      "rank": 1.01,
+      "title": "איפה נמצא מוקד הרפואה הדחופה בקצרין ואיך מבררים אם הוא פתוח?",
+      "terms": "איפה נמצא מוקד הרפואה הדחופה בקצרין ואיך מבררים אם הוא פתוח? ביקורופא מפרסמת מוקד לתושבי קצרין והסביבה במרכז איתן, קומה 2, מעל קופת חולים לאומית. מספר הסניף המפורסם הוא 073-2400400. בדף מופיעה גם הכותרת ״שעות פעילות חיילים״. לביקור אזרחי כדאי לאמת בטלפון את שעת הקבלה. שעות שדורשת המועצה במכרז הן תנאי התקשרות.",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ביקורופא מפרסמת מוקד לתושבי קצרין והסביבה במרכז איתן, קומה 2, מעל קופת חולים לאומית. מספר הסניף המפורסם הוא 073-2400400. בדף מופיעה גם הכותרת ״שעות פעילות חיילים״. לביקור אזרחי כדאי לאמת בטלפון את שעת הקבלה. שעות שדורשת המועצה במכרז הן תנאי התקשרות.",
+          "refs": [
+            "katzrin/health-services#clinic-lease",
+            "katzrin/health-services#operator-listing"
+          ],
+          "cites": {
+            "provider": [],
+            "urgent": [
+              4,
+              31
+            ]
+          },
+          "action": [
+            "provider",
+            "למדריך הסניפים של ביקורופא"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/health-services:where"
+    },
+    {
+      "id": "katzrin/health-services:weekends",
+      "issue": "katzrin/health-services",
+      "audience": "resident",
+      "rank": 1.93,
+      "title": "איזה שירות ערב וסוף שבוע ביקשה המועצה ממוקד הרפואה הדחופה?",
+      "terms": "איזה שירות ערב וסוף שבוע ביקשה המועצה ממוקד הרפואה הדחופה? במכרז 5/2026 נקבעו לשגרה שעות 19:00–24:00 בימים א׳–ה׳, 14:00–24:00 בימי שישי ובערבי חג ו־08:00–24:00 בשבתות ובחגים. המפרט מתאר את השירות שהמועצה ביקשה לקנות. לבירור שעות הקבלה בפועל מפרסם המפעיל טלפון בסניף במרכז איתן.",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "במכרז 5/2026 נקבעו לשגרה שעות 19:00–24:00 בימים א׳–ה׳, 14:00–24:00 בימי שישי ובערבי חג ו־08:00–24:00 בשבתות ובחגים. המפרט מתאר את השירות שהמועצה ביקשה לקנות. לבירור שעות הקבלה בפועל מפרסם המפעיל טלפון בסניף במרכז איתן.",
+          "refs": [
+            "katzrin/health-services#clinic-lease",
+            "katzrin/health-services#operator-listing"
+          ],
+          "cites": {
+            "urgent": [
+              4,
+              31
+            ],
+            "provider": []
+          },
+          "action": [
+            "provider",
+            "לפרטי המוקד אצל המפעיל"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/health-services:weekends"
+    },
+    {
+      "id": "katzrin/health-services:pregnancy",
+      "issue": "katzrin/health-services",
+      "audience": "resident",
+      "rank": 2.19,
+      "title": "איפה דווח על בדיקות אולטרסאונד להריון בקצרין?",
+      "terms": "איפה דווח על בדיקות אולטרסאונד להריון בקצרין? במאי 2026 דיווח ראש המועצה שבכללית הוכנס שירות אולטרסאונד להריון. בדיון הובהר שמדובר בשירות הקופה והוזכרו סקירה ראשונה ושנייה. לבירור זכאות, תורים וכתובת הבדיקה יש לפנות לכללית. במכרז הנפרד למוקד הדחוף המועצה השיבה שאין צורך במכשיר האולטרסאונד ובמוניטור העוברי שנשאלה עליהם.",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "במאי 2026 דיווח ראש המועצה שבכללית הוכנס שירות אולטרסאונד להריון. בדיון הובהר שמדובר בשירות הקופה והוזכרו סקירה ראשונה ושנייה. לבירור זכאות, תורים וכתובת הבדיקה יש לפנות לכללית. במכרז הנפרד למוקד הדחוף המועצה השיבה שאין צורך במכשיר האולטרסאונד ובמוניטור העוברי שנשאלה עליהם.",
+          "refs": [
+            "katzrin/health-services#clinic-lease",
+            "katzrin/health-services#scan-update",
+            "katzrin/health-services#service-clarification"
+          ],
+          "cites": {
+            "may": [
+              3
+            ],
+            "qa": [
+              5
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/health-services:pregnancy"
+    },
+    {
+      "id": "katzrin/health-services:urgent-cost",
+      "issue": "katzrin/health-services",
+      "audience": "decision",
+      "rank": 1.38,
+      "title": "למי מיועדים עד 6.5 מיליון ש״ח להרחבת מוקד הרפואה, ואיך נמדוד את התמורה?",
+      "terms": "למי מיועדים עד 6.5 מיליון ש״ח להרחבת מוקד הרפואה, ואיך נמדוד את התמורה? סעיף 56 מייעד עד 3 מיליון ש״ח ממשרד הבריאות למפעיל בפריסה על 2026–2030. לקצרין מיועדים עד 750 אלף ש״ח ב־2026, מתוכם עד 500 אלף לשיפוץ ולהצטיידות. 2.75 מיליון נוספים מיועדים למשרד הנגב והגליל על פני 2027–2030. כדי לבדוק מה קיבל הציבור, יש להשוות הקצאות ותשלומים לכל מקבל לשעות פתיחה שבוצעו ולציוד שנמסר.",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "סעיף 56 מייעד עד 3 מיליון ש״ח ממשרד הבריאות למפעיל בפריסה על 2026–2030. לקצרין מיועדים עד 750 אלף ש״ח ב־2026, מתוכם עד 500 אלף לשיפוץ ולהצטיידות. 2.75 מיליון נוספים מיועדים למשרד הנגב והגליל על פני 2027–2030. כדי לבדוק מה קיבל הציבור, יש להשוות הקצאות ותשלומים לכל מקבל לשעות פתיחה שבוצעו ולציוד שנמסר.",
+          "refs": [
+            "katzrin/health-services#clinic-lease",
+            "katzrin/health-services#state-funding"
+          ],
+          "cites": {
+            "cab": [
+              91
+            ],
+            "urgent": [
+              31
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/health-services:urgent-cost",
+      "year_stage": "katzrin/health-services#state-funding"
+    },
+    {
+      "id": "katzrin/health-services:xray",
+      "issue": "katzrin/health-services",
+      "audience": "decision",
+      "rank": 3.26,
+      "title": "מי אמור לשאת בעלות הרנטגן במוקד, ואיפה מתועד מצב המכשיר?",
+      "terms": "מי אמור לשאת בעלות הרנטגן במוקד, ואיפה מתועד מצב המכשיר? בתשובת ההבהרה המועצה כתבה שהיא מכירה את מצב מכשיר הרנטגן ושנושא הציוד יידון עם הספק שיזכה. היא שמרה על הזכות לרכוש מכשיר חדש והטילה על הספק אחריות לתחזוקה ולתפעול. מסמך ההבהרה אינו מועד רכישה או אישור תקינות. מסירת ציוד ויומן שירות יכולים להראות מתי היה זמין.",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בתשובת ההבהרה המועצה כתבה שהיא מכירה את מצב מכשיר הרנטגן ושנושא הציוד יידון עם הספק שיזכה. היא שמרה על הזכות לרכוש מכשיר חדש והטילה על הספק אחריות לתחזוקה ולתפעול. מסמך ההבהרה אינו מועד רכישה או אישור תקינות. מסירת ציוד ויומן שירות יכולים להראות מתי היה זמין.",
+          "refs": [
+            "katzrin/health-services#clinic-lease",
+            "katzrin/health-services#state-funding",
+            "katzrin/health-services#service-clarification"
+          ],
+          "cites": {
+            "qa": [
+              1,
+              5,
+              6
+            ],
+            "cab": [
+              91
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/health-services:xray",
+      "year_stage": "katzrin/health-services#service-clarification"
+    },
+    {
+      "id": "katzrin/health-services:old-clinic",
+      "issue": "katzrin/health-services",
+      "audience": "decision",
+      "rank": 4.63,
+      "title": "מה התמורה שהוסכמה על השימוש של כללית במבנה במרכז הוותיק?",
+      "terms": "מה התמורה שהוסכמה על השימוש של כללית במבנה במרכז הוותיק? ב־2023 אישרה המליאה הסכם עם כללית. היועץ המשפטי הציג 25 שנה החל מ־1 בינואר 2022 ושכר דירה לפי שמאות, והסביר שנדרש אישור משרד הפנים. כדי לחשב הכנסה בפועל צריך את השומה, האישור ותקבולי השכירות. מענק 2026 למוקד הדחוף שייך לשירות אחר.",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ב־2023 אישרה המליאה הסכם עם כללית. היועץ המשפטי הציג 25 שנה החל מ־1 בינואר 2022 ושכר דירה לפי שמאות, והסביר שנדרש אישור משרד הפנים. כדי לחשב הכנסה בפועל צריך את השומה, האישור ותקבולי השכירות. מענק 2026 למוקד הדחוף שייך לשירות אחר.",
+          "refs": [
+            "katzrin/health-services#clinic-lease",
+            "katzrin/health-services#state-funding"
+          ],
+          "cites": {
+            "jan": [
+              17,
+              18
+            ],
+            "cab": [
+              91
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/health-services:old-clinic",
+      "year_stage": "katzrin/health-services#state-funding"
+    },
+    {
+      "id": "katzrin/shvilei-halev:open",
+      "issue": "katzrin/shvilei-halev",
+      "audience": "resident",
+      "rank": 1.82,
+      "title": "האם שבילי הלב בקצרין כבר קיבל תלמידים, וכמה התחילו ללמוד בו?",
+      "terms": "האם שבילי הלב בקצרין כבר קיבל תלמידים, וכמה התחילו ללמוד בו? כן. ביולי 2025 הוכרזה מסגרת תקשורת מקומית ובאוגוסט אושר חשבון בית הספר. שישי בגולן דיווח ב־3 בספטמבר שכ־20 תלמידות ותלמידים התחילו בו את השנה. בסוף אותו חודש ראש המועצה דיבר בישיבה על הילדים שכבר לומדים שם. המספר מתאר את הפתיחה ב־2025.",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "כן. ביולי 2025 הוכרזה מסגרת תקשורת מקומית ובאוגוסט אושר חשבון בית הספר. שישי בגולן דיווח ב־3 בספטמבר שכ־20 תלמידות ותלמידים התחילו בו את השנה. בסוף אותו חודש ראש המועצה דיבר בישיבה על הילדים שכבר לומדים שם. המספר מתאר את הפתיחה ב־2025.",
+          "refs": [
+            "katzrin/shvilei-halev#account",
+            "katzrin/shvilei-halev#september-opening",
+            "katzrin/shvilei-halev#september-minutes"
+          ],
+          "cites": {
+            "july": [
+              3
+            ],
+            "aug": [
+              6
+            ],
+            "schoolnews": [],
+            "sept": [
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/shvilei-halev:open"
+    },
+    {
+      "id": "katzrin/shvilei-halev:availability",
+      "issue": "katzrin/shvilei-halev",
+      "audience": "resident",
+      "rank": 3.23,
+      "title": "האם נתון הפתיחה של שבילי הלב אומר שיש כיום מקום לילד נוסף?",
+      "terms": "האם נתון הפתיחה של שבילי הלב אומר שיש כיום מקום לילד נוסף? בדיווח מפתיחת שנת הלימודים ב־2025 נמנו כ־20 תלמידים. הפרוטוקול בספטמבר מחזק שהמסגרת פעלה. המקורות אינם נותנים תקן מחייב או מספר מקומות פנויים לשנה הנוכחית. למשפחה המבקשת שיבוץ חשוב לקבל ממחלקת החינוך מידע על שכבת הגיל, מקום פנוי והסעה ממקום מגוריה.",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בדיווח מפתיחת שנת הלימודים ב־2025 נמנו כ־20 תלמידים. הפרוטוקול בספטמבר מחזק שהמסגרת פעלה. המקורות אינם נותנים תקן מחייב או מספר מקומות פנויים לשנה הנוכחית. למשפחה המבקשת שיבוץ חשוב לקבל ממחלקת החינוך מידע על שכבת הגיל, מקום פנוי והסעה ממקום מגוריה.",
+          "refs": [
+            "katzrin/shvilei-halev#account",
+            "katzrin/shvilei-halev#september-opening",
+            "katzrin/shvilei-halev#september-minutes"
+          ],
+          "cites": {
+            "schoolnews": [],
+            "sept": [
+              12
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/shvilei-halev:availability"
+    },
+    {
+      "id": "katzrin/shvilei-halev:accounts",
+      "issue": "katzrin/shvilei-halev",
+      "audience": "decision",
+      "rank": 4.04,
+      "title": "איך מופרדים כספי ההורים מכספי בית הספר שבילי הלב?",
+      "terms": "איך מופרדים כספי ההורים מכספי בית הספר שבילי הלב? בדיון על פתיחת החשבון הסביר הגזבר שבכל בית ספר יש חשבון מוסדי וחשבון הורים נפרד ושכספי ההורים עוברים לחשבון ההורים. ההחלטה הכתובה מאשרת פתיחת חשבון לבית הספר. כדי לבדוק את התשלומים בפועל דרוש דיווח כספי של בית הספר והנהגת ההורים.",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בדיון על פתיחת החשבון הסביר הגזבר שבכל בית ספר יש חשבון מוסדי וחשבון הורים נפרד ושכספי ההורים עוברים לחשבון ההורים. ההחלטה הכתובה מאשרת פתיחת חשבון לבית הספר. כדי לבדוק את התשלומים בפועל דרוש דיווח כספי של בית הספר והנהגת ההורים.",
+          "refs": [
+            "katzrin/shvilei-halev#account"
+          ],
+          "cites": {
+            "aug": [
+              5,
+              6
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/shvilei-halev:accounts"
+    },
+    {
+      "id": "katzrin/school-summer-works:works",
+      "issue": "katzrin/school-summer-works",
+      "audience": "resident",
+      "rank": 2.92,
+      "title": "אילו שיפוצים כבר שימשו תלמידים אחרי הקיץ של 2025?",
+      "terms": "אילו שיפוצים כבר שימשו תלמידים אחרי הקיץ של 2025? באוגוסט אמר ראש המועצה שבגמלא כבר הוקמו שלושה חדרי טיפול. בתחילת ספטמבר דווח גם שקידום נוער קיבל מבנה ששופץ ושודרג במהלך הקיץ. ביולי תואר תקציב כללי של קרוב למיליון ש״ח. בהיעדר חשבון לכל מוסד, אין דרך לשייך את מלוא העלות לעבודות האלה.",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "באוגוסט אמר ראש המועצה שבגמלא כבר הוקמו שלושה חדרי טיפול. בתחילת ספטמבר דווח גם שקידום נוער קיבל מבנה ששופץ ושודרג במהלך הקיץ. ביולי תואר תקציב כללי של קרוב למיליון ש״ח. בהיעדר חשבון לכל מוסד, אין דרך לשייך את מלוא העלות לעבודות האלה.",
+          "refs": [
+            "katzrin/school-summer-works#ratify",
+            "katzrin/school-summer-works#school-update",
+            "katzrin/school-summer-works#youth-premises"
+          ],
+          "cites": {
+            "july": [
+              3
+            ],
+            "aug": [
+              3
+            ],
+            "schoolnews": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/school-summer-works:works"
+    },
+    {
+      "id": "katzrin/school-summer-works:charged",
+      "issue": "katzrin/school-summer-works",
+      "audience": "decision",
+      "rank": 2.42,
+      "title": "כמה מתקציב שיפוצי הקיץ הוצא בכל בית ספר ובכל גן?",
+      "terms": "כמה מתקציב שיפוצי הקיץ הוצא בכל בית ספר ובכל גן? המליאה אשררה ביולי את תקציב השיפוצים, וראש המועצה תיאר סכום קרוב למיליון ש״ח למוסדות החינוך. ההחלטה אינה מפרטת חיוב לכל מוסד. כדי לברר איזה בית ספר קיבל איזו עבודה, צריך לקשור כל הזמנה וחשבון סופי למוסד ולתקציב הפיתוח שמימן אותה.",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "המליאה אשררה ביולי את תקציב השיפוצים, וראש המועצה תיאר סכום קרוב למיליון ש״ח למוסדות החינוך. ההחלטה אינה מפרטת חיוב לכל מוסד. כדי לברר איזה בית ספר קיבל איזו עבודה, צריך לקשור כל הזמנה וחשבון סופי למוסד ולתקציב הפיתוח שמימן אותה.",
+          "refs": [
+            "katzrin/school-summer-works#ratify",
+            "katzrin/school-summer-works#school-update"
+          ],
+          "cites": {
+            "july": [
+              3
+            ],
+            "aug": [
+              3
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/school-summer-works:charged"
+    },
+    {
+      "id": "katzrin/school-summer-works:scope",
+      "issue": "katzrin/school-summer-works",
+      "audience": "decision",
+      "rank": 4.2,
+      "title": "למה אין לחבר את אומדן ההרחבה בגמלא ואת תקציב הקיץ לסכום אחד?",
+      "terms": "למה אין לחבר את אומדן ההרחבה בגמלא ואת תקציב הקיץ לסכום אחד? ביולי דובר על קרוב למיליון ש״ח לשיפוצי קיץ בכלל מוסדות החינוך. באוגוסט תיאר ראש המועצה עבודות והרחבה הנאמדות במיליוני שקלים והזכיר כמה מוסדות ורכיבים. כל סכום מתייחס למסגרת אחרת. פירוט תקציבי הפרויקטים, ההזמנות והתשלומים יאפשר לבדוק אם יש חפיפה.",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ביולי דובר על קרוב למיליון ש״ח לשיפוצי קיץ בכלל מוסדות החינוך. באוגוסט תיאר ראש המועצה עבודות והרחבה הנאמדות במיליוני שקלים והזכיר כמה מוסדות ורכיבים. כל סכום מתייחס למסגרת אחרת. פירוט תקציבי הפרויקטים, ההזמנות והתשלומים יאפשר לבדוק אם יש חפיפה.",
+          "refs": [
+            "katzrin/school-summer-works#ratify",
+            "katzrin/school-summer-works#school-update"
+          ],
+          "cites": {
+            "july": [
+              3
+            ],
+            "aug": [
+              3
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/school-summer-works:scope"
+    },
+    {
+      "id": "katzrin/industrial-workspace:delivery",
+      "issue": "katzrin/industrial-workspace",
+      "audience": "resident",
+      "rank": 2.38,
+      "title": "עסק שמחפש שטח בקצרין – האם המבנה הטכנולוגי החדש כבר מוכן לאכלוס?",
+      "terms": "עסק שמחפש שטח בקצרין – האם המבנה הטכנולוגי החדש כבר מוכן לאכלוס? בתיק הנכסים של החברה לפיתוח מתואר מבנה ותיק בן שתי קומות בשטח של כ־3,000 מ״ר. במכרז 16/2025 למבנה הטכנולוגי נקבעו 18 חודשי עבודה מצו התחלת עבודה ותעודת גמר לאכלוס בסוף. רשימת השוכרים של המבנה הוותיק אינה מוכיחה מסירה של המבנה שבמכרז. לפני התחייבות דרושים כתובת הנכס, תעודת גמר ואישור שטח פנוי מהחברה.",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בתיק הנכסים של החברה לפיתוח מתואר מבנה ותיק בן שתי קומות בשטח של כ־3,000 מ״ר. במכרז 16/2025 למבנה הטכנולוגי נקבעו 18 חודשי עבודה מצו התחלת עבודה ותעודת גמר לאכלוס בסוף. רשימת השוכרים של המבנה הוותיק אינה מוכיחה מסירה של המבנה שבמכרז. לפני התחייבות דרושים כתובת הנכס, תעודת גמר ואישור שטח פנוי מהחברה.",
+          "refs": [
+            "katzrin/industrial-workspace#hub",
+            "katzrin/industrial-workspace#works-terms",
+            "katzrin/industrial-workspace#older-property"
+          ],
+          "cites": {
+            "techportfolio": [],
+            "tech": [
+              1,
+              2,
+              9
+            ],
+            "jan": [
+              19,
+              20
+            ]
+          },
+          "action": [
+            "techportfolio",
+            "לדף הנכס הוותיק של החברה לפיתוח"
+          ]
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industrial-workspace:delivery"
+    },
+    {
+      "id": "katzrin/industrial-workspace:hub-income",
+      "issue": "katzrin/industrial-workspace",
+      "audience": "resident",
+      "rank": 4.15,
+      "title": "מי אמור לקבל שכירות וארנונה מהאב בזלת באזור התעשייה?",
+      "terms": "מי אמור לקבל שכירות וארנונה מהאב בזלת באזור התעשייה? בהסכם שתואר ב־2023 החברה של הגולן אמורה לשכור שטח מהחברה לפיתוח קצרין ולהתאים אותו להאב עסקים אזורי. בדיון נאמר שהארנונה נשארת בקצרין. ההכנסה בפועל תלויה בכניסה לנכס ובתשלומים. ההיתר להתקשרות לבדו אינו מעיד כמה כבר נכנס לקופה.",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בהסכם שתואר ב־2023 החברה של הגולן אמורה לשכור שטח מהחברה לפיתוח קצרין ולהתאים אותו להאב עסקים אזורי. בדיון נאמר שהארנונה נשארת בקצרין. ההכנסה בפועל תלויה בכניסה לנכס ובתשלומים. ההיתר להתקשרות לבדו אינו מעיד כמה כבר נכנס לקופה.",
+          "refs": [
+            "katzrin/industrial-workspace#hub"
+          ],
+          "cites": {
+            "jan": [
+              18,
+              19,
+              20,
+              21
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industrial-workspace:hub-income"
+    },
+    {
+      "id": "katzrin/industrial-workspace:net-budget",
+      "issue": "katzrin/industrial-workspace",
+      "audience": "decision",
+      "rank": 2.06,
+      "title": "האם המבנה הטכנולוגי קיבל 13.8 מיליון ש״ח או שצריך להוסיף גם את ההרשאה המוקדמת?",
+      "terms": "האם המבנה הטכנולוגי קיבל 13.8 מיליון ש״ח או שצריך להוסיף גם את ההרשאה המוקדמת? ביוני 2024 הסביר הגזבר שהרשאה של 12 מיליון ש״ח ממשרד הפנים החליפה הרשאה קודמת של 1.1 מיליון. השתתפות החברה לפיתוח היא 1.8 מיליון ש״ח. כך מתקבל תקציב של 13.8 מיליון ש״ח. הוספת 1.1 מיליון פעם נוספת תספור את ההרשאה הישנה פעמיים. חשבון ביצוע נפרד דרוש כדי לדעת כמה שולם.",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "ביוני 2024 הסביר הגזבר שהרשאה של 12 מיליון ש״ח ממשרד הפנים החליפה הרשאה קודמת של 1.1 מיליון. השתתפות החברה לפיתוח היא 1.8 מיליון ש״ח. כך מתקבל תקציב של 13.8 מיליון ש״ח. הוספת 1.1 מיליון פעם נוספת תספור את ההרשאה הישנה פעמיים. חשבון ביצוע נפרד דרוש כדי לדעת כמה שולם.",
+          "refs": [
+            "katzrin/industrial-workspace#hub",
+            "katzrin/industrial-workspace#technology-budget",
+            "katzrin/industrial-workspace#works-terms"
+          ],
+          "cites": {
+            "jun24": [
+              4,
+              6
+            ],
+            "tech": [
+              1,
+              9
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industrial-workspace:net-budget",
+      "year_stage": "katzrin/industrial-workspace#works-terms"
+    },
+    {
+      "id": "katzrin/industrial-workspace:works-clock",
+      "issue": "katzrin/industrial-workspace",
+      "audience": "decision",
+      "rank": 3.63,
+      "title": "מאיזה יום צריך למדוד את 18 חודשי הביצוע של המבנה לתעשייה מתקדמת?",
+      "terms": "מאיזה יום צריך למדוד את 18 חודשי הביצוע של המבנה לתעשייה מתקדמת? סעיף 6 בחוזה מגדיר התחלה לפי צו התחלת עבודה וסיום עם תעודת גמר לאכלוס. 25 בפברואר 2025 הוא תאריך ההזמנה להציע הצעות. כדי לחשב איחור צריך לאתר את הצו שנמסר לקבלן ולבדוק ארכות חתומות ואת תאריך תעודת הגמר.",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "סעיף 6 בחוזה מגדיר התחלה לפי צו התחלת עבודה וסיום עם תעודת גמר לאכלוס. 25 בפברואר 2025 הוא תאריך ההזמנה להציע הצעות. כדי לחשב איחור צריך לאתר את הצו שנמסר לקבלן ולבדוק ארכות חתומות ואת תאריך תעודת הגמר.",
+          "refs": [
+            "katzrin/industrial-workspace#hub",
+            "katzrin/industrial-workspace#works-terms"
+          ],
+          "cites": {
+            "tech": [
+              2,
+              9
+            ]
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/industrial-workspace:works-clock",
+      "year_stage": "katzrin/industrial-workspace#works-terms"
+    },
+    {
+      "id": "katzrin/gamla-access:installed",
+      "issue": "katzrin/gamla-access",
+      "audience": "decision",
+      "rank": 3.14,
+      "title": "מה התקדם בהנגשת גמלא אחרי שלושה מכרזים ללא מציעים?",
+      "terms": "מה התקדם בהנגשת גמלא אחרי שלושה מכרזים ללא מציעים? בפברואר 2025 אישרה המליאה את מכרז המעלית לאחר דיווח על שלושה ניסיונות. באוגוסט הזכיר ראש המועצה מעלית כחלק מהרחבת גמלא. שלושה חדרי טיפול תוארו במפורש כעבודה שכבר נעשתה. למסירת המעלית עצמה עדיין דרושים תאריך הפעלה ואישור מסירה.",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בפברואר 2025 אישרה המליאה את מכרז המעלית לאחר דיווח על שלושה ניסיונות. באוגוסט הזכיר ראש המועצה מעלית כחלק מהרחבת גמלא. שלושה חדרי טיפול תוארו במפורש כעבודה שכבר נעשתה. למסירת המעלית עצמה עדיין דרושים תאריך הפעלה ואישור מסירה.",
+          "refs": [
+            "katzrin/gamla-access#tender",
+            "katzrin/gamla-access#august-update"
+          ],
+          "cites": {
+            "feb": [
+              6,
+              7
+            ],
+            "aug": [
+              3
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/gamla-access:installed",
+      "year_stage": "katzrin/gamla-access#august-update"
+    },
+    {
+      "id": "katzrin/gamla-access:pupil-access",
+      "issue": "katzrin/gamla-access",
+      "audience": "resident",
+      "rank": 3.55,
+      "title": "האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא?",
+      "terms": "האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא? העדכון המאוחר יותר שמצאנו הוא מאוגוסט 2025. ראש המועצה הזכיר את המעלית לצד עבודות ההרחבה, אבל ציין באופן מפורש רק שחדרי הטיפול כבר הוקמו. בפרוטוקולים האלה אין אישור שהמעלית פועלת. לפני ביקור חשוב לוודא עם בית הספר איזה מסלול נגיש פתוח ביום ההגעה.",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "העדכון המאוחר יותר שמצאנו הוא מאוגוסט 2025. ראש המועצה הזכיר את המעלית לצד עבודות ההרחבה, אבל ציין באופן מפורש רק שחדרי הטיפול כבר הוקמו. בפרוטוקולים האלה אין אישור שהמעלית פועלת. לפני ביקור חשוב לוודא עם בית הספר איזה מסלול נגיש פתוח ביום ההגעה.",
+          "refs": [
+            "katzrin/gamla-access#tender",
+            "katzrin/gamla-access#august-update"
+          ],
+          "cites": {
+            "feb": [
+              6,
+              7
+            ],
+            "aug": [
+              3
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/gamla-access:pupil-access"
+    },
+    {
+      "id": "katzrin/ulpana-agreement:first-day",
+      "issue": "katzrin/ulpana-agreement",
+      "audience": "resident",
+      "rank": 3.01,
+      "title": "האם תלמידות אולפנת קצרין כבר עברו למבנה החדש ולרשת בני עקיבא?",
+      "terms": "האם תלמידות אולפנת קצרין כבר עברו למבנה החדש ולרשת בני עקיבא? כן. בכתבה מ־3 בספטמבר 2025 תוארה צעדת התלמידות מהמבנה הישן אל המבנה החדש בתחילת שנת הלימודים. מנהלת האולפנה תיארה את ההצטרפות לרשת בני עקיבא. זהו עדכון בפועל אחרי הסכם המורות והמורים שאושר במליאה באוגוסט.",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "כן. בכתבה מ־3 בספטמבר 2025 תוארה צעדת התלמידות מהמבנה הישן אל המבנה החדש בתחילת שנת הלימודים. מנהלת האולפנה תיארה את ההצטרפות לרשת בני עקיבא. זהו עדכון בפועל אחרי הסכם המורות והמורים שאושר במליאה באוגוסט.",
+          "refs": [
+            "katzrin/ulpana-agreement#transfer",
+            "katzrin/ulpana-agreement#opening-day"
+          ],
+          "cites": {
+            "aug": [
+              6
+            ],
+            "schoolnews": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/ulpana-agreement:first-day"
+    },
+    {
+      "id": "katzrin/ulpana-agreement:operator",
+      "issue": "katzrin/ulpana-agreement",
+      "audience": "resident",
+      "rank": 4.77,
+      "title": "מי אמור לנהל את אולפנת קצרין בעקבות המעבר שאושר ב־2025?",
+      "terms": "מי אמור לנהל את אולפנת קצרין בעקבות המעבר שאושר ב־2025? בעדכון מפתיחת שנת הלימודים בספטמבר 2025 מנהלת האולפנה תיארה את ההצטרפות לרשת בני עקיבא ואת המעבר למבנה החדש. ההחלטה המקומית באוגוסט עסקה בהסכם הקיבוצי למורים. בדיווח הפתיחה אפשר לראות שהמעבר כבר הורגש אצל התלמידות בפועל.",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בעדכון מפתיחת שנת הלימודים בספטמבר 2025 מנהלת האולפנה תיארה את ההצטרפות לרשת בני עקיבא ואת המעבר למבנה החדש. ההחלטה המקומית באוגוסט עסקה בהסכם הקיבוצי למורים. בדיווח הפתיחה אפשר לראות שהמעבר כבר הורגש אצל התלמידות בפועל.",
+          "refs": [
+            "katzrin/ulpana-agreement#transfer",
+            "katzrin/ulpana-agreement#opening-day"
+          ],
+          "cites": {
+            "schoolnews": [],
+            "aug": [
+              6
+            ]
+          }
+        }
+      ],
+      "revise": true,
+      "graph_entity": "q:katzrin/ulpana-agreement:operator"
+    },
+    {
+      "id": "katzrin/ulpana-agreement:settlement",
+      "issue": "katzrin/ulpana-agreement",
+      "audience": "decision",
+      "rank": 4.41,
+      "title": "התלמידות עברו למבנה החדש. איך אפשר לבדוק את חלקה של קצרין בעלויות ההוראה?",
+      "terms": "התלמידות עברו למבנה החדש. איך אפשר לבדוק את חלקה של קצרין בעלויות ההוראה? בסוף אוגוסט אישרה המליאה את ההסכם הקיבוצי. בדיון תוארה חלוקה לפי מספר התלמידות. הדיווח מספטמבר מתעד את המעבר למבנה ולרשת החדשה, בלי לפרט את החשבון בין הרשויות. כדי לחשב את חלקה של קצרין נדרשים מספר התלמידות מכל רשות, כללי ההתחשבנות והסכום ששולם בפועל.",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "parts": [
+        {
+          "basis": "מה מתועד ומה עוד צריך לברר",
+          "text": "בסוף אוגוסט אישרה המליאה את ההסכם הקיבוצי. בדיון תוארה חלוקה לפי מספר התלמידות. הדיווח מספטמבר מתעד את המעבר למבנה ולרשת החדשה, בלי לפרט את החשבון בין הרשויות. כדי לחשב את חלקה של קצרין נדרשים מספר התלמידות מכל רשות, כללי ההתחשבנות והסכום ששולם בפועל.",
+          "refs": [
+            "katzrin/ulpana-agreement#transfer",
+            "katzrin/ulpana-agreement#opening-day"
+          ],
+          "cites": {
+            "aug": [
+              6,
+              7
+            ],
+            "schoolnews": []
+          }
+        }
+      ],
+      "revise": false,
+      "graph_entity": "q:katzrin/ulpana-agreement:settlement",
+      "year_stage": "katzrin/ulpana-agreement#opening-day"
+    }
+  ],
+  "decision_histories": {
+    "katzrin/golan-growth-funds": [
+      "katzrin/golan-growth-funds#honor"
+    ],
+    "katzrin/health-services": [
+      "katzrin/health-services#clinic-lease"
+    ],
+    "katzrin/shvilei-halev": [
+      "katzrin/shvilei-halev#account"
+    ],
+    "katzrin/school-summer-works": [
+      "katzrin/school-summer-works#ratify"
+    ],
+    "katzrin/industrial-workspace": [
+      "katzrin/industrial-workspace#hub"
+    ],
+    "katzrin/gamla-access": [
+      "katzrin/gamla-access#tender"
+    ],
+    "katzrin/ulpana-agreement": [
+      "katzrin/ulpana-agreement#transfer"
+    ]
+  },
+  "prior_histories": {
+    "katzrin/gamla-access": [
+      "katzrin/gamla-access#tender"
+    ],
+    "katzrin/ulpana-agreement": [
+      "katzrin/ulpana-agreement#transfer"
+    ]
+  },
+  "decision_pairs": [],
+  "comparison_anchors": {
+    "intake-kz-gamla-elevator": "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74",
+    "intake-kz-ulpana-teachers-agreement": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+    "intake-kz-veteran-infrastructure-2024": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b"
+  },
+  "comparisons": [
+    {
+      "records": [
+        "intake-kz-basalt-hub-agreement",
+        "intake-kz-veteran-infrastructure-2024"
+      ],
+      "theme": "מבנה לתעסוקה בתוך חבילת תקציבי יוני 2024",
+      "reason": "פרוטוקול יוני מאגד ארבעה תקציבים באותה הצבעה. ליד סעיף התשתיות מפורטים 12 מיליון ש״ח ממשרד הפנים ועוד 1.8 מיליון מהחברה לפיתוח למבנה הטכנולוגי שנדון לצד האב בזלת.",
+      "limit": "ההצבעה משותפת לכמה סעיפים. תקציב המבנה אינו כסף לשיקום הרחובות וההאב הקיים אינו המבנה שבמכרז."
+    },
+    {
+      "records": [
+        "intake-kz-summer-schools-ratification",
+        "intake-kz-gamla-elevator"
+      ],
+      "theme": "שיפוץ מוסדות חינוך ונגישות גמלא",
+      "reason": "בפברואר אושר מכרז מעלית. ביולי אושר תקציב קיץ למוסדות החינוך ובאוגוסט נכללה המעלית בעדכון על גמלא.",
+      "limit": "אין במסמכים חשבון המראה שהמעלית שולמה מתקציב הקיץ או שנמסרה לשימוש."
+    },
+    {
+      "records": [
+        "intake-kz-golan-development-debate",
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "theme": "שני מסלולי מימון באותה החלטת ממשלה",
+      "reason": "סעיפים 4 ו־56 בהחלטת ממשלה 4057 מראים איך תקציב פיתוח אזורי מתורגם לשירותים בקצרין. למתקני הציבור יש תוכנית עבודה של המועצה. במוקד הרפואה חלק מהמימון מיועד ישירות למפעיל.",
+      "limit": "אלה סעיפי תקציב נפרדים. 6.5 מיליון ש״ח למוקד אינם תת־סעיף של 27.8 מיליון ש״ח למבני ציבור."
+    }
+  ],
+  "contexts": {
+    "intake-kz-golan-development-debate": [
+      "katzrin/golan-growth-funds#public-facilities",
+      "katzrin/golan-growth-funds#housing-marketing"
+    ],
+    "intake-kz-clalit-clinic-lease": [
+      "katzrin/health-services#scan-update",
+      "katzrin/health-services#state-funding",
+      "katzrin/health-services#service-clarification",
+      "katzrin/health-services#operator-listing"
+    ],
+    "intake-kz-shvilei-halev-account": [
+      "katzrin/shvilei-halev#september-opening",
+      "katzrin/shvilei-halev#september-minutes"
+    ],
+    "intake-kz-summer-schools-ratification": [
+      "katzrin/school-summer-works#school-update",
+      "katzrin/school-summer-works#youth-premises"
+    ],
+    "intake-kz-basalt-hub-agreement": [
+      "katzrin/industrial-workspace#technology-budget",
+      "katzrin/industrial-workspace#works-terms",
+      "katzrin/industrial-workspace#older-property"
+    ],
+    "intake-kz-gamla-elevator": [
+      "katzrin/gamla-access#august-update"
+    ],
+    "intake-kz-ulpana-teachers-agreement": [
+      "katzrin/ulpana-agreement#opening-day"
+    ]
+  },
+  "geo": {},
+  "maps": [],
+  "record_places": {},
+  "office_reference": "intake-kz-scholarship-study-hours",
+  "office_records": [
+    "intake-kz-golan-development-debate",
+    "intake-kz-clalit-clinic-lease",
+    "intake-kz-shvilei-halev-account",
+    "intake-kz-summer-schools-ratification"
+  ],
+  "existing_places": {
+    "intake-kz-basalt-hub-agreement": {
+      "record": "intake-kz-industry-infrastructure",
+      "place": "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+      "node": "kz-place:neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+    }
+  }
+}

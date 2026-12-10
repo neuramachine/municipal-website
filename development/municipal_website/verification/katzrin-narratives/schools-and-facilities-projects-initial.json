@@ -1,0 +1,134 @@
+{
+  "sources": {
+    "aug": {
+      "corpus_id": "doc-066d2395d2faefa0eed7",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 353.pdf",
+      "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "july": {
+      "corpus_id": "doc-fd1d39eec1f3acbb1bd8",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 352.pdf",
+      "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "sept": {
+      "corpus_id": "doc-e79209f844fd01a1086c",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 354.pdf",
+      "sha": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "jan": {
+      "corpus_id": "doc-6b2f0ac815bbb78f278d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+      "sha": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+      "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "jun24": {
+      "corpus_id": "doc-5843b47be4d87091ae2d",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 340.pdf",
+      "sha": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "pages": [],
+      "reviews": []
+    },
+    "tech": {
+      "corpus_id": "doc-38a261e8e191ea6bad34",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/תעשיות מתקדמות חוזה 100 --.pdf",
+      "sha": "38a261e8e191ea6bad3495d61c169bf9c83f4130891745377c1cc379195dd146",
+      "url": "https://katsrin.com/uploads/n/1742233099.1385.pdf",
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "P1": {
+      "initial": "approved",
+      "reading": "Unanimous approval for the new Shvilei Halev school bank account, after discussion of separate school and parent accounts.",
+      "source_references": {
+        "aug": [
+          5,
+          6
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "P2": {
+      "initial": "reported_operation",
+      "reading": "The council anticipated a local communication-oriented special school in the summer. By September the mayor reported that children were already there, without attendance or capacity confirmation.",
+      "source_references": {
+        "july": [
+          3
+        ],
+        "sept": [
+          12
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "P3": {
+      "initial": "approved",
+      "reading": "July plenary ratified the July 1 summer refurbishment budget for educational institutions. Mayor described close to NIS 1m, with kindergarten work in Eshkol Egon expected in September. No per-school payment stated.",
+      "source_references": {
+        "july": [
+          3
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "P4": {
+      "initial": "approved",
+      "reading": "Council approved a tender-exempt contract between the two development companies for HUB Bazalt, described as a 15-year lease conditional on Interior Ministry approval. Municipal tax entitlement and rental payment were discussed. A separate 2,000 sqm advanced technology building was also envisaged.",
+      "source_references": {
+        "jan": [
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "P5": {
+      "initial": "budget_and_procurement",
+      "reading": "The 2024 budget for the new technology building uses 12m ministry funding plus 1.8m company participation. 2025 draft contract specifies 18 months from a works order and completion tied to occupancy certificate. No executed notice or completion established.",
+      "source_references": {
+        "jun24": [
+          3,
+          4,
+          6
+        ],
+        "tech": [
+          1,
+          2,
+          9
+        ]
+      },
+      "independent": null,
+      "final": null
+    },
+    "P6": {
+      "initial": "reported_works",
+      "reading": "In August the mayor listed the Gamla elevator with other school work, and named three treatment rooms already built. No explicit proof of operational lift.",
+      "source_references": {
+        "aug": [
+          3
+        ]
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}

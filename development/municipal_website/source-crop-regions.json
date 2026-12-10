@@ -584,5 +584,87 @@
         0.573
       ]
     ]
+  },
+  "intake-kz-golan-development-debate": {
+    "c045b23e41756f7b94a583b43947e915da1026a28e933e4db5453aa3d2835545": [
+      [
+        0.083,
+        0.615,
+        0.922,
+        0.746
+      ]
+    ],
+    "31beadf6e9c3b56ee236b7440a4b20e5455c248e3fbdf221accef27e75ec7048": [
+      [
+        0.083,
+        0.217,
+        0.922,
+        0.416
+      ]
+    ]
+  },
+  "intake-kz-clalit-clinic-lease": {
+    "607dba081f4ca5ddd956e9a91887425e68383a509bff2e47b9e4489826726fce": [
+      [
+        0.083,
+        0.495,
+        0.922,
+        0.611
+      ]
+    ],
+    "d41b161918d386e406e921e6b39aba0bddae85c2edc42eda1d718ec5c172d67f": [
+      [
+        0.083,
+        0.478,
+        0.922,
+        0.714
+      ]
+    ]
+  },
+  "intake-kz-shvilei-halev-account": {
+    "472b8737d60c04d9c351d37753a30f4c42e91a93fccc514d9523685d01163eae": [
+      [
+        0.083,
+        0.258,
+        0.922,
+        0.51
+      ]
+    ]
+  },
+  "intake-kz-summer-schools-ratification": {
+    "152c2a7f862e31ec45cc5f364de4bc19d300147dbef47add25875f645cac4a27": [
+      [
+        0.083,
+        0.475,
+        0.922,
+        0.661
+      ]
+    ]
+  },
+  "intake-kz-basalt-hub-agreement": {
+    "3e37a73a2b498bafcb421c59e354f387e18117c4cfd97a6f9b7ce1db181cb1ab": [
+      [
+        0.083,
+        0.242,
+        0.922,
+        0.397
+      ]
+    ],
+    "6768fdec7edc8ed22c3e5147a5dab6ee2198e79b5810070ba51ed6c2c6e75cc5": [
+      [
+        0.083,
+        0.197,
+        0.922,
+        0.373
+      ]
+    ],
+    "1c6eae290ab1529f5c938867c0e54290744c972a279df5346f72538372286b57": [
+      [
+        0.083,
+        0.164,
+        0.922,
+        0.408
+      ]
+    ]
   }
 }

@@ -1,0 +1,1530 @@
+{
+  "municipality": "municipality-katzrin",
+  "before": {
+    "katzrin_decisions": 83,
+    "katzrin_topics": 41,
+    "katzrin_stories": 25,
+    "katzrin_question_menus": {
+      "decision": 233,
+      "resident": 250
+    },
+    "katzrin_graph_edges": 2794
+  },
+  "after": {
+    "katzrin_decisions": 88,
+    "katzrin_topics": 46,
+    "katzrin_stories": 30,
+    "katzrin_question_menus": {
+      "decision": 245,
+      "resident": 262
+    },
+    "katzrin_graph_edges": 2926
+  },
+  "stories": [
+    {
+      "issue": "katzrin/golan-growth-funds",
+      "title": "מכספי הפיתוח לגולן, מה באמת מיועד לקצרין?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgolan-growth-funds&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgolan-growth-funds#summary=katzrin%2Fgolan-growth-funds",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgolan-growth-funds&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgolan-growth-funds#question=katzrin%2Fgolan-growth-funds%3Amarket",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fgolan-growth-funds&entity=q%3Akatzrin%2Fgolan-growth-funds%3Amarket",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/health-services",
+      "title": "רפואה בקצרין – מה מקבלים במוקד ומה בקופת החולים?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fhealth-services&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fhealth-services#summary=katzrin%2Fhealth-services",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fhealth-services&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fhealth-services#question=katzrin%2Fhealth-services%3Awhere",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fhealth-services&entity=q%3Akatzrin%2Fhealth-services%3Awhere",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/shvilei-halev",
+      "title": "שבילי הלב – מתי החלו הלימודים בפועל ומה ידוע על המקום לתלמידים?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fshvilei-halev&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fshvilei-halev#summary=katzrin%2Fshvilei-halev",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fshvilei-halev&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fshvilei-halev#question=katzrin%2Fshvilei-halev%3Aopen",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fshvilei-halev&entity=q%3Akatzrin%2Fshvilei-halev%3Aopen",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/school-summer-works",
+      "title": "שיפוצי הקיץ – מה קיבלו התלמידים תמורת תקציב החינוך?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fschool-summer-works&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fschool-summer-works#summary=katzrin%2Fschool-summer-works",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fschool-summer-works&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fschool-summer-works#question=katzrin%2Fschool-summer-works%3Aworks",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fschool-summer-works&entity=q%3Akatzrin%2Fschool-summer-works%3Aworks",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/industrial-workspace",
+      "title": "שטחים לעסקים – איזה מבנה קיים ואיזה עדיין צריך תעודת גמר?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustrial-workspace&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustrial-workspace#summary=katzrin%2Findustrial-workspace",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustrial-workspace&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustrial-workspace#question=katzrin%2Findustrial-workspace%3Adelivery",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Findustrial-workspace&entity=q%3Akatzrin%2Findustrial-workspace%3Adelivery",
+      "updated_existing": false
+    },
+    {
+      "issue": "katzrin/gamla-access",
+      "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgamla-access&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgamla-access#summary=katzrin%2Fgamla-access",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgamla-access&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgamla-access#question=katzrin%2Fgamla-access%3Apupil-access",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fgamla-access&entity=q%3Akatzrin%2Fgamla-access%3Apupil-access",
+      "updated_existing": true
+    },
+    {
+      "issue": "katzrin/ulpana-agreement",
+      "title": "אולפנת קצרין – מי אחראי למורות ולמימון?",
+      "url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fulpana-agreement&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fulpana-agreement#summary=katzrin%2Fulpana-agreement",
+      "lead_answer_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fulpana-agreement&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fulpana-agreement#question=katzrin%2Fulpana-agreement%3Afirst-day",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ],
+      "graph": "http://127.0.0.1:8794/?research=1&municipality=municipality-katzrin&view=connections&issue=katzrin%2Fulpana-agreement&entity=q%3Akatzrin%2Fulpana-agreement%3Afirst-day",
+      "updated_existing": true
+    }
+  ],
+  "questions": [
+    {
+      "id": "katzrin/golan-growth-funds:market",
+      "title": "מה מהכסף לפיתוח הגולן אמור להגיע לשוק ולמתקני הציבור בקצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ]
+    },
+    {
+      "id": "katzrin/golan-growth-funds:homes",
+      "title": "כשמבטיחים 1,500 יחידות דיור לקצרין, מתי באמת ייכנסו דיירים?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ]
+    },
+    {
+      "id": "katzrin/golan-growth-funds:regional",
+      "title": "האם 50 מיליון השקלים למבני ציבור בגולן זמינים גם לשכונה שלי בקצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ]
+    },
+    {
+      "id": "katzrin/golan-growth-funds:work-plan",
+      "title": "כמה מתוך 27.8 מיליון ש״ח לקצרין תוקצב, התקבל ושולם לכל פרויקט?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ]
+    },
+    {
+      "id": "katzrin/golan-growth-funds:schools-receipt",
+      "title": "האם 18 מיליון ש״ח לשדרוג מוסדות חינוך כבר שולמו לקצרין?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ]
+    },
+    {
+      "id": "katzrin/golan-growth-funds:grant-math",
+      "title": "מה צריכה קצרין להראות כדי לקבל מענק על שיווק 200 יחידות דיור?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-golan-development-debate"
+      ]
+    },
+    {
+      "id": "katzrin/health-services:where",
+      "title": "איפה נמצא מוקד הרפואה הדחופה בקצרין ואיך מבררים אם הוא פתוח?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ]
+    },
+    {
+      "id": "katzrin/health-services:weekends",
+      "title": "איזה שירות ערב וסוף שבוע ביקשה המועצה ממוקד הרפואה הדחופה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ]
+    },
+    {
+      "id": "katzrin/health-services:pregnancy",
+      "title": "איפה דווח על בדיקות אולטרסאונד להריון בקצרין?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ]
+    },
+    {
+      "id": "katzrin/health-services:urgent-cost",
+      "title": "למי מיועדים עד 6.5 מיליון ש״ח להרחבת מוקד הרפואה, ואיך נמדוד את התמורה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ]
+    },
+    {
+      "id": "katzrin/health-services:xray",
+      "title": "מי אמור לשאת בעלות הרנטגן במוקד, ואיפה מתועד מצב המכשיר?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ]
+    },
+    {
+      "id": "katzrin/health-services:old-clinic",
+      "title": "מה התמורה שהוסכמה על השימוש של כללית במבנה במרכז הוותיק?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-clalit-clinic-lease"
+      ]
+    },
+    {
+      "id": "katzrin/shvilei-halev:open",
+      "title": "האם שבילי הלב בקצרין כבר קיבל תלמידים, וכמה התחילו ללמוד בו?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ]
+    },
+    {
+      "id": "katzrin/shvilei-halev:availability",
+      "title": "האם נתון הפתיחה של שבילי הלב אומר שיש כיום מקום לילד נוסף?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ]
+    },
+    {
+      "id": "katzrin/shvilei-halev:accounts",
+      "title": "איך מופרדים כספי ההורים מכספי בית הספר שבילי הלב?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-shvilei-halev-account"
+      ]
+    },
+    {
+      "id": "katzrin/school-summer-works:works",
+      "title": "אילו שיפוצים כבר שימשו תלמידים אחרי הקיץ של 2025?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ]
+    },
+    {
+      "id": "katzrin/school-summer-works:charged",
+      "title": "כמה מתקציב שיפוצי הקיץ הוצא בכל בית ספר ובכל גן?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ]
+    },
+    {
+      "id": "katzrin/school-summer-works:scope",
+      "title": "למה אין לחבר את אומדן ההרחבה בגמלא ואת תקציב הקיץ לסכום אחד?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-summer-schools-ratification"
+      ]
+    },
+    {
+      "id": "katzrin/industrial-workspace:delivery",
+      "title": "עסק שמחפש שטח בקצרין – האם המבנה הטכנולוגי החדש כבר מוכן לאכלוס?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/industrial-workspace:hub-income",
+      "title": "מי אמור לקבל שכירות וארנונה מהאב בזלת באזור התעשייה?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/industrial-workspace:net-budget",
+      "title": "האם המבנה הטכנולוגי קיבל 13.8 מיליון ש״ח או שצריך להוסיף גם את ההרשאה המוקדמת?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/industrial-workspace:works-clock",
+      "title": "מאיזה יום צריך למדוד את 18 חודשי הביצוע של המבנה לתעשייה מתקדמת?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-basalt-hub-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/gamla-access:installed",
+      "title": "מה התקדם בהנגשת גמלא אחרי שלושה מכרזים ללא מציעים?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ]
+    },
+    {
+      "id": "katzrin/gamla-access:pupil-access",
+      "title": "האם תלמיד שצריך מעלית יכול היום לעבור בין הקומות בבית הספר גמלא?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-gamla-elevator"
+      ]
+    },
+    {
+      "id": "katzrin/ulpana-agreement:first-day",
+      "title": "האם תלמידות אולפנת קצרין כבר עברו למבנה החדש ולרשת בני עקיבא?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/ulpana-agreement:operator",
+      "title": "מי אמור לנהל את אולפנת קצרין בעקבות המעבר שאושר ב־2025?",
+      "audience": "resident",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ]
+    },
+    {
+      "id": "katzrin/ulpana-agreement:settlement",
+      "title": "התלמידות עברו למבנה החדש. איך אפשר לבדוק את חלקה של קצרין בעלויות ההוראה?",
+      "audience": "decision",
+      "records": [
+        "intake-kz-ulpana-teachers-agreement"
+      ]
+    }
+  ],
+  "source_checks": [
+    {
+      "id": "may",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+      "http_status": 200
+    },
+    {
+      "id": "cab",
+      "origin": "ממשלת ישראל · עותק בארכיון הכנסת",
+      "publisher_url": "https://fs.knesset.gov.il/globaldocs/FINANCE/8f973e1e-91cb-f111-a13f-005056aa7c52/4_8f973e1e-91cb-f111-a13f-005056aa7c52_13_21816.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "bbad2db11fcfc25f6ab3f62d5a6a5e710ae250d230cfabf5c95eadfcd962161b",
+      "http_status": 200
+    },
+    {
+      "id": "urgent",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1773521222.8778.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "a73190e47a43f43f99323de20ad6b09ca72179ac7f4698c25772b5e851b5c899",
+      "http_status": 200
+    },
+    {
+      "id": "qa",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1777230718.6478.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "57a78d46c66ed3a86bd267a166bf9eaef9ab07d309680100699bfa2733d0d67c",
+      "http_status": 200
+    },
+    {
+      "id": "jan",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+      "http_status": 200
+    },
+    {
+      "id": "aug",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+      "http_status": 200
+    },
+    {
+      "id": "july",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+      "http_status": 200
+    },
+    {
+      "id": "sept",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1765232243.9822.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+      "http_status": 200
+    },
+    {
+      "id": "jun24",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1721547233.3081.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "5843b47be4d87091ae2deb3f1a30cb213d5e3839b1e7225c5da1221f694a547b",
+      "http_status": 200
+    },
+    {
+      "id": "tech",
+      "origin": "החברה לפיתוח קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1742233099.1385.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "38a261e8e191ea6bad3495d61c169bf9c83f4130891745377c1cc379195dd146",
+      "http_status": 200
+    },
+    {
+      "id": "provider",
+      "origin": "ביקורופא · אתר המפעיל",
+      "publisher_url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "42d081dbc843f6db38c2d9862a1c1726eef5c43d7d5dcdcc8746d0f9bb1358b3",
+      "http_status": 200
+    },
+    {
+      "id": "schoolnews",
+      "origin": "שישי בגולן · עיתונות מקומית",
+      "publisher_url": "https://www.shishibagolan.co.il/%D7%94%D7%97%D7%99%D7%A0%D7%95%D7%9A-%D7%91%D7%A8%D7%90%D7%A9/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "fdc7bec4161738fafa5866c4d14e195b5931a1dd8374922a19377002cecafebf",
+      "http_status": 200
+    },
+    {
+      "id": "techportfolio",
+      "origin": "החברה לפיתוח קצרין",
+      "publisher_url": "https://katsrin.co.il/portfolio-item/%D7%A9%D7%99%D7%A4%D7%95%D7%A5-%D7%97%D7%9C%D7%A7%D7%95-%D7%94%D7%99%D7%A9%D7%9F-%D7%A9%D7%9C-%D7%90%D7%96%D7%95%D7%A8-%D7%AA%D7%A2%D7%A9%D7%99%D7%99%D7%94-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "bb515777f32ada29ad9ea5ce3a7953ba96a0d2e0f3436fa0cd2a69b252cda50a",
+      "http_status": 200
+    },
+    {
+      "id": "feb",
+      "origin": "מועצה מקומית קצרין",
+      "publisher_url": "https://katsrin.com/uploads/n/1740419585.5806.pdf",
+      "original_or_record": "העותק שנבדק",
+      "sha256": "b846cb7f973f1dcad3e83e087ddb89bd70094ebd48c72c29eb89dd969bc3bc74",
+      "http_status": 200
+    }
+  ],
+  "crop_checks": [
+    {
+      "record": "intake-kz-golan-development-debate",
+      "page": 8,
+      "source_sha256": "c045b23e41756f7b94a583b43947e915da1026a28e933e4db5453aa3d2835545",
+      "regions": [
+        [
+          0.083,
+          0.615,
+          0.922,
+          0.746
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-golan-development-debate",
+      "page": 6,
+      "source_sha256": "31beadf6e9c3b56ee236b7440a4b20e5455c248e3fbdf221accef27e75ec7048",
+      "regions": [
+        [
+          0.083,
+          0.217,
+          0.922,
+          0.416
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-clalit-clinic-lease",
+      "page": 18,
+      "source_sha256": "607dba081f4ca5ddd956e9a91887425e68383a509bff2e47b9e4489826726fce",
+      "regions": [
+        [
+          0.083,
+          0.495,
+          0.922,
+          0.611
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-clalit-clinic-lease",
+      "page": 17,
+      "source_sha256": "d41b161918d386e406e921e6b39aba0bddae85c2edc42eda1d718ec5c172d67f",
+      "regions": [
+        [
+          0.083,
+          0.478,
+          0.922,
+          0.714
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-shvilei-halev-account",
+      "page": 6,
+      "source_sha256": "472b8737d60c04d9c351d37753a30f4c42e91a93fccc514d9523685d01163eae",
+      "regions": [
+        [
+          0.083,
+          0.258,
+          0.922,
+          0.51
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-summer-schools-ratification",
+      "page": 3,
+      "source_sha256": "152c2a7f862e31ec45cc5f364de4bc19d300147dbef47add25875f645cac4a27",
+      "regions": [
+        [
+          0.083,
+          0.475,
+          0.922,
+          0.661
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-basalt-hub-agreement",
+      "page": 21,
+      "source_sha256": "3e37a73a2b498bafcb421c59e354f387e18117c4cfd97a6f9b7ce1db181cb1ab",
+      "regions": [
+        [
+          0.083,
+          0.242,
+          0.922,
+          0.397
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-basalt-hub-agreement",
+      "page": 19,
+      "source_sha256": "6768fdec7edc8ed22c3e5147a5dab6ee2198e79b5810070ba51ed6c2c6e75cc5",
+      "regions": [
+        [
+          0.083,
+          0.197,
+          0.922,
+          0.373
+        ]
+      ],
+      "http_status": 200
+    },
+    {
+      "record": "intake-kz-basalt-hub-agreement",
+      "page": 20,
+      "source_sha256": "1c6eae290ab1529f5c938867c0e54290744c972a279df5346f72538372286b57",
+      "regions": [
+        [
+          0.083,
+          0.164,
+          0.922,
+          0.408
+        ]
+      ],
+      "http_status": 200
+    }
+  ],
+  "new_questions": 24,
+  "revised_answers": 3,
+  "decision_pairs": 0,
+  "cross_topic_comparisons": 3,
+  "independent_reading": {
+    "new_readings": 15,
+    "confirmed": 13,
+    "corrected": 2,
+    "adjudicated": [
+      "P3",
+      "P4"
+    ],
+    "reviewer": "Independent Codex judgments with original sources",
+    "file": "schools-and-facilities-validation.json",
+    "reused_prior": [
+      "D01",
+      "D05"
+    ]
+  },
+  "database_checks": {
+    "sqlite_integrity": "ok",
+    "foreign_key_errors": 0,
+    "published_db_sha256": "a5d835029470aa76971617fcfab72cb3aa039167975cd84acf841e17a363e1f9",
+    "live_served_snapshot_sha256": "10e6edecb174cd53ffe3ab91c77cfdb9ef428d78a3d8b36b22df548e19f08630",
+    "ordinary_presentation_byte_identical": true,
+    "ordinary_presentation_sha256": "2ce84864309074469b014d11fb71766bd2e817a058b0df250fd32ed46d5db52e",
+    "all_previous_decisions_unchanged": true,
+    "other_municipalities_unchanged": true,
+    "staging": "Incremental install, clean build, release archive restore and idempotent replay have matching research snapshots, native stories and edition receipts. The incremental release retains earlier independent verification receipts.",
+    "receipts": {
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-validation.json": "aadc430396bc5c8c4fb60d8078d1ce6e95ff9addcb5006e76d316e89d29fb98a",
+      "katzrin-narratives/schools-and-facilities/edition.json": "494dd12eaa4583fde5455ed6022d0babef407ee3d15eb8282ae904a152c97aa1",
+      "katzrin-narratives/schools-and-facilities/source-registry.json": "266471bf092b1b92aece64e02817f2c466879e414c86e166324e02342af5126c",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-civic-initial.json": "eff0ed0573578caa06625936d3888476978607d62f0c0a4802490f8dcfcf8c3c",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-civic-independent.json": "0dd3f46f0890f6f5fd18e7449642aa76bb7423e4a23cf144e352df338c1a5389",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-projects-initial.json": "ac2224b2ce18ca16916f9c4871f60c61495db725fde0c8bd63d1414a510c4586",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-projects-independent.json": "5c82949b23930c76b8ba4860aad68ce830e79b7397bea95ca2279512085f55dd",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-web-initial.json": "0886f361c8b371a413a3597ef8ccd2aa3e6d38a19947432359ae53a266f5a7ac",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-web-independent.json": "84e915448e9e4ff5580ddc24ab2275873bdb2d7f28f8b575e5755568330037af",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-adjudication.json": "4d2a0249105082f9440b78de68ddf7eb338d9878962c69b98b73356a8743a40c",
+      "katzrin-narratives/schools-and-facilities/schools-and-facilities-discovery.json": "b4ed7b39a969f0cf5a4ffaab3d4ea65965df2599192338391f7043f1304522e1"
+    },
+    "decision_question_years": {
+      "2026": 6,
+      "2025": 7
+    }
+  },
+  "browser": {
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/golan-growth-funds",
+            "title": "מכספי הפיתוח לגולן, מה באמת מיועד לקצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/health-services",
+            "title": "רפואה בקצרין – מה מקבלים במוקד ומה בקופת החולים?"
+          },
+          {
+            "id": "research:progress:katzrin/shvilei-halev",
+            "title": "שבילי הלב – מתי החלו הלימודים בפועל ומה ידוע על המקום לתלמידים?"
+          },
+          {
+            "id": "research:progress:katzrin/school-summer-works",
+            "title": "שיפוצי הקיץ – מה קיבלו התלמידים תמורת תקציב החינוך?"
+          },
+          {
+            "id": "research:progress:katzrin/industrial-workspace",
+            "title": "שטחים לעסקים – איזה מבנה קיים ואיזה עדיין צריך תעודת גמר?"
+          },
+          {
+            "id": "research:progress:katzrin/gamla-access",
+            "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?"
+          },
+          {
+            "id": "research:progress:katzrin/ulpana-agreement",
+            "title": "אולפנת קצרין – מי אחראי למורות ולמימון?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-golan-development-debate",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 8,
+            "source_sha256": "c045b23e41756f7b94a583b43947e915da1026a28e933e4db5453aa3d2835545",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-clalit-clinic-lease",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 18,
+            "source_sha256": "607dba081f4ca5ddd956e9a91887425e68383a509bff2e47b9e4489826726fce",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-shvilei-halev-account",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 6,
+            "source_sha256": "472b8737d60c04d9c351d37753a30f4c42e91a93fccc514d9523685d01163eae",
+            "reused": true,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-summer-schools-ratification",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 3,
+            "source_sha256": "152c2a7f862e31ec45cc5f364de4bc19d300147dbef47add25875f645cac4a27",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-basalt-hub-agreement",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 21,
+            "source_sha256": "3e37a73a2b498bafcb421c59e354f387e18117c4cfd97a6f9b7ce1db181cb1ab",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/golan-growth-funds:market",
+            "menu": "resident",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:homes",
+            "menu": "resident",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:regional",
+            "menu": "resident",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:work-plan",
+            "menu": "decision",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:schools-receipt",
+            "menu": "decision",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:grant-math",
+            "menu": "decision",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:where",
+            "menu": "resident",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:weekends",
+            "menu": "resident",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:pregnancy",
+            "menu": "resident",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:urgent-cost",
+            "menu": "decision",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:xray",
+            "menu": "decision",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:old-clinic",
+            "menu": "decision",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/shvilei-halev:open",
+            "menu": "resident",
+            "selected": "intake-kz-shvilei-halev-account",
+            "decision_links": [
+              "intake-kz-shvilei-halev-account"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/shvilei-halev:availability",
+            "menu": "resident",
+            "selected": "intake-kz-shvilei-halev-account",
+            "decision_links": [
+              "intake-kz-shvilei-halev-account"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/shvilei-halev:accounts",
+            "menu": "decision",
+            "selected": "intake-kz-shvilei-halev-account",
+            "decision_links": [
+              "intake-kz-shvilei-halev-account"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/school-summer-works:works",
+            "menu": "resident",
+            "selected": "intake-kz-summer-schools-ratification",
+            "decision_links": [
+              "intake-kz-summer-schools-ratification"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/school-summer-works:charged",
+            "menu": "decision",
+            "selected": "intake-kz-summer-schools-ratification",
+            "decision_links": [
+              "intake-kz-summer-schools-ratification"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/school-summer-works:scope",
+            "menu": "decision",
+            "selected": "intake-kz-summer-schools-ratification",
+            "decision_links": [
+              "intake-kz-summer-schools-ratification"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:delivery",
+            "menu": "resident",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:hub-income",
+            "menu": "resident",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:net-budget",
+            "menu": "decision",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:works-clock",
+            "menu": "decision",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gamla-access:installed",
+            "menu": "decision",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gamla-access:pupil-access",
+            "menu": "resident",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:first-day",
+            "menu": "resident",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:operator",
+            "menu": "resident",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:settlement",
+            "menu": "decision",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/golan-growth-funds",
+            "source": "cab",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/health-services",
+            "source": "provider",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/shvilei-halev",
+            "source": "july",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/school-summer-works",
+            "source": "july",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/industrial-workspace",
+            "source": "techportfolio",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/gamla-access",
+            "source": "feb",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/ulpana-agreement",
+            "source": "aug",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      },
+      {
+        "viewport": "430x932",
+        "stories": [
+          {
+            "id": "research:progress:katzrin/golan-growth-funds",
+            "title": "מכספי הפיתוח לגולן, מה באמת מיועד לקצרין?"
+          },
+          {
+            "id": "research:progress:katzrin/health-services",
+            "title": "רפואה בקצרין – מה מקבלים במוקד ומה בקופת החולים?"
+          },
+          {
+            "id": "research:progress:katzrin/shvilei-halev",
+            "title": "שבילי הלב – מתי החלו הלימודים בפועל ומה ידוע על המקום לתלמידים?"
+          },
+          {
+            "id": "research:progress:katzrin/school-summer-works",
+            "title": "שיפוצי הקיץ – מה קיבלו התלמידים תמורת תקציב החינוך?"
+          },
+          {
+            "id": "research:progress:katzrin/industrial-workspace",
+            "title": "שטחים לעסקים – איזה מבנה קיים ואיזה עדיין צריך תעודת גמר?"
+          },
+          {
+            "id": "research:progress:katzrin/gamla-access",
+            "title": "מתי תהיה מעלית פעילה בבית הספר גמלא?"
+          },
+          {
+            "id": "research:progress:katzrin/ulpana-agreement",
+            "title": "אולפנת קצרין – מי אחראי למורות ולמימון?"
+          }
+        ],
+        "decisions": [
+          {
+            "id": "intake-kz-golan-development-debate",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 8,
+            "source_sha256": "c045b23e41756f7b94a583b43947e915da1026a28e933e4db5453aa3d2835545",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-clalit-clinic-lease",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 18,
+            "source_sha256": "607dba081f4ca5ddd956e9a91887425e68383a509bff2e47b9e4489826726fce",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-shvilei-halev-account",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 6,
+            "source_sha256": "472b8737d60c04d9c351d37753a30f4c42e91a93fccc514d9523685d01163eae",
+            "reused": true,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-summer-schools-ratification",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 3,
+            "source_sha256": "152c2a7f862e31ec45cc5f364de4bc19d300147dbef47add25875f645cac4a27",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          },
+          {
+            "id": "intake-kz-basalt-hub-agreement",
+            "chronology": 1,
+            "source_crop": "opened",
+            "pageNumber": 21,
+            "source_sha256": "3e37a73a2b498bafcb421c59e354f387e18117c4cfd97a6f9b7ce1db181cb1ab",
+            "reused": false,
+            "width": 1191,
+            "height": 1684
+          }
+        ],
+        "questions": [
+          {
+            "id": "katzrin/golan-growth-funds:market",
+            "menu": "resident",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:homes",
+            "menu": "resident",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:regional",
+            "menu": "resident",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:work-plan",
+            "menu": "decision",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:schools-receipt",
+            "menu": "decision",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/golan-growth-funds:grant-math",
+            "menu": "decision",
+            "selected": "intake-kz-golan-development-debate",
+            "decision_links": [
+              "intake-kz-golan-development-debate"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:where",
+            "menu": "resident",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:weekends",
+            "menu": "resident",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:pregnancy",
+            "menu": "resident",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:urgent-cost",
+            "menu": "decision",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:xray",
+            "menu": "decision",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/health-services:old-clinic",
+            "menu": "decision",
+            "selected": "intake-kz-clalit-clinic-lease",
+            "decision_links": [
+              "intake-kz-clalit-clinic-lease"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/shvilei-halev:open",
+            "menu": "resident",
+            "selected": "intake-kz-shvilei-halev-account",
+            "decision_links": [
+              "intake-kz-shvilei-halev-account"
+            ],
+            "archived_sources": 4,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/shvilei-halev:availability",
+            "menu": "resident",
+            "selected": "intake-kz-shvilei-halev-account",
+            "decision_links": [
+              "intake-kz-shvilei-halev-account"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/shvilei-halev:accounts",
+            "menu": "decision",
+            "selected": "intake-kz-shvilei-halev-account",
+            "decision_links": [
+              "intake-kz-shvilei-halev-account"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/school-summer-works:works",
+            "menu": "resident",
+            "selected": "intake-kz-summer-schools-ratification",
+            "decision_links": [
+              "intake-kz-summer-schools-ratification"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/school-summer-works:charged",
+            "menu": "decision",
+            "selected": "intake-kz-summer-schools-ratification",
+            "decision_links": [
+              "intake-kz-summer-schools-ratification"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/school-summer-works:scope",
+            "menu": "decision",
+            "selected": "intake-kz-summer-schools-ratification",
+            "decision_links": [
+              "intake-kz-summer-schools-ratification"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:delivery",
+            "menu": "resident",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 3,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:hub-income",
+            "menu": "resident",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:net-budget",
+            "menu": "decision",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/industrial-workspace:works-clock",
+            "menu": "decision",
+            "selected": "intake-kz-basalt-hub-agreement",
+            "decision_links": [
+              "intake-kz-basalt-hub-agreement"
+            ],
+            "archived_sources": 1,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gamla-access:installed",
+            "menu": "decision",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/gamla-access:pupil-access",
+            "menu": "resident",
+            "selected": "intake-kz-gamla-elevator",
+            "decision_links": [
+              "intake-kz-gamla-elevator"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:first-day",
+            "menu": "resident",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:operator",
+            "menu": "resident",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          },
+          {
+            "id": "katzrin/ulpana-agreement:settlement",
+            "menu": "decision",
+            "selected": "intake-kz-ulpana-teachers-agreement",
+            "decision_links": [
+              "intake-kz-ulpana-teachers-agreement"
+            ],
+            "archived_sources": 2,
+            "search": "opened exact answer"
+          }
+        ],
+        "maps": [],
+        "graph": [
+          {
+            "issue": "katzrin/golan-growth-funds",
+            "source": "cab",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/health-services",
+            "source": "provider",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/shvilei-halev",
+            "source": "july",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/school-summer-works",
+            "source": "july",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/industrial-workspace",
+            "source": "techportfolio",
+            "source_status": 200,
+            "source_links": 1
+          },
+          {
+            "issue": "katzrin/gamla-access",
+            "source": "feb",
+            "source_status": 200,
+            "source_links": 2
+          },
+          {
+            "issue": "katzrin/ulpana-agreement",
+            "source": "aug",
+            "source_status": 200,
+            "source_links": 2
+          }
+        ]
+      }
+    ],
+    "summary_and_lower_guidance": [
+      {
+        "issue": "katzrin/golan-growth-funds",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgolan-growth-funds&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgolan-growth-funds#summary=katzrin%2Fgolan-growth-funds",
+        "decision": "intake-kz-golan-development-debate",
+        "lower_question": "katzrin/golan-growth-funds:work-plan",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/health-services",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fhealth-services&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fhealth-services#summary=katzrin%2Fhealth-services",
+        "decision": "intake-kz-clalit-clinic-lease",
+        "lower_question": "katzrin/health-services:urgent-cost",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/shvilei-halev",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fshvilei-halev&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fshvilei-halev#summary=katzrin%2Fshvilei-halev",
+        "decision": "intake-kz-shvilei-halev-account",
+        "lower_question": "katzrin/shvilei-halev:accounts",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/school-summer-works",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fschool-summer-works&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fschool-summer-works#summary=katzrin%2Fschool-summer-works",
+        "decision": "intake-kz-summer-schools-ratification",
+        "lower_question": "katzrin/school-summer-works:charged",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/industrial-workspace",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Findustrial-workspace&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Findustrial-workspace#summary=katzrin%2Findustrial-workspace",
+        "decision": "intake-kz-basalt-hub-agreement",
+        "lower_question": "katzrin/industrial-workspace:net-budget",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/gamla-access",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fgamla-access&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fgamla-access#summary=katzrin%2Fgamla-access",
+        "decision": "intake-kz-gamla-elevator",
+        "lower_question": "katzrin/gamla-access:installed",
+        "decision_timeline_count": 1
+      },
+      {
+        "issue": "katzrin/ulpana-agreement",
+        "summary_url": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&history=research%3Aprogress%3Akatzrin%2Fulpana-agreement&scope=history%3Aresearch%3Aprogress%3Akatzrin%2Fulpana-agreement#summary=katzrin%2Fulpana-agreement",
+        "decision": "intake-kz-ulpana-teachers-agreement",
+        "lower_question": "katzrin/ulpana-agreement:settlement",
+        "decision_timeline_count": 1
+      }
+    ],
+    "reviewed_location": {
+      "intake-kz-basalt-hub-agreement": {
+        "record": "intake-kz-industry-infrastructure",
+        "place": "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+        "node": "kz-place:neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      }
+    },
+    "map_api": [
+      {
+        "record": "intake-kz-golan-development-debate",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-clalit-clinic-lease",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-shvilei-halev-account",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-summer-schools-ratification",
+        "site_ids": [],
+        "office_fallback": true
+      },
+      {
+        "record": "intake-kz-basalt-hub-agreement",
+        "site_ids": [
+          "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+        ],
+        "office_fallback": false
+      }
+    ]
+  },
+  "limitations": [
+    "Government allocations and work-plan conditions do not establish payments to Katzrin or amounts spent at particular sites.",
+    "The procurement form gives 18 months after a works order. A dated order and occupancy certificate are still needed.",
+    "Opening-day pupil numbers are reported for 2025 only. The Gamla minutes do not document the lift commissioning date.",
+    "The clinic listing puts its hours beneath a soldiers heading. Civilian hours and the award of the 2026 service contract remain unconfirmed."
+  ],
+  "source_discovery": {
+    "provider": "Brave Search API",
+    "queries": 9,
+    "independently_read_publisher_pages": [
+      "schoolnews",
+      "provider",
+      "techportfolio"
+    ]
+  },
+  "review_json_files": [
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-adjudication.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-civic-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-civic-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-discovery.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-projects-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-projects-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-web-independent.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-web-initial.json",
+    "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_website/verification/katzrin-narratives/schools-and-facilities-validation.json"
+  ]
+}

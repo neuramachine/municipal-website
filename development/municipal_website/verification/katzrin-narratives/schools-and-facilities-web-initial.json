@@ -1,0 +1,57 @@
+{
+  "sources": {
+    "provider": {
+      "path": "/private/tmp/katzrin-school-buildings/provider.html",
+      "url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "sha": "42d081dbc843f6db38c2d9862a1c1726eef5c43d7d5dcdcc8746d0f9bb1358b3",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    },
+    "schoolnews": {
+      "path": "/private/tmp/katzrin-school-buildings/schoolnews.html",
+      "url": "https://www.shishibagolan.co.il/%D7%94%D7%97%D7%99%D7%A0%D7%95%D7%9A-%D7%91%D7%A8%D7%90%D7%A9/",
+      "sha": "fdc7bec4161738fafa5866c4d14e195b5931a1dd8374922a19377002cecafebf",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    },
+    "techportfolio": {
+      "path": "/private/tmp/katzrin-school-buildings/techportfolio.html",
+      "url": "https://katsrin.co.il/portfolio-item/%D7%A9%D7%99%D7%A4%D7%95%D7%A5-%D7%97%D7%9C%D7%A7%D7%95-%D7%94%D7%99%D7%A9%D7%9F-%D7%A9%D7%9C-%D7%90%D7%96%D7%95%D7%A8-%D7%AA%D7%A2%D7%A9%D7%99%D7%99%D7%94-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "sha": "bb515777f32ada29ad9ea5ce3a7953ba96a0d2e0f3436fa0cd2a69b252cda50a",
+      "corpus_id": null,
+      "pages": [],
+      "reviews": []
+    }
+  },
+  "items": {
+    "W1": {
+      "initial": "reported_opening",
+      "reading": "3 Sep 2025 local report places about 20 pupils in Shvilei Halev at the opening, renovated youth centre premises and Ulpana pupils moving to the new building, joining Bnei Akiva. Same local reporting source, not attendance register.",
+      "source_references": {
+        "schoolnews": []
+      },
+      "independent": null,
+      "final": null
+    },
+    "W2": {
+      "initial": "provider_listing",
+      "reading": "The official Bikurofe listing describes a resident urgent care service at Eitan centre floor 2 above Leumit, gives a branch phone; the hours text includes a soldiers heading so avoid publishing civilian hours without corroboration. No 2026 municipal procurement award shown.",
+      "source_references": {
+        "provider": []
+      },
+      "independent": null,
+      "final": null
+    },
+    "W3": {
+      "initial": "existing_property",
+      "reading": "The development company describes an approximately 3000 sqm two-storey property and specific tenants; an old portfolio listing cannot establish delivery of the 2025 building tender or current availability.",
+      "source_references": {
+        "techportfolio": []
+      },
+      "independent": null,
+      "final": null
+    }
+  }
+}
