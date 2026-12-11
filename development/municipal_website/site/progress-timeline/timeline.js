@@ -487,13 +487,14 @@ export function mountTimeline(doc, data, nav) {
     article.append(actions);
     return article;
   }
-  function recordLink(id, ownPage=false) {
+  function recordLink(id, useRecordRoute=false) {
     const r = records.get(id), e = events[r.milestone], i = issues.get(r.issue);
     if (!r.original_live) return detailLink(e.heading,'stage',e.id,'pt-decision-link');
     const a = link(e.heading,nav.href(routeFor(id,i.city)),'pt-decision-link');
     a.dataset.decisionTarget = id;
     a.target = '_top';
-    if (ownPage !== true) a.addEventListener('click',event=>followDecisionLink(event,id));
+    // A map or cross-topic answer can choose the decision's own scope.
+    if (useRecordRoute !== true) a.addEventListener('click',event=>followDecisionLink(event,id));
     return a;
   }
   function stageRole(e) {
@@ -1287,8 +1288,12 @@ export function mountTimeline(doc, data, nav) {
     state = nativeContext();
     if (sourceOwner?.open && state.current && state.current !== sourceRecord) {
       const dialog = sourceOwner;
+      const previousQuestion = sourceQuestion;
       clearQuestionSources(dialog);
-      if (dialog === modal) dismiss(); else dialog.close();
+      if (dialog !== modal) dialog.close();
+      // Decision selection can dismiss its old answer. An explicit route
+      // may already have supplied the fragment of the next answer.
+      else if (nav.detail().toString() === previousQuestion) dismiss();
     }
     syncCityQuestions();
     if (!searchRegistered && root.layoutSearch) {
@@ -1658,5 +1663,15 @@ export function mountTimeline(doc, data, nav) {
   });
   win.addEventListener('popstate',refresh);
   render();
-  return {restore,refresh};
+  return {
+    restore, refresh,
+    syncRoute() {
+      lastKey = '';
+      render();
+    },
+    revealRecord(record) {
+      root.revealDecisionCard?.(record);
+      panel.scrollIntoView({block:'nearest'});
+    }
+  };
 }
