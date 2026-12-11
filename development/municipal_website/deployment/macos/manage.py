@@ -206,6 +206,13 @@ def import_models(source, site, gid):
         atomic(marker, manifest.read_bytes(), gid)
 
 
+def allow_service_link(path, gid):
+    # Darwin uses the link's mode during resolution. The installer's private
+    # umask otherwise leaves release and Python links readable only by root.
+    os.lchown(path, 0, gid)
+    run('/bin/chmod', '-h', '750', str(path))
+
+
 def install_release(folder, data, gid):
     dest = ROOT / 'releases' / data['release']
     if dest.exists():
@@ -238,10 +245,12 @@ def install_release(folder, data, gid):
             mkdir(Path(directory), 0o750, gid=gid)
             for filename in files:
                 f = Path(directory) / filename
-                if not f.is_symlink():
-                    mode = 0o750 if f.stat().st_mode & 0o100 else 0o640
-                    os.chown(f, 0, gid)
-                    f.chmod(mode)
+                if f.is_symlink():
+                    allow_service_link(f, gid)
+                    continue
+                mode = 0o750 if f.stat().st_mode & 0o100 else 0o640
+                os.chown(f, 0, gid)
+                f.chmod(mode)
         stage.replace(dest)
     return dest
 
@@ -259,6 +268,7 @@ def set_link(name, release):
     pending = ROOT / (name + '.pending')
     pending.unlink(missing_ok=True)
     pending.symlink_to(release.relative_to(ROOT))
+    allow_service_link(pending, grp.getgrnam(ACCOUNT).gr_gid)
     pending.replace(ROOT / name)
 
 
@@ -276,8 +286,13 @@ def setup(settings, folder, data):
     mkdir(ROOT, 0o750, gid=gid)
     for name in ('home', 'state', 'logs', 'run'):
         mkdir(ROOT / name, 0o700, uid, gid)
-    for name in ('releases', 'config', 'bin'):
+    for name in ('releases', 'config', 'bin', 'diagnostics'):
         mkdir(ROOT / name, 0o750, gid=gid)
+    for name in ('launchd-error.log', 'launchd-output.log'):
+        path = ROOT / 'diagnostics' / name
+        if not path.exists():
+            atomic(path, b'', gid, 0o640)
+            os.chown(path, uid, gid)
     with lock():
         existing = current()
         release = install_release(folder, data, gid)
@@ -311,7 +326,9 @@ def setup(settings, folder, data):
                                       str(site / 'service.py'), str(ROOT)],
                  'RunAtLoad': True, 'KeepAlive': {'SuccessfulExit': False},
                  'ThrottleInterval': 30, 'ExitTimeOut': 45, 'Umask': 0o077,
-                 'WorkingDirectory': str(ROOT)}
+                 'WorkingDirectory': str(ROOT),
+                 'StandardErrorPath': str(ROOT / 'diagnostics/launchd-error.log'),
+                 'StandardOutPath': str(ROOT / 'diagnostics/launchd-output.log')}
         atomic(PLIST, plistlib.dumps(plist), mode=0o644)
         run('/usr/bin/plutil', '-lint', str(PLIST))
     print('Installed the loopback-only Katzrin LaunchDaemon. Use start to check readiness.')
@@ -466,7 +483,7 @@ def main():
             print('Ready' if ready else 'Starting or failed' if loaded else 'Stopped')
             print('Listening:', ', '.join(str(p) for p in PORTS if listener(p)) or 'none')
         elif args.command == 'logs':
-            for path in sorted((ROOT / 'logs').glob('*.log')):
+            for path in sorted((ROOT / 'logs').glob('*.log')) + sorted((ROOT / 'diagnostics').glob('*.log')):
                 print(f'\n{path}', flush=True)
                 # Files are owned by the service UID. Never follow a symlink as root.
                 if path.is_file() and not path.is_symlink():
