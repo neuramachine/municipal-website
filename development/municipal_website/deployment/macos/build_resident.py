@@ -268,12 +268,35 @@ def timeline(raw, ids, docs):
                 continue
             row = {**row, 'detail': {'awaiting_source_review': True}}
         menu.append(row)
+    sync_question_links(menu)
     return portable({'cities':[row for row in raw['cities'] if row['id'] == CITY],
                      'issues':issues, 'events':events, 'records':records,
                      'links':[row for row in raw['links'] if row['issue'] in keep and
                               row['src'] in events and row['dst'] in events],
                      'questions':questions, 'web':[], 'menu_questions':menu,
                      'source_copies':docs})
+
+
+def sync_question_links(menu):
+    """Keep incomplete cards explicit when their supporting answers are filtered out."""
+    available = {(row['kind'], row['id']) for row in menu if not row['detail'].get('awaiting_source_review')}
+    while True:
+        blocked = []
+        for row in menu:
+            key = row['kind'], row['id']
+            if row['kind'] not in ('comparison-question', 'service-question') or key not in available:
+                continue
+            detail = row['detail']
+            links = list(detail.get('parts', []))
+            if detail.get('related_question'):
+                links.append(detail['related_question'])
+            if any(tuple(link) not in available for link in links):
+                blocked.append(row)
+        if not blocked:
+            return
+        for row in blocked:
+            row['detail'] = {'awaiting_source_review': True}
+            available.remove((row['kind'], row['id']))
 
 
 def resolve_saved_questions(edition, reviewed, approved_hashes):

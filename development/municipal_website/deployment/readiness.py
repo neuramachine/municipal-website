@@ -355,7 +355,6 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None):
     if manifest is not None:
         require(digest == manifest['files']['resident/timeline.json'], 'Served question data differs from the release manifest')
     data = json.loads(body)
-    required_sources, report = question_data(data)
     if resident_dir is not None:
         source = resident_dir / 'question-coverage.json'
         require(source.is_file(), 'The resident release is missing the independent question coverage reference')
@@ -373,6 +372,8 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None):
         packing_parity.content_check(parity['content'], packing_parity.served_content(origin, data, resident=True))
         packing_parity.behavior_check(parity['map_behavior'], packing_parity.map_behavior(origin))
         verify_public_sources(origin, parity, manifest['citations'])
+    required_sources, report = question_data(data)
+    if resident_dir is not None:
         report['resident_parity'] = 'matches_reviewed_edition'
     if reference is not None:
         differences = coverage_differences(reference, question_coverage(data), {row['id'] for row in data['records']})
