@@ -26,19 +26,31 @@ The daemon supervises the site and Ollama. The gateway returns Starting until th
 
 For later releases, export the previously reviewed preview via loopback and run `build_resident.py` for an explicit source and Git revision. The builder writes a release manifest that remains unapproved until the resident-scope and browser checks pass. Run `katzrinctl verify-package ABSOLUTE_RELEASE_DIR` before update. Retain the full package directory. The task ZIP might omit the original-source archive because of its size.
 
-## Connect the named tunnel after hostname and DNS approval
+## Publish the site without a visitor sign-in
 
-Use the supplied ARM64 client at `/Users/igor/.codex/worktrees/katzrin-mac/delivery/bin/cloudflared` if present, or the official Cloudflare macOS build. Sign in to Cloudflare yourself and create a locally managed named tunnel called `katzrin-mac`. In Zero Trust, configure a self-hosted Access application on the specified HTTPS hostname and allow only the invited identities. Keep the account certificate in your profile. The deployment uses only the tunnel-specific credentials file.
-
-With the daemon stopped, configure the connector using the Access team name and the application's audience value. The variables are the approved hostname, team, audience, tunnel credentials path and connector path.
+Set `hostname` to the approved hostname in your Cloudflare zone. Set `cloudflared` to the supplied ARM64 client at `/Users/igor/.codex/worktrees/katzrin-mac/delivery/bin/cloudflared` or to the official Cloudflare macOS build. Sign in to Cloudflare as the operator and choose the zone. Create a locally managed named tunnel and set `credentials_file` to the path printed by the create command. Keep the account certificate in your profile.
 
 ```sh
-sudo "$ctl" configure-tunnel --hostname "$hostname" --team "$team" \
-  --audience "$audience" --credentials "$credentials_file" \
-  --cloudflared "$cloudflared"
+"$cloudflared" tunnel login
+"$cloudflared" tunnel create katzrin-mac
 ```
 
-After DNS approval, run `"$cloudflared" tunnel route dns katzrin-mac "$hostname"` and start the daemon. The connector validates Cloudflare Access tokens for this hostname and forwards only to the restricted gateway. The gateway also prompts for the preview password. Check the invited-user and unauthorized-user paths, and test GovMap with a browser key authorized for the exact HTTPS hostname. [Cloudflare named tunnel setup](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/) · [Cloudflare Access origin settings](https://developers.cloudflare.com/tunnel/reference/origin-parameters/#access-settings)
+Configure only the approved hostname. The public route allows visitors without a username or password. Ensure that Cloudflare Access does not require login on this hostname. Use a hostname-specific cache bypass if existing Cloudflare Cache Rules override the gateway's `Cache-Control: private, no-store` header.
+
+```sh
+sudo "$ctl" stop
+sudo "$ctl" configure-tunnel --public --hostname "$hostname" \
+  --credentials "$credentials_file" --cloudflared "$cloudflared"
+sudo "$ctl" start
+# After DNS approval
+"$cloudflared" tunnel route dns katzrin-mac "$hostname"
+```
+
+Test the site and GovMap on the exact HTTPS hostname in a fresh browser session. Check that a public citation opens and private routes are blocked. The connector serves the restricted gateway; the app and Ollama listen only on loopback. `stop` also stops the tunnel connector. [Cloudflare named tunnel setup](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/create-local-tunnel/) · [Published applications](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/)
+
+For a local-only installation without a browser login, use `sudo "$ctl" update --anonymous-local "$new_release_dir"` with a release that supports it. The gateway still binds to loopback. A rollback to a release from before this feature will ask for the original preview password.
+
+For invited access, configure a Cloudflare Access application for the hostname. Call `configure-tunnel` with `--team "$team" --audience "$audience"` in place of `--public`. Visitors then need both Cloudflare Access and the local preview password.
 
 ## Sleep, restart and FileVault
 

@@ -376,41 +376,68 @@ def wait_ready(release):
     raise RuntimeError('Readiness timed out. See the deployment logs.')
 
 
-def switch(dest):
+def switch(dest, *, anonymous_local=False):
     old = current()
-    if dest == old:
+    gid = grp.getgrnam(ACCOUNT).gr_gid
+    gateway = ROOT / 'config/gateway.json'
+    previous_config = None
+    if anonymous_local:
+        raw = gateway.read_bytes()
+        settings = json.loads(raw)
+        if settings.get('hostname'):
+            raise RuntimeError('Use configure-tunnel to change access for a named hostname')
+        if settings.get('anonymous') is not True:
+            previous_config = raw
+            settings['anonymous'] = True
+    if dest == old and previous_config is None:
         start()
         wait_ready(dest)
         return
     stop(disable=False)
     (ROOT / 'run/ready.json').unlink(missing_ok=True)
-    set_link('current', dest)
     try:
+        if previous_config is not None:
+            atomic(gateway, json.dumps(settings).encode(), gid)
+        set_link('current', dest)
         start()
         wait_ready(dest)
-    except (RuntimeError, subprocess.CalledProcessError, KeyboardInterrupt):
+    except (OSError, RuntimeError, subprocess.CalledProcessError, KeyboardInterrupt):
         stop(disable=False)
+        if previous_config is not None:
+            atomic(gateway, previous_config, gid)
         (ROOT / 'run/ready.json').unlink(missing_ok=True)
         set_link('current', old)
         start()
         print('The earlier release was restored. Check status for its readiness.', flush=True)
         raise
-    set_link('previous', old)
+    if dest != old:
+        set_link('previous', old)
 
 
 def configure_tunnel(args):
     if check(LAUNCHCTL, 'print', TARGET):
         raise RuntimeError('Stop Katzrin before configuring the named tunnel')
     hostname, team, audience = args.hostname, args.team, args.audience
+    if args.public:
+        if team is not None or audience is not None:
+            raise RuntimeError('Select public access or provide Access settings')
+    elif (not re.fullmatch(r'[a-z0-9-]+', team or '') or
+          not re.fullmatch(r'[a-f0-9]{64}', audience or '')):
+        raise RuntimeError('Invited access requires the Access team and audience')
     creds = json.loads(args.credentials.read_text())
     tunnel_id = creds.get('TunnelID', '')
     if (not re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', hostname) or
-            not re.fullmatch(r'[a-z0-9-]+', team) or not re.fullmatch(r'[a-f0-9]{64}', audience) or
             not re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', tunnel_id) or
             not isinstance(creds.get('TunnelSecret'), str)):
-        raise RuntimeError('Provide a hostname, Access team and audience, and named-tunnel credentials')
+        raise RuntimeError('Provide a hostname and valid named-tunnel credentials')
     gid = grp.getgrnam(ACCOUNT).gr_gid
     config = ROOT / 'config'
+    gateway = json.loads((config / 'gateway.json').read_text())
+    if not args.public and not re.fullmatch(r'[a-f0-9]{64}', gateway.get('authorization_sha256', '')):
+        raise RuntimeError('Invited access requires a local preview credential fingerprint')
+    route = {'hostname': hostname, 'service': 'http://127.0.0.1:29070'}
+    if not args.public:
+        route['originRequest'] = {'access': {'required': True, 'teamName': team, 'audTag': [audience]}}
     credential_path = config / 'cloudflared-credentials.json'
     executable = ROOT / 'bin/cloudflared'
     atomic(executable, args.cloudflared.read_bytes(), mode=0o755)
@@ -418,11 +445,7 @@ def configure_tunnel(args):
     data = {
         'tunnel': tunnel_id, 'credentials-file': str(credential_path),
         'metrics': '127.0.0.1:29072',
-        'ingress': [
-            {'hostname': hostname, 'service': 'http://127.0.0.1:29070',
-             'originRequest': {'access': {'required': True, 'teamName': team, 'audTag': [audience]}}},
-            {'service': 'http_status:404'},
-        ],
+        'ingress': [route, {'service': 'http_status:404'}],
     }
     target = config / 'cloudflared.json'
     pending = config / 'cloudflared.pending.json'
@@ -432,12 +455,12 @@ def configure_tunnel(args):
                      '--config', str(pending), 'ingress', 'validate'):
             raise RuntimeError('cloudflared rejected the restricted ingress configuration')
         pending.replace(target)
-        gateway = json.loads((config / 'gateway.json').read_text())
-        gateway['hostname'] = hostname
+        gateway.update(hostname=hostname, anonymous=args.public)
         atomic(config / 'gateway.json', json.dumps(gateway).encode(), gid)
     finally:
         pending.unlink(missing_ok=True)
-    print('Named tunnel configuration saved. DNS was not changed.')
+    mode = 'public without sign-in' if args.public else 'invited access'
+    print(f'Named tunnel configuration saved for {mode}. Apply DNS separately.')
 
 
 def main():
@@ -448,12 +471,16 @@ def main():
     install.add_argument('--models', type=Path, required=True)
     install.add_argument('--govmap-key', type=Path, required=True)
     install.add_argument('--preview-auth-hash', type=Path, required=True)
-    commands.add_parser('update').add_argument('package', type=Path)
+    update = commands.add_parser('update')
+    update.add_argument('package', type=Path)
+    update.add_argument('--anonymous-local', action='store_true',
+                        help='allow local visitors without sign-in, with no tunnel configured')
     commands.add_parser('verify-package').add_argument('package', type=Path)
     tunnel = commands.add_parser('configure-tunnel')
     tunnel.add_argument('--hostname', required=True)
-    tunnel.add_argument('--team', required=True)
-    tunnel.add_argument('--audience', required=True)
+    tunnel.add_argument('--public', action='store_true', help='allow visitors without sign-in')
+    tunnel.add_argument('--team')
+    tunnel.add_argument('--audience')
     tunnel.add_argument('--credentials', type=Path, required=True)
     tunnel.add_argument('--cloudflared', type=Path, required=True)
     for command in ('start', 'stop', 'status', 'logs', 'rollback'):
@@ -504,7 +531,7 @@ def main():
             configure_tunnel(args)
         elif args.command == 'update':
             dest = install_release(folder, data, grp.getgrnam(ACCOUNT).gr_gid)
-            switch(dest)
+            switch(dest, anonymous_local=args.anonymous_local)
         else:
             dest = current('previous')
             if dest is None:

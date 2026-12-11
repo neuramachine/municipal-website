@@ -68,8 +68,11 @@ class Gateway(ThreadingHTTPServer):
             if not re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', host):
                 raise ValueError('Invalid gateway hostname')
             self.hosts[host] = 'https://' + host
-        self.authorization_sha256 = settings['authorization_sha256']
-        if not re.fullmatch(r'[0-9a-f]{64}', self.authorization_sha256):
+        anonymous = settings.get('anonymous', False)
+        if type(anonymous) is not bool:
+            raise ValueError('Gateway anonymous mode must be a boolean')
+        self.authorization_sha256 = None if anonymous else settings.get('authorization_sha256', '')
+        if not anonymous and not re.fullmatch(r'[0-9a-f]{64}', self.authorization_sha256):
             raise ValueError('Invalid gateway authorization digest')
         self.citations = citations
         self.evidence = evidence or {}
@@ -143,10 +146,11 @@ class Proxy(BaseHTTPRequestHandler):
         if len(hosts) != 1 or hosts[0] not in server.hosts:
             return self.reply(421)
         public_origin = server.hosts[hosts[0]]
-        credentials = self.headers.get_all('Authorization', [])
-        if (len(credentials) != 1 or not compare_digest(
-                sha256(credentials[0].encode()).hexdigest(), server.authorization_sha256)):
-            return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
+        if server.authorization_sha256 is not None:
+            credentials = self.headers.get_all('Authorization', [])
+            if (len(credentials) != 1 or not compare_digest(
+                    sha256(credentials[0].encode()).hexdigest(), server.authorization_sha256)):
+                return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
 
         raw = self.requestline.split(' ')
         if (len(raw) != 3 or not raw[1].startswith('/') or raw[1].startswith('//')
