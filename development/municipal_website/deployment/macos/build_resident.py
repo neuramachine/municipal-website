@@ -499,6 +499,47 @@ def add_reviewed_excerpts(directory, resident, sources):
         db.commit()
 
 
+def add_verified_sources(directory, resident, sources, parity):
+    """Import publisher copies matched byte-for-byte to reviewed citations."""
+    if directory is None:
+        return
+    required = set(parity['required_source_sha256'])
+    catalog = set(parity['catalog_ids'])
+    with (closing(sqlite3.connect(resident / 'corpus.sqlite3')) as db,
+          ZipFile(resident / 'official-sources.zip', 'a', ZIP_DEFLATED) as archive):
+        for row in load(directory / 'sources.json'):
+            digest = row['sha256']
+            if not re.fullmatch('[0-9a-f]{64}', digest):
+                raise ValueError('Invalid source digest')
+            ident = 'doc-' + digest[:20]
+            if ident not in catalog and digest not in required:
+                raise ValueError(f'Unexpected source outside the reviewed edition: {ident}')
+            url = urlsplit(row['url'])
+            fmt = row['format']
+            if (fmt != 'pdf' or url.scheme != 'https' or not url.hostname
+                    or url.netloc != url.hostname or url.fragment or url.query):
+                raise ValueError(f'Invalid verified publisher source: {ident}')
+            member = ident + '.' + fmt
+            path = directory / (digest + '.' + fmt)
+            body = path.read_bytes()
+            if sha(path) != digest or not body.startswith(b'%PDF-'):
+                raise ValueError(f'Publisher copy differs from reviewed source: {ident}')
+            if ident in sources:
+                if sources[ident]['sha256'] != digest:
+                    raise ValueError(f'Conflicting resident source: {ident}')
+                continue
+            mime = 'application/pdf'
+            metadata = {'catalog_title': row['title']}
+            if 'publisher_record_id' in row:
+                metadata['publisher_record_id'] = row['publisher_record_id']
+            archive.writestr(member, body)
+            db.execute('INSERT INTO documents VALUES (?,?,?,?,?,?,?)',
+                       (ident, CITY_NAME, member, digest, mime, 'metadata_only', json.dumps(metadata)))
+            db.execute('INSERT INTO source_urls VALUES (?,?)', (ident, row['url']))
+            sources[ident] = {'sha256': digest, 'mime': mime, 'urls': [row['url']]}
+        db.commit()
+
+
 def recite_timeline(timeline, replacements, sources):
     by_hash = {row['sha256']: row for row in sources.values()}
     eligible = {old: row for old, row in replacements.items()
@@ -539,6 +580,7 @@ def main():
                         help='Publisher-verified additions to the pinned catalog')
     parser.add_argument('--reuse-corpus', type=Path, help='Previously prepared resident source package')
     parser.add_argument('--reviewed-excerpts', type=Path, help='Directory of verified public PDF excerpts')
+    parser.add_argument('--verified-sources', type=Path, help='Exact publisher copies of reviewed sources')
     parser.add_argument('--citation-replacements', type=Path, help='Reviewed replacement citations')
     args = parser.parse_args()
     additions = {tuple(value.split(':',1)) for value in args.allow_source}
@@ -558,6 +600,7 @@ def main():
     sources = (reuse_corpus(args.reuse_corpus, resident) if args.reuse_corpus
                else prepare_corpus(args.preview, resident, additions))
     add_reviewed_excerpts(args.reviewed_excerpts, resident, sources)
+    add_verified_sources(args.verified_sources, resident, sources, parity)
     collection, aliases, docs = presentation(reviewed_presentation, sources)
     ids = set(by_id(collection['episodes']))
     stories = set(by_id(collection['topic_graph']['scenarios']))
