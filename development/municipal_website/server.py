@@ -54,7 +54,7 @@ LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=24">'
           '<script defer src="/map-focus.js?v=22"></script>'
           '<script defer src="/context-assets/protocol-map.js?v=34"></script>'
           '<link rel="stylesheet" href="/ask-typography.css?v=2">'
-          '<link rel="stylesheet" href="/ask-mobile.css?v=3">')
+          '<link rel="stylesheet" href="/ask-mobile.css?v=10">')
 
 
 def decision_outcome_layout(body, research=False):

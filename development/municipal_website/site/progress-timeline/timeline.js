@@ -1,6 +1,6 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=21';
-import {questionHeader,audienceLabels} from './question-header.js?v=9';
+import {questionHeader,audienceLabels} from './question-header.js?v=13';
 import {citySearch, timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
 // This module is mounted exclusively by the separate page, in its own copy
@@ -15,8 +15,6 @@ export function mountTimeline(doc, data, nav) {
   const nativeAnswer = get('question-answer-dialog');
   const reading = get('narrative-reading');
   const readingToggle = get('narrative-toggle-reading');
-  const readingShortcut = root.querySelector('.layoutSectionNav > button');
-  const readingShortcutLabel = readingShortcut?.textContent;
   const sourcePane = el('section','','pt-question-sources');
   const sourceHeading = el('h2','פרטי המקורות');
   sourceHeading.id = 'pt-question-sources-title';
@@ -111,14 +109,22 @@ export function mountTimeline(doc, data, nav) {
   nativeClose.before(nativeActions);
   nativeActions.append(nativeDetails,nativeClose);
   nativeClose.addEventListener('click',()=>takeMenuReturn(nativeAnswer)?.());
+  // A question temporarily borrows a decision's map context. Its citations
+  // travel with the answer on compact screens and return to the desktop pane.
+  function placeAnswerSources() {
+    const owner = compactAnswerLayout.matches && sourceOwner;
+    if (owner && sourcePane.parentElement !== owner) owner.append(sourcePane);
+    else if (!owner && sourcePane.parentElement !== reading.parentElement) reading.after(sourcePane);
+  }
+  compactAnswerLayout.addEventListener('change',placeAnswerSources);
   function clearQuestionSources(dialog) {
     if (sourceOwner !== dialog) return;
     const preview = get('source-snapshot-dialog');
     if (preview?.open && preview.hasAttribute('data-question-source')) preview.close();
     sourceOwner = sourceQuestion = sourceRecord = null;
     sourcePane.hidden = true;
+    placeAnswerSources();
     sourceGroups.replaceChildren();
-    if (readingShortcut) readingShortcut.textContent = readingShortcutLabel;
   }
   function showQuestionSources(dialog) {
     const content = dialog.querySelector('.qaContent');
@@ -126,6 +132,7 @@ export function mountTimeline(doc, data, nav) {
     const changed = sourceOwner !== dialog || sourceQuestion !== question;
     if (changed) sourceRecord = nativeContext().current;
     sourceOwner = dialog;
+    placeAnswerSources();
     sourceQuestion = question;
     const selector = '[data-question-sources],.qaSources,.qaPages[aria-label]';
     const groups = [];
@@ -151,7 +158,6 @@ export function mountTimeline(doc, data, nav) {
     sourceGroups.replaceChildren(...(groups.length ? groups : [el('p',
       dialog.dataset.answerState === 'loading' ? 'טוען מקורות…' : 'אין פרטי מקורות להצגה לשאלה זו.')]));
     sourcePane.hidden = false;
-    if (readingShortcut) readingShortcut.textContent = 'מקורות';
     if (wasHidden && readingToggle.getAttribute('aria-expanded') === 'false') readingToggle.click();
     if (wasHidden || changed) sourcePane.scrollTop = 0;
   }
@@ -168,7 +174,7 @@ export function mountTimeline(doc, data, nav) {
       if(compactAnswerLayout.matches){
         // Wait until the responsive panels and the question's header settle.
         win.requestAnimationFrame(()=>{
-          if (dialog.open) panel.scrollIntoView({block:'nearest'});
+          if (dialog.open) panel.scrollIntoView({block:'start'});
         });
       }
     }
@@ -260,8 +266,7 @@ export function mountTimeline(doc, data, nav) {
       progressContext.open = contextOpen;
       native.scrollLeft = timelineScroll;
       reading.scrollTop = readingScroll;
-      // On phones the docked answer moves the panel ahead of the reading area.
-      // Let the browser paint the restored order before scrolling to the panel.
+      // Let the compact page reflow before returning to the lower panel.
       if (compactAnswerLayout.matches) win.requestAnimationFrame(()=>{
         win.requestAnimationFrame(()=>{
           if (!panel.querySelector('.pt-docked-answer[open]')) panel.scrollIntoView({block:'nearest'});
@@ -345,6 +350,7 @@ export function mountTimeline(doc, data, nav) {
   }
   function topicLink(issue,record) {
     const a = link('ציר ההתקדמות · '+issue.title, nav.href(routeFor(record, issue.city),'progress',record), 'pt-topic');
+    a.dataset.decisionTarget = record;
     a.target = '_top';
     a.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -485,6 +491,7 @@ export function mountTimeline(doc, data, nav) {
     const r = records.get(id), e = events[r.milestone], i = issues.get(r.issue);
     if (!r.original_live) return detailLink(e.heading,'stage',e.id,'pt-decision-link');
     const a = link(e.heading,nav.href(routeFor(id,i.city)),'pt-decision-link');
+    a.dataset.decisionTarget = id;
     a.target = '_top';
     if (ownPage !== true) a.addEventListener('click',event=>followDecisionLink(event,id));
     return a;
@@ -840,8 +847,11 @@ export function mountTimeline(doc, data, nav) {
   const storyActions=el('div','','pt-links'), cityIndex=el('span'), readStory=el('span');
   const detailsAction = el('span');
   storyActions.append(detailsAction,cityIndex,readStory);
-  bar.append(modes,storyActions);
-  let storyCity, activeStory, storyRecord, decisionStory, shownSingleRecord;
+  const compactHeading = el('div','','layoutCompactHeading');
+  compactHeading.append(el('h2','ציר התקדמות','layoutCompactTimelineTitle'));
+  const decisionSources = get('layout-decision-sources');
+  bar.append(compactHeading,modes,storyActions);
+  let storyCity, activeStory, storyRecord, decisionStory;
   const body = el('div','','pt-body'); body.id = 'pt-content';
   const footer = el('div','','pt-footer');
   const progressPanel = el('div','','pt-progress-panel');
@@ -908,7 +918,7 @@ export function mountTimeline(doc, data, nav) {
   nativeGuidance.append(nativeGuidanceButton,nativeGuidanceMenu);
   const existingGuidance = get('timeline-story-questions');
   const nativeTools = existingGuidance?.closest('.timelineResearchControls');
-  const nativeHeader = nativeTools?.parentElement;
+  const nativeHeader = panel.querySelector('.timelineHeader');
   existingGuidance?.after(nativeGuidance);
   function updateRecordGuidance(mode) {
     const record=state.current;
@@ -948,7 +958,7 @@ export function mountTimeline(doc, data, nav) {
     body.classList.remove('pt-compact');
     rail.style.setProperty('--pt-count',visible);
     for (const card of cards) card.hidden = false;
-    if (body.scrollHeight <= body.clientHeight + 1) return;
+    if (compactAnswerLayout.matches || body.scrollHeight <= body.clientHeight + 1) return;
     body.classList.add('pt-compact');
     // The full chronology is in the details dialog. If the compact cards
     // still run out of room, keep the current and newest stages in view first.
@@ -982,8 +992,10 @@ export function mountTimeline(doc, data, nav) {
       if ((modal.open && modal.classList.contains('pt-docked-answer')) || nav.detail().has('selected-view')) nav.open('','',true);
       if (nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer')) nativeAnswer.close();
     }
+    const inRelatedDrawer = event.isTrusted && card.closest('.layoutCompactDrawer') &&
+      state.scope.startsWith('record:') && related.getAttribute('aria-pressed') === 'true';
     choiceRecord = card.dataset.itemId;
-    choice = event.target.closest('.nDecisionLinkHint') ? 'native' : null;
+    choice = inRelatedDrawer || event.target.closest('.nDecisionLinkHint') ? 'native' : null;
     refresh();
   },true);
   native.addEventListener('click',event => {
@@ -1049,6 +1061,7 @@ export function mountTimeline(doc, data, nav) {
   }
   function selectedStageLink(stage, city) {
     const anchor = link(stage.heading,nav.href(routeFor(stage.record,city),'selected-view',stage.record),'pt-stage-title');
+    anchor.dataset.decisionTarget = stage.record;
     anchor.target = '_top';
     anchor.addEventListener('click',event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -1230,7 +1243,7 @@ export function mountTimeline(doc, data, nav) {
     more.hidden = !more.hasAttribute('data-more-protocol');
     for (const node of [protocol,context,...peers,...notes]) if (node) node.hidden = false;
     const fits = () => card.getBoundingClientRect().height <= height + .5;
-    if (fits()) return;
+    if (compactAnswerLayout.matches || fits()) return;
 
     card.setAttribute('data-compact-decision','');
     const title = card.querySelector('button.nTimelineEvent > span:not(.nDecisionType)');
@@ -1348,7 +1361,8 @@ export function mountTimeline(doc, data, nav) {
     if (linkedSelected && available.selected) {
       choice = 'selected'; choiceRecord = state.current;
     }
-    const defaultMode = available.selected && oneRecord && !linkedProgress ? 'selected'
+    const defaultMode = compactAnswerLayout.matches && available.progress && !linkedSelected ? 'progress'
+      : available.selected && oneRecord && !linkedProgress ? 'selected'
       : available.progress && (linkedProgress || (decisionSelected && !oneRecord && count > 1)) ? 'progress' : 'native';
     const mode = choiceRecord === state.current && available[choice] ? choice : defaultMode;
     const timelineMode = mode === 'progress' ? 'progress' : 'native';
@@ -1374,6 +1388,8 @@ export function mountTimeline(doc, data, nav) {
     workspace.dataset.progressView = panel.dataset.progressView;
     root.classList.toggle('pt-decision-view', decisionSelected);
     bar.hidden = !covered;
+    const sourceTarget = covered ? compactHeading : nativeHeader;
+    if (decisionSources && decisionSources.parentElement !== sourceTarget) sourceTarget.append(decisionSources);
     const showNativeTools = covered && timelineMode === 'native';
     if (showNativeTools && nativeTools && nativeTools.parentElement !== bar) bar.insertBefore(nativeTools,storyActions);
     else if (!showNativeTools && nativeTools?.parentElement === bar) nativeHeader.append(nativeTools);
@@ -1402,13 +1418,6 @@ export function mountTimeline(doc, data, nav) {
       if (state.issue) renderIssue(state.issue,timeline);
     }
     restore();
-    if (!selectedCard) shownSingleRecord = '';
-    else if (compactAnswerLayout.matches && state.explicitRecord && !nav.detail().size && shownSingleRecord !== state.current) {
-      shownSingleRecord = state.current;
-      win.requestAnimationFrame(()=>{
-        if (selectedCard.isConnected && !nav.detail().size) panel.scrollIntoView({block:'nearest'});
-      });
-    }
   }
   function refresh() {
     if (!pending) { pending = true; win.requestAnimationFrame(render); }

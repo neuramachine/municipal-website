@@ -32,6 +32,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   council.hidden=true;
   const menus=new Map([['resident-questions',resident],['council-questions',council]]);
   const win=doc.defaultView;
+  const compact=win.matchMedia('(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse)');
   const map=doc.getElementById('narrative-map');
   const lower=doc.querySelector('.timelinePanel');
   function fitMenu() {
@@ -43,10 +44,10 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     const lowerTop=lower.getBoundingClientRect().top;
     const viewport=win.visualViewport;
     const viewportBottom=viewport ? viewport.height+viewport.offsetTop : win.innerHeight;
-    // When the timeline comes first on a phone, give the menu at most one
-    // map's worth of space and stop before the timeline.
     const cap=lowerTop<mapBounds.top ? Math.min(lowerTop,top+mapBounds.height) : mapBounds.bottom;
-    const bottom=Math.min(cap,viewportBottom-8);
+    const dock=doc.querySelector('.layoutSectionNav');
+    const bottom=compact.matches ? Math.min(viewportBottom,dock.getBoundingClientRect().top || viewportBottom)-6 :
+      Math.min(cap,viewportBottom-8);
     box.style.setProperty('--pt-question-menu-height',Math.max(0,Math.floor(bottom-top))+'px');
   }
   const menuLayout=new win.ResizeObserver(fitMenu);
@@ -58,7 +59,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   const currentMenu=()=>[...menus.values()].find(menu=>menu.open);
   function showMenu(selected) {
     for(const menu of menus.values())menu.open=menu===selected && !menu.hidden;
-    if(selected?.open)selected.querySelector('summary').scrollIntoView({block:'nearest'});
+    if(selected?.open && !compact.matches)selected.querySelector('summary').scrollIntoView({block:'nearest'});
     fitMenu();
   }
   function closeMenu() {

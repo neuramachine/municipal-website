@@ -33,6 +33,9 @@ function key(query) {
 }
 function openDashboard() {
   const p = params();
+  // A featured decision on the city landing page is a preview, not a request
+  // for its sources. A shared link to that same decision is explicit.
+  frame.toggleAttribute('data-featured-entry', p.has('record') && !new URLSearchParams(location.search).has('record'));
   expected = key(p);
   p.set('progress_preview','1');
   attached = surface = null;
@@ -117,7 +120,7 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=45';
+  css.href = '/progress-timeline/timeline.css?v=46';
   doc.head.append(css);
   const dashboard = doc.getElementById('rag-dashboard');
   dashboard.navigateSearchResult = query => {
