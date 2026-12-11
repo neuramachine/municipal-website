@@ -104,6 +104,21 @@
   const storyById = new Map(graph.scenarios.map(story => [story.id, story]));
   const relatedDecisionLabel = 'החלטות קשורות';
   let singleDecisionId = params.get('timeline') === 'single' && state.selected.kind === 'record' ? state.selected.id : '';
+  $('rag-dashboard').applySearchRoute = (query, {push = false, fromSearch = false} = {}) => {
+    const url = new URL(location.href);
+    url.search = query.toString();
+    url.hash = '';
+    if (params.has('progress_preview')) url.searchParams.set('progress_preview', params.get('progress_preview'));
+    if (url.href !== location.href) history[push ? 'pushState' : 'replaceState'](null, '', url);
+    Object.assign(state, stateFromRoute(query), {from:'',to:''});
+    singleDecisionId = query.get('timeline') === 'single' && state.selected.kind === 'record' ? state.selected.id : '';
+    render();
+    window.dispatchEvent(new CustomEvent('municipal-search-route', {detail:{query, fromSearch}}));
+  };
+  // The timeline shell manages Back for its embedded dashboard.
+  if (window === parent) window.addEventListener('popstate', () => {
+    $('rag-dashboard').applySearchRoute(new URLSearchParams(location.search));
+  });
   function singleDecisionView() {
     return state.selected.kind === 'record' && state.selected.id === singleDecisionId;
   }

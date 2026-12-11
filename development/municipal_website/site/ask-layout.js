@@ -354,7 +354,7 @@
     }
   }
   root.layoutSearch = {
-    getQuery: queryNow,
+    getQuery: queryNow, bindMatchLink,
     showMatch, selectMatch,
     selectResidentQuestion(label) {
       const url = new URL(location.href);
@@ -434,11 +434,27 @@
     // Question routes already identify their wording. Other destinations can
     // be shared by several results, so carry the label across navigation.
     const questionRoute = url.searchParams.has('answer') || url.searchParams.has('citizen_question');
-    if (url.origin === location.origin && url.pathname.endsWith('/ask') && !questionRoute) {
+    const inDashboard = url.origin === location.origin && url.pathname === location.pathname;
+    const inTimeline = url.origin === location.origin && url.pathname === '/progress-timeline/';
+    if (inDashboard && !questionRoute) {
       url.searchParams.set('search_label', label);
       link.href = url.pathname + url.search + url.hash;
     }
-    link.addEventListener('click', () => selectMatch(label));
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if ((inDashboard || inTimeline) && root.dataset.loaded === 'true') {
+        if (root.navigateSearchResult?.(url.searchParams)) {
+          event.preventDefault();
+          return;
+        }
+        if (inDashboard && root.applySearchRoute) {
+          root.applySearchRoute(url.searchParams, {push:true, fromSearch:true});
+          event.preventDefault();
+          return;
+        }
+      }
+      selectMatch(label);
+    });
   }
   function linkTo(row, label, source = false) {
     const a = searchNode('a', label);
@@ -653,8 +669,10 @@
   dropdown.addEventListener('click', e => {
     if (e.target.closest('a, .protocolPlaceOptions button')) showSearchDropdown(false);
   });
-  for (const event of ['pointerdown','focusin']) document.addEventListener(event, e => {
-    if (!searchForm.contains(e.target)) showSearchDropdown(false);
+  for (const type of ['pointerdown','focusin']) document.addEventListener(type, event => {
+    // WebKit can focus the header when pressing a result, before its click.
+    if (type === 'focusin' && event.target === header) return;
+    if (!searchForm.contains(event.target)) showSearchDropdown(false);
   });
   function clearSearch() { forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }
   citySelect.addEventListener('change', clearSearch);
@@ -788,6 +806,22 @@
     }
     if (linkedLabel) selectMatch(linkedLabel);
   }
+  window.addEventListener('municipal-search-route', ({detail:{query, fromSearch}}) => {
+    const route = new URLSearchParams(location.search);
+    linkedLabel = route.get('search_label');
+    searchInput.value = route.get('q') || '';
+    resetSearch();
+    showSearchDropdown(false);
+    collectionReady();
+    if (!fromSearch || query.has('answer') || query.has('search_place')) return;
+    if (query.has('record')) {
+      root.revealDecisionCard?.(query.get('record'));
+      requestAnimationFrame(() => panel.scrollIntoView({block:'nearest'}));
+    } else if ((query.has('topic') || query.has('q')) && !sectionNav.offsetWidth &&
+        discoveryToggle.getAttribute('aria-expanded') === 'false') {
+      discoveryToggle.click();
+    }
+  });
   if (root.dataset.loaded === 'true') collectionReady();
   else {
     const ready = new MutationObserver(() => {

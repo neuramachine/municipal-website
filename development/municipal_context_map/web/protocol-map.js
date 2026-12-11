@@ -201,7 +201,7 @@
   citizenBanner.setAttribute('aria-label','השאלה שנבחרה');
   document.getElementById('narrative-account').before(citizenBanner);
   let currentCity='',contextKey='',contextRequest=0,searchRequest=0,placeRequest=0,activeIndex=-1,searchButtons=[];
-  let linkedPlace=initialRoute.get('search_place');
+  let linkedPlace=initialRoute.get('search_place'), revealLinkedPlace=false;
   let selectedPlace=null,selectedFeature=null,currentLayers=[],contextData=null,searchTimer,refreshTimer;
   let navigationTarget=null,navigationRequest=0,reviewedFocus=null;
   let lookupQuery='',lookupPending=null,lookupController=null;
@@ -786,7 +786,7 @@
   async function refresh(){
     if(root.dataset.loaded!=='true')return;
     const params=new URL(location.href).searchParams;
-    const keyFields=['municipality','record','history','scope','event','citizen_question','connection','profile'];
+    const keyFields=['municipality','record','history','scope','event','citizen_question','connection','profile','search_place'];
     if(params.get('research')==='1')keyFields.push('research','view');
     const key=keyFields.map(x=>params.get(x)||'').join('|');
     if(key===contextKey)return contextPending;contextKey=key;
@@ -794,7 +794,7 @@
     // Focusing another event in the same matter preserves an address override;
     // selecting a different matter restores its own automatic layer choices.
     const selectedScope=params.get('scope')||(params.get('history')?'history:'+params.get('history'):params.get('record')?'record:'+params.get('record'):params.get('connection')?'connection:'+params.get('connection'):params.get('profile')?'profile:'+params.get('profile'):'');
-    const nextMatter=[params.get('municipality'),selectedScope,params.get('citizen_question')].join('|');
+    const nextMatter=[params.get('municipality'),selectedScope,params.get('citizen_question'),params.get('search_place')].join('|');
     let changed=nextMatter!==matterKey;matterKey=nextMatter;
     const request=++contextRequest;placeRequest++;
     if(!sharedSearch){searchRequest++;hideOptions();}
@@ -865,10 +865,13 @@
         const rank=p=>ranks[MunicipalMapFocus.choose({place:p,feature:p.features[0],data}).kind];
         return rank(a)-rank(b);
       });
-      if(linkedPlace&&initialRoute.get('municipality')===currentCity){
-        const id=linkedPlace;linkedPlace=null;
+      if(linkedPlace){
+        const id=linkedPlace, reveal=revealLinkedPlace;
+        linkedPlace=null;
+        revealLinkedPlace=false;
         useDefaultMap(false);
         await selectPlace(data.places.find(p=>p.id===id)||{id});
+        if(reveal&&request===contextRequest)focusMap();
       }
       else if(!changed&&navigationTarget){setCaption(navigationTarget.caption);draw();}
       else if(!changed&&selectedPlace&&(layerIntent==='search'||data.decision_map&&data.places.some(p=>p.id===selectedPlace.id)))await selectPlace(selectedPlace);
@@ -906,5 +909,11 @@
   observer.observe(document.getElementById('narrative-account'),{childList:true,subtree:true,attributes:true});
   observer.observe(document.getElementById('narrative-timeline'),{childList:true,subtree:true,attributes:true});
   observer.observe(root,{attributes:true,attributeFilter:['data-loaded']});
+  window.addEventListener('municipal-search-route',({detail:{query,fromSearch}})=>{
+    linkedPlace=query.get('search_place');
+    revealLinkedPlace=Boolean(fromSearch&&linkedPlace);
+    if(linkedPlace)contextKey='';
+    refresh();
+  });
   window.addEventListener('popstate',refresh);refresh();
 })();

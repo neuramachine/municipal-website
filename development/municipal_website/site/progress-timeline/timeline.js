@@ -733,6 +733,7 @@ export function mountTimeline(doc, data, nav) {
     route.set('search_label', row.title);
     const a = link(row.title, nav.href(route));
     a.target = '_top';
+    root.layoutSearch.bindMatchLink(a, row.title);
     return a;
   }
   function searchResultLink(row) {

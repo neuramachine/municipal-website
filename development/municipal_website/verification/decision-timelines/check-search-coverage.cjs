@@ -20,6 +20,7 @@ async function check(engine, width) {
     const options = results.locator('[role=option]');
     const more = popup.getByRole('button', {name:'הצגת תוצאות נוספות', exact:true});
     const picker = frame.locator('#narrative-story-picker [data-item-kind=record]');
+    const choose = option => width === 390 ? option.tap() : option.click();
     const current = () => options.evaluateAll(items => items.map(item => ({
       kind:item.dataset.kind, id:item.dataset.recordId, title:item.querySelector('strong').textContent
     })));
@@ -64,11 +65,40 @@ async function check(engine, width) {
     await input.fill('תקציב שנתי');
     const subject = options.first();
     assert.equal(await subject.getAttribute('data-kind'), 'subject');
-    await subject.click();
+    const originalDashboard = await input.evaluateHandle(field => field.ownerDocument);
+    const sameDashboard = () => input.evaluate((field, original) => field.ownerDocument === original, originalDashboard);
+    const originalRecord = new URL(page.url()).searchParams.get('record');
+    await choose(subject);
     await page.waitForURL(url => url.searchParams.get('q') === 'תקציב שנתי');
     await ready();
-    assert(await frame.locator('#narrative-story-picker [data-item-id="intake-kz-operating-budget"]').count());
-    console.log(engine.name(), width, 'תקציב שנתי → subject result opens the matching list');
+    const budgetId = 'intake-kz-operating-budget';
+    const budgetCard = picker.locator('xpath=self::*[@data-item-id="'+budgetId+'"]');
+    await budgetCard.waitFor({state:'attached'});
+    assert(await sameDashboard());
+    console.log(engine.name(), width, 'תקציב שנתי → subject result opens the matching list in place');
+
+    await choose(input);
+    await input.fill('תקציב 2025');
+    const decision = options.locator('xpath=self::*[@data-record-id="'+budgetId+'"]');
+    const title = await decision.locator('strong').textContent();
+    await choose(decision);
+    await page.waitForURL(url => url.searchParams.get('record') === budgetId && !url.searchParams.has('q'));
+    const detail = id => frame.locator('#narrative-timeline-detail[data-episode-id="'+id+'"]');
+    await detail(budgetId).waitFor({state:'attached'});
+    assert.equal(await input.inputValue(),title);
+    assert(await sameDashboard());
+    await page.goBack();
+    await page.waitForURL(url => url.searchParams.get('q') === 'תקציב שנתי');
+    await budgetCard.waitFor({state:'attached'});
+    assert(await sameDashboard());
+    await page.goBack();
+    await detail(originalRecord).waitFor({state:'attached'});
+    assert(await sameDashboard());
+    await page.goForward();
+    await page.waitForURL(url => url.searchParams.get('q') === 'תקציב שנתי');
+    assert(await sameDashboard());
+    await originalDashboard.dispose();
+    console.log(engine.name(), width, 'תקציב 2025 → budget decision, Back and Forward keep the same dashboard');
 
     await frame.locator('#narrative-municipality').selectOption('municipality-tel-aviv');
     assert.equal(await input.inputValue(), '');
