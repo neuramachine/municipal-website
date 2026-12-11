@@ -14,6 +14,8 @@ TIMELINE = '/progress-timeline/reviewed.json'
 REFERENCE_FILE = 'packing-parity.json'
 MAP_POINT = {'x': 264818, 'y': 766695, 'layers': '17,18,43,330'}
 CONTEXT_DECISIONS = ('intake-kz-district12-branding', 'intake-kz-tender-lighting-disqualification')
+SOURCE_HASH = re.compile(r'[a-f0-9]{64}')
+DOCUMENT_ID = re.compile(r'doc-[a-f0-9]{20}')
 
 
 def fields(row, names):
@@ -24,12 +26,37 @@ def indexed(rows, names):
     return {row['id']: fields(row, names) for row in rows}
 
 
-def source_target(href):
+def approved_versions(reference, site, citations):
+    """Check explicit publisher-version receipts against the actual citation register."""
+    versions = reference.get('approved_citation_versions', {})
+    if not versions:
+        return {}
+    publications = json.loads((site / 'publishers.json').read_bytes())
+    targets = set()
+    for old, version in versions.items():
+        ident, new = version['document_id'], version['sha256']
+        source = publications.get(ident, {})
+        provenance = version['provenance']
+        proof = ('review_receipt_sha256' if provenance.get('kind') == 'reviewed_public_summary'
+                 else 'publisher_sha256')
+        if (not SOURCE_HASH.fullmatch(old) or not SOURCE_HASH.fullmatch(new) or old == new
+                or not DOCUMENT_ID.fullmatch(ident) or new in versions or new in targets
+                or citations.get(ident) != new or source.get('sha256') != new
+                or version['publisher_url'] not in source.get('urls', [])
+                or source.get('source_version') != provenance
+                or provenance.get('replaces_sha256') != old
+                or not SOURCE_HASH.fullmatch(provenance.get(proof, ''))):
+            raise RuntimeError(f'Invalid or unarchived approved publisher version for {old}')
+        targets.add(new)
+    return versions
+
+
+def source_target(href, documents):
     """Identify a saved source through either the review or release viewer."""
     url = urlsplit(href)
     named = re.fullmatch(r'/context-api/corpus-source/(doc-[a-f0-9]{20})', url.path)
     if named and (not url.netloc or url.hostname in ('127.0.0.1', 'localhost')):
-        return named[1], url.fragment
+        return documents.get(named[1], named[1]), url.fragment
     digest = parse_qs(url.query).get('id', [''])[0]
     if (url.hostname in ('127.0.0.1', 'localhost') and url.path == '/source'
             and re.fullmatch(r'[a-f0-9]{64}', digest)):
@@ -37,25 +64,30 @@ def source_target(href):
     return href
 
 
-def source_entry(row):
+def source_entry(row, digests):
     digest = row.get('sha256') or row.get('sha')
     # An archived source may move to a new endpoint. Preserve its identity
     # and page locator. A link-only source has no file hash to compare.
-    target = digest or source_target(row.get('url') or row.get('href') or '')
+    target = digests.get(digest, digest) or source_target(row.get('url') or row.get('href') or '', {})
     return {**fields(row, 'key title label publisher pages page'), 'target': target}
 
 
-def saved_questions(timeline):
+def saved_questions(timeline, digests):
+    def reviewed_refs(refs):
+        return [f'web:{digests.get(ref[4:], ref[4:])}' if ref.startswith('web:') else ref for ref in refs]
+
     answers = {}
     for row in timeline.get('questions', []):
         if row['city'] == CITY:
             parts = [
-                {**fields(part, 'basis kind text refs reading table map_question service_link'),
-                 'sources': [source_entry(source) for source in part.get('sources', [])],
+                {**fields(part, 'basis kind text reading table map_question service_link'),
+                 'refs': reviewed_refs(part.get('refs', [])),
+                 'sources': [source_entry(source, digests) for source in part.get('sources', [])],
                  'map_sources': part.get('map_sources', [])}
                 for part in row['parts']
             ]
-            answers[row['id']] = {**fields(row, 'title issue category answer citations records'), 'parts': parts}
+            answers[row['id']] = {**fields(row, 'title issue category answer records'),
+                                  'citations': reviewed_refs(row.get('citations', [])), 'parts': parts}
 
     menu, order = {}, {}
     for row in timeline.get('menu_questions', []):
@@ -66,13 +98,16 @@ def saved_questions(timeline):
         menu[ident] = {**fields(row, 'title records relevance_year priority_order'),
                        'detail': fields(detail, 'answer parts record_note related_question summary '
                                                'limitation action cross_topic_story awaiting_source_review'),
-                       'sources': [source_entry(source) for source in detail.get('sources', [])]}
+                       'sources': [source_entry(source, digests) for source in detail.get('sources', [])]}
         order.setdefault(row['audience'], []).append(ident)
     return {'saved_answers': answers, 'question_menu_entries': menu, 'question_menu_order': order}
 
 
-def snapshot(timeline, presentation, geography):
+def snapshot(timeline, presentation, geography, *, source_versions=None):
     """Compare public fields by ID. Ignore machine paths and rewritten URLs."""
+    versions = source_versions or {}
+    digests = {row['sha256']: old for old, row in versions.items()}
+    documents = {row['document_id']: 'doc-' + old[:20] for old, row in versions.items()}
     episodes = [row for row in presentation['episodes'] if row['municipality_id'] == CITY]
     decisions = indexed(episodes, 'date subject summary procedural_status is_protocol_decision decision_type decision_subject')
     hebrew = presentation['hebrew_presentation']['records']
@@ -87,8 +122,9 @@ def snapshot(timeline, presentation, geography):
     events = {}
     for ident, row in timeline['events'].items():
         if row['issue'] in issues:
+            digest = row['source']['sha']
             events[ident] = {**fields(row, 'issue record heading body display_date pages source_title'),
-                             'source_sha256': row['source']['sha']}
+                             'source_sha256': digests.get(digest, digest)}
     timeline_links = {(row['issue'], row['src'], row['dst'], row['relation']): fields(row, 'reason label')
                       for row in timeline['links'] if row['issue'] in issues}
     context = {key: value for key, value in presentation['resident_decision_context'].items() if key in decisions}
@@ -96,7 +132,7 @@ def snapshot(timeline, presentation, geography):
                       for key, value in context.items() for row in value['links']}
     context_documents = {
         key: [{**fields(row, 'title_he reason_he limit_he'),
-               'references': [{**fields(ref, 'label pages'), 'target': source_target(ref.get('href', ''))}
+               'references': [{**fields(ref, 'label pages'), 'target': source_target(ref.get('href', ''), documents)}
                               for ref in row.get('references', [])]}
               for row in value['context_documents']]
         for key, value in context.items() if value.get('context_documents')
@@ -114,8 +150,10 @@ def snapshot(timeline, presentation, geography):
                                     'issue milestone is_decision role'),
         'timeline_events': events,
         'timeline_links': {' / '.join(key): value for key, value in timeline_links.items()},
-        'timeline_web_sources': {row['issue'] + ' / ' + row['sha']: fields(row, 'title_he page text_he role_he')
-                                 for row in timeline['web'] if row['issue'] in issues},
+        'timeline_web_sources': {
+            row['issue'] + ' / ' + digests.get(row['sha'], row['sha']): fields(row, 'title_he page text_he role_he')
+            for row in timeline['web'] if row['issue'] in issues
+        },
         'map_layers': atlas['labels'],
         'map_extra_layers': indexed(geography['extra_layers'], 'label_he aliases'),
         'map_objects': {key: fields(row, 'name layer geometry symbol') for key, row in atlas['objects'].items()},
@@ -123,7 +161,7 @@ def snapshot(timeline, presentation, geography):
         'map_layers_by_decision': atlas['decisions'],
         'map_question_decisions': {row['id']: row.get('decisions', [])
                                    for kind in ('questions', 'renters') for row in geography[kind]},
-        **saved_questions(timeline),
+        **saved_questions(timeline, digests),
     }
 
 
@@ -133,11 +171,12 @@ def lookup(path, origin, **params):
         return json.load(response)
 
 
-def served_content(origin, timeline=None, *, resident=False):
+def served_content(origin, timeline=None, *, resident=False, source_versions=None):
     if timeline is None:
         timeline = lookup(TIMELINE, origin)
     presentation = '/api/presentation' if resident else '/municipalities/api/presentation'
-    return snapshot(timeline, lookup(presentation, origin), lookup('/context-api/resident-geography', origin))
+    return snapshot(timeline, lookup(presentation, origin), lookup('/context-api/resident-geography', origin),
+                    source_versions=source_versions)
 
 
 def map_behavior(origin):

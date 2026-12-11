@@ -94,6 +94,50 @@ class PackingParityTests(unittest.TestCase):
         self.assertEqual(changes['question_menu_entries']['changed'], ['resident / question:question'])
         self.assertEqual(changes['question_menu_order']['changed'], ['resident'])
 
+    def test_verified_version_preserves_citation_identity_without_masking_answer_changes(self):
+        timeline, presentation, geography = reviewed_data()
+        original, updated = 'a' * 64, 'b' * 64
+        timeline['web'][0]['sha'] = original
+        timeline['questions'] = [{
+            'id': 'sample', 'city': parity.CITY, 'title': 'Question', 'answer': 'Reviewed answer',
+            'records': ['decision'], 'citations': ['web:' + original], 'parts': [
+                {'text': 'Reviewed answer', 'refs': ['web:' + original], 'sources': [{'sha': original}]}
+            ],
+        }]
+        expected = parity.fingerprints(parity.snapshot(timeline, presentation, geography))
+        timeline['web'][0]['sha'] = updated
+        question = timeline['questions'][0]
+        question['citations'] = ['web:' + updated]
+        question['parts'][0]['refs'] = ['web:' + updated]
+        question['parts'][0]['sources'][0]['sha'] = updated
+        versions = {original: {'document_id': 'doc-' + updated[:20], 'sha256': updated}}
+        actual = parity.snapshot(timeline, presentation, geography, source_versions=versions)
+        parity.content_check(expected, actual)
+        question['answer'] = 'Different wording'
+        with self.assertRaisesRegex(RuntimeError, 'saved_answers'):
+            parity.content_check(expected, parity.snapshot(timeline, presentation, geography, source_versions=versions))
+
+    def test_version_receipt_requires_exact_archived_bytes_and_publisher(self):
+        old, new = 'a' * 64, 'b' * 64
+        ident = 'doc-' + new[:20]
+        provenance = {'replaces_sha256': old, 'publisher_sha256': 'c' * 64}
+        url = 'https://katsrin.com/source'
+        reference = {'approved_citation_versions': {old: {
+            'sha256': new, 'document_id': ident, 'publisher_url': url, 'provenance': provenance,
+        }}}
+        with TemporaryDirectory() as directory:
+            site = Path(directory)
+            publications = {ident: {'sha256': new, 'urls': [url], 'source_version': provenance}}
+            (site / 'publishers.json').write_text(json.dumps(publications))
+            self.assertEqual(parity.approved_versions(reference, site, {ident: new}),
+                             reference['approved_citation_versions'])
+            with self.assertRaisesRegex(RuntimeError, 'unarchived approved publisher version'):
+                parity.approved_versions(reference, site, {ident: old})
+            publications[ident]['urls'] = ['https://katsrin.com/another-source']
+            (site / 'publishers.json').write_text(json.dumps(publications))
+            with self.assertRaisesRegex(RuntimeError, 'unarchived approved publisher version'):
+                parity.approved_versions(reference, site, {ident: new})
+
     def test_map_check_follows_archive_continuation_and_rejects_missing_marker(self):
         point = {'matches': [{'name': 'Council office', 'layer': 'Government'}]}
         marker = {'layerId': '43', 'name': 'Council office', 'x': 100, 'y': 200}

@@ -158,7 +158,8 @@ def resident_sources(archive_path, citations, required_sources):
         members = set(archive.namelist())
         for digest in sorted(required_sources):
             ident = by_hash.get(digest)
-            matches = [name for name in (f'{ident}.{ext}' for ext in ('pdf', 'html', 'xml', 'xlsx', 'json'))
+            matches = [name for name in (f'{ident}.{ext}' for ext in ('pdf', 'html', 'xml', 'xlsx', 'json',
+                                                                    'txt', 'jpg', 'png'))
                        if name in members]
             require(ident and len(matches) == 1, f'Required question source {digest} is missing from the release archive')
             with archive.open(matches[0]) as original:
@@ -385,6 +386,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
         require(digest == manifest['files']['resident/timeline.json'], 'Served question data differs from the release manifest')
     data = json.loads(body)
     parity = None
+    versions = {}
     if resident_dir is not None:
         packing_reference = resident_dir / packing_parity.REFERENCE_FILE
     if packing_reference is not None:
@@ -395,8 +397,11 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
             expected = manifest['files'].get('resident/' + packing_parity.REFERENCE_FILE)
             require(parity_digest == expected, 'The reviewed parity reference differs from the release manifest')
         parity = json.loads(parity_bytes)
+        if resident_dir is not None and parity.get('approved_citation_versions'):
+            versions = packing_parity.approved_versions(parity, resident_dir, manifest['citations'])
         packing_parity.content_check(parity['content'],
-                                     packing_parity.served_content(origin, data, resident=resident_dir is not None))
+                                     packing_parity.served_content(origin, data, resident=resident_dir is not None,
+                                                                  source_versions=versions))
         packing_parity.behavior_check(parity['map_behavior'], packing_parity.map_behavior(origin))
         if resident_dir is not None:
             require(parity['map_behavior'].get('archive_circle_markers'),
@@ -409,7 +414,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
         require(sha256(reference_bytes).hexdigest() == manifest['files'].get('resident/question-coverage.json'),
                 'The question coverage reference differs from the release manifest')
         reference = json.loads(reference_bytes)
-        verify_public_sources(origin, parity, manifest['citations'])
+        verify_public_sources(origin, parity, manifest['citations'], versions)
     required_sources, report = question_data(data)
     if parity is not None:
         report['packing_parity_sha256'] = parity_digest
@@ -428,7 +433,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
     return report
 
 
-def verify_public_sources(origin, parity, citations):
+def verify_public_sources(origin, parity, citations, versions=None):
     expected_catalog = set(parity['catalog_ids'])
     approved_extra = set(parity['approved_additional_catalog_ids'])
     missing = sorted(expected_catalog - citations.keys())
@@ -436,15 +441,27 @@ def verify_public_sources(origin, parity, citations):
     require(not (missing or extra), f'Source catalog differs from the reviewed edition: missing={missing}, extra={extra}')
     by_hash = {digest: ident for ident, digest in citations.items()}
     require(parity['sample_pdf_sha256'], 'The source parity reference has no sampled PDFs')
-    required_hashes = set(parity['required_source_sha256']) | set(parity['sample_pdf_sha256'])
+    required_hashes = {(versions or {}).get(old, {}).get('sha256', old) for old in parity['required_source_sha256']}
+    required_hashes.update(parity['sample_pdf_sha256'])
     missing_hashes = sorted(required_hashes - by_hash.keys())
     require(not missing_hashes, f'Reviewed source copies are missing: {missing_hashes}')
+    verified = {}
     for digest in parity['sample_pdf_sha256']:
         path = '/context-api/corpus-source/' + by_hash[digest]
         with urlopen(origin + path, timeout=15) as response:
             require(response.headers.get_content_type() == 'application/pdf' and
                     file_digest(response, 'sha256').hexdigest() == digest,
                     f'The served PDF does not match the reviewed source {digest}')
+            verified[digest] = by_hash[digest]
+    for version in (versions or {}).values():
+        digest = version['sha256']
+        if digest in verified:
+            continue
+        ident = version['document_id']
+        path = '/context-api/corpus-source/' + ident
+        with urlopen(origin + path, timeout=15) as response:
+            require(file_digest(response, 'sha256').hexdigest() == digest,
+                    f'The served publisher version does not match its approved fingerprint {ident}')
 
 
 if __name__ == '__main__':

@@ -14,8 +14,10 @@ from zipfile import ZipFile
 
 WORKBOOK_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 SOURCE_EXTENSIONS = {'application/pdf': 'pdf', 'text/html': 'html', 'application/xml': 'xml',
-                     'application/json': 'json',
+                     'application/json': 'json', 'text/plain': 'txt',
+                     'image/jpeg': 'jpg', 'image/png': 'png',
                      WORKBOOK_MIME: 'xlsx'}
+SOURCE_RESPONSE_TYPES = frozenset({'application/pdf', 'text/plain', 'image/jpeg', 'image/png', WORKBOOK_MIME})
 
 
 class ResidentCatalog:

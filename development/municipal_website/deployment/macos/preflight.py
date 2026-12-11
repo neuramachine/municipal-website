@@ -36,8 +36,11 @@ def compare_package(site, origin):
         raise RuntimeError('The candidate question reference differs from the reviewed local site')
 
     packed_timeline = load(resident / 'timeline.json')
+    versions = {}
+    if reference.get('approved_citation_versions'):
+        versions = packing_parity.approved_versions(reference, resident, load(site.parent / 'release.json')['citations'])
     packed = packing_parity.snapshot(packed_timeline, load(resident / 'presentation.json'),
-                                    load(resident / 'geography.json'))
+                                    load(resident / 'geography.json'), source_versions=versions)
     packing_parity.content_check(reference['content'], packed)
     # Check the record IDs even if the only difference is a filtered entry
     # that has no saved answer text or source of its own.

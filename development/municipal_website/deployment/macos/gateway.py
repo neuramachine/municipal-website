@@ -3,7 +3,7 @@
 from collections import deque
 from hashlib import sha256
 from hmac import compare_digest
-from resident_catalog import WORKBOOK_MIME
+from resident_catalog import SOURCE_RESPONSE_TYPES
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -250,7 +250,7 @@ class Proxy(BaseHTTPRequestHandler):
             if not 200 <= response.status < 300:
                 return self.reply(response.status if response.status in (400, 403, 404, 429, 503) else 502)
             mime = response.headers.get_content_type()
-            if source and (mime not in {'application/pdf', 'text/plain', WORKBOOK_MIME} or
+            if source and (mime not in SOURCE_RESPONSE_TYPES or
                            response.getheader('ETag') != '"' + source + '"'):
                 return self.reply(404)
             if path in POST:

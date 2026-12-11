@@ -183,9 +183,11 @@ def context_cards(rows, ids_by_sha):
     return result
 
 
-def presentation(raw, sources):
+def presentation(raw, sources, versions=None):
     ids_by_sha = {item['sha256']: ident for ident, item in sources.items() if item['mime'] == 'application/pdf'}
     archive = {item['sha256']: ident for ident, item in sources.items()}
+    for original, version in (versions or {}).items():
+        archive.setdefault(original, version['document_id'])
     evidence = by_id(raw['evidence'])
     aliases = {ident: ids_by_sha[item['document_sha256']] for ident, item in evidence.items()
                if item['document_sha256'] in ids_by_sha}
@@ -514,7 +516,11 @@ def add_verified_sources(directory, resident, sources, parity):
             digest = row['sha256']
             if not re.fullmatch('[0-9a-f]{64}', digest):
                 raise ValueError('Invalid source digest')
-            ident = 'doc-' + digest[:20]
+            version = row.get('source_version')
+            ident = row.get('catalogue_id', 'doc-' + digest[:20])
+            if 'catalogue_id' in row and (version is None or ident not in parity['catalog_ids']
+                                         or ident != 'doc-' + version['replaces_sha256'][:20]):
+                raise ValueError(f'Invalid catalogue identity for a source version: {ident}')
             if ident not in approved_ids and digest not in required:
                 raise ValueError(f'Unexpected source outside the reviewed edition: {ident}')
             url = urlsplit(row['url'])
@@ -524,13 +530,17 @@ def add_verified_sources(directory, resident, sources, parity):
             public_query = parse_qs(url.query, keep_blank_values=True, strict_parsing=True)
             if (fmt not in SOURCE_EXTENSIONS.values() or url.scheme != 'https' or not url.hostname
                     or url.netloc != url.hostname or url.fragment
-                    or not all(key in {'id', 'serviceCode', 'PageID'} and len(values) == 1
-                               and re.fullmatch('[0-9]+', values[0]) for key, values in public_query.items())):
+                    or not all(key in {'id', 'serviceCode', 'PageID', 'type', 'catID', 'storeId', 'lay',
+                                       'ItemKeyIndex', 'RequestId', 'ddeptcode', 'resource_id', 'year'}
+                               and len(values) == 1 and re.fullmatch('[0-9a-zA-Z-]+', values[0])
+                               for key, values in public_query.items())):
                 raise ValueError(f'Invalid verified publisher source: {ident}')
             member = ident + '.' + fmt
             path = directory / (digest + '.' + fmt)
             body = path.read_bytes()
-            if sha(path) != digest or (fmt == 'pdf' and not body.startswith(b'%PDF-')):
+            magic = {'pdf': b'%PDF-', 'jpg': b'\xff\xd8\xff', 'png': b'\x89PNG\r\n\x1a\n',
+                     'xlsx': b'PK\x03\x04'}
+            if sha(path) != digest or (fmt in magic and not body.startswith(magic[fmt])):
                 raise ValueError(f'Publisher copy differs from reviewed source: {ident}')
             if ident in sources:
                 if sources[ident]['sha256'] != digest:
@@ -540,12 +550,16 @@ def add_verified_sources(directory, resident, sources, parity):
             metadata = {'catalog_title': row['title']}
             if 'publisher_record_id' in row:
                 metadata['publisher_record_id'] = row['publisher_record_id']
-            version = row.get('source_version')
             if version is not None:
-                if (set(version) != {'publisher_sha256', 'replaces_sha256', 'kind'}
+                kind = version.get('kind')
+                proof = 'review_receipt_sha256' if kind == 'reviewed_public_summary' else 'publisher_sha256'
+                if (set(version) != {proof, 'replaces_sha256', 'kind'}
                         or not all(re.fullmatch('[0-9a-f]{64}', version[key])
-                                   for key in ('publisher_sha256', 'replaces_sha256'))
-                        or version['kind'] not in {'publisher_text_excerpt', 'publisher_geojson_subset'}):
+                                   for key in (proof, 'replaces_sha256'))
+                        or kind not in {'publisher_text_excerpt', 'publisher_geojson_subset',
+                                        'publisher_text_view', 'publisher_image_render',
+                                        'publisher_original', 'publisher_structured_data',
+                                        'reviewed_public_summary'}):
                     raise ValueError(f'Invalid source version provenance: {ident}')
                 metadata['source_version'] = version
             archive.writestr(member, body)
@@ -624,7 +638,10 @@ def main():
                else prepare_corpus(args.preview, resident, additions, approvals))
     add_reviewed_excerpts(args.reviewed_excerpts, resident, sources)
     add_verified_sources(args.verified_sources, resident, sources, parity)
-    collection, aliases, docs = presentation(reviewed_presentation, sources)
+    dump(resident / 'publishers.json', sources)
+    citations = {ident: row['sha256'] for ident, row in sources.items()}
+    versions = packing_parity.approved_versions(parity, resident, citations)
+    collection, aliases, docs = presentation(reviewed_presentation, sources, versions)
     ids = set(by_id(collection['episodes']))
     stories = set(by_id(collection['topic_graph']['scenarios']))
     dump(resident / 'presentation.json', collection)
@@ -638,7 +655,6 @@ def main():
     dump(resident / 'answers.json', answers(raw('answers'), ids, docs))
     dump(resident / 'municipalities.json', {'municipalities':keys(raw('municipalities')['municipalities'], {CITY})})
     dump(resident / 'evidence-aliases.json', aliases)
-    dump(resident / 'publishers.json', sources)
     map_sample = raw('map-sample')
     geo['checks'] = []
     geo['decision_places']['records'] = keys(geo['decision_places']['records'], ids)
@@ -673,7 +689,7 @@ def main():
              if path.is_file()}
     dump(args.package / 'release.json', {'release':args.release, 'commit':args.commit,
          'resident_scope_approved': False, 'files':files,
-         'citations': {ident:row['sha256'] for ident,row in sources.items()}})
+         'citations': citations})
     print('Scoped files prepared', {'documents':len(sources), 'decisions':len(ids), 'stories':len(stories),
                                      'source_types':dict(Counter(row['mime'] for row in sources.values()))})
 
