@@ -83,7 +83,8 @@ def saved_questions(timeline, digests):
                 {**fields(part, 'basis kind text reading table map_question service_link'),
                  'refs': reviewed_refs(part.get('refs', [])),
                  'sources': [source_entry(source, digests) for source in part.get('sources', [])],
-                 'map_sources': part.get('map_sources', [])}
+                 'map_sources': [{key: value for key, value in source.items() if key != 'file'}
+                                 for source in part.get('map_sources', [])]}
                 for part in row['parts']
             ]
             answers[row['id']] = {**fields(row, 'title issue category answer records'),

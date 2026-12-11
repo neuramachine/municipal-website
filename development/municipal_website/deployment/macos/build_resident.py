@@ -29,6 +29,10 @@ PUBLIC_LINK_HOSTS = PUBLIC_HOSTS | {
     'kazrin.agronplus.org', 'education.metropolinet.co.il', 'www.golan.org.il',
     'www.yad2.co.il', 'realta.co.il',
 }
+PUBLIC_MAP_ARCHIVE_PATHS = {
+    'www.over.org.il': re.compile(r'/api/versions/[0-9a-f-]{36}/download/_geojson'),
+    'gtfs.mot.gov.il': re.compile(r'/gtfsfiles/israel-public-transportation\.zip'),
+}
 RECORDED = Path('/Users/igor/Desktop/projects/DocSegmantation')
 WEB = Path('development/municipal_website')
 MACOS = WEB / 'deployment/macos'
@@ -140,8 +144,15 @@ def prepare_corpus(source, resident, additions, approvals=None):
 def portable(value):
     """Drop private provenance pointers while retaining the reviewed display wording."""
     if isinstance(value, dict):
-        return {key: portable(item) for key, item in value.items()
-                if key not in INTERNAL_KEYS and not key.startswith(('/Users/', '/private/', 'file:'))}
+        cleaned = {key: portable(item) for key, item in value.items()
+                   if key not in INTERNAL_KEYS and not key.startswith(('/Users/', '/private/', 'file:'))}
+        for source, public in zip(value.get('map_sources', []), cleaned.get('map_sources', [])):
+            # Keep the stable publisher archive URL without carrying local paths or signed links.
+            url = urlsplit(source.get('copy') or '')
+            allowed = PUBLIC_MAP_ARCHIVE_PATHS.get(url.netloc)
+            if url.scheme == 'https' and allowed and allowed.fullmatch(url.path) and not (url.query or url.fragment):
+                public['copy'] = source['copy']
+        return cleaned
     if isinstance(value, list):
         return [portable(item) for item in value]
     if isinstance(value, str):

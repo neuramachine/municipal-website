@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import packing_parity as parity
 import readiness
-from macos.build_resident import stage_code, timeline as build_timeline
+from macos.build_resident import portable, stage_code, timeline as build_timeline
 
 
 def reviewed_data():
@@ -162,6 +162,27 @@ class PackingParityTests(unittest.TestCase):
         incomplete = build_timeline(raw, set(), {})
         self.assertEqual(incomplete['questions'], [])
         self.assertTrue(incomplete['menu_questions'][0]['detail']['awaiting_source_review'])
+
+    def test_public_map_archive_link_survives_packing_without_machine_paths(self):
+        data = reviewed_data()
+        source = {'file': '/Users/example/cache.json', 'title': 'Bus routes',
+                  'url': 'https://www.gov.il/transport',
+                  'copy': 'https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip'}
+        data[0]['questions'] = [{
+            'id': 'sample', 'city': parity.CITY, 'parts': [{'map_sources': [source]}],
+        }]
+        candidate = (portable(data[0]), *data[1:])
+        original = parity.fingerprints(parity.snapshot(*data))
+        parity.content_check(original, parity.snapshot(*candidate))
+        public = candidate[0]['questions'][0]['parts'][0]['map_sources'][0]
+        self.assertNotIn('file', public)
+        self.assertEqual(public['copy'], source['copy'])
+        source['copy'] += '?session=private'
+        unpublishable = portable(data[0])['questions'][0]['parts'][0]['map_sources'][0]
+        self.assertNotIn('copy', unpublishable)
+        public['copy'] = 'https://example.org/other'
+        with self.assertRaisesRegex(RuntimeError, 'saved_answers'):
+            parity.content_check(original, parity.snapshot(*candidate))
 
     def test_map_check_follows_archive_continuation_and_rejects_missing_marker(self):
         point = {'matches': [{'name': 'Council office', 'layer': 'Government'}]}
