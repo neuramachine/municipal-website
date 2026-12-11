@@ -99,11 +99,15 @@ def source_package(folder):
             not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', data.get('release', ''))):
         raise RuntimeError('An approved resident-only release manifest is required')
     index = data['files']
-    required = [SUPPORT / n for n in ('service.py', 'gateway.py', 'encoder.json', 'instruct.json')]
+    required = [SUPPORT / n for n in ('service.py', 'gateway.py', 'encoder.json', 'instruct.json',
+                                                 'resident_server.py', 'resident_catalog.py')]
     required += [SUPPORT.parent / 'cloud_preview.py', SUPPORT.parents[1] / 'requirements.txt',
                  SUPPORT.parents[1] / 'server.py']
     required += [Path('resident') / n for n in ('presentation.json', 'timeline.json',
-                                               'guidance.json', 'answers.json', 'municipalities.json')]
+                                               'guidance.json', 'answers.json', 'municipalities.json',
+                                               'dashboard.html', 'evidence-aliases.json', 'publishers.json',
+                                               'geography.json', 'map-base.json', 'local-map.json',
+                                               'corpus.sqlite3', 'official-sources.zip', 'source-text-cache.zip')]
     if any(str(path) not in index for path in required) or not data.get('citations'):
         raise RuntimeError('Release manifest is missing the launcher, application, or citations')
     site = folder / 'site'

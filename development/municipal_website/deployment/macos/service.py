@@ -124,7 +124,6 @@ def verify_citation(preview, source_map):
 
 
 def verify_map(preview, site):
-    preview.verify_map_edition(site)
     result = preview.fetch(preview.map_check_url(MAP_SMOKE), timeout=60)
     ids = result['local_map']['record_sites'][MAP_SMOKE['record']]
     features = {f['id']: f for place in result['places'] for f in place['features']}
@@ -180,7 +179,7 @@ def run(root, verification=False):
     tunnel = bool(settings.get('hostname') and tunnel_config.is_file())
     if bool(settings.get('hostname')) != tunnel:
         raise RuntimeError('The gateway hostname and named tunnel must be configured together')
-    ports = [BASELINE, RESEARCH, WEBSITE, GATEWAY, OLLAMA]
+    ports = [WEBSITE, GATEWAY, OLLAMA]
     if tunnel:
         ports.append(TUNNEL_METRICS)
     for port in ports:
@@ -208,7 +207,8 @@ def run(root, verification=False):
         'OLLAMA_NOPRUNE': '1', 'OLLAMA_NO_CLOUD': '1',
     }
     with ExitStack() as stack:
-        gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources))
+        gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources,
+                                             json.loads((site / 'resident/evidence-aliases.json').read_text())))
         Thread(target=gateway.serve_forever, daemon=True).start()
         stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)
@@ -230,17 +230,9 @@ def run(root, verification=False):
         installed = preview.fetch(preview.RUNTIME + '/api/tags')['models']
         if {row['name']: row['digest'] for row in installed} != preview.DIGESTS:
             raise RuntimeError('Ollama did not report the two pinned model digests')
-        for script, port, health in (
-            ('development/codex_semantic_decisions_poc_v1/reference_poc.py', BASELINE, '/api/local-preview/health'),
-            ('development/municipal_context_research_v2/server.py', RESEARCH, '/api/health'),
-            ('development/municipal_website/server.py', WEBSITE, PAGE),
-        ):
-            args = ['--prepare-catalog', '150', '--frozen-preview'] if port == WEBSITE else []
-            worker = start_worker(stack, [sys.executable, '-B', '-u', str(site / script),
-                                          '--port', str(port), *args], f'web-{port}', root, env, site, verification)
-            workers.append(worker)
-            if port != WEBSITE:
-                preview.wait_for(lambda: preview.probe(f'http://{LOCAL}:{port}{health}'), 45)
+        workers.append(start_worker(
+            stack, [sys.executable, '-B', '-u', str(support / 'resident_server.py'),
+                    '--port', str(WEBSITE)], f'web-{WEBSITE}', root, env, site, verification))
         preview.fetch(preview.RUNTIME + '/api/generate',
                       {'model': preview.MODEL, 'keep_alive': -1, 'stream': False,
                        'options': {'num_ctx': 4096}}, timeout=135)
@@ -250,7 +242,12 @@ def run(root, verification=False):
         preview.require_models()
         if not log.exists() or not re.search(r'(?im)library[= ]metal\b|ggml_metal|Apple M5 Max', log.read_text()):
             raise RuntimeError('Ollama did not log the Metal backend')
-        preview.wait_for(lambda: preview.probe(preview.SITE + PAGE), 165)
+        def site_up():
+            if workers[-1].poll() is not None:
+                raise RuntimeError('The resident origin exited during startup. Check its log.')
+            return preview.probe(preview.SITE + PAGE)
+
+        preview.wait_for(site_up, 165)
         logging.info('Checking the council-minutes answer and approved citation')
         citation = verify_citation(preview, source_map)
         logging.info('Checking the reviewed map record')

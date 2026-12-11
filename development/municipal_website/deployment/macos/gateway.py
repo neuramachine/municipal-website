@@ -9,7 +9,7 @@ import json
 import re
 from threading import BoundedSemaphore, Lock
 from time import monotonic
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
 CITY = 'municipality-katzrin'
 LOCAL = '127.0.0.1'
@@ -19,6 +19,7 @@ MAP_ROUTES = {
     '/context-api/resident-geography', '/context-api/map-config',
     '/context-api/map-center', '/context-api/map-object',
     '/context-api/map-circle-points', '/context-api/geo-search',
+    '/context-api/corpus', '/context-api/municipality-document-counts',
 }
 POST = {'/context-api/ask', '/context-api/search-suggestions'}
 PAGES = {PAGE, '/municipalities/ask', '/govmap-focus.html'}
@@ -47,7 +48,8 @@ QUERY_KEYS = set('v q id page sha record event scope view timeline from to x y r
                  'easting northing center layer key name topic place question shape '
                  'lat lon lng center_x center_y margin mode municipality research '
                  'progress_preview history stage evidence-key citizen_question search_label '
-                 'document_from document_to outcome layer_ids'.split())
+                 'document_from document_to outcome layer_ids section resolution layers level archive raw live date_from date_to'.split())
+NARRATIVE_SOURCE = '/municipalities/api/ui/rag-dashboard/narratives/source/'
 CORPUS_SOURCE = re.compile(r'/context-api/corpus-source/(doc-[0-9a-f]{20})')
 
 
@@ -56,7 +58,7 @@ class Gateway(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 32
 
-    def __init__(self, address, origin_port, settings, citations, resources):
+    def __init__(self, address, origin_port, settings, citations, resources, evidence=None):
         super().__init__(address, Proxy)
         self.origin_port = origin_port
         local_host = f'{LOCAL}:{address[1]}'
@@ -70,6 +72,7 @@ class Gateway(ThreadingHTTPServer):
         if not re.fullmatch(r'[0-9a-f]{64}', self.authorization_sha256):
             raise ValueError('Invalid gateway authorization digest')
         self.citations = citations
+        self.evidence = evidence or {}
         self.resources = resources
         presentation = json.loads(resources.get('/api/presentation', b'{}'))
         self.records = {row['id'] for row in presentation.get('episodes', [])
@@ -153,10 +156,11 @@ class Proxy(BaseHTTPRequestHandler):
         citation = CORPUS_SOURCE.fullmatch(path)
         approved_source = citation and server.citations.get(citation[1])
         posting = self.command == 'POST'
+        narrative = unquote(path.removeprefix(NARRATIVE_SOURCE)) if path.startswith(NARRATIVE_SOURCE) else None
         if posting:
             if path not in POST:
                 return self.reply(404)
-        elif path not in PAGES | ASSETS | MAP_ROUTES | RESIDENT_RESOURCES.keys() | {'/'} and not approved_source:
+        elif path not in PAGES | ASSETS | MAP_ROUTES | RESIDENT_RESOURCES.keys() | {'/', '/municipalities/api/source', '/question-source-page'} and not approved_source and not narrative:
             return self.reply(404)
 
         if not server.ready:
@@ -171,6 +175,12 @@ class Proxy(BaseHTTPRequestHandler):
         if any(k not in QUERY_KEYS or len(values) != 1 for k, values in query.items()):
             return self.reply(400)
         if query.get('municipality', [CITY]) != [CITY]:
+            return self.reply(404)
+        if narrative or path == '/municipalities/api/source':
+            doc = server.evidence.get(narrative or query.get('id', [''])[0])
+            if not doc or doc not in server.citations:
+                return self.reply(404)
+        if path == '/question-source-page' and query.get('sha', [''])[0] not in server.citations.values():
             return self.reply(404)
         if path in RESIDENT_RESOURCES:
             payload = server.resources.get(path)

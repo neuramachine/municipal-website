@@ -11,16 +11,9 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-import citizen_semantics
 import answer_timing
-import context_mode
-import decision_geography
-import research_identity
 import source_passages
-from municipal_context_map import store as place_store
 from municipal_intelligence_refresh import corpus_api
-from municipal_intelligence_refresh.answers import question_priority
-from municipal_intelligence_refresh.decision_relevance import website as resident_decisions
 
 
 PASSAGE_PILOT = 'municipality-katzrin'
@@ -133,6 +126,10 @@ class Index:
 
 
 def published_rows(data, answers, city_names, menu):
+    import citizen_semantics
+    import decision_geography
+    from municipal_context_map import store as place_store
+
     he, graph = data['hebrew_presentation'], data['topic_graph']
     evidence = {r['id']: r for r in data['evidence']}
     records = {r['id']: r for r in data['episodes']}
@@ -298,10 +295,35 @@ def published_rows(data, answers, city_names, menu):
 _semantic_lock = threading.Lock()
 _snapshot = None
 _snapshot_at = 0
+_resident_snapshot = None
+
+
+def use_resident_collection(city, name, label, records, answers):
+    """Index the selected resident view without attaching a research store."""
+    global _resident_snapshot
+    episodes = {row['id']: row['subject'] for row in records}
+    rows = [doc_row('decision', city, row['subject'], row.get('summary', ''),
+                    route(city, view='records', record=row['id']),
+                    row.get('date') or '', ident=row['id']) for row in records]
+    for question, record in answers:
+        if record in episodes:
+            rows.append(doc_row('question', city, question, '',
+                                route(city, view='records', record=record), '',
+                                status='published', ident=record))
+    _resident_snapshot = (Index(rows), {city:label}, {name:city},
+                          {ident:(city,title) for ident,title in episodes.items()})
 
 
 def snapshot():
     global _snapshot, _snapshot_at
+    if _resident_snapshot is not None:
+        return _resident_snapshot
+    import citizen_semantics
+    import context_mode
+    import research_identity
+    from municipal_intelligence_refresh.answers import question_priority
+    from municipal_intelligence_refresh.decision_relevance import website as resident_decisions
+
     with _semantic_lock:
         if _snapshot is not None and time.monotonic() - _snapshot_at < 120:
             return _snapshot
