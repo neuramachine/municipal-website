@@ -3,7 +3,6 @@
 import argparse
 from contextlib import contextmanager
 import fcntl
-import getpass
 import grp
 import hashlib
 import json
@@ -297,13 +296,11 @@ def setup(settings, folder, data):
                 raise RuntimeError('The GovMap browser key file is invalid')
             atomic(ROOT / 'config/govmap-key', raw, gid)
         if not (ROOT / 'config/gateway.json').exists():
-            import base64
-            secret = getpass.getpass('New local preview password (minimum 24 characters): ')
-            if len(secret) < 24 or ':' in secret:
-                raise RuntimeError('Use a unique password of 24 or more characters without a colon')
-            header = b'Basic ' + base64.b64encode(('katzrin:' + secret).encode())
+            digest = settings.preview_auth_hash.read_text().strip()
+            if not re.fullmatch(r'[a-f0-9]{64}', digest):
+                raise RuntimeError('The local preview credential fingerprint is invalid')
             atomic(ROOT / 'config/gateway.json',
-                   json.dumps({'authorization_sha256': hashlib.sha256(header).hexdigest()}).encode(), gid)
+                   json.dumps({'authorization_sha256': digest}).encode(), gid)
         for filename in ('manage.py', 'katzrinctl'):
             atomic(ROOT / 'bin' / filename, (Path(__file__).parent / filename).read_bytes(),
                    gid, 0o755 if filename == 'katzrinctl' else 0o640)
@@ -429,6 +426,7 @@ def main():
     install.add_argument('package', type=Path)
     install.add_argument('--models', type=Path, required=True)
     install.add_argument('--govmap-key', type=Path, required=True)
+    install.add_argument('--preview-auth-hash', type=Path, required=True)
     commands.add_parser('update').add_argument('package', type=Path)
     commands.add_parser('verify-package').add_argument('package', type=Path)
     tunnel = commands.add_parser('configure-tunnel')
