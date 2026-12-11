@@ -1,10 +1,13 @@
 from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
-from readiness import question_data, resident_sources
+from readiness import CITY, coverage_differences, question_coverage, question_data, resident_sources, run
 
 
 PDF = b'%PDF-fixture for the archive hash check'
@@ -30,6 +33,46 @@ def saved_questions():
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_valid_subset_still_fails_if_questions_disappear_from_either_menu_or_decision(self):
+        reference = {'menu_questions': [
+            {'city': CITY, 'kind': 'question', 'id': 'resident-card', 'audience': 'resident', 'title': 'Resident question'},
+            {'city': CITY, 'kind': 'question', 'id': 'decision-card', 'audience': 'decision', 'title': 'Decision question'},
+        ], 'questions': [
+            {'city': CITY, 'id': 'decision-card', 'title': 'Decision question', 'records': ['district']},
+        ]}
+        expected = question_coverage(reference)
+        deployed = question_coverage({'menu_questions': [], 'questions': []})
+        changes = coverage_differences(expected, deployed, {'district'})
+        self.assertEqual(changes['menus']['resident']['missing'], ['question:resident-card'])
+        self.assertEqual(changes['menus']['decision']['missing'], ['question:decision-card'])
+        self.assertEqual(changes['decisions']['district']['missing'], ['decision-card'])
+        self.assertFalse(coverage_differences(expected, expected, {'district'})['decisions'])
+
+    def test_coverage_reports_title_edits_and_audience_changes(self):
+        expected = {'menus': {'resident': {'question:one': 'Original'}, 'decision': {'question:two': 'Second'}},
+                    'unavailable': {'resident': [], 'decision': []}, 'linked_answers': {}}
+        deployed = {'menus': {'resident': {'question:one': 'Edited', 'question:two': 'Second'}, 'decision': {}},
+                    'unavailable': {'resident': ['question:one'], 'decision': []}, 'linked_answers': {}}
+        differences = coverage_differences(expected, deployed, set())
+        self.assertEqual(differences['menus']['resident']['changed_titles'], ['question:one'])
+        self.assertEqual(differences['menus']['resident']['changed_availability'], ['question:one'])
+        self.assertEqual(differences['menus']['resident']['extra'], ['question:two'])
+        self.assertEqual(differences['menus']['decision']['missing'], ['question:two'])
+
+    def test_valid_candidate_is_rejected_before_browser_when_a_menu_entry_is_missing(self):
+        data = saved_questions()
+        for row in data['questions']:
+            row.update(city=CITY, title='Supporting question')
+        for row in data['menu_questions']:
+            row.update(city=CITY, audience='decision', title=row['id'])
+        reference = question_coverage(data)
+        data['menu_questions'].pop()
+        with (patch('readiness.urlopen', return_value=BytesIO(json.dumps(data).encode())),
+              patch('readiness.browser_checks') as browser):
+            with self.assertRaisesRegex(RuntimeError, 'Released question coverage differs'):
+                run('http://127.0.0.1:8769', reference=reference)
+            browser.assert_not_called()
+
     def test_audit_source_does_not_need_a_council_record(self):
         digests, summary = question_data(saved_questions())
         self.assertEqual(digests, {DIGEST})

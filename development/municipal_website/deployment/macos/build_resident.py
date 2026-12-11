@@ -9,8 +9,12 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import sys
 from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from readiness import question_coverage
 
 CITY = 'municipality-katzrin'
 CITY_NAME = 'Katzrin'
@@ -359,7 +363,9 @@ def main():
     ids = set(by_id(collection['episodes']))
     stories = set(by_id(collection['topic_graph']['scenarios']))
     dump(resident / 'presentation.json', collection)
-    dump(resident / 'timeline.json', timeline(raw('timeline'), ids, docs))
+    reviewed_timeline = raw('timeline')
+    dump(resident / 'question-coverage.json', question_coverage(reviewed_timeline))
+    dump(resident / 'timeline.json', timeline(reviewed_timeline, ids, docs))
     dump(resident / 'guidance.json', guidance(raw('guidance'), ids, stories))
     dump(resident / 'answers.json', answers(raw('answers'), ids, docs))
     dump(resident / 'municipalities.json', {'municipalities':keys(raw('municipalities')['municipalities'], {CITY})})

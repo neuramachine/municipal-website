@@ -2,6 +2,8 @@
 
 Both the CUDA preview and the public Mac gateway check the running loopback origin before writing Ready. `readiness.py` checks the saved questions and menu references, then runs headless browser tests. The Mac release also verifies that the bytes served for the timeline match the package manifest and checks the archived bytes for the answer sources required by the release. The Ready receipt records the Git revision, the timeline SHA-256, and the browser checks that ran. A failed check leaves the gateway unready. The Mac updater restores the previous release when the candidate fails readiness.
 
+The coverage check compares both Katzrin menus and the linked answers for each published decision against the reviewed question data. The Mac builder captures `resident/question-coverage.json` before it filters the sources. The CUDA preview uses the checked-out reviewed timeline. Titles, audience, answer availability, and saved answer IDs must agree. To check for a mismatch, use the reviewed reference from before filtering. A copy of the filtered candidate cannot detect omissions. The browser also checks the rendered menus and opens an answer from the District 12 branding decision.
+
 ## Browser setup
 
 Install the Python packages from `development/municipal_website/requirements.txt`. On the Mac host, install Google Chrome system-wide in `/Applications` so the service account can launch it. On the CUDA host, prepare headless Chromium from the verified staging directory before starting the preview.
@@ -22,4 +24,4 @@ Run this suite against a running Mac candidate's loopback gateway before updatin
 python development/municipal_website/deployment/readiness.py http://127.0.0.1:29070 --package /absolute/path/to/release
 ```
 
-Run the same script against the CUDA origin without `--package`. After the switch, check the public hostname separately to verify the tunnel and public gateway.
+Run the same script against the CUDA origin with `--reference` pointing to the original `site/progress-timeline/reviewed.json`. After the switch, check the public hostname separately to verify the tunnel and public gateway.

@@ -264,7 +264,8 @@ def run(config):
             raise RuntimeError('CUDA 12 backend was not verified')
         wait_for(lambda: probe(SITE + '/progress-timeline/'), 165)
         print('Checking saved questions and browser regressions before Ready', flush=True)
-        release_checks = readiness.run(SITE)
+        reviewed = site / 'development/municipal_website/site/progress-timeline/reviewed.json'
+        release_checks = readiness.run(SITE, reference=readiness.question_coverage(json.loads(reviewed.read_bytes())))
         source = warmup()
         require_models()
         map_context = fetch(map_check_url(smoke), timeout=90)

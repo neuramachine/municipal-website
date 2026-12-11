@@ -5,7 +5,7 @@ from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import platform
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -14,6 +14,8 @@ TIMELINE = '/progress-timeline/reviewed.json'
 CITY = 'municipality-katzrin'
 ANSWER_KINDS = {'comparison-question', 'service-question'}
 AUDIT_SHA = 'cca186600e815c9b8205ee8d13d6553b025503b4d322ff21614084b01cb26571'
+DISTRICT_BRANDING = 'intake-kz-district12-branding'
+QUESTION_MENUS = {'resident': '#pt-resident-questions', 'decision': '#pt-council-questions'}
 
 
 def require(condition, reason):
@@ -23,6 +25,50 @@ def require(condition, reason):
 
 def source_hash(source):
     return source.get('sha256') or source.get('sha')
+
+
+def question_coverage(data):
+    """Project the reviewed catalogue before the release filters its evidence."""
+    menus = {audience: {} for audience in QUESTION_MENUS}
+    unavailable = {audience: [] for audience in QUESTION_MENUS}
+    for row in data['menu_questions']:
+        # Live dashboard entries have their own catalogue. This compares saved
+        # timeline questions, which both editions receive from reviewed.json.
+        if row['city'] == CITY and row['kind'] != 'dashboard-question':
+            key = f"{row['kind']}:{row['id']}"
+            menus[row['audience']][key] = row['title']
+            if row.get('detail', {}).get('awaiting_source_review') is True:
+                unavailable[row['audience']].append(key)
+    linked = {}
+    for row in data['questions']:
+        if row['city'] == CITY:
+            for record in row['records']:
+                linked.setdefault(record, {})[row['id']] = row['title']
+    return {'menus': menus, 'unavailable': unavailable, 'linked_answers': linked}
+
+
+def coverage_differences(reference, deployed, published_records):
+    def difference(expected, actual):
+        return {
+            'missing': sorted(expected.keys() - actual.keys()),
+            'extra': sorted(actual.keys() - expected.keys()),
+            'changed_titles': sorted(key for key in expected.keys() & actual.keys() if expected[key] != actual[key]),
+        }
+
+    menus = {}
+    for audience in QUESTION_MENUS:
+        expected, actual = reference['menus'][audience], deployed['menus'][audience]
+        changes = menus[audience] = difference(expected, actual)
+        changed = set(reference['unavailable'][audience]) ^ set(deployed['unavailable'][audience])
+        changes['changed_availability'] = sorted(changed & expected.keys() & actual.keys())
+    # Editions may have different decision inventories. Each decision the
+    # candidate actually publishes must keep its reviewed linked answers.
+    decisions = {}
+    for record in sorted(published_records):
+        result = difference(reference['linked_answers'].get(record, {}), deployed['linked_answers'].get(record, {}))
+        if any(result.values()):
+            decisions[record] = result
+    return {'menus': menus, 'decisions': decisions}
 
 
 def question_data(data):
@@ -211,9 +257,37 @@ def rag_timeout_and_retry(page, origin, data, resident):
         page.unroute(suggestions_url)
 
 
+def decision_guidance_and_question_menus(page, origin, data, resident):
+    decision = DISTRICT_BRANDING
+    query = urlencode({'research': 1, 'municipality': CITY, 'view': 'records', 'record': decision,
+                       'scope': 'record:' + decision, 'event': 'record-' + decision})
+    page.goto(f'{origin}/progress-timeline/?{query}#' + urlencode({'selected-view': decision}),
+              wait_until='domcontentloaded')
+    frame = page.frame_locator('main > iframe')
+    frame.locator('#municipal-menu-matches').wait_for(state='attached')
+    coverage = question_coverage(data)
+    for audience, selector in QUESTION_MENUS.items():
+        links = frame.locator(f'{selector} [data-menu-id]:not([data-menu-kind="dashboard-question"])')
+        actual = links.evaluate_all('links => Object.fromEntries(links.map(link => '
+                                    '[link.dataset.menuKind + ":" + link.dataset.menuId, link.textContent]))')
+        require(actual == coverage['menus'][audience], f'The rendered {audience} menu differs from its saved catalogue')
+
+    expected = coverage['linked_answers'].get(decision, {})
+    require(expected, f'The reviewed decision {decision} has no published questions of interest')
+    guide = frame.locator('#pt-record-guidance')
+    guide.wait_for()
+    guide.locator('summary').click()
+    links = guide.get_by_role('link').evaluate_all('links => links.map(link => [link.href, link.textContent])')
+    actual = {parse_qs(urlsplit(href).fragment).get('question', [''])[0]: title for href, title in links}
+    require(actual == expected, f'The decision {decision} does not show its saved questions of interest')
+    guide.get_by_role('link').first.click()
+    frame.locator('#pt-dialog[open] .qaContent p').first.wait_for()
+
+
 # Add a case here when fixing a new release regression. Each case also runs on
 # the real origin before the public gateway opens.
-BROWSER_CASES = (permit_audit_card, unavailable_question_card, rag_timeout_and_retry)
+BROWSER_CASES = (permit_audit_card, unavailable_question_card, decision_guidance_and_question_menus,
+                 rag_timeout_and_retry)
 
 
 def browser_checks(origin, data, resident):
@@ -243,7 +317,7 @@ def browser_checks(origin, data, resident):
     return passed
 
 
-def run(origin, *, resident_dir=None, manifest=None):
+def run(origin, *, resident_dir=None, manifest=None, reference=None):
     origin = origin.rstrip('/')
     parsed = urlsplit(origin)
     require(parsed.scheme == 'http' and parsed.hostname == '127.0.0.1', 'Readiness checks require the loopback origin')
@@ -255,6 +329,18 @@ def run(origin, *, resident_dir=None, manifest=None):
     data = json.loads(body)
     required_sources, report = question_data(data)
     if resident_dir is not None:
+        source = resident_dir / 'question-coverage.json'
+        require(source.is_file(), 'The resident release is missing the independent question coverage reference')
+        reference_bytes = source.read_bytes()
+        require(sha256(reference_bytes).hexdigest() == manifest['files'].get('resident/question-coverage.json'),
+                'The question coverage reference differs from the release manifest')
+        reference = json.loads(reference_bytes)
+    if reference is not None:
+        differences = coverage_differences(reference, question_coverage(data), {row['id'] for row in data['records']})
+        require(not differences['decisions'] and not any(any(change.values()) for change in differences['menus'].values()),
+                'Released question coverage differs from the reviewed catalogue:\n' + json.dumps(differences, indent=2))
+        report['question_coverage'] = 'matches_reviewed_catalogue'
+    if resident_dir is not None:
         resident_sources(resident_dir / 'official-sources.zip', manifest['citations'], required_sources)
     report['browser_checks'] = browser_checks(origin, data, resident_dir is not None)
     report['timeline_sha256'] = digest
@@ -265,10 +351,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('origin')
     parser.add_argument('--package', type=Path, help='Mac resident release directory')
+    parser.add_argument('--reference', type=Path, help='Reviewed timeline to compare with a CUDA or development origin')
     args = parser.parse_args()
     if args.package:
         resident = args.package / 'site/resident'
         manifest = json.loads((args.package / 'release.json').read_bytes())
         print(json.dumps(run(args.origin, resident_dir=resident, manifest=manifest), indent=2))
     else:
-        print(json.dumps(run(args.origin), indent=2))
+        reference = question_coverage(json.loads(args.reference.read_bytes())) if args.reference else None
+        print(json.dumps(run(args.origin, reference=reference), indent=2))
