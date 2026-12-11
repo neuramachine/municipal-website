@@ -108,12 +108,19 @@ def check_models(preview, root, support):
 
 
 def verify_citation(preview, source_map, model):
-    answer = preview.fetch(preview.SITE + '/context-api/ask',
-                           {'query': QUESTION, 'municipality': CITY}, timeout=300)
+    request = {'query': QUESTION, 'municipality': CITY}
+    endpoint = preview.SITE + '/context-api/ask'
+    answer = preview.fetch(endpoint, request, timeout=300)
+    if answer.get('model') == model and answer.get('status') == 'timed_out':
+        logging.info('The first cited-answer warm-up timed out. Retrying once.')
+        answer = preview.fetch(endpoint, request, timeout=300)
     if answer.get('model') != model:
         raise RuntimeError(f'The website warm-up did not report {model}')
     if answer['status'] != 'answered' or len(answer['statements']) != 1:
-        raise RuntimeError('The warm-up did not return one cited statement')
+        status = answer['status']
+        if status not in {'address', 'busy', 'answered', 'insufficient_evidence', 'timed_out', 'model_unavailable'}:
+            status = 'unexpected'
+        raise RuntimeError(f'The warm-up did not return one cited statement (status {status})')
     statement = answer['statements'][0]
     ref = statement['reference']
     if (not AMOUNT.search(statement['text']) or type(ref) is not int or

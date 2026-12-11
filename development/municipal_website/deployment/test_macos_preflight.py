@@ -1,6 +1,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -85,6 +86,19 @@ class MacPreflightTests(unittest.TestCase):
     def test_review_reference_must_be_loopback(self):
         with self.assertRaisesRegex(RuntimeError, 'loopback'):
             preflight.compare_package(self.site, 'https://municipalityguide.org')
+
+
+class WarmupTests(unittest.TestCase):
+    def test_warmup_retries_a_timeout_once_and_keeps_the_citation_requirement(self):
+        support = str(Path(preflight.__file__).parent)
+        with patch.object(sys, 'path', [support, *sys.path]):
+            from macos import service
+        timed_out = {'model': 'test-model', 'status': 'timed_out', 'statements': []}
+        unsupported = {'model': 'test-model', 'status': 'insufficient_evidence', 'statements': []}
+        preview = SimpleNamespace(SITE=ORIGIN, fetch=Mock(side_effect=[timed_out, unsupported]))
+        with self.assertRaisesRegex(RuntimeError, 'status insufficient_evidence'):
+            service.verify_citation(preview, {}, 'test-model')
+        self.assertEqual(preview.fetch.call_count, 2)
 
 
 class MacUpdateTests(unittest.TestCase):
