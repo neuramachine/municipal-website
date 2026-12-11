@@ -30,7 +30,8 @@ def reviewed_data():
         'resident_decision_context': {'decision': {
             'links': [{'id': 'relation', 'other': 'another-decision'}],
             'context_documents': [{'title_he': 'Audit context', 'references': [
-                {'label': 'Audit report', 'pages': [2], 'href': 'http://127.0.0.1:8769/source/audit'}]}],
+                {'label': 'Audit report', 'pages': [2],
+                 'href': f'http://127.0.0.1:8794/source?id={"a" * 64}#page=2'}]}],
         }},
         'topic_graph': {'scenarios': [{'id': 'story', 'municipality_id': parity.CITY, 'label': 'Story',
                                        'events': [{'id': 'one', 'episode_id': 'decision'}]}]},
@@ -65,11 +66,33 @@ class PackingParityTests(unittest.TestCase):
         original = parity.snapshot(*data)
         timeline, presentation, _ = data
         document = presentation['resident_decision_context']['decision']['context_documents'][0]
-        document['references'][0]['href'] = '/context-api/corpus-source/audit'
+        document['references'][0]['href'] = '/context-api/corpus-source/doc-' + 'a' * 20 + '#page=2'
         parity.content_check(parity.fingerprints(original), parity.snapshot(*data))
+        document['references'][0]['href'] = '/context-api/corpus-source/doc-' + 'b' * 20 + '#page=2'
         timeline['events']['event']['source']['sha'] = 'different-pdf'
         changes = parity.differences(original, parity.snapshot(*data))
         self.assertEqual(changes['timeline_events']['changed'], ['event'])
+        self.assertEqual(changes['decision_context_documents']['changed'], ['decision'])
+
+    def test_matching_question_ids_and_titles_are_insufficient(self):
+        data = reviewed_data()
+        timeline = data[0]
+        answer = {'id': 'question', 'city': parity.CITY, 'title': 'Question', 'answer': 'Reviewed answer',
+                  'records': ['decision'], 'citations': ['event'], 'parts': [
+                      {'text': 'Reviewed answer', 'refs': ['event'], 'sources': [{'sha': 'original', 'pages': [2]}]}]}
+        timeline['questions'] = [answer]
+        entry = {'id': 'question', 'city': parity.CITY, 'kind': 'question', 'audience': 'resident',
+                 'title': 'Question', 'records': ['decision'], 'detail': {}}
+        timeline['menu_questions'] = [entry, {**entry, 'id': 'other'}]
+        baseline = parity.fingerprints(parity.snapshot(*data))
+        answer['parts'][0]['sources'][0]['pages'] = [3]
+        answer['answer'] = 'Different answer to the same question'
+        entry['records'] = ['other-decision']
+        timeline['menu_questions'].reverse()
+        changes = parity.differences(baseline, parity.fingerprints(parity.snapshot(*data)))
+        self.assertEqual(changes['saved_answers']['changed'], ['question'])
+        self.assertEqual(changes['question_menu_entries']['changed'], ['resident / question:question'])
+        self.assertEqual(changes['question_menu_order']['changed'], ['resident'])
 
     def test_map_check_follows_archive_continuation_and_rejects_missing_marker(self):
         point = {'matches': [{'name': 'Council office', 'layer': 'Government'}]}

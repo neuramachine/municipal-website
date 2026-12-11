@@ -164,6 +164,14 @@ def resident_sources(archive_path, citations, required_sources):
                         f'Required question source {ident} differs from its registered hash')
 
 
+def resident_citation_routes(data, citations):
+    """The links used by the browser must address the same exact archives."""
+    routes = data.get('source_copies', {})
+    require(bool(routes) and all(citations.get(ident) == digest for digest, ident in routes.items())
+            and set(routes.values()) == citations.keys(),
+            'Saved citation links differ from the approved source archive')
+
+
 def open_card(page, origin, kind, ident):
     url = origin + '/progress-timeline/?' + urlencode({'municipality': CITY})
     response = page.goto(url + '#' + urlencode({kind: ident}), wait_until='domcontentloaded')
@@ -399,6 +407,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
                 'Released question coverage differs from the reviewed catalogue:\n' + json.dumps(differences, indent=2))
         report['question_coverage'] = 'matches_reviewed_catalogue'
     if resident_dir is not None:
+        resident_citation_routes(data, manifest['citations'])
         resident_sources(resident_dir / 'official-sources.zip', manifest['citations'], required_sources)
     report['browser_checks'] = browser_checks(origin, data, resident_dir is not None)
     report['timeline_sha256'] = digest

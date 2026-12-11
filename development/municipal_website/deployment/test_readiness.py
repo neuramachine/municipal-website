@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from readiness import (CITY, coverage_differences, question_coverage, question_data, resident_sources, run,
+from readiness import (CITY, coverage_differences, question_coverage, question_data, resident_citation_routes, resident_sources, run,
                        verify_public_sources)
 
 
@@ -129,3 +129,11 @@ class ReadinessTests(unittest.TestCase):
                 sources.writestr(DOC + '.pdf', PDF + b'changed')
             with self.assertRaisesRegex(RuntimeError, 'differs from its registered hash'):
                 resident_sources(archive, {DOC: DIGEST}, {DIGEST})
+
+    def test_citation_link_must_target_the_archived_copy(self):
+        another_digest = 'a' * 64
+        another_doc = 'doc-' + another_digest[:20]
+        approved = {DOC: DIGEST, another_doc: another_digest}
+        resident_citation_routes({'source_copies': {DIGEST: DOC, another_digest: another_doc}}, approved)
+        with self.assertRaisesRegex(RuntimeError, 'Saved citation links differ'):
+            resident_citation_routes({'source_copies': {DIGEST: another_doc, another_digest: DOC}}, approved)

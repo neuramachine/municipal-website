@@ -98,11 +98,16 @@ def source_package(folder):
             not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', data.get('release', ''))):
         raise RuntimeError('An approved resident-only release manifest is required')
     index = data['files']
-    required = [SUPPORT / n for n in ('service.py', 'gateway.py', 'encoder.json', 'instruct.json',
-                                                 'resident_server.py', 'resident_catalog.py')]
-    required += [SUPPORT.parent / 'cloud_preview.py', SUPPORT.parents[1] / 'requirements.txt',
+    required = [SUPPORT / n for n in ('service.py', 'preflight.py', 'manage.py', 'katzrinctl',
+                                     'gateway.py', 'encoder.json', 'instruct.json',
+                                     'resident_server.py', 'resident_catalog.py')]
+    required += [SUPPORT.parent / name for name in ('cloud_preview.py', 'packing_parity.py', 'readiness.py')]
+    required += [SUPPORT.parent / name for name in ('test_macos_preflight.py', 'test_packing_parity.py',
+                                                   'test_readiness.py')]
+    required += [SUPPORT.parents[1] / 'requirements.txt',
                  SUPPORT.parents[1] / 'server.py']
     required += [Path('resident') / n for n in ('presentation.json', 'timeline.json',
+                                               'packing-parity.json', 'question-coverage.json',
                                                'guidance.json', 'answers.json', 'municipalities.json',
                                                'dashboard.html', 'evidence-aliases.json', 'publishers.json',
                                                'geography.json', 'map-base.json', 'local-map.json',
@@ -276,6 +281,27 @@ def set_link(name, release):
     pending.replace(ROOT / name)
 
 
+def verify_candidate(release, reviewed_origin):
+    print('Checking the staged site against development on separate loopback ports.', flush=True)
+    run('/usr/bin/sudo', '-u', ACCOUNT, str(release / 'venv/bin/python'), '-B', '-u',
+        str(release / 'site' / SUPPORT / 'service.py'), str(ROOT), '--preflight', str(release),
+        reviewed_origin, cwd=ROOT)
+
+
+def publish_controller(release, gid):
+    for filename in ('manage.py', 'katzrinctl'):
+        source = release / 'site' / SUPPORT / filename
+        atomic(ROOT / 'bin' / filename, source.read_bytes(), gid, 0o755 if filename == 'katzrinctl' else 0o640)
+
+
+def update_release(folder, data, settings):
+    gid = grp.getgrnam(ACCOUNT).gr_gid
+    release = install_release(folder, data, gid)
+    verify_candidate(release, settings.reviewed_origin)
+    switch(release, anonymous_local=settings.anonymous_local)
+    publish_controller(release, gid)
+
+
 def setup(settings, folder, data):
     if not os.access(PYTHON, os.X_OK):
         raise RuntimeError('Python 3.14 must be installed and executable')
@@ -320,9 +346,8 @@ def setup(settings, folder, data):
                 raise RuntimeError('The local preview credential fingerprint is invalid')
             atomic(ROOT / 'config/gateway.json',
                    json.dumps({'authorization_sha256': digest}).encode(), gid)
-        for filename in ('manage.py', 'katzrinctl'):
-            atomic(ROOT / 'bin' / filename, (Path(__file__).parent / filename).read_bytes(),
-                   gid, 0o755 if filename == 'katzrinctl' else 0o640)
+        verify_candidate(release, settings.reviewed_origin)
+        publish_controller(release, gid)
         set_link('current', release)
         site = ROOT / 'current/site' / SUPPORT
         plist = {'Label': LABEL, 'UserName': ACCOUNT, 'GroupName': ACCOUNT,
@@ -471,8 +496,10 @@ def main():
     install.add_argument('--models', type=Path, required=True)
     install.add_argument('--govmap-key', type=Path, required=True)
     install.add_argument('--preview-auth-hash', type=Path, required=True)
+    install.add_argument('--reviewed-origin', default='http://127.0.0.1:8769')
     update = commands.add_parser('update')
     update.add_argument('package', type=Path)
+    update.add_argument('--reviewed-origin', default='http://127.0.0.1:8769')
     update.add_argument('--anonymous-local', action='store_true',
                         help='allow local visitors without sign-in, with no tunnel configured')
     commands.add_parser('verify-package').add_argument('package', type=Path)
@@ -530,8 +557,7 @@ def main():
         elif args.command == 'configure-tunnel':
             configure_tunnel(args)
         elif args.command == 'update':
-            dest = install_release(folder, data, grp.getgrnam(ACCOUNT).gr_gid)
-            switch(dest, anonymous_local=args.anonymous_local)
+            update_release(folder, data, args)
         else:
             dest = current('previous')
             if dest is None:

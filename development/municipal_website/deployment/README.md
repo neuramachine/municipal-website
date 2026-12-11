@@ -10,7 +10,13 @@ Capture `packing-parity.json` from the reviewed development server before prepar
 python development/municipal_website/deployment/packing_parity.py http://127.0.0.1:8769 /absolute/path/to/packing-parity.json
 ```
 
-On the Mac, add the audited catalog IDs, specifically approved additions, required source digests and sampled PDF digests to this reference. Put it alongside the raw exports. The builder checks those exports against it, copies website code directly from the specified Git commit and writes a manifest with a checksum for every package file. Install that verified package with `katzrinctl update`. The startup gate also checks the public catalog membership, sampled PDF bytes and GovMap rendering for District 12.
+On the Mac, add the audited catalog IDs, specifically approved additions, required source digests and sampled PDF digests to this reference. Put it alongside the raw exports. The builder checks those exports against it, copies website code directly from the specified Git commit and writes a manifest with a checksum for every package file. Before a new Mac release starts serving, `katzrinctl setup` or `update` compares it with the running reviewed loopback site and runs the Ready gate on a separate origin. The production startup gate repeats the browser, citation and GovMap checks.
+
+Run the deployment regression tests from the repository root.
+
+```sh
+python3 -m unittest discover -s development/municipal_website/deployment -p 'test_*.py'
+```
 
 For the CUDA preview, put the captured reference beside `preview-config.json` before launching. Refresh the reference from the reviewed server when expected content changes.
 

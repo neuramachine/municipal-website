@@ -4,7 +4,8 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+import re
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
 
 
@@ -21,6 +22,53 @@ def fields(row, names):
 
 def indexed(rows, names):
     return {row['id']: fields(row, names) for row in rows}
+
+
+def source_target(href):
+    """Identify a saved source through either the review or release viewer."""
+    url = urlsplit(href)
+    named = re.fullmatch(r'/context-api/corpus-source/(doc-[a-f0-9]{20})', url.path)
+    if named and (not url.netloc or url.hostname in ('127.0.0.1', 'localhost')):
+        return named[1], url.fragment
+    digest = parse_qs(url.query).get('id', [''])[0]
+    if (url.hostname in ('127.0.0.1', 'localhost') and url.path == '/source'
+            and re.fullmatch(r'[a-f0-9]{64}', digest)):
+        return 'doc-' + digest[:20], url.fragment
+    return href
+
+
+def source_entry(row):
+    digest = row.get('sha256') or row.get('sha')
+    # An archived source may move to a new endpoint. Preserve its identity
+    # and page locator. A link-only source has no file hash to compare.
+    target = digest or source_target(row.get('url') or row.get('href') or '')
+    return {**fields(row, 'key title label publisher pages page'), 'target': target}
+
+
+def saved_questions(timeline):
+    answers = {}
+    for row in timeline.get('questions', []):
+        if row['city'] == CITY:
+            parts = [
+                {**fields(part, 'basis kind text refs reading table map_question service_link'),
+                 'sources': [source_entry(source) for source in part.get('sources', [])],
+                 'map_sources': part.get('map_sources', [])}
+                for part in row['parts']
+            ]
+            answers[row['id']] = {**fields(row, 'title issue category answer citations records'), 'parts': parts}
+
+    menu, order = {}, {}
+    for row in timeline.get('menu_questions', []):
+        if row['city'] != CITY or row['kind'] == 'dashboard-question':
+            continue
+        ident = row['audience'] + ' / ' + row['kind'] + ':' + row['id']
+        detail = row['detail']
+        menu[ident] = {**fields(row, 'title records relevance_year priority_order'),
+                       'detail': fields(detail, 'answer parts record_note related_question summary '
+                                               'limitation action cross_topic_story awaiting_source_review'),
+                       'sources': [source_entry(source) for source in detail.get('sources', [])]}
+        order.setdefault(row['audience'], []).append(ident)
+    return {'saved_answers': answers, 'question_menu_entries': menu, 'question_menu_order': order}
 
 
 def snapshot(timeline, presentation, geography):
@@ -48,7 +96,8 @@ def snapshot(timeline, presentation, geography):
                       for key, value in context.items() for row in value['links']}
     context_documents = {
         key: [{**fields(row, 'title_he reason_he limit_he'),
-               'references': [fields(ref, 'label pages') for ref in row.get('references', [])]}
+               'references': [{**fields(ref, 'label pages'), 'target': source_target(ref.get('href', ''))}
+                              for ref in row.get('references', [])]}
               for row in value['context_documents']]
         for key, value in context.items() if value.get('context_documents')
     }
@@ -74,6 +123,7 @@ def snapshot(timeline, presentation, geography):
         'map_layers_by_decision': atlas['decisions'],
         'map_question_decisions': {row['id']: row.get('decisions', [])
                                    for kind in ('questions', 'renters') for row in geography[kind]},
+        **saved_questions(timeline),
     }
 
 
@@ -156,11 +206,32 @@ def behavior_check(reference, actual):
         raise RuntimeError('Packaged GovMap behavior differs from the reviewed origin:\n' + summarize(changes))
 
 
-def capture(origin):
+def reviewed_origin(origin):
     origin = origin.rstrip('/')
     parsed = urlsplit(origin)
-    if parsed.scheme != 'http' or parsed.hostname != '127.0.0.1':
+    if parsed.scheme != 'http' or parsed.hostname != '127.0.0.1' or parsed.username is not None or (
+            parsed.path or parsed.query or parsed.fragment):
         raise RuntimeError('Capture the reference from the reviewed development loopback origin')
+    return origin
+
+
+def catalogue_ids(origin):
+    identifiers = set()
+    page = 1
+    while True:
+        response = lookup('/context-api/corpus', origin, page=page)
+        identifiers.update(row['id'] for row in response['results'])
+        if len(identifiers) > response['total'] or page > response['pages']:
+            raise RuntimeError('The reviewed source catalogue changed during comparison')
+        if page == response['pages']:
+            if not identifiers or len(identifiers) != response['total']:
+                raise RuntimeError('The reviewed source catalogue is empty or incomplete')
+            return identifiers
+        page += 1
+
+
+def capture(origin):
+    origin = reviewed_origin(origin)
     return {'content': fingerprints(served_content(origin)), 'map_behavior': map_behavior(origin)}
 
 

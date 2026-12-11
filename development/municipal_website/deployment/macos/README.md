@@ -22,9 +22,13 @@ sudo "$ctl" update "$new_release_dir"
 sudo "$ctl" rollback
 ```
 
-The daemon supervises the site and Ollama. The gateway returns Starting until the two pinned models are loaded on Metal, the original PDF passes the citation check, and the map record matches. An update uses another verified release directory. It preserves the previous Ready release and restores it if the candidate fails readiness. Logs rotate in `/Library/Application Support/Katzrin/logs`. Stop removes the service listeners and disables automatic startup until Start enables it again.
+The daemon supervises the site and Ollama. The gateway returns Starting until the two pinned models are loaded on Metal, the original PDF passes the citation check, and the map record matches. Logs rotate in `/Library/Application Support/Katzrin/logs`. Stop removes the service listeners and disables automatic startup until Start enables it again.
 
-For later releases, export the previously reviewed preview via loopback and run `build_resident.py` for an explicit source and Git revision. The builder writes a release manifest that remains unapproved until the resident-scope and browser checks pass. Run `katzrinctl verify-package ABSOLUTE_RELEASE_DIR` before update. Retain the full package directory. The task ZIP might omit the original-source archive because of its size.
+For later releases, capture a new packing reference from the reviewed development site and use the matching raw exports with `build_resident.py`. The builder keeps the release unapproved until resident publication is reviewed. Use `verify-package` to check the release files before requesting an update.
+
+`setup` and `update` run the deployment regression tests and compare the candidate with the running reviewed site at `http://127.0.0.1:8769`. Use `--reviewed-origin` when the reviewed site runs on a different loopback port. The comparison covers decision text, stories, timelines, menu order, saved answer text and citations, source catalogue IDs, and maps. The staged candidate then runs the full Ready gate and both Metal models under the service account on separate ports without a tunnel. An update switches traffic only after those checks pass. If the daemon fails to become Ready after a switch, the controller restores the prior release.
+
+For an existing installation with an older controller, run the updated checkout's `development/municipal_website/deployment/macos/katzrinctl` for the first update. After it succeeds, use the installed controller under `/Library/Application Support/Katzrin/bin`.
 
 ## Publish the site without a visitor sign-in
 

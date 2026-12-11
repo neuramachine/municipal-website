@@ -14,6 +14,7 @@ import socket
 import subprocess
 import sys
 import syslog
+from tempfile import TemporaryDirectory
 from threading import Thread
 from time import sleep
 from urllib.parse import urlsplit
@@ -26,6 +27,7 @@ except Exception as error:
     raise
 
 BASELINE, RESEARCH, WEBSITE, GATEWAY, OLLAMA = range(29067, 29072)
+PREFLIGHT_PORTS = range(29077, 29082)
 OLLAMA_EXE = 'Ollama.app/Contents/Resources/ollama'
 OLLAMA_VERSION = '0.40.21'
 TUNNEL_METRICS = 29072
@@ -139,13 +141,15 @@ def verify_map(preview, site):
     return ids
 
 
-def run(root, verification=False):
+def run(root, verification=False, *, candidate=None):
     if os.geteuid() == 0 or platform.machine() != 'arm64':
         raise RuntimeError('Use an unprivileged native ARM64 process')
     if not verification and os.geteuid() != (root / 'home').stat().st_uid:
         raise RuntimeError('Run through the dedicated service account')
-    release = (root / 'current').resolve(strict=True)
-    if release.parent != root / 'releases':
+    if candidate is not None and not verification:
+        raise RuntimeError('A separate candidate can only be used for verification')
+    release = candidate or (root / 'current').resolve(strict=True)
+    if candidate is None and release.parent != root / 'releases':
         raise RuntimeError('Invalid current release')
     site = release / 'site'
     support = site / 'development/municipal_website/deployment/macos'
@@ -165,7 +169,7 @@ def run(root, verification=False):
     commit = data['commit']
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise RuntimeError('Invalid release commit')
-    if not verification:
+    if not verification or candidate is not None:
         logging.info('Verifying pinned release files and data')
         for name, digest in data['files'].items():
             path = site / name
@@ -283,6 +287,8 @@ def run(root, verification=False):
                    'verification_only': verification, 'ollama_version': version,
                    'answer_model': answer_model, 'models': preview.DIGESTS,
                    'release_checks': release_checks, 'warmup': citation, 'map_site_ids': places}
+        if candidate is not None:
+            return receipt
         pending.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
         pending.replace(ready)
         gateway.ready = True
@@ -295,11 +301,55 @@ def run(root, verification=False):
             gateway.ready = False
 
 
+def preflight(root, release, reviewed_origin):
+    """Run the staged release with its own gateway, state and native models."""
+    if os.geteuid() == 0 or os.geteuid() != (root / 'home').stat().st_uid:
+        raise RuntimeError('Preflight must run under the Mac service account')
+    release = release.resolve(strict=True)
+    if release.parent != root / 'releases':
+        raise RuntimeError('Preflight requires a staged Katzrin release')
+    from preflight import compare_package
+    import packing_parity
+
+    with TemporaryDirectory(prefix='preflight-', dir=root / 'state') as scratch:
+        runtime = Path(scratch)
+        site = release / 'site'
+        deployment = Path(__file__).resolve().parents[1]
+        test_env = {'HOME': scratch, 'TMPDIR': scratch, 'PATH': '/usr/bin:/bin:/usr/sbin:/sbin',
+                    'PYTHONUTF8': '1'}
+        subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', str(deployment),
+                        '-p', 'test_*.py'], cwd=site, env=test_env, check=True, timeout=60)
+        comparison = compare_package(site, reviewed_origin)
+        reference = json.loads((site / 'resident' / packing_parity.REFERENCE_FILE).read_text())
+        packing_parity.behavior_check(reference['map_behavior'], packing_parity.map_behavior(reviewed_origin.rstrip('/')))
+
+        global BASELINE, RESEARCH, WEBSITE, GATEWAY, OLLAMA
+        BASELINE, RESEARCH, WEBSITE, GATEWAY, OLLAMA = PREFLIGHT_PORTS
+        for name in ('config', 'logs', 'run', 'state', 'home', 'models'):
+            (runtime / name).mkdir()
+        (runtime / 'Ollama.app').symlink_to(root / 'Ollama.app')
+        # Ollama gets its own temporary state and uses the installed read-only
+        # weights. Neither launcher nor tunnel configuration is shared.
+        for name in ('blobs', 'manifests'):
+            (runtime / 'models' / name).symlink_to(root / 'models' / name, target_is_directory=True)
+        for name in ('manifests-v2', 'metadata'):
+            (runtime / 'models' / name).mkdir()
+        (runtime / 'config/govmap-key').symlink_to(root / 'config/govmap-key')
+        (runtime / 'config/gateway.json').write_text('{"anonymous":true}\n')
+        receipt = run(runtime, verification=True, candidate=release)
+    print(json.dumps({'reviewed_comparison': comparison, **receipt}, ensure_ascii=False, indent=2))
+
+
 if __name__ == '__main__':
     os.umask(0o077)
     syslog.openlog('org.neuramachine.katzrin')
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
+        if len(sys.argv) == 5 and sys.argv[2] == '--preflight':
+            signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+            logging.basicConfig(level=logging.INFO, format='%(levelname)s %(message)s')
+            preflight(Path(sys.argv[1]).resolve(), Path(sys.argv[3]), sys.argv[4])
+            sys.exit(0)
         if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != '--verification'):
             raise RuntimeError('Pass the deployment root')
         root = Path(sys.argv[1]).resolve()
