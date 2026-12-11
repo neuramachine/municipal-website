@@ -12,12 +12,12 @@ import search_index
 import source_passages
 import answer_prompt
 import answer_timing
+from answer_model import MODEL
 from shared_generation import SharedGeneration
 
 _shared = SharedGeneration()
 SHARE_REQUESTS = os.environ.get("MUNICIPAL_AI_SHARE_REQUESTS") == "1"
 
-MODEL = 'qwen3-vl:8b-instruct-q4_K_M'
 OLLAMA = os.environ.get('MUNICIPAL_OLLAMA_API', 'http://127.0.0.1:11434/api/')
 CONTEXT = 4096
 IDLE_SECONDS = 30
@@ -77,6 +77,10 @@ def chat(instruction, content, shape, max_tokens, keep, *, timeout=90, context=C
         with urlopen(request,timeout=timeout) as response:
             output = json.load(response)
         answer_timing.record_ollama(timing, output)
+    if output.get('model') != payload['model']:
+        _log.error('Ollama chat did not identify the requested model %s', MODEL)
+        raise ValueError('Ollama returned a different answer model')
+    _log.info('Ollama chat requested and returned model %s', MODEL)
     result = json.loads(output['message']['content'])
     if not isinstance(result,dict):
         raise ValueError('Invalid model response')

@@ -243,7 +243,7 @@
     }
   }
   function searchStatus(state, message, busy = false) {
-    askButton.hidden = state !== 'ready' && stage !== 'retry';
+    askButton.hidden = !['ready','local-results','browse-results'].includes(state) && stage !== 'retry';
     dropdown.dataset.searchState = state;
     feedback.textContent = message;
     resultList.setAttribute('aria-busy', String(busy));
@@ -518,7 +518,7 @@
     return title && title.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ? title : query;
   }
   async function answer(request) {
-    if (!current(request) || !['pending','retry'].includes(stage)) return;
+    if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
     stage = 'asking';
     searchStatus('answering', 'מעבד את החיפוש…', true);
     try {
@@ -595,15 +595,12 @@
     if (!queryNow() || composing) return;
     if (key !== currentKey() || !stage || stage === 'selected') schedule();
     showSearchDropdown(true);
-    if (stage === 'browse-results') return;
-    if (stage === 'local-results') {
-      localBox.firstElementChild?.click();
-      return;
-    }
-    if (stage === 'address-submit') return;
-    if (numberedAddress(queryNow())) submitAddress(controller);
-    else if (stage === 'map-results' || stage === 'map-retry') showMap(controller);
-    else answer(controller);
+    // The search stage already accounts for numbered decision matches.
+    if (stage === 'address') submitAddress(controller);
+    else if (stage === 'map-results' || stage === 'map-retry') {
+      if (numberedAddress(queryNow())) submitAddress(controller);
+      else showMap(controller);
+    } else answer(controller);
   }
   searchInput.addEventListener('input', schedule);
   searchInput.addEventListener('beforeinput', () => { if (completedQuery !== null) clearSearch(); });

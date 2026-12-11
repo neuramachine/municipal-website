@@ -105,9 +105,11 @@ def check_models(preview, root, support):
                 raise RuntimeError(f'The installed model files for {model} differ')
 
 
-def verify_citation(preview, source_map):
+def verify_citation(preview, source_map, model):
     answer = preview.fetch(preview.SITE + '/context-api/ask',
                            {'query': QUESTION, 'municipality': CITY}, timeout=300)
+    if answer.get('model') != model:
+        raise RuntimeError(f'The website warm-up did not report {model}')
     if answer['status'] != 'answered' or len(answer['statements']) != 1:
         raise RuntimeError('The warm-up did not return one cited statement')
     statement = answer['statements'][0]
@@ -147,7 +149,8 @@ def run(root, verification=False):
         raise RuntimeError('Invalid current release')
     site = release / 'site'
     support = site / 'development/municipal_website/deployment/macos'
-    sys.path.insert(0, str(support.parent))
+    sys.path[:0] = [str(support.parents[1]), str(support.parent)]
+    from answer_model import MODEL as answer_model
     import cloud_preview as preview
 
     preview.SITE = f'http://{LOCAL}:{WEBSITE}'
@@ -217,6 +220,8 @@ def run(root, verification=False):
         Thread(target=gateway.serve_forever, daemon=True).start()
         stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)
+        if answer_model != preview.MODEL or answer_model not in preview.DIGESTS:
+            raise RuntimeError(f'Configured answer model {answer_model} does not match the pinned deployment model')
         check_models(preview, root, support)
         log = root / 'logs/ollama.log'
         if log.exists():
@@ -238,14 +243,16 @@ def run(root, verification=False):
         workers.append(start_worker(
             stack, [sys.executable, '-B', '-u', str(support / 'resident_server.py'),
                     '--port', str(WEBSITE)], f'web-{WEBSITE}', root, env, site, verification))
-        preview.fetch(preview.RUNTIME + '/api/generate',
-                      {'model': preview.MODEL, 'keep_alive': -1, 'stream': False,
-                       'options': {'num_ctx': 4096}}, timeout=135)
+        warmup = preview.fetch(preview.RUNTIME + '/api/generate',
+                               {'model': answer_model, 'keep_alive': -1, 'stream': False,
+                                'options': {'num_ctx': 4096}}, timeout=135)
+        if warmup.get('model') != answer_model:
+            raise RuntimeError(f'Ollama warm-up did not report {answer_model}')
         preview.fetch(preview.RUNTIME + '/api/embed',
                       {'model': preview.ENCODER, 'input': ['warmup'], 'keep_alive': -1,
                        'options': {'num_ctx': 2048}}, timeout=135)
         preview.require_models()
-        if not log.exists() or not re.search(r'(?im)library[= ]metal\b|ggml_metal|Apple M5 Max', log.read_text()):
+        if not log.exists() or not re.search(r'(?im)library[= ]metal\b|ggml_metal', log.read_text()):
             raise RuntimeError('Ollama did not log the Metal backend')
         def site_up():
             if workers[-1].poll() is not None:
@@ -254,13 +261,14 @@ def run(root, verification=False):
 
         preview.wait_for(site_up, 165)
         logging.info('Checking the council-minutes answer and approved citation')
-        citation = verify_citation(preview, source_map)
+        citation = verify_citation(preview, source_map, answer_model)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)
         preview.require_models()
         receipt = {'ready': True, 'commit': commit, 'service_uid': os.geteuid(), 'backend': 'Metal',
                    'verification_only': verification, 'ollama_version': version,
-                   'models': preview.DIGESTS, 'warmup': citation, 'map_site_ids': places}
+                   'answer_model': answer_model, 'models': preview.DIGESTS,
+                   'warmup': citation, 'map_site_ids': places}
         pending.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
         pending.replace(ready)
         gateway.ready = True
