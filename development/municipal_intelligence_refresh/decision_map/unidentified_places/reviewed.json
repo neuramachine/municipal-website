@@ -1,0 +1,137 @@
+{
+  "places": [
+    {
+      "id": "tel-hai-katzrin-campus",
+      "city": "municipality-katzrin",
+      "name": "קמפוס תל-חי בקצרין",
+      "site_names": ["קמפוס קצרין", "קמפוס תל-חי לחדשנות בחינוך ובהוראה"],
+      "former_names": ["מכללת אוהלו", "אוהלו"],
+      "organization_names": ["תל-חי"],
+      "organization_relationship": "operates_local_campus",
+      "effective_from_month": "2021-01",
+      "relationship": "Ohalo College's activities transferred to Tel Hai in January 2021. Tel Hai identifies its Katzrin campus as formerly Ohalo.",
+      "evidence": ["council-316", "tel-hai"],
+      "validation_items": ["campus-identity"]
+    },
+    {
+      "id": "eyal-ofer-pavilion-tel-aviv",
+      "city": "municipality-tel-aviv",
+      "name": "ביתן איל עופר",
+      "site_names": [],
+      "former_names": ["ביתן הלנה רובינשטיין"],
+      "organization_names": [],
+      "relationship": "The museum renamed its Helena Rubinstein Pavilion in March 2023. The visitor directory gives the pavilion address as 6 Tarsat Boulevard.",
+      "evidence": ["museum-pavilion-history", "museum-visit"],
+      "validation_items": ["pavilion-identity"]
+    }
+  ],
+  "decisions": [
+    {
+      "record_id": "intake-kz-vet-tel-hai-planning",
+      "city": "municipality-katzrin",
+      "decision_date": "2025-07-29",
+      "revision": "de7b82ac340e67087b11a682c819ab8f8d309315f65d57c0a7be9543cdf3d621",
+      "status": "context_identified",
+      "place_id": "tel-hai-katzrin-campus",
+      "relation": "planned_site_within_campus",
+      "supported_precision": "campus",
+      "anchor": {
+        "source": "council-352",
+        "page": 17,
+        "item": "8",
+        "quote_he": "בקמפוס של תל-חי, יש שם חלקת אדמה לכיוון החניה"
+      },
+      "interpretation": "The mayor described a plot on the campus toward the parking area. The vote on page 18 authorized planning.",
+      "geographic_reference": {
+        "feature_id": "zone-24432",
+        "source": "govmap-area",
+        "name": "מכללת אוהלו",
+        "role": "area_context_only"
+      },
+      "project_address": null,
+      "project_geometry": null,
+      "next_evidence": "A site plan or agreement annex that links the veterinary project to a numbered parcel, address or surveyed footprint.",
+      "validation_items": ["site-scope", "campus-identity", "map-feature"]
+    }
+  ],
+  "sources": {
+    "council-352": {
+      "publisher": "Katzrin Local Council",
+      "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+      "date": "2025-07-29",
+      "pages": [17, 18],
+      "sha256": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b"
+    },
+    "council-316": {
+      "publisher": "Katzrin Local Council",
+      "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+      "date": "2021-07-29",
+      "pages": [27],
+      "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5"
+    },
+    "tel-hai": {
+      "publisher": "Tel Hai",
+      "url": "https://www.telhai.ac.il/node/2344?cid=466",
+      "checked": "2026-12-11",
+      "locator": "Physical education B.Ed. and Katzrin preparatory programs",
+      "quote_he": "קמפוס קצרין (אוהלו לשעבר)"
+    },
+    "govmap-area": {
+      "publisher": "Survey of Israel, GovMap neighborhoods and areas",
+      "url": "https://www.govmap.gov.il/?lay=22",
+      "archive_url": "https://www.over.org.il/api/versions/a06dd8d4-4a20-4cc8-8087-2d9d1d7f9937/download/_geojson",
+      "as_of": "2026-10-21",
+      "local_extract_sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+      "locator": "properties.objectId=24432, setl_name=קצרין, fname=מכללת אוהלו, MultiPolygon"
+    },
+    "museum-pavilion-history": {
+      "publisher": "Tel Aviv Museum of Art",
+      "url": "https://www.tamuseum.org.il/he/about/buildings-and-architecture/eyal-ofer-pavillion/",
+      "checked": "2026-12-11",
+      "locator": "Pavilion history and March 2023 renaming"
+    },
+    "museum-visit": {
+      "publisher": "Tel Aviv Museum of Art",
+      "url": "https://www.tamuseum.org.il/he/visit/accessibility/",
+      "checked": "2026-12-11",
+      "locator": "Eyal Ofer Pavilion address"
+    }
+  },
+  "validation": {
+    "method": "Initial Codex judgments saved before a separate blinded Codex source review. The reviewer saw the IDs, rules, page images, original government feature and institution page. The main session compared the judgments with the original sources.",
+    "initial_record": "verification/initial.json",
+    "independent_record": "verification/independent.json",
+    "human_review": "not_performed",
+    "adjudication": "not_required_no_disagreements",
+    "items": {
+      "site-scope": {
+        "initial_label": "named_site_context", "independent_label": "named_site_context",
+        "result": "confirmed", "final_label": "named_site_context",
+        "reason": "The answer to the location question places the planned project on the campus. The following page records planning authorization.",
+        "evidence": ["council-352"], "uncertainty": "The precise plot remains unidentified."
+      },
+      "campus-identity": {
+        "initial_label": "same_local_campus_or_former_name", "independent_label": "same_local_campus_or_former_name",
+        "result": "confirmed", "final_label": "same_local_campus_or_former_name",
+        "reason": "The institution names its Katzrin campus formerly Ohalo. The 2021 minutes document the institutional transfer.",
+        "evidence": ["council-316", "tel-hai"], "uncertainty": "The identification is specific to the Katzrin campus."
+      },
+      "map-feature": {
+        "initial_label": "area_context_only", "independent_label": "area_context_only",
+        "result": "confirmed", "final_label": "area_context_only",
+        "reason": "The dated government layer names an area for Ohalo College in Katzrin.",
+        "evidence": ["govmap-area", "tel-hai", "council-352"],
+        "uncertainty": "The polygon identifies an area. It establishes neither campus property lines nor the location of the veterinary plot."
+      },
+      "pavilion-identity": {
+        "initial_label": "former_name_same_building", "independent_label": "former_name_same_building",
+        "result": "confirmed", "final_label": "former_name_same_building",
+        "initial_ref": "verification/initial-tel-aviv.json#P114",
+        "independent_ref": "verification/independent-tel-aviv.json#P114",
+        "reason": "The museum identifies the current and former names of the same pavilion and gives its separate address.",
+        "evidence": ["museum-pavilion-history", "museum-visit"],
+        "uncertainty": "The garden in the same funding decision is an adjacent location."
+      }
+    }
+  }
+}
