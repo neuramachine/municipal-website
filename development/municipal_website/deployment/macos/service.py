@@ -13,12 +13,17 @@ import signal
 import socket
 import subprocess
 import sys
+import syslog
 from threading import Thread
 from time import sleep
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-from gateway import CITY, Gateway, LOCAL, PAGE, CORPUS_SOURCE, RESIDENT_RESOURCES
+try:
+    from gateway import CITY, Gateway, LOCAL, PAGE, CORPUS_SOURCE, RESIDENT_RESOURCES
+except Exception as error:
+    syslog.syslog(syslog.LOG_ERR, f'Katzrin startup import failed: {type(error).__name__}: {error}')
+    raise
 
 BASELINE, RESEARCH, WEBSITE, GATEWAY, OLLAMA = range(29067, 29072)
 OLLAMA_EXE = 'Ollama.app/Contents/Resources/ollama'
@@ -270,6 +275,7 @@ def run(root, verification=False):
 
 if __name__ == '__main__':
     os.umask(0o077)
+    syslog.openlog('org.neuramachine.katzrin')
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
         if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != '--verification'):
@@ -280,5 +286,7 @@ if __name__ == '__main__':
                                                           backupCount=1), logging.StreamHandler()])
         run(root, len(sys.argv) == 3)
     except Exception as error:
-        logging.error('Startup or runtime check failed: %s: %s', type(error).__name__, error)
+        message = f'Katzrin startup or runtime check failed: {type(error).__name__}: {error}'
+        logging.error('%s', message)
+        syslog.syslog(syslog.LOG_ERR, message)
         sys.exit(1)
