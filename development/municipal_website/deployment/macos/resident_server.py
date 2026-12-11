@@ -242,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
                 scale = min(1.3, 1800 / max(page.rect.width, page.rect.height))
                 return self.send(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale)).tobytes('png'),
                                  'image/png')
-        if kind in ('text/html', 'application/xml'):
+        if kind in ('text/html', 'application/xml', 'application/json'):
             # Keep the registered byte fingerprint. The response type and
             # nosniff header prevent the original HTML from executing.
             kind = 'text/plain; charset=utf-8'

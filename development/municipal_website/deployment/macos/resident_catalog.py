@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 WORKBOOK_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 SOURCE_EXTENSIONS = {'application/pdf': 'pdf', 'text/html': 'html', 'application/xml': 'xml',
+                     'application/json': 'json',
                      WORKBOOK_MIME: 'xlsx'}
 
 

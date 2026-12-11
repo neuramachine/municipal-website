@@ -18,6 +18,7 @@ CITY = 'municipality-katzrin'
 ANSWER_KINDS = {'comparison-question', 'service-question'}
 AUDIT_SHA = 'cca186600e815c9b8205ee8d13d6553b025503b4d322ff21614084b01cb26571'
 DISTRICT_BRANDING = 'intake-kz-district12-branding'
+CARDBOARD_OFFER = 'intake-kz-cardboard-paper-offer'
 QUESTION_MENUS = {'resident': '#pt-resident-questions', 'decision': '#pt-council-questions'}
 
 
@@ -157,7 +158,8 @@ def resident_sources(archive_path, citations, required_sources):
         members = set(archive.namelist())
         for digest in sorted(required_sources):
             ident = by_hash.get(digest)
-            matches = [name for name in (f'{ident}.{ext}' for ext in ('pdf', 'html', 'xml', 'xlsx')) if name in members]
+            matches = [name for name in (f'{ident}.{ext}' for ext in ('pdf', 'html', 'xml', 'xlsx', 'json'))
+                       if name in members]
             require(ident and len(matches) == 1, f'Required question source {digest} is missing from the release archive')
             with archive.open(matches[0]) as original:
                 require(file_digest(original, 'sha256').hexdigest() == digest,
@@ -275,21 +277,17 @@ def rag_timeout_and_retry(page, origin, data, resident):
         page.unroute(suggestions_url)
 
 
-def decision_guidance_and_question_menus(page, origin, data, resident):
-    decision = DISTRICT_BRANDING
+def decision_frame(page, origin, decision):
     query = urlencode({'research': 1, 'municipality': CITY, 'view': 'records', 'record': decision,
                        'scope': 'record:' + decision, 'event': 'record-' + decision})
     page.goto(f'{origin}/progress-timeline/?{query}#' + urlencode({'selected-view': decision}),
               wait_until='domcontentloaded')
     frame = page.frame_locator('main > iframe')
     frame.locator('#municipal-menu-matches').wait_for(state='attached')
-    coverage = question_coverage(data)
-    for audience, selector in QUESTION_MENUS.items():
-        links = frame.locator(f'{selector} [data-menu-id]:not([data-menu-kind="dashboard-question"])')
-        actual = links.evaluate_all('links => Object.fromEntries(links.map(link => '
-                                    '[link.dataset.menuKind + ":" + link.dataset.menuId, link.textContent]))')
-        require(actual == coverage['menus'][audience], f'The rendered {audience} menu differs from its saved catalogue')
+    return frame
 
+
+def decision_question_links(frame, decision, coverage):
     expected = coverage['linked_answers'].get(decision, {})
     require(expected, f'The reviewed decision {decision} has no published questions of interest')
     guide = frame.locator('#pt-record-guidance')
@@ -302,10 +300,26 @@ def decision_guidance_and_question_menus(page, origin, data, resident):
     frame.locator('#pt-dialog[open] .qaContent p').first.wait_for()
 
 
+def decision_guidance_and_question_menus(page, origin, data, resident):
+    coverage = question_coverage(data)
+    frame = decision_frame(page, origin, DISTRICT_BRANDING)
+    for audience, selector in QUESTION_MENUS.items():
+        links = frame.locator(f'{selector} [data-menu-id]:not([data-menu-kind="dashboard-question"])')
+        actual = links.evaluate_all('links => Object.fromEntries(links.map(link => '
+                                    '[link.dataset.menuKind + ":" + link.dataset.menuId, link.textContent]))')
+        require(actual == coverage['menus'][audience], f'The rendered {audience} menu differs from its saved catalogue')
+    decision_question_links(frame, DISTRICT_BRANDING, coverage)
+
+
+def cardboard_offer_questions(page, origin, data, resident):
+    frame = decision_frame(page, origin, CARDBOARD_OFFER)
+    decision_question_links(frame, CARDBOARD_OFFER, question_coverage(data))
+
+
 # Add a case here when fixing a new release regression. Each case also runs on
 # the real origin before the public gateway opens.
 BROWSER_CASES = (permit_audit_card, unavailable_question_card, decision_guidance_and_question_menus,
-                 rag_timeout_and_retry)
+                 cardboard_offer_questions, rag_timeout_and_retry)
 
 
 def browser_checks(origin, data, resident):

@@ -503,7 +503,7 @@ def add_reviewed_excerpts(directory, resident, sources):
 
 
 def add_verified_sources(directory, resident, sources, parity):
-    """Import publisher copies matched byte-for-byte to reviewed citations."""
+    """Import verified publisher copies and identified, reviewed excerpts."""
     if directory is None:
         return
     required = set(parity['required_source_sha256'])
@@ -524,7 +524,7 @@ def add_verified_sources(directory, resident, sources, parity):
             public_query = parse_qs(url.query, keep_blank_values=True, strict_parsing=True)
             if (fmt not in SOURCE_EXTENSIONS.values() or url.scheme != 'https' or not url.hostname
                     or url.netloc != url.hostname or url.fragment
-                    or not all(key in {'id', 'serviceCode'} and len(values) == 1
+                    or not all(key in {'id', 'serviceCode', 'PageID'} and len(values) == 1
                                and re.fullmatch('[0-9]+', values[0]) for key, values in public_query.items())):
                 raise ValueError(f'Invalid verified publisher source: {ident}')
             member = ident + '.' + fmt
@@ -540,11 +540,21 @@ def add_verified_sources(directory, resident, sources, parity):
             metadata = {'catalog_title': row['title']}
             if 'publisher_record_id' in row:
                 metadata['publisher_record_id'] = row['publisher_record_id']
+            version = row.get('source_version')
+            if version is not None:
+                if (set(version) != {'publisher_sha256', 'replaces_sha256', 'kind'}
+                        or not all(re.fullmatch('[0-9a-f]{64}', version[key])
+                                   for key in ('publisher_sha256', 'replaces_sha256'))
+                        or version['kind'] not in {'publisher_text_excerpt', 'publisher_geojson_subset'}):
+                    raise ValueError(f'Invalid source version provenance: {ident}')
+                metadata['source_version'] = version
             archive.writestr(member, body)
             db.execute('INSERT INTO documents VALUES (?,?,?,?,?,?,?)',
                        (ident, CITY_NAME, member, digest, mime, 'metadata_only', json.dumps(metadata)))
             db.execute('INSERT INTO source_urls VALUES (?,?)', (ident, row['url']))
             sources[ident] = {'sha256': digest, 'mime': mime, 'urls': [row['url']]}
+            if version is not None:
+                sources[ident]['source_version'] = version
         db.commit()
 
 

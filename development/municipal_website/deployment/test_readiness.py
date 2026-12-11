@@ -130,6 +130,16 @@ class ReadinessTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'differs from its registered hash'):
                 resident_sources(archive, {DOC: DIGEST}, {DIGEST})
 
+    def test_reviewed_map_source_is_verified_as_archived_json(self):
+        body = b'{"type":"FeatureCollection","features":[]}'
+        digest = sha256(body).hexdigest()
+        ident = 'doc-' + digest[:20]
+        with TemporaryDirectory() as directory:
+            archive = Path(directory) / 'official-sources.zip'
+            with ZipFile(archive, 'w') as sources:
+                sources.writestr(ident + '.json', body)
+            resident_sources(archive, {ident: digest}, {digest})
+
     def test_citation_link_must_target_the_archived_copy(self):
         another_digest = 'a' * 64
         another_doc = 'doc-' + another_digest[:20]
