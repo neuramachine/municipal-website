@@ -189,7 +189,7 @@
   const shortcuts = [
     ['search', 'לראש העמוד', header, '<path d="m5 13 7-7 7 7M12 6v14"/>'],
     ['discovery', 'החלטות', drawer, '<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>'],
-    ['timeline', 'ציר זמן', panel, '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>']
+    ['timeline', 'לתוכן הראשי', panel, '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8h5M7 12h10M9 16h8"/>']
   ].map(([key, label, section, glyph]) => {
     section.id ||= 'layout-section-' + key;
     if (section !== drawer) {
