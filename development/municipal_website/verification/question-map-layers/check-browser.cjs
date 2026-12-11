@@ -4,6 +4,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const base = process.env.MUNICIPAL_SITE_URL || 'http://127.0.0.1:8769';
+const output = process.env.MUNICIPAL_CHECK_OUTPUT || __dirname;
 const katzrin = 'municipality-katzrin';
 const moving = 'katzrin/cross-topic:moving';
 const district = 'intake-kz-district12-branding';
@@ -67,7 +68,7 @@ async function movingStory(browser, width) {
     ]);
     assert.ok(result.shapes.every(s=>s.links>0));
     assert.equal(result.geometryCount,3);
-    await dashboard.locator('#narrative-map').screenshot({path:path.join(__dirname,'housing-'+width+'.png')});
+    await dashboard.locator('#narrative-map').screenshot({path:path.join(output,'housing-'+width+'.png')});
     const layers=dashboard.locator('.protocolLayerMenu');
     await layers.locator('summary').click();
     const plan=layers.locator('input[data-layer-id="plans"]');
@@ -93,6 +94,35 @@ async function movingStory(browser, width) {
   }
 }
 
+async function brandingDecision(browser, width) {
+  const page=await browser.newPage({viewport:{width,height:width<600?844:900},hasTouch:width<600,isMobile:width<600});
+  try {
+    await page.goto(timeline(decision(district)), {waitUntil:'domcontentloaded'});
+    const dashboard=page.frameLocator('main > iframe');
+    const gov=await mapFrame(dashboard);
+    const initial=await drawn(gov,district,[]);
+    assert.deepEqual(initial.shapes.map(s=>[s.type,s.name]), [['polygon','קצרין - רובע 12']]);
+    assert.ok(initial.shapes[0].links);
+    assert.equal(initial.geometryCount,1);
+    await dashboard.locator('#narrative-map').screenshot({path:path.join(output,'district-12-'+width+'.png')});
+    const menu=dashboard.locator('.protocolLayerMenu');
+    await menu.locator('summary').click();
+    const planning=menu.locator('input[data-layer-id="plans"]');
+    await planning.check();
+    const manual=await drawn(gov,district,['plans']);
+    const extra=manual.shapes.filter(s=>s.layer==='plans');
+    assert.ok(extra.some(s=>s.name.includes('220-1055144')), 'The citywide plan is available by choice');
+    assert.ok(extra.every(s=>!s.name.includes('תמל/ 1032')), 'The district outline was drawn twice');
+    for(const axis of ['xmin','ymin','xmax','ymax'])assert.ok(Math.abs(initial.extent[axis]-manual.extent[axis])<1);
+    await planning.uncheck();
+    const cleared=await drawn(gov,district,[]);
+    assert.deepEqual(cleared.shapes,initial.shapes);
+    return {width,initial,manual:extra.map(s=>s.name)};
+  } finally {
+    await page.close();
+  }
+}
+
 async function otherQuestions(browser) {
   const page=await browser.newPage({viewport:{width:1365,height:900}});
   const checks={};
@@ -112,19 +142,20 @@ async function otherQuestions(browser) {
     assert.equal(growth.result.shapes.filter(s=>s.type==='polygon').length,2);
     checks.housingGrowth=growth.result;
 
-    await page.goto(timeline(decision(district)), {waitUntil:'domcontentloaded'});
+    const park='intake-kz-park-finance';
+    await page.goto(timeline(decision(park)), {waitUntil:'domcontentloaded'});
     const dashboard=page.frameLocator('main > iframe');
     const gov=await mapFrame(dashboard);
-    const before=await drawn(gov,district);
+    const before=await drawn(gov,park,['plans']);
     const selected=dashboard.locator('input[data-layer-id]:checked');
     const decisionLayers=await selected.evaluateAll(nodes=>nodes.map(n=>n.dataset.layerId));
-    assert.ok(decisionLayers.includes('plans'));
+    assert.match(before.shapes.find(s=>s.layer==='plans').name,/220-0346916/);
     await page.evaluate(()=>{location.hash='service-question=katzrin%2Fservice-school-register';});
     await dashboard.locator('#pt-dialog[open]').waitFor();
-    const during=await drawn(gov,district,[]);
+    const during=await drawn(gov,park,[]);
     assert.deepEqual(during.shapes,before.shapes.filter(s=>!s.layer));
     await dashboard.locator('#pt-dialog .qaClose').click();
-    await drawn(gov,district,decisionLayers);
+    await drawn(gov,park,decisionLayers);
     checks.noQuestionSite={decisionLayers, whileOpen:[], afterClose:decisionLayers, sourceLocations:during.shapes};
 
     const query=new URLSearchParams({research:'1',municipality:'municipality-afula',
@@ -147,13 +178,16 @@ async function main() {
   const browser=await chromium.launch();
   try {
     const housing=[];
+    const branding=[];
     for (const width of [1365,390]) {
+      branding.push(await brandingDecision(browser,width));
+      console.log('District 12 branding decision, viewport',width);
       housing.push(await movingStory(browser,width));
       console.log('Katzrin housing question, viewport',width);
     }
     const other=await otherQuestions(browser);
     console.log('Live GovMap checks:',Object.keys(other).join(', '));
-    fs.writeFileSync(path.join(__dirname,'browser.json'),JSON.stringify({housing,other},null,2)+'\n');
+    fs.writeFileSync(path.join(output,'browser.json'),JSON.stringify({branding,housing,other},null,2)+'\n');
   } finally {
     await browser.close();
   }

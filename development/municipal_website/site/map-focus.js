@@ -179,7 +179,7 @@
     const defaults=new Set(suggested||records.flatMap(r=>atlas.decisions[r]?.layers||[]));
     const questionMode=focus?.question_layer_mode;
     const documentedLayers=[],requestedPointLayers=[];
-    const addsGeometry=questionMode?distinctContext(primary,siteIds):null;
+    const addsGeometry=distinctContext(primary,siteIds);
     const linkedRecords=new Map(keys.map(key=>[key,records.filter(r=>atlas.record_sites[r]?.includes(key))]));
     for(const [layer,label] of Object.entries(atlas.labels)){
       const ids=new Set(),documented=new Set();
@@ -196,40 +196,33 @@
           }
         }
       }
-      for(const rid of records)for(const id of atlas.decisions[rid]?.background?.[layer]||[])ids.add(id);
-      let objects=[...ids];
-      if(questionMode){
-        const addsContext=id=>addsGeometry(id,atlas.objects[id]);
-        const supported=[...documented].filter(addsContext);
-        objects=supported.length?supported:objects.filter(addsContext);
-        if(supported.length)documentedLayers.push(layer);
-        if(questionMode==='curated' && defaults.has(layer) && objects.length &&
-          objects.every(id=>{
-            const item=atlas.objects[id];
-            return item.geometry.type==='point'&&!primary.some(shape=>shape.symbol===item.symbol);
-          }))requestedPointLayers.push(layer);
+      for(const rid of records){
+        const rule=atlas.decisions[rid];
+        for(const id of rule?.background?.[layer]||[]){
+          ids.add(id);
+          // A reviewed reference area can orient a decision with no located
+          // site. Generic fallback areas stay available in the layer menu.
+          if(!questionMode&&!keys.length&&rule.layers.includes(layer))documented.add(id);
+        }
       }
+      const addsContext=id=>addsGeometry(id,atlas.objects[id]);
+      const supported=[...documented].filter(addsContext);
+      const objects=supported.length?supported:[...ids].filter(addsContext);
+      if(supported.length)documentedLayers.push(layer);
+      if(questionMode==='curated' && defaults.has(layer) && objects.length &&
+        objects.every(id=>{
+          const item=atlas.objects[id];
+          return item.geometry.type==='point'&&!primary.some(shape=>shape.symbol===item.symbol);
+        }))requestedPointLayers.push(layer);
       if(objects.length)options.set(layer,{id:layer,label_he:label,aliases:[],objects:objects.slice(0,8),
-        recommended:!questionMode&&defaults.has(layer)});
+        recommended:false});
     }
-    if(questionMode){
-      // Geographic overlap is enough to offer a layer in the menu. Automatic
-      // context needs a source link or a point category requested by the map.
-      const ranked=[...defaults];
-      const layer=ranked.find(id=>documentedLayers.includes(id))||documentedLayers[0]||
-        ranked.find(id=>requestedPointLayers.includes(id));
-      if(layer)options.get(layer).recommended=true;
-      return options;
-    }
-    // Keep the decision and timeline layer order based on their reviewed scope.
-    const ranked=[...options.values()].filter(l=>l.recommended).sort((a,b)=>{
-      const score=id=>records.reduce((n,r)=>{
-        const i=atlas.decisions[r]?.layers.indexOf(id)??-1;
-        return n+(i<0?0:1/(1+i));
-      },0);
-      return score(b.id)-score(a.id);
-    });
-    for(const layer of ranked.slice(2))layer.recommended=false;
+    // Geographic overlap is enough to offer a layer in the menu. Automatic
+    // context needs a source link or a point category requested by the map.
+    const ranked=[...defaults];
+    const layer=ranked.find(id=>documentedLayers.includes(id))||documentedLayers[0]||
+      ranked.find(id=>requestedPointLayers.includes(id));
+    if(layer)options.get(layer).recommended=true;
     return options;
   }
   // Find the smallest disk containing the vertices. A disk is convex, so

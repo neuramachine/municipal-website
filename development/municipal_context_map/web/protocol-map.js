@@ -219,8 +219,8 @@
       storyPolicy?.city===data.municipality_id ? storyPolicy : null;
     return own ? own.layers : data.layers.map(x=>x.id);
   }
-  function installLayers(data) {
-    const local=localSelection(data);
+  function installLayers(data,focus=reviewedFocus) {
+    const local=localSelection(data,geographyQuestion?.focus||focus);
     // Older saved questions suggest whole GovMap layers without identifying
     // which objects belong to the answer.
     const answerWithoutMap=unmappedQuestion?.city===data.municipality_id||
@@ -638,6 +638,7 @@
       selectedPlace=detail;selectedFeature=detail.features[0]||null;
       reviewedFocus=contextData?.decision_map && (!selectedFeature||selectedFeature.geometry)
         ? MunicipalMapFocus.reviewed([detail],contextData) : null;
+      if(contextData?.local_map)installLayers(contextData);
       if(fromSearch){input.value=detail.name_he;sharedSearch?.showMatch?.(detail.name_he);useDefaultMap(false);}
       setCaption(selectedFeature?selectedFeature.limit_he:reviewedFocus?'':overviewCaption()+' '+(detail.limit_he||''));
       detailTitle.textContent=detail.name_he+' · '+(contextData?.decision_map&&detail.record_count===1?'אזכור במקור':detail.record_count+' אזכורים במקורות');
@@ -675,6 +676,7 @@
   function showReviewedPlaces(defaults){
     placeRequest++;navigationTarget=null;selectedPlace=null;selectedFeature=null;
     reviewedFocus=MunicipalMapFocus.reviewed(defaults,contextData);
+    if(contextData.local_map)installLayers(contextData);
     details.hidden=true;setCaption('');draw();
     places.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.placeId==='all')));
   }
@@ -807,7 +809,8 @@
         const all=button('כל המקומות',()=>pickPlace('all'));all.dataset.placeId='all';places.append(all);
       }
       for(const place of data.places){const b=button(place.name_he,()=>pickPlace(place.id));b.dataset.placeId=place.id;places.append(b);}
-      installLayers(data);
+      const defaultFocus=data.local_map&&data.decision_map ? MunicipalMapFocus.reviewed(defaults,data) : null;
+      installLayers(data,defaultFocus);
       setCaption(data.places.length?'בחירת מקום מציגה את מיקומו או את מגבלת הזיהוי שלו.':overviewCaption());
       updateCoverage(data);
       // Prefer the most precise reviewed reference. A parcel or city name

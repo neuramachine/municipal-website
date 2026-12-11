@@ -1,0 +1,1714 @@
+{
+  "city": "municipality-katzrin",
+  "counts": {
+    "decisions": 100,
+    "withAutomaticLayerBefore": 52,
+    "withAutomaticLayerAfter": 6,
+    "changed": 49
+  },
+  "rows": [
+    {
+      "id": "intake-kz-gamla-gates",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-gamla-acoustics",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-gamla-week",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-noam-mobile",
+      "primary": [
+        "בית הספר דרכי נעם"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-noam-inclusion",
+      "primary": [
+        "בית הספר דרכי נעם"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-school-capacity",
+      "primary": [
+        "בית הספר דרכי נעם",
+        "בית הספר גמלא"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-nofei-renovation",
+      "primary": [
+        "בית הספר נופי גולן הקיים"
+      ],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-new-high-school",
+      "primary": [
+        "רחוב יהודייה"
+      ],
+      "before": [
+        "facilities"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-camp-planning",
+      "primary": [
+        "פארק קצרין העתיקה"
+      ],
+      "before": [
+        "plans",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "industry",
+        "neighborhoods",
+        "preschools",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-camp-and-hubs",
+      "primary": [
+        "פארק קצרין העתיקה"
+      ],
+      "before": [
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "industry",
+        "neighborhoods",
+        "preschools",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-camp-budget",
+      "primary": [
+        "פארק קצרין העתיקה"
+      ],
+      "before": [
+        "plans",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "industry",
+        "neighborhoods",
+        "preschools",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-museum-renovation",
+      "primary": [
+        "מוזיאון עתיקות הגולן"
+      ],
+      "before": [
+        "facilities"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-museum-board",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-saar-trail",
+      "primary": [
+        "רחוב סער"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-hermon-extension",
+      "primary": [
+        "טיילת חרמון · קטעים קיימים להתמצאות"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites"
+      ]
+    },
+    {
+      "id": "intake-kz-motor-park",
+      "primary": [
+        "תוכנית תעשייה ופארק מוטורי"
+      ],
+      "before": [
+        "plans",
+        "blocks"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "industry",
+        "neighborhoods",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-industry-infrastructure",
+      "primary": [
+        "אזור התעשייה קצרין"
+      ],
+      "before": [
+        "industry",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "cadaster",
+        "plans",
+        "industry",
+        "neighborhoods",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-yovel-renaming",
+      "primary": [
+        "רובע 11 – רובע היובל"
+      ],
+      "before": [
+        "plans",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-yovel-name",
+      "primary": [
+        "רובע 11 – רובע היובל"
+      ],
+      "before": [
+        "plans",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-therapy-pool",
+      "primary": [
+        "הקאנטרי בקצרין – נקודת ייחוס"
+      ],
+      "before": [
+        "facilities",
+        "sport_sites"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-arnona-order",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-arnona-discounts",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-arnona-implementation",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-dorm-first",
+      "primary": [
+        "מעונות סטודנטים · תא 411 בתכנית העדכנית",
+        "מגרש 402 – מעונות סטודנטים"
+      ],
+      "before": [
+        "plans"
+      ],
+      "after": [
+        "plans"
+      ],
+      "automaticObjects": [
+        "מתחם 1- קצרין · 220-1200518"
+      ],
+      "optional": [
+        "transport",
+        "cadaster",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-dorm-revision",
+      "primary": [
+        "מעונות סטודנטים · תא 411 בתכנית העדכנית",
+        "מגרש 402 – מעונות סטודנטים"
+      ],
+      "before": [
+        "plans"
+      ],
+      "after": [
+        "plans"
+      ],
+      "automaticObjects": [
+        "מתחם 1- קצרין · 220-1200518"
+      ],
+      "optional": [
+        "transport",
+        "cadaster",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-government-complex",
+      "primary": [
+        "קריית הממשלה השנייה · נקודת ייחוס לפי מגרש 401 ההיסטורי",
+        "תא 217 · מבני ציבור בתכנית העדכנית"
+      ],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-operating-budget",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-staff-budget",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-park-finance",
+      "primary": [
+        "פארק המשפחה"
+      ],
+      "before": [
+        "cadaster",
+        "plans"
+      ],
+      "after": [
+        "plans"
+      ],
+      "automaticObjects": [
+        "פארק המשפחה, קצרין · 220-0346916"
+      ],
+      "optional": [
+        "transport",
+        "cadaster",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-rehab-planning",
+      "primary": [
+        "הקאנטרי בקצרין – נקודת ייחוס"
+      ],
+      "before": [
+        "facilities",
+        "sport_sites"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-gamla-makers",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-revised-budget-2025",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-revised-posts-2025",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-operating-budget-2026",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-staff-posts-2026",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-noam-principal-signature",
+      "primary": [
+        "בית הספר דרכי נעם"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-noam-second-signature",
+      "primary": [
+        "בית הספר דרכי נעם"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-complaints-officer",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-tenders-acting-chair",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-tenders-chair-deputy",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-development-company-recruitment",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-schools-capital-december",
+      "primary": [
+        "בית הספר גמלא",
+        "רובע 11 – רובע היובל",
+        "גן כחל",
+        "גן צופית",
+        "גן רימון"
+      ],
+      "before": [
+        "schools",
+        "preschools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-arnona-order-2027",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-jubilee-tax-arrears",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-audit-reports-2023-24",
+      "primary": [],
+      "before": [
+        "neighborhoods"
+      ],
+      "after": [
+        "neighborhoods"
+      ],
+      "automaticObjects": [
+        "אזור תעשייה"
+      ],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-veteran-infrastructure-opening",
+      "primary": [
+        "רחוב דליות"
+      ],
+      "before": [
+        "transport"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-veteran-infrastructure-2024",
+      "primary": [
+        "רחוב דליות"
+      ],
+      "before": [
+        "transport"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-veteran-infrastructure-2025",
+      "primary": [
+        "רחוב סוסיתא"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-district12-branding",
+      "primary": [
+        "קצרין - רובע 12"
+      ],
+      "before": [
+        "plans",
+        "blocks"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-operating-budget-2023",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-staff-posts-2023",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-tender-lighting-disqualification",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-veteran-infrastructure-july-2022",
+      "primary": [
+        "רובע אפק · גבול תכנית 220-0876730"
+      ],
+      "before": [
+        "transport"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-school-choice-transport-rejected",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-eitan-shop-reissue",
+      "primary": [
+        "מרכז מסחרי איתן"
+      ],
+      "before": [
+        "cadaster",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-sports-centre-reissue",
+      "primary": [
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "before": [
+        "facilities",
+        "sport_sites"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-sports-centre-cancellation",
+      "primary": [
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "before": [
+        "facilities",
+        "sport_sites"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-scholarship-study-hours",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-scholarship-open-university",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-scholarship-awards-2024",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-yovel-daycare-funding",
+      "primary": [
+        "רובע היובל (רובע 11)"
+      ],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-yovel-daycare-budget-update",
+      "primary": [
+        "רובע היובל (רובע 11)"
+      ],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-culture-square-cancellation",
+      "primary": [
+        "הספרייה העירונית קצרין"
+      ],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-culture-square-selection",
+      "primary": [
+        "הספרייה העירונית קצרין"
+      ],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-daliyot-budget-cancellation",
+      "primary": [
+        "רחוב דליות · תוואי רחוב להתמצאות"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites"
+      ]
+    },
+    {
+      "id": "intake-kz-daliyot-engineers-recommendation",
+      "primary": [
+        "רחוב דליות · תוואי רחוב להתמצאות"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites"
+      ]
+    },
+    {
+      "id": "intake-kz-daliyot-head-acceptance",
+      "primary": [
+        "רחוב דליות · תוואי רחוב להתמצאות"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites"
+      ]
+    },
+    {
+      "id": "intake-kz-street-cleaning-2022",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-street-cleaning-2025",
+      "primary": [
+        "מרכז מסחרי איתן · ניקיון"
+      ],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-cardboard-paper-offer",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-orange-packaging-acceptance",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-audited-accounts-2020",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-audited-accounts-2022",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-solar-loan-request",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-solar-development-loan",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-volunteer-institution-relief",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-veteran-infrastructure-2023",
+      "primary": [
+        "רובע אפק · גבול תכנית 220-0876730",
+        "בתרא"
+      ],
+      "before": [
+        "transport"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-gamla-elevator",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-vet-planning-budget",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-vet-tel-hai-planning",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-ulpana-teachers-agreement",
+      "primary": [
+        "אולפנת קצרין · מגרש 700 ברובע 11"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "plans",
+        "neighborhoods",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-lighting-contract-removed",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-school-capital-august-2025",
+      "primary": [
+        "בית הספר גמלא",
+        "מרכז מסחרי איתן",
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "before": [
+        "schools",
+        "sport_sites"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-golan-development-debate",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-clalit-clinic-lease",
+      "primary": [
+        "כללית · המרפאה במרכז הוותיק"
+      ],
+      "before": [
+        "neighborhoods",
+        "health_sites"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-shvilei-halev-account",
+      "primary": [
+        "שבילי הלב"
+      ],
+      "before": [
+        "schools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "schools",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-summer-schools-ratification",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-basalt-hub-agreement",
+      "primary": [
+        "אזור התעשייה קצרין",
+        "מרכז איתן · מרכז הצעירים הקודם"
+      ],
+      "before": [
+        "cadaster",
+        "neighborhoods"
+      ],
+      "after": [
+        "neighborhoods"
+      ],
+      "automaticObjects": [
+        "אזור תעשייה"
+      ],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "industry",
+        "preschools",
+        "facilities",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-nonprofit-land-criteria",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-united-hatzalah-allocation",
+      "primary": [
+        "איחוד הצלה · מגרש האם 405 בתכנית המקורית"
+      ],
+      "before": [
+        "plans",
+        "blocks"
+      ],
+      "after": [
+        "plans"
+      ],
+      "automaticObjects": [
+        "קצ/מק/2/17437 - מבני ציבור מרכז 2016 · 220-0390500"
+      ],
+      "optional": [
+        "transport",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-perach-rehab-daycare-land",
+      "primary": [
+        "מעון שיקומי פר״ח · טיילת נווה 11"
+      ],
+      "before": [
+        "neighborhoods",
+        "preschools"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-senior-centre-public-budget",
+      "primary": [
+        "בית הוותיקים · מפגש חמת ויהודייה"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-senior-centre-capital-update",
+      "primary": [
+        "בית הוותיקים · מפגש חמת ויהודייה"
+      ],
+      "before": [
+        "transport",
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "facilities",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-food-truck-locations",
+      "primary": [
+        "קריית הממשלה הקיימת",
+        "בית הבד של הגולן · ליד החורשה שנדונה"
+      ],
+      "before": [
+        "industry"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "industry",
+        "neighborhoods",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-conditional-emergency-loan",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-shamir-institute-relief",
+      "primary": [
+        "מכון שמיר למחקר"
+      ],
+      "before": [
+        "neighborhoods"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "neighborhoods",
+        "facilities",
+        "sport_sites",
+        "statistics",
+        "blocks"
+      ]
+    },
+    {
+      "id": "intake-kz-mda-property-tax-relief",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-tamir-property-tax-relief",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-hut-shel-hesed-property-relief",
+      "primary": [],
+      "before": [],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "intake-kz-country-club-changing-rooms",
+      "primary": [
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "before": [
+        "facilities",
+        "sport_sites"
+      ],
+      "after": [],
+      "automaticObjects": [],
+      "optional": [
+        "transport",
+        "cadaster",
+        "plans",
+        "preschools",
+        "facilities",
+        "sport_sites",
+        "health_sites",
+        "statistics",
+        "blocks"
+      ]
+    }
+  ]
+}
