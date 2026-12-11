@@ -241,6 +241,9 @@ def timeline(raw, ids, docs):
         detail = row['detail']
         if 'graph_entity' in detail:
             continue
+        if row['kind'] == 'question' and row['id'] not in qids:
+            menu.append({**row, 'detail': {'awaiting_source_review': True}})
+            continue
         answer_sources = detail.get('sources', [])
         if (any((item.get('sha256') or item.get('sha')) not in docs for item in answer_sources)
                 or any(i not in qids for _,i in detail.get('parts', []))):
@@ -254,6 +257,45 @@ def timeline(raw, ids, docs):
                               row['src'] in events and row['dst'] in events],
                      'questions':questions, 'web':[], 'menu_questions':menu,
                      'source_copies':docs})
+
+
+def resolve_saved_questions(edition, reviewed, approved_hashes):
+    """Repair saved cards within an existing resident edition's source and decision scope."""
+    existing = by_id(edition['questions'])
+    originals = by_id(row for row in reviewed['questions'] if row['city'] == CITY)
+    issues, records = by_id(edition['issues']), by_id(edition['records'])
+    events, docs = edition['events'], edition['source_copies']
+    results = {}
+    for entry in edition['menu_questions']:
+        ident = entry['id']
+        if entry['city'] != CITY or entry['kind'] != 'question' or ident in existing:
+            continue
+        answer = originals.get(ident)
+        additions = {}
+        reason = 'Saved answer is absent from the reviewed source'
+        if answer is not None:
+            reason = 'Related issue or decision falls outside the resident edition'
+            if answer['issue'] in issues and set(answer['records']) <= records.keys():
+                refs = set(answer['citations']) | {ref for part in answer['parts'] for ref in part['refs']}
+                for ref in sorted(refs - events.keys()):
+                    event = reviewed['events'].get(ref)
+                    if not event or event['issue'] not in issues or event['record'] is not None:
+                        continue
+                    source = event['source']
+                    if source['sha'] in docs:
+                        additions[ref] = portable({**event, 'source': {
+                            **source, 'viewer_url': source_link(docs[source['sha']], event['pages'])}})
+                reason = 'One or more cited events or source files fall outside the resident edition'
+                if (refs and refs <= events.keys() | additions.keys()
+                        and all((source.get('sha256') or source.get('sha')) in approved_hashes
+                                for part in answer['parts'] for source in part.get('sources', []))):
+                    edition['questions'].append(portable(answer))
+                    events.update(additions)
+                    results[ident] = {'status': 'restored', 'sources': sorted(refs)}
+                    continue
+        entry['detail'] = {'awaiting_source_review': True}
+        results[ident] = {'status': 'unavailable', 'reason': reason}
+    return results
 
 
 def guidance(raw, ids, stories):

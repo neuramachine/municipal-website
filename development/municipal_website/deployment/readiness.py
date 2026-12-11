@@ -60,7 +60,11 @@ def question_data(data):
         city, kind, ident = key
         detail = row['detail']
         if kind == 'question':
-            check((city, ident) in questions, key, 'menu entry has no saved answer')
+            if detail.get('awaiting_source_review') is True:
+                check((city, ident) not in questions, key, 'unavailable menu entry exposes a saved answer')
+                unavailable += 1
+            else:
+                check((city, ident) in questions, key, 'menu entry has no saved answer')
         if kind not in ANSWER_KINDS:
             continue
         if detail.get('awaiting_source_review') is True:
@@ -139,6 +143,11 @@ def permit_audit_card(page, origin, data, resident):
 
 
 def unavailable_question_card(page, origin, data, resident):
+    plain = next((row for row in data['menu_questions'] if row['city'] == CITY and row['kind'] == 'question'
+                  and row['detail'].get('awaiting_source_review')), None)
+    if plain:
+        _, card = open_card(page, origin, plain['kind'], plain['id'])
+        card.get_by_text('התשובה עדיין אינה זמינה', exact=False).wait_for()
     row = next((row for row in data['menu_questions'] if row['city'] == CITY and row['kind'] in ANSWER_KINDS
                 and row['detail'].get('awaiting_source_review')), None)
     if row is None:

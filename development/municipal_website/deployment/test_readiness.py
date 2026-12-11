@@ -52,6 +52,16 @@ class ReadinessTests(unittest.TestCase):
         data['menu_questions'][1]['detail'] = {'awaiting_source_review': True}
         self.assertEqual(question_data(data)[1]['awaiting_source_review'], 1)
 
+    def test_unavailable_saved_question_cannot_expose_an_answer(self):
+        data = saved_questions()
+        marked = data['menu_questions'][0]
+        marked['detail'] = {'awaiting_source_review': True}
+        with self.assertRaisesRegex(RuntimeError, 'unavailable menu entry exposes a saved answer'):
+            question_data(data)
+        data['menu_questions'][1]['detail'] = {'awaiting_source_review': True}
+        data['questions'][0]['id'] = 'other-question'
+        self.assertEqual(question_data(data)[1]['awaiting_source_review'], 2)
+
     def test_missing_audit_pdf_blocks_readiness(self):
         with TemporaryDirectory() as directory:
             archive = Path(directory) / 'official-sources.zip'

@@ -1462,15 +1462,16 @@ export function mountTimeline(doc, data, nav) {
       }
       return {title:decision.title,body};
     }
+    const unavailable = lookup(kind,id);
+    if (unavailable?.detail.awaiting_source_review) {
+      const body=[el('p','התשובה עדיין אינה זמינה. לא ניתן לפרסם אותה עם המקורות וההחלטות שאושרו למהדורה זו.','pt-main-answer')];
+      const related = unavailable.records.filter(id => records.get(id)?.is_decision);
+      if(related.length)body.push(section('החלטות הקשורות לשאלה',...related.map(recordLink)));
+      return {title:unavailable.title,body};
+    }
     if(kind==='service-question' || kind==='comparison-question'){
       const row=lookup(kind,id);
       if(!row)return null;
-      if(row.detail.awaiting_source_review){
-        const body=[el('p','התשובה עדיין אינה זמינה. אחד או יותר מהמקורות טרם אומתו למהדורה זו.','pt-main-answer')];
-        const related = row.records.filter(id => records.get(id)?.is_decision);
-        if(related.length)body.push(section('החלטות הקשורות לשאלה',...related.map(recordLink)));
-        return {title:row.title,body};
-      }
       const body=[el('p',row.detail.answer,'pt-main-answer')];
       const sourceList=el('details');
       sourceList.dataset.questionSources='מקורות התשובה';
