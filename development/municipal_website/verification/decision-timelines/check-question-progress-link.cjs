@@ -58,12 +58,11 @@ async function check(browser, scenario, phone = false) {
     const frame = page.frameLocator('main > iframe');
     const progress = frame.getByRole('button',{name:'ציר התקדמות',exact:true});
     await progress.waitFor();
-    if (!phone && scenario.dates.length === 1) assert.ok(await progress.isDisabled());
+    if (!phone && scenario.dates.length === 1) assert.ok(await progress.isEnabled());
     if (phone) {
       const search = frame.locator('#ask-question');
       await search.fill(scenario.title);
-      await frame.locator('#municipal-menu-matches [data-menu-id="'+scenario.question+'"]').waitFor();
-      await search.press('Enter');
+      await frame.locator('#municipal-menu-matches [data-menu-id="'+scenario.question+'"]').tap();
     } else {
       await openMenuQuestion(frame.locator('#pt-council-questions'),scenario.question);
     }
@@ -90,7 +89,7 @@ async function check(browser, scenario, phone = false) {
       await direct.close();
       await page.reload({waitUntil:'domcontentloaded'});
       await checkTimeline(frame,scenario);
-      await frame.getByRole('button',{name:/^(ההחלטה שנבחרה|החלטות קשורות)$/}).click();
+      await frame.getByRole('button',{name:'ההחלטה שנבחרה',exact:true}).click();
       await frame.locator('.pt-progress-panel').waitFor({state:'hidden'});
       await progress.click();
       await checkTimeline(frame,scenario);

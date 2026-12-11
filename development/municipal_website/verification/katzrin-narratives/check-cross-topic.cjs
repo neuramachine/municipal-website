@@ -148,7 +148,7 @@ async function run() {
     }
     // An earlier single-decision timeline keeps its default mode; another city has no Katzrin controls.
     await page.goto(recordUrl('intake-kz-gamla-elevator'),{waitUntil:'domcontentloaded'});
-    assert.ok(await frame.getByRole('button',{name:'ציר התקדמות',exact:true}).isDisabled());
+    assert.ok(await frame.getByRole('button',{name:'ציר התקדמות',exact:true}).isEnabled());
     await page.goto(recordUrl('archive-s7-ta35-579','municipality-tel-aviv'),{waitUntil:'domcontentloaded'});
     await frame.locator('#narrative-timeline-detail[data-episode-id="archive-s7-ta35-579"]').waitFor();
     assert.equal(await frame.getByRole('link',{name:/סיפורי רוחב/}).count(),0);

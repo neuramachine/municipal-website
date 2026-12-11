@@ -96,7 +96,7 @@ async function check(data) {
       await read.waitFor();
       const state={id:record, expected};
       if(expected===1) {
-        assert.ok(await progress.isDisabled());
+        assert.ok(await progress.isEnabled());
         const selected = frame.getByRole('button',{name:'ההחלטה שנבחרה',exact:true});
         assert.equal(await selected.getAttribute('aria-pressed'),'true');
         assert.ok(await frame.locator('#narrative-timeline').isVisible());

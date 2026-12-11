@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=81';
+import {mountTimeline} from './timeline.js?v=82';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -40,7 +40,9 @@ function openDashboard() {
 }
 function detailFragment(kind, id, centered) {
   if (!kind) return '';
-  const params = new URLSearchParams([[kind,id]]);
+  const preview = kind === 'stage-preview';
+  const params = new URLSearchParams([[preview ? 'stage' : kind,id]]);
+  if (preview) params.set('preview','1');
   if (centered) params.set('answer-layout','center');
   return params.toString();
 }
@@ -115,7 +117,7 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=44';
+  css.href = '/progress-timeline/timeline.css?v=45';
   doc.head.append(css);
   surface = mountTimeline(doc, data, {
     detail: readDetail,

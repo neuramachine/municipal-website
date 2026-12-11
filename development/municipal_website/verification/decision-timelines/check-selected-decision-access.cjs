@@ -5,6 +5,8 @@ const reviewed = require('../../site/progress-timeline/reviewed.json');
 const origin = 'http://127.0.0.1:8769';
 const city = 'municipality-katzrin';
 const complaints = 'intake-kz-complaints-officer';
+const dorm = 'intake-kz-dorm-first';
+const dormRevision = 'intake-kz-dorm-revision';
 const infrastructure = 'intake-kz-veteran-infrastructure-2025';
 const story = 'katzrin/cross-topic:street-to-work';
 const records = new Map(reviewed.records.map(record => [record.id,record]));
@@ -17,12 +19,75 @@ function recordUrl(record) {
   return url;
 }
 
+async function checkSelectedView(page, app, panel) {
+  await page.goto(recordUrl(dorm).href,{waitUntil:'domcontentloaded'});
+  const modes = panel.locator('.pt-modes');
+  const selected = modes.getByRole('button',{name:'ההחלטה שנבחרה',exact:true});
+  const progress = modes.getByRole('button',{name:'ציר התקדמות',exact:true});
+  const related = modes.getByRole('button',{name:'החלטות קשורות',exact:true});
+  const stage = panel.locator('.pt-stage[aria-current="step"]');
+  const fonts = (card,title,body) => card.evaluate((node,[titleSelector,bodySelector]) => {
+    const heading = getComputedStyle(node.querySelector(titleSelector));
+    const text = getComputedStyle(node.querySelector(bodySelector));
+    return {title:Number.parseFloat(heading.fontSize),weight:heading.fontWeight,body:Number.parseFloat(text.fontSize)};
+  },[title,body]);
+  await stage.waitFor();
+  const reference = await fonts(stage,'.pt-stage-title','.pt-excerpt');
+  await stage.locator('.pt-stage-title').click();
+  assert.equal(await panel.locator('dialog[open]').count(),0);
+  const card = panel.locator('.nChapterItems:has(> .pt-selected-decision)');
+  const visibleCards = panel.locator('.nTimelineEvent:visible');
+  assert.deepEqual(await visibleCards.evaluateAll(nodes=>nodes.map(node=>node.dataset.episodeId)),[dorm]);
+  assert.equal(await selected.getAttribute('aria-pressed'),'true');
+  assert.ok(await related.isEnabled() && await progress.isEnabled());
+  const single = await fonts(card,'.nTimelineEvent[data-selected-decision-card] > span','.pt-decision-summary p');
+  const overlaps = await card.evaluate(node => {
+    const title = node.querySelector('.nTimelineEvent[data-selected-decision-card] > span').getBoundingClientRect();
+    const body = node.querySelector('.pt-selected-decision').getBoundingClientRect();
+    return title.bottom > body.top;
+  });
+  assert.equal(overlaps,false);
+  assert.equal(single.weight,reference.weight);
+  assert.ok(single.title <= reference.title && single.title >= reference.title-2,JSON.stringify({reference,single}));
+  assert.ok(single.body <= reference.body && single.body >= reference.body-3,JSON.stringify({reference,single}));
+  await related.click();
+  await visibleCards.nth(1).waitFor();
+  assert.equal(await related.getAttribute('aria-pressed'),'true');
+  await visibleCards.locator(`xpath=self::*[@data-episode-id="${dormRevision}"]`).click();
+  await selected.click();
+  assert.deepEqual(await visibleCards.evaluateAll(nodes=>nodes.map(node=>node.dataset.episodeId)),[dormRevision]);
+  await progress.click();
+  assert.equal(await progress.getAttribute('aria-pressed'),'true');
+  await stage.waitFor();
+  assert.equal(await app.locator('#narrative-timeline-detail').getAttribute('data-episode-id'),dormRevision);
+  const legacy = recordUrl(dorm);
+  legacy.searchParams.set('topic','planning');
+  legacy.hash = new URLSearchParams({stage:records.get(dorm).milestone});
+  await page.goto(legacy.href,{waitUntil:'domcontentloaded'});
+  await panel.locator('.nTimelineEvent[data-selected-decision-card]').waitFor();
+  assert.equal(await selected.getAttribute('aria-pressed'),'true');
+  assert.equal(await panel.locator('dialog[open]').count(),0);
+  console.log(page.context().browser().browserType().name(),page.viewportSize().width,'› dormitory decision switches between all three views',reference,single);
+}
+
 async function toolbarGap(panel, selector) {
   return panel.evaluate(async (node, content) => {
     await document.fonts.ready;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return node.querySelector(content).getBoundingClientRect().top - node.querySelector('.pt-bar').getBoundingClientRect().bottom;
   },selector);
+}
+
+async function openStagePreview(panel, stage) {
+  const evidence = stage.locator('.pt-evidence');
+  if (await evidence.isVisible()) {
+    await evidence.click();
+  } else {
+    const href = await evidence.getAttribute('href');
+    const context = panel.locator('#pt-progress-context');
+    await context.locator('summary').click();
+    await context.locator(`.pt-context-stages a[href="${href}"]`).click();
+  }
 }
 
 async function checkDecisionLinksAndMap(page, app, panel, dialog, close) {
@@ -53,14 +118,14 @@ async function checkDecisionLinksAndMap(page, app, panel, dialog, close) {
   const url = recordUrl(cancellation);
   url.searchParams.set('topic','transport');
   await page.goto(url.href,{waitUntil:'domcontentloaded'});
-  const stage = panel.locator(`[data-stage="${stageId}"] .pt-stage-title`);
+  const stage = panel.locator(`[data-stage="${stageId}"]:visible`);
   await stage.waitFor();
   const timelineGap = await toolbarGap(panel,'.pt-progress-header');
   assert.ok(Math.abs(timelineGap-singleGap) < 1,JSON.stringify({timelineGap,singleGap}));
   const map = app.locator('#narrative-map');
   const focus = app.locator('#narrative-map[data-map-scope="resident-question"]');
   const strip = map.locator('.pt-evidence-map-tools:visible');
-  await stage.click();
+  await openStagePreview(panel,stage);
   await panel.locator('#pt-dialog[data-view="stage"][open]').waitFor();
   await focus.waitFor({state:'attached'});
   assert.equal(await focus.getAttribute('aria-label'),reviewed.events[stageId].heading);
@@ -129,6 +194,13 @@ async function check(browser, viewport, phone) {
     const single = panel.getByRole('button',{name:'ההחלטה שנבחרה',exact:true});
     await single.waitFor();
     assert.equal(await single.getAttribute('aria-pressed'),'true');
+    const singleProgress = panel.getByRole('button',{name:'ציר התקדמות',exact:true});
+    const singleRelated = panel.getByRole('button',{name:'החלטות קשורות',exact:true});
+    assert.ok(await singleRelated.isVisible() && await singleRelated.isDisabled());
+    await singleProgress.click();
+    await panel.locator('.pt-stage[aria-current="step"]').waitFor();
+    assert.equal(await panel.locator('.pt-stage').count(),1);
+    await single.click();
     const summary = panel.locator('#narrative-timeline .pt-selected-decision .pt-decision-summary p');
     assert.equal(await summary.textContent(),decisionFor(complaints));
     await assertDecisionContext(panel.locator('#narrative-timeline .pt-selected-decision'),complaints);
@@ -138,6 +210,8 @@ async function check(browser, viewport, phone) {
       return rect.top >= -2 && rect.bottom <= window.innerHeight + 2;
     });
     console.log(browser.browserType().name(),viewport.width,'› single decisions are discoverable and the selected card stays in view');
+
+    await checkSelectedView(page,app,panel);
 
     const url = recordUrl(infrastructure);
     url.hash = new URLSearchParams({question:story});
@@ -166,7 +240,7 @@ async function check(browser, viewport, phone) {
     await step.waitFor();
     const stage = reviewed.events[await step.getAttribute('data-stage')];
     assert.notEqual(stage.record,infrastructure);
-    await step.locator('.pt-stage-title').click();
+    await openStagePreview(panel,step);
     const preview = panel.locator('#pt-dialog[open][data-view="stage"][data-decision-card]');
     await preview.waitFor();
     assert.equal(await preview.locator('h2').textContent(),catalogue.hebrew_presentation.records[stage.record].subject);

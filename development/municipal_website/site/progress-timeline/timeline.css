@@ -194,15 +194,15 @@
 /* The full decision uses the timeline viewport. The reading panel holds the
    source crops, documents and notes about the evidence. */
 .pt-installed .layoutTimelineStrip:has(.pt-selected-decision) {
+  grid-template-columns: minmax(0, 1fr);
   background: #fff;
-  border: 1px solid #ddd5ea;
-  border-inline-start: 3px solid #7654ae;
-  border-radius: 8px;
 }
+.pt-installed .layoutTimelineStrip:has(.pt-selected-decision) > .layoutTimelineArrow,
+.pt-installed .layoutTimelineStrip:has(.pt-selected-decision) + .layoutTimelineStatus,
+.pt-installed #narrative-timeline:has(.pt-selected-decision) .nTimelineEvent:not([data-selected-decision-card]) { display: none !important; }
 .narrativeMode.juneLayout .pt-installed #narrative-timeline:has(.pt-selected-decision) {
   display: block;
   overflow: clip;
-  border-radius: inherit;
 }
 .juneLayout :where(.nChapterItems:has(> .pt-selected-decision),#pt-dialog[data-decision-card]) {
   --pt-decision-title: 1rem;
@@ -213,52 +213,71 @@
 .juneLayout .nChapterItems:has(> .pt-selected-decision) {
   --pt-decision-title: var(--pt-entry-title-size);
   --pt-decision-body: var(--pt-entry-body-size);
+  --pt-decision-leading: 1.4;
   display: block;
   box-sizing: border-box;
   min-block-size: 100%;
-  padding: 8px clamp(9px, 2cqi, 19px);
+  padding: 4px 2px;
 }
 .juneLayout .nChapterItems[data-compact-decision]:has(> .pt-selected-decision) {
-  --pt-decision-title: min(var(--pt-entry-title-size), .875rem);
-  --pt-decision-body: .75rem;
-  --pt-decision-leading: 1.28;
   --pt-decision-gap: 4px;
   padding-block: 5px;
 }
-.narrativeMode.juneLayout .nChapterItems:has(> .pt-selected-decision) > .nTimelineEvent {
+.nChapterItems[data-compact-decision] .pt-selected-decision > :is(.pt-decision-context, .pt-decision-protocol) {
+  --pt-decision-body: .75rem;
+  --pt-decision-leading: 1.28;
+}
+@media (max-width: 360px), (max-height: 600px) {
+  .juneLayout .nChapterItems[data-compact-decision]:has(> .pt-selected-decision) {
+    --pt-decision-title: min(var(--pt-entry-title-size), .875rem);
+    --pt-decision-body: .75rem;
+    --pt-decision-leading: 1.28;
+  }
+}
+.narrativeMode.juneLayout .pt-installed #narrative-timeline .nTimelineEvent[data-selected-decision-card] {
   box-sizing: border-box;
+  container-type: normal;
+  display: flex !important;
   flex-flow: row wrap;
   align-items: baseline;
   justify-content: flex-start;
+  position: relative;
   inline-size: 100%;
   block-size: auto;
-  gap: 2px 7px;
-  padding: 0 0 var(--pt-decision-gap);
+  gap: 2px 6px;
+  padding: 11px 0 0;
   margin-block-end: var(--pt-decision-gap);
   border: 0;
-  border-block-end: 1px solid #e5dfed;
   border-radius: 0;
   background: transparent;
   cursor: pointer;
   overflow: visible;
 }
-.narrativeMode.juneLayout .nChapterItems:has(> .pt-selected-decision) > .nTimelineEvent > span:not(.nDecisionType) {
+.narrativeMode.juneLayout .pt-installed #narrative-timeline .nTimelineEvent[data-selected-decision-card] > span:not(.nDecisionType) {
   flex-basis: 100%;
-  order: -1;
   display: block;
   overflow-wrap: anywhere;
-  color: #29213e;
+  color: #573985;
   font-size: var(--pt-decision-title);
-  font-weight: 670;
-  line-height: 1.25;
+  font-weight: 650;
+  line-height: 1.45;
 }
-.narrativeMode.juneLayout .nChapterItems[data-compact-decision] > .nTimelineEvent > span:not(.nDecisionType) {
+.narrativeMode.juneLayout .pt-installed #narrative-timeline .nChapterItems[data-compact-decision] > .nTimelineEvent[data-selected-decision-card] > span:not(.nDecisionType) {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.nTimelineEvent[data-selected-decision-card] :is(.layoutEventMeta, .nDecisionType) { order: -1; }
 .juneLayout .nChapterItems:has(> .pt-selected-decision) .layoutEventMeta { width: auto; gap: 2px 8px; }
+.narrativeMode.juneLayout .nTimelineEvent[data-selected-decision-card] :is(.layoutEventDate, .nDecisionType) {
+  padding: 0;
+  background: none;
+  color: var(--pt-muted);
+  font-size: .6875rem;
+}
+.narrativeMode.juneLayout .nTimelineEvent[data-selected-decision-card] .layoutEventDate { font-weight: 700; }
+.narrativeMode.juneLayout .nTimelineEvent[data-selected-decision-card] .nDecisionType { font-weight: 400; }
 .juneLayout .nChapterItems:has(> .pt-selected-decision) :is(.nTimelineExcerpt, .layoutEventMeta small:empty) { display: none; }
 .juneLayout .nChapterItems:has(> .pt-selected-decision) .nTimelineEvent:hover > span:not(.nDecisionType) { text-decoration: underline; }
 .pt-selected-decision { display: grid; align-items: start; gap: var(--pt-decision-gap) 14px; color: #242c42; }
@@ -277,6 +296,8 @@
 .pt-protocol-decisions li { margin-block: 2px; overflow-wrap: anywhere; }
 .pt-decision-more { font-size: var(--pt-decision-body); line-height: var(--pt-decision-leading); }
 .pt-decision-context { display: grid; gap: var(--pt-decision-gap); padding: 5px 8px; border-radius: 5px; background: #f5f3f9; }
+.nChapterItems .pt-decision-context { padding: 0; padding-inline-start: 8px; border-radius: 0; border-inline-start: 1px solid #e5dfed; background: none; }
+.nChapterItems .pt-decision-summary p { color: #475469; }
 .pt-decision-context > .pt-decision-topic { grid-column: 1 / -1; color: #536176; font-weight: 650; }
 @container (min-width: 540px) {
   .pt-selected-decision:has(> .pt-decision-context:not([hidden])) {
@@ -352,14 +373,20 @@
   }
   .pt-bar:has(> .timelineResearchControls:not([hidden])):has(.pt-mode-link) { align-items: start; }
   .pt-bar:has(> .timelineResearchControls:not([hidden])) .pt-modes:has(> .pt-mode-link) {
-    display: grid; grid-template-columns: repeat(2, minmax(0, max-content));
+    display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); grid-template-rows: subgrid; grid-row: span 2;
+  }
+  .pt-bar:has(> .timelineResearchControls:not([hidden])) .pt-modes:has(> .pt-mode-link):has(> .pt-selected-mode:not([hidden])) {
+    grid-template-columns: repeat(3, minmax(0, max-content));
+  }
+  .narrativeMode.juneLayout .pt-bar:has(> .timelineResearchControls:not([hidden])) .pt-modes:has(> .pt-selected-mode:not([hidden])) > button {
+    padding-inline: 4px; white-space: normal;
   }
   .narrativeMode.juneLayout .pt-bar:has(> .timelineResearchControls:not([hidden])) .pt-modes > .pt-mode-link {
     grid-column: 1 / -1; justify-self: start; min-height: 26px; font-size: .8125rem;
   }
   .juneLayout #rag-dashboard .pt-bar > .timelineResearchControls { grid-area: 1 / 2; }
   .juneLayout #rag-dashboard .pt-bar:has(.pt-mode-link) > .timelineResearchControls {
-    margin-block-start: calc(2px + (var(--pt-mode-height, 27px) - 26px) / 2);
+    align-self: center;
   }
   .pt-bar > .pt-links { grid-column: 1 / -1; }
 }
@@ -391,6 +418,10 @@
 .pt-stage:last-child::before { display: none; }
 .pt-stage::after { content: ''; position: absolute; inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; width: 8px; height: 8px; border: 2px solid #8e7aa8; border-radius: 50%; background: white; }
 .pt-stage[aria-current="step"]::after { border-color: #62418b; background: #62418b; box-shadow: 0 0 0 2px #e9e1f3; }
+.nTimelineEvent[data-selected-decision-card]::before {
+  content: ''; position: absolute; inset-block-start: 0; inset-inline-start: 2px;
+  width: 8px; height: 8px; border-radius: 50%; background: #62418b; box-shadow: 0 0 0 2px #e9e1f3;
+}
 .pt-stage-meta { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; color: var(--pt-muted); font-size: 11px; }
 .pt-date { font-variant-numeric: tabular-nums; font-weight: 700; }
 .pt-installed a.pt-stage-title { color: var(--pt-ink); font-size: var(--pt-entry-title-size); font-weight: 650; line-height: 1.45; text-decoration: none; }

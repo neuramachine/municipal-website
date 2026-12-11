@@ -113,7 +113,7 @@ async function check() {
       const history = selectedHistory(s);
       await timeline.waitFor();
       if (history.length === 1) {
-        assert.ok(await timeline.isDisabled());
+        assert.ok(await timeline.isEnabled());
         assert.equal(await timeline.getAttribute('aria-pressed'),'false');
         await frame.locator('.nTimelineEvent').first().waitFor();
       } else {

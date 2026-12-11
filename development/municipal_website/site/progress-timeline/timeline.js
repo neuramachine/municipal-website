@@ -240,7 +240,6 @@ export function mountTimeline(doc, data, nav) {
   pilot.port = '8794';
   let questionSubjects = {}, subjectLabels = new Map();
   let nativeRecords, linksByRecord, searchRowsByCity, state, choice, choiceRecord, lastKey;
-  let linkedProgressRecord;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
   function captureMenuContext(dialog) {
@@ -307,7 +306,8 @@ export function mountTimeline(doc, data, nav) {
     return group;
   }
   function detailLink(text, kind, id, cls, centered = false) {
-    const node = link(text, nav.href(new URLSearchParams(win.location.search),kind,id,centered), cls);
+    const routeKind = kind === 'stage' ? 'stage-preview' : kind;
+    const node = link(text, nav.href(new URLSearchParams(win.location.search),routeKind,id,centered), cls);
     node.target = '_top';
     node.setAttribute('aria-haspopup','dialog');
     node.setAttribute('aria-controls',modal.id);
@@ -323,7 +323,7 @@ export function mountTimeline(doc, data, nav) {
       const parent = modal.open && modal.contains(node) ? {
         link:node.href, scroll:modal.scrollTop, contentScroll:answerContent.scrollTop
       } : null;
-      nav.open(kind,id,false,menuQuestionLinks.has(node),centered,parent);
+      nav.open(routeKind,id,false,menuQuestionLinks.has(node),centered,parent);
     });
     return node;
   }
@@ -831,8 +831,11 @@ export function mountTimeline(doc, data, nav) {
   modes.setAttribute('role','group'); modes.setAttribute('aria-label','תצוגת הלוח התחתון');
   const progress = button('ציר התקדמות',()=>setMode('progress'));
   const related = button('החלטות קשורות',()=>setMode('native'));
+  const selectedDecision = button('ההחלטה שנבחרה',()=>setMode('selected'),'pt-selected-mode');
+  selectedDecision.hidden = true;
   progress.setAttribute('aria-controls','pt-content'); related.setAttribute('aria-controls',native.id);
-  modes.append(progress,related);
+  selectedDecision.setAttribute('aria-controls',native.id);
+  modes.append(progress,related,selectedDecision);
   const storyActions=el('div','','pt-links'), cityIndex=el('span'), readStory=el('span');
   const detailsAction = el('span');
   storyActions.append(detailsAction,cityIndex,readStory);
@@ -961,12 +964,11 @@ export function mountTimeline(doc, data, nav) {
   new win.ResizeObserver(fitSelectedDecision).observe(native);
   doc.fonts?.ready.then(fitSelectedDecision);
   function setMode(value) {
-    if (value === 'native') {
-      const detail = nav.detail();
-      if (detail.has('questions') || detail.has('progress')) nav.open('','',true);
-    }
+    const detail = nav.detail();
+    if ((value !== 'progress' && (detail.has('questions') || detail.has('progress'))) ||
+        (value !== 'selected' && detail.has('selected-view'))) nav.open('','',true);
     choice = value; choiceRecord = state.current; lastKey = ''; render();
-    if (value === 'native') win.dispatchEvent(new win.Event('resize'));
+    if (value !== 'progress') win.dispatchEvent(new win.Event('resize'));
   }
   // An explicit related-decisions hint opens that list. Selecting the
   // decision itself uses the default for its published decision count.
@@ -976,7 +978,7 @@ export function mountTimeline(doc, data, nav) {
     // A direct decision selection ends the answer view. A question can also
     // select its linked decision programmatically while opening its answer.
     if (event.isTrusted) {
-      if (modal.open && modal.classList.contains('pt-docked-answer')) nav.open('','',true);
+      if ((modal.open && modal.classList.contains('pt-docked-answer')) || nav.detail().has('selected-view')) nav.open('','',true);
       if (nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer')) nativeAnswer.close();
     }
     choiceRecord = card.dataset.itemId;
@@ -986,6 +988,10 @@ export function mountTimeline(doc, data, nav) {
   native.addEventListener('click',event => {
     const card = event.target.closest('button.nTimelineEvent');
     if (!card || !event.isTrusted) return;
+    if (card.hasAttribute('data-selected-decision-card')) {
+      if (card.hasAttribute('data-related-decision')) root.selectTimelineEvent?.(card.dataset.eventId);
+      return;
+    }
     choiceRecord = card.dataset.episodeId;
     choice = card.hasAttribute('data-related-decision') ? 'native' : null;
     refresh();
@@ -1034,11 +1040,25 @@ export function mountTimeline(doc, data, nav) {
     const meta = el('div','','pt-stage-meta');
     meta.append(el('span',e.display_date,'pt-date'),el('span',stageRole(e),'pt-role'));
     meta.title = e.date_role;
-    const title = detailLink(e.heading,'stage',e.id,'pt-stage-title');
+    const title = publishedMilestones.has(e.id) ? selectedStageLink(e,issue.city) : detailLink(e.heading,'stage',e.id,'pt-stage-title');
     if (e.id === issue.latest) meta.append(el('span','האחרונה שתועדה','pt-latest'));
     item.append(meta,title,el('p',e.body,'pt-excerpt'));
     item.append(detailLink('פרטים ומקור','stage',e.id,'pt-evidence'));
     return item;
+  }
+  function selectedStageLink(stage, city) {
+    const anchor = link(stage.heading,nav.href(routeFor(stage.record,city),'selected-view',stage.record),'pt-stage-title');
+    anchor.target = '_top';
+    anchor.addEventListener('click',event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!state.scope.startsWith('record:') || (stage.record !== state.current && !pickNative(stage.record))) return;
+      event.preventDefault();
+      nav.open('selected-view',stage.record);
+      setMode('selected');
+      selectedDecision.focus({preventScroll:true});
+      panel.scrollIntoView({block:'nearest'});
+    });
+    return anchor;
   }
   function guidingQuestions(issue,record) {
     if (!sourcedCities.has(issue.city)) {
@@ -1179,6 +1199,8 @@ export function mountTimeline(doc, data, nav) {
   function renderSelectedDecision(card) {
     const previous = native.querySelector('.pt-selected-decision');
     if (previous && previous.previousElementSibling === card) return;
+    previous?.previousElementSibling?.removeAttribute('data-selected-decision-card');
+    previous?.parentElement.removeAttribute('data-compact-decision');
     previous?.remove();
     if (!card) return;
     const decision = root.timelineDecisionPreview?.(card.dataset.eventId);
@@ -1186,6 +1208,7 @@ export function mountTimeline(doc, data, nav) {
 
     const details = decisionCardBody(decision,false);
     details.toggleAttribute('data-repeated-summary',decision.repeatsSummaryInEvidence);
+    card.setAttribute('data-selected-decision-card','');
     card.after(details);
     fitSelectedDecision();
   }
@@ -1312,17 +1335,24 @@ export function mountTimeline(doc, data, nav) {
       return;
     }
     const decisionSelected = state.explicitRecord || recordScope || choiceRecord === state.current;
-    const linkedProgress = nav.detail().get('progress') === state.current;
-    // A timeline link can open a single documented stage. Keep its tab
-    // available while readers open details or switch views on this decision.
-    if (linkedProgress) linkedProgressRecord = state.current;
-    const progressAvailable = count > 1 || (count === 1 && linkedProgressRecord === state.current);
-    const defaultMode = linkedProgress || (decisionSelected && !oneRecord && count > 1) ? 'progress' : 'native';
-    const mode = progressAvailable ? (choiceRecord === state.current && choice) || defaultMode : 'native';
-    geography.state(state, mode, selected?.id);
-    // A page of related decisions can also end on one card. Only expand a
-    // decision when its entire scope has exactly one item.
-    const selectedCard = mode === 'native' && oneRecord ? cards[0] : null;
+    const detail = nav.detail();
+    const linkedProgress = detail.get('progress') === state.current;
+    const linkedSelected = detail.get('selected-view') === state.current;
+    const activeCard = recordScope && (oneRecord ? cards[0] : native.querySelector('button.nTimelineEvent[aria-pressed="true"]'));
+    const available = {
+      progress:count > 1 || (count === 1 && Boolean(activeCard || linkedProgress)),
+      native:!recordScope || cards.length > 1,
+      selected:Boolean(activeCard),
+    };
+    if (linkedSelected && available.selected) {
+      choice = 'selected'; choiceRecord = state.current;
+    }
+    const defaultMode = available.selected && oneRecord && !linkedProgress ? 'selected'
+      : available.progress && (linkedProgress || (decisionSelected && !oneRecord && count > 1)) ? 'progress' : 'native';
+    const mode = choiceRecord === state.current && available[choice] ? choice : defaultMode;
+    const timelineMode = mode === 'progress' ? 'progress' : 'native';
+    geography.state(state, timelineMode, selected?.id);
+    const selectedCard = mode === 'selected' ? activeCard : null;
     renderSelectedDecision(selectedCard);
     for (const card of cards) {
       if (card.tagName !== 'BUTTON') continue;
@@ -1335,35 +1365,39 @@ export function mountTimeline(doc, data, nav) {
         card.setAttribute('aria-controls',modal.id);
       }
     }
-    const k = [context,state.current,mode,oneRecord,geography.ready(),win.location.search].join('|');
+    const k = [context,state.current,mode,cards.length,Boolean(activeCard),geography.ready(),win.location.search].join('|');
     if (k === lastKey) return;
     lastKey = k;
-    const covered = state.cityIssues.length > 0;
-    panel.dataset.progressView = covered ? mode : 'uncovered';
+    const covered = state.cityIssues.length > 0 || available.selected;
+    panel.dataset.progressView = covered ? timelineMode : 'uncovered';
     workspace.dataset.progressView = panel.dataset.progressView;
     root.classList.toggle('pt-decision-view', decisionSelected);
     bar.hidden = !covered;
-    const showNativeTools = covered && mode === 'native';
+    const showNativeTools = covered && timelineMode === 'native';
     if (showNativeTools && nativeTools && nativeTools.parentElement !== bar) bar.insertBefore(nativeTools,storyActions);
     else if (!showNativeTools && nativeTools?.parentElement === bar) nativeHeader.append(nativeTools);
     cityIndex.hidden = decisionSelected;
     body.replaceChildren();
     detailsAction.replaceChildren();
     if (state.issue && !decisionSelected) detailsAction.append(detailLink('פרטים נוספים','timeline-details',state.issue.id,'pt-text-link'));
-    progress.hidden = !count;
-    progress.disabled = !progressAvailable;
-    progress.title = count === 1 ? 'בציר זה יש החלטה אחת בלבד' : '';
+    progress.hidden = !count && !available.selected;
+    progress.disabled = !available.progress;
+    progress.title = available.progress ? '' : 'לא נמצא ציר התקדמות להחלטה זו';
+    related.disabled = !available.native;
+    related.title = available.native ? '' : 'לא נמצאו החלטות קשורות';
+    selectedDecision.hidden = !available.selected;
     progressPanel.hidden = !covered || mode !== 'progress';
     progressPanel.inert = progressPanel.hidden;
     progressTools.hidden = progressPanel.hidden || !state.issue;
     if (progressTools.hidden || progressContext.dataset.record !== state.current) progressContext.open = false;
     progressContext.dataset.record = state.current;
-    updateRecordGuidance(mode);
+    updateRecordGuidance(timelineMode);
     panel.setAttribute('aria-labelledby',progressPanel.hidden ? 'timeline-title' : 'pt-title');
     if (covered) {
       progress.setAttribute('aria-pressed',String(mode === 'progress'));
       related.setAttribute('aria-pressed',String(mode === 'native'));
-      related.textContent = oneRecord ? 'ההחלטה שנבחרה' : recordScope ? 'החלטות קשורות' : 'החלטות ודיונים';
+      selectedDecision.setAttribute('aria-pressed',String(mode === 'selected'));
+      related.textContent = recordScope ? 'החלטות קשורות' : 'החלטות ודיונים';
       if (state.issue) renderIssue(state.issue,timeline);
     }
     restore();
@@ -1518,6 +1552,18 @@ export function mountTimeline(doc, data, nav) {
     const route = nav.detail();
     const [kind,id] = [...route][0] || [];
     const parents = nav.detailParents();
+    // Old timeline title links used the stage modal. Explicit source previews
+    // still use that modal, while a link to the open decision shows its card.
+    if (kind === 'stage' && !route.has('preview') && state.scope.startsWith('record:') &&
+        records.get(state.current)?.milestone === id && publishedMilestones.has(id)) {
+      nav.open('selected-view',state.current,true);
+      return;
+    }
+    if (kind === 'selected-view' && id === state.current && state.scope.startsWith('record:') &&
+        selectedDecision.getAttribute('aria-pressed') !== 'true') {
+      choice = 'selected'; choiceRecord = id;
+      refresh();
+    }
     if (answerUnderDetails && route.get('timeline-details') !== answerUnderDetails.issue &&
         !parents.some(parent => new URLSearchParams(parent.fragment).get('timeline-details') === answerUnderDetails.issue)) {
       answerUnderDetails = null;
@@ -1588,7 +1634,7 @@ export function mountTimeline(doc, data, nav) {
     // back to the search box or opened another control in the meantime.
     if (!doc.activeElement || doc.activeElement===doc.body || modal.contains(doc.activeElement)) {
       if (returnTo?.isConnected) returnTo.focus({preventScroll:true});
-      else if (!bar.hidden) (progress.disabled ? related : progress).focus({preventScroll:true});
+      else if (!bar.hidden) (modes.querySelector('button[aria-pressed="true"]:not([hidden]):enabled') || progress).focus({preventScroll:true});
     }
     returnTo = null;
   });

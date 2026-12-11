@@ -143,7 +143,7 @@ async function check(browser, viewport, phone) {
     await frame.locator(`#narrative-timeline-detail[data-episode-id="${pairedSolar}"]`).waitFor();
     assert.equal(await panel.getAttribute('data-progress-view'),'native');
     assert.equal(await frame.locator('#pt-dialog[open]').count(),0);
-    assert.equal(await panel.getByRole('button',{name:'ההחלטה שנבחרה',exact:true}).count(),0);
+    assert.equal(await panel.getByRole('button',{name:'ההחלטה שנבחרה',exact:true}).getAttribute('aria-pressed'),'false');
     console.log(browser.browserType().name(),viewport.width,'› related cards select by pointer and keyboard without opening a modal');
 
     if (phone) await page.goto(recordUrl(complaints),{waitUntil:'domcontentloaded'});
@@ -154,7 +154,7 @@ async function check(browser, viewport, phone) {
     await assertToolbar(panel,'#pt-record-guidance');
     await assertCenteredQuestion(frame,panel.locator('#pt-record-guidance'));
     assert.equal(await panel.getByRole('button',{name:'ההחלטה שנבחרה',exact:true}).getAttribute('aria-pressed'),'true');
-    assert.equal(await related.count(),0);
+    assert.ok(await related.isVisible() && await related.isDisabled());
     assert.ok((await expanded.innerText()).includes('שירן צורי'));
     assert.ok(await expanded.getByRole('heading',{name:'מה עדיין פתוח'}).isVisible());
     const protocol = expanded.locator('section').filter({has:frame.getByRole('heading',{name:'החלטות נוספות מאותו פרוטוקול',exact:true})});
