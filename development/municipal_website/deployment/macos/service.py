@@ -328,7 +328,7 @@ def preflight(root, release, reviewed_origin):
                         '-p', 'test_*.py'], cwd=site, env=test_env, check=True, timeout=60)
         comparison = compare_package(site, reviewed_origin)
         reference = json.loads((site / 'resident' / packing_parity.REFERENCE_FILE).read_text())
-        packing_parity.behavior_check(reference['map_behavior'], packing_parity.map_behavior(reviewed_origin.rstrip('/')))
+        packing_parity.verify_map_behavior(reviewed_origin.rstrip('/'), reference['map_behavior'])
 
         global BASELINE, RESEARCH, WEBSITE, GATEWAY, OLLAMA
         BASELINE, RESEARCH, WEBSITE, GATEWAY, OLLAMA = PREFLIGHT_PORTS

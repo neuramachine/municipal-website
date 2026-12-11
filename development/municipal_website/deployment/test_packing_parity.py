@@ -7,6 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 import packing_parity as parity
 import readiness
@@ -200,6 +201,38 @@ class PackingParityTests(unittest.TestCase):
         actual = {**expected, 'circle_markers': []}
         with self.assertRaisesRegex(RuntimeError, 'Council office'):
             parity.behavior_check(expected, actual)
+
+    def test_temporary_govmap_404_retries_the_full_check(self):
+        origin = 'http://127.0.0.1:8769'
+        reference = {'contexts': {}, 'point_matches': [['Council office', '17']]}
+        missing = HTTPError(origin + '/context-api/map-object', 404, 'Missing', {}, None)
+        mismatch = {**reference, 'point_matches': []}
+        with (patch.object(parity, 'map_behavior', side_effect=[missing, mismatch, reference]) as sample,
+              patch.object(parity.time, 'sleep') as sleep, self.assertLogs(level='WARNING') as logs):
+            parity.verify_map_behavior(origin, reference)
+        self.assertEqual(sample.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1, 3])
+        self.assertIn('/context-api/map-object returned HTTP 404', logs.output[0])
+        self.assertIn('behavior differs', logs.output[1])
+
+    def test_persistent_govmap_difference_keeps_the_release_blocked(self):
+        reference = {'contexts': {}, 'point_matches': [['Council office', '17']]}
+        mismatch = {**reference, 'point_matches': []}
+        with (patch.object(parity, 'map_behavior', return_value=mismatch) as sample,
+              patch.object(parity.time, 'sleep'), self.assertLogs(level='WARNING'),
+              self.assertRaisesRegex(parity.MapBehaviorMismatch, 'Council office')):
+            parity.verify_map_behavior('http://127.0.0.1:8769', reference)
+        self.assertEqual(sample.call_count, 3)
+
+    def test_govmap_permission_failure_is_not_retried(self):
+        origin = 'http://127.0.0.1:8769'
+        forbidden = HTTPError(origin + '/context-api/map-object', 403, 'Forbidden', {}, None)
+        self.addCleanup(forbidden.close)
+        with (patch.object(parity, 'map_behavior', side_effect=forbidden) as sample,
+              patch.object(parity.time, 'sleep') as sleep, self.assertRaises(HTTPError)):
+            parity.verify_map_behavior(origin, {'contexts': {}})
+        sample.assert_called_once_with(origin)
+        sleep.assert_not_called()
 
     def test_context_cards_keep_only_archived_references(self):
         from macos.build_resident import context_cards

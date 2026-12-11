@@ -3,8 +3,11 @@
 import argparse
 from hashlib import sha256
 import json
+import logging
 from pathlib import Path
 import re
+import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
 
@@ -16,6 +19,12 @@ MAP_POINT = {'x': 264818, 'y': 766695, 'layers': '17,18,43,330'}
 CONTEXT_DECISIONS = ('intake-kz-district12-branding', 'intake-kz-tender-lighting-disqualification')
 SOURCE_HASH = re.compile(r'[a-f0-9]{64}')
 DOCUMENT_ID = re.compile(r'doc-[a-f0-9]{20}')
+MAP_RETRY_DELAYS = (1, 3)
+MAP_RETRY_STATUSES = {404, 429, 500, 502, 503, 504}
+
+
+class MapBehaviorMismatch(RuntimeError):
+    """An observed map inventory differs from the reviewed inventory."""
 
 
 def fields(row, names):
@@ -252,7 +261,29 @@ def behavior_check(reference, actual):
 
     changes = differences(indexed_behavior(reference), indexed_behavior(actual))
     if changes:
-        raise RuntimeError('Packaged GovMap behavior differs from the reviewed origin:\n' + summarize(changes))
+        raise MapBehaviorMismatch('Packaged GovMap behavior differs from the reviewed origin:\n' + summarize(changes))
+
+
+def verify_map_behavior(origin, reference):
+    """Allow a transient lookup failure while requiring one complete matching sample."""
+    delays = iter(MAP_RETRY_DELAYS)
+    while True:
+        try:
+            behavior_check(reference, map_behavior(origin))
+            return
+        except (MapBehaviorMismatch, TimeoutError, URLError) as error:
+            if isinstance(error, HTTPError) and error.code not in MAP_RETRY_STATUSES:
+                raise
+            delay = next(delays, None)
+            if delay is None:
+                raise
+            if isinstance(error, HTTPError):
+                reason = f'{urlsplit(error.url).path} returned HTTP {error.code}'
+                error.close()
+            else:
+                reason = str(error).partition('\n')[0] or type(error).__name__
+            logging.warning('Retrying the full GovMap check in %s seconds: %s', delay, reason)
+            time.sleep(delay)
 
 
 def reviewed_origin(origin):
