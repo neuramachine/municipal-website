@@ -224,7 +224,10 @@ def timeline(raw, ids, docs):
     issues = [row for row in raw['issues'] if row['id'] in issue_ids and
               row['seed'] in tids and row['latest'] in events]
     keep = set(by_id(issues))
-    events = {i: row for i, row in events.items() if row['issue'] in keep and row['record'] in tids}
+    # A cited audit or other source can belong to a retained issue without
+    # representing a council record of its own.
+    events = {i: row for i, row in events.items() if row['issue'] in keep
+              and (row['record'] is None or row['record'] in tids)}
     records = [row for row in records if row['issue'] in keep]
     tids = set(by_id(records))
     questions = [row for row in raw['questions'] if row['city'] == CITY and row.get('issue') in keep
@@ -239,16 +242,18 @@ def timeline(raw, ids, docs):
         if 'graph_entity' in detail:
             continue
         answer_sources = detail.get('sources', [])
-        if any((item.get('sha256') or item.get('sha')) not in docs for item in answer_sources):
-            continue
-        if any(i not in qids for _,i in detail.get('parts', [])):
-            continue
+        if (any((item.get('sha256') or item.get('sha')) not in docs for item in answer_sources)
+                or any(i not in qids for _,i in detail.get('parts', []))):
+            if row['kind'] not in ('comparison-question', 'service-question'):
+                continue
+            row = {**row, 'detail': {'awaiting_source_review': True}}
         menu.append(row)
     return portable({'cities':[row for row in raw['cities'] if row['id'] == CITY],
                      'issues':issues, 'events':events, 'records':records,
                      'links':[row for row in raw['links'] if row['issue'] in keep and
                               row['src'] in events and row['dst'] in events],
-                     'questions':questions, 'web':[], 'menu_questions':menu})
+                     'questions':questions, 'web':[], 'menu_questions':menu,
+                     'source_copies':docs})
 
 
 def guidance(raw, ids, stories):

@@ -296,8 +296,12 @@ export function mountTimeline(doc, data, nav) {
   }
   function sourceLink(text, href) {
     if (!href) return null;
-    const url = new URL(href);
-    return ['http:', 'https:'].includes(url.protocol) ? link(text, url.href, '', true) : null;
+    try {
+      const url = new URL(href, win.location.href);
+      return ['http:', 'https:'].includes(url.protocol) ? link(text, url.href, '', true) : null;
+    } catch {
+      return null;
+    }
   }
   function appendLinks(host, ...items) { host.append(...items.filter(Boolean)); }
   function section(title, ...nodes) {
@@ -450,6 +454,12 @@ export function mountTimeline(doc, data, nav) {
     return url.href;
   }
   function verifiedCopy(sha, page) {
+    const docId = data.source_copies?.[sha];
+    if (docId) {
+      const url = new URL('/context-api/corpus-source/' + encodeURIComponent(docId), win.location.origin);
+      if (page) url.hash = 'page='+page;
+      return url.href;
+    }
     const url = new URL('/source', pilot);
     url.searchParams.set('id',sha);
     if (page) url.hash = 'page='+page;
@@ -1455,6 +1465,12 @@ export function mountTimeline(doc, data, nav) {
     if(kind==='service-question' || kind==='comparison-question'){
       const row=lookup(kind,id);
       if(!row)return null;
+      if(row.detail.awaiting_source_review){
+        const body=[el('p','התשובה עדיין אינה זמינה. אחד או יותר מהמקורות טרם אומתו למהדורה זו.','pt-main-answer')];
+        const related = row.records.filter(id => records.get(id)?.is_decision);
+        if(related.length)body.push(section('החלטות הקשורות לשאלה',...related.map(recordLink)));
+        return {title:row.title,body};
+      }
       const body=[el('p',row.detail.answer,'pt-main-answer')];
       const sourceList=el('details');
       sourceList.dataset.questionSources='מקורות התשובה';
