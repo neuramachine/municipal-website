@@ -61,7 +61,7 @@ class Gateway(ThreadingHTTPServer):
     def __init__(self, address, origin_port, settings, citations, resources, evidence=None):
         super().__init__(address, Proxy)
         self.origin_port = origin_port
-        local_host = f'{LOCAL}:{address[1]}'
+        local_host = f'{LOCAL}:{self.server_port}'
         self.hosts = {local_host: 'http://' + local_host}
         if settings.get('hostname'):
             host = settings['hostname']

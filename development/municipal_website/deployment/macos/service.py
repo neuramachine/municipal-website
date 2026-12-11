@@ -152,6 +152,7 @@ def run(root, verification=False):
     sys.path[:0] = [str(support.parents[1]), str(support.parent)]
     from answer_model import MODEL as answer_model
     import cloud_preview as preview
+    import readiness
 
     preview.SITE = f'http://{LOCAL}:{WEBSITE}'
     preview.RUNTIME = f'http://{LOCAL}:{OLLAMA}'
@@ -183,6 +184,7 @@ def run(root, verification=False):
         if path.is_file() or not verification:
             resources[route] = path.read_bytes()
             json.loads(resources[route])
+    aliases = json.loads((site / 'resident/evidence-aliases.json').read_text())
     tunnel_config = root / 'config/cloudflared.json'
     tunnel = bool(settings.get('hostname') and tunnel_config.is_file())
     if bool(settings.get('hostname')) != tunnel:
@@ -215,8 +217,7 @@ def run(root, verification=False):
         'OLLAMA_NOPRUNE': '1', 'OLLAMA_NO_CLOUD': '1',
     }
     with ExitStack() as stack:
-        gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources,
-                                             json.loads((site / 'resident/evidence-aliases.json').read_text())))
+        gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources, aliases))
         Thread(target=gateway.serve_forever, daemon=True).start()
         stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)
@@ -260,6 +261,19 @@ def run(root, verification=False):
             return preview.probe(preview.SITE + PAGE)
 
         preview.wait_for(site_up, 165)
+        logging.info('Checking saved questions and browser regressions before Ready')
+        # The resident resources are served by the gateway. Use the same
+        # routes on a temporary loopback listener while the public one is closed.
+        with Gateway((LOCAL, 0), WEBSITE, {'anonymous': True}, source_map, resources, aliases) as checking:
+            checking.ready = True
+            checker = Thread(target=checking.serve_forever, daemon=True)
+            checker.start()
+            try:
+                release_checks = readiness.run(f'http://{LOCAL}:{checking.server_port}',
+                                               resident_dir=site / 'resident', manifest=data)
+            finally:
+                checking.shutdown()
+                checker.join()
         logging.info('Checking the council-minutes answer and approved citation')
         citation = verify_citation(preview, source_map, answer_model)
         logging.info('Checking the reviewed map record')
@@ -268,7 +282,7 @@ def run(root, verification=False):
         receipt = {'ready': True, 'commit': commit, 'service_uid': os.geteuid(), 'backend': 'Metal',
                    'verification_only': verification, 'ollama_version': version,
                    'answer_model': answer_model, 'models': preview.DIGESTS,
-                   'warmup': citation, 'map_site_ids': places}
+                   'release_checks': release_checks, 'warmup': citation, 'map_site_ids': places}
         pending.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
         pending.replace(ready)
         gateway.ready = True

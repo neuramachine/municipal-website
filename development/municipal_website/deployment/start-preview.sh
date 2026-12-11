@@ -8,5 +8,6 @@ if [ "$(cat status)" != verified ]; then
 fi
 
 export PYTHONHASHSEED=0
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$PWD/.playwright}"
 exec flock -n preview.lock .venv/bin/python -B -u \
     site/development/municipal_website/deployment/cloud_preview.py preview-config.json

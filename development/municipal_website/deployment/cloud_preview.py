@@ -21,6 +21,8 @@ from urllib.error import URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+import readiness
+
 BASE = '127.0.0.1'
 SITE_PORT = 29069
 PROXY_PORT = 29070
@@ -199,7 +201,14 @@ def warmup():
 
 def run(config):
     directory = config.resolve().parent
+    receipt = directory / 'preview-ready.json'
+    receipt.unlink(missing_ok=True)
     settings = json.loads(config.read_text())
+    commit = settings.get('commit')
+    if commit is None:
+        commit = json.loads((directory / 'current-update.json').read_text())['staged']
+    if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
+        raise RuntimeError('The verified preview requires a full Git revision')
     site = directory / 'site'
     verify_map_edition(site)
     smoke = json.loads(Path(__file__).with_name('map-smoke-input.json').read_text())
@@ -214,9 +223,8 @@ def run(config):
     for name in ('MUNICIPAL_AI_SHARE_REQUESTS', 'MUNICIPAL_CATALOG_CONFIG'):
         env.pop(name, None)
     started = monotonic()
-    receipt = directory / 'preview-ready.json'
-    receipt.unlink(missing_ok=True)
     with ExitStack() as stack:
+        stack.callback(receipt.unlink, missing_ok=True)
         proxy = stack.enter_context(PreviewServer((BASE, PROXY_PORT), PreviewProxy))
         proxy.authorization = settings['authorization'].encode()
         proxy.ready = False
@@ -255,6 +263,8 @@ def run(config):
         if '/cuda_v12/libggml-cuda.so' not in ollama_log.read_text():
             raise RuntimeError('CUDA 12 backend was not verified')
         wait_for(lambda: probe(SITE + '/progress-timeline/'), 165)
+        print('Checking saved questions and browser regressions before Ready', flush=True)
+        release_checks = readiness.run(SITE)
         source = warmup()
         require_models()
         map_context = fetch(map_check_url(smoke), timeout=90)
@@ -263,7 +273,8 @@ def run(config):
         if sorted(features[key]['name_he'] for key in ids) != sorted(smoke['expected_names']):
             raise RuntimeError('Preview map reference check failed')
         ready = {'ready': True, 'url': f'https://{proxy.public_host}', 'backend': 'cuda_v12',
-                 'warmup_citation': source, 'map_verified': True, 'seconds': monotonic() - started}
+                 'commit': commit, 'release_checks': release_checks, 'warmup_citation': source,
+                 'map_verified': True, 'seconds': monotonic() - started}
         receipt.write_text(json.dumps(ready, indent=2) + '\n')
         proxy.ready = True
         print(json.dumps(ready), flush=True)
