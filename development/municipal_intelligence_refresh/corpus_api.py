@@ -3,7 +3,7 @@
 The owner's catalog performs source registration, path and fingerprint checks.
 Catalog descriptions and page matches stay retrieval context, never decisions.
 """
-import copy,functools,hashlib,importlib.util,json,pathlib,re,sqlite3,threading,time
+import copy,functools,hashlib,importlib.util,json,os,pathlib,re,sqlite3,threading,time
 from contextlib import closing
 from urllib.parse import quote, urlsplit
 from municipal_assets import registered_asset
@@ -13,7 +13,7 @@ PROJECT=ROOT.parents[1]
 CORPUS=PROJECT/'municipal_data/database/corpus.sqlite3'
 GRAPH=PROJECT/'development/municipal_corpus_research/data/research.sqlite3'
 GRAPH_ENTITIES='municipal_entity_view'
-SNAPSHOT_CONFIG=ROOT/'data/catalog_snapshot.json'
+SNAPSHOT_CONFIG=pathlib.Path(os.environ.get('MUNICIPAL_CATALOG_CONFIG', str(ROOT/'data/catalog_snapshot.json')))
 # Existing registered identifiers, shared with the research presentation layer.
 # This is an exact identity mapping, not a name-similarity rule.
 CATALOG_ALIASES={'municipality-tel-aviv':'Tel Aviv-Yafo'}

@@ -3,9 +3,24 @@
 Catalog metadata is not reviewed semantics. Source access still checks the
 current exclusion status and the exact pinned original fingerprint.
 """
+from contextlib import contextmanager
+from contextvars import ContextVar
 import copy, json, time
 from pathlib import Path
 from municipal_assets import registered_asset
+
+_snapshot_deadline = ContextVar('snapshot_startup_timeout', default=30)
+
+
+@contextmanager
+def startup_deadline(seconds):
+    if seconds <= 0:
+        raise ValueError('Startup timeout must be positive')
+    token = _snapshot_deadline.set(seconds)
+    try:
+        yield
+    finally:
+        _snapshot_deadline.reset(token)
 
 def pinned_catalog(library, config, live_database):
     # This is a private imported copy of the source explorer module. Only the
@@ -17,7 +32,7 @@ def pinned_catalog(library, config, live_database):
     def snapshot_connection(path=library.DATABASE):
         c=owner_connection(path)
         if Path(path).resolve()==metadata_path:
-            deadline=time.monotonic()+30
+            deadline=time.monotonic()+_snapshot_deadline.get()
             c.set_progress_handler(lambda:int(time.monotonic()>deadline),10000)
         return c
     library.connection=snapshot_connection
