@@ -190,7 +190,9 @@
   const kinds = {decision:'החלטה', question:'שאלות לדוגמא', address:'כתובת או מקום', person:'אדם',
     topic:'נושא', document:'מסמך', story:'סיפור', entity:'פריט במאגר', connection:'קשר', municipality:'רשות'};
   const bases = {catalog:'פרטי קטלוג', page_text:'טקסט מקור לחיפוש', open_question:'שאלה פתוחה'};
-  let controller, placeSearch, previewTimer, answerInFlight, activeResult = -1, composing = false, key = '', stage = '';
+  const answerTimeoutMs = 15000;
+  const answerTimeoutMessage = 'לא התקבלה תשובה בזמן. אפשר לנסות שוב בלחיצה על Enter.';
+  let controller, placeSearch, previewTimer, activeResult = -1, composing = false, key = '', stage = '';
   // The progress timeline supplies its published city catalogue.
   const localPageSize = 20;
   let localSearch, localBox, localCount, moreLocal, moreSearch, localHits = [], localDecisionSearch = false;
@@ -504,7 +506,8 @@
   async function preview(request) {
     try {
       const data = await fetchSearch('search-suggestions', request.signal);
-      if (current(request) && (stage === 'pending' || stage === 'asking')) renderHits(data.results);
+      if (current(request) && (stage === 'pending' || stage === 'asking' ||
+          (dropdown.dataset.searchState === 'timed_out' && data.results.length))) renderHits(data.results);
     } catch {
       // Suggestions are optional. The full search owns the final status.
     }
@@ -521,37 +524,43 @@
     if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
     stage = 'asking';
     searchStatus('answering', 'מעבד את החיפוש…', true);
+    const timedOut = 'timed_out';
+    const attempt = new AbortController();
+    const cancel = () => attempt.abort();
+    request.signal.addEventListener('abort', cancel, {once:true});
+    const deadline = performance.now() + answerTimeoutMs;
+    const timer = setTimeout(() => attempt.abort(timedOut), answerTimeoutMs);
     try {
-      // Aborting fetch cannot stop a model generation on the server. Let a previous
-      // generation finish, then send only the newest query from this search bar.
-      if (answerInFlight) await answerInFlight.catch(() => {});
+      const data = await fetchSearch('ask', attempt.signal);
+      clearTimeout(timer);
       if (!current(request)) return;
-      if (dropdown.hidden) { stage = 'pending'; return; }
-      const job = fetchSearch('ask');
-      answerInFlight = job;
-      let data;
-      try { data = await job; }
-      finally { if (answerInFlight === job) answerInFlight = null; }
-      if (!current(request)) return;
+      if (performance.now() >= deadline) attempt.abort(timedOut);
+      attempt.signal.throwIfAborted();
       if (data.map_lookup) {
         // Switch from provisional text matches to GovMap and matching saved places.
         renderHits([]);
         await showMap(request);
         return;
       }
-      renderHits(data.results);
+      const retryable = ['busy','model_unavailable',timedOut].includes(data.status);
+      if (!retryable || data.results.length) renderHits(data.results);
       renderAnswer(data);
       const messages = {answered:'תשובת המודל המקומי', insufficient_evidence:'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.',
         busy:'המודל משיב לשאלה אחרת. אפשר לנסות שוב בלחיצה על Enter.',
-        model_unavailable:'המודל המקומי אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.'};
-      stage = ['busy','model_unavailable'].includes(data.status) ? 'retry' : 'done';
+        model_unavailable:'המודל המקומי אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.',
+        [timedOut]:answerTimeoutMessage};
+      stage = retryable ? 'retry' : 'done';
       if (stage === 'done') showMatch(answerLabel(data));
       searchStatus(data.status, messages[data.status]);
       if (data.warnings?.includes('pages_unavailable')) feedback.append(' חיפוש בעמודי המסמכים הושלם חלקית.');
     } catch {
       if (!current(request)) return;
       stage = 'retry';
-      searchStatus('error', 'החיפוש אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.');
+      if (attempt.signal.reason === timedOut) searchStatus(timedOut, answerTimeoutMessage);
+      else searchStatus('error', 'החיפוש אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.');
+    } finally {
+      clearTimeout(timer);
+      request.signal.removeEventListener('abort', cancel);
     }
   }
   function schedule() {

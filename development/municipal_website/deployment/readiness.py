@@ -159,9 +159,52 @@ def unavailable_question_card(page, origin, data, resident):
             page.unroute(origin + TIMELINE)
 
 
+def rag_timeout_and_retry(page, origin, data, resident):
+    page.goto(origin + '/progress-timeline/', wait_until='domcontentloaded')
+    frame = page.frame_locator('main > iframe')
+    frame.locator('#municipal-menu-matches').wait_for(state='attached')
+    query = frame.locator('#ask-question')
+    dropdown = frame.locator('#municipal-search-dropdown')
+    ask_url = origin + '/context-api/ask'
+    suggestions_url = origin + '/context-api/search-suggestions'
+    hit = {'title': 'Timeout test source', 'kind': 'document', 'status': 'page_text',
+           'href': '/progress-timeline/', 'body': 'Timeout test passage'}
+    asks = []
+
+    def answer(route):
+        asks.append(route)
+        if len(asks) > 1:
+            route.fulfill(json={'status': 'answered', 'results': [hit], 'warnings': [],
+                                 'statements': [{'text': 'Retry succeeded', 'quote': hit['body'], 'reference': 1}]})
+
+    page.route(ask_url, answer)
+    page.route(suggestions_url, lambda route: route.fulfill(json={'results': [hit]}))
+    try:
+        query.fill('כמה תושבים חיים בקצרין')
+        dropdown.get_by_role('option', name='Timeout test source').wait_for()
+        page.clock.install()
+        with page.expect_request(ask_url):
+            query.press('Enter')
+        with page.expect_event('requestfailed', predicate=lambda req: req.url == ask_url):
+            page.clock.fast_forward(15001)
+        asks[0].fulfill(json={'status': 'answered', 'results': [hit], 'warnings': [],
+                              'statements': [{'text': 'Late answer', 'quote': hit['body'], 'reference': 1}]})
+        frame.locator('#municipal-search-dropdown[data-search-state="timed_out"]').wait_for()
+        require(dropdown.locator('#municipal-search-links').get_attribute('aria-busy') == 'false',
+                'Timed-out search still appears busy')
+        require(not dropdown.get_by_text('Late answer', exact=True).count(), 'Timed-out answer replaced the results')
+        dropdown.get_by_role('option', name='Timeout test source').wait_for()
+        query.press('Enter')
+        dropdown.get_by_text('Retry succeeded', exact=True).wait_for()
+        require(len(asks) == 2, 'Each search attempt must send one answer request')
+    finally:
+        page.unroute(ask_url)
+        page.unroute(suggestions_url)
+
+
 # Add a case here when fixing a new release regression. Each case also runs on
 # the real origin before the public gateway opens.
-BROWSER_CASES = (permit_audit_card, unavailable_question_card)
+BROWSER_CASES = (permit_audit_card, unavailable_question_card, rag_timeout_and_retry)
 
 
 def browser_checks(origin, data, resident):

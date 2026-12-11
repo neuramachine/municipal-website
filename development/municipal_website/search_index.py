@@ -11,6 +11,7 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
+import answer_deadline
 import answer_timing
 import source_passages
 from municipal_intelligence_refresh import corpus_api
@@ -114,7 +115,7 @@ class Index:
             # to the current selection. Shared identifier tokens are insufficient.
             sql += " AND (ident=? OR (kind='question' AND instr(href,?)>0))"
             args.extend([record_id,'&'+urlencode({'record':record_id})+'&'])
-        with self.lock:
+        with answer_deadline.locked(self.lock):
             rows = [dict(r) for r in self.db.execute(sql + ' ORDER BY ' + sort + ' LIMIT ?', (*args, limit))]
         for r in rows:
             match = r['matched']
@@ -324,7 +325,7 @@ def snapshot():
     from municipal_intelligence_refresh.answers import question_priority
     from municipal_intelligence_refresh.decision_relevance import website as resident_decisions
 
-    with _semantic_lock:
+    with answer_deadline.locked(_semantic_lock):
         if _snapshot is not None and time.monotonic() - _snapshot_at < 120:
             return _snapshot
         raw = context_mode.collection()
@@ -371,7 +372,7 @@ _metadata = {}
 
 
 def metadata_index(catalog, name, city_names):
-    with _meta_lock:
+    with answer_deadline.locked(_meta_lock):
         key = (catalog, name)
         if key not in _metadata:
             if len(_metadata) >= 2:
@@ -449,7 +450,7 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
     database = catalog.database
     key = (catalog, city, file_state(database), file_state(database.with_name(database.name + '-wal')))
     with answer_timing.span('passage_index'):
-        with _passage_lock:
+        with answer_deadline.locked(_passage_lock):
             if key != _passage_key:
                 _passage_index = source_passages.SourceIndex(corpus_api, catalog, name, city)
                 _passage_key = key

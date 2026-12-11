@@ -12,6 +12,7 @@ import search_index
 import source_passages
 import answer_prompt
 import answer_timing
+import answer_deadline
 from answer_model import MODEL
 from shared_generation import SharedGeneration
 
@@ -52,7 +53,7 @@ PASSAGE_ANSWER = schema({**QUOTED_STATEMENT['properties'], 'additional':array(QU
 
 def lease():
     # Respect a longer lease if another application already has this model open.
-    with urlopen(OLLAMA+'ps',timeout=3) as response:
+    with urlopen(OLLAMA+'ps',timeout=answer_deadline.remaining(3)) as response:
         for m in json.load(response).get('models', []):
             if m.get('name') == MODEL:
                 expiry = m.get('expires_at')
@@ -74,7 +75,7 @@ def chat(instruction, content, shape, max_tokens, keep, *, timeout=90, context=C
                              {'role':'user','content':json.dumps(content,ensure_ascii=False)}])
     request = Request(OLLAMA+'chat', data=json.dumps(payload).encode(), headers={'Content-Type':'application/json'})
     with answer_timing.span('ollama_chat') as timing:
-        with urlopen(request,timeout=timeout) as response:
+        with urlopen(request,timeout=answer_deadline.remaining(timeout)) as response:
             output = json.load(response)
         answer_timing.record_ollama(timing, output)
     if output.get('model') != payload['model']:
@@ -165,7 +166,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 # Reuse only a generation over the same freshly retrieved text,
                 # scope, inference settings and installed model version.
                 try:
-                    with urlopen(OLLAMA + 'tags', timeout=3) as response:
+                    with urlopen(OLLAMA + 'tags', timeout=answer_deadline.remaining(3)) as response:
                         tags = json.load(response)['models']
                     digest = next((m['digest'] for m in tags if m['name'] == MODEL), None)
                 except (OSError, ValueError, KeyError):
@@ -174,7 +175,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                     return generate()
                 key = sha256(json.dumps([OLLAMA, MODEL, digest, city, record, instruction,
                     content, shape, max_tokens, CONTEXT], ensure_ascii=False).encode()).digest()
-                return _shared.run(key, generate, timeout)
+                return _shared.run(key, generate, answer_deadline.remaining(timeout))
 
             def select_sources(question, candidates):
                 with answer_timing.span('source_selection'):
@@ -199,10 +200,13 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                     passage_chat, {'question':query, 'municipality':city_label,
                            'selected_record_title':selected_title, 'passages':evidence},
                     keep, timeout=25, explicit_claim_check=True, source_limit=4)
+            answer_deadline.remaining()
             map_lookup = answer['address_lookup'] is True
             if not map_lookup:
                 statements = quoted_statements(answer, evidence)
             status = 'address' if map_lookup else 'answered' if statements else 'insufficient_evidence'
+        except TimeoutError:
+            status = 'timed_out'
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             _log.warning('Local passage answer failed: %s', type(error).__name__)
             status = 'model_unavailable'
@@ -213,8 +217,22 @@ def ask_from_passages(query, city, city_label, record, selected_title):
 
 
 def ask(query, city, record):
+    with answer_deadline.budget():
+        try:
+            result = _ask(query, city, record)
+        except TimeoutError:
+            return dict(status='timed_out', model=MODEL, statements=[], results=[], warnings=[], map_lookup=False)
+        try:
+            answer_deadline.remaining()
+        except TimeoutError:
+            result.update(status='timed_out', statements=[], map_lookup=False)
+        return result
+
+
+def _ask(query, city, record):
     with answer_timing.span('catalog_lookup'):
         _, cities, _, records = search_index.snapshot()
+    answer_deadline.remaining()
     if city and city not in cities:
         raise ValueError('Unknown municipality')
     selected = records.get(record)
@@ -238,6 +256,8 @@ def ask(query, city, record):
                 anchor = record if selected_title and plan.get('uses_selected_record') is True else ''
                 map_lookup = plan.get('address_lookup') is True
                 status = 'ready'
+            except TimeoutError:
+                raise
             except model_errors:
                 status = 'model_unavailable'
         with answer_timing.span('retrieval'):
@@ -256,6 +276,8 @@ def ask(query, city, record):
                     {'question':query,'selected_record_title':selected_title if anchor else None,'passages':evidence},
                     ANSWER, 430, keep)
                 statements = grounded(answer,evidence)
+            except TimeoutError:
+                status = 'timed_out'
             except model_errors:
                 status = 'model_unavailable'
         if status == 'ready':

@@ -7,6 +7,7 @@ import threading
 from urllib.request import Request, urlopen
 
 import numpy as np
+import answer_deadline
 import answer_timing
 
 MODEL = 'bge-m3:latest'
@@ -28,7 +29,7 @@ class Store:
         request = Request(API + 'embed', data=json.dumps(payload).encode(),
                           headers={'Content-Type':'application/json'})
         with answer_timing.span('ollama_embedding') as timing:
-            with urlopen(request, timeout=120) as response:
+            with urlopen(request, timeout=answer_deadline.remaining(120)) as response:
                 output = json.load(response)
             answer_timing.record_ollama(timing, output)
         result = output['embeddings']
@@ -49,9 +50,9 @@ class Store:
         if not cache:
             return np.stack([v for i in range(0, len(texts), 16)
                              for v in self._embed(texts[i:i + 16])])
-        with self.lock:
+        with answer_deadline.locked(self.lock):
             if self.digest is None:
-                with urlopen(API + 'tags', timeout=10) as response:
+                with urlopen(API + 'tags', timeout=answer_deadline.remaining(10)) as response:
                     models = json.load(response)['models']
                 self.digest = next((m['digest'] for m in models if m['name'] == MODEL), None)
                 if self.digest is None:
