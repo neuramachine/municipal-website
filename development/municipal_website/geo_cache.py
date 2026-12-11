@@ -6,6 +6,7 @@ navigation-only. External address leads need their own source and GovMap check.
 import hashlib
 import json
 import math
+import os
 import re
 import sqlite3
 import threading
@@ -17,7 +18,7 @@ from urllib.parse import urlencode, urlsplit, parse_qs, quote
 
 
 ROOT = Path(__file__).resolve().parent
-DB = ROOT / 'data/geo.sqlite3'
+DB = Path(os.environ.get('MUNICIPAL_GEO_CACHE', ROOT / 'data/geo.sqlite3'))
 SOURCE_DB = ROOT.parent / 'municipal_context_map/data/context.sqlite3'
 DAY = 86400
 _guard = threading.RLock()

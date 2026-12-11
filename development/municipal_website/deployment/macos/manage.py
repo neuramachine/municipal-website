@@ -1,0 +1,492 @@
+"""Install and operate the system LaunchDaemon from a Mac admin session."""
+
+import argparse
+from contextlib import contextmanager
+import fcntl
+import getpass
+import grp
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import pwd
+import re
+import shutil
+import socket
+import stat
+import subprocess
+import tempfile
+import time
+
+ROOT = Path('/Library/Application Support/Katzrin')
+ACCOUNT = '_katzrin'
+LABEL = 'org.neuramachine.katzrin'
+TARGET = 'system/' + LABEL
+PLIST = Path('/Library/LaunchDaemons') / (LABEL + '.plist')
+LAUNCHCTL = '/bin/launchctl'
+PYTHON = '/opt/homebrew/bin/python3.14'
+SUPPORT = Path('development/municipal_website/deployment/macos')
+OLLAMA = Path('/Applications/Ollama.app')
+PORTS = range(29067, 29073)
+
+
+def run(*args, **options):
+    return subprocess.run(args, check=True, **options)
+
+
+def check(*args):
+    return subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def launch(*args):
+    return run(LAUNCHCTL, *args)
+
+
+def listener(port):
+    with socket.socket() as sock:
+        sock.settimeout(1)
+        return sock.connect_ex(('127.0.0.1', port)) == 0
+
+
+def ensure_free():
+    # Try binding each address so wildcard listeners also count as conflicts.
+    for port in PORTS:
+        with socket.socket() as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind(('127.0.0.1', port))
+            except OSError as error:
+                raise RuntimeError(f'Port {port} is unavailable. Existing listeners were left running.') from error
+
+
+def mkdir(path, mode, uid=0, gid=0):
+    path.mkdir(mode=mode, exist_ok=True)
+    info = path.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, uid):
+        raise RuntimeError(f'Unexpected directory owner or type at {path}')
+    os.chown(path, uid, gid)
+    path.chmod(mode)
+
+
+def filehash(path):
+    with path.open('rb') as source:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(chunk)
+        return digest.hexdigest()
+
+
+def atomic(path, raw, gid=0, mode=0o640):
+    fd, filename = tempfile.mkstemp(dir=path.parent)
+    pending = Path(filename)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(raw)
+            os.fchown(stream.fileno(), 0, gid)
+            os.fchmod(stream.fileno(), mode)
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def source_package(folder):
+    folder = folder.resolve(strict=True)
+    record = folder / 'release.json'
+    data = json.loads(record.read_text())
+    if (data.get('resident_scope_approved') is not True or
+            not re.fullmatch(r'[0-9a-f]{40}', data.get('commit', '')) or
+            not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', data.get('release', ''))):
+        raise RuntimeError('An approved resident-only release manifest is required')
+    index = data['files']
+    required = [SUPPORT / n for n in ('service.py', 'gateway.py', 'encoder.json', 'instruct.json')]
+    required += [SUPPORT.parent / 'cloud_preview.py', SUPPORT.parents[1] / 'requirements.txt',
+                 SUPPORT.parents[1] / 'server.py']
+    required += [Path('resident') / n for n in ('presentation.json', 'timeline.json',
+                                               'guidance.json', 'answers.json', 'municipalities.json')]
+    if any(str(path) not in index for path in required) or not data.get('citations'):
+        raise RuntimeError('Release manifest is missing the launcher, application, or citations')
+    site = folder / 'site'
+    if site.is_symlink():
+        raise RuntimeError('Release site cannot be a symbolic link')
+    for member, digest in index.items():
+        relative = Path(member)
+        if (relative.is_absolute() or '..' in relative.parts or str(relative) != member or
+                any(part.startswith('.') for part in relative.parts) or
+                not re.fullmatch(r'[a-f0-9]{64}', digest)):
+            raise RuntimeError(f'Invalid release file entry {member}')
+        item = site / relative
+        if (item.resolve(strict=True) != item or not item.is_file()
+                or filehash(item) != digest):
+            raise RuntimeError(f'Release file check failed for {member}')
+    return folder, data
+
+
+def setup_account():
+    dscl = '/usr/bin/dscl'
+    user = '/Users/' + ACCOUNT
+    group = '/Groups/' + ACCOUNT
+    try:
+        identity = pwd.getpwnam(ACCOUNT)
+    except KeyError:
+        used = {p.pw_uid for p in pwd.getpwall()} | {g.gr_gid for g in grp.getgrall()}
+        uid = next(n for n in range(450, 499) if n not in used)
+        run(dscl, '.', '-create', group)
+        run(dscl, '.', '-create', group, 'PrimaryGroupID', str(uid))
+        run(dscl, '.', '-create', user)
+        for key, value in {
+            'UniqueID': str(uid), 'PrimaryGroupID': str(uid), 'UserShell': '/usr/bin/false',
+            'NFSHomeDirectory': str(ROOT / 'home'), 'IsHidden': '1', 'Password': '*',
+            'RealName': 'Katzrin municipal service',
+        }.items():
+            run(dscl, '.', '-create', user, key, value)
+        identity = pwd.getpwnam(ACCOUNT)
+    groups = subprocess.check_output(['/usr/bin/id', '-Gn', ACCOUNT], text=True).split()
+    if (identity.pw_uid == 0 or identity.pw_gid != grp.getgrnam(ACCOUNT).gr_gid or
+            identity.pw_dir != str(ROOT / 'home') or identity.pw_shell != '/usr/bin/false'
+            or any(group not in {ACCOUNT, 'everyone', 'localaccounts'} for group in groups)):
+        raise RuntimeError('The existing macOS account does not have the required restrictions')
+    for path in ('/Users/igor', '/Users/igor/.ssh', '/Users/igor/Desktop/projects/DocSegmantation'):
+        if check('/usr/bin/sudo', '-u', ACCOUNT, '/bin/test', '-x', path):
+            raise RuntimeError(f'The service account can traverse {path}')
+    return identity
+
+
+@contextmanager
+def lock():
+    # Serialize root operations without placing privileged state in a writable directory.
+    with (ROOT / 'control.lock').open('a') as file:
+        fcntl.flock(file, fcntl.LOCK_EX)
+        yield
+
+
+def import_models(source, site, gid):
+    dest = ROOT / 'models'
+    mkdir(dest, 0o750, gid=gid)
+    for model, tag, filename, expected in (
+        ('qwen3-vl', '8b-instruct-q4_K_M', 'instruct.json',
+         '0533d74300e4f9bc367d675d4e64ffd073d50ff16a2b4096cc2e8a1cf8c96319'),
+        ('bge-m3', 'latest', 'encoder.json',
+         '7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab'),
+    ):
+        manifest = site / SUPPORT / filename
+        if filehash(manifest) != expected:
+            raise RuntimeError(f'Unexpected model manifest for {model}')
+        for item in [json.loads(manifest.read_text())['config'], *json.loads(manifest.read_text())['layers']]:
+            digest = item['digest'].removeprefix('sha256:')
+            if not re.fullmatch(r'[a-f0-9]{64}', digest):
+                raise RuntimeError('Invalid model blob fingerprint')
+            mkdir(dest / 'blobs', 0o750, gid=gid)
+            filename = 'sha256-' + digest
+            target = dest / 'blobs' / filename
+            if not target.exists():
+                pending = target.with_suffix('.pending')
+                shutil.copyfile(source / 'blobs' / filename, pending)
+                if pending.stat().st_size != item['size'] or filehash(pending) != digest:
+                    pending.unlink()
+                    raise RuntimeError(f'Invalid pinned model blob for {model}')
+                os.chown(pending, 0, gid)
+                pending.chmod(0o640)
+                pending.replace(target)
+            elif target.stat().st_size != item['size'] or filehash(target) != digest:
+                raise RuntimeError(f'The installed model blob for {model} is corrupt')
+        marker = dest / 'manifests/registry.ollama.ai/library' / model / tag
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        for parent in marker.parents:
+            if parent == dest:
+                break
+            mkdir(parent, 0o750, gid=gid)
+        atomic(marker, manifest.read_bytes(), gid)
+
+
+def install_release(folder, data, gid):
+    dest = ROOT / 'releases' / data['release']
+    if dest.exists():
+        if json.loads((dest / 'release.json').read_text()) != data:
+            raise RuntimeError('This release name already identifies different content')
+        return dest
+    with tempfile.TemporaryDirectory(dir=dest.parent) as work:
+        stage = Path(work) / dest.name
+        site = stage / 'site'
+        site.mkdir(parents=True)
+        for name, digest in data['files'].items():
+            target = site / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(folder / 'site' / name, target)
+            if filehash(target) != digest:
+                raise RuntimeError(f'Release file changed while copying {name}')
+        (stage / 'release.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        # Keep the installation recipe fixed to binary packages and the
+        # versioned requirements shipped in this reviewed release.
+        requirements = site / SUPPORT.parents[1] / 'requirements.txt'
+        for line in requirements.read_text().splitlines():
+            if not re.fullmatch(r'[A-Za-z0-9_-]+==[A-Za-z0-9._-]+', line):
+                raise RuntimeError('Use only pinned binary Python dependencies')
+        run(PYTHON, '-I', '-m', 'venv', str(stage / 'venv'))
+        python = str(stage / 'venv/bin/python')
+        run(python, '-I', '-m', 'pip', '--isolated', '--disable-pip-version-check',
+            'install', '--only-binary=:all:', '--no-cache-dir', '-r', str(requirements))
+        run(python, '-I', '-m', 'pip', '--isolated', 'check')
+        for directory, dirs, files in os.walk(stage):
+            mkdir(Path(directory), 0o750, gid=gid)
+            for filename in files:
+                f = Path(directory) / filename
+                if not f.is_symlink():
+                    mode = 0o750 if f.stat().st_mode & 0o100 else 0o640
+                    os.chown(f, 0, gid)
+                    f.chmod(mode)
+        stage.replace(dest)
+    return dest
+
+
+def current(name='current'):
+    try:
+        return (ROOT / name).resolve(strict=True)
+    except FileNotFoundError:
+        return None
+
+
+def set_link(name, release):
+    if release.parent != ROOT / 'releases':
+        raise RuntimeError('Invalid release location')
+    pending = ROOT / (name + '.pending')
+    pending.unlink(missing_ok=True)
+    pending.symlink_to(release.relative_to(ROOT))
+    pending.replace(ROOT / name)
+
+
+def setup(settings, folder, data):
+    if not os.access(PYTHON, os.X_OK):
+        raise RuntimeError('Python 3.14 must be installed and executable')
+    if not check('/usr/bin/codesign', '--verify', '--deep', '--strict', str(OLLAMA)):
+        raise RuntimeError('Ollama.app failed signature verification')
+    if not check(LAUNCHCTL, 'print', TARGET):
+        ensure_free()
+    identity = setup_account()
+    uid, gid = identity.pw_uid, identity.pw_gid
+    if not check('/usr/bin/sudo', '-u', ACCOUNT, '/bin/test', '-x', PYTHON):
+        raise RuntimeError('The service account cannot execute Python 3.14')
+    mkdir(ROOT, 0o750, gid=gid)
+    for name in ('home', 'state', 'logs', 'run'):
+        mkdir(ROOT / name, 0o700, uid, gid)
+    for name in ('releases', 'config', 'bin'):
+        mkdir(ROOT / name, 0o750, gid=gid)
+    with lock():
+        existing = current()
+        release = install_release(folder, data, gid)
+        if existing and existing != release:
+            raise RuntimeError('Use update to switch from the installed release')
+        import_models(settings.models, release / 'site', gid)
+        app = ROOT / 'Ollama.app'
+        if not app.exists():
+            run('/usr/bin/ditto', str(OLLAMA), str(app))
+            run('/usr/sbin/chown', '-Rh', 'root:wheel', str(app))
+            run('/bin/chmod', '-R', 'go-w', str(app))
+        run('/usr/bin/codesign', '--verify', '--deep', '--strict', str(app))
+        if not (ROOT / 'config/govmap-key').exists():
+            raw = settings.govmap_key.read_bytes()
+            if not 16 <= len(raw.strip()) <= 140 or b'\x00' in raw:
+                raise RuntimeError('The GovMap browser key file is invalid')
+            atomic(ROOT / 'config/govmap-key', raw, gid)
+        if not (ROOT / 'config/gateway.json').exists():
+            import base64
+            secret = getpass.getpass('New local preview password (minimum 24 characters): ')
+            if len(secret) < 24 or ':' in secret:
+                raise RuntimeError('Use a unique password of 24 or more characters without a colon')
+            header = b'Basic ' + base64.b64encode(('katzrin:' + secret).encode())
+            atomic(ROOT / 'config/gateway.json',
+                   json.dumps({'authorization_sha256': hashlib.sha256(header).hexdigest()}).encode(), gid)
+        for filename in ('manage.py', 'katzrinctl'):
+            atomic(ROOT / 'bin' / filename, (Path(__file__).parent / filename).read_bytes(),
+                   gid, 0o755 if filename == 'katzrinctl' else 0o640)
+        set_link('current', release)
+        site = ROOT / 'current/site' / SUPPORT
+        plist = {'Label': LABEL, 'UserName': ACCOUNT, 'GroupName': ACCOUNT,
+                 'ProgramArguments': [str(ROOT / 'current/venv/bin/python'), '-B', '-u',
+                                      str(site / 'service.py'), str(ROOT)],
+                 'RunAtLoad': True, 'KeepAlive': {'SuccessfulExit': False},
+                 'ThrottleInterval': 30, 'ExitTimeOut': 45, 'Umask': 0o077,
+                 'WorkingDirectory': str(ROOT)}
+        atomic(PLIST, plistlib.dumps(plist), mode=0o644)
+        run('/usr/bin/plutil', '-lint', str(PLIST))
+    print('Installed the loopback-only Katzrin LaunchDaemon. Use start to check readiness.')
+
+
+def start():
+    if check(LAUNCHCTL, 'print', TARGET):
+        return
+    ensure_free()
+    launch('enable', TARGET)
+    launch('bootstrap', 'system', str(PLIST))
+
+
+def stop(disable=True):
+    if disable:
+        launch('disable', TARGET)
+    if check(LAUNCHCTL, 'print', TARGET):
+        launch('bootout', TARGET)
+    for _ in range(30):
+        if not any(map(listener, PORTS)):
+            return
+        time.sleep(1)
+    raise RuntimeError('One or more deployment ports are still open')
+
+
+def wait_ready(release):
+    commit = json.loads((release / 'release.json').read_text())['commit']
+    ready = ROOT / 'run/ready.json'
+    if not ready.is_file():
+        print('Starting. Waiting for the readiness checks.', flush=True)
+    end = time.monotonic() + 660
+    while time.monotonic() < end:
+        try:
+            receipt = json.loads(ready.read_text())
+            if receipt.get('ready') and receipt.get('commit') == commit and listener(29070):
+                print(f'Ready on http://127.0.0.1:29070/ (commit {commit})')
+                return
+        except (FileNotFoundError, ValueError):
+            pass
+        time.sleep(2)
+    raise RuntimeError('Readiness timed out. See the deployment logs.')
+
+
+def switch(dest):
+    old = current()
+    if dest == old:
+        start()
+        wait_ready(dest)
+        return
+    stop(disable=False)
+    (ROOT / 'run/ready.json').unlink(missing_ok=True)
+    set_link('current', dest)
+    try:
+        start()
+        wait_ready(dest)
+    except (RuntimeError, subprocess.CalledProcessError, KeyboardInterrupt):
+        stop(disable=False)
+        (ROOT / 'run/ready.json').unlink(missing_ok=True)
+        set_link('current', old)
+        start()
+        print('The earlier release was restored. Check status for its readiness.', flush=True)
+        raise
+    set_link('previous', old)
+
+
+def configure_tunnel(args):
+    if check(LAUNCHCTL, 'print', TARGET):
+        raise RuntimeError('Stop Katzrin before configuring the named tunnel')
+    hostname, team, audience = args.hostname, args.team, args.audience
+    creds = json.loads(args.credentials.read_text())
+    tunnel_id = creds.get('TunnelID', '')
+    if (not re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', hostname) or
+            not re.fullmatch(r'[a-z0-9-]+', team) or not re.fullmatch(r'[a-f0-9]{64}', audience) or
+            not re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', tunnel_id) or
+            not isinstance(creds.get('TunnelSecret'), str)):
+        raise RuntimeError('Provide a hostname, Access team and audience, and named-tunnel credentials')
+    gid = grp.getgrnam(ACCOUNT).gr_gid
+    config = ROOT / 'config'
+    credential_path = config / 'cloudflared-credentials.json'
+    executable = ROOT / 'bin/cloudflared'
+    atomic(executable, args.cloudflared.read_bytes(), mode=0o755)
+    atomic(credential_path, json.dumps(creds).encode(), gid)
+    data = {
+        'tunnel': tunnel_id, 'credentials-file': str(credential_path),
+        'metrics': '127.0.0.1:29072',
+        'ingress': [
+            {'hostname': hostname, 'service': 'http://127.0.0.1:29070',
+             'originRequest': {'access': {'required': True, 'teamName': team, 'audTag': [audience]}}},
+            {'service': 'http_status:404'},
+        ],
+    }
+    target = config / 'cloudflared.json'
+    pending = config / 'cloudflared.pending.json'
+    atomic(pending, json.dumps(data).encode(), gid)
+    try:
+        if not check('/usr/bin/sudo', '-u', ACCOUNT, str(executable), 'tunnel',
+                     '--config', str(pending), 'ingress', 'validate'):
+            raise RuntimeError('cloudflared rejected the restricted ingress configuration')
+        pending.replace(target)
+        gateway = json.loads((config / 'gateway.json').read_text())
+        gateway['hostname'] = hostname
+        atomic(config / 'gateway.json', json.dumps(gateway).encode(), gid)
+    finally:
+        pending.unlink(missing_ok=True)
+    print('Named tunnel configuration saved. DNS was not changed.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    install = commands.add_parser('setup')
+    install.add_argument('package', type=Path)
+    install.add_argument('--models', type=Path, required=True)
+    install.add_argument('--govmap-key', type=Path, required=True)
+    commands.add_parser('update').add_argument('package', type=Path)
+    commands.add_parser('verify-package').add_argument('package', type=Path)
+    tunnel = commands.add_parser('configure-tunnel')
+    tunnel.add_argument('--hostname', required=True)
+    tunnel.add_argument('--team', required=True)
+    tunnel.add_argument('--audience', required=True)
+    tunnel.add_argument('--credentials', type=Path, required=True)
+    tunnel.add_argument('--cloudflared', type=Path, required=True)
+    for command in ('start', 'stop', 'status', 'logs', 'rollback'):
+        commands.add_parser(command)
+    args = parser.parse_args()
+    if args.command == 'verify-package':
+        _, data = source_package(args.package)
+        print(f'Fingerprints verified for {data["release"]} {data["commit"]}')
+        return
+    if args.command == 'status' and not ROOT.exists():
+        print('Katzrin is not installed.')
+        return
+    if os.geteuid() != 0:
+        parser.exit(1, 'Run this command with sudo from your Mac Terminal.\n')
+    if args.command in ('setup', 'update'):
+        folder, data = source_package(args.package)
+        if args.command == 'setup':
+            setup(args, folder, data)
+            return
+    if not PLIST.is_file():
+        parser.exit(1, 'Katzrin setup is required.\n')
+    with lock():
+        if args.command == 'status':
+            for name in ('current', 'previous'):
+                release = current(name)
+                if release:
+                    meta = json.loads((release / 'release.json').read_text())
+                    print(f'{name}: {meta["release"]} {meta["commit"]}')
+            loaded = check(LAUNCHCTL, 'print', TARGET)
+            ready = loaded and (ROOT / 'run/ready.json').is_file() and listener(29070)
+            print('Ready' if ready else 'Starting or failed' if loaded else 'Stopped')
+            print('Listening:', ', '.join(str(p) for p in PORTS if listener(p)) or 'none')
+        elif args.command == 'logs':
+            for path in sorted((ROOT / 'logs').glob('*.log')):
+                print(f'\n{path}', flush=True)
+                # Files are owned by the service UID. Never follow a symlink as root.
+                if path.is_file() and not path.is_symlink():
+                    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), 'rb') as f:
+                        f.seek(max(0, path.stat().st_size - 4096))
+                        print(f.read(4096).decode(errors='replace'))
+        elif args.command == 'start':
+            start()
+            wait_ready(current())
+        elif args.command == 'stop':
+            stop()
+            print('Stopped. Deployment listeners closed.')
+        elif args.command == 'configure-tunnel':
+            configure_tunnel(args)
+        elif args.command == 'update':
+            dest = install_release(folder, data, grp.getgrnam(ACCOUNT).gr_gid)
+            switch(dest)
+        else:
+            dest = current('previous')
+            if dest is None:
+                raise RuntimeError('No previous Ready release is available')
+            switch(dest)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        raise SystemExit(str(error))

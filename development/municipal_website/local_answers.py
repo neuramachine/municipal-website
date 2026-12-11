@@ -18,7 +18,7 @@ _shared = SharedGeneration()
 SHARE_REQUESTS = os.environ.get("MUNICIPAL_AI_SHARE_REQUESTS") == "1"
 
 MODEL = 'qwen3-vl:8b-instruct-q4_K_M'
-OLLAMA = 'http://127.0.0.1:11434/api/'
+OLLAMA = os.environ.get('MUNICIPAL_OLLAMA_API', 'http://127.0.0.1:11434/api/')
 CONTEXT = 4096
 IDLE_SECONDS = 30
 # Match the serving capacity of the configured model host. Default to one

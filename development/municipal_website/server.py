@@ -47,7 +47,7 @@ WEBSITE_PAGE_ALIASES = {
     '/municipalities/ask/': '/municipalities/ask',
 }
 LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=24">'
-          '<script defer src="/ask-layout.js?v=63"></script>'
+          '<script defer src="/ask-layout.js?v=65"></script>'
           '<script defer src="/research-mode.js?v=2"></script>'
           '<script defer src="/municipality-menu.js?v=3"></script>'
           '<script defer src="/citizen-guidance.js?v=20"></script>'
@@ -546,7 +546,7 @@ class Handler(SimpleHTTPRequestHandler):
                 body = decision_outcome_layout(body, self.research_request(options))
                 if options.get('progress_preview')=='1' and urlsplit(self.path).path=='/municipalities/ask':
                     # This preview uses the optional indexed-question search controls.
-                    body=body.replace(b'/ask-layout.js?v=63', b'/ask-layout.js?v=64', 1)
+                    body=body.replace(b'/ask-layout.js?v=65', b'/ask-layout.js?v=66', 1)
                     fetch=b"fetch('/api/presentation')"
                     if body.count(fetch)!=1: raise ValueError('Preview collection hook changed')
                     body=body.replace(fetch,b"fetch('/api/presentation?research=1&progress_preview=1')",1)

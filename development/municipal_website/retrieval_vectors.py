@@ -10,7 +10,7 @@ import numpy as np
 import answer_timing
 
 MODEL = 'bge-m3:latest'
-API = 'http://127.0.0.1:11434/api/'
+API = os.environ.get('MUNICIPAL_OLLAMA_API', 'http://127.0.0.1:11434/api/')
 KEEP_ALIVE = -1 if os.getenv('MUNICIPAL_KEEP_ENCODER_LOADED') == '1' else '10m'
 
 

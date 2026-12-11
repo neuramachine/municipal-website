@@ -5,6 +5,7 @@ from functools import lru_cache
 from html.parser import HTMLParser
 import math
 import json
+import os
 from pathlib import Path
 import re
 import tempfile
@@ -27,7 +28,9 @@ def clear_web_match(semantic_first, strongest_blocks, block_scores, word_coverag
     # Compare distinct pages. Overlapping blocks in one document are not rivals.
     return len(strongest_blocks) == 1 or block_scores[best] - block_scores[strongest_blocks[1]] >= .04
 
-CACHE = Path(__file__).resolve().parents[2] / ".local" / "source-text-v2"
+CACHE = Path(os.environ.get(
+    "MUNICIPAL_SEARCH_STATE", Path(__file__).resolve().parents[2] / ".local"
+)) / "source-text-v2"
 # Grammatical question words, shared across subjects and municipalities.
 QUESTION_WORDS = set('מה מי מתי איפה כיצד איך מדוע איזה איזו אילו האם כמה לכמה למי מהו מהי ומה ומי של את עם על אל או זה זו לי שלי אם the what who when where how why which of to for in at and'.split())
 MONTHS = {

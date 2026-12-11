@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+umask 077
+here=$(/usr/bin/dirname "$0")
+here=$(cd "$here" && pwd -P)
+exec /usr/bin/python3 -I -B "$here/manage.py" "$@"
