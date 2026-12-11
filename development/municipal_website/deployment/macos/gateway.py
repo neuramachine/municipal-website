@@ -146,16 +146,23 @@ class Proxy(BaseHTTPRequestHandler):
         if len(hosts) != 1 or hosts[0] not in server.hosts:
             return self.reply(421)
         public_origin = server.hosts[hosts[0]]
+        raw = self.requestline.split(' ')
+        if (len(raw) != 3 or not raw[1].startswith('/') or raw[1].startswith('//')
+                or len(self.path) > 4096 or any(not '!' <= char <= '~' for char in self.path)
+                or self.headers.get('Transfer-Encoding')):
+            return self.reply(400)
+        # Cloudflare sets this header to the visitor's protocol. Local
+        # loopback requests use their own HTTP origin.
+        if public_origin.startswith('https://') and self.headers.get_all('X-Forwarded-Proto') != ['https']:
+            if self.command == 'POST':
+                return self.reply(403)
+            return self.reply(308, headers=[('Location', public_origin + self.path)])
         if server.authorization_sha256 is not None:
             credentials = self.headers.get_all('Authorization', [])
             if (len(credentials) != 1 or not compare_digest(
                     sha256(credentials[0].encode()).hexdigest(), server.authorization_sha256)):
                 return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
 
-        raw = self.requestline.split(' ')
-        if (len(raw) != 3 or not raw[1].startswith('/') or raw[1].startswith('//')
-                or len(self.path) > 4096 or self.headers.get('Transfer-Encoding')):
-            return self.reply(400)
         path = urlsplit(self.path).path
         citation = CORPUS_SOURCE.fullmatch(path)
         approved_source = citation and server.citations.get(citation[1])
