@@ -8,11 +8,12 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
 import tarfile
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,6 +23,11 @@ from readiness import question_coverage
 CITY = 'municipality-katzrin'
 CITY_NAME = 'Katzrin'
 PUBLIC_HOSTS = {'katsrin.com', 'www.katsrin.com'}
+PUBLIC_LINK_HOSTS = PUBLIC_HOSTS | {
+    'katsrin.co.il', 'www.gov.il', 'www.govmap.gov.il', 'mavat.iplan.gov.il', 'apps.land.gov.il',
+    'kazrin.agronplus.org', 'education.metropolinet.co.il', 'www.golan.org.il',
+    'www.yad2.co.il', 'realta.co.il',
+}
 RECORDED = Path('/Users/igor/Desktop/projects/DocSegmantation')
 WEB = Path('development/municipal_website')
 MACOS = WEB / 'deployment/macos'
@@ -153,8 +159,30 @@ def source_link(doc, pages=()):
     return '/context-api/corpus-source/' + doc + (f'#page={pages[0]}' if pages else '')
 
 
+def context_cards(rows, ids_by_sha):
+    result = []
+    for row in rows:
+        references = []
+        for reference in row['references']:
+            url = urlsplit(reference['href'])
+            if url.path != '/source' or url.hostname not in ('127.0.0.1', 'localhost'):
+                break
+            digest = parse_qs(url.query).get('id', [''])[0]
+            if digest not in ids_by_sha:
+                break
+            pages = reference.get('pages', [])
+            page = re.fullmatch(r'page=(\d+)', url.fragment)
+            target = source_link(ids_by_sha[digest], [page[1]] if page else pages)
+            references.append({**reference, 'href': target})
+        else:
+            if references:
+                result.append({**row, 'references': references})
+    return result
+
+
 def presentation(raw, sources):
     ids_by_sha = {item['sha256']: ident for ident, item in sources.items() if item['mime'] == 'application/pdf'}
+    archive = {item['sha256']: ident for ident, item in sources.items()}
     evidence = by_id(raw['evidence'])
     aliases = {ident: ids_by_sha[item['document_sha256']] for ident, item in evidence.items()
                if item['document_sha256'] in ids_by_sha}
@@ -196,7 +224,10 @@ def presentation(raw, sources):
     linked = {}
     for ident, profile in keys(raw['resident_decision_context'], ids).items():
         links = [row for row in profile['links'] if row.get('other') in ids]
-        linked[ident] = {**profile, 'links': links, 'context_documents': [], 'related_documents': []}
+        linked[ident] = {**profile, 'links': links,
+                         'context_documents': context_cards(profile.get('context_documents', []), archive),
+                         'related_documents': [row for row in profile.get('related_documents', [])
+                                               if row.get('document_id') in sources]}
     retained = {'schema_version': raw['schema_version'],
                 'municipalities': [{**row, 'corpus_municipality':CITY, 'source_count':len(sources)}
                                    for row in raw['municipalities'] if row['id'] == CITY],
@@ -250,25 +281,26 @@ def timeline(raw, ids, docs):
               and (row['record'] is None or row['record'] in tids)}
     records = [row for row in records if row['issue'] in keep]
     tids = set(by_id(records))
+    web = [row for row in raw['web'] if row['issue'] in keep and row['sha'] in docs]
+    citation_ids = events.keys() | {'web:' + row['sha'] for row in web}
     questions = [row for row in raw['questions'] if row['city'] == CITY and row.get('issue') in keep
-                 and all(ref in events for ref in row['citations']) and
-                 all(i in tids for i in row['records'])]
+                 and (set(row['citations']) | {ref for part in row['parts'] for ref in part['refs']}) <= citation_ids
+                 and all(i in tids for i in row['records'])
+                 and all(public_source(source, docs) for part in row['parts'] for source in part.get('sources', []))]
     qids = set(by_id(questions))
     menu = []
     for row in raw['menu_questions']:
-        if row['city'] != CITY or (not row['records'] or any(i not in ids | tids for i in row['records'])):
+        if row['city'] != CITY:
             continue
-        detail = row['detail']
-        if 'graph_entity' in detail:
-            continue
+        detail = {key: value for key, value in row['detail'].items() if key != 'graph_entity'}
+        eligible_records = tids if row['kind'] in ('comparison-question', 'service-question') else ids | tids
+        row = {**row, 'records': [i for i in row['records'] if i in eligible_records], 'detail': detail}
         if row['kind'] == 'question' and row['id'] not in qids:
             menu.append({**row, 'detail': {'awaiting_source_review': True}})
             continue
         answer_sources = detail.get('sources', [])
-        if (any((item.get('sha256') or item.get('sha')) not in docs for item in answer_sources)
-                or any(i not in qids for _,i in detail.get('parts', []))):
-            if row['kind'] not in ('comparison-question', 'service-question'):
-                continue
+        if row['kind'] in ('comparison-question', 'service-question') and (
+                not answer_sources or not all(public_source(item, docs) for item in answer_sources)):
             row = {**row, 'detail': {'awaiting_source_review': True}}
         menu.append(row)
     sync_question_links(menu)
@@ -276,8 +308,19 @@ def timeline(raw, ids, docs):
                      'issues':issues, 'events':events, 'records':records,
                      'links':[row for row in raw['links'] if row['issue'] in keep and
                               row['src'] in events and row['dst'] in events],
-                     'questions':questions, 'web':[], 'menu_questions':menu,
+                     'questions':questions, 'web':web, 'menu_questions':menu,
                      'source_copies':docs})
+
+
+def public_source(source, docs):
+    digest = source.get('sha256') or source.get('sha')
+    if digest:
+        return digest in docs
+    # Reviewed link-only service/navigation entries use public publisher URLs.
+    url = urlsplit(source.get('url') or '')
+    private_params = {'token', 'access_token', 'session', 'api_key', 'apikey'}
+    return (url.scheme == 'https' and url.netloc in PUBLIC_LINK_HOSTS
+            and not private_params.intersection(key.lower() for key in parse_qs(url.query)))
 
 
 def sync_question_links(menu):
@@ -396,6 +439,94 @@ def stage_code(checkout, site, commit):
                 target.write_bytes(source.read())
 
 
+def stage_govmap(preview, site):
+    directory = Path('development/municipal_intelligence_refresh/resident_geography/katzrin/sources')
+    target = site / directory
+    target.mkdir(parents=True, exist_ok=True)
+    for layer in ('17', '18', '330'):
+        name = f'govmap-{layer}.json'
+        row = load(preview / directory / name)
+        link = urlsplit(row['archive'])
+        if (row['source'] != f'https://www.govmap.gov.il/?lay={layer}'
+                or link.scheme != 'https' or link.netloc != 'www.over.org.il'
+                or not re.fullmatch(r'/api/versions/[0-9a-f-]{36}/download/_geojson', link.path)
+                or link.query or not isinstance(row['features'], list)):
+            raise ValueError(f'Unexpected public provenance for GovMap layer {layer}')
+        dump(target / name, portable(row))
+
+
+def reuse_corpus(package, resident):
+    manifest = load(package / 'release.json')
+    source = package / 'site/resident'
+    for name in ('official-sources.zip', 'corpus.sqlite3', 'publishers.json', 'source-text-cache.zip'):
+        item = source / name
+        if sha(item) != manifest['files']['resident/' + name]:
+            raise ValueError(f'The existing resident archive file changed: {name}')
+        shutil.copyfile(item, resident / name)
+    sources = load(source / 'publishers.json')
+    if {ident: row['sha256'] for ident, row in sources.items()} != manifest['citations']:
+        raise ValueError('The existing resident catalog differs from its citation manifest')
+    return sources
+
+
+def add_reviewed_excerpts(directory, resident, sources):
+    if not directory:
+        return
+    with (closing(sqlite3.connect(resident / 'corpus.sqlite3')) as db,
+          ZipFile(resident / 'official-sources.zip', 'a', ZIP_DEFLATED, compresslevel=3) as archive):
+        for entry in load(directory / 'excerpts.json'):
+            digest = entry['sha256']
+            publisher_digest = entry['publisher_sha256']
+            if (not re.fullmatch(r'[0-9a-f]{64}', digest) or not re.fullmatch(r'[0-9a-f]{64}', publisher_digest)
+                    or not publisher(entry['url']) or not entry['publisher_pages']):
+                raise ValueError('The reviewed excerpt needs its digest, publisher version and exact pages')
+            source = directory / (digest + '.pdf')
+            with source.open('rb') as stream:
+                if stream.read(5) != b'%PDF-' or sha(source) != digest:
+                    raise ValueError('The reviewed PDF excerpt differs from the recorded digest')
+            ident = 'doc-' + digest[:20]
+            if ident in sources:
+                raise ValueError(f'The reviewed excerpt already exists: {ident}')
+            member = ident + '.pdf'
+            archive.write(source, member)
+            version = {'publisher_sha256': publisher_digest, 'publisher_pages': entry['publisher_pages']}
+            metadata = {'catalog_title': entry['title'], **version}
+            db.execute('INSERT INTO documents VALUES (?,?,?,?,?,?,?)',
+                       (ident, CITY_NAME, member, digest, 'application/pdf', 'metadata_only', json.dumps(metadata)))
+            db.execute('INSERT INTO source_urls VALUES (?,?)', (ident, entry['url']))
+            sources[ident] = {'sha256': digest, 'urls': [entry['url']], 'mime': 'application/pdf',
+                              'source_version': version}
+        db.commit()
+
+
+def recite_timeline(timeline, replacements, sources):
+    by_hash = {row['sha256']: row for row in sources.values()}
+    eligible = {old: row for old, row in replacements.items()
+                if row['new_sha256'] in by_hash
+                and row['publisher_url'] in by_hash[row['new_sha256']]['urls']}
+
+    def update(value):
+        if isinstance(value, list):
+            return [update(item) for item in value]
+        if isinstance(value, dict):
+            updated = {key: update(item) for key, item in value.items()}
+            for key in ('sha', 'sha256'):
+                replacement = eligible.get(value.get(key))
+                if replacement:
+                    updated[key] = replacement['new_sha256']
+                    for field in ('url', 'original_url'):
+                        if field in updated:
+                            updated[field] = replacement['publisher_url']
+                    if 'viewer_url' in updated:
+                        updated['viewer_url'] = ''
+            return updated
+        if isinstance(value, str) and value.startswith('web:') and value[4:] in eligible:
+            return 'web:' + eligible[value[4:]]['new_sha256']
+        return value
+
+    return update(timeline)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('checkout', type=Path)
@@ -406,6 +537,9 @@ def main():
     parser.add_argument('--commit', required=True)
     parser.add_argument('--allow-source', nargs='*', default=[], metavar='DOC-ID:SHA256',
                         help='Publisher-verified additions to the pinned catalog')
+    parser.add_argument('--reuse-corpus', type=Path, help='Previously prepared resident source package')
+    parser.add_argument('--reviewed-excerpts', type=Path, help='Directory of verified public PDF excerpts')
+    parser.add_argument('--citation-replacements', type=Path, help='Reviewed replacement citations')
     args = parser.parse_args()
     additions = {tuple(value.split(':',1)) for value in args.allow_source}
     raw = lambda item: load(args.raw_exports / (item + '.json'))
@@ -418,14 +552,21 @@ def main():
     resident = args.package / 'site/resident'
     resident.mkdir(parents=True, exist_ok=False)
     stage_code(args.checkout, resident.parent, args.commit)
-    sources = prepare_corpus(args.preview, resident, additions)
+    stage_govmap(args.preview, resident.parent)
+    if args.reuse_corpus and additions:
+        parser.error('--allow-source requires building the corpus from the reviewed preview')
+    sources = (reuse_corpus(args.reuse_corpus, resident) if args.reuse_corpus
+               else prepare_corpus(args.preview, resident, additions))
+    add_reviewed_excerpts(args.reviewed_excerpts, resident, sources)
     collection, aliases, docs = presentation(reviewed_presentation, sources)
     ids = set(by_id(collection['episodes']))
     stories = set(by_id(collection['topic_graph']['scenarios']))
     dump(resident / 'presentation.json', collection)
     dump(resident / 'question-coverage.json', question_coverage(reviewed_timeline))
     archive_docs = {row['sha256']: ident for ident, row in sources.items()}
-    dump(resident / 'timeline.json', timeline(reviewed_timeline, ids, archive_docs))
+    timeline_input = (recite_timeline(reviewed_timeline, load(args.citation_replacements), sources)
+                      if args.citation_replacements else reviewed_timeline)
+    dump(resident / 'timeline.json', timeline(timeline_input, ids, archive_docs))
     dump(resident / packing_parity.REFERENCE_FILE, parity)
     dump(resident / 'guidance.json', guidance(raw('guidance'), ids, stories))
     dump(resident / 'answers.json', answers(raw('answers'), ids, docs))
@@ -460,7 +601,8 @@ def main():
         raise ValueError('The dashboard template contains an unexpected embedded collection')
     (resident / 'dashboard.html').write_text(
         html.replace('</head>', '<style>.protocolArchive{display:none}</style></head>', 1))
-    stage_cache(args.preview, resident, sources)
+    if not args.reuse_corpus:
+        stage_cache(args.preview, resident, sources)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
     dump(args.package / 'release.json', {'release':args.release, 'commit':args.commit,

@@ -76,15 +76,28 @@ class PackingParityTests(unittest.TestCase):
         marker = {'layerId': '43', 'name': 'Council office', 'x': 100, 'y': 200}
         context = {'decision_map': {'office_as_reference': True}, 'preview_auto_layers': [], 'places': []}
         with patch.object(parity, 'lookup', side_effect=[
-            point, {'points': [], 'remaining_layers': ['43']}, {'points': [marker]}, context, context,
+            point, {'points': [], 'remaining_layers': ['43']}, {'points': [marker]},
+            {'points': [marker]}, context, context,
         ]) as lookup:
             expected = parity.map_behavior('http://127.0.0.1:8769')
         args, kwargs = lookup.call_args_list[2]
         self.assertEqual(args[0], '/context-api/map-circle-points')
         self.assertEqual((kwargs['layers'], kwargs['archive']), ('43', 1))
+        self.assertEqual(lookup.call_args_list[3].kwargs['layers'], parity.MAP_POINT['layers'])
         actual = {**expected, 'circle_markers': []}
         with self.assertRaisesRegex(RuntimeError, 'Council office'):
             parity.behavior_check(expected, actual)
+
+    def test_context_cards_keep_only_archived_references(self):
+        from macos.build_resident import context_cards
+
+        base = 'http://127.0.0.1:8794/source?id='
+        approved = {'approved': 'doc-01234567890123456789'}
+        card = {'title_he': 'Reviewed context', 'references': [{'href': base + 'approved#page=4', 'pages': []}]}
+        blocked = {**card, 'references': card['references'] + [{'href': base + 'missing', 'pages': []}]}
+        result = context_cards([card, blocked], approved)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]['references'][0]['href'], '/context-api/corpus-source/doc-01234567890123456789#page=4')
 
     def test_readiness_checks_packaged_content_before_starting_browser(self):
         data = reviewed_data()

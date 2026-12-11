@@ -99,9 +99,12 @@ def map_behavior(origin):
     if pending:
         followup = {**MAP_POINT, 'layers': ','.join(pending)}
         points.extend(lookup('/context-api/map-circle-points', origin, **followup, radius=650, archive=1)['points'])
+    archive = lookup('/context-api/map-circle-points', origin, **MAP_POINT, radius=650, archive=1)['points']
     # Compare the final visible inventory, regardless of which request
     # supplied its points. Round positions to metres to ignore float noise.
-    markers = {(str(row['layerId']), row['name'], round(row['x']), round(row['y'])) for row in points}
+    def markers(rows):
+        return sorted(map(list, {(str(row['layerId']), row['name'], round(row['x']), round(row['y']))
+                                 for row in rows}))
     contexts = {}
     for record in CONTEXT_DECISIONS:
         context = lookup('/context-api/context', origin, section='municipalities', view='records',
@@ -112,7 +115,7 @@ def map_behavior(origin):
             'places': indexed(context['places'], 'name_he'),
         }
     return {'point_matches': sorted([row['name'], row['layer']] for row in point['matches']),
-            'circle_markers': sorted(map(list, markers)), 'contexts': contexts}
+            'circle_markers': markers(points), 'archive_circle_markers': markers(archive), 'contexts': contexts}
 
 
 def differences(expected, actual):
@@ -145,7 +148,8 @@ def behavior_check(reference, actual):
     # or point label, rather than dumping an entire map response to the log.
     def indexed_behavior(data):
         return {'contexts': data['contexts'], **{key: {json.dumps(row, ensure_ascii=False): True for row in data[key]}
-                                                for key in ('point_matches', 'circle_markers')}}
+                                                for key in ('point_matches', 'circle_markers', 'archive_circle_markers')
+                                                if key in data}}
 
     changes = differences(indexed_behavior(reference), indexed_behavior(actual))
     if changes:

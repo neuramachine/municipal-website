@@ -10,7 +10,7 @@ import re
 import shutil
 import sqlite3
 import sys
-from urllib.parse import parse_qs, unquote, urlencode, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 from zipfile import ZipFile
 
 import pymupdf
@@ -26,12 +26,12 @@ sys.path[:0] = [str(SITE), str(SITE.parent)]
 
 import local_answers
 import map_config
+import map_objects
 import search_index
 from municipal_intelligence_refresh import corpus_api
 from municipal_intelligence_refresh.progress_expansion.preview import registered_place
-from municipal_intelligence_refresh.resident_geography.local_maps import geom, selected_atlas
+from municipal_intelligence_refresh.resident_geography.local_maps import selected_atlas
 
-CIRCLE_LAYERS = {'facilities':'330','schools':'17','preschools':'18','transport':'20'}
 MIME = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2'}
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://www.govmap.gov.il; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.govmap.gov.il; "
@@ -64,7 +64,6 @@ class Edition:
         if self.edition['city'] != CITY:
             raise ValueError('Wrong map edition')
         self.area = shape({'type':'MultiPolygon','coordinates':self.edition['itm_bounds']})
-        self.objects = [(row,geom(row['geometry'])) for row in self.edition['atlas']['objects'].values()]
         self.aliases = data('evidence-aliases.json')
         self.publications = data('publishers.json')
         self.map_base = data('map-base.json')
@@ -90,7 +89,7 @@ class Edition:
         corpus_api.use_resident_catalog(self.catalog)
         menu = data('timeline.json')['menu_questions']
         search_index.use_resident_collection(CITY, 'Katzrin', label, self.records.values(),
-                                             [(row['title'],row['records'][0]) for row in menu])
+                                             [(row['title'],row['records'][0]) for row in menu if row['records']])
         self.dashboard = (DATA / 'dashboard.html').read_bytes()
 
     def context(self, query):
@@ -104,7 +103,8 @@ class Edition:
         objects = {feature['id'] for place in places for feature in place['features']}
         atlas = selected_atlas(self.edition, record_ids, objects)
         decision = {**self.map_base['decision_map'], 'default_places':[p['id'] for p in places],
-                    'office_as_reference':False, 'local_scope_note':'',
+                    'office_as_reference':False, 'administrative_scope':False, 'reviewed_no_site':False,
+                    'local_scope_note':'',
                     'selected_records':len(record_ids),
                     'record_title_he':self.records.get(record, {}).get('subject','')}
         if len(record_ids) == 1 and not places:
@@ -130,34 +130,12 @@ class Edition:
         return point
 
     def map_lookup(self, query):
-        point = self.map_point(query)
-        resolution = float(query['resolution'])
-        if not 0 < resolution <= 10_000:
-            raise ValueError('Invalid map resolution')
-        threshold = min(30, resolution * 6)
-        ranked = [(geometry.distance(point), row) for row,geometry in self.objects]
-        nearby = [feature for distance,feature in sorted(ranked, key=lambda item:item[0])
-                  if distance <= threshold]
-        labels = self.edition['atlas']['labels']
-        matches = [{
-            'name':row['name'], 'layer':labels.get(row['layer'],row['layer']),
-            'source_url':row['url'], 'fields':[{'label':'מקור','value':row['source']}],
-        } for row in nearby[:6]]
-        return {'govmap_url':'https://www.govmap.gov.il/?' + urlencode({'c':f'{point.x},{point.y}','z':12}),
-                'matches':matches, 'limited':True}
+        self.map_point(query)
+        return map_objects.lookup(query)
 
     def circle_points(self, query):
-        center = self.map_point(query)
-        radius = float(query['radius'])
-        if not 0 < radius <= 50_000:
-            raise ValueError('Invalid map radius')
-        layers = set(query.get('layers','').split(','))
-        points = []
-        for row,geometry in self.objects:
-            lid = CIRCLE_LAYERS.get(row['layer'])
-            if lid in layers and geometry.geom_type == 'Point' and geometry.distance(center) <= radius:
-                points.append({'x':geometry.x, 'y':geometry.y, 'name':row['name'], 'layerId':lid})
-        return {'points':points,'remaining_layers':[]}
+        self.map_point(query)
+        return map_objects.circle_points(query)
 
 
 class Handler(BaseHTTPRequestHandler):

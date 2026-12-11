@@ -101,6 +101,13 @@ def question_data(data):
                 check(hashed, key, f'cited timeline entry {ref} has no source hash')
                 if hashed:
                     required_sources.add(hashed)
+            elif ref in citations:
+                required_sources.add(citations[ref]['sha'])
+        for part in parts:
+            for source in part.get('sources', []):
+                hashed = source_hash(source)
+                if hashed:
+                    required_sources.add(hashed)
         for record in row['records']:
             check(record in records, key, f'related record {record} is missing')
 
@@ -369,6 +376,9 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
         packing_parity.content_check(parity['content'],
                                      packing_parity.served_content(origin, data, resident=resident_dir is not None))
         packing_parity.behavior_check(parity['map_behavior'], packing_parity.map_behavior(origin))
+        if resident_dir is not None:
+            require(parity['map_behavior'].get('archive_circle_markers'),
+                    'The reviewed GovMap archive circle reference is incomplete')
 
     if resident_dir is not None:
         source = resident_dir / 'question-coverage.json'
