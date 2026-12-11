@@ -218,13 +218,7 @@ export function neighborhoods(doc, nav, ui) {
     body.push(sources);
     if(q.story_question){
       body.push(detailLink('חזרה לתשובת התושב','question',q.story_question,'pt-question'));
-      const graph=ui.questionGraphLink(q.story_question);
-      if(graph)body.push(graph);
-      return {title:q.title,body};
     }
-    const graph=new URL('/',win.location.origin);graph.port='8785';
-    graph.search=new URLSearchParams({entity:'resident-geo:'+city+':question:'+q.id,candidates:'0'}).toString();
-    body.push(link('המקורות והקשרים בגרף',graph.href,'pt-graph',true));
     return {title:q.title,body};
   }
   return {state,sync,detail,entryLink:evidence.entryLink,stageMapToken:evidence.stageMapToken,ready:evidence.ready};

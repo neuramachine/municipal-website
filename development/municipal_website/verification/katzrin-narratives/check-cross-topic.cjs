@@ -107,8 +107,10 @@ async function run() {
         }
       }
       assert.ok(await modal.evaluate(e=>e.scrollWidth <= e.clientWidth+1),'article overflows at '+width);
-      const graph=await modal.getByRole('link',{name:'המקורות והקשרים בגרף'}).getAttribute('href');
-      await graphPage.goto(graph);
+      assert.equal(await modal.getByRole('link',{name:'המקורות והקשרים בגרף',exact:true}).count(),0);
+      const graph=new URL('http://127.0.0.1:8794/');
+      graph.search=new URLSearchParams({research:'1',municipality:city,view:'connections',issue:q.issue,entity:'q:'+q.id});
+      await graphPage.goto(graph.href);
       await graphPage.getByRole('heading',{name:story.title,exact:true}).waitFor();
       const edgeCount=await graphPage.locator('#neighbors .card').count();
       assert.equal(edgeCount,story.parts.reduce((n,p)=>n+p.sources.length+p.stages.length,0));

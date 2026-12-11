@@ -1,5 +1,5 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=20';
+import {neighborhoods} from './neighborhoods.js?v=21';
 import {questionHeader,audienceLabels} from './question-header.js?v=9';
 import {citySearch, timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
@@ -44,6 +44,7 @@ export function mountTimeline(doc, data, nav) {
     else nav.open('','',true);
   };
   function closeResearchAnswer() {
+    if (nav.closeNestedDetail()) return;
     const parent = answerUnderDetails;
     answerUnderDetails = null;
     if (parent && nativeContext().current === parent.record) {
@@ -318,7 +319,10 @@ export function mountTimeline(doc, data, nav) {
         node.closest('#pt-progress-context') ? contextSummary : node);
       // WebKit can focus the containing timeline when clicking the story link.
       if (node.classList.contains('pt-mode-link')) node.focus({preventScroll:true});
-      nav.open(kind,id,false,menuQuestionLinks.has(node),centered);
+      const parent = modal.open && modal.contains(node) ? {
+        link:node.href, scroll:modal.scrollTop, contentScroll:answerContent.scrollTop
+      } : null;
+      nav.open(kind,id,false,menuQuestionLinks.has(node),centered,parent);
     });
     return node;
   }
@@ -443,11 +447,6 @@ export function mountTimeline(doc, data, nav) {
     url.search = new URLSearchParams({research:'1',municipality:issue.city,view:'connections',
       issue:issue.id,entity:entity || 'issue:'+issue.id});
     return url.href;
-  }
-  function questionGraphLink(id) {
-    const q=questions.get(id), issue=issues.get(q?.issue);
-    if (!issue) return null;
-    return link('המקורות והקשרים בגרף',graphHref(issue,'q:'+id),'pt-graph',true);
   }
   function verifiedCopy(sha, page) {
     const url = new URL('/source', pilot);
@@ -807,7 +806,7 @@ export function mountTimeline(doc, data, nav) {
     }
     return {city:state.city,title,entries,broad};
   }
-  const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,questionGraphLink,recordLink,verifiedCopy,section,
+  const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,recordLink,verifiedCopy,section,
     scope:mapScope,refresh:()=>{refresh();restore();}});
   function issueSummary(i) {
     const {view,scoped} = chronology(i);
@@ -816,14 +815,13 @@ export function mountTimeline(doc, data, nav) {
     if (scoped) {
       const body = [section('ההחלטה האחרונה שתועדה',el('p',latest.display_date+' · '+latest.heading),el('p',latest.body),stageSource(latest))];
       if (view.gap) body.push(el('p',view.gap));
-      return [...body,link('לנושא בגרף הראיות ↗',graphHref(i),'pt-graph',true)];
+      return body;
     }
     const body = [section('ההחלטה האחרונה שתועדה',el('p',latest.display_date+' · '+latest.heading),el('p',latest.body)),
       section('מה עדיין חסר?',el('p',i.gap)),section('למי זה נוגע?',el('p',i.affected)),
       section('למה המסמכים נקשרו?',el('p',i.why))];
     const sources = data.web.filter(w => w.issue === i.id);
     if (sources.length) body.push(section('מקורות נוספים שנבדקו ברשת',...sources.map(webSource)));
-    body.push(link('לנושא בגרף הראיות ↗',graphHref(i),'pt-graph',true));
     return body;
   }
 
@@ -1485,7 +1483,6 @@ export function mountTimeline(doc, data, nav) {
       if (q?.city === state.city) {
         const body=answer(q), row=lookup('question',id);
         if(row?.audience==='decision' && q.issue && row.records.length)body.push(topicLink(issues.get(q.issue),row.records[0]));
-        if(row?.detail?.graph_entity==='q:'+q.id && q.issue)body.push(questionGraphLink(q.id));
         return {title:q.title,body};
       }
     }
@@ -1507,11 +1504,15 @@ export function mountTimeline(doc, data, nav) {
     }
     return null;
   }
-  function restore() {
+  function restore(parentView) {
     if (!state) return;
     const route = nav.detail();
     const [kind,id] = [...route][0] || [];
-    if (answerUnderDetails && (kind !== 'timeline-details' || id !== answerUnderDetails.issue)) answerUnderDetails = null;
+    const parents = nav.detailParents();
+    if (answerUnderDetails && route.get('timeline-details') !== answerUnderDetails.issue &&
+        !parents.some(parent => new URLSearchParams(parent.fragment).get('timeline-details') === answerUnderDetails.issue)) {
+      answerUnderDetails = null;
+    }
     if ((kind === 'renter-question' || kind === 'renter-map') && !lookup('renter-question',id)) {
       nav.open('resident-questions',state.city,true);
       return;
@@ -1541,7 +1542,7 @@ export function mountTimeline(doc, data, nav) {
       return;
     }
     const menuAnswer = questionKinds.has(kind) && nav.fromQuestionMenu();
-    if (!menuAnswer) takeMenuReturn(modal);
+    if (!menuAnswer && !parents.some(parent => parent.questionMenuAnswer)) takeMenuReturn(modal);
     answerDetails.hidden = !menuAnswer || !state.issue;
     const centered = questionKinds.has(kind) && route.get('answer-layout') === 'center';
     const signature = [state.city,kind,id,geography.ready(),['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer,centered].join('|');
@@ -1561,7 +1562,12 @@ export function mountTimeline(doc, data, nav) {
       openDocked(modal);
     } else openCentered(modal);
     modal.scrollTop = 0;
-    close.focus({preventScroll:true});
+    const trigger = parentView && [...answerContent.querySelectorAll('a')].find(link => link.href === parentView.link);
+    (trigger || close).focus({preventScroll:true});
+    if (parentView) {
+      modal.scrollTop = parentView.scroll;
+      answerContent.scrollTop = parentView.contentScroll;
+    }
   }
   modal?.addEventListener('close',() => {
     if (!opened || modal.open) return;

@@ -64,7 +64,7 @@ async function check(data) {
       const links=await modal.locator('.pt-decision-link').evaluateAll(nodes=>nodes.map(n=>new URL(n.href).searchParams.get('record')));
       assert.ok(q.records.every(id=>links.includes(id)),q.id);
       const graphLink=modal.getByRole('link',{name:'המקורות והקשרים בגרף',exact:true});
-      assert.equal(new URL(await graphLink.getAttribute('href')).searchParams.get('entity'),q.graph_entity);
+      assert.equal(await graphLink.count(),0);
       const copies=await modal.locator('a[href*="8794/source?"]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.href))]);
       assert.ok(copies.length>=2,q.id);
       for(const href of copies)assert.equal((await page.request.get(href)).status(),200,href);

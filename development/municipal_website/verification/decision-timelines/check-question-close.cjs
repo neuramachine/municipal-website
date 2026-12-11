@@ -98,6 +98,8 @@ async function check(browser, scenario, openDetails = false) {
       const details = frame.locator('body > #pt-dialog[data-view="timeline-details"]:modal');
       const sources = frame.locator('.pt-question-sources:not([hidden])');
       const questionHeading = dialog.getByRole('heading',{name:title,exact:true});
+      const summaryLink = details.getByRole('link',{name:'מה ידוע ומה חסר?',exact:true});
+      const issueSummary = frame.locator('#pt-dialog[data-view="summary"]:modal');
       await sources.waitFor();
       for (const audience of [scenario.menu, scenario.menu === 'resident' ? 'council' : 'resident']) {
         const reopened = frame.locator('#pt-'+audience+'-questions');
@@ -112,6 +114,15 @@ async function check(browser, scenario, openDetails = false) {
       for (const dismiss of ['click','Escape']) {
         await openMore.click();
         await details.locator('h2').filter({hasText:/^פרטים נוספים ·/}).waitFor();
+        const detailsRoute = page.url();
+        await summaryLink.click();
+        await issueSummary.waitFor();
+        assert.equal(await issueSummary.getByRole('link',{name:/^לנושא בגרף הראיות/}).count(),0);
+        if (dismiss === 'click') await issueSummary.locator('.qaClose').click();
+        else await issueSummary.locator('.qaClose').press(dismiss);
+        await details.waitFor();
+        await page.waitForURL(detailsRoute);
+        assert.equal(await summaryLink.evaluate(node => node === document.activeElement),true);
         if (dismiss === 'click') await details.locator('.qaClose').click();
         else await details.locator('.qaClose').press(dismiss);
         await details.waitFor({state:'hidden'});
