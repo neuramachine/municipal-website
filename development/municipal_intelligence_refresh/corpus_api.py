@@ -3,7 +3,7 @@
 The owner's catalog performs source registration, path and fingerprint checks.
 Catalog descriptions and page matches stay retrieval context, never decisions.
 """
-import copy,functools,hashlib,importlib.util,json,pathlib,re,sqlite3,threading,time
+import copy,functools,hashlib,importlib.util,json,os,pathlib,re,sqlite3,threading,time
 from contextlib import closing
 from urllib.parse import quote, urlsplit
 from municipal_assets import registered_asset
@@ -13,7 +13,7 @@ PROJECT=ROOT.parents[1]
 CORPUS=PROJECT/'municipal_data/database/corpus.sqlite3'
 GRAPH=PROJECT/'development/municipal_corpus_research/data/research.sqlite3'
 GRAPH_ENTITIES='municipal_entity_view'
-SNAPSHOT_CONFIG=ROOT/'data/catalog_snapshot.json'
+SNAPSHOT_CONFIG=pathlib.Path(os.environ.get('MUNICIPAL_CATALOG_CONFIG', str(ROOT/'data/catalog_snapshot.json')))
 # Existing registered identifiers, shared with the research presentation layer.
 # This is an exact identity mapping, not a name-similarity rule.
 CATALOG_ALIASES={'municipality-tel-aviv':'Tel Aviv-Yafo'}
@@ -23,6 +23,14 @@ library=importlib.util.module_from_spec(spec);spec.loader.exec_module(library)
 _catalog_lock=threading.Lock()
 _recent_catalog=None
 _recent_catalog_at=0
+_resident_catalog=None
+
+
+def use_resident_catalog(catalog):
+    """Bind this process to an immutable resident source edition."""
+    global _resident_catalog
+    _resident_catalog = catalog
+
 CATALOG_DISPLAY_MAX_AGE_SECONDS=5
 @functools.lru_cache(maxsize=1)
 def _catalog(version):
@@ -37,6 +45,8 @@ def catalog(recent=False):
     # Serialize refreshes, including the version check, without weakening
     # source admission, read-only access, or the original reader deadline.
     global _recent_catalog,_recent_catalog_at
+    if _resident_catalog is not None:
+        return _resident_catalog
     with _catalog_lock:
         # Only display metadata may use this brief snapshot. Source and
         # document-content routes still request the current version below.

@@ -1,0 +1,303 @@
+"""The Katzrin preview's single HTTP entry point."""
+
+from collections import deque
+from hashlib import sha256
+from hmac import compare_digest
+from http.client import HTTPConnection, HTTPException
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import re
+from threading import BoundedSemaphore, Lock
+from time import monotonic
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
+
+CITY = 'municipality-katzrin'
+LOCAL = '127.0.0.1'
+PAGE = '/progress-timeline/'
+MAP_ROUTES = {
+    '/context-api/context', '/context-api/places', '/context-api/place',
+    '/context-api/resident-geography', '/context-api/map-config',
+    '/context-api/map-center', '/context-api/map-object',
+    '/context-api/map-circle-points', '/context-api/geo-search',
+    '/context-api/corpus', '/context-api/municipality-document-counts',
+}
+POST = {'/context-api/ask', '/context-api/search-suggestions'}
+PAGES = {PAGE, '/municipalities/ask', '/govmap-focus.html'}
+ASSETS = frozenset('/' + name for name in '''
+layout.css ask-layout.css ask-layout.js ask-mobile.css ask-typography.css
+research-mode.js municipality-menu.js citizen-guidance.js question-answers.css
+question-answers.js map-focus.js govmap-focus.js
+progress-timeline/decision-history.js progress-timeline/evidence-map.js
+progress-timeline/menu-search.js progress-timeline/neighborhoods.js
+progress-timeline/question-header.js progress-timeline/question-previews.js
+progress-timeline/shell.js progress-timeline/timeline-background.js
+progress-timeline/timeline.css progress-timeline/timeline.js
+context-assets/protocol-map.js context-assets/protocol-map.css
+fonts/assistant-hebrew.woff2 fonts/assistant-latin.woff2
+'''.split())
+RESIDENT_RESOURCES = {
+    '/api/presentation': 'presentation.json',
+    '/progress-timeline/reviewed.json': 'timeline.json',
+    '/citizen-guidance.json': 'guidance.json',
+    '/question-answers.json': 'answers.json',
+    '/municipality-menu.json': 'municipalities.json',
+}
+# Retain only fields used by the resident views. Source routes have separate
+# admission based on their registered Katzrin hash.
+QUERY_KEYS = set('v q id page sha record event scope view timeline from to x y radius '
+                 'easting northing center layer key name topic place question shape '
+                 'lat lon lng center_x center_y margin mode municipality research '
+                 'progress_preview history stage evidence-key citizen_question search_label '
+                 'document_from document_to outcome layer_ids section resolution layers level archive raw live date_from date_to'.split())
+NARRATIVE_SOURCE = '/municipalities/api/ui/rag-dashboard/narratives/source/'
+CORPUS_SOURCE = re.compile(r'/context-api/corpus-source/(doc-[0-9a-f]{20})')
+
+
+class Gateway(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 32
+
+    def __init__(self, address, origin_port, settings, citations, resources, evidence=None):
+        super().__init__(address, Proxy)
+        self.origin_port = origin_port
+        local_host = f'{LOCAL}:{address[1]}'
+        self.hosts = {local_host: 'http://' + local_host}
+        if settings.get('hostname'):
+            host = settings['hostname']
+            if not re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', host):
+                raise ValueError('Invalid gateway hostname')
+            self.hosts[host] = 'https://' + host
+        anonymous = settings.get('anonymous', False)
+        if type(anonymous) is not bool:
+            raise ValueError('Gateway anonymous mode must be a boolean')
+        self.authorization_sha256 = None if anonymous else settings.get('authorization_sha256', '')
+        if not anonymous and not re.fullmatch(r'[0-9a-f]{64}', self.authorization_sha256):
+            raise ValueError('Invalid gateway authorization digest')
+        self.citations = citations
+        self.evidence = evidence or {}
+        self.resources = resources
+        presentation = json.loads(resources.get('/api/presentation', b'{}'))
+        self.records = {row['id'] for row in presentation.get('episodes', [])
+                        if row.get('municipality_id') == CITY}
+        self.ready = False
+        self._lock = Lock()
+        self._answers = deque()
+        self.slots = BoundedSemaphore(16)
+
+    def allow_answer(self):
+        now = monotonic()
+        with self._lock:
+            while self._answers and now - self._answers[0] >= 60:
+                self._answers.popleft()
+            if len(self._answers) >= 6:
+                return False
+            self._answers.append(now)
+            return True
+
+    def process_request(self, request, address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        super().process_request(request, address)
+
+    def process_request_thread(self, request, address):
+        try:
+            super().process_request_thread(request, address)
+        finally:
+            self.slots.release()
+
+
+class Proxy(BaseHTTPRequestHandler):
+    def setup(self):
+        self.request.settimeout(12)
+        super().setup()
+
+    def log_request(self, code='-', size='-'):
+        # Queries and credential headers must never enter the access log.
+        pass
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def send_error(self, code, message=None, explain=None):
+        self.reply(405 if code == 501 else code)
+
+    def reply(self, code, body=b'', headers=()):
+        self.send_response_only(code)
+        self.send_header('Cache-Control', 'private, no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Content-Length', str(len(body)))
+        for key, value in headers:
+            self.send_header(key, value)
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(body)
+
+    def do_GET(self):
+        self.forward()
+
+    do_HEAD = do_GET
+    do_POST = do_GET
+
+    def forward(self):
+        server = self.server
+        hosts = self.headers.get_all('Host', [])
+        if len(hosts) != 1 or hosts[0] not in server.hosts:
+            return self.reply(421)
+        public_origin = server.hosts[hosts[0]]
+        raw = self.requestline.split(' ')
+        if (len(raw) != 3 or not raw[1].startswith('/') or raw[1].startswith('//')
+                or len(self.path) > 4096 or any(not '!' <= char <= '~' for char in self.path)
+                or self.headers.get('Transfer-Encoding')):
+            return self.reply(400)
+        # Cloudflare sets this header to the visitor's protocol. Local
+        # loopback requests use their own HTTP origin.
+        if public_origin.startswith('https://') and self.headers.get_all('X-Forwarded-Proto') != ['https']:
+            if self.command == 'POST':
+                return self.reply(403)
+            return self.reply(308, headers=[('Location', public_origin + self.path)])
+        if server.authorization_sha256 is not None:
+            credentials = self.headers.get_all('Authorization', [])
+            if (len(credentials) != 1 or not compare_digest(
+                    sha256(credentials[0].encode()).hexdigest(), server.authorization_sha256)):
+                return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
+
+        path = urlsplit(self.path).path
+        citation = CORPUS_SOURCE.fullmatch(path)
+        approved_source = citation and server.citations.get(citation[1])
+        posting = self.command == 'POST'
+        narrative = unquote(path.removeprefix(NARRATIVE_SOURCE)) if path.startswith(NARRATIVE_SOURCE) else None
+        if posting:
+            if path not in POST:
+                return self.reply(404)
+        elif path not in PAGES | ASSETS | MAP_ROUTES | RESIDENT_RESOURCES.keys() | {'/', '/municipalities/api/source', '/question-source-page'} and not approved_source and not narrative:
+            return self.reply(404)
+
+        if not server.ready:
+            return self.reply(503, b'Starting. Please check back shortly.\n', [
+                ('Content-Type', 'text/plain; charset=utf-8'), ('Retry-After', '10')])
+        if path == '/':
+            return self.reply(302, headers=[('Location', PAGE)])
+        try:
+            query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, max_num_fields=24)
+        except ValueError:
+            return self.reply(400)
+        if any(k not in QUERY_KEYS or len(values) != 1 for k, values in query.items()):
+            return self.reply(400)
+        if query.get('municipality', [CITY]) != [CITY]:
+            return self.reply(404)
+        if narrative or path == '/municipalities/api/source':
+            doc = server.evidence.get(narrative or query.get('id', [''])[0])
+            if not doc or doc not in server.citations:
+                return self.reply(404)
+        if path == '/question-source-page' and query.get('sha', [''])[0] not in server.citations.values():
+            return self.reply(404)
+        if path in RESIDENT_RESOURCES:
+            payload = server.resources.get(path)
+            if payload is None:
+                return self.reply(404)
+            return self.reply(200, payload, [('Content-Type', 'application/json; charset=utf-8')])
+        if path in MAP_ROUTES or approved_source or path == '/municipalities/ask':
+            query.update(municipality=[CITY], research=['1'], progress_preview=['1'])
+        # The app uses research=1 internally for its timeline. No research pages,
+        # archives, diagnostics, broad catalog routes, or exports are proxied.
+        target = path + ('?' + urlencode(query, doseq=True) if query else '')
+        internal_origin = f'http://{LOCAL}:{server.origin_port}'
+        headers = {'Host': f'{LOCAL}:{server.origin_port}'}
+        body = None
+        if posting:
+            if self.headers.get('Origin') != public_origin:
+                return self.reply(403)
+            lengths = self.headers.get_all('Content-Length', [])
+            if (len(lengths) != 1 or not re.fullmatch(r'[0-9]{1,5}', lengths[0])
+                    or int(lengths[0]) > 8192 or not int(lengths[0])):
+                return self.reply(413)
+            if self.headers.get_content_type() != 'application/json':
+                return self.reply(415)
+            try:
+                data = json.loads(self.rfile.read(int(lengths[0])))
+                if (set(data) - {'query', 'municipality', 'record'} or
+                        data.get('municipality', CITY) != CITY or
+                        not all(isinstance(v, str) for v in data.values())):
+                    return self.reply(400)
+                data['municipality'] = CITY
+                body = json.dumps(data).encode()
+            except (ValueError, TypeError, AttributeError):
+                return self.reply(400)
+            if path == '/context-api/ask' and not server.allow_answer():
+                return self.reply(429, headers=[('Retry-After', '60')])
+            headers.update({'Origin': internal_origin, 'Content-Type': 'application/json'})
+        elif self.headers.get('Content-Length', '0') != '0':
+            return self.reply(400)
+        try:
+            self.proxy(target, body, headers, path, approved_source)
+        except (OSError, HTTPException, ValueError):
+            self.close_connection = True
+
+    def proxy(self, target, body, headers, path, source):
+        upstream = HTTPConnection(LOCAL, self.server.origin_port, timeout=135)
+        try:
+            # A few app routes have static-only HEAD handlers. Use the same
+            # upstream admission for GET and HEAD.
+            upstream.request('GET' if self.command == 'HEAD' else self.command, target, body, headers)
+            response = upstream.getresponse()
+        except (OSError, HTTPException):
+            upstream.close()
+            return self.reply(503)
+        try:
+            if not 200 <= response.status < 300:
+                return self.reply(response.status if response.status in (400, 403, 404, 429, 503) else 502)
+            mime = response.headers.get_content_type()
+            if source and (mime not in {'application/pdf', 'text/plain'} or
+                           response.getheader('ETag') != '"' + source + '"'):
+                return self.reply(404)
+            if path in POST:
+                raw = response.read(4_000_001)
+                if len(raw) > 4_000_000:
+                    return self.reply(502)
+                value = json.loads(raw)
+                return self.reply(200, json.dumps(self.approved_results(value, path)).encode(),
+                                  [('Content-Type', 'application/json; charset=utf-8')])
+            self.send_response_only(response.status)
+            self.send_header('Cache-Control', 'private, no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+            self.send_header('X-Frame-Options', 'SAMEORIGIN')
+            for name in ('Content-Type', 'Content-Length', 'Content-Security-Policy'):
+                if response.getheader(name):
+                    self.send_header(name, response.getheader(name))
+            self.end_headers()
+            if self.command != 'HEAD':
+                while block := response.read(65536):
+                    self.wfile.write(block)
+        finally:
+            upstream.close()
+
+    def approved_results(self, value, path):
+        results = []
+        remapped = {}
+        for index, row in enumerate(value.get('results', []), 1):
+            href = row.get('source') or row.get('href') or ''
+            url = urlsplit(href)
+            match = CORPUS_SOURCE.fullmatch(url.path)
+            if match and not url.netloc and not url.scheme and match[1] in self.server.citations:
+                link = url.path + ('#' + url.fragment if re.fullmatch(r'page=[0-9]+', url.fragment) else '')
+                remapped[index] = len(results) + 1
+                result = {key: row[key] for key in
+                          ('city', 'kind', 'title', 'body', 'matched', 'status', 'page', 'ident') if key in row}
+                results.append({**result, 'href': link, 'source': link})
+            elif (path == '/context-api/search-suggestions' and row.get('kind') == 'decision'
+                  and row.get('city') == CITY and row.get('ident') in self.server.records):
+                # Decision suggestions navigate to a record in the approved
+                # resident presentation. Their raw research fields stay internal.
+                link = PAGE + '?' + urlencode({'municipality': CITY, 'view': 'records',
+                                                'record': row['ident']})
+                results.append({'kind': 'decision', 'title': row['title'], 'href': link})
+        value['results'] = results
+        if 'statements' in value:
+            value['statements'] = [{**claim, 'reference': remapped[claim['reference']]}
+                                   for claim in value['statements'] if claim['reference'] in remapped]
+            if value.get('status') == 'answered' and not value['statements']:
+                value['status'] = 'insufficient_evidence'
+        return value

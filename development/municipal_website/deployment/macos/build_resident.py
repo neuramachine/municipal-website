@@ -1,0 +1,366 @@
+"""Export an isolated resident release from an existing reviewed preview."""
+
+import argparse
+from collections import Counter, defaultdict
+from contextlib import closing
+from hashlib import file_digest
+import json
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+from urllib.parse import urlsplit
+from zipfile import ZIP_DEFLATED, ZipFile
+
+CITY = 'municipality-katzrin'
+CITY_NAME = 'Katzrin'
+PUBLIC_HOSTS = {'katsrin.com', 'www.katsrin.com'}
+RECORDED = Path('/Users/igor/Desktop/projects/DocSegmantation')
+WEB = Path('development/municipal_website')
+MACOS = WEB / 'deployment/macos'
+CORPUS = Path('municipal_data/database/corpus.sqlite3')
+PILOT = Path('development/municipal_intelligence_refresh/progress_pilot/pilot.sqlite3')
+SNAPSHOT = Path('development/municipal_intelligence_refresh/archive/stage6/data/catalog.sqlite3')
+CATALOG_FIELDS = ('catalog_title', 'publisher_title', 'catalog_date', 'catalog_year_strings',
+                  'publisher_context', 'source_capture_type', 'discovery_category')
+INTERNAL_KEYS = {'original_path', 'source_path', 'review_ref', 'review_refs', 'review_basis',
+                 'validation_record_id', 'research_search', 'local_search', 'database_sha256',
+                 'collection_sha256', 'file', 'copy', 'export_path'}
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def dump(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n')
+
+
+def sha(path):
+    with path.open('rb') as source:
+        return file_digest(source, 'sha256').hexdigest()
+
+
+def read_db(path):
+    database = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)
+    database.row_factory = sqlite3.Row
+    return closing(database)
+
+
+def publisher(url):
+    parsed = urlsplit(url or '')
+    return (parsed.scheme == 'https' and parsed.netloc in PUBLIC_HOSTS and
+            parsed.hostname in PUBLIC_HOSTS)
+
+
+def official_file(source, saved, digest):
+    registered = Path(saved)
+    if registered.is_relative_to(RECORDED):
+        registered = source / registered.relative_to(RECORDED)
+    expected = source / 'municipal_data/sources'
+    path = registered.resolve()
+    if (not path.is_relative_to(expected) or path.parent.name != 'originals'
+            or not path.is_file() or sha(path) != digest):
+        return None
+    return path
+
+
+def prepare_corpus(source, resident, additions):
+    rows = {}
+    with read_db(source / SNAPSHOT) as pinned:
+        members = {tuple(row) for row in pinned.execute(
+            'SELECT id,sha256 FROM documents WHERE municipality=?', (CITY_NAME,))}
+    with read_db(source / CORPUS) as live, closing(sqlite3.connect(resident / 'corpus.sqlite3')) as out:
+        urls = defaultdict(set)
+        for ident, url in live.execute('SELECT document_id,url FROM source_urls'):
+            if publisher(url):
+                urls[ident].add(url)
+        out.executescript("""
+            CREATE TABLE documents(id TEXT PRIMARY KEY, municipality TEXT, source_path TEXT,
+                sha256 TEXT, media_type TEXT, retrieval_status TEXT, metadata_json TEXT);
+            CREATE TABLE source_urls(document_id TEXT, url TEXT);
+            CREATE TABLE pages(document_id TEXT, page INTEGER, raw_text TEXT, PRIMARY KEY(document_id,page));
+        """)
+        with ZipFile(resident / 'official-sources.zip', 'x', ZIP_DEFLATED, compresslevel=3) as archive:
+            for row in live.execute("""SELECT d.*,f.media_type FROM documents d
+                    JOIN document_formats f ON d.id=f.document_id WHERE d.municipality=?
+                    AND f.media_type IN ('text/html','application/pdf') ORDER BY d.id""", (CITY_NAME,)):
+                ident, digest = row['id'], row['sha256']
+                if (not re.fullmatch(r'doc-[0-9a-f]{20}', ident) or
+                        row['retrieval_status'].startswith(('sealed','excluded'))):
+                    continue
+                meta = json.loads(row['metadata_json'])
+                associated = urls[ident] | {url for url in (meta.get('source_url'), meta.get('final_url'))
+                                           if publisher(url)}
+                # The already-reviewed late addition is identified by its provenance:
+                # the file in the verified reference preview has official publisher
+                # metadata and exact decision evidence, even if no catalog URL row exists.
+                if not associated or ((ident, digest) not in members and (ident, digest) not in additions):
+                    continue
+                file = official_file(source, row['source_path'], digest)
+                if not file:
+                    continue
+                with file.open('rb') as original:
+                    if row['media_type'] == 'application/pdf' and original.read(5) != b'%PDF-':
+                        continue
+                name = ident + ('.pdf' if row['media_type'] == 'application/pdf' else '.html')
+                meta = {key: meta[key] for key in CATALOG_FIELDS if key in meta}
+                meta['catalog_title'] = meta.get('catalog_title') or meta.get('publisher_title') or file.stem
+                archive.write(file, name)
+                rows[ident] = {'sha256': digest, 'urls': sorted(associated), 'mime': row['media_type']}
+                out.execute('INSERT INTO documents VALUES (?,?,?,?,?,?,?)',
+                            (ident, CITY_NAME, name, digest, row['media_type'],
+                             row['retrieval_status'], json.dumps(meta, ensure_ascii=False)))
+                out.executemany('INSERT INTO source_urls VALUES (?,?)',
+                                ((ident, url) for url in sorted(associated)))
+                out.executemany('INSERT INTO pages VALUES (?,?,?)', live.execute(
+                    'SELECT document_id,page,raw_text FROM pages WHERE document_id=?', (ident,)))
+        out.commit()
+        if out.execute('PRAGMA integrity_check').fetchone() != ('ok',):
+            raise ValueError('Resident corpus did not pass its SQLite integrity check')
+    return rows
+
+
+def portable(value):
+    """Drop private provenance pointers while retaining the reviewed display wording."""
+    if isinstance(value, dict):
+        return {key: portable(item) for key, item in value.items()
+                if key not in INTERNAL_KEYS and not key.startswith(('/Users/', '/private/', 'file:'))}
+    if isinstance(value, list):
+        return [portable(item) for item in value]
+    if isinstance(value, str):
+        if re.search(r'/Users/|/private/var/|file://|https?://(?:localhost|127\.0\.0\.1)(?::|/)', value):
+            return ''
+    return value
+
+
+def by_id(table):
+    return {row['id']: row for row in table}
+
+
+def keys(table, allowed):
+    return {key: value for key, value in table.items() if key in allowed}
+
+
+def source_link(doc, pages=()):
+    return '/context-api/corpus-source/' + doc + (f'#page={pages[0]}' if pages else '')
+
+
+def presentation(raw, sources):
+    ids_by_sha = {item['sha256']: ident for ident, item in sources.items() if item['mime'] == 'application/pdf'}
+    evidence = by_id(raw['evidence'])
+    aliases = {ident: ids_by_sha[item['document_sha256']] for ident, item in evidence.items()
+               if item['document_sha256'] in ids_by_sha}
+    records = [row for row in raw['episodes'] if row['municipality_id'] == CITY
+               and row['evidence_ids'] and all(ident in aliases for ident in row['evidence_ids'])]
+    ids = set(by_id(records))
+    seen = {ident for row in records for ident in row['evidence_ids']}
+    visible_evidence = [{**evidence[ident], 'source_urls': sources[aliases[ident]]['urls']}
+                        for ident in sorted(seen)]
+    graph = raw['topic_graph']
+    stories = []
+    for row in graph['scenarios']:
+        if row['municipality_id'] != CITY:
+            continue
+        events = [event for event in row['events'] if event.get('episode_id') in ids
+                  and all(i in seen for i in event.get('evidence_ids', []))]
+        if events:
+            stories.append({**row, 'events': events, 'links': [], 'research_case_id': None})
+    story_ids = set(by_id(stories))
+    records_he = raw['hebrew_presentation']
+    he = {'municipalities': keys(records_he['municipalities'], {CITY}),
+          'records': keys(records_he['records'], ids), 'statuses': records_he['statuses'],
+          'stories': keys(records_he['stories'], story_ids),
+          'qualifiers': {}, 'prior_events': {}}
+    assignment_rows = [row for row in graph['assignments'] if row['episode_id'] in ids]
+    topics = {i for row in assignment_rows for i in row['topic_ids']} | {
+        i for story in stories for i in story['topic_ids']}
+    nodes = by_id(graph['nodes'])
+    parents = list(topics)
+    for ident in parents:
+        parent = nodes[ident].get('parent_id')
+        if parent and parent not in topics:
+            topics.add(parent)
+            parents.append(parent)
+    selected_claims = {i for row in records for i in row['claim_ids']}
+    claims = [row for row in raw['claims'] if row['id'] in selected_claims and row['episode_id'] in ids]
+    if set(by_id(claims)) != selected_claims:
+        raise ValueError('A resident decision refers to a missing claim')
+    linked = {}
+    for ident, profile in keys(raw['resident_decision_context'], ids).items():
+        links = [row for row in profile['links'] if row.get('other') in ids]
+        linked[ident] = {**profile, 'links': links, 'context_documents': [], 'related_documents': []}
+    retained = {'schema_version': raw['schema_version'],
+                'municipalities': [{**row, 'corpus_municipality':CITY, 'source_count':len(sources)}
+                                   for row in raw['municipalities'] if row['id'] == CITY],
+                'meetings': [row for row in raw['meetings'] if row['id'] in {r['meeting_id'] for r in records}],
+                'episodes': records, 'evidence': visible_evidence, 'claims': claims, 'uncertainties': [],
+                'topic_graph': {'nodes': [{k:n[k] for k in ('id','kind','label','label_he','parent_id','aliases')
+                                           if k in n} for n in graph['nodes'] if n['id'] in topics],
+                                'assignments': assignment_rows,
+                                'scenarios': stories},
+                'item_source_passages': {'views': keys(raw['item_source_passages']['views'],
+                                                        {'record:' + i for i in ids}),
+                                         'presentation_corrections': keys(raw['item_source_passages']['presentation_corrections'],
+                                                                           {'record:' + i for i in ids})},
+                'source_highlights': {'items': keys(raw['source_highlights']['items'], seen)},
+                'hebrew_presentation': he,
+                'resident_context_cities': [CITY], 'resident_decision_context': linked,
+                'resident_city_questions': {}, 'citizen_questions': [], 'context_research': None,
+                'research_mode': {'enabled': True, 'live_research': False, 'expanded_corpus': False},
+                'question_subjects': keys(raw['question_subjects'], {CITY})}
+    return portable(retained), keys(aliases, seen), ids_by_sha
+
+
+def timeline(raw, ids, docs):
+    issue_ids = {row['id'] for row in raw['issues'] if row['city'] == CITY}
+    events = {ident: event for ident, event in raw['events'].items() if
+              event['issue'] in issue_ids and event.get('source', {}).get('sha') in docs}
+    for row in events.values():
+        row['source']['viewer_url'] = source_link(docs[row['source']['sha']], row['pages'])
+    records = [r for r in raw['records'] if r['issue'] in issue_ids and r['milestone'] in events
+               and (not r['original_live'] or r['id'] in ids)]
+    tids = set(by_id(records))
+    issues = [row for row in raw['issues'] if row['id'] in issue_ids and
+              row['seed'] in tids and row['latest'] in events]
+    keep = set(by_id(issues))
+    events = {i: row for i, row in events.items() if row['issue'] in keep and row['record'] in tids}
+    records = [row for row in records if row['issue'] in keep]
+    tids = set(by_id(records))
+    questions = [row for row in raw['questions'] if row['city'] == CITY and row.get('issue') in keep
+                 and all(ref in events for ref in row['citations']) and
+                 all(i in tids for i in row['records'])]
+    qids = set(by_id(questions))
+    menu = []
+    for row in raw['menu_questions']:
+        if row['city'] != CITY or (not row['records'] or any(i not in ids | tids for i in row['records'])):
+            continue
+        detail = row['detail']
+        if 'graph_entity' in detail:
+            continue
+        answer_sources = detail.get('sources', [])
+        if any((item.get('sha256') or item.get('sha')) not in docs for item in answer_sources):
+            continue
+        if any(i not in qids for _,i in detail.get('parts', [])):
+            continue
+        menu.append(row)
+    return portable({'cities':[row for row in raw['cities'] if row['id'] == CITY],
+                     'issues':issues, 'events':events, 'records':records,
+                     'links':[row for row in raw['links'] if row['issue'] in keep and
+                              row['src'] in events and row['dst'] in events],
+                     'questions':questions, 'web':[], 'menu_questions':menu})
+
+
+def guidance(raw, ids, stories):
+    return portable({'bindings':keys(raw['bindings'], ids), 'stories':keys(raw['stories'], stories),
+                     'records':keys(raw['records'], ids), 'events':{},
+                     'status':raw['status'], 'human_ground_truth':False})
+
+
+def answers(raw, ids, docs):
+    sources = {key: {**row, 'local_href':source_link(docs[row['sha256']])}
+               for key, row in raw['sources'].items() if row['municipality_id'] == CITY
+               and row.get('sha256') in docs}
+    values = {key: row for key,row in raw['answers'].items() if row['municipality_id'] == CITY
+              and row['sources'] and all(ref['source_id'] in sources for ref in row['sources'])}
+    questions = [row for row in raw['questions'] if row['municipality_id'] == CITY
+                 and row['answer_id'] in values and all(key in ids for key in row['record_ids'])]
+    values = keys(values, {row['answer_id'] for row in questions})
+    return portable({'schema_version':raw['schema_version'], 'questions':questions, 'answers':values,
+                     'sources':keys(sources, {ref['source_id'] for row in values.values() for ref in row['sources']}),
+                     'archive_coverage':keys(raw['archive_coverage'], {CITY}),
+                     'document_identities':keys(raw['document_identities'], ids),
+                     'human_ground_truth':False})
+
+
+def stage_code(checkout, site):
+    files = subprocess.check_output(['git', '-C', checkout, 'ls-files', '-z']).decode().split('\0')
+    for name in files:
+        path = Path(name)
+        if not name or 'verification' in path.parts:
+            continue
+        if not (path.suffix == '.py' and path.parts[0] in ('development','municipal_data')
+                or path.is_relative_to(MACOS)
+                or path.is_relative_to(WEB / 'site') and path.suffix in {'.js','.css','.html','.woff2'}
+                or name == str(WEB / 'requirements.txt')
+                or name in {'development/municipal_context_map/web/protocol-map.js',
+                            'development/municipal_context_map/web/protocol-map.css'}):
+            continue
+        target = site / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((checkout / path).read_bytes())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('checkout', type=Path)
+    parser.add_argument('preview', type=Path)
+    parser.add_argument('raw_exports', type=Path)
+    parser.add_argument('package', type=Path)
+    parser.add_argument('--release', required=True)
+    parser.add_argument('--commit', required=True)
+    parser.add_argument('--allow-source', nargs='*', default=[], metavar='DOC-ID:SHA256',
+                        help='Publisher-verified additions to the pinned catalog')
+    args = parser.parse_args()
+    additions = {tuple(value.split(':',1)) for value in args.allow_source}
+    resident = args.package / 'site/resident'
+    resident.mkdir(parents=True, exist_ok=False)
+    stage_code(args.checkout, resident.parent)
+    sources = prepare_corpus(args.preview, resident, additions)
+    raw = lambda item: load(args.raw_exports / (item + '.json'))
+    collection, aliases, docs = presentation(raw('presentation'), sources)
+    ids = set(by_id(collection['episodes']))
+    stories = set(by_id(collection['topic_graph']['scenarios']))
+    dump(resident / 'presentation.json', collection)
+    dump(resident / 'timeline.json', timeline(raw('timeline'), ids, docs))
+    dump(resident / 'guidance.json', guidance(raw('guidance'), ids, stories))
+    dump(resident / 'answers.json', answers(raw('answers'), ids, docs))
+    dump(resident / 'municipalities.json', {'municipalities':keys(raw('municipalities')['municipalities'], {CITY})})
+    dump(resident / 'evidence-aliases.json', aliases)
+    dump(resident / 'publishers.json', sources)
+    map_sample = raw('map-sample')
+    geo = raw('geography')
+    geo['checks'] = []
+    geo['decision_places']['records'] = keys(geo['decision_places']['records'], ids)
+    geo['decisions'] = keys(geo['decisions'], ids)
+    for key in ('decisions','record_sites'):
+        geo['local_map'][key] = keys(geo['local_map'][key], ids)
+    for row in geo['questions'] + geo['renters']:
+        row['decisions'] = [item for item in row.get('decisions', [])
+                            if (item['id'] if isinstance(item,dict) else item) in ids]
+    dump(resident / 'geography.json', portable(geo))
+    with read_db(args.preview / PILOT) as db:
+        edition = json.loads(db.execute('SELECT edition FROM resident_local_maps WHERE city=?', (CITY,)).fetchone()[0])
+    for name in ('records','decisions','outside'):
+        edition[name] = keys(edition[name], ids)
+    dump(resident / 'local-map.json', portable(edition))
+    dump(resident / 'map-base.json', portable({key:map_sample[key] for key in
+                                             ('municipality_overview','decision_map','section')}))
+    html_path = args.raw_exports / 'dashboard.html'
+    html = html_path.read_text()
+    if html.count('id="decision-collection">null</script>') != 1 or '/Users/' in html:
+        raise ValueError('The dashboard template contains an unexpected embedded collection')
+    (resident / 'dashboard.html').write_text(
+        html.replace('</head>', '<style>.protocolArchive{display:none}</style></head>', 1))
+    stage_cache(args.preview, resident, sources)
+    files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
+             if path.is_file()}
+    dump(args.package / 'release.json', {'release':args.release, 'commit':args.commit,
+         'resident_scope_approved': False, 'files':files,
+         'citations': {ident:row['sha256'] for ident,row in sources.items()}})
+    print('Scoped files prepared', {'documents':len(sources), 'decisions':len(ids), 'stories':len(stories),
+                                     'source_types':dict(Counter(row['mime'] for row in sources.values()))})
+
+
+def stage_cache(preview, resident, sources):
+    existing = preview / '.local/source-text-v2'
+    digests = {value['sha256'] for value in sources.values()}
+    with ZipFile(resident / 'source-text-cache.zip', 'x', ZIP_DEFLATED, compresslevel=5) as archive:
+        for digest in sorted(digests):
+            source = existing / (digest + '.json')
+            if source.is_file():
+                archive.write(source, source.name)
+
+
+if __name__ == '__main__':
+    main()

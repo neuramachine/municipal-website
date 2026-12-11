@@ -11,14 +11,9 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-import citizen_semantics
-import context_mode
-import decision_geography
-import research_identity
-from municipal_context_map import store as place_store
+import answer_timing
+import source_passages
 from municipal_intelligence_refresh import corpus_api
-from municipal_intelligence_refresh.answers import question_priority
-from municipal_intelligence_refresh.decision_relevance import website as resident_decisions
 
 
 PASSAGE_PILOT = 'municipality-katzrin'
@@ -131,6 +126,10 @@ class Index:
 
 
 def published_rows(data, answers, city_names, menu):
+    import citizen_semantics
+    import decision_geography
+    from municipal_context_map import store as place_store
+
     he, graph = data['hebrew_presentation'], data['topic_graph']
     evidence = {r['id']: r for r in data['evidence']}
     records = {r['id']: r for r in data['episodes']}
@@ -296,10 +295,35 @@ def published_rows(data, answers, city_names, menu):
 _semantic_lock = threading.Lock()
 _snapshot = None
 _snapshot_at = 0
+_resident_snapshot = None
+
+
+def use_resident_collection(city, name, label, records, answers):
+    """Index the selected resident view without attaching a research store."""
+    global _resident_snapshot
+    episodes = {row['id']: row['subject'] for row in records}
+    rows = [doc_row('decision', city, row['subject'], row.get('summary', ''),
+                    route(city, view='records', record=row['id']),
+                    row.get('date') or '', ident=row['id']) for row in records]
+    for question, record in answers:
+        if record in episodes:
+            rows.append(doc_row('question', city, question, '',
+                                route(city, view='records', record=record), '',
+                                status='published', ident=record))
+    _resident_snapshot = (Index(rows), {city:label}, {name:city},
+                          {ident:(city,title) for ident,title in episodes.items()})
 
 
 def snapshot():
     global _snapshot, _snapshot_at
+    if _resident_snapshot is not None:
+        return _resident_snapshot
+    import citizen_semantics
+    import context_mode
+    import research_identity
+    from municipal_intelligence_refresh.answers import question_priority
+    from municipal_intelligence_refresh.decision_relevance import website as resident_decisions
+
     with _semantic_lock:
         if _snapshot is not None and time.monotonic() - _snapshot_at < 120:
             return _snapshot
@@ -413,41 +437,33 @@ _passage_lock = threading.Lock()
 _passage_key = _passage_index = None
 
 
-def city_page_hits(catalog, name, city, scope_words, queries):
+def city_page_hits(catalog, name, city, scope_words, queries, select_sources=None):
     global _passage_key, _passage_index
     def file_state(path):
         try:
             stat = path.stat()
             return stat.st_ino, stat.st_size, stat.st_mtime_ns
-        except FileNotFoundError:  # SQLite may close and remove its WAL.
+        except FileNotFoundError:
             return None
 
     database = catalog.database
-    with _passage_lock:
-        key = (catalog, city, file_state(database), file_state(database.with_name(database.name + '-wal')))
-        if key != _passage_key:
-            _passage_index = Index(city_page_rows(catalog, name, city))
-            _passage_key = key
-        index = _passage_index
-
-    hits = {}
+    key = (catalog, city, file_state(database), file_state(database.with_name(database.name + '-wal')))
+    with answer_timing.span('passage_index'):
+        with _passage_lock:
+            if key != _passage_key:
+                _passage_index = source_passages.SourceIndex(corpus_api, catalog, name, city)
+                _passage_key = key
+            index = _passage_index
+    hits, scores = {}, Counter()
     for query in queries:
-        for web, quota in ((True, 4), (False, 6)):
-            added = 0
-            for row in index.query(query, city, 100, passage=True, scope_words=scope_words, web=web):
-                ident = row['ident']
-                if ident in hits:
-                    continue
-                try:
-                    catalog.source(ident)
-                except (OSError, KeyError, ValueError):
-                    continue
-                row['page'] = int(row['href'].rsplit('#page=', 1)[1])
-                hits[ident] = row
-                added += 1
-                if added == quota:
-                    break
-    return list(hits.values())
+        for position, item in enumerate(index.query(query, scope_words, select_sources=select_sources)):
+            key = item['ident'], item['page']
+            href = original(*key)
+            scores[key] += 1 / (12 + position)
+            hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],
+                matched='', href=href, source=href, status='page_text', kind='document', page=item['page'],
+                pages=item['pages'], unit=item['unit'], score=item['score']))
+    return [hits[key] for key in sorted(hits, key=lambda key: -scores[key])[:18]]
 
 
 def rank(groups, preferred, query, limit, cities, scope_words=()):
@@ -484,42 +500,50 @@ def rank(groups, preferred, query, limit, cities, scope_words=()):
     return result
 
 
-def retrieve(query, city, expansions=(), preferred=(), *, full=False, anchor=''):
+def retrieve(query, city, expansions=(), preferred=(), *, full=False, anchor='', select_sources=None):
     index, cities, names, records = snapshot()
     if city and city not in cities:
         raise ValueError('Unknown municipality')
     queries = list(dict.fromkeys([query, *expansions]))
-    groups = [(2.6 if i==0 else 1.1, index.query(q,city)) for i,q in enumerate(queries)]
-    if anchor in records and records[anchor][0] == city:
-        groups.append((4.5,index.query(anchor,city,8,record_id=anchor)))
     warnings = []
     scope_words = ()
+    registered = False
     if full or city:
         catalog = corpus_api.catalog(recent=not full)
         name = next((name for name,ident in names.items() if ident==city),None) if city else ''
         # Website-only authorities have no catalog. They must not expand to all cities.
-        if not city or name in corpus_api.registered_city_names(catalog):
-            meta = metadata_index(catalog, name, names)
-            for i,q in enumerate(queries):
-                matches = meta.query(q, city, 10)
-                rows = []
-                for r in matches:
-                    try:
-                        if hasattr(catalog, 'check_current'):
-                            catalog.check_current(r['ident'])
-                        rows.append(r)
-                    except (ValueError, KeyError):
-                        continue
-                groups.append((1.25 if i==0 else .75, rows))
-            if full:
+        registered = not city or name in corpus_api.registered_city_names(catalog)
+        if registered and full and city:
+            scope_words = set(words(name) + words(cities[city]))
+            try:
+                pages = city_page_hits(catalog, name, city, scope_words, queries[:3], select_sources)
+            except sqlite3.OperationalError:
+                warnings.append('pages_unavailable')
+            else:
+                for page in pages:
+                    page['municipality'] = cities[city]
+                return pages, warnings
+
+    groups = [(2.6 if i==0 else 1.1, index.query(q,city)) for i,q in enumerate(queries)]
+    if anchor in records and records[anchor][0] == city:
+        groups.append((4.5,index.query(anchor,city,8,record_id=anchor)))
+    if registered:
+        meta = metadata_index(catalog, name, names)
+        for i,q in enumerate(queries):
+            matches = meta.query(q, city, 10)
+            rows = []
+            for r in matches:
                 try:
-                    if city == PASSAGE_PILOT:
-                        scope_words = set(words(name) + words(cities[city]))
-                        pages = city_page_hits(catalog, name, city, scope_words, queries[:3])
-                        groups.append((5, pages))
-                    else:
-                        pages = page_hits(catalog,name,names,[*expansions,query] if expansions else queries)
-                        groups.append((1.6,pages))
-                except sqlite3.OperationalError:
-                    warnings.append('pages_unavailable')
+                    if hasattr(catalog, 'check_current'):
+                        catalog.check_current(r['ident'])
+                    rows.append(r)
+                except (ValueError, KeyError):
+                    continue
+            groups.append((1.25 if i==0 else .75, rows))
+        if full and not city:
+            try:
+                pages = page_hits(catalog,name,names,[*expansions,query] if expansions else queries)
+                groups.append((1.6,pages))
+            except sqlite3.OperationalError:
+                warnings.append('pages_unavailable')
     return rank(groups,preferred,query,18 if full else 9,cities,scope_words), warnings
