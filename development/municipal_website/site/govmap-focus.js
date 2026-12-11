@@ -13,15 +13,7 @@
   // Several opaque area layers can conceal point symbols and the base map.
   const areaLayers = new Set(['parcel_all', 'sub_gush_all', 'neighborhoods_area', 'retzefmigrashim','mehoziot_app_taba','economylots_v2',
     'basin','layer_237715','tochniotshivuk']);
-  // GovMap POINT symbols require an image URL; polygon fill/outline properties
-  // are accepted in the response but do not paint a point symbol.
-  const pointSymbol = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="white" stroke="white" stroke-width="3"/><circle cx="11" cy="11" r="7" fill="white" stroke="#55416e" stroke-width="3"/><circle cx="11" cy="11" r="2" fill="#55416e"/></svg>');
   const boundaryColor = [91,39,130];
-  const multiPointSymbol = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="rgb(${boundaryColor.join(',')})" stroke="white" stroke-width="2"/></svg>`);
-  const officeSymbol = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="5" fill="white" stroke="#506070" stroke-width="2"/><path d="m5 10 8-5 8 5H5Zm2 10h12M9 12v5m4-5v5m4-5v5" fill="none" stroke="#405263" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   const radiusHalo = {outlineColor:[255,255,255,1], outlineWidth:5, fillColor:[255,255,255,0.08]};
   const radiusOutline = {outlineColor:[70,78,92,1], outlineWidth:2, fillColor:[255,255,255,0]};
   const state = {status: 'waiting', focus: null, geometries: [], layers: [], layer_statuses: [], extent: null, background:0};
@@ -114,8 +106,12 @@
     const layerIds = state.layers.map(alias => alias.toLowerCase())
       .filter(alias => !areaLayers.has(alias))
       .map(alias => renderers.get(alias)?.id).filter(id => nativeLayers.has(id));
-    const params = radius && nativeLevel >= 8 && layerIds.length
-      ? new URLSearchParams({x: focus.center.x, y: focus.center.y, radius, layers: layerIds.join(',')}) : null;
+    const area=focus?.native_point_area;
+    const areaLayerIds=(area?.aliases||[]).map(alias=>renderers.get(alias.toLowerCase())?.id)
+      .filter(id=>nativeLayers.has(id));
+    const pointArea=areaLayerIds.length?{x:area.x,y:area.y,radius:area.radius,layers:areaLayerIds.join(',')}:
+      radius&&layerIds.length?{x:focus.center.x,y:focus.center.y,radius,layers:layerIds.join(',')}:null;
+    const params = pointArea && nativeLevel >= 8 ? new URLSearchParams(pointArea) : null;
     const region = params?.toString() || '';
     if (region !== pointRegion) {
       pointRequest?.abort();
@@ -131,7 +127,7 @@
     const visible = new Map();
     for (const point of [...referencePoints, ...circlePoints]) {
       const x = (point.x - extent.xmin) / (extent.xmax - extent.xmin) * innerWidth;
-      const y = (extent.ymax - point.y) / (extent.ymax - extent.ymin) * innerHeight;
+      const y = (extent.ymax - point.y) / (extent.ymax - extent.ymin) * innerHeight + (point.offset || 0);
       if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
       const key = [point.layerId, point.name, Math.round(x), Math.round(y)].join('|');
       if (!visible.has(key)) visible.set(key, {x, y, point});
@@ -316,18 +312,17 @@
     const x = Number(match[1]), y = Number(match[2]);
     return Number.isFinite(x) && Number.isFinite(y) ? {x, y} : null;
   }
-  function pointRadii(parts, contextRadius) {
+  function pointCircles(parts, contextRadius) {
     // Enlarge the circle around each point independently of the camera and pin.
     const resolution = MunicipalMapFocus.metersPerPixel(cameraLevel);
     const baseRadius = Math.min(120, Math.round(24 * resolution));
     const radius = contextRadius || 5 * baseRadius;
-    const markerSize = Math.max(4, Math.min(22, Math.floor(baseRadius / resolution)));
     const circles = [];
     for (const {wkt, label} of parts) {
       const point = coordinates(wkt);
       if (point) circles.push({wkt:MunicipalMapFocus.circleWKT(point,radius), label:label+' · סביבת נקודת הייחוס להתמצאות'});
     }
-    return {circles, markerSize:circles.length ? markerSize : 22};
+    return circles;
   }
   async function drawFocus(focus, current, nextDraw) {
     if (nextDraw === drawKey) return;
@@ -352,13 +347,13 @@
       return await drawParts(parts, govmap.geometryType.POLYGON, radiusHalo, 'radius-halo') &&
         await drawParts(parts, govmap.geometryType.POLYGON, radiusOutline, 'radius');
     }
-    async function drawMarkers(parts, url, size, name) {
-      if (!await drawParts(parts, govmap.geometryType.POINT, {url, width:size, height:size}, name)) return false;
-      for (const {wkt, label, reference:sourceReference} of parts) {
+    async function drawMarkers(parts, icon, size, name) {
+      if (!await drawParts(parts, govmap.geometryType.POINT, {url:icon.url, width:size, height:icon.height||size}, name)) return false;
+      for (const {wkt, label, placeKind, reference:sourceReference} of parts) {
         const point = coordinates(wkt);
         const reference = sourceReference || (focus.kind === 'locations' ? {name:label} :
-          {name:focus.reference_he || label, kind:focus.kind, note:focus.note_he});
-        if (point && reference.name) markers.push({...point, name:reference.name, reference, size:Math.max(24, size)});
+          {name:focus.reference_he || label, kind:placeKind||focus.kind, note:focus.note_he});
+        if (point && reference.name) markers.push({...point, name:reference.name, reference, size:Math.max(24, size),offset:icon.offset});
       }
       return true;
     }
@@ -375,27 +370,29 @@
         const order=s=>s.type==='point'?(s.background?3:4):s.background?0:({polygon:1,line:2})[s.type];
         const groups=new Map();
         for(const s of [...focus.shapes].sort((a,b)=>order(a)-order(b))){
-          const key=s.type+'-'+s.style_key;
+          const kind=s.place_kind||s.reference?.kind;
+          const symbol=s.type==='point'&&['address','street'].includes(kind)?kind:s.symbol;
+          const key=s.type+'-'+s.style_key+(symbol?'-'+symbol:'');
           if(!groups.has(key))groups.set(key,[]);
-          groups.get(key).push(s);
+          groups.get(key).push({...s,symbol});
         }
         for(const [key,shapes] of groups){
-          const {color,type,background}=shapes[0];
+          const {color,type,background,symbol}=shapes[0];
           if(!/^#[0-9a-f]{6}$/i.test(color))throw Error('Invalid feature color');
           const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
-          const parts=shapes.flatMap(s=>s.wkts.map(wkt=>({wkt,label:s.label_he,reference:s.reference||{name:s.label_he,kind:s.type,note:focus.note_he}})));
+          const parts=shapes.flatMap(s=>s.wkts.map(wkt=>({wkt,label:s.label_he,reference:s.reference||{name:s.label_he,kind:s.place_kind||s.type,note:focus.note_he}})));
           if(type==='point'){
-            if(shapes[0].symbol){
-              const size=background?21:27;
-              const icon=MunicipalMapFocus.mapSymbol(shapes[0].symbol,size);
-              if(!await drawMarkers(parts,icon.url,size,'local-'+key))return;
+            if(symbol){
+              const size=background?24:symbol==='address'?32:28;
+              const icon=MunicipalMapFocus.mapSymbol(symbol,size,true);
+              if(!await drawMarkers(parts,icon,size,'local-'+key))return;
               continue;
             }
             const icon=background?'<rect x="3" y="3" width="14" height="14" rx="2" fill="white" stroke="'+color+'" stroke-width="3"/>':
               '<circle cx="10" cy="10" r="8" fill="'+color+'" stroke="white" stroke-width="2"/>';
-            const symbol='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+            const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
               '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">'+icon+'</svg>');
-            if(!await drawMarkers(parts,symbol,20,'resident-'+key))return;
+            if(!await drawMarkers(parts,{url},20,'resident-'+key))return;
           } else if(type==='polygon'){
             const symbol={outlineColor:[...rgb,background ? 0.8 : 1],outlineWidth:background ? 2 : 3,
               fillColor:[...rgb,background ? 0.035 : 0.13]};
@@ -407,26 +404,32 @@
       } else if (focus.shapes?.length) {
         // Map-scale circles obscure nearby addresses on a multi-location decision.
         const parts = type => focus.shapes.filter(s => s.type === type)
-          .flatMap(s => s.wkts.map(wkt => ({wkt,label:s.label_he})));
+          .flatMap(s => s.wkts.map(wkt => ({wkt,label:s.label_he,placeKind:s.place_kind||focus.kind,
+            symbol:MunicipalMapFocus.placeSymbol(s.place_kind||focus.kind,s.symbol),reference:s.reference})));
         if (!await drawParts(parts('polygon'), govmap.geometryType.POLYGON,
           {outlineColor:[...boundaryColor,1], outlineWidth:focus.multi_location ? 4 : 3, fillColor:[148,76,189,0.18]}, 'source-polygon')) return;
         if (!await drawParts(parts('line'), govmap.geometryType.POLYLINE,
           {color:[...boundaryColor,1], width:4}, 'source-line')) return;
         const points = parts('point');
-        const office = focus.kind === 'municipal-office';
-        let symbol = multiPointSymbol, size = 30;
-        if (!focus.multi_location) {
-          const {circles, markerSize} = pointRadii(points, focus.circle_radius_m);
-          if (!await drawCircles(circles)) return;
-          symbol = office ? officeSymbol : pointSymbol;
-          size = office ? 26 : markerSize;
+        if (!focus.multi_location && !await drawCircles(pointCircles(points.filter(p=>p.symbol!=='address'),focus.circle_radius_m)))return;
+        const groups = new Map();
+        for(const part of points){
+          if(!groups.has(part.symbol))groups.set(part.symbol,[]);
+          groups.get(part.symbol).push(part);
         }
-        if (!await drawMarkers(points, symbol, size, 'source-point')) return;
+        for(const [symbol,markers] of groups){
+          const size=symbol==='address'?32:28;
+          if(!await drawMarkers(markers,MunicipalMapFocus.mapSymbol(symbol,size,true),size,'source-point-'+symbol))return;
+        }
       } else if (focus.radius_m) {
-        const wkt = MunicipalMapFocus.circleWKT(focus.center, focus.radius_m);
-        if (!await drawCircles([{wkt, label:focus.note_he}])) return;
-        if (!await drawMarkers([{wkt:`POINT(${focus.center.x} ${focus.center.y})`, label:focus.reference_he}],
-          pointSymbol, 22, 'center-point')) return;
+        const kind=focus.reference_kind||focus.kind;
+        const symbol=MunicipalMapFocus.placeSymbol(kind);
+        if(symbol!=='address'){
+          const wkt=MunicipalMapFocus.circleWKT(focus.center,focus.radius_m);
+          if(!await drawCircles([{wkt,label:focus.note_he}]))return;
+        }
+        if(!await drawMarkers([{wkt:`POINT(${focus.center.x} ${focus.center.y})`,label:focus.reference_he,placeKind:kind}],
+          MunicipalMapFocus.mapSymbol(symbol,28,true),28,'center-point'))return;
       }
       // Replace only once the new geometry is acknowledged. A failed or stale
       // asynchronous draw cannot erase the last complete circle.
@@ -455,12 +458,15 @@
       showProvider('govmap');
       const focus = {...request.focus, center: {x: point.x, y: point.y}};
       if (focus.point_only) {
-        focus.shapes=[{type:'point', wkts:[`POINT(${point.x} ${point.y})`], label_he:focus.reference_he,
-          ...(focus.local_only?{symbol:'landmark',style_key:'searched-place',color:MunicipalMapFocus.mapSymbol('landmark').color}:{})}];
+        const place_kind=focus.reference_kind||focus.kind;
+        const symbol=MunicipalMapFocus.placeSymbol(place_kind);
+        focus.shapes=[{type:'point', wkts:[`POINT(${point.x} ${point.y})`], label_he:focus.reference_he,place_kind,symbol,
+          ...(focus.local_only?{style_key:'searched-place',color:MunicipalMapFocus.mapSymbol(symbol).color}:{})}];
       }
       if(focus.local_only&&focus.point_only){
-        focus.orientation_ring=MunicipalMapFocus.localRing(focus.shapes,focus.circle_radius_m,focus.local_scope);
-        focus.circle_radius_m=focus.orientation_ring?.radius_m||0;
+        const ring=MunicipalMapFocus.localRing(focus.shapes,focus.circle_radius_m,focus.local_scope);
+        focus.orientation_ring=focus.shapes[0].symbol==='address'?null:ring;
+        focus.circle_radius_m=ring?.radius_m||0;
         delete focus.local_scope;
       }
       const nextView = JSON.stringify(focus);

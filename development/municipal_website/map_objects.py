@@ -1,6 +1,7 @@
 """Read official and archived GovMap features for the map details card."""
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from gzip import GzipFile
 import json
 from math import isfinite
 from pathlib import Path
@@ -40,6 +41,9 @@ CAPTURED_POINT_LAYERS = {
 # Public facilities, schools, kindergartens and bus stops can be looked up
 # from the base map without switching on any of their thematic layers.
 BASE_POINT_LAYER_IDS = ('330', '17', '18', '20')
+# The archive's combined index can contain multiple positions for the same
+# container. Use one dated snapshot when placing click targets for these layers.
+SNAPSHOT_POINT_LAYERS = {'442', '444'}
 TO_WGS84 = Transformer.from_crs(2039, 4326, always_xy=True)
 TO_ITM = Transformer.from_crs(4326, 2039, always_xy=True)
 TO_MERCATOR = Transformer.from_crs(2039, 3857, always_xy=True)
@@ -51,10 +55,10 @@ LABELS = {
 }
 # These are published identifiers of features, unlike the archive object ID
 # which can change when a later version of the same layer is imported.
-IDENTITY_FIELDS = ('mosadid', 'semel_misgeret_irgunit', 'stop_code', 'nbr_id', 'lotidstring')
+IDENTITY_FIELDS = ('mosadid', 'semel_misgeret_irgunit', 'stop_code', 'nbr_id', 'lotidstring', 'barcode')
 NAME_FIELDS = (
     'mosadname', 'shem_misgeret', 'stop_name', 'fname', 'station_name', 'pl_name',
-    'name_he', 'name',
+    'name_he', 'name', 'adress',  # GovMap's public cardboard collection layer
 )
 
 
@@ -91,8 +95,47 @@ def fetch_layer_features(layer, bbox):
     return result['features'], bool(result.get('exceededTransferLimit'))
 
 
+@lru_cache(maxsize=4)
+def latest_point_snapshot(dataset_id, hour):
+    versions = fetch_json(f'{ARCHIVE}/api/datasets/{dataset_id}/versions', 2_000_000)
+    version = max(versions, key=lambda item: item['version_number'])['id']
+    if not re.fullmatch(r'[0-9a-f-]{36}', version):
+        raise ValueError('Invalid point layer version')
+    url = f'{ARCHIVE}/api/versions/{version}/download/_geojson'
+    with urlopen(url, timeout=6) as response, GzipFile(fileobj=response) as stream:
+        data = stream.read(12_000_001)
+    if len(data) > 12_000_000:
+        raise ValueError('Point layer snapshot exceeded the expected size')
+    result = json.loads(data)
+    if (result.get('type') != 'FeatureCollection'
+            or result.get('crs', {}).get('properties', {}).get('name') not in
+            ('urn:ogc:def:crs:OGC:1.3:CRS84', 'urn:ogc:def:crs:EPSG::4326')):
+        raise ValueError('Invalid point layer snapshot')
+    return result['features']
+
+
+def fetch_object_features(layer, bbox):
+    layer_id = parse_qs(urlsplit(layer['source_url']).query)['lay'][0]
+    if layer_id not in SNAPSHOT_POINT_LAYERS:
+        return fetch_layer_features(layer, bbox)
+    features = latest_point_snapshot(layer['dataset_id'], int(time() // 3600))
+    west, south, east, north = bbox
+    matches = []
+    for feature in features:
+        geometry = feature.get('geometry') or {}
+        if geometry.get('type') == 'Point':
+            locations = [geometry['coordinates']]
+        elif geometry.get('type') == 'MultiPoint':
+            locations = geometry['coordinates']
+        else:
+            continue
+        if any(west <= x <= east and south <= y <= north for x, y, *_ in locations):
+            matches.append(feature)
+    return matches, False
+
+
 def read_layer(layer, point, radius, bbox):
-    features, limited = fetch_layer_features(layer, bbox)
+    features, limited = fetch_object_features(layer, bbox)
     labels = {
         c['name']: c.get('alias') or LABELS.get(c['name'].lower(), c['name'])
         for c in layer['columns']
@@ -228,7 +271,7 @@ def archived_circle_points(x, y, radius, ids):
     points = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         queries = {
-            layer_id: pool.submit(fetch_layer_features, tables[layer_id], bbox)
+            layer_id: pool.submit(fetch_object_features, tables[layer_id], bbox)
             for layer_id in ids if layer_id in tables
         }
         for layer_id, future in queries.items():

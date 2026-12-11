@@ -17,6 +17,18 @@
     control.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
     control.classList.add('protocolMapIcon');control.setAttribute('aria-label',label);control.title=label;
   }
+  function objectSwatch(type,symbol,color){
+    const style=MunicipalMapFocus.mapSymbol(symbol,18);
+    const mark=el(type==='point'?'img':'i',null,'protocolObjectSwatch');
+    mark.setAttribute('aria-hidden','true');
+    if(type==='point'){
+      mark.src=style.url;mark.alt='';mark.width=18;mark.height=18;
+    }else{
+      mark.dataset.geometry=type;
+      mark.style.color=color||style.color;
+    }
+    return mark;
+  }
   async function get(path,params={},signal){
     const query=new URLSearchParams(params);
     if(['context','places','place'].includes(path)&&new URL(location.href).searchParams.get('research')==='1')query.set('research','1');
@@ -125,7 +137,8 @@
         reference.evidence && reference.kind==='stop'?'תחנת אוטובוס · שכבת רקע':
         reference.evidence && reference.kind==='polygon'?'תחום מסומן במקור המיקום':
         reference.evidence && reference.kind==='line'?'תוואי מסומן במקור המיקום':
-        reference.kind==='address'?'כתובת במפה':'נקודת הייחוס במפה');
+        reference.kind==='address'?'כתובת במפה':
+        reference.kind==='street'?'נקודת ייחוס ברחוב':'נקודת הייחוס במפה');
       marker.append(el('h3',reference.name),el('p',role,'protocolMapObjectLayer'));
       if(reference.note)marker.append(el('p',reference.note));
       if(inPreview && reference.evidence){
@@ -278,7 +291,10 @@
       }
       const row=el('label');const check=el('input');check.type='checkbox';check.dataset.layerId=layer.id;
       check.addEventListener('change',()=>{layerIntent='custom';layer.checked=check.checked;syncLayers();draw();});
-      row.append(check,document.createTextNode(layer.label_he));layerBody.append(row);
+      const swatch=MunicipalMapFocus.layerSwatch(layer,local?.atlas);
+      row.append(check);
+      if(swatch)row.append(objectSwatch(swatch.type,swatch.symbol));
+      row.append(document.createTextNode(layer.label_he));layerBody.append(row);
     }
     syncLayers();
   }
@@ -460,9 +476,7 @@
         const name=s.layer_label_he||(!s.background&&primary.length<=3?s.label_he:style.label);
         if(inPreview && name===style.label && ['plan','area'].includes(s.symbol))continue;
         if(shown.has(name))continue;shown.add(name);
-        const mark=s.type==='point'?el('img'):el('i');
-        if(s.type==='point'){mark.src=style.url;mark.alt='';mark.width=17;mark.height=17;}
-        else {mark.style.border='2px solid '+s.color;mark.style.width='11px';mark.style.height='8px';}
+        const mark=objectSwatch(s.type,s.symbol,s.color);
         item.append(mark,document.createTextNode(name));localLegend.append(item);
       }
     }

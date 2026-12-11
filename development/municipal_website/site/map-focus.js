@@ -74,11 +74,12 @@
     }
     const tier = tiers[kind];
     const radius = Math.max(tier?.radius_m || 0, feature?.context_radius_m || 0);
+    const referenceKind=navigation?.kind || feature?.kind || kind;
     if (point && kind !== 'municipality' && (data?.decision_map || navigation || !feature?.context_radius_m)) {
       // Single points get a compact map marker. Keep the wider viewing
       // distance for camera fit and preserve explicit multi-reference coverage.
-      const context = pointContext(navigation?.kind || feature?.kind || kind, place?.precision);
-      return {kind, center:point, level:tier.level, radius_m:0, ...context, point_only:true,
+      const context = pointContext(referenceKind, place?.precision);
+      return {kind, center:point, level:tier.level, radius_m:0, ...context, point_only:true, reference_kind:referenceKind,
         provider:'govmap', label_he:label || '', reference_he:navigation?.label || feature?.name_he || label || '',
         note_he:navigation ? '' : feature?.limit_he || ''};
     }
@@ -87,10 +88,12 @@
       ...(tier || {level: Number(new URL(city?.map_url || 'https://www.govmap.gov.il').searchParams.get('z') || 5), radius_m: 0, label_he: 'מפת העיר'}),
       radius_m: radius,
       provider: 'govmap',
+      reference_kind: referenceKind,
       // A neighborhood/nearby-facility match must name the actual reference
       // point, not imply that the requested hall or parking lot was pinpointed.
       reference_he: navigation?.label || feature?.name_he || label || '',
-      note_he: tier ? (kind === 'municipality' ? 'נקודת הייחוס היא הרשות, ולא כתובת של אדם. ' : '') +
+      note_he: point && referenceKind==='address' ? feature?.limit_he || '' :
+        tier ? (kind === 'municipality' ? 'נקודת הייחוס היא הרשות, ולא כתובת של אדם. ' : '') +
         'העיגול מציג סביבת התמצאות משוערת, ולא גבול רשמי של המקום.' :
         (place && !point ? 'אין מעגל: מיקום המקום טרם אומת. מוצגת מפת הרשות להתמצאות.' : '')
     };
@@ -116,6 +119,7 @@
   }
   // Point icons describe a source place. Only source polygons can describe its footprint.
   const symbols = {
+    address:['#703994','כתובת','M12 23C9 19 4 14 4 9a8 8 0 1 1 16 0c0 5-5 10-8 14Z'],
     school:['#36569d','מוסד חינוך','M2 9 12 4l10 5-10 5Z M6 12v5l6 3 6-3v-5'],
     park:['#347044','פארק','M12 2 5 11h3l-5 6h7v5h4v-5h7l-5-6h3Z'],
     commerce:['#92511c','מרכז מסחרי','M3 10 5 4h14l2 6-3 3-3-2-3 2-3-2-3 2Z M5 13v7h14v-7 M9 20v-5h5v5'],
@@ -124,7 +128,7 @@
     health:['#a34561','שירות בריאות','M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z'],
     sport:['#436f49','מתקן ספורט','M3 4h18v16H3Z M12 4v16 M3 9h3v6H3m18-6h-3v6h3'],
     bus:['#11717b','תחנת אוטובוס','M5 17V5q0-2 2-2h10q2 0 2 2v12l-2 2H7Z M6 7h12v6H6Z M7 21v-3m10 3v-3 M7 15h2m6 0h2'],
-    street:['#196a84','נקודת ייחוס ברחוב','M11 22V3m0 1h8l3 3-3 3h-8M11 12H5l-3 3 3 3h6'],
+    street:['#275b83','נקודת ייחוס ברחוב','M8 3 5 21M16 3l3 18M12 4v3m0 3.5v3m0 3.5v3'],
     building:['#52627d','מבנה','M3 10l9-7 9 7 M5 10v11h14V10 M10 21v-7h4v7'],
     office:['#506070','בניין המועצה · להתמצאות','M2 8l10-5 10 5Z M3 21h18 M6 11v7m6-7v7m6-7v7'],
     plan:['#884a84','גבול תכנית','M4 7l9-4 7 4-2 13-9-1-6-4Z'],
@@ -134,15 +138,67 @@
     area:['#436c80','אזור','M3 7l6-4 6 3 6-3v14l-6 4-6-3-6 3Z M9 4v13m6-10v13'],
     anchor:['#5d5573','נקודת השוואה','M12 2l9 10-9 10-9-10Z'],
     water:['#147493','ערוץ או קו מים','M2 9q5-4 10 0t10 0M2 15q5-4 10 0t10 0'],
-    crash:['#ae4825','תאונת דרכים מתועדת','M12 3 22 20H2Z M12 9v5m0 3h.01'],
-    tree:['#39713b','עץ מסומן לשימור בתכנית','M12 3 20 16H4Z M12 16v5'],
+    crash:['#a33f20','תאונת דרכים מתועדת','M12 4 21 20H3Z M12 10v4m0 2.5h.01'],
+    tree:['#276243','עץ מסומן לשימור בתכנית','M12 15v6m-3 0h6M7 15a4 4 0 0 1-1.5-7A4 4 0 0 1 12 4a4 4 0 0 1 6.5 4A4 4 0 0 1 17 15Z'],
+    soil:['#7c5134','רשומת בדיקת קרקע','M4 12h16M4 17h16M4 21h16M12 3v6m-3-3 3 3 3-3'],
+    trail:['#885b26','שביל','M4 18c0-7 16-4 16-11M4 20v-3m16-9V5'],
+    landUse:['#865124','ייעודי קרקע','M4 4h16v16H4Z M11 4v16m0-8h9'],
+    planArea:['#983e68','סימון שטחי בתכנית','M4 7l11-3 5 6-4 10-11-3Z'],
+    planLine:['#4e5dac','סימון קווי בתכנית','M4 18l6-11 5 6 5-7'],
+    marketing:['#a25423','תחום תכנית לשיווק','M4 7l9-3 7 4v12H4Z M9 16l6-6m-5 0h5v5'],
+    reserve:['#43712d','שמורות וגנים','M3 18l6-10 4 6 3-10 5 14Z'],
+    corridor:['#14705e','מסדרון אקולוגי','M4 6c9 0 7 12 16 12M4 3c11 0 9 12 16 12M4 9c7 0 5 12 16 12'],
+    basin:['#29618d','אגן ניקוז','M3 5l4 13h10l4-13M8 13q2-2 4 0t4 0'],
+    heritage:['#67533a','אתר מורשת','M4 20h16M6 17V9m6 8V9m6 8V9M3 7l9-4 9 4Z'],
+    recycling:['#42734f','איסוף קרטון','M5 8l7-4 7 4v9l-7 4-7-4Z M5 8l7 4 7-4m-7 4v9'],
+    driving:['#5a4a84','שטח מרכז הדרכת נהיגה','M4 6h16v13H4Z M7 15l2-5h6l2 5ZM7 15v2m10-2v2'],
+    aerial:['#536550','תצלום אוויר','M3 3h18v18H3Z M3 9h18M9 9v12m6-12v12'],
     landmark:['#535d75','מקום מתועד','M12 2l9 9-9 11-9-11Z M10 11h4']
   };
-  function mapSymbol(key,size=24) {
+  function mapSymbol(key,size=24,anchor=false) {
     const [color,label,path]=symbols[key]||symbols.landmark;
     const stroke='<path d="'+path+'" fill="none" stroke-linecap="round" stroke-linejoin="round" ';
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24">'+stroke+'stroke="white" stroke-width="5.5"/>'+stroke+'stroke="'+color+'" stroke-width="2.8"/></svg>';
-    return {color,label,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
+    const pin=key==='address';
+    // GovMap centers the image over its coordinate. Pad below the pin so
+    // the tip, and not the middle of the glyph, indicates the address.
+    const height=pin&&anchor?size*2:size;
+    const offset=pin&&anchor?-size/2:0;
+    const glyph=pin?'<path d="'+path+'" fill="'+color+'" stroke="white" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.8" fill="white"/>':
+      stroke+'stroke="white" stroke-width="5"/>'+stroke+'stroke="'+color+'" stroke-width="2.5"/>';
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+height+'" viewBox="0 0 24 '+(height===size?24:48)+'">'+glyph+'</svg>';
+    return {color,label,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),height,offset};
+  }
+  function placeSymbol(kind,sourceSymbol) {
+    if(kind==='address'||kind==='street')return kind;
+    return sourceSymbol||(kind==='municipal-office'?'office':'landmark');
+  }
+  // Several layers share a source symbol. Give their display geometry a
+  // distinct appearance while retaining the source's coordinates and links.
+  const layerSymbols={
+    govmap_land_use:'landUse',govmap_plan_areas:'planArea',govmap_plan_lines:'planLine',
+    govmap_marketing:'marketing',govmap_nature:'reserve',govmap_corridor:'corridor',
+    govmap_paths:'trail',govmap_soil:'soil',govmap_motor_lot:'driving'
+  };
+  const providerSwatches={
+    govmap_aerial:{symbol:'aerial',type:'point'},govmap_basins:{symbol:'basin',type:'polygon'},
+    govmap_heritage:{symbol:'heritage',type:'point'},govmap_cardboard:{symbol:'recycling',type:'point'}
+  };
+  function contextSymbol(item) {
+    return layerSymbols[item.layer]||item.symbol;
+  }
+  function layerSwatch(layer,atlas) {
+    const item=atlas?.objects[layer.objects?.[0]];
+    return item?{symbol:contextSymbol(item),type:item.geometry.type}:providerSwatches[layer.id];
+  }
+  function layerPointArea(bounds,aliases) {
+    // Query the published local area once per selection. Pan and zoom only
+    // move click targets for the markers that GovMap draws in the viewport.
+    if(!aliases.length || !bounds.length)return null;
+    const points=bounds.flatMap(polygon=>polygon[0]);
+    const xs=points.map(point=>point[0]),ys=points.map(point=>point[1]);
+    const [minX,maxX,minY,maxY]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)];
+    const x=(minX+maxX)/2,y=(minY+maxY)/2,radius=Math.ceil(Math.hypot(maxX-x,maxY-y));
+    return {x,y,radius,aliases};
   }
   function polygonRings(wkts) {
     return wkts.map(w=>[...w.matchAll(/\(([^()]+)\)/g)].map(m=>m[1].split(',').map(pair=>pair.trim().split(/\s+/).map(Number))));
@@ -298,7 +354,7 @@
     const onlyContext=records.length && !records.some(r=>atlas.record_sites[r]?.length) &&
       records.some(r=>enabled.some(layer=>atlas.decisions[r]?.background?.[layer]?.length));
     const main=(onlyContext?[]:focus.shapes||[]).filter(s=>!s.background).map(s=>{
-      const key=s.symbol||(focus.kind==='municipal-office'?'office':'landmark');
+      const key=s.type==='point'?placeSymbol(s.place_kind||s.reference?.kind||focus.kind,s.symbol):s.symbol||'landmark';
       const reference=s.reference||{name:s.label_he,note:focus.note_he,links:[],evidence:true};
       const sites=s.site_ids||[];
       const extra=sites.flatMap(id=>atlas.site_links?.[id]||[]);
@@ -329,8 +385,9 @@
       const documented=records.filter(r=>atlas.decisions[r]?.specific?.[layer]?.includes(id)).map(r=>atlas.decisions[r]?.note).filter(Boolean);
       const note=[...new Set(documented),f.note_he||meaning[layer]||'שכבת רקע ליד המקום שנבחר.',near,f.source,f.date,f.clipped?'מוצג החלק שבתוך תחום המפה המקומית.':''].filter(Boolean).join(' ');
       const match=atlas.event_layers?.[layer]?.matched_records?.some(id=>records.includes(id))&&f.match_he;
-      backdrop.push({type:g.type,wkts:g.wkts,label_he:f.name,background:true,layer,symbol:f.symbol,
-        style_key:'context-'+f.symbol,color:mapSymbol(f.symbol).color,
+      const symbol=contextSymbol(f);
+      backdrop.push({type:g.type,wkts:g.wkts,label_he:f.name,background:true,layer,symbol,
+        style_key:'context-'+symbol,color:mapSymbol(symbol).color,
         layer_label_he:atlas.event_layers?.[layer]?.label_he,
         ...(g.type==='polygon'?{rings:polygonRings(g.wkts)}:{}),
         reference:{name:f.name,kind:layer==='transport'?'stop':g.type,note,
@@ -349,16 +406,21 @@
     }
     const notes=focus.question_layer_mode?[]:[...new Set(records.map(r=>atlas.decisions[r]?.note).filter(Boolean))];
     const notices=[...new Set(main.flatMap(s=>s.site_ids||[]).map(id=>atlas.site_notices?.[id]).filter(Boolean))];
+    const pointAliases=[...new Set(enabled.filter(id=>providerSwatches[id]?.type==='point')
+      .flatMap(id=>options.get(id)?.aliases||[]))];
     const result={...focus,local_only:true,point_only:false,radius_m:0,shapes:[...backdrop,...main],
+      native_point_area:layerPointArea(atlas.itm_bounds,pointAliases),
       map_notices:notices,
       note_he:[...notes,onlyContext?'מסומנים אזורי רקע להחלטה.':focus.note_he].filter(Boolean).join(' '),
       ...(onlyContext?{kind:'context-area',label_he:'אזור רקע להחלטה'}:{}),camera_key:(focus.camera_key||camera)+(onlyContext?'~area':'')};
     const radius=main.reduce((largest,s)=>Math.max(largest,pointContext(s.symbol==='street'?'street':s.place_kind||s.symbol).circle_radius_m),0);
     const ringRadius=main.length===1 && focus.circle_radius_m ? focus.circle_radius_m : radius;
-    result.orientation_ring=localRing(result.shapes.filter(s=>!options.get(s.layer)?.otherSites),ringRadius,atlas.itm_bounds);
-    result.circle_radius_m=result.orientation_ring?.radius_m||0;
-    if(result.orientation_ring){
-      const {x,y,radius_m:r}=result.orientation_ring;
+    const ring=localRing(result.shapes.filter(s=>!options.get(s.layer)?.otherSites),ringRadius,atlas.itm_bounds);
+    const singleAddress=main.length===1 && main[0].type==='point' && main[0].symbol==='address';
+    result.orientation_ring=singleAddress?null:ring;
+    result.circle_radius_m=ring?.radius_m||0;
+    if(ring){
+      const {x,y,radius_m:r}=ring;
       bounds=[x-r,y-r,x+r,y+r];
     }
     const lead=focus.story_lead;
@@ -394,7 +456,7 @@
           kind:s.type==='point'?s.place_kind:s.type}}));
     }
     const shapes = [], points = new Map();
-    for (const {geometry, name_he} of features) {
+    for (const {geometry, name_he, kind} of features) {
       if (geometry.type !== 'point') {
         shapes.push({type:geometry.type, wkts:geometry.wkts, label_he:name_he});
         continue;
@@ -404,12 +466,12 @@
       for (const wkt of geometry.wkts) {
         const match = /^POINT\s*\(\s*([-+\d.e]+)\s+([-+\d.e]+)\s*\)$/i.exec(wkt);
         const key = match ? Number(match[1])+','+Number(match[2]) : wkt;
-        if (!points.has(key)) points.set(key, {wkt, labels:new Set()});
+        if (!points.has(key)) points.set(key, {wkt, kind, labels:new Set()});
         points.get(key).labels.add(name_he);
       }
     }
-    for (const {wkt, labels} of points.values()) {
-      shapes.push({type:'point', wkts:[wkt], label_he:[...labels].join(' · ')});
+    for (const {wkt, kind, labels} of points.values()) {
+      shapes.push({type:'point', wkts:[wkt], label_he:[...labels].join(' · '),place_kind:kind});
     }
     return shapes;
   }
@@ -491,5 +553,5 @@
     while (level > 0 && metersPerPixel(level) < requiredResolution) level--;
     return level;
   }
-  globalThis.MunicipalMapFocus = Object.freeze({localRing, mapSymbol, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
+  globalThis.MunicipalMapFocus = Object.freeze({localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
 })();
