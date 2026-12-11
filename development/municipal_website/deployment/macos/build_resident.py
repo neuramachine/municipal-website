@@ -288,7 +288,10 @@ def timeline(raw, ids, docs):
     tids = set(by_id(records))
     web = [row for row in raw['web'] if row['issue'] in keep and row['sha'] in docs]
     citation_ids = events.keys() | {'web:' + row['sha'] for row in web}
-    questions = [row for row in raw['questions'] if row['city'] == CITY and row.get('issue') in keep
+    # Resident questions can cite sources directly without belonging to an
+    # issue. Only a declared issue needs to survive the timeline filter.
+    questions = [row for row in raw['questions'] if row['city'] == CITY
+                 and (row.get('issue') is None or row['issue'] in keep)
                  and (set(row['citations']) | {ref for part in row['parts'] for ref in part['refs']}) <= citation_ids
                  and all(i in tids for i in row['records'])
                  and all(public_source(source, docs) for part in row['parts'] for source in part.get('sources', []))]

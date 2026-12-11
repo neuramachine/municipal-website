@@ -317,10 +317,30 @@ def cardboard_offer_questions(page, origin, data, resident):
     decision_question_links(frame, CARDBOARD_OFFER, question_coverage(data))
 
 
+def standalone_resident_answer(page, origin, data, resident):
+    # Select a reviewed standalone answer so this check follows catalogue edits.
+    standalone = [q for q in data['questions'] if q['city'] == CITY and q.get('issue') is None
+                  and not q['records'] and any(source_hash(s) for part in q['parts'] for s in part.get('sources', []))]
+    require(standalone, 'No reviewed standalone resident answer is available')
+    row = standalone[0]
+    frame, card = open_card(page, origin, 'question', row['id'])
+    card.locator('.qaContent p').first.wait_for()
+    require(card.locator('.qaContent').inner_text().strip(), 'The standalone question has no visible answer')
+    if resident:
+        copied = data['source_copies']
+        digest = next(source_hash(s) for part in row['parts'] for s in part.get('sources', [])
+                      if source_hash(s) in copied)
+        path = '/context-api/corpus-source/' + copied[digest]
+        frame.locator(f'.pt-question-sources a[href*="{path}"]').first.wait_for()
+        citation = page.request.get(origin + path, timeout=25000)
+        require(citation.ok and sha256(citation.body()).hexdigest() == digest,
+                'The standalone question citation cannot be opened')
+
+
 # Add a case here when fixing a new release regression. Each case also runs on
 # the real origin before the public gateway opens.
 BROWSER_CASES = (permit_audit_card, unavailable_question_card, decision_guidance_and_question_menus,
-                 cardboard_offer_questions, rag_timeout_and_retry)
+                 cardboard_offer_questions, standalone_resident_answer, rag_timeout_and_retry)
 
 
 def browser_checks(origin, data, resident):

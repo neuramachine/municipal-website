@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import packing_parity as parity
 import readiness
-from macos.build_resident import stage_code
+from macos.build_resident import stage_code, timeline as build_timeline
 
 
 def reviewed_data():
@@ -137,6 +137,31 @@ class PackingParityTests(unittest.TestCase):
             (site / 'publishers.json').write_text(json.dumps(publications))
             with self.assertRaisesRegex(RuntimeError, 'unarchived approved publisher version'):
                 parity.approved_versions(reference, site, {ident: new})
+
+    def test_standalone_questions_keep_their_answers_only_when_all_sources_are_archived(self):
+        digest = 'a' * 64
+        answer = {
+            'id': 'standalone', 'city': parity.CITY, 'issue': None, 'title': 'Question',
+            'records': [], 'citations': [], 'parts': [
+                {'text': 'Reviewed answer', 'refs': [], 'sources': [{'sha': digest}]}
+            ],
+        }
+        raw = {
+            'cities': [], 'issues': [], 'events': {}, 'links': [], 'web': [], 'records': [],
+            'questions': [answer, {**answer, 'id': 'orphan', 'issue': 'absent-issue'}],
+            'menu_questions': [
+                {'id': row['id'], 'city': parity.CITY, 'kind': 'question', 'audience': 'resident',
+                 'title': row['title'], 'records': [], 'detail': {}}
+                for row in (answer, {'id': 'orphan', 'title': 'Orphan'})
+            ],
+        }
+        edition = build_timeline(raw, set(), {digest: 'doc-' + digest[:20]})
+        self.assertEqual([row['id'] for row in edition['questions']], ['standalone'])
+        self.assertFalse(edition['menu_questions'][0]['detail'].get('awaiting_source_review'))
+        self.assertTrue(edition['menu_questions'][1]['detail']['awaiting_source_review'])
+        incomplete = build_timeline(raw, set(), {})
+        self.assertEqual(incomplete['questions'], [])
+        self.assertTrue(incomplete['menu_questions'][0]['detail']['awaiting_source_review'])
 
     def test_map_check_follows_archive_continuation_and_rejects_missing_marker(self):
         point = {'matches': [{'name': 'Council office', 'layer': 'Government'}]}
