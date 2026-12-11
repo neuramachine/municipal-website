@@ -218,15 +218,28 @@ def presentation(raw, sources):
 
 def timeline(raw, ids, docs):
     issue_ids = {row['id'] for row in raw['issues'] if row['city'] == CITY}
-    events = {ident: event for ident, event in raw['events'].items() if
+    events = {ident: {**event, 'source': dict(event['source'])} for ident, event in raw['events'].items() if
               event['issue'] in issue_ids and event.get('source', {}).get('sha') in docs}
     for row in events.values():
         row['source']['viewer_url'] = source_link(docs[row['source']['sha']], row['pages'])
     records = [r for r in raw['records'] if r['issue'] in issue_ids and r['milestone'] in events
                and (not r['original_live'] or r['id'] in ids)]
     tids = set(by_id(records))
-    issues = [row for row in raw['issues'] if row['id'] in issue_ids and
-              row['seed'] in tids and row['latest'] in events]
+    # A missing latest source blocks full parity. Preserve the earlier sourced
+    # milestones so a held candidate can still be inspected and repaired.
+    retained = defaultdict(list)
+    for event in events.values():
+        if event['record'] is None or event['record'] in tids:
+            retained[event['issue']].append(event)
+    issues = []
+    for row in raw['issues']:
+        available = retained[row['id']]
+        if row['id'] not in issue_ids or row['seed'] not in tids or not available:
+            continue
+        if row['latest'] not in {event['id'] for event in available}:
+            latest = max(available, key=lambda event: (event['seq'], event['id']))
+            row = {**row, 'latest': latest['id']}
+        issues.append(row)
     keep = set(by_id(issues))
     # A cited audit or other source can belong to a retained issue without
     # representing a council record of its own.
@@ -365,7 +378,9 @@ def main():
     dump(resident / 'presentation.json', collection)
     reviewed_timeline = raw('timeline')
     dump(resident / 'question-coverage.json', question_coverage(reviewed_timeline))
-    dump(resident / 'timeline.json', timeline(reviewed_timeline, ids, docs))
+    archive_docs = {row['sha256']: ident for ident, row in sources.items()}
+    dump(resident / 'timeline.json', timeline(reviewed_timeline, ids, archive_docs))
+    dump(resident / 'packing-parity.json', raw('packing-parity'))
     dump(resident / 'guidance.json', guidance(raw('guidance'), ids, stories))
     dump(resident / 'answers.json', answers(raw('answers'), ids, docs))
     dump(resident / 'municipalities.json', {'municipalities':keys(raw('municipalities')['municipalities'], {CITY})})
@@ -384,6 +399,11 @@ def main():
     dump(resident / 'geography.json', portable(geo))
     with read_db(args.preview / PILOT) as db:
         edition = json.loads(db.execute('SELECT edition FROM resident_local_maps WHERE city=?', (CITY,)).fetchone()[0])
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='preview_office_references'").fetchone():
+            edition['office_references'] = {
+                ident: json.loads(office) for ident, office in
+                db.execute('SELECT record_id,office_json FROM preview_office_references') if ident in ids
+            }
     for name in ('records','decisions','outside'):
         edition[name] = keys(edition[name], ids)
     dump(resident / 'local-map.json', portable(edition))

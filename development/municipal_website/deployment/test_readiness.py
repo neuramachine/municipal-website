@@ -7,7 +7,8 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from readiness import CITY, coverage_differences, question_coverage, question_data, resident_sources, run
+from readiness import (CITY, coverage_differences, question_coverage, question_data, resident_sources, run,
+                       verify_public_sources)
 
 
 PDF = b'%PDF-fixture for the archive hash check'
@@ -33,6 +34,11 @@ def saved_questions():
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_resident_parity_blocks_unapproved_catalog_entries(self):
+        reference = {'catalog_ids': [DOC], 'approved_additional_catalog_ids': []}
+        with self.assertRaisesRegex(RuntimeError, 'Source catalog differs'):
+            verify_public_sources('http://127.0.0.1:29070', reference, {DOC: DIGEST, 'extra': DIGEST})
+
     def test_valid_subset_still_fails_if_questions_disappear_from_either_menu_or_decision(self):
         reference = {'menu_questions': [
             {'city': CITY, 'kind': 'question', 'id': 'resident-card', 'audience': 'resident', 'title': 'Resident question'},

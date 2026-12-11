@@ -107,6 +107,11 @@ class Edition:
                     'office_as_reference':False, 'local_scope_note':'',
                     'selected_records':len(record_ids),
                     'record_title_he':self.records.get(record, {}).get('subject','')}
+        if len(record_ids) == 1 and not places:
+            office = self.edition.get('office_references', {}).get(record_ids[0])
+            if office:
+                decision.update(municipal_office=office, office_as_reference=True,
+                                administrative_scope=True, reviewed_no_site=True)
         outside = list(dict.fromkeys(name for rid in record_ids for name in self.edition['outside'].get(rid, [])))
         if outside:
             decision['local_scope_note'] = 'מחוץ לתחום המפה המקומית: ' + ' · '.join(outside)

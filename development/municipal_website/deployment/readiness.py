@@ -5,9 +5,12 @@ from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import platform
+from time import monotonic
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
 from zipfile import ZipFile
+
+import packing_parity
 
 
 TIMELINE = '/progress-timeline/reviewed.json'
@@ -312,9 +315,34 @@ def browser_checks(origin, data, resident):
                 except Exception as error:
                     raise RuntimeError(f'Readiness browser check {case.__name__} failed: {error}') from error
                 passed.append(case.__name__)
+            if resident:
+                govmap_parity(page, origin)
+                passed.append(govmap_parity.__name__)
         finally:
             browser.close()
     return passed
+
+
+def govmap_parity(page, origin):
+    origin_parts = urlsplit(origin)
+    page.route('https://www.govmap.gov.il/**', lambda route: route.continue_())
+    query = urlencode({'municipality': CITY, 'view': 'records', 'record': DISTRICT_BRANDING,
+                       'scope': 'record:' + DISTRICT_BRANDING})
+    try:
+        page.goto(origin + '/progress-timeline/?' + query, wait_until='domcontentloaded')
+        end = monotonic() + 25
+        while monotonic() < end:
+            for frame in page.frames:
+                url = urlsplit(frame.url)
+                if url.netloc == origin_parts.netloc and url.path == '/govmap-focus.html':
+                    value = frame.evaluate('window.municipalMapState && '
+                                           '({status: window.municipalMapState.status, provider: window.municipalMapState.provider})')
+                    if value == {'status': 'rendered', 'provider': 'govmap'}:
+                        return
+            page.wait_for_timeout(350)
+        raise RuntimeError('District 12 did not render in GovMap')
+    finally:
+        page.unroute('https://www.govmap.gov.il/**')
 
 
 def run(origin, *, resident_dir=None, manifest=None, reference=None):
@@ -335,6 +363,17 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None):
         require(sha256(reference_bytes).hexdigest() == manifest['files'].get('resident/question-coverage.json'),
                 'The question coverage reference differs from the release manifest')
         reference = json.loads(reference_bytes)
+        parity_name = packing_parity.REFERENCE_FILE
+        parity_path = resident_dir / parity_name
+        require(parity_path.is_file(), 'The resident release is missing the reviewed parity reference')
+        parity_bytes = parity_path.read_bytes()
+        require(sha256(parity_bytes).hexdigest() == manifest['files'].get('resident/' + parity_name),
+                'The reviewed parity reference differs from the release manifest')
+        parity = json.loads(parity_bytes)
+        packing_parity.content_check(parity['content'], packing_parity.served_content(origin, data, resident=True))
+        packing_parity.behavior_check(parity['map_behavior'], packing_parity.map_behavior(origin))
+        verify_public_sources(origin, parity, manifest['citations'])
+        report['resident_parity'] = 'matches_reviewed_edition'
     if reference is not None:
         differences = coverage_differences(reference, question_coverage(data), {row['id'] for row in data['records']})
         require(not differences['decisions'] and not any(any(change.values()) for change in differences['menus'].values()),
@@ -345,6 +384,24 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None):
     report['browser_checks'] = browser_checks(origin, data, resident_dir is not None)
     report['timeline_sha256'] = digest
     return report
+
+
+def verify_public_sources(origin, parity, citations):
+    expected_catalog = set(parity['catalog_ids'])
+    approved_extra = set(parity['approved_additional_catalog_ids'])
+    missing = sorted(expected_catalog - citations.keys())
+    extra = sorted(citations.keys() - expected_catalog - approved_extra)
+    require(not (missing or extra), f'Source catalog differs from the reviewed edition: missing={missing}, extra={extra}')
+    by_hash = {digest: ident for ident, digest in citations.items()}
+    missing_hashes = sorted(set(parity['required_source_sha256']) - by_hash.keys())
+    require(not missing_hashes, f'Reviewed source copies are missing: {missing_hashes}')
+    require(parity['sample_pdf_sha256'], 'The source parity reference has no sampled PDFs')
+    for digest in parity['sample_pdf_sha256']:
+        path = '/context-api/corpus-source/' + by_hash[digest]
+        with urlopen(origin + path, timeout=15) as response:
+            require(response.headers.get_content_type() == 'application/pdf' and
+                    file_digest(response, 'sha256').hexdigest() == digest,
+                    f'The served PDF does not match the reviewed source {digest}')
 
 
 if __name__ == '__main__':

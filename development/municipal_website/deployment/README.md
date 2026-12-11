@@ -4,6 +4,8 @@ Both the CUDA preview and the public Mac gateway check the running loopback orig
 
 The coverage check compares both Katzrin menus and the linked answers for each published decision against the reviewed question data. The Mac builder captures `resident/question-coverage.json` before it filters the sources. The CUDA preview uses the checked-out reviewed timeline. Titles, audience, answer availability, and saved answer IDs must agree. To check for a mismatch, use the reviewed reference from before filtering. A copy of the filtered candidate cannot detect omissions. The browser also checks the rendered menus and opens an answer from the District 12 branding decision.
 
+For the Mac release, capture `packing-parity.json` from the reviewed development server with `deployment/packing_parity.py`. Add the audited catalog IDs, any specifically approved additions, the required source digests and the sampled PDF digests to the captured reference. Include it among the builder's raw exports. The startup gate compares the served decision, timeline, story, context-document and map data with that reference, verifies PDF bytes and checks that GovMap renders for District 12.
+
 ## Browser setup
 
 Install the Python packages from `development/municipal_website/requirements.txt`. On the Mac host, install Google Chrome system-wide in `/Applications` so the service account can launch it. On the CUDA host, prepare headless Chromium from the verified staging directory before starting the preview.
