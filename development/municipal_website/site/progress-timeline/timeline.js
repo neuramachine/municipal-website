@@ -1,6 +1,6 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=18';
-import {questionHeader,audienceLabels} from './question-header.js?v=8';
+import {neighborhoods} from './neighborhoods.js?v=19';
+import {questionHeader,audienceLabels} from './question-header.js?v=9';
 import {citySearch, timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
 // This module is mounted exclusively by the separate page, in its own copy
@@ -26,7 +26,7 @@ export function mountTimeline(doc, data, nav) {
   sourcePane.hidden = true;
   reading.after(sourcePane);
   let sourceOwner, sourceQuestion, sourceRecord;
-  let nativeMenuButton, menuReturn;
+  let nativeMenuButton, menuReturn, answerUnderDetails;
   const menuQuestionLinks = new WeakSet();
   const questionKinds = new Set(['question','council-question','comparison-question','service-question','map-question','renter-question']);
   // The native answer renderer closes its own dialog on selection changes.
@@ -44,7 +44,13 @@ export function mountTimeline(doc, data, nav) {
     else nav.open('','',true);
   };
   function closeResearchAnswer() {
-    const restoreContext = takeMenuReturn(modal);
+    const parent = answerUnderDetails;
+    answerUnderDetails = null;
+    if (parent && nativeContext().current === parent.record) {
+      parent.reopen();
+      return;
+    }
+    const restoreContext = questionKinds.has(modal.dataset.view) ? takeMenuReturn(modal) : null;
     dismiss();
     restoreContext?.();
   }
@@ -56,13 +62,36 @@ export function mountTimeline(doc, data, nav) {
   const answerContent = el('div','','qaContent');
   function answerDetailsButton(dialog) {
     const action = button('פרטים נוספים',()=>{
-      const issue = nativeContext().issue;
+      const {issue, current} = nativeContext();
       if (!issue) return;
+      const question = dialog === modal ? [...nav.detail()][0] : null;
+      const nativeQuestion = nativeMenuButton?.dataset.questionId;
+      const restore = takeMenuReturn(dialog);
+      const content = dialog.querySelector('.qaContent');
+      const scroll = content.scrollTop;
+      // Both dialog layers belong to the same question and history entry.
+      answerUnderDetails = {issue:issue.id, record:current, reopen() {
+        if (question) {
+          if (restore) menuReturn = {dialog,restore};
+          nav.open(...question,true,true);
+        } else {
+          nav.open('','',true);
+          const original = nativeList.querySelector(`[data-question-id="${win.CSS.escape(nativeQuestion)}"]`);
+          if (!original) return;
+          if (restore) menuReturn = {dialog,restore};
+          nativeMenuButton = original;
+          original.click();
+        }
+        if (dialog.open) {
+          content.scrollTop = scroll;
+          action.focus({preventScroll:true});
+        }
+      }};
       if (dialog === nativeAnswer) {
         clearQuestionSources(dialog);
         dialog.close();
       }
-      nav.open('timeline-details',issue.id);
+      nav.open('timeline-details',issue.id,true);
     },'pt-details-button');
     action.hidden = true;
     action.setAttribute('aria-haspopup','dialog');
@@ -143,9 +172,22 @@ export function mountTimeline(doc, data, nav) {
       }
     }
   }
-  root.showResearchAnswer=(dialog, trigger)=>{
-    nativeDetails.hidden = !nativeMenuButton || trigger !== nativeMenuButton || !nativeContext().issue;
-    openDocked(dialog);
+  function openCentered(dialog) {
+    if (dialog.open && dialog.classList.contains('pt-docked-answer')) dialog.close();
+    clearQuestionSources(dialog);
+    if (dialog.open) return;
+    dialog.classList.remove('pt-docked-answer');
+    doc.body.append(dialog);
+    dialog.showModal();
+  }
+  root.showResearchAnswer=(dialog, trigger, centered)=>{
+    nativeDetails.hidden = centered || !nativeMenuButton || trigger !== nativeMenuButton || !nativeContext().issue;
+    if (centered) {
+      if (nav.detail().size) nav.open('','',true);
+      takeMenuReturn(dialog);
+      nativeMenuButton = null;
+      openCentered(dialog);
+    } else openDocked(dialog);
   };
   panel.addEventListener('keydown',event=>{
     const dialog=event.target.closest('dialog.pt-docked-answer[open]');
@@ -163,7 +205,7 @@ export function mountTimeline(doc, data, nav) {
   modal.addEventListener('click',ev => {
     if (ev.target !== modal) return;
     const r = modal.getBoundingClientRect();
-    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) dismiss();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeResearchAnswer();
   });
   // Keep original decision links in the preview, including modifier-click and
   // copying the link. The native one-click question handler still runs.
@@ -199,14 +241,14 @@ export function mountTimeline(doc, data, nav) {
   let nativeRecords, linksByRecord, searchRowsByCity, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
-  function rememberMenuContext(dialog) {
+  function captureMenuContext(dialog) {
     const city = state.city;
     const restoreDecision = root.captureQuestionDecision?.();
     const restoreSearch = root.layoutSearch?.captureQuestionSearch?.();
     const previousChoice = choice, previousChoiceRecord = choiceRecord;
     const timelineScroll = native.scrollLeft, readingScroll = reading.scrollTop;
     const contextOpen = progressContext.open;
-    menuReturn = {dialog, restore() {
+    return {dialog, restore() {
       if (cityPicker.value !== city) return;
       clearQuestionSources(dialog);
       restoreSearch?.();
@@ -262,11 +304,8 @@ export function mountTimeline(doc, data, nav) {
     group.append(el('h3', title), ...nodes);
     return group;
   }
-  function detailUrl(kind, id) {
-    return nav.href(new URLSearchParams(win.location.search), kind, id);
-  }
-  function detailLink(text, kind, id, cls) {
-    const node = link(text, detailUrl(kind, id), cls);
+  function detailLink(text, kind, id, cls, centered = false) {
+    const node = link(text, nav.href(new URLSearchParams(win.location.search),kind,id,centered), cls);
     node.target = '_top';
     node.setAttribute('aria-haspopup','dialog');
     node.setAttribute('aria-controls',modal.id);
@@ -275,11 +314,11 @@ export function mountTimeline(doc, data, nav) {
       event.preventDefault();
       if (!modal.open) returnTo = (node.closest('#municipal-menu-matches') && get('ask-question')) || node.closest('.pt-question-header details')?.querySelector('summary') ||
         (node.closest('.layoutQuestions') ? get('narrative-reading') :
-        node.closest('#pt-guidance') ? guideSummary :
+        node.closest('.layoutGuidanceQuestions') ? node.closest('.layoutGuidanceQuestions').querySelector('summary') :
         node.closest('#pt-progress-context') ? contextSummary : node);
       // WebKit can focus the containing timeline when clicking the story link.
       if (node.classList.contains('pt-mode-link')) node.focus({preventScroll:true});
-      nav.open(kind,id,false,menuQuestionLinks.has(node));
+      nav.open(kind,id,false,menuQuestionLinks.has(node),centered);
     });
     return node;
   }
@@ -573,21 +612,20 @@ export function mountTimeline(doc, data, nav) {
     }
     return body;
   }
-  function questionLink(q, selectedRecord, kind='question', cls='pt-question') {
-    const a = detailLink(q.title,kind,q.id,cls);
+  function questionLink(q, selectedRecord, {kind='question', cls='pt-question', centered=false} = {}) {
+    const a = detailLink(q.title,kind,q.id,cls,centered);
     const first = records.get(q.records.includes(selectedRecord) ? selectedRecord : q.records[0]);
     if (first?.original_live && first.is_decision) {
       const route = routeFor(first.id,issues.get(first.issue).city);
       route.set('search_label',q.title);
-      a.href = nav.href(route,kind,q.id);
+      a.href = nav.href(route,kind,q.id,centered);
     }
     // Match the resident menu: one click also selects the first linked
     // decision when it already exists in the shared decision dashboard.
     a.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const menu = a.closest('.pt-question-header > details');
-      if (menuQuestionLinks.has(a)) rememberMenuContext(modal);
-      if (menu) menu.open = false;
+      const context = menuQuestionLinks.has(a) ? captureMenuContext(modal) : null;
+      if (context) header.close();
       // A guiding question can already belong to the open decision. Preserve
       // that selection and the panel the resident was reading.
       if (selectedRecord && selectedRecord === state.current && selectedRecord === first?.id) return;
@@ -595,6 +633,7 @@ export function mountTimeline(doc, data, nav) {
         render();
         if (state.issue) setMode('progress');
       }
+      if (context) menuReturn = context;
     }, {capture:true});
     return a;
   }
@@ -619,7 +658,10 @@ export function mountTimeline(doc, data, nav) {
     if(row.kind==='dashboard-question'){
       const original=nativeControls.get(row.id);
       const follow=()=>{
-        if (fromMenu) rememberMenuContext(nativeAnswer);
+        if (fromMenu) {
+          menuReturn = captureMenuContext(nativeAnswer);
+          header.close();
+        }
         else takeMenuReturn(nativeAnswer);
         nav.open('','',true);
         nativeMenuButton = fromMenu ? original : null;
@@ -636,7 +678,7 @@ export function mountTimeline(doc, data, nav) {
       a.setAttribute('aria-controls',nativeAnswer.id);
       a.setAttribute('aria-haspopup','dialog');
     } else {
-      a=questionLink(row,null,row.kind,'layoutQuestion');
+      a=questionLink(row,null,{kind:row.kind,cls:'layoutQuestion'});
       a.addEventListener('click',event=>{
         if(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
         root.layoutSearch?.selectResidentQuestion(row.title);
@@ -883,7 +925,7 @@ export function mountTimeline(doc, data, nav) {
     nativeGuidanceCount.textContent=qs.length;
     const list=el('ul','','layoutQuestionList');
     for(const q of qs) {
-      const row=el('li'),a=questionLink(q,record);
+      const row=el('li'),a=questionLink(q,record,{centered:true});
       // The ordinary dashboard binds its answer window to .layoutGuidanceQuestion.
       // These links already open the reviewed timeline answer.
       a.classList.add('layoutQuestion');
@@ -1052,7 +1094,7 @@ export function mountTimeline(doc, data, nav) {
       const list = el('ul','','layoutQuestionList');
       list.dataset.residentPriority = 'true';
       for (const q of rows) {
-        const row = el('li'), a = questionLink(q,guideRecord);
+        const row = el('li'), a = questionLink(q,guideRecord,{centered:true});
         a.classList.add('layoutQuestion');
         row.append(a); list.append(row);
       }
@@ -1398,7 +1440,7 @@ export function mountTimeline(doc, data, nav) {
         const items=el('div','','pt-links');
         for(const [kind,key] of row.detail.parts){
           const member=lookup(kind,key);
-          if(member)items.append(questionLink(member,null,kind));
+          if(member)items.append(questionLink(member,null,{kind}));
         }
         body.push(section('על מה מבוססת התשובה?',items));
         if(row.records.length){
@@ -1408,7 +1450,7 @@ export function mountTimeline(doc, data, nav) {
         }
         if(row.detail.related_question){
           const [kind,key]=row.detail.related_question, other=lookup(kind,key);
-          if(other)body.push(section(audienceLabels[other.audience],questionLink(other,null,kind)));
+          if(other)body.push(section(audienceLabels[other.audience],questionLink(other,null,{kind})));
         }
         if(row.audience==='decision'){
           const byIssue=new Map(row.records.map(id=>[records.get(id)?.issue,id]));
@@ -1457,17 +1499,19 @@ export function mountTimeline(doc, data, nav) {
     if (kind === 'summary') return {title:chronology(i).view.title,body:issueSummary(i)};
     if (kind === 'web') return {title:'מקורות ברשת · '+i.title,body:data.web.filter(w => w.issue === id).map(webSource)};
     if (kind === 'questions') {
-      if (sourcedCities.has(i.city)) return {title:'שאלות מנחות · '+i.title,body:guidingQuestions(i,state.current).map(q=>questionLink(q,state.current))};
+      if (sourcedCities.has(i.city)) return {title:'שאלות מנחות · '+i.title,body:guidingQuestions(i,state.current).map(q=>questionLink(q,state.current,{centered:true}))};
       const local = data.questions.filter(q => q.issue === id);
       const cityQuestions = data.questions.filter(q => q.city === state.city && q.category === 'overview');
-      return {title:'שאלות מנחות · '+i.title,body:[...local.map(q=>questionLink(q)),
-        section('שאלה לתושבי העיר',...cityQuestions.map(q=>questionLink(q)))]};
+      return {title:'שאלות מנחות · '+i.title,body:[...local.map(q=>questionLink(q,null,{centered:true})),
+        section('שאלה לתושבי העיר',...cityQuestions.map(q=>questionLink(q,null,{centered:true})))]};
     }
     return null;
   }
   function restore() {
     if (!state) return;
-    const [kind,id] = [...nav.detail()][0] || [];
+    const route = nav.detail();
+    const [kind,id] = [...route][0] || [];
+    if (answerUnderDetails && (kind !== 'timeline-details' || id !== answerUnderDetails.issue)) answerUnderDetails = null;
     if ((kind === 'renter-question' || kind === 'renter-map') && !lookup('renter-question',id)) {
       nav.open('resident-questions',state.city,true);
       return;
@@ -1499,7 +1543,8 @@ export function mountTimeline(doc, data, nav) {
     const menuAnswer = questionKinds.has(kind) && nav.fromQuestionMenu();
     if (!menuAnswer) takeMenuReturn(modal);
     answerDetails.hidden = !menuAnswer || !state.issue;
-    const signature = [state.city,kind,id,geography.ready(),['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer].join('|');
+    const centered = questionKinds.has(kind) && route.get('answer-layout') === 'center';
+    const signature = [state.city,kind,id,geography.ready(),['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer,centered].join('|');
     if (opened === signature && modal.open) return;
     if(nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer'))nativeAnswer.close();
     if (doc.querySelector('dialog[open]:not(#pt-dialog)')) return;
@@ -1510,15 +1555,11 @@ export function mountTimeline(doc, data, nav) {
     opened = signature;
     modal.dataset.view = kind;
     modal.toggleAttribute('data-decision-card',Boolean(detail.decisionCard));
-    const docked=kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind);
-    if(modal.open && modal.classList.contains('pt-docked-answer')!==docked)modal.close();
-    if(docked)openDocked(modal);
-    else if(!modal.open){
-      clearQuestionSources(modal);
-      modal.classList.remove('pt-docked-answer');
-      doc.body.append(modal);
-      modal.showModal();
-    }
+    const docked=!centered && (kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind));
+    if(docked) {
+      if(modal.open && !modal.classList.contains('pt-docked-answer'))modal.close();
+      openDocked(modal);
+    } else openCentered(modal);
     modal.scrollTop = 0;
     close.focus({preventScroll:true});
   }

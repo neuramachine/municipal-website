@@ -132,6 +132,7 @@
   .juneLayout .layoutTimelineStrip:has(.nTimelineEvent) { min-height: 110px; }
 
   /* Use the page scroll for the full timeline and size each mode to its content. */
+  .juneLayout #rag-dashboard .pt-installed { --pt-entry-title-size: 1rem; --pt-entry-body-size: .9375rem; }
   .juneLayout #rag-dashboard .pt-installed[data-progress-view="progress"] { grid-template-rows: auto auto; }
   .juneLayout #rag-dashboard .pt-installed .pt-progress-panel { grid-area: auto; min-height: 0; }
   .juneLayout #rag-dashboard .pt-installed .pt-progress-panel[hidden] { display: none !important; }
@@ -141,8 +142,7 @@
   .juneLayout #rag-dashboard .pt-stage { padding: 0 0 10px; padding-inline-start: 18px; }
   .juneLayout #rag-dashboard .pt-stage::before { inset: auto; inset-inline-start: 3px; inset-block: 4px -4px; width: 2px; height: auto; }
   .juneLayout #rag-dashboard .pt-stage::after { inset-block-start: 4px; }
-  .juneLayout #rag-dashboard a.pt-stage-title { font-size: 1rem; }
-  .narrativeMode.juneLayout #rag-dashboard :is(.pt-stage .pt-excerpt, .pt-body .pt-gap) { font-size: .9375rem; }
+  .narrativeMode.juneLayout #rag-dashboard .pt-body .pt-gap { font-size: .9375rem; }
 
   .narrativeMode.juneLayout :is(#pt-dialog, #question-answer-dialog, .layoutSourcePreview) { margin: auto; }
   .narrativeMode.juneLayout :is(#pt-dialog, #question-answer-dialog) {

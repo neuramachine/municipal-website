@@ -130,7 +130,8 @@ async function run() {
       const mapped=q.parts.find(part=>part.map_question)?.map_question;
       if(mapped) {
         await modal.getByRole('link',{name:mapped.title,exact:true}).click();
-        await modal.locator('.pt-show-map').click();
+        await modal.getByRole('heading',{name:mapped.title,exact:true}).waitFor();
+        assert.equal(await modal.getByRole('link',{name:'הצגה במפה',exact:true}).count(),0);
         await frame.locator('#protocol-map-info[data-resident-question]').waitFor({state:'attached'});
         const compiled=geo.questions.find(x=>x.id===mapped.id), feature=geo.features[compiled.features[0]];
         const mapFrame=page.frames().find(f=>f.url().includes('govmap-focus.html'));

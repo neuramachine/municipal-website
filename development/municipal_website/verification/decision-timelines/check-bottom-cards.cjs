@@ -29,7 +29,7 @@ async function assertFits(expanded) {
       shortened:summary.scrollHeight > summary.clientHeight + 1};
   });
   assert.ok(Math.abs(dimensions.width) <= 1 && Math.abs(dimensions.height) <= 1);
-  assert.ok(dimensions.overflow <= 1 && dimensions.font >= 12 && dimensions.font <= 14);
+  assert.ok(dimensions.overflow <= 1 && dimensions.font >= 12 && dimensions.font <= 15);
   return dimensions;
 }
 
@@ -43,6 +43,26 @@ async function assertToolbar(panel, questions) {
   const center = box => box.y + box.height/2;
   assert.ok(Math.abs(center(guide)-center(mode)) < 2 && Math.abs(center(context)-center(mode)) < 2);
   assert.ok(guide.height <= 26 && context.width <= 26 && context.height <= 26);
+}
+
+async function assertCenteredQuestion(frame, guide) {
+  await guide.locator('summary').click();
+  const question = guide.locator('.layoutQuestion:visible').first();
+  const title = (await question.textContent()).trim();
+  await question.click();
+  const dialog = frame.locator('body > dialog:is(#pt-dialog,#question-answer-dialog):modal');
+  await dialog.getByRole('heading',{name:title,exact:true}).waitFor();
+  const placement = await dialog.evaluate(node => {
+    const {x,y,width,height} = node.getBoundingClientRect();
+    const timeline = document.querySelector('.timelinePanel');
+    const card = timeline.querySelector('.pt-selected-decision') || timeline.querySelector('.pt-stage:not([hidden])') ||
+      timeline.querySelector('.nTimelineEvent');
+    return {horizontal:2*x+width-innerWidth, vertical:2*y+height-innerHeight, card:getComputedStyle(card).visibility};
+  });
+  assert.ok(Math.abs(placement.horizontal) <= 2 && Math.abs(placement.vertical) <= 2,JSON.stringify(placement));
+  assert.equal(placement.card,'visible');
+  await dialog.locator('.qaClose').click();
+  await dialog.waitFor({state:'hidden'});
 }
 
 async function check(browser, viewport, phone) {
@@ -62,10 +82,16 @@ async function check(browser, viewport, phone) {
     await related.waitFor();
     await panel.getByRole('button',{name:'ציר התקדמות',exact:true}).click();
     await assertToolbar(panel,'#pt-guidance');
+    const stageFonts = await panel.locator('.pt-stage:visible').first().evaluate(stage => ({
+      title:parseFloat(getComputedStyle(stage.querySelector('.pt-stage-title')).fontSize),
+      body:parseFloat(getComputedStyle(stage.querySelector('.pt-excerpt')).fontSize),
+    }));
+    await assertCenteredQuestion(frame,panel.locator('#pt-guidance'));
     assert.equal(await panel.getByRole('link',{name:'גרף הראיות ↗',exact:true}).count(),0);
     await related.click();
     await cards.nth(3).waitFor();
     assert.equal(await cards.count(),4);
+    assert.equal(await cards.first().locator(':scope > span:not(.nDecisionType)').evaluate(node=>parseFloat(getComputedStyle(node).fontSize)),stageFonts.title);
     assert.equal(await panel.locator('button.nTimelineEvent[data-related-decision]').count(),4);
     const positions = await cards.evaluateAll(nodes => nodes.map(node => {
       const {x,y,width,height} = node.getBoundingClientRect();
@@ -122,8 +148,11 @@ async function check(browser, viewport, phone) {
 
     if (phone) await page.goto(recordUrl(complaints),{waitUntil:'domcontentloaded'});
     else await frame.locator(`#narrative-story-picker [data-item-id="${complaints}"] strong`).click();
-    assert.equal((await assertFits(expanded)).shortened,false);
+    const selectedFit = await assertFits(expanded);
+    assert.equal(selectedFit.shortened,false);
+    assert.ok(stageFonts.body-selectedFit.font >= 0 && stageFonts.body-selectedFit.font <= 3,JSON.stringify({stageFonts,selectedFit}));
     await assertToolbar(panel,'#pt-record-guidance');
+    await assertCenteredQuestion(frame,panel.locator('#pt-record-guidance'));
     assert.equal(await panel.getByRole('button',{name:'ההחלטה שנבחרה',exact:true}).getAttribute('aria-pressed'),'true');
     assert.equal(await related.count(),0);
     assert.ok((await expanded.innerText()).includes('שירן צורי'));

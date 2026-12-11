@@ -6,7 +6,7 @@ export function neighborhoods(doc, nav, ui) {
   const win=doc.defaultView, root=doc.getElementById('rag-dashboard');
   const evidence=evidenceMaps(doc,nav,ui);
   let city='', pending=null, pack=null, failed=false, lastState, lastMode, catalogueCity='';
-  let activeStory=null, activeQuestion=null, activeMapRoute='';
+  let activeStory=null, activeQuestion=null, activeMapRoute='', activeMapKind='';
   const cache=new Map();
   const mapButtons=el('div','','pt-map-questions');
   mapButtons.hidden=true;
@@ -17,12 +17,14 @@ export function neighborhoods(doc, nav, ui) {
   function controls() {
     attachButtons();
     mapButtons.hidden=!activeMapRoute;
-    const key=[city,win.location.search,activeMapRoute].join('|');
+    const key=[city,win.location.search,activeMapKind,activeMapRoute].join('|');
     if(key===catalogueCity)return;
     catalogueCity=key;mapButtons.replaceChildren();
     if(!activeMapRoute)return;
-    const returnKind=activeMapRoute.startsWith('renter-')?'renter-question':'map-question';
-    const answer=detailLink('התשובה והמקורות',returnKind,activeMapRoute,'pt-map-link');
+    if(activeMapKind==='renter-map'||activeMapKind==='neighborhood-map'){
+      const returnKind=activeMapKind==='renter-map'?'renter-question':'map-question';
+      mapButtons.append(detailLink('התשובה והמקורות',returnKind,activeMapRoute,'pt-map-link'));
+    }
     const legend=el('details','','pt-map-legend');
     legend.append(el('summary','מה מסומן?'));
     const list=el('ul');
@@ -33,11 +35,11 @@ export function neighborhoods(doc, nav, ui) {
     legend.append(list);
     const close=el('button','סיום תצוגת השאלה','pt-map-link');
     close.type='button';close.addEventListener('click',()=>nav.open('','',true));
-    mapButtons.append(answer,legend,close);
+    mapButtons.append(legend,close);
   }
   function load(next) {
     if(next===city)return;
-    city=next;pack=null;failed=false;activeMapRoute='';activeQuestion=null;activeStory=null;
+    city=next;pack=null;failed=false;activeMapRoute='';activeMapKind='';activeQuestion=null;activeStory=null;
     evidence.setPack(null);root.residentGeographyMap?.update(null,null);controls();
     pending=cache.get(city);
     if(!pending){
@@ -109,10 +111,14 @@ export function neighborhoods(doc, nav, ui) {
   function sync(){
     const [kind,token]=[...nav.detail()][0]||[];
     const comparison=evidence.sync(kind,token);
-    const renter=kind==='renter-map'&&pack?.renters.find(row=>row.id===token);
-    const {q,choice}=selected(renter?renter.related[0]:token);
-    activeQuestion=(kind==='neighborhood-map'||renter)&&q ? mapFor(q,choice) : null;
+    const renter=kind==='renter-question'||kind==='renter-map';
+    const mapQuestion=kind==='map-question'||kind==='neighborhood-map';
+    const questionId=renter?pack?.renters.find(row=>row.id===token)?.related?.[0]:token;
+    const {q,choice}=selected(questionId);
+    // Answer routes and older map-only links use the same reviewed geometry.
+    activeQuestion=(mapQuestion||renter)&&q ? mapFor(q,choice) : null;
     activeMapRoute=activeQuestion?token:'';
+    activeMapKind=activeQuestion?kind:'';
     const issue=lastMode==='progress'&&lastState?.issue?.id;
     const policy=issue&&pack?.stories[issue];
     activeStory=policy?{city,key:city+'/'+issue,layers:policy.layers,
@@ -187,12 +193,6 @@ export function neighborhoods(doc, nav, ui) {
       label.append(sel);body.push(label,el('p',choice.text,'pt-comparison-result'));
     }
     if((choice||q).outside_local_map)body.push(el('p','יעד מחוץ לקצרין ולסביבתה הקרובה מופיע בתשובה בלבד.','pt-metadata'));
-    const related=q.related?.length&&pack.questions.find(x=>x.id===q.related[0]);
-    if(choice?.features.length||q.features?.length||related?.features?.length||related?.choices?.some(area=>area.features.length)){
-      const map=detailLink('הצגה במפה',q.group?'renter-map':'neighborhood-map',choice?q.id+'~'+choice.area:q.id,'pt-show-map');
-      map.removeAttribute('aria-haspopup');map.removeAttribute('aria-controls');body.push(map);
-      map.addEventListener('click',()=>doc.getElementById('narrative-map').scrollIntoView({block:'nearest'}));
-    }
     if(q.table)body.push(table(q.table));
     if(q.limit)body.push(section('מה עוד צריך לבדוק',el('p',q.limit)));
     if(q.next_step)body.push(el('p',q.next_step));

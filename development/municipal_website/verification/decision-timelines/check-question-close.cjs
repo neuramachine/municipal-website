@@ -9,12 +9,16 @@ const cases = [
   {menu:'council', id:'katzrin/tax:filing-year', start:rehab, linked:tax, phone:true},
   {menu:'council', id:'katzrin/rehab:funding-conflict', start:rehab, linked:rehab, related:rehab},
   {menu:'resident', id:'renter-area-01', start:rehab, linked:rehab},
-  {menu:'resident', id:'city-question:tel-aviv:update', start:telAvivStart, linked:'archive-s7-ta35-583', telAviv:true, native:true},
-  {menu:'council', id:'city-question:tel-aviv:money', start:telAvivStart, linked:'archive-s7-ta35-593', telAviv:true, native:true, escape:true},
-  {menu:'resident', id:'city-question:tel-aviv:mapped-services', start:telAvivStart, linked:telAvivStart, telAviv:true, native:true},
+  {menu:'resident', id:'city-question:tel-aviv:update', start:telAvivStart, linked:'archive-s7-ta35-583', city:'tel-aviv', native:true},
+  {menu:'council', id:'city-question:tel-aviv:money', start:telAvivStart, linked:'archive-s7-ta35-593', city:'tel-aviv', native:true, escape:true},
+  {menu:'resident', id:'city-question:tel-aviv:mapped-services', start:telAvivStart, linked:telAvivStart, city:'tel-aviv', native:true},
+];
+const nativeDetailsCases = [
+  {menu:'resident', id:'city-question:ar-ara:daily', start:'archive-s7-ar25b-1', linked:'archive-s7-ar25c-4.2', city:'ar-ara', native:true},
+  {menu:'council', id:'citizen:ARCHIVE-S7-AR25B:q1', start:'archive-s7-ar25c-4.2', linked:'archive-s7-ar25b-1', city:'ar-ara', native:true, phone:true},
 ];
 
-async function check(browser, scenario) {
+async function check(browser, scenario, openDetails = false) {
   const page = await browser.newPage(scenario.phone
     ? { viewport:{width:390,height:844}, hasTouch:true, isMobile:true }
     : { viewport:{width:1440,height:960} });
@@ -27,7 +31,7 @@ async function check(browser, scenario) {
   });
   try {
     await page.route(url => url.hostname !== '127.0.0.1', route => route.abort());
-    const city = scenario.telAviv ? 'municipality-tel-aviv' : 'municipality-katzrin';
+    const city = 'municipality-'+(scenario.city || 'katzrin');
     const url = new URL('http://127.0.0.1:8769/progress-timeline/');
     url.search = new URLSearchParams({research:'1', municipality:city, view:'records',
       record:scenario.start, scope:'record:'+scenario.start, event:'record-'+scenario.start, search_label:'החלטה לבדיקה'});
@@ -87,6 +91,40 @@ async function check(browser, scenario) {
     assert.equal(await reader.getAttribute('data-episode-id'),scenario.linked);
     assert.equal(await frame.locator('#ask-question').inputValue(),title);
 
+    if (openDetails) {
+      await page.waitForURL(route => route.searchParams.get('event') === 'record-'+scenario.linked);
+      const questionRoute = page.url();
+      const openMore = dialog.getByRole('button',{name:'פרטים נוספים',exact:true});
+      const details = frame.locator('body > #pt-dialog[data-view="timeline-details"]:modal');
+      const sources = frame.locator('.pt-question-sources:not([hidden])');
+      const questionHeading = dialog.getByRole('heading',{name:title,exact:true});
+      await sources.waitFor();
+      for (const audience of [scenario.menu, scenario.menu === 'resident' ? 'council' : 'resident']) {
+        const reopened = frame.locator('#pt-'+audience+'-questions');
+        await reopened.locator('summary').click();
+        assert.equal(await reopened.evaluate(node => node.open),true);
+        await questionHeading.waitFor();
+        assert.equal(page.url(),questionRoute);
+        await reopened.locator('summary').press('Escape');
+        assert.equal(await reopened.evaluate(node => node.open),false);
+        await questionHeading.waitFor();
+      }
+      for (const dismiss of ['click','Escape']) {
+        await openMore.click();
+        await details.locator('h2').filter({hasText:/^פרטים נוספים ·/}).waitFor();
+        if (dismiss === 'click') await details.locator('.qaClose').click();
+        else await details.locator('.qaClose').press(dismiss);
+        await details.waitFor({state:'hidden'});
+        await questionHeading.waitFor();
+        await sources.waitFor();
+        assert.equal(await openMore.evaluate(node => node === document.activeElement),true);
+        await page.waitForURL(questionRoute);
+        assert.equal(await reader.getAttribute('data-episode-id'),scenario.linked);
+        assert.equal(await frame.locator('#ask-question').inputValue(),title);
+      }
+      console.log(browser.browserType().name(),scenario.menu,scenario.id,'› details returned to the same answer');
+    }
+
     if (scenario.escape) await close.press('Escape');
     else await close.click();
     await close.waitFor({state:'hidden'});
@@ -96,7 +134,7 @@ async function check(browser, scenario) {
       route.searchParams.get('event') === startingRoute.searchParams.get('event') &&
       route.searchParams.get('search_label') === startingRoute.searchParams.get('search_label') && !route.hash);
     assert.deepEqual(await snapshot(),before);
-    if (scenario.phone) {
+    if (scenario.phone && !scenario.native) {
       const dashboard = page.frames().find(child => new URL(child.url()).pathname === '/municipalities/ask');
       await dashboard.waitForFunction(() => {
         const title = document.getElementById('pt-title');
@@ -117,6 +155,9 @@ async function check(browser, scenario) {
   const phone = await webkit.launch();
   try {
     for (const scenario of cases) await check(scenario.phone ? phone : desktop, scenario);
+    await check(desktop,cases[0],true);
+    await check(phone,cases[1],true);
+    for (const scenario of nativeDetailsCases) await check(scenario.phone ? phone : desktop,scenario,true);
   } finally {
     await Promise.all([desktop.close(),phone.close()]);
   }

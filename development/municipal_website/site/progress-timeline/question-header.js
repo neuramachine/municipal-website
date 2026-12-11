@@ -54,26 +54,36 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   win.addEventListener('scroll',fitMenu,{passive:true});
   doc.getElementById('rag-dashboard').addEventListener('scroll',fitMenu,{passive:true});
   win.visualViewport?.addEventListener('resize',fitMenu);
+  const readingAnswer=()=>doc.querySelector('dialog.pt-docked-answer[open]');
+  const currentMenu=()=>[...menus.values()].find(menu=>menu.open);
+  function showMenu(selected) {
+    for(const menu of menus.values())menu.open=menu===selected && !menu.hidden;
+    if(selected?.open)selected.querySelector('summary').scrollIntoView({block:'nearest'});
+    fitMenu();
+  }
+  function closeMenu() {
+    if(currentMenu())showMenu(null);
+    if([...menus.keys()].some(kind=>nav.detail().has(kind)))nav.open('','',true);
+  }
   for(const [kind,menu] of menus){
     menu.querySelector('summary').addEventListener('click',event=>{
       event.preventDefault();
-      if(nav.detail().get(kind)===cityPicker.value)nav.open('','',true);
+      if(menu.open)closeMenu();
+      // A menu can be used while the selected answer is still on screen.
+      else if(readingAnswer())showMenu(menu);
       else nav.open(kind,cityPicker.value);
     });
   }
-  function currentMenu() {
-    const [kind,city]=[...nav.detail()][0]||[];
-    return city===cityPicker.value && menus.get(kind);
-  }
   doc.addEventListener('pointerdown',event=>{
-    if(currentMenu() && !group.contains(event.target))nav.open('','',true);
+    if(!group.contains(event.target))closeMenu();
   });
+  cityPicker.addEventListener('change',closeMenu);
   doc.addEventListener('keydown',event=>{
-    const menu=currentMenu();
-    if(event.key==='Escape' && menu){
-      nav.open('','',true);
-      menu.querySelector('summary').focus();
-    }
+    if(event.key!=='Escape')return;
+    const menu=currentMenu() || [...menus].find(([kind])=>nav.detail().has(kind))?.[1];
+    if(!menu)return;
+    closeMenu();
+    menu.querySelector('summary').focus();
   });
   function node(tag, className, text) {
     const item = doc.createElement(tag);
@@ -216,17 +226,15 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       : controls.get(activeSubject)) || null);
   }
   return {
+    close: closeMenu,
     fill(rows, makeLink, labels) {
       for (const audience of Object.keys(panels))
         fillPanel(audience, rows.filter(q => q.audience === audience), makeLink, labels);
     },
     restore(kind,id,city) {
-      for(const [key,menu] of menus){
-        const open=kind===key && city===id && !menu.hidden;
-        if(menu.open===open)continue;
-        menu.open=open;
-        if(open)menu.querySelector('summary').scrollIntoView({block:'nearest'});
-      }
+      const requested=menus.get(kind);
+      if(requested && city===id && requested!==currentMenu())showMenu(requested);
+      else if(!requested && !readingAnswer() && currentMenu())showMenu(null);
       fitMenu();
     }
   };
