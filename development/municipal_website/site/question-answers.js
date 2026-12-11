@@ -28,7 +28,8 @@
   });
   modal.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
   modal.addEventListener('close',()=>{
-    if(!modal.open)window.dispatchEvent(new CustomEvent('research-guidance-map',{detail:null}));
+    if(modal.open)return;
+    window.dispatchEvent(new CustomEvent('research-guidance-map',{detail:null}));
     if(returnTo?.isConnected){
       const residentMenu=returnTo.closest('.layoutQuestions');
       if(residentMenu){
@@ -297,6 +298,7 @@
     return box;
   }
   function openAnswer(button,linkedEntry){
+    const focusedControl=modal.open&&returnTo===button&&modal.contains(document.activeElement)&&!content.contains(document.activeElement);
     const entry=linkedEntry||entryFor(button),answer=answerFor(entry),status=presentation(answer);
     const residentMenu=button?.closest('.layoutQuestions');
     returnTo=button||(entry?.civic_research&&root.querySelector('.layoutQuestions > summary'))||document.getElementById('ask-question');
@@ -381,21 +383,23 @@
       if(button.dataset.sourceHref)content.append(link('המקורות שנבדקו לשאלה',button.dataset.sourceHref));
     }
     if(!loading)content.append(showSearch(entry,answer));
-    if(root.showResearchAnswer && (residentMenu || linkedEntry || modal.open && modal.classList.contains('pt-docked-answer'))){
-      root.showResearchAnswer(modal,button);
+    const interestQuestion=Boolean(button?.closest('.layoutGuidanceQuestions'));
+    if(root.showResearchAnswer && (interestQuestion || residentMenu || linkedEntry || modal.open && modal.classList.contains('pt-docked-answer'))){
+      root.showResearchAnswer(modal,button,interestQuestion);
     }else if(!modal.open){
       modal.classList.remove('pt-docked-answer');
       document.body.append(modal);
       modal.showModal();
     }
-    if(root.residentGeographyMap && button?.closest('.layoutGuidanceQuestions')){
-      const entries=[...availableDecisions(entry,button)].map(id=>({record:id,
-        title:collection.hebrew_presentation?.records?.[id]?.subject||recordIndex.get(id).subject,date:recordIndex.get(id).date}));
+    if(root.residentGeographyMap){
+      const entries=interestQuestion?[...availableDecisions(entry,button)].map(id=>({record:id,
+        title:collection.hebrew_presentation?.records?.[id]?.subject||recordIndex.get(id).subject,date:recordIndex.get(id).date})):[];
       window.dispatchEvent(new CustomEvent('research-guidance-map',{detail:{city:activeCity,id:entry?.id||title.textContent,
-        title:title.textContent,entries,broad:false}}));
+        title:title.textContent,entries,broad:false,guiding:interestQuestion}}));
     }
     // A previously scrolled answer must not reopen below its answer text.
-    modal.scrollTop=0;close.focus({preventScroll:true});
+    modal.scrollTop=0;
+    if(!focusedControl)close.focus({preventScroll:true});
   }
   // The timeline writes a default record into the address while it loads.
   // Preserve the record (if any) that the resident actually requested.

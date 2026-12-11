@@ -1,4 +1,4 @@
-import {evidenceMaps} from './evidence-map.js?v=9';
+import {evidenceMaps} from './evidence-map.js?v=10';
 
 // Research questions have their own route. A council decision is an optional source.
 export function neighborhoods(doc, nav, ui) {
@@ -6,7 +6,7 @@ export function neighborhoods(doc, nav, ui) {
   const win=doc.defaultView, root=doc.getElementById('rag-dashboard');
   const evidence=evidenceMaps(doc,nav,ui);
   let city='', pending=null, pack=null, failed=false, lastState, lastMode, catalogueCity='';
-  let activeStory=null, activeQuestion=null, activeMapRoute='';
+  let activeStory=null, activeQuestion=null, activeMapRoute='', activeMapKind='';
   const cache=new Map();
   const mapButtons=el('div','','pt-map-questions');
   mapButtons.hidden=true;
@@ -17,12 +17,14 @@ export function neighborhoods(doc, nav, ui) {
   function controls() {
     attachButtons();
     mapButtons.hidden=!activeMapRoute;
-    const key=[city,win.location.search,activeMapRoute].join('|');
+    const key=[city,win.location.search,activeMapKind,activeMapRoute].join('|');
     if(key===catalogueCity)return;
     catalogueCity=key;mapButtons.replaceChildren();
     if(!activeMapRoute)return;
-    const returnKind=activeMapRoute.startsWith('renter-')?'renter-question':'map-question';
-    const answer=detailLink('התשובה והמקורות',returnKind,activeMapRoute,'pt-map-link');
+    if(activeMapKind==='renter-map'||activeMapKind==='neighborhood-map'){
+      const returnKind=activeMapKind==='renter-map'?'renter-question':'map-question';
+      mapButtons.append(detailLink('התשובה והמקורות',returnKind,activeMapRoute,'pt-map-link'));
+    }
     const legend=el('details','','pt-map-legend');
     legend.append(el('summary','מה מסומן?'));
     const list=el('ul');
@@ -33,11 +35,11 @@ export function neighborhoods(doc, nav, ui) {
     legend.append(list);
     const close=el('button','סיום תצוגת השאלה','pt-map-link');
     close.type='button';close.addEventListener('click',()=>nav.open('','',true));
-    mapButtons.append(answer,legend,close);
+    mapButtons.append(legend,close);
   }
   function load(next) {
     if(next===city)return;
-    city=next;pack=null;failed=false;activeMapRoute='';activeQuestion=null;activeStory=null;
+    city=next;pack=null;failed=false;activeMapRoute='';activeMapKind='';activeQuestion=null;activeStory=null;
     evidence.setPack(null);root.residentGeographyMap?.update(null,null);controls();
     pending=cache.get(city);
     if(!pending){
@@ -103,32 +105,42 @@ export function neighborhoods(doc, nav, ui) {
       }
       focus.styles=[...legend.values()];
     }
-    Object.assign(focus,{kind:'resident-question',label_he:choice?.name||q.title,note_he:choice?.text||q.limit,multi_location:true});
+    Object.assign(focus,{kind:'resident-question',question_layer_mode:'curated',label_he:choice?.name||q.title,
+      note_he:choice?.text||q.limit,multi_location:true});
     return {city,key:city+'/'+q.id+'/'+(choice?.area||''),layers:q.layers,focus,local_map:pack.local_map,record_ids:[]};
   }
   function sync(){
     const [kind,token]=[...nav.detail()][0]||[];
     const comparison=evidence.sync(kind,token);
-    const renter=kind==='renter-map'&&pack?.renters.find(row=>row.id===token);
-    const {q,choice}=selected(renter?renter.related[0]:token);
-    activeQuestion=(kind==='neighborhood-map'||renter)&&q ? mapFor(q,choice) : null;
+    const renter=kind==='renter-question'||kind==='renter-map';
+    const mapQuestion=kind==='map-question'||kind==='neighborhood-map';
+    const questionId=renter?pack?.renters.find(row=>row.id===token)?.related?.[0]:token;
+    const {q,choice}=selected(questionId);
+    // Answer routes and older map-only links use the same reviewed geometry.
+    activeQuestion=(mapQuestion||renter)&&q ? mapFor(q,choice) : null;
     activeMapRoute=activeQuestion?token:'';
+    activeMapKind=activeQuestion?kind:'';
     const issue=lastMode==='progress'&&lastState?.issue?.id;
     const policy=issue&&pack?.stories[issue];
     activeStory=policy?{city,key:city+'/'+issue,layers:policy.layers,
       note:'השכבות נבחרו לפי ההחלטות המרכיבות את הציר ״'+lastState.issue.title+'״. הסימון המדויק מתייחס להחלטה שנבחרה.'}:null;
     const native=nativeScope?.city===city && doc.getElementById('question-answer-dialog')?.open ? nativeScope:null;
     const isInterest=['question','council-question','comparison-question','service-question'].includes(kind);
-    const nextStory=native?'native:'+native.id:isInterest?kind+'~'+token:storyId;
+    const questionRoute=native?'native:'+native.id:(isInterest||mapQuestion||renter)?kind+'~'+token:'';
+    const nextStory=questionRoute||storyId;
     if(nextStory!==mapStoryId)dismissStoryMap=false;
     mapStoryId=nextStory;
     let automatic=null;
     if(!dismissStoryMap){
-      if(native)automatic=evidence.interestView('native',native.id,lastState?.current,native);
+      if(native)automatic=native.guiding?evidence.interestView('native',native.id,lastState?.current,native):null;
       else if(isInterest)automatic=evidence.interestView(kind,token,lastState?.current)||evidence.storyView(token);
       else automatic=evidence.storyView(storyId);
     }
-    root.residentGeographyMap?.update(activeStory,comparison||activeQuestion||automatic);
+    const view=comparison||activeQuestion||automatic;
+    // Questions without their own map may leave the linked decision in view.
+    // Its background layers should not become recommendations for the answer.
+    const unmapped=!view&&!dismissStoryMap&&questionRoute?{city,key:questionRoute}:null;
+    root.residentGeographyMap?.update(activeStory,view,unmapped);
     controls();
   }
   win.addEventListener('research-guidance-map',event=>{nativeScope=event.detail;sync();});
@@ -187,12 +199,6 @@ export function neighborhoods(doc, nav, ui) {
       label.append(sel);body.push(label,el('p',choice.text,'pt-comparison-result'));
     }
     if((choice||q).outside_local_map)body.push(el('p','יעד מחוץ לקצרין ולסביבתה הקרובה מופיע בתשובה בלבד.','pt-metadata'));
-    const related=q.related?.length&&pack.questions.find(x=>x.id===q.related[0]);
-    if(choice?.features.length||q.features?.length||related?.features?.length||related?.choices?.some(area=>area.features.length)){
-      const map=detailLink('הצגה במפה',q.group?'renter-map':'neighborhood-map',choice?q.id+'~'+choice.area:q.id,'pt-show-map');
-      map.removeAttribute('aria-haspopup');map.removeAttribute('aria-controls');body.push(map);
-      map.addEventListener('click',()=>doc.getElementById('narrative-map').scrollIntoView({block:'nearest'}));
-    }
     if(q.table)body.push(table(q.table));
     if(q.limit)body.push(section('מה עוד צריך לבדוק',el('p',q.limit)));
     if(q.next_step)body.push(el('p',q.next_step));
@@ -212,13 +218,7 @@ export function neighborhoods(doc, nav, ui) {
     body.push(sources);
     if(q.story_question){
       body.push(detailLink('חזרה לתשובת התושב','question',q.story_question,'pt-question'));
-      const graph=ui.questionGraphLink(q.story_question);
-      if(graph)body.push(graph);
-      return {title:q.title,body};
     }
-    const graph=new URL('/',win.location.origin);graph.port='8785';
-    graph.search=new URLSearchParams({entity:'resident-geo:'+city+':question:'+q.id,candidates:'0'}).toString();
-    body.push(link('המקורות והקשרים בגרף',graph.href,'pt-graph',true));
     return {title:q.title,body};
   }
   return {state,sync,detail,entryLink:evidence.entryLink,stageMapToken:evidence.stageMapToken,ready:evidence.ready};

@@ -1,0 +1,268 @@
+{
+  "housing": [
+    {
+      "width": 1365,
+      "shapes": [
+        {
+          "name": "קצרין - רובע 12",
+          "type": "polygon",
+          "links": 3
+        },
+        {
+          "name": "רובע היובל (רובע 11)",
+          "type": "polygon",
+          "links": 3
+        },
+        {
+          "name": "רחוב יהודייה",
+          "type": "point",
+          "links": 3
+        }
+      ],
+      "aliases": [],
+      "bounds": [
+        263547.042,
+        765383.5922829845,
+        264955.236,
+        766514.3358594949
+      ],
+      "extent": {
+        "type": "extent",
+        "xmin": 262748.57,
+        "ymin": 765113.78,
+        "xmax": 265753.46,
+        "ymax": 766784.31
+      },
+      "geometryCount": 3,
+      "planningOptIn": [
+        "ג/27570 עדכון להוראות תכנית מתאר כוללנית קצרין · 220-1055144",
+        "פארק המשפחה, קצרין · 220-0346916",
+        "ביטול הוראות עיצוביות-קצרין · 220-1192939",
+        "קצרין - רובע אפק · 220-0876730"
+      ],
+      "cameraPreserved": true,
+      "sourceCardOpened": true
+    },
+    {
+      "width": 390,
+      "shapes": [
+        {
+          "name": "קצרין - רובע 12",
+          "type": "polygon",
+          "links": 3
+        },
+        {
+          "name": "רובע היובל (רובע 11)",
+          "type": "polygon",
+          "links": 3
+        },
+        {
+          "name": "רחוב יהודייה",
+          "type": "point",
+          "links": 3
+        }
+      ],
+      "aliases": [],
+      "bounds": [
+        263547.042,
+        765383.5922829845,
+        264955.236,
+        766514.3358594949
+      ],
+      "extent": {
+        "type": "extent",
+        "xmin": 262763.07,
+        "ymin": 765008.04,
+        "xmax": 265738.93,
+        "ymax": 766890.03
+      },
+      "geometryCount": 3,
+      "planningOptIn": [
+        "ג/27570 עדכון להוראות תכנית מתאר כוללנית קצרין · 220-1055144",
+        "פארק המשפחה, קצרין · 220-0346916",
+        "ביטול הוראות עיצוביות-קצרין · 220-1192939",
+        "קצרין - רובע אפק · 220-0876730"
+      ],
+      "cameraPreserved": true,
+      "sourceCardOpened": true
+    }
+  ],
+  "other": {
+    "dormitory": {
+      "shapes": [
+        {
+          "name": "מתחם 1- קצרין · 220-1200518",
+          "type": "polygon",
+          "layer": "plans",
+          "links": 2
+        },
+        {
+          "name": "מעונות סטודנטים · תא 411 בתכנית העדכנית",
+          "type": "polygon",
+          "links": 6
+        },
+        {
+          "name": "מגרש 402 – מעונות סטודנטים",
+          "type": "point",
+          "links": 3
+        }
+      ],
+      "aliases": [],
+      "bounds": [
+        264465.0787000004,
+        766955.5156999994,
+        264607.4326999998,
+        767090.7764999997
+      ],
+      "extent": {
+        "type": "extent",
+        "xmin": 264160.68,
+        "ymin": 766814.35,
+        "xmax": 264911.81,
+        "ymax": 767231.96
+      },
+      "geometryCount": 3
+    },
+    "schoolBus": {
+      "shapes": [
+        {
+          "name": "גילבון/משעול סלעית · תחנה 53183",
+          "type": "point",
+          "layer": "transport",
+          "links": 2
+        },
+        {
+          "name": "גילבון/תדהר · תחנה 54414",
+          "type": "point",
+          "layer": "transport",
+          "links": 2
+        },
+        {
+          "name": "יהודיה/יודפת · תחנה 54318",
+          "type": "point",
+          "layer": "transport",
+          "links": 2
+        },
+        {
+          "name": "שיאון/טיילת אפק · תחנה 53388",
+          "type": "point",
+          "layer": "transport",
+          "links": 2
+        },
+        {
+          "name": "המשושים/פעמונית · תחנה 54319",
+          "type": "point",
+          "layer": "transport",
+          "links": 2
+        },
+        {
+          "name": "המשושים/הדס · תחנה 54411",
+          "type": "point",
+          "layer": "transport",
+          "links": 2
+        },
+        {
+          "name": "זוויתן/תדהר · תחנה 54416",
+          "type": "point",
+          "layer": "transport",
+          "links": 2
+        },
+        {
+          "name": "גמלא -קצרין",
+          "type": "point",
+          "links": 0
+        },
+        {
+          "name": "יסודי ממ\"ד קצרין",
+          "type": "point",
+          "links": 0
+        },
+        {
+          "name": "גוונים",
+          "type": "point",
+          "links": 0
+        },
+        {
+          "name": "תיכון אודם דרכא",
+          "type": "point",
+          "links": 0
+        },
+        {
+          "name": "שבילי הלב",
+          "type": "point",
+          "links": 0
+        }
+      ],
+      "aliases": [],
+      "bounds": [
+        264192.6747039298,
+        765906.696,
+        265470.701,
+        766987.4179012808
+      ],
+      "extent": {
+        "type": "extent",
+        "xmin": 263329.24,
+        "ymin": 765611.83,
+        "xmax": 266333.88,
+        "ymax": 767282.45
+      },
+      "geometryCount": 12
+    },
+    "housingGrowth": {
+      "shapes": [
+        {
+          "name": "קצרין - רובע 12",
+          "type": "polygon",
+          "links": 0
+        },
+        {
+          "name": "קצרין - רובע 13 תמ\"ל/1035",
+          "type": "polygon",
+          "links": 0
+        }
+      ],
+      "aliases": [],
+      "bounds": [
+        263773.291,
+        765383.5922829845,
+        266526.579,
+        766194.461
+      ],
+      "extent": {
+        "type": "extent",
+        "xmin": 262144.63,
+        "ymin": 764118.52,
+        "xmax": 268154.23,
+        "ymax": 767460.19
+      },
+      "geometryCount": 2
+    },
+    "noQuestionSite": {
+      "decisionLayers": [
+        "plans",
+        "blocks"
+      ],
+      "whileOpen": [],
+      "afterClose": [
+        "plans",
+        "blocks"
+      ],
+      "sourceLocations": [
+        {
+          "name": "קצרין - רובע 12",
+          "type": "polygon",
+          "links": 1
+        }
+      ]
+    },
+    "olderFundingQuestion": {
+      "city": "Afula",
+      "automaticAliases": [],
+      "optional": [
+        "planning",
+        "cadaster"
+      ]
+    }
+  }
+}

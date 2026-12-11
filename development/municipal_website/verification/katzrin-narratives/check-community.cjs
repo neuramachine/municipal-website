@@ -43,7 +43,8 @@ function selectedHistory(stage) {
 async function checkMap(page, frame, modal, mapId) {
   const item = edition.maps.find(m => m.id === mapId);
   await modal.getByRole('link', {name:item.title, exact:true}).click();
-  await modal.locator('.pt-show-map').click();
+  await modal.getByRole('heading',{name:item.title,exact:true}).waitFor();
+  assert.equal(await modal.getByRole('link',{name:'הצגה במפה',exact:true}).count(),0);
   await frame.locator('#protocol-map-info[data-resident-question]').waitFor({state:'attached'});
   await frame.locator('.pt-map-legend summary').click();
   const labels = (await frame.locator('.pt-map-legend li').allTextContents()).map(s => s.trim());

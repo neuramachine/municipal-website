@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=74';
+import {mountTimeline} from './timeline.js?v=80';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -10,6 +10,7 @@ const payload = fetch('./reviewed.json',{cache:'no-cache'}).then(response => {
   return response.json();
 }).catch(() => null);
 let attached, surface, expected = '';
+let returningTo;
 const waiting = new WeakSet();
 
 function params() {
@@ -37,12 +38,39 @@ function openDashboard() {
   attached = surface = null;
   frame.contentWindow.location.replace(dashboardPath + '?' + p);
 }
-function writeDetail(kind, id, replace = false, fromQuestionMenu = false) {
+function detailFragment(kind, id, centered) {
+  if (!kind) return '';
+  const params = new URLSearchParams([[kind,id]]);
+  if (centered) params.set('answer-layout','center');
+  return params.toString();
+}
+function detailParents() {
+  return history.state?.detailParents || [];
+}
+function closeNestedDetail() {
+  const parent = detailParents().at(-1);
+  if (!parent) return false;
+  if (!returningTo) {
+    returningTo = parent;
+    history.back();
+  }
+  return true;
+}
+function writeDetail(kind, id, replace = false, fromQuestionMenu = false, centered = false, parentView) {
   const url = new URL(location.href);
-  url.hash = kind ? new URLSearchParams([[kind, id]]) : '';
-  const state = fromQuestionMenu ? {questionMenuAnswer:true} : null;
+  url.hash = detailFragment(kind,id,centered);
+  const previousMenuAnswer = Boolean(history.state?.questionMenuAnswer);
+  const fragment = location.hash.slice(1);
+  let parents = detailParents();
+  if (location.href !== url.href) {
+    if (parentView && fragment) {
+      // The previous history entry is the dialog view that opened this detail.
+      parents = [...parents,{...parentView,fragment,questionMenuAnswer:previousMenuAnswer}];
+    } else if (!replace || !kind || !new URLSearchParams(fragment).has(kind)) parents = [];
+  }
+  const state = fromQuestionMenu || parents.length ? {questionMenuAnswer:fromQuestionMenu,detailParents:parents} : null;
   if (location.href !== url.href) history[replace ? 'replaceState' : 'pushState'](state, '', url);
-  else if (fromQuestionMenu !== Boolean(history.state?.questionMenuAnswer)) history.replaceState(state,'',url);
+  else if (fromQuestionMenu !== previousMenuAnswer) history.replaceState(state,'',url);
   surface?.restore();
 }
 function readDetail() {
@@ -87,18 +115,20 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=42';
+  css.href = '/progress-timeline/timeline.css?v=44';
   doc.head.append(css);
   surface = mountTimeline(doc, data, {
     detail: readDetail,
+    detailParents,
+    closeNestedDetail,
     open: writeDetail,
     fromQuestionMenu: () => Boolean(history.state?.questionMenuAnswer),
-    href: (query, kind, id) => {
+    href: (query, kind, id, centered = false) => {
       const url = new URL(location.pathname, location.origin);
       const publicQuery = new URLSearchParams(query);
       publicQuery.delete('progress_preview');
       url.search = publicQuery.toString();
-      if (kind) url.hash = new URLSearchParams([[kind, id]]);
+      if (kind) url.hash = detailFragment(kind,id,centered);
       return url.href;
     }
   });
@@ -124,9 +154,11 @@ window.addEventListener('message', event => {
   surface?.refresh();
 });
 window.addEventListener('popstate', () => {
+  const parentView = returningTo?.fragment === location.hash.slice(1) ? returningTo : undefined;
+  returningTo = undefined;
   const doc = frame.contentDocument;
   if (!doc || doc.location.pathname !== dashboardPath || key(doc.location.search) !== key(params())) openDashboard();
-  else surface?.restore();
+  else surface?.restore(parentView);
 });
 window.addEventListener('hashchange', () => surface?.restore());
 // Start with the header menus closed, including when the URL was copied

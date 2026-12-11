@@ -155,35 +155,74 @@
     }
     return rings.some(([outer,...holes])=>inside(outer)&&!holes.some(inside));
   }
+  function distinctContext(primary, siteIds) {
+    const shown=primary.flatMap(s=>s.wkts);
+    const tokens=new Map();
+    const parts=wkt=>{
+      if(!tokens.has(wkt))tokens.set(wkt,wkt.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?|[a-z]+|[(),]/ig)||[]);
+      return tokens.get(wkt);
+    };
+    // The same source feature can be saved at different coordinate precisions.
+    const alreadyShown=wkt=>shown.some(other=>{
+      if(wkt===other)return true;
+      if(wkt.trim().split(/[\s(]/,1)[0]!==other.trim().split(/[\s(]/,1)[0])return false;
+      const a=parts(wkt),b=parts(other);
+      return a.length===b.length && a.every((value,i)=>value===b[i]||Math.abs(Number(value)-Number(b[i]))<0.01);
+    });
+    return (id,item)=>!siteIds.has(id)&&!item.geometry.wkts.every(alreadyShown);
+  }
   function localLayers(atlas, records, focus, suggested) {
     const primary=(focus?.shapes||[]).filter(s=>!s.background);
-    const keys=[...new Set(primary.length?primary.flatMap(s=>s.site_ids||[]):records.flatMap(r=>atlas.record_sites[r]||[]))];
+    const siteIds=new Set(primary.flatMap(s=>s.site_ids||[]));
+    const keys=primary.length?[...siteIds]:[...new Set(records.flatMap(r=>atlas.record_sites[r]||[]))];
     const options=new Map();
     const defaults=new Set(suggested||records.flatMap(r=>atlas.decisions[r]?.layers||[]));
+    const questionMode=focus?.question_layer_mode;
+    const documentedLayers=[],requestedPointLayers=[];
+    const addsGeometry=distinctContext(primary,siteIds);
+    const linkedRecords=new Map(keys.map(key=>[key,records.filter(r=>atlas.record_sites[r]?.includes(key))]));
     for(const [layer,label] of Object.entries(atlas.labels)){
-      const ids=new Set();
+      const ids=new Set(),documented=new Set();
       for(const key of keys){
-        const linked=records.filter(r=>atlas.record_sites[r]?.includes(key));
+        const linked=linkedRecords.get(key);
         const possible=atlas.near[key]?.[layer]||[];
         // A specifically documented plan takes precedence over other overlapping plans.
         for(const r of linked.length?linked:['']){
           const preferred=atlas.decisions[r]?.specific?.[layer];
-          for(const id of possible)if(!preferred||preferred.includes(id))ids.add(id);
+          for(const id of possible){
+            if(preferred&&!preferred.includes(id))continue;
+            ids.add(id);
+            if(preferred)documented.add(id);
+          }
         }
       }
-      for(const rid of records)for(const id of atlas.decisions[rid]?.background?.[layer]||[])ids.add(id);
-      if(ids.size)options.set(layer,{id:layer,label_he:label,aliases:[],objects:[...ids].slice(0,8),recommended:defaults.has(layer)});
+      for(const rid of records){
+        const rule=atlas.decisions[rid];
+        for(const id of rule?.background?.[layer]||[]){
+          ids.add(id);
+          // A reviewed reference area can orient a decision with no located
+          // site. Generic fallback areas stay available in the layer menu.
+          if(!questionMode&&!keys.length&&rule.layers.includes(layer))documented.add(id);
+        }
+      }
+      const addsContext=id=>addsGeometry(id,atlas.objects[id]);
+      const supported=[...documented].filter(addsContext);
+      const objects=supported.length?supported:[...ids].filter(addsContext);
+      if(supported.length)documentedLayers.push(layer);
+      if(questionMode==='curated' && defaults.has(layer) && objects.length &&
+        objects.every(id=>{
+          const item=atlas.objects[id];
+          return item.geometry.type==='point'&&!primary.some(shape=>shape.symbol===item.symbol);
+        }))requestedPointLayers.push(layer);
+      if(objects.length)options.set(layer,{id:layer,label_he:label,aliases:[],objects:objects.slice(0,8),
+        recommended:false});
     }
-    // Count each linked decision once. Keep a busy cross-topic story readable on first open.
-    const ranked=[...options.values()].filter(l=>l.recommended).sort((a,b)=>{
-      const score=id=>records.reduce((n,r)=>{
-        const i=atlas.decisions[r]?.layers.indexOf(id)??-1;
-        return n+(i<0?0:1/(1+i));
-      },0);
-      if (focus?.interest_question && suggested) return suggested.indexOf(a.id)-suggested.indexOf(b.id);
-      return score(b.id)-score(a.id);
-    });
-    for(const layer of ranked.slice(2))layer.recommended=false;
+    // Geographic overlap is enough to offer a layer in the menu. Automatic
+    // context needs a source link or a point category requested by the map.
+    const ranked=[...defaults];
+    const layer=ranked.find(id=>documentedLayers.includes(id))||documentedLayers[0]||
+      ranked.find(id=>requestedPointLayers.includes(id));
+    if(layer)options.get(layer).recommended=true;
     return options;
   }
   // Find the smallest disk containing the vertices. A disk is convex, so
@@ -273,7 +312,7 @@
       // Nearby stops share the street view. A whole cadastral block or plan
       // can extend far beyond the subject and must never set the camera.
       if(onlyContext&&!bounds)bounds=g.bounds.slice();
-      const fitDocumented = !['blocks','statistics'].includes(layer) && records.some(r=>{
+      const fitDocumented = !focus.question_layer_mode && !['blocks','statistics'].includes(layer) && records.some(r=>{
         const rule=atlas.decisions[r];
         return rule?.fit_context!==false && rule?.specific?.[layer]?.includes(id);
       });
@@ -281,7 +320,7 @@
         const b=g.bounds;bounds=[Math.min(bounds[0],b[0]),Math.min(bounds[1],b[1]),Math.max(bounds[2],b[2]),Math.max(bounds[3],b[3])];
       }
     }
-    const notes=[...new Set(records.map(r=>atlas.decisions[r]?.note).filter(Boolean))];
+    const notes=focus.question_layer_mode?[]:[...new Set(records.map(r=>atlas.decisions[r]?.note).filter(Boolean))];
     const result={...focus,local_only:true,point_only:false,radius_m:0,shapes:[...backdrop,...main],
       note_he:[...notes,onlyContext?'מסומנים אזורי רקע להחלטה.':focus.note_he].filter(Boolean).join(' '),
       ...(onlyContext?{kind:'context-area',label_he:'אזור רקע להחלטה'}:{}),camera_key:(focus.camera_key||camera)+(onlyContext?'~area':'')};

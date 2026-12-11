@@ -107,8 +107,10 @@ async function run() {
         }
       }
       assert.ok(await modal.evaluate(e=>e.scrollWidth <= e.clientWidth+1),'article overflows at '+width);
-      const graph=await modal.getByRole('link',{name:'המקורות והקשרים בגרף'}).getAttribute('href');
-      await graphPage.goto(graph);
+      assert.equal(await modal.getByRole('link',{name:'המקורות והקשרים בגרף',exact:true}).count(),0);
+      const graph=new URL('http://127.0.0.1:8794/');
+      graph.search=new URLSearchParams({research:'1',municipality:city,view:'connections',issue:q.issue,entity:'q:'+q.id});
+      await graphPage.goto(graph.href);
       await graphPage.getByRole('heading',{name:story.title,exact:true}).waitFor();
       const edgeCount=await graphPage.locator('#neighbors .card').count();
       assert.equal(edgeCount,story.parts.reduce((n,p)=>n+p.sources.length+p.stages.length,0));
@@ -130,7 +132,8 @@ async function run() {
       const mapped=q.parts.find(part=>part.map_question)?.map_question;
       if(mapped) {
         await modal.getByRole('link',{name:mapped.title,exact:true}).click();
-        await modal.locator('.pt-show-map').click();
+        await modal.getByRole('heading',{name:mapped.title,exact:true}).waitFor();
+        assert.equal(await modal.getByRole('link',{name:'הצגה במפה',exact:true}).count(),0);
         await frame.locator('#protocol-map-info[data-resident-question]').waitFor({state:'attached'});
         const compiled=geo.questions.find(x=>x.id===mapped.id), feature=geo.features[compiled.features[0]];
         const mapFrame=page.frames().find(f=>f.url().includes('govmap-focus.html'));

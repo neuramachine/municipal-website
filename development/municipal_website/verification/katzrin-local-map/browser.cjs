@@ -99,12 +99,18 @@ const deep=id=>base+'?'+new URLSearchParams({municipality:city,research:'1',view
       const layers=[...new Set(state.shapes.map(s=>s.layer).filter(Boolean))];assert(layers.length<=2);
       result.stories.push({id:row.id,documented_sites:primaries.length,layers,confirmed_geometries:state.confirmed_geometries});
     }
-    for(const id of ['school-bus','keshet-school-destination']){
+    for(const id of ['change-neve','school-bus','keshet-school-destination']){
       await hash('map-question',id);const q=pack.questions.find(q=>q.id===id);
       await modal.getByRole('heading',{name:q.title,exact:true}).waitFor();
       const link=modal.getByRole('link',{name:'הצגה במפה',exact:true});
-      if(id.includes('keshet')){assert.equal(await link.count(),0);assert((await modal.innerText()).includes('מחוץ'));result.questions.push({id,outside:true});}
-      else{await link.click();const {state}=await verified({label:'',token:id});assert(state.shapes.some(s=>s.symbol==='school'));result.questions.push({id,confirmed_geometries:state.confirmed_geometries});}
+      assert.equal(await link.count(),0);
+      if(id.includes('keshet')){assert((await modal.innerText()).includes('מחוץ'));result.questions.push({id,outside:true});}
+      else{
+        const {state}=await verified({label:'',token:id});
+        for(const feature of q.features)assert(state.shapes.some(s=>s.name===pack.features[feature].name_he),feature);
+        assert.equal(await modal.isVisible(),true);
+        result.questions.push({id,confirmed_geometries:state.confirmed_geometries});
+      }
     }
     await page.goto(deep('intake-kz-daliyot-budget-cancellation'),{waitUntil:'domcontentloaded'});
     await dash.locator('.pt-progress-panel').getByRole('link',{name:'מפת ההחלטות בציר'}).click();
