@@ -145,10 +145,14 @@ def setup_account():
         }.items():
             run(dscl, '.', '-create', user, key, value)
         identity = pwd.getpwnam(ACCOUNT)
-    groups = subprocess.check_output(['/usr/bin/id', '-Gn', ACCOUNT], text=True).split()
+    groups = set(subprocess.check_output(['/usr/bin/id', '-Gn', ACCOUNT], text=True).split())
+    # macOS nests localaccounts in the print group and everyone in the
+    # default share-point group. The service still has no interactive shell,
+    # privileged group membership, or access to the operator's home.
+    system_groups = {ACCOUNT, 'everyone', 'localaccounts', '_lpoperator', 'com.apple.sharepoint.group.1'}
     if (identity.pw_uid == 0 or identity.pw_gid != grp.getgrnam(ACCOUNT).gr_gid or
             identity.pw_dir != str(ROOT / 'home') or identity.pw_shell != '/usr/bin/false'
-            or any(group not in {ACCOUNT, 'everyone', 'localaccounts'} for group in groups)):
+            or groups - system_groups):
         raise RuntimeError('The existing macOS account does not have the required restrictions')
     for path in ('/Users/igor', '/Users/igor/.ssh', '/Users/igor/Desktop/projects/DocSegmantation'):
         if check('/usr/bin/sudo', '-u', ACCOUNT, '/bin/test', '-x', path):
