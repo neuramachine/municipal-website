@@ -150,8 +150,10 @@ export function evidenceMaps(doc, nav, ui) {
     nav.open('evidence-map',parts.join('~'),true);
   }
   function controls(s,token) {
-    bar.replaceChildren();bar.hidden=!s;
-    if (!s) return;
+    bar.replaceChildren();
+    // A stage focuses the map through its decision card and uses the regular map controls.
+    bar.hidden=!s || s.b.kind==='stage';
+    if (bar.hidden) return;
     const toolbar=doc.querySelector('.protocolMapPrimary');
     if (toolbar && toolbar.nextElementSibling!==bar) toolbar.after(bar);
     const {b,rid,options,enabled}=s;
@@ -171,12 +173,9 @@ export function evidenceMaps(doc, nav, ui) {
       label.append(check,doc.createTextNode(layers[k].label));bar.append(label);
     }
     bar.append(detailLink('מה מסומן ומדוע?','evidence-key',token,'pt-map-link'));
-    if(b.kind!=='timeline')bar.append(detailLink(b.broad?'חזרה לסיפור':b.kind==='stage'?'חזרה להחלטה':'חזרה לשאלה',b.kind,b.id,'pt-map-link'));
+    if(b.kind!=='timeline')bar.append(detailLink(b.broad?'חזרה לסיפור':'חזרה לשאלה',b.kind,b.id,'pt-map-link'));
     const end=el('button','סיום תצוגת המפה','pt-map-link');end.type='button';
-    end.addEventListener('click',()=>{
-      if(nav.detail().has('stage'))win.dispatchEvent(new win.Event('resident-geography-map-exit'));
-      else nav.open('','',true);
-    });
+    end.addEventListener('click',()=>nav.open('','',true));
     bar.append(end);
     const legend=el('ul','','pt-evidence-legend');legend.setAttribute('aria-label','המקומות המסומנים');
     for(const style of s.view.focus.styles.slice(0,4)){

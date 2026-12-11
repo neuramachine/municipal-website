@@ -278,7 +278,8 @@
       placeLabel.textContent=geographyQuestion.focus.label_he+(panel.dataset.mapRender==='fallback'?' · הסימונים אינם זמינים':'');
       placeStatus.title=text;return;
     }
-    const reasons=storyPolicy?.city===contextData?.municipality_id ? [storyPolicy.note] : Object.values(contextData?.preview_layer_reasons||{});
+    const reasons=storyPolicy && contextData && storyPolicy.city===contextData.municipality_id
+      ? [storyPolicy.note] : Object.values(contextData?.preview_layer_reasons||{});
     if(reasons.length){caption.textContent=[text,...new Set(reasons)].filter(Boolean).join(' ');caption.title=caption.textContent;}
     placeStatus.hidden=!contextData?.decision_map;
     if(!placeStatus.hidden){

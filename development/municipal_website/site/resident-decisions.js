@@ -38,7 +38,7 @@
       root.append(row);
     }
   }
-  function residentCard(card, scope, position) {
+  function residentCard(card, scope, position, count) {
     const link = scope.links[position - 1];
     const record = episodes.get(card.dataset.episodeId);
     if (link) {
@@ -57,5 +57,13 @@
       // Keep the existing small caption (vote outcome or relationship) intact.
       card.querySelector('.nTimelineExcerpt').before(chip);
       card.setAttribute('aria-label', [card.getAttribute('aria-label'), chip.title].filter(Boolean).join(' · '));
+    }
+    if (link && count === 2 && card.hasAttribute('data-related-decision') && record.summary) {
+      const relation = card.querySelector('.nTimelineExcerpt');
+      if (relation.textContent && relation.textContent !== record.summary) {
+        relation.before(el('p',record.summary,'nTimelineSummary'));
+      } else {
+        relation.textContent = record.summary;
+      }
     }
   }

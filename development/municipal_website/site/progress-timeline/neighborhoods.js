@@ -1,4 +1,4 @@
-import {evidenceMaps} from './evidence-map.js?v=8';
+import {evidenceMaps} from './evidence-map.js?v=9';
 
 // Research questions have their own route. A council decision is an optional source.
 export function neighborhoods(doc, nav, ui) {

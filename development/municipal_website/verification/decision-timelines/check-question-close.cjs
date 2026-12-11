@@ -44,7 +44,7 @@ async function check(browser, scenario) {
     if (scenario.related) {
       await panel.getByRole('button',{name:'החלטות קשורות',exact:true}).click();
       if (scenario.related !== scenario.start) {
-        await panel.locator('.nTimelineEvent[data-episode-id="'+scenario.related+'"]').click();
+        await frame.locator('#narrative-story-picker [data-item-kind="record"][data-item-id="'+scenario.related+'"] strong').click();
         await panel.locator('.pt-modes > button[aria-controls="pt-content"][aria-pressed="true"]').waitFor();
         await panel.getByRole('button',{name:'החלטות קשורות',exact:true}).click();
       }
@@ -55,7 +55,7 @@ async function check(browser, scenario) {
     await menu.locator('button.pt-subject-choice[data-subject="'+subject+'"]').click();
     const snapshot = () => panel.evaluate(section => {
       const strip = document.getElementById('narrative-timeline');
-      const active = strip.querySelector('.nTimelineEvent[aria-pressed="true"]');
+      const active = strip.querySelector('.nTimelineEvent:is([aria-pressed="true"],[aria-current="true"])');
       const reader = document.getElementById('narrative-timeline-detail');
       const heading = document.getElementById(section.getAttribute('aria-labelledby'));
       return {

@@ -159,6 +159,23 @@
       setPanel('reading', readingOpen);
     };
   };
+  function decisionTimelineCard(scope, count, position) {
+    const related = params.get('progress_preview') === '1' && scope.kind === 'record' && count > 1;
+    const card = button('',()=>{
+      if (related && state.focus === timelineEntries[position]?.event.id) return;
+      activateTimeline(position,!related);
+    },'nTimelineEvent');
+    card.toggleAttribute('data-related-decision',related);
+    return card;
+  }
+  $('rag-dashboard').selectTimelineEvent = eventId => {
+    const position = timelineEntries.findIndex(({event}) => event.id === eventId);
+    if (position < 0) return false;
+    const {event} = timelineEntries[position];
+    activateTimeline(position);
+    $('rag-dashboard').revealDecisionCard?.(event.source_episode_id);
+    return true;
+  };
   function syncDecisionSelection(selectedEvent) {
     for (const {event, node} of timelineEntries) {
       node.setAttribute('aria-pressed', String(event.id === selectedEvent.id));
@@ -174,8 +191,14 @@
     if (record.decision_type?.code === record.procedural_status?.replace(/^protocol:/,'')) return '';
     return record.procedural_label;
   }
+  function previewEvent(eventId) {
+    const active = timelineEntries.find(entry => entry.event.id === eventId)?.event;
+    if (active) return active;
+    const record = eventId?.startsWith('record-') && episodes.get(eventId.slice(7));
+    if (inCity(record)) return eventFor(record);
+  }
   $('rag-dashboard').timelineDecisionPreview = eventId => {
-    const event = timelineEntries.find(entry => entry.event.id === eventId)?.event;
+    const event = previewEvent(eventId);
     const record = event && episodes.get(event.source_episode_id);
     if (!inCity(record)) return null;
     const prior = event.record_kind === 'reported_prior_event';
@@ -200,10 +223,13 @@
       return url.href;
     };
     return {
+      recordId: record.id, eventId: event.id,
       title: prior ? event.meeting_reference || record.subject : record.subject,
       text: prior ? event.text : record.summary,
       date: formatDate(event.date), label: prior ? 'שלב קודם המדווח בפרוטוקול מאוחר' : additionalVoteLabel(record),
       type: prior ? undefined : record.decision_type,
+      isDecision: !prior && Boolean(record.is_protocol_decision),
+      repeatsSummaryInEvidence: Boolean(view?.text_he && view.text_he.trim() === (prior ? event.text : record.summary)?.trim()),
       limitation: data.item_source_passages?.presentation_corrections?.[viewId]?.source_limitation_he,
       sources: [...pages].map(([id, numbers]) => ({
         href: researchSourceUrl(id), pages: [...numbers].map(page => ({page, href: researchSourceUrl(id, page)}))
@@ -248,6 +274,22 @@
     new Set(story.events.map(event => event.date).filter(Boolean)).size > 1 &&
     story.events.every(event => episodes.get(event.source_episode_id)?.municipality_id === story.municipality_id)
   ).flatMap(story => story.events.map(event => event.source_episode_id)));
+  function compareDecisionContext(a, b) {
+    return Number(storyRecords.has(b.id)) - Number(storyRecords.has(a.id)) ||
+      Number(followUpRecords.has(b.id)) - Number(followUpRecords.has(a.id));
+  }
+  $('rag-dashboard').timelineProtocolDecisions = eventId => {
+    const event = previewEvent(eventId);
+    if (!event || event.record_kind === 'reported_prior_event') return [];
+    const selected = episodes.get(event.source_episode_id);
+    if (!inCity(selected) || !selected.document_id) return [];
+    updateStoryRecords();
+    // Match both identifiers so each meeting in a bundled document keeps
+    // its own list of decisions.
+    return cityRows().filter(record => record.id !== selected.id && record.document_id === selected.document_id &&
+      record.meeting_id === selected.meeting_id).sort(compareDecisionContext)
+      .map(record => ({id: record.id, title: record.subject, isDecision: Boolean(record.is_protocol_decision)}));
+  };
   let decisionBrowser, decisionHeading, decisionHint, decisionCity = null;
   function createDecisionBrowser() {
     if (decisionBrowser) return;
@@ -260,11 +302,11 @@
     createDecisionBrowser();
     updateStoryRecords();
     const isDefault = !state.topic && !state.q;
-    const ordered = isDefault ? [...items].sort((a, b) => Number(storyRecords.has(b.item.id)) - Number(storyRecords.has(a.item.id)) ||
-      Number(followUpRecords.has(b.item.id)) - Number(followUpRecords.has(a.item.id)) ||
+    const ordered = isDefault ? [...items].sort((a, b) => compareDecisionContext(a.item,b.item) ||
       b.item.date.localeCompare(a.item.date) || a.item.id.localeCompare(b.item.id)) : items;
     decisionHeading.textContent = isDefault ? 'החלטות בולטות' : state.topic ? 'החלטות לפי הנושא שנבחר' : 'החלטות לפי החיפוש';
-    decisionHint.textContent = isDefault ? 'תחילה החלטות עם הקשר נוסף; בכל קבוצה — המשך טיפול מתועד ועדכניות' : `${ordered.length} רישומים מתאימים`;
+    decisionHint.hidden = isDefault;
+    decisionHint.textContent = isDefault ? '' : `${ordered.length} רישומים מתאימים`;
     // Render every matching card into the existing whole-panel scroll area.
     // Keep the original selection/evidence handlers.
     const limit = state.limit; state.limit = ordered.length;

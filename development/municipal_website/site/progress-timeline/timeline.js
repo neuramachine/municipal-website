@@ -1,7 +1,7 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=17';
+import {neighborhoods} from './neighborhoods.js?v=18';
 import {questionHeader,audienceLabels} from './question-header.js?v=8';
-import {citySearch} from './menu-search.js?v=2';
+import {citySearch, timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
 // This module is mounted exclusively by the separate page, in its own copy
 // of the municipal dashboard. The dashboard still owns record and map selection.
@@ -127,7 +127,8 @@ export function mountTimeline(doc, data, nav) {
   }
   // The lower panel keeps its layout while an answer occupies its reading area.
   function openDocked(dialog) {
-    if (dialog === nativeAnswer || questionKinds.has(dialog.dataset.view)) showQuestionSources(dialog);
+    const stageDecision = dialog.dataset.view === 'stage' && dialog.hasAttribute('data-decision-card');
+    if (dialog === nativeAnswer || questionKinds.has(dialog.dataset.view) || stageDecision) showQuestionSources(dialog);
     else clearQuestionSources(dialog);
     if(dialog.parentElement!==panel)panel.append(dialog);
     dialog.classList.add('pt-docked-answer');
@@ -195,7 +196,7 @@ export function mountTimeline(doc, data, nav) {
   const pilot = new URL(win.location.origin);
   pilot.port = '8794';
   let questionSubjects = {}, subjectLabels = new Map();
-  let nativeRecords, linksByRecord, state, choice, choiceRecord, lastKey;
+  let nativeRecords, linksByRecord, searchRowsByCity, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
   function rememberMenuContext(dialog) {
@@ -282,20 +283,12 @@ export function mountTimeline(doc, data, nav) {
     });
     return node;
   }
-  const relatedSelectionClicks = new WeakSet();
   native.addEventListener('click', event => {
-    const card = event.target.closest('.nTimelineEvent');
-    // Capture before the dashboard makes the clicked card active.
-    if (card && !card.classList.contains('active') && native.dataset.scope?.startsWith('record:') &&
-        native.querySelectorAll('.nTimelineEvent').length > 1) {
-      relatedSelectionClicks.add(event);
-    }
-  }, {capture:true});
-  native.addEventListener('click', event => {
-    const card = event.target.closest('.nTimelineEvent');
-    // The native handler selects the card first. Only a reader's click opens
-    // the preview, so question links can still select cards programmatically.
-    if (!event.isTrusted || !card || !card.dataset.eventId || relatedSelectionClicks.has(event)) return;
+    const card = event.target.closest('button.nTimelineEvent');
+    if (!event.isTrusted || !card?.dataset.eventId || card.hasAttribute('data-related-decision')) return;
+    // The full card already shows the decision. Its native action opens the
+    // reading panel with the evidence for that item.
+    if (card.nextElementSibling?.classList.contains('pt-selected-decision')) return;
     returnTo = card;
     nav.open('decision', card.dataset.eventId);
   });
@@ -332,8 +325,7 @@ export function mountTimeline(doc, data, nav) {
     if (!nativeRecords) {
       const collection = JSON.parse(get('decision-collection').textContent);
       if (collection) {
-        // The dashboard already holds the full corpus. Keep only the city,
-        // title and explicit relationship lookups needed for synchronization.
+        // Search uses the same published records as this dashboard.
         subjectLabels = new Map(collection.topic_graph.nodes.filter(node => node.kind === 'category')
           .map(node => [node.id, node.label_he]));
         subjectLabels.set('overview', 'תמונה כללית');
@@ -345,6 +337,7 @@ export function mountTimeline(doc, data, nav) {
           municipality_id:r.municipality_id, subject:he[r.id]?.subject || r.subject
         }]));
         linksByRecord = new Map(Object.entries(collection.resident_decision_context || {}).map(([id,profile])=>[id,profile.links]));
+        searchRowsByCity = timelineSearchRows(collection, records, issues, events);
       }
     }
     const city = cityPicker.value, p = new URLSearchParams(win.location.search);
@@ -397,10 +390,14 @@ export function mountTimeline(doc, data, nav) {
   }
   function pickNative(id) {
     if (!id || nativeRecords?.get(id)?.municipality_id !== state.city) return false;
-    const target = [...native.querySelectorAll('.nTimelineEvent')].find(n =>
-      n.dataset.episodeId === id && n.dataset.eventId === 'record-'+id);
-    if (target) { target.click(); return true; }
-    return Boolean(root.selectQuestionDecision?.(id));
+    return Boolean(root.selectTimelineEvent?.('record-'+id) || root.selectQuestionDecision?.(id));
+  }
+  function followDecisionLink(event,id) {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!pickNative(id)) return;
+    event.preventDefault();
+    nav.open('','',true);
+    root.revealDecisionCard?.(id);
   }
   function graphHref(issue, entity) {
     const url = new URL('/', pilot);
@@ -450,14 +447,7 @@ export function mountTimeline(doc, data, nav) {
     if (!r.original_live) return detailLink(e.heading,'stage',e.id,'pt-decision-link');
     const a = link(e.heading,nav.href(routeFor(id,i.city)),'pt-decision-link');
     a.target = '_top';
-    if (ownPage === true) return a;
-    a.addEventListener('click', event => {
-      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      if (!pickNative(id)) return;
-      event.preventDefault();
-      nav.open('','',true);
-      root.revealDecisionCard?.(id);
-    });
+    if (ownPage !== true) a.addEventListener('click',event=>followDecisionLink(event,id));
     return a;
   }
   function stageRole(e) {
@@ -623,7 +613,7 @@ export function mountTimeline(doc, data, nav) {
   function cityStories(city) {
     return [...broadById.values()].filter(row=>row.city===city);
   }
-  let menuKey='', nativeControls=new Map(), findQuestions=()=>[];
+  let menuKey='', nativeControls=new Map(), findItems, searchRegistered=false;
   function menuLink(row,fromMenu=false) {
     let a;
     if(row.kind==='dashboard-question'){
@@ -689,17 +679,54 @@ export function mountTimeline(doc, data, nav) {
       return {...row, subject, subjectLabel, terms: [row.terms, subjectLabel].filter(Boolean).join(' ')};
     });
     header.fill(classified, row=>menuLink(row,true), subjectLabels);
-    findQuestions=citySearch(classified);
+    findItems=citySearch([...classified, ...(searchRowsByCity?.get(city) || [])]);
   }
-  root.layoutSearch?.registerMenuQuestions((query,city)=>{
-    if(city!==cityPicker.value)return [];
-    return findQuestions(query).map(({row,exact})=>{
-      const a=menuLink(row);
-      a.className='nSearchResult';a.setAttribute('role','option');
-      a.replaceChildren(el('small',[audienceLabels[row.audience],row.subjectLabel].filter(Boolean).join(' · ')),el('strong',row.title));
-      return {link:a,exact};
-    });
-  });
+  function browseSearchResult(row) {
+    const route = row.kind === 'record' ? routeFor(row.id, row.city) :
+      new URLSearchParams({research:'1', municipality:row.city, view:'records'});
+    if (row.kind === 'topic') route.set('topic', row.id);
+    if (row.kind === 'subject') route.set('q', row.title);
+    route.delete('citizen_question');
+    route.delete('search_place');
+    route.set('search_label', row.title);
+    const a = link(row.title, nav.href(route));
+    a.target = '_top';
+    return a;
+  }
+  function searchResultLink(row) {
+    let a, metadata;
+    if (row.kind === 'record') {
+      a = browseSearchResult(row);
+      a.dataset.kind = row.isDecision ? 'decision' : 'record';
+      a.dataset.recordId = row.id;
+      metadata = [row.isDecision ? 'החלטה' : 'רישום', row.date];
+    } else if (row.kind === 'topic') {
+      a = browseSearchResult(row);
+      a.dataset.kind = row.category ? 'category' : 'topic';
+      a.dataset.topicId = row.id;
+      metadata = [row.category ? 'קטגוריה' : 'נושא', row.parent];
+    } else if (row.kind === 'subject') {
+      a = browseSearchResult(row);
+      a.dataset.kind = 'subject';
+      metadata = ['נושא החלטה'];
+    } else {
+      a = menuLink(row);
+      a.dataset.kind = 'question';
+      metadata = [audienceLabels[row.audience], row.subjectLabel];
+    }
+    a.className='nSearchResult';
+    a.setAttribute('role','option');
+    a.replaceChildren(el('small',metadata.filter(Boolean).join(' · ')),el('strong',row.title));
+    if (row.summary) a.append(el('span',row.summary));
+    return a;
+  }
+  function localSearchResults(query,city) {
+    if (city !== cityPicker.value || !findItems) return {hits:[], decisionOnly:false, browse:false};
+    const {hits, decisionOnly, browse} = findItems(query);
+    return {hits:hits.map(({row,exact,numberRank})=>({
+      createLink:()=>searchResultLink(row), exact, numberMatch:numberRank > 0
+    })), decisionOnly, browse};
+  }
   new win.MutationObserver(()=>{menuKey='';syncCityQuestions();}).observe(nativeList,{childList:true});
   function mapScope(kind,id) {
     if(!state)return null;
@@ -769,7 +796,7 @@ export function mountTimeline(doc, data, nav) {
   const detailsAction = el('span');
   storyActions.append(detailsAction,cityIndex,readStory);
   bar.append(modes,storyActions);
-  let storyCity, activeStory, storyRecord, decisionStory;
+  let storyCity, activeStory, storyRecord, decisionStory, shownSingleRecord;
   const body = el('div','','pt-body'); body.id = 'pt-content';
   const footer = el('div','','pt-footer');
   const progressPanel = el('div','','pt-progress-panel');
@@ -824,7 +851,8 @@ export function mountTimeline(doc, data, nav) {
     if (event.defaultPrevented && event.target.closest('a')) progressContext.open = false;
   });
   progressTools.append(guide,progressContext);
-  progressHeader.append(title,progressTools); progressPanel.append(progressHeader,body,footer);
+  bar.insertBefore(progressTools,storyActions);
+  progressHeader.append(title); progressPanel.append(progressHeader,body,footer);
   panel.prepend(bar); panel.append(progressPanel);
   panel.classList.add('pt-installed');
   const nativeGuidance = el('details','','layoutStoryQuestions layoutGuidanceQuestions');
@@ -834,6 +862,8 @@ export function mountTimeline(doc, data, nav) {
   const nativeGuidanceMenu = el('div','','layoutGuidanceQuestionMenu layoutQuestionMenu');
   nativeGuidance.append(nativeGuidanceButton,nativeGuidanceMenu);
   const existingGuidance = get('timeline-story-questions');
+  const nativeTools = existingGuidance?.closest('.timelineResearchControls');
+  const nativeHeader = nativeTools?.parentElement;
   existingGuidance?.after(nativeGuidance);
   function updateRecordGuidance(mode) {
     const record=state.current;
@@ -887,6 +917,8 @@ export function mountTimeline(doc, data, nav) {
   }
   new win.ResizeObserver(fitOverview).observe(body);
   doc.fonts?.ready.then(fitOverview);
+  new win.ResizeObserver(fitSelectedDecision).observe(native);
+  doc.fonts?.ready.then(fitSelectedDecision);
   function setMode(value) {
     if (value === 'native' && nav.detail().has('questions')) nav.open('','',true);
     choice = value; choiceRecord = state.current; lastKey = ''; render();
@@ -908,10 +940,10 @@ export function mountTimeline(doc, data, nav) {
     refresh();
   },true);
   native.addEventListener('click',event => {
-    const card = event.target.closest('.nTimelineEvent');
+    const card = event.target.closest('button.nTimelineEvent');
     if (!card || !event.isTrusted) return;
     choiceRecord = card.dataset.episodeId;
-    choice = null;
+    choice = card.hasAttribute('data-related-decision') ? 'native' : null;
     refresh();
   },true);
   const councilQuestions = new Map(data.issues.flatMap(i =>
@@ -1039,10 +1071,117 @@ export function mountTimeline(doc, data, nav) {
       for (const e of dated) list.append(stageItem(e,view));
       body.append(list);
     }
-    footer.replaceChildren(link('גרף הראיות ↗',graphHref(i),'',true));
+    footer.replaceChildren();
     const count = data.web.filter(w => w.issue === i.id).length;
     if (count) footer.append(detailLink('מקורות ברשת ('+count+')','web',i.id));
     fitOverview();
+  }
+  function selectedDecisionContent(decision) {
+    const id = decision.recordId, record = records.get(id), issue = issues.get(record?.issue);
+    const heading = decision.isDecision || record?.is_decision ? 'מה הוחלט' : 'מה תועד';
+    const others = (root.timelineProtocolDecisions?.(decision.eventId) || [])
+      .filter(other=>other.isDecision || records.get(other.id)?.is_decision);
+    const context = [['למי זה נוגע',issue?.affected],['מה עדיין פתוח',issue?.gap]]
+      .filter(([,value])=>value && !decision.text?.includes(value));
+    // A topic can span multiple votes. Its open questions describe the
+    // topic as a whole, including when the reader opens an earlier vote.
+    const topic = issue && (issue.seed !== id || issue.latest !== record.milestone ||
+      data.records.some(other=>other.issue === issue.id && other.id !== id && other.is_decision)) ? issue.title : '';
+    return {heading, others, context, topic};
+  }
+  function protocolDecisions(rows) {
+    const items = el('ul','','pt-protocol-decisions');
+    for (const other of rows) {
+      const a = link(other.title,nav.href(routeFor(other.id,state.city)));
+      a.target = '_top';
+      a.addEventListener('click',event=>followDecisionLink(event,other.id));
+      const row = el('li'); row.append(a); items.append(row);
+    }
+    return section('החלטות נוספות מאותו פרוטוקול',items);
+  }
+  function decisionCardBody(decision, full) {
+    const {heading, others, context, topic} = selectedDecisionContent(decision);
+    const details = el('div','','pt-selected-decision');
+    const summary = section(heading,el('p',decision.text));
+    summary.classList.add('pt-decision-summary');
+    details.append(summary);
+    if (context.length) {
+      const aside = el('div','','pt-decision-context');
+      if (topic) aside.append(el('p','נושא ההחלטה · '+topic,'pt-decision-topic'));
+      aside.append(...context.map(([label,value])=>section(label,el('p',value))));
+      details.append(aside);
+    }
+    if (others.length || !full) {
+      const protocol = el('div','','pt-decision-protocol');
+      if (others.length) protocol.append(protocolDecisions(full ? others : others.slice(0,3)));
+      if (!full) {
+        const more = detailLink(others.length ? 'פרטי ההחלטה והפרוטוקול' : 'פרטי ההחלטה המלאים',
+          'selected-decision',decision.eventId,'pt-decision-more');
+        more.toggleAttribute('data-more-protocol',others.length > 3);
+        more.hidden = others.length <= 3;
+        protocol.append(more);
+      }
+      details.append(protocol);
+    }
+    return details;
+  }
+  function decisionCardDetail(decision) {
+    const meta = el('div','','pt-decision-modal-meta');
+    if (decision.date) meta.append(el('span',decision.date,'layoutEventDate'));
+    if (decision.label) meta.append(el('small',decision.label));
+    if (decision.type) meta.append(el('span',decision.type.label_he,'nDecisionType'));
+    return {title:decision.title,body:[meta,decisionCardBody(decision,true)],decisionCard:true};
+  }
+  function renderSelectedDecision(card) {
+    const previous = native.querySelector('.pt-selected-decision');
+    if (previous && previous.previousElementSibling === card) return;
+    previous?.remove();
+    if (!card) return;
+    const decision = root.timelineDecisionPreview?.(card.dataset.eventId);
+    if (!decision) return;
+
+    const details = decisionCardBody(decision,false);
+    details.toggleAttribute('data-repeated-summary',decision.repeatsSummaryInEvidence);
+    card.after(details);
+    fitSelectedDecision();
+  }
+  function fitSelectedDecision() {
+    const details = native.querySelector('.pt-selected-decision');
+    const height = native.clientHeight;
+    if (!details || !height) return;
+    const card = details.parentElement;
+    const summary = details.querySelector('.pt-decision-summary p');
+    const more = details.querySelector('.pt-decision-more');
+    const list = details.querySelector('.pt-protocol-decisions');
+    const protocol = list?.parentElement;
+    const context = details.querySelector('.pt-decision-context');
+    const peers = [...(list?.children || [])], notes = [...(context?.querySelectorAll(':scope > .pt-section') || [])];
+
+    card.removeAttribute('data-compact-decision');
+    summary.style.removeProperty('--pt-summary-lines');
+    more.hidden = !more.hasAttribute('data-more-protocol');
+    for (const node of [protocol,context,...peers,...notes]) if (node) node.hidden = false;
+    const fits = () => card.getBoundingClientRect().height <= height + .5;
+    if (fits()) return;
+
+    card.setAttribute('data-compact-decision','');
+    const title = card.querySelector('button.nTimelineEvent > span:not(.nDecisionType)');
+    if (title && title.scrollHeight > title.clientHeight + 1) more.hidden = false;
+    if (fits()) return;
+
+    // Keep the decision text first, then an open question and a protocol link
+    // where space allows. All text and links are available in the detail view.
+    more.hidden = false;
+    for (const node of [...notes.slice(0,-1),...peers.slice(1).reverse(),...notes.slice(-1),...peers.slice(0,1)]) {
+      if (fits()) return;
+      node.hidden = true;
+      if (context) context.hidden = notes.every(note=>note.hidden);
+      if (protocol) protocol.hidden = peers.every(peer=>peer.hidden);
+    }
+    if (fits()) return;
+    const available = height - (card.getBoundingClientRect().height - summary.getBoundingClientRect().height);
+    const lineHeight = parseFloat(win.getComputedStyle(summary).lineHeight);
+    summary.style.setProperty('--pt-summary-lines',Math.max(1,Math.floor(available / lineHeight)));
   }
   function timelineDetails(issue) {
     const {stages,evidence,context,background,view} = chronology(issue);
@@ -1071,6 +1210,10 @@ export function mountTimeline(doc, data, nav) {
       if (dialog === modal) dismiss(); else dialog.close();
     }
     syncCityQuestions();
+    if (!searchRegistered && root.layoutSearch) {
+      searchRegistered = true;
+      root.layoutSearch.registerLocalResults(localSearchResults);
+    }
     if (storyCity !== state.city) {
       storyCity=state.city;
       const total=cityStories(storyCity).length;
@@ -1113,24 +1256,36 @@ export function mountTimeline(doc, data, nav) {
         if (decisionStory) modes.append(decisionStory);
       }
     }
-    for (const card of native.querySelectorAll('.nTimelineEvent')) {
-      card.setAttribute('aria-haspopup','dialog');
-      card.setAttribute('aria-controls',modal.id);
-    }
+    const cards = native.querySelectorAll('.nTimelineEvent');
     const context = [state.city,state.scope,state.anchor,state.p.get('view'),state.single].join('|');
     const timeline = state.issue && chronology(state.issue);
     const count = timeline?.stages.length || 0;
-    const decisionSelected = state.explicitRecord || state.scope.startsWith('record:') || choiceRecord === state.current;
-    const defaultMode = decisionSelected && count > 1 ? 'progress' : 'native';
-    const mode = count > 1 ? (choiceRecord === state.current && choice) || defaultMode : 'native';
-    // Older single-card links can suppress existing related cards in the native dashboard.
-    if (mode === 'native' && state.single && state.hasRelated && count === 1
-        && root.expandRelatedTimeline?.(state.current)) {
+    const recordScope = state.scope.startsWith('record:');
+    const oneRecord = recordScope && cards.length === 1;
+    // A legacy single-item route can still point to a decision with related items.
+    if (oneRecord && state.single && state.hasRelated && root.expandRelatedTimeline?.(state.current)) {
       refresh();
       return;
     }
+    const decisionSelected = state.explicitRecord || recordScope || choiceRecord === state.current;
+    const defaultMode = decisionSelected && !oneRecord && count > 1 ? 'progress' : 'native';
+    const mode = count > 1 ? (choiceRecord === state.current && choice) || defaultMode : 'native';
     geography.state(state, mode, selected?.id);
-    const oneRecord = state.scope.startsWith('record:') && native.querySelectorAll('.nTimelineEvent').length === 1;
+    // A page of related decisions can also end on one card. Only expand a
+    // decision when its entire scope has exactly one item.
+    const selectedCard = mode === 'native' && oneRecord ? cards[0] : null;
+    renderSelectedDecision(selectedCard);
+    for (const card of cards) {
+      if (card.tagName !== 'BUTTON') continue;
+      if (card === selectedCard || card.hasAttribute('data-related-decision')) {
+        card.removeAttribute('aria-haspopup');
+        card.setAttribute('aria-controls',reader.id);
+        if (card === selectedCard) card.title = 'לעיון במקורות ההחלטה';
+      } else {
+        card.setAttribute('aria-haspopup','dialog');
+        card.setAttribute('aria-controls',modal.id);
+      }
+    }
     const k = [context,state.current,mode,oneRecord,geography.ready(),win.location.search].join('|');
     if (k === lastKey) return;
     lastKey = k;
@@ -1139,6 +1294,9 @@ export function mountTimeline(doc, data, nav) {
     workspace.dataset.progressView = panel.dataset.progressView;
     root.classList.toggle('pt-decision-view', decisionSelected);
     bar.hidden = !covered;
+    const showNativeTools = covered && mode === 'native';
+    if (showNativeTools && nativeTools && nativeTools.parentElement !== bar) bar.insertBefore(nativeTools,storyActions);
+    else if (!showNativeTools && nativeTools?.parentElement === bar) nativeHeader.append(nativeTools);
     cityIndex.hidden = decisionSelected;
     body.replaceChildren();
     detailsAction.replaceChildren();
@@ -1153,12 +1311,20 @@ export function mountTimeline(doc, data, nav) {
     progressContext.dataset.record = state.current;
     updateRecordGuidance(mode);
     panel.setAttribute('aria-labelledby',progressPanel.hidden ? 'timeline-title' : 'pt-title');
-    if (!covered) { restore(); return; }
-    progress.setAttribute('aria-pressed',String(mode === 'progress'));
-    related.setAttribute('aria-pressed',String(mode === 'native'));
-    related.textContent = state.single || oneRecord ? 'ההחלטה שנבחרה' : state.scope.startsWith('record:') ? 'החלטות קשורות' : 'החלטות ודיונים';
-    if (state.issue) renderIssue(state.issue,timeline);
+    if (covered) {
+      progress.setAttribute('aria-pressed',String(mode === 'progress'));
+      related.setAttribute('aria-pressed',String(mode === 'native'));
+      related.textContent = oneRecord ? 'ההחלטה שנבחרה' : recordScope ? 'החלטות קשורות' : 'החלטות ודיונים';
+      if (state.issue) renderIssue(state.issue,timeline);
+    }
     restore();
+    if (!selectedCard) shownSingleRecord = '';
+    else if (compactAnswerLayout.matches && state.explicitRecord && !nav.detail().size && shownSingleRecord !== state.current) {
+      shownSingleRecord = state.current;
+      win.requestAnimationFrame(()=>{
+        if (selectedCard.isConnected && !nav.detail().size) panel.scrollIntoView({block:'nearest'});
+      });
+    }
   }
   function refresh() {
     if (!pending) { pending = true; win.requestAnimationFrame(render); }
@@ -1181,6 +1347,12 @@ export function mountTimeline(doc, data, nav) {
       return {title:kind==='city-stories'?'סיפורי רוחב לתושבים':'סיפורי רוחב להחלטה זו',body:[list]};
     }
     const i = issues.get(id);
+    if (kind === 'selected-decision') {
+      const card = native.querySelector('.pt-selected-decision')?.previousElementSibling;
+      if (card?.dataset.eventId !== id) return null;
+      const decision = root.timelineDecisionPreview?.(id);
+      return decision && decisionCardDetail(decision);
+    }
     if (kind === 'decision') {
       const decision = root.timelineDecisionPreview?.(id);
       if (!decision) return null;
@@ -1252,7 +1424,14 @@ export function mountTimeline(doc, data, nav) {
     }
     if (kind === 'stage') {
       const e = events[id];
-      if (e && issues.get(e.issue)?.city === state.city) return {title:e.heading,body:stageDetails(e)};
+      if (!e || issues.get(e.issue)?.city !== state.city) return null;
+      const decision = publishedMilestones.has(id) && root.timelineDecisionPreview?.('record-'+e.record);
+      if (!decision) return {title:e.heading,body:stageDetails(e)};
+      const detail = decisionCardDetail(decision);
+      const sources = stageSource(e);
+      sources.dataset.questionSources = 'מקור ההחלטה';
+      detail.body.push(sources);
+      return detail;
     }
     if (kind === 'edge') {
       const edge = data.links.find(l => JSON.stringify([l.src,l.dst]) === id && issues.get(l.issue)?.city === state.city);
@@ -1330,6 +1509,7 @@ export function mountTimeline(doc, data, nav) {
     answerContent.replaceChildren(...detail.body);
     opened = signature;
     modal.dataset.view = kind;
+    modal.toggleAttribute('data-decision-card',Boolean(detail.decisionCard));
     const docked=kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind);
     if(modal.open && modal.classList.contains('pt-docked-answer')!==docked)modal.close();
     if(docked)openDocked(modal);

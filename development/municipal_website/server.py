@@ -122,7 +122,10 @@ def decision_outcome_layout(body, research=False):
                  "    if(onlySelected||resident)choices=[onlySelected||resident];\n"
                  "    const scope=onlySelected||resident||choices.find(s=>s.key===state.scope)||preferred;".encode(),1),
                 (b'    shown=[...shown].sort(', b'    if(!scope.resident)shown=[...shown].sort(',1),
-                (b'chapter.append(b);timelineEntries.push({event,node:b});',b'if(scope.resident)residentCard(b,scope,position);chapter.append(b);timelineEntries.push({event,node:b});',1),
+                (b"const b=button('',()=>activateTimeline(position),'nTimelineEvent');",b'const b=decisionTimelineCard(scope,shown.length,position);',1),
+                (b'chapter.append(b);timelineEntries.push({event,node:b});',
+                 b'if(scope.resident)residentCard(b,scope,position,shown.length);'
+                 b'chapter.append(b);timelineEntries.push({event,node:b});',1),
                 (b'readingMode(true);selectEvent(event,false);setPanel',
                  b'readingMode(true);selectEvent(event,false);syncDecisionSelection(event);setPanel',1),
                 (b'  function related(ids){',b'  function related(ids){if(activeTimelineScope?.resident){residentRelated(activeTimelineScope);return;}',1),
@@ -468,7 +471,7 @@ class Handler(SimpleHTTPRequestHandler):
                 body = decision_outcome_layout(body, self.research_request(options))
                 if options.get('progress_preview')=='1' and urlsplit(self.path).path=='/municipalities/ask':
                     # This preview uses the optional indexed-question search controls.
-                    body=body.replace(b'/ask-layout.js?v=54', b'/ask-layout.js?v=59', 1)
+                    body=body.replace(b'/ask-layout.js?v=54', b'/ask-layout.js?v=62', 1)
                     fetch=b"fetch('/api/presentation')"
                     if body.count(fetch)!=1: raise ValueError('Preview collection hook changed')
                     body=body.replace(fetch,b"fetch('/api/presentation?research=1&progress_preview=1')",1)

@@ -188,8 +188,9 @@
     topic:'נושא', document:'מסמך', story:'סיפור', entity:'פריט במאגר', connection:'קשר', municipality:'רשות'};
   const bases = {catalog:'פרטי קטלוג', page_text:'טקסט מקור לחיפוש', open_question:'שאלה פתוחה'};
   let controller, placeSearch, searchTimer, previewTimer, answerInFlight, activeResult = -1, composing = false, key = '', stage = '';
-  // Only the separate research page registers a reviewed question catalogue.
-  let menuSearch, menuBox, menuExtras, menuHits = [];
+  // The progress timeline supplies its published city catalogue.
+  const localPageSize = 20;
+  let localSearch, localBox, localCount, moreLocal, moreSearch, localHits = [], localDecisionSearch = false;
   let completedQuery = null;
   const questionRouteKeys = ['citizen_question', 'answer', 'search_place', 'search_label'];
   let linkedLabel = new URLSearchParams(location.search).get('search_label');
@@ -245,6 +246,24 @@
     resultList.setAttribute('aria-busy', String(busy));
     feedback.classList.toggle('isProcessing', busy);
   }
+  function clearLocalResults() {
+    localHits = [];
+    localDecisionSearch = false;
+    localBox?.replaceChildren();
+    if (localCount) localCount.textContent = '';
+    if (moreLocal) moreLocal.hidden = true;
+    if (moreSearch) moreSearch.hidden = true;
+  }
+  function appendLocalPage() {
+    const from = localBox.childElementCount;
+    const page = localHits.slice(from, from + localPageSize);
+    localBox.append(...page.map(hit => hit.createLink()));
+    const shown = localBox.childElementCount;
+    moreLocal.hidden = shown >= localHits.length;
+    localCount.textContent = moreLocal.hidden ? `${shown} תוצאות ברשות` :
+      `${shown} מתוך ${localHits.length} תוצאות ברשות`;
+    return localBox.children[from];
+  }
   function resetSearch() {
     completedQuery = null;
     searchForm.classList.remove('hasSearchMatch');
@@ -254,9 +273,7 @@
     controller?.abort();
     controller = new AbortController();
     placeSearch?.clear();
-    menuBox?.replaceChildren();
-    if (menuExtras) menuExtras.hidden = true;
-    menuHits = [];
+    clearLocalResults();
     mapResults.hidden = true;
     searchInput.setAttribute('aria-controls', resultList.id);
     key = currentKey();
@@ -369,27 +386,35 @@
         key = currentKey();
       };
     },
-    registerMenuQuestions(provider) {
-      menuSearch = provider;
-      menuBox = searchNode('div', '', 'municipalSearchLinks');
-      menuBox.id = 'municipal-menu-matches';
-      menuBox.setAttribute('role', 'listbox');
-      menuBox.setAttribute('aria-label', 'שאלות מהתפריטים');
-      menuExtras = searchNode('button', 'חיפוש נוסף במסמכים ובמפה', 'pt-more-search');
-      menuExtras.type = 'button';
-      menuExtras.hidden = true;
-      menuExtras.addEventListener('click', () => {
-        menuExtras.hidden = true;
-        menuBox.replaceChildren();
-        menuHits = [];
+    registerLocalResults(provider) {
+      localSearch = provider;
+      searchInput.placeholder = 'החלטה, נושא, שאלה או כתובת…';
+      searchInput.setAttribute('aria-label', 'חיפוש החלטות, נושאים, שאלות וכתובות ברשות');
+      localBox = searchNode('div', '', 'municipalSearchLinks');
+      localBox.id = 'municipal-menu-matches';
+      localBox.setAttribute('role', 'listbox');
+      localBox.setAttribute('aria-label', 'החלטות, נושאים ושאלות ברשות');
+      localCount = searchNode('div', '', 'searchFeedback');
+      localCount.setAttribute('role', 'status');
+      moreLocal = searchNode('button', 'הצגת תוצאות נוספות', 'pt-more-search');
+      moreLocal.type = 'button';
+      moreLocal.hidden = true;
+      moreLocal.setAttribute('aria-controls', localBox.id);
+      moreLocal.addEventListener('click', () => appendLocalPage()?.focus());
+      moreSearch = searchNode('button', 'חיפוש נוסף במסמכים ובמפה', 'pt-more-search');
+      moreSearch.type = 'button';
+      moreSearch.hidden = true;
+      moreSearch.addEventListener('click', () => {
+        const address = numberedAddress(queryNow()) && !localDecisionSearch && !localHits[0]?.numberMatch;
+        clearLocalResults();
         searchInput.setAttribute('aria-controls', resultList.id);
         setActive(-1);
-        if (numberedAddress(queryNow())) { submitAddress(controller); return; }
+        if (address) { submitAddress(controller); return; }
         stage = 'pending';
         answer(controller);
       });
-      feedback.after(menuBox, menuExtras);
-      if (stage === 'pending' && queryNow()) schedule();
+      feedback.after(localCount, localBox, moreLocal, moreSearch);
+      if (!dropdown.hidden && queryNow() && ['pending','asking','address'].includes(stage)) schedule();
     },
     registerPlaces(provider) {
       placeSearch = provider;
@@ -432,7 +457,7 @@
       link.className = 'nSearchResult';
       link.dataset.kind = r.kind;
       link.setAttribute('role','option');
-      const kindLabel = menuSearch && r.kind === 'question' ? 'שאלה מהמאגר' : kinds[r.kind];
+      const kindLabel = localSearch && r.kind === 'question' ? 'שאלה מהמאגר' : kinds[r.kind];
       link.append(searchNode('small',[kindLabel,r.municipality,bases[r.status],r.page && 'עמוד ' + r.page].filter(Boolean).join(' · ')),
                   searchNode('strong',r.title));
       const excerpt = (r.status === 'catalog' || r.status === 'graph_field') && r.matched ? r.matched : (r.body || r.matched);
@@ -536,26 +561,29 @@
     stage = 'pending';
     searchStatus('searching', 'מחפש…', true);
     const request = controller;
-    if (menuSearch) {
-      menuHits = menuSearch(queryNow(), searchCity());
-      // A literal street address still goes straight to the map. A saved
-      // question that happens to contain digits can still open its own answer.
-      if (menuHits.length && (menuHits[0].exact || !numberedAddress(queryNow()))) {
-        menuBox.replaceChildren(...menuHits.map(hit => hit.link));
-        searchInput.setAttribute('aria-controls', menuBox.id + ' ' + resultList.id);
-        // Keep exact menu answers on their normal route. For an open question,
-        // approximate menu matches can accompany the document answer.
-        if (menuHits[0].exact || !isPilotQuestion(queryNow())) {
-          stage = 'menu';
-          menuExtras.hidden = false;
-          searchStatus('menu', 'שאלות מתאימות');
+    const address = numberedAddress(queryNow());
+    if (localSearch) {
+      const {hits, decisionOnly, browse} = localSearch(queryNow(), searchCity());
+      localHits = hits;
+      localDecisionSearch = decisionOnly;
+      if (localHits.length || decisionOnly) {
+        appendLocalPage();
+        searchInput.setAttribute('aria-controls', localBox.id + ' ' + resultList.id);
+        // A verified number in a decision match takes priority over address syntax.
+        const lead = localHits[0];
+        if (decisionOnly || lead?.exact || (!isPilotQuestion(queryNow()) && (!address || lead?.numberMatch))) {
+          stage = browse ? 'browse-results' : 'local-results';
+          moreSearch.hidden = false;
+          searchStatus(stage, '');
           return;
         }
       }
     }
-    if (numberedAddress(queryNow())) {
+    if (address) {
       stage = 'address';
-      searchStatus('address', 'לחצו Enter להצגת הכתובת במפה.');
+      searchStatus('address', localHits.length
+        ? 'בחרו תוצאה או לחצו Enter לחיפוש במפה.'
+        : 'לחצו Enter להצגת הכתובת במפה.');
       previewTimer = setTimeout(() => placeSearch?.warmAddress(addressLookupText(queryNow())), 200);
       return;
     }
@@ -566,8 +594,9 @@
     if (!queryNow() || composing) return;
     if (key !== currentKey() || !stage || stage === 'selected') schedule();
     showSearchDropdown(true);
-    if (stage === 'menu') {
-      if (menuHits.length) menuHits[0].link.click();
+    if (stage === 'browse-results') return;
+    if (stage === 'local-results') {
+      localBox.firstElementChild?.click();
       return;
     }
     if (stage === 'address-submit') return;
@@ -796,7 +825,7 @@
   }
   root.revealDecisionCard = revealDecisionCard;
   area.addEventListener('click', event => {
-    const card = event.target.closest('.nTimelineEvent');
+    const card = event.target.closest('button.nTimelineEvent');
     if (card) revealDecisionCard(card.dataset.episodeId);
   });
   discoveryToggle.addEventListener('click', () => {
@@ -888,7 +917,7 @@
         date.className = 'layoutEventDate';
         date.textContent = card.closest('.nTimelineChapter')?.querySelector('h3')?.textContent || '';
         date.title = date.textContent;
-        date.setAttribute('aria-hidden', 'true'); // Already in the original accessible label.
+        if (card.tagName === 'BUTTON') date.setAttribute('aria-hidden', 'true');
         card.prepend(date);
       }
       if (!card.querySelector('.layoutEventMeta')) {
@@ -903,8 +932,14 @@
       }
     }
     // Measure the whole strip so showing or hiding arrows cannot change the
-    // capacity back and forth. Always use a single row of up to three cards.
-    const capacity = Math.max(1, Math.min(3, Math.floor((strip.clientWidth + 8) / 184)));
+    // capacity back and forth. Related decisions can share a second row.
+    const width = strip.clientWidth;
+    const compact = panel.classList.contains('pt-installed') && scope.startsWith('record:') && cards.length > 1;
+    const paired = compact && cards.length === 2;
+    const columns = compact ? (width >= 720 && !paired ? 4 : width >= 276 ? 2 : 1) :
+      Math.max(1, Math.min(3, Math.floor((width + 8) / 184)));
+    const rows = paired ? 2 / columns : compact && columns === 2 && strip.clientHeight >= 160 ? 2 : 1;
+    const capacity = columns * rows;
     const selected = cards.findIndex(card => card.classList.contains('active'));
     const selectedId = selected >= 0 ? cards[selected].dataset.eventId : '';
     if (changed) firstVisible = Math.max(0, selected);
@@ -918,6 +953,8 @@
     const lastStart = Math.floor(Math.max(0, cards.length - 1) / capacity) * capacity;
     firstVisible = Math.max(0, Math.min(Math.floor(firstVisible / capacity) * capacity, lastStart));
     const start = firstVisible, end = Math.min(cards.length, start + capacity);
+    strip.classList.toggle('layoutCompactDecisions', compact);
+    strip.classList.toggle('layoutPairedDecisions', paired);
     strip.classList.toggle('hasTimelineArrows', lastStart > 0);
     previous.hidden = nextArrow.hidden = lastStart === 0;
     previous.setAttribute('aria-disabled', String(start === 0));
@@ -926,15 +963,16 @@
       const hidden = i < start || i >= end;
       if (card.hidden !== hidden) card.hidden = hidden;
     });
-    area.style.setProperty('--timeline-columns', Math.max(1, end - start));
+    area.style.setProperty('--timeline-columns', compact ? columns : Math.max(1, end - start));
+    area.style.setProperty('--timeline-rows', rows);
     for (const card of cards.slice(start, end)) {
       const excerpt = card.querySelector('.nTimelineExcerpt');
-      if (!excerpt) continue;
+      if (!excerpt?.getClientRects().length) continue;
       // Use the card's actual free height, including after a sidebar resize.
       // The renderer already supplies the full text; only its visible lines
       // were restricted. Keep the same words and original selection handler.
       const style = getComputedStyle(card), textStyle = getComputedStyle(excerpt);
-      const children = [...card.children].filter(node => !node.hidden);
+      const children = [...card.children].filter(node => node.getClientRects().length);
       const margins = node => {
         const css = getComputedStyle(node);
         return parseFloat(css.marginTop) + parseFloat(css.marginBottom);
@@ -943,7 +981,8 @@
         parseFloat(style.rowGap || 0) * Math.max(0, children.length - 1) + margins(excerpt) +
         children.filter(node => node !== excerpt).reduce((sum, node) => sum + node.getBoundingClientRect().height + margins(node), 0);
       const lines = Math.max(1, Math.floor((card.clientHeight - used) / parseFloat(textStyle.lineHeight)));
-      excerpt.style.setProperty('--excerpt-lines', String(lines));
+      const limit = card.querySelector('.nTimelineSummary') ? 3 : 5;
+      excerpt.style.setProperty('--excerpt-lines', String(paired ? Math.min(lines,limit) : lines));
     }
     area.scrollLeft = 0;
     area.scrollTop = 0;

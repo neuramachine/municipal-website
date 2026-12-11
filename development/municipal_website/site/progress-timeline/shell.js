@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=73';
+import {mountTimeline} from './timeline.js?v=74';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -87,7 +87,7 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=33';
+  css.href = '/progress-timeline/timeline.css?v=42';
   doc.head.append(css);
   surface = mountTimeline(doc, data, {
     detail: readDetail,
