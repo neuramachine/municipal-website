@@ -16,8 +16,9 @@ import tarfile
 from urllib.parse import parse_qs, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
 from macos.resident_catalog import SOURCE_EXTENSIONS
+from municipal_intelligence_refresh.resident_geography.local_maps import add_event_layers
 import packing_parity
 from readiness import question_coverage
 
@@ -36,6 +37,14 @@ PUBLIC_MAP_ARCHIVE_PATHS = {
 RECORDED = Path('/Users/igor/Desktop/projects/DocSegmantation')
 WEB = Path('development/municipal_website')
 MACOS = WEB / 'deployment/macos'
+EVENT_MAP = Path('development/municipal_intelligence_refresh/resident_geography/local_sources/katzrin/event-layers.json')
+EVENT_MAP_SOURCE_HOSTS = {'ags.iplan.gov.il', 'apps.land.gov.il', 'data.gov.il', 'www.gov.il',
+                          'www.govmap.gov.il', 'www.over.org.il'}
+EVENT_MAP_SOURCE_PARAMETERS = {
+    'app', 'bbox', 'count', 'f', 'ma', 'outFields', 'outputFormat', 'outSR', 'q',
+    'request', 'resource_id', 'resultRecordCount', 'returnGeometry', 'service',
+    'srsName', 'typeNames', 'version', 'where',
+}
 CORPUS = Path('municipal_data/database/corpus.sqlite3')
 PILOT = Path('development/municipal_intelligence_refresh/progress_pilot/pilot.sqlite3')
 SNAPSHOT = Path('development/municipal_intelligence_refresh/archive/stage6/data/catalog.sqlite3')
@@ -159,6 +168,20 @@ def portable(value):
         if re.search(r'/Users/|/private/var/|file://|https?://(?:localhost|127\.0\.0\.1)(?::|/)', value):
             return ''
     return value
+
+
+def portable_event_atlas(atlas):
+    """Keep reviewed links for event map layers."""
+    cleaned = portable(atlas)
+    for ident, row in atlas['objects'].items():
+        if row['layer'] not in atlas.get('event_layers', {}) or not row.get('copy'):
+            continue
+        link = urlsplit(row['copy'])
+        if (link.scheme != 'https' or link.netloc not in EVENT_MAP_SOURCE_HOSTS
+                or not set(parse_qs(link.query, keep_blank_values=True)) <= EVENT_MAP_SOURCE_PARAMETERS):
+            raise ValueError(f'Event map source is outside the approved publisher routes: {ident}')
+        cleaned['objects'][ident]['copy'] = row['copy']
+    return cleaned
 
 
 def by_id(table):
@@ -438,7 +461,7 @@ def stage_code(checkout, site, commit):
         if not (path.suffix == '.py' and path.parts[0] in ('development','municipal_data')
                 or path.is_relative_to(MACOS)
                 or path.is_relative_to(WEB / 'site') and path.suffix in {'.js','.css','.html','.woff2'}
-                or name == str(WEB / 'requirements.txt')
+                or name in (str(WEB / 'requirements.txt'), str(EVENT_MAP))
                 or name in {'development/municipal_context_map/web/protocol-map.js',
                             'development/municipal_context_map/web/protocol-map.css'}):
             continue
@@ -678,7 +701,9 @@ def main():
     for row in geo['questions'] + geo['renters']:
         row['decisions'] = [item for item in row.get('decisions', [])
                             if (item['id'] if isinstance(item,dict) else item) in ids]
-    dump(resident / 'geography.json', portable(geo))
+    geography_payload = portable(geo)
+    geography_payload['local_map'] = portable_event_atlas(geo['local_map'])
+    dump(resident / 'geography.json', geography_payload)
     with read_db(args.preview / PILOT) as db:
         edition = json.loads(db.execute('SELECT edition FROM resident_local_maps WHERE city=?', (CITY,)).fetchone()[0])
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='preview_office_references'").fetchone():
@@ -688,7 +713,10 @@ def main():
             }
     for name in ('records','decisions','outside'):
         edition[name] = keys(edition[name], ids)
-    dump(resident / 'local-map.json', portable(edition))
+    add_event_layers(edition, resident.parent / EVENT_MAP)
+    local_map_payload = portable(edition)
+    local_map_payload['atlas'] = portable_event_atlas(edition['atlas'])
+    dump(resident / 'local-map.json', local_map_payload)
     dump(resident / 'map-base.json', portable({key:map_sample[key] for key in
                                              ('municipality_overview','decision_map','section')}))
     html_path = args.raw_exports / 'dashboard.html'

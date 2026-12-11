@@ -47,17 +47,17 @@ WEBSITE_PAGE_ALIASES = {
     '/municipalities/ask/': '/municipalities/ask',
 }
 LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=24">'
-          '<script defer src="/ask-layout.js?v=67"></script>'
+          '<script defer src="/ask-layout.js?v=77"></script>'
           '<script defer src="/research-mode.js?v=2"></script>'
           '<script defer src="/municipality-menu.js?v=3"></script>'
           '<script defer src="/citizen-guidance.js?v=20"></script>'
           '<link rel="stylesheet" href="/question-answers.css?v=6">'
-          '<script defer src="/question-answers.js?v=20"></script>'
+          '<script defer src="/question-answers.js?v=21"></script>'
           '<link rel="stylesheet" href="/context-assets/protocol-map.css?v=11">'
           '<script defer src="/map-focus.js?v=22"></script>'
-          '<script defer src="/context-assets/protocol-map.js?v=33"></script>'
+          '<script defer src="/context-assets/protocol-map.js?v=34"></script>'
           '<link rel="stylesheet" href="/ask-typography.css?v=2">'
-          '<link rel="stylesheet" href="/ask-mobile.css?v=3">')
+          '<link rel="stylesheet" href="/ask-mobile.css?v=10">')
 
 
 def decision_outcome_layout(body, research=False):
@@ -546,7 +546,7 @@ class Handler(SimpleHTTPRequestHandler):
                 body = decision_outcome_layout(body, self.research_request(options))
                 if options.get('progress_preview')=='1' and urlsplit(self.path).path=='/municipalities/ask':
                     # This preview uses the optional indexed-question search controls.
-                    body=body.replace(b'/ask-layout.js?v=67', b'/ask-layout.js?v=68', 1)
+                    body=body.replace(b'/ask-layout.js?v=77', b'/ask-layout.js?v=78', 1)
                     fetch=b"fetch('/api/presentation')"
                     if body.count(fetch)!=1: raise ValueError('Preview collection hook changed')
                     body=body.replace(fetch,b"fetch('/api/presentation?research=1&progress_preview=1')",1)

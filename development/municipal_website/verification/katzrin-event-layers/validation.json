@@ -1,0 +1,325 @@
+{
+  "review_type": "Blind independent Codex source review. Reviewer received stable IDs, raw publisher responses and original public links, with labels and initial reasoning withheld. Main session compared judgments and checked individual source geometries before use.",
+  "human_ground_truth": false,
+  "items": [
+    {
+      "id": "d12-land-use",
+      "initial_label": "planned_context",
+      "independent_label": "planned_context",
+      "result": "confirmed",
+      "final_label": "planned_context",
+      "reason": "Minutes approve district branding. Open space and proposed road are planning records.",
+      "support": [
+        "https://katsrin.com/uploads/n/1662370114.9662.pdf#page=8",
+        "https://www.govmap.gov.il/?app=app07&ma=2014535"
+      ],
+      "source_features": [
+        "XPLAN 34589",
+        "XPLAN 33977"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "d12-drainage",
+      "initial_label": "nearby_context",
+      "independent_label": "nearby_context",
+      "result": "confirmed",
+      "final_label": "nearby_context",
+      "reason": "Local channel 1151515 is visible in the source. The annex describes a separate proposed drainage system.",
+      "support": [
+        "https://apps.land.gov.il/IturTabotData/nispachim/tzafon/2014535/45_2.pdf#page=18"
+      ],
+      "source_features": [
+        "1151513",
+        "1151515",
+        "1151519",
+        "1151763",
+        "1151765",
+        "1151766",
+        "1151767",
+        "1151775",
+        "1152246"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "d12-trees",
+      "initial_label": "planned_context",
+      "independent_label": "planned_context",
+      "result": "confirmed",
+      "final_label": "planned_context",
+      "reason": "Plan-point symbols indicate preservation or removal, with present conditions unverified. The displayed sample contains three preservation points inside the approved boundary.",
+      "support": [
+        "https://www.govmap.gov.il/?app=app07&ma=2014535"
+      ],
+      "source_features": [
+        "XPLAN 84350",
+        "XPLAN 84353",
+        "XPLAN 84362"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "d13-marketing",
+      "initial_label": "planned_context",
+      "independent_label": "planned_context",
+      "result": "confirmed",
+      "final_label": "planned_context",
+      "reason": "First notice names plan TAMAL/1035 and 600 units. GovMap marketing feature covers the larger plan. Use XPLAN identity only for the map shape.",
+      "support": [
+        "https://www.govmap.gov.il/?c=265907,765782&z=10&lay=11,14,359",
+        "https://apps.land.gov.il/TabaSearch/#/Plans/Plan/2014760"
+      ],
+      "source_features": [
+        "359:1400",
+        "11:264245",
+        "14:50374"
+      ],
+      "uncertainty": "XPLAN 50374 lists cell 428. RMI 264245 identifies lot 429 at the same sample point. Neither is verified as a tender lot.",
+      "adjudication": null
+    },
+    {
+      "id": "ancient-park",
+      "initial_label": "planned_context",
+      "independent_label": "planned_context",
+      "result": "confirmed",
+      "final_label": "planned_context",
+      "reason": "The approved park plan distinguishes archaeology and special design and marks a water line. Planning geometry is context for the park camping timeline.",
+      "support": [
+        "https://katsrin.com/uploads/n/1615804452.1297.pdf#page=35",
+        "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2053997.pdf#page=11"
+      ],
+      "source_features": [
+        "XPLAN 60643",
+        "XPLAN 60645",
+        "XPLAN 543663"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "museum",
+      "initial_label": "source_location",
+      "independent_label": "source_location",
+      "result": "confirmed",
+      "final_label": "source_location",
+      "reason": "The named national heritage feature identifies the same museum as the renovation record. The park is a separate place.",
+      "support": [
+        "https://www.govmap.gov.il/?c=264679,766811&z=10&lay=442",
+        "https://www.mevaker.gov.il/sites/DigitalLibrary/Documents/2020/Shilton-2020/2020-Shilton2020-105-Amutot.pdf#page=49"
+      ],
+      "source_features": [
+        "442:65"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "daliyot-trail",
+      "initial_label": "nearby_context",
+      "independent_label": "nearby_context",
+      "result": "confirmed",
+      "final_label": "nearby_context",
+      "reason": "GovMap returned a named KKL Katzrin trail, and the operator describes the separate circuit. The municipal tender names Daliyot Street.",
+      "support": [
+        "https://katsrin.com/bids/297/",
+        "https://www.kkl.org.il/bike/trips/2011/"
+      ],
+      "source_features": [
+        "60:181"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "daliyot-crash",
+      "initial_label": "nearby_context",
+      "independent_label": "nearby_context",
+      "result": "confirmed",
+      "final_label": "nearby_context",
+      "reason": "GovMap registers a Feb 2024 pedestrian crash near the selected street. The record does not connect it to the procurement.",
+      "support": [
+        "https://www.gov.il/he/pages/crash_map",
+        "https://www.govmap.gov.il/?c=264709,766097&z=10&lay=242999&bs=242999%7C264716.83,766138.95"
+      ],
+      "source_features": [
+        "242999:202793"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "cardboard",
+      "initial_label": "source_location",
+      "independent_label": "source_location",
+      "result": "confirmed",
+      "final_label": "source_location",
+      "reason": "GovMap layer 444 lists each named collection point. The operator links the cardboard map; current physical availability was not established.",
+      "support": [
+        "https://www.tmir.org.il/Page/?PageID=388",
+        "https://www.govmap.gov.il/?c=264734,766731&z=10&lay=444"
+      ],
+      "source_features": [
+        "444:23845",
+        "444:23846",
+        "444:23856"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "drainage-authority",
+      "initial_label": "nearby_context",
+      "independent_label": "nearby_context",
+      "result": "confirmed",
+      "final_label": "nearby_context",
+      "reason": "The regional authority polygon covers the two sampled sites. The sub-basin layer names Kinneret for both.",
+      "support": [
+        "https://www.govmap.gov.il/?c=264364,765741&z=10&lay=142,227366,237715",
+        "https://www.govmap.gov.il/?c=266137,766067&z=10&lay=227366,237715"
+      ],
+      "source_features": [
+        "227366:12",
+        "237715:2244",
+        "237715:2240"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "off-scope",
+      "initial_label": "omit_unresolved",
+      "independent_label": "omit_unresolved",
+      "result": "confirmed",
+      "final_label": "omit_unresolved",
+      "reason": "Point checks found no candidate flood or tender feature and no orange bin at the cardboard points. The soil result provides no descriptive fields, and the estate tree belongs to Ani’am.",
+      "support": [
+        "https://www.govmap.gov.il/?c=266869,766320&z=10&lay=223980,251076",
+        "https://www.govmap.gov.il/?c=265907,765782&z=10&lay=362,363"
+      ],
+      "source_features": [
+        "223980:70861",
+        "227290:812"
+      ],
+      "uncertainty": "Sample-based. No current operation or project completion inferred.",
+      "adjudication": null
+    },
+    {
+      "id": "trail-geometry",
+      "initial_label": "nearby_context",
+      "independent_label": "nearby_context",
+      "result": "confirmed",
+      "final_label": "nearby_context",
+      "reason": "Two archive records carried identical 14,452 m geometry for the GovMap object shown near Daliyot. A local section is drawn.",
+      "support": [
+        "https://www.kkl.org.il/bike/trips/2011/",
+        "https://katsrin.com/bids/297/",
+        "https://www.over.org.il/archive/c26219c2-8043-421e-a0e9-9807623bfa0e"
+      ],
+      "source_features": [
+        "60:181"
+      ],
+      "uncertainty": "KKL route. No alignment or completion claim for the municipal path.",
+      "adjudication": null
+    },
+    {
+      "id": "marketing-geometry",
+      "initial_label": "planned_context",
+      "independent_label": "planned_context",
+      "result": "confirmed",
+      "final_label": "planned_context",
+      "reason": "The archived marketing outline differs from the approved XPLAN boundary and the tender gives no parcel identifiers.",
+      "support": [
+        "https://www.over.org.il/archive/05381f7f-651e-49c3-9d89-eb21b2e4d3f9",
+        "https://mavat.iplan.gov.il/SV4/1/2000349895/310",
+        "https://apps.land.gov.il/MichrazimSite/#/michraz/20260270"
+      ],
+      "source_features": [
+        "359:1400",
+        "XPLAN boundary 5374"
+      ],
+      "uncertainty": "Marketing boundary, approved plan boundary and tender extent are separate.",
+      "adjudication": null
+    },
+    {
+      "id": "nature-scope",
+      "initial_label": "nearby_context",
+      "independent_label": "nearby_context",
+      "result": "confirmed",
+      "final_label": "nearby_context",
+      "reason": "National and detailed nature layers differ at the motor-park site. Corridor context overlaps District 13. Cases preserve archive geometry and label the plan scale.",
+      "support": [
+        "https://www.over.org.il/archive/aaba2403-7275-486e-897f-4dfedee1ae6d",
+        "https://www.over.org.il/archive/7649f8b1-2e81-4e21-b9b5-6ad63ec75cf3",
+        "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2052710.pdf"
+      ],
+      "source_features": [
+        "158:357",
+        "216477:284",
+        "166:7492"
+      ],
+      "uncertainty": "Source precision and plan versions leave formal restrictions and impacts undetermined.",
+      "adjudication": null
+    },
+    {
+      "id": "tender-inventory",
+      "initial_label": "omit_unresolved",
+      "independent_label": "omit_unresolved",
+      "result": "confirmed",
+      "final_label": "omit_unresolved",
+      "reason": "The scoped archive lists other Katzrin tender numbers, and no confirmed 270/2026 geometry.",
+      "support": [
+        "https://www.over.org.il/archive/0ef99574-e510-4fa8-bb2e-7ce3d213b55a",
+        "https://www.over.org.il/archive/d38f49ea-99fc-448a-9c0c-fa79aa577db7",
+        "https://apps.land.gov.il/MichrazimSite/#/michraz/20260270"
+      ],
+      "source_features": [
+        "362",
+        "363"
+      ],
+      "uncertainty": "Archive coverage can lag and does not establish current absence.",
+      "adjudication": null
+    },
+    {
+      "id": "industry-soil",
+      "initial_label": "omit_unresolved",
+      "independent_label": "nearby_context",
+      "result": "corrected",
+      "final_label": "nearby_context",
+      "reason": "Direct Ministry record and live GovMap match the stable ID. The record describes potential contamination and conflicts on site name versus activity. The live screening polygon had no usable attributes.",
+      "support": [
+        "https://data.gov.il/api/3/action/datastore_search?resource_id=cbb2ed28-310d-4389-a1ec-64bb538fc090&q=400032",
+        "https://www.govmap.gov.il/?c=266605,766417&z=10&lay=251076,223980"
+      ],
+      "source_features": [
+        "Ministry registry 400032",
+        "251076 live 752",
+        "251076 archived 748",
+        "223980 live 70861"
+      ],
+      "uncertainty": "No established contamination, clearance or link to the decision site.",
+      "adjudication": "Main session confirmed the newly found exact Ministry record and GovMap point using stable ID 400032. Include only as nearby environmental context."
+    },
+    {
+      "id": "motor-lot-text",
+      "initial_label": "planned_context",
+      "independent_label": "planned_context",
+      "result": "confirmed",
+      "final_label": "planned_context",
+      "reason": "The plan labels cell 6759 as the driving instruction center and equates that designation with the motor park. This source-backed match is shown first for the park decision. The council estimate and mapped cell area differ.",
+      "support": [
+        "https://apps.land.gov.il/IturTabotData/takanonim-h/tzafon/2054158.pdf#page=9",
+        "https://katsrin.com/uploads/n/1662370114.9662.pdf#page=18"
+      ],
+      "source_features": [
+        "XPLAN 190075",
+        "cell 6759"
+      ],
+      "uncertainty": "147 dunams in the mapped plan data versus an approximate 156–157 dunams in the council discussion.",
+      "adjudication": null
+    }
+  ]
+}

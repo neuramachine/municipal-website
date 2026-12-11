@@ -59,7 +59,41 @@ def read_edition(db, city):
             key: value for key, value in edition['interest'].items()
             if value['answer_sha'] == answer_revision(db, city, key)
         }
+    add_event_layers(edition)
     return edition
+
+
+def add_event_layers(edition, path=None):
+    if path is None:
+        folder = HERE / 'local_sources' / edition['city'].removeprefix('municipality-')
+        path = folder / 'event-layers.json'
+    if not path.is_file():
+        return
+    data = json.loads(path.read_bytes())
+    if data['city'] != edition['city']:
+        raise ValueError('Event layers belong to a different municipality')
+    atlas = edition['atlas']
+    atlas['event_layers'] = data['layers']
+    atlas['site_links'] = data['site_links']
+    atlas['site_notices'] = data.get('site_notices', {})
+    atlas['matched_sites'] = data.get('matched_sites', {})
+    atlas['labels'].update({key: layer['label_he'] for key, layer in data['layers'].items()})
+    scope = geom(edition['scope'])
+    for key, item in data['objects'].items():
+        feature = geom(item['geometry'])
+        if not scope.covers(feature):
+            # Match the scope of the existing atlas when a planning feature
+            # extends beyond its locally published area.
+            clipped = geometry(feature.intersection(scope), item['geometry']['type'])
+            if not clipped:
+                continue
+            item = dict(item, geometry=clipped, clipped=True)
+        atlas['objects'][key] = item
+    for site, groups in data['sites'].items():
+        # A data update can retire a site. Never substitute a different anchor.
+        if site in atlas['near']:
+            atlas['near'][site].update({layer: [key for key in keys if key in atlas['objects']]
+                                       for layer, keys in groups.items()})
 
 
 def answer_revision(db, city, key):
@@ -376,8 +410,21 @@ def selected_atlas(edition, ids, keys):
     near={key:whole['near'][key] for key in keys if key in whole['near']}
     used={fid for row in near.values() for fids in row.values() for fid in fids}
     used.update(fid for rule in rules.values() for group in rule['background'].values() for fid in group)
-    return dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in used},
-                decisions=rules,record_sites={rid:[f['id'] for f in edition['records'][rid]] for rid in rules})
+    event_layers=whole.get('event_layers', {})
+    event_objects={layer: [] for layer in event_layers}
+    # The small, reviewed municipal catalogue is also available away from its
+    # associated events. Keep its objects distinct from the nearby index.
+    for fid, feature in whole['objects'].items():
+        if feature['layer'] in event_objects:
+            event_objects[feature['layer']].append(fid)
+            used.add(fid)
+    atlas = dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in used},
+                 decisions=rules,record_sites={rid:[f['id'] for f in edition['records'][rid]] for rid in rules})
+    if event_layers:
+        atlas.update(event_layers=event_layers,event_objects=event_objects)
+        for field in ('site_links', 'site_notices', 'matched_sites'):
+            atlas[field] = {key: whole[field][key] for key in keys if key in whole[field]}
+    return atlas
 
 
 def project_questions(pack, edition):

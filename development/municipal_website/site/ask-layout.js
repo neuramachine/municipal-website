@@ -67,28 +67,166 @@
   const discoveryPanel = root.querySelector('.layoutDiscovery');
   const readingToggle = document.getElementById('narrative-toggle-reading');
   const discoveryToggle = document.getElementById('narrative-toggle-discovery');
+  const citySelect = document.getElementById('narrative-municipality');
   const panel = root.querySelector('.timelinePanel');
+  const compactLayout = matchMedia('(max-width: 900px), (max-width: 1000px) and (max-height: 500px) and (pointer: coarse)');
+  const searchGlyph = '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>';
+  const shortcutIcon = glyph => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + glyph + '</svg>';
   const sectionNav = document.createElement('nav');
   sectionNav.className = 'layoutSectionNav';
   sectionNav.setAttribute('aria-label', 'ניווט בעמוד');
-  function visitSection(section, focusTarget = section) {
-    focusTarget.focus({preventScroll: true});
-    section.scrollIntoView({block: 'start', inline: 'nearest'});
+  const drawer = document.createElement('div');
+  drawer.className = 'layoutCompactDrawer';
+  drawer.id = 'layout-compact-drawer';
+  drawer.popover = 'auto';
+  drawer.setAttribute('role', 'dialog');
+  drawer.setAttribute('aria-labelledby', 'layout-drawer-title');
+  drawer.innerHTML = '<header><div><h2 id="layout-drawer-title"></h2><p id="layout-drawer-subject" hidden></p></div><button type="button" aria-label="סגירת חלונית">×</button></header><div class="layoutDrawerBody"></div>';
+  const drawerTitle = drawer.querySelector('h2');
+  const drawerBody = drawer.querySelector('.layoutDrawerBody');
+  const drawerSubject = drawer.querySelector('#layout-drawer-subject');
+  const drawerClose = drawer.querySelector('header button');
+  const sidePanels = [discoveryPanel, readingPanel].map(section => {
+    const home = document.createComment('Desktop side panel position');
+    section.before(home);
+    return {section, home};
+  });
+  const reader = document.getElementById('narrative-timeline-detail');
+  // Read the entry URL, before the dashboard fills in a featured record.
+  const entry = new URL(performance.getEntriesByType('navigation')[0]?.name || location.href).searchParams;
+  let chosenRecord = window.frameElement?.hasAttribute('data-featured-entry') ? '' :
+    (entry.get('event')?.replace(/^record-/, '') || entry.get('record') || '');
+  let chosenCity = entry.get('municipality');
+  let listCity, listScroll = 0, drawerTrigger;
+
+  const sourceAction = document.createElement('button');
+  sourceAction.type = 'button';
+  sourceAction.id = 'layout-decision-sources';
+  sourceAction.textContent = 'מקורות ההחלטה';
+  sourceAction.hidden = true;
+  panel.querySelector('.timelineHeader').append(sourceAction);
+  function rememberListPosition() {
+    if (drawer.matches(':popover-open') && !discoveryPanel.hidden) listScroll = drawerBody.scrollTop;
   }
-  for (const [label, section, focusTarget] of [
-    ['פרטים', readingPanel, readingToggle],
-    ['ציר זמן', panel],
-    ['מפה', mapPanel],
-    ['החלטות', discoveryPanel, discoveryToggle],
-  ]) {
-    if (!focusTarget) section.tabIndex = -1;
+  function bindDrawerButton(button, section, toggle) {
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-controls', drawer.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      if (!compactLayout.matches || root.dataset.hasCity !== 'true' || button.hidden) return;
+      rememberListPosition();
+      if (listCity !== citySelect.value) { listCity = citySelect.value; listScroll = 0; }
+      drawerTrigger?.setAttribute('aria-expanded', 'false');
+      drawerTrigger = button;
+      const browsing = section === discoveryPanel;
+      drawerTitle.textContent = browsing ? 'החלטות · ' + citySelect.selectedOptions[0].textContent :
+        sourceAction.textContent;
+      drawerSubject.textContent = browsing ? '' : root.timelineDecisionPreview?.(reader.dataset.eventId)?.title ||
+        discoveryPanel.querySelector('.nStoryChoice[aria-pressed="true"] strong')?.textContent || '';
+      drawerSubject.hidden = !drawerSubject.textContent;
+      if (drawerSubject.hidden) drawer.removeAttribute('aria-describedby');
+      else drawer.setAttribute('aria-describedby', drawerSubject.id);
+      discoveryPanel.hidden = !browsing;
+      readingPanel.hidden = browsing;
+      if (toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+      drawer.showPopover({source:button});
+      button.setAttribute('aria-expanded', 'true');
+      drawerBody.scrollTop = browsing ? listScroll : 0;
+      drawerClose.focus({preventScroll:true});
+    });
+  }
+  bindDrawerButton(sourceAction, readingPanel, readingToggle);
+  drawer.addEventListener('beforetoggle', event => {
+    if (event.newState === 'closed') {
+      rememberListPosition();
+      drawerTrigger?.setAttribute('aria-expanded', 'false');
+    }
+  });
+  drawerClose.addEventListener('click', () => {
+    drawer.hidePopover();
+    drawerTrigger?.focus({preventScroll:true});
+  });
+  root.append(drawer);
+  header.addEventListener('focusin', () => {
+    if (drawer.matches(':popover-open')) drawer.hidePopover();
+  });
+
+  // A focused preview can be automatic (the landing page, a filter, or a
+  // question). Offer decision evidence only for the item the reader chose.
+  function syncDecisionSource() {
+    const sameRecord = chosenRecord && chosenRecord === reader.dataset.episodeId;
+    if (sameRecord && !chosenCity) chosenCity = reader.dataset.municipalityId;
+    const available = Boolean(sameRecord && chosenCity === reader.dataset.municipalityId && !reader.hidden);
+    sourceAction.hidden = !available;
+    if (!available && drawerTrigger === sourceAction && drawer.matches(':popover-open')) drawer.hidePopover();
+  }
+  function chooseSourceRecord(id) {
+    chosenRecord = id;
+    chosenCity = citySelect.value;
+    syncDecisionSource();
+  }
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target.closest('.nStoryChoice[data-item-kind="record"], button.nTimelineEvent, a[data-record-id], a[data-decision-target], .pt-selected-mode');
+    if (target && !target.closest('.layoutQuestions')) {
+      chooseSourceRecord(target.dataset.itemId || target.dataset.episodeId || target.dataset.recordId || target.dataset.decisionTarget || reader.dataset.episodeId);
+      if (discoveryPanel.contains(target) && drawer.matches(':popover-open')) drawer.hidePopover();
+    } else if (event.target.closest('#timeline-earlier, #timeline-later, .nConnectionRow button')) {
+      // These native actions resolve the destination as part of their click.
+      queueMicrotask(() => chooseSourceRecord(reader.hidden ? '' : reader.dataset.episodeId));
+    } else if (event.target.closest('#narrative-tree button, #narrative-all-topics, #narrative-unresolved, #narrative-reset')) {
+      chooseSourceRecord('');
+    }
+  }, true);
+  citySelect.addEventListener('change', () => {
+    chooseSourceRecord('');
+    if (drawer.matches(':popover-open')) drawer.hidePopover();
+  });
+  new MutationObserver(syncDecisionSource).observe(reader, {attributes:true,
+    attributeFilter:['data-episode-id','data-municipality-id','hidden']});
+  syncDecisionSource();
+
+  const shortcuts = [
+    ['search', 'לראש העמוד', header, '<path d="m5 13 7-7 7 7M12 6v14"/>'],
+    ['discovery', 'החלטות', drawer, '<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>'],
+    ['timeline', 'ציר זמן', panel, '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>']
+  ].map(([key, label, section, glyph]) => {
+    section.id ||= 'layout-section-' + key;
+    if (section !== drawer) {
+      section.dataset.layoutSection = key;
+      section.tabIndex = -1;
+    }
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', () => visitSection(section, focusTarget));
+    button.dataset.section = key;
+    button.setAttribute('aria-controls', section.id);
+    button.innerHTML = shortcutIcon(glyph);
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    button.append(caption);
+    if (section === drawer) bindDrawerButton(button, discoveryPanel, discoveryToggle);
+    else button.addEventListener('click', () => {
+      section.focus({preventScroll:true});
+      if (section === header) window.scrollTo({top:0});
+      else section.scrollIntoView({block:'start'});
+      updateSectionShortcut();
+    });
     sectionNav.append(button);
+    return {section, button};
+  });
+  function updateSectionShortcut() {
+    if (!compactLayout.matches || root.dataset.hasCity !== 'true') return;
+    const boundary = header.getBoundingClientRect().bottom + 12;
+    const active = panel.getBoundingClientRect().top <= boundary ? panel : header;
+    for (const {section, button} of shortcuts) {
+      if (section === active) button.setAttribute('aria-current', 'location');
+      else button.removeAttribute('aria-current');
+    }
   }
   header.after(sectionNav);
+  const sectionSizes = new ResizeObserver(updateSectionShortcut);
+  for (const {section} of shortcuts) if (section !== drawer) sectionSizes.observe(section);
+  window.addEventListener('scroll', updateSectionShortcut, {passive: true});
 
   // Keep the source-rendered overview and its date controls together. Moving
   // their container preserves the original renderer and every event binding.
@@ -102,9 +240,14 @@
   const discovery = document.getElementById('narrative-discovery');
   discovery.tabIndex = 0; // Enable native keyboard scrolling of the whole panel.
   discovery.addEventListener('click', event => {
-    // Open the details when the reader taps a decision in the phone list.
+    // Keep the map in view if the timeline heading is already visible.
     if (sectionNav.offsetWidth && event.isTrusted && event.target.closest('.nStoryChoice[data-item-kind="record"]')) {
-      visitSection(readingPanel, readingToggle);
+      requestAnimationFrame(() => {
+        const top = panel.getBoundingClientRect().top;
+        if (top < header.getBoundingClientRect().bottom || top >= sectionNav.getBoundingClientRect().top) {
+          panel.scrollIntoView({block: 'start', inline: 'nearest'});
+        }
+      });
     }
   });
   const discoveryControls = document.createElement('div');
@@ -147,7 +290,13 @@
 
   const searchForm = document.getElementById('ask-playground-form');
   const searchInput = document.getElementById('ask-question');
-  const citySelect = document.getElementById('narrative-municipality');
+  searchInput.setAttribute('enterkeyhint', 'search');
+  const searchSubmit = document.createElement('button');
+  searchSubmit.className = 'layoutMobileSearchSubmit';
+  searchSubmit.type = 'submit';
+  searchSubmit.setAttribute('aria-label', 'חפשו במאגר');
+  searchSubmit.innerHTML = shortcutIcon(searchGlyph);
+  searchForm.append(searchSubmit);
   const searchNode = (tag, text, cls) => {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -358,7 +507,7 @@
     }
   }
   root.layoutSearch = {
-    getQuery: queryNow,
+    getQuery: queryNow, bindMatchLink,
     showMatch, selectMatch,
     selectResidentQuestion(label) {
       const url = new URL(location.href);
@@ -438,11 +587,27 @@
     // Question routes already identify their wording. Other destinations can
     // be shared by several results, so carry the label across navigation.
     const questionRoute = url.searchParams.has('answer') || url.searchParams.has('citizen_question');
-    if (url.origin === location.origin && url.pathname.endsWith('/ask') && !questionRoute) {
+    const inDashboard = url.origin === location.origin && url.pathname === location.pathname;
+    const inTimeline = url.origin === location.origin && url.pathname === '/progress-timeline/';
+    if (inDashboard && !questionRoute) {
       url.searchParams.set('search_label', label);
       link.href = url.pathname + url.search + url.hash;
     }
-    link.addEventListener('click', () => selectMatch(label));
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if ((inDashboard || inTimeline) && root.dataset.loaded === 'true') {
+        if (root.navigateSearchResult?.(url.searchParams)) {
+          event.preventDefault();
+          return;
+        }
+        if (inDashboard && root.applySearchRoute) {
+          root.applySearchRoute(url.searchParams, {push:true, fromSearch:true});
+          event.preventDefault();
+          return;
+        }
+      }
+      selectMatch(label);
+    });
   }
   function linkTo(row, label, source = false) {
     const a = searchNode('a', label);
@@ -660,8 +825,10 @@
   dropdown.addEventListener('click', e => {
     if (e.target.closest('a, .protocolPlaceOptions button')) showSearchDropdown(false);
   });
-  for (const event of ['pointerdown','focusin']) document.addEventListener(event, e => {
-    if (!searchForm.contains(e.target)) showSearchDropdown(false);
+  for (const type of ['pointerdown','focusin']) document.addEventListener(type, event => {
+    // WebKit can focus the header when pressing a result, before its click.
+    if (type === 'focusin' && event.target === header) return;
+    if (!searchForm.contains(event.target)) showSearchDropdown(false);
   });
   function clearSearch() { forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }
   citySelect.addEventListener('change', clearSearch);
@@ -704,10 +871,53 @@
   questions.append(questionSummary, questionMenu);
   questions.hidden = true;
   header.insertBefore(questions, document.getElementById('narrative-reset'));
+  // A municipality with no published examples still supports free questions.
+  const emptyQuestions = document.createElement('details');
+  emptyQuestions.className = 'layoutQuestions layoutEmptyQuestions';
+  const emptyMenu = searchNode('div', '', 'layoutQuestionMenu');
+  const emptyHelp = searchNode('p');
+  const askHere = searchNode('button', '', 'layoutQuestion');
+  askHere.type = 'button';
+  emptyMenu.append(emptyHelp, askHere);
+  emptyQuestions.append(searchNode('summary','שאלות'), emptyMenu);
+  questions.after(emptyQuestions);
+  emptyQuestions.addEventListener('toggle', () => {
+    if (!emptyQuestions.open) return;
+    emptyHelp.textContent = citySelect.value ? 'אין שאלות לדוגמה לרשות זו.' : 'בחרו רשות כדי לראות את השאלות שלה.';
+    askHere.textContent = citySelect.value ? 'כתיבת שאלה בחיפוש' : 'בחירת רשות';
+  });
+  askHere.addEventListener('click', () => {
+    emptyQuestions.open = false;
+    (citySelect.value ? searchInput : citySelect).focus({preventScroll:true});
+  });
+  function placeCompactSections() {
+    const focus = document.activeElement;
+    const compact = compactLayout.matches && root.dataset.hasCity === 'true';
+    if (!compact && drawer.matches(':popover-open')) drawer.hidePopover();
+    // Keep the questions at their original header position. Moving only the
+    // two side panels leaves the map iframe and its selected layers intact.
+    for (const {section, home} of sidePanels) {
+      if (compact && section.parentElement !== drawerBody) drawerBody.append(section);
+      else if (!compact && section.parentElement === drawerBody) {
+        section.hidden = false;
+        home.after(section);
+      }
+    }
+    if (focus !== document.body && focus !== document.activeElement) focus?.focus({preventScroll:true});
+    updateSectionShortcut();
+  }
+  compactLayout.addEventListener('change', placeCompactSections);
+  new MutationObserver(placeCompactSections).observe(root, {attributes:true, attributeFilter:['data-has-city']});
+  placeCompactSections();
   document.addEventListener('pointerdown', event => {
+    if (!emptyQuestions.contains(event.target)) emptyQuestions.open = false;
     if (!questions.contains(event.target) && !event.target.closest('#question-answer-dialog[open]')) questions.open = false;
   });
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && emptyQuestions.open) {
+      emptyQuestions.open = false;
+      emptyQuestions.querySelector('summary').focus({preventScroll:true});
+    }
     if (event.key === 'Escape' && questions.open) {
       questions.open = false;
       questions.querySelector('summary').focus();
@@ -795,6 +1005,23 @@
     }
     if (linkedLabel) selectMatch(linkedLabel);
   }
+  window.addEventListener('municipal-search-route', ({detail:{query, fromSearch}}) => {
+    const route = new URLSearchParams(location.search);
+    linkedLabel = route.get('search_label');
+    searchInput.value = route.get('q') || '';
+    resetSearch();
+    showSearchDropdown(false);
+    collectionReady();
+    chooseSourceRecord(query.get('record') || '');
+    if (!fromSearch || query.has('answer') || query.has('search_place')) return;
+    if (query.has('record')) {
+      root.revealDecisionCard?.(query.get('record'));
+      requestAnimationFrame(() => panel.scrollIntoView({block:'nearest'}));
+    } else if ((query.has('topic') || query.has('q')) && !compactLayout.matches &&
+        discoveryToggle.getAttribute('aria-expanded') === 'false') {
+      discoveryToggle.click();
+    }
+  });
   if (root.dataset.loaded === 'true') collectionReady();
   else {
     const ready = new MutationObserver(() => {
@@ -818,10 +1045,7 @@
       if (card && discoveryToggle.getAttribute('aria-expanded') === 'false') return;
       pendingDecisionReveal = null;
       if (!card) return;
-      if (!sectionNav.offsetWidth && matchMedia('(max-width:900px)').matches) {
-        card.scrollIntoView({block:'nearest', inline:'nearest'});
-        return;
-      }
+      if (compactLayout.matches) return;
       // Keep a linked selection visible within the list without moving the page.
       const viewport = discovery.getBoundingClientRect();
       const bounds = card.getBoundingClientRect();
@@ -943,9 +1167,10 @@
     const width = strip.clientWidth;
     const compact = panel.classList.contains('pt-installed') && scope.startsWith('record:') && cards.length > 1;
     const paired = compact && cards.length === 2;
-    const columns = compact ? (width >= 720 && !paired ? 4 : width >= 276 ? 2 : 1) :
+    const columns = compactLayout.matches ? 1 : compact ? (width >= 720 && !paired ? 4 : width >= 276 ? 2 : 1) :
       Math.max(1, Math.min(3, Math.floor((width + 8) / 184)));
-    const rows = paired ? 2 / columns : compact && columns === 2 && strip.clientHeight >= 160 ? 2 : 1;
+    const rows = compactLayout.matches ? Math.min(3, cards.length || 1) :
+      paired ? 2 / columns : compact && columns === 2 && strip.clientHeight >= 160 ? 2 : 1;
     const capacity = columns * rows;
     const selected = cards.findIndex(card => card.classList.contains('active'));
     const selectedId = selected >= 0 ? cards[selected].dataset.eventId : '';
@@ -1018,7 +1243,10 @@
   // Phone layouts stack the secondary panels below the primary workspace.
   // Its available height depends on the toolbar, never on sidebar widths.
   new ResizeObserver(() => {
-    root.style.setProperty('--toolbar-height', header.getBoundingClientRect().height + 'px');
+    const bounds = header.getBoundingClientRect();
+    root.style.setProperty('--toolbar-height', bounds.height + 'px');
+    // Both suggestion lists open below the controls, even if a search wraps.
+    header.style.setProperty('--search-to-header-end', Math.max(0, bounds.bottom - searchForm.getBoundingClientRect().bottom) + 'px');
   }).observe(header);
 
   // Pointer events inside the cross-origin map do not reach this document.

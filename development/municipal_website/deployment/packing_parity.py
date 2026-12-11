@@ -157,7 +157,16 @@ def snapshot(timeline, presentation, geography, *, source_versions=None):
         },
         'map_layers': atlas['labels'],
         'map_extra_layers': indexed(geography['extra_layers'], 'label_he aliases'),
-        'map_objects': {key: fields(row, 'name layer geometry symbol') for key, row in atlas['objects'].items()},
+        'map_objects': {key: fields(row, 'name layer geometry symbol')
+                        for key, row in atlas['objects'].items()},
+        'map_event_layers': atlas.get('event_layers', {}),
+        'map_event_objects': {
+            key: fields(row, 'name layer geometry symbol source url copy note_he date match_he clipped')
+            for key, row in atlas['objects'].items() if row['layer'] in atlas.get('event_layers', {})
+        },
+        'map_event_links': atlas.get('site_links', {}),
+        'map_event_notices': atlas.get('site_notices', {}),
+        'map_event_matches': atlas.get('matched_sites', {}),
         'map_places_by_decision': atlas['record_sites'],
         'map_layers_by_decision': atlas['decisions'],
         'map_question_decisions': {row['id']: row.get('decisions', [])

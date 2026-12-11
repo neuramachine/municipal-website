@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=84';
+import {mountTimeline} from './timeline.js?v=88';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -33,6 +33,9 @@ function key(query) {
 }
 function openDashboard() {
   const p = params();
+  // A featured decision on the city landing page is a preview, not a request
+  // for its sources. A shared link to that same decision is explicit.
+  frame.toggleAttribute('data-featured-entry', p.has('record') && !new URLSearchParams(location.search).has('record'));
   expected = key(p);
   p.set('progress_preview','1');
   attached = surface = null;
@@ -117,8 +120,19 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=45';
+  css.href = '/progress-timeline/timeline.css?v=46';
   doc.head.append(css);
+  const dashboard = doc.getElementById('rag-dashboard');
+  dashboard.navigateSearchResult = query => {
+    if (!dashboard.applySearchRoute) return false;
+    const next = new URL(location.href);
+    next.search = query.toString();
+    next.searchParams.delete('progress_preview');
+    next.hash = '';
+    if (next.href !== location.href) history.pushState(null, '', next);
+    dashboard.applySearchRoute(query, {fromSearch:true});
+    return true;
+  };
   surface = mountTimeline(doc, data, {
     detail: readDetail,
     detailParents,
@@ -159,8 +173,15 @@ window.addEventListener('popstate', () => {
   const parentView = returningTo?.fragment === location.hash.slice(1) ? returningTo : undefined;
   returningTo = undefined;
   const doc = frame.contentDocument;
-  if (!doc || doc.location.pathname !== dashboardPath || key(doc.location.search) !== key(params())) openDashboard();
-  else surface?.restore(parentView);
+  if (!doc || doc.location.pathname !== dashboardPath) { openDashboard(); return; }
+  const query = params();
+  if (key(doc.location.search) !== key(query)) {
+    const dashboard = doc.getElementById('rag-dashboard');
+    if (surface && dashboard?.applySearchRoute) dashboard.applySearchRoute(query);
+    else openDashboard();
+    return;
+  }
+  surface?.restore(parentView);
 });
 window.addEventListener('hashchange', () => surface?.restore());
 // Start with the header menus closed, including when the URL was copied

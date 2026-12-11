@@ -403,8 +403,14 @@
   }
   // The timeline writes a default record into the address while it loads.
   // Preserve the record (if any) that the resident actually requested.
-  const arrival=new URL(performance.getEntriesByType('navigation')[0]?.name||location.href).searchParams;
+  let arrival=new URL(performance.getEntriesByType('navigation')[0]?.name||location.href).searchParams;
   let linkedAnswer=arrival.get('answer');
+  window.addEventListener('municipal-search-route', ({detail:{query}})=>{
+    if(modal.open){returnTo=null;modal.close();}
+    arrival=query;
+    linkedAnswer=query.get('answer');
+    decorate();
+  });
   root.addEventListener('click',event=>{
     const question = event.target.closest('.layoutQuestions [data-question-id]');
     if (question) {

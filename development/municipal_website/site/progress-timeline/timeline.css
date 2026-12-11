@@ -63,10 +63,6 @@
 .juneLayout #source-snapshot-dialog > header a:not([hidden]) {
   margin-inline-start:auto; color:#4b397c; font-size:var(--reading-size); text-underline-offset:2px;
 }
-@media (max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse) {
-  .juneLayout .layoutReading > .pt-question-sources { max-block-size:clamp(180px,42dvh,400px); }
-}
-
 /* Size the map and the lower panel independently of the selected decision. */
 .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace[data-progress-view] {
   grid-template-rows: minmax(130px, 1fr) minmax(0, 1fr);
@@ -454,33 +450,6 @@
     .pt-rail:has(> .pt-stage:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pt-rail:not(:has(> .pt-stage:nth-child(5))) > .pt-stage:nth-child(even)::before,
     .pt-rail:has(> .pt-stage:nth-child(5)) > .pt-stage:nth-child(3n)::before { display: none; }
-  }
-}
-@media (max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse) {
-  .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace[data-progress-view] {
-    --pt-map-height: clamp(170px, 29dvh, 250px);
-    --pt-panel-height: clamp(300px, 42dvh, 400px);
-    height: auto;
-    grid-template-rows: var(--pt-map-height) var(--pt-panel-height);
-  }
-  .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace[data-progress-view]:has(.pt-docked-answer[open]) {
-    order: -2;
-    display: grid;
-  }
-  .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace[data-progress-view]:has(.pt-docked-answer[open]) > .timelinePanel {
-    order: 0;
-  }
-  .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace[data-progress-view] > .timelinePanel {
-    height: var(--pt-panel-height);
-    min-height: 0;
-  }
-}
-@media (max-width:600px), (max-width:1000px) and (max-height:500px) and (pointer:coarse) {
-  .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace[data-progress-view] {
-    --pt-map-height: clamp(170px, 29dvh, 236px);
-  }
-  .narrativeMode.juneLayout #rag-dashboard .mainCivicWorkspace[data-progress-view] > #narrative-map {
-    height: var(--pt-map-height);
   }
 }
 @media (pointer: coarse) {

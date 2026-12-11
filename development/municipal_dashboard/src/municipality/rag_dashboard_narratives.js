@@ -69,13 +69,30 @@
   // Index separately reviewed names and roles without inferring new entities from text.
   for(const profile of profiles)for(const occurrence of profile.occurrences){const id=occurrence.episode_id;projection.set(id,projection.get(id)+' '+normalize([profile.label,profile.label_he,...(profile.aliases||[]),occurrence.role,occurrence.description].join(' ')));}
   const params=new URLSearchParams(location.search);
-  const selected=['history','group','connection','record','profile'].map(kind=>({kind,id:params.get(kind)})).find(x=>x.id)||{kind:'',id:''};
   const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:'';
-  const state={city:municipalities.has(params.get('municipality'))?params.get('municipality'):'',topic:nodes.has(params.get('topic'))||params.get('topic')==='__unresolved__'?params.get('topic'):'',q:params.get('q')||'',view:params.get('mode')==='chronicle'?'records':(['stories','connections','records','profiles'].includes(params.get('view'))?params.get('view'):'stories'),selected,profileKind:profileKinds[params.get('kind')]?params.get('kind'):'',from:validDate(params.get('from')),to:validDate(params.get('to')),scope:params.get('scope')||'',focus:params.get('event')||'',limit:18};
   const itemFor=(kind,id)=>({history:storyIndex,group:groupIndex,connection:connectionIndex,record:episodes,profile:profileIndex}[kind]?.get(id));
   const itemIds=(kind,item)=>kind==='history'?[...new Set(item.events.map(e=>e.source_episode_id))]:kind==='record'?[item.id]:item.episode_ids;
-  if(!state.city&&selected.id)state.city=itemFor(selected.kind,selected.id)?.municipality_id||'';
-  if(selected.kind==='profile')state.view='profiles';else if(selected.kind==='record')state.view='records';else if(['group','connection'].includes(selected.kind))state.view='connections';
+  function stateFromRoute(query) {
+    const selected = ['history','group','connection','record','profile']
+      .map(kind => ({kind,id:query.get(kind)})).find(item => item.id) || {kind:'',id:''};
+    const city = query.get('municipality'), topic = query.get('topic'), view = query.get('view');
+    const selectedView = {profile:'profiles', record:'records', group:'connections', connection:'connections'};
+    return {
+      city: municipalities.has(city) ? city : itemFor(selected.kind,selected.id)?.municipality_id || '',
+      topic: nodes.has(topic) || topic === '__unresolved__' ? topic : '',
+      q: query.get('q') || '',
+      view: selectedView[selected.kind] || (query.get('mode') === 'chronicle' ? 'records' :
+        ['stories','connections','records','profiles'].includes(view) ? view : 'stories'),
+      selected,
+      profileKind: profileKinds[query.get('kind')] ? query.get('kind') : '',
+      from: validDate(query.get('from')),
+      to: validDate(query.get('to')),
+      scope: query.get('scope') || '',
+      focus: query.get('event') || '',
+      limit: 18
+    };
+  }
+  const state = stateFromRoute(params);
   const routePrefix=location.pathname.replace(/\/(?:ui\/)?ask\/?$/,'');
   const sourceUrl=(id,page)=>`${routePrefix}/api/ui/rag-dashboard/narratives/source/${encodeURIComponent(id)}${page==null?'':`?page=${page}`}`;
   const inCity=e=>e&&e.municipality_id===state.city;

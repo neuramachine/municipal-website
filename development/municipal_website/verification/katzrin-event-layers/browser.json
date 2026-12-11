@@ -1,0 +1,411 @@
+{
+  "provider": "Live GovMap through the local website on port 8769",
+  "cases": [
+    {
+      "name": "district12",
+      "width": 1365,
+      "status": "passed",
+      "background": 1,
+      "render": "rendered",
+      "native": [
+        "basin",
+        "layer_237715"
+      ],
+      "camera": "municipality-katzrin|intake-kz-district12-branding||record:intake-kz-district12-branding|record-intake-kz-district12-branding||||1|records|preview-plan:intake-kz-district12-branding",
+      "geometryCount": 15,
+      "fit": {
+        "type": "extent",
+        "xmin": 262861.76,
+        "ymin": 764933.85,
+        "xmax": 265866.5,
+        "ymax": 766644.36
+      },
+      "fallback": null,
+      "objects": [
+        {
+          "name": "רובע 12 · תא 801 · שטח ציבורי פתוח",
+          "layer": "govmap_land_use",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "רובע 12 · תא 301 · דרך מוצעת",
+          "layer": "govmap_land_use",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "ערוצים ממופים בתחומי תכנית רובע 12",
+          "layer": "govmap_streams",
+          "type": "line",
+          "parts": 9,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "רובע 12 · סימון עץ לשימור 84350",
+          "layer": "govmap_trees",
+          "type": "point",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "רובע 12 · סימון עץ לשימור 84353",
+          "layer": "govmap_trees",
+          "type": "point",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "רובע 12 · סימון עץ לשימור 84362",
+          "layer": "govmap_trees",
+          "type": "point",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "קצרין - רובע 12",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "background": false
+        }
+      ],
+      "aerialTiles": "https://basemaps.govmap.gov.il/tms/orto2025me_update",
+      "resetBackground": true
+    },
+    {
+      "name": "daliyot",
+      "width": 1365,
+      "status": "passed",
+      "background": 0,
+      "render": "rendered",
+      "native": [],
+      "camera": "municipality-katzrin|intake-kz-daliyot-budget-cancellation||record:intake-kz-daliyot-budget-cancellation|record-intake-kz-daliyot-budget-cancellation||||1|records|preview-plan:intake-kz-daliyot-budget-cancellation",
+      "geometryCount": 10,
+      "fit": {
+        "type": "extent",
+        "xmin": 264059.89,
+        "ymin": 766033.37,
+        "xmax": 265562.12,
+        "ymax": 766888.64
+      },
+      "fallback": null,
+      "objects": [
+        {
+          "name": "מסלול קק״ל סביב קצרין · קטע ליד רחוב דליות",
+          "layer": "govmap_paths",
+          "type": "line",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "דליות/זוויתן · פגיעה בהולך רגל, פברואר 2024",
+          "layer": "govmap_crashes",
+          "type": "point",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "parts": 1,
+          "source": 7,
+          "match": "המכרז מזהה את הרחוב. הקו במפה מסמן את הרחוב.",
+          "background": false
+        }
+      ],
+      "clickedContext": true
+    },
+    {
+      "name": "ancient-timeline",
+      "width": 1365,
+      "status": "passed",
+      "background": 0,
+      "render": "rendered",
+      "native": [],
+      "camera": "municipality-katzrin~timeline~intake-kz-camp-planning~",
+      "geometryCount": 4,
+      "fit": {
+        "type": "extent",
+        "xmin": 265409.31,
+        "ymin": 765638.02,
+        "xmax": 266911.49,
+        "ymax": 766493.53
+      },
+      "fallback": null,
+      "objects": [
+        {
+          "name": "פארק קצרין העתיקה · אתר עתיקות/אתר הסטורי",
+          "layer": "govmap_plan_areas",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "פארק קצרין העתיקה · עיצוב מיוחד",
+          "layer": "govmap_plan_areas",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "פארק קצרין העתיקה · קו מים מסומן בתכנית",
+          "layer": "govmap_plan_lines",
+          "type": "line",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "פארק קצרין העתיקה",
+          "type": "polygon",
+          "parts": 1,
+          "source": 5,
+          "background": false
+        }
+      ]
+    },
+    {
+      "name": "housing-mobile",
+      "width": 390,
+      "status": "passed",
+      "background": 0,
+      "render": "rendered",
+      "native": [],
+      "camera": "municipality-katzrin/housing-price/",
+      "geometryCount": 3,
+      "fit": {
+        "type": "extent",
+        "xmin": 265089.47,
+        "ymin": 765209.6,
+        "xmax": 266648.61,
+        "ymax": 766334.85
+      },
+      "fallback": null,
+      "objects": [
+        {
+          "name": "רמ״י · תחום תכנית רובע 13 לשיווק",
+          "layer": "govmap_marketing",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "מסדרון אקולוגי · רקע אזורי לרובע 13",
+          "layer": "govmap_corridor",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "קצרין - רובע 13 תמ\"ל/1035",
+          "type": "polygon",
+          "parts": 1,
+          "source": 0,
+          "match": "גבול תמ״ל/1035 · מספר התכנית תואם להודעת המכרז",
+          "background": false
+        }
+      ],
+      "visibleNotice": true,
+      "sourceOnlyTender": true
+    },
+    {
+      "name": "cardboard-question",
+      "width": 1365,
+      "status": "passed",
+      "background": 0,
+      "render": "rendered",
+      "native": [
+        "kartoniot"
+      ],
+      "camera": "municipality-katzrin/cardboard-eitan-point/",
+      "geometryCount": 1,
+      "fit": {
+        "type": "extent",
+        "xmin": 264358.83,
+        "ymin": 766516.9,
+        "xmax": 265109.93,
+        "ymax": 766944.52
+      },
+      "fallback": null,
+      "objects": [
+        {
+          "name": "מרכז איתן · חדר האשפה",
+          "type": "point",
+          "parts": 1,
+          "source": 2,
+          "match": "מיקום תואם לשאלה · קרטוניה 31719 בשכבה 444",
+          "background": false
+        }
+      ],
+      "clickedMatchingSite": true
+    },
+    {
+      "name": "museum",
+      "width": 1365,
+      "status": "passed",
+      "background": 0,
+      "render": "rendered",
+      "native": [
+        "moreshet_sites"
+      ],
+      "camera": "municipality-katzrin|intake-kz-museum-renovation||record:intake-kz-museum-renovation|record-intake-kz-museum-renovation||||1|records|preview-plan:intake-kz-museum-renovation",
+      "geometryCount": 1,
+      "fit": {
+        "type": "extent",
+        "xmin": 264303.27,
+        "ymin": 766597.35,
+        "xmax": 265054.36,
+        "ymax": 767024.96
+      },
+      "fallback": null,
+      "objects": [
+        {
+          "name": "מוזיאון עתיקות הגולן",
+          "type": "point",
+          "parts": 1,
+          "source": 3,
+          "match": "מיקום תואם למוזיאון שבהחלטת השיפוץ · שכבה 442",
+          "background": false
+        }
+      ]
+    },
+    {
+      "name": "motor-park",
+      "width": 1365,
+      "status": "passed",
+      "background": 0,
+      "render": "rendered",
+      "native": [],
+      "camera": "municipality-katzrin|intake-kz-motor-park||record:intake-kz-motor-park|record-intake-kz-motor-park||||1|records|preview-plan:intake-kz-motor-park",
+      "geometryCount": 12,
+      "fit": {
+        "type": "extent",
+        "xmin": 263869.04,
+        "ymin": 764664.77,
+        "xmax": 269877.32,
+        "ymax": 768087.15
+      },
+      "fallback": null,
+      "objects": [
+        {
+          "name": "תא 6759 · שטח מרכז הדרכת נהיגה",
+          "layer": "govmap_motor_lot",
+          "type": "polygon",
+          "parts": 1,
+          "source": 2,
+          "match": "ייעוד בתכנית תואם לפארק המוטורי המתואר בהחלטה",
+          "background": true
+        },
+        {
+          "name": "שמורות וגנים · שכבת תכניות מתאר ארציות",
+          "layer": "govmap_nature",
+          "type": "polygon",
+          "parts": 3,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "שמורת יהודיה · שכבת תכניות מפורטות",
+          "layer": "govmap_nature",
+          "type": "polygon",
+          "parts": 6,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "רשומת בדיקת קרקע · אזור התעשייה · 400032",
+          "layer": "govmap_soil",
+          "type": "point",
+          "parts": 1,
+          "source": 2,
+          "background": true
+        },
+        {
+          "name": "תוכנית תעשייה ופארק מוטורי",
+          "type": "polygon",
+          "parts": 1,
+          "source": 3,
+          "background": false
+        }
+      ],
+      "clickedSoilWithSourceLimits": true
+    },
+    {
+      "name": "other-municipality",
+      "width": 1365,
+      "status": "passed",
+      "scopedToKatzrin": true
+    }
+  ]
+}

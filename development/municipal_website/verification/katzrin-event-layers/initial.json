@@ -1,0 +1,90 @@
+{
+  "reviewed_as_of": "2026-12-11",
+  "items": [
+    {
+      "id": "d12-land-use",
+      "initial_label": "planned_context",
+      "reason": "GovMap layers 11/14 identify TAMAL/1032 uses lot 801 and 301; XPLAN 34589 and 33977. District branding decision does not establish actual works."
+    },
+    {
+      "id": "d12-drainage",
+      "initial_label": "nearby_context",
+      "reason": "GovMap WFS 53 has nine line features crossing the District 12 boundary. The original drainage annex describes wadis and runoff design."
+    },
+    {
+      "id": "d12-trees",
+      "initial_label": "planned_context",
+      "reason": "XPLAN online-plan points under TAMAL/1032 identify tree preservation/removal symbols, which describe the planning drawing. Use a bounded group of named preservation points only."
+    },
+    {
+      "id": "d13-marketing",
+      "initial_label": "planned_context",
+      "reason": "GovMap land use lot 429 and marketing plan record 1400 relate to TAMAL/1035. The 270/2026 first notice identifies the planning scheme but does not identify the sampled lot or the tender outline."
+    },
+    {
+      "id": "ancient-park",
+      "initial_label": "planned_context",
+      "reason": "XPLAN 60643, 60645 and 543663 match approved plan 220-0804062. They describe conservation, design and a water-line notation, rather than the footprint of the camping operation."
+    },
+    {
+      "id": "museum",
+      "initial_label": "source_location",
+      "reason": "GovMap heritage object 65 names the Golan Antiquities Museum. Council minutes site and State Comptroller distinguish the museum from Ancient Katzrin Park."
+    },
+    {
+      "id": "daliyot-trail",
+      "initial_label": "nearby_context",
+      "reason": "GovMap 60 object 181 is a KKL trail. KKL describes the local recreational loop. Council tender 39/2023 is a municipal street project."
+    },
+    {
+      "id": "daliyot-crash",
+      "initial_label": "nearby_context",
+      "reason": "GovMap crash 202793 gives February 2024 pedestrian crash at Zavitan–Daliyot. The map records an event near the street project."
+    },
+    {
+      "id": "cardboard",
+      "initial_label": "source_location",
+      "reason": "GovMap layer 444 lists barcode 31719 Eitan, 6735 HaBe’er, 6697 Sapir. Use for those resident questions; the records do not support service timing."
+    },
+    {
+      "id": "drainage-authority",
+      "initial_label": "nearby_context",
+      "reason": "Agriculture’s drainage authority layer has Kinneret polygon; GovMap sub-basins 2244 at District 12 and 2240 at Ancient Katzrin Park are map context."
+    },
+    {
+      "id": "off-scope",
+      "initial_label": "omit_unresolved",
+      "reason": "No Katzrin-specific dedicated cycle lane layer, tender shape, verified local floodplain, or independent evidence for the industrial soil result in these samples. No confirmed local orange-bin point; heritage tree record lists Ani’am."
+    },
+    {
+      "id": "trail-geometry",
+      "initial_label": "nearby_context",
+      "reason": "GovMap 60 object 181 archived twice with the same unique geometry, intersects the Daliyot setting; use a local excerpt and retain street source."
+    },
+    {
+      "id": "marketing-geometry",
+      "initial_label": "planned_context",
+      "reason": "GovMap 359 object 1400 polygon differs from the XPLAN boundary and names a larger planned inventory than the 270/2026 notice. Both are planning context, not tender geometry."
+    },
+    {
+      "id": "nature-scope",
+      "initial_label": "nearby_context",
+      "reason": "Nature layers differ by plan series. Confirmed reserve and corridor clip can orient the motor-park and District 13 maps, with status differences explicit and no legal overlap claim."
+    },
+    {
+      "id": "tender-inventory",
+      "initial_label": "omit_unresolved",
+      "reason": "Archive 362/363 has different Katzrin tender numbers including 173/2026, but no certified match to 270/2026. Do not use different tender results as the housing event boundary."
+    },
+    {
+      "id": "industry-soil",
+      "initial_label": "omit_unresolved",
+      "reason": "Archive screening returns an unlabeled large screening polygon and separately an inventory point. The decision does not identify that site and the source lacks a resolved contamination status."
+    },
+    {
+      "id": "motor-lot-text",
+      "initial_label": "planned_context",
+      "reason": "Plan 220-0511089 expressly describes the motor park as the driving instruction center. XPLAN cell 6759 matches that stated use. The council vote does not establish completion or final allocations."
+    }
+  ]
+}
