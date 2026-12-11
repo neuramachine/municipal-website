@@ -4,16 +4,19 @@ import argparse
 from collections import Counter, defaultdict
 from contextlib import closing
 from hashlib import file_digest
+from io import BytesIO
 import json
 from pathlib import Path
 import re
 import sqlite3
 import subprocess
 import sys
+import tarfile
 from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import packing_parity
 from readiness import question_coverage
 
 CITY = 'municipality-katzrin'
@@ -360,8 +363,12 @@ def answers(raw, ids, docs):
                      'human_ground_truth':False})
 
 
-def stage_code(checkout, site):
-    files = subprocess.check_output(['git', '-C', checkout, 'ls-files', '-z']).decode().split('\0')
+def stage_code(checkout, site, commit):
+    if not re.fullmatch(r'[0-9a-f]{40}', commit):
+        raise ValueError('Use the full Git commit ID to package the website')
+    git = ['git', '-C', checkout]
+    files = subprocess.check_output([*git, 'ls-tree', '--full-tree', '-rz', '--name-only', commit]).decode().split('\0')
+    selected = []
     for name in files:
         path = Path(name)
         if not name or 'verification' in path.parts:
@@ -373,9 +380,20 @@ def stage_code(checkout, site):
                 or name in {'development/municipal_context_map/web/protocol-map.js',
                             'development/municipal_context_map/web/protocol-map.css'}):
             continue
-        target = site / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((checkout / path).read_bytes())
+        selected.append(name)
+    if not selected:
+        raise ValueError(f'Git commit {commit} does not contain website files')
+    # Archive the commit itself so local edits cannot leak into the package.
+    raw = subprocess.check_output([*git, 'archive', '--format=tar', commit, '--', *selected])
+    with tarfile.open(fileobj=BytesIO(raw)) as archive:
+        for name in selected:
+            member = archive.getmember(name)
+            if not member.isfile():
+                raise ValueError(f'The committed website file must be a regular file: {name}')
+            target = site / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.extractfile(member) as source:
+                target.write_bytes(source.read())
 
 
 def main():
@@ -390,27 +408,31 @@ def main():
                         help='Publisher-verified additions to the pinned catalog')
     args = parser.parse_args()
     additions = {tuple(value.split(':',1)) for value in args.allow_source}
+    raw = lambda item: load(args.raw_exports / (item + '.json'))
+    reviewed_presentation = raw('presentation')
+    reviewed_timeline = raw('timeline')
+    geo = raw('geography')
+    parity = raw('packing-parity')
+    packing_parity.content_check(parity['content'], packing_parity.snapshot(reviewed_timeline, reviewed_presentation, geo))
+
     resident = args.package / 'site/resident'
     resident.mkdir(parents=True, exist_ok=False)
-    stage_code(args.checkout, resident.parent)
+    stage_code(args.checkout, resident.parent, args.commit)
     sources = prepare_corpus(args.preview, resident, additions)
-    raw = lambda item: load(args.raw_exports / (item + '.json'))
-    collection, aliases, docs = presentation(raw('presentation'), sources)
+    collection, aliases, docs = presentation(reviewed_presentation, sources)
     ids = set(by_id(collection['episodes']))
     stories = set(by_id(collection['topic_graph']['scenarios']))
     dump(resident / 'presentation.json', collection)
-    reviewed_timeline = raw('timeline')
     dump(resident / 'question-coverage.json', question_coverage(reviewed_timeline))
     archive_docs = {row['sha256']: ident for ident, row in sources.items()}
     dump(resident / 'timeline.json', timeline(reviewed_timeline, ids, archive_docs))
-    dump(resident / 'packing-parity.json', raw('packing-parity'))
+    dump(resident / packing_parity.REFERENCE_FILE, parity)
     dump(resident / 'guidance.json', guidance(raw('guidance'), ids, stories))
     dump(resident / 'answers.json', answers(raw('answers'), ids, docs))
     dump(resident / 'municipalities.json', {'municipalities':keys(raw('municipalities')['municipalities'], {CITY})})
     dump(resident / 'evidence-aliases.json', aliases)
     dump(resident / 'publishers.json', sources)
     map_sample = raw('map-sample')
-    geo = raw('geography')
     geo['checks'] = []
     geo['decision_places']['records'] = keys(geo['decision_places']['records'], ids)
     geo['decisions'] = keys(geo['decisions'], ids)

@@ -261,7 +261,7 @@ def run(root, verification=False):
             return preview.probe(preview.SITE + PAGE)
 
         preview.wait_for(site_up, 165)
-        logging.info('Checking saved questions and browser regressions before Ready')
+        logging.info('Checking packing parity, saved questions, and browser regressions before Ready')
         # The resident resources are served by the gateway. Use the same
         # routes on a temporary loopback listener while the public one is closed.
         with Gateway((LOCAL, 0), WEBSITE, {'anonymous': True}, source_map, resources, aliases) as checking:

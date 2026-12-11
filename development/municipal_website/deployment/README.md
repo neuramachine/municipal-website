@@ -1,10 +1,18 @@
 # Deployment readiness tests
 
-Both the CUDA preview and the public Mac gateway check the running loopback origin before writing Ready. `readiness.py` checks the saved questions and menu references, then runs headless browser tests. The Mac release also verifies that the bytes served for the timeline match the package manifest and checks the archived bytes for the answer sources required by the release. The Ready receipt records the Git revision, the timeline SHA-256, and the browser checks that ran. A failed check leaves the gateway unready. The Mac updater restores the previous release when the candidate fails readiness.
+Both the CUDA preview and the public Mac gateway check the running loopback origin before writing Ready. `readiness.py` checks the saved questions and menu references, then runs headless browser tests. The Mac release also verifies that the bytes served for the timeline match the package manifest and checks the archived bytes for the answer sources required by the release. The Ready receipt records the Git revision, the timeline and packing reference checksums, and the browser checks that ran. A failed check leaves the gateway unready. The Mac updater restores the previous release when the candidate fails readiness.
 
 The coverage check compares both Katzrin menus and the linked answers for each published decision against the reviewed question data. The Mac builder captures `resident/question-coverage.json` before it filters the sources. The CUDA preview uses the checked-out reviewed timeline. Titles, audience, answer availability, and saved answer IDs must agree. To check for a mismatch, use the reviewed reference from before filtering. A copy of the filtered candidate cannot detect omissions. The browser also checks the rendered menus and opens an answer from the District 12 branding decision.
 
-For the Mac release, capture `packing-parity.json` from the reviewed development server with `deployment/packing_parity.py`. Add the audited catalog IDs, any specifically approved additions, the required source digests and the sampled PDF digests to the captured reference. Include it among the builder's raw exports. The startup gate compares the served decision, timeline, story, context-document and map data with that reference, verifies PDF bytes and checks that GovMap renders for District 12.
+Capture `packing-parity.json` from the reviewed development server before preparing the release. Both launchers require it. The check compares decisions, timeline events and links, stories, source cards, map data and sample GovMap requests with the reviewed edition.
+
+```sh
+python development/municipal_website/deployment/packing_parity.py http://127.0.0.1:8769 /absolute/path/to/packing-parity.json
+```
+
+On the Mac, add the audited catalog IDs, specifically approved additions, required source digests and sampled PDF digests to this reference. Put it alongside the raw exports. The builder checks those exports against it, copies website code directly from the specified Git commit and writes a manifest with a checksum for every package file. Install that verified package with `katzrinctl update`. The startup gate also checks the public catalog membership, sampled PDF bytes and GovMap rendering for District 12.
+
+For the CUDA preview, put the captured reference beside `preview-config.json` before launching. Refresh the reference from the reviewed server when expected content changes.
 
 ## Browser setup
 
@@ -18,7 +26,7 @@ Use the preview launcher with that staging directory. Its default browser cache 
 
 ## Add a regression case
 
-Add a named function to `BROWSER_CASES` in `readiness.py`. Use a stable question or decision ID and assert the content or interaction that failed. Exercise the running site through its loopback origin. Use verified source identifiers for citation checks and keep real user requests and secrets out of the test fixtures. For a data contract failure, add a failing input to `test_readiness.py` as well.
+Add a named function to `BROWSER_CASES` in `readiness.py`. Use a stable question or decision ID and assert the content or interaction that failed. Exercise the running site through its loopback origin. Use verified source identifiers for citation checks and keep real user requests and secrets out of the test fixtures. For a data contract failure, add a case to `test_readiness.py` or `test_packing_parity.py` that fails when the content is omitted or altered.
 
 Run this suite against a running Mac candidate's loopback gateway before updating the installed service. Point `--package` to the directory that contains its `release.json`. At startup the Mac service uses a temporary loopback gateway while the public gateway stays closed.
 
@@ -26,4 +34,4 @@ Run this suite against a running Mac candidate's loopback gateway before updatin
 python development/municipal_website/deployment/readiness.py http://127.0.0.1:29070 --package /absolute/path/to/release
 ```
 
-Run the same script against the CUDA origin with `--reference` pointing to the original `site/progress-timeline/reviewed.json`. After the switch, check the public hostname separately to verify the tunnel and public gateway.
+Run the same script against the CUDA origin with `--reference` pointing to the original `site/progress-timeline/reviewed.json` and `--packing-reference` pointing to the captured packing reference. After the switch, check the public hostname separately to verify the tunnel and public gateway.

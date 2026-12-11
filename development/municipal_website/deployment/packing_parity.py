@@ -116,6 +116,8 @@ def map_behavior(origin):
 
 
 def differences(expected, actual):
+    if expected.keys() != actual.keys():
+        raise RuntimeError('Reviewed packing reference has missing or unexpected sections')
     changed = {}
     for section, before in expected.items():
         after = actual[section]

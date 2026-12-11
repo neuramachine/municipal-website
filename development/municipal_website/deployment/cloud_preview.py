@@ -21,6 +21,7 @@ from urllib.error import URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+from packing_parity import REFERENCE_FILE
 import readiness
 
 BASE = '127.0.0.1'
@@ -210,6 +211,9 @@ def run(config):
     if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise RuntimeError('The verified preview requires a full Git revision')
     site = directory / 'site'
+    parity = directory / REFERENCE_FILE
+    if not parity.is_file():
+        raise RuntimeError('The preview is missing the reviewed packing reference: ' + str(parity))
     verify_map_edition(site)
     smoke = json.loads(Path(__file__).with_name('map-smoke-input.json').read_text())
     env = os.environ | {
@@ -263,9 +267,10 @@ def run(config):
         if '/cuda_v12/libggml-cuda.so' not in ollama_log.read_text():
             raise RuntimeError('CUDA 12 backend was not verified')
         wait_for(lambda: probe(SITE + '/progress-timeline/'), 165)
-        print('Checking saved questions and browser regressions before Ready', flush=True)
+        print('Checking packing parity, saved questions, and browser regressions before Ready', flush=True)
         reviewed = site / 'development/municipal_website/site/progress-timeline/reviewed.json'
-        release_checks = readiness.run(SITE, reference=readiness.question_coverage(json.loads(reviewed.read_bytes())))
+        release_checks = readiness.run(SITE, packing_reference=parity,
+                                       reference=readiness.question_coverage(json.loads(reviewed.read_bytes())))
         source = warmup()
         require_models()
         map_context = fetch(map_check_url(smoke), timeout=90)

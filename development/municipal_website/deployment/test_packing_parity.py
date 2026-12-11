@@ -1,0 +1,132 @@
+from copy import deepcopy
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import packing_parity as parity
+import readiness
+from macos.build_resident import stage_code
+
+
+def reviewed_data():
+    timeline = {
+        'issues': [{'id': 'issue', 'city': parity.CITY, 'seed': 'decision', 'latest': 'event'}],
+        'records': [{'id': 'decision', 'issue': 'issue', 'milestone': 'event'}],
+        'events': {'event': {'issue': 'issue', 'record': 'decision', 'heading': 'Council vote',
+                             'source': {'sha': 'pdf-hash', 'format': 'pdf',
+                                        'original_url': 'https://katsrin.com/protocol.pdf'}}},
+        'links': [{'issue': 'issue', 'src': 'event', 'dst': 'audit', 'relation': 'followup'}],
+        'web': [{'issue': 'issue', 'sha': 'audit-hash', 'title_he': 'Audit source'}],
+    }
+    presentation = {
+        'episodes': [{'id': 'decision', 'municipality_id': parity.CITY, 'evidence_ids': ['evidence']}],
+        'evidence': [{'id': 'evidence', 'document_sha256': 'pdf-hash', 'physical_pages': [2]}],
+        'hebrew_presentation': {'records': {'decision': {'subject': 'Reviewed decision'}}},
+        'resident_decision_context': {'decision': {
+            'links': [{'id': 'relation', 'other': 'another-decision'}],
+            'context_documents': [{'title_he': 'Audit context', 'references': [
+                {'label': 'Audit report', 'pages': [2], 'href': 'http://127.0.0.1:8769/source/audit'}]}],
+        }},
+        'topic_graph': {'scenarios': [{'id': 'story', 'municipality_id': parity.CITY, 'label': 'Story',
+                                       'events': [{'id': 'one', 'episode_id': 'decision'}]}]},
+    }
+    geography = {
+        'local_map': {'labels': {'layer': 'Layer'}, 'objects': {}, 'decisions': {}, 'record_sites': {}},
+        'features': {}, 'extra_layers': [], 'questions': [], 'renters': [],
+    }
+    return timeline, presentation, geography
+
+
+class PackingParityTests(unittest.TestCase):
+    def test_same_size_edition_fails_when_the_packer_replaces_an_event(self):
+        before = reviewed_data()
+        after = deepcopy(before)
+        timeline, presentation, geography = after
+        timeline['events']['replacement'] = timeline['events'].pop('event')
+        timeline['links'].clear()
+        timeline['web'].clear()
+        context = presentation['resident_decision_context']['decision']
+        context['links'].clear()
+        context['context_documents'].clear()
+        presentation['topic_graph']['scenarios'][0]['events'].clear()
+        geography['local_map']['labels']['layer'] = 'Different layer'
+        changes = parity.differences(parity.snapshot(*before), parity.snapshot(*after))
+        self.assertEqual(changes['timeline_events'], {'missing': ['event'], 'extra': ['replacement'], 'changed': []})
+        self.assertEqual(set(changes), {'timeline_events', 'timeline_links', 'timeline_web_sources',
+                                        'decision_links', 'decision_context_documents', 'stories', 'map_layers'})
+
+    def test_source_change_is_detected_and_link_rewrites_are_allowed(self):
+        data = reviewed_data()
+        original = parity.snapshot(*data)
+        timeline, presentation, _ = data
+        document = presentation['resident_decision_context']['decision']['context_documents'][0]
+        document['references'][0]['href'] = '/context-api/corpus-source/audit'
+        parity.content_check(parity.fingerprints(original), parity.snapshot(*data))
+        timeline['events']['event']['source']['sha'] = 'different-pdf'
+        changes = parity.differences(original, parity.snapshot(*data))
+        self.assertEqual(changes['timeline_events']['changed'], ['event'])
+
+    def test_map_check_follows_archive_continuation_and_rejects_missing_marker(self):
+        point = {'matches': [{'name': 'Council office', 'layer': 'Government'}]}
+        marker = {'layerId': '43', 'name': 'Council office', 'x': 100, 'y': 200}
+        context = {'decision_map': {'office_as_reference': True}, 'preview_auto_layers': [], 'places': []}
+        with patch.object(parity, 'lookup', side_effect=[
+            point, {'points': [], 'remaining_layers': ['43']}, {'points': [marker]}, context, context,
+        ]) as lookup:
+            expected = parity.map_behavior('http://127.0.0.1:8769')
+        args, kwargs = lookup.call_args_list[2]
+        self.assertEqual(args[0], '/context-api/map-circle-points')
+        self.assertEqual((kwargs['layers'], kwargs['archive']), ('43', 1))
+        actual = {**expected, 'circle_markers': []}
+        with self.assertRaisesRegex(RuntimeError, 'Council office'):
+            parity.behavior_check(expected, actual)
+
+    def test_readiness_checks_packaged_content_before_starting_browser(self):
+        data = reviewed_data()
+        reviewed_content = parity.snapshot(*data)
+        body = json.dumps(data[0]).encode()
+        expected = {'content': parity.fingerprints(reviewed_content), 'map_behavior': {}}
+        files = {'resident/timeline.json': sha256(body).hexdigest()}
+        with TemporaryDirectory() as directory:
+            package = Path(directory)
+            reference = package / parity.REFERENCE_FILE
+            raw = json.dumps(expected).encode()
+            reference.write_bytes(raw)
+            files['resident/' + parity.REFERENCE_FILE] = sha256(raw).hexdigest()
+
+            served_content = {**reviewed_content, 'timeline_events': {}}
+            with (patch.object(readiness, 'urlopen', return_value=BytesIO(body)),
+                  patch.object(parity, 'served_content', return_value=served_content),
+                  patch.object(readiness, 'browser_checks') as browser):
+                with self.assertRaisesRegex(RuntimeError, 'Packaged content differs'):
+                    readiness.run('http://127.0.0.1:29070', resident_dir=package, manifest={'files': files})
+                browser.assert_not_called()
+
+    def test_packaging_uses_committed_bytes_even_when_the_checkout_has_changed(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / 'repo'
+            repo.mkdir()
+            path = Path('development/municipal_website/server.py')
+            source = repo / path
+            source.parent.mkdir(parents=True)
+            git = ['git', '-C', repo]
+            subprocess.run([*git, 'init', '-q'], check=True)
+            source.write_bytes(b'committed code')
+            subprocess.run([*git, 'add', path], check=True)
+            subprocess.run([*git, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test',
+                            'commit', '-qm', 'Fixture'], check=True)
+            commit = subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
+            source.write_bytes(b'local edit')
+            candidate = root / 'package'
+            stage_code(repo, candidate, commit)
+            self.assertEqual((candidate / path).read_bytes(), b'committed code')
+
+
+if __name__ == '__main__':
+    unittest.main()

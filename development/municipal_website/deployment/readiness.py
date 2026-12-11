@@ -345,7 +345,7 @@ def govmap_parity(page, origin):
         page.unroute('https://www.govmap.gov.il/**')
 
 
-def run(origin, *, resident_dir=None, manifest=None, reference=None):
+def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_reference=None):
     origin = origin.rstrip('/')
     parsed = urlsplit(origin)
     require(parsed.scheme == 'http' and parsed.hostname == '127.0.0.1', 'Readiness checks require the loopback origin')
@@ -355,6 +355,21 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None):
     if manifest is not None:
         require(digest == manifest['files']['resident/timeline.json'], 'Served question data differs from the release manifest')
     data = json.loads(body)
+    parity = None
+    if resident_dir is not None:
+        packing_reference = resident_dir / packing_parity.REFERENCE_FILE
+    if packing_reference is not None:
+        require(packing_reference.is_file(), 'The release is missing the reviewed packing reference')
+        parity_bytes = packing_reference.read_bytes()
+        parity_digest = sha256(parity_bytes).hexdigest()
+        if resident_dir is not None:
+            expected = manifest['files'].get('resident/' + packing_parity.REFERENCE_FILE)
+            require(parity_digest == expected, 'The reviewed parity reference differs from the release manifest')
+        parity = json.loads(parity_bytes)
+        packing_parity.content_check(parity['content'],
+                                     packing_parity.served_content(origin, data, resident=resident_dir is not None))
+        packing_parity.behavior_check(parity['map_behavior'], packing_parity.map_behavior(origin))
+
     if resident_dir is not None:
         source = resident_dir / 'question-coverage.json'
         require(source.is_file(), 'The resident release is missing the independent question coverage reference')
@@ -362,17 +377,10 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None):
         require(sha256(reference_bytes).hexdigest() == manifest['files'].get('resident/question-coverage.json'),
                 'The question coverage reference differs from the release manifest')
         reference = json.loads(reference_bytes)
-        parity_name = packing_parity.REFERENCE_FILE
-        parity_path = resident_dir / parity_name
-        require(parity_path.is_file(), 'The resident release is missing the reviewed parity reference')
-        parity_bytes = parity_path.read_bytes()
-        require(sha256(parity_bytes).hexdigest() == manifest['files'].get('resident/' + parity_name),
-                'The reviewed parity reference differs from the release manifest')
-        parity = json.loads(parity_bytes)
-        packing_parity.content_check(parity['content'], packing_parity.served_content(origin, data, resident=True))
-        packing_parity.behavior_check(parity['map_behavior'], packing_parity.map_behavior(origin))
         verify_public_sources(origin, parity, manifest['citations'])
     required_sources, report = question_data(data)
+    if parity is not None:
+        report['packing_parity_sha256'] = parity_digest
     if resident_dir is not None:
         report['resident_parity'] = 'matches_reviewed_edition'
     if reference is not None:
@@ -394,9 +402,10 @@ def verify_public_sources(origin, parity, citations):
     extra = sorted(citations.keys() - expected_catalog - approved_extra)
     require(not (missing or extra), f'Source catalog differs from the reviewed edition: missing={missing}, extra={extra}')
     by_hash = {digest: ident for ident, digest in citations.items()}
-    missing_hashes = sorted(set(parity['required_source_sha256']) - by_hash.keys())
-    require(not missing_hashes, f'Reviewed source copies are missing: {missing_hashes}')
     require(parity['sample_pdf_sha256'], 'The source parity reference has no sampled PDFs')
+    required_hashes = set(parity['required_source_sha256']) | set(parity['sample_pdf_sha256'])
+    missing_hashes = sorted(required_hashes - by_hash.keys())
+    require(not missing_hashes, f'Reviewed source copies are missing: {missing_hashes}')
     for digest in parity['sample_pdf_sha256']:
         path = '/context-api/corpus-source/' + by_hash[digest]
         with urlopen(origin + path, timeout=15) as response:
@@ -410,6 +419,7 @@ if __name__ == '__main__':
     parser.add_argument('origin')
     parser.add_argument('--package', type=Path, help='Mac resident release directory')
     parser.add_argument('--reference', type=Path, help='Reviewed timeline to compare with a CUDA or development origin')
+    parser.add_argument('--packing-reference', type=Path, help='Packing reference captured from the reviewed origin')
     args = parser.parse_args()
     if args.package:
         resident = args.package / 'site/resident'
@@ -417,4 +427,4 @@ if __name__ == '__main__':
         print(json.dumps(run(args.origin, resident_dir=resident, manifest=manifest), indent=2))
     else:
         reference = question_coverage(json.loads(args.reference.read_bytes())) if args.reference else None
-        print(json.dumps(run(args.origin, reference=reference), indent=2))
+        print(json.dumps(run(args.origin, reference=reference, packing_reference=args.packing_reference), indent=2))
