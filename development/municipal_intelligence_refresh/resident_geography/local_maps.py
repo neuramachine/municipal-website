@@ -20,7 +20,7 @@ SYMBOLS = {'schools':'school', 'preschools':'school', 'school_buildings':'school
            'plan':'plan','lots':'industry','site':'building','address':'building','anchor':'anchor',
            'street':'street','transport':'bus','industry':'industry','facilities':'building','cadaster':'parcel',
            'plans':'plan','neighborhoods':'area','facility':'building'}
-LIMITS = {'transport':300,'schools':130,'preschools':200,'facilities':150,'industry':150}
+LIMITS = {'transport':300,'schools':130,'preschools':200,'facilities':150,'industry':150, 'sport_sites':180, 'health_sites':180}
 
 
 def encode(value):
@@ -50,13 +50,28 @@ def read_edition(db, city):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='resident_local_maps'").fetchone():
         return None
     row = db.execute('SELECT edition FROM resident_local_maps WHERE city=?', (city,)).fetchone()
-    return json.loads(row[0]) if row else None
+    if not row:
+        return None
+    edition = json.loads(row[0])
+    if 'interest' in edition:
+        # A revised answer needs a fresh map review, even if its title is unchanged.
+        edition['interest'] = {
+            key: value for key, value in edition['interest'].items()
+            if value['answer_sha'] == answer_revision(db, city, key)
+        }
+    return edition
 
 
+def answer_revision(db, city, key):
+    row = db.execute(
+        'SELECT title,answer,parts,records,citations FROM questions WHERE city=? AND id=?',
+        (city, key),
+    ).fetchone()
+    return sha256(encode(tuple(row)).encode()).hexdigest() if row else None
 
-def additional_locations(db, folder):
+
+def additional_locations(db, catalog):
     """Resolve only reviewed decision-to-place bindings, keeping a citation for each component."""
-    catalog = folder/'place-recall'/'bindings.json'
     if not catalog.exists():
         return {}, {}
     data = json.loads(catalog.read_bytes())
@@ -67,12 +82,20 @@ def additional_locations(db, folder):
         if not row or row[0] != item['protocol_sha'] or sha256(Path(row[1]).read_bytes()).hexdigest() != row[0]:
             raise ValueError('Protocol differs from place review: '+rid)
         places = []
+        bound_ids = {binding['site'] for binding in item['sites']}
         for binding in item['sites']:
             site = data['places'][binding['site']]
             page = binding['page']
             source_link = dict(label=f'פרוטוקול המועצה · עמ׳ {page}', href=row[2].split('#')[0]+f'#page={page}')
-            places.append(dict(site, name_he=binding.get('name', site['name_he']), limit_he=binding['role'],
-                               role_links=[source_link, *binding.get('links', [])]))
+            place = dict(site, name_he=binding.get('name', site['name_he']), limit_he=binding['role'],
+                         role_links=[source_link, *binding.get('links', [])])
+            if binding.get('orientation_only'):
+                place['orientation_only'] = True
+            if context_for := binding.get('context_for'):
+                if context_for not in bound_ids - {site['id']}:
+                    raise ValueError('Place context must cite a different site in the same decision: '+rid)
+                place['context_for'] = context_for
+            places.append(place)
         additions[rid] = places
     return additions, data
 
@@ -90,6 +113,7 @@ def compile_city(db, folder, pack):
     urban = union_all([project(f['geometry'], 4326) for f in zones])
     authority = project(captured['authority']['geometry'], captured['authority']['crs'])
     scope = authority.intersection(urban.buffer(captured['near_m']))
+    labels = dict(LABELS)
     candidates, shapes, nearby, anchors = {}, {}, {}, {}
     def add(key, layer, name_he, original, url, source, *, date='', symbol=None):
         if not original.is_valid or not original.intersects(scope):
@@ -129,6 +153,29 @@ def compile_city(db, folder, pack):
     for v in captured['parcels']:
         add('parcel-'+str(v['id']),'cadaster','גוש '+str(v['block'])+' · חלקה '+str(v['parcel']),project(v['geometry'],3857),
             v['url'],'המרכז למיפוי ישראל · קדסטר', date=captured['as_of'])
+    supplement = folder/'interest-layers.json'
+    if supplement.exists():
+        # Keep geometry from its publisher. Source attribution and the local mask
+        # travel with every object, including a parcel used only for orientation.
+        styles = {
+            'cadaster': ('גושים וחלקות', 'parcel', 'המרכז למיפוי ישראל · חלקות'),
+            'blocks': ('גבולות גושים', 'block', 'המרכז למיפוי ישראל · גושים'),
+            'plans': ('תחומי תכניות · מינהל התכנון', 'plan', 'מינהל התכנון · XPLAN'),
+            'statistics': ('אזורים סטטיסטיים · למ״ס 2022', 'statistical', 'למ״ס · GovMap'),
+            'sport_sites': ('מתקני ספורט', 'sport', 'מתקני ספורט · GovMap'),
+            'health_sites': ('מוסדות ומרפאות', 'health', 'מוסדות ומרפאות · GovMap'),
+        }
+        for layer, dataset in json.loads(supplement.read_bytes()).items():
+            label, symbol, publisher = styles[layer]
+            labels[layer] = label
+            for feature in dataset['features']:
+                key = feature['id']
+                if key in candidates:
+                    continue
+                add(key, layer, feature['label'], project(feature['geometry'], dataset['crs']),
+                    feature.get('url', dataset['url']), publisher, date=dataset['as_of'][:10], symbol=symbol)
+                if key in candidates and len(dataset['downloads']) == 1:
+                    candidates[key]['copy'] = dataset['downloads'][0]['url']
     def local_site(f):
         original=geom(f['geometry'])
         if not scope.intersects(original):
@@ -150,8 +197,9 @@ def compile_city(db, folder, pack):
             JOIN published_preview_locations p ON p.record_id=d.id WHERE d.city=?""",(city,)):
         raw[rid]=json.loads(places);topics[rid]=json.loads(card)['topic_ids']
     records, decisions, outside = {}, {}, {}
-    additional, _ = additional_locations(db, folder)
-    if missing := additional.keys() - raw.keys():
+    additional, _ = additional_locations(db, folder/'place-recall'/'bindings.json')
+    detailed, detail = additional_locations(db, folder/'map-detail'/'bindings.json')
+    if missing := (additional.keys() | detailed.keys()) - raw.keys():
         raise ValueError('Unknown decisions in place review: '+str(sorted(missing)))
     for rid, places in raw.items():
         rule=rules['decisions'].get(rid,{})
@@ -170,7 +218,17 @@ def compile_city(db, folder, pack):
         # Extend a bundle; two names may legitimately share the same map point.
         known = {site['id'] for site in places}
         places.extend(site for site in additional.get(rid, []) if site['id'] not in known)
+        update = detail.get('records', {}).get(rid, {})
+        if update:
+            hidden = set(update.get('replace', []))
+            if hidden - {site['id'] for site in places}:
+                raise ValueError('Superseded geometry differs from the place review: '+rid)
+            # The reviewed geometry leads the decision map and any story it appears in.
+            places = detailed[rid] + [site for site in places if site['id'] not in hidden]
+            rule = {**rule, **update.get('presentation', {})}
         records[rid]=[s for f in places if (s:=local_site(f))]
+        if update and not {site['id'] for site in detailed[rid]} <= {site['id'] for site in records[rid]}:
+            raise ValueError('Reviewed geometry is outside the local map: '+rid)
         outside[rid]=[f['name_he'] for f in places if f['id'] not in {s['id'] for s in records[rid]}]
         if rule.get('links'):
             for s in records[rid]:s['role_links']=s.get('role_links',[])+rule['links']
@@ -178,24 +236,64 @@ def compile_city(db, folder, pack):
         layers=rule.get('layers',reviewed+[l for t in topics[rid] for l in rules['topic_layers'].get(t,[])])
         decisions[rid]=dict(layers=list(dict.fromkeys(layers)),specific=rule.get('specific',{}),background=rule.get('background',{}),
                             note=rule.get('note',pack['decisions'].get(rid,{}).get('reason','') if 'background' in rule else ''))
+        if 'fit_context' in rule:
+            decisions[rid]['fit_context'] = rule['fit_context']
+    if supplement.exists():
+        for rid, rule in decisions.items():
+            symbols = {f['map_symbol'] for f in records[rid]}
+            layers = rule['layers']
+            if 'sport' in symbols and 'facilities' in layers:
+                layers.insert(layers.index('facilities'), 'sport_sites')
+            if 'health' in symbols:
+                layers.insert(0, 'health_sites')
+            if records[rid] and 'property_agreements' in topics[rid]:
+                layers.extend(['cadaster', 'neighborhoods'])
+            if records[rid] and all(s.get('orientation_only') for s in records[rid]):
+                layers = [k for k in layers if k not in ('plans','cadaster','blocks') or k in rule['specific']]
+                layers.append('neighborhoods')
+            if 'cadaster' in layers:
+                layers.append('blocks')
+            rule['layers'] = list(dict.fromkeys(layers))
+            # With no verified project location the city statistics layer is
+            # optional orientation. Never attach a parcel to the town hall.
+            if not records[rid]:
+                rule['background'].setdefault('statistics', [k for k,v in candidates.items() if v['layer']=='statistics'])
+    interest = {}
+    for key, question in detail.get('questions', {}).items():
+        if answer_revision(db, city, key) != question['answer_sha']:
+            continue
+        sites = [detail['places'][ident] for ident in question['places']]
+        local = [copy for site in sites if (copy := local_site(site))]
+        if len(local) != len(sites):
+            raise ValueError('Reviewed question geometry is outside the local map: '+key)
+        interest[key] = {**question, 'places': local}
     # Containment is required for a parcel or a plan used as context. Proximity
     # is appropriate for public services, but says nothing about service eligibility.
     for key,g in anchors.items():
         by_layer={}
-        for layer in LABELS:
+        for layer in labels:
             ranked=[]
             for fid,site in shapes.items():
                 if candidates[fid]['layer']!=layer:continue
                 distance=site.distance(g)
-                if layer in ('plans','cadaster','neighborhoods'):
+                if layer in ('plans','cadaster','neighborhoods','blocks','statistics'):
                     if g.geom_type=='Point':
                         if not site.covers(g):continue
-                    elif not g.area or site.intersection(g).area < 0.05*min(site.area,g.area):continue
+                    elif g.area:
+                        if site.intersection(g).area < 0.05*min(site.area,g.area):continue
+                    elif layer != 'neighborhoods' or site.intersection(g).length < 0.05*g.length:
+                        continue
                     if layer=='cadaster' and g.geom_type!='Point':continue
-                elif distance>LIMITS[layer]:continue
+                elif distance > LIMITS[layer]:continue
                 # For a large area, choose sites next to its representative point first.
                 ranked.append((distance,site.distance(g.representative_point()),site.area,fid))
-            if ranked:by_layer[layer]=[v[-1] for v in sorted(ranked)[:2]]
+            if ranked:
+                ordered = sorted(ranked)
+                ids = [row[-1] for row in ordered[:2]]
+                # A source-linked plan can be larger than the first two spatial matches.
+                specified = {fid for rule in decisions.values() for fid in rule['specific'].get(layer, [])}
+                ids.extend(fid for *_, fid in ordered if fid in specified and fid not in ids)
+                by_layer[layer] = ids
         nearby[key]=by_layer
     used={fid for row in nearby.values() for ids in row.values() for fid in ids}
     used.update(fid for rule in decisions.values() for group in rule['background'].values() for fid in group)
@@ -203,8 +301,8 @@ def compile_city(db, folder, pack):
     # The scoped layer inventory is intentionally small enough for a single browser request.
     merc=transform(Transformer.from_crs(2039,3857,always_xy=True).transform,scope)
     mask=[poly.__geo_interface__['coordinates'] for poly in elements(merc,'polygon')]
-    return dict(city=city,search_bounds=mask,itm_bounds=[p.__geo_interface__['coordinates'] for p in elements(scope,'polygon')],scope=geometry(scope,'polygon'),features=features,records=records,decisions=decisions,outside=outside,
-                atlas=dict(labels=LABELS,near=nearby,objects={k:v for k,v in candidates.items() if k in used}),
+    return dict(city=city,search_bounds=mask,itm_bounds=[p.__geo_interface__['coordinates'] for p in elements(scope,'polygon')],scope=geometry(scope,'polygon'),features=features,records=records,decisions=decisions,outside=outside,interest=interest,
+                atlas=dict(labels=labels,near=nearby,objects={k:v for k,v in candidates.items() if k in used}),
                 inputs=dict(geography=sha256((folder/'geography.json').read_bytes()).hexdigest(),
                             presentation=sha256((folder/'presentation.json').read_bytes()).hexdigest()))
 
@@ -223,8 +321,10 @@ def publish(db, folder):
         row=db.execute('select m.sha,s.path from milestones m join sources s on m.sha=s.sha where m.record=?',(rid,)).fetchone()
         if not row or row[0]!=digest or sha256(Path(row[1]).read_bytes()).hexdigest()!=digest:
             raise ValueError('Source minutes changed: '+rid)
-    catalog = folder/'place-recall'/'bindings.json'
-    if catalog.exists():
+    catalogs = [folder / name / 'bindings.json' for name in ('place-recall', 'map-detail')]
+    for catalog in catalogs:
+        if not catalog.exists():
+            continue
         supplement = json.loads(catalog.read_bytes())
         source_files.append(catalog)
         for filename, reference in supplement['sources'].items():
@@ -232,18 +332,28 @@ def publish(db, folder):
             if sha256(path.read_bytes()).hexdigest() != reference['sha']:
                 raise ValueError('Map source differs from reviewed copy: '+filename)
             db.execute('INSERT OR IGNORE INTO sources VALUES (?,?,?,?,?)',
-                       (reference['sha'],str(path.resolve()),'json',reference['url'],''))
-            source_files.append(path)
+                       (reference['sha'],str(path.resolve()),path.suffix.lstrip('.'),reference['url'],''))
+            if path.suffix == '.json':
+                source_files.append(path)
         for site in supplement['places'].values():
             if not db.execute('SELECT 1 FROM sources WHERE sha=?',(site['source_sha'],)).fetchone():
                 raise ValueError('Missing geographic source for '+site['name_he'])
+    interest_layers = folder/'interest-layers.json'
+    if interest_layers.exists():
+        source_files.append(interest_layers)
     edition=compile_city(db, folder, pack)
-    if catalog.exists():
-        edition['inputs']['place_recall'] = sha256(catalog.read_bytes()).hexdigest()
+    if interest_layers.exists():
+        edition['inputs']['interest_layers'] = sha256(interest_layers.read_bytes()).hexdigest()
+    for catalog in catalogs:
+        if catalog.exists():
+            edition['inputs'][catalog.parent.name.replace('-', '_')] = sha256(catalog.read_bytes()).hexdigest()
     for path in source_files:
         raw=path.read_bytes()
+        key = path.name
+        if path.parent in {catalog.parent for catalog in catalogs}:
+            key = path.parent.name + '/' + key
         db.execute('INSERT OR REPLACE INTO research_results VALUES (?,?,?)',
-                   ('resident-local-map/'+city+'/'+('place-recall/' if path.parent.name=='place-recall' else '')+path.name,sha256(raw).hexdigest(),raw.decode()))
+                   ('resident-local-map/'+city+'/'+key,sha256(raw).hexdigest(),raw.decode()))
     document=json.loads((folder/'presentation.json').read_bytes())['evidence_file']
     path=(folder/document['name']).resolve()
     if sha256(path.read_bytes()).hexdigest()!=document['sha']:raise ValueError('Directory copy differs from cited version')
@@ -279,4 +389,5 @@ def project_questions(pack, edition):
                 if len(allowed)!=len(part['features']):part['outside_local_map']=True
                 part['features']=allowed
     keys=set(edition['features'])|{f['id'] for fs in edition['records'].values() for f in fs}
+    keys.update(f['id'] for q in edition.get('interest', {}).values() for f in q['places'])
     pack['local_map']=selected_atlas(edition,edition['records'],keys)

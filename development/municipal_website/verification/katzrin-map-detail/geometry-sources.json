@@ -1,0 +1,106 @@
+{
+  "rmi:g20013:401-reference": {
+    "original_features": [
+      "ג/20013:401"
+    ],
+    "source": "eitan-map.pdf",
+    "method": "Israeli coordinate grid and original lot label from the approved drawing"
+  },
+  "xplan:220-1200518:217": {
+    "original_features": [
+      438482
+    ],
+    "source": "iplan-4-220-1200518.json"
+  },
+  "xplan:220-1200518:411": {
+    "original_features": [
+      438461
+    ],
+    "source": "iplan-4-220-1200518.json"
+  },
+  "xplan:220-0390500:405": {
+    "original_features": [
+      35860
+    ],
+    "source": "iplan-4-220-0390500.json"
+  },
+  "xplan:220-1090471:700": {
+    "original_features": [
+      247420
+    ],
+    "source": "iplan-4-220-1090471.json"
+  },
+  "address|ADDR|53851343": {
+    "original_features": [
+      "address|ADDR|53851343"
+    ],
+    "source": "govmap-perach.json"
+  },
+  "osm:685384292": {
+    "original_features": [
+      "685384292"
+    ],
+    "source": "katzrin.osm"
+  },
+  "poi|POI_MID_POINT|87906": {
+    "original_features": [
+      "poi|POI_MID_POINT|87906"
+    ],
+    "source": "govmap-clalit.json"
+  },
+  "poi|POI_MID_POINT|13917": {
+    "original_features": [
+      "poi|POI_MID_POINT|13917"
+    ],
+    "source": "govmap-eitan.json"
+  },
+  "osm:katzrin:daliyot": {
+    "original_features": [
+      "48767895",
+      "346587925",
+      "346587931",
+      "364226951",
+      "364226952",
+      "1487518625"
+    ],
+    "source": "katzrin.osm"
+  },
+  "osm:katzrin:hermon-promenade": {
+    "original_features": [
+      "70116560",
+      "1552281375"
+    ],
+    "source": "katzrin.osm"
+  },
+  "xplan:1032:900": {
+    "original_features": [
+      34594
+    ],
+    "source": "xplan-lots12.json"
+  },
+  "xplan:1032:901": {
+    "original_features": [
+      34593
+    ],
+    "source": "xplan-lots12.json"
+  },
+  "xplan:1032:254": {
+    "original_features": [
+      34675
+    ],
+    "source": "xplan-lots12.json"
+  },
+  "xplan:1032:255": {
+    "original_features": [
+      34674
+    ],
+    "source": "xplan-lots12.json"
+  },
+  "xplan:1032:education-context": {
+    "original_features": [
+      33909,
+      33908
+    ],
+    "source": "xplan-lots12.json"
+  }
+}

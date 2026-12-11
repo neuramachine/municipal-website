@@ -1,0 +1,501 @@
+{
+  "K01": {
+    "initial_label": "Map cell 401 in 220-0390500 as a matching planning reference. The established compound remains historical orientation only. The project is not mapped as a constructed building.",
+    "independent_validation_label": "publish_approximate_historical_site_context",
+    "result": "corrected",
+    "final_label": "Approximate historical Eitan Center lot 401 marker and separate current public-use cell 217. No building footprint.",
+    "reason": "The engineering document identifies the Eitan Center site. The same number in 220-0390500 belongs to the police site.",
+    "source_references": [
+      {
+        "record": "intake-kz-government-complex",
+        "pdf_pages": [
+          23
+        ],
+        "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf#page=23",
+        "evidence": "Budget 644, the first stage, and a separate reference to Government Complex 1."
+      },
+      {
+        "url": "https://katsrin.com/uploads/n/1676289367.4470.pdf#page=2",
+        "reviewed_render_path": "/private/tmp/katzrin-map-detail/government-engineering-p2.png",
+        "pdf_pages": [
+          2
+        ],
+        "evidence": "The 9 February 2023 letter specifies Government Complex 2, cell 401, block 201000 and parcel 103."
+      },
+      {
+        "url": "https://apps.land.gov.il/IturTabotData/tabot/tzafon/2014216.pdf",
+        "access": "Streamed original PDF",
+        "sha256": "20c231b988f691161b438a6c5b695396fca6deeeec4c99193358d4450e24af78",
+        "pdf_pages": [
+          1
+        ],
+        "evidence": "The approved Eitan Center drawing distinguishes the elongated public-use cell 401 alongside the orange dormitory cell 402 on the corridor beside road 9088."
+      },
+      {
+        "url": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014216.pdf",
+        "access": "Streamed original PDF",
+        "sha256": "f83706e4ac2b7da0790e990c0786bddbab993f006144f44ed3a693df2165e995",
+        "pdf_pages": [
+          8,
+          11
+        ],
+        "evidence": "The regulations identify plan-specific cell 401 as public buildings and institutions, with a nominal plot area of 4,200 square metres."
+      },
+      {
+        "paths": [
+          "/private/tmp/katzrin-map-detail/2016-map.pdf",
+          "/private/tmp/katzrin-map-detail/2016-plan.pdf",
+          "/private/tmp/katzrin-map-detail/2026-map1.pdf",
+          "/private/tmp/katzrin-map-detail/2026-plan.pdf",
+          "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json",
+          "/private/tmp/katzrin-map-detail/govmap-gov1.json"
+        ],
+        "evidence": "Both 220-0390500 p.12 and 220-1200518 p.12 refer to their separate cell 401 as the police site. New plan p.5 records the replacement of the Eitan Center plan in its area. The generic GovMap POI 125287 is about 41 m away from the historical 401 map label and by itself does not identify Complex 2."
+      },
+      {
+        "url": "https://katsrin.co.il/wp-content/uploads/2026/06/%D7%AA%D7%95%D7%9B%D7%A0%D7%99%D7%95%D7%AA.pdf",
+        "access": "Streamed six-sheet construction tender drawings for 71/2026",
+        "sha256": "ce5280f6d24ed1c0318959faa36e45c9c0ccc4ba7c33f31fa0e0a5dd907bdc1c",
+        "evidence": "The architectural sheets name Government Complex 2 and show tender design. They supply no independently verified current site grid or as-built geometry."
+      }
+    ],
+    "review_record": {
+      "file": "independent-planning.json",
+      "item": "K01"
+    },
+    "uncertainty": "The point estimates the old plan label location. Parcel equivalence with current 217, the exact project building footprint, completion and opening are unverified. The procurement documents establish a tender stage.",
+    "adjudication": {
+      "file": "planning-adjudication.json",
+      "item": "K01",
+      "uncertainty": "Surveyed building footprint and present construction or occupancy status. The 2016 Eitan rules use historical parts of parcels 30 and 79, and the reviewed records leave the formal cadastral crosswalk to the engineering letter's parcel 103 unresolved. The generic GovMap Government Complex point represents an unspecific place label."
+    }
+  },
+  "K02": {
+    "initial_label": "Map original surveyed point and newer plan cell 411. Show separately and qualify both by date and source.",
+    "independent_validation_label": "publish_planned_parcel_and_source_site_point",
+    "result": "confirmed",
+    "final_label": "2026 plan cell 411 plus the engineering report’s older lot 402 reference point.",
+    "reason": "The source point lies inside 411 and the plan expressly designates 411 for student dormitories.",
+    "source_references": [
+      {
+        "record": "intake-kz-dorm-first",
+        "pdf_pages": [
+          59,
+          60,
+          61
+        ],
+        "evidence": "The council discussed the zoning decision and approved the dormitory construction budget."
+      },
+      {
+        "record": "intake-kz-dorm-revision",
+        "pdf_pages": [
+          22,
+          23,
+          24
+        ],
+        "evidence": "Budget 563 revision reduced the project from 300 to 150 beds and approved the revised budget."
+      },
+      {
+        "path": "/private/tmp/katzrin-map-detail/dorm-soil.pdf",
+        "pdf_pages": [
+          1,
+          2
+        ],
+        "evidence": "The 2 November 2021 F.A.B. report gives the cadastral reference, lot 402, the site centre, buildings A+B and 150 beds for phase A."
+      },
+      {
+        "url": "https://apps.land.gov.il/IturTabotData/tabot/tzafon/2014216.pdf",
+        "pdf_pages": [
+          1
+        ],
+        "evidence": "The Eitan Center drawing displays old 402 in special-housing hatching. The regulations on pp.8, 10 and 15 list lot 402 as special housing with dormitories and occupancy conditions."
+      },
+      {
+        "paths": [
+          "/private/tmp/katzrin-map-detail/2026-plan.pdf",
+          "/private/tmp/katzrin-map-detail/2026-map1.pdf",
+          "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json"
+        ],
+        "pdf_pages": [
+          5,
+          11
+        ],
+        "evidence": "The new plan replaces the Eitan Center plan in its area. Section 4.1 expressly places planned student dormitories in 411. Sheet 1 and the independent site coordinates match the GIS feature. The current and historical 402 cells shown in the other plan area lie over 760 m away from this site point."
+      }
+    ],
+    "review_record": {
+      "file": "independent-planning.json",
+      "item": "K02"
+    },
+    "uncertainty": "The statutory parcel is larger than any verified phase-A building footprint. The preliminary layout and bed budget do not demonstrate completed or occupiable dormitories. Section 4.1.2 includes wastewater-system conditions for occupancy.",
+    "adjudication": null
+  },
+  "K03": {
+    "initial_label": "Show historic parent plot 405 of 220-0390500 with a qualification that this is not the 957 m² allocation footprint; omit the current same-numbered cell.",
+    "independent_validation_label": "publish_historical_host_parcel_context",
+    "result": "confirmed",
+    "final_label": "Historical parent parcel 405 of 220-0390500.",
+    "reason": "The minutes place the allocation behind the police station, and the allocated 957 square metres are part of a larger former cell.",
+    "source_references": [
+      {
+        "record": "intake-kz-united-hatzalah-allocation",
+        "pdf_pages": [
+          40,
+          42
+        ],
+        "evidence": "The council approved the allocation contract unanimously on 25 November 2025 and identifies the site as behind the police station."
+      },
+      {
+        "path": "/private/tmp/katzrin-map-detail/sites-allocation.pdf",
+        "pdf_pages": [
+          1,
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1712213839.2725.pdf",
+        "evidence": "The allocation committee specifies 957 square metres in lot 405 for a United Hatzalah training building and a 200 square metre right of way for MDA and United Hatzalah."
+      },
+      {
+        "paths": [
+          "/private/tmp/katzrin-map-detail/2016-map.pdf",
+          "/private/tmp/katzrin-map-detail/2016-plan.pdf",
+          "/private/tmp/katzrin-map-detail/iplan-4-220-0390500.json"
+        ],
+        "evidence": "The drawing shows the 405 public-use parcel behind police cell 401. Section 4.1 of the regulations confirms the public uses and police designation."
+      },
+      {
+        "paths": [
+          "/private/tmp/katzrin-map-detail/2026-plan.pdf",
+          "/private/tmp/katzrin-map-detail/2026-map2.pdf",
+          "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json"
+        ],
+        "evidence": "The new plan replaces the earlier plan in its area and draws modified lots. Section 3.1 marks 415 as carrying a vehicular passage right."
+      }
+    ],
+    "review_record": {
+      "file": "independent-planning.json",
+      "item": "K03"
+    },
+    "uncertainty": "The exact allocation-subarea boundary and its current equivalent require the signed mapping annex. Current cell 405 or 414 cannot be assigned by number or near-matching area. The record approves an agreement and does not establish construction or operation.",
+    "adjudication": null
+  },
+  "K04": {
+    "initial_label": "Show plan boundary of the new campus near Zavitan/Yehuda, qualifying it as a plan boundary and not current entrance.",
+    "independent_validation_label": "publish_school_site_parcel",
+    "result": "corrected",
+    "final_label": "Specific Ulpana parcel 700 with the operator’s published address.",
+    "reason": "The written plan distinguishes 700 from neighboring public facilities. Current operator address is reported separately.",
+    "source_references": [
+      {
+        "record": "intake-kz-ulpana-teachers-agreement",
+        "pdf_pages": [
+          6,
+          7
+        ],
+        "evidence": "The council unanimously approved the collective agreement for Katzrin Ulpana and discussed the transfer to the Bnei Akiva network."
+      },
+      {
+        "paths": [
+          "/private/tmp/katzrin-map-detail/ulpana-rules.pdf",
+          "/private/tmp/katzrin-map-detail/ulpana-map.pdf",
+          "/private/tmp/katzrin-map-detail/iplan-1-220-1090471.json",
+          "/private/tmp/katzrin-map-detail/iplan-4-220-1090471.json"
+        ],
+        "pdf_pages": [
+          4,
+          8
+        ],
+        "evidence": "The approved plan at Zavitan and Yehuda in District 11 names cell 700 the Ulpana. The drawing gives it a separate boundary from neighboring public uses 7000 to 7003."
+      },
+      {
+        "url": "https://ulpenagolan.tik-tak.school/",
+        "evidence": "The current operator identifies Bnei Akiva Golan Ulpana and gives its address as 34 Zavitan, Katzrin."
+      },
+      {
+        "path": "/private/tmp/katzrin-map-detail/license-ulpana.pdf",
+        "pdf_pages": [
+          16,
+          17
+        ],
+        "evidence": "The school license annex confirms institution 715920 and records Aya 6 for its September 2024 to August 2025 license period."
+      },
+      {
+        "path": "/private/tmp/katzrin-map-detail/govmap-ulpana.json",
+        "feature_id": "poi|POI_MID_POINT|50733",
+        "evidence": "The generic school suggestion is about 785 m from plan cell 700 after coordinate conversion and conflicts with the current address and named site."
+      }
+    ],
+    "review_record": {
+      "file": "independent-planning.json",
+      "item": "K04"
+    },
+    "uncertainty": "Building footprint and the effective date of the address change are unverified. The prior license and generic autocomplete point do not supply a current site location. The council's decision is about an employment agreement.",
+    "adjudication": {
+      "file": "planning-adjudication.json",
+      "item": "K04",
+      "uncertainty": "A verified parcel link for the operator address and the present campus footprint. The GovMap name-search suggestion is outside the reviewed plan."
+    }
+  },
+  "K05": {
+    "initial_label": "Replace Agur street anchor with exact host address טיילת נווה 11, using facility proposal role and without inferring open status.",
+    "independent_validation_label": "source_supported_address",
+    "result": "confirmed",
+    "final_label": "Exact GovMap match for 11 Tayelet Naveh as the allocation address.",
+    "reason": "The allocation committee identifies this existing host property.",
+    "source_references": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/sites-allocation.pdf",
+        "sha256": "522265f10d7dbfdca8e8b0aea4ca60317b245672aa3e77c57344dea3e0bef28e",
+        "url": "https://katsrin.com/uploads/n/1712213839.2725.pdf",
+        "pages": [
+          2,
+          3
+        ]
+      }
+    ],
+    "review_record": {
+      "file": "independent-sites.json",
+      "item": "K05"
+    },
+    "uncertainty": "Show the allocated site address. The committee describes rights involving the existing roof and specific access areas. The point gives no floor or footprint and supplies no opening or operation evidence. The Gan Noam point identifies a separate kindergarten, and address 70103359 is a different street.",
+    "adjudication": null
+  },
+  "K06": {
+    "initial_label": "Map Hamat/Yehudiya intersection joining the two arms at node 685384292 as a project location reference. No permit footprint claimed.",
+    "independent_validation_label": "landmark_context_only",
+    "result": "confirmed",
+    "final_label": "Hamat–Yehudiya street junction for orientation; Ohel Esther identified in the source text.",
+    "reason": "The minutes name the junction and distinguish the existing seniors club from the planned day centre. The adjudicator preferred the junction to the synagogue.",
+    "source_references": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/sites-senior.pdf",
+        "sha256": "434fe73ee9b9fe12e1b8031cf4ae2e1c1ea6a2743529acb9b2e011d8671e1f3b",
+        "url": "https://katsrin.com/uploads/n/1796842832.5157.pdf",
+        "pages": [
+          3,
+          6
+        ]
+      },
+      {
+        "url": "https://katsrin.com/bids/578/",
+        "description": "Operating tender 105/2026"
+      }
+    ],
+    "review_record": {
+      "file": "independent-sites.json",
+      "item": "K06"
+    },
+    "uncertainty": "The synagogue is a reference point. The exact center entrance, plot polygon and occupied building are unresolved. Council 338 distinguishes the adjacent existing seniors club. The 2026 operating tender conditions service on completion of construction and adaptation. Its Eitan Center address on page 6 is for bid submission.",
+    "adjudication": {
+      "file": "senior-adjudication.json",
+      "item": "K06"
+    }
+  },
+  "K07": {
+    "initial_label": "Map Clalit in the old commercial area based on council guide plus GovMap point 87906. Link only to this tenancy.",
+    "independent_validation_label": "source_supported_facility_point",
+    "result": "confirmed",
+    "final_label": "The GovMap Clalit clinic point described in the municipal directory and historic lease.",
+    "reason": "The guide situates Clalit at the old mall plaza.",
+    "source_references": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/civic-guide.pdf",
+        "sha256": "f00f7ef73fe6dd7b1a249d5c18c04f547414bd25a9f0a549ae72b745ca40c8cc",
+        "url": "https://katsrin.com/uploads/n/1663829625.2752.pdf",
+        "pages": [
+          10
+        ]
+      }
+    ],
+    "review_record": {
+      "file": "independent-sites.json",
+      "item": "K07"
+    },
+    "uncertainty": "Map the clinic point only. The pharmacy ID 98060 is a different facility type and Eitan Center 13917 is a distinct location. The point gives no lease or premises boundary, equipment or operating-status evidence.",
+    "adjudication": null
+  },
+  "K08": {
+    "initial_label": "Override health-service where, weekends, urgent-cost, xray maps with the operator-listed Eitan commercial center location. Qualify as operator listing only; no availability, equipment or spending claim.",
+    "independent_validation_label": "operator_supported_building_location",
+    "result": "confirmed",
+    "final_label": "The operator-published Eitan Center host building on the relevant urgent-care answers.",
+    "reason": "The operator publishes the floor and specifies Leumit below. The map links to that listing, and neither opening hours nor equipment availability is inferred from the map.",
+    "source_references": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/civic-guide.pdf",
+        "sha256": "f00f7ef73fe6dd7b1a249d5c18c04f547414bd25a9f0a549ae72b745ca40c8cc",
+        "url": "https://katsrin.com/uploads/n/1663829625.2752.pdf",
+        "pages": [
+          10
+        ]
+      },
+      {
+        "url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+        "description": "Bikurofe Katzrin address and linked navigation place"
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שאלות הבהרה - מכרז 5-2026 - רפואה דחופה----.pdf",
+        "sha256": "57a78d46c66ed3a86bd267a166bf9eaef9ab07d309680100699bfa2733d0d67c",
+        "url": "https://katsrin.com/uploads/n/1777230718.6478.pdf",
+        "pages": [
+          1,
+          5,
+          6
+        ]
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 5-2026 רפואה דחופה 11.3.2026 ----.pdf",
+        "sha256": "a73190e47a43f43f99323de20ad6b09ca72179ac7f4698c25772b5e851b5c899",
+        "url": "https://katsrin.com/uploads/n/1773521222.8778.pdf",
+        "pages": [
+          5,
+          37,
+          44
+        ]
+      }
+    ],
+    "review_record": {
+      "file": "independent-sites.json",
+      "item": "K08"
+    },
+    "uncertainty": "The marker locates the host center only. On regular service, equipment and funding questions, the same marker can give site context. Operating hours, general access and guaranteed services need separate evidence. Tender 5/2026 page 5 describes a proposed separate daytime use. The clarifications’ item 8 addresses ultrasound, fetal monitor and X-ray tender terms, which leave current availability unresolved. Page 37 of the tender sets shared and conditional funding terms, with actual disbursement unresolved. Annex H is a heading without a drawing in the supplied PDF. The Eitan address in the clarification letterhead is a council mailing address.",
+    "adjudication": null
+  },
+  "K09": {
+    "initial_label": "Map the named existing Daliyot street centerline from OSM six mapped tertiary way IDs as orientation. No certification of bike alignment or extent of voted works. Nearby bus stops allowed for context.",
+    "independent_validation_label": "named_road_context_only",
+    "result": "confirmed",
+    "final_label": "Six named tertiary road segments on Daliyot and nearby transport context.",
+    "reason": "Both the council and the tender name the street. Its mapped carriageway does not define the tender or bike path extent.",
+    "source_references": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/tender-daliyot.pdf",
+        "sha256": "14bd08fb2dd8fb172818ced6a0f1bcacf2308910955a1f21f84804903a48315d",
+        "url": "https://katsrin.com/uploads/n/1707989621.5153.pdf",
+        "pages": [
+          1,
+          2
+        ]
+      },
+      {
+        "url": "https://katsrin.com/bids/297/",
+        "description": "Tender 39/2023 listing"
+      }
+    ],
+    "review_record": {
+      "file": "independent-sites.json",
+      "item": "K09"
+    },
+    "uncertainty": "The lines or midpoint locate the street. The supplied tender text does not resolve the works limits, bike-path alignment, or as-built condition. Its tour meeting point is administrative. The OSM ways 1092584494, 1419392445 and 1420081007 are also named Daliyot but are tagged construction and lack a source link to either decision’s works. Keep those out of the selected reference line.",
+    "adjudication": null
+  },
+  "K10": {
+    "initial_label": "Map two named existing OSM footway ways as reference for the trail extension vote. No inference about the new segment.",
+    "independent_validation_label": "mapped_existing_promenade_context_only",
+    "result": "confirmed",
+    "final_label": "Existing named Hermon footway segments for orientation.",
+    "reason": "The minutes distinguish the named promenade from the new section.",
+    "source_references": [],
+    "review_record": {
+      "file": "independent-sites.json",
+      "item": "K10"
+    },
+    "uncertainty": "Use the two source geometries as mapped, including any gap. The evidence leaves the proposed northern segment’s surveyed alignment, endpoints, footprint, construction and opening unresolved. Hermon Road and the proposed connector are distinct from the named footways.",
+    "adjudication": null
+  },
+  "K11": {
+    "initial_label": "For the two shops/commercial footprint questions, map the two explicitly commercial/mixed plan cells 900/901, give numbers and no allocation to the precise company data, tenants or opening date.",
+    "independent_validation_label": "publish_approved_commercial_planning_context",
+    "result": "corrected",
+    "final_label": "Four commercial planning cells including two residential cells with ground-floor frontage.",
+    "reason": "The approved rights table places the relevant principal commercial area in four cells. The planning quantities have a distinct basis from financial reports.",
+    "source_references": [
+      {
+        "record": "intake-kz-district12-branding",
+        "pdf_pages": [
+          7,
+          8,
+          9
+        ],
+        "evidence": "The July 2022 decision approves marketing and branding the new district. It does not allocate individual shops or change the commercial floor-area rights."
+      },
+      {
+        "path": "/private/tmp/katzrin-map-detail/district12-rules.pdf",
+        "pdf_pages": [
+          1,
+          11,
+          12,
+          15,
+          19,
+          20,
+          23,
+          24
+        ],
+        "evidence": "The approved base plan lists 6260 square metres of added primary commerce under §2.3. The controlling rights tables and frontage provisions identify the locations and commercial floor area. The four primary commercial rows sum to 6260 square metres."
+      },
+      {
+        "paths": [
+          "/private/tmp/katzrin-map-detail/xplan-status.json",
+          "/private/tmp/katzrin-map-detail/xplan-lots12.json"
+        ],
+        "evidence": "Official Xplan approval publication and geometry bind the plan outline and all four cell IDs. The GIS land-polygon area is different from floor area."
+      }
+    ],
+    "review_record": {
+      "file": "independent-planning.json",
+      "item": "K11"
+    },
+    "uncertainty": "The 6260-square-metre change is the approved base plan's comparison, with the previous commercial amount blank in the table. Later reported changes, individual retail unit locations, businesses and openings require project-stage records. The full extent of cells 254 and 255 represents residential parcels with a street-facing ground-floor condition.",
+    "adjudication": {
+      "file": "planning-adjudication.json",
+      "item": "K11",
+      "uncertainty": "The company-reported commercial project's exact footprint or parcel allocation and the commercial space actually built or operating."
+    }
+  },
+  "K12": {
+    "initial_label": "For the registration question, only show designated public-use parcels physically inside the local map mask as context, without identifying any parcel as the school or defining future catchment.",
+    "independent_validation_label": "publish_district_planning_context_only",
+    "result": "corrected",
+    "final_label": "Two cells (400 and 401) as education zoning context.",
+    "reason": "These are the plan’s principal municipal and regional education areas. The documented reported new school cannot be assigned to a specific cell.",
+    "source_references": [
+      {
+        "record": "intake-kz-district12-branding",
+        "pdf_pages": [
+          7,
+          8,
+          9
+        ],
+        "evidence": "The council approved District 12 branding and marketing. The decision provides no new-school address, admissions information or enrollment decision."
+      },
+      {
+        "path": "/private/tmp/katzrin-map-detail/district12-rules.pdf",
+        "pdf_pages": [
+          11,
+          16
+        ],
+        "evidence": "Section 4.3.1 assigns cells 400 and 401 to education and other permitted public functions. It explicitly associates cell 409 with an agricultural school, a separate use."
+      },
+      {
+        "paths": [
+          "/private/tmp/katzrin-map-detail/xplan-status.json",
+          "/private/tmp/katzrin-map-detail/xplan-lots12.json"
+        ],
+        "evidence": "Official Xplan provides the approved boundary and education-use cell geometries. The plan outline agrees within 5.3 square metres of symmetric difference with the union of the 307 land cells."
+      },
+      {
+        "url": "https://www.shishibagolan.co.il/%D7%9E%D7%9E%D7%A9%D7%99%D7%9B%D7%99%D7%9D-%D7%9C%D7%91%D7%A0%D7%95%D7%AA-%D7%90%D7%AA-%D7%94%D7%A2%D7%AA%D7%99%D7%93-%D7%A9%D7%9C-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+        "evidence": "The 7 January 2026 press report identifies the Ramat development and records a cornerstone ceremony for a primary school and kindergarten cluster in the neighborhood."
+      }
+    ],
+    "review_record": {
+      "file": "independent-planning.json",
+      "item": "K12"
+    },
+    "uncertainty": "A school pin, specific parcel selection, catchment, opening date, active enrollment and family eligibility are unresolved. General education zoning is not a school-location or registration decision.",
+    "adjudication": {
+      "file": "planning-adjudication.json",
+      "item": "K12",
+      "uncertainty": "The specific reported school's plot, approved project details, opening and enrollment."
+    }
+  }
+}

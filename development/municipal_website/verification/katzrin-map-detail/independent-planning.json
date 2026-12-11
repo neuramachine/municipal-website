@@ -1,0 +1,132 @@
+{
+  "K01": {
+    "judgment": "publish_approximate_historical_site_context",
+    "spatial_role": "Planned Government Complex 2 site referenced by the 2023 design request and budget decision",
+    "historical_plan": "ג/20013",
+    "historical_cell": "401",
+    "engineering_reference": {"block": "201000", "parcel": "103"},
+    "approximate_plan_label_itm": [264622.3, 767048.4],
+    "approximate_plan_label_wgs84_lon_lat": [35.68772016, 32.99755903],
+    "current_containing_context": {"plan": "220-1200518", "cell": "217", "xplan_objectid": 438482, "land_use": "Public buildings and institutions"},
+    "sources": [
+      {"record": "intake-kz-government-complex", "pdf_pages": [23], "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf#page=23", "evidence": "Budget 644, the first stage, and a separate reference to Government Complex 1."},
+      {"url": "https://katsrin.com/uploads/n/1676289367.4470.pdf#page=2", "reviewed_render_path": "/private/tmp/katzrin-map-detail/government-engineering-p2.png", "pdf_pages": [2], "evidence": "The 9 February 2023 letter specifies Government Complex 2, cell 401, block 201000 and parcel 103."},
+      {"url": "https://apps.land.gov.il/IturTabotData/tabot/tzafon/2014216.pdf", "access": "Streamed original PDF", "sha256": "20c231b988f691161b438a6c5b695396fca6deeeec4c99193358d4450e24af78", "pdf_pages": [1], "evidence": "The approved Eitan Center drawing distinguishes the elongated public-use cell 401 alongside the orange dormitory cell 402 on the corridor beside road 9088."},
+      {"url": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014216.pdf", "access": "Streamed original PDF", "sha256": "f83706e4ac2b7da0790e990c0786bddbab993f006144f44ed3a693df2165e995", "pdf_pages": [8, 11], "evidence": "The regulations identify plan-specific cell 401 as public buildings and institutions, with a nominal plot area of 4,200 square metres."},
+      {"paths": ["/private/tmp/katzrin-map-detail/2016-map.pdf", "/private/tmp/katzrin-map-detail/2016-plan.pdf", "/private/tmp/katzrin-map-detail/2026-map1.pdf", "/private/tmp/katzrin-map-detail/2026-plan.pdf", "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json", "/private/tmp/katzrin-map-detail/govmap-gov1.json"], "evidence": "Both 220-0390500 p.12 and 220-1200518 p.12 refer to their separate cell 401 as the police site. New plan p.5 records the replacement of the Eitan Center plan in its area. The generic GovMap POI 125287 is about 41 m away from the historical 401 map label and by itself does not identify Complex 2."},
+      {"url": "https://katsrin.co.il/wp-content/uploads/2026/06/%D7%AA%D7%95%D7%9B%D7%A0%D7%99%D7%95%D7%AA.pdf", "access": "Streamed six-sheet construction tender drawings for 71/2026", "sha256": "ce5280f6d24ed1c0318959faa36e45c9c0ccc4ba7c33f31fa0e0a5dd907bdc1c", "evidence": "The architectural sheets name Government Complex 2 and show tender design. They supply no independently verified current site grid or as-built geometry."}
+    ],
+    "plan_grid_check": {
+      "spatial_reference": "EPSG:2039",
+      "official_pdf_retrieval": [
+        "/usr/bin/curl -fsSL --max-time 15 https://apps.land.gov.il/IturTabotData/tabot/tzafon/2014216.pdf | /usr/bin/shasum -a 256",
+        "/usr/bin/curl -fsSL --max-time 15 https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014216.pdf | /usr/bin/shasum -a 256"
+      ],
+      "pdf_size_points": [5904.0, 2632.5],
+      "render_scale": 0.97,
+      "normalized_crop": [0.035, 0.135, 0.21, 0.46],
+      "crop_origin_full_render_pixels": [200, 344],
+      "crop_local_pixel_and_itm_controls": [
+        {"pixel": [579, 73], "itm": [264600, 767200]},
+        {"pixel": [799, 73], "itm": [264700, 767200]},
+        {"pixel": [579, 295], "itm": [264600, 767100]},
+        {"pixel": [579, 515], "itm": [264600, 767000]}
+      ],
+      "cell_label_local_pixel": [628, 407],
+      "distance_inside_current_217_boundary_metres": 10.54,
+      "gis_archive_url": "https://apps.land.gov.il/IturTabotData/download/tzafon/2014216.zip",
+      "gis_archive_result": "The 3,145,894-byte response lacked a ZIP central directory. The first world file was readable, but no vector could be authenticated. The three query aliases for the old plan returned no Xplan land-cell geometry."
+    },
+    "reason": "The engineering letter and the plan-specific topology bind the historical site. A point read from the old drawing falls inside new public-use cell 217 and supports the local planning context.",
+    "uncertainty": "The point estimates the old plan label location. Parcel equivalence with current 217, the exact project building footprint, completion and opening are unverified. The procurement documents establish a tender stage."
+  },
+  "K02": {
+    "judgment": "publish_planned_parcel_and_source_site_point",
+    "spatial_role": "Statutory student-dormitory planning area and the engineering report's approximate site centre",
+    "historical_plan": "ג/20013",
+    "historical_cell": "402",
+    "engineering_reference": {"block": "201000", "parcel": "103", "source_point_itm": [264560, 767030]},
+    "current_plan_cell": {"plan": "220-1200518", "cell": "411", "xplan_objectid": 438461, "land_use": "Special housing"},
+    "sources": [
+      {"record": "intake-kz-dorm-first", "pdf_pages": [59, 60, 61], "evidence": "The council discussed the zoning decision and approved the dormitory construction budget."},
+      {"record": "intake-kz-dorm-revision", "pdf_pages": [22, 23, 24], "evidence": "Budget 563 revision reduced the project from 300 to 150 beds and approved the revised budget."},
+      {"path": "/private/tmp/katzrin-map-detail/dorm-soil.pdf", "pdf_pages": [1, 2], "evidence": "The 2 November 2021 F.A.B. report gives the cadastral reference, lot 402, the site centre, buildings A+B and 150 beds for phase A."},
+      {"url": "https://apps.land.gov.il/IturTabotData/tabot/tzafon/2014216.pdf", "pdf_pages": [1], "evidence": "The Eitan Center drawing displays old 402 in special-housing hatching. The regulations on pp.8, 10 and 15 list lot 402 as special housing with dormitories and occupancy conditions."},
+      {"paths": ["/private/tmp/katzrin-map-detail/2026-plan.pdf", "/private/tmp/katzrin-map-detail/2026-map1.pdf", "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json"], "pdf_pages": [5, 11], "evidence": "The new plan replaces the Eitan Center plan in its area. Section 4.1 expressly places planned student dormitories in 411. Sheet 1 and the independent site coordinates match the GIS feature. The current and historical 402 cells shown in the other plan area lie over 760 m away from this site point."}
+    ],
+    "reason": "The engineering site point falls within current cell 411, whose written statutory use and drawing independently corroborate the dormitory project. The 2026 Xplan snapshot records approval publication.",
+    "uncertainty": "The statutory parcel is larger than any verified phase-A building footprint. The preliminary layout and bed budget do not demonstrate completed or occupiable dormitories. Section 4.1.2 includes wastewater-system conditions for occupancy."
+  },
+  "K03": {
+    "judgment": "publish_historical_host_parcel_context",
+    "spatial_role": "Planning context for the approved United Hatzalah land-allocation agreement behind the police station",
+    "historical_host_parcel": {"plan": "220-0390500", "cell": "405", "xplan_objectid": 35860},
+    "allocation_reference": {"block": "201000", "parcel": "103", "stated_allocation_square_metres": 957, "shared_access_square_metres": 200},
+    "sources": [
+      {"record": "intake-kz-united-hatzalah-allocation", "pdf_pages": [40, 42], "evidence": "The council approved the allocation contract unanimously on 25 November 2025 and identifies the site as behind the police station."},
+      {"path": "/private/tmp/katzrin-map-detail/sites-allocation.pdf", "pdf_pages": [1, 2], "url": "https://katsrin.com/uploads/n/1712213839.2725.pdf", "evidence": "The allocation committee specifies 957 square metres in lot 405 for a United Hatzalah training building and a 200 square metre right of way for MDA and United Hatzalah."},
+      {"paths": ["/private/tmp/katzrin-map-detail/2016-map.pdf", "/private/tmp/katzrin-map-detail/2016-plan.pdf", "/private/tmp/katzrin-map-detail/iplan-4-220-0390500.json"], "evidence": "The drawing shows the 405 public-use parcel behind police cell 401. Section 4.1 of the regulations confirms the public uses and police designation."},
+      {"paths": ["/private/tmp/katzrin-map-detail/2026-plan.pdf", "/private/tmp/katzrin-map-detail/2026-map2.pdf", "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json"], "evidence": "The new plan replaces the earlier plan in its area and draws modified lots. Section 3.1 marks 415 as carrying a vehicular passage right."}
+    ],
+    "historic_cell_area_sqm": 1957.34,
+    "current_geometric_overlap_in_historic_405_sqm": [
+      {"cell": "405", "xplan_objectid": 438480, "overlap_sqm": 843.41},
+      {"cell": "414", "xplan_objectid": 438478, "overlap_sqm": 943.10},
+      {"cell": "415", "xplan_objectid": 438479, "overlap_sqm": 170.77}
+    ],
+    "reason": "The authority's allocation of 957 square metres lies within the visually located historical host parcel. The 2026 changes divide its former shape across distinct current cells.",
+    "uncertainty": "The exact allocation-subarea boundary and its current equivalent require the signed mapping annex. Current cell 405 or 414 cannot be assigned by number or near-matching area. The record approves an agreement and does not establish construction or operation."
+  },
+  "K04": {
+    "judgment": "publish_school_site_parcel",
+    "spatial_role": "The school site referenced by the teachers' collective agreement",
+    "current_operator_address": "34 Zavitan Street, Katzrin",
+    "site": {"plan": "220-1090471", "cell": "700", "xplan_objectid": 247420, "block": "201030", "parcel": "185"},
+    "sources": [
+      {"record": "intake-kz-ulpana-teachers-agreement", "pdf_pages": [6, 7], "evidence": "The council unanimously approved the collective agreement for Katzrin Ulpana and discussed the transfer to the Bnei Akiva network."},
+      {"paths": ["/private/tmp/katzrin-map-detail/ulpana-rules.pdf", "/private/tmp/katzrin-map-detail/ulpana-map.pdf", "/private/tmp/katzrin-map-detail/iplan-1-220-1090471.json", "/private/tmp/katzrin-map-detail/iplan-4-220-1090471.json"], "pdf_pages": [4, 8], "evidence": "The approved plan at Zavitan and Yehuda in District 11 names cell 700 the Ulpana. The drawing gives it a separate boundary from neighboring public uses 7000 to 7003."},
+      {"url": "https://ulpenagolan.tik-tak.school/", "evidence": "The current operator identifies Bnei Akiva Golan Ulpana and gives its address as 34 Zavitan, Katzrin."},
+      {"path": "/private/tmp/katzrin-map-detail/license-ulpana.pdf", "pdf_pages": [16, 17], "evidence": "The school license annex confirms institution 715920 and records Aya 6 for its September 2024 to August 2025 license period."},
+      {"path": "/private/tmp/katzrin-map-detail/govmap-ulpana.json", "feature_id": "poi|POI_MID_POINT|50733", "evidence": "The generic school suggestion is about 785 m from plan cell 700 after coordinate conversion and conflicts with the current address and named site."}
+    ],
+    "reason": "The approved, institution-specific plan parcel and current operator street address support the District 11 site. The displayed geometry is the school parcel.",
+    "uncertainty": "Building footprint and the effective date of the address change are unverified. The prior license and generic autocomplete point do not supply a current site location. The council's decision is about an employment agreement."
+  },
+  "K11": {
+    "judgment": "publish_approved_commercial_planning_context",
+    "spatial_role": "Planned commercial or mixed-use parcels and ground-floor commercial frontage within District 12",
+    "plan": "תמל/ 1032",
+    "district_outline_xplan_objectid": 4698,
+    "cells": [
+      {"cell": "900", "xplan_objectid": 34594, "use": "Housing, commerce and employment", "primary_commerce_sqm": 5000, "service_commerce_sqm": 1500},
+      {"cell": "901", "xplan_objectid": 34593, "use": "Commerce and offices", "primary_commerce_sqm": 260, "service_commerce_sqm": 60},
+      {"cell": "254", "xplan_objectid": 34675, "use": "Residential with permitted ground-floor commercial frontage", "primary_commerce_sqm": 500, "service_commerce_sqm": 150},
+      {"cell": "255", "xplan_objectid": 34674, "use": "Residential with permitted ground-floor commercial frontage", "primary_commerce_sqm": 500, "service_commerce_sqm": 150}
+    ],
+    "sources": [
+      {"record": "intake-kz-district12-branding", "pdf_pages": [7, 8, 9], "evidence": "The July 2022 decision approves marketing and branding the new district. It does not allocate individual shops or change the commercial floor-area rights."},
+      {"path": "/private/tmp/katzrin-map-detail/district12-rules.pdf", "pdf_pages": [1, 11, 12, 15, 19, 20, 23, 24], "evidence": "The approved base plan lists 6260 square metres of added primary commerce under §2.3. The controlling rights tables and frontage provisions identify the locations and commercial floor area. The four primary commercial rows sum to 6260 square metres."},
+      {"paths": ["/private/tmp/katzrin-map-detail/xplan-status.json", "/private/tmp/katzrin-map-detail/xplan-lots12.json"], "evidence": "Official Xplan approval publication and geometry bind the plan outline and all four cell IDs. The GIS land-polygon area is different from floor area."}
+    ],
+    "reason": "The regulations identify the approved plot uses and ground-floor frontage. The planning summary quantity is independently accounted for by the detailed plan rights.",
+    "uncertainty": "The 6260-square-metre change is the approved base plan's comparison, with the previous commercial amount blank in the table. Later reported changes, individual retail unit locations, businesses and openings require project-stage records. The full extent of cells 254 and 255 represents residential parcels with a street-facing ground-floor condition."
+  },
+  "K12": {
+    "judgment": "publish_district_planning_context_only",
+    "spatial_role": "District 12 / Nehalim neighborhood plan context for the reported primary-school and kindergarten project",
+    "plan": "תמל/ 1032",
+    "district_outline_xplan_objectid": 4698,
+    "education_land_use_context": [
+      {"cell": "400", "xplan_objectid": 33909, "use": "Primary land use includes municipal and regional education"},
+      {"cell": "401", "xplan_objectid": 33908, "use": "Primary land use includes municipal and regional education"}
+    ],
+    "sources": [
+      {"record": "intake-kz-district12-branding", "pdf_pages": [7, 8, 9], "evidence": "The council approved District 12 branding and marketing. The decision provides no new-school address, admissions information or enrollment decision."},
+      {"path": "/private/tmp/katzrin-map-detail/district12-rules.pdf", "pdf_pages": [11, 16], "evidence": "Section 4.3.1 assigns cells 400 and 401 to education and other permitted public functions. It explicitly associates cell 409 with an agricultural school, a separate use."},
+      {"paths": ["/private/tmp/katzrin-map-detail/xplan-status.json", "/private/tmp/katzrin-map-detail/xplan-lots12.json"], "evidence": "Official Xplan provides the approved boundary and education-use cell geometries. The plan outline agrees within 5.3 square metres of symmetric difference with the union of the 307 land cells."},
+      {"url": "https://www.shishibagolan.co.il/%D7%9E%D7%9E%D7%A9%D7%99%D7%9B%D7%99%D7%9D-%D7%9C%D7%91%D7%A0%D7%95%D7%AA-%D7%90%D7%AA-%D7%94%D7%A2%D7%AA%D7%99%D7%93-%D7%A9%D7%9C-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/", "evidence": "The 7 January 2026 press report identifies the Ramat development and records a cornerstone ceremony for a primary school and kindergarten cluster in the neighborhood."}
+    ],
+    "reason": "The sources place the project in the neighborhood and establish permitted educational land uses. No verified project lot is given in the reviewed sources.",
+    "uncertainty": "A school pin, specific parcel selection, catchment, opening date, active enrollment and family eligibility are unresolved. General education zoning is not a school-location or registration decision."
+  }
+}

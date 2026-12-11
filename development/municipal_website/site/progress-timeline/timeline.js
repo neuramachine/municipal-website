@@ -720,6 +720,9 @@ export function mountTimeline(doc, data, nav) {
       const cited=new Set(q.parts.flatMap(part=>part.refs));
       title=q.title;ids=q.records.filter(rid=>cited.has(records.get(rid)?.milestone));
       broad=Boolean(lookup(kind,id)?.detail?.cross_topic_story);
+      // Some answers cite an external update only. In that case the selected
+      // decision's own documented place can still provide orientation.
+      if(!ids.length && !broad && q.records.includes(state.current))ids=[state.current];
     } else {
       if(!['comparison-question','service-question','council-question'].includes(kind))return null;
       const row=lookup(kind,id);
@@ -837,6 +840,11 @@ export function mountTimeline(doc, data, nav) {
     const qs=mode==='native' && state.issue && /^(intake-|progress-)/.test(record || '') ?
       (sourcedCities.has(state.city) ? guidingQuestions(state.issue,record).filter(q=>q.records.includes(record)) :
         data.questions.filter(q => q.issue===state.issue.id && q.records.includes(record))) : [];
+    // Loading the city's map can refresh the same decision while a resident
+    // is choosing a question. Keep that menu and its focused link in place.
+    const menuKey=JSON.stringify([state.city,record,qs.map(q=>q.id)]);
+    if(nativeGuidance.dataset.menuKey===menuKey)return;
+    nativeGuidance.dataset.menuKey=menuKey;
     nativeGuidance.hidden = !qs.length;
     panel.classList.toggle('pt-record-guidance-active',Boolean(qs.length));
     nativeGuidance.open = false;

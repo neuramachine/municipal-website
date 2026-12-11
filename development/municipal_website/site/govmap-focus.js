@@ -1,5 +1,4 @@
-/* All displayed coordinates and geometries belong to GovMap. Lookup aids
-   never become map points unless independently matched to GovMap. */
+/* GovMap draws the verified geometry from each map feature's cited source. */
 (() => {
   'use strict';
   let latest, revision = 0, renderedRevision, starting, ready = false, busy = false;
@@ -8,6 +7,7 @@
   let drawnNames = [], nativeLayers = new Set();
   const renderers = new Map();
   const pointTargets = document.getElementById('map-point-targets');
+  const osmCredit = document.getElementById('osm-credit');
   let pointRegion = '', pointRequest, circlePoints = [], referencePoints = [];
   // These are GovMap catalogue geometry types, not inferred decision topics.
   // Several opaque area layers can conceal point symbols and the base map.
@@ -27,6 +27,9 @@
   window.municipalMapState = state;
   function report(status, extra = {}) {
     state.status = status;
+    osmCredit.hidden = status !== 'rendered' || !state.focus?.shapes.some(
+      shape => shape.reference?.links?.some(link => link.href === osmCredit.href)
+    );
     syncPointTargets();
     parent.postMessage({type: 'municipal-map-status', requestId: latest?.requestId, status,
       layer_statuses: state.layer_statuses, ...extra}, location.origin);
@@ -41,8 +44,24 @@
     parent.postMessage({type:'municipal-map-object',requestId:latest.requestId,
       point:{x:point.x,y:point.y},level:nativeLevel,resolution,layerIds,reference}, location.origin);
   }
-  function polygonReference(point) {
-    if (state.focus?.kind!=='resident-question'&&!state.focus?.local_only) return;
+  function shapeReference(point) {
+    if (!nativeExtent || (state.focus?.kind!=='resident-question'&&!state.focus?.local_only)) return;
+    // Give drawn centrelines the same evidence interaction as area outlines.
+    // The tolerance follows the current map scale and is about seven pixels.
+    const tolerance = 7 * (nativeExtent.xmax - nativeExtent.xmin) / innerWidth;
+    const line = state.focus.shapes.find(shape => shape.type === 'line' && shape.wkts.some(wkt => {
+      const coords = wkt.slice(wkt.indexOf('(')+1, wkt.lastIndexOf(')')).split(',')
+        .map(pair => pair.trim().split(/\s+/).map(Number));
+      return coords.slice(1).some(([x, y], i) => {
+        const [a, b] = coords[i];
+        const dx = x - a, dy = y - b;
+        const sqLength = dx * dx + dy * dy;
+        const position = sqLength ? ((point.x - a) * dx + (point.y - b) * dy) / sqLength : 0;
+        const t = Math.max(0, Math.min(1, position));
+        return Math.hypot(point.x - (a + t * dx), point.y - (b + t * dy)) <= tolerance;
+      });
+    }));
+    if (line) return line.reference;
     const contains=ring=>{
       let inside=false;
       for(let i=0,j=ring.length-1;i<ring.length;j=i++){
@@ -51,7 +70,9 @@
       }
       return inside;
     };
-    const hits=state.focus.shapes.filter(s=>s.rings?.some(([outer,...holes])=>contains(outer)&&!holes.some(contains)));
+    const overlaps=state.focus.shapes.filter(s=>s.rings?.some(([outer,...holes])=>contains(outer)&&!holes.some(contains)));
+    const primary=overlaps.filter(s=>!s.background);
+    const hits=primary.length?primary:overlaps;
     if(hits.length===1)return hits[0].reference;
     if(hits.length) return {kind:'polygon',evidence:true,name:hits.map(s=>s.label_he).join(' / '),
       note:hits.map(s=>s.reference.note).join(' '),links:hits.flatMap(s=>s.reference.links)};
@@ -230,7 +251,7 @@
     }), 20000);
     ready = true;
     govmap.onEvent(govmap.events.CLICK, 'map').progress(({mapPoint}) => {
-      if(mapPoint?.spatialReference?.wkid===2039)inspectPoint(mapPoint,null,polygonReference(mapPoint));
+      if(mapPoint?.spatialReference?.wkid===2039)inspectPoint(mapPoint,null,shapeReference(mapPoint));
     });
     govmap.onEvent(govmap.events.EXTENT_CHANGE, 'map').progress(extentChanged);
     govmap.onEvent(govmap.events.LAYERS_CHANGE, 'map').progress(event => {

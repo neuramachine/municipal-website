@@ -11,10 +11,12 @@
     #map-point-targets{position:absolute;inset:0;overflow:hidden;pointer-events:none}
     #map-point-targets button{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer;pointer-events:auto}
     #map-point-targets button:focus-visible{outline:2px solid #6538a2;outline-offset:2px}
+    #osm-credit{position:absolute;top:0;left:0;padding:2px 5px;background:#fff;color:#414957;font:11px sans-serif;direction:ltr}
   </style>
-  <script defer src="/map-focus.js?v=18"></script>
-  <script defer src="/govmap-focus.js?v=27"></script>
+  <script defer src="/map-focus.js?v=20"></script>
+  <script defer src="/govmap-focus.js?v=28"></script>
 </head>
 <body><div id="map" class="mapHost" aria-label="מפה ממשלתית עם סביבת המקום"></div>
+<a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a>
 <div id="map-point-targets" role="group" aria-label="פריטים במפה"></div></body>
 </html>

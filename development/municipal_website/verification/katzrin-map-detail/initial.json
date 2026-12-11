@@ -1,0 +1,74 @@
+{
+  "K01": {
+    "initial_label": "Map cell 401 in 220-0390500 as a matching planning reference. The established compound remains historical orientation only. The project is not mapped as a constructed building.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K02": {
+    "initial_label": "Map original surveyed point and newer plan cell 411. Show separately and qualify both by date and source.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K03": {
+    "initial_label": "Show historic parent plot 405 of 220-0390500 with a qualification that this is not the 957 m² allocation footprint; omit the current same-numbered cell.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K04": {
+    "initial_label": "Show plan boundary of the new campus near Zavitan/Yehuda, qualifying it as a plan boundary and not current entrance.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K05": {
+    "initial_label": "Replace Agur street anchor with exact host address טיילת נווה 11, using facility proposal role and without inferring open status.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K06": {
+    "initial_label": "Map Hamat/Yehudiya intersection joining the two arms at node 685384292 as a project location reference. No permit footprint claimed.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K07": {
+    "initial_label": "Map Clalit in the old commercial area based on council guide plus GovMap point 87906. Link only to this tenancy.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K08": {
+    "initial_label": "Override health-service where, weekends, urgent-cost, xray maps with the operator-listed Eitan commercial center location. Qualify as operator listing only; no availability, equipment or spending claim.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K09": {
+    "initial_label": "Map the named existing Daliyot street centerline from OSM six mapped tertiary way IDs as orientation. No certification of bike alignment or extent of voted works. Nearby bus stops allowed for context.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K10": {
+    "initial_label": "Map two named existing OSM footway ways as reference for the trail extension vote. No inference about the new segment.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K11": {
+    "initial_label": "For the two shops/commercial footprint questions, map the two explicitly commercial/mixed plan cells 900/901, give numbers and no allocation to the precise company data, tenants or opening date.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  },
+  "K12": {
+    "initial_label": "For the registration question, only show designated public-use parcels physically inside the local map mask as context, without identifying any parcel as the school or defining future catchment.",
+    "validation_label": null,
+    "result": null,
+    "final_label": null
+  }
+}

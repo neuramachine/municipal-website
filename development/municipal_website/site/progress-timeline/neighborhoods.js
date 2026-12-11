@@ -52,7 +52,7 @@ export function neighborhoods(doc, nav, ui) {
       pack=value;evidence.setPack(value);controls();ui.refresh();
     }).catch(()=>{cache.delete(next);if(city===next){failed=true;ui.refresh();}});
   }
-  let storyId='', mapStoryId='', dismissStoryMap=false;
+  let storyId='', mapStoryId='', dismissStoryMap=false, nativeScope=null;
   function state(s,mode,story='') {
     storyId=story;
     if(lastState?.current && s.current && (s.current!==lastState.current || s.city!==lastState.city) &&
@@ -117,12 +117,21 @@ export function neighborhoods(doc, nav, ui) {
     const policy=issue&&pack?.stories[issue];
     activeStory=policy?{city,key:city+'/'+issue,layers:policy.layers,
       note:'השכבות נבחרו לפי ההחלטות המרכיבות את הציר ״'+lastState.issue.title+'״. הסימון המדויק מתייחס להחלטה שנבחרה.'}:null;
-    const nextStory=kind==='question'?token:storyId;
+    const native=nativeScope?.city===city && doc.getElementById('question-answer-dialog')?.open ? nativeScope:null;
+    const isInterest=['question','council-question','comparison-question','service-question'].includes(kind);
+    const nextStory=native?'native:'+native.id:isInterest?kind+'~'+token:storyId;
     if(nextStory!==mapStoryId)dismissStoryMap=false;
     mapStoryId=nextStory;
-    root.residentGeographyMap?.update(activeStory,comparison||activeQuestion||(dismissStoryMap?null:evidence.storyView(mapStoryId)));
+    let automatic=null;
+    if(!dismissStoryMap){
+      if(native)automatic=evidence.interestView('native',native.id,lastState?.current,native);
+      else if(isInterest)automatic=evidence.interestView(kind,token,lastState?.current)||evidence.storyView(token);
+      else automatic=evidence.storyView(storyId);
+    }
+    root.residentGeographyMap?.update(activeStory,comparison||activeQuestion||automatic);
     controls();
   }
+  win.addEventListener('research-guidance-map',event=>{nativeScope=event.detail;sync();});
   win.addEventListener('resident-geography-map-ready',sync);
   win.addEventListener('resident-geography-map-exit',()=>{
     dismissStoryMap=true;

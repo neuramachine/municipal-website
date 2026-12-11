@@ -1,0 +1,31 @@
+{
+  "query": "טיילת נווה 11 קצרין",
+  "endpoint": "https://www.govmap.gov.il/api/search-service/autocomplete",
+  "response": {
+    "resultsCount": 2,
+    "results": [
+      {
+        "id": "address|ADDR|53851343",
+        "text": "טיילת נווה 11 קצרין",
+        "type": "address",
+        "score": 5.6156686e+32,
+        "shape": "POINT(3973091.6544246483 3894226.788639438)",
+        "data": {}
+      },
+      {
+        "id": "address|ADDR|70103359",
+        "text": "נווה אטי\"ב 11 קצרין",
+        "type": "address",
+        "score": 7166.5557,
+        "shape": "POINT(3971990.762726826 3893592.9467591513)",
+        "data": {}
+      }
+    ],
+    "aggregations": [
+      {
+        "key": "address",
+        "count": 2
+      }
+    ]
+  }
+}

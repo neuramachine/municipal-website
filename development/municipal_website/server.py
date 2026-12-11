@@ -49,10 +49,10 @@ LAYOUT = ('<link rel="stylesheet" href="/ask-layout.css?v=24">'
           '<script defer src="/municipality-menu.js?v=3"></script>'
           '<script defer src="/citizen-guidance.js?v=20"></script>'
           '<link rel="stylesheet" href="/question-answers.css?v=6">'
-          '<script defer src="/question-answers.js?v=17"></script>'
+          '<script defer src="/question-answers.js?v=18"></script>'
           '<link rel="stylesheet" href="/context-assets/protocol-map.css?v=11">'
-          '<script defer src="/map-focus.js?v=18"></script>'
-          '<script defer src="/context-assets/protocol-map.js?v=28"></script>'
+          '<script defer src="/map-focus.js?v=20"></script>'
+          '<script defer src="/context-assets/protocol-map.js?v=31"></script>'
           '<link rel="stylesheet" href="/ask-typography.css?v=2">'
           '<link rel="stylesheet" href="/ask-mobile.css?v=2">')
 

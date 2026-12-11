@@ -28,6 +28,7 @@
   });
   modal.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
   modal.addEventListener('close',()=>{
+    if(!modal.open)window.dispatchEvent(new CustomEvent('research-guidance-map',{detail:null}));
     if(returnTo?.isConnected){
       const residentMenu=returnTo.closest('.layoutQuestions');
       if(residentMenu){
@@ -386,6 +387,12 @@
       modal.classList.remove('pt-docked-answer');
       document.body.append(modal);
       modal.showModal();
+    }
+    if(root.residentGeographyMap && button?.closest('.layoutGuidanceQuestions')){
+      const entries=[...availableDecisions(entry,button)].map(id=>({record:id,
+        title:collection.hebrew_presentation?.records?.[id]?.subject||recordIndex.get(id).subject,date:recordIndex.get(id).date}));
+      window.dispatchEvent(new CustomEvent('research-guidance-map',{detail:{city:activeCity,id:entry?.id||title.textContent,
+        title:title.textContent,entries,broad:false}}));
     }
     // A previously scrolled answer must not reopen below its answer text.
     modal.scrollTop=0;close.focus({preventScroll:true});

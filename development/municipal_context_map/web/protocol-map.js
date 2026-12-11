@@ -121,6 +121,7 @@
     if(marker){
       const role=reference.evidence && reference.kind==='stop'?'תחנת אוטובוס · שכבת רקע':
         reference.evidence && reference.kind==='polygon'?'תחום מסומן במקור המיקום':
+        reference.evidence && reference.kind==='line'?'תוואי מסומן במקור המיקום':
         reference.kind==='address'?'כתובת במפה':'נקודת הייחוס במפה';
       marker.append(el('h3',reference.name),el('p',role,'protocolMapObjectLayer'));
       if(reference.note)marker.append(el('p',reference.note));
@@ -130,9 +131,9 @@
           try{href=new URL(item.href,location.origin);}catch(_){continue;}
           const local=href.hostname===location.hostname && ['http:','https:'].includes(href.protocol) &&
             ['/progress-timeline/','/source'].includes(href.pathname);
-          const official=href.protocol==='https:' && href.hostname.endsWith('.gov.il');
-          const versionCopy=href.protocol==='https:'&&href.hostname==='www.over.org.il'&&href.pathname.startsWith('/api/versions/');
-          if(!local && !official && !versionCopy)continue;
+          // Reviewed map references also cite council sites and service operators.
+          const publication=href.protocol==='https:' && !href.username && !href.password;
+          if(!local && !publication)continue;
           const row=el('p');row.append(objectLink(item.label,href.href));marker.append(row);
         }
       }

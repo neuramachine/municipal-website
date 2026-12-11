@@ -11,7 +11,9 @@ export function evidenceMaps(doc, nav, ui) {
   let pack=null, current=null, currentToken='', dismissedStage='';
 
   function book(kind,id) {
-    const scope=ui.scope(kind,id);
+    return makeBook(kind,id,ui.scope(kind,id));
+  }
+  function makeBook(kind,id,scope){
     if (!scope || !pack?.decision_places?.records || scope.city!==pack.city) return null;
     const entries=scope.entries.map(entry=>({...entry,places:pack.decision_places.records[entry.record] || []}));
     return {...scope,kind,id,entries,located:entries.filter(entry=>entry.places.length)};
@@ -43,9 +45,9 @@ export function evidenceMaps(doc, nav, ui) {
     }
     return result;
   }
-  function selection(token) {
+  function selection(token, suppliedBook) {
     const [kind,id,rid='',flags='']=token.split('~');
-    const b=book(kind,id);
+    const b=suppliedBook||book(kind,id);
     if (!b?.located.length || (rid && !b.located.some(e=>e.record===rid))) return null;
     const entries=rid?b.located.filter(e=>e.record===rid):b.located;
     const objects=collect(entries), allObjects=collect(b.located);
@@ -78,7 +80,8 @@ export function evidenceMaps(doc, nav, ui) {
       const color=pack.local_map?win.MunicipalMapFocus.mapSymbol(symbol).color:colors[allKeys.indexOf(key)%colors.length];
       const name=[...new Set(mentions.map(m=>m.place.name))].join(' / ');
       const note=[...new Set(mentions.map(m=>m.place.limit))].join(' ');
-      const links=mentions.map(({entry})=>({label:entry.date+' · '+entry.title,href:recordLink(entry.record,true).href}));
+      const links=mentions.filter(({entry})=>entry.record)
+        .map(({entry})=>({label:entry.date+' · '+entry.title,href:recordLink(entry.record,true).href}));
       const references=[...new Map(mentions.map(({place})=>[place.sha,place])).values()];
       for(const p of references){
         links.push(...(p.role_links||[]));
@@ -88,7 +91,8 @@ export function evidenceMaps(doc, nav, ui) {
       }
       places.push({id:key,name_he:name,kind:mentions[0].place.kind,geometry:obj.geometry});
       shapes.push({type:obj.geometry.type,wkts:obj.geometry.wkts,label_he:name,color,style_key:key,
-        symbol:pack.local_map?symbol:undefined,place_kind:mentions[0].place.kind,site_ids:mentions.map(m=>m.place.site_id),rings:obj.rings,reference:{name,note,links,evidence:true,kind:obj.geometry.type}});
+        symbol:pack.local_map?symbol:undefined,place_kind:mentions[0].place.kind,site_ids:mentions.map(m=>m.place.site_id),rings:obj.rings,
+        reference:{name,note,links,evidence:true,kind:obj.geometry.type==='point'?mentions[0].place.kind:obj.geometry.type}});
       styles.push({label:name,color,type:obj.geometry.type,symbol:pack.local_map?symbol:null});
     }
     const p={id:b.id,name_he:b.title,features:places};
@@ -128,11 +132,14 @@ export function evidenceMaps(doc, nav, ui) {
       // A comparative story without a named footprint keeps the shared overview.
       const lead=b.located[0],site=lead.places[0],atlas=pack.local_map;
       const nearby=new Set(Object.values(atlas.near[site.site_id]||{}).flat());
-      const areas=Object.values(atlas.decisions[lead.record]?.specific||{}).flat()
-        .filter(id=>nearby.has(id)).map(id=>atlas.objects[id]).filter(f=>f?.geometry.type==='polygon');
+      const rule=atlas.decisions[lead.record];
+      const areas=(rule?.fit_context===false
+        ? lead.places.map(p=>pack.decision_places.objects[p.object])
+        : Object.values(rule?.specific||{}).flat().filter(id=>nearby.has(id)).map(id=>atlas.objects[id])
+      ).filter(f=>f?.geometry.type==='polygon');
       if(areas.length===1)focus.story_lead={name:site.name,bounds:areas[0].geometry.bounds};
     }
-    const record_ids=(rid?[rid]:b.located.map(e=>e.record));
+    const record_ids=(rid?[rid]:b.located.map(e=>e.record).filter(Boolean));
     const selectedLayers=pack.local_map?[...new Set(record_ids.flatMap(id=>pack.local_map.decisions[id]?.layers||[]))]:[];
     return {city:pack.city,key:camera+'~'+enabled.join(','),layers:selectedLayers,focus,local_map:pack.local_map,record_ids};
   }
@@ -274,6 +281,81 @@ export function evidenceMaps(doc, nav, ui) {
     }
     return implicitStory.view;
   }
+  // Exact names can narrow a bundled vote. Otherwise retain the reviewed
+  // places of the answer's linked decisions and explain that scope.
+  let lastInterest;
+  function interestView(kind,id,record,nativeScope) {
+    if(!pack?.local_map || !win.MunicipalMapFocus)return null;
+    const key=JSON.stringify([kind,id,record,nativeScope]);
+    if(lastInterest?.key===key && lastInterest.pack===pack)return lastInterest.view;
+    const b=nativeScope ? makeBook(kind,id,nativeScope) : book(kind,id);
+    // An answer may cite a different place from its linked vote, such as the
+    // current operator's clinic in a question linked to a historic lease.
+    const question=kind==='question' && pack.decision_places?.interest?.[id];
+    if(b && question?.places.length){
+      const context={places:question.places};
+      const selected=selection(kind+'~'+id,{...b,located:[context]});
+      const view=focusFor(selected);
+      view.key+='~interest~'+record;
+      Object.assign(view.focus,{camera_key:view.key,interest_question:true,note_he:question.note});
+      view.layers=question.layers;
+      lastInterest={key,pack,view};
+      return view;
+    }
+    if(!b?.located.length)return null;
+    if(b.broad)return storyView(id);
+    const normalize=s=>s.normalize('NFKC').replace(/[״׳"']/gu,'').replace(/[^\p{L}\d]+/gu,' ').trim();
+    const title=' '+normalize(b.title)+' ';
+    const named=b.located.map(entry=>{
+      const matched=new Set(entry.places.filter(place=>{
+        const name=normalize(place.name.split(' · ')[0]);
+        return name.length>=3 && title.includes(' '+name+' ');
+      }).map(place=>place.site_id));
+      return {...entry,places:entry.places.filter(place=>matched.has(place.site_id) || matched.has(place.context_for))};
+    }).filter(e=>e.places.length);
+    const located=named.length?named:b.located;
+    const s=selection(kind+'~'+id,{...b,located});
+    const view=focusFor(s);
+    view.key+='~interest~'+record;
+    view.focus.camera_key=view.key;
+    view.focus.interest_question=true;
+    const hasPairedContext=named.some(e=>e.places.some(p=>p.context_for));
+    view.focus.note_he=hasPairedContext
+      ? 'מוצגים המקום שנזכר בשאלה וההקשר התכנוני שנבדק עבורו.'
+      : named.length?'מקומות שנזכרו בשאלה ונקשרו להחלטות במקור.':
+        'מקומות בהחלטות המקושרות לשאלה. שכבות הרקע מתארות את סביבתם.';
+    // Use the documented type of facility and the decision's reviewed layer
+    // order. The renderer enables at most two layers with local matches.
+    const bySymbol={health:['health_sites','neighborhoods'],sport:['sport_sites','neighborhoods'],
+      school:['schools','preschools','neighborhoods'],park:['plans','cadaster'],industry:['industry','plans'],
+      area:['neighborhoods','plans','statistics'],plan:['plans','cadaster'],commerce:['neighborhoods','cadaster'],
+      street:['neighborhoods','transport'],building:['cadaster','neighborhoods']};
+    // A reviewed area next to an approximate pin already supplies geographic
+    // context. Use its decision's layer choices without inferring a parcel.
+    const contextual=hasPairedContext?[]:[...s.objects.keys()].flatMap(k=>bySymbol[pack.decision_places.objects[k].symbol]||[]);
+    const explicit=view.record_ids.flatMap(r=>Object.keys(pack.local_map.decisions[r]?.specific||{}));
+    view.layers=[...new Set([...explicit,...(named.length?contextual:[]),...view.layers,...contextual,'neighborhoods',...(view.layers.includes('cadaster')?['blocks']:[])])];
+    // The facility and sport directories can both list the same pool.
+    // Prefer the specialist directory when all the selected sites are sports sites.
+    if([...s.objects.keys()].every(k=>pack.decision_places.objects[k].symbol==='sport') &&
+       located.some(e=>e.places.some(p=>pack.local_map.near[p.site_id]?.sport_sites?.length))){
+      view.layers=view.layers.filter(k=>k!=='facilities');
+    }
+    // A neighborhood locator is often its published midpoint. General plans
+    // and the parcel beneath that point do not identify the streets in a vote.
+    const onlyAreaPoints=located.every(e=>e.places.every(p=>
+      ['neighborhood','area','street'].includes(p.kind) && pack.decision_places.objects[p.object].geometry.type==='point'));
+    if(onlyAreaPoints && view.layers.includes('neighborhoods')){
+      view.layers=view.layers.filter(k=>!['plans','cadaster','blocks'].includes(k)||explicit.includes(k));
+    }
+    if(located.every(e=>e.places.every(p=>p.orientation_only))){
+      view.layers=view.layers.filter(k=>!['plans','cadaster','blocks'].includes(k)||explicit.includes(k));
+      const hasNeighborhood=located.some(e=>e.places.some(p=>pack.local_map.near[p.site_id]?.neighborhoods?.length));
+      if(!hasNeighborhood && !explicit.length)view.layers.push('statistics');
+      view.focus.note_he=located[0].places[0].limit;
+    }
+    lastInterest={key,pack,view};return view;
+  }
   function setPack(value){if(pack!==value){pack=value;currentToken='';current=null;controls(null);}}
-  return {setPack,storyView,entryLink,sync,stageMapToken,dismissStageMap,detail,ready:()=>Boolean(pack?.decision_places?.records)};
+  return {setPack,storyView,interestView,entryLink,sync,stageMapToken,dismissStageMap,detail,ready:()=>Boolean(pack?.decision_places?.records)};
 }

@@ -129,6 +129,8 @@
     office:['#506070','בניין המועצה · להתמצאות','M2 8l10-5 10 5Z M3 21h18 M6 11v7m6-7v7m6-7v7'],
     plan:['#884a84','גבול תכנית','M4 7l9-4 7 4-2 13-9-1-6-4Z'],
     parcel:['#a85d16','חלקה','M4 5h11l5 5-4 10H4Z M11 5v14'],
+    block:['#956a2e','גבול גוש','M3 5h17v14H3Z'],
+    statistical:['#597a68','אזור סטטיסטי','M2 9l7-6 11 4 1 11-12 3-6-5Z'],
     area:['#436c80','אזור','M3 7l6-4 6 3 6-3v14l-6 4-6-3-6 3Z M9 4v13m6-10v13'],
     anchor:['#5d5573','נקודת השוואה','M12 2l9 10-9 10-9-10Z'],
     landmark:['#535d75','מקום מתועד','M12 2l9 9-9 11-9-11Z M10 11h4']
@@ -178,6 +180,7 @@
         const i=atlas.decisions[r]?.layers.indexOf(id)??-1;
         return n+(i<0?0:1/(1+i));
       },0);
+      if (focus?.interest_question && suggested) return suggested.indexOf(a.id)-suggested.indexOf(b.id);
       return score(b.id)-score(a.id);
     });
     for(const layer of ranked.slice(2))layer.recommended=false;
@@ -256,7 +259,13 @@
         return coords?.length===2?{metres:Math.round(Math.hypot(coords[0]-g.bounds[0],coords[1]-g.bounds[1])),name:s.label_he}:null;
       })).filter(Boolean).sort((a,b)=>a.metres-b.metres);
       const near=layer==='transport'&&distances.length?'כ־'+distances[0].metres+' מ׳ בקו אווירי מ'+distances[0].name+'.':'';
-      const note=['שכבת רקע ליד המקום שנבחר.',near,f.source,f.date,f.clipped?'מוצג החלק שבתוך תחום המפה המקומית.':''].filter(Boolean).join(' ');
+      const meaning={cadaster:'החלקה מכילה נקודת ייחוס. השכבה אינה מעידה על בעלות או על שטח העבודות.',
+        blocks:'גוש רישום החופף למקום המתועד.',plans:'תחום תכנית החופף למקום המתועד. סטטוס התכנית מפורט במקור.',
+        statistics:'אזור סטטיסטי של הלמ״ס לשנת 2022.',neighborhoods:'גבול שכונה או אזור במאגר הממשלתי.',
+        sport_sites:'מתקן במאגר הספורט ליד המקום המתועד. שעות פעילות יש לבדוק מול המפעיל.',
+        health_sites:'כתובת במאגר מוסדות ומרפאות. שעות קבלה ושירותים יש לבדוק מול הספק.'};
+      const documented=records.filter(r=>atlas.decisions[r]?.specific?.[layer]?.includes(id)).map(r=>atlas.decisions[r]?.note).filter(Boolean);
+      const note=[...new Set(documented),meaning[layer]||'שכבת רקע ליד המקום שנבחר.',near,f.source,f.date,f.clipped?'מוצג החלק שבתוך תחום המפה המקומית.':''].filter(Boolean).join(' ');
       backdrop.push({type:g.type,wkts:g.wkts,label_he:f.name,background:true,layer,symbol:f.symbol,
         style_key:'context-'+f.symbol,color:mapSymbol(f.symbol).color,
         ...(g.type==='polygon'?{rings:polygonRings(g.wkts)}:{}),
@@ -264,7 +273,11 @@
       // Nearby stops share the street view. A whole cadastral block or plan
       // can extend far beyond the subject and must never set the camera.
       if(onlyContext&&!bounds)bounds=g.bounds.slice();
-      if(bounds && (onlyContext||layer==='transport'||records.some(r=>atlas.decisions[r]?.specific?.[layer]?.includes(id)))){
+      const fitDocumented = !['blocks','statistics'].includes(layer) && records.some(r=>{
+        const rule=atlas.decisions[r];
+        return rule?.fit_context!==false && rule?.specific?.[layer]?.includes(id);
+      });
+      if(bounds && (onlyContext||layer==='transport'||fitDocumented)){
         const b=g.bounds;bounds=[Math.min(bounds[0],b[0]),Math.min(bounds[1],b[1]),Math.max(bounds[2],b[2]),Math.max(bounds[3],b[3])];
       }
     }
@@ -309,7 +322,8 @@
         s.links.push(...(f.role_links||[]));
       }
       return [...groups.values()].map(s=>({...s,label_he:[...new Set(s.labels)].join(' · '),
-        reference:{name:[...new Set(s.labels)].join(' · '),note:[...new Set(s.notes)].join(' '),links:s.links,evidence:true}}));
+        reference:{name:[...new Set(s.labels)].join(' · '),note:[...new Set(s.notes)].join(' '),links:s.links,evidence:true,
+          kind:s.type==='point'?s.place_kind:s.type}}));
     }
     const shapes = [], points = new Map();
     for (const {geometry, name_he} of features) {

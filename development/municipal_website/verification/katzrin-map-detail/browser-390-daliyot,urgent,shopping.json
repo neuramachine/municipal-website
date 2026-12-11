@@ -1,0 +1,351 @@
+{
+  "result": [
+    {
+      "case": "daliyot",
+      "url": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&research=1&view=records&record=intake-kz-daliyot-budget-cancellation&event=record-intake-kz-daliyot-budget-cancellation&scope=record%3Aintake-kz-daliyot-budget-cancellation#question=katzrin%2Fdaliyot-cycle%3Acancel",
+      "extent": {
+        "type": "extent",
+        "xmin": 264067.11,
+        "ymin": 765990.49,
+        "xmax": 265554.9,
+        "ymax": 766931.52
+      },
+      "bounds": [
+        264715.96025288576,
+        766154.8863665982,
+        264906.12039444415,
+        766767.0799099727
+      ],
+      "credit": true,
+      "objects": [
+        {
+          "name": "דליות/איה · תחנה 53391",
+          "type": "point",
+          "layer": "transport",
+          "links": [
+            {
+              "label": "משרד התחבורה · תחנות אוטובוס ב־GovMap",
+              "href": "https://www.govmap.gov.il/?lay=20"
+            },
+            {
+              "label": "עותק השכבה שנבדק",
+              "href": "https://www.over.org.il/api/versions/4efa9f21-0d92-4edc-9285-139099d520da/download/_geojson"
+            }
+          ]
+        },
+        {
+          "name": "קניון לב קצרין · תחנה 53392",
+          "type": "point",
+          "layer": "transport",
+          "links": [
+            {
+              "label": "משרד התחבורה · תחנות אוטובוס ב־GovMap",
+              "href": "https://www.govmap.gov.il/?lay=20"
+            },
+            {
+              "label": "עותק השכבה שנבדק",
+              "href": "https://www.over.org.il/api/versions/4efa9f21-0d92-4edc-9285-139099d520da/download/_geojson"
+            }
+          ]
+        },
+        {
+          "name": "גמלא",
+          "type": "polygon",
+          "layer": "neighborhoods",
+          "links": [
+            {
+              "label": "המרכז למיפוי ישראל · גבולות שכונות ואזורים",
+              "href": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=22"
+            }
+          ]
+        },
+        {
+          "name": "נווה",
+          "type": "polygon",
+          "layer": "neighborhoods",
+          "links": [
+            {
+              "label": "המרכז למיפוי ישראל · גבולות שכונות ואזורים",
+              "href": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=22"
+            }
+          ]
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "links": [
+            {
+              "label": "25.06.2024 · קבלת המלצת הוועדה במכרז שיקום התשתיות ושביל האופניים בדליות",
+              "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-head-acceptance&event=record-intake-kz-daliyot-head-acceptance&record=intake-kz-daliyot-head-acceptance"
+            },
+            {
+              "label": "20.06.2024 · המלצה לקבל את חוות דעת המהנדס במכרז לשיקום דליות",
+              "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-engineers-recommendation&event=record-intake-kz-daliyot-engineers-recommendation&record=intake-kz-daliyot-engineers-recommendation"
+            },
+            {
+              "label": "29.07.2021 · אישור ביטול תקציב 506 לשביל האופניים בדליות",
+              "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-budget-cancellation&event=record-intake-kz-daliyot-budget-cancellation&record=intake-kz-daliyot-budget-cancellation"
+            },
+            {
+              "label": "פרוטוקול המועצה · עמ׳ 10",
+              "href": "https://katsrin.com/uploads/n/1631432218.6726.pdf#page=10"
+            },
+            {
+              "label": "מועצת קצרין · מכרז לתשתיות ושביל אופניים ברחוב דליות",
+              "href": "https://katsrin.com/bids/297/"
+            },
+            {
+              "label": "© OpenStreetMap contributors",
+              "href": "https://www.openstreetmap.org/copyright"
+            },
+            {
+              "label": "משרד התחבורה · תשתית רכיבה קיימת",
+              "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_exist"
+            },
+            {
+              "label": "משרד התחבורה · תשתית רכיבה מתוכננת",
+              "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_plan"
+            },
+            {
+              "label": "מקור המיקום · OpenStreetMap",
+              "href": "http://127.0.0.1:8794/source?id=1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751"
+            },
+            {
+              "label": "המקום במפת המקור",
+              "href": "https://www.openstreetmap.org/way/48767895"
+            }
+          ]
+        }
+      ],
+      "note": "קו הרחוב מיועד להתמצאות. התחנות הסמוכות נותנות הקשר לתחבורה הציבורית. הקו מראה את רחוב דליות הקיים, ברחוב שבו תוארו העבודות. גבולות העבודות ותוואי שביל האופניים אינם מופיעים בגאומטריה זו.",
+      "clickedSourceCard": true
+    },
+    {
+      "case": "urgent",
+      "url": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&research=1&view=records&record=intake-kz-clalit-clinic-lease&event=record-intake-kz-clalit-clinic-lease&scope=record%3Aintake-kz-clalit-clinic-lease#question=katzrin%2Fhealth-services%3Awhere",
+      "extent": {
+        "type": "extent",
+        "xmin": 264655.4,
+        "ymin": 766624.77,
+        "xmax": 265027.34,
+        "ymax": 766860.02
+      },
+      "bounds": [
+        264807.42028358823,
+        766668.3536265283,
+        264875.325112979,
+        766816.4296064315
+      ],
+      "credit": false,
+      "objects": [
+        {
+          "name": "צומת קצרין · תחנה 52857",
+          "type": "point",
+          "layer": "transport",
+          "links": [
+            {
+              "label": "משרד התחבורה · תחנות אוטובוס ב־GovMap",
+              "href": "https://www.govmap.gov.il/?lay=20"
+            },
+            {
+              "label": "עותק השכבה שנבדק",
+              "href": "https://www.over.org.il/api/versions/4efa9f21-0d92-4edc-9285-139099d520da/download/_geojson"
+            }
+          ]
+        },
+        {
+          "name": "קניון לב קצרין · תחנה 53392",
+          "type": "point",
+          "layer": "transport",
+          "links": [
+            {
+              "label": "משרד התחבורה · תחנות אוטובוס ב־GovMap",
+              "href": "https://www.govmap.gov.il/?lay=20"
+            },
+            {
+              "label": "עותק השכבה שנבדק",
+              "href": "https://www.over.org.il/api/versions/4efa9f21-0d92-4edc-9285-139099d520da/download/_geojson"
+            }
+          ]
+        },
+        {
+          "name": "מרכז מסחרי",
+          "type": "polygon",
+          "layer": "neighborhoods",
+          "links": [
+            {
+              "label": "המרכז למיפוי ישראל · גבולות שכונות ואזורים",
+              "href": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=22"
+            }
+          ]
+        },
+        {
+          "name": "מרכז איתן · מוקד ביקורופא לפי אתר המפעיל",
+          "type": "point",
+          "links": [
+            {
+              "label": "ביקורופא · מיקום הסניף ופרטי קשר",
+              "href": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/"
+            },
+            {
+              "label": "מקור המיקום · GovMap · המרכז למיפוי ישראל",
+              "href": "http://127.0.0.1:8794/source?id=efb743884f0fa75df0252b6ea99e044a4d08a86f79031429fc2b82f911611aa5"
+            },
+            {
+              "label": "המקום במפת המקור",
+              "href": "https://www.govmap.gov.il/?c=264807.42,766753.67&z=10"
+            }
+          ]
+        }
+      ],
+      "note": "מרכז איתן מסומן לפי כתובת המוקד שמפרסם המפעיל. שעות השירות, מימון וציוד נבדקים במסמכים המופיעים בתשובה."
+    },
+    {
+      "case": "shopping",
+      "url": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&research=1&view=records&record=intake-kz-district12-branding&event=record-intake-kz-district12-branding&scope=record%3Aintake-kz-district12-branding#question=katzrin%2Foutcomes%3Acommercial-footprint",
+      "extent": {
+        "type": "extent",
+        "xmin": 263759.24,
+        "ymin": 765477.2,
+        "xmax": 265247.15,
+        "ymax": 766418.24
+      },
+      "bounds": [
+        264255.9269000003,
+        765700.6405,
+        264750.5368999997,
+        766194.7592999991
+      ],
+      "credit": false,
+      "objects": [
+        {
+          "name": "קצרין - רובע 12 · תמל/ 1032",
+          "type": "polygon",
+          "layer": "plans",
+          "links": [
+            {
+              "label": "מינהל התכנון · XPLAN",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            }
+          ]
+        },
+        {
+          "name": "ג/27570 עדכון להוראות תכנית מתאר כוללנית קצרין · 220-1055144",
+          "type": "polygon",
+          "layer": "plans",
+          "links": [
+            {
+              "label": "מינהל התכנון · XPLAN",
+              "href": "https://mavat.iplan.gov.il/SV4/1/2005204404/310"
+            },
+            {
+              "label": "עותק השכבה שנבדק",
+              "href": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query?geometry=263122.70153354795%2C765273.2733476846%2C267510.0609546804%2C767696.1106359685&geometryType=esriGeometryEnvelope&inSR=2039&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=pl_name%2Cpl_number%2Cpl_url%2Cplan_county_name%2Cpl_id&returnGeometry=true&f=geojson&where=1%3D1"
+            }
+          ]
+        },
+        {
+          "name": "רובע 11",
+          "type": "polygon",
+          "layer": "neighborhoods",
+          "links": [
+            {
+              "label": "המרכז למיפוי ישראל · גבולות שכונות ואזורים",
+              "href": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=22"
+            }
+          ]
+        },
+        {
+          "name": "רובע 12 · תא 900 · מגורים, מסחר ותעסוקה",
+          "type": "polygon",
+          "links": [
+            {
+              "label": "מינהל התכנון · פרטי תמ״ל 1032",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            },
+            {
+              "label": "הוראות התכנית · טבלת שטחים",
+              "href": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014535.pdf#page=24"
+            },
+            {
+              "label": "מקור המיקום · מינהל התכנון · XPLAN",
+              "href": "http://127.0.0.1:8794/source?id=a6e6ca1940d4f3af93091fc2cfb2874ba26022e11d2732b7b69fecf3e9a8e5a1"
+            },
+            {
+              "label": "המקום במפת המקור",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            }
+          ]
+        },
+        {
+          "name": "רובע 12 · תא 901 · מסחר ומשרדים",
+          "type": "polygon",
+          "links": [
+            {
+              "label": "מינהל התכנון · פרטי תמ״ל 1032",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            },
+            {
+              "label": "הוראות התכנית · טבלת שטחים",
+              "href": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014535.pdf#page=24"
+            },
+            {
+              "label": "מקור המיקום · מינהל התכנון · XPLAN",
+              "href": "http://127.0.0.1:8794/source?id=a6e6ca1940d4f3af93091fc2cfb2874ba26022e11d2732b7b69fecf3e9a8e5a1"
+            },
+            {
+              "label": "המקום במפת המקור",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            }
+          ]
+        },
+        {
+          "name": "רובע 12 · תא 254 · מגורים עם חזית מסחרית",
+          "type": "polygon",
+          "links": [
+            {
+              "label": "מינהל התכנון · פרטי תמ״ל 1032",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            },
+            {
+              "label": "הוראות התכנית · טבלת שטחים",
+              "href": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014535.pdf#page=23"
+            },
+            {
+              "label": "מקור המיקום · מינהל התכנון · XPLAN",
+              "href": "http://127.0.0.1:8794/source?id=a6e6ca1940d4f3af93091fc2cfb2874ba26022e11d2732b7b69fecf3e9a8e5a1"
+            },
+            {
+              "label": "המקום במפת המקור",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            }
+          ]
+        },
+        {
+          "name": "רובע 12 · תא 255 · מגורים עם חזית מסחרית",
+          "type": "polygon",
+          "links": [
+            {
+              "label": "מינהל התכנון · פרטי תמ״ל 1032",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            },
+            {
+              "label": "הוראות התכנית · טבלת שטחים",
+              "href": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014535.pdf#page=23"
+            },
+            {
+              "label": "מקור המיקום · מינהל התכנון · XPLAN",
+              "href": "http://127.0.0.1:8794/source?id=a6e6ca1940d4f3af93091fc2cfb2874ba26022e11d2732b7b69fecf3e9a8e5a1"
+            },
+            {
+              "label": "המקום במפת המקור",
+              "href": "https://mavat.iplan.gov.il/SV4/1/99000392839/310"
+            }
+          ]
+        }
+      ],
+      "note": "התכנית המאושרת מציגה שני תאי מסחר ושני תאי מגורים עם חזית מסחרית. לחיצה על תא מציגה את זכויות המסחר שבתכנית. המסמכים בתשובה משווים נתונים שדיווח היזם על הפרויקט."
+    }
+  ],
+  "errors": []
+}

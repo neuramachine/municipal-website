@@ -1,0 +1,23 @@
+{
+  "query": "מרכז מסחרי איתן קצרין",
+  "endpoint": "https://www.govmap.gov.il/api/search-service/autocomplete",
+  "response": {
+    "resultsCount": 1,
+    "results": [
+      {
+        "id": "poi|POI_MID_POINT|13917",
+        "text": "מרכז מסחרי - איתן קצרין",
+        "type": "poi",
+        "score": 4874.346,
+        "shape": "POINT(3972957.71180276 3894626.246969092)",
+        "data": {}
+      }
+    ],
+    "aggregations": [
+      {
+        "key": "poi",
+        "count": 1
+      }
+    ]
+  }
+}

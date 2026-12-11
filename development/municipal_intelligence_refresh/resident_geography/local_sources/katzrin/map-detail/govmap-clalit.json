@@ -1,0 +1,31 @@
+{
+  "query": "כללית קצרין",
+  "endpoint": "https://www.govmap.gov.il/api/search-service/autocomplete",
+  "response": {
+    "resultsCount": 2,
+    "results": [
+      {
+        "id": "poi|POI_MID_POINT|87906",
+        "text": "קופת חולים - כללית קצרין",
+        "type": "poi",
+        "score": 2896.0818,
+        "shape": "POINT(3973125.374807534 3894502.8992857314)",
+        "data": {}
+      },
+      {
+        "id": "poi|POI_MID_POINT|98060",
+        "text": "בית מרקחת - קופת חולים כללית קצרין",
+        "type": "poi",
+        "score": 2498.6003,
+        "shape": "POINT(3973126.5658477964 3894502.893749147)",
+        "data": {}
+      }
+    ],
+    "aggregations": [
+      {
+        "key": "poi",
+        "count": 2
+      }
+    ]
+  }
+}

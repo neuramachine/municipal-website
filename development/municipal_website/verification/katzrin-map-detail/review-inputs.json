@@ -1,0 +1,303 @@
+{
+  "K01": {
+    "protocols": [
+      {
+        "title": "תקציב לשלב ראשון בקריית הממשלה השנייה",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 335.pdf",
+        "sha": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+        "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+        "pages": [
+          23
+        ],
+        "id": "intake-kz-government-complex"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/2016-map.pdf",
+      "/private/tmp/katzrin-map-detail/2016-plan.pdf",
+      "/private/tmp/katzrin-map-detail/government-engineering-p2.png",
+      "/private/tmp/katzrin-map-detail/2026-plan.pdf",
+      "/private/tmp/katzrin-map-detail/iplan-4-220-0390500.json",
+      "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json",
+      "/private/tmp/katzrin-map-detail/govmap-gov1.json"
+    ],
+    "official_engineering_letter": "https://katsrin.com/uploads/n/1676289367.4470.pdf#page=2"
+  },
+  "K02": {
+    "protocols": [
+      {
+        "title": "אישור ראשון לתקציב בניית מעונות סטודנטים",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 304 · פרוטוקול דיונים סרו.pdf",
+        "sha": "fd820e254542a8ddcf6751221671db574529a03d564e7f609a29f231203cf18c",
+        "url": "https://katsrin.com/uploads/n/1591678702.7367.pdf",
+        "pages": [
+          59,
+          60,
+          61
+        ],
+        "id": "intake-kz-dorm-first"
+      },
+      {
+        "title": "עדכון מספר המיטות והתקציב במעונות הסטודנטים",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 310 · פרוטוקול דיונים סרו.pdf",
+        "sha": "24772e9305edfad7d6876c7c69c8534935ceca8be15bc54d4aa3b0ab8131e9b9",
+        "url": "https://katsrin.com/uploads/n/1607591525.7464.pdf",
+        "pages": [
+          22,
+          23,
+          24
+        ],
+        "id": "intake-kz-dorm-revision"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/dorm-soil.pdf",
+      "/private/tmp/katzrin-map-detail/2026-plan.pdf",
+      "/private/tmp/katzrin-map-detail/2026-map2-p1.png",
+      "/private/tmp/katzrin-map-detail/iplan-4-220-0390500.json",
+      "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json"
+    ]
+  },
+  "K03": {
+    "protocols": [
+      {
+        "title": "אישור חוזה ההקצאה לעמותת איחוד הצלה",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "pages": [
+          42,
+          40
+        ],
+        "id": "intake-kz-united-hatzalah-allocation"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/sites-allocation.pdf",
+      "/private/tmp/katzrin-map-detail/2016-map.pdf",
+      "/private/tmp/katzrin-map-detail/2016-plan.pdf",
+      "/private/tmp/katzrin-map-detail/2026-plan.pdf",
+      "/private/tmp/katzrin-map-detail/iplan-4-220-0390500.json",
+      "/private/tmp/katzrin-map-detail/iplan-4-220-1200518.json"
+    ]
+  },
+  "K04": {
+    "protocols": [
+      {
+        "title": "אישור ההסכם הקיבוצי למורות ולמורי אולפנת קצרין",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 353.pdf",
+        "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+        "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+        "pages": [
+          7,
+          6
+        ],
+        "id": "intake-kz-ulpana-teachers-agreement"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/ulpana-rules.pdf",
+      "/private/tmp/katzrin-map-detail/ulpana-map.pdf",
+      "/private/tmp/katzrin-map-detail/license-ulpana.pdf",
+      "/private/tmp/katzrin-map-detail/iplan-1-220-1090471.json",
+      "/private/tmp/katzrin-map-detail/govmap-ulpana.json"
+    ],
+    "operator_url": "https://ulpenagolan.tik-tak.school/"
+  },
+  "K05": {
+    "protocols": [
+      {
+        "title": "אישור חוזה ההקצאה לעמותת פר״ח למעון שיקומי",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "pages": [
+          42,
+          41
+        ],
+        "id": "intake-kz-perach-rehab-daycare-land"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/sites-allocation.pdf",
+      "/private/tmp/katzrin-map-detail/govmap-perach.json",
+      "/private/tmp/katzrin-map-detail/govmap-noam.json"
+    ]
+  },
+  "K06": {
+    "protocols": [
+      {
+        "title": "אישור עדכון תקציב 323 למבני ציבור ובהם בית הוותיקים",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 324 · פרוטוקול דיונים סרו.pdf",
+        "sha": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+        "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf",
+        "pages": [
+          13,
+          12,
+          11
+        ],
+        "id": "intake-kz-senior-centre-public-budget"
+      },
+      {
+        "title": "אישור עדכוני תקציב ובהם תוספת לבית הוותיקים",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+        "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+        "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+        "pages": [
+          16,
+          10,
+          9
+        ],
+        "id": "intake-kz-senior-centre-capital-update"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/sites-senior.pdf",
+      "/private/tmp/katzrin-map-detail/govmap-senior-landmark.json",
+      "/private/tmp/katzrin-map-detail/katzrin.osm"
+    ],
+    "council_tender": "https://katsrin.com/bids/578/"
+  },
+  "K07": {
+    "protocols": [
+      {
+        "title": "אישור ההסכם עם כללית למרפאה במרכז הוותיק",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+        "sha": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+        "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+        "pages": [
+          18,
+          17
+        ],
+        "id": "intake-kz-clalit-clinic-lease"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/civic-guide.pdf",
+      "/private/tmp/katzrin-map-detail/govmap-clalit.json",
+      "/private/tmp/katzrin-map-detail/govmap-eitan.json"
+    ]
+  },
+  "K08": {
+    "protocols": [
+      {
+        "title": "אישור ההסכם עם כללית למרפאה במרכז הוותיק",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+        "sha": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+        "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+        "pages": [
+          18,
+          17
+        ],
+        "id": "intake-kz-clalit-clinic-lease"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/govmap-eitan.json",
+      "/private/tmp/katzrin-map-detail/govmap-clalit.json",
+      "/private/tmp/katzrin-map-detail/civic-guide.pdf"
+    ],
+    "operator_url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+    "tender_url": "https://katsrin.com/uploads/n/1777230718.6478.pdf"
+  },
+  "K09": {
+    "protocols": [
+      {
+        "title": "אישור ביטול תקציב 506 לשביל האופניים בדליות",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 316.pdf",
+        "sha": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+        "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+        "pages": [
+          21,
+          10
+        ],
+        "id": "intake-kz-daliyot-budget-cancellation"
+      },
+      {
+        "title": "המלצה לקבל את חוות דעת המהנדס במכרז לשיקום דליות",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 392023.pdf",
+        "sha": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+        "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf",
+        "pages": [
+          2,
+          1
+        ],
+        "id": "intake-kz-daliyot-engineers-recommendation"
+      },
+      {
+        "title": "קבלת המלצת הוועדה במכרז שיקום התשתיות ושביל האופניים בדליות",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 392023.pdf",
+        "sha": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+        "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf",
+        "pages": [
+          2
+        ],
+        "id": "intake-kz-daliyot-head-acceptance"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/tender-daliyot.pdf",
+      "/private/tmp/katzrin-map-detail/govmap-daliyot.json",
+      "/private/tmp/katzrin-map-detail/katzrin.osm"
+    ],
+    "tender_url": "https://katsrin.com/bids/297/"
+  },
+  "K10": {
+    "protocols": [
+      {
+        "title": "המקטע הצפוני של טיילת חרמון בחבילת תקציבי הפיתוח",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "pages": [
+          34
+        ],
+        "id": "intake-kz-hermon-extension"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/katzrin.osm"
+    ]
+  },
+  "K11": {
+    "protocols": [
+      {
+        "title": "תקציב למיתוג ולפרסום של רובע 12",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+        "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+        "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "id": "intake-kz-district12-branding"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/district12-rules.pdf",
+      "/private/tmp/katzrin-map-detail/xplan-lots12.json"
+    ]
+  },
+  "K12": {
+    "protocols": [
+      {
+        "title": "תקציב למיתוג ולפרסום של רובע 12",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+        "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+        "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "id": "intake-kz-district12-branding"
+      }
+    ],
+    "other_original_sources": [
+      "/private/tmp/katzrin-map-detail/district12-rules.pdf",
+      "/private/tmp/katzrin-map-detail/xplan-lots12.json"
+    ],
+    "site_context": "School mentioned at a project ceremony, as reported by Shishi BaGolan; address/lot and enrollment data not part of the question sources."
+  }
+}

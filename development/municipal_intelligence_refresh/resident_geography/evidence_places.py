@@ -2,6 +2,7 @@
 
 import json
 from hashlib import sha256
+from itertools import chain
 
 from pyproj import Transformer
 from shapely import from_wkt, to_wkt, union_all
@@ -60,13 +61,15 @@ def evidence_places(db, city, pack, edition=None):
         JOIN issues i ON i.id=r.issue
         JOIN published_preview_locations p ON p.record_id=r.id
         WHERE i.city=? AND r.is_decision=1 AND r.original_live=1 ORDER BY r.id""", (city,))
-    records, objects = {}, {}
+    records, objects, interest = {}, {}, {}
+    decision_features = ((rid, edition['records'].get(rid, []) if edition else json.loads(raw)) for rid, raw in rows)
+    reviewed_questions = edition.get('interest', {}) if edition else {}
     project = Transformer.from_crs(4326, 2039, always_xy=True).transform
     areas = context_areas(db, pack, project)
     stops, coverage = scheduled_stops(db, pack, project)
-    for rid, raw in rows:
+    for rid, features in chain(decision_features, ((qid, q['places']) for qid, q in reviewed_questions.items())):
         places = []
-        for feature in (edition['records'].get(rid,[]) if edition else json.loads(raw)):
+        for feature in features:
             geometry = feature.get('geometry') or {}
             digest = feature.get('source_sha')
             if (geometry.get('crs') != 2039 or not geometry.get('wkts') or
@@ -103,9 +106,14 @@ def evidence_places(db, city, pack, edition=None):
                     objects[key]['rings'] = [poly.__geo_interface__['coordinates'] for poly in polygons]
             places.append(dict(object=key, name=feature['name_he'], limit=feature['limit_he']+(' מוצג החלק שבתוך תחום המפה המקומית.' if feature.get('local_clipped') else ''),
                                kind=feature['kind'], provider=feature.get('provider', ''), sha=digest,
-                               site_id=feature['id'], role_links=feature.get('role_links',[]),
+                               site_id=feature['id'], orientation_only=bool(feature.get('orientation_only')), role_links=feature.get('role_links',[]),
+                               context_for=feature.get('context_for'),
                                map_url=feature.get('viewer_url') or feature.get('map_url'), source_url=source[0]))
-        records[rid] = places
+        if rid in reviewed_questions:
+            question = reviewed_questions[rid]
+            interest[rid] = dict(places=places, note=question['note'], layers=question['layers'])
+        else:
+            records[rid] = places
     used = {key for obj in objects.values() for key in obj['areas']}
     context = {}
     for key in sorted(used):
@@ -117,4 +125,4 @@ def evidence_places(db, city, pack, edition=None):
         point, name, code = stops[key]
         context[key] = dict(name_he=name, code=code, source='transit', type='point',
                             xy=[point.x, point.y], wkts=[to_wkt(point, rounding_precision=3)])
-    return dict(records=records, objects=objects, context=context)
+    return dict(records=records, objects=objects, context=context, interest=interest)

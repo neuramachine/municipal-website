@@ -1,0 +1,342 @@
+{
+  "K05": {
+    "judgment": "source_supported_address",
+    "display": {
+      "role": "allocated_site_address",
+      "label": "Perach rehabilitation daycare allocation at 11 Tayelet Naveh",
+      "point": {
+        "source": {
+          "path": "/private/tmp/katzrin-map-detail/govmap-perach.json",
+          "sha256": "ac67954784e5e76c6a5e25370fdc9283a365f81c9dc544fa170ba1f25c00926e",
+          "url": "https://www.govmap.gov.il/api/search-service/autocomplete"
+        },
+        "query": "טיילת נווה 11 קצרין",
+        "id": "address|ADDR|53851343",
+        "source_label": "טיילת נווה 11 קצרין",
+        "source_wkt": "POINT(3973091.6544246483 3894226.788639438)",
+        "crs": "EPSG:3857"
+      }
+    },
+    "sources": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/sites-allocation.pdf",
+        "sha256": "522265f10d7dbfdca8e8b0aea4ca60317b245672aa3e77c57344dea3e0bef28e",
+        "url": "https://katsrin.com/uploads/n/1712213839.2725.pdf",
+        "pages": [
+          2,
+          3
+        ]
+      }
+    ],
+    "reason": "Council 355 page 42 places the plan above the Eshkol Agur kindergartens and approves the Perach allocation agreement. The 2023 allocation committee names Tayelet Naveh 11, lot 222, parcel 103, block 201000. The GovMap address point matches the exact address.",
+    "limits": "Show the allocated site address. The committee describes rights involving the existing roof and specific access areas. The point gives no floor or footprint and supplies no opening or operation evidence. The Gan Noam point identifies a separate kindergarten, and address 70103359 is a different street.",
+    "protocols": [
+      {
+        "id": "intake-kz-perach-rehab-daycare-land",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+        "sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "pages": [
+          42,
+          41
+        ]
+      }
+    ],
+    "review_method": "Independent Codex review of original rendered source pages, published location or tender text where applicable, and raw named spatial features. The initial labels, reasoning and implementation were hidden."
+  },
+  "K06": {
+    "judgment": "landmark_context_only",
+    "display": {
+      "role": "nearby_landmark",
+      "label": "Ohel Esther synagogue, opposite the proposed senior day-center area",
+      "point": {
+        "source": {
+          "path": "/private/tmp/katzrin-map-detail/govmap-senior-landmark.json",
+          "sha256": "f0978946cdae24e20c88555c2ef77b824e33154e0aabfba8e2dccaa841e9bc52",
+          "url": "https://www.govmap.gov.il/api/search-service/autocomplete"
+        },
+        "query": "אוהל אסתר קצרין",
+        "id": "institutes|POI_BLDG|94516",
+        "source_label": "בית כנסת - אוהל אסתר קצרין",
+        "source_wkt": "POINT(3972294.2392549384 3894423.8285061233)",
+        "crs": "EPSG:3857"
+      },
+      "equivalent_point_id": "poi|POI_MID_POINT|125289"
+    },
+    "sources": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/sites-senior.pdf",
+        "sha256": "434fe73ee9b9fe12e1b8031cf4ae2e1c1ea6a2743529acb9b2e011d8671e1f3b",
+        "url": "https://katsrin.com/uploads/n/1796842832.5157.pdf",
+        "pages": [
+          3,
+          6
+        ]
+      },
+      {
+        "url": "https://katsrin.com/bids/578/",
+        "description": "Operating tender 105/2026"
+      }
+    ],
+    "reason": "Council 324 page 12 discusses the day center under budget 323 and page 13 records the update approval. Council 338 pages 9–10 describe a separate planned day center across from Ohel Esther in Afek, near Gan Rimon and the green corner near Yehudiya and Hamat Yehudiya. Page 16 approves the budget items. Both GovMap IDs resolve to the same synagogue point.",
+    "limits": "The synagogue is a reference point. The exact center entrance, plot polygon and occupied building are unresolved. Council 338 distinguishes the adjacent existing seniors club. The 2026 operating tender conditions service on completion of construction and adaptation. Its Eitan Center address on page 6 is for bid submission.",
+    "protocols": [
+      {
+        "id": "intake-kz-senior-centre-public-budget",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 324 · פרוטוקול דיונים סרו.pdf",
+        "sha256": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+        "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf",
+        "pages": [
+          13,
+          12,
+          11
+        ]
+      },
+      {
+        "id": "intake-kz-senior-centre-capital-update",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+        "sha256": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+        "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+        "pages": [
+          16,
+          10,
+          9
+        ]
+      }
+    ],
+    "review_method": "Independent Codex review of original rendered source pages, published location or tender text where applicable, and raw named spatial features. The initial labels, reasoning and implementation were hidden."
+  },
+  "K07": {
+    "judgment": "source_supported_facility_point",
+    "display": {
+      "role": "facility_location",
+      "label": "Clalit clinic in the old center",
+      "point": {
+        "source": {
+          "path": "/private/tmp/katzrin-map-detail/govmap-clalit.json",
+          "sha256": "af6a410e75240d7f70655b08cdd898667527c1b2ec482105591f1d8cda87952a",
+          "url": "https://www.govmap.gov.il/api/search-service/autocomplete"
+        },
+        "query": "כללית קצרין",
+        "id": "poi|POI_MID_POINT|87906",
+        "source_label": "קופת חולים - כללית קצרין",
+        "source_wkt": "POINT(3973125.374807534 3894502.8992857314)",
+        "crs": "EPSG:3857"
+      }
+    },
+    "sources": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/civic-guide.pdf",
+        "sha256": "f00f7ef73fe6dd7b1a249d5c18c04f547414bd25a9f0a549ae72b745ca40c8cc",
+        "url": "https://katsrin.com/uploads/n/1663829625.2752.pdf",
+        "pages": [
+          10
+        ]
+      }
+    ],
+    "reason": "Council 329 page 17 identifies the existing Clalit premises in the old center and page 18 records approval of the agreement. The municipal guide places Clalit at Katzrin Mall plaza. The specifically named GovMap clinic matches that institution.",
+    "limits": "Map the clinic point only. The pharmacy ID 98060 is a different facility type and Eitan Center 13917 is a distinct location. The point gives no lease or premises boundary, equipment or operating-status evidence.",
+    "protocols": [
+      {
+        "id": "intake-kz-clalit-clinic-lease",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+        "sha256": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+        "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+        "pages": [
+          18,
+          17
+        ]
+      }
+    ],
+    "review_method": "Independent Codex review of original rendered source pages, published location or tender text where applicable, and raw named spatial features. The initial labels, reasoning and implementation were hidden."
+  },
+  "K08": {
+    "judgment": "operator_supported_building_location",
+    "display": {
+      "role": "host_building_reference",
+      "label": "Bikurofe urgent-care location at Eitan Center",
+      "point": {
+        "source": {
+          "path": "/private/tmp/katzrin-map-detail/govmap-eitan.json",
+          "sha256": "efb743884f0fa75df0252b6ea99e044a4d08a86f79031429fc2b82f911611aa5",
+          "url": "https://www.govmap.gov.il/api/search-service/autocomplete"
+        },
+        "query": "מרכז מסחרי איתן קצרין",
+        "id": "poi|POI_MID_POINT|13917",
+        "source_label": "מרכז מסחרי - איתן קצרין",
+        "source_wkt": "POINT(3972957.71180276 3894626.246969092)",
+        "crs": "EPSG:3857"
+      },
+      "operator_linked_navigation_place": "place.w.23396682.233901283.348400"
+    },
+    "sources": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/civic-guide.pdf",
+        "sha256": "f00f7ef73fe6dd7b1a249d5c18c04f547414bd25a9f0a549ae72b745ca40c8cc",
+        "url": "https://katsrin.com/uploads/n/1663829625.2752.pdf",
+        "pages": [
+          10
+        ]
+      },
+      {
+        "url": "https://www.bikurofe.co.il/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+        "description": "Bikurofe Katzrin address and linked navigation place"
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/שאלות הבהרה - מכרז 5-2026 - רפואה דחופה----.pdf",
+        "sha256": "57a78d46c66ed3a86bd267a166bf9eaef9ab07d309680100699bfa2733d0d67c",
+        "url": "https://katsrin.com/uploads/n/1777230718.6478.pdf",
+        "pages": [
+          1,
+          5,
+          6
+        ]
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז 5-2026 רפואה דחופה 11.3.2026 ----.pdf",
+        "sha256": "a73190e47a43f43f99323de20ad6b09ca72179ac7f4698c25772b5e851b5c899",
+        "url": "https://katsrin.com/uploads/n/1773521222.8778.pdf",
+        "pages": [
+          5,
+          37,
+          44
+        ]
+      }
+    ],
+    "reason": "Bikurofe identifies Eitan Center, floor 2 above Leumit. GovMap resolves Eitan Center as the host landmark. The municipal guide instead labels the Bikurofe location as Katzrin Mall plaza. Prefer the operator for the displayed site and retain the guide discrepancy. Council 329 pages 17–18 are the separate Clalit lease.",
+    "limits": "The marker locates the host center only. On regular service, equipment and funding questions, the same marker can give site context. Operating hours, general access and guaranteed services need separate evidence. Tender 5/2026 page 5 describes a proposed separate daytime use. The clarifications’ item 8 addresses ultrasound, fetal monitor and X-ray tender terms, which leave current availability unresolved. Page 37 of the tender sets shared and conditional funding terms, with actual disbursement unresolved. Annex H is a heading without a drawing in the supplied PDF. The Eitan address in the clarification letterhead is a council mailing address.",
+    "protocols": [
+      {
+        "id": "intake-kz-clalit-clinic-lease",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 329.pdf",
+        "sha256": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+        "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+        "pages": [
+          18,
+          17
+        ]
+      }
+    ],
+    "review_method": "Independent Codex review of original rendered source pages, published location or tender text where applicable, and raw named spatial features. The initial labels, reasoning and implementation were hidden."
+  },
+  "K09": {
+    "judgment": "named_road_context_only",
+    "display": {
+      "role": "street_context",
+      "label": "Daliyot Street, reference for the budget and tender decisions",
+      "lines": {
+        "source": {
+          "path": "/private/tmp/katzrin-map-detail/katzrin.osm",
+          "sha256": "1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751",
+          "url": "https://api.openstreetmap.org/api/0.6/map?bbox=35.678,32.985,35.699,33.007"
+        },
+        "ids": [
+          "way/48767895",
+          "way/346587925",
+          "way/346587931",
+          "way/364226951",
+          "way/364226952",
+          "way/1487518625"
+        ],
+        "geometry_type": "LineString",
+        "crs": "EPSG:4326"
+      },
+      "fallback_point": {
+        "source": {
+          "path": "/private/tmp/katzrin-map-detail/govmap-daliyot.json",
+          "sha256": "8b24e14b15c82e262ed9dcb32289438c9780ab4d688edd8655930e145ef49870",
+          "url": "https://www.govmap.gov.il/api/search-service/autocomplete"
+        },
+        "query": "דליות קצרין",
+        "id": "street|STREET_MID_POINT|35856",
+        "source_label": "דליות קצרין",
+        "source_wkt": "POINT(3972837.259316433 3893841.2153312094)",
+        "crs": "EPSG:3857"
+      }
+    },
+    "sources": [
+      {
+        "path": "/private/tmp/katzrin-map-detail/tender-daliyot.pdf",
+        "sha256": "14bd08fb2dd8fb172818ced6a0f1bcacf2308910955a1f21f84804903a48315d",
+        "url": "https://katsrin.com/uploads/n/1707989621.5153.pdf",
+        "pages": [
+          1,
+          2
+        ]
+      },
+      {
+        "url": "https://katsrin.com/bids/297/",
+        "description": "Tender 39/2023 listing"
+      }
+    ],
+    "reason": "Council 316 pages 10 and 21 discuss and cancel budget 506 for the Daliyot bike path. The later tender 39/2023 names Daliyot Street for infrastructure rehabilitation and bike-path construction. The tender committee recommends the engineer’s opinion and the council head marks acceptance on page 2. The selected OSM ways are the named tertiary-road segments.",
+    "limits": "The lines or midpoint locate the street. The supplied tender text does not resolve the works limits, bike-path alignment, or as-built condition. Its tour meeting point is administrative. The OSM ways 1092584494, 1419392445 and 1420081007 are also named Daliyot but are tagged construction and lack a source link to either decision’s works. Keep those out of the selected reference line.",
+    "protocols": [
+      {
+        "id": "intake-kz-daliyot-budget-cancellation",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 316.pdf",
+        "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+        "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+        "pages": [
+          21,
+          10
+        ]
+      },
+      {
+        "id": "intake-kz-daliyot-engineers-recommendation",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 392023.pdf",
+        "sha256": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+        "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf",
+        "pages": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "intake-kz-daliyot-head-acceptance",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 392023.pdf",
+        "sha256": "2f6461e258202fe2a2a4d1e6caf4b6b74224621c3dec736c451a80bc1c9ba89c",
+        "url": "https://katsrin.com/uploads/n/1719377587.1124.pdf",
+        "pages": [
+          2
+        ]
+      }
+    ],
+    "review_method": "Independent Codex review of original rendered source pages, published location or tender text where applicable, and raw named spatial features. The initial labels, reasoning and implementation were hidden."
+  },
+  "K10": {
+    "judgment": "mapped_existing_promenade_context_only",
+    "display": {
+      "role": "existing_promenade_context",
+      "label": "Existing mapped Hermon promenade, reference for the northern extension",
+      "lines": {
+        "source": {
+          "path": "/private/tmp/katzrin-map-detail/katzrin.osm",
+          "sha256": "1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751",
+          "url": "https://api.openstreetmap.org/api/0.6/map?bbox=35.678,32.985,35.699,33.007"
+        },
+        "ids": [
+          "way/1552281375",
+          "way/70116560"
+        ],
+        "geometry_type": "LineString",
+        "crs": "EPSG:4326"
+      }
+    },
+    "sources": [],
+    "reason": "Council 355 page 34 distinguishes the previously described promenade from Eitan Center to the beginning of the industrial area and a proposed northern section going past the government complex. The two OSM ways are named Tayelet Hermon and tagged as footways.",
+    "limits": "Use the two source geometries as mapped, including any gap. The evidence leaves the proposed northern segment’s surveyed alignment, endpoints, footprint, construction and opening unresolved. Hermon Road and the proposed connector are distinct from the named footways.",
+    "protocols": [
+      {
+        "id": "intake-kz-hermon-extension",
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 355.pdf",
+        "sha256": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "pages": [
+          34
+        ]
+      }
+    ],
+    "review_method": "Independent Codex review of original rendered source pages, published location or tender text where applicable, and raw named spatial features. The initial labels, reasoning and implementation were hidden."
+  }
+}

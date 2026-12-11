@@ -1,0 +1,52 @@
+{
+  "stage": "publish",
+  "decision_count": 100,
+  "decisions_with_documented_geometry_before": 54,
+  "decisions_with_documented_geometry_after": 58,
+  "reviewed_decisions": [
+    "intake-kz-clalit-clinic-lease",
+    "intake-kz-daliyot-budget-cancellation",
+    "intake-kz-daliyot-engineers-recommendation",
+    "intake-kz-daliyot-head-acceptance",
+    "intake-kz-dorm-first",
+    "intake-kz-dorm-revision",
+    "intake-kz-government-complex",
+    "intake-kz-hermon-extension",
+    "intake-kz-perach-rehab-daycare-land",
+    "intake-kz-senior-centre-capital-update",
+    "intake-kz-senior-centre-public-budget",
+    "intake-kz-ulpana-teachers-agreement",
+    "intake-kz-united-hatzalah-allocation"
+  ],
+  "changed_decisions": [
+    "intake-kz-clalit-clinic-lease",
+    "intake-kz-daliyot-budget-cancellation",
+    "intake-kz-daliyot-engineers-recommendation",
+    "intake-kz-daliyot-head-acceptance",
+    "intake-kz-dorm-first",
+    "intake-kz-dorm-revision",
+    "intake-kz-government-complex",
+    "intake-kz-hermon-extension",
+    "intake-kz-perach-rehab-daycare-land",
+    "intake-kz-senior-centre-capital-update",
+    "intake-kz-senior-centre-public-budget",
+    "intake-kz-ulpana-teachers-agreement",
+    "intake-kz-united-hatzalah-allocation"
+  ],
+  "question_specific_maps": [
+    "katzrin/business:district-shops",
+    "katzrin/gaps:district-classrooms",
+    "katzrin/health-services:urgent-cost",
+    "katzrin/health-services:weekends",
+    "katzrin/health-services:where",
+    "katzrin/health-services:xray",
+    "katzrin/outcomes:commercial-footprint"
+  ],
+  "context_shapes": 211,
+  "checks": [
+    "published decision cards and questions unchanged",
+    "all geometry valid and within local scope",
+    "original source links preserved",
+    "updated answers drop their stale precise maps"
+  ]
+}

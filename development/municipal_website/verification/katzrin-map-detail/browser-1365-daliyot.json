@@ -1,0 +1,125 @@
+{
+  "result": [
+    {
+      "case": "daliyot",
+      "url": "http://127.0.0.1:8769/progress-timeline/?municipality=municipality-katzrin&research=1&view=records&record=intake-kz-daliyot-budget-cancellation&event=record-intake-kz-daliyot-budget-cancellation&scope=record%3Aintake-kz-daliyot-budget-cancellation#question=katzrin%2Fdaliyot-cycle%3Acancel",
+      "extent": {
+        "type": "extent",
+        "xmin": 264059.89,
+        "ymin": 766033.37,
+        "xmax": 265562.12,
+        "ymax": 766888.64
+      },
+      "bounds": [
+        264715.96025288576,
+        766154.8863665982,
+        264906.12039444415,
+        766767.0799099727
+      ],
+      "credit": true,
+      "objects": [
+        {
+          "name": "דליות/איה · תחנה 53391",
+          "type": "point",
+          "layer": "transport",
+          "links": [
+            {
+              "label": "משרד התחבורה · תחנות אוטובוס ב־GovMap",
+              "href": "https://www.govmap.gov.il/?lay=20"
+            },
+            {
+              "label": "עותק השכבה שנבדק",
+              "href": "https://www.over.org.il/api/versions/4efa9f21-0d92-4edc-9285-139099d520da/download/_geojson"
+            }
+          ]
+        },
+        {
+          "name": "קניון לב קצרין · תחנה 53392",
+          "type": "point",
+          "layer": "transport",
+          "links": [
+            {
+              "label": "משרד התחבורה · תחנות אוטובוס ב־GovMap",
+              "href": "https://www.govmap.gov.il/?lay=20"
+            },
+            {
+              "label": "עותק השכבה שנבדק",
+              "href": "https://www.over.org.il/api/versions/4efa9f21-0d92-4edc-9285-139099d520da/download/_geojson"
+            }
+          ]
+        },
+        {
+          "name": "גמלא",
+          "type": "polygon",
+          "layer": "neighborhoods",
+          "links": [
+            {
+              "label": "המרכז למיפוי ישראל · גבולות שכונות ואזורים",
+              "href": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=22"
+            }
+          ]
+        },
+        {
+          "name": "נווה",
+          "type": "polygon",
+          "layer": "neighborhoods",
+          "links": [
+            {
+              "label": "המרכז למיפוי ישראל · גבולות שכונות ואזורים",
+              "href": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=22"
+            }
+          ]
+        },
+        {
+          "name": "רחוב דליות · תוואי רחוב להתמצאות",
+          "type": "line",
+          "links": [
+            {
+              "label": "25.06.2024 · קבלת המלצת הוועדה במכרז שיקום התשתיות ושביל האופניים בדליות",
+              "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-head-acceptance&event=record-intake-kz-daliyot-head-acceptance&record=intake-kz-daliyot-head-acceptance"
+            },
+            {
+              "label": "20.06.2024 · המלצה לקבל את חוות דעת המהנדס במכרז לשיקום דליות",
+              "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-engineers-recommendation&event=record-intake-kz-daliyot-engineers-recommendation&record=intake-kz-daliyot-engineers-recommendation"
+            },
+            {
+              "label": "29.07.2021 · אישור ביטול תקציב 506 לשביל האופניים בדליות",
+              "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-budget-cancellation&event=record-intake-kz-daliyot-budget-cancellation&record=intake-kz-daliyot-budget-cancellation"
+            },
+            {
+              "label": "פרוטוקול המועצה · עמ׳ 10",
+              "href": "https://katsrin.com/uploads/n/1631432218.6726.pdf#page=10"
+            },
+            {
+              "label": "מועצת קצרין · מכרז לתשתיות ושביל אופניים ברחוב דליות",
+              "href": "https://katsrin.com/bids/297/"
+            },
+            {
+              "label": "© OpenStreetMap contributors",
+              "href": "https://www.openstreetmap.org/copyright"
+            },
+            {
+              "label": "משרד התחבורה · תשתית רכיבה קיימת",
+              "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_exist"
+            },
+            {
+              "label": "משרד התחבורה · תשתית רכיבה מתוכננת",
+              "href": "https://data.gov.il/he/datasets/ministry_of_transport/bph_infra_plan"
+            },
+            {
+              "label": "מקור המיקום · OpenStreetMap",
+              "href": "http://127.0.0.1:8794/source?id=1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751"
+            },
+            {
+              "label": "המקום במפת המקור",
+              "href": "https://www.openstreetmap.org/way/48767895"
+            }
+          ]
+        }
+      ],
+      "note": "קו הרחוב מיועד להתמצאות. התחנות הסמוכות נותנות הקשר לתחבורה הציבורית. הקו מראה את רחוב דליות הקיים, ברחוב שבו תוארו העבודות. גבולות העבודות ותוואי שביל האופניים אינם מופיעים בגאומטריה זו.",
+      "clickedSourceCard": true
+    }
+  ],
+  "errors": []
+}

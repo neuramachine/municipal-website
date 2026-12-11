@@ -1,0 +1,56 @@
+{
+  "review_type": "independent_source_adjudication",
+  "K01": {
+    "item_id": "K01",
+    "decision": "Use the approximate Government Complex 2 site at the label of historical Eitan Center cell 401 in plan ג/20013. Current cell 217 is planning context.",
+    "point_itm_epsg2039": [264622.3, 767048.4],
+    "reason": "The 2023 council vote and engineering letter identify the second complex, with the letter specifying cell 401, block 201000, parcel 103. I located the historical 401 label at about easting 264623 and northing 767049 from the original drawing grid. The candidate point is inside public-use cell 217 of approved plan 220-1200518. The same-number cell in plan 220-0390500 is about 850 metres away, at the separate Public Institutions Center covered by that plan's parcel 79 entry.",
+    "sources": [
+      {"url": "https://katsrin.com/uploads/n/1701759538.3099.pdf#page=23", "locator": "Council protocol 335, p. 23, boxed decision approving capital budget 644"},
+      {"url": "https://katsrin.com/uploads/n/1676289367.4470.pdf#page=2", "locator": "Engineering department letter, 9 February 2023, p. 2, request scope"},
+      {"url": "https://apps.land.gov.il/IturTabotData/tabot/tzafon/2014216.pdf", "path": "/private/tmp/katzrin-map-detail/eitan-drawing-official.pdf", "locator": "ג/20013 proposed drawing, blue 401 label between eastings 264600 and 264700 and northings 767000 and 767100"},
+      {"url": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014216.pdf#page=4", "path": "/private/tmp/katzrin-map-detail/eitan-regulations-official.pdf", "locator": "ג/20013, pp. 3–4, Eitan Center and historical cadastral entries"},
+      {"path": "/private/tmp/katzrin-map-detail/2016-plan.pdf", "locator": "220-0390500, p. 4, location between police and Golan Regional Council building, block 201000 part parcel 79"},
+      {"path": "/private/tmp/katzrin-map-detail/2026-plan.pdf", "locator": "220-1200518, p. 5 on replacement within the plan boundary, and p. 11 §4.2.1 on public institutions including government offices"},
+      {"path": "/private/tmp/katzrin-map-detail/2026-map1.pdf", "locator": "220-1200518 approved proposed drawing, sheet 1"},
+      {"url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/4/query?f=geojson&where=pl_number%3D%27220-1200518%27&outSR=2039&outFields=%2A&returnGeometry=true", "locator": "Public-use cell 217, object ID 438482, point-in-polygon check"}
+    ],
+    "unresolved": "Surveyed building footprint and present construction or occupancy status. The 2016 Eitan rules use historical parts of parcels 30 and 79, and the reviewed records leave the formal cadastral crosswalk to the engineering letter's parcel 103 unresolved. The generic GovMap Government Complex point represents an unspecific place label."
+  },
+  "K04": {
+    "item_id": "K04",
+    "decision": "Show only cell 700 as the plan-designated Ulpana parcel. The school operator publishes 34 Zavitan Street, Katzrin, as its contact address.",
+    "reason": "Section 2.2 explicitly names cell 700 as the Ulpana. The full plan contains separately assigned parcels including a synagogue, youth club, sports facilities, future public buildings, a postal structure and road 2007. The council vote concerns the school's collective agreement.",
+    "sources": [
+      {"url": "https://katsrin.com/uploads/n/1757170342.2857.pdf#page=7", "locator": "Council protocol 353, p. 7, approved Ulpana collective agreement"},
+      {"url": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2055703.pdf#page=8", "path": "/private/tmp/katzrin-map-detail/ulpana-rules.pdf", "locator": "220-1090471, p. 8 §2.2, p. 9 §3.1, and p. 11 building table note 2"},
+      {"path": "/private/tmp/katzrin-map-detail/ulpana-map.pdf", "locator": "220-1090471 approved proposed drawing, label 700 within the larger plan boundary"},
+      {"url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/4/query?f=geojson&where=pl_number%3D%27220-1090471%27&outSR=2039&outFields=%2A&returnGeometry=true", "locator": "Cell 700, object ID 247420"},
+      {"url": "https://ulpenagolan.tik-tak.school/contact/", "locator": "Operator contact address, זויתן 34, קצרין"}
+    ],
+    "unresolved": "A verified parcel link for the operator address and the present campus footprint. The GovMap name-search suggestion is outside the reviewed plan."
+  },
+  "K11": {
+    "item_id": "K11",
+    "decision": "Show all four qualifying baseline plan cells, with 900 and 901 identified by their commercial designations and 254 and 255 identified as Residential B with permitted street-facing ground-floor commerce.",
+    "reason": "The designation table names 900 for housing, commerce and employment and 901 for commerce and offices. Section 4.2.2(A)(4) explicitly permits retail, office and employment uses on the street-facing ground floors of 254 and 255. The council approved district branding and publicity. A company project description supplies separate development context.",
+    "sources": [
+      {"url": "https://katsrin.com/uploads/n/1662370114.9662.pdf#page=8", "locator": "Council protocol 325, p. 8, approved district branding and publicity budget"},
+      {"url": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014535.pdf", "path": "/private/tmp/katzrin-map-detail/district12-rules.pdf", "locator": "Approved תמ״ל/1032 print 22, p. 11 §3.1, p. 15 §4.2.2(A)(4), pp. 19–20 §§4.11 and 4.13"},
+      {"path": "/private/tmp/katzrin-map-detail/xplan-lots12.json", "locator": "Planning Administration XPLAN cells 900, 901, 254 and 255, object IDs 34594, 34593, 34675 and 34674"},
+      {"url": "https://avney-derech.co.il/projects/%D7%A8%D7%95%D7%91%D7%A2-12-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/", "locator": "Developer's HaRama project description, district-level proposed mix"}
+    ],
+    "unresolved": "The company-reported commercial project's exact footprint or parcel allocation and the commercial space actually built or operating."
+  },
+  "K12": {
+    "item_id": "K12",
+    "decision": "Use cells 400 and 401 as District 12 baseline planning context for general or regional education.",
+    "reason": "Section 4.3.1(A) names 400 and 401 for municipal and regional education as the primary use. Other public-building cells have broader permissions under subsection B. Subsection C designates 409 for an agricultural school. The branding vote identifies neither an individual school nor its plot.",
+    "sources": [
+      {"url": "https://katsrin.com/uploads/n/1662370114.9662.pdf#page=8", "locator": "Council protocol 325, p. 8, district branding budget"},
+      {"url": "https://apps.land.gov.il/IturTabotData/takanonim/tzafon/2014535.pdf#page=16", "path": "/private/tmp/katzrin-map-detail/district12-rules.pdf", "locator": "Approved תמ״ל/1032 print 22, p. 16 §4.3.1(A)–(C)"},
+      {"path": "/private/tmp/katzrin-map-detail/xplan-lots12.json", "locator": "Planning Administration XPLAN cells 400 and 401, object IDs 33909 and 33908"}
+    ],
+    "unresolved": "The specific reported school's plot, approved project details, opening and enrollment."
+  }
+}

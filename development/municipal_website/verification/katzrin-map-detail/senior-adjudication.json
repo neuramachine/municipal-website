@@ -1,0 +1,165 @@
+{
+  "item_id": "K06",
+  "method": "Independent Codex adjudication of the two supplied map interpretations. The reviewer examined the rendered original minutes, the tender booklet and the underlying map features. The initial and validation records were outside the review inputs.",
+  "adjudication_status": "resolved_for_approximate_reference",
+  "adjudication_decision": "Use interpretation A, the Hamat–Yehudiya junction, as the approximate map reference for the planned center. Use Ohel Esther synagogue, interpretation B, as a named landmark in the description.",
+  "reason": "The council treasurer placed the proposed center in the greener corner near Yehudiya Street at the Hamat–Yehudiya junction and described the area as across from Ohel Esther, by Gan Rimon. The engineer described a public-building lot on a corner in Afek. The junction therefore matches the site-side reference more closely. The synagogue is a separate feature about 79 metres southeast of the junction.",
+  "precision": {
+    "supported": "General area near the Hamat–Yehudiya junction in Afek, opposite Ohel Esther synagogue, near Gan Rimon.",
+    "building_or_parcel": "UNRESOLVED",
+    "reason": "The location passages provide no lot number, street number, building footprint or entrance coordinate. The road node and synagogue each represent their own mapped feature.",
+    "source_needed_for_higher_precision": "A project site plan or building permit identifying the lot."
+  },
+  "interpretations": {
+    "A": {
+      "status": "supported_preferred_as_approximate_reference",
+      "feature": "Hamat–Yehudiya road junction (also connects to Yodfat)",
+      "source": "OpenStreetMap",
+      "node_id": "685384292",
+      "coordinates_wgs84": {
+        "lat": 32.9938001,
+        "lon": 35.6830587
+      },
+      "connecting_osm_way_ids": {
+        "Yodfat": "54394644",
+        "Hamat": "70106242",
+        "Yehudiya": "346338922"
+      },
+      "url": "https://www.openstreetmap.org/node/685384292",
+      "snapshot_path": "/private/tmp/katzrin-map-detail/katzrin.osm",
+      "snapshot_sha256": "1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751"
+    },
+    "B": {
+      "status": "supported_as_context_landmark",
+      "feature": "Ohel Esther synagogue",
+      "source": "GovMap",
+      "feature_id": "institutes|POI_BLDG|94516",
+      "feature_label_he": "בית כנסת - אוהל אסתר קצרין",
+      "shape_epsg_3857": "POINT(3972294.2392549384 3894423.8285061233)",
+      "coordinates_wgs84": {
+        "lat": 32.9933689,
+        "lon": 35.68372628
+      },
+      "reference_separation_metres": 78.6,
+      "endpoint": "https://www.govmap.gov.il/api/search-service/autocomplete",
+      "snapshot_path": "/private/tmp/katzrin-map-detail/govmap-senior-landmark.json",
+      "snapshot_sha256": "f0978946cdae24e20c88555c2ef77b824e33154e0aabfba8e2dccaa841e9bc52"
+    }
+  },
+  "confusable_places": [
+    {
+      "name": "Existing seniors club by Ohel Esther",
+      "finding": "The treasurer distinguished this existing club from the planned senior day center. The latter was described as a separate weekday service with meals.",
+      "reference": "https://katsrin.com/uploads/n/1716976784.2488.pdf#page=9"
+    },
+    {
+      "name": "Eitan Center, Katzrin",
+      "finding": "The operating tender identifies this address as the Katzrin Council offices where tender proposals are submitted.",
+      "reference": "https://katsrin.com/uploads/n/1796842832.5157.pdf#page=6",
+      "section": "8.2"
+    }
+  ],
+  "council_sources": [
+    {
+      "meeting": 324,
+      "date": "2022-06-12",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 324 · פרוטוקול דיונים סרו.pdf",
+      "sha256": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+      "reviewed_pdf_pages": [
+        11,
+        12,
+        13
+      ],
+      "evidence": [
+        {
+          "pdf_page": 12,
+          "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf#page=12",
+          "excerpt_he": "הרעיון הוא להקים בית ותיקים שנותן שירותים גם של מרכז יום",
+          "finding": "The chief executive explains the proposed seniors facility would include day-center services and discusses the existing clubs in the context of extending services."
+        },
+        {
+          "pdf_page": 13,
+          "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf#page=13",
+          "finding": "The decision box records unanimous approval of the update to capital budget 323."
+        }
+      ]
+    },
+    {
+      "meeting": 338,
+      "date": "2024-04-07",
+      "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 338.pdf",
+      "sha256": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+      "reviewed_pdf_pages": [
+        9,
+        10,
+        16
+      ],
+      "evidence": [
+        {
+          "pdf_page": 9,
+          "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf#page=9",
+          "excerpts_he": [
+            "ממול אוהל אסתר, יש שם את גן רימון.",
+            "הפינה הירוקה הסמוכה יותר לרחוב יהודייה, זה הצומת של חמת יהודייה.",
+            "המגרש נמצא בפינה"
+          ],
+          "finding": "The treasurer locates the proposed senior day center by Gan Rimon, across from Ohel Esther and at the Hamat–Yehudiya corner. The engineer describes a plot designated for a public building in Afek. The discussion distinguishes the existing club beside the synagogue from the new day center."
+        },
+        {
+          "pdf_page": 10,
+          "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf#page=10",
+          "finding": "The discussion concerns a building still being planned at the time, before construction permits."
+        },
+        {
+          "pdf_page": 16,
+          "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf#page=16",
+          "finding": "The decision box records unanimous approval of the capital budgets presented by the treasurer."
+        }
+      ]
+    }
+  ],
+  "tender_sources": [
+    {
+      "tender": "105/2026",
+      "title": "Operating tender for the senior day center for Golan and Katzrin residents",
+      "listing_url": "https://katsrin.com/bids/578/",
+      "pdf_url": "https://katsrin.com/uploads/n/1796842832.5157.pdf",
+      "snapshot_path": "/private/tmp/katzrin-map-detail/sites-senior.pdf",
+      "sha256": "434fe73ee9b9fe12e1b8031cf4ae2e1c1ea6a2743529acb9b2e011d8671e1f3b",
+      "reviewed_pdf_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "evidence": [
+        {
+          "pdf_page": 3,
+          "section": "4(b)",
+          "finding": "The start of service depends on completing construction and fitting out the building."
+        },
+        {
+          "pdf_page": 6,
+          "section": "8.2",
+          "excerpt_he": "בכתובת: מרכז איתן, קצרין",
+          "finding": "Bid delivery address at the council offices."
+        }
+      ]
+    },
+    {
+      "tender": "10/2024",
+      "title": "Construction of a new Katzrin and Golan seniors facility (senior day center)",
+      "listing_url": "https://katsrin.com/bids/?id=306",
+      "pdf_url": "https://katsrin.com/uploads/n/1714460395.5747.pdf",
+      "sha256": "e88a7055bb9d34e7bef1310b97e88a1daeae40bdc315874bbf8e529a93ccd8ed",
+      "reviewed_pdf_pages": [
+        1,
+        2,
+        44
+      ],
+      "finding": "Supplementary confirmation of a separately constructed day-center building. Page 1 lists a site plan as a tender document. Page 2 labels the council Engineering Department as the meeting point for the contractor tour. The separately linked site plan was not relied on for this adjudication."
+    }
+  ]
+}

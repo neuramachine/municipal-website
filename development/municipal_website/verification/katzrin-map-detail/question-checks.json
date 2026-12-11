@@ -1,0 +1,727 @@
+{
+  "city": "municipality-katzrin",
+  "decisions": 100,
+  "questionCatalog": 446,
+  "questionsWithDecisionLinks": 431,
+  "questionsWithSite": 255,
+  "onlyDecisionContext": 176,
+  "totals": {
+    "links": 563,
+    "mapped": 354,
+    "context": 209
+  },
+  "renderedBackgroundObjectsByLayer": {
+    "transport": 202,
+    "neighborhoods": 241,
+    "cadaster": 73,
+    "plans": 227,
+    "schools": 61,
+    "facilities": 84,
+    "industry": 60,
+    "statistics": 11,
+    "sport_sites": 80,
+    "preschools": 78,
+    "blocks": 30,
+    "health_sites": 4
+  },
+  "examples": {
+    "intake-kz-camp-budget": {
+      "question": "katzrin/camp:whats-new",
+      "primary": [
+        "רחוב סער"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-saar-trail": {
+      "question": "katzrin/camp:whats-new",
+      "primary": [
+        "רחוב סער"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-government-complex": {
+      "question": "katzrin/camp:whats-new",
+      "primary": [
+        "רחוב סער"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-dorm-revision": {
+      "question": "katzrin/dorms:housing",
+      "primary": [
+        "מעונות סטודנטים · תא 411 בתכנית העדכנית",
+        "מגרש 402 – מעונות סטודנטים"
+      ],
+      "layers": [
+        "cadaster",
+        "plans"
+      ]
+    },
+    "intake-kz-dorm-first": {
+      "question": "katzrin/dorms:housing",
+      "primary": [
+        "מעונות סטודנטים · תא 411 בתכנית העדכנית",
+        "מגרש 402 – מעונות סטודנטים"
+      ],
+      "layers": [
+        "cadaster",
+        "plans"
+      ]
+    },
+    "intake-kz-noam-mobile": {
+      "question": "katzrin/noam:children",
+      "primary": [
+        "בית הספר דרכי נעם",
+        "בית הספר גמלא",
+        "רחוב יהודייה"
+      ],
+      "layers": [
+        "schools",
+        "facilities"
+      ]
+    },
+    "intake-kz-gamla-week": {
+      "question": "katzrin/noam:children",
+      "primary": [
+        "בית הספר דרכי נעם",
+        "בית הספר גמלא",
+        "רחוב יהודייה"
+      ],
+      "layers": [
+        "schools",
+        "facilities"
+      ]
+    },
+    "intake-kz-new-high-school": {
+      "question": "katzrin/noam:children",
+      "primary": [
+        "בית הספר דרכי נעם",
+        "בית הספר גמלא",
+        "רחוב יהודייה"
+      ],
+      "layers": [
+        "schools",
+        "facilities"
+      ]
+    },
+    "intake-kz-hermon-extension": {
+      "question": "katzrin/promenades:walk",
+      "primary": [
+        "רחוב סער",
+        "טיילת חרמון · קטעים קיימים להתמצאות"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-industry-infrastructure": {
+      "question": "katzrin/industry:business",
+      "primary": [
+        "אזור התעשייה קצרין",
+        "פארק קצרין העתיקה"
+      ],
+      "layers": [
+        "industry",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-camp-and-hubs": {
+      "question": "katzrin/industry:business",
+      "primary": [
+        "אזור התעשייה קצרין",
+        "פארק קצרין העתיקה"
+      ],
+      "layers": [
+        "industry",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-operating-budget": {
+      "question": "katzrin/budget:money",
+      "primary": [
+        "בית הספר גמלא",
+        "מעונות סטודנטים · תא 411 בתכנית העדכנית",
+        "מגרש 402 – מעונות סטודנטים"
+      ],
+      "layers": [
+        "plans",
+        "schools"
+      ]
+    },
+    "intake-kz-gamla-gates": {
+      "question": "katzrin/budget:money",
+      "primary": [
+        "בית הספר גמלא",
+        "מעונות סטודנטים · תא 411 בתכנית העדכנית",
+        "מגרש 402 – מעונות סטודנטים"
+      ],
+      "layers": [
+        "plans",
+        "schools"
+      ]
+    },
+    "intake-kz-yovel-renaming": {
+      "question": "katzrin/yovel:neighborhood",
+      "primary": [
+        "רובע 11 – רובע היובל"
+      ],
+      "layers": [
+        "neighborhoods",
+        "statistics"
+      ]
+    },
+    "intake-kz-arnona-order": {
+      "question": "katzrin/yovel:neighborhood",
+      "primary": [
+        "רובע 11 – רובע היובל"
+      ],
+      "layers": [
+        "neighborhoods",
+        "statistics"
+      ]
+    },
+    "intake-kz-therapy-pool": {
+      "question": "katzrin/rehab:health",
+      "primary": [
+        "הקאנטרי בקצרין – נקודת ייחוס"
+      ],
+      "layers": [
+        "sport_sites"
+      ]
+    },
+    "intake-kz-gamla-acoustics": {
+      "question": "katzrin/gamla:hearing",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-gamla-makers": {
+      "question": "katzrin/gamla:lab",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-school-capacity": {
+      "question": "katzrin/gamla:mobiles",
+      "primary": [
+        "בית הספר דרכי נעם",
+        "בית הספר גמלא"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-noam-inclusion": {
+      "question": "katzrin/noam:inclusion",
+      "primary": [
+        "בית הספר דרכי נעם"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-nofei-renovation": {
+      "question": "katzrin/nofei:move",
+      "primary": [
+        "רחוב יהודייה"
+      ],
+      "layers": [
+        "neighborhoods",
+        "facilities"
+      ]
+    },
+    "intake-kz-camp-planning": {
+      "question": "katzrin/camp:stay",
+      "primary": [
+        "פארק קצרין העתיקה"
+      ],
+      "layers": [
+        "plans",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-museum-renovation": {
+      "question": "katzrin/museum:furniture",
+      "primary": [
+        "מוזיאון עתיקות הגולן"
+      ],
+      "layers": [
+        "neighborhoods",
+        "facilities"
+      ]
+    },
+    "intake-kz-museum-board": {
+      "question": "katzrin/museum:furniture",
+      "primary": [
+        "מוזיאון עתיקות הגולן"
+      ],
+      "layers": [
+        "neighborhoods",
+        "facilities"
+      ]
+    },
+    "intake-kz-motor-park": {
+      "question": "katzrin/motorsport:open",
+      "primary": [
+        "תוכנית תעשייה ופארק מוטורי"
+      ],
+      "layers": [
+        "plans",
+        "blocks"
+      ]
+    },
+    "intake-kz-yovel-name": {
+      "question": "katzrin/yovel:name",
+      "primary": [
+        "רובע 11 – רובע היובל"
+      ],
+      "layers": [
+        "neighborhoods",
+        "statistics"
+      ]
+    },
+    "intake-kz-rehab-planning": {
+      "question": "katzrin/rehab:scale",
+      "primary": [
+        "הקאנטרי בקצרין – נקודת ייחוס"
+      ],
+      "layers": [
+        "sport_sites"
+      ]
+    },
+    "intake-kz-park-finance": {
+      "question": "katzrin/family-park:family-visit",
+      "primary": [
+        "פארק המשפחה"
+      ],
+      "layers": [
+        "cadaster",
+        "plans"
+      ]
+    },
+    "intake-kz-veteran-infrastructure-2025": {
+      "question": "katzrin/streets:what-reached-street",
+      "primary": [
+        "רחוב סוסיתא"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-veteran-infrastructure-2024": {
+      "question": "katzrin/streets:what-reached-street",
+      "primary": [
+        "רחוב סוסיתא"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-veteran-infrastructure-opening": {
+      "question": "katzrin/streets:what-reached-street",
+      "primary": [
+        "רחוב סוסיתא"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-noam-second-signature": {
+      "question": "katzrin/school-signatures:which-signature",
+      "primary": [
+        "בית הספר דרכי נעם"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-noam-principal-signature": {
+      "question": "katzrin/school-signatures:which-signature",
+      "primary": [
+        "בית הספר דרכי נעם"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-schools-capital-december": {
+      "question": "katzrin/gamla:school-waterproofing",
+      "primary": [
+        "בית הספר גמלא",
+        "רובע 11 – רובע היובל",
+        "גן כחל / גן צופית",
+        "גן רימון"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-district12-branding": {
+      "question": "katzrin/business:where-to-shop",
+      "primary": [
+        "קצרין - רובע 12"
+      ],
+      "layers": [
+        "plans",
+        "blocks"
+      ]
+    },
+    "intake-kz-audit-reports-2023-24": {
+      "question": "katzrin/business:roads-jobs",
+      "primary": [
+        "אזור התעשייה קצרין"
+      ],
+      "layers": [
+        "industry",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-veteran-infrastructure-july-2022": {
+      "question": "katzrin/gaps:street-funding",
+      "primary": [
+        "רובע אפק · גבול תכנית 220-0876730",
+        "רחוב דליות",
+        "בתרא"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-veteran-infrastructure-2023": {
+      "question": "katzrin/gaps:street-funding",
+      "primary": [
+        "רובע אפק · גבול תכנית 220-0876730",
+        "רחוב דליות",
+        "בתרא"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-eitan-shop-reissue": {
+      "question": "katzrin/eitan-small-shop:small-business",
+      "primary": [
+        "מרכז מסחרי איתן"
+      ],
+      "layers": [
+        "cadaster",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-sports-centre-cancellation": {
+      "question": "katzrin/community-sports-renovation:resident-use",
+      "primary": [
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "layers": [
+        "sport_sites"
+      ]
+    },
+    "intake-kz-sports-centre-reissue": {
+      "question": "katzrin/community-sports-renovation:resident-use",
+      "primary": [
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "layers": [
+        "sport_sites"
+      ]
+    },
+    "intake-kz-yovel-daycare-budget-update": {
+      "question": "katzrin/yovel-daycare:opening",
+      "primary": [
+        "רובע היובל (רובע 11)"
+      ],
+      "layers": [
+        "plans",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-yovel-daycare-funding": {
+      "question": "katzrin/yovel-daycare:opening",
+      "primary": [
+        "רובע היובל (רובע 11)"
+      ],
+      "layers": [
+        "plans",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-culture-square-selection": {
+      "question": "katzrin/culture-square:street",
+      "primary": [
+        "הספרייה העירונית קצרין"
+      ],
+      "layers": [
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-culture-square-cancellation": {
+      "question": "katzrin/culture-square:bids",
+      "primary": [
+        "הספרייה העירונית קצרין"
+      ],
+      "layers": [
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-daliyot-head-acceptance": {
+      "question": "katzrin/daliyot-cycle:cancel",
+      "primary": [
+        "רחוב דליות · תוואי רחוב להתמצאות"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-daliyot-engineers-recommendation": {
+      "question": "katzrin/daliyot-cycle:cancel",
+      "primary": [
+        "רחוב דליות · תוואי רחוב להתמצאות"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-daliyot-budget-cancellation": {
+      "question": "katzrin/daliyot-cycle:cancel",
+      "primary": [
+        "רחוב דליות · תוואי רחוב להתמצאות"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-street-cleaning-2025": {
+      "question": "katzrin/street-cleaning:hotline",
+      "primary": [
+        "מרכז מסחרי איתן · ניקיון"
+      ],
+      "layers": [
+        "cadaster",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-street-cleaning-2022": {
+      "question": "katzrin/street-cleaning:payment",
+      "primary": [
+        "מרכז מסחרי איתן · ניקיון"
+      ],
+      "layers": [
+        "cadaster",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-gamla-elevator": {
+      "question": "katzrin/gamla-access:installed",
+      "primary": [
+        "בית הספר גמלא"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-ulpana-teachers-agreement": {
+      "question": "katzrin/ulpana-agreement:cost",
+      "primary": [
+        "אולפנת קצרין · מגרש 700 ברובע 11"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-school-capital-august-2025": {
+      "question": "katzrin/education-capital-august:gamla-mobiles",
+      "primary": [
+        "בית הספר גמלא",
+        "מרכז מסחרי איתן",
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "layers": [
+        "schools",
+        "sport_sites"
+      ]
+    },
+    "intake-kz-clalit-clinic-lease": {
+      "question": "katzrin/health-services:where",
+      "primary": [
+        "מרכז איתן · מוקד ביקורופא לפי אתר המפעיל"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-shvilei-halev-account": {
+      "question": "katzrin/shvilei-halev:open",
+      "primary": [
+        "שבילי הלב"
+      ],
+      "layers": [
+        "schools",
+        "preschools"
+      ]
+    },
+    "intake-kz-basalt-hub-agreement": {
+      "question": "katzrin/industrial-workspace:delivery",
+      "primary": [
+        "אזור התעשייה קצרין",
+        "מרכז איתן · מרכז הצעירים הקודם"
+      ],
+      "layers": [
+        "cadaster",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-senior-centre-capital-update": {
+      "question": "katzrin/senior-day-centre:service",
+      "primary": [
+        "בית הוותיקים · מפגש חמת ויהודייה"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-senior-centre-public-budget": {
+      "question": "katzrin/senior-day-centre:building-cost",
+      "primary": [
+        "בית הוותיקים · מפגש חמת ויהודייה"
+      ],
+      "layers": [
+        "transport",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-perach-rehab-daycare-land": {
+      "question": "katzrin/public-land-services:family",
+      "primary": [
+        "מעון שיקומי פר״ח · טיילת נווה 11"
+      ],
+      "layers": [
+        "neighborhoods",
+        "preschools"
+      ]
+    },
+    "intake-kz-nonprofit-land-criteria": {
+      "question": "katzrin/public-land-services:term",
+      "primary": [
+        "איחוד הצלה · מגרש האם 405 בתכנית המקורית",
+        "מעון שיקומי פר״ח · טיילת נווה 11"
+      ],
+      "layers": [
+        "plans",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-united-hatzalah-allocation": {
+      "question": "katzrin/public-land-services:term",
+      "primary": [
+        "איחוד הצלה · מגרש האם 405 בתכנית המקורית",
+        "מעון שיקומי פר״ח · טיילת נווה 11"
+      ],
+      "layers": [
+        "plans",
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-food-truck-locations": {
+      "question": "katzrin/mobile-vendors:which-sites",
+      "primary": [
+        "קריית הממשלה הקיימת",
+        "בית הבד של הגולן · ליד החורשה שנדונה"
+      ],
+      "layers": [
+        "cadaster",
+        "industry"
+      ]
+    },
+    "intake-kz-shamir-institute-relief": {
+      "question": "katzrin/institution-tax-2025:four",
+      "primary": [
+        "מכון שמיר למחקר"
+      ],
+      "layers": [
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-mda-property-tax-relief": {
+      "question": "katzrin/institution-tax-2025:four",
+      "primary": [
+        "מכון שמיר למחקר"
+      ],
+      "layers": [
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-tamir-property-tax-relief": {
+      "question": "katzrin/institution-tax-2025:four",
+      "primary": [
+        "מכון שמיר למחקר"
+      ],
+      "layers": [
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-hut-shel-hesed-property-relief": {
+      "question": "katzrin/institution-tax-2025:four",
+      "primary": [
+        "מכון שמיר למחקר"
+      ],
+      "layers": [
+        "neighborhoods"
+      ]
+    },
+    "intake-kz-country-club-changing-rooms": {
+      "question": "katzrin/country-club-finance:annual",
+      "primary": [
+        "הקאנטרי בקצרין · נקודת ייחוס"
+      ],
+      "layers": [
+        "sport_sites"
+      ]
+    },
+    "intake-kz-school-choice-transport-rejected": {
+      "question": "katzrin/cross-topic:school-day",
+      "primary": [
+        "שבילי הלב",
+        "בית הספר גמלא"
+      ],
+      "layers": [
+        "schools"
+      ]
+    }
+  }
+}
