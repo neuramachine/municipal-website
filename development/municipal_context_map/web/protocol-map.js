@@ -119,10 +119,11 @@
     const reference=query.reference;
     const marker=reference?.name?el('article'):null;
     if(marker){
-      const role=reference.evidence && reference.kind==='stop'?'תחנת אוטובוס · שכבת רקע':
+      const role=reference.match_he||(reference.context?'הקשר גאוגרפי · '+reference.context:
+        reference.evidence && reference.kind==='stop'?'תחנת אוטובוס · שכבת רקע':
         reference.evidence && reference.kind==='polygon'?'תחום מסומן במקור המיקום':
         reference.evidence && reference.kind==='line'?'תוואי מסומן במקור המיקום':
-        reference.kind==='address'?'כתובת במפה':'נקודת הייחוס במפה';
+        reference.kind==='address'?'כתובת במפה':'נקודת הייחוס במפה');
       marker.append(el('h3',reference.name),el('p',role,'protocolMapObjectLayer'));
       if(reference.note)marker.append(el('p',reference.note));
       if(inPreview && reference.evidence){
@@ -181,7 +182,9 @@
     localLegend.tabIndex=0;
     actions.after(localLegend);
   }else toolbar.append(localLegend);
-  toolbar.append(mapLookup);
+  const discrepancies=el('div',null,'protocolMapDiscrepancies');
+  discrepancies.hidden=true;discrepancies.setAttribute('role','status');
+  toolbar.append(discrepancies,mapLookup);
   frame.before(toolbar);panel.classList.add('hasProtocolMap');
   panel.querySelector('.nMapHeading').firstElementChild.textContent='מקומות מהפרוטוקולים · GovMap';
   const fullMap=panel.querySelector('.nMapHeading a');
@@ -241,6 +244,14 @@
     let extras=false;
     for(const layer of currentLayers){
       if(!recommended.has(layer.id)&&!extras){layerBody.append(el('strong',local?'שכבות נוספות ליד המקומות המוצגים':data.decision_map?'שכבות נוספות לכל המפה':'שכבות נוספות'));extras=true;}
+      if(layer.url && !layer.objects?.length && !layer.aliases.length && !layer.background){
+        const source=objectLink(layer.label_he,layer.url);
+        source.dataset.layerSource=layer.id;
+        const row=el('p');row.append(source);
+        if(layer.limit_he)row.append(document.createTextNode(' · '+layer.limit_he));
+        layerBody.append(row);
+        continue;
+      }
       const row=el('label');const check=el('input');check.type='checkbox';check.dataset.layerId=layer.id;
       check.addEventListener('change',()=>{layerIntent='custom';layer.checked=check.checked;syncLayers();draw();});
       row.append(check,document.createTextNode(layer.label_he));layerBody.append(row);
@@ -389,6 +400,7 @@
     for(const [key,value] of Object.entries({et:'1',bb:'1',zb:'1',rb:'1',in:'1'}))url.searchParams.set(key,value);
     const aliases=currentLayers.filter(x=>x.checked).flatMap(x=>x.aliases);
     if(aliases.length)url.searchParams.set('lay',aliases.join(','));else url.searchParams.delete('lay');
+    if(currentLayers.some(x=>x.checked&&x.background))url.searchParams.set('b','1');
     return url.href;
   }
   function draw(recenter=false){
@@ -407,13 +419,16 @@
       mapFocus=MunicipalMapFocus.localFocus(mapFocus,local.atlas,local.options,currentLayers.filter(l=>l.checked).map(l=>l.id),local.records,selection,overviewSelection===selection);
     }
     if(mapFocus.local_only && contextData?.decision_map?.local_scope_note && !geographyQuestion)mapFocus.note_he=contextData.decision_map.local_scope_note+' '+(mapFocus.kind==='municipal-office'?'בניין המועצה מסומן להתמצאות.':mapFocus.note_he);
+    const notices=mapFocus.map_notices||[];
+    discrepancies.hidden=!notices.length;
+    discrepancies.replaceChildren(...notices.map(notice=>el('p',notice)));
     localLegend.hidden=!mapFocus.local_only||!mapFocus.shapes?.length;
     localLegend.replaceChildren();
     if(!localLegend.hidden){
       const shown=new Set(), primary=mapFocus.shapes.filter(s=>!s.background);
       for(const s of [...primary,...mapFocus.shapes.filter(s=>s.background)]){
         const style=MunicipalMapFocus.mapSymbol(s.symbol), item=el('span');
-        const name=!s.background&&primary.length<=3?s.label_he:style.label;
+        const name=s.layer_label_he||(!s.background&&primary.length<=3?s.label_he:style.label);
         if(inPreview && name===style.label && ['plan','area'].includes(s.symbol))continue;
         if(shown.has(name))continue;shown.add(name);
         const mark=s.type==='point'?el('img'):el('i');
@@ -442,6 +457,7 @@
     renderProvider=mapFocus.provider;syncLayers();renderCaption();
     const url=mapURL();panel.setAttribute('aria-busy','true');
     mapMessage={type:'municipal-map-focus',requestId:++mapSequence,focus:mapFocus,decision_places:Boolean(contextData?.decision_map||geographyQuestion),
+      background:currentLayers.some(x=>x.checked&&x.background)?1:0,
       layers:aliases,public_url:url,recenter,selection_key:selection};
     panel.dataset.mapFocus=mapFocus.kind;panel.dataset.mapRadius=String(mapFocus.radius_m);sendMap();
     if(fullMap){

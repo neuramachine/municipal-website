@@ -11,7 +11,8 @@
   let pointRegion = '', pointRequest, circlePoints = [], referencePoints = [];
   // These are GovMap catalogue geometry types, not inferred decision topics.
   // Several opaque area layers can conceal point symbols and the base map.
-  const areaLayers = new Set(['parcel_all', 'sub_gush_all', 'neighborhoods_area', 'retzefmigrashim','mehoziot_app_taba','economylots_v2']);
+  const areaLayers = new Set(['parcel_all', 'sub_gush_all', 'neighborhoods_area', 'retzefmigrashim','mehoziot_app_taba','economylots_v2',
+    'basin','layer_237715','tochniotshivuk']);
   // GovMap POINT symbols require an image URL; polygon fill/outline properties
   // are accepted in the response but do not paint a point symbol.
   const pointSymbol = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -23,7 +24,7 @@
     '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="5" fill="white" stroke="#506070" stroke-width="2"/><path d="m5 10 8-5 8 5H5Zm2 10h12M9 12v5m4-5v5m4-5v5" fill="none" stroke="#405263" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   const radiusHalo = {outlineColor:[255,255,255,1], outlineWidth:5, fillColor:[255,255,255,0.08]};
   const radiusOutline = {outlineColor:[70,78,92,1], outlineWidth:2, fillColor:[255,255,255,0]};
-  const state = {status: 'waiting', focus: null, geometries: [], layers: [], layer_statuses: [], extent: null};
+  const state = {status: 'waiting', focus: null, geometries: [], layers: [], layer_statuses: [], extent: null, background:0};
   window.municipalMapState = state;
   function report(status, extra = {}) {
     state.status = status;
@@ -39,7 +40,7 @@
     const layerIds=layers.map(alias=>renderers.get(alias.toLowerCase())?.id)
       .filter(id=>nativeLayers.has(id) && (!clickedLayerId || id===clickedLayerId));
     // A base-map address search still supports lookup at street level.
-    if (!reference && (latest.focus?.local_only || (!layerIds.length && (layers.length || nativeLevel < 8)))) return;
+    if (!reference && !layerIds.length && (latest.focus?.local_only || layers.length || nativeLevel < 8)) return;
     const resolution=(nativeExtent.xmax-nativeExtent.xmin)/innerWidth;
     parent.postMessage({type:'municipal-map-object',requestId:latest.requestId,
       point:{x:point.x,y:point.y},level:nativeLevel,resolution,layerIds,reference}, location.origin);
@@ -49,7 +50,8 @@
     // Give drawn centrelines the same evidence interaction as area outlines.
     // The tolerance follows the current map scale and is about seven pixels.
     const tolerance = 7 * (nativeExtent.xmax - nativeExtent.xmin) / innerWidth;
-    const line = state.focus.shapes.find(shape => shape.type === 'line' && shape.wkts.some(wkt => {
+    const lines = state.focus.shapes.filter(shape => shape.type==='line').sort((a,b)=>Number(a.background||false)-Number(b.background||false));
+    const line = lines.find(shape => shape.wkts.some(wkt => {
       const coords = wkt.slice(wkt.indexOf('(')+1, wkt.lastIndexOf(')')).split(',')
         .map(pair => pair.trim().split(/\s+/).map(Number));
       return coords.slice(1).some(([x, y], i) => {
@@ -72,9 +74,13 @@
     };
     const overlaps=state.focus.shapes.filter(s=>s.rings?.some(([outer,...holes])=>contains(outer)&&!holes.some(contains)));
     const primary=overlaps.filter(s=>!s.background);
-    const hits=primary.length?primary:overlaps;
+    // Keep the event first and include selected planning features inside it.
+    // Otherwise a district outline would absorb every click on its land use.
+    const context=overlaps.filter(s=>s.background&&s.layer_label_he);
+    const matching=context.filter(s=>s.reference.match_he);
+    const hits=primary.length?[...matching,...primary,...context.filter(s=>!s.reference.match_he)]:overlaps;
     if(hits.length===1)return hits[0].reference;
-    if(hits.length) return {kind:'polygon',evidence:true,name:hits.map(s=>s.label_he).join(' / '),
+    if(hits.length) return {kind:'polygon',evidence:true,match_he:hits[0].reference.match_he,name:hits.map(s=>s.label_he).join(' / '),
       note:hits.map(s=>s.reference.note).join(' '),links:hits.flatMap(s=>s.reference.links)};
   }
   async function loadCirclePoints(params, signal) {
@@ -459,6 +465,11 @@
       }
       const nextView = JSON.stringify(focus);
       const nextCamera = focus.camera_key || nextView;
+      const background = request.background === 1 ? 1 : 0;
+      if (background !== state.background) {
+        govmap.setBackground(background, 'map');
+        state.background = background;
+      }
       const placesOnly = request.decision_places && !request.layers.length;
       // Remove an explicitly enabled background before navigating to the
       // next decision. A source outline or pin is independent of that layer.

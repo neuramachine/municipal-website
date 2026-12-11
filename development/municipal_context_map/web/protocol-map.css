@@ -88,5 +88,8 @@
 .protocolArchive form button,.protocolArchiveResults button { font:inherit; padding:5px; cursor:pointer; }
 .protocolArchiveResults { display:grid; gap:5px; max-height:230px; overflow:auto; margin-top:8px; }
 @media(max-width:600px) { .protocolMapTools { padding:4px 6px; }.protocolMapPrimary,.protocolMapActions { gap:4px; }.protocolMapPopover { max-height:300px; }.protocolMapLayers .protocolMapPopover { width:200px; } }
+.protocolMapDiscrepancies { color:#5f410c; border-inline-start:3px solid #b3812a; background:#fffaec; padding:5px 9px; font-size:.8rem; }
+.protocolMapDiscrepancies p { margin:0; }
+.protocolMapDiscrepancies p+p { margin-top:4px; }
 
 .protocolLocalLegend:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;font-size:.8rem}.protocolLocalLegend span{display:inline-flex;align-items:center;gap:4px}.protocolLocalLegend i{display:inline-block}
