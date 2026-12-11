@@ -240,6 +240,7 @@ export function mountTimeline(doc, data, nav) {
   pilot.port = '8794';
   let questionSubjects = {}, subjectLabels = new Map();
   let nativeRecords, linksByRecord, searchRowsByCity, state, choice, choiceRecord, lastKey;
+  let linkedProgressRecord;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
   function captureMenuContext(dialog) {
@@ -343,7 +344,7 @@ export function mountTimeline(doc, data, nav) {
     return p;
   }
   function topicLink(issue,record) {
-    const a = link('ציר ההתקדמות · '+issue.title, nav.href(routeFor(record, issue.city)), 'pt-topic');
+    const a = link('ציר ההתקדמות · '+issue.title, nav.href(routeFor(record, issue.city),'progress',record), 'pt-topic');
     a.target = '_top';
     a.addEventListener('click', event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -353,7 +354,7 @@ export function mountTimeline(doc, data, nav) {
         render();
       }
       event.preventDefault();
-      dismiss();
+      nav.open('progress',record,true);
       setMode('progress');
       root.revealDecisionCard?.(record);
       if (!progressPanel.hidden) progress.focus({preventScroll:true});
@@ -960,7 +961,10 @@ export function mountTimeline(doc, data, nav) {
   new win.ResizeObserver(fitSelectedDecision).observe(native);
   doc.fonts?.ready.then(fitSelectedDecision);
   function setMode(value) {
-    if (value === 'native' && nav.detail().has('questions')) nav.open('','',true);
+    if (value === 'native') {
+      const detail = nav.detail();
+      if (detail.has('questions') || detail.has('progress')) nav.open('','',true);
+    }
     choice = value; choiceRecord = state.current; lastKey = ''; render();
     if (value === 'native') win.dispatchEvent(new win.Event('resize'));
   }
@@ -1308,8 +1312,13 @@ export function mountTimeline(doc, data, nav) {
       return;
     }
     const decisionSelected = state.explicitRecord || recordScope || choiceRecord === state.current;
-    const defaultMode = decisionSelected && !oneRecord && count > 1 ? 'progress' : 'native';
-    const mode = count > 1 ? (choiceRecord === state.current && choice) || defaultMode : 'native';
+    const linkedProgress = nav.detail().get('progress') === state.current;
+    // A timeline link can open a single documented stage. Keep its tab
+    // available while readers open details or switch views on this decision.
+    if (linkedProgress) linkedProgressRecord = state.current;
+    const progressAvailable = count > 1 || (count === 1 && linkedProgressRecord === state.current);
+    const defaultMode = linkedProgress || (decisionSelected && !oneRecord && count > 1) ? 'progress' : 'native';
+    const mode = progressAvailable ? (choiceRecord === state.current && choice) || defaultMode : 'native';
     geography.state(state, mode, selected?.id);
     // A page of related decisions can also end on one card. Only expand a
     // decision when its entire scope has exactly one item.
@@ -1342,7 +1351,7 @@ export function mountTimeline(doc, data, nav) {
     detailsAction.replaceChildren();
     if (state.issue && !decisionSelected) detailsAction.append(detailLink('פרטים נוספים','timeline-details',state.issue.id,'pt-text-link'));
     progress.hidden = !count;
-    progress.disabled = count < 2;
+    progress.disabled = !progressAvailable;
     progress.title = count === 1 ? 'בציר זה יש החלטה אחת בלבד' : '';
     progressPanel.hidden = !covered || mode !== 'progress';
     progressPanel.inert = progressPanel.hidden;
