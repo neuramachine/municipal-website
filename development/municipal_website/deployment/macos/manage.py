@@ -170,6 +170,10 @@ def lock():
 def import_models(source, site, gid):
     dest = ROOT / 'models'
     mkdir(dest, 0o750, gid=gid)
+    # Ollama 0.40.21 checks the v2 directory before falling back to the
+    # pinned legacy manifests. Keep its runtime metadata separate and writable.
+    mkdir(dest / 'manifests-v2', 0o750, gid=gid)
+    mkdir(dest / 'metadata', 0o700, pwd.getpwnam(ACCOUNT).pw_uid, gid)
     for model, tag, filename, expected in (
         ('qwen3-vl', '8b-instruct-q4_K_M', 'instruct.json',
          '0533d74300e4f9bc367d675d4e64ffd073d50ff16a2b4096cc2e8a1cf8c96319'),
