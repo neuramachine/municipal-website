@@ -205,7 +205,7 @@
   let sourceCaption='',mapFocus=null,mapMessage=null,mapSequence=0,collectionData=null,collectionPending=null,mapSelection='',renderProvider='govmap';
   let layerReport=[];
   // Only the research preview supplies a neighborhood question or a reviewed topic.
-  let geographyQuestion=null, storyPolicy=null, overviewSelection='';
+  let geographyQuestion=null, unmappedQuestion=null, storyPolicy=null, overviewSelection='';
   function localSelection(data,focus){
     if(!data?.local_map)return null;
     const question=geographyQuestion?.city===data.municipality_id?geographyQuestion:null;
@@ -221,7 +221,12 @@
   }
   function installLayers(data) {
     const local=localSelection(data);
-    const recommended=new Set(local?[...local.options.values()].filter(l=>l.recommended).map(l=>l.id):proposedLayers(data));
+    // Older saved questions suggest whole GovMap layers without identifying
+    // which objects belong to the answer.
+    const answerWithoutMap=unmappedQuestion?.city===data.municipality_id||
+      Boolean(data.citizen_question&&!geographyQuestion);
+    const recommended=new Set(answerWithoutMap?[]:
+      local?[...local.options.values()].filter(l=>l.recommended).map(l=>l.id):proposedLayers(data));
     const previous=new Map(currentLayers.map(x=>[x.id,x.checked]));
     const catalogue=new Map();
     for(const x of (local?[...local.options.values()]:[...data.layers,...(data.available_map_layers||[])])){
@@ -232,7 +237,7 @@
     layerBody.replaceChildren();
     if(data.decision_map||geographyQuestion)layerBody.append(placesOnlyButton);
     if(local&&!local.options.size)layerBody.append(el('p',data.decision_map?.local_scope_note||'למקומות המוצגים אין שכבת רקע מקומית מתאימה במקורות שנבדקו.'));
-    if(recommended.size)layerBody.append(el('strong',local?'שכבות מקומיות לפי הנושא':geographyQuestion?'שכבות לפי השאלה':data.decision_map?'שכבות רלוונטיות לכל המפה':data.citizen_question||data.question?'שכבות לפי השאלה':'שכבות לפי העניין'));
+    if(recommended.size)layerBody.append(el('strong',geographyQuestion?'שכבות לפי השאלה':local?'שכבות מקומיות לפי הנושא':data.decision_map?'שכבות רלוונטיות לכל המפה':data.citizen_question||data.question?'שכבות לפי השאלה':'שכבות לפי העניין'));
     let extras=false;
     for(const layer of currentLayers){
       if(!recommended.has(layer.id)&&!extras){layerBody.append(el('strong',local?'שכבות נוספות ליד המקומות המוצגים':data.decision_map?'שכבות נוספות לכל המפה':'שכבות נוספות'));extras=true;}
@@ -242,15 +247,22 @@
     }
     syncLayers();
   }
+  function defaultLayerIntent(data) {
+    return data.decision_map && !Array.isArray(data.preview_auto_layers) &&
+      !geographyQuestion && !storyPolicy?.layers?.length ? 'focus' : 'question';
+  }
   if(inPreview){
     root.residentGeographyMap={
-      update(story,question){
-        const key=[story?.key,question?.key].join('|');
-        if(key===[storyPolicy?.key,geographyQuestion?.key].join('|'))return;
+      update(story,question,unmapped=null){
+        if(story?.key===storyPolicy?.key && question?.key===geographyQuestion?.key &&
+          unmapped?.key===unmappedQuestion?.key && unmapped?.city===unmappedQuestion?.city)return;
         const priorQuestion=geographyQuestion;
-        storyPolicy=story;geographyQuestion=question;
+        const priorUnmapped=unmappedQuestion;
+        storyPolicy=story;geographyQuestion=question;unmappedQuestion=unmapped;
         if(!contextData)return;
-        if(question||priorQuestion||!['custom','search','focus'].includes(layerIntent))layerIntent='question';
+        if(question||unmapped||priorQuestion||priorUnmapped||!['custom','search','focus'].includes(layerIntent)){
+          layerIntent=defaultLayerIntent(contextData);
+        }
         installLayers(contextData);draw(Boolean(question||priorQuestion));
       }
     };
@@ -763,11 +775,12 @@
       }
       contextData=data;details.hidden=true;details.open=false;
       if(geographyQuestion && geographyQuestion.city!==data.municipality_id)geographyQuestion=null;
+      if(unmappedQuestion && unmappedQuestion.city!==data.municipality_id)unmappedQuestion=null;
       if(storyPolicy && storyPolicy.city!==data.municipality_id)storyPolicy=null;
       if(!data.decision_map)reviewedFocus=null;
       // Recommendations still appear first in the menu. Drawing the recorded
       // place itself does not require a whole-city thematic layer.
-      if(data.decision_map&&layerIntent==='question'&&!Array.isArray(data.preview_auto_layers)&&!geographyQuestion&&!storyPolicy?.layers?.length)layerIntent='focus';
+      if(layerIntent==='question')layerIntent=defaultLayerIntent(data);
       if(!data.decision_map&&layerIntent==='focus')layerIntent='question';
       contextTitle.textContent=data.citizen_question?.question_he||data.question?.question_he||'המקומות הקשורים לעניין המוצג';
       citizenBanner.replaceChildren();citizenBanner.hidden=!data.citizen_question;

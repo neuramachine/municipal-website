@@ -8,7 +8,7 @@ const subset=process.argv[3];
 const omit=process.argv[4];
 const base='http://127.0.0.1:8769';
 const cases={
- daliyot:{record:'daliyot-budget-cancellation',question:'katzrin/daliyot-cycle:cancel',object:'תוואי רחוב',primary:'line',layer:'transport',click:true},
+ daliyot:{record:'daliyot-budget-cancellation',question:'katzrin/daliyot-cycle:cancel',object:'תוואי רחוב',primary:'line',excludeLayer:'transport',click:true},
  government:{record:'government-complex',question:'katzrin/government:stage',object:'מגרש 401 ההיסטורי',primary:'point',also:'תא 217',excludeLayer:'cadaster'},
  dorm:{record:'dorm-first',question:'katzrin/dorms:why-halved',object:'תא 411',primary:'polygon',layer:'plans',also:'מגרש 402'},
  urgent:{record:'clalit-clinic-lease',question:'katzrin/health-services:where',object:'מרכז איתן',primary:'point',separateFrom:'כללית · המרפאה'},

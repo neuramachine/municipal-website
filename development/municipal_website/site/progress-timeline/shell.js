@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=78';
+import {mountTimeline} from './timeline.js?v=79';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';

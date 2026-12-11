@@ -1,4 +1,4 @@
-import {evidenceMaps} from './evidence-map.js?v=9';
+import {evidenceMaps} from './evidence-map.js?v=10';
 
 // Research questions have their own route. A council decision is an optional source.
 export function neighborhoods(doc, nav, ui) {
@@ -105,7 +105,8 @@ export function neighborhoods(doc, nav, ui) {
       }
       focus.styles=[...legend.values()];
     }
-    Object.assign(focus,{kind:'resident-question',label_he:choice?.name||q.title,note_he:choice?.text||q.limit,multi_location:true});
+    Object.assign(focus,{kind:'resident-question',question_layer_mode:'curated',label_he:choice?.name||q.title,
+      note_he:choice?.text||q.limit,multi_location:true});
     return {city,key:city+'/'+q.id+'/'+(choice?.area||''),layers:q.layers,focus,local_map:pack.local_map,record_ids:[]};
   }
   function sync(){
@@ -125,16 +126,21 @@ export function neighborhoods(doc, nav, ui) {
       note:'השכבות נבחרו לפי ההחלטות המרכיבות את הציר ״'+lastState.issue.title+'״. הסימון המדויק מתייחס להחלטה שנבחרה.'}:null;
     const native=nativeScope?.city===city && doc.getElementById('question-answer-dialog')?.open ? nativeScope:null;
     const isInterest=['question','council-question','comparison-question','service-question'].includes(kind);
-    const nextStory=native?'native:'+native.id:isInterest?kind+'~'+token:storyId;
+    const questionRoute=native?'native:'+native.id:(isInterest||mapQuestion||renter)?kind+'~'+token:'';
+    const nextStory=questionRoute||storyId;
     if(nextStory!==mapStoryId)dismissStoryMap=false;
     mapStoryId=nextStory;
     let automatic=null;
     if(!dismissStoryMap){
-      if(native)automatic=evidence.interestView('native',native.id,lastState?.current,native);
+      if(native)automatic=native.guiding?evidence.interestView('native',native.id,lastState?.current,native):null;
       else if(isInterest)automatic=evidence.interestView(kind,token,lastState?.current)||evidence.storyView(token);
       else automatic=evidence.storyView(storyId);
     }
-    root.residentGeographyMap?.update(activeStory,comparison||activeQuestion||automatic);
+    const view=comparison||activeQuestion||automatic;
+    // Questions without their own map may leave the linked decision in view.
+    // Its background layers should not become recommendations for the answer.
+    const unmapped=!view&&!dismissStoryMap&&questionRoute?{city,key:questionRoute}:null;
+    root.residentGeographyMap?.update(activeStory,view,unmapped);
     controls();
   }
   win.addEventListener('research-guidance-map',event=>{nativeScope=event.detail;sync();});

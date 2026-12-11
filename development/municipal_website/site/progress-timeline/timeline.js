@@ -1,5 +1,5 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=19';
+import {neighborhoods} from './neighborhoods.js?v=20';
 import {questionHeader,audienceLabels} from './question-header.js?v=9';
 import {citySearch, timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';

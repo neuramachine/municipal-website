@@ -391,11 +391,11 @@
       document.body.append(modal);
       modal.showModal();
     }
-    if(root.residentGeographyMap && interestQuestion){
-      const entries=[...availableDecisions(entry,button)].map(id=>({record:id,
-        title:collection.hebrew_presentation?.records?.[id]?.subject||recordIndex.get(id).subject,date:recordIndex.get(id).date}));
+    if(root.residentGeographyMap){
+      const entries=interestQuestion?[...availableDecisions(entry,button)].map(id=>({record:id,
+        title:collection.hebrew_presentation?.records?.[id]?.subject||recordIndex.get(id).subject,date:recordIndex.get(id).date})):[];
       window.dispatchEvent(new CustomEvent('research-guidance-map',{detail:{city:activeCity,id:entry?.id||title.textContent,
-        title:title.textContent,entries,broad:false}}));
+        title:title.textContent,entries,broad:false,guiding:interestQuestion}}));
     }
     // A previously scrolled answer must not reopen below its answer text.
     modal.scrollTop=0;

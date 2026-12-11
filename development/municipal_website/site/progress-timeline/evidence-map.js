@@ -127,6 +127,7 @@ export function evidenceMaps(doc, nav, ui) {
     const camera=[pack.city,b.kind,b.id,rid].join('~');
     Object.assign(focus,{kind:'resident-question',label_he:b.title,note_he:note+' אפשר לבחור החלטה כדי להתמקד במקום שלה.',
       shapes:[...background,...shapes],styles,camera_key:camera,multi_location:true});
+    if(!['stage','timeline'].includes(b.kind))focus.question_layer_mode='evidence';
     if(b.broad&&!rid&&objects.size>1&&pack.local_map){
       // Start a place-led story at its first cited site's documented footprint.
       // A comparative story without a named footprint keeps the shared overview.
@@ -290,13 +291,13 @@ export function evidenceMaps(doc, nav, ui) {
     const b=nativeScope ? makeBook(kind,id,nativeScope) : book(kind,id);
     // An answer may cite a different place from its linked vote, such as the
     // current operator's clinic in a question linked to a historic lease.
-    const question=kind==='question' && pack.decision_places?.interest?.[id];
-    if(b && question?.places.length){
+    const question=kind==='question'?pack.decision_places?.interest?.[id]:null;
+    if(b && question?.places?.length){
       const context={places:question.places};
       const selected=selection(kind+'~'+id,{...b,located:[context]});
       const view=focusFor(selected);
       view.key+='~interest~'+record;
-      Object.assign(view.focus,{camera_key:view.key,interest_question:true,note_he:question.note});
+      Object.assign(view.focus,{camera_key:view.key,question_layer_mode:'curated',note_he:question.note});
       view.layers=question.layers;
       lastInterest={key,pack,view};
       return view;
@@ -317,40 +318,12 @@ export function evidenceMaps(doc, nav, ui) {
     const view=focusFor(s);
     view.key+='~interest~'+record;
     view.focus.camera_key=view.key;
-    view.focus.interest_question=true;
     const hasPairedContext=named.some(e=>e.places.some(p=>p.context_for));
     view.focus.note_he=hasPairedContext
       ? 'מוצגים המקום שנזכר בשאלה וההקשר התכנוני שנבדק עבורו.'
       : named.length?'מקומות שנזכרו בשאלה ונקשרו להחלטות במקור.':
-        'מקומות בהחלטות המקושרות לשאלה. שכבות הרקע מתארות את סביבתם.';
-    // Use the documented type of facility and the decision's reviewed layer
-    // order. The renderer enables at most two layers with local matches.
-    const bySymbol={health:['health_sites','neighborhoods'],sport:['sport_sites','neighborhoods'],
-      school:['schools','preschools','neighborhoods'],park:['plans','cadaster'],industry:['industry','plans'],
-      area:['neighborhoods','plans','statistics'],plan:['plans','cadaster'],commerce:['neighborhoods','cadaster'],
-      street:['neighborhoods','transport'],building:['cadaster','neighborhoods']};
-    // A reviewed area next to an approximate pin already supplies geographic
-    // context. Use its decision's layer choices without inferring a parcel.
-    const contextual=hasPairedContext?[]:[...s.objects.keys()].flatMap(k=>bySymbol[pack.decision_places.objects[k].symbol]||[]);
-    const explicit=view.record_ids.flatMap(r=>Object.keys(pack.local_map.decisions[r]?.specific||{}));
-    view.layers=[...new Set([...explicit,...(named.length?contextual:[]),...view.layers,...contextual,'neighborhoods',...(view.layers.includes('cadaster')?['blocks']:[])])];
-    // The facility and sport directories can both list the same pool.
-    // Prefer the specialist directory when all the selected sites are sports sites.
-    if([...s.objects.keys()].every(k=>pack.decision_places.objects[k].symbol==='sport') &&
-       located.some(e=>e.places.some(p=>pack.local_map.near[p.site_id]?.sport_sites?.length))){
-      view.layers=view.layers.filter(k=>k!=='facilities');
-    }
-    // A neighborhood locator is often its published midpoint. General plans
-    // and the parcel beneath that point do not identify the streets in a vote.
-    const onlyAreaPoints=located.every(e=>e.places.every(p=>
-      ['neighborhood','area','street'].includes(p.kind) && pack.decision_places.objects[p.object].geometry.type==='point'));
-    if(onlyAreaPoints && view.layers.includes('neighborhoods')){
-      view.layers=view.layers.filter(k=>!['plans','cadaster','blocks'].includes(k)||explicit.includes(k));
-    }
+        'מקומות בהחלטות המקושרות לשאלה.';
     if(located.every(e=>e.places.every(p=>p.orientation_only))){
-      view.layers=view.layers.filter(k=>!['plans','cadaster','blocks'].includes(k)||explicit.includes(k));
-      const hasNeighborhood=located.some(e=>e.places.some(p=>pack.local_map.near[p.site_id]?.neighborhoods?.length));
-      if(!hasNeighborhood && !explicit.length)view.layers.push('statistics');
       view.focus.note_he=located[0].places[0].limit;
     }
     lastInterest={key,pack,view};return view;
