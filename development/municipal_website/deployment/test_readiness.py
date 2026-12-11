@@ -39,6 +39,12 @@ class ReadinessTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Source catalog differs'):
             verify_public_sources('http://127.0.0.1:29070', reference, {DOC: DIGEST, 'extra': DIGEST})
 
+    def test_served_source_catalogue_must_match_the_manifest(self):
+        reference = {'catalog_ids': [DOC], 'approved_additional_catalog_ids': []}
+        with patch('readiness.packing_parity.catalogue_ids', return_value={'doc-wrong'}):
+            with self.assertRaisesRegex(RuntimeError, 'served source catalogue differs'):
+                verify_public_sources('http://127.0.0.1:29070', reference, {DOC: DIGEST})
+
     def test_valid_subset_still_fails_if_questions_disappear_from_either_menu_or_decision(self):
         reference = {'menu_questions': [
             {'city': CITY, 'kind': 'question', 'id': 'resident-card', 'audience': 'resident', 'title': 'Resident question'},

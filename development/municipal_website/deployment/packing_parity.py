@@ -270,6 +270,13 @@ def catalogue_ids(origin):
         page += 1
 
 
+def catalogue_check(expected, actual, *, approved_additions=()):
+    missing = sorted(set(expected) - set(actual))
+    extra = sorted(set(actual) - set(expected) - set(approved_additions))
+    if missing or extra:
+        raise RuntimeError(f'Source catalog differs from the reviewed edition: missing={missing}, extra={extra}')
+
+
 def capture(origin):
     origin = reviewed_origin(origin)
     return {'content': fingerprints(served_content(origin)), 'map_behavior': map_behavior(origin)}

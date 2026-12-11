@@ -454,11 +454,10 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
 
 
 def verify_public_sources(origin, parity, citations, versions=None):
-    expected_catalog = set(parity['catalog_ids'])
-    approved_extra = set(parity['approved_additional_catalog_ids'])
-    missing = sorted(expected_catalog - citations.keys())
-    extra = sorted(citations.keys() - expected_catalog - approved_extra)
-    require(not (missing or extra), f'Source catalog differs from the reviewed edition: missing={missing}, extra={extra}')
+    packing_parity.catalogue_check(parity['catalog_ids'], citations,
+                                  approved_additions=parity['approved_additional_catalog_ids'])
+    if packing_parity.catalogue_ids(origin) != citations.keys():
+        raise RuntimeError('The served source catalogue differs from the release manifest')
     by_hash = {digest: ident for ident, digest in citations.items()}
     require(parity['sample_pdf_sha256'], 'The source parity reference has no sampled PDFs')
     required_hashes = {(versions or {}).get(old, {}).get('sha256', old) for old in parity['required_source_sha256']}

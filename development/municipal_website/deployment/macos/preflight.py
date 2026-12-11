@@ -35,10 +35,15 @@ def compare_package(site, origin):
     if questions != load(resident / 'question-coverage.json'):
         raise RuntimeError('The candidate question reference differs from the reviewed local site')
 
+    citations = load(site.parent / 'release.json')['citations']
+    packing_parity.catalogue_check(expected_ids, citations,
+                                  approved_additions=reference['approved_additional_catalog_ids'])
+    publishers = load(resident / 'publishers.json')
+    if {ident: row['sha256'] for ident, row in publishers.items()} != citations:
+        raise RuntimeError('The staged source register differs from the release manifest')
+
     packed_timeline = load(resident / 'timeline.json')
-    versions = {}
-    if reference.get('approved_citation_versions'):
-        versions = packing_parity.approved_versions(reference, resident, load(site.parent / 'release.json')['citations'])
+    versions = packing_parity.approved_versions(reference, resident, citations)
     packed = packing_parity.snapshot(packed_timeline, load(resident / 'presentation.json'),
                                     load(resident / 'geography.json'), source_versions=versions)
     packing_parity.content_check(reference['content'], packed)

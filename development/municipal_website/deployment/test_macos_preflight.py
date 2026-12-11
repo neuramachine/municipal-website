@@ -25,7 +25,9 @@ class MacPreflightTests(unittest.TestCase):
         self.reviewed[0].update(questions=[], menu_questions=[])
         self.catalogue = {'doc-original'}
         self.write('packing-parity.json', {'content': packing_parity.fingerprints(packing_parity.snapshot(*self.reviewed)),
-                                           'catalog_ids': sorted(self.catalogue)})
+                                           'catalog_ids': sorted(self.catalogue),
+                                           'approved_additional_catalog_ids': ['doc-approved-addition']})
+        self.write_catalogue({'doc-original': 'a' * 64})
         self.write('question-coverage.json', readiness.question_coverage(self.reviewed[0]))
         for name, data in zip(('timeline.json', 'presentation.json', 'geography.json'), self.reviewed):
             self.write(name, data)
@@ -36,6 +38,29 @@ class MacPreflightTests(unittest.TestCase):
 
     def write(self, name, data):
         (self.resident / name).write_text(json.dumps(data))
+
+    def write_catalogue(self, citations):
+        (self.site.parent / 'release.json').write_text(json.dumps({'citations': citations}))
+        self.write('publishers.json', {ident: {'sha256': digest} for ident,digest in citations.items()})
+
+    def test_staged_catalogue_missing_a_reviewed_source_is_rejected(self):
+        self.write_catalogue({})
+        with self.assertRaisesRegex(RuntimeError, "missing=.*doc-original"):
+            preflight.compare_package(self.site, ORIGIN)
+
+    def test_staged_catalogue_rejects_an_unapproved_replacement_with_the_same_count(self):
+        self.write_catalogue({'doc-unexpected': 'a' * 64})
+        with self.assertRaisesRegex(RuntimeError, "missing=.*doc-original.*extra=.*doc-unexpected"):
+            preflight.compare_package(self.site, ORIGIN)
+
+    def test_a_reviewed_addition_does_not_change_the_required_catalogue(self):
+        self.write_catalogue({'doc-original': 'a' * 64, 'doc-approved-addition': 'b' * 64})
+        self.assertEqual(preflight.compare_package(self.site, ORIGIN)['catalogue_documents'], 1)
+
+    def test_staged_publishers_must_agree_with_the_manifest(self):
+        self.write('publishers.json', {'doc-original': {'sha256': 'b' * 64}})
+        with self.assertRaisesRegex(RuntimeError, 'staged source register differs'):
+            preflight.compare_package(self.site, ORIGIN)
 
     def test_fresh_matching_candidate_passes(self):
         self.assertEqual(preflight.compare_package(self.site, ORIGIN)['timeline_events'], 1)
