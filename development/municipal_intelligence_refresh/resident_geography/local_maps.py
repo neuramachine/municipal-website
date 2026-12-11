@@ -409,11 +409,18 @@ def selected_atlas(edition, ids, keys):
     near={key:whole['near'][key] for key in keys if key in whole['near']}
     used={fid for row in near.values() for fids in row.values() for fid in fids}
     used.update(fid for rule in rules.values() for group in rule['background'].values() for fid in group)
+    event_layers=whole.get('event_layers', {})
+    event_objects={layer: [] for layer in event_layers}
+    # The small, reviewed municipal catalogue is also available away from its
+    # associated events. Keep its objects distinct from the nearby index.
+    for fid, feature in whole['objects'].items():
+        if feature['layer'] in event_objects:
+            event_objects[feature['layer']].append(fid)
+            used.add(fid)
     atlas = dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in used},
                  decisions=rules,record_sites={rid:[f['id'] for f in edition['records'][rid]] for rid in rules})
-    if 'event_layers' in whole:
-        visible = {layer for groups in near.values() for layer in groups}
-        atlas['event_layers'] = {key: layer for key, layer in whole['event_layers'].items() if key in visible}
+    if event_layers:
+        atlas.update(event_layers=event_layers,event_objects=event_objects)
         for field in ('site_links', 'site_notices', 'matched_sites'):
             atlas[field] = {key: whole[field][key] for key in keys if key in whole[field]}
     return atlas

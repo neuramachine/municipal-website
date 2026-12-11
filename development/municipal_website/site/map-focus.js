@@ -186,7 +186,14 @@
     const linkedRecords=new Map(keys.map(key=>[key,records.filter(r=>atlas.record_sites[r]?.includes(key))]));
     for(const [layer,label] of Object.entries(atlas.labels)){
       const details=atlas.event_layers?.[layer];
-      if(details && !keys.some(key=>Object.hasOwn(atlas.near[key]||{},layer)))continue;
+      const otherSites=Boolean(details && !keys.some(key=>Object.hasOwn(atlas.near[key]||{},layer)));
+      if(otherSites){
+        const objects=(atlas.event_objects?.[layer]||[]).filter(id=>addsGeometry(id,atlas.objects[id]));
+        if(objects.length||details.aliases?.length||details.background||details.url){
+          options.set(layer,{id:layer,aliases:[],...details,objects,otherSites:true,recommended:false});
+        }
+        continue;
+      }
       const ids=new Set(),documented=new Set();
       for(const key of keys){
         const linked=linkedRecords.get(key);
@@ -348,7 +355,7 @@
       ...(onlyContext?{kind:'context-area',label_he:'אזור רקע להחלטה'}:{}),camera_key:(focus.camera_key||camera)+(onlyContext?'~area':'')};
     const radius=main.reduce((largest,s)=>Math.max(largest,pointContext(s.symbol==='street'?'street':s.place_kind||s.symbol).circle_radius_m),0);
     const ringRadius=main.length===1 && focus.circle_radius_m ? focus.circle_radius_m : radius;
-    result.orientation_ring=localRing(result.shapes,ringRadius,atlas.itm_bounds);
+    result.orientation_ring=localRing(result.shapes.filter(s=>!options.get(s.layer)?.otherSites),ringRadius,atlas.itm_bounds);
     result.circle_radius_m=result.orientation_ring?.radius_m||0;
     if(result.orientation_ring){
       const {x,y,radius_m:r}=result.orientation_ring;

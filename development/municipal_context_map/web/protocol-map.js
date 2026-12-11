@@ -63,6 +63,8 @@
   infoButton.setAttribute('aria-haspopup','dialog');infoButton.setAttribute('aria-controls',info.id);
   mapIcon(infoButton,'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/>','מידע על המפה והשכבות');
   mapIcon(layerTitle,'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>','שכבות גאוגרפיות');
+  const layerCount=el('span',null,'protocolLayerCount');
+  layerCount.hidden=true;layerCount.setAttribute('aria-hidden','true');layerTitle.append(layerCount);
   info.addEventListener('click',event=>{
     const box=info.getBoundingClientRect();
     if(event.target===info&&(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom))info.close();
@@ -222,6 +224,7 @@
       storyPolicy?.city===data.municipality_id ? storyPolicy : null;
     return own ? own.layers : data.layers.map(x=>x.id);
   }
+  const sourceOnly=layer=>Boolean(layer.url&&!layer.objects?.length&&!layer.aliases.length&&!layer.background);
   function installLayers(data,focus=reviewedFocus) {
     const local=localSelection(data,geographyQuestion?.focus||focus);
     // Older saved questions suggest whole GovMap layers without identifying
@@ -235,16 +238,37 @@
     for(const x of (local?[...local.options.values()]:[...data.layers,...(data.available_map_layers||[])])){
       if(!catalogue.has(x.id))catalogue.set(x.id,x);
     }
-    const sorted=[...catalogue.values()].sort((a,b)=>Number(recommended.has(b.id))-Number(recommended.has(a.id)));
+    const group=layer=>recommended.has(layer.id)?0:sourceOnly(layer)?3:layer.otherSites?2:1;
+    const sorted=[...catalogue.values()].sort((a,b)=>group(a)-group(b));
     currentLayers=sorted.map(x=>({...x,checked:layerIntent==='question'?recommended.has(x.id):layerIntent==='custom'&&Boolean(previous.get(x.id))}));
     layerBody.replaceChildren();
     if(data.decision_map||geographyQuestion)layerBody.append(placesOnlyButton);
     if(local&&!local.options.size)layerBody.append(el('p',data.decision_map?.local_scope_note||'למקומות המוצגים אין שכבת רקע מקומית מתאימה במקורות שנבדקו.'));
-    if(recommended.size)layerBody.append(el('strong',geographyQuestion?'שכבות לפי השאלה':local?'שכבות מקומיות לפי הנושא':data.decision_map?'שכבות רלוונטיות לכל המפה':data.citizen_question||data.question?'שכבות לפי השאלה':'שכבות לפי העניין'));
-    let extras=false;
+    const groups=[geographyQuestion||data.citizen_question||data.question?'שכבות לפי השאלה':local?'שכבות מקומיות לפי הנושא':data.decision_map?'שכבות רלוונטיות לכל המפה':'שכבות לפי העניין',
+      local?'שכבות נוספות ליד המקומות המוצגים':data.decision_map?'שכבות נוספות לכל המפה':'שכבות נוספות',
+      'שכבות נוספות במרחב הרשות','מקורות לבדיקה ב-GovMap'];
+    if(currentLayers.some(layer=>group(layer)===2)){
+      const jump=button('דילוג לשאר השכבות ברשות ↓',()=>{
+        const heading=layerBody.querySelector('#protocol-map-other-layers');
+        layerBody.scrollTop+=heading.getBoundingClientRect().top-layerBody.getBoundingClientRect().top-9;
+        heading.focus({preventScroll:true});
+      });
+      jump.className='protocolLayerJump';
+      layerBody.append(jump);
+    }
+    let lastGroup=-1;
     for(const layer of currentLayers){
-      if(!recommended.has(layer.id)&&!extras){layerBody.append(el('strong',local?'שכבות נוספות ליד המקומות המוצגים':data.decision_map?'שכבות נוספות לכל המפה':'שכבות נוספות'));extras=true;}
-      if(layer.url && !layer.objects?.length && !layer.aliases.length && !layer.background){
+      const section=group(layer);
+      if(section!==lastGroup){
+        const heading=el('strong',groups[section]);
+        layerBody.append(heading);
+        if(section===2){
+          heading.id='protocol-map-other-layers';heading.tabIndex=-1;
+          layerBody.append(el('small','אפשר להתרחק במפה כדי לראות פריטים מחוץ לתצוגה הנוכחית.'));
+        }
+        lastGroup=section;
+      }
+      if(sourceOnly(layer)){
         const source=objectLink(layer.label_he,layer.url);
         source.dataset.layerSource=layer.id;
         const row=el('p');row.append(source);
@@ -367,15 +391,20 @@
       const layer=currentLayers.find(x=>x.id===check.dataset.layerId);
       check.checked=layer?.checked||false;check.disabled=false;
       const statuses=(layer?.aliases||[]).map(alias=>layerReport.find(x=>x.alias===alias)?.status||'loading');
-      const message=!check.checked?'':layer?.objects?(panel.dataset.mapRender==='rendered'?'עצמים מקומיים מוצגים במפה':panel.dataset.mapRender==='fallback'?'הסימונים לא נטענו':'ממתין להצגה במפה'):statuses.every(x=>x==='enabled')?'הופעלה ב-GovMap':
+      const message=!check.checked?'':layer?.objects?.length?(panel.dataset.mapRender==='rendered'?'עצמים מקומיים מוצגים במפה':panel.dataset.mapRender==='fallback'?'הסימונים לא נטענו':'ממתין להצגה במפה'):statuses.every(x=>x==='enabled')?'הופעלה ב-GovMap':
         statuses.some(x=>x==='unavailable')?'חלק מהשכבה אינו זמין ב-GovMap':
         statuses.some(x=>x==='unconfirmed')?'הפעלת השכבה לא אושרה':'ממתין ל-GovMap…';
       const row=check.closest('label');
       if(row){row.dataset.layerStatus=message;row.title=[message,layer?.reason_he,layer?.limit_he].filter(Boolean).join(' · ');}
     }
     const active=currentLayers.filter(x=>x.checked),count=active.length;
+    const available=currentLayers.filter(x=>!sourceOnly(x)).length;
+    const hasCatalogue=currentLayers.some(x=>x.govmap_layers);
+    layerCount.hidden=!hasCatalogue||!available;
+    layerCount.textContent=String(available);
     placesOnlyButton.hidden=(!contextData?.decision_map&&!geographyQuestion)||!count;
-    const layerLabel='שכבות גאוגרפיות'+(contextData?.local_map?' מקומיות':contextData?.decision_map?' לכל המפה':'')+(count?' · '+count+' נבחרו':'');
+    const layerLabel='שכבות גאוגרפיות'+(contextData?.local_map?' מקומיות':contextData?.decision_map?' לכל המפה':'')+
+      (hasCatalogue?' · '+available+' זמינות':'')+(count?' · '+count+' נבחרו':'');
     layerTitle.setAttribute('aria-label',layerLabel);layerTitle.title=layerLabel;layerBox.dataset.selectionSource=layerIntent;
     const origin=layerIntent==='custom'?'נבחרו ידנית':geographyQuestion?'לפי השאלה':storyPolicy?'לפי ציר ההתקדמות':contextData?.citizen_question||contextData?.question?'לפי השאלה':'לפי העניין';
     const failed=active.filter(layer=>layer.objects&&['unavailable','fallback'].includes(panel.dataset.mapRender)||layer.aliases.some(alias=>['unavailable','unconfirmed'].includes(layerReport.find(x=>x.alias===alias)?.status)));
