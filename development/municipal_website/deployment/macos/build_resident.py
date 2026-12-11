@@ -79,7 +79,7 @@ def official_file(source, saved, digest):
     return path
 
 
-def prepare_corpus(source, resident, additions):
+def prepare_corpus(source, resident, additions, approvals=None):
     rows = {}
     with read_db(source / SNAPSHOT) as pinned:
         members = {tuple(row) for row in pinned.execute(
@@ -100,6 +100,8 @@ def prepare_corpus(source, resident, additions):
                     JOIN document_formats f ON d.id=f.document_id WHERE d.municipality=?
                     AND f.media_type IN ('text/html','application/pdf') ORDER BY d.id""", (CITY_NAME,)):
                 ident, digest = row['id'], row['sha256']
+                if approvals is not None and approvals.get(ident) != digest:
+                    continue
                 if (not re.fullmatch(r'doc-[0-9a-f]{20}', ident) or
                         row['retrieval_status'].startswith(('sealed','excluded'))):
                     continue
@@ -505,7 +507,7 @@ def add_verified_sources(directory, resident, sources, parity):
     if directory is None:
         return
     required = set(parity['required_source_sha256'])
-    catalog = set(parity['catalog_ids'])
+    approved_ids = set(parity['catalog_ids']) | set(parity['approved_additional_catalog_ids'])
     with (closing(sqlite3.connect(resident / 'corpus.sqlite3')) as db,
           ZipFile(resident / 'official-sources.zip', 'a', ZIP_DEFLATED) as archive):
         for row in load(directory / 'sources.json'):
@@ -513,12 +515,17 @@ def add_verified_sources(directory, resident, sources, parity):
             if not re.fullmatch('[0-9a-f]{64}', digest):
                 raise ValueError('Invalid source digest')
             ident = 'doc-' + digest[:20]
-            if ident not in catalog and digest not in required:
+            if ident not in approved_ids and digest not in required:
                 raise ValueError(f'Unexpected source outside the reviewed edition: {ident}')
             url = urlsplit(row['url'])
             fmt = row['format']
+            # Reviewed directory URLs can carry a public search identifier,
+            # but a saved session or access token never belongs in the package.
+            public_query = parse_qs(url.query, keep_blank_values=True, strict_parsing=True)
             if (fmt not in SOURCE_EXTENSIONS.values() or url.scheme != 'https' or not url.hostname
-                    or url.netloc != url.hostname or url.fragment or url.query):
+                    or url.netloc != url.hostname or url.fragment
+                    or not all(key in {'id', 'serviceCode'} and len(values) == 1
+                               and re.fullmatch('[0-9]+', values[0]) for key, values in public_query.items())):
                 raise ValueError(f'Invalid verified publisher source: {ident}')
             member = ident + '.' + fmt
             path = directory / (digest + '.' + fmt)
@@ -582,6 +589,8 @@ def main():
     parser.add_argument('--reuse-corpus', type=Path, help='Previously prepared resident source package')
     parser.add_argument('--reviewed-excerpts', type=Path, help='Directory of verified public PDF excerpts')
     parser.add_argument('--verified-sources', type=Path, help='Exact publisher copies of reviewed sources')
+    parser.add_argument('--source-approvals', type=Path,
+                        help='Restrict the fresh corpus to previously approved ID and SHA-256 pairs')
     parser.add_argument('--citation-replacements', type=Path, help='Reviewed replacement citations')
     args = parser.parse_args()
     additions = {tuple(value.split(':',1)) for value in args.allow_source}
@@ -598,8 +607,11 @@ def main():
     stage_govmap(args.preview, resident.parent)
     if args.reuse_corpus and additions:
         parser.error('--allow-source requires building the corpus from the reviewed preview')
+    if args.reuse_corpus and args.source_approvals:
+        parser.error('--source-approvals requires building the corpus from the reviewed preview')
+    approvals = load(args.source_approvals) if args.source_approvals else None
     sources = (reuse_corpus(args.reuse_corpus, resident) if args.reuse_corpus
-               else prepare_corpus(args.preview, resident, additions))
+               else prepare_corpus(args.preview, resident, additions, approvals))
     add_reviewed_excerpts(args.reviewed_excerpts, resident, sources)
     add_verified_sources(args.verified_sources, resident, sources, parity)
     collection, aliases, docs = presentation(reviewed_presentation, sources)
