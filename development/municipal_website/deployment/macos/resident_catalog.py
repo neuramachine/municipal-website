@@ -12,6 +12,11 @@ from threading import Lock
 from zipfile import ZipFile
 
 
+WORKBOOK_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+SOURCE_EXTENSIONS = {'application/pdf': 'pdf', 'text/html': 'html', 'application/xml': 'xml',
+                     WORKBOOK_MIME: 'xlsx'}
+
+
 class ResidentCatalog:
     def __init__(self, root, cache, city_name):
         self.database = self.metadata_database = root / 'corpus.sqlite3'
@@ -65,7 +70,7 @@ class ResidentCatalog:
             for row in rows:
                 item = self.rows[row['id']]
                 result = {**dict(row), 'title':item['title'],
-                           'format':'PDF' if item['media_type']=='application/pdf' else 'HTML'}
+                           'format':SOURCE_EXTENSIONS[item['media_type']].upper()}
                 if query:
                     hit = db.execute("""SELECT page,raw_text FROM pages WHERE document_id=?
                                         AND instr(lower(raw_text),lower(?))>0 ORDER BY page LIMIT 1""",
@@ -80,7 +85,7 @@ class ResidentCatalog:
     def source(self, identifier):
         row = self.rows[identifier]
         member = row['source_path']
-        if member != identifier + ('.pdf' if row['media_type'] == 'application/pdf' else '.html'):
+        if member != identifier + '.' + SOURCE_EXTENSIONS[row['media_type']]:
             raise ValueError('Unexpected source archive member')
         path = self.cache / member
         with self.lock:

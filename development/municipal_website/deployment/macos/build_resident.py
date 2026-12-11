@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from macos.resident_catalog import SOURCE_EXTENSIONS
 import packing_parity
 from readiness import question_coverage
 
@@ -516,19 +517,19 @@ def add_verified_sources(directory, resident, sources, parity):
                 raise ValueError(f'Unexpected source outside the reviewed edition: {ident}')
             url = urlsplit(row['url'])
             fmt = row['format']
-            if (fmt != 'pdf' or url.scheme != 'https' or not url.hostname
+            if (fmt not in SOURCE_EXTENSIONS.values() or url.scheme != 'https' or not url.hostname
                     or url.netloc != url.hostname or url.fragment or url.query):
                 raise ValueError(f'Invalid verified publisher source: {ident}')
             member = ident + '.' + fmt
             path = directory / (digest + '.' + fmt)
             body = path.read_bytes()
-            if sha(path) != digest or not body.startswith(b'%PDF-'):
+            if sha(path) != digest or (fmt == 'pdf' and not body.startswith(b'%PDF-')):
                 raise ValueError(f'Publisher copy differs from reviewed source: {ident}')
             if ident in sources:
                 if sources[ident]['sha256'] != digest:
                     raise ValueError(f'Conflicting resident source: {ident}')
                 continue
-            mime = 'application/pdf'
+            mime = next(kind for kind, extension in SOURCE_EXTENSIONS.items() if extension == fmt)
             metadata = {'catalog_title': row['title']}
             if 'publisher_record_id' in row:
                 metadata['publisher_record_id'] = row['publisher_record_id']

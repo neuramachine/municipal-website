@@ -157,7 +157,7 @@ def resident_sources(archive_path, citations, required_sources):
         members = set(archive.namelist())
         for digest in sorted(required_sources):
             ident = by_hash.get(digest)
-            matches = [name for name in (f'{ident}.pdf', f'{ident}.html') if name in members]
+            matches = [name for name in (f'{ident}.{ext}' for ext in ('pdf', 'html', 'xml', 'xlsx')) if name in members]
             require(ident and len(matches) == 1, f'Required question source {digest} is missing from the release archive')
             with archive.open(matches[0]) as original:
                 require(file_digest(original, 'sha256').hexdigest() == digest,
