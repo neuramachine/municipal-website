@@ -83,7 +83,7 @@ def seed_text_cache(cache):
                     shutil.copyfileobj(source, output)
 
 
-def resident_place(record, collection, features):
+def resident_place(record, collection, features, archive=None):
     # registered_place excludes contextual shapes without source evidence.
     # Pair the witnesses with that same subset, even for interleaved shapes.
     markers = [row for row in features if row.get('source_sha')]
@@ -92,6 +92,10 @@ def resident_place(record, collection, features):
         for detail, feature in zip(place['features'], markers, strict=True):
             if detail['id'] != feature['id']:
                 raise ValueError('Map feature and witness disagree')
+            document = (archive or {}).get(feature['source_sha'])
+            if document:
+                detail['source_url'] = '/context-api/corpus-source/' + document
+                continue
             witness = feature.get('viewer_url') or feature.get('map_url')
             detail['source_url'] = witness if str(witness).startswith('https://') else ''
     return place
@@ -110,9 +114,14 @@ class Edition:
         self.map_base = data('map-base.json')
         self.evidence = {row['id']:row for row in self.collection['evidence']}
         self.geography = data('geography.json')
+        # Use the same verified source versions as the timeline and Reader.
+        archive = {row['sha256']: key for key, row in self.publications.items()}
+        for key, row in self.publications.items():
+            if version := row.get('source_version'):
+                archive[version['replaces_sha256']] = key
         self.places = {}
         for ident, features in self.edition['records'].items():
-            place = resident_place(ident, self.collection, features)
+            place = resident_place(ident, self.collection, features, archive)
             if place:
                 self.places[place['id']] = place
         label = self.collection['hebrew_presentation']['municipalities'][CITY]

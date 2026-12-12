@@ -728,6 +728,8 @@ def main():
     parser.add_argument('--allow-source', nargs='*', default=[], metavar='DOC-ID:SHA256',
                         help='Publisher-verified additions to the pinned catalog')
     parser.add_argument('--reuse-corpus', type=Path, help='Previously prepared resident source package')
+    parser.add_argument('--rebuild-search', action='store_true',
+                        help='Regenerate text from a reused approved archive with the staged code')
     parser.add_argument('--reviewed-excerpts', type=Path, help='Directory of verified public PDF excerpts')
     parser.add_argument('--verified-sources', type=Path, help='Exact publisher copies of reviewed sources')
     parser.add_argument('--source-approvals', type=Path,
@@ -831,8 +833,8 @@ def main():
         raise ValueError('The dashboard template contains an unexpected embedded collection')
     (resident / 'dashboard.html').write_text(
         html.replace('</head>', '<style>.protocolArchive{display:none}</style></head>', 1))
-    if not args.reuse_corpus:
-        stage_cache(args.preview, resident, sources)
+    if not args.reuse_corpus or args.rebuild_search:
+        subprocess.run([sys.executable, '-I', '-B', resident.parent / MACOS / 'prepare_search.py'], check=True)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
     manifest = {'release':args.release, 'commit':args.commit, 'snapshot':snapshot_id(files),
@@ -843,16 +845,6 @@ def main():
     dump(args.package / 'release.json', manifest)
     print('Scoped files prepared', {'documents':len(sources), 'decisions':len(ids), 'stories':len(stories),
                                      'source_types':dict(Counter(row['mime'] for row in sources.values()))})
-
-
-def stage_cache(preview, resident, sources):
-    existing = preview / '.local/source-text-v2'
-    digests = {value['sha256'] for value in sources.values()}
-    with ZipFile(resident / 'source-text-cache.zip', 'x', ZIP_DEFLATED, compresslevel=5) as archive:
-        for digest in sorted(digests):
-            source = existing / (digest + '.json')
-            if source.is_file():
-                archive.write(source, source.name)
 
 
 if __name__ == '__main__':

@@ -16,6 +16,8 @@ For a data release, use the snapshot helper from the release guide. Then run `ve
 "$release_python" "$macos/verify_capture.py" "$dev_checkout" "$work" "$previous"
 ```
 
+Fresh builds generate search text from the staged archive and its indexed pages using the pinned release code. Allow this step to finish before starting Ollama. A verified code-only build with `--reuse-corpus` retains that cache. If the earlier cache was incomplete or the extractor changed, use `--rebuild-search` and verify the resulting snapshot again. Treat a change to indexed text as a data release.
+
 ## Stage and switch
 
 1. Run the [regression tests](../README.md) and `katzrinctl verify-package`. Run the full staged readiness suite on isolated ports. The existing comparison, source approval, browser, and native Ollama checks still apply. The dual check compares both sites' data bytes, Clalit question and search suggestions, source admission, Reader preview images, and browser behavior. Keep the currently serving release in place if a required check fails.

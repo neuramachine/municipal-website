@@ -1,0 +1,49 @@
+from contextlib import closing
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+sys.path[:0] = [str(Path(__file__).resolve().parent / 'macos'), str(Path(__file__).resolve().parents[1])]
+import prepare_search
+from resident_catalog import ResidentCatalog
+import source_passages
+
+
+class SearchPreparationTests(unittest.TestCase):
+    def test_scoped_extraction_ignores_private_cache_and_checks_archived_bytes(self):
+        raw = b'municipal record'
+        digest = sha256(raw).hexdigest()
+        ident = 'doc-' + digest[:20]
+        with TemporaryDirectory() as tmp, patch.object(source_passages, 'CACHE', Path(tmp)):
+            root = Path(tmp)
+            (root / (digest + '.json')).write_text('private')
+            with closing(sqlite3.connect(root / 'corpus.sqlite3')) as db:
+                db.executescript("""
+                    CREATE TABLE documents(id,municipality,source_path,sha256,media_type,retrieval_status,metadata_json);
+                    CREATE TABLE pages(document_id,page,raw_text);
+                """)
+                db.execute("INSERT INTO documents VALUES (?,?,?,?,?,?,?)",
+                           (ident, 'Katzrin', ident + '.txt', digest, 'text/plain', 'indexed',
+                            json.dumps({'catalog_title': 'record'})))
+                db.execute("INSERT INTO pages VALUES (?,1,?)", (ident, raw.decode()))
+                db.commit()
+            archive = root / 'official-sources.zip'
+            with ZipFile(archive, 'w') as out:
+                out.writestr(ident + '.txt', raw)
+            prepare_search.build(root, ResidentCatalog, source_passages)
+            cache = root / 'source-text-cache.zip'
+            with ZipFile(cache) as out:
+                self.assertEqual(out.namelist(), [digest + '.json'])
+                self.assertEqual(json.loads(out.read(digest + '.json'))[0]['text'], raw.decode())
+            saved = cache.read_bytes()
+            with ZipFile(archive, 'w') as out:
+                out.writestr(ident + '.txt', b'changed')
+            with self.assertRaisesRegex(ValueError, 'fingerprint'):
+                prepare_search.build(root, ResidentCatalog, source_passages)
+            self.assertEqual(cache.read_bytes(), saved)

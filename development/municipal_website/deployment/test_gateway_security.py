@@ -43,6 +43,8 @@ class MapSourceTests(unittest.TestCase):
         self.assertEqual([(x['id'], x['source_url']) for x in place['features']],
                          [(k, 'https://www.govmap.gov.il/' + k) for k in ('a', 'b')])
         self.assertIsNone(resident_place('r', data, [context]))
+        archived = resident_place('r', data, [point('a')], {'a' * 64: 'doc-' + 'b' * 20})
+        self.assertEqual(archived['features'][0]['source_url'], '/context-api/corpus-source/doc-' + 'b' * 20)
 
 
 class GatewaySecurityTests(unittest.TestCase):
