@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 import re
 import sys
+from time import monotonic
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 if __name__ == '__main__':
@@ -85,6 +86,8 @@ def check_reader_browser(original, reader):
                         if width == 1280:
                             explicit_search(page, origin, route)
                             readings[label][-1]['explicit_submitted_answer'] = 'passed'
+                        map_controls(page, origin, label == 'reader', width)
+                        readings[label][-1]['map_layers_and_aerial'] = 'passed'
                     finally:
                         page.close()
     return readings
@@ -111,6 +114,41 @@ def explicit_search(page, origin, route):
         re.search(r'(?<![\d.,])50[,. ]?000(?![\d.,])', statement.get('text', ''))
         and SOURCE in reply['results'][statement['reference']-1].get('href', '')
         for statement in reply.get('statements', [])), 'Explicit answer lacks the reviewed amount and citation')
+
+
+def map_controls(page, origin, reader, width):
+    record = 'intake-kz-jubilee-tax-arrears'
+    query = urlencode({'municipality': CITY, 'view': 'records', 'record': record,
+                       'scope': 'record:' + record, 'event': 'record-' + record})
+    page.goto(origin + '/progress-timeline/?' + query, wait_until='domcontentloaded')
+    frame = page.frame_locator('main > iframe')
+    frame.locator(f'#narrative-timeline-detail[data-episode-id="{record}"]').wait_for(state='attached')
+    if reader:
+        frame.locator('.r-open-map' if width > 900 else '.r-mobile-map').click()
+    menu = frame.locator('.protocolLayerMenu summary').first
+    menu.click()
+    frame.locator('.protocolLayerMenu[open] label').first.wait_for()
+    menu.click()
+    aerial = frame.locator('.protocolAerial:visible').first
+    original = aerial.get_attribute('aria-pressed')
+    aerial.click()
+    expected = 0 if original == 'true' else 1
+    require(aerial.get_attribute('aria-pressed') == ('true' if expected else 'false'),
+            'The aerial imagery control did not change the selected background')
+    deadline = monotonic() + 25
+    host = urlsplit(origin).netloc
+    while monotonic() < deadline:
+        provider = next((item for item in page.frames if urlsplit(item.url).netloc == host
+                         and urlsplit(item.url).path == '/govmap-focus.html'), None)
+        if provider:
+            state = provider.evaluate("""() => {
+                const map = window.municipalMapState;
+                return map && {status: map.status, background: map.background};
+            }""")
+            if state == {'status': 'rendered', 'background': expected}:
+                return
+        page.wait_for_timeout(350)
+    raise RuntimeError('GovMap did not render the selected aerial background')
 
 
 def verify(original, reader, manifest, *, browser=True):
