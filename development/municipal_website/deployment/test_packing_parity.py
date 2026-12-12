@@ -45,6 +45,57 @@ def reviewed_data():
 
 
 class PackingParityTests(unittest.TestCase):
+    def test_page_render_requires_original_publisher_digest_and_preserves_pages(self):
+        from macos.build_resident import evidence_documents
+        data = reviewed_data()
+        old, new = '1' * 64, '2' * 64
+        doc = 'doc-' + new[:20]
+        sources = {doc: {'sha256': new, 'mime': 'application/pdf'}}
+        versions = {old: {'sha256': new, 'document_id': doc, 'provenance': {
+            'kind': 'publisher_page_render', 'publisher_sha256': old}}}
+        data[1]['evidence'][0]['document_sha256'] = old
+        before = parity.fingerprints(parity.snapshot(*data))
+        data[1]['evidence'][0]['document_sha256'] = new
+        self.assertEqual(evidence_documents(sources, versions)[old], doc)
+        parity.content_check(before, parity.snapshot(*data, source_versions=versions))
+        data[1]['evidence'][0]['physical_pages'] = [4]
+        with self.assertRaisesRegex(RuntimeError, 'decisions'):
+            parity.content_check(before, parity.snapshot(*data, source_versions=versions))
+        versions[old]['provenance']['publisher_sha256'] = new
+        self.assertNotIn(old, evidence_documents(sources, versions))
+
+    def test_latest_stage_shared_by_two_timelines_remains_latest(self):
+        data = reviewed_data()[0]
+        data['cities'] = []
+        data.update(questions=[], menu_questions=[], links=[], web=[])
+        data['records'][0]['original_live'] = True
+        first = data['issues'][0]
+        first.update(latest='stage', history_stages=['stage'])
+        data['issues'].append(dict(first, id='second', seed='another'))
+        data['records'].append(dict(data['records'][0], id='another', issue='second', milestone='stage'))
+        first_event = data['events']['event']
+        first_event.update(id='event', pages=[2], seq=1)
+        data['events']['stage'] = dict(first_event, id='stage', issue='second', record='another')
+        edition = build_timeline(data, {'decision','another'}, {'pdf-hash': 'doc-public'})
+        self.assertEqual(edition['issues'][0]['latest'], 'stage')
+
+    def test_answer_only_story_requires_its_saved_answer(self):
+        from macos.build_resident import story_visible
+        row = {'events': [], 'reviewed_question_id': 'q'}
+        self.assertTrue(story_visible(row, [], {'q'}))
+        self.assertFalse(story_visible(row, [], {'other'}))
+        self.assertFalse(story_visible(dict(row, events=[{}]), [], {'q'}))
+
+    def test_publisher_parameters_are_limited_to_the_expected_routes(self):
+        from urllib.parse import urlsplit
+        from macos.build_resident import public_parameter
+        url = urlsplit('https://qatzrin.erpgis.co.il/pub/rtl/VaadaMainPageRishuy')
+        self.assertTrue(public_parameter(url, 'permit', ['123-4.2025']))
+        self.assertFalse(public_parameter(url, 'permit', ['123-4.2025', 'duplicate']))
+        self.assertFalse(public_parameter(url, 'permit', ['secret']))
+        self.assertFalse(public_parameter(url._replace(path='/'), 'permit', ['123-4.2025']))
+        self.assertFalse(public_parameter(url, 'token', ['secret']))
+
     def test_reviewed_map_role_links_keep_the_corpus_identity_and_page(self):
         from macos.build_resident import place_citations
 

@@ -131,6 +131,14 @@ def snapshot(timeline, presentation, geography, *, source_versions=None):
         decisions[ident]['evidence'] = indexed((evidence[key] for key in row['evidence_ids']),
                                                'document_sha256 sha256 physical_pages')
 
+        for item in decisions[ident]['evidence'].values():
+            actual = item.get('document_sha256')
+            original = digests.get(actual)
+            if original:
+                proof = versions[original]['provenance']
+                if proof.get('kind') == 'publisher_page_render' and proof.get('publisher_sha256') == original:
+                    item['document_sha256'] = original
+
     issues = indexed((row for row in timeline['issues'] if row['city'] == CITY), 'title seed latest history_stages status')
     events = {}
     for ident, row in timeline['events'].items():

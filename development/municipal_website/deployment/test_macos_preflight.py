@@ -63,6 +63,15 @@ class MacPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'staged source register differs'):
             preflight.compare_package(self.site, ORIGIN)
 
+    def test_decision_alias_or_missing_citation_blocks_release(self):
+        ref = {'required_source_sha256': ['pdf-hash']}
+        self.write('evidence-aliases.json', {'evidence': 'doc-original'})
+        preflight.check_source_bindings(ref, self.resident, {'doc-original': 'pdf-hash'}, {}, self.reviewed[1])
+        with self.assertRaisesRegex(RuntimeError, 'sources missing'):
+            preflight.check_source_bindings(ref, self.resident, {}, {}, self.reviewed[1])
+        with self.assertRaisesRegex(RuntimeError, 'aliases differ'):
+            preflight.check_source_bindings(ref, self.resident, {'doc-other': 'pdf-hash'}, {}, self.reviewed[1])
+
     def test_fresh_matching_candidate_passes(self):
         self.assertEqual(preflight.compare_package(self.site, ORIGIN)['timeline_events'], 1)
 

@@ -238,8 +238,25 @@ def place_citations(records, archive):
             feature['role_links'] = links
 
 
-def presentation(raw, sources, versions=None):
-    ids_by_sha = {item['sha256']: ident for ident, item in sources.items() if item['mime'] == 'application/pdf'}
+def evidence_documents(sources, versions):
+    """A replacement may stand in for decision pages only with a page-preserving receipt."""
+    documents = {row['sha256']: ident for ident, row in sources.items() if row['mime'] == 'application/pdf'}
+    for original, version in versions.items():
+        receipt = version['provenance']
+        if (receipt['kind'] == 'publisher_page_render' and receipt['publisher_sha256'] == original
+                and documents.get(version['sha256']) == version['document_id']):
+            documents.setdefault(original, version['document_id'])
+    return documents
+
+
+def story_visible(row, events, question_ids):
+    # Some reviewed cross-topic stories are supported by a saved answer
+    # alone. Never treat a filtered-out event as an event-free story.
+    return bool(events or (not row['events'] and row.get('reviewed_question_id') in question_ids))
+
+
+def presentation(raw, sources, versions=None, question_ids=()):
+    ids_by_sha = evidence_documents(sources, versions or {})
     archive = {item['sha256']: ident for ident, item in sources.items()}
     for original, version in (versions or {}).items():
         archive.setdefault(original, version['document_id'])
@@ -250,7 +267,8 @@ def presentation(raw, sources, versions=None):
                and row['evidence_ids'] and all(ident in aliases for ident in row['evidence_ids'])]
     ids = set(by_id(records))
     seen = {ident for row in records for ident in row['evidence_ids']}
-    visible_evidence = [{**evidence[ident], 'source_urls': sources[aliases[ident]]['urls']}
+    visible_evidence = [{**evidence[ident], 'source_urls': sources[aliases[ident]]['urls'],
+                         'document_sha256': sources[aliases[ident]]['sha256']}
                         for ident in sorted(seen)]
     graph = raw['topic_graph']
     stories = []
@@ -259,7 +277,7 @@ def presentation(raw, sources, versions=None):
             continue
         events = [event for event in row['events'] if event.get('episode_id') in ids
                   and all(i in seen for i in event.get('evidence_ids', []))]
-        if events:
+        if story_visible(row, events, question_ids):
             stories.append({**row, 'events': events, 'links': [], 'research_case_id': None})
     story_ids = set(by_id(stories))
     records_he = raw['hebrew_presentation']
@@ -327,12 +345,15 @@ def timeline(raw, ids, docs):
     for event in events.values():
         if event['record'] is None or event['record'] in tids:
             retained[event['issue']].append(event)
+    retained_ids = {event['id'] for group in retained.values() for event in group}
     issues = []
     for row in raw['issues']:
         available = retained[row['id']]
         if row['id'] not in issue_ids or row['seed'] not in tids or not available:
             continue
-        if row['latest'] not in {event['id'] for event in available}:
+        # The reviewed latest stage can be shared with another timeline.
+        if row['latest'] not in retained_ids or (row['latest'] not in {event['id'] for event in available}
+                                                  and row['latest'] not in row.get('history_stages', [])):
             latest = max(available, key=lambda event: (event['seq'], event['id']))
             row = {**row, 'latest': latest['id']}
         issues.append(row)
@@ -572,6 +593,25 @@ def add_reviewed_excerpts(directory, resident, sources):
         db.commit()
 
 
+def public_parameter(url, key, values):
+    if len(values) != 1:
+        return False
+    value = values[0]
+    if key == 'id' and url.netloc == 'data.gov.il' and url.path == '/api/3/action/package_show':
+        return re.fullmatch('[a-zA-Z0-9_-]{1,120}', value) is not None
+    if key == 'permit':
+        return (url.netloc == 'qatzrin.erpgis.co.il' and url.path == '/pub/rtl/VaadaMainPageRishuy'
+                and re.fullmatch(r'[0-9]{1,8}-[0-9]{1,4}\.[0-9]{4}', value) is not None)
+    if key == 'michrazID':
+        return (url.netloc == 'apps.land.gov.il' and url.path == '/MichrazimSite/api/MichrazDetailsApi/Get'
+                and re.fullmatch('[0-9]{8}', value) is not None)
+    if key == 'lang':
+        return value in ('he', 'en', 'ar')
+    return (key in {'id', 'serviceCode', 'PageID', 'type', 'catID', 'storeId', 'lay', 'ItemKeyIndex',
+                    'RequestId', 'ddeptcode', 'resource_id', 'year'}
+            and re.fullmatch('[0-9a-zA-Z-]+', value) is not None)
+
+
 def add_verified_sources(directory, resident, sources, parity):
     """Import verified publisher copies and identified, reviewed excerpts."""
     if directory is None:
@@ -598,10 +638,7 @@ def add_verified_sources(directory, resident, sources, parity):
             public_query = parse_qs(url.query, keep_blank_values=True, strict_parsing=True)
             if (fmt not in SOURCE_EXTENSIONS.values() or url.scheme != 'https' or not url.hostname
                     or url.netloc != url.hostname or url.fragment
-                    or not all(key in {'id', 'serviceCode', 'PageID', 'type', 'catID', 'storeId', 'lay',
-                                       'ItemKeyIndex', 'RequestId', 'ddeptcode', 'resource_id', 'year'}
-                               and len(values) == 1 and re.fullmatch('[0-9a-zA-Z-]+', values[0])
-                               for key, values in public_query.items())):
+                    or not all(public_parameter(url, key, values) for key, values in public_query.items())):
                 raise ValueError(f'Invalid verified publisher source: {ident}')
             member = ident + '.' + fmt
             path = directory / (digest + '.' + fmt)
@@ -626,7 +663,7 @@ def add_verified_sources(directory, resident, sources, parity):
                                    for key in (proof, 'replaces_sha256'))
                         or kind not in {'publisher_text_excerpt', 'publisher_geojson_subset',
                                         'publisher_text_view', 'publisher_image_render',
-                                        'publisher_original', 'publisher_structured_data',
+                                        'publisher_original', 'publisher_structured_data', 'publisher_page_render',
                                         'reviewed_public_summary'}):
                     raise ValueError(f'Invalid source version provenance: {ident}')
                 metadata['source_version'] = version
@@ -658,6 +695,9 @@ def recite_timeline(timeline, replacements, sources):
                     for field in ('url', 'original_url'):
                         if field in updated:
                             updated[field] = replacement['publisher_url']
+                    if 'format' in updated:
+                        mime = by_hash[replacement['new_sha256']]['mime']
+                        updated['format'] = SOURCE_EXTENSIONS[mime]
                     if 'viewer_url' in updated:
                         updated['viewer_url'] = ''
             return updated
@@ -721,15 +761,25 @@ def main():
     dump(resident / 'publishers.json', sources)
     citations = {ident: row['sha256'] for ident, row in sources.items()}
     versions = packing_parity.approved_versions(parity, resident, citations)
-    collection, aliases, docs = presentation(reviewed_presentation, sources, versions)
+    question_ids = {row['id'] for row in reviewed_timeline['questions'] if row['city'] == CITY}
+    collection, aliases, docs = presentation(reviewed_presentation, sources, versions, question_ids)
     ids = set(by_id(collection['episodes']))
     stories = set(by_id(collection['topic_graph']['scenarios']))
     dump(resident / 'presentation.json', collection)
     dump(resident / 'question-coverage.json', question_coverage(reviewed_timeline))
     archive_docs = {row['sha256']: ident for ident, row in sources.items()}
-    timeline_input = (recite_timeline(reviewed_timeline, load(args.citation_replacements), sources)
-                      if args.citation_replacements else reviewed_timeline)
-    dump(resident / 'timeline.json', timeline(timeline_input, ids, archive_docs))
+    replacements = load(args.citation_replacements) if args.citation_replacements else {}
+    # Use the same verified receipt for every route, including newly added
+    # questions that refer to a previously replaced source.
+    for original, version in versions.items():
+        replacements[original] = {'new_sha256': version['sha256'], 'publisher_url': version['publisher_url']}
+    timeline_input = recite_timeline(reviewed_timeline, replacements, sources) if replacements else reviewed_timeline
+    packed = timeline(timeline_input, ids, archive_docs)
+    answers_present = set(by_id(packed['questions']))
+    if any(not story['events'] and story['reviewed_question_id'] not in answers_present
+           for story in collection['topic_graph']['scenarios']):
+        raise ValueError('An answer-only story lost its supporting question')
+    dump(resident / 'timeline.json', packed)
     dump(resident / packing_parity.REFERENCE_FILE, parity)
     dump(resident / 'guidance.json', guidance(raw('guidance'), ids, stories))
     dump(resident / 'answers.json', answers(raw('answers'), ids, docs))

@@ -14,6 +14,18 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
+def check_source_bindings(reference, resident, citations, versions, presentation):
+    required = {versions.get(old, {}).get('sha256', old) for old in reference['required_source_sha256']}
+    missing = required - set(citations.values())
+    if missing:
+        raise RuntimeError(f'Reviewed sources missing from the candidate: {sorted(missing)}')
+    aliases = load(resident / 'evidence-aliases.json')
+    evidence = {row['id']: row['document_sha256'] for row in presentation['evidence']}
+    if aliases.keys() != evidence.keys() or any(citations.get(aliases[key]) != digest
+                                                for key, digest in evidence.items()):
+        raise RuntimeError('Decision source aliases differ from the reviewed evidence')
+
+
 def compare_package(site, origin):
     origin = packing_parity.reviewed_origin(origin)
     resident = site / 'resident'
@@ -44,7 +56,10 @@ def compare_package(site, origin):
 
     packed_timeline = load(resident / 'timeline.json')
     versions = packing_parity.approved_versions(reference, resident, citations)
-    packed = packing_parity.snapshot(packed_timeline, load(resident / 'presentation.json'),
+    presentation = load(resident / 'presentation.json')
+    if 'required_source_sha256' in reference:
+        check_source_bindings(reference, resident, citations, versions, presentation)
+    packed = packing_parity.snapshot(packed_timeline, presentation,
                                     load(resident / 'geography.json'), source_versions=versions)
     packing_parity.content_check(reference['content'], packed)
     # Check the record IDs even if the only difference is a filtered entry

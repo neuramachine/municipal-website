@@ -44,3 +44,11 @@ sudo '/Library/Application Support/Katzrin/bin/katzrinctl' status
 ```
 
 Verify the former commit and snapshot on the restored hostname or hostnames. A rollback to a release from before Reader restores the primary site. The Reader hostname then returns the tunnel's catch-all response until a Ready dual release is selected.
+
+## Updating the reviewed evidence
+
+Use the private source inventory and release receipts. For each new dependency verify its captured SHA-256, its publisher, and the cited pages or fields against the reviewed release and the corresponding validation record. A file extension or a successful download alone is insufficient. A publisher may return an HTML landing page instead of the original document. Keep the exact reviewed download when its provenance and publication scope are verified.
+
+For web captures, include only public excerpts or approved structured data. Remove session fields, private contacts, local paths and internal review notes. For documents that need redaction or conversion, render the reviewed pages into a fresh PDF with the same page numbers. Remove sensitive pixels before embedding, omit the original text layer and attachments, and compare the resulting pages with the reviewed originals. Keep the page checks and hashes privately. Use the source version kind `publisher_page_render` only when those checks pass. Both `publisher_sha256` and `replaces_sha256` must identify the original.
+
+Add each reviewed version to the private verified source directory and its `sources.json`. Register its new document ID in `approved_additional_catalog_ids` and its source version receipt in `approved_citation_versions`. Leave the original hashes in `required_source_sha256`. The builder uses the verified mapping for both interfaces. Preflight checks the actual decision aliases and refuses missing evidence, including references outside the question menus. Recheck the local edition immediately before the switch.
