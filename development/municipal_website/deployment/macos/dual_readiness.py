@@ -51,7 +51,7 @@ def check_reader_browser(original, reader):
         'municipality': CITY, 'view': 'records', 'scope': 'record:' + CLALIT,
         'record': CLALIT, 'event': 'record-' + CLALIT,
     })
-    question = route + '#' + urlencode({'question': CLALIT_QUESTION})
+    question = '#' + urlencode({'question': CLALIT_QUESTION})
     readings = {}
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel='chrome', timeout=15_000) as browser:
@@ -61,6 +61,7 @@ def check_reader_browser(original, reader):
                     page = browser.new_page(viewport={'width': width, 'height': height})
                     page.set_default_timeout(12_000)
                     try:
+                        print(f'Checking {label} Clalit and search at width {width}', file=sys.stderr, flush=True)
                         res = page.goto(origin + route, wait_until='domcontentloaded')
                         require(res and res.ok, f'{label} did not load the Clalit decision')
                         frame = page.frame_locator('main > iframe')
@@ -75,17 +76,31 @@ def check_reader_browser(original, reader):
                         require(search.evaluate('el => el.ownerDocument.documentElement.scrollWidth') <= width + 2,
                                 f'{label} has horizontal page overflow')
                         answer = frame.locator('#pt-dialog[open] .qaContent, .pt-docked-answer[open] .qaContent').first
-                        page.goto(origin + question, wait_until='domcontentloaded')
+                        # The dashboard canonicalizes its query string on load.
+                        # Use the visible decision URL so only the fragment changes.
+                        # Rebuilding the query here caused four full document loads.
+                        frame.locator('#pt-dialog').wait_for(state='attached')
+                        base = page.url.split('#', 1)[0]
+                        document = page.evaluate('performance.timeOrigin')
+                        dashboard = search.evaluate('el => el.ownerDocument.defaultView.performance.timeOrigin')
+                        page.goto(base + question, wait_until='domcontentloaded')
                         answer.wait_for()
                         require('כללית' in answer.inner_text(), f'{label} displayed a different Clalit answer')
                         page.go_back(wait_until='domcontentloaded')
                         answer.wait_for(state='hidden')
+                        record.wait_for(state='attached')
+                        require(page.url == base, f'{label} Back did not restore the Clalit decision')
                         page.go_forward(wait_until='domcontentloaded')
                         answer.wait_for()
-                        readings[label].append({'width': width, 'clalit_question_and_history': 'passed'})
-                        if width == 1280:
-                            explicit_search(page, origin, route)
-                            readings[label][-1]['explicit_submitted_answer'] = 'passed'
+                        require(page.url == base + question and 'כללית' in answer.inner_text(),
+                                f'{label} Forward did not restore the Clalit answer')
+                        require(page.evaluate('performance.timeOrigin') == document and
+                                search.evaluate('el => el.ownerDocument.defaultView.performance.timeOrigin') == dashboard,
+                                f'{label} reloaded during question navigation')
+                        readings[label].append({'width': width, 'clalit_question_and_history': 'passed',
+                                                'same_document': True})
+                        explicit_search(page, origin, route)
+                        readings[label][-1]['explicit_submitted_answer'] = 'passed'
                         print(f'Checking {label} GovMap at width {width}', file=sys.stderr, flush=True)
                         map_controls(page, origin, label == 'reader', width)
                         readings[label][-1]['map_layers_and_aerial'] = 'passed'
