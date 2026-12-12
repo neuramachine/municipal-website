@@ -198,25 +198,44 @@ def source_link(doc, pages=()):
     return '/context-api/corpus-source/' + doc + (f'#page={pages[0]}' if pages else '')
 
 
+def archived_link(href, ids_by_sha, pages=()):
+    url = urlsplit(href)
+    if url.path != '/source' or url.hostname not in ('127.0.0.1', 'localhost'):
+        return None
+    doc = ids_by_sha.get(parse_qs(url.query).get('id', [''])[0])
+    page = re.fullmatch(r'page=(\d+)', url.fragment)
+    return source_link(doc, [page[1]] if page else pages) if doc else None
+
+
 def context_cards(rows, ids_by_sha):
     result = []
     for row in rows:
         references = []
         for reference in row['references']:
-            url = urlsplit(reference['href'])
-            if url.path != '/source' or url.hostname not in ('127.0.0.1', 'localhost'):
+            target = archived_link(reference['href'], ids_by_sha, reference.get('pages', []))
+            if target is None:
                 break
-            digest = parse_qs(url.query).get('id', [''])[0]
-            if digest not in ids_by_sha:
-                break
-            pages = reference.get('pages', [])
-            page = re.fullmatch(r'page=(\d+)', url.fragment)
-            target = source_link(ids_by_sha[digest], [page[1]] if page else pages)
             references.append({**reference, 'href': target})
         else:
             if references:
                 result.append({**row, 'references': references})
     return result
+
+
+def place_citations(records, archive):
+    for features in records.values():
+        for feature in features:
+            if 'role_links' not in feature:
+                continue
+            links = []
+            for link in feature['role_links']:
+                href = link['href']
+                if urlsplit(href).hostname in ('127.0.0.1', 'localhost'):
+                    href = archived_link(href, archive)
+                    if href is None:
+                        continue
+                links.append({**link, 'href': href})
+            feature['role_links'] = links
 
 
 def presentation(raw, sources, versions=None):
@@ -719,6 +738,8 @@ def main():
     map_sample = raw('map-sample')
     geo['checks'] = []
     geo['decision_places']['records'] = keys(geo['decision_places']['records'], ids)
+    map_archive = {**archive_docs, **{old: row['document_id'] for old, row in versions.items()}}
+    place_citations(geo['decision_places']['records'], map_archive)
     geo['decisions'] = keys(geo['decisions'], ids)
     for key in ('decisions','record_sites'):
         geo['local_map'][key] = keys(geo['local_map'][key], ids)
@@ -741,6 +762,7 @@ def main():
             }
     for name in ('records','decisions','outside'):
         edition[name] = keys(edition[name], ids)
+    place_citations(edition['records'], map_archive)
     local_map_payload = portable(edition)
     local_map_payload['atlas'] = portable_event_atlas(edition['atlas'])
     dump(resident / 'local-map.json', local_map_payload)

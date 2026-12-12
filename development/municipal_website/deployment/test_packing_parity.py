@@ -45,6 +45,26 @@ def reviewed_data():
 
 
 class PackingParityTests(unittest.TestCase):
+    def test_reviewed_map_role_links_keep_the_corpus_identity_and_page(self):
+        from macos.build_resident import place_citations
+
+        before = reviewed_data()
+        digest = 'a' * 64
+        source = 'doc-' + digest[:20]
+        records = {'decision': [{'role_links': [
+            {'label': 'Approved page', 'href': f'http://127.0.0.1:8767/source?id={digest}#page=19'}
+        ]}]}
+        before[2]['decision_places'] = {'records': records}
+        after = deepcopy(before)
+        place_citations(after[2]['decision_places']['records'], {digest: source})
+        link = after[2]['decision_places']['records']['decision'][0]['role_links'][0]
+        self.assertEqual(link['href'], f'/context-api/corpus-source/{source}#page=19')
+        parity.content_check(parity.fingerprints(parity.snapshot(*before)), parity.snapshot(*after))
+        absent = deepcopy(before)
+        place_citations(absent[2]['decision_places']['records'], {})
+        with self.assertRaisesRegex(RuntimeError, 'map_decision_places'):
+            parity.content_check(parity.fingerprints(parity.snapshot(*before)), parity.snapshot(*absent))
+
     def test_same_size_edition_fails_when_the_packer_replaces_an_event(self):
         before = reviewed_data()
         after = deepcopy(before)

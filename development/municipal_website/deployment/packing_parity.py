@@ -154,9 +154,18 @@ def snapshot(timeline, presentation, geography, *, source_versions=None):
                for row in presentation['topic_graph']['scenarios'] if row['municipality_id'] == CITY}
     atlas = geography['local_map']
     places = geography.get('decision_places', {})
+    def role(row):
+        visible = fields(row, 'object site_id name kind provider sha role fallback orientation_only '
+                              'limit context_for map_url source_url')
+        if 'role_links' in row:
+            visible['role_links'] = [
+                {**fields(link, 'label'), 'target': source_target(link['href'], documents)}
+                for link in row['role_links']
+            ]
+        return visible
+
     place_roles = {
-        ident: [fields(row, 'object site_id name kind provider sha role fallback orientation_only '
-                            'limit context_for map_url source_url role_links') for row in rows]
+        ident: [role(row) for row in rows]
         for ident, rows in places.get('records', {}).items() if ident in decisions
     }
     place_keys = {row['object'] for rows in place_roles.values() for row in rows if row.get('object')}
