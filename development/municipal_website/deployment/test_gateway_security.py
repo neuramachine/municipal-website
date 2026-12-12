@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'macos'))
-from gateway import Gateway, LOCAL, PAGE, READER_INTERNAL
+from gateway import CITY, Gateway, LOCAL, PAGE, READER_INTERNAL
 from resident_server import Handler, SITE, load_app_page
 
 
@@ -26,6 +26,23 @@ def serving(server):
         finally:
             server.shutdown()
             thread.join()
+
+
+class MapSourceTests(unittest.TestCase):
+    def test_unsourced_context_does_not_shift_marker_witnesses(self):
+        from resident_server import resident_place
+        data = {'episodes': [{'id': 'r', 'subject': 's', 'date': '2025', 'municipality_id': CITY,
+                              'evidence_ids': ['e']}],
+                'evidence': [{'id': 'e', 'physical_pages': [1]}],
+                'municipalities': [{'id': CITY, 'name_he': 'city'}]}
+        def point(key):
+            return dict(id=key, name_he=key, kind='plan', provider='map', limit_he='note',
+                        geometry={}, source_sha='a' * 64, map_url='https://www.govmap.gov.il/' + key)
+        context = {**point('context'), 'source_sha': ''}
+        place = resident_place('r', data, [context, point('a'), context, point('b')])
+        self.assertEqual([(x['id'], x['source_url']) for x in place['features']],
+                         [(k, 'https://www.govmap.gov.il/' + k) for k in ('a', 'b')])
+        self.assertIsNone(resident_place('r', data, [context]))
 
 
 class GatewaySecurityTests(unittest.TestCase):

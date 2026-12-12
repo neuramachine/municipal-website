@@ -83,6 +83,20 @@ def seed_text_cache(cache):
                     shutil.copyfileobj(source, output)
 
 
+def resident_place(record, collection, features):
+    # registered_place excludes contextual shapes without source evidence.
+    # Pair the witnesses with that same subset, even for interleaved shapes.
+    markers = [row for row in features if row.get('source_sha')]
+    place = registered_place(record, collection, markers)
+    if place:
+        for detail, feature in zip(place['features'], markers, strict=True):
+            if detail['id'] != feature['id']:
+                raise ValueError('Map feature and witness disagree')
+            witness = feature.get('viewer_url') or feature.get('map_url')
+            detail['source_url'] = witness if str(witness).startswith('https://') else ''
+    return place
+
+
 class Edition:
     def __init__(self):
         self.collection = data('presentation.json')
@@ -98,11 +112,8 @@ class Edition:
         self.geography = data('geography.json')
         self.places = {}
         for ident, features in self.edition['records'].items():
-            place = registered_place(ident, self.collection, features)
+            place = resident_place(ident, self.collection, features)
             if place:
-                for detail, feature in zip(place['features'], features, strict=True):
-                    witness = feature.get('viewer_url') or feature.get('map_url')
-                    detail['source_url'] = witness if str(witness).startswith('https://') else ''
                 self.places[place['id']] = place
         label = self.collection['hebrew_presentation']['municipalities'][CITY]
         cache = Path(os.environ['MUNICIPAL_SEARCH_STATE'])

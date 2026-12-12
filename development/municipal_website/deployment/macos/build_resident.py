@@ -556,7 +556,14 @@ def reuse_corpus(package, resident):
         item = source / name
         if sha(item) != manifest['files']['resident/' + name]:
             raise ValueError(f'The existing resident archive file changed: {name}')
-        shutil.copyfile(item, resident / name)
+        target = resident / name
+        # A private APFS clone shares identical blocks without sharing mutable
+        # files. The fallback also works on non-APFS volumes.
+        if sys.platform != 'darwin' or subprocess.run(
+                ['/bin/cp', '-c', item, target], capture_output=True).returncode:
+            shutil.copyfile(item, target)
+        if sha(target) != manifest['files']['resident/' + name]:
+            raise ValueError(f'The copied resident archive changed: {name}')
     sources = load(source / 'publishers.json')
     if {ident: row['sha256'] for ident, row in sources.items()} != manifest['citations']:
         raise ValueError('The existing resident catalog differs from its citation manifest')
