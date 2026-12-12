@@ -210,7 +210,7 @@ export function mountTimeline(doc, data, nav) {
   },true);
   modal.addEventListener('cancel',event=>{event.preventDefault();closeResearchAnswer();});
   modal.addEventListener('click',ev => {
-    if (ev.target !== modal) return;
+    if (ev.target !== modal || questionKinds.has(modal.dataset.view)) return;
     const r = modal.getBoundingClientRect();
     if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeResearchAnswer();
   });

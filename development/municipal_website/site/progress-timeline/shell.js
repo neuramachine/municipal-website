@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=89';
+import {mountTimeline} from './timeline.js?v=90';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -34,8 +34,12 @@ function key(query) {
 function openDashboard() {
   const p = params();
   // A featured decision on the city landing page is a preview, not a request
-  // for its sources. A shared link to that same decision is explicit.
-  frame.toggleAttribute('data-featured-entry', p.has('record') && !new URLSearchParams(location.search).has('record'));
+  // for its sources. Keep that distinction when a reload includes its URL.
+  const record = p.get('record');
+  const featured = Boolean(record && (!new URLSearchParams(location.search).has('record') ||
+    (!location.hash && history.state?.featuredRecord === record)));
+  frame.toggleAttribute('data-featured-entry', featured);
+  if (featured) history.replaceState({...history.state, featuredRecord:record}, '');
   expected = key(p);
   p.set('progress_preview','1');
   attached = surface = null;
@@ -137,6 +141,7 @@ async function attach() {
     return true;
   }
   dashboard.navigateSearchResult = query => navigate(query, '', true);
+  dashboard.navigatePreviousItem = query => navigate(query, detailFragment('selected-view', query.get('record')), true);
   surface = mountTimeline(doc, data, {
     detail: readDetail,
     detailParents,

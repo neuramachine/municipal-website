@@ -1,5 +1,6 @@
 """Project checked records into the decision dashboard only when embedded in the progress preview."""
 import json
+import logging
 import sqlite3
 from collections import Counter
 from pathlib import Path
@@ -76,11 +77,21 @@ def add_published_stories(db, data, episodes):
             delta_he=row['why'], pilot_id=issue, review_status='independently_reviewed_codex')
         context['case_routes'][case] = primary_route(story)
 
+    # Published histories can cite a decision filed under a different topic in
+    # the same municipality. Resolve each saved milestone to its own record.
+    members = dict(db.execute('''SELECT m.id,r.id FROM milestones m
+        JOIN records r ON r.id=m.record AND r.milestone=m.id
+        WHERE r.is_decision=1 AND r.original_live=1'''))
     for row in db.execute(query):
         issue, city = row['id'], row['city']
-        members = {r['milestone']: r['id'] for r in db.execute(
-            'SELECT id,milestone FROM records WHERE issue=? AND is_decision=1 AND original_live=1', (issue,))}
-        ids = [members[stage] for stage in json.loads(row['stages_json'])]
+        stages = json.loads(row['stages_json'])
+        ids = [members.get(stage) for stage in stages]
+        unresolved = [stage for stage,rid in zip(stages, ids)
+                      if rid not in episodes or episodes[rid]['municipality_id'] != city]
+        if not stages or unresolved:
+            logging.getLogger(__name__).warning('Skipping published story %s with unresolved stages: %s',
+                                                issue, unresolved or 'empty history')
+            continue
         publish(row, city, issue, 'progress:' + issue, ids, 'סיפור מקומי')
 
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='published_cross_topic_stories'").fetchone():

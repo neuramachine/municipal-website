@@ -15,6 +15,7 @@ PROGRESS = Path('development/municipal_intelligence_refresh/progress_pilot/pilot
 def attach_progress(original, target):
     """Pair this checkout's decision links with its reviewed database edition."""
     from development.municipal_intelligence_refresh.katzrin_narratives import prepare
+    from development.municipal_intelligence_refresh.progress_expansion.release_check import expected_local_stories
     editions = {'katzrin-narratives/release.json': prepare.HERE / 'release.json',
                 'katzrin-narratives/services/edition.json': prepare.HERE / 'services/edition.json',
                 'katzrin-narratives/community/edition.json': prepare.HERE / 'community/edition.json',
@@ -49,6 +50,7 @@ def attach_progress(original, target):
             except FileExistsError:
                 if not dest.is_file():
                     raise
+    expected_local_stories(dest)
     if not target.is_symlink() or target.resolve() != dest:
         with tempfile.TemporaryDirectory(dir=target.parent) as folder:
             link = Path(folder) / 'pilot.sqlite3'

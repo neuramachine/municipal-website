@@ -98,6 +98,57 @@
     (entry.get('event')?.replace(/^record-/, '') || entry.get('record') || '');
   let chosenCity = entry.get('municipality');
   let listCity, listScroll = 0, drawerTrigger;
+  const itemHistoryKey = 'municipal-recent-items';
+  let recentItems = [];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(itemHistoryKey));
+    if (Array.isArray(saved)) recentItems = saved.filter(item =>
+      typeof item?.city === 'string' && typeof item.record === 'string' && item.city && item.record).slice(0, 2);
+  } catch {
+    // The shortcut still works in the open page if session storage is unavailable.
+  }
+
+  function viewedItem() {
+    const {episodeId:record, municipalityId:city} = reader.dataset;
+    return !reader.hidden && record && city && city === citySelect.value ? {record, city} : null;
+  }
+  function sameItem(a, b) {
+    return Boolean(a && b && a.record === b.record && a.city === b.city);
+  }
+  function previousItem() {
+    const [latest, earlier] = recentItems;
+    // A new search can cover the last item without changing the selected record.
+    const searching = document.querySelector('#municipal-search-dropdown:not([hidden])') &&
+      document.getElementById('ask-question').value.trim();
+    if (searching || !sameItem(latest, viewedItem())) return latest;
+    return earlier || (panel.querySelector('dialog.pt-docked-answer[open]') ? latest : null);
+  }
+  root.rememberViewedItem = record => {
+    const item = viewedItem();
+    if (!compactLayout.matches || !item || item.record !== record || sameItem(item, recentItems[0])) return;
+    // Retain only the two different items the reader last opened in this tab.
+    recentItems = [item, ...recentItems.filter(saved => !sameItem(saved, item))].slice(0, 2);
+    try { sessionStorage.setItem(itemHistoryKey, JSON.stringify(recentItems)); } catch {}
+    updatePreviousShortcut();
+  };
+  function reopenPreviousItem() {
+    const item = previousItem();
+    if (!item) return;
+    const query = new URLSearchParams({
+      research: new URLSearchParams(location.search).get('research') || '1',
+      municipality: item.city, view: 'records', record: item.record,
+      scope: 'record:' + item.record, event: 'record-' + item.record
+    });
+    if (!root.navigatePreviousItem?.(query)) {
+      if (!root.applySearchRoute) return;
+      root.applySearchRoute(query, {push:true});
+    }
+    if (drawer.matches(':popover-open')) drawer.hidePopover();
+    requestAnimationFrame(() => {
+      panel.focus({preventScroll:true});
+      panel.scrollIntoView({block:'start'});
+    });
+  }
 
   const sourceAction = document.createElement('button');
   sourceAction.type = 'button';
@@ -159,6 +210,8 @@
     const available = Boolean(sameRecord && chosenCity === reader.dataset.municipalityId && !reader.hidden);
     sourceAction.hidden = !available;
     if (!available && drawerTrigger === sourceAction && drawer.matches(':popover-open')) drawer.hidePopover();
+    if (available) root.rememberViewedItem(chosenRecord);
+    updatePreviousShortcut();
   }
   function chooseSourceRecord(id) {
     chosenRecord = id;
@@ -182,18 +235,15 @@
     chooseSourceRecord('');
     if (drawer.matches(':popover-open')) drawer.hidePopover();
   });
-  new MutationObserver(syncDecisionSource).observe(reader, {attributes:true,
-    attributeFilter:['data-episode-id','data-municipality-id','hidden']});
-  syncDecisionSource();
-
   const shortcuts = [
     ['search', 'לראש העמוד', header, '<path d="m5 13 7-7 7 7M12 6v14"/>'],
     ['discovery', 'החלטות', drawer, '<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>'],
-    ['timeline', 'לתוכן הראשי', panel, '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8h5M7 12h10M9 16h8"/>']
+    ['previous', 'פריט קודם', panel, '<path d="m14 4 6 6-6 6m6-6H9a5 5 0 0 0 0 10h2"/>']
   ].map(([key, label, section, glyph]) => {
-    section.id ||= 'layout-section-' + key;
+    const sectionKey = section === panel ? 'timeline' : key;
+    section.id ||= 'layout-section-' + sectionKey;
     if (section !== drawer) {
-      section.dataset.layoutSection = key;
+      section.dataset.layoutSection = sectionKey;
       section.tabIndex = -1;
     }
     const button = document.createElement('button');
@@ -205,10 +255,10 @@
     caption.textContent = label;
     button.append(caption);
     if (section === drawer) bindDrawerButton(button, discoveryPanel, discoveryToggle);
+    else if (section === panel) button.addEventListener('click', reopenPreviousItem);
     else button.addEventListener('click', () => {
-      section.focus({preventScroll:true});
-      if (section === header) window.scrollTo({top:0});
-      else section.scrollIntoView({block:'start'});
+      header.focus({preventScroll:true});
+      window.scrollTo({top:0});
       updateSectionShortcut();
     });
     sectionNav.append(button);
@@ -217,16 +267,24 @@
   function updateSectionShortcut() {
     if (!compactLayout.matches || root.dataset.hasCity !== 'true') return;
     const boundary = header.getBoundingClientRect().bottom + 12;
-    const active = panel.getBoundingClientRect().top <= boundary ? panel : header;
-    for (const {section, button} of shortcuts) {
-      if (section === active) button.setAttribute('aria-current', 'location');
-      else button.removeAttribute('aria-current');
-    }
+    const topShortcut = sectionNav.querySelector('[data-section="search"]');
+    if (panel.getBoundingClientRect().top > boundary) topShortcut.setAttribute('aria-current', 'location');
+    else topShortcut.removeAttribute('aria-current');
+  }
+  const previousShortcut = sectionNav.querySelector('[data-section="previous"]');
+  function updatePreviousShortcut() {
+    previousShortcut.disabled = root.dataset.loaded !== 'true' || !previousItem();
   }
   header.after(sectionNav);
   const sectionSizes = new ResizeObserver(updateSectionShortcut);
   for (const {section} of shortcuts) if (section !== drawer) sectionSizes.observe(section);
   window.addEventListener('scroll', updateSectionShortcut, {passive: true});
+  const itemObserver = new MutationObserver(syncDecisionSource);
+  itemObserver.observe(reader, {attributes:true, attributeFilter:['data-episode-id','data-municipality-id','hidden']});
+  itemObserver.observe(root, {attributes:true, attributeFilter:['data-loaded']});
+  new MutationObserver(updatePreviousShortcut).observe(panel, {subtree:true, attributes:true, attributeFilter:['open']});
+  compactLayout.addEventListener('change', syncDecisionSource);
+  syncDecisionSource();
 
   // Keep the source-rendered overview and its date controls together. Moving
   // their container preserves the original renderer and every event binding.
@@ -372,6 +430,7 @@
       clearTimeout(previewTimer);
       setActive(-1);
     }
+    updatePreviousShortcut();
   }
   function options() {
     return [...dropdown.querySelectorAll('.protocolPlaceOptions button, #municipal-menu-matches button, a')].filter(n => n.getClientRects().length);
@@ -818,7 +877,7 @@
   for (const type of ['pointerdown','focusin']) document.addEventListener(type, event => {
     // WebKit can focus the header when pressing a result, before its click.
     if (type === 'focusin' && event.target === header) return;
-    if (!searchForm.contains(event.target)) showSearchDropdown(false);
+    if (!searchForm.contains(event.target) && !previousShortcut.contains(event.target)) showSearchDropdown(false);
   });
   function clearSearch() { forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }
   citySelect.addEventListener('change', clearSearch);

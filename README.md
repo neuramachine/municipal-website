@@ -21,6 +21,20 @@ GovMap uses `GOVMAP_API_KEY`, an existing key file identified by `GOVMAP_KEY_FIL
 
 The attachment step also checks the Katzrin narrative editions. When an attached progress database predates them, it prepares a checkout-local copy from the archived municipal sources and the reviewed evidence in this repository. The source archive is preserved. The [Katzrin research page](http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin) opens the corresponding questions and decisions.
 
+## Check a progress timeline release
+
+Data attachment checks saved local story references before switching the checkout to a new database. A decision can belong to another topic in the same municipality. To check a candidate before attaching it, run `python -m development.municipal_intelligence_refresh.progress_expansion.release_check --database /absolute/path/to/pilot.sqlite3` from the repository root.
+
+From the repository root, run the following regression, collection, and browser checks. The last two use the website running on port 8769. The browser check uses the globally installed Playwright package with Chromium and WebKit.
+
+```sh
+development/municipal_website/.venv/bin/python -m unittest discover -s development/municipal_website/verification/decision-timelines -p test_progress_release.py
+development/municipal_website/.venv/bin/python -m development.municipal_intelligence_refresh.progress_expansion.release_check --origin http://127.0.0.1:8769
+NODE_PATH="$(npm root -g)" node development/municipal_website/verification/decision-timelines/check-progress-release.cjs
+```
+
+The collection check compares the served story membership and decision order with the database. A skipped story fails this check even if the endpoint returns HTTP 200. The browser check opens the homepage and a bookmarked question.
+
 ## Restore the data backup
 
 Download the manifest and its encrypted volumes. Install `age` 1.3 or newer and `zstd`. Save the recovery key on its own line in a private file and use its path for `KEY_FILE`. Run `python3.14 restore-backup.py DOWNLOAD_FOLDER NEW_DATA_FOLDER --identity KEY_FILE`. The restore checks the volume and file checksums before moving the restored files to the destination.
