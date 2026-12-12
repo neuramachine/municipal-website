@@ -1346,3 +1346,19 @@ body.reader.map-expanded #rag-dashboard#rag-dashboard .timelinePanel{
   #pt-content .pt-evidence{display:inline-flex;align-items:center;font-size:13.5px!important;font-weight:600!important;color:#594c99!important;border-radius:7px;background:#edeafa;padding:5px 10px;text-decoration:none}
   #pt-content :is(.pt-evidence,.pt-stage-title):hover{text-decoration:underline}
 }
+
+/* Related decisions use the map key and sources in a single row. */
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt-map-actions select{display:none}
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .rm-legend{
+  flex:1 1 auto!important;min-width:0;gap:4px 14px;flex-wrap:wrap;max-height:72px;overflow:auto
+}
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .rm-legend>span:not(.rm-hint){
+  font-size:13.5px!important;white-space:normal;line-height:1.35
+}
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native]:not(:has([data-expand-peer],[data-map-context])){
+  height:auto!important;min-height:44px;flex-wrap:nowrap!important;padding:4px 12px!important;gap:8px!important
+}
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt-map-actions:not(:has([data-expand-peer],[data-map-context])){
+  width:auto!important;flex:none!important
+}
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt-map-why{font-size:13.5px!important}

@@ -240,6 +240,39 @@
     contextLegend.hidden=true;
     contextLegend.setAttribute('role','status');
     map.insertBefore(contextLegend,foot);
+    // The shared map normally narrows overlapping votes to their intersection.
+    // Use its full view so the camera, notices and source links stay in sync.
+    function connectRelatedMap(){
+      const host=root.residentGeographyMap;
+      if(!host || host===connectedMap)return;
+      connectedMap=host;
+      const update=host.update.bind(host);
+      host.update=(story,view,unmapped)=>{
+        if(view?.focus?.decision_mode==='native' && view.record_ids.length===2){
+          const more=$('.pt-decision-map[data-mode=native] [data-expand-peer]',map);
+          if(more){
+            more.remove();
+            if(more.getAttribute('aria-expanded')==='false'){
+              // The native handler synchronously sends the expanded view.
+              more.click();
+              return;
+            }
+            // Keep the shared object distinct from either decision's own sites.
+            const group=root.entityPlaces();
+            if(!group)return update(story,view,unmapped);
+            const owners=[...group.selected,...group.related].filter(row=>view.record_ids.includes(row.record_id));
+            for(const shape of view.focus.shapes){
+              if(owners.length===2 && owners.every(row=>row.places.some(p=>p.object===shape.style_key)))
+                shape.comparison_color='#00776b';
+            }
+          }
+        }
+        return update(story,view,unmapped);
+      };
+    }
+    let connectedMap;
+    window.addEventListener('resident-geography-map-ready',connectRelatedMap,true);
+    connectRelatedMap();
     let lastLegend=null;
     function mapTools(){
       const primary=$('.protocolMapPrimary',map);
@@ -257,6 +290,9 @@
       if(full&&!$('.r-icon',full))full.replaceChildren(icon('expand'));
       addFilter($('.protocolMapPopover',menu));
       const strip=$('.pt-decision-map',map);
+      // Related cards already pair the selection with its original decision.
+      // Leave the independent progress timeline's stage picker intact.
+      if(strip?.dataset.mode==='native')$('.pt-map-actions select',strip)?.remove();
       const why=$('.pt-map-why',map);
       if(why&&!$('.r-icon',why))why.append(icon('left'));
       const original=$('.protocolLocalLegend',map);
@@ -300,7 +336,8 @@
         const details=$('.pt-map-caption>span',strip)?.textContent;
         const repeats=swatches.some(s=>s.textContent===details);
         put(hint,!compact.matches&&details&&!repeats?details:mapInfo.textContent);
-        hint.hidden=compact.matches && swatches.length>1 && repeats;
+        hint.hidden=strip.dataset.mode==='native' && swatches.length>0 ||
+          compact.matches && swatches.length>1 && repeats;
         hint.title=details||mapInfo.textContent;
       }
     }
