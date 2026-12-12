@@ -1,0 +1,3027 @@
+{
+  "city": "municipality-katzrin",
+  "review": {
+    "validation.json": "82065b3ca744a7b77fed169237a9815b30edc097ced43ea21cfc35d2cded5536",
+    "locations.geojson": "f58d4e58dbe3027d5680355f5a5ab2bb9e59229a4256e362b13c2ec8461b29c5",
+    "sources.csv": "87b4adbe77a485cd0ff56e79cc4a3d2b80eb7f9091a427e9d5ad54e25dc13f31"
+  },
+  "records": {
+    "intake-kz-audit-reports-2023-24": {
+      "vote": {
+        "stage": "katzrin/municipal-audit#c-a1",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "pages": [
+          12,
+          14,
+          17,
+          18,
+          27
+        ],
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "title": "אישור דוחות הביקורת לשנים 2023 ו־2024"
+      },
+      "source_anchor": "fa29547b1e1142fe5868c9154e0d7cea6546d3057f73dd59bdf960711668c7f6",
+      "review_ids": [
+        "intake-kz-audit-reports-2023-24"
+      ],
+      "prior_revision": "72d5ebca017d61a41fa8fb6d2526e1a31750ec305c4ef1235da34dd8139fa758",
+      "finding": "audit_context",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה בקצרין",
+          "limit_he": "הדוח עוסק בין השאר בכבישים באזור התעשייה. גבול האזור אינו תוואי העבודות.",
+          "use": "optional",
+          "address_role": "audit_context",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1767718933.7324.pdf"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22",
+          "mention_ids": [
+            "mention:intake-kz-audit-reports-2023-24:1"
+          ]
+        }
+      ],
+      "note": "הדוח עוסק בין השאר בכבישים באזור התעשייה. גבול האזור אינו תוואי העבודות.",
+      "layer": {
+        "title": "כבישים בדוח הביקורת",
+        "button": "הקשר במפה",
+        "note": "הדוח עוסק בין השאר בכבישים באזור התעשייה. גבול האזור אינו תוואי העבודות."
+      }
+    },
+    "intake-kz-hut-shel-hesed-property-relief": {
+      "vote": {
+        "stage": "katzrin/institution-tax-2025#hut-shel-hesed",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          31
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "title": "אישור בתנאים של הנחת ארנונה לישיבת חוט של חסד"
+      },
+      "source_anchor": "85167de4459b5787b9ac3e4e36ecac94518220466c86299dcbe05176a6db3ec9",
+      "review_ids": [
+        "intake-kz-hut-shel-hesed-property-relief"
+      ],
+      "prior_revision": "505a0ea66222fe7d03b76355ee9fa311f4ba81aa71d5debe4579703b2505ba68",
+      "finding": "named_area",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "חוט של חסד · אזור התעשייה",
+          "limit_he": "בדיון הוזכר סופר באזור התעשייה. לא זוהו הכתובת או הנכס שנכלל בהנחה.",
+          "use": "area",
+          "address_role": "named_area",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "פרוטוקול · עמ׳ 30",
+              "href": "https://katsrin.com/uploads/n/1765231942.6210.pdf#page=30"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22",
+          "mention_id": "mention:intake-kz-hut-shel-hesed-property-relief:1"
+        }
+      ],
+      "note": "בדיון הוזכר סופר באזור התעשייה. לא זוהו הכתובת או הנכס שנכלל בהנחה."
+    },
+    "intake-kz-orange-packaging-acceptance": {
+      "vote": {
+        "stage": "katzrin/orange-packaging#selection",
+        "sha": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1735288312.8226.pdf",
+        "title": "קבלת ההמלצה על ההצעה היחידה לפינוי אריזות מהפחים הכתומים"
+      },
+      "source_anchor": "168dbd160a07df4427012b4fe8a13ebed68e6185cc97256c3e47136bba005e41",
+      "review_ids": [
+        "intake-kz-orange-packaging-acceptance",
+        "intake-kz-orange-packaging-acceptance::web"
+      ],
+      "prior_revision": "a3b08afe43125d9272ccd74f7907142c7ce5d33ea824bf36f4e5500349713c2c",
+      "finding": "external",
+      "remove": [],
+      "captions": {},
+      "references": [],
+      "note": "בפרסום מכרז 40/2024 צוינה עפולה כיעד למיון האריזות. המועצה רשאית לשנות את היעד. לא פורסמו כאן כתובות האיסוף או שם תחנת המיון.",
+      "text": {
+        "site_id": "external:intake-kz-orange-packaging-acceptance",
+        "name": "עפולה · יעד המיון בעת פרסום המכרז",
+        "kind": "city",
+        "role": "external_destination",
+        "limit": "בפרסום מכרז 40/2024 צוינה עפולה כיעד למיון האריזות. המועצה רשאית לשנות את היעד. לא פורסמו כאן כתובות האיסוף או שם תחנת המיון.",
+        "sha": "558941a94917ee3ed0080ff0b2d3830184dec4ef0703015943e4b90a31772177",
+        "source_url": "https://katsrin.com/uploads/n/1730029350.9811.docx",
+        "role_links": [
+          {
+            "label": "פרסום מכרז 40/2024",
+            "href": "https://katsrin.com/bids/346/"
+          }
+        ]
+      }
+    },
+    "intake-kz-street-cleaning-2022": {
+      "vote": {
+        "stage": "katzrin/street-cleaning#first",
+        "sha": "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1655363220.2433.pdf",
+        "title": "קבלת ההמלצה לבחור בהצעה הזולה במכרז ניקיון הרחובות של 2022"
+      },
+      "source_anchor": "547ae8fcd62185577cc11f7af30915a4ca91ac9b4b5654557997c5f92e1f7b49",
+      "review_ids": [
+        "intake-kz-street-cleaning-2022",
+        "intake-kz-street-cleaning-2022::web"
+      ],
+      "prior_revision": "b8f7a43e3423eb77b634444d129c2d6e70e9bf81e2fc4e1e0cfcde49f62b1ae4",
+      "finding": "service_scope",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "zone-24429",
+          "kind": "zone",
+          "map_symbol": "area",
+          "name_he": "קדמה",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "zone-24429",
+          "map_url": "https://www.govmap.gov.il/?c=265309.35,766025.01&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        },
+        {
+          "id": "zone-24428",
+          "kind": "zone",
+          "map_symbol": "area",
+          "name_he": "נווה",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "zone-24428",
+          "map_url": "https://www.govmap.gov.il/?c=264944.31,766298.85&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        },
+        {
+          "id": "zone-24427",
+          "kind": "zone",
+          "map_symbol": "area",
+          "name_he": "גמלא",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "zone-24427",
+          "map_url": "https://www.govmap.gov.il/?c=264629.23,766484.72&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        },
+        {
+          "id": "plan-220-0876730",
+          "kind": "plan",
+          "map_symbol": "plan",
+          "name_he": "אפק · תחום התוכנית",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק. מוצג גבול התוכנית להתמצאות.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "district",
+          "provider": "מינהל התכנון",
+          "source_sha": "257313b24bb63dbe33e6cfb4e31aa3eb78a6d1f4a4dd600e2e29cad65f2f92b5",
+          "source_id": "plan-220-0876730",
+          "map_url": "https://www.govmap.gov.il/?c=264290.99,766657.41&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "257313b24bb63dbe33e6cfb4e31aa3eb78a6d1f4a4dd600e2e29cad65f2f92b5",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1/query?where=pl_number+IN+%28%27220-0876730%27%2C%27220-0893453%27%2C%27220-0829002%27%2C%27220-1120856%27%29&outFields=%2A&returnGeometry=true&outSR=2039&f=geojson"
+        },
+        {
+          "id": "zone-24425",
+          "kind": "zone",
+          "map_symbol": "area",
+          "name_he": "בתרא",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "zone-24425",
+          "map_url": "https://www.govmap.gov.il/?c=264032.61,766932.66&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        },
+        {
+          "id": "zone-24423",
+          "kind": "zone",
+          "map_symbol": "area",
+          "name_he": "רובע 10 (חן)",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "zone-24423",
+          "map_url": "https://www.govmap.gov.il/?c=263673.22,766426.83&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        },
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה בקצרין",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        },
+        {
+          "id": "poi|POI_MID_POINT|13917",
+          "kind": "poi",
+          "map_symbol": "commerce",
+          "name_he": "מרכז מסחרי איתן · ניקיון",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "complex",
+          "provider": "GovMap",
+          "source_sha": "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+          "source_id": "poi|POI_MID_POINT|13917",
+          "map_url": "https://www.govmap.gov.il/?c=264807.42,766753.67&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=264807.42,766753.674&z=10"
+        },
+        {
+          "id": "street|STREET_MID_POINT|35856",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "רחוב דליות",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "c634105f3758bd9dff0bb76a3748f1e46a5184da2b1ea6f233d54fe599d88ce0",
+          "source_id": "street|STREET_MID_POINT|35856",
+          "map_url": "https://www.govmap.gov.il/?c=264709.31,766097.20&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "c634105f3758bd9dff0bb76a3748f1e46a5184da2b1ea6f233d54fe599d88ce0",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=264709%2C766097&z=8"
+        },
+        {
+          "id": "street|STREET_MID_POINT|35940",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "רחוב סער",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק. ההסדר מתייחס לחלקים מסער בבתרא ובחן.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "9257204342eda8b4c3ae68f0abc1ca14849a26d47c8e6ba2b4a478366542cd46",
+          "source_id": "street|STREET_MID_POINT|35940",
+          "map_url": "https://www.govmap.gov.il/?c=263814.42,766867.05&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "9257204342eda8b4c3ae68f0abc1ca14849a26d47c8e6ba2b4a478366542cd46",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263814%2C766867&z=10"
+        },
+        {
+          "id": "street|STREET_MID_POINT|35925|יהודיה|קצרין",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "רחוב יהודייה",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6",
+          "source_id": "street|STREET_MID_POINT|35925|יהודיה|קצרין",
+          "map_url": "https://www.govmap.gov.il/?c=264060.59,766514.34&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=264061%2C766514&z=10"
+        },
+        {
+          "id": "street|STREET_MID_POINT|35894",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "רחוב גילבון",
+          "limit_he": "נספח ד׳ למכרז 35/2022 מפרט אזורי ניקיון בכפוף להחלטת המועצה. אין כאן אישור לביצוע או תוואי ניקיון מדויק. הרחוב משמש להתמצאות ליד חניית גמלא.",
+          "use": "optional",
+          "address_role": "service_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "22c60a75057aa14233ada55ef71870a69f50fec7b1c8e622756932a43ca985c5",
+          "source_id": "street|STREET_MID_POINT|35894",
+          "map_url": "https://www.govmap.gov.il/?c=265131.71,766172.89&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח ד׳ · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+            }
+          ],
+          "support_sha256": [
+            "22c60a75057aa14233ada55ef71870a69f50fec7b1c8e622756932a43ca985c5",
+            "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "גילבון קצרין",
+            "language": "he",
+            "maxResults": 8
+          }
+        }
+      ],
+      "note": "נספח ד׳ למכרז 35/2022 · 12 דוגמאות לאזורי ניקיון לפי החלטת המועצה. אין כאן מסלול מדויק או אישור ביצוע.",
+      "layer": {
+        "title": "ניקיון רחובות · מכרז 35/2022",
+        "button": "היקף המכרז",
+        "note": "נספח ד׳ למכרז 35/2022 · 12 דוגמאות לאזורי ניקיון לפי החלטת המועצה. אין כאן מסלול מדויק או אישור ביצוע."
+      },
+      "text": {
+        "site_id": "schedule:intake-kz-street-cleaning-2022",
+        "name": "אזורי ניקיון · נספח ד׳",
+        "kind": "schedule",
+        "role": "service_scope",
+        "limit": "נספח ד׳ למכרז 35/2022 · 12 דוגמאות לאזורי ניקיון לפי החלטת המועצה. אין כאן מסלול מדויק או אישור ביצוע.",
+        "sha": "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713",
+        "source_url": "https://katsrin.com/uploads/n/1653462753.4307.pdf#page=26"
+      }
+    },
+    "intake-kz-summer-schools-ratification": {
+      "vote": {
+        "stage": "katzrin/school-summer-works#ratify",
+        "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+        "pages": [
+          3
+        ],
+        "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+        "title": "אשרור תקציב הפיתוח לשיפוצי קיץ במוסדות החינוך"
+      },
+      "source_anchor": "429dea44027fe756e7c70f0bd9a80efeb067ef1a6ba2802dac31fa0a3e040c20",
+      "review_ids": [
+        "intake-kz-summer-schools-ratification",
+        "intake-kz-summer-schools-ratification::web"
+      ],
+      "prior_revision": "61582cc717c792efd71102527309211dff30b3e1c2bec2ddf23147301253e334",
+      "finding": "seasonal_context",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "poi|POI_MID_POINT|125295",
+          "kind": "poi",
+          "map_symbol": "school",
+          "name_he": "בית הספר גמלא · שיפוצי קיץ 2025",
+          "limit_he": "גמלא הוזכר בהמשך הדיון ובדיווח על עבודות הקיץ. אין פירוט שמקשר את בית הספר לתקציב שאושרר.",
+          "use": "optional",
+          "address_role": "seasonal_context",
+          "precision": "campus",
+          "provider": "GovMap",
+          "source_sha": "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd",
+          "source_id": "poi|POI_MID_POINT|125295",
+          "map_url": "https://www.govmap.gov.il/?c=265233.75,766234.82&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מקור משלים · www.shishibagolan.co.il",
+              "href": "https://www.shishibagolan.co.il/%D7%91%D7%A7%D7%A6%D7%A8%D7%99%D7%9F-%D7%9E%D7%A9%D7%A7%D7%99%D7%A2%D7%99%D7%9D-%D7%91%D7%97%D7%99%D7%A0%D7%95%D7%9A/"
+            },
+            {
+              "label": "דיון נוסף · עמ׳ 11",
+              "href": "https://katsrin.com/uploads/n/1765232165.6561.pdf#page=11"
+            }
+          ],
+          "support_sha256": [
+            "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "28c93a4bbbc205c8598a010c73e562a8062783b0cae435e80982e5ae4de4f9f3"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=265234%2C766235&z=10",
+          "mention_ids": [
+            "mention:intake-kz-summer-schools-ratification:2"
+          ]
+        }
+      ],
+      "note": "גמלא הוזכר בהמשך הדיון ובדיווח על עבודות הקיץ. אין פירוט שמקשר את בית הספר לתקציב שאושרר.",
+      "layer": {
+        "title": "שיפוצי קיץ · דיווח נפרד",
+        "button": "הקשר במפה",
+        "note": "גמלא הוזכר בהמשך הדיון ובדיווח על עבודות הקיץ. אין פירוט שמקשר את בית הספר לתקציב שאושרר."
+      }
+    },
+    "intake-kz-tamir-property-tax-relief": {
+      "vote": {
+        "stage": "katzrin/institution-tax-2025#tamir",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          31,
+          30
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "title": "אישור הנחת ארנונה למכינת תמיר"
+      },
+      "source_anchor": "5dada93eb31590d5ee5f3185d91048229967d63a995f9f3f01dcaf278df37553",
+      "review_ids": [
+        "intake-kz-tamir-property-tax-relief",
+        "intake-kz-tamir-property-tax-relief::web"
+      ],
+      "prior_revision": "86127129f45f25f3aa4c017c89e3489aef6ea838f206dbead0252cdbb92523d3",
+      "finding": "institution_context",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "poi|POI_MID_POINT|50720",
+          "kind": "facility",
+          "map_symbol": "school",
+          "name_he": "מכינת תמיר · נקודת התמצאות",
+          "limit_he": "מיקום המכינה נמצא בחלקה שנזכרה בפרסום מ־2020. בהחלטת ההנחה מ־2025 אין זיהוי של הנכס שחויב בארנונה.",
+          "use": "optional",
+          "address_role": "institution_context",
+          "precision": "institution",
+          "provider": "GovMap",
+          "source_sha": "758c1ac55e468d80172f7f503930ddf43395b7474836160a37894cc339444a33",
+          "source_id": "poi|POI_MID_POINT|50720",
+          "map_url": "https://www.govmap.gov.il/?c=265530.98,765793.07&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1595314864.2212.pdf"
+            }
+          ],
+          "support_sha256": [
+            "758c1ac55e468d80172f7f503930ddf43395b7474836160a37894cc339444a33",
+            "10712692472becdb01ea5ace21d7e59c2eccbeae272f3eeaf58048434fc284d1",
+            "22ab210fb2d29236b1a1ab3a39821610e1162053daad30d2c2bd6003e23ca8e0"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "מכינה קדם צבאית קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tamir-property-tax-relief:1"
+          ]
+        }
+      ],
+      "note": "מיקום המכינה נמצא בחלקה שנזכרה בפרסום מ־2020. בהחלטת ההנחה מ־2025 אין זיהוי של הנכס שחויב בארנונה.",
+      "layer": {
+        "title": "מכינת תמיר · להתמצאות",
+        "button": "הקשר במפה",
+        "note": "מיקום המכינה נמצא בחלקה שנזכרה בפרסום מ־2020. בהחלטת ההנחה מ־2025 אין זיהוי של הנכס שחויב בארנונה."
+      }
+    },
+    "intake-kz-tender-lighting-disqualification": {
+      "vote": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf",
+        "title": "קבלת ההמלצה לפסול את מכרז תחזוקת התאורה והחשמל"
+      },
+      "source_anchor": "c1c8c5d72a1519ebedbc0991ad6083640198ec0172029533733688b98d0ad2d1",
+      "review_ids": [
+        "intake-kz-tender-lighting-disqualification",
+        "intake-kz-tender-lighting-disqualification::mention:31",
+        "intake-kz-tender-lighting-disqualification::mention:32",
+        "intake-kz-tender-lighting-disqualification::mention:33",
+        "intake-kz-tender-lighting-disqualification::mention:34",
+        "intake-kz-tender-lighting-disqualification::mention:35",
+        "intake-kz-tender-lighting-disqualification::mention:36",
+        "intake-kz-tender-lighting-disqualification::mention:37",
+        "intake-kz-tender-lighting-disqualification::mention:38",
+        "intake-kz-tender-lighting-disqualification::mention:39",
+        "intake-kz-tender-lighting-disqualification::mention:40",
+        "intake-kz-tender-lighting-disqualification::mention:41",
+        "intake-kz-tender-lighting-disqualification::mention:42",
+        "intake-kz-tender-lighting-disqualification::mention:43",
+        "intake-kz-tender-lighting-disqualification::mention:44",
+        "intake-kz-tender-lighting-disqualification::mention:45",
+        "intake-kz-tender-lighting-disqualification::mention:46",
+        "intake-kz-tender-lighting-disqualification::mention:47",
+        "intake-kz-tender-lighting-disqualification::part:45.1",
+        "intake-kz-tender-lighting-disqualification::part:45.2",
+        "intake-kz-tender-lighting-disqualification::scope:15",
+        "intake-kz-tender-lighting-disqualification::scope:19"
+      ],
+      "prior_revision": "bdb66f40a68a9e55ada6c2e3b4d3c2db66f79e4d11ce7ecc1566d662c107471f",
+      "finding": "disqualified_scope",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "street|STREET_MID_POINT|35845",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "משעול אודם",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. סימון רחוב בלבד. כתובות מגורים אינן מוצגות.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "7cbf431893d2ec0eded7f5d0d3916718bb70ab54cd6bbe16516300dbcb0d81fd",
+          "source_id": "street|STREET_MID_POINT|35845",
+          "map_url": "https://www.govmap.gov.il/?c=264565.99,766598.56&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "7cbf431893d2ec0eded7f5d0d3916718bb70ab54cd6bbe16516300dbcb0d81fd",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "אודם קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:1"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35849",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "רחבת הדודאים",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. סימון רחוב בלבד. כתובות מגורים אינן מוצגות.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "c4ab86c1a266d37fa9afeec799b2440e47ee4476b554b20363261f711ec738c0",
+          "source_id": "street|STREET_MID_POINT|35849",
+          "map_url": "https://www.govmap.gov.il/?c=264585.56,766747.72&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "c4ab86c1a266d37fa9afeec799b2440e47ee4476b554b20363261f711ec738c0",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "הדודאים קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:2"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35852",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "טיילת גמלא",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. סימון רחוב בלבד. כתובות מגורים אינן מוצגות.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "a7b1c9b45cb13ffe8784fcf74d39f15834770d60f1b4aa9f7caaee8ef6e17947",
+          "source_id": "street|STREET_MID_POINT|35852",
+          "map_url": "https://www.govmap.gov.il/?c=264607.34,766449.32&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "a7b1c9b45cb13ffe8784fcf74d39f15834770d60f1b4aa9f7caaee8ef6e17947",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "טיילת גמלא קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:3"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35878",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "טיילת נווה",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. סימון רחוב בלבד. כתובות מגורים אינן מוצגות.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "0f3d9fb3f67f5b2430177e1369ca25664324043f652175f0baffe6b08f5b61f9",
+          "source_id": "street|STREET_MID_POINT|35878",
+          "map_url": "https://www.govmap.gov.il/?c=264929.44,766317.57&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "0f3d9fb3f67f5b2430177e1369ca25664324043f652175f0baffe6b08f5b61f9",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "טיילת נווה קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:4"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35843|שיזף|קצרין",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "שיזף",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. סימון רחוב בלבד. כתובות מגורים אינן מוצגות.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "4cf0593abba6ff0159d2fbb3837cad1845aa906a28e480c2627c6d0690ff5112",
+          "source_id": "street|STREET_MID_POINT|35843|שיזף|קצרין",
+          "map_url": "https://www.govmap.gov.il/?c=264753.15,766617.56&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4cf0593abba6ff0159d2fbb3837cad1845aa906a28e480c2627c6d0690ff5112",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "שיזף קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:5"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35859",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "אלונים",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. סימון רחוב בלבד. כתובות מגורים אינן מוצגות.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "936bb1aabf4a57eb40a435668a0d9b8816bd74d6e79e78c81da7ccc2f539284c",
+          "source_id": "street|STREET_MID_POINT|35859",
+          "map_url": "https://www.govmap.gov.il/?c=264668.78,766279.18&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "936bb1aabf4a57eb40a435668a0d9b8816bd74d6e79e78c81da7ccc2f539284c",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "אלונים קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:6"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35842",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "משעול אורחה",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. סימון רחוב בלבד. כתובות מגורים אינן מוצגות.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "8b2c76efec5a9cbe7e6b6867d4a895f0367e4439639ad9183fffcc0af02ef3c7",
+          "source_id": "street|STREET_MID_POINT|35842",
+          "map_url": "https://www.govmap.gov.il/?c=264682.10,766497.56&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "8b2c76efec5a9cbe7e6b6867d4a895f0367e4439639ad9183fffcc0af02ef3c7",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "אורחה קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:7"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35919",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "חוקוק",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. רחוב מועדונית תנופה. אין זיהוי ודאי של הכניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "fb3e3a52b7e27c4cb62598f1274d22415839b337c9e9d48a02e4613e51d0571f",
+          "source_id": "street|STREET_MID_POINT|35919",
+          "map_url": "https://www.govmap.gov.il/?c=264434.25,766629.19&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "fb3e3a52b7e27c4cb62598f1274d22415839b337c9e9d48a02e4613e51d0571f",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "חוקוק קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:8"
+          ]
+        },
+        {
+          "id": "poi|POI_MID_POINT|13917",
+          "kind": "poi",
+          "map_symbol": "commerce",
+          "name_he": "מרכז מסחרי - איתן",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. מרכז איתן בלבד. כמה סעיפים בנספח מתייחסים לאותו מתחם.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "complex",
+          "provider": "GovMap",
+          "source_sha": "9fa48c0f22d34f3f7a18cdd4a44fc571590a5b66e09436a958c45e544cdcd470",
+          "source_id": "poi|POI_MID_POINT|13917",
+          "map_url": "https://www.govmap.gov.il/?c=264807.42,766753.67&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "9fa48c0f22d34f3f7a18cdd4a44fc571590a5b66e09436a958c45e544cdcd470",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "מרכז איתן קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:9",
+            "mention:intake-kz-tender-lighting-disqualification:16",
+            "mention:intake-kz-tender-lighting-disqualification:17",
+            "mention:intake-kz-tender-lighting-disqualification:27"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35890",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "חסידה",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. רחוב המעון בלבד.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "7c7c8cffd9e42f43a2406cabd4075c35b06cde2ff8bf371a62764cf0426bdd41",
+          "source_id": "street|STREET_MID_POINT|35890",
+          "map_url": "https://www.govmap.gov.il/?c=265046.88,766131.25&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "7c7c8cffd9e42f43a2406cabd4075c35b06cde2ff8bf371a62764cf0426bdd41",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "חסידה קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:10"
+          ]
+        },
+        {
+          "id": "address|ADDR|53492726",
+          "kind": "schools",
+          "map_symbol": "school",
+          "name_he": "דרכי נועם · רמות גלעד 3",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. כתובת בית הספר בנספח. אין זיהוי של חדר או שער.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "address",
+          "provider": "GovMap",
+          "source_sha": "cfaadede4f7614091722927ebda612490bdd52eccbfd74078c1e32247f14514b",
+          "source_id": "address|ADDR|53492726",
+          "map_url": "https://www.govmap.gov.il/?c=264345.65,766805.00&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "cfaadede4f7614091722927ebda612490bdd52eccbfd74078c1e32247f14514b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "רמות גלעד 3 קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:13"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35854",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "האולפנה · רחוב איה לפי הנספח",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. איה היא הכתובת בנספח. רשת האולפנה מפרסמת זוויתן 34. לא זוהה הבניין הכלול במכרז.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "09463efc128ce242574060dc40aa517a8ddd8211f89d5a03c2310f453b7a3953",
+          "source_id": "street|STREET_MID_POINT|35854",
+          "map_url": "https://www.govmap.gov.il/?c=264818.65,766412.46&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "09463efc128ce242574060dc40aa517a8ddd8211f89d5a03c2310f453b7a3953",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f53f806f306809bb95f1cc6172d30ff8d6cc4b29276d2e22409c927a55a42aa",
+            "d2bf167494d33e4ed65a2e9ec0065d5cc8fe928cb27561c14bd79df310ab0e33"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "איה קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:14"
+          ]
+        },
+        {
+          "id": "poi|POI_MID_POINT|62908",
+          "kind": "poi",
+          "map_symbol": "culture",
+          "name_he": "ספריה ציבורית",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת הספרייה בלבד.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "institution",
+          "provider": "GovMap",
+          "source_sha": "4bcdfbd719de2597dd76a738475ed648af4b36f51814f5ae3d4ccca8eff125e1",
+          "source_id": "poi|POI_MID_POINT|62908",
+          "map_url": "https://www.govmap.gov.il/?c=264705.83,766838.54&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4bcdfbd719de2597dd76a738475ed648af4b36f51814f5ae3d4ccca8eff125e1",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "ספריה ציבורית קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:22"
+          ]
+        },
+        {
+          "id": "poi|POI_MID_POINT|125287",
+          "kind": "poi",
+          "map_symbol": "public",
+          "name_he": "קריית הממשלה",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. מיקום המתחם הממשלתי הקיים. לא זוהו המשרדים עצמם.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "complex",
+          "provider": "GovMap",
+          "source_sha": "aa0cbbc0b86425b2390cacab3e6eeb6d74caf6e5270bc4d26ce72001c4efb64b",
+          "source_id": "poi|POI_MID_POINT|125287",
+          "map_url": "https://www.govmap.gov.il/?c=264649.07,767017.60&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "aa0cbbc0b86425b2390cacab3e6eeb6d74caf6e5270bc4d26ce72001c4efb64b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "קריית הממשלה קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:23",
+            "mention:intake-kz-tender-lighting-disqualification:29"
+          ]
+        },
+        {
+          "id": "street|STREET_MID_POINT|35851",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "זוויתן",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. רחוב זוויתן מוזכר בכמה שורות. המקטעים והמתקנים אינם מזוהים.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "6bac2e08f864b3ad058f47ebe376b21e230375b0b584c4e874052884ffbbabec",
+          "source_id": "street|STREET_MID_POINT|35851",
+          "map_url": "https://www.govmap.gov.il/?c=264705.71,766150.29&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "6bac2e08f864b3ad058f47ebe376b21e230375b0b584c4e874052884ffbbabec",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "זוויתן קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:24",
+            "mention:intake-kz-tender-lighting-disqualification:25",
+            "mention:intake-kz-tender-lighting-disqualification:28",
+            "mention:intake-kz-tender-lighting-disqualification:30"
+          ]
+        },
+        {
+          "id": "poi|POI_MID_POINT|50728",
+          "kind": "poi",
+          "map_symbol": "park",
+          "name_he": "פארק המשפחה",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. ציון דרך בפארק בלבד. לא זוהה המבנה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "park",
+          "provider": "GovMap",
+          "source_sha": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21",
+          "source_id": "poi|POI_MID_POINT|50728",
+          "map_url": "https://www.govmap.gov.il/?c=264862.73,765996.47&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=264863%2C765996&z=10",
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:26"
+          ]
+        },
+        {
+          "id": "facility-118062",
+          "kind": "schools",
+          "map_symbol": "school",
+          "name_he": "גמלא הישן · דבורנית",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. זיהוי המתחם לפי שם בית הספר והרחוב. הנקודה אינה מציינת כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "campus",
+          "provider": "GovMap",
+          "source_sha": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+          "source_id": "facility:2488",
+          "map_url": "https://www.govmap.gov.il/?c=264588.70,766548.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1600255648.1364.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1764875425.9089.pdf"
+            }
+          ],
+          "support_sha256": [
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "0bd6406fc2dd022772c8e457bbc17b122e64569d6b8ac93067a2f9c02706ee98",
+            "00832a2bada1ba4ee22ea09dfbcaed503539926710b90bb35c00b12318f24f87"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/72d877e9-0920-450a-a90c-f5ecc68d8f8e/download/_geojson",
+          "components": [
+            {
+              "mention": null,
+              "education_object": null,
+              "facility_object": 2488
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:11"
+          ]
+        },
+        {
+          "id": "facility-173509",
+          "kind": "schools",
+          "map_symbol": "school",
+          "name_he": "גמלא החדש · גילבון",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. זיהוי המתחם לפי שם בית הספר והרחוב. הנקודה אינה מציינת כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "campus",
+          "provider": "GovMap",
+          "source_sha": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+          "source_id": "facility:69909",
+          "map_url": "https://www.govmap.gov.il/?c=265268.70,766219.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1600255648.1364.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1764875425.9089.pdf"
+            }
+          ],
+          "support_sha256": [
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "0bd6406fc2dd022772c8e457bbc17b122e64569d6b8ac93067a2f9c02706ee98",
+            "00832a2bada1ba4ee22ea09dfbcaed503539926710b90bb35c00b12318f24f87"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/72d877e9-0920-450a-a90c-f5ecc68d8f8e/download/_geojson",
+          "components": [
+            {
+              "mention": null,
+              "education_object": null,
+              "facility_object": 69909
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:12"
+          ]
+        },
+        {
+          "id": "kz-poi-125294",
+          "kind": "poi",
+          "map_symbol": "school",
+          "name_he": "מרכז פסג״ה",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. מיקום כללי בלבד. אין זיהוי של שטח עבודה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "institution",
+          "provider": "GovMap",
+          "source_sha": "d201404a55f1d8c580a6fb80826f84829ec9515cfd06f37224299a26cda9e1bf",
+          "source_id": "kz-poi-125294",
+          "map_url": "https://www.govmap.gov.il/?c=265417.46,766226.39&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "d201404a55f1d8c580a6fb80826f84829ec9515cfd06f37224299a26cda9e1bf",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:15"
+          ]
+        },
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה בקצרין",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. מיקום כללי בלבד. אין זיהוי של שטח עבודה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22",
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:19",
+            "mention:intake-kz-tender-lighting-disqualification:20",
+            "mention:intake-kz-tender-lighting-disqualification:21"
+          ]
+        },
+        {
+          "id": "education-127167",
+          "kind": "preschools",
+          "map_symbol": "school",
+          "name_he": "גן שושנים א׳",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת רישום להתמצאות בלבד. אין זיהוי של שער או כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "institution",
+          "provider": "משרד החינוך",
+          "source_sha": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+          "source_id": "education:960",
+          "map_url": "https://www.govmap.gov.il/?c=264417.70,766706.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson",
+          "external_source": true,
+          "components": [
+            {
+              "mention": 35,
+              "education_object": 960,
+              "facility_object": 21419
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:35"
+          ]
+        },
+        {
+          "id": "facility-112186",
+          "kind": "facility",
+          "map_symbol": "school",
+          "name_he": "גן שושנים ב׳",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת רישום להתמצאות בלבד. אין זיהוי של שער או כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "institution",
+          "provider": "GovMap",
+          "source_sha": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+          "source_id": "facility:30014",
+          "map_url": "https://www.govmap.gov.il/?c=264405.70,766723.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "d201404a55f1d8c580a6fb80826f84829ec9515cfd06f37224299a26cda9e1bf"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/72d877e9-0920-450a-a90c-f5ecc68d8f8e/download/_geojson",
+          "components": [
+            {
+              "mention": 36,
+              "education_object": null,
+              "facility_object": 30014
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:36"
+          ]
+        },
+        {
+          "id": "education-509554",
+          "kind": "preschools",
+          "map_symbol": "school",
+          "name_he": "גן בתרא",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת רישום להתמצאות בלבד. אין זיהוי של שער או כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "institution",
+          "provider": "משרד החינוך",
+          "source_sha": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+          "source_id": "education:9392",
+          "map_url": "https://www.govmap.gov.il/?c=264071.70,766895.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson",
+          "external_source": true,
+          "components": [
+            {
+              "mention": 37,
+              "education_object": 9392,
+              "facility_object": 9736
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:37"
+          ]
+        },
+        {
+          "id": "education-319525",
+          "kind": "preschools",
+          "map_symbol": "school",
+          "name_he": "גן האלה · גן דקל",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת רישום להתמצאות בלבד. אין זיהוי של שער או כניסה. כמה גנים רשומים באותה נקודה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "registry_cluster",
+          "provider": "משרד החינוך",
+          "source_sha": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+          "source_id": "education:4793",
+          "map_url": "https://www.govmap.gov.il/?c=264639.70,766379.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson",
+          "external_source": true,
+          "components": [
+            {
+              "mention": 38,
+              "education_object": 4793,
+              "facility_object": 16926
+            },
+            {
+              "mention": 45,
+              "education_object": 5666,
+              "facility_object": 83016
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:38",
+            "mention:intake-kz-tender-lighting-disqualification:45"
+          ]
+        },
+        {
+          "id": "education-509570",
+          "kind": "preschools",
+          "map_symbol": "school",
+          "name_he": "גן דבורנית · גן דוכיפת · גן כחל · גן צופית",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת רישום להתמצאות בלבד. אין זיהוי של שער או כניסה. כמה גנים רשומים באותה נקודה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "registry_cluster",
+          "provider": "משרד החינוך",
+          "source_sha": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+          "source_id": "education:9394",
+          "map_url": "https://www.govmap.gov.il/?c=264792.95,766413.47&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson",
+          "external_source": true,
+          "components": [
+            {
+              "mention": 39,
+              "education_object": 9394,
+              "facility_object": 83006
+            },
+            {
+              "mention": 41,
+              "education_object": 9401,
+              "facility_object": 69891
+            },
+            {
+              "mention": 42,
+              "education_object": 21199,
+              "facility_object": 69890
+            },
+            {
+              "mention": 43,
+              "education_object": 9400,
+              "facility_object": 83004
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:39",
+            "mention:intake-kz-tender-lighting-disqualification:41",
+            "mention:intake-kz-tender-lighting-disqualification:42",
+            "mention:intake-kz-tender-lighting-disqualification:43"
+          ]
+        },
+        {
+          "id": "education-509737",
+          "kind": "preschools",
+          "map_symbol": "school",
+          "name_he": "גן רימון",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת רישום להתמצאות בלבד. אין זיהוי של שער או כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "institution",
+          "provider": "משרד החינוך",
+          "source_sha": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+          "source_id": "education:9402",
+          "map_url": "https://www.govmap.gov.il/?c=264787.70,766164.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson",
+          "external_source": true,
+          "components": [
+            {
+              "mention": 40,
+              "education_object": 9402,
+              "facility_object": 69884
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:40"
+          ]
+        },
+        {
+          "id": "education-813691",
+          "kind": "preschools",
+          "map_symbol": "school",
+          "name_he": "גן חב״ד",
+          "limit_he": "נספח י״ג למכרז 02/2026 שנפסל. הרשימה מתארת את ההצעה בלבד. אין עדות לביצוע. נקודת רישום להתמצאות בלבד. אין זיהוי של שער או כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "institution",
+          "provider": "משרד החינוך",
+          "source_sha": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+          "source_id": "education:21462",
+          "map_url": "https://www.govmap.gov.il/?c=265124.70,766128.70&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            }
+          ],
+          "support_sha256": [
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson",
+          "external_source": true,
+          "components": [
+            {
+              "mention": 46,
+              "education_object": 21462,
+              "facility_object": null
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:46"
+          ]
+        }
+      ],
+      "note": "מכרז 02/2026 נפסל. 27 סימונים מייצגים 40 מתוך 47 שמות בנספח י״ג. אין עדות לביצוע.",
+      "layer": {
+        "title": "מכרז 02/2026 נפסל · ההצעה בלבד",
+        "button": "היקף המכרז",
+        "note": "מכרז 02/2026 נפסל. 27 סימונים מייצגים 40 מתוך 47 שמות בנספח י״ג. אין עדות לביצוע."
+      }
+    },
+    "intake-kz-volunteer-institution-relief": {
+      "vote": {
+        "stage": "katzrin/volunteer-relief#committee",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          27,
+          26
+        ],
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+        "title": "אישור בקשות ועדת ההנחות בכפוף לחוות דעת משפטית"
+      },
+      "source_anchor": "b5568d8f445a8470b29fdef99d53c064a081c72b640552b7d97a4a70661ad6d7",
+      "review_ids": [
+        "intake-kz-volunteer-institution-relief"
+      ],
+      "prior_revision": "69bd0ad6a92b3423474fb7cc2883f2333d6e37768f03c2ee0dd7260973bd34b8",
+      "finding": "street_reference",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "street|STREET_MID_POINT|35961",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "קרן אור של חסד · דרך המים",
+          "limit_he": "מדריך לתת מציין את דרך המים באזור התעשייה. הסימון מייצג את הרחוב בלבד. הבקשה היא אחת מכמה בקשות בהחלטה.",
+          "use": "street",
+          "address_role": "street_reference",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "93b2a0533ad8980e8e6d6cb2a1fcec893a694e19a6104528911cbe354d560c4e",
+          "source_id": "street|STREET_MID_POINT|35961",
+          "map_url": "https://www.govmap.gov.il/?c=266877.15,766067.73&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "פרוטוקול · עמ׳ 26",
+              "href": "https://katsrin.com/uploads/n/1781511017.2905.pdf#page=26"
+            },
+            {
+              "label": "מקור משלים · www.latet.org.il",
+              "href": "https://www.latet.org.il/assistance-request/"
+            }
+          ],
+          "support_sha256": [
+            "93b2a0533ad8980e8e6d6cb2a1fcec893a694e19a6104528911cbe354d560c4e",
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "דרך המים קצרין",
+            "language": "he",
+            "maxResults": 8
+          },
+          "mention_id": "mention:intake-kz-volunteer-institution-relief:1"
+        }
+      ],
+      "note": "מדריך לתת מציין את דרך המים באזור התעשייה. הסימון מייצג את הרחוב בלבד. הבקשה היא אחת מכמה בקשות בהחלטה."
+    },
+    "intake-kz-arnona-order-2022": {
+      "vote": {
+        "stage": "katzrin/tax#order22",
+        "sha": "a6ff9d21f0e1f3d677995b2b589581a8cf775c5c3e82a506a2abfac10731328a",
+        "pages": [
+          8,
+          7,
+          5,
+          4
+        ],
+        "url": "https://katsrin.com/uploads/n/1628405328.4374.pdf",
+        "title": "אישור צו הארנונה ל־2022 ובו סיווג ראשון למערכות סולאריות"
+      },
+      "source_anchor": "fb5348853f00182df8fc0f58e1186a045ebc5985dfcd885135a6bb5cf47f0ba3",
+      "review_ids": [
+        "intake-kz-arnona-order-2022"
+      ],
+      "prior_revision": "735d897fa46bd295ba063e4e0a2299bee4d06e16a421b0519aa5facff50c77a7",
+      "finding": "tariff_context",
+      "remove": [],
+      "captions": {},
+      "references": [
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה בקצרין",
+          "limit_he": "בצו נקבעו תעריפים לאזור התעשייה. הגבול להמחשה בלבד ואין בו קביעה לנכס מסוים.",
+          "use": "optional",
+          "address_role": "tariff_context",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1628405346.8642.pdf"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "3dc14c14c46fa72222227b5e0221d642cb1913ca7b650bc4eb0645ee4cf537d2"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22",
+          "mention_ids": [
+            "mention:intake-kz-arnona-order-2022:1"
+          ]
+        }
+      ],
+      "note": "בצו נקבעו תעריפים לאזור התעשייה. הגבול להמחשה בלבד ואין בו קביעה לנכס מסוים.",
+      "layer": {
+        "title": "אזור תעריף הארנונה",
+        "button": "הקשר במפה",
+        "note": "בצו נקבעו תעריפים לאזור התעשייה. הגבול להמחשה בלבד ואין בו קביעה לנכס מסוים."
+      }
+    },
+    "intake-kz-boundary-golan": {
+      "vote": {
+        "stage": "katzrin/boundary#boundary-golan",
+        "sha": "eaa7da6034b24dc21c77195b1bdab456d6d846425875e6503765c7ccc91156f7",
+        "pages": [
+          12,
+          13,
+          14
+        ],
+        "url": "https://katsrin.com/uploads/n/1730031001.1671.pdf",
+        "title": "המליאה אישרה לקדם את הרחבת גבולות קצרין עם המועצה האזורית גולן"
+      },
+      "source_anchor": "19a3ba2f2bba48d921239bfe5870c5b87266e00068d7e82e7cfff2eddedabbe5",
+      "review_ids": [
+        "intake-kz-boundary-golan",
+        "intake-kz-boundary-golan::web"
+      ],
+      "prior_revision": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+      "finding": "direction_only",
+      "remove": [],
+      "captions": {},
+      "references": [],
+      "note": "הדיון מציין כיוון להתרחבות צפונה. הצומת מחוץ לעיר ומשמש להתמצאות בלבד. אין כאן תשריט של הרחבת הגבול.",
+      "text": {
+        "site_id": "junction|TRANS_NAME|415",
+        "name": "לכיוון צומת נשוט",
+        "kind": "junction",
+        "role": "direction_only",
+        "limit": "הדיון מציין כיוון להתרחבות צפונה. הצומת מחוץ לעיר ומשמש להתמצאות בלבד. אין כאן תשריט של הרחבת הגבול.",
+        "source_url": "https://www.govmap.gov.il/?c=263269.69,770118.12&z=10",
+        "map_url": "https://www.govmap.gov.il/?c=263269.69,770118.12&z=10",
+        "sha": "301c1255f9947fee3fc064c6a29e6caafbe95dd308c7313473bb43c3bdabd788",
+        "use": "off_map"
+      }
+    },
+    "intake-kz-basalt-hub-agreement": {
+      "vote": {
+        "stage": "katzrin/industrial-workspace#hub",
+        "sha": "6b2f0ac815bbb78f278d49bca679b461b552505eb4c64de65f3fd05a9f44afb8",
+        "pages": [
+          21,
+          19,
+          20
+        ],
+        "url": "https://katsrin.com/uploads/n/1675750058.6013.pdf",
+        "title": "אישור התקשרות בפטור ממכרז להאב בזלת"
+      },
+      "source_anchor": "2e6c1cc8e46f66c0151f7f14206e079c7a01d67bd30bf96aa2d10f66db976e4f",
+      "review_ids": [
+        "intake-kz-basalt-hub-agreement::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+        "intake-kz-basalt-hub-agreement::poi|POI_MID_POINT|13917"
+      ],
+      "prior_revision": "b535bc7b9f06aa1430d1dcff8fc5b332cd46ecdf72824714b0f5b1a5c46cc98f",
+      "finding": "change",
+      "remove": [
+        "poi|POI_MID_POINT|13917"
+      ],
+      "captions": {},
+      "references": [],
+      "note": "ההסכם מתייחס למבנה באזור התעשייה. הסימון מציג נקודת ייחוס של האזור. הכתובת המדויקת של המבנה אינה מזוהה במקורות שנבדקו."
+    },
+    "intake-kz-gamla-makers": {
+      "vote": {
+        "stage": "katzrin/gamla#4",
+        "sha": "ea8c48d0052e585fc924e86e527d38c987395313470f4d45d7c7960cd0a98665",
+        "pages": [
+          2,
+          3,
+          4
+        ],
+        "url": "https://katsrin.com/uploads/n/1678280685.4500.pdf",
+        "title": "חבילת פיתוח למרכז איתן, לחינוך, לתעסוקה ולתשתיות"
+      },
+      "source_anchor": "46f7e0c758caf8c44b3d28d5bde7f0d9471f5262ad58a328872cd0ce80b95ef1",
+      "review_ids": [
+        "intake-kz-gamla-makers::poi|POI_MID_POINT|125295",
+        "intake-kz-gamla-makers::govmap:22:24434",
+        "intake-kz-gamla-makers::part:makerspace",
+        "intake-kz-gamla-makers::part:renovation"
+      ],
+      "prior_revision": "6d95c97a475a6cba746cc636f3eda8da9fd698fce888259fad9adeb1d0cd10e1",
+      "finding": "package_component",
+      "remove": [],
+      "captions": {
+        "poi|POI_MID_POINT|125295": {
+          "name_he": "בית הספר גמלא · מעבדת מייקרים בגילבון",
+          "limit_he": "המעבדה שייכת לבית הספר הפעיל. רכיב השיפוץ לאודם מתייחס למבנה אחר בדבורנית.",
+          "role_links": [
+            {
+              "label": "רכיב המעבדה · עמ׳ 2",
+              "href": "https://katsrin.com/uploads/n/1678280685.4500.pdf#page=2"
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "facility-118062",
+          "kind": "schools",
+          "map_symbol": "school",
+          "name_he": "גמלא הישן · דבורנית",
+          "limit_he": "רכיב השיפוץ לאודם מתייחס לגמלא הישן. מעבדת המייקרים שייכת לבית הספר הפעיל בגילבון.",
+          "use": "component",
+          "address_role": "package_component",
+          "precision": "campus",
+          "provider": "GovMap",
+          "source_sha": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+          "source_id": "facility:2488",
+          "map_url": "https://www.govmap.gov.il/?c=264588.70,766548.70&z=10",
+          "orientation_only": false,
+          "role_links": [
+            {
+              "label": "פרוטוקול · עמ׳ 3",
+              "href": "https://katsrin.com/uploads/n/1678280685.4500.pdf#page=3"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1600255648.1364.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1764875425.9089.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf"
+            }
+          ],
+          "support_sha256": [
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "0bd6406fc2dd022772c8e457bbc17b122e64569d6b8ac93067a2f9c02706ee98",
+            "00832a2bada1ba4ee22ea09dfbcaed503539926710b90bb35c00b12318f24f87",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "ea8c48d0052e585fc924e86e527d38c987395313470f4d45d7c7960cd0a98665"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/72d877e9-0920-450a-a90c-f5ecc68d8f8e/download/_geojson",
+          "components": [
+            {
+              "mention": null,
+              "education_object": null,
+              "facility_object": 2488
+            }
+          ]
+        }
+      ],
+      "note": "רכיב השיפוץ לאודם מתייחס לגמלא הישן. מעבדת המייקרים שייכת לבית הספר הפעיל בגילבון."
+    },
+    "intake-kz-industrial-notices-0324": {
+      "vote": {
+        "stage": "katzrin/industrial-notices#publication",
+        "sha": "e577f7ce5c417f31fa0bca7f2573448b262fa639b2dd706b0a3c1c68674dc492",
+        "pages": [
+          9,
+          8,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_03-24/SignedProtocol/PermitedProtocol_Mlia_03-24.pdf",
+        "title": "אישור לפרסם הודעה על הפקעות באזור התעשייה"
+      },
+      "source_anchor": "0da78b0394e5a17b64224d823845490dded6e3c090308a665bfd6719fa161870",
+      "review_ids": [
+        "intake-kz-industrial-notices-0324::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      ],
+      "prior_revision": "a093052089eea828ee6d662028569e0bb110cc7353b7ab6b4c480d0366a256fb",
+      "finding": "district_context",
+      "remove": [
+        "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      ],
+      "captions": {},
+      "references": [
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה בקצרין",
+          "limit_he": "מסומן תחום אזור התעשייה להתמצאות. אין כאן גבול של הפקעה או של חלקה שהשתנתה.",
+          "use": "area",
+          "address_role": "district_context",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מליאת הוועדה המקומית 03/24 · עמ׳ 9",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_03-24/SignedProtocol/PermitedProtocol_Mlia_03-24.pdf#page=9"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        }
+      ],
+      "note": "מסומן תחום אזור התעשייה להתמצאות. אין כאן גבול של הפקעה או של חלקה שהשתנתה."
+    },
+    "intake-kz-industrial-notices-0824": {
+      "vote": {
+        "stage": "katzrin/industrial-notices#revision",
+        "sha": "ddfab18a88129a1fcf863eedb741578921f57f1b5eb4a8ec648a243a286d51fb",
+        "pages": [
+          3,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_08-24/SignedProtocol/PermitedProtocol_Mlia_08-24.pdf",
+        "title": "תיקון הודעות ההפקעה באזור התעשייה"
+      },
+      "source_anchor": "c5b392791c42c53974fad5b88622b06550cf6b42b391ef32d618e5a7c3654409",
+      "review_ids": [
+        "intake-kz-industrial-notices-0824::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      ],
+      "prior_revision": "7cb188f9c071e875fc5dfbadf1b0b18b3a89743c7fca9e1ee021873c66363357",
+      "finding": "district_context",
+      "remove": [
+        "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      ],
+      "captions": {},
+      "references": [
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה בקצרין",
+          "limit_he": "מסומן תחום אזור התעשייה להתמצאות. אין כאן גבול של הפקעה או של חלקה שהשתנתה.",
+          "use": "area",
+          "address_role": "district_context",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מליאת הוועדה המקומית 08/24 · עמ׳ 3",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_08-24/SignedProtocol/PermitedProtocol_Mlia_08-24.pdf#page=3"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        }
+      ],
+      "note": "מסומן תחום אזור התעשייה להתמצאות. אין כאן גבול של הפקעה או של חלקה שהשתנתה."
+    },
+    "intake-kz-industrial-notices-346": {
+      "vote": {
+        "stage": "katzrin/industrial-notices#council",
+        "sha": "3ebe1150c5ee10fa944ca6ba1d5a5243de934df6823fb668361cad286105c4bf",
+        "pages": [
+          14,
+          13,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1738490440.8570.pdf",
+        "title": "המועצה אישרה לתקן את מספרי המגרשים בהודעות ההפקעה"
+      },
+      "source_anchor": "cec5d08b38125d692151a8c61e66d0f24248fb15c8c2f7e2290851c8942827e3",
+      "review_ids": [
+        "intake-kz-industrial-notices-346::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      ],
+      "prior_revision": "fd4d05c99e85e61e012c01b31f05e54ec2e5b394bbb03d9407a143a28735b4a5",
+      "finding": "district_context",
+      "remove": [
+        "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      ],
+      "captions": {},
+      "references": [
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה בקצרין",
+          "limit_he": "מסומן תחום אזור התעשייה להתמצאות. אין כאן גבול של הפקעה או של חלקה שהשתנתה.",
+          "use": "area",
+          "address_role": "district_context",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מליאת המועצה 346 · עמ׳ 13",
+              "href": "https://katsrin.com/uploads/n/1738490440.8570.pdf#page=13"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        }
+      ],
+      "note": "מסומן תחום אזור התעשייה להתמצאות. אין כאן גבול של הפקעה או של חלקה שהשתנתה."
+    },
+    "intake-kz-odem-lease": {
+      "vote": {
+        "stage": "katzrin/odem#odem-lease",
+        "sha": "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348",
+        "pages": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "url": "https://katsrin.com/uploads/n/1678862567.5012.pdf",
+        "title": "השכרת מבנה גמלא הישן להפעלת אודם"
+      },
+      "source_anchor": "197b391edc0d6ae8f1b66fcf25c2a59abb522d0edbabdc76cb4b094834b311c8",
+      "review_ids": [
+        "intake-kz-odem-lease::schools-668434",
+        "intake-kz-odem-lease::part:lease"
+      ],
+      "prior_revision": "7190dc21843d10b8e8534a06acb6fff716954758c664a5146579ab529076821e",
+      "finding": "leased_campus",
+      "remove": [
+        "schools-668434"
+      ],
+      "captions": {},
+      "references": [
+        {
+          "id": "facility-118062",
+          "kind": "schools",
+          "map_symbol": "school",
+          "name_he": "גמלא הישן · דבורנית",
+          "limit_he": "ההחלטה מתייחסת להשכרת מבנה גמלא הישן להפעלת אודם. אין זיהוי של כניסה או של השטח שהושכר בתוך המתחם.",
+          "use": "campus",
+          "address_role": "leased_campus",
+          "precision": "campus",
+          "provider": "GovMap",
+          "source_sha": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+          "source_id": "facility:2488",
+          "map_url": "https://www.govmap.gov.il/?c=264588.70,766548.70&z=10",
+          "orientation_only": false,
+          "role_links": [
+            {
+              "label": "פרוטוקול · עמ׳ 18",
+              "href": "https://katsrin.com/uploads/n/1678862567.5012.pdf#page=18"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1600255648.1364.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1764875425.9089.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1678280685.4500.pdf"
+            }
+          ],
+          "support_sha256": [
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "0bd6406fc2dd022772c8e457bbc17b122e64569d6b8ac93067a2f9c02706ee98",
+            "00832a2bada1ba4ee22ea09dfbcaed503539926710b90bb35c00b12318f24f87",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "ea8c48d0052e585fc924e86e527d38c987395313470f4d45d7c7960cd0a98665"
+          ],
+          "source_url": "https://www.over.org.il/api/versions/72d877e9-0920-450a-a90c-f5ecc68d8f8e/download/_geojson",
+          "components": [
+            {
+              "mention": null,
+              "education_object": null,
+              "facility_object": 2488
+            }
+          ]
+        }
+      ],
+      "note": "ההחלטה מתייחסת להשכרת מבנה גמלא הישן להפעלת אודם. אין זיהוי של כניסה או של השטח שהושכר בתוך המתחם."
+    },
+    "intake-kz-pais-program-344": {
+      "vote": {
+        "stage": "katzrin/pais-allocations#plan-344",
+        "sha": "e4af0fcfc1be1fa7215f60ea60fe1fa6f7d57f1f405ab5b28f7589f59fa0332c",
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "url": "https://katsrin.com/uploads/n/1734532197.2975.pdf",
+        "title": "המליאה אישרה תוכנית לארבע שנים למימון פעילויות ומבני ציבור"
+      },
+      "source_anchor": "5fa5c42c67040c16a32139ddbee5538bd7849693675cb049bfbf2cdab7b93725",
+      "review_ids": [
+        "intake-kz-pais-program-344::kz-poi-125287",
+        "intake-kz-pais-program-344::facility-173696",
+        "intake-kz-pais-program-344::kz-poi-121995",
+        "intake-kz-pais-program-344::kz-ancient-exact"
+      ],
+      "prior_revision": "e5778f8a4b210458319ba69ccddfaf5eaa37d0c3ff4b670c3997d1597f602e35",
+      "finding": "related_hub",
+      "remove": [
+        "facility-173696"
+      ],
+      "captions": {},
+      "references": [
+        {
+          "id": "address|ADDR|53768532",
+          "kind": "facility",
+          "map_symbol": "community",
+          "name_he": "האב מרכז הצעירים · דבורנית 3",
+          "limit_he": "כתובת ההאב לפי מדריך המשרד. זהו הקשר לדיון על מרכז הצעירים. המיקום אינו כתובת של המיזם האחר שנדון בהחלטה.",
+          "use": "optional",
+          "address_role": "related_hub",
+          "precision": "institution",
+          "provider": "GovMap",
+          "source_sha": "46affea189f56fcf8fc975bab8173dea9c2b4a1654f1789177cecb8565f8dc99",
+          "source_id": "address|ADDR|53768532",
+          "map_url": "https://www.govmap.gov.il/?c=264597.80,766557.76&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "מליאה · עמ׳ 8",
+              "href": "https://katsrin.com/uploads/n/1734532197.2975.pdf#page=8"
+            },
+            {
+              "label": "מקור משלים · www.gov.il",
+              "href": "https://www.gov.il/BlobFolder/generalpage/joint-work-complexes/he/Documents_klika_hubs_update.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf"
+            },
+            {
+              "label": "מקור משלים · katsrin.com",
+              "href": "https://katsrin.com/uploads/n/1678280685.4500.pdf"
+            }
+          ],
+          "support_sha256": [
+            "46affea189f56fcf8fc975bab8173dea9c2b4a1654f1789177cecb8565f8dc99",
+            "65a16277974ec8601c973137e592d143a76aaa8d32557561ed3ea9dad6e1b86a",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "ea8c48d0052e585fc924e86e527d38c987395313470f4d45d7c7960cd0a98665"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "request": {
+            "searchText": "דבורנית קצרין",
+            "language": "he",
+            "maxResults": 8
+          }
+        }
+      ],
+      "note": "הקצאות לכל קצרין. ההאב הקיים בדבורנית 3 מוצג בנפרד להתמצאות. אין לזהות אותו עם המיזם המוצע בקריית הממשלה.",
+      "layer": {
+        "title": "האב מרכז הצעירים · בנפרד מהמיזם המוצע",
+        "button": "הקשר במפה",
+        "note": "הקצאות לכל קצרין. ההאב הקיים בדבורנית 3 מוצג בנפרד להתמצאות. אין לזהות אותו עם המיזם המוצע בקריית הממשלה."
+      }
+    },
+    "intake-kz-planning-4902-4-2023": {
+      "vote": {
+        "stage": "katzrin/district12-lot-900#4902-4-2023",
+        "sha": "a6a8a229fb5b5f476c971c420e535dab23290828474966f374964c964816ffe4",
+        "pages": [
+          55,
+          56,
+          57,
+          58
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_10-24/SignedProtocol/PermitedProtocol_Mlia_10-24.pdf",
+        "title": "מגרש 900 · 128 דירות ושטחי מסחר"
+      },
+      "source_anchor": "3d0087bf3cf6c83bf8489d1b5b4cf657168f67e8f531a9888306cc05b802942a",
+      "review_ids": [
+        "intake-kz-planning-4902-4-2023::govmap:201054:272"
+      ],
+      "prior_revision": "0d84bd06854c428ef2c9c7a2649e8e4ec115a9c8dbc6e55ecd08f3a067d1dda0",
+      "finding": "proposal_parcel",
+      "remove": [],
+      "captions": {
+        "govmap:201054:272": {
+          "name_he": "מגרש 900 · גוש 201054 חלקה 272",
+          "limit_he": "מספר הדירות שונה בין הגרסאות. פרטי הבקשה שייכים לשלב הנבחר בלבד. גבול החלקה אינו מתאר את הבניינים.",
+          "orientation_only": false
+        }
+      },
+      "references": [],
+      "note": "מספר הדירות שונה בין הגרסאות. פרטי הבקשה שייכים לשלב הנבחר בלבד. גבול החלקה אינו מתאר את הבניינים."
+    },
+    "intake-kz-removed-4902-4-2023": {
+      "vote": {
+        "stage": "katzrin/district12-lot-900#removed-4902-4-2023",
+        "sha": "cc4d7f9e8a16c58fc5e917214156122a38fe0ce5e05bde8423f37c886604d6be",
+        "pages": [
+          59
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2023/Mlia_09-23/SignedProtocol/PermitedProtocol_Mlia_09-23.pdf",
+        "title": "מגרש 900 · הסרת הדיון על גובה הבניינים"
+      },
+      "source_anchor": "537bbc141c2dcf85e66bdfc1d3ee8c1f3a07cb193cb20e5f07adb6615c2683fe",
+      "review_ids": [
+        "intake-kz-removed-4902-4-2023::govmap:201054:272"
+      ],
+      "prior_revision": "4b7a691b0a3a5907681b244d66a35071d3a110b46a2ef3b2b37b5e85fa116f38",
+      "finding": "proposal_parcel",
+      "remove": [],
+      "captions": {
+        "govmap:201054:272": {
+          "name_he": "מגרש 900 · גוש 201054 חלקה 272",
+          "limit_he": "נושא הגובה הוסר מסדר היום. לא הוכרעה כאן כמות הדירות. גבול החלקה אינו מתאר את הבניינים.",
+          "orientation_only": false
+        }
+      },
+      "references": [],
+      "note": "נושא הגובה הוסר מסדר היום. לא הוכרעה כאן כמות הדירות. גבול החלקה אינו מתאר את הבניינים."
+    },
+    "intake-kz-veteran-infrastructure-2025": {
+      "vote": {
+        "stage": "katzrin/streets#c-r3",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "title": "תקציבים לתשתיות הוותיקות, לפארק העירוני ולפארק קצרין העתיקה"
+      },
+      "source_anchor": "7dffe39733310eaa5bf3961f180fa287e2977514b3936e67729eaaeb85db0f60",
+      "review_ids": [
+        "intake-kz-veteran-infrastructure-2025::street|STREET_MID_POINT|35935|סוסיתא|קצרין",
+        "intake-kz-veteran-infrastructure-2025::plan-220-0722918",
+        "intake-kz-veteran-infrastructure-2025::xplan:220-0804062",
+        "intake-kz-veteran-infrastructure-2025::kz-poi-125287"
+      ],
+      "prior_revision": "0603d8cae1b4e41f216349eac5b3930b09a6561f3cb47647e063fc9216a6bcfe",
+      "finding": "plan_context",
+      "remove": [],
+      "captions": {
+        "plan-220-0722918": {
+          "name_he": "הפארק העירוני · תחום התוכנית",
+          "limit_he": "התקציב נוגע לתכנון הפארק ולחקלאות תיירותית. גבול התוכנית להתמצאות בלבד. אין זיהוי של שטח הביצוע.",
+          "orientation_only": true
+        }
+      },
+      "references": [],
+      "note": "ההחלטה כוללת כמה סעיפים. גבול תוכנית הפארק מספק הקשר לתכנון ולחקלאות תיירותית בלבד."
+    }
+  },
+  "geometry": {
+    "govmap:22:24434": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((266216.9572622096 765855.3403943669, 266490.36063808016 765689.1817591488, 266721.0777180709 765551.5981294145, 266998.3616369564 765708.231691336, 267159.22866966785 765962.2321680617, 267269.2955038745 766224.6993514907, 267349.7290371685 766478.6998389341, 267315.8623712864 766732.7003416035, 267226.9621891464 766861.8172525106, 267023.7618129135 767029.0342783665, 266826.9114264709 767120.0512039352, 266601.92697798635 766744.3421366344, 266547.7599592047 766600.5755448885, 266475.5258341591 766408.856655906, 266402.4261103283 766226.2041669688, 266296.56328043353 765996.3079827386, 266264.90497149446 765927.5575874547, 266216.9572622096 765855.3403943669))"
+      ],
+      "bounds": [
+        266216.9572622096,
+        765551.5981294145,
+        267349.7290371685,
+        767120.0512039352
+      ]
+    },
+    "zone-24429": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((265486.706 765921.156, 265469.508 766020.375, 265288.268 766127.531, 265231.382 766146.052, 265132 766145.067, 265144.07 766095.781, 265153.33 765979.364, 265140.101 765947.614, 265184 765936.471, 265312.08 765903.958, 265465.539 765910.572, 265486.706 765921.156))"
+      ],
+      "bounds": [
+        265132.0,
+        765903.958,
+        265486.706,
+        766146.052
+      ]
+    },
+    "zone-24428": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((264999.297 766474.284, 264883.581 766590.148, 264836.892 766639.232, 264826.569 766650.084, 264793.388 766568.107, 264751.163 766417.251, 264743.765 766294.665, 264741.902 766263.792, 264727.35 766130.177, 264955.206 766034.915, 264998.123 766014.922, 265051.388 765989.671, 265103.722 765964.86, 265140.101 765947.614, 265153.33 765979.364, 265144.07 766095.781, 265132 766145.067, 265133.486 766241.302, 265145.681 766283.111, 265161.268 766336.552, 265054.111 766421.219, 264999.297 766474.284))"
+      ],
+      "bounds": [
+        264727.35,
+        765947.614,
+        265161.268,
+        766650.084
+      ]
+    },
+    "zone-24427": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((264826.569 766650.084, 264744.462 766702.408, 264691.631 766736.074, 264637.82 766784.88, 264577.86 766839.262, 264528.912 766759.887, 264511.714 766697.71, 264491.54 766563.548, 264461.148 766383.403, 264431.887 766209.946, 264431.9 766209.943, 264453.232 766204.121, 264727.35 766130.177, 264741.902 766263.792, 264743.765 766294.665, 264751.163 766417.251, 264793.388 766568.107, 264826.569 766650.084))"
+      ],
+      "bounds": [
+        264431.887,
+        766130.177,
+        264826.569,
+        766839.262
+      ]
+    },
+    "plan-220-0876730": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((264360.5144999996 767100.7555, 264349.76889999956 767092.6749000009, 264331.71449999977 767078.0195000004, 264314.91750000045 767063.7215, 264310.91390000004 767059.1648999993, 264295.4773000004 767041.6895000003, 264294.06549999956 767040.0684999991, 264290.4128999999 767035.4980999995, 264288.4479 767032.7805000003, 264283.2736999998 767025.2599, 264277.00370000023 767015.3356999997, 264271.0541000003 767004.9471000005, 264271.01829999965 767004.9657000005, 264266.4219000004 766996.0574999992, 264262.0946000004 766986.7851, 264258.1098999996 766977.3603000008, 264254.47310000006 766967.7959000003, 264252.03089999966 766958.4009000007, 264251.3119000001 766955.6350999996, 264247.8353000004 766943.2035000008, 264245.71729999967 766932.5900999997, 264244.90249999985 766928.2006999999, 264243.59229999967 766921.9647000004, 264240.92810000014 766895.1793000009, 264239.61849999987 766875.5366999991, 264239.4848999996 766874.1352999993, 264237.4813000001 766853.1181000005, 264237.1699000001 766849.8520999998, 264234.87490000017 766822.3289000001, 264229.66110000014 766762.5983000007, 264227.1338999998 766741.2416999992, 264225.35950000025 766731.3473000005, 264222.92229999974 766718.9488999993, 264222.3013000004 766716.3333, 264220.24569999985 766708.5943999998, 264217.91750000045 766700.9331, 264210.62849999964 766678.9620999992, 264202.3196999999 766658.1898999996, 264193.5229000002 766641.2247000001, 264187.4782999996 766631.6458999999, 264186.9411000004 766630.7942999993, 264181.4391000001 766622.0756999999, 264170.5343000004 766606.6626999993, 264150.98670000024 766582.5349000003, 264144.03529999964 766575.8277000003, 264134.78450000007 766567.3157000002, 264121.26769999973 766555.1117000002, 264108.2965000002 766545.0366999991, 264103.1359000001 766541.4442999996, 264092.8646999998 766534.7646999992, 264091.66949999984 766534.0237000007, 264076.83469999954 766524.8245000001, 264058.85390000045 766514.3928999994, 264056.06269999966 766512.7734999992, 264040.5279000001 766503.4456999991, 264039.45830000006 766502.8204999994, 264028.0427000001 766496.3192999996, 264016.5482999999 766489.6462999992, 264006.99729999993 766483.7910999991, 264012.8753000004 766476.4464999996, 264024.4994999999 766463.7522999998, 264032.52049999963 766454.9929000009, 264049.9634999996 766435.9437000006, 264061.94629999995 766421.3794999998, 264081.83330000006 766400.4254999999, 264096.9874 766385.5506999996, 264112.5926000001 766371.1499000005, 264128.6342000002 766357.2368000001, 264145.09690000024 766343.8245999999, 264161.9650999997 766330.9261000007, 264196.8350999998 766308.2651000004, 264216.55090000015 766295.4525000006, 264234.8258999996 766285.2311000004, 264253.3519000001 766275.4721000008, 264272.11730000004 766266.1818000004, 264291.1102999998 766257.3659000006, 264310.2072999999 766249.5354999993, 264329.5674999999 766242.3807999995, 264349.1671000002 766235.9107000008, 264368.98199999984 766230.1329999994, 264388.9874999998 766225.0548999999, 264409.1590999998 766220.6827000007, 264436.8278999999 766214.0721000005, 264446.88609999977 766291.7835000008, 264455.0985000003 766347.5261000004, 264464.88989999983 766422.0308999997, 264474.81350000016 766495.4777000006, 264479.8415000001 766533.1800999995, 264483.0220999997 766557.0296999998, 264489.9051000001 766612.1051000003, 264494.93149999995 766648.5919000003, 264500.3630999997 766682.1414999999, 264505.5220999997 766704.2186999992, 264507.5060999999 766713.4723000005, 264512.9298999999 766730.1294999998, 264517.29509999976 766740.3087000009, 264523.13989999983 766753.6103000008, 264530.6797000002 766770.5317000002, 264537.82270000037 766784.6768999994, 264548.66970000044 766802.1271000002, 264556.87069999985 766814.9503000006, 264569.56989999954 766831.4750999995, 264574.9757000003 766837.9099000003, 264468.14190000016 766968.8463000003, 264360.5144999996 767100.7555))"
+      ],
+      "bounds": [
+        264006.99729999993,
+        766214.0721000005,
+        264574.9757000003,
+        767100.7555
+      ]
+    },
+    "zone-24425": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((264358.785 767103.052, 264182.572 767333.24, 264095.681 767384.776, 264064.661 767324.078, 264040.988 767291.229, 263991.865 767236.476, 263973.286 767175.283, 263926.984 767105.169, 263851.578 767005.95, 263706.427 766764.702, 263795.941 766695.757, 263913.226 766605.423, 263968.259 766540.864, 264009.534 766480.539, 264074.622 766522.026, 264122.247 766555.363, 264152.41 766587.113, 264193.685 766639.501, 264219.085 766706.176, 264234.96 766823.651, 264244.485 766915.727, 264271.472 767007.802, 264358.785 767103.052))"
+      ],
+      "bounds": [
+        263706.427,
+        766480.539,
+        264358.785,
+        767384.776
+      ]
+    },
+    "zone-24423": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((263968.259 766540.864, 263913.226 766605.423, 263795.941 766695.757, 263706.427 766764.702, 263424.91 766493.768, 263438.462 766506.41, 263381.941 766430.797, 263347.7 766394.296, 263336.914 766344.599, 263547.042 766088.955, 263901.584 766407.514, 264009.534 766480.539, 263968.259 766540.864))"
+      ],
+      "bounds": [
+        263336.914,
+        766088.955,
+        264009.534,
+        766764.702
+      ]
+    },
+    "poi|POI_MID_POINT|13917": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT (264807.42 766753.674)"
+      ],
+      "bounds": [
+        264807.42,
+        766753.674,
+        264807.42,
+        766753.674
+      ]
+    },
+    "street|STREET_MID_POINT|35856": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT(264709.310 766097.203)"
+      ],
+      "bounds": [
+        264709.3100835476,
+        766097.2032595815,
+        264709.3100835476,
+        766097.2032595815
+      ]
+    },
+    "street|STREET_MID_POINT|35940": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT(263814.415 766867.054)"
+      ],
+      "bounds": [
+        263814.4154836371,
+        766867.0537594429,
+        263814.4154836371,
+        766867.0537594429
+      ]
+    },
+    "street|STREET_MID_POINT|35925|יהודיה|קצרין": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT(264060.590 766514.336)"
+      ],
+      "bounds": [
+        264060.5904836046,
+        766514.3358594949,
+        264060.5904836046,
+        766514.3358594949
+      ]
+    },
+    "street|STREET_MID_POINT|35894": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        265131.7107405352,
+        766172.8856253031,
+        265131.7107405352,
+        766172.8856253031
+      ],
+      "wkts": [
+        "POINT (265131.710741 766172.885625)"
+      ]
+    },
+    "poi|POI_MID_POINT|125295": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT(265233.752 766234.822)"
+      ],
+      "bounds": [
+        265233.75248353794,
+        766234.8215596031,
+        265233.75248353794,
+        766234.8215596031
+      ]
+    },
+    "poi|POI_MID_POINT|50720": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        265530.9800404515,
+        765793.0705254381,
+        265530.9800404515,
+        765793.0705254381
+      ],
+      "wkts": [
+        "POINT (265530.98004 765793.070525)"
+      ]
+    },
+    "street|STREET_MID_POINT|35845": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264565.98664063786,
+        766598.5628251422,
+        264565.98664063786,
+        766598.5628251422
+      ],
+      "wkts": [
+        "POINT (264565.986641 766598.562825)"
+      ]
+    },
+    "street|STREET_MID_POINT|35849": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264585.556540656,
+        766747.7158251129,
+        264585.556540656,
+        766747.7158251129
+      ],
+      "wkts": [
+        "POINT (264585.556541 766747.715825)"
+      ]
+    },
+    "street|STREET_MID_POINT|35852": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264607.343440613,
+        766449.3193251784,
+        264607.343440613,
+        766449.3193251784
+      ],
+      "wkts": [
+        "POINT (264607.343441 766449.319325)"
+      ]
+    },
+    "street|STREET_MID_POINT|35878": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264929.4449405702,
+        766317.5745252507,
+        264929.4449405702,
+        766317.5745252507
+      ],
+      "wkts": [
+        "POINT (264929.444941 766317.574525)"
+      ]
+    },
+    "street|STREET_MID_POINT|35843|שיזף|קצרין": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264753.1500406253,
+        766617.5580251634,
+        264753.1500406253,
+        766617.5580251634
+      ],
+      "wkts": [
+        "POINT (264753.150041 766617.558025)"
+      ]
+    },
+    "street|STREET_MID_POINT|35859": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264668.7780405879,
+        766279.1755252252,
+        264668.7780405879,
+        766279.1755252252
+      ],
+      "wkts": [
+        "POINT (264668.778041 766279.175525)"
+      ]
+    },
+    "street|STREET_MID_POINT|35842": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264682.099140616,
+        766497.5561251786,
+        264682.099140616,
+        766497.5561251786
+      ],
+      "wkts": [
+        "POINT (264682.099141 766497.556125)"
+      ]
+    },
+    "street|STREET_MID_POINT|35919": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264434.2521406521,
+        766629.1870251168,
+        264434.2521406521,
+        766629.1870251168
+      ],
+      "wkts": [
+        "POINT (264434.252141 766629.187025)"
+      ]
+    },
+    "street|STREET_MID_POINT|35890": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        265046.8751405375,
+        766131.2535253066,
+        265046.8751405375,
+        766131.2535253066
+      ],
+      "wkts": [
+        "POINT (265046.875141 766131.253525)"
+      ]
+    },
+    "address|ADDR|53492726": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264345.6517141431,
+        766804.9992311662,
+        264345.6517141431,
+        766804.9992311662
+      ],
+      "wkts": [
+        "POINT (264345.651714 766804.999231)"
+      ]
+    },
+    "street|STREET_MID_POINT|35854": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264818.6498405923,
+        766412.4584252147,
+        264818.6498405923,
+        766412.4584252147
+      ],
+      "wkts": [
+        "POINT (264818.649841 766412.458425)"
+      ]
+    },
+    "poi|POI_MID_POINT|62908": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT (264705.829 766838.538)"
+      ],
+      "bounds": [
+        264705.829,
+        766838.538,
+        264705.829,
+        766838.538
+      ]
+    },
+    "poi|POI_MID_POINT|125287": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264649.0713406856,
+        767017.5952250642,
+        264649.0713406856,
+        767017.5952250642
+      ],
+      "wkts": [
+        "POINT (264649.071341 767017.595225)"
+      ]
+    },
+    "street|STREET_MID_POINT|35851": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264705.70654056664,
+        766150.2945252511,
+        264705.70654056664,
+        766150.2945252511
+      ],
+      "wkts": [
+        "POINT (264705.706541 766150.294525)"
+      ]
+    },
+    "poi|POI_MID_POINT|50728": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT(264862.730 765996.474)"
+      ],
+      "bounds": [
+        264862.7304835374,
+        765996.4742596044,
+        264862.7304835374,
+        765996.4742596044
+      ]
+    },
+    "facility-118062": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264588.7015234348,
+        766548.6960718888,
+        264588.7015234348,
+        766548.6960718888
+      ],
+      "wkts": [
+        "POINT (264588.701523 766548.696072)"
+      ]
+    },
+    "facility-173509": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        265268.7014746201,
+        766219.6959837594,
+        265268.7014746201,
+        766219.6959837594
+      ],
+      "wkts": [
+        "POINT (265268.701475 766219.695984)"
+      ]
+    },
+    "kz-poi-125294": {
+      "crs": 2039,
+      "type": "point",
+      "wkts": [
+        "POINT (265417.4618835286 766226.3901596173)"
+      ],
+      "bounds": [
+        265417.4618835286,
+        766226.3901596173,
+        265417.4618835286,
+        766226.3901596173
+      ]
+    },
+    "education-127167": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264417.70154574997,
+        766706.6960934965,
+        264417.70154574997,
+        766706.6960934965
+      ],
+      "wkts": [
+        "POINT (264417.701546 766706.696093)"
+      ]
+    },
+    "facility-112186": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264405.7015481067,
+        766723.6960949729,
+        264405.7015481067,
+        766723.6960949729
+      ],
+      "wkts": [
+        "POINT (264405.701548 766723.696095)"
+      ]
+    },
+    "education-509554": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264071.70157346677,
+        766895.6961381837,
+        264071.70157346677,
+        766895.6961381837
+      ],
+      "wkts": [
+        "POINT (264071.701573 766895.696138)"
+      ]
+    },
+    "education-319525": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264639.7015005188,
+        766379.6960663396,
+        264639.7015005188,
+        766379.6960663396
+      ],
+      "wkts": [
+        "POINT (264639.701501 766379.696066)"
+      ]
+    },
+    "education-509570": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264792.9495039154,
+        766413.4650456784,
+        264792.9495039154,
+        766413.4650456784
+      ],
+      "wkts": [
+        "POINT (264792.949504 766413.465046)"
+      ]
+    },
+    "education-509737": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264787.7014707635,
+        766164.6960482097,
+        264787.7014707635,
+        766164.6960482097
+      ],
+      "wkts": [
+        "POINT (264787.701471 766164.696048)"
+      ]
+    },
+    "education-813691": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        265124.70146352216,
+        766128.6960036012,
+        265124.70146352216,
+        766128.6960036012
+      ],
+      "wkts": [
+        "POINT (265124.701464 766128.696004)"
+      ]
+    },
+    "street|STREET_MID_POINT|35961": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        266877.14854038146,
+        766067.7275255602,
+        266877.14854038146,
+        766067.7275255602
+      ],
+      "wkts": [
+        "POINT (266877.14854 766067.727526)"
+      ]
+    },
+    "junction|TRANS_NAME|415": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        263269.68994120863,
+        770118.1201242259,
+        263269.68994120863,
+        770118.1201242259
+      ],
+      "wkts": [
+        "POINT (263269.689941 770118.120124)"
+      ]
+    },
+    "address|ADDR|53768532": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        264597.79861409107,
+        766557.7583312503,
+        264597.79861409107,
+        766557.7583312503
+      ],
+      "wkts": [
+        "POINT (264597.798614 766557.758331)"
+      ]
+    }
+  }
+}

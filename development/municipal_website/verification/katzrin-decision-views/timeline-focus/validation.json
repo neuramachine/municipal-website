@@ -1,0 +1,81 @@
+{
+  "decision": "intake-kz-tbr-package-328-2022",
+  "method": "One independent Codex reviewer in a separate context received the stable mention identifiers, original minutes and map sources, and the scope and precision rules. Initial labels and reasoning were withheld. The main session checked identity, precision and evidence for each result against the saved initial judgments. No disagreements required adjudication. These are Codex judgments. No human review.",
+  "sources": {
+    "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+    "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00": "https://katsrin.com/uploads/n/1701771007.9020.pdf",
+    "1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751": "https://api.openstreetmap.org/api/0.6/map?bbox=35.678,32.985,35.699,33.007",
+    "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348": "https://katsrin.com/uploads/n/1678862567.5012.pdf",
+    "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21": "https://www.govmap.gov.il/?c=264863%2C765996&z=10",
+    "1944b19197e71c49d5df1ca0478169ff9b509bfade3d4431529e5743458d334b": "https://katsrin.com/uploads/n/1624428048.2058.pdf",
+    "9433dbe9857449c7c8f2de112312cab2ef701146aa0398beb50bbb3cd01d7896": "https://www.govmap.gov.il/api/search-service/autocomplete"
+  },
+  "items": [
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:1",
+      "mention": "פארק המשפחה",
+      "initial": "named_landmark",
+      "independent": "named_landmark",
+      "result": "confirmed",
+      "final": "named_landmark",
+      "feature": "poi|POI_MID_POINT|50728",
+      "reason": "Minutes 328 p.7 include the named park in the package approved on p.10. GovMap 50728 identifies the Katzrin park. The point locates the park, not the site of works or the senior centre.",
+      "sources": [
+        "3a5975:7,10",
+        "50781a51:50728"
+      ],
+      "uncertainty": "Display the park as a landmark only. The records do not establish a construction footprint, entrance, or the position of another component within the park.",
+      "adjudication": null
+    },
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:2",
+      "mention": "מבנה קהילתי – תב״ר 614",
+      "initial": "approximate_reference",
+      "independent": "approximate_reference",
+      "result": "confirmed",
+      "final": "approximate_reference",
+      "feature": "osm:685384292",
+      "reason": "328 p.7 opens budget 614 for the community building. 334 pp.3–4 identifies 614 as the seniors project. 338 p.9 locates it near the Hamat/Yehudiya junction by Gan Rimon. OSM ways 70106242 and 346338922 intersect at node 685384292. No exact entrance identified.",
+      "sources": [
+        "3a5975:7,10",
+        "7e49d:3,4",
+        "e460b:9",
+        "1f9a7330:685384292"
+      ],
+      "uncertainty": "Use the intersection only as an orientation point based on the later discussion. The 2022 vote supplies no exact location. The existing seniors’ club is expressly distinguished from the proposed day center. Neither that club nor the general community center is a defensible substitute.",
+      "adjudication": null
+    },
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:3",
+      "mention": "מגרש גלגיליות",
+      "initial": "text_only",
+      "independent": "text_only",
+      "result": "confirmed",
+      "final": "text_only",
+      "feature": null,
+      "reason": "328 p.7 names a skating ground. The named park and the mention of skatepark funding cannot independently establish the ground’s location or prove these are the same facility.",
+      "sources": [
+        "3a5975:7,10"
+      ],
+      "uncertainty": "A failed map search does not establish absence. The court cannot be placed at the Family Park point, the skatepark, or another sports facility on this evidence.",
+      "adjudication": null
+    },
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:4",
+      "mention": "סקייטפארק",
+      "initial": "approximate_reference",
+      "independent": "approximate_reference",
+      "result": "confirmed",
+      "final": "approximate_reference",
+      "feature": "kz-poi-125313",
+      "reason": "328 p.7 expressly discusses planning and construction funding for a skatepark. GovMap 125313 is the named local skatepark. Use only as a present-day landmark. Earlier site alternatives in 314 pp.13–14 rule out claiming the later point is the funded worksite.",
+      "sources": [
+        "3a5975:7,10",
+        "1944b1:13,14",
+        "9433dbe9:125313"
+      ],
+      "uncertainty": "The minutes do not establish that the mapped facility was present in November 2022 or occupies the exact funded site. The OSM feature named Skatepark is tagged as bicycle parking and cannot establish the worksite. Avoid identifying this point as the roller-skating court, an entrance, or the former park.",
+      "adjudication": null
+    }
+  ]
+}

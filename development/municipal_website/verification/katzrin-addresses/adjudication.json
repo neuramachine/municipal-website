@@ -1,0 +1,130 @@
+[
+  {
+    "uid": "intake-kz-basalt-hub-agreement::poi|POI_MID_POINT|13917",
+    "n": 67,
+    "final": "change",
+    "reason": "The agreement concerns the industrial-zone Basalt hub. The speaker describes a separate hub being completed at the youth centre. The November 2022 directory lists the centre at Eitan, but does not put the hub there. Remove that point or explicitly label it only as an earlier directory entry. Drop the claim of a previous attempt.",
+    "source": "6b2f0ac815bb council 329 pp. 18–21, especially pp. 19–20 | 9362857b2427 p. 6 Katzrin | 1ce397da811b GovMap POI 13917 | ea8c48 council 330 pp. 1, 3 | 65a16277974e p. 1 Katzrin",
+    "uncertainty": "The 5 February 2023 discussion links the centre to old Gamla. The July 2024 Klika directory gives 3 Dvoranit. Neither establishes the exact youth hub address on 1 January 2023."
+  },
+  {
+    "uid": "intake-kz-industrial-notices-0324::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 127,
+    "final": "change",
+    "reason": "The publication vote concerns the industrial district. Its marker is a single point inside the district. Change the description from boundary to representative point, or use the district polygon for orientation.",
+    "source": "e577f7ce5c41 local plenary 03/24 pp. 8–9 | 94dfa2cd9979 GovMap search 67468738 | 6906c2d32a5a layer 22 object 24434",
+    "uncertainty": "The discussion refers to roads and public areas. No acquisition limits follow from the district outline."
+  },
+  {
+    "uid": "intake-kz-industrial-notices-0824::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 128,
+    "final": "change",
+    "reason": "The vote concerns correcting and replacing industrial-area notices. The search result supplies a point. Label it a representative district point or substitute the district polygon for context.",
+    "source": "ddfab18a8812 local plenary 08/24 p. 3 item 1 | 94dfa2cd9979 GovMap search 67468738 | 6906c2d32a5a layer 22 object 24434",
+    "uncertainty": "This decision does not specify the affected parcels."
+  },
+  {
+    "uid": "intake-kz-industrial-notices-346::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 129,
+    "final": "change",
+    "reason": "The council addresses incorrect lot numbers in industrial-area notices. Keep the single location as a representative point with a corrected caption, or show the district outline as general context.",
+    "source": "3ebe1150c5ee council 346 pp. 13–14 item 4 | 94dfa2cd9979 GovMap search 67468738 | 6906c2d32a5a layer 22 object 24434",
+    "uncertainty": "The discussion supplies no corrected list or geometry of individual lots."
+  },
+  {
+    "uid": "intake-kz-operating-budget-2026::zone-24434",
+    "n": 199,
+    "final": "keep",
+    "reason": "The budget proposal explicitly includes both the town and the industrial area in the planned 2026 measurement survey. The polygon identifies the named district. The caption confines its use to that plan.",
+    "source": "593617551bd1 PDF pp. 1, 34–35, council 356 item 11 | 4f2ecc88a34f proposal p. 3 item 6 and p. 4 adjustment 1 | 6906c2d32a5a GovMap layer 22 object 24434",
+    "uncertainty": "The vote approves the whole budget. The proposal supports survey context only. No measured property or district allocation is established."
+  },
+  {
+    "uid": "intake-kz-pais-accounts-344::osm:685384292",
+    "n": 200,
+    "final": "keep",
+    "reason": "The separate account concerns a seniors project. The same meeting discusses the community building for seniors, and the earlier council identifies Pais funding and locates the day centre by Hamat and Yehudiya. The node is where these roads meet. Keep the junction as a landmark with the existing caveat.",
+    "source": "e4af0fcfc1be council 344 pp. 4, 9–10 | e460b3 council 338 pp. 9–10 | 1f9a7330f45d OSM node 685384292, ways 70106242 and 346338922 | 6906c2d32a5a layer 22 objects 24425–24426",
+    "uncertainty": "Afek is the council engineer's description of the site. The junction lies near a district edge. The account wording is imperfect and lacks a project number. Neither the precise building nor the account-to-site match is established."
+  },
+  {
+    "uid": "intake-kz-pais-accounts-344::kz-ancient-exact",
+    "n": 200,
+    "final": "keep",
+    "reason": "The account discussion specifies a two-million-shekel amphitheatre renovation. The council separately connects the amphitheatre to the camping park and describes the same renovation sum. The municipal tender identifies Ancient Katzrin Park. Its planning area is supported for orientation.",
+    "source": "e4af0fcfc1be council 344 pp. 9–10 | ad0369 council 335 pp. 17–18 | b846cb council 347 PDF p. 20, printed p. 19 | https://www.katsrin.com/bids/?archive=1 7 July 2024 entry 252024 | 88c6e43f0e44 plan 220-0804062 object 14700",
+    "uncertainty": "The account vote omits project identifiers. The outline cannot establish a contract match, renovation footprint or seat location."
+  },
+  {
+    "uid": "intake-kz-pais-program-344::facility-173696",
+    "n": 201,
+    "final": "change",
+    "reason": "The discussion concerns the existing youth-centre hub and a different proposal at the Government Complex. The facility survey lists 1 Gamla, but the contemporary ministry directory locates the existing Katzrin hub at 3 Dvoranit, about 304 m from the survey point. Substitute the 3 Dvoranit address for existing-hub context or omit this point.",
+    "source": "e4af0fcfc1be council 344 pp. 7–9, especially p. 8 | 3f52c47dc745 GovMap layer 330 facility 173696 | 65a16277974e Klika p. 1 Katzrin | 46affea189f5 GovMap ADDR 53768532 | ea8c48 council 330 p. 3 | 161e3ce80592 p. 45 row 1",
+    "uncertainty": "The survey lists a real entry but does not establish the hub location during the vote. The Dvoranit marker is an address reference only. The cited 09463ef response is for Aya."
+  },
+  {
+    "uid": "intake-kz-planning-4902-4-2023::govmap:201054:272",
+    "n": 204,
+    "final": "change",
+    "reason": "The map correctly outlines block 201054 parcel 272. The committee describes a request for 128 units with 112 as the original allowance. A later application returns to 112. Use lot 900 and the parcel as the label, or explicitly distinguish the dates of the requests.",
+    "source": "a6a8a229fb5b plenary 10/24 item 22 pp. 55–58 | a08b6716d34e register 4902-4/2023 | e5e01b88 licensing 16/25 item 3 pp. 7–8, 4902-5/2024 | e253a1d5aab6 GovMap parcel object 475341",
+    "uncertainty": "The older application register separately describes 115 units. Reuse the land identifier without implying that 112 was the subject of this vote."
+  },
+  {
+    "uid": "intake-kz-removed-4902-4-2023::govmap:201054:272",
+    "n": 236,
+    "final": "change",
+    "reason": "The 2023 item takes the lot 900 height discussion off the agenda. The same parcel is supported, but the undated phase and 112-unit caption imports information from another stage. Keep lot 900, block 201054 parcel 272, without a phase or unit count.",
+    "source": "cc4d7f9e8a16 plenary 09/23 item 17 p. 59 | a08b6716d34e register 4902-4/2023 | e5e01b88 licensing 16/25 pp. 7–8, 4902-5/2024 | e253a1d5aab6 GovMap parcel object 475341",
+    "uncertainty": "The 2023 vote makes no determination about dwelling count. The parcel outline does not locate a building."
+  },
+  {
+    "uid": "intake-kz-ulpana-teachers-agreement::xplan:220-1090471:700",
+    "n": 269,
+    "final": "keep",
+    "reason": "The agreement names the Katzrin Ulpana. The approved planning rules and drawing assign cell 700 to the Ulpana, and the school and network publish 34 Zavitan. The caption separates this planned school parcel from the published address and leaves their exact link open.",
+    "source": "066d2395d2fa council 353 item 5 pp. 6–7 | ef8dfb981 pp. 2, 8 section 2.2 | 393e98193 drawing p. 1 | 39003a919597 plan 220-1090471 object 247420 | https://ulpenagolan.tik-tak.school/ footer | 3f53f806f306 network address | 161e3ce80592 p. 45 row 4",
+    "uncertainty": "Institutional planning context only. The separate tender lists Aya Street. These sources do not establish a precise working location, entrance, occupancy date or address-to-cell match."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2025::plan-220-0722918",
+    "n": 276,
+    "final": "change",
+    "reason": "The urban park planning area fits the discussion of park and agricultural tourism funding. Replace the note about a notice with a statement that the plan outline provides context and the budget discussion does not identify the works area.",
+    "source": "0f91846626e4 council 350 pp. 10, 16–17 | 555f6c0ba65c Xplan 220-0722918 object 18421 | a114cd local plenary 03/26 pp. 2, 4 item 4",
+    "uncertainty": "The land notice belongs to a later, separate decision. Its scope cannot be attributed to the 2025 budget."
+  },
+  {
+    "uid": "intake-kz-sapir-deposit::kz-plan-220-1602622",
+    "n": 287,
+    "final": "keep",
+    "reason": "The hearing names Sapir in district 10. The statutory coordinates fall in commercial cell 128. The introduction mentions 8 Sapir, lot 132. The GovMap address point falls inside the separately approved residential plan for lot 132 on Sapir Street, about 268 m from the commercial polygon. The stated mismatch is supported.",
+    "source": "340623e9e3d5 plenary 05/26 item 1 pp. 3–6 | 400f7e4a3 plan 220-1602622 version 4 pp. 2, 4, 9 | d666bb019b1c Xplan object 553611 | 96f7f8f458e7 GovMap ADDR 65099184 | 555f6c0ba65c Xplan 220-1197607 object 23870, land use מגורים א׳ | 6906c2d32a5a layer 22 object 24423",
+    "uncertainty": "Residential refers to the other site's zoning. No actual occupancy is inferred. The map supports the commercial plan area only."
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::scope:15",
+    "n": 31,
+    "final": "reference",
+    "reason": "Annex 13 row 6 names the Pisgah Centre on the Ohalo College campus. The GovMap centre point falls inside the college area. Use one landmark for that row.",
+    "source": "4ed060cb tender committee p. 2 | 161e3ce80592 tender 02/2026 pp. 1, 45 Annex 13 row 6 | d201404a55f1 GovMap POI 125294 | 6906c2d32a5a layer 22 object 24432",
+    "uncertainty": "Scope of the disqualified tender only. This provides no evidence of commissioned or completed maintenance."
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::scope:19",
+    "n": 31,
+    "final": "reference",
+    "reason": "The three Annex 13 entries identify the industrial district as the address for the emergency warehouse, engineering archive and council warehouse. A single district polygon can illustrate their shared area.",
+    "source": "4ed060cb tender committee p. 2 | 161e3ce80592 tender 02/2026 pp. 1, 45 Annex 13 rows 11–13 | 6906c2d32a5a GovMap layer 22 object 24434",
+    "uncertainty": "Scope of the disqualified tender only. No individual building or district-wide work is established."
+  },
+  {
+    "uid": "intake-kz-yovel-447-ancillary::street",
+    "n": 292,
+    "final": "confirm_conflict",
+    "reason": "The minutes and permit state בני יהודה. Both the register result and its details state הטייסת. The application number 5567-3/2024, permit 5868, file 998/5567, block 201031, parcel 78 and lot 447 link the records.",
+    "source": "5c3be240b301 licensing 07/25 item 2 p. 4 | 3a44fdfa109c permit 5868 p. 1 address and application fields | b81428de108f register 5567-3/2024 result and detail address fields",
+    "uncertainty": "The records support both attributions. They do not resolve which street name should be used today."
+  }
+]

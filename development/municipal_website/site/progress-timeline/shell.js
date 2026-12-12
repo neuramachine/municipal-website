@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=88';
+import {mountTimeline} from './timeline.js?v=94';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -34,8 +34,12 @@ function key(query) {
 function openDashboard() {
   const p = params();
   // A featured decision on the city landing page is a preview, not a request
-  // for its sources. A shared link to that same decision is explicit.
-  frame.toggleAttribute('data-featured-entry', p.has('record') && !new URLSearchParams(location.search).has('record'));
+  // for its sources. Keep that distinction when a reload includes its URL.
+  const record = p.get('record');
+  const featured = Boolean(record && (!new URLSearchParams(location.search).has('record') ||
+    (!location.hash && history.state?.featuredRecord === record)));
+  frame.toggleAttribute('data-featured-entry', featured);
+  if (featured) history.replaceState({...history.state, featuredRecord:record}, '');
   expected = key(p);
   p.set('progress_preview','1');
   attached = surface = null;
@@ -120,19 +124,24 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=46';
+  css.href = '/progress-timeline/timeline.css?v=48';
   doc.head.append(css);
   const dashboard = doc.getElementById('rag-dashboard');
-  dashboard.navigateSearchResult = query => {
-    if (!dashboard.applySearchRoute) return false;
+  function navigate(query, hash = '', fromSearch = false) {
+    if (!dashboard.applySearchRoute || dashboard.dataset.loaded !== 'true') return false;
     const next = new URL(location.href);
     next.search = query.toString();
     next.searchParams.delete('progress_preview');
-    next.hash = '';
+    next.hash = hash;
     if (next.href !== location.href) history.pushState(null, '', next);
-    dashboard.applySearchRoute(query, {fromSearch:true});
+    if (fromSearch || key(next.search) !== key(doc.location.search)) {
+      dashboard.applySearchRoute(next.searchParams, {fromSearch});
+      surface.syncRoute();
+    } else surface.restore();
     return true;
-  };
+  }
+  dashboard.navigateSearchResult = query => navigate(query, '', true);
+  dashboard.navigatePreviousItem = query => navigate(query, detailFragment('selected-view', query.get('record')), true);
   surface = mountTimeline(doc, data, {
     detail: readDetail,
     detailParents,
@@ -146,6 +155,21 @@ async function attach() {
       url.search = publicQuery.toString();
       if (kind) url.hash = detailFragment(kind,id,centered);
       return url.href;
+    }
+  });
+  // Dialog and timeline controls can handle clicks themselves. Any remaining
+  // link to this timeline uses its bookmark without replacing either document.
+  doc.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && !['_self', '_top'].includes(link.target))) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+    if (!navigate(url.searchParams, url.hash)) return;
+    event.preventDefault();
+    const record = url.searchParams.get('record');
+    if (record && !url.searchParams.has('answer') && (!url.hash || new URLSearchParams(url.hash.slice(1)).has('selected-view'))) {
+      surface.revealRecord(record);
     }
   });
   surface.restore();
@@ -177,8 +201,10 @@ window.addEventListener('popstate', () => {
   const query = params();
   if (key(doc.location.search) !== key(query)) {
     const dashboard = doc.getElementById('rag-dashboard');
-    if (surface && dashboard?.applySearchRoute) dashboard.applySearchRoute(query);
-    else openDashboard();
+    if (surface && dashboard?.applySearchRoute) {
+      dashboard.applySearchRoute(query);
+      surface.syncRoute();
+    } else openDashboard();
     return;
   }
   surface?.restore(parentView);

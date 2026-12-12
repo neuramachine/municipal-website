@@ -1,0 +1,138 @@
+--- live1440 ---
+1440 district12-branding passed [ 7, 261058, 764070, 267670, 767414 ]
+1440 tech-5479 passed [ 5, 252086, 759650, 278529, 773028 ]
+1440 transformers-44-accept passed [ 7, 263478, 764664, 270088, 768009 ]
+1440 licensing-5742-3-2024 passed [ 10, 263704, 765632, 264530, 766050 ]
+1440 tech-5525-extension passed [ 10, 266286, 765605, 267112, 766023 ]
+1440 licensing-5743-3-2024 passed [ 10, 263625, 765570, 264451, 765988 ]
+1440 shelter-grant Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'CanceledError: canceled\n' +
++     '    at AbortSignal.l (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:41:18028)\n' +
++     '    at https://www.govmap.gov.il/assets/index-BF_0NZ7U.js:1800:22800\n' +
++     '    at Lc (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:91911)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107095)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107116)'
++ ]
+- []
+ [
+  'CanceledError: canceled\n' +
+    '    at AbortSignal.l (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:41:18028)\n' +
+    '    at https://www.govmap.gov.il/assets/index-BF_0NZ7U.js:1800:22800\n' +
+    '    at Lc (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:91911)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107095)\n' +
+    '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
+    '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
+    '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107116)'
+]
+[
+  'rendered',
+  'selected',
+  '03.12.2023 · תקציב של 355,068 ש״ח להשמשת מקלטים',
+  undefined,
+  1
+]
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'CanceledError: canceled\n' +
++     '    at AbortSignal.l (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:41:18028)\n' +
++     '    at https://www.govmap.gov.il/assets/index-BF_0NZ7U.js:1800:22800\n' +
++     '    at Lc (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:91911)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107095)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107116)'
++ ]
+- []
+
+    at verify (/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-address-update/check-live.cjs:148:12)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:472:9)
+    at async /Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-address-update/check-live.cjs:165:11
+1440 tender-lighting-disqualification passed [ 5, 252086, 759650, 278529, 773028 ]
+--- live390 ---
+390 district12-branding Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'CanceledError: canceled\n' +
++     '    at AbortSignal.l (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:41:18028)\n' +
++     '    at https://www.govmap.gov.il/assets/index-BF_0NZ7U.js:1800:22800\n' +
++     '    at Lc (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:91911)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107095)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107116)'
++ ]
+- []
+ [
+  'CanceledError: canceled\n' +
+    '    at AbortSignal.l (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:41:18028)\n' +
+    '    at https://www.govmap.gov.il/assets/index-BF_0NZ7U.js:1800:22800\n' +
+    '    at Lc (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:91911)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107095)\n' +
+    '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
+    '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
+    '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
+    '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107116)'
+]
+[
+  'rendered',
+  'selected',
+  '03.07.2022 · תקציב למיתוג ולפרסום של רובע 12',
+  undefined,
+  3
+]
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'CanceledError: canceled\n' +
++     '    at AbortSignal.l (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:41:18028)\n' +
++     '    at https://www.govmap.gov.il/assets/index-BF_0NZ7U.js:1800:22800\n' +
++     '    at Lc (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:91911)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107095)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107859)\n' +
++     '    at Sl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:106979)\n' +
++     '    at Cl (https://www.govmap.gov.il/assets/vendor-misc-DnUIWA-O.js:9:107116)'
++ ]
+- []
+
+    at verify (/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-address-update/check-live.cjs:148:12)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:472:9)
+    at async /Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_website/verification/katzrin-address-update/check-live.cjs:165:11
+390 tech-5479 passed [ 5, 259082, 760555, 271543, 772110 ]
+390 transformers-44-accept passed [ 6, 263668, 763446, 269897, 769225 ]
+390 licensing-5742-3-2024 passed [ 10, 263922, 765660, 264312, 766021 ]
+390 tech-5525-extension passed [ 10, 266505, 765633, 266894, 765995 ]
+390 licensing-5743-3-2024 passed [ 10, 263844, 765599, 264233, 765960 ]
+390 shelter-grant passed [ 5, 259082, 760555, 271543, 772110 ]
+390 tender-lighting-disqualification passed [ 5, 259082, 760555, 271543, 772110 ]
+--- recheck1440 ---
+1440 shelter-grant passed [ 5, 252086, 759650, 278529, 773028 ]
+--- recheck390 ---
+390 district12-branding passed [ 7, 262806, 764298, 265922, 767186 ]

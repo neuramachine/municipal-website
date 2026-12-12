@@ -1,5 +1,6 @@
 """Project checked records into the decision dashboard only when embedded in the progress preview."""
 import json
+import logging
 import sqlite3
 from collections import Counter
 from pathlib import Path
@@ -76,11 +77,21 @@ def add_published_stories(db, data, episodes):
             delta_he=row['why'], pilot_id=issue, review_status='independently_reviewed_codex')
         context['case_routes'][case] = primary_route(story)
 
+    # Published histories can cite a decision filed under a different topic in
+    # the same municipality. Resolve each saved milestone to its own record.
+    members = dict(db.execute('''SELECT m.id,r.id FROM milestones m
+        JOIN records r ON r.id=m.record AND r.milestone=m.id
+        WHERE r.is_decision=1 AND r.original_live=1'''))
     for row in db.execute(query):
         issue, city = row['id'], row['city']
-        members = {r['milestone']: r['id'] for r in db.execute(
-            'SELECT id,milestone FROM records WHERE issue=? AND is_decision=1 AND original_live=1', (issue,))}
-        ids = [members[stage] for stage in json.loads(row['stages_json'])]
+        stages = json.loads(row['stages_json'])
+        ids = [members.get(stage) for stage in stages]
+        unresolved = [stage for stage,rid in zip(stages, ids)
+                      if rid not in episodes or episodes[rid]['municipality_id'] != city]
+        if not stages or unresolved:
+            logging.getLogger(__name__).warning('Skipping published story %s with unresolved stages: %s',
+                                                issue, unresolved or 'empty history')
+            continue
         publish(row, city, issue, 'progress:' + issue, ids, 'סיפור מקומי')
 
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='published_cross_topic_stories'").fetchone():
@@ -198,9 +209,14 @@ def release_features(db,rid):
     if not db.execute("select 1 from sqlite_master where name='published_preview_locations'").fetchone():
         return None
     if db.execute("select 1 from sqlite_master where name='resident_local_maps'").fetchone():
-        row=db.execute("""select json_extract(m.edition, '$.records.' || json_quote(d.id))
-            from published_preview_decisions d join resident_local_maps m on m.city=d.city where d.id=?""",(rid,)).fetchone()
-        if row and row[0] is not None:return json.loads(row[0])
+        # Detail links must resolve the same reviewed locations as the timeline,
+        # including corrections made since the original edition was saved.
+        from municipal_intelligence_refresh.resident_geography.local_maps import read_edition
+        row=db.execute('SELECT city FROM published_preview_decisions WHERE id=?',(rid,)).fetchone()
+        if row:
+            edition=read_edition(db,row[0])
+            if edition and rid in edition['records']:
+                return edition['records'][rid]
     row=db.execute('select places_json from published_preview_locations where record_id=?',(rid,)).fetchone()
     return json.loads(row[0]) if row else None
 
@@ -227,6 +243,9 @@ def city_overview(city):
         return overview
 
 def registered_place(rid,data,features):
+    # Use the same source requirement as evidence_places. A context feature
+    # with no archived location source cannot become a decision marker.
+    features=[f for f in features if f.get('source_sha')]
     if not features:
         return None
     from urllib.parse import urlencode
@@ -236,17 +255,26 @@ def registered_place(rid,data,features):
     source='/municipalities/api/source?'+urlencode(dict(research=1,id=eid,raw=1))+'#page='+str(page)
     def mention(f):
         return dict(record_id=rid,date=r['date'],title_he=r['subject'],role_he=f['limit_he'],source_refs=[eid],
-                    href=href,physical_page=page,quote_he='',source_href=source,location_source_url=f['viewer_url'])
+                    href=href,physical_page=page,quote_he='',source_href=source,
+                    location_source_url=f.get('viewer_url') or f.get('map_url'))
+    def camera(f):
+        # Some providers publish a downloadable layer instead of a viewer.
+        # The center is only a navigation link. Preserve the original shape.
+        if f.get('map_url'):
+            return f['map_url']
+        x,y,u,v=f['geometry']['bounds']
+        return 'https://www.govmap.gov.il/?'+urlencode({'c':f'{(x+u)/2},{(y+v)/2}'})
     name=' · '.join(f['name_he'] for f in features)
     # Link a POST-based geographic search through its verified saved response.
-    public=[{k:f[k] for k in ('id','kind','name_he','geometry','limit_he','map_url','provider')} |
-            {'source_url':'http://127.0.0.1:8794/source?id='+f['source_sha']} |
+    public=[{k:f[k] for k in ('id','kind','name_he','geometry','limit_he','provider')} |
+            {'map_url':camera(f)} |
+            {'source_url':camera(f) if f.get('external_source') else 'http://127.0.0.1:8794/source?id='+f['source_sha']} |
             {k:f[k] for k in ('map_symbol','role_links','local_clipped') if k in f} for f in features]
     return dict(id='preview-plan:'+rid,municipality_id=city,
                 municipality_he=next(c.get('name_he') or c['name'] for c in data['municipalities'] if c['id']==city),
                 kind=features[0]['kind'] if len(features)==1 else 'facility',name_he=name,
                 limit_he=' '.join(f['limit_he'] for f in features),aliases=[],record_ids=[rid],
-                record_count=1,mentions=[mention(f) for f in features],features=public,map_url=features[0]['map_url'],source_refs=[eid])
+                record_count=1,mentions=[mention(f) for f in features],features=public,map_url=public[0]['map_url'],source_refs=[eid])
 
 def place_for(rid,data):
     from urllib.parse import urlencode

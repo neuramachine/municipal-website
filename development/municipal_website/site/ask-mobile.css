@@ -156,10 +156,14 @@
     cursor: pointer;
   }
   .juneLayout :is(.layoutSectionNav, .layoutMobileSearchSubmit) svg { inline-size: 19px; block-size: 19px; }
-  .juneLayout .layoutSectionNav button:is([aria-current="location"], :hover) {
+  .juneLayout .layoutSectionNav button:enabled:is([aria-current="location"], :hover) {
     border-color: #e5dfed;
     background: #f4effa;
     color: #53338e;
+  }
+  .juneLayout .layoutSectionNav button:disabled {
+    color: #7d889a;
+    cursor: default;
   }
   .juneLayout :is(.layoutSectionNav button, .layoutMobileSearchSubmit):focus-visible {
     outline: 2px solid #7552ab;

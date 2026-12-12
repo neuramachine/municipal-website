@@ -59,7 +59,11 @@ def read_edition(db, city):
             key: value for key, value in edition['interest'].items()
             if value['answer_sha'] == answer_revision(db, city, key)
         }
+    from .place_connections import apply_reviewed_locations
     add_event_layers(edition)
+    apply_reviewed_locations(db, edition)
+    from .address_updates import apply_address_updates
+    apply_address_updates(db, edition)
     return edition
 
 
@@ -76,6 +80,11 @@ def add_event_layers(edition, path=None):
     atlas['event_layers'] = data['layers']
     atlas['site_links'] = data['site_links']
     atlas['site_notices'] = data.get('site_notices', {})
+    atlas['site_context_from'] = data.get('site_context_from', {})
+    # These are presentation choices. A shared junction can have different
+    # roles in different votes, so keep record-specific symbols separate.
+    atlas['display_symbols'] = data.get('display_symbols', {})
+    atlas['record_symbols'] = data.get('record_symbols', {})
     atlas['matched_sites'] = data.get('matched_sites', {})
     atlas['labels'].update({key: layer['label_he'] for key, layer in data['layers'].items()})
     scope = geom(edition['scope'])
@@ -133,6 +142,39 @@ def additional_locations(db, catalog):
         additions[rid] = places
     return additions, data
 
+def nearby_objects(anchors, labels, shapes, candidates, decisions):
+    nearby = {}
+    # Containment is required for a parcel or a plan used as context. Proximity
+    # is appropriate for public services, but says nothing about service eligibility.
+    for key,g in anchors.items():
+        by_layer={}
+        for layer in labels:
+            ranked=[]
+            for fid,site in shapes.items():
+                if candidates[fid]['layer']!=layer:continue
+                distance=site.distance(g)
+                if layer in ('plans','cadaster','neighborhoods','blocks','statistics'):
+                    if g.geom_type=='Point':
+                        if not site.covers(g):continue
+                    elif g.area:
+                        if site.intersection(g).area < 0.05*min(site.area,g.area):continue
+                    elif layer != 'neighborhoods' or site.intersection(g).length < 0.05*g.length:
+                        continue
+                    if layer=='cadaster' and g.geom_type!='Point':continue
+                elif distance > LIMITS[layer]:continue
+                # For a large area, choose sites next to its representative point first.
+                ranked.append((distance,site.distance(g.representative_point()),site.area,fid))
+            if ranked:
+                ordered = sorted(ranked)
+                ids = [row[-1] for row in ordered[:2]]
+                # A source-linked plan can be larger than the first two spatial matches.
+                specified = {fid for rule in decisions.values() for fid in rule['specific'].get(layer, [])}
+                ids.extend(fid for *_, fid in ordered if fid in specified and fid not in ids)
+                by_layer[layer] = ids
+        nearby[key]=by_layer
+    return nearby
+
+
 def compile_city(db, folder, pack):
     captured = json.loads((folder/'geography.json').read_bytes())
     rules = json.loads((folder/'presentation.json').read_bytes())
@@ -148,7 +190,7 @@ def compile_city(db, folder, pack):
     authority = project(captured['authority']['geometry'], captured['authority']['crs'])
     scope = authority.intersection(urban.buffer(captured['near_m']))
     labels = dict(LABELS)
-    candidates, shapes, nearby, anchors = {}, {}, {}, {}
+    candidates, shapes, anchors = {}, {}, {}
     def add(key, layer, name_he, original, url, source, *, date='', symbol=None):
         if not original.is_valid or not original.intersects(scope):
             return
@@ -301,34 +343,7 @@ def compile_city(db, folder, pack):
         if len(local) != len(sites):
             raise ValueError('Reviewed question geometry is outside the local map: '+key)
         interest[key] = {**question, 'places': local}
-    # Containment is required for a parcel or a plan used as context. Proximity
-    # is appropriate for public services, but says nothing about service eligibility.
-    for key,g in anchors.items():
-        by_layer={}
-        for layer in labels:
-            ranked=[]
-            for fid,site in shapes.items():
-                if candidates[fid]['layer']!=layer:continue
-                distance=site.distance(g)
-                if layer in ('plans','cadaster','neighborhoods','blocks','statistics'):
-                    if g.geom_type=='Point':
-                        if not site.covers(g):continue
-                    elif g.area:
-                        if site.intersection(g).area < 0.05*min(site.area,g.area):continue
-                    elif layer != 'neighborhoods' or site.intersection(g).length < 0.05*g.length:
-                        continue
-                    if layer=='cadaster' and g.geom_type!='Point':continue
-                elif distance > LIMITS[layer]:continue
-                # For a large area, choose sites next to its representative point first.
-                ranked.append((distance,site.distance(g.representative_point()),site.area,fid))
-            if ranked:
-                ordered = sorted(ranked)
-                ids = [row[-1] for row in ordered[:2]]
-                # A source-linked plan can be larger than the first two spatial matches.
-                specified = {fid for rule in decisions.values() for fid in rule['specific'].get(layer, [])}
-                ids.extend(fid for *_, fid in ordered if fid in specified and fid not in ids)
-                by_layer[layer] = ids
-        nearby[key]=by_layer
+    nearby=nearby_objects(anchors,labels,shapes,candidates,decisions)
     used={fid for row in nearby.values() for ids in row.values() for fid in ids}
     used.update(fid for rule in decisions.values() for group in rule['background'].values() for fid in group)
     if not used.issubset(candidates):raise ValueError('A referenced layer object is outside the local edition')
@@ -418,13 +433,62 @@ def selected_atlas(edition, ids, keys):
         if feature['layer'] in event_objects:
             event_objects[feature['layer']].append(fid)
             used.add(fid)
-    atlas = dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in used},
-                 decisions=rules,record_sites={rid:[f['id'] for f in edition['records'][rid]] for rid in rules})
+    # Equal geometries share the first drawing ID. Give different server
+    # processes the same order, even when their Python hash seeds differ.
+    atlas = dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in sorted(used)},
+                 decisions=rules,record_sites={rid:[f['id'] for f in edition['records'].get(rid, [])] for rid in rules})
     if event_layers:
         atlas.update(event_layers=event_layers,event_objects=event_objects)
-        for field in ('site_links', 'site_notices', 'matched_sites'):
-            atlas[field] = {key: whole[field][key] for key in keys if key in whole[field]}
+        atlas['record_symbols'] = {rid: whole['record_symbols'][rid] for rid in rules
+                                   if rid in whole.get('record_symbols', {})}
+        for field in ('site_links', 'site_notices', 'matched_sites', 'site_context_from', 'display_symbols'):
+            atlas[field] = {key: whole[field][key] for key in keys if key in whole.get(field, {})}
     return atlas
+
+
+def drawing_groups(edition, objects):
+    """Recognize repeat drawings without replacing source IDs or legal limits."""
+    # Positions are in the Israeli metre grid. Bucket by one bound to avoid
+    # comparing the full Cartesian product of sites and layer geometries.
+    buckets, groups, seen = {}, {}, set()
+    # A question can store the same plan clipped at the municipal edge.
+    # Compare its published local version with the layers in that same area.
+    # The source record's original geometry remains available for drawing.
+    sites = list(edition['features'].values())
+    sites.extend(f for rows in edition['records'].values() for f in rows)
+    sites.extend(f for value in edition.get('interest', {}).values() for f in value['places'])
+    sites.extend(dict(id='layer/'+key, geometry=obj['geometry'], layer=obj['layer'])
+                 for key, obj in objects.items())
+    for item in sites:
+        key, geometry = item['id'], item['geometry']
+        if key in seen or geometry['crs'] != 2039:
+            continue
+        seen.add(key)
+        kind = geometry['type']
+        is_plan = kind == 'polygon' and (item.get('kind') == 'plan' or item.get('layer') == 'plans')
+        bounds = geometry['bounds']
+        column = int(bounds[0])
+        current = geom(geometry)
+        for x in range(column - 1, column + 2):
+            for other, box, shape, plan in buckets.get((kind, x), []):
+                # Two plan exports can use different projections and vertex
+                # order. Require almost complete overlap as well as small
+                # displacement. Never absorb a parcel into a nearby plan.
+                tolerance = 0.5 if is_plan and plan else 0.01
+                if max(abs(a-b) for a,b in zip(bounds, box)) > tolerance:
+                    continue
+                if current.hausdorff_distance(shape) > tolerance:
+                    continue
+                if kind == 'polygon' and (not current.is_valid or not shape.is_valid or
+                        current.symmetric_difference(shape).area > 0.01 * min(shape.area, current.area)):
+                    continue
+                groups[key] = other
+                break
+            if key in groups:
+                break
+        else:
+            buckets.setdefault((kind, column), []).append((key, bounds, current, is_plan))
+    return groups
 
 
 def project_questions(pack, edition):
@@ -438,3 +502,27 @@ def project_questions(pack, edition):
     keys=set(edition['features'])|{f['id'] for fs in edition['records'].values() for f in fs}
     keys.update(f['id'] for q in edition.get('interest', {}).values() for f in q['places'])
     pack['local_map']=selected_atlas(edition,edition['records'],keys)
+    # Later additions to a saved edition can have geometry but no proximity
+    # index. Apply the same spatial tests to the published object subset.
+    # Event objects still require explicit bindings in the source catalogue.
+    atlas = pack['local_map']
+    atlas['drawing_groups'] = drawing_groups(edition, atlas['objects'])
+    missing = {f['id']: geom(f['geometry']) for places in [*edition['records'].values(), edition['features'].values()]
+               for f in places if f['id'] not in atlas['near']}
+    if missing:
+        objects = atlas['objects']
+        layers = [key for key in atlas['labels'] if key not in atlas.get('event_layers', {})]
+        shapes = {key: geom(obj['geometry']) for key, obj in objects.items() if obj['layer'] in layers}
+        atlas['near'].update(nearby_objects(missing, layers, shapes, objects, atlas['decisions']))
+    # The clipped search area excludes land outside the built-up area. Only
+    # the original authority polygon can represent a town-wide reference.
+    path = HERE / 'local_sources' / edition['city'].removeprefix('municipality-') / 'geography.json'
+    if path.is_file():
+        captured = json.loads(path.read_bytes())
+        authority = captured.get('authority')
+        if authority and captured['city'] == pack['city']:
+            project = Transformer.from_crs(authority['crs'], 2039, always_xy=True).transform
+            area = transform(project, force_2d(shape(authority['geometry'])))
+            pack['local_map']['municipality_area'] = {
+                'geometry': geometry(area, 'polygon'), 'url': authority['url'], 'date': captured['as_of']
+            }

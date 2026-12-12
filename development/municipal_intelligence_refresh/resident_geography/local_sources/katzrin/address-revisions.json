@@ -1,0 +1,739 @@
+{
+  "city": "municipality-katzrin",
+  "records": {
+    "intake-kz-mda-property-tax-relief": {
+      "vote": {
+        "stage": "katzrin/institution-tax-2025#mda",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          30
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "title": "אישור הנחת ארנונה למגן דוד אדום"
+      },
+      "prior_revision": "feb5ec585e0b96b0d89ff997bb531b2119359a108db03cc216aea04a6b4ba28e",
+      "review_ids": [
+        "intake-kz-mda-property-tax-relief",
+        "intake-kz-mda-property-tax-relief::web"
+      ],
+      "finding": "evidence_gap",
+      "remove": [],
+      "captions": {},
+      "references": [],
+      "note": "הדיון עוסק בהנחה לקרוואן. כתובתו במועד הבקשה חסרה. ההצעה לתחנה עתידית אינה מזהה את הקרוואן.",
+      "unlocated_subject": "קרוואן מד״א"
+    },
+    "intake-kz-solar-loan-request": {
+      "vote": {
+        "stage": "katzrin/solar-roofs#request",
+        "sha": "c91a49eea2f30d3eeb645b887ec7d4aaaf1e3c6a7f3ced6a29fb4f171ab6a948",
+        "pages": [
+          73,
+          66
+        ],
+        "url": "https://katsrin.com/uploads/n/1604477100.3779.pdf",
+        "title": "אישור בקשת הלוואה למערכות סולאריות על גגות ציבוריים"
+      },
+      "prior_revision": "7354a217d36ef28cafa6d17eb92491d803d20ea1787e3f7efad50185011532bf",
+      "review_ids": [
+        "intake-kz-solar-loan-request"
+      ],
+      "finding": "evidence_gap",
+      "remove": [],
+      "captions": {},
+      "references": [],
+      "note": "רשימת הגגות שהוצגה לחברי המועצה אינה מופיעה בפרוטוקול. אין דרך לשייך לבקשה גגות של מיזמים אחרים.",
+      "unlocated_subject": "הגגות הנכללים בבקשת ההלוואה מ־2020"
+    },
+    "intake-kz-pais-advance-2028": {
+      "vote": {
+        "stage": "katzrin/pais-allocations#advance-2028",
+        "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+        "pages": [
+          1,
+          2,
+          12,
+          13
+        ],
+        "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf",
+        "title": "המליאה אישרה להקדים הקצאות ממפעל הפיס עד 2028"
+      },
+      "prior_revision": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+      "review_ids": [
+        "intake-kz-pais-advance-2028"
+      ],
+      "finding": "evidence_gap",
+      "remove": [],
+      "captions": {},
+      "references": [],
+      "note": "ההחלטה מפנה לטבלת מיזמים לשנים 2025–2028. הטבלה חסרה במסמך, ולכן אין זיהוי של האתרים שמומנו.",
+      "unlocated_subject": "המיזמים בהקדמת ההקצאות ממפעל הפיס"
+    },
+    "intake-kz-shelter-grant": {
+      "vote": {
+        "stage": "katzrin/shelter-funding#shelter-grant",
+        "sha": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+        "pages": [
+          16,
+          17
+        ],
+        "url": "https://katsrin.com/uploads/n/1712213869.6818.pdf",
+        "title": "תקציב של 355,068 ש״ח להשמשת מקלטים"
+      },
+      "prior_revision": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+      "review_ids": [
+        "intake-kz-shelter-grant"
+      ],
+      "finding": "evidence_gap",
+      "remove": [],
+      "captions": {},
+      "references": [],
+      "note": "הוקצו 355,068 ש״ח בלי רשימת המקלטים שנכללו בעבודות. רשימת המקלטים הכללית אינה מזהה את אתרי המענק.",
+      "unlocated_subject": "המקלטים שנכללו בתקציב"
+    },
+    "intake-kz-tel-hai-removed": {
+      "vote": {
+        "stage": "katzrin/tel-hai-allocation#tel-hai-removed",
+        "sha": "a114cdd0276893f618afd6fe6ba3cd042a3a0a0d386d0e16f459c9a1b34a1348",
+        "pages": [
+          2,
+          3
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/Mlia_03-26/SignedProtocol/PermitedProtocol_Mlia_03-26.pdf",
+        "title": "הסרת הדיון בנושא הקצאת שטח למכללת תל־חי"
+      },
+      "prior_revision": "bb5bb1b3a77487eecdeb0af136abad36d6d9d84ba2480015de68f2e21a70372a",
+      "review_ids": [
+        "intake-kz-tel-hai-removed"
+      ],
+      "finding": "evidence_gap",
+      "remove": [],
+      "captions": {},
+      "references": [],
+      "note": "סעיף N_20260006 הוסר מסדר היום ללא מספר מגרש או תשריט. אין בסיס לשייך אליו את הקמפוס הקיים.",
+      "unlocated_subject": "השטח שהוצע למכללת תל־חי"
+    },
+    "intake-kz-licensing-5742-3-2024": {
+      "vote": {
+        "stage": "katzrin/district12-lot-501#5742-3-2024",
+        "sha": "fdb202dca87b46ed124fcd20ac50c07532b388f9871a8d0686222525d59948bd",
+        "pages": [
+          5,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/RashutRishuy_09-24/SignedProtocol/PermitedProtocol_RashutRishuy_09-24.pdf",
+        "title": "אישור לעבודות יסוד במגרש 501 ברובע נחלים"
+      },
+      "prior_revision": "ffbd2d461111f3fa5ef4b6b09befccbae054b1886e8be01d6b2fe6cebbb3665e",
+      "review_ids": [
+        "intake-kz-licensing-5742-3-2024"
+      ],
+      "finding": "permit_parcels",
+      "remove": [],
+      "captions": {
+        "kz-district12-lot-501": {
+          "limit_he": "בשדה המגרש בפרוטוקול נרשם 208 ורק חלקה 156. תיאור העבודה והיתרים 5713 ו־5796 מזהים את מגרש 501. מוצגות חלקות 156–158 בגוש 201054 לפי ההיתרים, ללא גבול הבניין.",
+          "role_he": "בשדה המגרש בפרוטוקול נרשם 208 ורק חלקה 156. תיאור העבודה והיתרים 5713 ו־5796 מזהים את מגרש 501. מוצגות חלקות 156–158 בגוש 201054 לפי ההיתרים, ללא גבול הבניין.",
+          "role_links": [
+            {
+              "label": "רשות הרישוי קצרין 09/24 · עמ׳ 5",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/RashutRishuy_09-24/SignedProtocol/PermitedProtocol_RashutRishuy_09-24.pdf#page=5"
+            },
+            {
+              "label": "היתר 5713 לעבודות היסוד במגרש 501 · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5713/5713n0.pdf#page=1"
+            },
+            {
+              "label": "היתר מגורים 5796 · מגרש 501 · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5796/5796n0.pdf#page=1"
+            }
+          ],
+          "orientation_only": false
+        }
+      },
+      "references": [],
+      "note": "בשדה המגרש בפרוטוקול נרשם 208 ורק חלקה 156. תיאור העבודה והיתרים 5713 ו־5796 מזהים את מגרש 501. מוצגות חלקות 156–158 בגוש 201054 לפי ההיתרים, ללא גבול הבניין."
+    },
+    "intake-kz-licensing-5743-3-2024": {
+      "vote": {
+        "stage": "katzrin/district12-lot-503#5743-3-2024",
+        "sha": "fdb202dca87b46ed124fcd20ac50c07532b388f9871a8d0686222525d59948bd",
+        "pages": [
+          4,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/RashutRishuy_09-24/SignedProtocol/PermitedProtocol_RashutRishuy_09-24.pdf",
+        "title": "אישור לעבודות יסוד במגרש 503 ברובע נחלים"
+      },
+      "prior_revision": "9904c47f7a042d614cd16929c1ef5ff0901cc2cc92fb5271bd62c979c2e9820c",
+      "review_ids": [
+        "intake-kz-licensing-5743-3-2024"
+      ],
+      "finding": "permit_parcels",
+      "remove": [],
+      "captions": {
+        "kz-district12-lot-503": {
+          "limit_he": "בשדה המגרש בפרוטוקול נרשם 211 ורק חלקה 159. תיאור העבודה והיתרים 5714 ו־5795 מזהים את מגרש 503. מוצגות חלקות 159–160 בגוש 201054 לפי ההיתרים, ללא גבול הבניין.",
+          "role_he": "בשדה המגרש בפרוטוקול נרשם 211 ורק חלקה 159. תיאור העבודה והיתרים 5714 ו־5795 מזהים את מגרש 503. מוצגות חלקות 159–160 בגוש 201054 לפי ההיתרים, ללא גבול הבניין.",
+          "role_links": [
+            {
+              "label": "רשות הרישוי קצרין 09/24 · עמ׳ 4",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/RashutRishuy_09-24/SignedProtocol/PermitedProtocol_RashutRishuy_09-24.pdf#page=4"
+            },
+            {
+              "label": "היתר 5714 לעבודות היסוד במגרש 503 · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5714/5714n0.pdf#page=1"
+            },
+            {
+              "label": "היתר מגורים 5795 · מגרש 503 · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5795/5795n0.pdf#page=1"
+            }
+          ],
+          "orientation_only": false
+        }
+      },
+      "references": [],
+      "note": "בשדה המגרש בפרוטוקול נרשם 211 ורק חלקה 159. תיאור העבודה והיתרים 5714 ו־5795 מזהים את מגרש 503. מוצגות חלקות 159–160 בגוש 201054 לפי ההיתרים, ללא גבול הבניין."
+    },
+    "intake-kz-tech-5479": {
+      "vote": {
+        "stage": "katzrin/technology-5525#approval",
+        "sha": "5b4756d2421c7735c9692d42df532c1d0227764bfa0d2d697bfdc20c4428f627",
+        "pages": [
+          3,
+          4,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2022/RashutRishuy_07-22/SignedProtocol/PermitedProtocol_RashutRishuy_07-22.pdf",
+        "title": "אישור בתנאים למשרדים ולתעשייה עתירת ידע בדרך השמן"
+      },
+      "prior_revision": "246fce48e784ae94cd01f3c45e92c087436e6a1441591701e5fa947925ae135c",
+      "review_ids": [
+        "intake-kz-tech-5479"
+      ],
+      "finding": "later_orientation",
+      "remove": [
+        "kz-parcel-201092-5"
+      ],
+      "references": [
+        {
+          "id": "kz-parcel-201092-5",
+          "kind": "parcel",
+          "provider": "GovMap · המרכז למיפוי ישראל",
+          "source_sha": "4226e339ece3ff2ad4ccc040c21bdbb9ef0258476e129cfbd4f56288aa18d7bc",
+          "source_id": "kz-source:4226e339ece3ff2ad4cc",
+          "source_url": "https://open.govmap.gov.il/geoserver/opendata/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=parcel_all&CQL_FILTER=blocknumber%20IN%20%28201090%2C201092%29&srsName=EPSG%3A3857&outputFormat=application%2Fjson&count=1500",
+          "map_url": "https://www.govmap.gov.il/?c=266699%2C765815&z=10",
+          "limit_he": "בהחלטת 2022 ובהיתר 5525 רשומים גוש 201000 חלקה 8. להכוונה מוצגת חלקה 5 בגוש 201092 לפי הארכת ההיתר ואישור תחילת העבודה. אין אימות לחפיפה מלאה בין הגבולות.",
+          "role_he": "בהחלטת 2022 ובהיתר 5525 רשומים גוש 201000 חלקה 8. להכוונה מוצגת חלקה 5 בגוש 201092 לפי הארכת ההיתר ואישור תחילת העבודה. אין אימות לחפיפה מלאה בין הגבולות.",
+          "role_links": [
+            {
+              "label": "רשות הרישוי קצרין 07/22 · עמ׳ 3",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2022/RashutRishuy_07-22/SignedProtocol/PermitedProtocol_RashutRishuy_07-22.pdf#page=3"
+            },
+            {
+              "label": "היתר 5525 · מבנה משרדים ותעשייה עתירת ידע · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5525/5525n0.pdf#page=1"
+            },
+            {
+              "label": "אישור תחילת עבודות להיתר 5525 · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5525/5525n2.pdf#page=1"
+            },
+            {
+              "label": "הארכת היתר 5525 · עמ׳ 4",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2025/RashutRishuy_15-25/SignedProtocol/PermitedProtocol_RashutRishuy_15-25.pdf#page=4"
+            }
+          ],
+          "orientation_only": true,
+          "name_he": "גוש 201092 חלקה 5 · לפי מסמכי 2025",
+          "map_symbol": "parcel",
+          "precision": "parcel",
+          "use": "optional",
+          "address_role": "later_permit"
+        }
+      ],
+      "note": "ב־2022 נרשמו דרך השמן 4, גוש 201000 חלקה 8. גבול החלקה ההיסטורי לא אומת. חלקה 5 בגוש 201092 מופיעה במסמכי 2025 בלבד.",
+      "layer": {
+        "title": "היתר 5525 · חלקת הייחוס מ־2025",
+        "button": "חלקה מ־2025",
+        "note": "ב־2022 נרשמו דרך השמן 4, גוש 201000 חלקה 8. גבול החלקה ההיסטורי לא אומת. חלקה 5 בגוש 201092 מופיעה במסמכי 2025 בלבד."
+      },
+      "text": {
+        "name": "דרך השמן 4 · גוש 201000 חלקה 8 (2022)",
+        "role": "historical_address",
+        "site_id": "historical:intake-kz-tech-5479",
+        "kind": "address",
+        "limit": "ב־2022 נרשמו דרך השמן 4, גוש 201000 חלקה 8. גבול החלקה ההיסטורי לא אומת. חלקה 5 בגוש 201092 מופיעה במסמכי 2025 בלבד.",
+        "source_url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2022/RashutRishuy_07-22/SignedProtocol/PermitedProtocol_RashutRishuy_07-22.pdf#page=3",
+        "sha": "5b4756d2421c7735c9692d42df532c1d0227764bfa0d2d697bfdc20c4428f627",
+        "role_links": [
+          {
+            "label": "רשות הרישוי קצרין 07/22 · עמ׳ 3",
+            "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2022/RashutRishuy_07-22/SignedProtocol/PermitedProtocol_RashutRishuy_07-22.pdf#page=3"
+          },
+          {
+            "label": "היתר 5525 · מבנה משרדים ותעשייה עתירת ידע · עמ׳ 1",
+            "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5525/5525n0.pdf#page=1"
+          }
+        ]
+      },
+      "captions": {}
+    },
+    "intake-kz-tech-5525-extension": {
+      "vote": {
+        "stage": "katzrin/technology-5525#extension",
+        "sha": "baf34064802800c67a5be4b1e635c793c493fb0c52d2022bf66e89d7416dca7d",
+        "pages": [
+          4,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2025/RashutRishuy_15-25/SignedProtocol/PermitedProtocol_RashutRishuy_15-25.pdf",
+        "title": "הארכת תוקף ההיתר למבנה הטכנולוגי עד פברואר 2029"
+      },
+      "prior_revision": "d50ca5394a1d57a1c39229a53b3b7c087753ce459e4f6283a356b05002ca8b8b",
+      "review_ids": [
+        "intake-kz-tech-5525-extension"
+      ],
+      "finding": "permit_parcels",
+      "remove": [],
+      "captions": {
+        "kz-parcel-201092-5": {
+          "limit_he": "בהארכת היתר 5525 ובאישור תחילת העבודה רשומים גוש 201092 חלקה 5. בהחלטה המקורית ובהיתר הישן רשומים גוש 201000 חלקה 8. הסימון אינו מעיד שהבנייה החלה.",
+          "role_he": "בהארכת היתר 5525 ובאישור תחילת העבודה רשומים גוש 201092 חלקה 5. בהחלטה המקורית ובהיתר הישן רשומים גוש 201000 חלקה 8. הסימון אינו מעיד שהבנייה החלה.",
+          "role_links": [
+            {
+              "label": "רשות הרישוי קצרין 15/25 · עמ׳ 4",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2025/RashutRishuy_15-25/SignedProtocol/PermitedProtocol_RashutRishuy_15-25.pdf#page=4"
+            },
+            {
+              "label": "היתר 5525 · מבנה משרדים ותעשייה עתירת ידע · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5525/5525n0.pdf#page=1"
+            },
+            {
+              "label": "אישור תחילת עבודות להיתר 5525 · עמ׳ 1",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5525/5525n2.pdf#page=1"
+            },
+            {
+              "label": "דיון מקורי · עמ׳ 3",
+              "href": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2022/RashutRishuy_07-22/SignedProtocol/PermitedProtocol_RashutRishuy_07-22.pdf#page=3"
+            }
+          ],
+          "orientation_only": false
+        }
+      },
+      "references": [],
+      "note": "בהארכת היתר 5525 ובאישור תחילת העבודה רשומים גוש 201092 חלקה 5. בהחלטה המקורית ובהיתר הישן רשומים גוש 201000 חלקה 8. הסימון אינו מעיד שהבנייה החלה."
+    },
+    "intake-kz-transformers-44-accept": {
+      "vote": {
+        "stage": "katzrin/transformers-44#accept",
+        "sha": "af870477801f2043055fc964ab0fe23a1ffab2f0a94d822c33dca74e99d88f69",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1706688300.9682.pdf",
+        "title": "ראש המועצה קיבל את המלצת ועדת המכרזים על תחנות השנאים"
+      },
+      "prior_revision": "11ac89120bcb6a16091dd4a0c51cdc58234069b60d853025233e00587509f052",
+      "review_ids": [
+        "intake-kz-transformers-44-accept"
+      ],
+      "finding": "district_context",
+      "remove": [
+        "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738"
+      ],
+      "captions": {},
+      "references": [
+        {
+          "id": "govmap:22:24434",
+          "kind": "neighborhood",
+          "map_symbol": "industry",
+          "name_he": "אזור התעשייה · תחום המכרז הכללי",
+          "limit_he": "מכרז 44/2023 נוגע לאזור התעשייה. מוצג גבול האזור בלבד. לא זוהו אתרי התחנות במכרז ואין בסימון עדות להקמתן.",
+          "use": "area",
+          "address_role": "district_context",
+          "precision": "district",
+          "provider": "GovMap",
+          "source_sha": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+          "source_id": "govmap:22:24434",
+          "map_url": "https://www.govmap.gov.il/?c=266783.34,766335.82&z=7",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "פתיחת הצעות והכרעה במכרז 44/2023 · עמ׳ 2",
+              "href": "https://katsrin.com/uploads/n/1706688300.9682.pdf#page=2"
+            },
+            {
+              "label": "המפרט הטכני · עמ׳ 4",
+              "href": "https://katsrin.com/uploads/n/1703762019.1887.pdf#page=4"
+            }
+          ],
+          "support_sha256": [
+            "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+            "af870477801f2043055fc964ab0fe23a1ffab2f0a94d822c33dca74e99d88f69",
+            "1b1822a1cfbf33f77eecb513d550a5d75a80c836998a5f2208323d5524ea7e29"
+          ],
+          "source_url": "https://www.govmap.gov.il/?c=263960,765989&z=7&lay=22"
+        }
+      ],
+      "note": "מכרז 44/2023 נוגע לאזור התעשייה. מוצג גבול האזור בלבד. לא זוהו אתרי התחנות במכרז ואין בסימון עדות להקמתן."
+    },
+    "intake-kz-tender-lighting-disqualification": {
+      "supersedes": "92ed6eed7986f982c2579aa08f588c50850b52030a592da0cfd12706ad3238a1",
+      "note": "מכרז 02/2026 נפסל. 27 סימונים מייצגים 42 מתוך 47 שמות בנספח י״ג. חמישה נשארו ללא סימון. אין עדות לביצוע.",
+      "layer": {
+        "title": "מכרז 02/2026 נפסל · ההצעה בלבד",
+        "button": "היקף המכרז",
+        "note": "מכרז 02/2026 נפסל. 27 סימונים מייצגים 42 מתוך 47 שמות בנספח י״ג. חמישה נשארו ללא סימון. אין עדות לביצוע."
+      },
+      "reference_edits": {
+        "education-127167": {
+          "limit_he": "מכרז 02/2026 נפסל. אין עדות לביצוע. סימון לפי מרשם המוסדות בחוקוק. מדריך המועצה מציין את רחוב דברת. המיקום במועד המכרז אינו ודאי.",
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            },
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            }
+          ],
+          "support_sha256": [
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4"
+          ]
+        },
+        "facility-112186": {
+          "limit_he": "מכרז 02/2026 נפסל. אין עדות לביצוע. סימון לפי מרשם המוסדות בחוקוק. מדריך המועצה מציין את רחוב דברת. המיקום במועד המכרז אינו ודאי.",
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            },
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            }
+          ],
+          "support_sha256": [
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+            "d201404a55f1d8c580a6fb80826f84829ec9515cfd06f37224299a26cda9e1bf"
+          ]
+        },
+        "education-813691": null,
+        "street|STREET_MID_POINT|35843|שיזף|קצרין": {
+          "name_he": "שיזף · רחוב וגן תאנה",
+          "limit_he": "מכרז 02/2026 נפסל. אין עדות לביצוע. נקודת רחוב משותפת. מדריך המועצה ומרשם החינוך מציינים את רחוב שיזף לגן תאנה. בסקר מבני הציבור נרשם רחוב גמלא. אין זיהוי של מבנה או כניסה.",
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            },
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            },
+            {
+              "label": "מרשם גני הילדים · משרד החינוך",
+              "href": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson"
+            }
+          ],
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:5",
+            "mention:intake-kz-tender-lighting-disqualification:32"
+          ],
+          "support_sha256": [
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "4cf0593abba6ff0159d2fbb3837cad1845aa906a28e480c2627c6d0690ff5112",
+            "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4"
+          ]
+        }
+      },
+      "add_references": [
+        {
+          "id": "street|STREET_MID_POINT|35881",
+          "kind": "street",
+          "map_symbol": "street",
+          "name_he": "עגור · גן נועם וגן חרוב",
+          "limit_he": "מכרז 02/2026 נפסל. אין עדות לביצוע. מדריך המועצה ומרשם החינוך מציינים את עגור לשני הגנים. בסקר מבני הציבור נרשם רחוב עפרוני. נקודת הרחוב משותפת ואינה מאתרת כניסה.",
+          "use": "optional",
+          "address_role": "disqualified_scope",
+          "precision": "street",
+          "provider": "GovMap",
+          "source_sha": "801b974750a670eaf95c7cb74f90af1cfa55b5faaa3f44d9a944240b909a4893",
+          "source_id": "street|STREET_MID_POINT|35881",
+          "map_url": "https://www.govmap.gov.il/?c=265016.84,766392.32&z=10",
+          "orientation_only": true,
+          "role_links": [
+            {
+              "label": "נספח י״ג · עמ׳ 44",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=44"
+            },
+            {
+              "label": "נספח י״ג · עמ׳ 45",
+              "href": "https://katsrin.com/uploads/n/1767719205.6353.pdf#page=45"
+            },
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            },
+            {
+              "label": "מרשם גני הילדים · משרד החינוך",
+              "href": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson"
+            }
+          ],
+          "support_sha256": [
+            "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+            "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+            "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+            "801b974750a670eaf95c7cb74f90af1cfa55b5faaa3f44d9a944240b909a4893",
+            "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05"
+          ],
+          "source_url": "https://www.govmap.gov.il/api/search-service/autocomplete",
+          "external_source": true,
+          "mention_ids": [
+            "mention:intake-kz-tender-lighting-disqualification:33",
+            "mention:intake-kz-tender-lighting-disqualification:34"
+          ]
+        }
+      ],
+      "unplaced": {
+        "mention:intake-kz-tender-lighting-disqualification:18": {
+          "limit": "מכרז 02/2026 נפסל. אין עדות לביצוע. הנספח מזכיר את מקלט לב קצרין. לא אומת איזה מבנה משמש את היחידה.",
+          "role_links": []
+        },
+        "mention:intake-kz-tender-lighting-disqualification:31": {
+          "limit": "מכרז 02/2026 נפסל. אין עדות לביצוע. במדריך המועצה נכתב זוויתן ובמרשם החינוך עפרוני. הרשומות אינן מזהות מקום אחד.",
+          "role_links": [
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            },
+            {
+              "label": "מרשם גני הילדים · משרד החינוך",
+              "href": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson"
+            }
+          ]
+        },
+        "mention:intake-kz-tender-lighting-disqualification:44": {
+          "limit": "מכרז 02/2026 נפסל. אין עדות לביצוע. בנספח מוזכרים שני גנים. במדריך נמצא גן זוויתן אחד ומספרי המוסדות במאגרים שונים.",
+          "role_links": [
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            },
+            {
+              "label": "מרשם גני הילדים · משרד החינוך",
+              "href": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson"
+            }
+          ]
+        },
+        "mention:intake-kz-tender-lighting-disqualification:46": {
+          "limit": "מכרז 02/2026 נפסל. אין עדות לביצוע. במרשם החינוך מופיעים שני מוסדות הקשורים לחב״ד, ברחוב דרור וברחוב חסידה. הנספח אינו מבחין ביניהם.",
+          "role_links": [
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            },
+            {
+              "label": "מרשם גני הילדים · משרד החינוך",
+              "href": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson"
+            }
+          ]
+        },
+        "mention:intake-kz-tender-lighting-disqualification:47": {
+          "limit": "מכרז 02/2026 נפסל. אין עדות לביצוע. בנספח נזכר מעון יום בנפרד מגני הילדים. לא אומתה כתובת המעון.",
+          "role_links": [
+            {
+              "label": "מדריך גני הילדים של המועצה · ללא תאריך",
+              "href": "https://katsrin.my.canva.site/dafvdznvvtu"
+            },
+            {
+              "label": "מרשם גני הילדים · משרד החינוך",
+              "href": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson"
+            }
+          ]
+        }
+      },
+      "review_ids": [
+        "intake-kz-tender-lighting-disqualification",
+        "intake-kz-tender-lighting-disqualification::mention:31",
+        "intake-kz-tender-lighting-disqualification::mention:32",
+        "intake-kz-tender-lighting-disqualification::mention:33",
+        "intake-kz-tender-lighting-disqualification::mention:34",
+        "intake-kz-tender-lighting-disqualification::mention:35",
+        "intake-kz-tender-lighting-disqualification::mention:36",
+        "intake-kz-tender-lighting-disqualification::mention:37",
+        "intake-kz-tender-lighting-disqualification::mention:38",
+        "intake-kz-tender-lighting-disqualification::mention:39",
+        "intake-kz-tender-lighting-disqualification::mention:40",
+        "intake-kz-tender-lighting-disqualification::mention:41",
+        "intake-kz-tender-lighting-disqualification::mention:42",
+        "intake-kz-tender-lighting-disqualification::mention:43",
+        "intake-kz-tender-lighting-disqualification::mention:44",
+        "intake-kz-tender-lighting-disqualification::mention:45",
+        "intake-kz-tender-lighting-disqualification::mention:46",
+        "intake-kz-tender-lighting-disqualification::mention:47",
+        "intake-kz-tender-lighting-disqualification::part:45.1",
+        "intake-kz-tender-lighting-disqualification::part:45.2",
+        "intake-kz-tender-lighting-disqualification::scope:15",
+        "intake-kz-tender-lighting-disqualification::scope:19",
+        "intake-kz-tender-lighting-disqualification::18",
+        "intake-kz-tender-lighting-disqualification::31",
+        "intake-kz-tender-lighting-disqualification::32",
+        "intake-kz-tender-lighting-disqualification::33",
+        "intake-kz-tender-lighting-disqualification::34",
+        "intake-kz-tender-lighting-disqualification::35",
+        "intake-kz-tender-lighting-disqualification::36",
+        "intake-kz-tender-lighting-disqualification::44",
+        "intake-kz-tender-lighting-disqualification::46",
+        "intake-kz-tender-lighting-disqualification::47"
+      ]
+    },
+    "intake-kz-district12-branding": {
+      "vote": {
+        "stage": "katzrin/district12#business-vote",
+        "sha": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "url": "https://katsrin.com/uploads/n/1662370114.9662.pdf",
+        "title": "תקציב למיתוג ולפרסום של רובע 12"
+      },
+      "prior_revision": "06a0d1572f563c8685754968d2026a599d7ecc9ad973b15c8e3c026a75bdd752",
+      "review_ids": [
+        "intake-kz-district12-branding"
+      ],
+      "finding": "plan_orientation",
+      "remove": [],
+      "captions": {
+        "xplan:תמל/ 1032": {
+          "full_shape": "xplan:תמל/ 1032",
+          "orientation_only": true,
+          "limit_he": "התקציב עוסק במיתוג ובפרסום רובע 12. מוצג מלוא תחום תוכנית תמ״ל 1032 להתמצאות בלבד.",
+          "map_url": "https://www.govmap.gov.il/?c=264447,765693&z=7",
+          "role_links": [
+            {
+              "label": "דיון על פרסום רובע 12 · עמ׳ 8",
+              "href": "https://katsrin.com/uploads/n/1662370114.9662.pdf#page=8"
+            }
+          ]
+        }
+      },
+      "references": [],
+      "note": "התקציב עוסק במיתוג ובפרסום רובע 12. מוצג מלוא תחום תוכנית תמ״ל 1032 להתמצאות בלבד."
+    },
+    "intake-kz-grants-package-341": {
+      "vote": {
+        "stage": "katzrin/community-resilience#package-341",
+        "sha": "3a29054e661f6ea6f406ff2de19c35837bbd26a240e80185a11cd2959eee1aae",
+        "pages": [
+          20,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1723442770.1160.pdf",
+        "title": "חוגים, שיווק, שיפוצי חינוך ומבני ציבור בהצבעה אחת"
+      },
+      "prior_revision": "fe4e369e4dc7417b6eecf9c3927bf84eb2a9f2b50b5346f94b852d810c7d1d3c",
+      "review_ids": [
+        "intake-kz-grants-package-341"
+      ],
+      "finding": "package_components",
+      "remove": [
+        "xplan:תמל/ 1032"
+      ],
+      "captions": {},
+      "references": [],
+      "note": "בית הכנסת נדון בהקשר של רובע חן ורובע היובל. מעון מעגלים משמש נקודת ציון. נופי גולן והפארק הוזכרו בדיון. רובע 12 הובא רק כדוגמה לפרסום קודם ולכן אינו מסומן.",
+      "text": {
+        "name": "רובע 12 · דוגמה לפרסום קודם",
+        "role": "discussion_example",
+        "site_id": "discussion:intake-kz-grants-package-341",
+        "kind": "district",
+        "limit": "בעמ׳ 18 הוזכר רובע 12 כדוגמה בלבד. אין בו זיהוי של אתר לתקציב הנוכחי.",
+        "source_url": "https://katsrin.com/uploads/n/1723442770.1160.pdf#page=18",
+        "sha": "3a29054e661f6ea6f406ff2de19c35837bbd26a240e80185a11cd2959eee1aae"
+      }
+    }
+  },
+  "geometry": {
+    "street|STREET_MID_POINT|35881": {
+      "crs": 2039,
+      "type": "point",
+      "bounds": [
+        265016.8414835567,
+        766392.3201595709,
+        265016.8414835567,
+        766392.3201595709
+      ],
+      "wkts": [
+        "POINT (265016.841484 766392.32016)"
+      ]
+    },
+    "xplan:תמל/ 1032": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "POLYGON ((264944.784 765990.395, 264944.384 765991.16, 264942.969 765995.35, 264942.257 765999.715, 264942.266 766004.137, 264942.996 766008.499, 264944.427 766012.683, 264944.681 766014.435, 264944.652 766016.205, 264944.343 766017.947, 264943.76 766019.619, 264942.918 766021.176, 264898.854 766040.653, 264895.612 766042.1, 264734.23 766114.167, 264733.41 766114.525, 264722.169 766119.224, 264710.792 766123.583, 264702.241 766126.603, 264693.626 766129.431, 264670.864 766135.448, 264555.98 766165.82, 264551.113 766167.106, 264462.016 766190.661, 264450.968 766194.461, 264447.085 766193.123, 264443.459 766191.193, 264440.18 766188.719, 264439.475 766185.012, 264432.664 766167.656, 264428.071 766154.475, 264422.51 766143.853, 264416.544 766133.454, 264410.182 766123.292, 264403.554 766113.553, 264397.001 766104.643, 264390.135 766095.971, 264382.965 766087.548, 264372.461 766076.223, 264364.806 766068.637, 264356.509 766060.978, 264347.939 766053.624, 264339.108 766046.586, 264338.912 766046.428, 264312.443 766025.062, 264295.715 766011.559, 264280.591 765999.351, 264270.894 765991.469, 264245.058 765970.47, 264218.654 765949.009, 264192.211 765927.517, 264177.97 765915.942, 264172.476 765911.476, 264168.963 765907.628, 264167.292 765902.639, 264166.517 765899.445, 264165.219 765896.426, 264163.435 765893.666, 264161.215 765891.243, 264158.622 765889.225, 264155.728 765887.668, 264152.614 765886.617, 264149.369 765886.101, 264146.083 765886.134, 264143.909 765886.006, 264141.782 765885.536, 264139.756 765884.736, 264137.883 765883.625, 264136.209 765882.232, 264119.282 765868.52, 264092.623 765846.925, 264088.374 765843.483, 264063.553 765823.446, 264057.717 765818.735, 264025.776 765792.951, 263999.505 765771.743, 263975.365 765752.257, 263972.868 765750.241, 263947.729 765731.109, 263945.867 765729.022, 263944.376 765726.656, 263943.297 765724.076, 263942.66 765721.353, 263942.482 765718.562, 263942.768 765715.78, 263943.51 765713.084, 263944.491 765710.905, 263945.77 765708.886, 263931.174 765698.549, 263929.056 765700.41, 263924.882 765704.079, 263922.042 765705.29, 263919.039 765706.006, 263915.958 765706.207, 263912.887 765705.888, 263904.485 765701.289, 263883.483 765687.409, 263869.263 765677.868, 263860.446 765671.953, 263847.658 765663.373, 263828.32 765650.168, 263820.165 765644.599, 263793.047 765626.081, 263773.291 765611.901, 263785.168 765527.72, 263809.518 765522.571, 263878.364 765560.938, 263907.651 765518.838, 263917.996 765505.525, 263928.896 765492.663, 263940.331 765480.273, 263952.28 765468.379, 263964.723 765457.002, 263977.637 765446.162, 263990.998 765435.879, 264004.782 765426.171, 264018.966 765417.056, 264033.523 765408.549, 264048.427 765400.668, 264063.652 765393.424, 264079.17 765386.832, 264123.197 765373.647, 264167.423 765361.148, 264211.838 765349.336, 264256.431 765338.216, 264301.191 765327.79, 264346.108 765318.06, 264372.753 765312.754, 264399.344 765307.181, 264413.771 765304.04, 264415.492 765303.662, 264417.212 765303.281, 264438.132 765299.155, 264459.183 765295.763, 264480.34 765293.11, 264501.578 765291.198, 264522.869 765290.03, 264544.187 765289.608, 264565.508 765289.931, 264586.804 765291, 264608.05 765292.814, 264622.392 765295.132, 264636.607 765298.128, 264650.665 765301.793, 264664.534 765306.121, 264678.182 765311.101, 264691.578 765316.722, 264707.648 765322.798, 264723.441 765329.561, 264738.928 765336.997, 264754.08 765345.094, 264768.87 765353.835, 264783.27 765363.205, 264797.253 765373.187, 264810.793 765383.761, 264823.865 765394.909, 264836.445 765406.609, 264847.23 765420.154, 264857.448 765434.131, 264867.083 765448.516, 264876.118 765463.285, 264884.538 765478.414, 264892.329 765493.876, 264899.478 765509.645, 264905.972 765525.695, 264911.8 765541.998, 264916.954 765558.527, 264921.423 765575.254, 264925.2 765592.151, 264928.28 765609.189, 264930.656 765626.339, 264932.145 765641.284, 264933.099 765656.273, 264885.172 765689.041, 264901.304 765751.09, 264883.091 765759.107, 264821.097 765861.522, 264804.394 765883.086, 264808.052 765920.81, 264845.333 765917.356, 264850.627 765916.865, 264848.027 765923.561, 264845.83 765929.217, 264854.305 765953.682, 264867.108 765967.519, 264869.119 765969.692, 264900.07 765972.416, 264905.694 765959.89, 264911.447 765963.122, 264920.347 765943.572, 264923.465 765945.465, 264922.388 765947.171, 264932.333 765960.447, 264955.19 765969.566, 264955.236 765970.393, 264944.784 765990.395))"
+      ],
+      "bounds": [
+        263773.291,
+        765289.608,
+        264955.236,
+        766194.461
+      ]
+    },
+    "kz-parcel-201092-5": {
+      "crs": 2039,
+      "type": "polygon",
+      "wkts": [
+        "MULTIPOLYGON Z (((266707.5745329607 765770.5641252373 -0.0001, 266656.1280755286 765796.1798630632 -0.0001, 266690.2554563995 765857.4987329197 -0.0001, 266741.1594588331 765833.9897325817 -0.0001, 266742.52259099483 765833.3602252234 -0.0001, 266707.5745329607 765770.5641252373 -0.0001)))"
+      ],
+      "bounds": [
+        266656.1280755286,
+        765770.5641252373,
+        266742.52259099483,
+        765857.4987329197
+      ]
+    }
+  },
+  "full_shapes": {
+    "plan-תמל/ 1032": {
+      "feature": "a3f1ca8edd72e22939346886ccc78795f468fc33ad2e201f094afd3faf8a2032",
+      "layer": "7ddc1f9afd387cf261aab1125fba8161fe704df5f471c54b6198d48f7fb049c9",
+      "shape": "xplan:תמל/ 1032"
+    }
+  },
+  "review": {
+    "validation.json": "bb51a8f7f3547368d5be843f7d13194e9a991ae51633a16a09f355fd599fcd27"
+  }
+}

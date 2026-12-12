@@ -1,5 +1,6 @@
 import {indexDecisionHistory} from './decision-history.js?v=1';
-import {neighborhoods} from './neighborhoods.js?v=21';
+import {neighborhoods} from './neighborhoods.js?v=25';
+import {entityPlaces} from './entity-places.js?v=1';
 import {questionHeader,audienceLabels} from './question-header.js?v=13';
 import {citySearch, timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
@@ -99,7 +100,13 @@ export function mountTimeline(doc, data, nav) {
   }
   const answerDetails = answerDetailsButton(modal);
   const answerActions = el('div','','pt-answer-actions');
-  answerActions.append(answerDetails,close);
+  const showLocation=button('הצגה במפה',()=>{
+    const map=get('narrative-map');
+    map.scrollIntoView({block:'center'});
+    map.querySelector('.protocolLayerMenu summary')?.focus({preventScroll:true});
+  },'pt-show-location');
+  showLocation.hidden=true;
+  answerActions.append(answerDetails,showLocation,close);
   answerHeader.append(answerHeading,answerActions);
   modal.append(answerHeader,answerContent);
   doc.body.append(modal);
@@ -210,7 +217,7 @@ export function mountTimeline(doc, data, nav) {
   },true);
   modal.addEventListener('cancel',event=>{event.preventDefault();closeResearchAnswer();});
   modal.addEventListener('click',ev => {
-    if (ev.target !== modal) return;
+    if (ev.target !== modal || questionKinds.has(modal.dataset.view)) return;
     const r = modal.getBoundingClientRect();
     if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeResearchAnswer();
   });
@@ -404,8 +411,7 @@ export function mountTimeline(doc, data, nav) {
     const focus = belongs(focusedId) ? focusedId : '';
     const current = focus || (active ? anchor : '');
     const issue = issues.get(records.get(current)?.issue);
-    const nativeLinks = (linksByRecord?.get(anchor) || [])
-      .filter(l => belongs(l.other)).slice(0, 9);
+    const nativeLinks = relatedLinks(anchor,city);
     const reason = anchor && current !== anchor ? nativeLinks.find(l => l.other === current) : null;
     const paired = Boolean(anchor && current && anchor !== current);
     const matched = issue?.city === city && (!paired || reason) ? issue : null;
@@ -413,18 +419,21 @@ export function mountTimeline(doc, data, nav) {
       cityIssues:data.issues.filter(i => i.city === city), explicitRecord:p.get('view') === 'records',
       single:p.get('timeline') === 'single'};
   }
-  function seedLinks(i) {
-    const seed = records.get(i.seed).milestone;
-    return data.links.filter(l => l.src === seed).sort((a,b) => a.rank-b.rank);
+  function relatedLinks(anchor, city) {
+    return (linksByRecord?.get(anchor) || [])
+      .filter(l => nativeRecords?.get(l.other)?.municipality_id === city).slice(0, 9);
   }
-  function chronology(i) {
-    const seed = records.get(i.seed).milestone, links = seedLinks(i);
-    const topicStages = i.history_stages || [seed, ...links.filter(l => l.relation === 'history').map(l => l.dst)];
-    const record = records.get(state.current);
+  function chronology(i, requestedRecord) {
+    // Some published topics supply a descriptive seed and an explicit
+    // history. Only a real record ID can supply additional seed links.
+    const seed=records.get(i.seed)?.milestone;
+    const links=seed?data.links.filter(l=>l.src===seed).sort((a,b)=>a.rank-b.rank):[];
+    const topicStages = i.history_stages || (seed?[seed, ...links.filter(l => l.relation === 'history').map(l => l.dst)]:[]);
+    const record = records.get(requestedRecord || state.current);
     // The dashboard initially focuses one vote even when a reader opens the
     // published story. Preserve that story's reviewed membership. An explicit
     // record or a related card still follows only its own documented links.
-    const story = state.p.get('view') === 'stories' && state.p.get('history') === 'research:progress:' + i.id &&
+    const story = !requestedRecord && state.p.get('view') === 'stories' && state.p.get('history') === 'research:progress:' + i.id &&
       !state.p.has('record') && !state.single && !state.paired && topicStages.includes(record?.milestone);
     const selected = !story && record?.issue === i.id ? record.milestone : null;
     const history = selected ? decisionHistory(selected) : new Set(topicStages);
@@ -497,13 +506,14 @@ export function mountTimeline(doc, data, nav) {
     article.append(actions);
     return article;
   }
-  function recordLink(id, ownPage=false) {
+  function recordLink(id, useRecordRoute=false) {
     const r = records.get(id), e = events[r.milestone], i = issues.get(r.issue);
     if (!r.original_live) return detailLink(e.heading,'stage',e.id,'pt-decision-link');
     const a = link(e.heading,nav.href(routeFor(id,i.city)),'pt-decision-link');
     a.dataset.decisionTarget = id;
     a.target = '_top';
-    if (ownPage !== true) a.addEventListener('click',event=>followDecisionLink(event,id));
+    // A map or cross-topic answer can choose the decision's own scope.
+    if (useRecordRoute !== true) a.addEventListener('click',event=>followDecisionLink(event,id));
     return a;
   }
   function stageRole(e) {
@@ -826,7 +836,20 @@ export function mountTimeline(doc, data, nav) {
     return {city:state.city,title,entries,broad};
   }
   const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,recordLink,verifiedCopy,section,
-    scope:mapScope,refresh:()=>{refresh();restore();}});
+    scope:mapScope,questionFor:id=>questions.get(id),refresh:()=>{refresh();restore();},
+    stageFor:source=>events[source.stage],
+    relationFor:(anchor,other)=>relatedLinks(anchor,state.city).find(link=>link.other===other)});
+  // With no argument follow the live selection, including a published story's
+  // actual stages. An explicit ID returns that vote's own decision view.
+  root.entityPlaces = recordId => {
+    const pack = geography.placePack();
+    const current = recordId || state?.current;
+    if (!pack || pack.city !== state?.city || !pack.decision_places?.record_info?.[current]) return null;
+    const anchor = recordId || state.anchor || current;
+    const issue = recordId ? issues.get(records.get(recordId)?.issue) : state.issue;
+    const stages = issue ? chronology(issue,recordId).stages : [];
+    return entityPlaces(pack,current,anchor,relatedLinks(anchor,state.city),stages);
+  };
   function issueSummary(i) {
     const {view,scoped} = chronology(i);
     const latest = events[view.latest];
@@ -1066,7 +1089,12 @@ export function mountTimeline(doc, data, nav) {
     const title = publishedMilestones.has(e.id) ? selectedStageLink(e,issue.city) : detailLink(e.heading,'stage',e.id,'pt-stage-title');
     if (e.id === issue.latest) meta.append(el('span','האחרונה שתועדה','pt-latest'));
     item.append(meta,title,el('p',e.body,'pt-excerpt'));
-    item.append(detailLink('פרטים ומקור','stage',e.id,'pt-evidence'));
+    const details=detailLink('פרטים ומקור','stage',e.id,'pt-evidence');
+    const show=geography.stageButton(e.record);
+    if(show){
+      const tools=el('div','','pt-stage-actions');
+      tools.append(details,show);item.append(tools);
+    }else item.append(details);
     return item;
   }
   function selectedStageLink(stage, city) {
@@ -1297,8 +1325,12 @@ export function mountTimeline(doc, data, nav) {
     state = nativeContext();
     if (sourceOwner?.open && state.current && state.current !== sourceRecord) {
       const dialog = sourceOwner;
+      const previousQuestion = sourceQuestion;
       clearQuestionSources(dialog);
-      if (dialog === modal) dismiss(); else dialog.close();
+      if (dialog !== modal) dialog.close();
+      // Decision selection can dismiss its old answer. An explicit route
+      // may already have supplied the fragment of the next answer.
+      else if (nav.detail().toString() === previousQuestion) dismiss();
     }
     syncCityQuestions();
     if (!searchRegistered && root.layoutSearch) {
@@ -1376,7 +1408,7 @@ export function mountTimeline(doc, data, nav) {
       : available.progress && (linkedProgress || (decisionSelected && !oneRecord && count > 1)) ? 'progress' : 'native';
     const mode = choiceRecord === state.current && available[choice] ? choice : defaultMode;
     const timelineMode = mode === 'progress' ? 'progress' : 'native';
-    geography.state(state, timelineMode, selected?.id);
+    geography.state(state, mode, selected?.id);
     const selectedCard = mode === 'selected' ? activeCard : null;
     renderSelectedDecision(selectedCard);
     for (const card of cards) {
@@ -1639,6 +1671,7 @@ export function mountTimeline(doc, data, nav) {
     modal.dataset.view = kind;
     modal.toggleAttribute('data-decision-card',Boolean(detail.decisionCard));
     const docked=!centered && (kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind));
+    showLocation.hidden=!(docked&&questionKinds.has(kind)&&geography.hasAnswerMap());
     if(docked) {
       if(modal.open && !modal.classList.contains('pt-docked-answer'))modal.close();
       openDocked(modal);
@@ -1675,5 +1708,15 @@ export function mountTimeline(doc, data, nav) {
   });
   win.addEventListener('popstate',refresh);
   render();
-  return {restore,refresh};
+  return {
+    restore, refresh,
+    syncRoute() {
+      lastKey = '';
+      render();
+    },
+    revealRecord(record) {
+      root.revealDecisionCard?.(record);
+      panel.scrollIntoView({block:'nearest'});
+    }
+  };
 }

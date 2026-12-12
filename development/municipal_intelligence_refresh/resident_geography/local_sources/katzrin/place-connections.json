@@ -1,0 +1,2771 @@
+{
+  "city": "municipality-katzrin",
+  "identities": {
+    "govmap:22:24432": {
+      "entity_id": "tel-hai-katzrin-campus",
+      "aliases": [
+        "קמפוס תל־חי בקצרין",
+        "מכללת אוהלו",
+        "אוהלו",
+        "תל-חי קצרין"
+      ],
+      "identity_sources": [
+        "https://www.telhai.ac.il/node/2344?cid=466",
+        "https://katsrin.com/uploads/n/1631432218.6726.pdf#page=27"
+      ]
+    }
+  },
+  "records": {
+    "intake-kz-arnona-agenda-2022": {
+      "source": {
+        "stage": "katzrin/tax#agenda22",
+        "sha": "a6ff9d21f0e1f3d677995b2b589581a8cf775c5c3e82a506a2abfac10731328a",
+        "url": "https://katsrin.com/uploads/n/1628405328.4374.pdf",
+        "pages": [
+          3,
+          4
+        ]
+      },
+      "review_ids": [
+        "K01"
+      ],
+      "finding": "no_specific_site",
+      "note": "Procedural vote on the agenda. No location assigned.",
+      "groups": []
+    },
+    "intake-kz-arnona-discounts": {
+      "source": {
+        "stage": "katzrin/tax#2",
+        "sha": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+        "url": "https://katsrin.com/uploads/n/1752170665.5555.pdf",
+        "pages": [
+          14,
+          15
+        ]
+      },
+      "review_ids": [
+        "P025"
+      ],
+      "finding": "no_specific_site",
+      "note": "The separate vote adopts the discounts chapter of the 2026 council-wide property tax order.",
+      "groups": []
+    },
+    "intake-kz-arnona-discounts-2022": {
+      "source": {
+        "stage": "katzrin/tax#discounts22",
+        "sha": "a6ff9d21f0e1f3d677995b2b589581a8cf775c5c3e82a506a2abfac10731328a",
+        "url": "https://katsrin.com/uploads/n/1628405328.4374.pdf",
+        "pages": [
+          8,
+          7
+        ]
+      },
+      "review_ids": [
+        "K03"
+      ],
+      "finding": "no_specific_site",
+      "note": "The separate discount vote names no particular property.",
+      "groups": []
+    },
+    "intake-kz-arnona-implementation": {
+      "source": {
+        "stage": "katzrin/tax#4",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+        "pages": [
+          28,
+          29,
+          30,
+          32
+        ]
+      },
+      "review_ids": [
+        "P026"
+      ],
+      "finding": "no_specific_site",
+      "note": "The boxed vote adopts the 2026 property tax implementation and discount regulations for eligible taxpayers across Katzrin.",
+      "groups": []
+    },
+    "intake-kz-arnona-order": {
+      "source": {
+        "stage": "katzrin/tax#1",
+        "sha": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+        "url": "https://katsrin.com/uploads/n/1752170665.5555.pdf",
+        "pages": [
+          3,
+          13,
+          14
+        ]
+      },
+      "review_ids": [
+        "P027",
+        "K05"
+      ],
+      "finding": "no_specific_site",
+      "note": "The vote approves the general 2026 municipal property tax order.",
+      "groups": [
+        {
+          "role": "tax_zone",
+          "limit": "הרבעים המנויים באזור א׳ למגורים בצו. הצו חל גם על יתר היישוב. אין כאן קביעה לגבי נכס בודד.",
+          "source": {
+            "stage": "katzrin/tax#3",
+            "sha": "1cea6f1edf5ac011b86e022ccb320fd14b768faa3665b48b8ad3b00a9533da03",
+            "url": "https://katsrin.com/uploads/n/1780821269.8511.pdf",
+            "pages": [
+              3
+            ]
+          },
+          "places": [
+            {
+              "name": "קדמה",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order:1"
+            },
+            {
+              "name": "נווה",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order:2"
+            },
+            {
+              "name": "גמלא",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order:3"
+            },
+            {
+              "name": "אפק",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order:4"
+            },
+            {
+              "name": "בתרא",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order:5"
+            },
+            {
+              "name": "חן",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order:6"
+            },
+            {
+              "name": "היובל",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order:7"
+            }
+          ]
+        },
+        {
+          "role": "tax_zone",
+          "limit": "טבלת תעריפי התעשייה בצו מתייחסת במפורש לאזור התעשייה העירוני.",
+          "source": {
+            "stage": "katzrin/tax#3",
+            "sha": "1cea6f1edf5ac011b86e022ccb320fd14b768faa3665b48b8ad3b00a9533da03",
+            "url": "https://katsrin.com/uploads/n/1780821269.8511.pdf",
+            "pages": [
+              11
+            ]
+          },
+          "places": [
+            {
+              "name": "אזור התעשייה",
+              "kind": "district",
+              "site_id": "mention:intake-kz-arnona-order:8"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-arnona-order-2022": {
+      "source": {
+        "stage": "katzrin/tax#order22",
+        "sha": "a6ff9d21f0e1f3d677995b2b589581a8cf775c5c3e82a506a2abfac10731328a",
+        "url": "https://katsrin.com/uploads/n/1628405328.4374.pdf",
+        "pages": [
+          8,
+          7,
+          5,
+          4
+        ]
+      },
+      "review_ids": [
+        "K02"
+      ],
+      "finding": "no_specific_site",
+      "note": "The tax order is municipality-wide. The industrial zone has its own tariff category.",
+      "groups": [
+        {
+          "role": "tax_zone",
+          "limit": "טבלת תעריפי התעשייה בצו מתייחסת במפורש לאזור התעשייה העירוני.",
+          "source": {
+            "stage": "katzrin/tax#first-solar-rates",
+            "sha": "3dc14c14c46fa72222227b5e0221d642cb1913ca7b650bc4eb0645ee4cf537d2",
+            "url": "https://katsrin.com/uploads/n/1628405346.8642.pdf",
+            "pages": [
+              4
+            ]
+          },
+          "places": [
+            {
+              "name": "אזור התעשייה",
+              "kind": "district",
+              "site_id": "mention:intake-kz-arnona-order-2022:1"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-arnona-order-2027": {
+      "source": {
+        "stage": "katzrin/tax#c-t1",
+        "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+        "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+        "pages": [
+          2,
+          3,
+          4
+        ]
+      },
+      "review_ids": [
+        "P028",
+        "K06"
+      ],
+      "finding": "no_specific_site",
+      "note": "The vote at the top of page 4 concludes the council-wide 2027 property tax order item introduced on page 2.",
+      "groups": [
+        {
+          "role": "tax_zone",
+          "limit": "הרבעים המנויים באזור א׳ למגורים בצו. הצו חל גם על יתר היישוב. אין כאן קביעה לגבי נכס בודד.",
+          "source": {
+            "stage": "katzrin/tax#conditions27",
+            "sha": "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d",
+            "url": "https://katsrin.com/uploads/n/1793561000.6383.pdf#page=8",
+            "pages": [
+              3
+            ]
+          },
+          "places": [
+            {
+              "name": "קדמה",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order-2027:1"
+            },
+            {
+              "name": "נווה",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order-2027:2"
+            },
+            {
+              "name": "גמלא",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order-2027:3"
+            },
+            {
+              "name": "אפק",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order-2027:4"
+            },
+            {
+              "name": "בתרא",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order-2027:5"
+            },
+            {
+              "name": "חן",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order-2027:6"
+            },
+            {
+              "name": "היובל",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-arnona-order-2027:7"
+            }
+          ]
+        },
+        {
+          "role": "tax_zone",
+          "limit": "טבלת תעריפי התעשייה בצו מתייחסת במפורש לאזור התעשייה העירוני.",
+          "source": {
+            "stage": "katzrin/tax#conditions27",
+            "sha": "7d7743795ab9eff01b0bbf9987bcb8afc1f1e1e05076d951bb03e7e0d28da59d",
+            "url": "https://katsrin.com/uploads/n/1793561000.6383.pdf#page=8",
+            "pages": [
+              11
+            ]
+          },
+          "places": [
+            {
+              "name": "אזור התעשייה",
+              "kind": "district",
+              "site_id": "mention:intake-kz-arnona-order-2027:8"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-arnona-reservists-328": {
+      "source": {
+        "stage": "katzrin/tax#reserve328",
+        "sha": "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348",
+        "url": "https://katsrin.com/uploads/n/1678862567.5012.pdf",
+        "pages": [
+          6,
+          5
+        ]
+      },
+      "review_ids": [
+        "K04"
+      ],
+      "finding": "no_specific_site",
+      "note": "Benefit by status and area of dwelling, no named beneficiary or property.",
+      "groups": []
+    },
+    "intake-kz-audit-reports-2023-24": {
+      "source": {
+        "stage": "katzrin/municipal-audit#c-a1",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "pages": [
+          12,
+          14,
+          17,
+          18,
+          27
+        ]
+      },
+      "review_ids": [
+        "P029",
+        "K09"
+      ],
+      "finding": "no_specific_site",
+      "note": "The decision approves the 2023 and 2024 audit reports as a whole. The road near Mei Eden is an audited example on page 17.",
+      "groups": [
+        {
+          "role": "audit_scope",
+          "limit": "ביקורת על עבודות הכבישים באזור התעשייה. כביש 103 הוצא מהביצוע המתואר בדוח.",
+          "source": {
+            "stage": "katzrin/municipal-audit#field-check",
+            "sha": "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06",
+            "url": "https://katsrin.com/uploads/n/1767718933.7324.pdf",
+            "pages": [
+              3,
+              11
+            ]
+          },
+          "places": [
+            {
+              "name": "אזור התעשייה",
+              "site_id": "mention:intake-kz-audit-reports-2023-24:1",
+              "kind": "place"
+            },
+            {
+              "name": "כביש 103",
+              "site_id": "mention:intake-kz-audit-reports-2023-24:2",
+              "kind": "place"
+            },
+            {
+              "name": "כביש 109",
+              "site_id": "mention:intake-kz-audit-reports-2023-24:3",
+              "kind": "place"
+            },
+            {
+              "name": "קו המים של מפעל מי עדן",
+              "site_id": "mention:intake-kz-audit-reports-2023-24:4",
+              "kind": "place"
+            }
+          ]
+        },
+        {
+          "role": "institution",
+          "limit": "החברה ניהלה את הפרויקט וקו המים של המפעל נדון בדוח. אין כאן קביעה לגבי כתובות המשרדים.",
+          "source": {
+            "stage": "katzrin/municipal-audit#field-check",
+            "sha": "1255175b8522314420854ab6dedb8b2b56bd731814c34b8374a7d87b93dc4f06",
+            "url": "https://katsrin.com/uploads/n/1767718933.7324.pdf",
+            "pages": [
+              3,
+              11
+            ]
+          },
+          "places": [
+            {
+              "name": "החברה לפיתוח קצרין",
+              "site_id": "mention:intake-kz-audit-reports-2023-24:5",
+              "kind": "institution"
+            },
+            {
+              "name": "מפעל מי עדן",
+              "site_id": "mention:intake-kz-audit-reports-2023-24:6",
+              "kind": "institution"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-audited-accounts-2020": {
+      "source": {
+        "stage": "katzrin/annual-audits#accounts-2020",
+        "sha": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+        "url": "https://katsrin.com/uploads/n/1655184412.7877.pdf",
+        "pages": [
+          11
+        ]
+      },
+      "review_ids": [
+        "P030"
+      ],
+      "finding": "no_specific_site",
+      "note": "The council approves its audited annual accounts for 2020.",
+      "groups": []
+    },
+    "intake-kz-audited-accounts-2022": {
+      "source": {
+        "stage": "katzrin/annual-audits#accounts-2022",
+        "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+        "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+        "pages": [
+          30,
+          26
+        ]
+      },
+      "review_ids": [
+        "P031",
+        "K14"
+      ],
+      "finding": "no_specific_site",
+      "note": "Page 26 identifies the report as the council's 2022 accounts. Page 30 records the vote on that report.",
+      "groups": [
+        {
+          "role": "discussion",
+          "limit": "מוסדות חינוך שעלו בשיחה על שיתוף עם מועצה אזורית גולן. הדוח אושר כמכלול.",
+          "source": {
+            "stage": "katzrin/annual-audits#accounts-2022",
+            "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+            "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+            "pages": [
+              28,
+              30
+            ]
+          },
+          "places": [
+            {
+              "name": "האולפנה",
+              "site_id": "mention:intake-kz-audited-accounts-2022:1",
+              "kind": "place"
+            },
+            {
+              "name": "נופי גולן",
+              "site_id": "mention:intake-kz-audited-accounts-2022:2",
+              "kind": "place"
+            },
+            {
+              "name": "בית ספר טומשין ברמות",
+              "site_id": "mention:intake-kz-audited-accounts-2022:3",
+              "kind": "place",
+              "aliases": [
+                "ברנקו וייס",
+                "במעלה רמות"
+              ]
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "מי התנור",
+        "מועצה אזורית גולן",
+        "קידום נוער"
+      ]
+    },
+    "intake-kz-cardboard-paper-offer": {
+      "source": {
+        "stage": "katzrin/cardboard-collection#award",
+        "sha": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+        "url": "https://katsrin.com/uploads/n/1603101542.8988.pdf",
+        "pages": [
+          2,
+          1
+        ]
+      },
+      "review_ids": [
+        "P033",
+        "K23"
+      ],
+      "finding": "no_specific_site",
+      "note": "The tender decision concerns provision of a cardboard and paper collection service. The two-page tender record provides bidder and bid information and gives no named collection facility or affected address.",
+      "groups": [
+        {
+          "role": "later_inventory",
+          "limit": "רשומת קרטונית במלאי נובמבר 2026. אין הוכחה שנכללה במסלול האיסוף של מכרז 2020.",
+          "source": {
+            "stage": "katzrin/cardboard-collection#inventory",
+            "sha": "5f62e9537c87fe302ac084a07b2cb17f847c928e8b1023ed45572946f5c3bd8a",
+            "url": "https://www.govmap.gov.il/?c=264900,766650&z=7&lay=444",
+            "pages": []
+          },
+          "places": [
+            {
+              "name": "מבשלת הגולן, קצרין, ישראל",
+              "site_id": "govmap:444:23844",
+              "kind": "collection_point"
+            },
+            {
+              "name": "מרכז איתן חדר אשפה, קצרין, ישראל",
+              "site_id": "govmap:444:23845",
+              "kind": "collection_point"
+            },
+            {
+              "name": "רח הבאר מול מאפיה, קצרין, ישראל",
+              "site_id": "govmap:444:23846",
+              "kind": "collection_point"
+            },
+            {
+              "name": "שוק חדש , קצרין, ישראל",
+              "site_id": "govmap:444:23847",
+              "kind": "collection_point"
+            },
+            {
+              "name": "היובל מול ביג חומרי בינין, קצרין, ישראל",
+              "site_id": "govmap:444:23848",
+              "kind": "collection_point"
+            },
+            {
+              "name": "רח סמדר ליד אנימל, קצרין, ישראל",
+              "site_id": "govmap:444:23849",
+              "kind": "collection_point"
+            },
+            {
+              "name": "רחוב הנהר, קצרין, ישראל",
+              "site_id": "govmap:444:23850",
+              "kind": "collection_point"
+            },
+            {
+              "name": "1 היובל, קצרין",
+              "site_id": "govmap:444:23851",
+              "kind": "collection_point"
+            },
+            {
+              "name": "רחוב הכרם, קצרין, ישראל",
+              "site_id": "govmap:444:23852",
+              "kind": "collection_point"
+            },
+            {
+              "name": "סוסיתא כלוב 2, קצרין, ישראל",
+              "site_id": "govmap:444:23853",
+              "kind": "collection_point"
+            },
+            {
+              "name": "תחנת משטרה, קצרין, ישראל",
+              "site_id": "govmap:444:23854",
+              "kind": "collection_point"
+            },
+            {
+              "name": "קניון לב קצרין, קצרין, ישראל",
+              "site_id": "govmap:444:23855",
+              "kind": "collection_point"
+            },
+            {
+              "name": "זוויתן 107 מתחם ספיר כלוב 1, קצרין, ישראל",
+              "site_id": "govmap:444:23856",
+              "kind": "collection_point"
+            },
+            {
+              "name": "מרכז איתן ליד שניצליה, קצרין, ישראל",
+              "site_id": "govmap:444:23857",
+              "kind": "collection_point"
+            },
+            {
+              "name": "רחוב בציר פינת גת, קצרין, ישראל",
+              "site_id": "govmap:444:23858",
+              "kind": "collection_point"
+            },
+            {
+              "name": "מרכז מיחזור חניית, חוצות גולן, ישראל",
+              "site_id": "govmap:444:23859",
+              "kind": "collection_point"
+            },
+            {
+              "name": "דרך המים, קצרין, ישראל",
+              "site_id": "govmap:444:23860",
+              "kind": "collection_point"
+            },
+            {
+              "name": "רחוב הגת, קצרין, קצרין, ישראל",
+              "site_id": "govmap:444:23861",
+              "kind": "collection_point"
+            },
+            {
+              "name": "מרכז איתן ליד שירותים, קצרין, ישראל",
+              "site_id": "govmap:444:23862",
+              "kind": "collection_point"
+            },
+            {
+              "name": "סוסיתא 41 ליד מכולת, קצרין, ישראל",
+              "site_id": "govmap:444:23863",
+              "kind": "collection_point"
+            },
+            {
+              "name": "זוויתן 107 מתחם ספיר כלוב 2, קצרין, ישראל",
+              "site_id": "govmap:444:23864",
+              "kind": "collection_point"
+            },
+            {
+              "name": "חאן זוויתן יציאה דרומית, קצרין, ישראל",
+              "site_id": "govmap:444:23865",
+              "kind": "collection_point"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-complaints-officer": {
+      "source": {
+        "stage": "katzrin/public-complaints#c-g1",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          30
+        ]
+      },
+      "review_ids": [
+        "P034"
+      ],
+      "finding": "no_specific_site",
+      "note": "The selected resolution appoints a public complaints officer, a council administrative role.",
+      "groups": []
+    },
+    "intake-kz-conditional-emergency-loan": {
+      "source": {
+        "stage": "katzrin/emergency-borrowing#authority",
+        "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+        "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+        "pages": [
+          31,
+          25
+        ]
+      },
+      "review_ids": [
+        "P035",
+        "K15"
+      ],
+      "finding": "no_specific_site",
+      "note": "The council grants in-principle emergency borrowing authority. The discussion cites shelters and emergency costs broadly across Katzrin.",
+      "groups": [
+        {
+          "role": "discussion",
+          "limit": "השכונות נזכרו בדיון על מצב המקלטים. לא הוכח שההלוואה מומשה או יועדה למקלט מסוים.",
+          "source": {
+            "stage": "katzrin/emergency-borrowing#authority",
+            "sha": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+            "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+            "pages": [
+              30,
+              31
+            ]
+          },
+          "places": [
+            {
+              "name": "נווה",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-conditional-emergency-loan:1"
+            },
+            {
+              "name": "גמלא",
+              "kind": "neighborhood",
+              "site_id": "mention:intake-kz-conditional-emergency-loan:2"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "מקלטים בבניינים משותפים",
+        "אגודת תרבות הדיור"
+      ]
+    },
+    "intake-kz-development-company-recruitment": {
+      "source": {
+        "stage": "katzrin/company-recruitment#c-g4",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          32
+        ]
+      },
+      "review_ids": [
+        "P039",
+        "K19"
+      ],
+      "finding": "no_specific_site",
+      "note": "The selected act authorizes another recruitment tender for the economic development company's chief executive.",
+      "groups": [
+        {
+          "role": "institution",
+          "limit": "כתובת הקשר של החברה שהמכרז נוגע למנהלה. אין מידע על מקום הראיונות.",
+          "source": {
+            "stage": "katzrin/company-recruitment#c-g4",
+            "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+            "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+            "pages": [
+              32
+            ],
+            "also": [
+              {
+                "url": "https://katsrin.co.il/%D7%A6%D7%95%D7%A8-%D7%A7%D7%A9%D7%A8/"
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "החברה לפיתוח קצרין",
+              "address": "רחוב ברנע, אזור התעשייה, קצרין",
+              "kind": "institution",
+              "site_id": "mention:intake-kz-development-company-recruitment:1"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-golan-development-debate": {
+      "source": {
+        "stage": "katzrin/golan-growth-funds#honor",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+        "pages": [
+          8,
+          6
+        ]
+      },
+      "review_ids": [
+        "P040"
+      ],
+      "finding": "no_specific_site",
+      "note": "The resolution confers an honor on a minister for regional contributions. Page 6 lists development expenditures and examples as background for that honor.",
+      "groups": []
+    },
+    "intake-kz-hut-shel-hesed-property-relief": {
+      "source": {
+        "stage": "katzrin/institution-tax-2025#hut-shel-hesed",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "pages": [
+          31
+        ]
+      },
+      "review_ids": [
+        "P042"
+      ],
+      "finding": "named_site_context",
+      "note": "At the end of p. 29, the mayor introduces a separate relief application for a project in the industrial zone and the treasurer names Yeshivat Hut Shel Hesed. The discussion continues at the top of p. 30 with the applicant’s free grocery building in that zone. The named vote on p. 31 grants that application. The adjacent discussion therefore supports the site context of the same act.",
+      "groups": [
+        {
+          "role": "property_context",
+          "limit": "המבנה תואר בדיון על בקשת ההנחה. הכתובת המדויקת לא הוכחה.",
+          "source": {
+            "stage": "katzrin/institution-tax-2025#hut-shel-hesed",
+            "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+            "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+            "pages": [
+              29,
+              30,
+              31
+            ]
+          },
+          "places": [
+            {
+              "name": "סופר חסד של ישיבת חוט של חסד",
+              "address": "אזור התעשייה, קצרין",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-hut-shel-hesed-property-relief:1"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-jubilee-tax-arrears": {
+      "source": {
+        "stage": "katzrin/tax#c-t2",
+        "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+        "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+        "pages": [
+          4,
+          6,
+          7,
+          8,
+          14,
+          15
+        ]
+      },
+      "review_ids": [
+        "P043"
+      ],
+      "finding": "no_specific_site",
+      "note": "The council adopts a general framework for settling property tax arrears under the Jubilee policy. Individual claims are handled separately.",
+      "groups": []
+    },
+    "intake-kz-lighting-contract-removed": {
+      "source": {
+        "stage": "katzrin/street-lighting#contract-removed",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+        "pages": [
+          33,
+          32
+        ]
+      },
+      "review_ids": [
+        "P044",
+        "K25"
+      ],
+      "finding": "no_specific_site",
+      "note": "The selected act removes the public-space street lighting maintenance contract from the agenda. Its discussion concerns the general service.",
+      "groups": [],
+      "non_site_context": [
+        "שירות אחזקת התאורה במרחב הציבורי בקצרין",
+        "סקאי טכנולוגיה – ספק מוצע בלבד"
+      ]
+    },
+    "intake-kz-mda-property-tax-relief": {
+      "source": {
+        "stage": "katzrin/institution-tax-2025#mda",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "pages": [
+          30
+        ]
+      },
+      "review_ids": [
+        "P045"
+      ],
+      "finding": "evidence_gap",
+      "note": "The relief concerned a caravan. Its location is unknown. A later station or the address of an old building cannot locate this caravan.",
+      "groups": [],
+      "unlocated_subject": "קרוואן מד״א קצרין"
+    },
+    "intake-kz-museum-board": {
+      "source": {
+        "stage": "katzrin/museum#3",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "pages": [
+          31,
+          32
+        ]
+      },
+      "review_ids": [
+        "P046",
+        "K18"
+      ],
+      "finding": "no_specific_site",
+      "note": "The resolution changes membership of the museum's board. The museum name identifies the institution receiving the appointment.",
+      "groups": [
+        {
+          "role": "institution",
+          "limit": "זהו שם המוסד בדיון על מינוי לדירקטוריון. אין כאן קביעה על מיקום הישיבה או על מבנה מסוים.",
+          "source": {
+            "stage": "katzrin/museum#3",
+            "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+            "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+            "pages": [
+              32
+            ]
+          },
+          "places": [
+            {
+              "name": "מוזיאון קצרין העתיקה",
+              "site_id": "mention:intake-kz-museum-board:1",
+              "kind": "institution"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-nonprofit-land-criteria": {
+      "source": {
+        "stage": "katzrin/public-land-services#criteria",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf",
+        "pages": [
+          40,
+          39
+        ]
+      },
+      "review_ids": [
+        "P047"
+      ],
+      "finding": "no_specific_site",
+      "note": "The selected vote updates the general land allocation criteria. The lawyer identifies separate votes for two named nonprofits' allocations.",
+      "groups": []
+    },
+    "intake-kz-operating-budget": {
+      "source": {
+        "stage": "katzrin/budget#1",
+        "sha": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+        "url": "https://katsrin.com/uploads/n/1737550331.6327.pdf",
+        "pages": [
+          23
+        ]
+      },
+      "review_ids": [
+        "P048",
+        "K10"
+      ],
+      "finding": "no_specific_site",
+      "note": "The decisions approve the council-wide operating budget and a separate staffing budget for 2025.",
+      "groups": [
+        {
+          "role": "discussion",
+          "limit": "הדיון בתקציב החינוך הזכיר את שני המוסדות. ההחלטה אישרה תקציב כולל.",
+          "source": {
+            "stage": "katzrin/budget#1",
+            "sha": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+            "url": "https://katsrin.com/uploads/n/1737550331.6327.pdf",
+            "pages": [
+              12,
+              23
+            ]
+          },
+          "places": [
+            {
+              "name": "האולפנה",
+              "site_id": "mention:intake-kz-operating-budget:1",
+              "kind": "place"
+            },
+            {
+              "name": "אודם",
+              "site_id": "mention:intake-kz-operating-budget:2",
+              "kind": "place"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "הסעות בחינוך",
+        "תחזוקת גני שעשועים",
+        "ניקיון וטיאוט רחובות"
+      ]
+    },
+    "intake-kz-operating-budget-2023": {
+      "source": {
+        "stage": "katzrin/budget-2023#outcomes-budget-vote",
+        "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+        "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf",
+        "pages": [
+          35,
+          34
+        ]
+      },
+      "review_ids": [
+        "P049",
+        "K11"
+      ],
+      "finding": "no_specific_site",
+      "note": "The selected vote approves the overall 2023 municipal budget.",
+      "groups": [
+        {
+          "role": "discussion",
+          "limit": "מוסדות ומקומות שהוזכרו בדיון על סדרי עדיפויות. התקציב אושר כמכלול. אין הוכחה להקצאה נפרדת.",
+          "source": {
+            "stage": "katzrin/budget-2023#outcomes-budget-vote",
+            "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+            "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf",
+            "pages": [
+              19,
+              35
+            ]
+          },
+          "places": [
+            {
+              "name": "קאנטרי קצרין",
+              "site_id": "mention:intake-kz-operating-budget-2023:1",
+              "kind": "place"
+            },
+            {
+              "name": "מגרשי הספורט בקצרין",
+              "site_id": "mention:intake-kz-operating-budget-2023:2",
+              "kind": "place"
+            },
+            {
+              "name": "מתנ״ס",
+              "site_id": "mention:intake-kz-operating-budget-2023:3",
+              "kind": "place"
+            },
+            {
+              "name": "החברה לפיתוח קצרין",
+              "site_id": "mention:intake-kz-operating-budget-2023:4",
+              "kind": "place"
+            },
+            {
+              "name": "אזור התעשייה",
+              "site_id": "mention:intake-kz-operating-budget-2023:5",
+              "kind": "place"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "מוקד רואה",
+        "מערך המצלמות בקצרין",
+        "סיירת ההורים",
+        "תנועת הצופים",
+        "מערכות סולאריות"
+      ]
+    },
+    "intake-kz-operating-budget-2026": {
+      "source": {
+        "stage": "katzrin/budget#c-f3",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          35
+        ]
+      },
+      "review_ids": [
+        "P050",
+        "K12"
+      ],
+      "finding": "no_specific_site",
+      "note": "The third boxed vote adopts the council-wide regular budget of ₪108,407,000. It applies to the council budget as a whole.",
+      "groups": [
+        {
+          "role": "budget_reference",
+          "limit": "שורות בעמודת הצעת תקציב 2026 במסמך ההצעה. השמות מסבירים את ההקשר בלבד. אין בהם הוכחה לאישור פרטני או לתשלום.",
+          "source": {
+            "stage": "katzrin/budget#c-v6",
+            "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+            "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+            "pages": [
+              15
+            ]
+          },
+          "places": [
+            {
+              "name": "גן זוויתן",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:1"
+            },
+            {
+              "name": "גן טיפולי אלון",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:2"
+            },
+            {
+              "name": "בית ספר גמלא",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:3"
+            },
+            {
+              "name": "בית ספר נועם",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:4"
+            },
+            {
+              "name": "בית ספר דרכי נועם",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:5"
+            },
+            {
+              "name": "בית ספר שבילי הלב",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:6"
+            },
+            {
+              "name": "חווה חקלאית",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:7"
+            },
+            {
+              "name": "בית ספר אודם",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:8"
+            }
+          ]
+        },
+        {
+          "role": "budget_reference",
+          "limit": "שורות בעמודת הצעת תקציב 2026 במסמך ההצעה. השמות מסבירים את ההקשר בלבד. אין בהם הוכחה לאישור פרטני או לתשלום.",
+          "source": {
+            "stage": "katzrin/budget#c-v6",
+            "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+            "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+            "pages": [
+              16
+            ]
+          },
+          "places": [
+            {
+              "name": "בית ספר טומשין (ברנקו וייס)",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:9"
+            },
+            {
+              "name": "בית ספר דרכא (נופי גולן)",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:10"
+            },
+            {
+              "name": "אולפנת קצרין גולן",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:11"
+            },
+            {
+              "name": "פסג״ה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:12"
+            },
+            {
+              "name": "שפ״י",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:13"
+            },
+            {
+              "name": "מועדונית משפחתית",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:14"
+            },
+            {
+              "name": "מועדון אופק",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:15"
+            },
+            {
+              "name": "מועדון תנופה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:16"
+            },
+            {
+              "name": "מועדונית מתבגר",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:17"
+            },
+            {
+              "name": "קידום נוער (מתנ״ס) גולן",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:youth"
+            }
+          ]
+        },
+        {
+          "role": "budget_reference",
+          "limit": "שורות בעמודת הצעת תקציב 2026 במסמך ההצעה. השמות מסבירים את ההקשר בלבד. אין בהם הוכחה לאישור פרטני או לתשלום.",
+          "source": {
+            "stage": "katzrin/budget#c-v6",
+            "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+            "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+            "pages": [
+              17
+            ]
+          },
+          "places": [
+            {
+              "name": "ספרייה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:18"
+            },
+            {
+              "name": "מתנ״ס",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:19"
+            },
+            {
+              "name": "מוזאון עתיקות",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:20"
+            },
+            {
+              "name": "פינת חי",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:21"
+            },
+            {
+              "name": "מרכז צעירים",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:22"
+            },
+            {
+              "name": "מגרשי כדורגל",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:23"
+            },
+            {
+              "name": "מרכז ספורט – חפ״ק",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:24"
+            },
+            {
+              "name": "קאנטרי – חפ״ק",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:25"
+            },
+            {
+              "name": "מד״א",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:26"
+            },
+            {
+              "name": "מוקד רפואי – מותנה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:27"
+            },
+            {
+              "name": "חוסן (מרכז חרום)",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-operating-budget-2026:28"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "ממ״ד",
+        "פר״ח",
+        "הסעות תלמידים",
+        "פרויקט אור",
+        "עיר ללא אלימות",
+        "שי״ל",
+        "קרן קרב",
+        "צהרון ניצנים גמלא באמצעות מתנ״ס",
+        "קרן מלגות אקדמאים"
+      ]
+    },
+    "intake-kz-orange-packaging-acceptance": {
+      "source": {
+        "stage": "katzrin/orange-packaging#selection",
+        "sha": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+        "url": "https://katsrin.com/uploads/n/1735288312.8226.pdf",
+        "pages": [
+          2,
+          1
+        ]
+      },
+      "review_ids": [
+        "P051"
+      ],
+      "finding": "no_specific_site",
+      "note": "Tender 40/2024 concerns collection and handling of packaging waste from the town’s orange containers. The signed recommendation accepts the service bid as a whole.",
+      "groups": []
+    },
+    "intake-kz-revised-budget-2025": {
+      "source": {
+        "stage": "katzrin/budget#c-f1",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          35
+        ]
+      },
+      "review_ids": [
+        "P052",
+        "K13"
+      ],
+      "finding": "no_specific_site",
+      "note": "The first boxed vote updates the overall 2025 operating budget.",
+      "groups": [
+        {
+          "role": "budget_reference",
+          "limit": "שורות בעמודת עדכון תקציב 2025 במסמך ההצעה. השמות מסבירים את ההקשר בלבד. אין בהם הוכחה לאישור פרטני או לתשלום.",
+          "source": {
+            "stage": "katzrin/budget#c-v6",
+            "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+            "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+            "pages": [
+              15
+            ]
+          },
+          "places": [
+            {
+              "name": "גן זוויתן",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:1"
+            },
+            {
+              "name": "גן טיפולי אלון",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:2"
+            },
+            {
+              "name": "בית ספר גמלא",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:3"
+            },
+            {
+              "name": "בית ספר נועם",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:4"
+            },
+            {
+              "name": "בית ספר דרכי נועם",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:5"
+            },
+            {
+              "name": "בית ספר שבילי הלב",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:6"
+            },
+            {
+              "name": "חווה חקלאית",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:7"
+            },
+            {
+              "name": "בית ספר אודם",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:8"
+            },
+            {
+              "name": "שישי פעיל גמלא (אפק)",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:9"
+            }
+          ]
+        },
+        {
+          "role": "budget_reference",
+          "limit": "שורות בעמודת עדכון תקציב 2025 במסמך ההצעה. השמות מסבירים את ההקשר בלבד. אין בהם הוכחה לאישור פרטני או לתשלום.",
+          "source": {
+            "stage": "katzrin/budget#c-v6",
+            "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+            "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+            "pages": [
+              16
+            ]
+          },
+          "places": [
+            {
+              "name": "בית ספר טומשין (ברנקו וייס)",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:10"
+            },
+            {
+              "name": "בית ספר דרכא (נופי גולן)",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:11"
+            },
+            {
+              "name": "אולפנת קצרין גולן",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:12"
+            },
+            {
+              "name": "פסג״ה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:13"
+            },
+            {
+              "name": "שפ״י",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:14"
+            },
+            {
+              "name": "מועדונית משפחתית",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:15"
+            },
+            {
+              "name": "מועדון אופק",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:16"
+            },
+            {
+              "name": "מועדון תנופה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:17"
+            },
+            {
+              "name": "מועדונית מתבגר",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:18"
+            },
+            {
+              "name": "קידום נוער (מתנ״ס) גולן",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:youth"
+            }
+          ]
+        },
+        {
+          "role": "budget_reference",
+          "limit": "שורות בעמודת עדכון תקציב 2025 במסמך ההצעה. השמות מסבירים את ההקשר בלבד. אין בהם הוכחה לאישור פרטני או לתשלום.",
+          "source": {
+            "stage": "katzrin/budget#c-v6",
+            "sha": "4f2ecc88a34fc948dab30b8bea4fa9b6c7ba6eeaa73c564b1b2636745da749e2",
+            "url": "https://katsrin.com/uploads/n/1770760965.5790.pdf",
+            "pages": [
+              17
+            ]
+          },
+          "places": [
+            {
+              "name": "ספרייה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:19"
+            },
+            {
+              "name": "מתנ״ס",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:20"
+            },
+            {
+              "name": "מוזאון עתיקות",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:21"
+            },
+            {
+              "name": "פינת חי",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:22"
+            },
+            {
+              "name": "מרכז צעירים",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:23"
+            },
+            {
+              "name": "מגרשי כדורגל",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:24"
+            },
+            {
+              "name": "מרכז ספורט – חפ״ק",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:25"
+            },
+            {
+              "name": "קאנטרי – חפ״ק",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:26"
+            },
+            {
+              "name": "מד״א",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:27"
+            },
+            {
+              "name": "מוקד רפואי – מותנה",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:28"
+            },
+            {
+              "name": "חוסן (מרכז חרום)",
+              "kind": "budget_line",
+              "site_id": "mention:intake-kz-revised-budget-2025:29"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "ממ״ד",
+        "פר״ח",
+        "הסעות תלמידים",
+        "פרויקט אור",
+        "עיר ללא אלימות",
+        "שי״ל",
+        "קרן קרב",
+        "צהרון ניצנים גמלא באמצעות מתנ״ס",
+        "קרן מלגות אקדמאים",
+        "מוא״ז גולן – התפתחות הילד"
+      ]
+    },
+    "intake-kz-revised-posts-2025": {
+      "source": {
+        "stage": "katzrin/budget#c-f2",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          35
+        ]
+      },
+      "review_ids": [
+        "P053"
+      ],
+      "finding": "no_specific_site",
+      "note": "The second boxed vote updates council staffing. The preceding treasurer line gives 163.5 positions.",
+      "groups": []
+    },
+    "intake-kz-scholarship-awards-2024": {
+      "source": {
+        "stage": "katzrin/student-scholarships#awards",
+        "sha": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+        "url": "https://katsrin.com/uploads/n/1720355117.9405.pdf",
+        "pages": [
+          1
+        ]
+      },
+      "review_ids": [
+        "P054",
+        "K22"
+      ],
+      "finding": "no_specific_site",
+      "note": "Section 1 authorizes financial awards to 58 eligible students. Residence in Katzrin is an eligibility criterion.",
+      "groups": [
+        {
+          "role": "service_context",
+          "limit": "מרכז הצעירים קשור לתוכנית המלגות. במפרט מאוחר מ־2026 נזכר המרכז ברחוב דבורנית. אין ודאות שזו הייתה כתובתו במועד ההחלטה.",
+          "source": {
+            "stage": "katzrin/student-scholarships#awards",
+            "sha": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+            "url": "https://katsrin.com/uploads/n/1720355117.9405.pdf",
+            "pages": [
+              1
+            ],
+            "also": [
+              {
+                "stage": "katzrin/street-lighting#response-terms",
+                "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+                "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+                "pages": [
+                  45
+                ]
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "מרכז צעירים קצרין",
+              "site_id": "mention:intake-kz-scholarship-awards-2024:1",
+              "kind": "place"
+            }
+          ]
+        },
+        {
+          "role": "later_service",
+          "limit": "המיקום מופיע ברשימת מבני המועצה לשנת 2026. לא ידוע אם המרכז פעל שם בשנת ההחלטה.",
+          "source": {
+            "stage": "katzrin/street-lighting#response-terms",
+            "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+            "pages": [
+              45
+            ]
+          },
+          "places": [
+            {
+              "name": "בית ספר גמלא הישן – מרכז הצעירים",
+              "kind": "facility",
+              "address": "רחוב דבורנית",
+              "site_id": "mention:intake-kz-scholarship-awards-2024:2"
+            }
+          ]
+        },
+        {
+          "role": "institution",
+          "limit": "שם המתנ״ס מופיע לצד מרכז הצעירים בכותרת הפרוטוקול. מקום הישיבה אינו ידוע.",
+          "source": {
+            "stage": "katzrin/student-scholarships#awards",
+            "sha": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+            "url": "https://katsrin.com/uploads/n/1720355117.9405.pdf",
+            "pages": [
+              1
+            ]
+          },
+          "places": [
+            {
+              "name": "מתנ״ס קצרין",
+              "site_id": "mention:intake-kz-scholarship-awards-2024:3",
+              "kind": "institution"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-scholarship-open-university": {
+      "source": {
+        "stage": "katzrin/student-scholarships#syllabuses",
+        "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+        "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+        "pages": [
+          13
+        ]
+      },
+      "review_ids": [
+        "P055",
+        "K21"
+      ],
+      "finding": "no_specific_site",
+      "note": "The council changes the filing requirement for applicants who study at the Open University. The university identifies a category of students.",
+      "groups": [
+        {
+          "role": "service_context",
+          "limit": "מרכז הצעירים קשור לתוכנית המלגות. במפרט מאוחר מ־2026 נזכר המרכז ברחוב דבורנית. אין ודאות שזו הייתה כתובתו במועד ההחלטה.",
+          "source": {
+            "stage": "katzrin/student-scholarships#syllabuses",
+            "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+            "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+            "pages": [
+              12,
+              13
+            ],
+            "also": [
+              {
+                "stage": "katzrin/street-lighting#response-terms",
+                "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+                "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+                "pages": [
+                  45
+                ]
+              },
+              {
+                "url": "https://katsrin.com/uploads/n/1687334085.2340.pdf",
+                "sha": "2466e2301a145c8c9c6274624200abc08638f2bb5901b74f3320ac2eddcdb0cd",
+                "pages": [
+                  1
+                ]
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "מרכז צעירים קצרין",
+              "site_id": "mention:intake-kz-scholarship-open-university:1",
+              "kind": "place"
+            }
+          ]
+        },
+        {
+          "role": "later_service",
+          "limit": "המיקום מופיע ברשימת מבני המועצה לשנת 2026. לא ידוע אם המרכז פעל שם בשנת ההחלטה.",
+          "source": {
+            "stage": "katzrin/street-lighting#response-terms",
+            "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+            "pages": [
+              45
+            ]
+          },
+          "places": [
+            {
+              "name": "בית ספר גמלא הישן – מרכז הצעירים",
+              "kind": "facility",
+              "address": "רחוב דבורנית",
+              "site_id": "mention:intake-kz-scholarship-open-university:2"
+            }
+          ]
+        },
+        {
+          "role": "institution",
+          "limit": "מוסד הלימודים של מבקשי המלגה שהפטור נוגע להם. לא זוהה קמפוס מקומי.",
+          "source": {
+            "stage": "katzrin/student-scholarships#syllabuses",
+            "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+            "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+            "pages": [
+              12,
+              13
+            ]
+          },
+          "places": [
+            {
+              "name": "האוניברסיטה הפתוחה",
+              "site_id": "mention:intake-kz-scholarship-open-university:3",
+              "kind": "institution"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-scholarship-study-hours": {
+      "source": {
+        "stage": "katzrin/student-scholarships#hours",
+        "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+        "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+        "pages": [
+          12
+        ]
+      },
+      "review_ids": [
+        "P056",
+        "K20"
+      ],
+      "finding": "no_specific_site",
+      "note": "The boxed resolution lowers the weekly study-hours threshold in scholarship rule 2ה1. The biotechnology course explains the eligibility change.",
+      "groups": [
+        {
+          "role": "service_context",
+          "limit": "מרכז הצעירים קשור לתוכנית המלגות. במפרט מאוחר מ־2026 נזכר המרכז ברחוב דבורנית. אין ודאות שזו הייתה כתובתו במועד ההחלטה.",
+          "source": {
+            "stage": "katzrin/student-scholarships#hours",
+            "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+            "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf",
+            "pages": [
+              12
+            ],
+            "also": [
+              {
+                "stage": "katzrin/street-lighting#response-terms",
+                "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+                "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+                "pages": [
+                  45
+                ]
+              },
+              {
+                "url": "https://katsrin.com/uploads/n/1687334085.2340.pdf",
+                "sha": "2466e2301a145c8c9c6274624200abc08638f2bb5901b74f3320ac2eddcdb0cd",
+                "pages": [
+                  1
+                ]
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "מרכז צעירים קצרין",
+              "site_id": "mention:intake-kz-scholarship-study-hours:1",
+              "kind": "place"
+            }
+          ]
+        },
+        {
+          "role": "later_service",
+          "limit": "המיקום מופיע ברשימת מבני המועצה לשנת 2026. לא ידוע אם המרכז פעל שם בשנת ההחלטה.",
+          "source": {
+            "stage": "katzrin/street-lighting#response-terms",
+            "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+            "pages": [
+              45
+            ]
+          },
+          "places": [
+            {
+              "name": "בית ספר גמלא הישן – מרכז הצעירים",
+              "kind": "facility",
+              "address": "רחוב דבורנית",
+              "site_id": "mention:intake-kz-scholarship-study-hours:2"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-school-choice-transport-rejected": {
+      "source": {
+        "stage": "katzrin/keshet-school-transport#school-choice-vote",
+        "sha": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+        "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+        "pages": [
+          10
+        ]
+      },
+      "review_ids": [
+        "P057",
+        "K08"
+      ],
+      "finding": "no_specific_site",
+      "note": "The rejected proposal concerns general eligibility for funding group transport to schools outside Katzrin. The examples on page 8 illustrate the discussion without specifying the selected route or school.",
+      "groups": [
+        {
+          "role": "debate_example",
+          "limit": "מקומות ומוסדות שנזכרו בדיון כדוגמאות. ההצעה למימון הסעות נדחתה.",
+          "source": {
+            "stage": "katzrin/keshet-school-transport#school-choice-vote",
+            "sha": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+            "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf",
+            "pages": [
+              5,
+              6,
+              7,
+              8,
+              10
+            ]
+          },
+          "places": [
+            {
+              "name": "קשת",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:1",
+              "kind": "place"
+            },
+            {
+              "name": "בית ספר גמלא",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:2",
+              "kind": "place"
+            },
+            {
+              "name": "בית ספר דרכי נועם",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:3",
+              "kind": "place"
+            },
+            {
+              "name": "נופי גולן",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:4",
+              "kind": "place"
+            },
+            {
+              "name": "האולפנה",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:5",
+              "kind": "place"
+            },
+            {
+              "name": "ברנקו",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:6",
+              "kind": "place"
+            },
+            {
+              "name": "חב״ד – צפת",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:7",
+              "kind": "place"
+            },
+            {
+              "name": "חצור הגלילית",
+              "kind": "locality",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:8"
+            }
+          ]
+        },
+        {
+          "role": "later_service",
+          "limit": "יעד מחוץ לקצרין במפרט מאוחר של מסלול 310. היעד לא אושר בהצבעה משנת 2022.",
+          "source": {
+            "stage": "katzrin/keshet-school-transport#december-spec",
+            "sha": "cd3c09f8a3bb91a00c412ebf77ed269890fb472457e20acc54473d9109b9fa03",
+            "url": "https://katsrin.com/uploads/n/1796811456.2781.pdf",
+            "pages": [
+              27
+            ]
+          },
+          "places": [
+            {
+              "name": "בית הספר הצבי בקשת",
+              "site_id": "mention:intake-kz-school-choice-transport-rejected:9",
+              "kind": "place"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "מתנ״ס – דוגמה בלבד",
+        "בית ספר לבנים בהקמה לפי הדיון"
+      ]
+    },
+    "intake-kz-solar-development-loan": {
+      "source": {
+        "stage": "katzrin/solar-roofs#development-loan",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+        "pages": [
+          26,
+          21,
+          22,
+          23
+        ]
+      },
+      "review_ids": [
+        "P061",
+        "K17"
+      ],
+      "finding": "named_site_context",
+      "note": "Agenda item 5 jointly approves the public-roof solar project and matching development loan. The presentation identifies the Ulpana and Nofei Golan schools by name, describes approvals and proposed solar systems there, and reports work at the agricultural farm. Those locations establish a partial project scope.",
+      "groups": [
+        {
+          "role": "project_discussion",
+          "limit": "הגגות נדונו במסגרת פרויקט האנרגיה. אין בכך אישור לביצוע או רשימה מלאה של המערכות.",
+          "source": {
+            "stage": "katzrin/solar-roofs#development-loan",
+            "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+            "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+            "pages": [
+              24,
+              25,
+              26
+            ]
+          },
+          "places": [
+            {
+              "name": "נופי גולן",
+              "site_id": "mention:intake-kz-solar-development-loan:1",
+              "kind": "place"
+            },
+            {
+              "name": "האולפנה",
+              "site_id": "mention:intake-kz-solar-development-loan:2",
+              "kind": "place"
+            },
+            {
+              "name": "קריית הממשלה",
+              "site_id": "mention:intake-kz-solar-development-loan:3",
+              "kind": "place"
+            }
+          ]
+        },
+        {
+          "role": "prior_activity",
+          "limit": "החווה הוזכרה בסקירת הפעילות הסולארית הקיימת. לא הוכח מימון מההלוואה החדשה.",
+          "source": {
+            "stage": "katzrin/solar-roofs#development-loan",
+            "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+            "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+            "pages": [
+              20
+            ]
+          },
+          "places": [
+            {
+              "name": "חווה חקלאית",
+              "site_id": "mention:intake-kz-solar-development-loan:4",
+              "kind": "place"
+            }
+          ]
+        },
+        {
+          "role": "proposal_only",
+          "limit": "רעיון לקירוי עתידי שעלה בשיחה. לא הוכחה הכללה בהלוואה.",
+          "source": {
+            "stage": "katzrin/solar-roofs#development-loan",
+            "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+            "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+            "pages": [
+              25
+            ]
+          },
+          "places": [
+            {
+              "name": "סקייט פארק",
+              "site_id": "mention:intake-kz-solar-development-loan:5",
+              "kind": "place"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-solar-loan-request": {
+      "source": {
+        "stage": "katzrin/solar-roofs#request",
+        "sha": "c91a49eea2f30d3eeb645b887ec7d4aaaf1e3c6a7f3ced6a29fb4f171ab6a948",
+        "url": "https://katsrin.com/uploads/n/1604477100.3779.pdf",
+        "pages": [
+          73,
+          66
+        ]
+      },
+      "review_ids": [
+        "P062"
+      ],
+      "finding": "evidence_gap",
+      "note": "The treasurer refers to approved buildings shown to the council on page 66. The discussion and loan vote identify their public-building scope without reproducing the building list.",
+      "groups": [],
+      "unlocated_subject": "גגות מבני ציבור בבקשת ההלוואה משנת 2020"
+    },
+    "intake-kz-staff-budget": {
+      "source": {
+        "stage": "katzrin/budget#2",
+        "sha": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+        "url": "https://katsrin.com/uploads/n/1737550331.6327.pdf",
+        "pages": [
+          23
+        ]
+      },
+      "review_ids": [
+        "P063"
+      ],
+      "finding": "no_specific_site",
+      "note": "The lower boxed vote authorizes the overall 2025 personnel budget. It covers staffing across the council.",
+      "groups": []
+    },
+    "intake-kz-staff-posts-2023": {
+      "source": {
+        "stage": "katzrin/budget-2023#outcomes-staff-vote",
+        "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+        "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf",
+        "pages": [
+          35
+        ]
+      },
+      "review_ids": [
+        "P064"
+      ],
+      "finding": "no_specific_site",
+      "note": "Agenda item 3 approves the 2023 council-wide staffing complement. The vote identifies personnel totals without naming a facility.",
+      "groups": []
+    },
+    "intake-kz-staff-posts-2026": {
+      "source": {
+        "stage": "katzrin/budget#c-f4",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          35
+        ]
+      },
+      "review_ids": [
+        "P065"
+      ],
+      "finding": "no_specific_site",
+      "note": "The fourth boxed vote approves council staffing for 2026. The preceding line gives 164.5 positions.",
+      "groups": []
+    },
+    "intake-kz-street-cleaning-2022": {
+      "source": {
+        "stage": "katzrin/street-cleaning#first",
+        "sha": "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b",
+        "url": "https://katsrin.com/uploads/n/1655363220.2433.pdf",
+        "pages": [
+          2,
+          1
+        ]
+      },
+      "review_ids": [
+        "P066"
+      ],
+      "finding": "no_specific_site",
+      "note": "Tender 35/2022 covers cleaning, street sweeping and crane service across Katzrin streets. The head’s acceptance is a procurement decision for the service.",
+      "groups": []
+    },
+    "intake-kz-summer-schools-ratification": {
+      "source": {
+        "stage": "katzrin/school-summer-works#ratify",
+        "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+        "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+        "pages": [
+          3
+        ]
+      },
+      "review_ids": [
+        "P067",
+        "K16"
+      ],
+      "finding": "evidence_gap",
+      "note": "Item 2 ratifies the approximately one-million-shekel capital budget for physical summer renovation work approved by email on 1 July. The later budget discussion describes how facility needs inform which work is funded. The July 1 schedule is needed to identify the facilities covered by the specific capital allocation under item 2.",
+      "groups": [
+        {
+          "role": "discussion",
+          "limit": "המוסדות הוזכרו בהמשך הישיבה. עגור הוצג כאישור עתידי. לא אומת אילו מוסדות נכללו בתקציב שאושרר.",
+          "source": {
+            "stage": "katzrin/school-summer-works#ratify",
+            "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+            "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+            "pages": [
+              3,
+              10,
+              11
+            ]
+          },
+          "places": [
+            {
+              "name": "אשכול עגור",
+              "site_id": "mention:intake-kz-summer-schools-ratification:1",
+              "kind": "place"
+            },
+            {
+              "name": "בית ספר גמלא",
+              "site_id": "mention:intake-kz-summer-schools-ratification:2",
+              "kind": "place"
+            }
+          ]
+        }
+      ],
+      "unlocated_subject": "רשימת המוסדות בתקציב שיפוצי הקיץ מ־1 ביולי 2025",
+      "non_site_context": [
+        "מעלית והתאמות בגמלא – דוגמה נפרדת"
+      ]
+    },
+    "intake-kz-tamir-property-tax-relief": {
+      "source": {
+        "stage": "katzrin/institution-tax-2025#tamir",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+        "pages": [
+          31,
+          30
+        ]
+      },
+      "review_ids": [
+        "P068"
+      ],
+      "finding": "named_site_context",
+      "note": "The boxed resolution grants property-tax relief to Tamir as a distinct applicant. Page 29 discusses its campus activity. The academy’s public visitor information identifies the Katzrin campus.",
+      "groups": [
+        {
+          "role": "institution",
+          "limit": "כתובת הביקור של המכינה. יחידות הנכס שקיבלו הנחה אינן מזוהות בפרוטוקול.",
+          "source": {
+            "stage": "katzrin/institution-tax-2025#tamir",
+            "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+            "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf",
+            "pages": [
+              29,
+              30,
+              31
+            ],
+            "also": [
+              {
+                "url": "https://tammir.org.il/common-questions/"
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "מכינת תמיר",
+              "address": "אוליפנט 1, קצרין",
+              "kind": "institution",
+              "site_id": "mention:intake-kz-tamir-property-tax-relief:1"
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-tbr-package-328-2022": {
+      "source": {
+        "stage": "katzrin/senior-day-centre#capital-open-614",
+        "sha": "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348",
+        "url": "https://katsrin.com/uploads/n/1678862567.5012.pdf",
+        "pages": [
+          10,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "review_ids": [
+        "K24",
+        "B01"
+      ],
+      "finding": "named_site_context",
+      "note": "Budget 614 is linked to the senior centre by later minutes. The park and skatepark are separate references. The roller-skating court remains unlocated.",
+      "map_note": "ב־2023 זוהה תב״ר 614 עם בית הוותיקים. ב־2024 תואר מיקומו בסביבת מפגש חמת ויהודייה. מספר הבית והכניסה לא אומתו. פארק המשפחה והסקייטפארק מוצגים בנפרד. מיקום מגרש הגלגיליות לא אומת.",
+      "locations": [
+        {
+          "mention": "mention:intake-kz-tbr-package-328-2022:2",
+          "id": "osm:685384292",
+          "source_sha": "1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751",
+          "symbol": "community",
+          "name_he": "בית הוותיקים · מפגש חמת ויהודייה",
+          "limit_he": "הצומת להתמצאות בלבד לפי הדיון ב־2024. בהחלטה מ־2022 אין כתובת מדויקת.",
+          "orientation_only": true,
+          "also": [
+            {
+              "stage": "katzrin/senior-day-centre#capital-614",
+              "sha": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+              "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf",
+              "page": 4,
+              "label": "2023 · תב״ר 614 לבית הוותיקים · עמ׳ 4"
+            },
+            {
+              "stage": "katzrin/senior-day-centre#capital-update",
+              "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+              "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf",
+              "page": 9,
+              "label": "2024 · תיאור המקום ליד גן רימון · עמ׳ 9"
+            }
+          ]
+        },
+        {
+          "mention": "mention:intake-kz-tbr-package-328-2022:1",
+          "id": "poi|POI_MID_POINT|50728",
+          "source_sha": "50781a510529c38f6244f8e652750017f764ad13e5bcbb3187a31f0bba218f21",
+          "replaces": "family-park",
+          "name_he": "פארק המשפחה",
+          "limit_he": "פארק המשפחה מוזכר כרכיב נפרד בחבילת התקציבים. הנקודה מסמנת את הפארק בלבד. מיקום העבודות בתוכו לא אומת.",
+          "orientation_only": false
+        },
+        {
+          "mention": "mention:intake-kz-tbr-package-328-2022:4",
+          "id": "kz-poi-125313",
+          "source_sha": "9433dbe9857449c7c8f2de112312cab2ef701146aa0398beb50bbb3cd01d7896",
+          "symbol": "sport",
+          "name_he": "סקייטפארק קצרין · מיקום כיום",
+          "limit_he": "בדיון הוזכר מימון לתכנון ולהקמת סקייטפארק. המפה מציגה את המתקן כיום להתמצאות בלבד. אין אישור שזהו אתר העבודות ב־2022 או מגרש הגלגיליות.",
+          "orientation_only": true,
+          "also": [
+            {
+              "sha": "1944b19197e71c49d5df1ca0478169ff9b509bfade3d4431529e5743458d334b",
+              "url": "https://katsrin.com/uploads/n/1624428048.2058.pdf",
+              "page": 13,
+              "label": "דיון קודם בחלופות המיקום · עמ׳ 13–14"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "role": "budget_component",
+          "limit": "עבודות בפארק נכללו בחבילת הפיתוח. מקום המבנה הקהילתי בתב״ר 614 אינו נקבע מכך.",
+          "source": {
+            "stage": "katzrin/senior-day-centre#capital-open-614",
+            "sha": "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348",
+            "url": "https://katsrin.com/uploads/n/1678862567.5012.pdf",
+            "pages": [
+              7,
+              10
+            ]
+          },
+          "places": [
+            {
+              "name": "פארק המשפחה",
+              "site_id": "mention:intake-kz-tbr-package-328-2022:1",
+              "kind": "place"
+            }
+          ]
+        },
+        {
+          "role": "budget_component",
+          "limit": "האזכור בחבילת התקציבים אינו קובע את מיקום מגרש הגלגיליות או שכל הרכיבים נמצאים בפארק המשפחה.",
+          "source": {
+            "stage": "katzrin/senior-day-centre#capital-open-614",
+            "sha": "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348",
+            "url": "https://katsrin.com/uploads/n/1678862567.5012.pdf",
+            "pages": [
+              7,
+              10
+            ]
+          },
+          "places": [
+            {
+              "name": "מבנה קהילתי – תב״ר 614",
+              "site_id": "mention:intake-kz-tbr-package-328-2022:2",
+              "kind": "place"
+            },
+            {
+              "name": "מגרש גלגיליות",
+              "site_id": "mention:intake-kz-tbr-package-328-2022:3",
+              "kind": "place"
+            },
+            {
+              "name": "סקייטפארק",
+              "site_id": "mention:intake-kz-tbr-package-328-2022:4",
+              "kind": "place"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "גני ילדים – מדיחי כלים",
+        "מרכזיות תאורה ותאורה חכמה ברחבי היישוב",
+        "מוסדות חינוך וציבור – שיפוץ ובינוי"
+      ]
+    },
+    "intake-kz-tender-lighting-disqualification": {
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf",
+        "pages": [
+          2
+        ]
+      },
+      "review_ids": [
+        "P069",
+        "K07"
+      ],
+      "finding": "no_specific_site",
+      "note": "The council head accepts disqualification of tender 02/2026. The matching tender notice explicitly covers exterior lighting and electrical maintenance in public and educational facilities across Katzrin.",
+      "groups": [
+        {
+          "role": "tender_scope",
+          "limit": "נספח י״ג למכרז 02/2026. המכרז נפסל. הרשימה מתארת את היקף המכרז בלבד ואינה מעידה על ביצוע.",
+          "source": {
+            "stage": "katzrin/street-lighting#response-terms",
+            "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+            "pages": [
+              44
+            ]
+          },
+          "places": [
+            {
+              "name": "אודם",
+              "kind": "street",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:1"
+            },
+            {
+              "name": "דודאים",
+              "kind": "street",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:2"
+            },
+            {
+              "name": "טיילת גמלא",
+              "kind": "street",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:3"
+            },
+            {
+              "name": "טיילת נווה",
+              "kind": "street",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:4"
+            },
+            {
+              "name": "שיזף",
+              "kind": "street",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:5"
+            },
+            {
+              "name": "אלונים",
+              "kind": "street",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:6"
+            },
+            {
+              "name": "אורחה",
+              "kind": "street",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:7"
+            },
+            {
+              "name": "מועדונית תנופה",
+              "address": "חוקוק",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:8"
+            },
+            {
+              "name": "מחסן, מלגם, רחבת הפיאצה, שבילים פנימיים ובור המים של המזרקה",
+              "address": "מרכז איתן",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:9"
+            },
+            {
+              "name": "מעון",
+              "address": "חסידה",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:10"
+            }
+          ]
+        },
+        {
+          "role": "tender_scope",
+          "limit": "נספח י״ג למכרז 02/2026. המכרז נפסל. הרשימה מתארת את היקף המכרז בלבד ואינה מעידה על ביצוע.",
+          "source": {
+            "stage": "katzrin/street-lighting#response-terms",
+            "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+            "pages": [
+              45
+            ]
+          },
+          "places": [
+            {
+              "name": "בית ספר גמלא הישן – מרכז הצעירים",
+              "address": "רחוב דבורנית",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:11",
+              "detail": "כולל אולם ההתעמלות ומבנה החטיבה לשעבר"
+            },
+            {
+              "name": "בית ספר גמלא החדש",
+              "address": "רחוב גילבון",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:12"
+            },
+            {
+              "name": "בית ספר דרכי נועם",
+              "address": "רמות גלעד 3",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:13",
+              "detail": "כולל אולם ההתעמלות"
+            },
+            {
+              "name": "אולפנת קצרין והגולן",
+              "address": "רחוב איה",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:14"
+            },
+            {
+              "name": "מרכז פסג״ה",
+              "address": "מתחם מכללת אוהלו",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:15"
+            },
+            {
+              "name": "משרדי המועצה המקומית",
+              "address": "מרכז איתן",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:16",
+              "detail": "כולל מדרגות מחלקת רווחה ומעלית"
+            },
+            {
+              "name": "חנויות בבעלות המועצה",
+              "address": "מרכז איתן",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:17"
+            },
+            {
+              "name": "מבנה משא״ז",
+              "address": "מקלט לב קצרין",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:18"
+            },
+            {
+              "name": "מחסן מל״ח",
+              "address": "אזור התעשייה",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:19"
+            },
+            {
+              "name": "ארכיון הנדסה",
+              "address": "אזור התעשייה",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:20"
+            },
+            {
+              "name": "מחסן המועצה",
+              "address": "אזור התעשייה",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:21"
+            },
+            {
+              "name": "הספרייה",
+              "address": "רחבת המתנ״ס",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:22"
+            },
+            {
+              "name": "משרדי שפ״י",
+              "address": "קריית הממשלה",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:23"
+            },
+            {
+              "name": "מגרש כדורגל",
+              "address": "רחוב זויתן לצד השוק העירוני",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:24"
+            },
+            {
+              "name": "סככת השוק העירוני",
+              "address": "רחוב זויתן",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:25"
+            },
+            {
+              "name": "שירותים ציבוריים",
+              "address": "פארק המשפחה, רחוב זויתן",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:26"
+            },
+            {
+              "name": "חדר אשפה ומקלט מד״א",
+              "address": "מרכז איתן",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:27"
+            },
+            {
+              "name": "חווה חקלאית",
+              "address": "רחוב זויתן",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:28"
+            },
+            {
+              "name": "לשכת האוכלוסין וההגירה",
+              "address": "קריית הממשלה",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:29"
+            },
+            {
+              "name": "מזנון ומבנה לבן פנימי",
+              "kind": "facility",
+              "address": "רחוב זויתן",
+              "detail": "נספח י״ג, שורה 21. שם המתחם אינו ודאי.",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:30"
+            }
+          ]
+        },
+        {
+          "role": "tender_scope",
+          "limit": "נספח י״ג למכרז 02/2026. המכרז נפסל. הרשימה מתארת את היקף המכרז בלבד ואינה מעידה על ביצוע.",
+          "source": {
+            "stage": "katzrin/street-lighting#response-terms",
+            "sha": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+            "url": "https://katsrin.com/uploads/n/1767719205.6353.pdf",
+            "pages": [
+              45
+            ]
+          },
+          "places": [
+            {
+              "name": "גן עפרוני",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:31"
+            },
+            {
+              "name": "גן תאנה",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:32"
+            },
+            {
+              "name": "גן נועם",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:33"
+            },
+            {
+              "name": "גן חרוב",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:34"
+            },
+            {
+              "name": "גן שושנים א׳",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:35"
+            },
+            {
+              "name": "גן שושנים ב׳",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:36"
+            },
+            {
+              "name": "גן בתרא",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:37"
+            },
+            {
+              "name": "גן האלה",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:38"
+            },
+            {
+              "name": "גן דבורנית",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:39"
+            },
+            {
+              "name": "גן רימון",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:40"
+            },
+            {
+              "name": "גן דוכיפת",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:41"
+            },
+            {
+              "name": "גן כחל",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:42"
+            },
+            {
+              "name": "גן צופית",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:43"
+            },
+            {
+              "name": "גני זוויתן",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:44",
+              "detail": "שני גנים מוזכרים. האיות אינו ודאי."
+            },
+            {
+              "name": "גן דקל",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:45"
+            },
+            {
+              "name": "גן חב״ד",
+              "kind": "kindergarten",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:46"
+            },
+            {
+              "name": "גן זוויתן – מעון יום",
+              "kind": "kindergarten",
+              "detail": "לא נקבע אם הכוונה לאחד הגנים האחרים באותה שורה.",
+              "site_id": "mention:intake-kz-tender-lighting-disqualification:47"
+            }
+          ]
+        }
+      ],
+      "non_site_context": [
+        "מקלטים ציבוריים ומרכז הפעלה (חמ״ל)",
+        "חדרי טרנספורמציה וארונות פיקוד בכל השכונות",
+        "ארונות חשמל וחיבורי חשמל למצלמות המוקד והמועצה ברחבי העיר"
+      ],
+      "uncertain_mentions": [
+        {
+          "page": 45,
+          "row": 18,
+          "raw": "האומנם",
+          "status": "unable_to_judge"
+        },
+        {
+          "page": 45,
+          "row": 21,
+          "raw": "קצריחי",
+          "status": "unable_to_judge"
+        }
+      ]
+    },
+    "intake-kz-tenders-acting-chair": {
+      "source": {
+        "stage": "katzrin/tenders-committee#c-g2",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          31
+        ]
+      },
+      "review_ids": [
+        "P070"
+      ],
+      "finding": "no_specific_site",
+      "note": "Item 7 ratifies an interim personnel appointment to the tenders committee. The school signatory vote above it belongs to the previous item.",
+      "groups": []
+    },
+    "intake-kz-tenders-chair-deputy": {
+      "source": {
+        "stage": "katzrin/tenders-committee#c-g3",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+        "pages": [
+          32
+        ]
+      },
+      "review_ids": [
+        "P071"
+      ],
+      "finding": "no_specific_site",
+      "note": "The upper vote appoints the tenders committee chair and deputy. The industrial-area development discussion lower on the page belongs to a separate agenda item.",
+      "groups": []
+    },
+    "intake-kz-vet-planning-budget": {
+      "source": {
+        "stage": "katzrin/veterinary-school#budget",
+        "sha": "c58fc83a4d879c62980724c3da7fb3067b6080fe493eeeea5cdccfae9b866730",
+        "url": "https://katsrin.com/uploads/n/1746993575.8454.pdf",
+        "pages": [
+          10,
+          7
+        ]
+      },
+      "review_ids": [
+        "P072"
+      ],
+      "finding": "named_site_context",
+      "note": "The April discussion connects the veterinary school planning budget to Tel-Hai grounds. July council minutes explicitly connect the same funded planning project to a plot toward the campus parking area in Katzrin.",
+      "groups": [
+        {
+          "role": "planning_context",
+          "limit": "תכנון בית הספר לווטרינריה בשטח קמפוס תל־חי, לשעבר מכללת אוהלו. המגרש המדויק לא זוהה.",
+          "source": {
+            "stage": "katzrin/veterinary-school#budget",
+            "sha": "c58fc83a4d879c62980724c3da7fb3067b6080fe493eeeea5cdccfae9b866730",
+            "url": "https://katsrin.com/uploads/n/1746993575.8454.pdf",
+            "pages": [
+              7,
+              10
+            ],
+            "also": [
+              {
+                "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+                "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+                "pages": [
+                  27
+                ]
+              },
+              {
+                "url": "https://www.telhai.ac.il/node/2344?cid=466"
+              },
+              {
+                "stage": "katzrin/veterinary-school#planning",
+                "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+                "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+                "pages": [
+                  17,
+                  18
+                ]
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "קמפוס תל־חי בקצרין",
+              "site_id": "tel-hai-katzrin-campus",
+              "kind": "campus",
+              "aliases": [
+                "מכללת אוהלו",
+                "אוהלו",
+                "תל-חי קצרין"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-vet-tel-hai-planning": {
+      "source": {
+        "stage": "katzrin/veterinary-school#planning",
+        "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+        "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+        "pages": [
+          18,
+          17
+        ]
+      },
+      "review_ids": [
+        "campus-identity"
+      ],
+      "finding": "named_site_context",
+      "note": "The mayor described a plot on the campus toward the parking area. The vote on page 18 authorized planning.",
+      "groups": [
+        {
+          "role": "planning_context",
+          "limit": "תכנון בית הספר לווטרינריה בשטח קמפוס תל־חי, לשעבר מכללת אוהלו. המגרש המדויק לא זוהה.",
+          "source": {
+            "stage": "katzrin/veterinary-school#planning",
+            "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+            "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf",
+            "pages": [
+              17,
+              18
+            ],
+            "also": [
+              {
+                "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf",
+                "sha256": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+                "pages": [
+                  27
+                ]
+              },
+              {
+                "url": "https://www.telhai.ac.il/node/2344?cid=466"
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "קמפוס תל־חי בקצרין",
+              "site_id": "tel-hai-katzrin-campus",
+              "kind": "campus",
+              "aliases": [
+                "מכללת אוהלו",
+                "אוהלו",
+                "תל-חי קצרין"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "intake-kz-volunteer-institution-relief": {
+      "source": {
+        "stage": "katzrin/volunteer-relief#committee",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+        "pages": [
+          27,
+          26
+        ]
+      },
+      "review_ids": [
+        "P073"
+      ],
+      "finding": "named_site_context",
+      "note": "Application 24 concerns relief for the charity’s industrial-area warehouse used as its assistance center. A partner charity’s service directory connects the same named center to Derekh HaMayim. Page 27 records the conditional approval.",
+      "groups": [
+        {
+          "role": "property_context",
+          "limit": "מחסן שהוזכר בבקשת ההנחה. שם הרחוב מופיע במדריך הסיוע. מספר הנכס לא אומת.",
+          "source": {
+            "stage": "katzrin/volunteer-relief#committee",
+            "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+            "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+            "pages": [
+              26,
+              27
+            ],
+            "also": [
+              {
+                "url": "https://www.latet.org.il/assistance-request/"
+              }
+            ]
+          },
+          "places": [
+            {
+              "name": "מרכז הסיוע של קרן אור של חסד",
+              "address": "דרך המים, אזור התעשייה, קצרין",
+              "kind": "facility",
+              "site_id": "mention:intake-kz-volunteer-institution-relief:1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

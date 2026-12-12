@@ -828,6 +828,34 @@
       }
     ]
   },
+  "display_symbols": {
+    "hamat-yehudiya-orientation": "community",
+    "eitan-room": "recycling",
+    "bakery-cage": "recycling",
+    "sapir-cage": "recycling",
+    "kz-poi-121994": "culture",
+    "kz-poi-62525": "school",
+    "facility-173508": "school",
+    "kz-ev-place0": "charging",
+    "kz-ev-place1": "charging",
+    "kz-ev-place2": "charging",
+    "kz-ev-place3": "charging",
+    "kz-ev-address": "address",
+    "kz-shamir-reference": "building",
+    "kz-shamir-survey": "building",
+    "kz-old-museum": "culture",
+    "batra-dorm-lot-402": "anchor"
+  },
+  "record_symbols": {
+    "intake-kz-senior-centre-budget-614": {"osm:685384292": "community"},
+    "intake-kz-senior-centre-capital-update": {"osm:685384292": "community"},
+    "intake-kz-senior-centre-construction-acceptance": {"osm:685384292": "community"},
+    "intake-kz-senior-centre-construction-recommendation": {"osm:685384292": "community"},
+    "intake-kz-senior-centre-public-budget": {"osm:685384292": "community"}
+  },
+  "site_context_from": {
+    "osm:katzrin:daliyot": 2023
+  },
   "site_notices": {
     "plan-תמל/ 1035": "פער בין המפות: באותה נקודה מופיעים תא 428 ב-XPLAN ומגרש 429 ברמ״י. גם גבול השיווק שונה מגבול התכנית. אף אחד מהם לא אומת כתחום מכרז צפ/270/2026.",
     "osm:katzrin:daliyot": "רחוב דליות תואם למכרז 39/2023. שביל קק״ל במפה הוא מסלול נפרד. תוואי שביל האופניים של המכרז טרם אומת.",

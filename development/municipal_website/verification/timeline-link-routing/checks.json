@@ -1,0 +1,459 @@
+{
+  "status": "passed",
+  "method": "Playwright opens the published local website and clicks real controls. Each check verifies the expected visible answer or active decision, the original page and dashboard documents, and their document request count. External network requests were blocked.",
+  "baseline": {
+    "case": "Click the industrial-area infrastructure decision from the Eitan Center question answer before the fix",
+    "selected": "intake-kz-industry-infrastructure",
+    "documentsPreserved": false,
+    "documentRequests": [
+      "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+      "http://127.0.0.1:8769/municipalities/ask?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure&progress_preview=1"
+    ]
+  },
+  "checksPassed": 22,
+  "publishedStoriesChecked": 7,
+  "linkedDecisionsChecked": 22,
+  "verificationNotes": [
+    "The household-money case initially timed out waiting for the dashboard to load. It passed on a rerun with a longer readiness timeout.",
+    "Related decisions were verified against the current UI by checking the active related view, selected record and evidence pane.",
+    "The saved native question used a published Arara menu item with two actual decision choices."
+  ],
+  "cases": [
+    {
+      "name": "Reported click sequence and browser history",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#selected-view=intake-kz-eitan-shop-reissue",
+      "observed": {
+        "question": "איפה ההשקעה בעסקים בקצרין כבר פוגשת עובד, שוכר או לקוח?",
+        "clicked": "תוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה",
+        "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+        "selected": "intake-kz-industry-infrastructure",
+        "history": "Back reopened the answer and Forward selected the decision again"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Reported click sequence on a phone",
+      "browser": "webkit",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#selected-view=intake-kz-eitan-shop-reissue",
+      "observed": {
+        "question": "איפה ההשקעה בעסקים בקצרין כבר פוגשת עובד, שוכר או לקוח?",
+        "clicked": "תוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה",
+        "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+        "selected": "intake-kz-industry-infrastructure",
+        "history": "Back reopened the answer and Forward selected the decision again"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Map evidence to decision",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#evidence-key=question%7Ekatzrin%2Fcross-topic%3Awork-and-trade",
+      "observed": {
+        "clicked": "תוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה",
+        "selected": "intake-kz-industry-infrastructure"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Published story and each linked decision / care",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories#city-stories=municipality-katzrin",
+      "observed": {
+        "story": "למי אפשר לפנות בקצרין כשצריך מרפאה, ליווי להורה מבוגר או שירות שיקום?",
+        "decisions": [
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-clalit-clinic-lease&event=record-intake-kz-clalit-clinic-lease&record=intake-kz-clalit-clinic-lease",
+            "title": "אישור ההסכם עם כללית למרפאה במרכז הוותיק",
+            "record": "intake-kz-clalit-clinic-lease"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-senior-centre-capital-update&event=record-intake-kz-senior-centre-capital-update&record=intake-kz-senior-centre-capital-update",
+            "title": "אישור עדכוני תקציב ובהם תוספת לבית הוותיקים",
+            "record": "intake-kz-senior-centre-capital-update"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-rehab-planning&event=record-intake-kz-rehab-planning&record=intake-kz-rehab-planning",
+            "title": "תקציב לתכנון מרכז שיקום הכולל את הבריכה",
+            "record": "intake-kz-rehab-planning"
+          }
+        ]
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&scope=record%3Aintake-kz-scholarship-study-hours&event=record-intake-kz-scholarship-study-hours&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships#city-stories=municipality-katzrin",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Published story and each linked decision / moving",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories#city-stories=municipality-katzrin",
+      "observed": {
+        "story": "מתכננים לעבור לקצרין? מתי יהיו גם דירה וגם מסגרת לילדים?",
+        "decisions": [
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-district12-branding&event=record-intake-kz-district12-branding&record=intake-kz-district12-branding",
+            "title": "תקציב למיתוג ולפרסום של רובע 12",
+            "record": "intake-kz-district12-branding"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-yovel-daycare-budget-update&event=record-intake-kz-yovel-daycare-budget-update&record=intake-kz-yovel-daycare-budget-update",
+            "title": "אישור חבילת תקציבי הפיתוח לאחר עדכון על תכנון המעון ברובע היובל",
+            "record": "intake-kz-yovel-daycare-budget-update"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-new-high-school&event=record-intake-kz-new-high-school&record=intake-kz-new-high-school",
+            "title": "תכנון והקמה של בית ספר תיכון חדש",
+            "record": "intake-kz-new-high-school"
+          }
+        ]
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&scope=record%3Aintake-kz-scholarship-study-hours&event=record-intake-kz-scholarship-study-hours&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships#city-stories=municipality-katzrin",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Published story and each linked decision / school-day",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories#city-stories=municipality-katzrin",
+      "observed": {
+        "story": "מה השתנה ביום הלימודים לילדים שצריכים מסגרת מותאמת, גישה לבניין או הסעה?",
+        "decisions": [
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-shvilei-halev-account&event=record-intake-kz-shvilei-halev-account&record=intake-kz-shvilei-halev-account",
+            "title": "אישור פתיחת חשבון לבית הספר שבילי הלב",
+            "record": "intake-kz-shvilei-halev-account"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-gamla-elevator&event=record-intake-kz-gamla-elevator&record=intake-kz-gamla-elevator",
+            "title": "אישור מכרז למעלית בבית הספר גמלא",
+            "record": "intake-kz-gamla-elevator"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-school-choice-transport-rejected&event=record-intake-kz-school-choice-transport-rejected&record=intake-kz-school-choice-transport-rejected",
+            "title": "דחיית ההצעה בנושא בחירת בית ספר מחוץ לקצרין",
+            "record": "intake-kz-school-choice-transport-rejected"
+          }
+        ]
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&scope=record%3Aintake-kz-scholarship-study-hours&event=record-intake-kz-scholarship-study-hours&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships#city-stories=municipality-katzrin",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Published story and each linked decision / street-to-work",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories#city-stories=municipality-katzrin",
+      "observed": {
+        "story": "מה באמת השתנה בדרך מהשכונה לאזור התעשייה, ואיך בודקים מה הגיע לרחוב שלי?",
+        "decisions": [
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-veteran-infrastructure-2025&event=record-intake-kz-veteran-infrastructure-2025&record=intake-kz-veteran-infrastructure-2025",
+            "title": "ארבעה מיליון ש״ח לתשתיות הוותיקות בחבילת 2025",
+            "record": "intake-kz-veteran-infrastructure-2025"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-budget-cancellation&event=record-intake-kz-daliyot-budget-cancellation&record=intake-kz-daliyot-budget-cancellation",
+            "title": "אישור ביטול תקציב 506 לשביל האופניים בדליות",
+            "record": "intake-kz-daliyot-budget-cancellation"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-daliyot-head-acceptance&event=record-intake-kz-daliyot-head-acceptance&record=intake-kz-daliyot-head-acceptance",
+            "title": "קבלת המלצת הוועדה במכרז שיקום התשתיות ושביל האופניים בדליות",
+            "record": "intake-kz-daliyot-head-acceptance"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-audit-reports-2023-24&event=record-intake-kz-audit-reports-2023-24&record=intake-kz-audit-reports-2023-24",
+            "title": "אישור דוחות הביקורת לשנים 2023 ו־2024",
+            "record": "intake-kz-audit-reports-2023-24"
+          }
+        ]
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&scope=record%3Aintake-kz-scholarship-study-hours&event=record-intake-kz-scholarship-study-hours&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships#city-stories=municipality-katzrin",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Published story and each linked decision / work-and-trade",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories#city-stories=municipality-katzrin",
+      "observed": {
+        "story": "איפה ההשקעה בעסקים בקצרין כבר פוגשת עובד, שוכר או לקוח?",
+        "decisions": [
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+            "title": "תוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה",
+            "record": "intake-kz-industry-infrastructure"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue",
+            "title": "אישור יציאה למכרז חדש להשכרת החנות במרכז איתן",
+            "record": "intake-kz-eitan-shop-reissue"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-basalt-hub-agreement&event=record-intake-kz-basalt-hub-agreement&record=intake-kz-basalt-hub-agreement",
+            "title": "אישור התקשרות בפטור ממכרז להאב בזלת",
+            "record": "intake-kz-basalt-hub-agreement"
+          }
+        ]
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&scope=record%3Aintake-kz-scholarship-study-hours&event=record-intake-kz-scholarship-study-hours&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships#city-stories=municipality-katzrin",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Published story and each linked decision / public-leisure",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories#city-stories=municipality-katzrin",
+      "observed": {
+        "story": "מה יכולה משפחה לעשות בפארק ובמתקני הספורט, ומה עדיין תלוי בשיפוץ או במפעיל?",
+        "decisions": [
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-park-finance&event=record-intake-kz-park-finance&record=intake-kz-park-finance",
+            "title": "קבלת מימון פיתוח והדיון בפארק המשפחה",
+            "record": "intake-kz-park-finance"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-food-truck-locations&event=record-intake-kz-food-truck-locations&record=intake-kz-food-truck-locations",
+            "title": "אישור שינוי והוספה של מיקומים למשאיות מזון בקצרין",
+            "record": "intake-kz-food-truck-locations"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-country-club-changing-rooms&event=record-intake-kz-country-club-changing-rooms&record=intake-kz-country-club-changing-rooms",
+            "title": "אישור תקציב פיתוח לשיפוץ המלתחות בקאנטרי",
+            "record": "intake-kz-country-club-changing-rooms"
+          }
+        ]
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&scope=record%3Aintake-kz-scholarship-study-hours&event=record-intake-kz-scholarship-study-hours&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships#city-stories=municipality-katzrin",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Timeline stage title to selected decision / Tel Aviv",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-tel-aviv&view=records&scope=record%3Aintake-ta-alkahi-second&event=record-intake-ta-alkahi-second&record=intake-ta-alkahi-second",
+      "observed": {
+        "clicked": "המלצה על מפעיל לבית לחיים במכרז 30/2024",
+        "selected": "intake-ta-alkahi-first"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-tel-aviv&view=records&scope=record%3Aintake-ta-alkahi-second&event=record-intake-ta-alkahi-first&record=intake-ta-alkahi-second#selected-view=intake-ta-alkahi-first",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Saved question to progress timeline",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-audited-accounts-2022&event=record-intake-kz-audited-accounts-2022&record=intake-kz-audited-accounts-2022#question=katzrin%2Fannual-audits%3Areserve",
+      "observed": {
+        "clicked": "ציר ההתקדמות · מה קרה לכספי הפיתוח של קצרין אחרי אישור הדוחות?",
+        "selected": "intake-kz-audited-accounts-2022"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-audited-accounts-2022&event=record-intake-kz-audited-accounts-2022&record=intake-kz-audited-accounts-2022#progress=intake-kz-audited-accounts-2022",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Another decision in the same protocol",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-audited-accounts-2022&event=record-intake-kz-audited-accounts-2022&record=intake-kz-audited-accounts-2022#selected-view=intake-kz-audited-accounts-2022",
+      "observed": {
+        "clicked": "אישור עדכוני תקציב ובהם תוספת לבית הוותיקים",
+        "selected": "intake-kz-senior-centre-capital-update"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-senior-centre-capital-update&event=record-intake-kz-senior-centre-capital-update&record=intake-kz-senior-centre-capital-update",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Search result to decision",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue",
+      "observed": {
+        "clicked": "החלטה · 3 בדצמבר 2023\nתוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה\nשישה תמכו ושניים נמנעו. למימון פיתוח תשתיות ליזמים אושרה תוספת ממשרד הכלכלה לתקציב 350. בדיון הובחן במפורש בין הסכום הקודם, 52.321 מיליון ש״ח, לבין התוספת.",
+        "selected": "intake-kz-industry-infrastructure"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&search_label=%D7%AA%D7%95%D7%A1%D7%A4%D7%AA+%D7%A9%D7%9C+5%2C097%2C054+%D7%A9%D7%B4%D7%97+%D7%9C%D7%AA%D7%A9%D7%AA%D7%99%D7%95%D7%AA+%D7%91%D7%90%D7%96%D7%95%D7%A8+%D7%94%D7%AA%D7%A2%D7%A9%D7%99%D7%99%D7%94&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Open a copied decision link in a new tab",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#question=katzrin%2Fcross-topic%3Awork-and-trade&answer-layout=center",
+      "observed": {
+        "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-industry-infrastructure&event=record-intake-kz-industry-infrastructure&record=intake-kz-industry-infrastructure",
+        "selected": "intake-kz-industry-infrastructure",
+        "originalTabKept": true
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#question=katzrin%2Fcross-topic%3Awork-and-trade&answer-layout=center",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Published story and each linked decision / household-money",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories#city-stories=municipality-katzrin",
+      "observed": {
+        "story": "איך ייתכן שהחוב של המועצה ירד, חובות הארנונה גדלו ובתקציב נשאר עודף?",
+        "decisions": [
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-operating-budget-2026&event=record-intake-kz-operating-budget-2026&record=intake-kz-operating-budget-2026",
+            "title": "אישור תקציב 2026 בסך 108.407 מיליון ש״ח",
+            "record": "intake-kz-operating-budget-2026"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-jubilee-tax-arrears&event=record-intake-kz-jubilee-tax-arrears&record=intake-kz-jubilee-tax-arrears",
+            "title": "אישור מסגרת להסדרת חובות ארנונה בשנת היובל",
+            "record": "intake-kz-jubilee-tax-arrears"
+          },
+          {
+            "href": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-solar-development-loan&event=record-intake-kz-solar-development-loan&record=intake-kz-solar-development-loan",
+            "title": "אישור פרויקט אנרגיה והלוואת פיתוח למערכות סולאריות",
+            "record": "intake-kz-solar-development-loan"
+          }
+        ]
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=stories&scope=record%3Aintake-kz-scholarship-study-hours&event=record-intake-kz-scholarship-study-hours&history=research%3Aprogress%3Akatzrin%2Fstudent-scholarships#city-stories=municipality-katzrin",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Stage source preview to decision / Tel Aviv",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-tel-aviv&view=records&scope=record%3Aintake-ta-alkahi-second&event=record-intake-ta-alkahi-second&record=intake-ta-alkahi-second#stage=tel-aviv%2Falkahi-home%232&preview=1",
+      "observed": {
+        "clicked": "המלצה להתקשרות מוגבלת עם ספק מערכת City Rover",
+        "selected": "intake-ta-road-cameras"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-tel-aviv&view=records&scope=record%3Aintake-ta-road-cameras&event=record-intake-ta-road-cameras&record=intake-ta-road-cameras",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Related decisions keep their list open / Tel Aviv",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-tel-aviv&view=records&scope=record%3Aintake-ta-alkahi-second&event=record-intake-ta-alkahi-second&record=intake-ta-alkahi-second",
+      "observed": {
+        "selected": "intake-ta-alkahi-first",
+        "activeView": "Related decisions",
+        "evidencePaneRecord": "intake-ta-alkahi-first"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-tel-aviv&view=records&scope=record%3Aintake-ta-alkahi-second&event=record-intake-ta-alkahi-first&record=intake-ta-alkahi-second",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Native decision links from a saved answer / Arara",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-ar-ara&view=records&scope=record%3Aarchive-s7-ar25b-1&event=record-archive-s7-ar25b-1&record=archive-s7-ar25b-1",
+      "observed": {
+        "question": "מה מתוכנן לפארקים ולספורט ביישוב?",
+        "clicked": "הגדלת תקציב שיפוץ אולם הספורט ב־200 אלף ש״ח · 2025-06-30",
+        "selected": "archive-s7-ar25c-4.3"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&search_label=%D7%9E%D7%94+%D7%9E%D7%AA%D7%95%D7%9B%D7%A0%D7%9F+%D7%9C%D7%A4%D7%90%D7%A8%D7%A7%D7%99%D7%9D+%D7%95%D7%9C%D7%A1%D7%A4%D7%95%D7%A8%D7%98+%D7%91%D7%99%D7%99%D7%A9%D7%95%D7%91%3F&municipality=municipality-ar-ara&view=records&scope=record%3Aarchive-s7-ar25c-4.2&event=record-archive-s7-ar25c-4.3&record=archive-s7-ar25c-4.2",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Bookmarked answer with a search label",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue&search_label=%D7%90%D7%99%D7%A4%D7%94+%D7%94%D7%94%D7%A9%D7%A7%D7%A2%D7%94+%D7%91%D7%A2%D7%A1%D7%A7%D7%99%D7%9D+%D7%91%D7%A7%D7%A6%D7%A8%D7%99%D7%9F+%D7%9B%D7%91%D7%A8+%D7%A4%D7%95%D7%92%D7%A9%D7%AA+%D7%A2%D7%95%D7%91%D7%93%2C+%D7%A9%D7%95%D7%9B%D7%A8+%D7%90%D7%95+%D7%9C%D7%A7%D7%95%D7%97%3F#question=katzrin%2Fcross-topic%3Awork-and-trade&answer-layout=center",
+      "observed": {
+        "clicked": "תוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה",
+        "selected": "intake-kz-industry-infrastructure",
+        "history": "Back restored the answer and its search label"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&search_label=%D7%90%D7%99%D7%A4%D7%94+%D7%94%D7%94%D7%A9%D7%A7%D7%A2%D7%94+%D7%91%D7%A2%D7%A1%D7%A7%D7%99%D7%9D+%D7%91%D7%A7%D7%A6%D7%A8%D7%99%D7%9F+%D7%9B%D7%91%D7%A8+%D7%A4%D7%95%D7%92%D7%A9%D7%AA+%D7%A2%D7%95%D7%91%D7%93%2C+%D7%A9%D7%95%D7%9B%D7%A8+%D7%90%D7%95+%D7%9C%D7%A7%D7%95%D7%97%3F&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#question=katzrin%2Fcross-topic%3Awork-and-trade&answer-layout=center",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Modifier click opens a separate tab",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#question=katzrin%2Fcross-topic%3Awork-and-trade&answer-layout=center",
+      "observed": {
+        "clicked": "תוספת של 5,097,054 ש״ח לתשתיות באזור התעשייה",
+        "selectedInNewTab": "intake-kz-industry-infrastructure",
+        "originalTabKept": true
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-eitan-shop-reissue&event=record-intake-kz-eitan-shop-reissue&record=intake-kz-eitan-shop-reissue#question=katzrin%2Fcross-topic%3Awork-and-trade&answer-layout=center",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Council answer to another decision / Jerusalem",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-jerusalem&view=records&scope=record%3Aintake-je-operating&event=record-intake-je-operating&record=intake-je-operating#council-question=jerusalem%2Fannual-budget",
+      "observed": {
+        "clicked": "תקציב הפיתוח הירושלמי לשנת 2022",
+        "selected": "intake-je-capital"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-jerusalem&view=records&scope=record%3Aintake-je-operating&event=record-intake-je-capital&record=intake-je-operating",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    },
+    {
+      "name": "Comparison answer to another decision / Katzrin",
+      "browser": "chromium",
+      "start": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-school-capacity&event=record-intake-kz-school-capacity&record=intake-kz-school-capacity#comparison-question=katzrin%2Fclass-capacity",
+      "observed": {
+        "clicked": "מבנים יבילים לבית הספר דרכי נעם",
+        "selected": "intake-kz-noam-mobile"
+      },
+      "status": "passed",
+      "end": "http://127.0.0.1:8769/progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3Aintake-kz-school-capacity&event=record-intake-kz-noam-mobile&record=intake-kz-school-capacity",
+      "documentsPreserved": true,
+      "documentRequests": [],
+      "pageErrors": []
+    }
+  ]
+}

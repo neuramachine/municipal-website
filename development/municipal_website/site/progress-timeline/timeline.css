@@ -97,6 +97,13 @@
   padding: 3px 6px;
 }
 #narrative-map.hasProtocolMap .protocolMapPrimary { flex-wrap: nowrap; }
+#narrative-map .protocolMapActions .protocolAerial:not([hidden]) {
+  display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; pointer-events:auto;
+  border:1px solid #b9cbd7; border-radius:5px; padding:4px 7px; min-height:34px;
+  background:#f4f9fb; color:#254f65; font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+}
+#narrative-map .protocolMapActions .protocolAerial[aria-pressed=true] { background:#224d4c; color:white; }
+#narrative-map .protocolMapActions .protocolAerial:hover { text-decoration:underline; }
 #narrative-map .protocolMapPrimary .protocolLocalLegend {
   flex-wrap: nowrap;
   min-inline-size: 0;
@@ -479,6 +486,9 @@
   color: #594184; text-underline-offset: 3px; overflow-wrap: anywhere;
 }
 #pt-dialog .pt-answer-header { display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:start; gap:10px; min-width:0; }
+@media (min-width:901px) {
+  .narrativeMode.juneLayout #pt-dialog .pt-answer-actions > .pt-show-location { display:none; }
+}
 .pt-answer-actions { display:flex; justify-content:flex-end; align-items:center; gap:4px; margin-inline-start:auto; }
 .narrativeMode.juneLayout :is(#pt-dialog,#question-answer-dialog,#source-snapshot-dialog) :is(.pt-answer-actions,header) > button {
   display:inline-flex; flex:none; align-items:center; justify-content:center;
@@ -497,6 +507,7 @@
   }
 }
 @media (max-width:420px) {
+  #pt-dialog .pt-answer-header:has(.pt-show-location:not([hidden])),
   #pt-dialog .pt-answer-header:has(.pt-details-button:not([hidden])) { grid-template-columns:minmax(0,1fr); gap:6px; }
   .juneLayout #source-snapshot-dialog > header { flex-wrap:wrap; }
 }
@@ -551,6 +562,88 @@
   margin:4px 0;background:white;border:1px solid #d1c9e1;border-radius:6px;}
 .pt-map-legend li {display:flex;align-items:center;gap:7px;white-space:normal;}
 .pt-map-swatch {width:9px;height:9px;border-radius:100%;flex:none;}
+/* The map stays mounted across decisions. Only the compact reading controls
+   occupy its bottom edge. All geography is drawn in the GovMap frame. */
+#narrative-map .pt-decision-map:not([hidden]) {
+  grid-area: 1 / 1;
+  align-self: end;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 8px 7px;
+  padding: 6px 10px;
+  background: #fffffff7;
+  border: 1px solid #d6dce9;
+  border-inline-start: 4px solid #6941a2;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px #14284514;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #24334a;
+}
+.pt-map-caption { min-width: 0; flex: 1; }
+.pt-map-caption > * { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.pt-map-caption > span { color: #455e73; }
+.pt-map-actions { display:flex; align-items:center; gap:4px; min-width:0; max-width:55%; }
+#narrative-map .pt-map-actions :is(button,select), .pt-map-sources button,
+#narrative-map .protocolLocalLegend button[data-context-layer] {
+  font: inherit; color: #53338e; padding: 4px 8px; cursor: pointer; border-radius: 6px;
+  background: #faf8ff; border: 1px solid #d9ceeb; white-space: nowrap; min-height: 30px;
+}
+#narrative-map .pt-map-actions select { min-width: 0; max-width: 17em; text-overflow:ellipsis; }
+#narrative-map .pt-map-actions button:disabled { color: #798392; background: #f4f6f9; cursor:default; }
+#narrative-map .protocolLocalLegend button[data-context-layer][aria-pressed=true] { background: #53338e; color: white; }
+#narrative-map .protocolMapDiscrepancies:not([hidden]) { pointer-events:auto; max-height: 23cqh; overflow:auto; margin-top:3px; }
+#narrative-map:not([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-retry { display:none; }
+#narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-actions { flex-wrap:wrap; }
+#narrative-map[data-map-render=fallback] .pt-map-caption::after,
+#narrative-map[data-map-render=unavailable] .pt-map-caption::after { content:'הסימונים לא נטענו · ניתן לקרוא את המקורות'; color:#804808; }
+.juneLayout dialog.pt-map-sources {
+  width:min(560px,calc(100vw - 30px)); box-sizing:border-box; max-height:80dvh;
+  border:1px solid #d9ceeb; border-radius:12px; padding:0 18px 16px; color:#24334a;
+  background:white; font:inherit; font-size:15px; line-height:1.5; overflow:auto; overscroll-behavior:contain;
+}
+.pt-map-sources::backdrop { background:#19264260; }
+.pt-map-sources header { position:sticky; top:0; background:white; padding:12px 0; display:flex; align-items:center; justify-content:space-between; }
+.pt-map-sources h2,.pt-map-sources h3,.pt-map-sources p { margin:0 0 6px; }
+.pt-map-sources h2 { font-size:18px; }
+.pt-map-sources h3 { font-size:16px; }
+.pt-map-sources article { border-top:1px solid #ddd6ed; padding:12px 0; }
+.pt-map-sources a { display:inline-block; color:#58368c; margin-inline-end:12px; }
+.pt-map-reference, .pt-context-reference { padding:8px 10px; margin-top:8px; background:#f4f7fa; border-radius:6px; }
+.pt-context-reference { background:#f5f2fc; }
+#narrative-map .pt-map-actions [data-map-context][aria-pressed=true] { background:#53338e; color:white; }
+.pt-map-actions:has([data-map-context]) { flex-wrap:wrap; }
+.pt-map-actions:has([data-map-context]) select { flex:1 1 9em; }
+.pt-map-warning { background:#fff4dd; color:#704718; padding:6px; }
+.pt-stage-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.pt-stage-actions button { color:#53338e; background:white; border:1px solid #d9ceeb; border-radius:6px; font:inherit; font-size:13px; padding:2px 7px; cursor:pointer; }
+.pt-stage-actions button[aria-pressed=true] { color:white; background:#58368c; }
+@media (max-width:900px) {
+  .narrativeMode.juneLayout #rag-dashboard #narrative-map[data-map-scope=decision] {
+    --compact-map-height:clamp(260px,40dvh,360px);
+  }
+  /* Bound the toolbar even on a vote with several sites and a warning. */
+  .juneLayout #rag-dashboard #narrative-map.hasProtocolMap .protocolLocalLegend:not([hidden]) {
+    max-height:54px; overflow:auto; scrollbar-width:thin; pointer-events:auto;
+  }
+  #narrative-map.hasProtocolMap .protocolMapDiscrepancies:not([hidden]) {
+    max-height:48px; box-sizing:border-box; font-size:12px; line-height:1.45;
+  }
+}
+@container (max-width: 690px) {
+  #narrative-map .pt-decision-map:not([hidden]) { flex-wrap:wrap; margin:0 5px 4px; padding:4px 6px; font-size:12px; }
+  .pt-decision-map:not([data-mode=selected]) .pt-map-caption { flex-basis:100%; }
+  .pt-map-actions { max-width:100%; width:100%; }
+  .pt-decision-map[data-mode=selected] .pt-map-actions { width:auto; }
+  .pt-decision-map[data-mode=selected] .pt-map-caption > span { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  #narrative-map .pt-map-actions select { flex:1; max-width:none; }
+  #narrative-map .pt-map-actions :is(button,select) { padding:3px 5px; }
+}
 .pt-evidence-map-tools {display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;padding:4px 0 1px;}
 .pt-evidence-map-tools[hidden] {display:none!important;}
 .pt-evidence-map-tools select {min-width:0;max-width:min(100%,24em);font:inherit;}

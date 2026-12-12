@@ -1,0 +1,58 @@
+[
+  {
+    "uid": "intake-kz-batra-550-temporary::kz-batra-550",
+    "n": 288,
+    "label": "keep",
+    "reason": "The minutes identify temporary National Insurance office use in 96.44 m² of the building on Batra lot 550, block 201000 parcel 103. Permit 5711 matches application 162-5/2023 and its survey confirms the XPlan commercial cell and coordinates. The note limits the polygon to the lot.",
+    "source": "Plenary 07/24 item 6 pp.15,17 (65aff1e1), permit 5711 pp.1,3 (d47222e6), XPlan 220-0893453 cell 550 object 239503 (346a7f9b).",
+    "uncertainty": "The polygon cannot locate a public entrance or confirm ongoing occupancy. The minutes limit use to five years or the end of the office contract, and the permit specifies 1 December 2028."
+  },
+  {
+    "uid": "intake-kz-noam-wing-jan::kz-poi-28407",
+    "n": 289,
+    "label": "keep",
+    "reason": "Application 4530-7/2025, online 10000557430, names the existing Darkei Noam school on Rimon Street in Afek, block 201000 parcel 103. January concerns a new two-storey wing. The point falls inside the named school boundary by Rimon and is about 9 m from the Ramot Gilad school record.",
+    "source": "Licensing 01/26 item 4 p.6 (f315e4ba), GovMap school POI 28407 (f6acc34d), layer 330 objects 49624 and 9691 (3f52c47d), OSM ways 364226949 and 70106250 (1f9a7330), municipal tender 02/2026 p.45 row 3 (161e3ce8).",
+    "uncertainty": "The school is identified at campus level. A similarly named Sion Street record is about 765 m away. Tender and education records use different Ramot Gilad house numbers. No wing position is claimed."
+  },
+  {
+    "uid": "intake-kz-noam-wing-jul::kz-poi-28407",
+    "n": 290,
+    "label": "keep",
+    "reason": "The July minutes explicitly refer to the January decision for 4530-7/2025, online 10000557430, at Darkei Noam on Rimon, block 201000 parcel 103. They add protection for the existing building. The point remains inside the named campus beside Rimon.",
+    "source": "Licensing 08/26 item 1 p.3 (5b34c5e7), 01/26 item 4 p.6 (f315e4ba), GovMap school POI 28407 (f6acc34d), layer 330 objects 49624 and 9691 (3f52c47d), OSM ways 364226949 and 70106250 (1f9a7330), municipal tender 02/2026 p.45 row 3 (161e3ce8).",
+    "uncertainty": "The Ramot Gilad record near Rimon and the school boundary support the campus over the distant Sion record. Street numbering varies. The point cannot identify a specific building or room."
+  },
+  {
+    "uid": "intake-kz-noam-wing-nov::kz-poi-28407",
+    "n": 291,
+    "label": "keep",
+    "reason": "The November minutes continue 4530-7/2025, online 10000557430, at the same Darkei Noam school on Rimon, block 201000 parcel 103. The request includes legalizing three existing portable classrooms for activities. The point identifies this campus inside its mapped boundary.",
+    "source": "Licensing 11/26 item 12 p.14 (65a7eaee), 08/26 item 1 p.3 (5b34c5e7), GovMap school POI 28407 (f6acc34d), layer 330 objects 49624 and 9691 (3f52c47d), OSM ways 364226949 and 70106250 (1f9a7330), municipal tender 02/2026 p.45 row 3 (161e3ce8).",
+    "uncertainty": "The Ramot Gilad site beside Rimon fits the campus despite variation in street numbering and a similarly named Sion site. No location for individual portable buildings is established."
+  },
+  {
+    "uid": "intake-kz-yovel-447-ancillary::kz-parcel-201031-78",
+    "n": 292,
+    "label": "keep",
+    "reason": "Conditional approval of 5567-3/2024, online 10000444377, and permit 5868 both identify block 201031 parcel 78, lot 447, for the two-storey house with an ancillary unit. The permit survey confirms the lot. The display uses the matching cadastral polygon.",
+    "source": "Licensing 07/25 item 2 p.4 (5c3be240), permit 5868 pp.1,3–4 (3a44fdfa), GovMap parcel_all 78/201031/0 object 966569 (04cb5913).",
+    "uncertainty": "The minutes and permit say Bnei Yehuda. The separate online register cited for HaTayeset is absent from the supplied originals, so that street variant is unverified. Survey corners differ by about 0.4 m from the transformed cadastral outline. Page 5 of the minutes is a different application."
+  },
+  {
+    "uid": "intake-kz-yovel-447-april::kz-parcel-201031-78",
+    "n": 293,
+    "label": "keep",
+    "reason": "The rejected April proposal 220-1284850 for another housing unit on lot 447 lists all of parcel 78 and part of parcel 176 in block 201031. The note expressly limits the mapped area to parcel 78, whose geometry matches the cadastral source.",
+    "source": "Plenary 03/24 item 3 pp.23,29 (e577f7ce), instructions version 4 and drawing version 3, GovMap parcel_all 78/201031/0 object 966569 (04cb5913).",
+    "uncertainty": "The partial area of 176 is unmarked. This is a parcel reference for the rejected April proposal, not its full boundary."
+  },
+  {
+    "uid": "intake-kz-yovel-447-july::kz-parcel-201031-78",
+    "n": 294,
+    "label": "keep",
+    "reason": "The July revision of 220-1284850 proposes a two-family house on lot 447 and lists parcel 78 alone in block 201031. The recorded decision rejects the proposal. The polygon matches parcel 78 and the note avoids attributing approval to that proposal.",
+    "source": "Plenary 05/24 item 1 p.3 (4710b169), instructions version 6 and drawing version 5, GovMap parcel_all 78/201031/0 object 966569 (04cb5913).",
+    "uncertainty": "This copy says the minutes had yet to be approved. The later permit 5868 concerns a different application for a house with an ancillary unit."
+  }
+]

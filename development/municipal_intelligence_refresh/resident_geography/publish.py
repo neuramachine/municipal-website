@@ -27,6 +27,12 @@ def city_pack(db, city):
     edition=read_edition(db,city)
     if edition:project_questions(pack,edition)
     pack['decision_places'] = evidence_places(db, city, pack, edition)
+    if 'records' in pack['decision_places']:
+        from municipal_intelligence_refresh.resident_geography.place_connections import connect_places
+        connect_places(db, city, pack, pack['decision_places'])
+        if edition and edition.get('address_updates'):
+            from municipal_intelligence_refresh.resident_geography.address_updates import finish_addresses
+            finish_addresses(edition, pack['decision_places'])
     return pack
 
 

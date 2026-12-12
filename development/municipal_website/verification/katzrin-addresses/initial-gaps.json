@@ -1,0 +1,1210 @@
+{
+  "status": "provisional",
+  "items": [
+    {
+      "id": "intake-kz-arnona-discounts",
+      "index": 0,
+      "heading": "אישור פרק ההנחות בארנונה",
+      "source": {
+        "stage": "katzrin/tax#2",
+        "sha": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+        "pages": [
+          14,
+          15
+        ],
+        "url": "https://katsrin.com/uploads/n/1752170665.5555.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Separate vote on the discount chapter. It applies to classes of taxpayers."
+    },
+    {
+      "id": "intake-kz-arnona-implementation",
+      "index": 1,
+      "heading": "יישום הוראות ההנחה בצו המסים לשנת 2026",
+      "source": {
+        "stage": "katzrin/tax#4",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          28,
+          29,
+          30,
+          32
+        ],
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Implementation rules for 2026 discounts. Individual properties are not selected."
+    },
+    {
+      "id": "intake-kz-audit-reports-2023-24",
+      "index": 2,
+      "heading": "אישור דוחות הביקורת לשנים 2023 ו־2024",
+      "source": {
+        "stage": "katzrin/municipal-audit#c-a1",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "pages": [
+          12,
+          14,
+          17,
+          18,
+          27
+        ],
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf"
+      },
+      "extra": [
+        "125517:3,5,11"
+      ],
+      "label": "context",
+      "locations": {
+        "1": "govmap:22:24434"
+      },
+      "reason": "The report covers industrial-area road works. The two audit reports were approved as a whole. A district can illustrate the audit only. Road 103 was omitted from the described execution."
+    },
+    {
+      "id": "intake-kz-audited-accounts-2020",
+      "index": 3,
+      "heading": "אישור הדוח הכספי המבוקר לשנת 2020",
+      "source": {
+        "stage": "katzrin/annual-audits#accounts-2020",
+        "sha": "c2888c961f93a4d81c60e348e4db632a4550fd148f11972385066109e5cad423",
+        "pages": [
+          11
+        ],
+        "url": "https://katsrin.com/uploads/n/1655184412.7877.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Approval of audited annual accounts. No single asset is approved."
+    },
+    {
+      "id": "intake-kz-audited-accounts-2022",
+      "index": 4,
+      "heading": "אישור הדוח הכספי המבוקר לשנת 2022",
+      "source": {
+        "stage": "katzrin/annual-audits#accounts-2022",
+        "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+        "pages": [
+          30,
+          26
+        ],
+        "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "The 2022 accounts are approved. The school references belong to the discussion of finances."
+    },
+    {
+      "id": "intake-kz-cardboard-paper-offer",
+      "index": 5,
+      "heading": "קבלת ההמלצה על ההצעה היחידה לפינוי קרטון ונייר",
+      "source": {
+        "stage": "katzrin/cardboard-collection#award",
+        "sha": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1603101542.8988.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Townwide cardboard and paper collection procurement. The 2026 cage inventory cannot identify the route of the 2020 award."
+    },
+    {
+      "id": "intake-kz-complaints-officer",
+      "index": 6,
+      "heading": "מינוי ממונה על תלונות הציבור",
+      "source": {
+        "stage": "katzrin/public-complaints#c-g1",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          30
+        ],
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Appointment of a complaints officer. An office location is incidental."
+    },
+    {
+      "id": "intake-kz-development-company-recruitment",
+      "index": 7,
+      "heading": "אישור יציאה למכרז חדש למנכ״ל החברה הכלכלית",
+      "source": {
+        "stage": "katzrin/company-recruitment#c-g4",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          32
+        ],
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Recruitment of a company director. An employer is not a project site."
+    },
+    {
+      "id": "intake-kz-golan-development-debate",
+      "index": 8,
+      "heading": "הענקת אות יקיר קצרין והגולן לשר זאב אלקין",
+      "source": {
+        "stage": "katzrin/golan-growth-funds#honor",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          8,
+          6
+        ],
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "An honorary distinction for service. No place is acted on."
+    },
+    {
+      "id": "intake-kz-hut-shel-hesed-property-relief",
+      "index": 9,
+      "heading": "אישור בתנאים של הנחת ארנונה לישיבת חוט של חסד",
+      "source": {
+        "stage": "katzrin/institution-tax-2025#hut-shel-hesed",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          31
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+      },
+      "extra": [
+        "0f9184:29-31"
+      ],
+      "label": "area",
+      "locations": {
+        "1": "govmap:22:24434"
+      },
+      "reason": "The free supermarket is described in the industrial area in the discussion immediately preceding the separate relief vote. Bound the reference to the district and keep it distinct from other applicants."
+    },
+    {
+      "id": "intake-kz-jubilee-tax-arrears",
+      "index": 10,
+      "heading": "אישור מסגרת להסדרת חובות ארנונה בשנת היובל",
+      "source": {
+        "stage": "katzrin/tax#c-t2",
+        "sha": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+        "pages": [
+          4,
+          6,
+          7,
+          8,
+          14,
+          15
+        ],
+        "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Jubilee debt arrangement sets eligibility for residents as a class."
+    },
+    {
+      "id": "intake-kz-lighting-contract-removed",
+      "index": 11,
+      "heading": "הורדת חוזה תחזוקת תאורת הרחובות מסדר היום",
+      "source": {
+        "stage": "katzrin/street-lighting#contract-removed",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          33,
+          32
+        ],
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "The council removes a maintenance item. No particular light, street or contract location is established."
+    },
+    {
+      "id": "intake-kz-mda-property-tax-relief",
+      "index": 12,
+      "heading": "אישור הנחת ארנונה למגן דוד אדום",
+      "source": {
+        "stage": "katzrin/institution-tax-2025#mda",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          30
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+      },
+      "extra": [
+        "0f9184:28-30"
+      ],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "The application concerns a caravan. The current station and former building cannot identify it."
+    },
+    {
+      "id": "intake-kz-museum-board",
+      "index": 13,
+      "heading": "עדכון נציג ציבור בדירקטוריון המוזיאון",
+      "source": {
+        "stage": "katzrin/museum#3",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          31,
+          32
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "A change to board membership. The name of the institution cannot locate an action on its premises."
+    },
+    {
+      "id": "intake-kz-nonprofit-land-criteria",
+      "index": 14,
+      "heading": "אישור עדכון התבחינים להקצאת קרקע",
+      "source": {
+        "stage": "katzrin/public-land-services#criteria",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "pages": [
+          40,
+          39
+        ],
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "General municipal land allocation criteria. No beneficiary plot is selected."
+    },
+    {
+      "id": "intake-kz-operating-budget",
+      "index": 15,
+      "heading": "אישור תקציב המועצה לשנת 2025",
+      "source": {
+        "stage": "katzrin/budget#1",
+        "sha": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+        "pages": [
+          23
+        ],
+        "url": "https://katsrin.com/uploads/n/1737550331.6327.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "The operating budget is voted on as a whole. The education examples do not locate that vote."
+    },
+    {
+      "id": "intake-kz-operating-budget-2023",
+      "index": 16,
+      "heading": "אישור תקציב 2023 בסך 98.655 מיליון ש״ח",
+      "source": {
+        "stage": "katzrin/budget-2023#outcomes-budget-vote",
+        "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+        "pages": [
+          35,
+          34
+        ],
+        "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "The overall 2023 budget is approved. Discussion of the country club and other venues does not single out their sites."
+    },
+    {
+      "id": "intake-kz-orange-packaging-acceptance",
+      "index": 17,
+      "heading": "קבלת ההמלצה על ההצעה היחידה לפינוי אריזות מהפחים הכתומים",
+      "source": {
+        "stage": "katzrin/orange-packaging#selection",
+        "sha": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1735288312.8226.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "A procurement decision for the municipal packaging service. No bin or street list was approved here."
+    },
+    {
+      "id": "intake-kz-revised-budget-2025",
+      "index": 18,
+      "heading": "עדכון התקציב הרגיל לשנת 2025",
+      "source": {
+        "stage": "katzrin/budget#c-f1",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          35
+        ],
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      },
+      "extra": [
+        "4f2ecc:15-17"
+      ],
+      "label": "non_site",
+      "locations": {},
+      "reason": "The annual revision is approved in aggregate. Proposal lines on pages 15 to 17 provide text context only."
+    },
+    {
+      "id": "intake-kz-revised-posts-2025",
+      "index": 19,
+      "heading": "עדכון תקני המועצה ל־163.5 משרות ב־2025",
+      "source": {
+        "stage": "katzrin/budget#c-f2",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          35
+        ],
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Revised aggregate staffing levels."
+    },
+    {
+      "id": "intake-kz-scholarship-awards-2024",
+      "index": 20,
+      "heading": "אישור מלגות בני קצרין ל־58 סטודנטים בשנת תשפ״ד",
+      "source": {
+        "stage": "katzrin/student-scholarships#awards",
+        "sha": "574e8000610649e0cf2e5c1f3fab0ee8bc635796c719775614e965d3b8ccafa3",
+        "pages": [
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1720355117.9405.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "A scholarship vote covering 58 applicants. Residence is an eligibility rule. A service centre is not a beneficiary address."
+    },
+    {
+      "id": "intake-kz-scholarship-open-university",
+      "index": 21,
+      "heading": "אישור פטור מהגשת סילבוסים לסטודנטים באוניברסיטה הפתוחה",
+      "source": {
+        "stage": "katzrin/student-scholarships#syllabuses",
+        "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+        "pages": [
+          13
+        ],
+        "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Scholarship document requirements. A later youth centre address cannot locate applicants."
+    },
+    {
+      "id": "intake-kz-scholarship-study-hours",
+      "index": 22,
+      "heading": "קבלת ההמלצה להפחית את סף שעות הלימוד למלגת תושב",
+      "source": {
+        "stage": "katzrin/student-scholarships#hours",
+        "sha": "ca0303b4314d6238e04c7c4d5d73c0689430331bf62ed53fd9a665a73041891d",
+        "pages": [
+          12
+        ],
+        "url": "https://katsrin.com/uploads/n/1687334123.9863.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "A change to scholarship study-hour eligibility. No campus or service desk is targeted."
+    },
+    {
+      "id": "intake-kz-school-choice-transport-rejected",
+      "index": 23,
+      "heading": "דחיית ההצעה בנושא בחירת בית ספר מחוץ לקצרין",
+      "source": {
+        "stage": "katzrin/keshet-school-transport#school-choice-vote",
+        "sha": "7f5de3e4268e7a54e470f2d7a5eea5d0d05601fa4d612833cc0be153722c4662",
+        "pages": [
+          10
+        ],
+        "url": "https://katsrin.com/uploads/n/1652082426.2392.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "The motion concerns rules for out-of-town schooling. Schools are examples in the debate."
+    },
+    {
+      "id": "intake-kz-solar-loan-request",
+      "index": 24,
+      "heading": "אישור בקשת הלוואה למערכות סולאריות על גגות ציבוריים",
+      "source": {
+        "stage": "katzrin/solar-roofs#request",
+        "sha": "c91a49eea2f30d3eeb645b887ec7d4aaaf1e3c6a7f3ced6a29fb4f171ab6a948",
+        "pages": [
+          73,
+          66
+        ],
+        "url": "https://katsrin.com/uploads/n/1604477100.3779.pdf"
+      },
+      "extra": [
+        "532bb0:20-26"
+      ],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "The 2020 loan motion refers to an approved roof list on display, absent from these minutes. The later larger loan cannot identify the earlier roofs."
+    },
+    {
+      "id": "intake-kz-staff-budget",
+      "index": 25,
+      "heading": "אישור תקן כוח האדם לשנת 2025",
+      "source": {
+        "stage": "katzrin/budget#2",
+        "sha": "600fe93e74d08ac6b854ee2899ca4a4e62e01f7c09cb3139b2bddfd9bd51ab7c",
+        "pages": [
+          23
+        ],
+        "url": "https://katsrin.com/uploads/n/1737550331.6327.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Council staffing budget for 2025."
+    },
+    {
+      "id": "intake-kz-staff-posts-2023",
+      "index": 26,
+      "heading": "אישור 150 תקני כוח אדם לשנת 2023",
+      "source": {
+        "stage": "katzrin/budget-2023#outcomes-staff-vote",
+        "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+        "pages": [
+          35
+        ],
+        "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Aggregate 2023 staffing authorization."
+    },
+    {
+      "id": "intake-kz-staff-posts-2026",
+      "index": 27,
+      "heading": "אישור 164.5 תקני כוח אדם לשנת 2026",
+      "source": {
+        "stage": "katzrin/budget#c-f4",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          35
+        ],
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "2026 staffing authorization. The other votes on the page concern separate budgets."
+    },
+    {
+      "id": "intake-kz-street-cleaning-2022",
+      "index": 28,
+      "heading": "קבלת ההמלצה לבחור בהצעה הזולה במכרז ניקיון הרחובות של 2022",
+      "source": {
+        "stage": "katzrin/street-cleaning#first",
+        "sha": "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1655363220.2433.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "A street-cleaning contractor was chosen for the service. No individual street route is established."
+    },
+    {
+      "id": "intake-kz-summer-schools-ratification",
+      "index": 29,
+      "heading": "אשרור תקציב הפיתוח לשיפוצי קיץ במוסדות החינוך",
+      "source": {
+        "stage": "katzrin/school-summer-works#ratify",
+        "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+        "pages": [
+          3
+        ],
+        "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf"
+      },
+      "extra": [
+        "fd1d39:10-11"
+      ],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "Ratification points to July 1. A later July 29 discussion identifies Gamla adaptations but does not reproduce the ratified list. Agur is described as a separate future approval."
+    },
+    {
+      "id": "intake-kz-tamir-property-tax-relief",
+      "index": 30,
+      "heading": "אישור הנחת ארנונה למכינת תמיר",
+      "source": {
+        "stage": "katzrin/institution-tax-2025#tamir",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          31,
+          30
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+      },
+      "extra": [
+        "0f9184:29-31"
+      ],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "The tax vote identifies the applicant. Its operating locations do not identify a taxed property."
+    },
+    {
+      "id": "intake-kz-tender-lighting-disqualification",
+      "index": 31,
+      "heading": "קבלת ההמלצה לפסול את מכרז תחזוקת התאורה והחשמל",
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:44,45"
+      ],
+      "label": "schedule",
+      "locations": {
+        "1": "search2",
+        "2": "search3",
+        "3": "search5",
+        "4": "search6",
+        "5": "search0",
+        "6": "search4",
+        "7": "search1",
+        "8": "more0",
+        "9": "more14",
+        "10": "more1",
+        "11": "search10",
+        "12": "search8",
+        "13": "search11",
+        "14": "search12",
+        "22": "more8",
+        "23": "more12",
+        "24": "more2",
+        "26": "poi|POI_MID_POINT|50728"
+      },
+      "reason": "The signed rejection identifies tender 02/2026. Annex 13 lists municipal properties. Show only documented scope as examples, keep residential references at street level, distinguish old and new Gamla, and never assert an award or works."
+    },
+    {
+      "id": "intake-kz-tenders-acting-chair",
+      "index": 32,
+      "heading": "אשרור ממלא מקום לראש ועדת המכרזים",
+      "source": {
+        "stage": "katzrin/tenders-committee#c-g2",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          31
+        ],
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Committee staffing. No property decision."
+    },
+    {
+      "id": "intake-kz-tenders-chair-deputy",
+      "index": 33,
+      "heading": "מינוי יו״ר ועדת המכרזים וממלא מקומו",
+      "source": {
+        "stage": "katzrin/tenders-committee#c-g3",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "pages": [
+          32
+        ],
+        "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Committee chair and substitute appointments."
+    },
+    {
+      "id": "intake-kz-volunteer-institution-relief",
+      "index": 34,
+      "heading": "אישור בקשות ועדת ההנחות בכפוף לחוות דעת משפטית",
+      "source": {
+        "stage": "katzrin/volunteer-relief#committee",
+        "sha": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+        "pages": [
+          27,
+          26
+        ],
+        "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf"
+      },
+      "extra": [
+        "https://www.latet.org.il/assistance-request/"
+      ],
+      "label": "street",
+      "locations": {
+        "1": "search9"
+      },
+      "reason": "Application 24 concerns a relief warehouse in the industrial area. Latet lists the named logistics centre on Derech HaMayim. Only a street reference is supported."
+    },
+    {
+      "id": "intake-kz-add-grants-324",
+      "index": 35,
+      "heading": "הוספת תקציבי החוסן והשיווק לסדר היום",
+      "source": {
+        "stage": "katzrin/community-resilience#agenda-324",
+        "sha": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+        "pages": [
+          15,
+          14,
+          5
+        ],
+        "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Agenda procedure covering resilience and marketing items."
+    },
+    {
+      "id": "intake-kz-arnona-agenda-2022",
+      "index": 36,
+      "heading": "קביעת אופן ההצבעה על צו 2022",
+      "source": {
+        "stage": "katzrin/tax#agenda22",
+        "sha": "a6ff9d21f0e1f3d677995b2b589581a8cf775c5c3e82a506a2abfac10731328a",
+        "pages": [
+          3,
+          4
+        ],
+        "url": "https://katsrin.com/uploads/n/1628405328.4374.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Procedure for the tax vote."
+    },
+    {
+      "id": "intake-kz-arnona-agenda-2026",
+      "index": 37,
+      "heading": "אישור לקיים דיון והצבעה על צו המסים לשנת 2026",
+      "source": {
+        "stage": "katzrin/tax#arnona-agenda-2026",
+        "sha": "47df04465b5a31aa93a03735b5138fbe959a13ed9ef8cfa6f1f01a1c765596e2",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "url": "https://katsrin.com/uploads/n/1752170665.5555.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Permission to hold the tax debate and vote."
+    },
+    {
+      "id": "intake-kz-arnona-discounts-2022",
+      "index": 38,
+      "heading": "אישור מסגרת ההנחות בארנונה ל־2022",
+      "source": {
+        "stage": "katzrin/tax#discounts22",
+        "sha": "a6ff9d21f0e1f3d677995b2b589581a8cf775c5c3e82a506a2abfac10731328a",
+        "pages": [
+          8,
+          7
+        ],
+        "url": "https://katsrin.com/uploads/n/1628405328.4374.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Discount rules are adopted separately from tariffs."
+    },
+    {
+      "id": "intake-kz-arnona-order-2022",
+      "index": 39,
+      "heading": "אישור צו הארנונה ל־2022 ובו סיווג ראשון למערכות סולאריות",
+      "source": {
+        "stage": "katzrin/tax#order22",
+        "sha": "a6ff9d21f0e1f3d677995b2b589581a8cf775c5c3e82a506a2abfac10731328a",
+        "pages": [
+          8,
+          7,
+          5,
+          4
+        ],
+        "url": "https://katsrin.com/uploads/n/1628405328.4374.pdf"
+      },
+      "extra": [
+        "3dc14c:4"
+      ],
+      "label": "context",
+      "locations": {
+        "1": "govmap:22:24434"
+      },
+      "reason": "The adopted order contains industrial-zone tariff categories. Only district context is supported. The geographic boundary does not define legal liability."
+    },
+    {
+      "id": "intake-kz-arnona-reservists-328",
+      "index": 40,
+      "heading": "הנחה של 25% למפקדי מילואים והצעה להרחיבה לכלל המשרתים הפעילים",
+      "source": {
+        "stage": "katzrin/tax#reserve328",
+        "sha": "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348",
+        "pages": [
+          6,
+          5
+        ],
+        "url": "https://katsrin.com/uploads/n/1678862567.5012.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Eligibility for a reserve-command discount, discussed separately from its possible extension."
+    },
+    {
+      "id": "intake-kz-boundary-golan",
+      "index": 41,
+      "heading": "המליאה אישרה לקדם את הרחבת גבולות קצרין עם המועצה האזורית גולן",
+      "source": {
+        "stage": "katzrin/boundary#boundary-golan",
+        "sha": "eaa7da6034b24dc21c77195b1bdab456d6d846425875e6503765c7ccc91156f7",
+        "pages": [
+          12,
+          13,
+          14
+        ],
+        "url": "https://katsrin.com/uploads/n/1730031001.1671.pdf"
+      },
+      "extra": [],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "The discussion indicates a direction and the Meshushim channel. The exact aerial plan was to follow. The existing district or authority outline cannot represent expansion."
+    },
+    {
+      "id": "intake-kz-budget-2022",
+      "index": 42,
+      "heading": "אישור תקציב של 80.596 מיליון ש״ח לשנת 2022",
+      "source": {
+        "stage": "katzrin/budget-2022#budget-2022",
+        "sha": "d49453e601a9ec472f7ae98d063ee5a8d19da93599047b383b0bb949f302265e",
+        "pages": [
+          5,
+          6,
+          18,
+          19,
+          20
+        ],
+        "url": "https://katsrin.com/uploads/n/1644827849.7916.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Approval of the whole 2022 budget."
+    },
+    {
+      "id": "intake-kz-budget-method-2022",
+      "index": 43,
+      "heading": "אופן ההצבעה על סעיפי התקציב",
+      "source": {
+        "stage": "katzrin/budget-2022#budget-method-2022",
+        "sha": "d49453e601a9ec472f7ae98d063ee5a8d19da93599047b383b0bb949f302265e",
+        "pages": [
+          2,
+          3
+        ],
+        "url": "https://katsrin.com/uploads/n/1644827849.7916.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Procedure for voting on budget sections."
+    },
+    {
+      "id": "intake-kz-budget-method-328",
+      "index": 44,
+      "heading": "הצבעה אחת בכל נושא בתקציב ואפשרות להסתייגות",
+      "source": {
+        "stage": "katzrin/budget-2022#budget-method-328",
+        "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+        "pages": [
+          2,
+          3,
+          4
+        ],
+        "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Voting by topic and recording reservations."
+    },
+    {
+      "id": "intake-kz-ceo-launch-354",
+      "index": 45,
+      "heading": "יציאה למכרז לבחירת מנכ״ל לחברה לפיתוח קצרין",
+      "source": {
+        "stage": "katzrin/company-recruitment#ceo-launch-354",
+        "sha": "e79209f844fd01a1086c7236b625d82acadd6b477cfd73fccbb3f3d322b3163d",
+        "pages": [
+          10,
+          11
+        ],
+        "url": "https://katsrin.com/uploads/n/1765232243.9822.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Recruitment authorization for the municipal development company."
+    },
+    {
+      "id": "intake-kz-ceo-panel-355",
+      "index": 46,
+      "heading": "אישור הקמת ועדת איתור למנכ״ל",
+      "source": {
+        "stage": "katzrin/company-recruitment#ceo-panel-355",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "pages": [
+          37
+        ],
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Appointment of a selection committee."
+    },
+    {
+      "id": "intake-kz-charter-355",
+      "index": 47,
+      "heading": "אישור בקשה לשינוי תקנון החברה לאחר הערה על סעיף ההון",
+      "source": {
+        "stage": "katzrin/company-charter#charter-355",
+        "sha": "0c0d9d45a8d81ad49bad18ea91eaf8f29dc76d6ecc3daa4a569ebeeb63a0525f",
+        "pages": [
+          37,
+          38,
+          39
+        ],
+        "url": "https://katsrin.com/uploads/n/1764947102.4301.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Company articles and share capital."
+    },
+    {
+      "id": "intake-kz-hatanur-appointment-338",
+      "index": 48,
+      "heading": "אישור נציגה לקצרין בדירקטוריון מי התנור",
+      "source": {
+        "stage": "katzrin/water-representation#hatanur-appointment-338",
+        "sha": "e460b30815473b00042f73bf79ead0e0fa9f3f12b600cc6269809897a11869cb",
+        "pages": [
+          49,
+          50
+        ],
+        "url": "https://katsrin.com/uploads/n/1716976784.2488.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Appointment to the water corporation board."
+    },
+    {
+      "id": "intake-kz-hatanur-dividend-316",
+      "index": 49,
+      "heading": "למי יגיע חלקה של קצרין ברווחי תאגיד המים",
+      "source": {
+        "stage": "katzrin/water-dividend#hatanur-dividend-316",
+        "sha": "f7bb510180d7ca4c861e834aad56871f4d059eaf07d4b9c1642f0503a10a6fe5",
+        "pages": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "url": "https://katsrin.com/uploads/n/1631432218.6726.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Disposition of a distribution from the corporation. No works location specified."
+    },
+    {
+      "id": "intake-kz-hatanur-ratification-317",
+      "index": 50,
+      "heading": "כהונה נוספת לארקדי שטיין בדירקטוריון התנור",
+      "source": {
+        "stage": "katzrin/water-board-317#hatanur-ratification-317",
+        "sha": "0f459c785e062976f730c976009542643ce6e7098b99fd3e47816b5ab0f56f95",
+        "pages": [
+          8,
+          9
+        ],
+        "url": "https://katsrin.com/uploads/n/1636445773.2833.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Renewal of a board appointment."
+    },
+    {
+      "id": "intake-kz-hatanur-removed-337",
+      "index": 51,
+      "heading": "מינוי נציג לתאגיד המים הוסר מסדר היום",
+      "source": {
+        "stage": "katzrin/water-representation#hatanur-removed-337",
+        "sha": "13f8dd32e47698dd1a241f75048debeff78264dc238a5ee650139ec5c69b62e1",
+        "pages": [
+          14
+        ],
+        "url": "https://katsrin.com/uploads/n/1714631674.1422.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Removal of a board appointment from the agenda."
+    },
+    {
+      "id": "intake-kz-marketing-616-334",
+      "index": 52,
+      "heading": "המשך השיווק של קצרין במסגרת תקציב 616",
+      "source": {
+        "stage": "katzrin/town-marketing#616-334",
+        "sha": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+        "pages": [
+          21,
+          17,
+          18,
+          19,
+          20
+        ],
+        "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Municipal branding and promotion through budget 616."
+    },
+    {
+      "id": "intake-kz-merger-consultation",
+      "index": 53,
+      "heading": "נדחתה הצעה לשאול את התושבים על איחוד קצרין וגולן",
+      "source": {
+        "stage": "katzrin/regional-consultation#merger-consultation",
+        "sha": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+        "pages": [
+          36,
+          37,
+          38,
+          39,
+          40,
+          41
+        ],
+        "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "A proposed resident consultation on a merger. It does not alter a boundary."
+    },
+    {
+      "id": "intake-kz-pais-advance-2028",
+      "index": 54,
+      "heading": "המליאה אישרה להקדים הקצאות ממפעל הפיס עד 2028",
+      "source": {
+        "stage": "katzrin/pais-allocations#advance-2028",
+        "sha": "066d2395d2faefa0eed76128a88f23a0f4869a771beb8f5f38ba35e66666d663",
+        "pages": [
+          1,
+          2,
+          12,
+          13
+        ],
+        "url": "https://katsrin.com/uploads/n/1757170342.2857.pdf"
+      },
+      "extra": [
+        "e4af0f:7-9"
+      ],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "An advance under a four-year table. Meeting 344 describes a related programme but the adopted attachment is absent and the reference to three meetings earlier does not establish identical project lines."
+    },
+    {
+      "id": "intake-kz-resilience-324",
+      "index": 55,
+      "heading": "מיליון ש״ח לתוכניות קהילתיות בקצרין",
+      "source": {
+        "stage": "katzrin/community-resilience#opening-324",
+        "sha": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+        "pages": [
+          15,
+          5,
+          6
+        ],
+        "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Municipal resilience programme appropriation with no site allocation."
+    },
+    {
+      "id": "intake-kz-resilience-617-334",
+      "index": 56,
+      "heading": "המשך תוכנית החוסן וחוג לכל ילד",
+      "source": {
+        "stage": "katzrin/community-resilience#617-334",
+        "sha": "7e49d77f7c9e5e546138053cbe79e16cf28157a5c859dbe7073d78a6160c7d00",
+        "pages": [
+          21,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "url": "https://katsrin.com/uploads/n/1701771007.9020.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Additional programme funding for activities across the municipality."
+    },
+    {
+      "id": "intake-kz-revised-budget-2021",
+      "index": 57,
+      "heading": "עדכון תקציב 2021 ל־75.083 מיליון ש״ח",
+      "source": {
+        "stage": "katzrin/budget-2021#revised-budget-2021",
+        "sha": "d49453e601a9ec472f7ae98d063ee5a8d19da93599047b383b0bb949f302265e",
+        "pages": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "url": "https://katsrin.com/uploads/n/1644827849.7916.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Municipal operating budget amendment for 2021."
+    },
+    {
+      "id": "intake-kz-revised-budget-2022",
+      "index": 58,
+      "heading": "הגדלת תקציב 2022 בכ־7 מיליון ש״ח",
+      "source": {
+        "stage": "katzrin/budget-2022#revised-budget-2022",
+        "sha": "b231432a73cdcc499b3869ed6e5b8db81237dbfc58589bf5dab0feccbe743333",
+        "pages": [
+          4,
+          5,
+          6,
+          7,
+          13,
+          14
+        ],
+        "url": "https://katsrin.com/uploads/n/1683186204.6092.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "Revision of the 2022 operating budget."
+    },
+    {
+      "id": "intake-kz-shelter-grant",
+      "index": 59,
+      "heading": "תקציב של 355,068 ש״ח להשמשת מקלטים",
+      "source": {
+        "stage": "katzrin/shelter-funding#shelter-grant",
+        "sha": "3ba717124c50389b50e6e85f541499ce4794341f4ab89677255d2ab75ca0ad96",
+        "pages": [
+          16,
+          17
+        ],
+        "url": "https://katsrin.com/uploads/n/1712213869.6818.pdf"
+      },
+      "extra": [],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "The shelter restoration allocation specifies aggregate funding and no shelter numbers or addresses. A general maintenance list cannot establish which shelters received it."
+    },
+    {
+      "id": "intake-kz-staff-2022",
+      "index": 60,
+      "heading": "אישור 141.5 תקנים לשנת 2022",
+      "source": {
+        "stage": "katzrin/budget-2022#staff-2022",
+        "sha": "d49453e601a9ec472f7ae98d063ee5a8d19da93599047b383b0bb949f302265e",
+        "pages": [
+          6,
+          20
+        ],
+        "url": "https://katsrin.com/uploads/n/1644827849.7916.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "2022 staffing establishment approved separately."
+    },
+    {
+      "id": "intake-kz-tel-hai-removed",
+      "index": 61,
+      "heading": "הסרת הדיון בנושא הקצאת שטח למכללת תל־חי",
+      "source": {
+        "stage": "katzrin/tel-hai-allocation#tel-hai-removed",
+        "sha": "a114cdd0276893f618afd6fe6ba3cd042a3a0a0d386d0e16f459c9a1b34a1348",
+        "pages": [
+          2,
+          3
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/Mlia_03-26/SignedProtocol/PermitedProtocol_Mlia_03-26.pdf"
+      },
+      "extra": [],
+      "label": "unresolved",
+      "locations": {},
+      "reason": "An allocation to Tel Hai was withdrawn. Neither the campus nor another dormitory plot identifies the proposed land."
+    },
+    {
+      "id": "intake-kz-town-marketing-324",
+      "index": 62,
+      "heading": "מיליון ש״ח לשיווק קצרין ולחיזוק תדמית היישוב",
+      "source": {
+        "stage": "katzrin/town-marketing#opening-324",
+        "sha": "a1e2dcea4d7b179cd005fd881e83e6cf15a2fa5ead9ca50e20e67f5afeaea236",
+        "pages": [
+          16,
+          15,
+          5,
+          6
+        ],
+        "url": "https://katsrin.com/uploads/n/1657516114.3176.pdf"
+      },
+      "extra": [],
+      "label": "non_site",
+      "locations": {},
+      "reason": "A separate town marketing appropriation."
+    }
+  ]
+}

@@ -147,9 +147,7 @@
     if (card && selected?.id === state.focus && selected.source_episode_id === id &&
         selected.record_kind !== 'reported_prior_event') {
       focusAnswer();
-      return true;
-    }
-    if (card) {
+    } else if (card) {
       card.click();
     } else {
       // Open a decision outside the active filter in the city's decision list.
@@ -157,6 +155,7 @@
       state.q = '';
       choose('record', id);
     }
+    $('rag-dashboard').rememberViewedItem?.(id);
     return true;
   };
   $('rag-dashboard').captureQuestionDecision = () => {
@@ -188,6 +187,7 @@
     if (position < 0) return false;
     const {event} = timelineEntries[position];
     activateTimeline(position);
+    $('rag-dashboard').rememberViewedItem?.(event.source_episode_id);
     $('rag-dashboard').revealDecisionCard?.(event.source_episode_id);
     return true;
   };

@@ -1,0 +1,53 @@
+{
+  "decision": "intake-kz-tbr-package-328-2022",
+  "status": "provisional",
+  "review": "Codex, original source review",
+  "items": [
+    {
+      "item": "mention:intake-kz-tbr-package-328-2022:1",
+      "mention": "פארק המשפחה",
+      "label": "named_landmark",
+      "feature": "poi|POI_MID_POINT|50728",
+      "reason": "Minutes 328 p.7 include the named park in the package approved on p.10. GovMap 50728 identifies the Katzrin park. The point locates the park, not the site of works or the senior centre.",
+      "sources": [
+        "3a5975:7,10",
+        "50781a51:50728"
+      ]
+    },
+    {
+      "item": "mention:intake-kz-tbr-package-328-2022:2",
+      "mention": "מבנה קהילתי – תב״ר 614",
+      "label": "approximate_reference",
+      "feature": "osm:685384292",
+      "reason": "328 p.7 opens budget 614 for the community building. 334 pp.3–4 identifies 614 as the seniors project. 338 p.9 locates it near the Hamat/Yehudiya junction by Gan Rimon. OSM ways 70106242 and 346338922 intersect at node 685384292. No exact entrance identified.",
+      "sources": [
+        "3a5975:7,10",
+        "7e49d:3,4",
+        "e460b:9",
+        "1f9a7330:685384292"
+      ]
+    },
+    {
+      "item": "mention:intake-kz-tbr-package-328-2022:3",
+      "mention": "מגרש גלגיליות",
+      "label": "text_only",
+      "feature": null,
+      "reason": "328 p.7 names a skating ground. The named park and the mention of skatepark funding cannot independently establish the ground’s location or prove these are the same facility.",
+      "sources": [
+        "3a5975:7,10"
+      ]
+    },
+    {
+      "item": "mention:intake-kz-tbr-package-328-2022:4",
+      "mention": "סקייטפארק",
+      "label": "approximate_reference",
+      "feature": "kz-poi-125313",
+      "reason": "328 p.7 expressly discusses planning and construction funding for a skatepark. GovMap 125313 is the named local skatepark. Use only as a present-day landmark. Earlier site alternatives in 314 pp.13–14 rule out claiming the later point is the funded worksite.",
+      "sources": [
+        "3a5975:7,10",
+        "1944b1:13,14",
+        "9433dbe9:125313"
+      ]
+    }
+  ]
+}

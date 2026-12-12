@@ -21,9 +21,6 @@
        root.selectQuestionDecision?.(decision.dataset.recordId)){
       event.preventDefault();
       modal.close();
-    }else if(event.target===modal){
-      const r=modal.getBoundingClientRect();
-      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();
     }
   });
   modal.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});

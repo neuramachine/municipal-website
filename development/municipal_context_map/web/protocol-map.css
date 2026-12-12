@@ -68,6 +68,9 @@
 .protocolFullCaption { color:#5b6575; font-size:11px; line-height:1.45; margin:5px 0; }
 .protocolMapLayers label { display:flex; align-items:center; gap:3px; }
 .protocolMapLayers input { margin:0; width:13px; height:13px; }
+.protocolObjectSwatch { display:inline-block; flex:none; vertical-align:middle; }
+.protocolObjectSwatch[data-geometry="polygon"] { box-sizing:border-box; width:14px; height:11px; border:2px solid; border-radius:2px; background:color-mix(in srgb,currentColor 10%,transparent); }
+.protocolObjectSwatch[data-geometry="line"] { width:14px; border-top:3px solid; border-radius:2px; }
 .protocolCitizenQuestion { margin:8px 0 12px; padding:8px 10px; background:#f7f3ff; border-inline-start:3px solid #7954bd; border-radius:5px; }
 .protocolCitizenQuestion[hidden] { display:none; }
 .protocolCitizenQuestion small { color:#66449c; font-size:11px; }
