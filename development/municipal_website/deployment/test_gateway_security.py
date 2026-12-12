@@ -1,0 +1,120 @@
+from base64 import b64encode
+from contextlib import contextmanager
+from hashlib import sha256
+from http.client import HTTPConnection
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'macos'))
+from gateway import Gateway, LOCAL, PAGE
+from resident_server import Handler, SITE, load_app_page
+
+
+@contextmanager
+def serving(server):
+    with server:
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            yield server
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+class GatewaySecurityTests(unittest.TestCase):
+    public = {'Host': 'residents.example', 'X-Forwarded-Proto': 'https'}
+
+    @classmethod
+    def setUpClass(cls):
+        origin = ThreadingHTTPServer((LOCAL, 0), Handler)
+        origin.edition = SimpleNamespace(records={}, pages={
+            PAGE: load_app_page(SITE / 'site/progress-timeline/index.html'),
+            '/govmap-focus.html': load_app_page(SITE / 'site/govmap-focus.html', map_sdk=True),
+        })
+        cls.enterClassContext(serving(origin))
+        cls.gateway = cls.enterClassContext(serving(Gateway(
+            (LOCAL, 0), origin.server_port, {'anonymous': True, 'hostname': cls.public['Host']},
+            {}, {'/api/presentation': b'{"episodes":[]}'})))
+        cls.gateway.ready = True
+
+    def request(self, method, path, headers, body=None):
+        conn = HTTPConnection(LOCAL, self.gateway.server_port, timeout=3)
+        try:
+            conn.request(method, path, body, headers)
+            response = conn.getresponse()
+            return response.status, response.headers, response.read()
+        finally:
+            conn.close()
+
+    def test_public_headers_cover_pages_data_redirects_and_errors(self):
+        for method, path, status in [('GET', PAGE, 200), ('HEAD', PAGE, 200),
+                                     ('GET', '/api/presentation', 200), ('GET', '/', 302),
+                                     ('GET', '/missing-page', 404)]:
+            with self.subTest(path=path, method=method):
+                code, headers, body = self.request(method, path, self.public)
+                self.assertEqual(code, status)
+                self.assertEqual(headers.get_all('Strict-Transport-Security'), ['max-age=31536000'])
+                self.assertEqual(headers.get_all('X-Frame-Options'), ['SAMEORIGIN'])
+                self.assertEqual(headers.get_all('X-Content-Type-Options'), ['nosniff'])
+                self.assertEqual(headers.get_all('Cache-Control'), ['private, no-store'])
+                self.assertEqual(headers.get_all('Referrer-Policy'), ['strict-origin-when-cross-origin'])
+                if method == 'HEAD':
+                    self.assertEqual(body, b'')
+
+    def test_http_and_loopback_do_not_set_hsts(self):
+        status, headers, _ = self.request('GET', '/', {**self.public, 'X-Forwarded-Proto': 'http'})
+        self.assertEqual((status, headers['Location']), (308, 'https://residents.example/'))
+        self.assertNotIn('Strict-Transport-Security', headers)
+        status, headers, _ = self.request('GET', PAGE, {'X-Forwarded-Proto': 'https'})
+        self.assertEqual(status, 200)
+        self.assertNotIn('Strict-Transport-Security', headers)
+
+    def test_only_map_page_can_load_the_official_map_script(self):
+        for path in (PAGE, '/govmap-focus.html'):
+            status, headers, _ = self.request('GET', path, self.public)
+            self.assertEqual(status, 200)
+            sources = next(d.split()[1:] for d in headers['Content-Security-Policy'].split(';')
+                           if d.strip().startswith('script-src '))
+            if path == PAGE:
+                self.assertEqual(sources[0], "'self'")
+                self.assertEqual(len(sources), 2)
+                self.assertRegex(sources[1], r"^'sha256-[A-Za-z0-9+/]{43}='$")
+            else:
+                self.assertEqual(sources, ["'self'", 'https://www.govmap.gov.il'])
+
+    def test_script_digest_matches_browser_line_endings_and_excludes_json(self):
+        with TemporaryDirectory() as directory:
+            page = Path(directory) / 'dashboard.html'
+            body = b'<script type="application/json">null</script><script>/* app */\r\n</script>'
+            page.write_bytes(body)
+            served, policy = load_app_page(page)
+            digest = b64encode(sha256(b'/* app */\n').digest()).decode('ascii')
+            self.assertEqual(served, body)
+            self.assertIn(f"script-src 'self' 'sha256-{digest}';", policy)
+            page.write_bytes(body + b'<script>/* second block */</script>')
+            with self.assertRaisesRegex(ValueError, 'Multiple application startup scripts'):
+                load_app_page(page)
+            page.write_bytes(b'<script src="/app.js"></script>')
+            self.assertIn("script-src 'self';", load_app_page(page)[1])
+
+    def test_incomplete_questions_leave_answer_capacity_available(self):
+        headers = {**self.public, 'Origin': 'https://residents.example', 'Content-Type': 'application/json'}
+        with patch.object(self.gateway, 'allow_answer') as reserve:
+            status, _, _ = self.request('POST', '/context-api/ask', headers, b'{"query":"  "}')
+            self.assertEqual(status, 400)
+            reserve.assert_not_called()
+
+    def test_valid_question_reaches_the_resident_answer_service(self):
+        headers = {**self.public, 'Origin': 'https://residents.example', 'Content-Type': 'application/json'}
+        result = {'status': 'insufficient_evidence', 'results': [], 'statements': []}
+        with patch('resident_server.local_answers.ask', return_value=result) as answer:
+            status, _, _ = self.request('POST', '/context-api/ask', headers, b'{"query":"Meeting date?"}')
+            self.assertEqual(status, 200)
+            answer.assert_called_once_with('Meeting date?', 'municipality-katzrin', '')

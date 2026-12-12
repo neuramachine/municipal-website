@@ -124,10 +124,23 @@ class Proxy(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         self.reply(405 if code == 501 else code)
 
-    def reply(self, code, body=b'', headers=()):
-        self.send_response_only(code)
+    def request_origin(self):
+        headers = getattr(self, 'headers', None)
+        hosts = headers.get_all('Host', []) if headers is not None else []
+        return self.server.hosts.get(hosts[0], '') if len(hosts) == 1 else ''
+
+    def end_headers(self):
         self.send_header('Cache-Control', 'private, no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+        self.send_header('X-Frame-Options', 'SAMEORIGIN')
+        # The tunnel supplies the visitor protocol. Local HTTP stays available.
+        if self.request_origin().startswith('https://') and self.headers.get_all('X-Forwarded-Proto') == ['https']:
+            self.send_header('Strict-Transport-Security', 'max-age=31536000')
+        super().end_headers()
+
+    def reply(self, code, body=b'', headers=()):
+        self.send_response_only(code)
         self.send_header('Content-Length', str(len(body)))
         for key, value in headers:
             self.send_header(key, value)
@@ -143,10 +156,9 @@ class Proxy(BaseHTTPRequestHandler):
 
     def forward(self):
         server = self.server
-        hosts = self.headers.get_all('Host', [])
-        if len(hosts) != 1 or hosts[0] not in server.hosts:
+        public_origin = self.request_origin()
+        if not public_origin:
             return self.reply(421)
-        public_origin = server.hosts[hosts[0]]
         raw = self.requestline.split(' ')
         if (len(raw) != 3 or not raw[1].startswith('/') or raw[1].startswith('//')
                 or len(self.path) > 4096 or any(not '!' <= char <= '~' for char in self.path)
@@ -208,7 +220,7 @@ class Proxy(BaseHTTPRequestHandler):
         headers = {'Host': f'{LOCAL}:{server.origin_port}'}
         body = None
         if posting:
-            if self.headers.get('Origin') != public_origin:
+            if self.headers.get_all('Origin') != [public_origin]:
                 return self.reply(403)
             lengths = self.headers.get_all('Content-Length', [])
             if (len(lengths) != 1 or not re.fullmatch(r'[0-9]{1,5}', lengths[0])
@@ -218,9 +230,10 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(415)
             try:
                 data = json.loads(self.rfile.read(int(lengths[0])))
-                if (set(data) - {'query', 'municipality', 'record'} or
+                if (not isinstance(data, dict) or set(data) - {'query', 'municipality', 'record'} or
                         data.get('municipality', CITY) != CITY or
-                        not all(isinstance(v, str) for v in data.values())):
+                        not all(isinstance(v, str) for v in data.values()) or
+                        not 1 <= len(data.get('query', '').strip()) <= 500):
                     return self.reply(400)
                 data['municipality'] = CITY
                 body = json.dumps(data).encode()
@@ -261,10 +274,6 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(200, json.dumps(self.approved_results(value, path)).encode(),
                                   [('Content-Type', 'application/json; charset=utf-8')])
             self.send_response_only(response.status)
-            self.send_header('Cache-Control', 'private, no-store')
-            self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
-            self.send_header('X-Frame-Options', 'SAMEORIGIN')
             for name in ('Content-Type', 'Content-Length', 'Content-Security-Policy'):
                 if response.getheader(name):
                     self.send_header(name, response.getheader(name))

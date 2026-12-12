@@ -1,6 +1,8 @@
 """Loopback resident runtime. Research services are unnecessary at runtime."""
 
 import argparse
+from base64 import b64encode
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
@@ -33,7 +35,7 @@ from municipal_intelligence_refresh.progress_expansion.preview import registered
 from municipal_intelligence_refresh.resident_geography.local_maps import selected_atlas
 
 MIME = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2'}
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://www.govmap.gov.il; "
+CSP = ("default-src 'self'; script-src {scripts}; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.govmap.gov.il; "
        "connect-src 'self' https://www.govmap.gov.il; frame-src 'self' https://www.govmap.gov.il; "
        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
@@ -41,6 +43,26 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://www.govmap
 
 def data(name):
     return json.loads((DATA / name).read_bytes())
+
+
+def load_app_page(path, *, map_sdk=False):
+    """Build the script policy once from a verified, immutable release template."""
+    body = path.read_bytes()
+    scripts = "'self'"
+    if map_sdk:
+        scripts += ' https://www.govmap.gov.il'
+    else:
+        # Only the two packaged application pages have a plain startup script.
+        # Public documents, request data and API responses never enter this path.
+        blocks = re.findall(rb'<script>(.*?)</script>', body, re.DOTALL)
+        if len(blocks) > 1:
+            raise ValueError(f'Multiple application startup scripts in {path.name}')
+        if blocks:
+            # HTML parsing normalizes line endings before the browser computes its hash.
+            script = blocks[0].replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+            digest = b64encode(sha256(script).digest()).decode('ascii')
+            scripts += f" 'sha256-{digest}'"
+    return body, CSP.format(scripts=scripts)
 
 
 def seed_text_cache(cache):
@@ -90,7 +112,11 @@ class Edition:
         menu = data('timeline.json')['menu_questions']
         search_index.use_resident_collection(CITY, 'Katzrin', label, self.records.values(),
                                              [(row['title'],row['records'][0]) for row in menu if row['records']])
-        self.dashboard = (DATA / 'dashboard.html').read_bytes()
+        self.pages = {
+            PAGE: load_app_page(SITE / 'site/progress-timeline/index.html'),
+            '/municipalities/ask': load_app_page(DATA / 'dashboard.html'),
+            '/govmap-focus.html': load_app_page(SITE / 'site/govmap-focus.html', map_sdk=True),
+        }
 
     def context(self, query):
         record = query.get('record')
@@ -142,14 +168,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def send(self, body, kind, digest=None):
+    def send(self, body, kind, digest=None, *, policy=None):
         self.send_response(200)
         self.send_header('Content-Type',kind)
         self.send_header('Content-Length',str(len(body)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
         if kind.startswith('text/html'):
-            self.send_header('Content-Security-Policy',CSP)
+            self.send_header('Content-Security-Policy', policy or CSP.format(scripts="'self'"))
         if digest:
             self.send_header('ETag','"' + digest + '"')
         self.end_headers()
@@ -171,9 +197,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         state = self.server.edition
         try:
-            if path == '/municipalities/ask':
-                return self.send(state.dashboard,'text/html; charset=utf-8')
-            if path in ASSETS or path in {PAGE,'/govmap-focus.html'}:
+            if path in state.pages:
+                body, policy = state.pages[path]
+                return self.send(body, 'text/html; charset=utf-8', policy=policy)
+            if path in ASSETS:
                 return self.asset(path)
             if match := CORPUS_SOURCE.fullmatch(path):
                 return self.source(match[1])
@@ -227,7 +254,7 @@ class Handler(BaseHTTPRequestHandler):
         if url in ('/context-assets/protocol-map.js','/context-assets/protocol-map.css'):
             file = SITE.parent / 'municipal_context_map/web' / Path(url).name
         else:
-            file = SITE / 'site' / ('progress-timeline/index.html' if url == PAGE else url[1:])
+            file = SITE / 'site' / url[1:]
         self.send(file.read_bytes(), MIME[file.suffix])
 
     def source(self, ident, image_page=None):
