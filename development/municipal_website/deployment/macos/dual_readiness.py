@@ -86,6 +86,7 @@ def check_reader_browser(original, reader):
                         if width == 1280:
                             explicit_search(page, origin, route)
                             readings[label][-1]['explicit_submitted_answer'] = 'passed'
+                        print(f'Checking {label} GovMap at width {width}', file=sys.stderr, flush=True)
                         map_controls(page, origin, label == 'reader', width)
                         readings[label][-1]['map_layers_and_aerial'] = 'passed'
                     finally:
@@ -131,24 +132,34 @@ def map_controls(page, origin, reader, width):
     menu.click()
     aerial = frame.locator('.protocolAerial:visible').first
     original = aerial.get_attribute('aria-pressed')
+    require(original in ('true', 'false'), 'Missing initial GovMap background selection')
+    # Confirm the initial provider frame before testing a background change.
+    # A visible toolbar can precede the asynchronous GovMap bootstrap.
+    map_rendered(page, origin, width, int(original == 'true'), 'initial')
     aerial.click()
     expected = 0 if original == 'true' else 1
     require(aerial.get_attribute('aria-pressed') == ('true' if expected else 'false'),
             'The aerial imagery control did not change the selected background')
+    map_rendered(page, origin, width, expected, 'selected')
+
+
+def map_rendered(page, origin, width, expected, phase):
     deadline = monotonic() + 25
     host = urlsplit(origin).netloc
+    state = None
     while monotonic() < deadline:
         provider = next((item for item in page.frames if urlsplit(item.url).netloc == host
                          and urlsplit(item.url).path == '/govmap-focus.html'), None)
         if provider:
             state = provider.evaluate("""() => {
                 const map = window.municipalMapState;
-                return map && {status: map.status, background: map.background};
+                return map && {status: map.status, background: map.background, provider: map.provider};
             }""")
-            if state == {'status': 'rendered', 'background': expected}:
+            if state == {'status': 'rendered', 'background': expected, 'provider': 'govmap'}:
                 return
         page.wait_for_timeout(350)
-    raise RuntimeError('GovMap did not render the selected aerial background')
+    raise RuntimeError(f'GovMap at {host} width {width} did not render {phase} background {expected}. '
+                       f'Last observed state {state!r}')
 
 
 def verify(original, reader, manifest, *, browser=True):
