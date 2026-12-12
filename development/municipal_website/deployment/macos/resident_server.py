@@ -83,6 +83,18 @@ def seed_text_cache(cache):
                     shutil.copyfileobj(source, output)
 
 
+def map_documents(publications, approved_versions):
+    # A page excerpt has provenance but does not necessarily replace the
+    # whole source. Only explicit, verified replacements are map aliases.
+    archive = {row['sha256']: key for key, row in publications.items()}
+    for original, version in approved_versions.items():
+        ident = version['document_id']
+        if publications[ident]['sha256'] != version['sha256']:
+            raise ValueError('Map source differs from its approved version')
+        archive[original] = ident
+    return archive
+
+
 def resident_place(record, collection, features, archive=None):
     # registered_place excludes contextual shapes without source evidence.
     # Pair the witnesses with that same subset, even for interleaved shapes.
@@ -115,10 +127,7 @@ class Edition:
         self.evidence = {row['id']:row for row in self.collection['evidence']}
         self.geography = data('geography.json')
         # Use the same verified source versions as the timeline and Reader.
-        archive = {row['sha256']: key for key, row in self.publications.items()}
-        for key, row in self.publications.items():
-            if version := row.get('source_version'):
-                archive[version['replaces_sha256']] = key
+        archive = map_documents(self.publications, data('packing-parity.json').get('approved_citation_versions', {}))
         self.places = {}
         for ident, features in self.edition['records'].items():
             place = resident_place(ident, self.collection, features, archive)

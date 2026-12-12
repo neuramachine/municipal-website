@@ -29,6 +29,16 @@ def serving(server):
 
 
 class MapSourceTests(unittest.TestCase):
+    def test_page_excerpts_do_not_alias_the_whole_document(self):
+        from resident_server import map_documents
+        publications = {'excerpt': {'sha256': 'a', 'source_version': {'publisher_sha256': 'b', 'publisher_pages': [2]}},
+                        'version': {'sha256': 'c'}}
+        versions = {'d': {'document_id': 'version', 'sha256': 'c'}}
+        self.assertEqual(map_documents(publications, versions), {'a': 'excerpt', 'c': 'version', 'd': 'version'})
+        with self.assertRaises(ValueError):
+            map_documents(publications, {'d': {'document_id': 'version', 'sha256': 'e'}})
+
+
     def test_unsourced_context_does_not_shift_marker_witnesses(self):
         from resident_server import resident_place
         data = {'episodes': [{'id': 'r', 'subject': 's', 'date': '2025', 'municipality_id': CITY,
