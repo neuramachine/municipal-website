@@ -598,6 +598,8 @@
 #narrative-map .pt-map-actions button:disabled { color: #798392; background: #f4f6f9; cursor:default; }
 #narrative-map .protocolLocalLegend button[data-context-layer][aria-pressed=true] { background: #53338e; color: white; }
 #narrative-map .protocolMapDiscrepancies:not([hidden]) { pointer-events:auto; max-height: 23cqh; overflow:auto; margin-top:3px; }
+#narrative-map:not([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-retry { display:none; }
+#narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-actions { flex-wrap:wrap; }
 #narrative-map[data-map-render=fallback] .pt-map-caption::after,
 #narrative-map[data-map-render=unavailable] .pt-map-caption::after { content:'הסימונים לא נטענו · ניתן לקרוא את המקורות'; color:#804808; }
 .juneLayout dialog.pt-map-sources {
@@ -612,7 +614,11 @@
 .pt-map-sources h3 { font-size:16px; }
 .pt-map-sources article { border-top:1px solid #ddd6ed; padding:12px 0; }
 .pt-map-sources a { display:inline-block; color:#58368c; margin-inline-end:12px; }
-.pt-map-reference { padding:8px 10px; margin-top:8px; background:#f4f7fa; border-radius:6px; }
+.pt-map-reference, .pt-context-reference { padding:8px 10px; margin-top:8px; background:#f4f7fa; border-radius:6px; }
+.pt-context-reference { background:#f5f2fc; }
+#narrative-map .pt-map-actions [data-map-context][aria-pressed=true] { background:#53338e; color:white; }
+.pt-map-actions:has([data-map-context]) { flex-wrap:wrap; }
+.pt-map-actions:has([data-map-context]) select { flex:1 1 9em; }
 .pt-map-warning { background:#fff4dd; color:#704718; padding:6px; }
 .pt-stage-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
 .pt-stage-actions button { color:#53338e; background:white; border:1px solid #d9ceeb; border-radius:6px; font:inherit; font-size:13px; padding:2px 7px; cursor:pointer; }

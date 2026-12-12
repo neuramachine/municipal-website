@@ -62,20 +62,35 @@ def evidence_places(db, city, pack, edition=None):
         JOIN published_preview_locations p ON p.record_id=r.id
         WHERE i.city=? AND r.is_decision=1 AND r.original_live=1 ORDER BY r.id""", (city,))
     records, objects, interest = {}, {}, {}
-    decision_features = ((rid, edition['records'].get(rid, []) if edition else json.loads(raw)) for rid, raw in rows)
+    updates = edition.get('address_updates', {}) if edition else {}
+
+    def decision_features():
+        seen = set()
+        for rid, raw in rows:
+            seen.add(rid)
+            yield rid, edition['records'].get(rid, []) if edition else json.loads(raw)
+        # A new vote can have a review before its first base map edition.
+        for rid in updates.keys() - seen:
+            yield rid, edition['records'][rid]
     reviewed_questions = edition.get('interest', {}) if edition else {}
     project = Transformer.from_crs(4326, 2039, always_xy=True).transform
     areas = context_areas(db, pack, project)
     stops, coverage = scheduled_stops(db, pack, project)
-    for rid, features in chain(decision_features, ((qid, q['places']) for qid, q in reviewed_questions.items())):
+    for rid, features in chain(decision_features(), ((qid, q['places']) for qid, q in reviewed_questions.items())):
         places = []
-        for feature in features:
+        reviewed = updates.get(rid, {}).get('references', [])
+        for feature in chain(features, (f for f in reviewed if f['use'] == 'optional')):
             geometry = feature.get('geometry') or {}
             digest = feature.get('source_sha')
             if (geometry.get('crs') != 2039 or not geometry.get('wkts') or
                     geometry.get('type') not in ('point', 'line', 'polygon') or not digest):
                 continue
             source = db.execute("SELECT original_url FROM sources WHERE sha=?", (digest,)).fetchone()
+            # An external lookup has a reviewed digest and public viewer URL,
+            # but no local /source copy. Only the matched review can supply it.
+            external = feature.get('external_source') and any(feature is f for f in reviewed)
+            if external:
+                source = (feature['map_url'],)
             if not source:
                 continue
             shape = union_all([from_wkt(w) for w in geometry['wkts']])
@@ -109,6 +124,10 @@ def evidence_places(db, city, pack, edition=None):
                                site_id=feature['id'], orientation_only=bool(feature.get('orientation_only')), role_links=feature.get('role_links',[]),
                                context_for=feature.get('context_for'),
                                map_url=feature.get('viewer_url') or feature.get('map_url'), source_url=source[0]))
+            if 'address_role' in feature:
+                for field in ('address_role', 'precision', 'use', 'mention_ids', 'external_source'):
+                    if field in feature:
+                        places[-1][field] = feature[field]
             if 'mention_id' in feature:
                 places[-1]['mention_id'] = feature['mention_id']
         if rid in reviewed_questions:

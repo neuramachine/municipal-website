@@ -1,0 +1,2379 @@
+[
+  {
+    "uid": "intake-kz-antiquities-budget::xplan:220-0804062",
+    "n": 63,
+    "label": "keep",
+    "reason": "The treasurer names the antiquities building in Katzrin Park and the discussion identifies Ancient Katzrin.",
+    "source": "ca0303b4314d pp. 7–10 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved."
+  },
+  {
+    "uid": "intake-kz-antiquities-exemption::xplan:220-0804062",
+    "n": 64,
+    "label": "keep",
+    "reason": "The exemption concerns antiquities buildings explicitly in Ancient Katzrin Park.",
+    "source": "e460b3081547 pp. 43–46 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved."
+  },
+  {
+    "uid": "intake-kz-arnona-order::zone-24423",
+    "n": 65,
+    "label": "keep",
+    "reason": "The tax order lists Hen (10) in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "47df04465b5a pp. 4, 12–14 | 1cea6f1e pp.3,8 | 6906c2d32a5a zone-24423",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order::zone-24425",
+    "n": 65,
+    "label": "keep",
+    "reason": "The tax order lists Batra in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "47df04465b5a pp. 4, 12–14 | 1cea6f1e pp.3,8 | 6906c2d32a5a zone-24425",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order::zone-24427",
+    "n": 65,
+    "label": "keep",
+    "reason": "The tax order lists Gamla in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "47df04465b5a pp. 4, 12–14 | 1cea6f1e pp.3,8 | 6906c2d32a5a zone-24427",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order::zone-24428",
+    "n": 65,
+    "label": "keep",
+    "reason": "The tax order lists Neve in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "47df04465b5a pp. 4, 12–14 | 1cea6f1e pp.3,8 | 6906c2d32a5a zone-24428",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order::zone-24429",
+    "n": 65,
+    "label": "keep",
+    "reason": "The tax order lists Kedma in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "47df04465b5a pp. 4, 12–14 | 1cea6f1e pp.3,8 | 6906c2d32a5a zone-24429",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order::yovel-boundary",
+    "n": 65,
+    "label": "keep",
+    "reason": "The tax order lists Hayovel (11) in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "47df04465b5a pp. 4, 12–14 | 1cea6f1e pp.3,8 | 161e3ce p.26 | 6906c2d32a5a yovel-boundary",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order::plan-220-0876730",
+    "n": 65,
+    "label": "keep",
+    "reason": "The tax order lists Afek in area A. The shown Afek plan identifies that neighborhood for orientation.",
+    "source": "47df04465b5a pp. 4, 12–14 | 1cea6f1e pp.3,8 | 257313b24bb6 plan-220-0876730",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order::plan-תמל/ 1032",
+    "n": 65,
+    "label": "keep",
+    "reason": "Discussion of future taxation names district 12. Its matching residential plan gives context.",
+    "source": "47df04465b5a pp. 4, 12–13 | 1cea6f1e p.3 | 7cdd85cc2ee4 plan-תמל/ 1032 | XPlan 7cdd85cc and 555f6c0b, TML 1032",
+    "uncertainty": "This does not establish the tax boundary. The geometry matches the transformed WGS84 edition within 1 mm. The ITM source is shifted by about 0.43 m, immaterial at district scale."
+  },
+  {
+    "uid": "intake-kz-arnona-order::plan-תמל/ 1035",
+    "n": 65,
+    "label": "keep",
+    "reason": "Discussion of future taxation names district 13. Its matching residential plan gives context.",
+    "source": "47df04465b5a pp. 4, 12–13 | 1cea6f1e p.3 | 7cdd85cc2ee4 plan-תמל/ 1035",
+    "uncertainty": "This does not establish the tax boundary."
+  },
+  {
+    "uid": "intake-kz-arnona-order-2027::zone-24423",
+    "n": 66,
+    "label": "keep",
+    "reason": "The tax order lists Hen (10) in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "690f5f26a897 pp. 2–4 | 7d774379 pp.3,8 | 6906c2d32a5a zone-24423",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order-2027::zone-24425",
+    "n": 66,
+    "label": "keep",
+    "reason": "The tax order lists Batra in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "690f5f26a897 pp. 2–4 | 7d774379 pp.3,8 | 6906c2d32a5a zone-24425",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order-2027::zone-24427",
+    "n": 66,
+    "label": "keep",
+    "reason": "The tax order lists Gamla in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "690f5f26a897 pp. 2–4 | 7d774379 pp.3,8 | 6906c2d32a5a zone-24427",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order-2027::zone-24428",
+    "n": 66,
+    "label": "keep",
+    "reason": "The tax order lists Neve in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "690f5f26a897 pp. 2–4 | 7d774379 pp.3,8 | 6906c2d32a5a zone-24428",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order-2027::zone-24429",
+    "n": 66,
+    "label": "keep",
+    "reason": "The tax order lists Kedma in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "690f5f26a897 pp. 2–4 | 7d774379 pp.3,8 | 6906c2d32a5a zone-24429",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order-2027::yovel-boundary",
+    "n": 66,
+    "label": "keep",
+    "reason": "The tax order lists Hayovel (11) in area A. The shown GovMap district identifies that neighborhood for orientation.",
+    "source": "690f5f26a897 pp. 2–4 | 7d774379 pp.3,8 | 161e3ce p.26 | 6906c2d32a5a yovel-boundary",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-arnona-order-2027::plan-220-0876730",
+    "n": 66,
+    "label": "keep",
+    "reason": "The tax order lists Afek in area A. The shown Afek plan identifies that neighborhood for orientation.",
+    "source": "690f5f26a897 pp. 2–4 | 7d774379 pp.3,8 | 257313b24bb6 plan-220-0876730",
+    "uncertainty": "The incorporated tax map controls individual properties."
+  },
+  {
+    "uid": "intake-kz-basalt-hub-agreement::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 67,
+    "label": "keep",
+    "reason": "The Bazalt agreement explicitly places the proposed hub building in the industrial area.",
+    "source": "6b2f0ac815bb pp. 19, 21 | 94dfa2cd9979 neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "uncertainty": "Representative point only."
+  },
+  {
+    "uid": "intake-kz-basalt-hub-agreement::poi|POI_MID_POINT|13917",
+    "n": 67,
+    "label": "change",
+    "reason": "The youth directory supports a historical Eitan address. The council describes a separate hub being completed, not a previous attempt. The next meeting places the youth center at old Gamla. The ministry lists Klika at Dvoranit 3.",
+    "source": "6b2f0ac815bb pp. 19–21 | 9362857 p.6 | ea8c48 p.3 | 161e3ce p.45 | https://www.gov.il/BlobFolder/generalpage/joint-work-complexes/he/Documents_klika_hubs_update.pdf#page=1 Katzrin row | 09463ef ADDR 53768532 | 1ce397da811b poi|POI_MID_POINT|13917",
+    "uncertainty": "The exact state on the meeting date is not established. Bazalt is a separate industrial project.",
+    "alternative": "Retain the industrial-area marker. For the separate youth-center hub, use Dvoranit 3 only as a later documented address, or omit this secondary point."
+  },
+  {
+    "uid": "intake-kz-batra-4632-3-2023::kz-poi-94517",
+    "n": 68,
+    "label": "keep",
+    "reason": "Application 4632-3/2023 and permit identify the existing housing complex, Batra Promenade, block 201000, parcel 103, lot 200. GovMap identifies the complex.",
+    "source": "aa8f79f70f04 pp. 2–3 | 73289b p.1, permit 5675 | 85460e79d408 kz-poi-94517",
+    "uncertainty": "Compound only. No unit or wing identification."
+  },
+  {
+    "uid": "intake-kz-budget-350-312::govmap:22:24434",
+    "n": 69,
+    "label": "keep",
+    "reason": "Budget 350 expressly covers infrastructure for developers in the industrial area.",
+    "source": "db4876c9a433 pp. 25, 31 | 6906c2d32a5a govmap:22:24434",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-camp-and-hubs::xplan:220-0804062",
+    "n": 70,
+    "label": "keep",
+    "reason": "The camping item names the Talmudic Park. The corresponding camping budget is also identified as Ancient Katzrin Park.",
+    "source": "c7fe818f2e17 pp. 9–10 | bc34e9 p.12 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved. Other package items are not located here."
+  },
+  {
+    "uid": "intake-kz-camp-budget::xplan:220-0804062",
+    "n": 71,
+    "label": "keep",
+    "reason": "The camping item names the Talmudic Park. The corresponding camping budget is also identified as Ancient Katzrin Park.",
+    "source": "ad036963f68f pp. 16–19 | bc34e9 p.12 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved. Other package items are not located here."
+  },
+  {
+    "uid": "intake-kz-camp-planning::xplan:220-0804062",
+    "n": 72,
+    "label": "keep",
+    "reason": "The camping item names the Talmudic Park. The corresponding camping budget is also identified as Ancient Katzrin Park.",
+    "source": "db4876c9a433 pp. 32, 35 | bc34e9 p.12 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved. Other package items are not located here."
+  },
+  {
+    "uid": "intake-kz-capital-package-320::poi|POI_MID_POINT|28407",
+    "n": 73,
+    "label": "keep",
+    "reason": "The approved table lists Derech Noam renewal, budget 577. The corresponding institution appears in GovMap.",
+    "source": "38bd64891324 pp. 4–5, 22 (appendix A) | 161e3ce p.45 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "Institution only."
+  },
+  {
+    "uid": "intake-kz-capital-package-320::kz-poi-14707",
+    "n": 73,
+    "label": "keep",
+    "reason": "The approved table lists Nofei Golan learning spaces and fitness equipment. The corresponding institution appears in GovMap.",
+    "source": "38bd64891324 pp. 4–5, 22 (appendix A) | 161e3ce p.45 | d201404a55f1 kz-poi-14707",
+    "uncertainty": "Institution only."
+  },
+  {
+    "uid": "intake-kz-capital-package-320::kz-poi-93362",
+    "n": 73,
+    "label": "keep",
+    "reason": "The approved table lists Shoshanim A acoustic treatment. The corresponding institution appears in GovMap.",
+    "source": "38bd64891324 pp. 4–5, 22 (appendix A) | 161e3ce p.45 | d201404a55f1 kz-poi-93362",
+    "uncertainty": "Institution only."
+  },
+  {
+    "uid": "intake-kz-capital-package-320::kz-poi-125294",
+    "n": 73,
+    "label": "keep",
+    "reason": "The approved table lists Pisga pedagogic center renewal. The corresponding institution appears in GovMap.",
+    "source": "38bd64891324 pp. 4–5, 22 (appendix A) | 161e3ce p.45 | d201404a55f1 kz-poi-125294",
+    "uncertainty": "Institution only."
+  },
+  {
+    "uid": "intake-kz-capital-package-320::kz-poi-50733",
+    "n": 73,
+    "label": "keep",
+    "reason": "The approved table lists Katzrin Ulpana accessibility. The corresponding institution appears in GovMap.",
+    "source": "38bd64891324 pp. 4–5, 22 (appendix A) | 161e3ce p.45 | d201404a55f1 kz-poi-50733",
+    "uncertainty": "Institution only. The older Ulpana reference must be distinguished from the new district 11 campus."
+  },
+  {
+    "uid": "intake-kz-charter-354::yovel-boundary",
+    "n": 74,
+    "label": "keep",
+    "reason": "District 11 is an explicit example of project management during the corporate bylaws discussion.",
+    "source": "e79209f844fd pp. 6, 8–10 | 161e3ce p.26 | 6906c2d32a5a yovel-boundary",
+    "uncertainty": "Context only. No project approval at this site."
+  },
+  {
+    "uid": "intake-kz-clalit-clinic-lease::poi|POI_MID_POINT|87906",
+    "n": 75,
+    "label": "keep",
+    "reason": "The Clalit continued lease relates to the existing clinic. The lease discussion and municipal directory place it in the older center. GovMap identifies the clinic.",
+    "source": "6b2f0ac815bb pp. 17–18 | 6b2f0a pp.17–18 | f00f7ef p.10 | af6a410e7524 poi|POI_MID_POINT|87906",
+    "uncertainty": "Facility only. No inference of current service, ownership or approval of a withdrawn item."
+  },
+  {
+    "uid": "intake-kz-clalit-mediation-deferred-328::poi|POI_MID_POINT|87906",
+    "n": 76,
+    "label": "keep",
+    "reason": "The Clalit withdrawn mediation item relates to the existing clinic. The lease discussion and municipal directory place it in the older center. GovMap identifies the clinic.",
+    "source": "3a59752cbc26 pp. 10 | 6b2f0a pp.17–18 | f00f7ef p.10 | af6a410e7524 poi|POI_MID_POINT|87906",
+    "uncertainty": "Facility only. No inference of current service, ownership or approval of a withdrawn item."
+  },
+  {
+    "uid": "intake-kz-clalit-settlement-324::poi|POI_MID_POINT|87906",
+    "n": 77,
+    "label": "keep",
+    "reason": "The Clalit settlement on the existing clinic relates to the existing clinic. The lease discussion and municipal directory place it in the older center. GovMap identifies the clinic.",
+    "source": "a1e2dcea4d7b pp. 40,42,45 | 6b2f0a pp.17–18 | f00f7ef p.10 | af6a410e7524 poi|POI_MID_POINT|87906",
+    "uncertainty": "Facility only. No inference of current service, ownership or approval of a withdrawn item."
+  },
+  {
+    "uid": "intake-kz-conditional-emergency-loan::zone-24427",
+    "n": 78,
+    "label": "keep",
+    "reason": "Gamla is named during the emergency-loan discussion about maintaining shelters in shared buildings.",
+    "source": "6d8d879ff6ca pp. 25, 30–31 | 6906c2d32a5a zone-24427",
+    "uncertainty": "Discussion example only. No assistance to a specific building is shown."
+  },
+  {
+    "uid": "intake-kz-conditional-emergency-loan::zone-24428",
+    "n": 78,
+    "label": "keep",
+    "reason": "Neve is named during the emergency-loan discussion about maintaining shelters in shared buildings.",
+    "source": "6d8d879ff6ca pp. 25, 30–31 | 6906c2d32a5a zone-24428",
+    "uncertainty": "Discussion example only. No assistance to a specific building is shown."
+  },
+  {
+    "uid": "intake-kz-core-approval::kz-core-399",
+    "n": 79,
+    "label": "keep",
+    "reason": "Plan 220-1200518 discussion expressly identifies education campus rights on 399 and 400. The corresponding plan cell matches.",
+    "source": "0556ef36f480 pp. 6–7 | 535441264d99 kz-core-399",
+    "uncertainty": "Cell context only. No construction or allocation established."
+  },
+  {
+    "uid": "intake-kz-core-approval::kz-core-400",
+    "n": 79,
+    "label": "keep",
+    "reason": "Plan 220-1200518 discussion expressly identifies education campus rights on 399 and 400. The corresponding plan cell matches.",
+    "source": "0556ef36f480 pp. 6–7 | 535441264d99 kz-core-400",
+    "uncertainty": "Cell context only. No construction or allocation established."
+  },
+  {
+    "uid": "intake-kz-core-approval::kz-core-413",
+    "n": 79,
+    "label": "keep",
+    "reason": "Plan 220-1200518 discussion expressly identifies public uses and bus terminal planning on 413. The corresponding plan cell matches.",
+    "source": "0556ef36f480 pp. 5–7 | 535441264d99 kz-core-413",
+    "uncertainty": "Cell context only. No construction or allocation established."
+  },
+  {
+    "uid": "intake-kz-core-approval::kz-core-210",
+    "n": 79,
+    "label": "keep",
+    "reason": "Plan 220-1200518 discussion expressly identifies commercial rights on 210. The corresponding plan cell matches.",
+    "source": "0556ef36f480 pp. 5 | 535441264d99 kz-core-210",
+    "uncertainty": "Cell context only. No construction or allocation established."
+  },
+  {
+    "uid": "intake-kz-core-approval::kz-core-1502",
+    "n": 79,
+    "label": "keep",
+    "reason": "Plan 220-1200518 discussion expressly identifies removing the minimum lot area on 1502. The corresponding plan cell matches.",
+    "source": "0556ef36f480 pp. 5–6 | 535441264d99 kz-core-1502",
+    "uncertainty": "Cell context only. No construction or allocation established."
+  },
+  {
+    "uid": "intake-kz-core-approval::kz-core-100",
+    "n": 79,
+    "label": "keep",
+    "reason": "Plan 220-1200518 discussion expressly identifies widening the road right of way on 100. The corresponding plan cell matches.",
+    "source": "0556ef36f480 pp. 5 | 535441264d99 kz-core-100",
+    "uncertainty": "Cell context only. No construction or allocation established."
+  },
+  {
+    "uid": "intake-kz-core-deposit::kz-core-210",
+    "n": 80,
+    "label": "keep",
+    "reason": "Cell 210 is expressly discussed in the deposit proceedings.",
+    "source": "e577f7ce5c41 pp. 16, 20–22 | 535441264d99 kz-core-210",
+    "uncertainty": "Updated geometry is explicitly distinguished from the deposit edition."
+  },
+  {
+    "uid": "intake-kz-core-deposit::plan-220-1200518",
+    "n": 80,
+    "label": "keep",
+    "reason": "The referenced plan is 220-1200518, Complex 1.",
+    "source": "e577f7ce5c41 pp. 16, 20–22 | 79d8b5f03f16 plan-220-1200518",
+    "uncertainty": "Updated geometry is explicitly distinguished from the deposit edition."
+  },
+  {
+    "uid": "intake-kz-core-notice::plan-220-1200518",
+    "n": 81,
+    "label": "keep",
+    "reason": "The agenda identifies the withdrawn land notice with plan 220-1200518.",
+    "source": "a114cdd02768 pp. 2–4 | 79d8b5f03f16 plan-220-1200518",
+    "uncertainty": "Plan only. No expropriation area inferred."
+  },
+  {
+    "uid": "intake-kz-core-objection::plan-220-1200518",
+    "n": 82,
+    "label": "keep",
+    "reason": "The objections and terminal request name Complex 1, plan 220-1200518.",
+    "source": "ab491530127f pp. 1, 8–9 | 79d8b5f03f16 plan-220-1200518",
+    "uncertainty": "Plan context only."
+  },
+  {
+    "uid": "intake-kz-country-club-changing-rooms::poi|POI_MID_POINT|14703",
+    "n": 83,
+    "label": "keep",
+    "reason": "The treasurer and director identify the community sports facility as the country club and specify its changing rooms.",
+    "source": "7e49d77f7c9e pp. 9–11 | 5de4650efd3e poi|POI_MID_POINT|14703",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-culture-square-cancellation::poi|POI_MID_POINT|62908",
+    "n": 84,
+    "label": "keep",
+    "reason": "The sheet identifies Culture Square tender 30/2025. Its own specification names the library façade.",
+    "source": "ca6d94136b9c pp. 2, signed tender sheet | 7d01ad5 pp.1,5–6 | a4f2671a51d0 poi|POI_MID_POINT|62908",
+    "uncertainty": "Library marker only. The contract covers more than that building."
+  },
+  {
+    "uid": "intake-kz-culture-square-selection::poi|POI_MID_POINT|62908",
+    "n": 85,
+    "label": "keep",
+    "reason": "The sheet identifies Culture Square tender 50/2025. Its own specification names the library façade.",
+    "source": "a7eaefed08ef pp. 2, signed tender sheet | db75005 pp.1,5–6 | a4f2671a51d0 poi|POI_MID_POINT|62908",
+    "uncertainty": "Library marker only. The contract covers more than that building."
+  },
+  {
+    "uid": "intake-kz-daliyot-budget-cancellation::osm:katzrin:daliyot",
+    "n": 86,
+    "label": "keep",
+    "reason": "Budget 506 closure names the Daliyot bicycle path. The tender places the project on Daliyot Street. The mapped segments follow named OSM ways.",
+    "source": "f7bb510180d7 pp. 10,21 | 14bd08f p.2 | OSM Daliyot named ways | 1f9a7330f45d osm:katzrin:daliyot",
+    "uncertainty": "Existing street segments only. No exact cycle route."
+  },
+  {
+    "uid": "intake-kz-daliyot-engineers-recommendation::osm:katzrin:daliyot",
+    "n": 87,
+    "label": "keep",
+    "reason": "The committee recommendation concerns Daliyot infrastructure, tender 39/2023. The tender places the project on Daliyot Street. The mapped segments follow named OSM ways.",
+    "source": "2f6461e25820 pp. 2 | 14bd08f p.2 | OSM Daliyot named ways | 1f9a7330f45d osm:katzrin:daliyot",
+    "uncertainty": "Existing street segments only. No exact cycle route."
+  },
+  {
+    "uid": "intake-kz-daliyot-head-acceptance::osm:katzrin:daliyot",
+    "n": 88,
+    "label": "keep",
+    "reason": "The signed endorsement is for Daliyot infrastructure, tender 39/2023. The tender places the project on Daliyot Street. The mapped segments follow named OSM ways.",
+    "source": "2f6461e25820 pp. 2 | 14bd08f p.2 | OSM Daliyot named ways | 1f9a7330f45d osm:katzrin:daliyot",
+    "uncertainty": "Existing street segments only. No exact cycle route."
+  },
+  {
+    "uid": "intake-kz-developer-332::govmap:22:24434",
+    "n": 89,
+    "label": "keep",
+    "reason": "The industrial-area development budget for entrepreneurs is explicitly identified.",
+    "source": "ca0303b4314d pp. 5,7,10 | 6906c2d32a5a govmap:22:24434",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-district12-branding::xplan:תמל/ 1032",
+    "n": 90,
+    "label": "keep",
+    "reason": "The branding budget names district 12. TML 1032 is the matching district plan.",
+    "source": "e70183e66b7c pp. 7–9 | 7cdd85cc2ee4 xplan:תמל/ 1032",
+    "uncertainty": "Only the map-clipped portion is shown, as stated."
+  },
+  {
+    "uid": "intake-kz-district12-lot-1006-homes::kz-parcel-201054-280",
+    "n": 91,
+    "label": "keep",
+    "reason": "Minutes identify lot 1006 in block 201054, parcel(s) 280. The linked file agrees and the cadastral boundary matches.",
+    "source": "063b8e2b61e6 pp. 29 application 5974-1/2024 | ce807c9eede8 p.1 5829-alt | e253a1d5aab6 kz-parcel-201054-280",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-district12-lot-165-homes::kz-parcel-201054-145",
+    "n": 92,
+    "label": "keep",
+    "reason": "Minutes identify lot 165 in block 201054, parcel(s) 145. The linked file agrees and the cadastral boundary matches.",
+    "source": "6443f93a1d23 pp. 18 application 5735-2/2023 | 9fb2017ffcb4 p.1 5741n0 | e253a1d5aab6 kz-parcel-201054-145",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-district12-lot-165-works::kz-parcel-201054-145",
+    "n": 93,
+    "label": "keep",
+    "reason": "Minutes identify lot 165 in block 201054, parcel(s) 145. The linked file agrees and the cadastral boundary matches.",
+    "source": "fdb202dca87b pp. 18 application 5735-3/2024 | eba56fc2d1d0 p.1 5710n0 | e253a1d5aab6 kz-parcel-201054-145",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-district12-lot-166-homes::kz-parcel-201054-146",
+    "n": 94,
+    "label": "keep",
+    "reason": "Minutes identify lot 166 in block 201054, parcel(s) 146. The corresponding cadastral boundary matches.",
+    "source": "9bc89465b503 pp. 12 application 6295-2/2026 | e253a1d5aab6 kz-parcel-201054-146",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-district12-lot-166-works::kz-parcel-201054-146",
+    "n": 95,
+    "label": "keep",
+    "reason": "Minutes identify lot 166 in block 201054, parcel(s) 146. The linked file agrees and the cadastral boundary matches.",
+    "source": "3c18fa9f061d pp. 7 application 6295-3/2026 | 445817de3c4e p.1 5980n0 | e253a1d5aab6 kz-parcel-201054-146",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-district12-lot-167-homes::kz-parcel-201054-147",
+    "n": 96,
+    "label": "keep",
+    "reason": "Minutes identify lot 167 in block 201054, parcel(s) 147. The linked file agrees and the cadastral boundary matches.",
+    "source": "0856d1a5f684 pp. 8 application 5732-2/2023 | 6f5bc75a060c p.1 5842n0 | e253a1d5aab6 kz-parcel-201054-147",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-district12-lot-167-works::kz-parcel-201054-147",
+    "n": 97,
+    "label": "keep",
+    "reason": "Minutes identify lot 167 in block 201054, parcel(s) 147. The linked file agrees and the cadastral boundary matches.",
+    "source": "8487e13a37a5 pp. 8 application 5732-3/2025 | 34d7421e9302 p.1 5814-alt | e253a1d5aab6 kz-parcel-201054-147",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-district12-lot-47-homes::kz-parcel-201054-48",
+    "n": 98,
+    "label": "keep",
+    "reason": "Minutes identify lot 47 in block 201054, parcel(s) 48. The linked file agrees and the cadastral boundary matches.",
+    "source": "f5c26dda1ccd pp. 13 application 5818-3/2023 | 9e2b2a7ee773 p.1 5918n0 | e253a1d5aab6 kz-parcel-201054-48",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-dorm-first::xplan:220-1200518:411",
+    "n": 99,
+    "label": "keep",
+    "reason": "Initial dormitory budget. Current plan cell 411 explicitly provides for dormitories and contains the engineering report center.",
+    "source": "fd820e254542 pp. 59–61 | 04bbff5 pp.1–2 | 150ba57 p.11 §4.1.1 | ae1587f89d00 xplan:220-1200518:411",
+    "uncertainty": "The earlier report calls the site 402. No identity of the full legal boundaries is assumed."
+  },
+  {
+    "uid": "intake-kz-dorm-first::engineering:lot-402",
+    "n": 99,
+    "label": "keep",
+    "reason": "Initial dormitory budget. The dormitory foundation report names lot 402 and states its center at ITM 264560, 767030.",
+    "source": "fd820e254542 pp. 59–61 | 04bbff5 pp.1–2 | 04bbff5a2232 engineering:lot-402",
+    "uncertainty": "Report center only. No entrance or occupancy inferred."
+  },
+  {
+    "uid": "intake-kz-dorm-land-328::xplan:220-1200518:411",
+    "n": 100,
+    "label": "keep",
+    "reason": "Land grant for student residences. Current plan cell 411 explicitly provides for dormitories and contains the engineering report center.",
+    "source": "3a59752cbc26 pp. 10,13–15 | 04bbff5 pp.1–2 | 150ba57 p.11 §4.1.1 | ae1587f89d00 xplan:220-1200518:411",
+    "uncertainty": "The earlier report calls the site 402. No identity of the full legal boundaries is assumed."
+  },
+  {
+    "uid": "intake-kz-dorm-rent-328::xplan:220-1200518:411",
+    "n": 101,
+    "label": "keep",
+    "reason": "Rejected rent proposal for the same dormitory grant. Current plan cell 411 explicitly provides for dormitories and contains the engineering report center.",
+    "source": "3a59752cbc26 pp. 13–15 | 04bbff5 pp.1–2 | 150ba57 p.11 §4.1.1 | ae1587f89d00 xplan:220-1200518:411",
+    "uncertainty": "The earlier report calls the site 402. No identity of the full legal boundaries is assumed."
+  },
+  {
+    "uid": "intake-kz-dorm-revision::xplan:220-1200518:411",
+    "n": 102,
+    "label": "keep",
+    "reason": "Revised beds and dormitory budget. Current plan cell 411 explicitly provides for dormitories and contains the engineering report center.",
+    "source": "24772e9305ed pp. 22–24 | 04bbff5 pp.1–2 | 150ba57 p.11 §4.1.1 | ae1587f89d00 xplan:220-1200518:411",
+    "uncertainty": "The earlier report calls the site 402. No identity of the full legal boundaries is assumed."
+  },
+  {
+    "uid": "intake-kz-dorm-revision::engineering:lot-402",
+    "n": 102,
+    "label": "keep",
+    "reason": "Revised beds and dormitory budget. The dormitory foundation report names lot 402 and states its center at ITM 264560, 767030.",
+    "source": "24772e9305ed pp. 22–24 | 04bbff5 pp.1–2 | 04bbff5a2232 engineering:lot-402",
+    "uncertainty": "Report center only. No entrance or occupancy inferred."
+  },
+  {
+    "uid": "intake-kz-education-package-329::govmap:22:24424",
+    "n": 103,
+    "label": "keep",
+    "reason": "The daycare budget names Hayovel and identifies it as district 11.",
+    "source": "6b2f0ac815bb pp. 15,17 | 6906c2d32a5a govmap:22:24424",
+    "uncertainty": "No specific lot."
+  },
+  {
+    "uid": "intake-kz-education-package-329::xplan:220-0804062",
+    "n": 103,
+    "label": "keep",
+    "reason": "The package includes Talmudic Park camping. The corresponding camping budget also names Ancient Katzrin.",
+    "source": "6b2f0ac815bb pp. 15,17 | bc34e9 p.12 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved."
+  },
+  {
+    "uid": "intake-kz-education-package-329::xplan:220-0511089",
+    "n": 103,
+    "label": "keep",
+    "reason": "The item budgets a motocross track. The related municipal tender locates the project in the industrial area. The plan expressly combines industry and motor sports.",
+    "source": "6b2f0ac815bb pp. 15,17 | d77ec0d pp.1,3 | 72544d3ee2ee xplan:220-0511089",
+    "uncertainty": "Plan only. No alignment established."
+  },
+  {
+    "uid": "intake-kz-education-package-329::poi|POI_MID_POINT|125295",
+    "n": 103,
+    "label": "keep",
+    "reason": "The Gamla elevator is raised as a question in the education discussion.",
+    "source": "6b2f0ac815bb pp. 17 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "School context only, no earmark here."
+  },
+  {
+    "uid": "intake-kz-education-package-329::poi|POI_MID_POINT|28407",
+    "n": 103,
+    "label": "keep",
+    "reason": "The response gives Derech Noam as an accessibility precedent.",
+    "source": "6b2f0ac815bb pp. 17 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "Illustration only, no earmark here."
+  },
+  {
+    "uid": "intake-kz-eitan-shop-reissue::poi|POI_MID_POINT|13917",
+    "n": 104,
+    "label": "keep",
+    "reason": "The scanned retender concerns tender 4/2024 for a 31.7 m² shop. The invitation identifies Eitan Commercial Center.",
+    "source": "4976c7b5c53b pp. 1–2 | 7ac5f4a p.1 | 1ce397da811b poi|POI_MID_POINT|13917",
+    "uncertainty": "Center only. No unit number established."
+  },
+  {
+    "uid": "intake-kz-food-truck-locations::reviewed:government",
+    "n": 105,
+    "label": "keep",
+    "reason": "The Government Complex is explicitly proposed for a coffee cart.",
+    "source": "fd1d39eec1f3 pp. 19–20 | 890cc1401247 reviewed:government",
+    "uncertainty": "Context only, no operator or pitch inferred."
+  },
+  {
+    "uid": "intake-kz-food-truck-locations::reviewed:oil",
+    "n": 105,
+    "label": "keep",
+    "reason": "The oil press and Menta station identify the grove discussed. The mapped business point corresponds to the cited place record.",
+    "source": "fd1d39eec1f3 pp. 19–20 | d4af495a17df reviewed:oil",
+    "uncertainty": "Landmark only. The grove and exact trading position are unresolved."
+  },
+  {
+    "uid": "intake-kz-gamla-4854-16-2025::poi|POI_MID_POINT|125295",
+    "n": 106,
+    "label": "keep",
+    "reason": "The classroom and shelter application places Gamla on Sion. The school POI is supported at institution precision. Sion is the application address for the two classrooms.",
+    "source": "33a5c64055fd pp. 2–3, 4854-16/2025 | 33a5c64 p.3 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "The school inventory lists Gilbon for the newer campus. Do not treat Sion as a verified entrance or sole mailing address."
+  },
+  {
+    "uid": "intake-kz-gamla-59-acceptance::poi|POI_MID_POINT|125295",
+    "n": 107,
+    "label": "keep",
+    "reason": "The endorsement sheet identifies the Gamla classroom project. The school POI is supported at institution precision. Sion is the application address for the two classrooms.",
+    "source": "52676b5a75bb pp. 1–2, 59/2025 | 33a5c64 p.3 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "The school inventory lists Gilbon for the newer campus. Do not treat Sion as a verified entrance or sole mailing address."
+  },
+  {
+    "uid": "intake-kz-gamla-59-recommendation::poi|POI_MID_POINT|125295",
+    "n": 108,
+    "label": "keep",
+    "reason": "The committee recommendation identifies the Gamla classroom project. The school POI is supported at institution precision. Sion is the application address for the two classrooms.",
+    "source": "52676b5a75bb pp. 1–2, 59/2025 | 33a5c64 p.3 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "The school inventory lists Gilbon for the newer campus. Do not treat Sion as a verified entrance or sole mailing address."
+  },
+  {
+    "uid": "intake-kz-gamla-acoustics::poi|POI_MID_POINT|125295",
+    "n": 109,
+    "label": "keep",
+    "reason": "The decision names Gamla School for acoustic work. The displayed marker is explicitly the current school.",
+    "source": "c91a49eea2f3 pp. 14–15 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "Do not use the marker for the former Gamla building."
+  },
+  {
+    "uid": "intake-kz-gamla-elevator::poi|POI_MID_POINT|125295",
+    "n": 110,
+    "label": "keep",
+    "reason": "The decision names Gamla School for elevator tender. The displayed marker is explicitly the current school.",
+    "source": "b846cb7f973f pp. 6–7 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "Do not use the marker for the former Gamla building."
+  },
+  {
+    "uid": "intake-kz-gamla-gates::poi|POI_MID_POINT|125295",
+    "n": 111,
+    "label": "keep",
+    "reason": "The decision names Gamla School for fences and gates. The displayed marker is explicitly the current school.",
+    "source": "d279cded0255 pp. 5 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "Do not use the marker for the former Gamla building."
+  },
+  {
+    "uid": "intake-kz-gamla-makers::poi|POI_MID_POINT|125295",
+    "n": 112,
+    "label": "keep",
+    "reason": "The decision names Gamla School for a learning lab. The displayed marker is explicitly the current school.",
+    "source": "ea8c48d0052e pp. 2–3 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "Do not use the marker for the former Gamla building. A separate renovation of old Gamla is also discussed."
+  },
+  {
+    "uid": "intake-kz-gamla-makers::govmap:22:24434",
+    "n": 112,
+    "label": "keep",
+    "reason": "The development package includes industrial-area infrastructure for developers.",
+    "source": "ea8c48d0052e pp. 4 | 6906c2d32a5a govmap:22:24434",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-gamla-week::poi|POI_MID_POINT|125295",
+    "n": 113,
+    "label": "keep",
+    "reason": "The decision names Gamla School for five-day school week. The displayed marker is explicitly the current school.",
+    "source": "dc3fb1333dd3 pp. 9–10 | 161e3ce p.45 | 3f52c47 institution 173509 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "Do not use the marker for the former Gamla building."
+  },
+  {
+    "uid": "intake-kz-government-521-316::kz-poi-125287",
+    "n": 114,
+    "label": "keep",
+    "reason": "Budget 521 is the first multipurpose Government Complex building. The point identifies that complex.",
+    "source": "f7bb510180d7 pp. 9,11–13,15 | fea04ebc53c4 kz-poi-125287",
+    "uncertainty": "The second building has its own project."
+  },
+  {
+    "uid": "intake-kz-government-521-334::kz-poi-125287",
+    "n": 115,
+    "label": "keep",
+    "reason": "Budget 521 is the first multipurpose Government Complex building. The point identifies that complex.",
+    "source": "7e49d77f7c9e pp. 11,15 | fea04ebc53c4 kz-poi-125287",
+    "uncertainty": "The second building has its own project."
+  },
+  {
+    "uid": "intake-kz-government-complex::rmi:g20013:401-reference",
+    "n": 116,
+    "label": "keep",
+    "reason": "The second Government Complex project matches the engineering request naming 201000/103 and lot 401. The historical drawing places the 401 label at about ITM 264622, 767048.",
+    "source": "ad036963f68f pp. 23 | 4dda5d3 p.2 | 20c231b p.1 proposed plan grid | 20c231b988f6 rmi:g20013:401-reference",
+    "uncertainty": "A label-based orientation point only. Parcel boundaries and final building footprint are not proven."
+  },
+  {
+    "uid": "intake-kz-government-complex::xplan:220-1200518:217",
+    "n": 116,
+    "label": "keep",
+    "reason": "Current public-use cell 217 contains the historical lot 401 label point for the second Government Complex.",
+    "source": "ad036963f68f pp. 23 | 4dda5d3 p.2 | 20c231b p.1 | 150ba57 pp.9,16 | ae1587f89d00 xplan:220-1200518:217",
+    "uncertainty": "Overlap at a point does not establish identity of the cells or exact building."
+  },
+  {
+    "uid": "intake-kz-government-two-design::rmi:g20013:401-reference",
+    "n": 117,
+    "label": "keep",
+    "reason": "The second Government Complex project matches the engineering request naming 201000/103 and lot 401. The historical drawing places the 401 label at about ITM 264622, 767048.",
+    "source": "7e49d77f7c9e pp. 15–16 | 4dda5d3 p.2 | 20c231b p.1 proposed plan grid | 20c231b988f6 rmi:g20013:401-reference",
+    "uncertainty": "A label-based orientation point only. Parcel boundaries and final building footprint are not proven."
+  },
+  {
+    "uid": "intake-kz-grants-package-341::henArea",
+    "n": 118,
+    "label": "keep",
+    "reason": "The treasurer locates the synagogue serving districts 10–11 in Hen.",
+    "source": "3a29054e661f pp. 18 | 7e49d7 p.5 | 6906c2d32a5a henArea",
+    "uncertainty": "Reference only. No separate building extent or earmark inferred from this mention."
+  },
+  {
+    "uid": "intake-kz-grants-package-341::kz-care-68080",
+    "n": 118,
+    "label": "keep",
+    "reason": "The existing Maagalim daycare is explicitly adjacent to the synagogue site and is in Hen.",
+    "source": "3a29054e661f pp. 18 | e48f71572b86 kz-care-68080",
+    "uncertainty": "Reference only. No separate building extent or earmark inferred from this mention."
+  },
+  {
+    "uid": "intake-kz-grants-package-341::govmap:22:24424",
+    "n": 118,
+    "label": "keep",
+    "reason": "The daycare and mikveh are placed in the heart of district 11, Hayovel.",
+    "source": "3a29054e661f pp. 18 | 6b2f0a p.15 | 6906c2d32a5a govmap:22:24424",
+    "uncertainty": "Reference only. No separate building extent or earmark inferred from this mention."
+  },
+  {
+    "uid": "intake-kz-grants-package-341::kz-poi-14707",
+    "n": 118,
+    "label": "keep",
+    "reason": "Nofei Golan is expressly mentioned in the education repairs discussion.",
+    "source": "3a29054e661f pp. 14 | d201404a55f1 kz-poi-14707",
+    "uncertainty": "Reference only. No separate building extent or earmark inferred from this mention."
+  },
+  {
+    "uid": "intake-kz-grants-package-341::kz-ancient-exact",
+    "n": 118,
+    "label": "keep",
+    "reason": "Ancient Katzrin Park is a marketing example.",
+    "source": "3a29054e661f pp. 17 | 88c6e43f0e44 kz-ancient-exact",
+    "uncertainty": "Reference only. No separate building extent or earmark inferred from this mention."
+  },
+  {
+    "uid": "intake-kz-grants-package-341::xplan:תמל/ 1032",
+    "n": 118,
+    "label": "keep",
+    "reason": "District 12 is offered as a marketing example. The clipped TML 1032 extent matches.",
+    "source": "3a29054e661f pp. 18 | 7cdd85cc2ee4 xplan:תמל/ 1032",
+    "uncertainty": "Reference only. No separate building extent or earmark inferred from this mention."
+  },
+  {
+    "uid": "intake-kz-hen-notice::zone-24423",
+    "n": 119,
+    "label": "keep",
+    "reason": "The land notice names district 10, identified as Hen by GovMap.",
+    "source": "a114cdd02768 pp. 2,4–5 | 6906c2d32a5a zone-24423",
+    "uncertainty": "Neighborhood only, no taking footprint."
+  },
+  {
+    "uid": "intake-kz-hen-tbr-613::henArea",
+    "n": 120,
+    "label": "keep",
+    "reason": "The approved synagogue budget 613 names Hen.",
+    "source": "7e49d77f7c9e pp. 5 | 6906c2d32a5a henArea",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-hermon-extension::osm:katzrin:hermon-promenade",
+    "n": 121,
+    "label": "keep",
+    "reason": "The northern extension is discussed in relation to the existing Hermon Promenade. The shown segments match the named walking ways.",
+    "source": "0c0d9d45a8d8 pp. 34 | OSM ways 70116560, 1552281375 | 1f9a7330f45d osm:katzrin:hermon-promenade",
+    "uncertainty": "The extension is not traced."
+  },
+  {
+    "uid": "intake-kz-industrial-242-storage::kz-parcel-201090-54",
+    "n": 122,
+    "label": "keep",
+    "reason": "Minutes identify lot 242 in block 201090, parcel(s) 54. The linked file agrees and the cadastral boundary matches.",
+    "source": "fdb202dca87b pp. 7 application 5573-4/2024 | 69a0dba0eda9 p.1 5789n0 | 4226e339ece3 kz-parcel-201090-54",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-industrial-242-testing::kz-parcel-201090-54",
+    "n": 123,
+    "label": "keep",
+    "reason": "Minutes identify lot 242 in block 201090, parcel(s) 54. The linked file agrees and the cadastral boundary matches.",
+    "source": "0fe2f709ff70 pp. 6 application 5573-3/2024 | 912da3d83f3b p.1 5753n0 | 4226e339ece3 kz-parcel-201090-54",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-industrial-714-canopy::kz-parcel-201092-78",
+    "n": 124,
+    "label": "keep",
+    "reason": "Minutes identify lot 714 in block 201092, parcel(s) 78. The corresponding cadastral boundary matches.",
+    "source": "68b3ef96a5fc pp. 9 application 5132-6/2024 | 4226e339ece3 kz-parcel-201092-78",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-industrial-714-existing::kz-parcel-201092-78",
+    "n": 125,
+    "label": "keep",
+    "reason": "Minutes identify lot 714 in block 201092, parcel(s) 78. The linked file agrees and the cadastral boundary matches.",
+    "source": "5ae66519694d pp. 10 application 5132-7/2024 | ffb7db834c8e p.1 5810n0 | 4226e339ece3 kz-parcel-201092-78",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-industrial-714-line::kz-plan-220-1242585",
+    "n": 126,
+    "label": "keep",
+    "reason": "The minutes identify plan 220-1242585 for lot 714. The map matches the plan area.",
+    "source": "617a4aac4256 pp. 10–11 | eb9dae3 pp.2,8 | 555f6c0ba65c kz-plan-220-1242585",
+    "uncertainty": "The building line change is localized."
+  },
+  {
+    "uid": "intake-kz-industrial-notices-0324::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 127,
+    "label": "change",
+    "reason": "The notice concerns the industrial district. The note describes a boundary, but autocomplete 67468738 is a single point.",
+    "source": "e577f7ce5c41 pp. 8–9 | 6906c2d GovMap 22 object 24434 | 94dfa2cd9979 neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "uncertainty": "None of these votes delineates the affected parcels.",
+    "alternative": "Use GovMap layer 22 object 24434 as district context or describe the existing marker as a representative point."
+  },
+  {
+    "uid": "intake-kz-industrial-notices-0824::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 128,
+    "label": "change",
+    "reason": "The notice concerns the industrial district. The note describes a boundary, but autocomplete 67468738 is a single point.",
+    "source": "ddfab18a8812 pp. 3 | 6906c2d GovMap 22 object 24434 | 94dfa2cd9979 neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "uncertainty": "None of these votes delineates the affected parcels.",
+    "alternative": "Use GovMap layer 22 object 24434 as district context or describe the existing marker as a representative point."
+  },
+  {
+    "uid": "intake-kz-industrial-notices-346::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 129,
+    "label": "change",
+    "reason": "The notice concerns the industrial district. The note describes a boundary, but autocomplete 67468738 is a single point.",
+    "source": "3ebe1150c5ee pp. 13–14 | 6906c2d GovMap 22 object 24434 | 94dfa2cd9979 neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "uncertainty": "None of these votes delineates the affected parcels.",
+    "alternative": "Use GovMap layer 22 object 24434 as district context or describe the existing marker as a representative point."
+  },
+  {
+    "uid": "intake-kz-industrial-transformers-tender::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 130,
+    "label": "keep",
+    "reason": "The transformer station tender names the industrial area. The available area midpoint is explicitly a reference.",
+    "source": "af870477801f pp. 1–2, signed tender 44/2023 | 94dfa2cd9979 neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "uncertainty": "Individual transformer sites remain unidentified."
+  },
+  {
+    "uid": "intake-kz-industry-infrastructure::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 131,
+    "label": "keep",
+    "reason": "The infrastructure appropriation names the industrial area, represented by its midpoint.",
+    "source": "3ba717124c50 pp. 17–18 | 94dfa2cd9979 neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-kadma-removed::plan-220-0829002",
+    "n": 132,
+    "label": "keep",
+    "reason": "The withdrawn notice explicitly names Kedma plan 220-0829002. The polygon matches the planning source.",
+    "source": "a114cdd02768 pp. 2–3 | 555f6c0ba65c plan-220-0829002",
+    "uncertainty": "The geometry covers about 60 dunams against 384.836 in the source table. An area discrepancy is disclosed. The polygon is usable only as the published reference."
+  },
+  {
+    "uid": "intake-kz-licensing-4835-6-2024::kz-parcel-201092-51",
+    "n": 133,
+    "label": "keep",
+    "reason": "Minutes identify lot 6711 in block 201092, parcel(s) 51. The linked file agrees and the cadastral boundary matches.",
+    "source": "7065cc3f6f5c pp. 7 application 4835-6/2024 | 07c28076f37b p.1 5683n0 | 4226e339ece3 kz-parcel-201092-51",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-4848-5-2023::kz-parcel-201054-251",
+    "n": 134,
+    "label": "keep",
+    "reason": "Minutes identify lot 802 in block 201054, parcel(s) 251. The linked file agrees and the cadastral boundary matches.",
+    "source": "7b5754cfc8c2 pp. 15 application 4848-5/2023 | d57cf5c8e68d p.1 5626n0 | e253a1d5aab6 kz-parcel-201054-251",
+    "uncertainty": "Shared parcel 251. Room numbers distinguish the projects, not their exact positions. The permit file includes the application sheet and drawings."
+  },
+  {
+    "uid": "intake-kz-licensing-4848-6-2023::kz-parcel-201054-251",
+    "n": 135,
+    "label": "keep",
+    "reason": "Minutes identify lot 802 in block 201054, parcel(s) 251. The linked file agrees and the cadastral boundary matches.",
+    "source": "7b5754cfc8c2 pp. 16 application 4848-6/2023 | 1f32963ea362 p.1 5627n0 | e253a1d5aab6 kz-parcel-201054-251",
+    "uncertainty": "Shared parcel 251. Room numbers distinguish the projects, not their exact positions. The permit file includes the application sheet and drawings."
+  },
+  {
+    "uid": "intake-kz-licensing-4848-7-2023::kz-parcel-201054-251",
+    "n": 136,
+    "label": "keep",
+    "reason": "Minutes identify lot 802 in block 201054, parcel(s) 251. The linked file agrees and the cadastral boundary matches.",
+    "source": "7b5754cfc8c2 pp. 17 application 4848-7/2023 | cdba7b76810b p.1 5646n0 | e253a1d5aab6 kz-parcel-201054-251",
+    "uncertainty": "Shared parcel 251. Room numbers distinguish the projects, not their exact positions."
+  },
+  {
+    "uid": "intake-kz-licensing-4902-5-2024::govmap:201054:272",
+    "n": 137,
+    "label": "keep",
+    "reason": "Minutes identify lot 900 in block 201054, parcel(s) 272. The related register file 4902-4/2023 has the same parcel set. The polygon follows that set.",
+    "source": "e5e01b8820b5 pp. 7 application 4902-5/2024 | register 4902-4/2023 a08b6716d34e land fields | e253a1d5aab6 govmap:201054:272",
+    "uncertainty": "112 units follows this revision. Register 4902-4/2023 describes a different version with 115."
+  },
+  {
+    "uid": "intake-kz-licensing-5279-5-2025::govmap:201054:151,152,153,154,155",
+    "n": 138,
+    "label": "keep",
+    "reason": "Minutes identify lot 502 in block 201054, parcel(s) 151-155. The related register file 5279-4/2024 has the same parcel set. The polygon follows that set.",
+    "source": "e5e01b8820b5 pp. 11 application 5279-5/2025 | register 5279-4/2024 18d0f83a22bb land fields | e253a1d5aab6 govmap:201054:151,152,153,154,155",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5688-2-2024::xplan:tml-1032:401",
+    "n": 139,
+    "label": "keep",
+    "reason": "The elementary school application identifies 201054/235, lot 401. Both register entries use that lot and the TML 1032 public use cell matches.",
+    "source": "0856d1a5f684 pp. 4 application 5688-2/2024 | register 5688-2/2024 1918d10868fe land fields | register 5688-3/2025 76cc1a457be9 land fields | a6e6ca1940d4 xplan:tml-1032:401",
+    "uncertainty": "Shared lot only. The buildings have separate applications."
+  },
+  {
+    "uid": "intake-kz-licensing-5688-3-2025::xplan:tml-1032:401",
+    "n": 140,
+    "label": "keep",
+    "reason": "The community centre and sports hall application identifies 201054/235, lot 401. Both register entries use that lot and the TML 1032 public use cell matches.",
+    "source": "7d4faf9e1fae pp. 4 application 5688-3/2025 | register 5688-2/2024 1918d10868fe land fields | register 5688-3/2025 76cc1a457be9 land fields | a6e6ca1940d4 xplan:tml-1032:401",
+    "uncertainty": "Shared lot only. The buildings have separate applications."
+  },
+  {
+    "uid": "intake-kz-licensing-5688-4-2025::xplan:tml-1032:401",
+    "n": 141,
+    "label": "keep",
+    "reason": "The school foundations application identifies 201054/235, lot 401. Both register entries use that lot and the TML 1032 public use cell matches.",
+    "source": "7d4faf9e1fae pp. 6 application 5688-4/2025 | register 5688-2/2024 1918d10868fe land fields | register 5688-3/2025 76cc1a457be9 land fields | a6e6ca1940d4 xplan:tml-1032:401",
+    "uncertainty": "Shared lot only. The buildings have separate applications."
+  },
+  {
+    "uid": "intake-kz-licensing-5688-5-2026::xplan:tml-1032:401",
+    "n": 142,
+    "label": "keep",
+    "reason": "The community centre foundations application identifies 201054/235, lot 401. Both register entries use that lot and the TML 1032 public use cell matches.",
+    "source": "12879d372b81 pp. 11 application 5688-5/2026 | register 5688-2/2024 1918d10868fe land fields | register 5688-3/2025 76cc1a457be9 land fields | a6e6ca1940d4 xplan:tml-1032:401",
+    "uncertainty": "Shared lot only. The buildings have separate applications."
+  },
+  {
+    "uid": "intake-kz-licensing-5734-3-2024::govmap:201054:171",
+    "n": 143,
+    "label": "keep",
+    "reason": "Minutes identify lot 225 in block 201054, parcel(s) 171. The related register file 5734-2/2023 has the same parcel set. The polygon follows that set.",
+    "source": "bdfb18427254 pp. 4 application 5734-3/2024 | register 5734-2/2023 57f48ded646d land fields | e253a1d5aab6 govmap:201054:171",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5741-6-2025::govmap:201054:148,149,150",
+    "n": 144,
+    "label": "keep",
+    "reason": "Minutes identify lot 500 in block 201054, parcel(s) 148-150. The related register file 5741-4/2024 has the same parcel set. The polygon follows that set.",
+    "source": "e5e01b8820b5 pp. 10 application 5741-6/2025 | register 5741-4/2024 ffc6af3b420d land fields | e253a1d5aab6 govmap:201054:148,149,150",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5744-4-2024::govmap:201054:128,139,140",
+    "n": 145,
+    "label": "keep",
+    "reason": "Minutes identify lot 504 in block 201054, parcel(s) 128. The register for 5744-3/2023 lists 128,139-140 on this lot. The caption distinguishes the register extent.",
+    "source": "05f0df096993 pp. 3 application 5744-4/2024 | register 5744-3/2023 fd5d4fe8dc5e land fields | e253a1d5aab6 govmap:201054:128,139,140",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-licensing-5745-4-2024::govmap:201054:129,137,138",
+    "n": 146,
+    "label": "keep",
+    "reason": "Minutes identify lot 505 in block 201054, parcel(s) 129. The register for 5745-3/2023 lists 129,137-138 on this lot. The caption distinguishes the register extent.",
+    "source": "05f0df096993 pp. 4 application 5745-4/2024 | register 5745-3/2023 7aed0d170094 land fields | e253a1d5aab6 govmap:201054:129,137,138",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-licensing-5746-3-2025::govmap:201054:206,207,208,209",
+    "n": 147,
+    "label": "keep",
+    "reason": "Minutes identify lot 506 in block 201054, parcel(s) 206-209. The related register file 5746-2/2023 has the same parcel set. The polygon follows that set.",
+    "source": "8487e13a37a5 pp. 6 application 5746-3/2025 | register 5746-2/2023 5fd808a33dae land fields | e253a1d5aab6 govmap:201054:206,207,208,209",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5747-4-2024::govmap:201054:130,135,136",
+    "n": 148,
+    "label": "keep",
+    "reason": "Minutes identify lot 507 in block 201054, parcel(s) 130,135,136. The related register file 5747-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "05f0df096993 pp. 5 application 5747-4/2024 | register 5747-3/2023 342dba693f73 land fields | e253a1d5aab6 govmap:201054:130,135,136",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5748-3-2025::govmap:201054:167,168,200,210,211",
+    "n": 149,
+    "label": "keep",
+    "reason": "Minutes identify lot 508 in block 201054, parcel(s) 167,168,200,210,211. The related register file 5748-2/2024 has the same parcel set. The polygon follows that set.",
+    "source": "e5e01b8820b5 pp. 12 application 5748-3/2025 | register 5748-2/2024 b8cb27f8a257 land fields | e253a1d5aab6 govmap:201054:167,168,200,210,211",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5749-4-2025::govmap:201054:164,165,166",
+    "n": 150,
+    "label": "keep",
+    "reason": "Minutes identify lot 509 in block 201054, parcel(s) 164-166. The related register file 5749-3/2024 has the same parcel set. The polygon follows that set.",
+    "source": "e5e01b8820b5 pp. 13 application 5749-4/2025 | register 5749-3/2024 6be059cd8f21 land fields | e253a1d5aab6 govmap:201054:164,165,166",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5750-4-2025::govmap:201054:161,162,163",
+    "n": 151,
+    "label": "keep",
+    "reason": "Minutes identify lot 510 in block 201054, parcel(s) 161-163. The related register file 5750-3/2024 has the same parcel set. The polygon follows that set.",
+    "source": "e5e01b8820b5 pp. 14 application 5750-4/2025 | register 5750-3/2024 ec29c8a79eb1 land fields | e253a1d5aab6 govmap:201054:161,162,163",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5755-4-2025::govmap:201054:176,177",
+    "n": 152,
+    "label": "keep",
+    "reason": "Minutes identify lot 515 in block 201054, parcel(s) 176,177. The related register file 5755-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "8487e13a37a5 pp. 7 application 5755-4/2025 | register 5755-3/2023 36cb9731bd87 land fields | e253a1d5aab6 govmap:201054:176,177",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5757-5-2025::govmap:201054:202,203,204,205",
+    "n": 153,
+    "label": "keep",
+    "reason": "Minutes identify lot 517 in block 201054, parcel(s) 202-205. The related register file 5757-4/2023 has the same parcel set. The polygon follows that set.",
+    "source": "8487e13a37a5 pp. 5 application 5757-5/2025 | register 5757-4/2023 c330fd3fab66 land fields | e253a1d5aab6 govmap:201054:202,203,204,205",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5758-4-2025::govmap:201054:172,173,174,175",
+    "n": 154,
+    "label": "keep",
+    "reason": "Minutes identify lot 518 in block 201054, parcel(s) 172-175. The related register file 5758-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "1b4a0ff0a9c7 pp. 3 application 5758-4/2025 | register 5758-3/2023 cc9a580e6732 land fields | e253a1d5aab6 govmap:201054:172,173,174,175",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-licensing-5759-4-2025::govmap:201054:190,191,192,193",
+    "n": 155,
+    "label": "keep",
+    "reason": "Minutes identify lot 519 in block 201054, parcel(s) 190-193. The related register file 5759-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "8487e13a37a5 pp. 4 application 5759-4/2025 | register 5759-3/2023 5f24a9d281eb land fields | e253a1d5aab6 govmap:201054:190,191,192,193",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5760-4-2024::govmap:201054:185,186,187,188,189",
+    "n": 156,
+    "label": "keep",
+    "reason": "Minutes identify lot 520 in block 201054, parcel(s) 185-189. The related register file 5760-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "bdfb18427254 pp. 5 application 5760-4/2024 | register 5760-3/2023 2c0e69fea892 land fields | e253a1d5aab6 govmap:201054:185,186,187,188,189",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5764-2-2023::govmap:201054:240,241",
+    "n": 157,
+    "label": "keep",
+    "reason": "Minutes identify lot 532 in block 201054, parcel(s) 240-241. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "6443f93a1d23 pp. 23 application 5764-2/2023 | register 5764-2/2023 e8c240bbf006 land fields | e253a1d5aab6 govmap:201054:240,241",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-licensing-5768-2-2025::govmap:201054:273",
+    "n": 158,
+    "label": "keep",
+    "reason": "Minutes identify lot 901 in block 201054, parcel(s) 273. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "03efc67c5e2f pp. 4 application 5768-2/2025 | register 5768-2/2025 d9f9d09a69b7 land fields | e253a1d5aab6 govmap:201054:273",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5786-3-2023::govmap:201054:238,239",
+    "n": 159,
+    "label": "keep",
+    "reason": "Minutes identify lot 531 in block 201054, parcel(s) 239-238. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "6443f93a1d23 pp. 21 application 5786-3/2023 | register 5786-3/2023 c79b73942703 land fields | e253a1d5aab6 govmap:201054:238,239",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5891-2-2024::govmap:201054:127",
+    "n": 160,
+    "label": "keep",
+    "reason": "Minutes identify lot 126 in block 201054, parcel(s) 127. The related register file 5891-1/2023 has the same parcel set. The polygon follows that set.",
+    "source": "fdb202dca87b pp. 20 application 5891-2/2024 | register 5891-1/2023 9ddd85f38d25 land fields | e253a1d5aab6 govmap:201054:127",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here. Register lot field blank. Minutes supply lot 126."
+  },
+  {
+    "uid": "intake-kz-licensing-5896-2-2023::kz-parcel-201054-249",
+    "n": 161,
+    "label": "keep",
+    "reason": "Minutes identify lot 800 in block 201054, parcel(s) 249. The linked file agrees and the cadastral boundary matches.",
+    "source": "7ca138cc637e pp. 8 application 5896-2/2023 | 73efc4024f4a p.1 5633n0 | e253a1d5aab6 kz-parcel-201054-249",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5897-2-2023::kz-parcel-201054-252",
+    "n": 162,
+    "label": "keep",
+    "reason": "Minutes identify lot 804 in block 201054, parcel(s) 252. The linked file agrees and the cadastral boundary matches.",
+    "source": "7ca138cc637e pp. 10 application 5897-2/2023 | 3bb2af468f8f p.1 5636n0 | e253a1d5aab6 kz-parcel-201054-252",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5898-2-2023::kz-parcel-201054-256",
+    "n": 163,
+    "label": "keep",
+    "reason": "Minutes identify lot 808 in block 201054, parcel(s) 256. The linked file agrees and the cadastral boundary matches.",
+    "source": "7ca138cc637e pp. 9 application 5898-2/2023 | c11ce43ecc0e p.1 5634n0 | e253a1d5aab6 kz-parcel-201054-256",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5905-2-2025::govmap:201054:201",
+    "n": 164,
+    "label": "keep",
+    "reason": "Minutes identify lot 255 in block 201054, parcel(s) 201. The related register file 5905-1/2023 has the same parcel set. The polygon follows that set.",
+    "source": "8487e13a37a5 pp. 9 application 5905-2/2025 | register 5905-1/2023 4eb4d0361244 land fields | e253a1d5aab6 govmap:201054:201",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-5907-2-2023::kz-parcel-201054-260",
+    "n": 165,
+    "label": "keep",
+    "reason": "Minutes identify lot 812 in block 201054, parcel(s) 260. The linked file agrees and the cadastral boundary matches.",
+    "source": "6443f93a1d23 pp. 5 application 5907-2/2023 | 0c8b9ec6929e p.1 5645n0 | e253a1d5aab6 kz-parcel-201054-260",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5908-2-2023::kz-parcel-201054-253",
+    "n": 166,
+    "label": "keep",
+    "reason": "Minutes identify lot 805 in block 201054, parcel(s) 253. The linked file agrees and the cadastral boundary matches.",
+    "source": "7ca138cc637e pp. 3 application 5908-2/2023 | e2caee407517 p.1 5635n0 | e253a1d5aab6 kz-parcel-201054-253",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5908-3-2023::kz-parcel-201054-255",
+    "n": 167,
+    "label": "keep",
+    "reason": "Minutes show 253 and lot 805. Permit 5637 for the same 5908-3/2023, online file 10000331350 and Yehudiya 8 identifies 201054/255, lot 807. The permit polygon and conflict are correctly scoped.",
+    "source": "7ca138cc637e pp. 4 application 5908-3/2023 | afff4b7e6ef3 p.1 5637n0 | e253a1d5aab6 kz-parcel-201054-255",
+    "uncertainty": "Unresolved reason for the changed parcel. Do not silently substitute 255 for the historical minutes."
+  },
+  {
+    "uid": "intake-kz-licensing-5913-1-2023::govmap:201054:236,237",
+    "n": 168,
+    "label": "keep",
+    "reason": "Minutes identify lot 530 in block 201054, parcel(s) 236-237. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "6443f93a1d23 pp. 20 application 5913-1/2023 | register 5913-1/2023 54bb950f8349 land fields | e253a1d5aab6 govmap:201054:236,237",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5925-2-2024::kz-parcel-201092-46",
+    "n": 169,
+    "label": "keep",
+    "reason": "Minutes identify lot 6712 in block 201092, parcel(s) 46. The linked file agrees and the cadastral boundary matches.",
+    "source": "7065cc3f6f5c pp. 8 application 5925-2/2024 | 47adbf346cee p.1 5690n0 | 4226e339ece3 kz-parcel-201092-46",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-5926-2-2024::kz-parcel-201090-94",
+    "n": 170,
+    "label": "keep",
+    "reason": "Minutes identify lot 6719 in block 201090, parcel(s) 94. The linked file agrees and the cadastral boundary matches.",
+    "source": "7065cc3f6f5c pp. 9 application 5926-2/2024 | 6cbb924b7faa p.1 5684n0 | 4226e339ece3 kz-parcel-201090-94",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-6151-2-2026::govmap:201054:133,142,143",
+    "n": 171,
+    "label": "keep",
+    "reason": "Minutes identify lot 516 in block 201054, parcel(s) 133,142,143. The related register file 5756-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "5e93f1435114 pp. 5 application 6151-2/2026 | register 5756-3/2023 9b14cbe66246 land fields | e253a1d5aab6 govmap:201054:133,142,143",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here."
+  },
+  {
+    "uid": "intake-kz-licensing-6153-2-2026::govmap:201054:134,144",
+    "n": 172,
+    "label": "keep",
+    "reason": "Minutes identify lot 514 in block 201054, parcel(s) 134,144. The related register file 5754-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "5e93f1435114 pp. 4 application 6153-2/2026 | register 5754-3/2023 15302e196a63 land fields | e253a1d5aab6 govmap:201054:134,144",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-licensing-6186-2-2026::govmap:201054:178,179,180,181",
+    "n": 173,
+    "label": "keep",
+    "reason": "Minutes identify lot 512 in block 201054, parcel(s) 178-181. The related register file 5752-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "6673bf962b68 pp. 17 application 6186-2/2026 | register 5752-3/2023 62ef421db991 land fields | e253a1d5aab6 govmap:201054:178,179,180,181",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-licensing-6199-2-2026::govmap:201054:182,183,184,212",
+    "n": 174,
+    "label": "keep",
+    "reason": "Minutes identify lot 511 in block 201054, parcel(s) 182-184,212. The related register file 5751-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "6673bf962b68 pp. 16 application 6199-2/2026 | register 5751-3/2023 3a0d31f0ed2f land fields | e253a1d5aab6 govmap:201054:182,183,184,212",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-licensing-6230-2-2026::govmap:201054:131,132,141",
+    "n": 175,
+    "label": "keep",
+    "reason": "Minutes identify lot 513 in block 201054, parcel(s) 131,132,141. The related register file 5753-3/2023 has the same parcel set. The polygon follows that set.",
+    "source": "5e93f1435114 pp. 6 application 6230-2/2026 | register 5753-3/2023 1334b58fde4e land fields | e253a1d5aab6 govmap:201054:131,132,141",
+    "uncertainty": "The register entry is a separate application. It does not establish the outcome here. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-licensing-6270-3-2025::kz-parcel-201092-58",
+    "n": 176,
+    "label": "keep",
+    "reason": "Minutes identify lot 600 in block 201092, parcel(s) 58. The linked file agrees and the cadastral boundary matches.",
+    "source": "33a5c64055fd pp. 4 application 6270-3/2025 | 8380c89c0d65 p.1 5949n0 | 4226e339ece3 kz-parcel-201092-58",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-6278-3-2025::kz-parcel-201090-38",
+    "n": 177,
+    "label": "keep",
+    "reason": "Minutes identify lot 2478 in block 201090, parcel(s) 38. The linked file agrees and the cadastral boundary matches.",
+    "source": "12879d372b81 pp. 13 application 6278-3/2025 | 0e10dd5fb292 p.1 5985n0 | 4226e339ece3 kz-parcel-201090-38",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-licensing-912-11-2023::kz-parcel-201054-271",
+    "n": 178,
+    "label": "keep",
+    "reason": "Minutes identify lot 850 in block 201054, parcel(s) 271. The linked file agrees and the cadastral boundary matches.",
+    "source": "6443f93a1d23 pp. 4 application 912-11/2023 | a6cde247952c p.1 5648n0 | e253a1d5aab6 kz-parcel-201054-271",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-motor-park::xplan:220-0511089",
+    "n": 179,
+    "label": "keep",
+    "reason": "The motor park project matches the industrial-zone motocross tender and the combined plan 220-0511089.",
+    "source": "e70183e66b7c pp. 17–18,20 | d77ec0d pp.1,3 | 72544d3ee2ee xplan:220-0511089",
+    "uncertainty": "Plan context only. The track is not delineated."
+  },
+  {
+    "uid": "intake-kz-museum-renovation::poi|POI_MID_POINT|63694",
+    "n": 180,
+    "label": "keep",
+    "reason": "Renovation budget 465 is for the Katzrin museum. The archaeological museum POI identifies that institution.",
+    "source": "db4876c9a433 pp. 35–36 | d88c1edd0b80 poi|POI_MID_POINT|63694",
+    "uncertainty": "The museum should be distinguished from its board or the ancient park."
+  },
+  {
+    "uid": "intake-kz-new-high-school::street|STREET_MID_POINT|35925|יהודיה|קצרין",
+    "n": 181,
+    "label": "keep",
+    "reason": "The mayor locates the potential high school site relative to Yehudiya Street and two roundabouts.",
+    "source": "ad036963f68f pp. 19–21 | d97fd2319b36 street|STREET_MID_POINT|35925|יהודיה|קצרין",
+    "uncertainty": "Street reference only. The selected institution and exact plot are not established."
+  },
+  {
+    "uid": "intake-kz-noam-577::poi|POI_MID_POINT|28407",
+    "n": 182,
+    "label": "keep",
+    "reason": "The renewal budget 577 item names Derech Noam. The institution POI agrees with the Ramot Gilad campus.",
+    "source": "f7bb510180d7 pp. 9,11–12,21 | 161e3ce p.45 | 3f52c47 facility 173711 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "School reference only. No particular room is identified."
+  },
+  {
+    "uid": "intake-kz-noam-inclusion::poi|POI_MID_POINT|28407",
+    "n": 183,
+    "label": "keep",
+    "reason": "The inclusion center item names Derech Noam. The institution POI agrees with the Ramot Gilad campus.",
+    "source": "dc3fb1333dd3 pp. 4 | 161e3ce p.45 | 3f52c47 facility 173711 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "School reference only. No particular room is identified."
+  },
+  {
+    "uid": "intake-kz-noam-mobile::poi|POI_MID_POINT|28407",
+    "n": 184,
+    "label": "keep",
+    "reason": "The portable classrooms item names Derech Noam. The institution POI agrees with the Ramot Gilad campus.",
+    "source": "dc3fb1333dd3 pp. 4 | 161e3ce p.45 | 3f52c47 facility 173711 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "School reference only. No particular room is identified."
+  },
+  {
+    "uid": "intake-kz-noam-principal-signature::poi|POI_MID_POINT|28407",
+    "n": 185,
+    "label": "keep",
+    "reason": "The signing authority item names Derech Noam. The institution POI agrees with the Ramot Gilad campus.",
+    "source": "0c0d9d45a8d8 pp. 35 | 161e3ce p.45 | 3f52c47 facility 173711 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "School reference only. This is an administrative vote, not works."
+  },
+  {
+    "uid": "intake-kz-noam-second-signature::poi|POI_MID_POINT|28407",
+    "n": 186,
+    "label": "keep",
+    "reason": "The additional signatory item names Derech Noam. The institution POI agrees with the Ramot Gilad campus.",
+    "source": "593617551bd1 pp. 30–31 (scanned pages) | 161e3ce p.45 | 3f52c47 facility 173711 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "School reference only. This is an administrative vote, not works."
+  },
+  {
+    "uid": "intake-kz-noam-tbr-621::poi|POI_MID_POINT|28407",
+    "n": 187,
+    "label": "keep",
+    "reason": "The portable buildings and protection item names Derech Noam. The institution POI agrees with the Ramot Gilad campus.",
+    "source": "7e49d77f7c9e pp. 8–9 | 161e3ce p.45 | 3f52c47 facility 173711 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "School reference only. No particular room is identified."
+  },
+  {
+    "uid": "intake-kz-nofei-renovation::poi|POI_MID_POINT|14707",
+    "n": 188,
+    "label": "keep",
+    "reason": "The renovation names the existing Nofei Golan school. The POI and institution survey identify this campus.",
+    "source": "0dcaab21dfba pp. 30 | 3f52c47 institution 173508 | bc4113738039 poi|POI_MID_POINT|14707",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-north-first::plan-220-1423243",
+    "n": 189,
+    "label": "keep",
+    "reason": "The 2024 proposal is 220-1265933, 174.26 dunams. The later discussion describes resubmission. Both concern the same northern sports scheme on parts of 201000/8,30. The caption limits 220-1423243 to later orientation.",
+    "source": "617a4aac4256 pp. 14–18 | 3fbe1a pp.10–12 | 0556ef pp.9–10 | 83dc2698176a plan-220-1423243",
+    "uncertainty": "Do not use the 196.97-dunam later polygon as the original 2024 footprint. The plan number also changed."
+  },
+  {
+    "uid": "intake-kz-north-removal::plan-220-1423243",
+    "n": 190,
+    "label": "keep",
+    "reason": "The proceedings name 220-1423243, 174.63 dunams on parts of 201000/8 and 30. The later plan correctly identifies the sports scheme.",
+    "source": "3fbe1a10e901 pp. 10–12 (scan) | 83dc2698176a plan-220-1423243",
+    "uncertainty": "The later plan lists 196.97 dunams and its polygon measures about 196.41. The change from the minutes is disclosed."
+  },
+  {
+    "uid": "intake-kz-north-resubmit::plan-220-1423243",
+    "n": 191,
+    "label": "keep",
+    "reason": "The proceedings name 220-1423243, 174.63 dunams on parts of 201000/8 and 30. The later plan correctly identifies the sports scheme.",
+    "source": "0556ef36f480 pp. 9–10 | 83dc2698176a plan-220-1423243",
+    "uncertainty": "The later plan lists 196.97 dunams and its polygon measures about 196.41. The change from the minutes is disclosed."
+  },
+  {
+    "uid": "intake-kz-odem-agreement::plan-תמל/ 1032",
+    "n": 192,
+    "label": "keep",
+    "reason": "The Odem campus agreement concerns the 36-dunam district 12 site. TML 1032 identifies the district.",
+    "source": "ad036963f68f pp. 37–41 | 555f6c0ba65c plan-תמל/ 1032 | XPlan 7cdd85cc and 555f6c0b, TML 1032",
+    "uncertainty": "No grant footprint established. This is separate from the temporary lease. The geometry matches the transformed WGS84 edition within 1 mm. The ITM source is shifted by about 0.43 m, immaterial at district scale."
+  },
+  {
+    "uid": "intake-kz-odem-campus::plan-תמל/ 1032",
+    "n": 193,
+    "label": "keep",
+    "reason": "The Odem campus initial grant concerns the 36-dunam district 12 site. TML 1032 identifies the district.",
+    "source": "3a59752cbc26 pp. 15,18–19 | 555f6c0ba65c plan-תמל/ 1032 | XPlan 7cdd85cc and 555f6c0b, TML 1032",
+    "uncertainty": "No grant footprint established. This is separate from the temporary lease. The geometry matches the transformed WGS84 edition within 1 mm. The ITM source is shifted by about 0.43 m, immaterial at district scale."
+  },
+  {
+    "uid": "intake-kz-odem-exemption::plan-תמל/ 1032",
+    "n": 194,
+    "label": "keep",
+    "reason": "The Odem campus no-consideration and tender-exemption terms concerns the 36-dunam district 12 site. TML 1032 identifies the district.",
+    "source": "3a59752cbc26 pp. 18–20 | 555f6c0ba65c plan-תמל/ 1032 | XPlan 7cdd85cc and 555f6c0b, TML 1032",
+    "uncertainty": "No grant footprint established. This is separate from the temporary lease. The geometry matches the transformed WGS84 edition within 1 mm. The ITM source is shifted by about 0.43 m, immaterial at district scale."
+  },
+  {
+    "uid": "intake-kz-odem-lease::schools-668434",
+    "n": 195,
+    "label": "change",
+    "reason": "The lease expressly concerns former Gamla, described as the other side of the youth center. The school-register marker identifies Odem elsewhere at Zavitan Square. It is not the property in the lease.",
+    "source": "3a59752cbc26 pp. 15–16,18–19 | ea8c48 p.3 | 161e3ce p.45 | 3f52c47 object 2488, facility 118062 | 28c93a4bbbc2 schools-668434",
+    "uncertainty": "The exact leased wing is unverified. A separate future campus is in district 12.",
+    "alternative": "Use old Gamla campus context on Dvoranit, facility 118062 at approximately ITM 264589, 766549. Do not infer a specific entrance."
+  },
+  {
+    "uid": "intake-kz-ohalo-campus-305::govmap:22:24432",
+    "n": 196,
+    "label": "keep",
+    "reason": "Ohalo is named in the campus land regularization. GovMap district 24432 identifies the existing Katzrin campus.",
+    "source": "9f1f2f715863 pp. 66–69 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "Campus orientation only, no exact rights or boundaries of the grant."
+  },
+  {
+    "uid": "intake-kz-ohalo-campus-321::govmap:22:24432",
+    "n": 197,
+    "label": "keep",
+    "reason": "Ohalo is named in the post-merger allocation. GovMap district 24432 identifies the existing Katzrin campus.",
+    "source": "635f718705b3 pp. 2–3 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "Campus orientation only, no exact rights or boundaries of the grant."
+  },
+  {
+    "uid": "intake-kz-ohalo-campus-324::govmap:22:24432",
+    "n": 198,
+    "label": "keep",
+    "reason": "Ohalo is named in the alternative forms of allocation. GovMap district 24432 identifies the existing Katzrin campus.",
+    "source": "a1e2dcea4d7b pp. 37–40 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "Campus orientation only, no exact rights or boundaries of the grant."
+  },
+  {
+    "uid": "intake-kz-operating-budget-2026::zone-24434",
+    "n": 199,
+    "label": "keep",
+    "reason": "The approved 2026 budget is linked to the planning text explicitly covering the industrial district in an area-wide survey.",
+    "source": "593617551bd1 pp. 35 (scan, 2026 budget vote) | 4f2ecc8 pp.3–4 | 6906c2d32a5a zone-24434",
+    "uncertainty": "The budget pages describe a plan. Individual measurements are not established."
+  },
+  {
+    "uid": "intake-kz-pais-accounts-344::osm:685384292",
+    "n": 200,
+    "label": "keep",
+    "reason": "A dedicated Pais account is described for seniors. The same meeting discusses the community facility and the earlier project description locates the day center by this junction and identifies Pais funding.",
+    "source": "e4af0fcfc1be pp. 4,9–10 | e460b3 pp.9–10 | a1e2dc p.12 | OSM node 685384292 | 1f9a7330f45d osm:685384292",
+    "uncertainty": "The Hamat–Yehudiya junction is a reference in Afek. No specific entrance or operating status is proven. The account text is garbled and lacks a budget number. Treat as contextual only."
+  },
+  {
+    "uid": "intake-kz-pais-accounts-344::kz-ancient-exact",
+    "n": 200,
+    "label": "keep",
+    "reason": "The separate account is for amphitheater renovation. The camping discussion locates an amphitheater in this park. The municipal tender listing connects Ancient Katzrin, amphitheater and camping.",
+    "source": "e4af0fcfc1be pp. 9–10 | ad0369 p.18 | b846cb p.20 | https://www.katsrin.com/bids/?archive=1 entry 07/07/2024, tender 25/2024 | 88c6e43f0e44 kz-ancient-exact",
+    "uncertainty": "Area context only. No project number in the vote establishes the account-to-contract link."
+  },
+  {
+    "uid": "intake-kz-pais-program-344::kz-poi-125287",
+    "n": 201,
+    "label": "keep",
+    "reason": "The proposed coworking space is described in an empty area of the existing Government Complex.",
+    "source": "e4af0fcfc1be pp. 7–9 | fea04ebc53c4 kz-poi-125287",
+    "uncertainty": "No rooms or second-building site inferred."
+  },
+  {
+    "uid": "intake-kz-pais-program-344::facility-173696",
+    "n": 201,
+    "label": "change",
+    "reason": "The discussion distinguishes the existing hub at the youth center from the proposed Government Complex hub. The survey lists Gamla 1 with an older photo. The ministry explicitly places the existing coworking hub at Dvoranit 3, consistent with the old Gamla campus.",
+    "source": "e4af0fcfc1be pp. 7–9 | ea8c48 p.3 | 161e3ce p.45 | 3f52c47 facility 173696 | https://www.gov.il/BlobFolder/generalpage/joint-work-complexes/he/Documents_klika_hubs_update.pdf#page=1 Katzrin row | 09463ef ADDR 53768532 | 3f52c47dc745 facility-173696",
+    "uncertainty": "The survey address is real in its own record. Its connection to the hub discussed in 2024 is not supported.",
+    "alternative": "Use Dvoranit 3 for the existing hub from GovMap ADDR 53768532. Keep the separate Government Complex reference for the proposal."
+  },
+  {
+    "uid": "intake-kz-pais-program-344::kz-poi-121995",
+    "n": 201,
+    "label": "keep",
+    "reason": "The proposed additional youth club is described next to the Scouts club, which is the named POI.",
+    "source": "e4af0fcfc1be pp. 7 | fea04ebc53c4 kz-poi-121995",
+    "uncertainty": "The existing club is only a landmark."
+  },
+  {
+    "uid": "intake-kz-pais-program-344::kz-ancient-exact",
+    "n": 201,
+    "label": "keep",
+    "reason": "The program expressly includes visits to Ancient Katzrin Park.",
+    "source": "e4af0fcfc1be pp. 7 | 88c6e43f0e44 kz-ancient-exact",
+    "uncertainty": "Visits only. No works inferred."
+  },
+  {
+    "uid": "intake-kz-park-finance::poi|POI_MID_POINT|50728",
+    "n": 202,
+    "label": "keep",
+    "reason": "The development funds discussion names Family Park. The municipal inventory places it on Zavitan.",
+    "source": "9f1f2f715863 pp. 15,18–21 | 161e3ce p.45 | 50781a510529 poi|POI_MID_POINT|50728",
+    "uncertainty": "Park only. The vote is not approval of every installation."
+  },
+  {
+    "uid": "intake-kz-perach-rehab-daycare-land::address|ADDR|53851343",
+    "n": 203,
+    "label": "keep",
+    "reason": "The allocation committee gives Neve Promenade 11, 201000/103 lot 222, for the Perach rehabilitation daycare above the existing facility. GovMap matches this address.",
+    "source": "0c0d9d45a8d8 pp. 41–42 | 522265f p.2 | ac67954784e5 address|ADDR|53851343",
+    "uncertainty": "No opening date or active service inferred."
+  },
+  {
+    "uid": "intake-kz-planning-4902-4-2023::govmap:201054:272",
+    "n": 204,
+    "label": "change",
+    "reason": "Minutes identify lot 900 in block 201054, parcel(s) 272. The same application in the register and the displayed cadastral boundaries agree. The minutes describe 128 units. The displayed 112 units belong to a later revision, not this item.",
+    "source": "a6a8a229fb5b pp. 55 application 4902-4/2023 | register 4902-4/2023 a08b6716d34e land fields | e5e01b88 pp.7–8, 4902-5/2024 | e253a1d5aab6 govmap:201054:272",
+    "uncertainty": "The register for the older application separately describes 115. Parcel 272 is consistent throughout.",
+    "alternative": "Retain block 201054 parcel 272. Label it lot 900 without a count, or date each revision explicitly."
+  },
+  {
+    "uid": "intake-kz-planning-5279-4-2024::govmap:201054:151,152,153,154,155",
+    "n": 205,
+    "label": "keep",
+    "reason": "Minutes identify lot 502 in block 201054, parcel(s) 151-155. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "ddfab18a8812 pp. 17 application 5279-4/2024 | register 5279-4/2024 18d0f83a22bb land fields | e253a1d5aab6 govmap:201054:151,152,153,154,155",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5734-2-2023::govmap:201054:171",
+    "n": 206,
+    "label": "keep",
+    "reason": "Minutes identify lot 225 in block 201054, parcel(s) 171. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "41bca75acf20 pp. 33 application 5734-2/2023 | register 5734-2/2023 57f48ded646d land fields | e253a1d5aab6 govmap:201054:171",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5741-4-2024::govmap:201054:148,149,150",
+    "n": 207,
+    "label": "keep",
+    "reason": "Minutes identify lot 500 in block 201054, parcel(s) 148-150. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "4710b169e3bf pp. 6 application 5741-4/2024 | register 5741-4/2024 ffc6af3b420d land fields | e253a1d5aab6 govmap:201054:148,149,150",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5741-4-2024::kz-tml1032-850",
+    "n": 207,
+    "label": "keep",
+    "reason": "The decision for lot 500 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 7, 25–26, application 5741-4/2024 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5744-3-2023::govmap:201054:128,139,140",
+    "n": 208,
+    "label": "keep",
+    "reason": "Minutes identify lot 504 in block 201054, parcel(s) 128. The register for 5744-3/2023 lists 128,139-140 on this lot. The caption distinguishes the register extent.",
+    "source": "cc4d7f9e8a16 pp. 37 application 5744-3/2023 | register 5744-3/2023 fd5d4fe8dc5e land fields | e253a1d5aab6 govmap:201054:128,139,140",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-planning-5745-3-2023::govmap:201054:129,137,138",
+    "n": 209,
+    "label": "keep",
+    "reason": "Minutes identify lot 505 in block 201054, parcel(s) 129. The register for 5745-3/2023 lists 129,137-138 on this lot. The caption distinguishes the register extent.",
+    "source": "cc4d7f9e8a16 pp. 39 application 5745-3/2023 | register 5745-3/2023 7aed0d170094 land fields | e253a1d5aab6 govmap:201054:129,137,138",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-planning-5746-2-2023::govmap:201054:206,207,208,209",
+    "n": 210,
+    "label": "keep",
+    "reason": "Minutes identify lot 506 in block 201054, parcel(s) 206. The register for 5746-2/2023 lists 206-209 on this lot. The caption distinguishes the register extent.",
+    "source": "cc4d7f9e8a16 pp. 41 application 5746-2/2023 | register 5746-2/2023 5fd808a33dae land fields | e253a1d5aab6 govmap:201054:206,207,208,209",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-planning-5747-3-2023::govmap:201054:130,135,136",
+    "n": 211,
+    "label": "keep",
+    "reason": "Minutes identify lot 507 in block 201054, parcel(s) 130. The register for 5747-3/2023 lists 130,135-136 on this lot. The caption distinguishes the register extent.",
+    "source": "cc4d7f9e8a16 pp. 43 application 5747-3/2023 | register 5747-3/2023 342dba693f73 land fields | e253a1d5aab6 govmap:201054:130,135,136",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-planning-5748-2-2024::govmap:201054:167,168,200,210,211",
+    "n": 212,
+    "label": "keep",
+    "reason": "Minutes identify lot 508 in block 201054, parcel(s) 167,168,200,210,211. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "ddfab18a8812 pp. 19 application 5748-2/2024 | register 5748-2/2024 b8cb27f8a257 land fields | e253a1d5aab6 govmap:201054:167,168,200,210,211",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5749-3-2024::govmap:201054:164,165,166",
+    "n": 213,
+    "label": "keep",
+    "reason": "Minutes identify lot 509 in block 201054, parcel(s) 164-166. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "4710b169e3bf pp. 8 application 5749-3/2024 | register 5749-3/2024 6be059cd8f21 land fields | e253a1d5aab6 govmap:201054:164,165,166",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5749-3-2024::kz-tml1032-850",
+    "n": 213,
+    "label": "keep",
+    "reason": "The decision for lot 509 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 9, 25–26, application 5749-3/2024 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5750-3-2024::govmap:201054:161,162,163",
+    "n": 214,
+    "label": "keep",
+    "reason": "Minutes identify lot 510 in block 201054, parcel(s) 161-163. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "4710b169e3bf pp. 10 application 5750-3/2024 | register 5750-3/2024 ec29c8a79eb1 land fields | e253a1d5aab6 govmap:201054:161,162,163",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5750-3-2024::kz-tml1032-850",
+    "n": 214,
+    "label": "keep",
+    "reason": "The decision for lot 510 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 11, 25–26, application 5750-3/2024 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5751-3-2023::govmap:201054:182,183,184,212",
+    "n": 215,
+    "label": "keep",
+    "reason": "Minutes identify lot 511 in block 201054, parcel(s) 212. The register for 5751-3/2023 lists 182-184,212 on this lot. The caption distinguishes the register extent.",
+    "source": "4710b169e3bf pp. 12 application 5751-3/2023 | register 5751-3/2023 3a0d31f0ed2f land fields | e253a1d5aab6 govmap:201054:182,183,184,212",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-planning-5751-3-2023::kz-tml1032-850",
+    "n": 215,
+    "label": "keep",
+    "reason": "The decision for lot 511 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 13, 25–26, application 5751-3/2023 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5752-3-2023::govmap:201054:178,179,180,181",
+    "n": 216,
+    "label": "keep",
+    "reason": "Minutes identify lot 512 in block 201054, parcel(s) 178-181. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "4710b169e3bf pp. 14 application 5752-3/2023 | register 5752-3/2023 62ef421db991 land fields | e253a1d5aab6 govmap:201054:178,179,180,181",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5752-3-2023::kz-tml1032-850",
+    "n": 216,
+    "label": "keep",
+    "reason": "The decision for lot 512 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 15, 25–26, application 5752-3/2023 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5753-3-2023::govmap:201054:131,132,141",
+    "n": 217,
+    "label": "keep",
+    "reason": "Minutes identify lot 513 in block 201054, parcel(s) 131,132,141. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "4710b169e3bf pp. 16 application 5753-3/2023 | register 5753-3/2023 1334b58fde4e land fields | e253a1d5aab6 govmap:201054:131,132,141",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-planning-5753-3-2023::kz-tml1032-850",
+    "n": 217,
+    "label": "keep",
+    "reason": "The decision for lot 513 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 17, 25–26, application 5753-3/2023 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5754-3-2023::govmap:201054:134,144",
+    "n": 218,
+    "label": "keep",
+    "reason": "Minutes identify lot 514 in block 201054, parcel(s) 144,134. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "4710b169e3bf pp. 18 application 5754-3/2023 | register 5754-3/2023 15302e196a63 land fields | e253a1d5aab6 govmap:201054:134,144",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5754-3-2023::kz-tml1032-850",
+    "n": 218,
+    "label": "keep",
+    "reason": "The decision for lot 514 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 19, 25–26, application 5754-3/2023 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5755-3-2023::govmap:201054:176,177",
+    "n": 219,
+    "label": "keep",
+    "reason": "Minutes identify lot 515 in block 201054, parcel(s) 176-177. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 45 application 5755-3/2023 | register 5755-3/2023 36cb9731bd87 land fields | e253a1d5aab6 govmap:201054:176,177",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5756-3-2023::govmap:201054:133,142,143",
+    "n": 220,
+    "label": "keep",
+    "reason": "Minutes identify lot 516 in block 201054, parcel(s) 133,142,143. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "4710b169e3bf pp. 20 application 5756-3/2023 | register 5756-3/2023 9b14cbe66246 land fields | e253a1d5aab6 govmap:201054:133,142,143",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5756-3-2023::kz-tml1032-850",
+    "n": 220,
+    "label": "keep",
+    "reason": "The decision for lot 516 incorporates appendices A and B. B expressly lists this lot and links relief to sports development on lot 850. A and the TML 1032 park polygon support whole-cell context.",
+    "source": "4710b169e3bf pp. 21, 25–26, application 5756-3/2023 | a6e6ca1940d4 kz-tml1032-850",
+    "uncertainty": "The park is a separate condition of relief. Only part is for sports. No built facility or footprint is established."
+  },
+  {
+    "uid": "intake-kz-planning-5757-4-2023::govmap:201054:202,203,204,205",
+    "n": 221,
+    "label": "keep",
+    "reason": "Minutes identify lot 517 in block 201054, parcel(s) 202-205. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 47 application 5757-4/2023 | register 5757-4/2023 c330fd3fab66 land fields | e253a1d5aab6 govmap:201054:202,203,204,205",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5758-3-2023::govmap:201054:172,173,174,175",
+    "n": 222,
+    "label": "keep",
+    "reason": "Minutes identify lot 518 in block 201054, parcel(s) 172-175. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 49 application 5758-3/2023 | register 5758-3/2023 cc9a580e6732 land fields | e253a1d5aab6 govmap:201054:172,173,174,175",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-planning-5759-3-2023::govmap:201054:190,191,192,193",
+    "n": 223,
+    "label": "keep",
+    "reason": "Minutes identify lot 519 in block 201054, parcel(s) 190-193. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 51 application 5759-3/2023 | register 5759-3/2023 5f24a9d281eb land fields | e253a1d5aab6 govmap:201054:190,191,192,193",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5760-3-2023::govmap:201054:185,186,187,188,189",
+    "n": 224,
+    "label": "keep",
+    "reason": "Minutes identify lot 520 in block 201054, parcel(s) 185-189. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 53 application 5760-3/2023 | register 5760-3/2023 2c0e69fea892 land fields | e253a1d5aab6 govmap:201054:185,186,187,188,189",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5761-3-2024::govmap:201054:198,199",
+    "n": 225,
+    "label": "keep",
+    "reason": "Minutes identify lot 521 in block 201054, parcel(s) 198,199. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "063b8e2b61e6 pp. 15 application 5761-3/2024 | register 5761-3/2024 771d50bba29e land fields | e253a1d5aab6 govmap:201054:198,199",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5766-2-2024::govmap:201054:169",
+    "n": 226,
+    "label": "keep",
+    "reason": "Minutes identify lot 221 in block 201054, parcel(s) 169. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "063b8e2b61e6 pp. 13 application 5766-2/2024 | register 5766-2/2024 2299557da1b8 land fields | e253a1d5aab6 govmap:201054:169",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5767-2-2024::govmap:201054:194",
+    "n": 227,
+    "label": "keep",
+    "reason": "Minutes identify lot 248 in block 201054, parcel(s) 194. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "ddfab18a8812 pp. 9 application 5767-2/2024 | register 5767-2/2024 820ef1b76889 land fields | e253a1d5aab6 govmap:201054:194",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5866-1-2023::govmap:201054:156,157,158",
+    "n": 228,
+    "label": "keep",
+    "reason": "Minutes identify lot 501 in block 201054, parcel(s) 158,157,156. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 32 application 5866-1/2023 | register 5866-1/2023 f67680bd1148 land fields | e253a1d5aab6 govmap:201054:156,157,158",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5891-1-2023::govmap:201054:127",
+    "n": 229,
+    "label": "keep",
+    "reason": "Minutes identify lot 126 in block 201054, parcel(s) 127. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 10 application 5891-1/2023 | register 5891-1/2023 9ddd85f38d25 land fields | e253a1d5aab6 govmap:201054:127",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Register lot field blank. Minutes supply lot 126."
+  },
+  {
+    "uid": "intake-kz-planning-5892-1-2023::govmap:201054:159,160",
+    "n": 230,
+    "label": "keep",
+    "reason": "Minutes identify lot 503 in block 201054, parcel(s) 159-160. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 35 application 5892-1/2023 | register 5892-1/2023 cae2408c6a65 land fields | e253a1d5aab6 govmap:201054:159,160",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-planning-5905-1-2023::govmap:201054:201",
+    "n": 231,
+    "label": "keep",
+    "reason": "Minutes identify lot 255 in block 201054, parcel(s) 201. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "cc4d7f9e8a16 pp. 55 application 5905-1/2023 | register 5905-1/2023 4eb4d0361244 land fields | e253a1d5aab6 govmap:201054:201",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-population-38-accept::kz-poi-125287",
+    "n": 232,
+    "label": "keep",
+    "reason": "The population office adaptation is assigned to the Government Complex in tender 38/2023, the budget discussion and municipal inventory.",
+    "source": "093a69f80355 pp. 1–2 | a5fa04b p.1 | 161e3ce p.45 item 23 | 7e49d7 p.22 | fea04ebc53c4 kz-poi-125287",
+    "uncertainty": "Campus point only. Previous Eitan premises are distinct."
+  },
+  {
+    "uid": "intake-kz-population-38-recommend::kz-poi-125287",
+    "n": 233,
+    "label": "keep",
+    "reason": "The population office adaptation is assigned to the Government Complex in tender 38/2023, the budget discussion and municipal inventory.",
+    "source": "093a69f80355 pp. 1–2 | a5fa04b p.1 | 161e3ce p.45 item 23 | 7e49d7 p.22 | fea04ebc53c4 kz-poi-125287",
+    "uncertainty": "Campus point only. Previous Eitan premises are distinct."
+  },
+  {
+    "uid": "intake-kz-population-603::kz-poi-125287",
+    "n": 234,
+    "label": "keep",
+    "reason": "The population office adaptation is assigned to the Government Complex in tender 38/2023, the budget discussion and municipal inventory.",
+    "source": "7e49d77f7c9e pp. 21–24 | a5fa04b p.1 | 161e3ce p.45 item 23 | 7e49d7 p.22 | fea04ebc53c4 kz-poi-125287",
+    "uncertainty": "Campus point only. Previous Eitan premises are distinct."
+  },
+  {
+    "uid": "intake-kz-rehab-planning::poi|POI_MID_POINT|14703",
+    "n": 235,
+    "label": "keep",
+    "reason": "The therapeutic pool discussion places it near the country club. The later project description refers to the old tennis stands and application 2943-7/2025 identifies Eitan lot 400.",
+    "source": "532bb0095ded pp. 11–13 | e79209 p.14 | 532bb0 pp.11–12 | 6673bf p.18 | 3f52c47 tennis 173680 | 5de4650efd3e poi|POI_MID_POINT|14703",
+    "uncertainty": "Country club landmark only. The explicit proximity remark is on e79209 p.14. The club is not established as operator or exact site."
+  },
+  {
+    "uid": "intake-kz-rehab-planning::govmap:22:24434",
+    "n": 235,
+    "label": "keep",
+    "reason": "The infrastructure component explicitly covers the industrial area.",
+    "source": "532bb0095ded pp. 18–20 | 6906c2d32a5a govmap:22:24434",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-rehab-planning::reviewed:shvilei",
+    "n": 235,
+    "label": "keep",
+    "reason": "The speaker names expansion of Shvilei Halev. Official school 681908 matches the marker.",
+    "source": "532bb0095ded pp. 17–18 | 3c47e2ab3e13 reviewed:shvilei",
+    "uncertainty": "Gvanim is also discussed. No exact rooms established."
+  },
+  {
+    "uid": "intake-kz-rehab-planning::rmi:g20013:401-reference",
+    "n": 235,
+    "label": "keep",
+    "reason": "The second Government Complex is named. The engineering request identifies 201000/103, lot 401. The historical grid places the label near ITM 264622, 767048.",
+    "source": "532bb0095ded pp. 16–17 | 4dda5d3 p.2 | 20c231b p.1 | 20c231b988f6 rmi:g20013:401-reference",
+    "uncertainty": "Historic reference point only. No exact building footprint."
+  },
+  {
+    "uid": "intake-kz-rehab-planning::xplan:220-1200518:217",
+    "n": 235,
+    "label": "keep",
+    "reason": "The second Government Complex reference derived from the old 401 label lies in current public cell 217.",
+    "source": "532bb0095ded pp. 16–17 | 4dda5d3 p.2 | 20c231b p.1 | 150ba57 pp.9,16 | ae1587f89d00 xplan:220-1200518:217",
+    "uncertainty": "Point containment only. No assumption of identical boundaries."
+  },
+  {
+    "uid": "intake-kz-rehab-planning::xplan:220-0511089",
+    "n": 235,
+    "label": "keep",
+    "reason": "The motocross project is separately budgeted and linked by its tender to the industrial area. Plan 220-0511089 names both uses.",
+    "source": "532bb0095ded pp. 15–16 | d77ec0d pp.1,3 | 72544d3ee2ee xplan:220-0511089",
+    "uncertainty": "Entire plan only, no track alignment."
+  },
+  {
+    "uid": "intake-kz-removed-4902-4-2023::govmap:201054:272",
+    "n": 236,
+    "label": "change",
+    "reason": "Minutes identify lot 900 in block 201054, parcel(s) 272. The same application in the register and the displayed cadastral boundaries agree. The minutes remove a height discussion from the agenda without adopting a unit count. The displayed 112 units belong to a later revision, not this item.",
+    "source": "cc4d7f9e8a16 pp. 59 application 4902-4/2023 | register 4902-4/2023 a08b6716d34e land fields | e5e01b88 pp.7–8, 4902-5/2024 | e253a1d5aab6 govmap:201054:272",
+    "uncertainty": "The register for the older application separately describes 115. Parcel 272 is consistent throughout.",
+    "alternative": "Retain block 201054 parcel 272. Label it lot 900 without a count, or date each revision explicitly."
+  },
+  {
+    "uid": "intake-kz-return-5741-4-2024::govmap:201054:148,149,150",
+    "n": 237,
+    "label": "keep",
+    "reason": "Minutes identify lot 500 in block 201054, parcel(s) 148-150. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "e141761d99bc pp. 10 application 5741-4/2024 | register 5741-4/2024 ffc6af3b420d land fields | e253a1d5aab6 govmap:201054:148,149,150",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-return-5749-3-2024::govmap:201054:164,165,166",
+    "n": 238,
+    "label": "keep",
+    "reason": "Minutes identify lot 509 in block 201054, parcel(s) 164-166. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "e141761d99bc pp. 13 application 5749-3/2024 | register 5749-3/2024 6be059cd8f21 land fields | e253a1d5aab6 govmap:201054:164,165,166",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-return-5750-3-2024::govmap:201054:161,162,163",
+    "n": 239,
+    "label": "keep",
+    "reason": "Minutes identify lot 510 in block 201054, parcel(s) 161-163. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "e141761d99bc pp. 15 application 5750-3/2024 | register 5750-3/2024 ec29c8a79eb1 land fields | e253a1d5aab6 govmap:201054:161,162,163",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-return-5751-3-2023::govmap:201054:182,183,184,212",
+    "n": 240,
+    "label": "keep",
+    "reason": "Minutes identify lot 511 in block 201054, parcel(s) 212. The register for 5751-3/2023 lists 182-184,212 on this lot. The caption distinguishes the register extent.",
+    "source": "e141761d99bc pp. 17 application 5751-3/2023 | register 5751-3/2023 3a0d31f0ed2f land fields | e253a1d5aab6 govmap:201054:182,183,184,212",
+    "uncertainty": "The minutes alone do not establish all the displayed parcels."
+  },
+  {
+    "uid": "intake-kz-return-5752-3-2023::govmap:201054:178,179,180,181",
+    "n": 241,
+    "label": "keep",
+    "reason": "Minutes identify lot 512 in block 201054, parcel(s) 178-181. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "e141761d99bc pp. 19 application 5752-3/2023 | register 5752-3/2023 62ef421db991 land fields | e253a1d5aab6 govmap:201054:178,179,180,181",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-return-5753-3-2023::govmap:201054:131,132,141",
+    "n": 242,
+    "label": "keep",
+    "reason": "Minutes identify lot 513 in block 201054, parcel(s) 131,132,141. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "e141761d99bc pp. 21 application 5753-3/2023 | register 5753-3/2023 1334b58fde4e land fields | e253a1d5aab6 govmap:201054:131,132,141",
+    "uncertainty": "Parcel context only. No exact building outline or entrance. Address wording varies. Use the land identifiers."
+  },
+  {
+    "uid": "intake-kz-return-5754-3-2023::govmap:201054:134,144",
+    "n": 243,
+    "label": "keep",
+    "reason": "Minutes identify lot 514 in block 201054, parcel(s) 144,134. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "e141761d99bc pp. 23 application 5754-3/2023 | register 5754-3/2023 15302e196a63 land fields | e253a1d5aab6 govmap:201054:134,144",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-return-5756-3-2023::govmap:201054:133,142,143",
+    "n": 244,
+    "label": "keep",
+    "reason": "Minutes identify lot 516 in block 201054, parcel(s) 133,142,143. The same application in the register and the displayed cadastral boundaries agree.",
+    "source": "e141761d99bc pp. 25 application 5756-3/2023 | register 5756-3/2023 9b14cbe66246 land fields | e253a1d5aab6 govmap:201054:133,142,143",
+    "uncertainty": "Parcel context only. No exact building outline or entrance."
+  },
+  {
+    "uid": "intake-kz-saar-trail::street|STREET_MID_POINT|35940",
+    "n": 245,
+    "label": "keep",
+    "reason": "The western stage is described around Saar Street, beginning near Sion. The street midpoint is suitable for reference.",
+    "source": "bc34e9f87ff6 pp. 10–11 | 9257204342ed street|STREET_MID_POINT|35940",
+    "uncertainty": "No exact trail geometry."
+  },
+  {
+    "uid": "intake-kz-school-capacity::poi|POI_MID_POINT|28407",
+    "n": 246,
+    "label": "keep",
+    "reason": "The classroom expansion explicitly names Derech Noam.",
+    "source": "6d8d879ff6ca pp. 5–6 | f6acc34d1082 poi|POI_MID_POINT|28407",
+    "uncertainty": "School only."
+  },
+  {
+    "uid": "intake-kz-school-capacity::poi|POI_MID_POINT|125295",
+    "n": 246,
+    "label": "keep",
+    "reason": "The expansion and protected space name the active Gamla school.",
+    "source": "6d8d879ff6ca pp. 5–7 | 161e3ce p.45 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "The former Gamla building is separately discussed for conversion. This point cannot locate that component."
+  },
+  {
+    "uid": "intake-kz-school-capital-august-2025::poi|POI_MID_POINT|125295",
+    "n": 247,
+    "label": "keep",
+    "reason": "The same package names portable buildings at Gamla.",
+    "source": "066d2395d2fa pp. 9–10,12 | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "School only."
+  },
+  {
+    "uid": "intake-kz-school-capital-august-2025::poi|POI_MID_POINT|13917",
+    "n": 247,
+    "label": "keep",
+    "reason": "The same package names planning and renovation of Eitan.",
+    "source": "066d2395d2fa pp. 9–10,12 | 1ce397da811b poi|POI_MID_POINT|13917",
+    "uncertainty": "Center only."
+  },
+  {
+    "uid": "intake-kz-school-capital-august-2025::poi|POI_MID_POINT|14703",
+    "n": 247,
+    "label": "keep",
+    "reason": "The same package names the community sports center, explicitly identified as the country club.",
+    "source": "066d2395d2fa pp. 9–10,12 | 5de4650efd3e poi|POI_MID_POINT|14703",
+    "uncertainty": "The separate sports hall is excluded."
+  },
+  {
+    "uid": "intake-kz-schools-capital-december::poi|POI_MID_POINT|125295",
+    "n": 248,
+    "label": "keep",
+    "reason": "The budget presentation specifically mentions Gamla School sealing work. The reference matches the named location.",
+    "source": "593617551bd1 pp. 29–30 (scan) | dab71b1f68f9 poi|POI_MID_POINT|125295",
+    "uncertainty": "Institution only."
+  },
+  {
+    "uid": "intake-kz-schools-capital-december::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784",
+    "n": 248,
+    "label": "keep",
+    "reason": "The budget presentation specifically mentions district 11 daycare provision. The reference matches the named location.",
+    "source": "593617551bd1 pp. 29–30 (scan) | 6b2f0a p.15 | d8075bd8d1ee neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784",
+    "uncertainty": "District midpoint only."
+  },
+  {
+    "uid": "intake-kz-schools-capital-december::reviewed:khal",
+    "n": 248,
+    "label": "keep",
+    "reason": "The budget presentation specifically mentions Kahal kindergarten sealing. The reference matches the named location.",
+    "source": "593617551bd1 pp. 29–30 (scan) | e9fa003d3e1a reviewed:khal",
+    "uncertainty": "The two Aya kindergarten records share coordinates without separate entrances."
+  },
+  {
+    "uid": "intake-kz-schools-capital-december::reviewed:tzofit",
+    "n": 248,
+    "label": "keep",
+    "reason": "The budget presentation specifically mentions Tzofit kindergarten sealing. The reference matches the named location.",
+    "source": "593617551bd1 pp. 29–30 (scan) | 0c0fff6ffa5b reviewed:tzofit",
+    "uncertainty": "The two Aya kindergarten records share coordinates without separate entrances."
+  },
+  {
+    "uid": "intake-kz-schools-capital-december::reviewed:rimon",
+    "n": 248,
+    "label": "keep",
+    "reason": "The budget presentation specifically mentions Rimon kindergarten equipment. The reference matches the named location.",
+    "source": "593617551bd1 pp. 29–30 (scan) | f0a021c8ef74 reviewed:rimon",
+    "uncertainty": "Institution only."
+  },
+  {
+    "uid": "intake-kz-senior-centre-budget-614::osm:685384292",
+    "n": 249,
+    "label": "keep",
+    "reason": "Budget 614 is for the seniors community and day center. The 2024 discussion specifies the junction and distinguishes the existing club.",
+    "source": "7e49d77f7c9e pp. 3–4 | e460b3 pp.9–10 | OSM node 685384292, ways 70106242 and 346338922 | 1f9a7330f45d osm:685384292",
+    "uncertainty": "The Hamat–Yehudiya junction is a reference in Afek. No specific entrance or operating status is proven."
+  },
+  {
+    "uid": "intake-kz-senior-centre-capital-update::osm:685384292",
+    "n": 250,
+    "label": "keep",
+    "reason": "This very discussion locates the day center. The 2024 discussion specifies the junction and distinguishes the existing club.",
+    "source": "e460b3081547 pp. 9–10 | e460b3 pp.9–10 | OSM node 685384292, ways 70106242 and 346338922 | 1f9a7330f45d osm:685384292",
+    "uncertainty": "The Hamat–Yehudiya junction is a reference in Afek. No specific entrance or operating status is proven. The citation is in this same meeting, despite the relative word later."
+  },
+  {
+    "uid": "intake-kz-senior-centre-capital-update::poi|POI_MID_POINT|14703",
+    "n": 250,
+    "label": "keep",
+    "reason": "The indoor country club pool is specifically named under community sports center rehabilitation.",
+    "source": "e460b3081547 pp. 8,13 | 5de4650efd3e poi|POI_MID_POINT|14703",
+    "uncertainty": "Separate from hall air conditioning."
+  },
+  {
+    "uid": "intake-kz-senior-centre-capital-update::reviewed:shamir",
+    "n": 250,
+    "label": "keep",
+    "reason": "The startup laboratory budget explicitly names Shamir Research Institute. GovMap locates the institute.",
+    "source": "e460b3081547 pp. 8,10 | bafde9f99a50 reviewed:shamir",
+    "uncertainty": "No particular lab or tax parcel indicated."
+  },
+  {
+    "uid": "intake-kz-senior-centre-capital-update::rmi:g20013:401-reference",
+    "n": 250,
+    "label": "keep",
+    "reason": "The second Government Complex is named. The engineering request identifies 201000/103, lot 401. The historical grid places the label near ITM 264622, 767048.",
+    "source": "e460b3081547 pp. 14–15 | 4dda5d3 p.2 | 20c231b p.1 | 20c231b988f6 rmi:g20013:401-reference",
+    "uncertainty": "Historic reference point only. No exact building footprint."
+  },
+  {
+    "uid": "intake-kz-senior-centre-capital-update::xplan:220-1200518:217",
+    "n": 250,
+    "label": "keep",
+    "reason": "The second Government Complex reference derived from the old 401 label lies in current public cell 217.",
+    "source": "e460b3081547 pp. 14–15 | 4dda5d3 p.2 | 20c231b p.1 | 150ba57 pp.9,16 | ae1587f89d00 xplan:220-1200518:217",
+    "uncertainty": "Point containment only. No assumption of identical boundaries."
+  },
+  {
+    "uid": "intake-kz-senior-centre-construction-acceptance::osm:685384292",
+    "n": 251,
+    "label": "keep",
+    "reason": "The signed acceptance concerns seniors building tender 10/2024. The 2024 discussion specifies the junction and distinguishes the existing club.",
+    "source": "8091aff202cc pp. 2 (scan) | e460b3 pp.9–10 | OSM node 685384292, ways 70106242 and 346338922 | 1f9a7330f45d osm:685384292",
+    "uncertainty": "The Hamat–Yehudiya junction is a reference in Afek. No specific entrance or operating status is proven."
+  },
+  {
+    "uid": "intake-kz-senior-centre-construction-recommendation::osm:685384292",
+    "n": 252,
+    "label": "keep",
+    "reason": "The tender recommendation concerns seniors building tender 10/2024. The 2024 discussion specifies the junction and distinguishes the existing club.",
+    "source": "8091aff202cc pp. 2 (scan) | e460b3 pp.9–10 | OSM node 685384292, ways 70106242 and 346338922 | 1f9a7330f45d osm:685384292",
+    "uncertainty": "The Hamat–Yehudiya junction is a reference in Afek. No specific entrance or operating status is proven."
+  },
+  {
+    "uid": "intake-kz-senior-centre-public-budget::osm:685384292",
+    "n": 253,
+    "label": "keep",
+    "reason": "The public-building budget includes the seniors home and day services. The 2024 discussion specifies the junction and distinguishes the existing club.",
+    "source": "a1e2dcea4d7b pp. 11–13 | e460b3 pp.9–10 | OSM node 685384292, ways 70106242 and 346338922 | 1f9a7330f45d osm:685384292",
+    "uncertainty": "The Hamat–Yehudiya junction is a reference in Afek. No specific entrance or operating status is proven."
+  },
+  {
+    "uid": "intake-kz-shamir-alteration::kz-shamir-survey",
+    "n": 254,
+    "label": "keep",
+    "reason": "The permit and minutes agree on online file 10000518691 at Shamir, Ohalo, block 201000/103. ITM 265331,766146 falls in the survey outline labelled under construction.",
+    "source": "ca06913b7b97 pp. 5–6, 4930-21/2025 | f58fb22 pp.1,4 permit 5929 | f58fb2234031 kz-shamir-survey",
+    "uncertainty": "Only the surveyed structure is identified. The minutes use lot 1_14 and the permit cover uses lot 1. No tax assessment inferred."
+  },
+  {
+    "uid": "intake-kz-shamir-charter::reviewed:shamir",
+    "n": 255,
+    "label": "keep",
+    "reason": "The bylaws and agricultural scholarship scope discussion specifically names Shamir Research Institute. The institution point falls in the Ohalo area where the permit also places Shamir.",
+    "source": "fd1d39eec1f3 pp. 13–15 | f58fb22 p.1 | bafde9f99a50 reviewed:shamir",
+    "uncertainty": "Institutional context only. No beneficiary address or assessed property."
+  },
+  {
+    "uid": "intake-kz-shamir-institute-relief::reviewed:shamir",
+    "n": 256,
+    "label": "keep",
+    "reason": "The approved tax discount discussion specifically names Shamir Research Institute. The institution point falls in the Ohalo area where the permit also places Shamir.",
+    "source": "0f91846626e4 pp. 24–25,30 | f58fb22 p.1 | bafde9f99a50 reviewed:shamir",
+    "uncertainty": "Institutional context only. No beneficiary address or assessed property."
+  },
+  {
+    "uid": "intake-kz-shamir-refusal::reviewed:shamir",
+    "n": 257,
+    "label": "keep",
+    "reason": "The rejected tax request discussion specifically names Shamir Research Institute. The institution point falls in the Ohalo area where the permit also places Shamir.",
+    "source": "a1e2dcea4d7b pp. 26–28 | f58fb22 p.1 | bafde9f99a50 reviewed:shamir",
+    "uncertainty": "Institutional context only. No beneficiary address or assessed property."
+  },
+  {
+    "uid": "intake-kz-shvilei-halev-account::reviewed:shvilei",
+    "n": 258,
+    "label": "keep",
+    "reason": "The account authorization specifically names Shvilei Halev, matching school 681908.",
+    "source": "066d2395d2fa pp. 6 | 3c47e2ab3e13 reviewed:shvilei",
+    "uncertainty": "Institutional reference only, no bank branch shown."
+  },
+  {
+    "uid": "intake-kz-solar-development-loan::facility-173508",
+    "n": 259,
+    "label": "keep",
+    "reason": "The solar discussion names Nofei Golan. The survey identifies school 173508.",
+    "source": "532bb0095ded pp. 24–26 | 3f52c47dc745 facility-173508",
+    "uncertainty": "School location only, no roof or storage facility identified."
+  },
+  {
+    "uid": "intake-kz-solar-development-loan::kz-addr-72912786",
+    "n": 259,
+    "label": "keep",
+    "reason": "The Ulpana is named for solar panels and covering a sports area. The network gives Zavitan 34, matching the address point.",
+    "source": "532bb0095ded pp. 24–26 | 3f53f806 school contact address | 393e981 p.1 | d2bf167494d3 kz-addr-72912786",
+    "uncertainty": "The address is near, not inside, cell 700. It does not identify a specific roof."
+  },
+  {
+    "uid": "intake-kz-solar-development-loan::kz-poi-125313",
+    "n": 259,
+    "label": "keep",
+    "reason": "The skatepark is raised for prospective covering during the energy discussion.",
+    "source": "532bb0095ded pp. 25–26 | 9433dbe98574 kz-poi-125313",
+    "uncertainty": "Future idea only. No separate appropriation or footprint."
+  },
+  {
+    "uid": "intake-kz-sports-centre-cancellation::poi|POI_MID_POINT|14703",
+    "n": 260,
+    "label": "keep",
+    "reason": "The tender describes community sports center renovation. The treasurer expressly identifies the center as the country club.",
+    "source": "e542a3697e98 pp. 2 (scan), tender 18/2024 | 7e49d7 pp.9–10 | e460b3 p.8 | 066d23 p.9 | 5de4650efd3e poi|POI_MID_POINT|14703",
+    "uncertainty": "Facility reference only, not delivery or exact work area."
+  },
+  {
+    "uid": "intake-kz-sports-centre-reissue::poi|POI_MID_POINT|14703",
+    "n": 261,
+    "label": "keep",
+    "reason": "The tender describes community sports center renovation. The treasurer expressly identifies the center as the country club.",
+    "source": "23dd1e331afb pp. 2 (scan), tender 18/2024 | 7e49d7 pp.9–10 | e460b3 p.8 | 066d23 p.9 | 5de4650efd3e poi|POI_MID_POINT|14703",
+    "uncertainty": "Facility reference only, not delivery or exact work area."
+  },
+  {
+    "uid": "intake-kz-street-cleaning-2025::poi|POI_MID_POINT|13917",
+    "n": 262,
+    "label": "keep",
+    "reason": "The specification for this same cleaning tender 35/2025 explicitly includes Eitan streets and a dedicated worker.",
+    "source": "e3c09d0002f1 pp. 2 (scan) | 03677d1 pp.4,27,30–31 | 1ce397da811b poi|POI_MID_POINT|13917",
+    "uncertainty": "The center is one part of a wider service area."
+  },
+  {
+    "uid": "intake-kz-tel-hai-relief-314::govmap:22:24432",
+    "n": 264,
+    "label": "keep",
+    "reason": "The Tel Hai tax discussion concerns the college that merged with Ohalo. GovMap identifies its Katzrin campus.",
+    "source": "1944b19197e7 pp. 17–20 | 1944b1 p.17 | a1e2dc p.39 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "No assessment property boundaries."
+  },
+  {
+    "uid": "intake-kz-tel-hai-relief-315::govmap:22:24432",
+    "n": 265,
+    "label": "keep",
+    "reason": "The Tel Hai tax discussion concerns the college that merged with Ohalo. GovMap identifies its Katzrin campus.",
+    "source": "c7fe818f2e17 pp. 25,39–40 | 1944b1 p.17 | a1e2dc p.39 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "No assessment property boundaries."
+  },
+  {
+    "uid": "intake-kz-tel-hai-zion-341::govmap:22:24432",
+    "n": 266,
+    "label": "keep",
+    "reason": "The Tel Hai tax discussion concerns the college that merged with Ohalo. GovMap identifies its Katzrin campus.",
+    "source": "3a29054e661f pp. 21–25 | 1944b1 p.17 | a1e2dc p.39 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "No assessment property boundaries. The joint vote also mentions Zion Center, not located by this reference."
+  },
+  {
+    "uid": "intake-kz-therapy-pool::poi|POI_MID_POINT|14703",
+    "n": 267,
+    "label": "keep",
+    "reason": "The therapeutic pool discussion places it near the country club. The later project description refers to the old tennis stands and application 2943-7/2025 identifies Eitan lot 400.",
+    "source": "e79209f844fd pp. 11–12,14–15,17 | e79209 p.14 | 532bb0 pp.11–12 | 6673bf p.18 | 3f52c47 tennis 173680 | 5de4650efd3e poi|POI_MID_POINT|14703",
+    "uncertainty": "Country club landmark only. The explicit proximity remark is on e79209 p.14. The club is not established as operator or exact site."
+  },
+  {
+    "uid": "intake-kz-transformers-44-accept::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "n": 268,
+    "label": "keep",
+    "reason": "The transformer station tender names the industrial area. The available area midpoint is explicitly a reference.",
+    "source": "af870477801f pp. 1–2, signed tender 44/2023 | 94dfa2cd9979 neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738",
+    "uncertainty": "Individual transformer sites remain unidentified."
+  },
+  {
+    "uid": "intake-kz-ulpana-teachers-agreement::xplan:220-1090471:700",
+    "n": 269,
+    "label": "keep",
+    "reason": "The agreement concerns Ulpana Katzrin. The planning rules and drawing assign cell 700 to this school. Its network publishes Zavitan 34.",
+    "source": "066d2395d2fa pp. 6–7 | ef8dfb9 pp.2,8 | 393e981 p.1 | 3f53f806 address | 39003a919597 xplan:220-1090471:700",
+    "uncertainty": "Institutional context only. The address point lies about 17 m outside the polygon and is not a verified parcel link."
+  },
+  {
+    "uid": "intake-kz-united-hatzalah-allocation::xplan:220-0390500:405",
+    "n": 270,
+    "label": "keep",
+    "reason": "The grant concerns United Hatzalah. The committee identifies 957 square meters in 201000/103 lot 405 for a training building. The original central public-buildings plan shows the matching parent cell.",
+    "source": "0c0d9d45a8d8 pp. 40,42 | 522265f p.1 | 3b02ac7 p.1 | 7c4643b7f2e4 xplan:220-0390500:405",
+    "uncertainty": "The full parent lot is not the grant footprint or an operating station."
+  },
+  {
+    "uid": "intake-kz-urban-notice::plan-220-0722918",
+    "n": 271,
+    "label": "keep",
+    "reason": "The urban park notice expressly identifies 220-0722918. Its planning boundary is appropriate context.",
+    "source": "a114cdd02768 pp. 2,4 | 555f6c0ba65c plan-220-0722918",
+    "uncertainty": "No land-taking footprint established."
+  },
+  {
+    "uid": "intake-kz-vet-planning-budget::govmap:22:24432",
+    "n": 272,
+    "label": "keep",
+    "reason": "The veterinary project is located on Tel Hai land. The planning-agreement discussion names the campus toward the parking area. The Ohalo–Tel Hai merger supports the local campus reference.",
+    "source": "c58fc83a4d87 pp. 7,10 | fd1d39 p.17 | 1944b1 p.17 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "Campus only, no verified construction lot."
+  },
+  {
+    "uid": "intake-kz-vet-tel-hai-planning::govmap:22:24432",
+    "n": 273,
+    "label": "keep",
+    "reason": "The veterinary project is located on Tel Hai land. The planning-agreement discussion names the campus toward the parking area. The Ohalo–Tel Hai merger supports the local campus reference.",
+    "source": "fd1d39eec1f3 pp. 17–18 | fd1d39 p.17 | 1944b1 p.17 | 6906c2d32a5a govmap:22:24432",
+    "uncertainty": "Campus only, no verified construction lot."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2023::reviewed:afek",
+    "n": 274,
+    "label": "keep",
+    "reason": "The mayor identifies continued works in Afek. The named district plan supplies area context.",
+    "source": "ad036963f68f pp. 22–23 | 32f1c088177f reviewed:afek",
+    "uncertainty": "No construction route."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2023::reviewed:batra",
+    "n": 274,
+    "label": "keep",
+    "reason": "The entrance to Batra is explicitly mentioned. The neighborhood polygon identifies that area.",
+    "source": "ad036963f68f pp. 22 | 6d75a817872c reviewed:batra",
+    "uncertainty": "No entrance or precise extent of works."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2024::street|STREET_MID_POINT|35856",
+    "n": 275,
+    "label": "keep",
+    "reason": "Daliyot is specifically discussed as a previous concentration of the infrastructure budget.",
+    "source": "5843b47be4d8 pp. 5 | c634105f3758 street|STREET_MID_POINT|35856",
+    "uncertainty": "Street midpoint only. The discussion broadens the proposed scope."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2024::govmap:22:24434",
+    "n": 275,
+    "label": "keep",
+    "reason": "A separate item funds continuing road and infrastructure works in the industrial district.",
+    "source": "5843b47be4d8 pp. 6 | 6906c2d32a5a govmap:22:24434",
+    "uncertainty": "Only a reference to the named institution or area. No finer location is established."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2025::street|STREET_MID_POINT|35935|סוסיתא|קצרין",
+    "n": 276,
+    "label": "keep",
+    "reason": "Susita is named with a preliminary proposal in the infrastructure discussion.",
+    "source": "0f91846626e4 pp. 9 | 510190c67aa2 street|STREET_MID_POINT|35935|סוסיתא|קצרין",
+    "uncertainty": "Street reference only."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2025::plan-220-0722918",
+    "n": 276,
+    "label": "change",
+    "reason": "Urban park funding supports this plan as general context. The displayed qualifier refers to the area of a notice. That notice belongs to a separate expropriation item.",
+    "source": "0f91846626e4 pp. 10,16–17 | a114cd pp.2,4 | 555f6c0ba65c plan-220-0722918",
+    "uncertainty": "No works area is established by this budget discussion.",
+    "alternative": "Keep plan 220-0722918. Explain that the budget covers park planning and tourism agriculture without defining the precise project footprint."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2025::xplan:220-0804062",
+    "n": 276,
+    "label": "keep",
+    "reason": "The package names conservation and development work at Ancient Katzrin Park.",
+    "source": "0f91846626e4 pp. 6–7,19 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-2025::kz-poi-125287",
+    "n": 276,
+    "label": "keep",
+    "reason": "The adaptation of offices explicitly concerns the first Government Complex and distinguishes the coworking space.",
+    "source": "0f91846626e4 pp. 18–19 | fea04ebc53c4 kz-poi-125287",
+    "uncertainty": "Complex only, no particular office."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-july-2022::reviewed:afek",
+    "n": 277,
+    "label": "keep",
+    "reason": "Afek is explicitly prioritized in the older infrastructure program and the matching plan provides district context.",
+    "source": "e70183e66b7c pp. 9 | 32f1c088177f reviewed:afek",
+    "uncertainty": "Only part may be affected."
+  },
+  {
+    "uid": "intake-kz-veteran-infrastructure-opening::street|STREET_MID_POINT|35856",
+    "n": 278,
+    "label": "keep",
+    "reason": "The treasurer names Daliyot and discusses its avenue roads and sidewalks in the first stage.",
+    "source": "c2888c961f93 pp. 6 | c634105f3758 street|STREET_MID_POINT|35856",
+    "uncertainty": "Reference midpoint only. The program also covers other locations."
+  },
+  {
+    "uid": "intake-kz-yovel-daycare-budget-update::govmap:22:24424",
+    "n": 279,
+    "label": "keep",
+    "reason": "The daycare and mikveh component names Hayovel or district 11. The council and tender support that district identification.",
+    "source": "fd1d39eec1f3 pp. 11–12 | 6b2f0a p.15 | 01b448b p.1 | b7ed650 pp.1–2 | 6906c2d32a5a govmap:22:24424",
+    "uncertainty": "Whole district only. The contractor address is not the project site."
+  },
+  {
+    "uid": "intake-kz-yovel-daycare-budget-update::xplan:220-0804062",
+    "n": 279,
+    "label": "keep",
+    "reason": "Ancient Katzrin Park is explicitly named for the completion of development work.",
+    "source": "fd1d39eec1f3 pp. 6–7 | 88c6e43f0e44 xplan:220-0804062",
+    "uncertainty": "Plan 220-0804062 provides park context. The precise works area is unresolved."
+  },
+  {
+    "uid": "intake-kz-yovel-daycare-funding::govmap:22:24424",
+    "n": 280,
+    "label": "keep",
+    "reason": "The daycare and mikveh component names Hayovel or district 11. The council and tender support that district identification.",
+    "source": "3ebe1150c5ee pp. 9,13 | 6b2f0a p.15 | 01b448b p.1 | b7ed650 pp.1–2 | 6906c2d32a5a govmap:22:24424",
+    "uncertainty": "Whole district only. The contractor address is not the project site."
+  },
+  {
+    "uid": "intake-kz-yovel-name::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784",
+    "n": 281,
+    "label": "keep",
+    "reason": "The council adopts the name Hayovel for district 11. The naming committee records the same identification.",
+    "source": "0f222715b1b2 pp. 2,9 (scans) | d8075bd8d1ee neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784",
+    "uncertainty": "Representative district point only."
+  },
+  {
+    "uid": "intake-kz-yovel-renaming::neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784",
+    "n": 282,
+    "label": "keep",
+    "reason": "The street-name vote identifies both district 11 and Hayovel.",
+    "source": "532bb0095ded pp. 34–36 | d8075bd8d1ee neighborhood|LAYER_NEIGHBORHOODS_AREA|67468784",
+    "uncertainty": "Representative district point only."
+  },
+  {
+    "uid": "intake-kz-yovel-tbr-627::govmap:22:24424",
+    "n": 283,
+    "label": "keep",
+    "reason": "The daycare and mikveh component names Hayovel or district 11. The council and tender support that district identification.",
+    "source": "7e49d77f7c9e pp. 6–7 | 6b2f0a p.15 | 01b448b p.1 | b7ed650 pp.1–2 | 6906c2d32a5a govmap:22:24424",
+    "uncertainty": "Whole district only. The contractor address is not the project site."
+  }
+]

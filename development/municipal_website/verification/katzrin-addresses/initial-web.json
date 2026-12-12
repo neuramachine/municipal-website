@@ -1,0 +1,201 @@
+{
+  "status": "provisional",
+  "items": [
+    {
+      "id": "intake-kz-cardboard-paper-offer",
+      "n": 5,
+      "uid": "intake-kz-cardboard-paper-offer::web",
+      "label": "non_site",
+      "locations": [],
+      "reason": "Tender 13/20 covers municipal collection. The office receiving offers is separate. No line in the matching schedule establishes a particular bin location.",
+      "source": {
+        "stage": "katzrin/cardboard-collection#award",
+        "sha": "68097d4c10c70f992090eac369196e39c21978f13446eafac7cf953b84fab66b",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1603101542.8988.pdf"
+      },
+      "extra": [
+        "39bfb747425496b3b1319a2bf41c2d1900f69d3193c29de2c50a6dc36478a8eb"
+      ],
+      "web": []
+    },
+    {
+      "id": "intake-kz-mda-property-tax-relief",
+      "n": 12,
+      "uid": "intake-kz-mda-property-tax-relief::web",
+      "label": "unresolved",
+      "locations": [],
+      "reason": "The proposed station in block 201000 and a current station point do not identify the separate caravan discussed on page 28.",
+      "source": {
+        "stage": "katzrin/institution-tax-2025#mda",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          30
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+      },
+      "extra": [
+        "1a20a7e9a252617ce47f326a20490bf9d1c1e480d45b5a87b83e080be0077bc6",
+        "3ef7f8d59ac46d4ae0a79e07d6d185e78888650e061fb25a04acd3465946ff2f"
+      ],
+      "web": []
+    },
+    {
+      "id": "intake-kz-orange-packaging-acceptance",
+      "n": 17,
+      "uid": "intake-kz-orange-packaging-acceptance::web",
+      "label": "external",
+      "locations": [],
+      "reason": "Tender 40/2024 specifies an Afula sorting station at publication. This can be explained as an external destination. It supplies neither the station address nor Katzrin bin locations.",
+      "source": {
+        "stage": "katzrin/orange-packaging#selection",
+        "sha": "0d5873ab16788f71acc8cb1b21ce126b8d61da37cef1bb4c235c1ed4b009de35",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1735288312.8226.pdf"
+      },
+      "extra": [
+        "558941a94917ee3ed0080ff0b2d3830184dec4ef0703015943e4b90a31772177"
+      ],
+      "web": [
+        "https://katsrin.com/bids/346/"
+      ]
+    },
+    {
+      "id": "intake-kz-street-cleaning-2022",
+      "n": 28,
+      "uid": "intake-kz-street-cleaning-2022::web",
+      "label": "schedule",
+      "locations": [
+        "zone-24429",
+        "zone-24428",
+        "zone-24427",
+        "plan-220-0876730",
+        "zone-24425",
+        "zone-24423",
+        "govmap:22:24434",
+        "poi|POI_MID_POINT|13917",
+        "street|STREET_MID_POINT|35856",
+        "street|STREET_MID_POINT|35940",
+        "street|STREET_MID_POINT|35925|יהודיה|קצרין",
+        "search8"
+      ],
+      "reason": "Tender 35/2022 names work areas in Annex D, p26, subject to municipal direction. Distinguish illustrative district and street references, including the plan for Afek, from an executed service route.",
+      "source": {
+        "stage": "katzrin/street-cleaning#first",
+        "sha": "8e6997dc4b5c8faae866a274de4ae7e5dce73eb789b292909afce3b14f18ff9b",
+        "pages": [
+          2,
+          1
+        ],
+        "url": "https://katsrin.com/uploads/n/1655363220.2433.pdf"
+      },
+      "extra": [
+        "c3510b2349c778714f880ca31c68cff8e1604ce4d8e5e7c365e317e89892d713",
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "257313b24bb63dbe33e6cfb4e31aa3eb78a6d1f4a4dd600e2e29cad65f2f92b5",
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "1ce397da811bf657c4c4dbde9a6eb0241dde8d0a82b435862706fcab26e31bd3",
+        "c634105f3758bd9dff0bb76a3748f1e46a5184da2b1ea6f233d54fe599d88ce0",
+        "9257204342eda8b4c3ae68f0abc1ca14849a26d47c8e6ba2b4a478366542cd46",
+        "d97fd2319b36daddd553f7bf8e8b19cdae5bfc8149542575c8a8b7f9d64650d6",
+        "22c60a75057aa14233ada55ef71870a69f50fec7b1c8e622756932a43ca985c5",
+        "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "1f9a7330f45df8452f4d1ad9cf81ca5e30431189a37dd4d2ab228cadaf529751"
+      ],
+      "web": []
+    },
+    {
+      "id": "intake-kz-summer-schools-ratification",
+      "n": 29,
+      "uid": "intake-kz-summer-schools-ratification::web",
+      "label": "context",
+      "locations": [
+        "poi|POI_MID_POINT|125295"
+      ],
+      "reason": "The later discussion of summer adaptations on p11 and August reporting both mention Gamla. Keep this as context for the same summer. Neither evidence source links the July 1 appropriation to a specific school.",
+      "source": {
+        "stage": "katzrin/school-summer-works#ratify",
+        "sha": "fd1d39eec1f3acbb1bd8d428b1aed8a2f73f9c506dcbb5a0fb6965454768553b",
+        "pages": [
+          3
+        ],
+        "url": "https://katsrin.com/uploads/n/1765232165.6561.pdf"
+      },
+      "extra": [
+        "dab71b1f68f972b1db238bf13081038fd454854a25454ef22369009ca2cc61cd",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "28c93a4bbbc205c8598a010c73e562a8062783b0cae435e80982e5ae4de4f9f3"
+      ],
+      "web": [
+        "https://www.shishibagolan.co.il/%D7%91%D7%A7%D7%A6%D7%A8%D7%99%D7%9F-%D7%9E%D7%A9%D7%A7%D7%99%D7%A2%D7%99%D7%9D-%D7%91%D7%97%D7%99%D7%A0%D7%95%D7%9A/"
+      ]
+    },
+    {
+      "id": "intake-kz-tamir-property-tax-relief",
+      "n": 30,
+      "uid": "intake-kz-tamir-property-tax-relief::web",
+      "label": "context",
+      "locations": [
+        "public2"
+      ],
+      "reason": "The notice concerns continued operation by the named association. Its GovMap point falls inside block 201055 parcel 150. Show the institution only. No claim about land rights or the precise property granted tax relief in 2025.",
+      "source": {
+        "stage": "katzrin/institution-tax-2025#tamir",
+        "sha": "0f91846626e4c76662d8cff3de34ab91227521b78545a693ed60338ff941763e",
+        "pages": [
+          31,
+          30
+        ],
+        "url": "https://katsrin.com/uploads/n/1765231942.6210.pdf"
+      },
+      "extra": [
+        "10712692472becdb01ea5ace21d7e59c2eccbeae272f3eeaf58048434fc284d1",
+        "c6bc7f03e8bcd2560d0bc1729d81d9c44537dfad1a70e611f079d8f6bc2779f0",
+        "758c1ac55e468d80172f7f503930ddf43395b7474836160a37894cc339444a33",
+        "22ab210fb2d29236b1a1ab3a39821610e1162053daad30d2c2bd6003e23ca8e0",
+        "758c1ac55e468d80172f7f503930ddf43395b7474836160a37894cc339444a33"
+      ],
+      "web": [
+        "https://next.obudget.org/i/org/association/580422657",
+        "https://tammir.org.il/common-questions/"
+      ]
+    },
+    {
+      "id": "intake-kz-boundary-golan",
+      "n": 41,
+      "uid": "intake-kz-boundary-golan::web",
+      "label": "direction",
+      "locations": [
+        "locality0"
+      ],
+      "reason": "The original printed line reads Nashot junction. Use it only as the direction of proposed expansion. The Meshushim watercourse is mentioned but its label midpoint cannot locate the segment or future jurisdiction.",
+      "source": {
+        "stage": "katzrin/boundary#boundary-golan",
+        "sha": "eaa7da6034b24dc21c77195b1bdab456d6d846425875e6503765c7ccc91156f7",
+        "pages": [
+          12,
+          13,
+          14
+        ],
+        "url": "https://katsrin.com/uploads/n/1730031001.1671.pdf"
+      },
+      "extra": [
+        "301c1255f9947fee3fc064c6a29e6caafbe95dd308c7313473bb43c3bdabd788",
+        "da41b527866ececbb5a10f612d66a861fe1a9733784382c0f58ee913e16d3c5a",
+        "f6784a9e72e5fb492553228ef5d409bf9d3c2d77779f95e355d31145e26229dc",
+        "301c1255f9947fee3fc064c6a29e6caafbe95dd308c7313473bb43c3bdabd788"
+      ],
+      "web": []
+    }
+  ]
+}

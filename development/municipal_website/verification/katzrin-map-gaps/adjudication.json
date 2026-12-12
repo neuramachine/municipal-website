@@ -1,0 +1,86 @@
+{
+  "intake-kz-tech-5479": {
+    "method": "Separate Codex adjudicator with both competing interpretations. Visually inspected rendered original pages and checked the supplied geographic records. Checked file SHA-256 values against the source list. No human adjudication.",
+    "scope": "Location precision of the 11 April 2022 conditional approval only.",
+    "decision": "Retain the historic site identifiers as primary. Limit the later parcel to explicitly dated orientation for the same project.",
+    "label": {
+      "precision": "later_permit_parcel_orientation",
+      "role": "optional_contextual_geography",
+      "identifiers": {
+        "permit": 5525,
+        "application": "5479-2/2021",
+        "historical_block_parcel": "201000/8",
+        "later_block_parcel": "201092/5",
+        "lot": 4,
+        "parcel_all": [
+          748419
+        ]
+      }
+    },
+    "primary_location": {
+      "address": "דרך השמן 4",
+      "block_parcel": "201000/8",
+      "geometry": null
+    },
+    "reason": "The permit cites the original meeting, application and site. The extension links permit 5525 to the same address, file and lot under 201092/5. The start authorization independently prints the original application number alongside the newer parcel and the same project description. This supports showing the later reference with an explicit date and qualification. An unqualified parcel match for the 2022 decision would overstate the evidence.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/PermitedProtocol_RashutRishuy_07-22.pdf",
+        "sha256": "5b4756d2421c7735c9692d42df532c1d0227764bfa0d2d697bfdc20c4428f627",
+        "reference": "07/22, pp. 1, 3–4. Application 5479-2/2021, file 301/5479, דרך השמן 4, block 201000 parcel 8. The table lists lot forms 4 and 8_4. Conditional approval on p. 4."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/5525n0.pdf",
+        "sha256": "fccb26033b41075abbb98a27ea89d13ce0f8c2c07289753bf58cb1eaced2fe61",
+        "reference": "Permit 5525, p. 1, issued 16 February 2023. Cites 07/22 on 11 April 2022, application 5479-2/2021, file 301/5479, דרך השמן 4, 201000/8, lot 4 and 2,506 square metres of offices and high-tech industry."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/session-15-25-permit.pdf",
+        "sha256": "baf34064802800c67a5be4b1e635c793c493fb0c52d2022bf66e89d7416dca7d",
+        "reference": "15/25, pp. 1, 4, 14 August 2025. Extension application 5479-3/2025, file 301/5479, permit 5525, דרך השמן 4, 201092/5, lot 4. Page 4 records that work had yet to begin at that time."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/5525n2.pdf",
+        "sha256": "2b2398058438bac222a8673bd038e5ba9cb9d2d80fbd4113b9946f4b453b4d5d",
+        "reference": "November 2025 start authorization, p. 1. Permit 5525 and original application 5479-2/2021 appear with 201092/5, lot 4 and the same 2,506 square metre project."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/engineering-power/sources/industry-power.json",
+        "sha256": "4226e339ece3ff2ad4ccc040c21bdbb9ef0258476e129cfbd4f56288aa18d7bc",
+        "reference": "EPSG:3857 parcel_all, objectid 748419, blocknumber 201092, parcelnumber 5, MultiPolygon. No block 201000 feature in the supplied parcel layer."
+      }
+    ],
+    "uncertainty": "No historical polygon or cadastral crosswalk establishes identical boundaries. Withhold a historical polygon and any building footprint. Authorization alone establishes neither commencement nor occupancy."
+  },
+  "intake-kz-grants-package-341": {
+    "method": "Separate Codex adjudicator with both competing interpretations. Visually inspected rendered original pages and checked the supplied geographic records. Checked file SHA-256 values against the source list. No human adjudication.",
+    "scope": "District 12 only in the grants package. Preserve other components unchanged.",
+    "decision": "Withhold the District 12 polygon for this vote, including as a map overlay for its marketing component.",
+    "label": {
+      "precision": "withheld",
+      "role": "withhold",
+      "reference": "District 12",
+      "excluded_plan_id": 99000514015,
+      "geometry": null
+    },
+    "reason": "The marketing discussion concerns promotion of Katzrin. A councillor introduces District 12 explicitly as an example while discussing the impact of past advertising. The reply considers whether that campaign worked. No statement allocates this budget to a District 12 campaign or site. The plan identifies the example, but the vote supplies no link to its polygon. The prior campaign can be described in text.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 341.pdf",
+        "sha256": "3a29054e661f6ea6f406ff2de19c35837bbd26a240e80185a11cd2959eee1aae",
+        "reference": "Council 341, 7 July 2024, pp. 2 and 14–20. The budget discussion opens on p. 14. Page 17 concerns town promotion and previous advertising. Page 18 says “רציתי להביא את הדוגמה של רובע 12” and the mayor answers “אנחנו יודעים מה היה” and discusses whether it worked. The treasurer then locates separate projects in districts 10–11. Page 19 turns to the school. The unanimous budget approval on p. 20 does not designate District 12."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+        "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+        "reference": "XPlan feature pl_id 99000514015, תמל/ 1032, קצרין - רובע 12. Polygon for the plan."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/capital/sources/all-plans.json",
+        "sha256": "555f6c0ba65c7576924b11ba320c73cf8634da9cbb62efc834cee88693bb3dc9",
+        "reference": "XPlan objectid 4698, pl_id 99000514015, mp_id 99000392839. The supplied plan geometry describes the planning area."
+      }
+    ],
+    "uncertainty": "These pages do not establish the geographic target of future advertising. They also do not rule out later promotion of District 12. No inference of spending or execution."
+  }
+}

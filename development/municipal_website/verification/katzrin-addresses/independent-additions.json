@@ -1,0 +1,262 @@
+[
+  {
+    "uid": "intake-kz-eshel-deposit::kz-plan-220-1379676",
+    "n": 284,
+    "label": "keep",
+    "reason": "The conditional deposit is for Eshel plan 220-1379676, lot 302. The file identifies block 201092, parcel 38 and part of 55. The plan identifies Derech HaYayin 302 and cell 100. Its point (266469,765792) lies in the supplied polygon, which exactly matches Xplan object 486690.",
+    "uncertainty": "Use the cell for orientation only. The 2024 committee discussed print versions 11/9 and the later Xplan record is 26/18. No historical line precision, hotel or parking position can be inferred.",
+    "source": "a6a8a229 pp1,6–9 item 2. 0d0db6a0 pp2–4,10,12. b826bdec object 486690, cell 100, mp_id 2005408724.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-flex-approval::kz-plan-220-1576412",
+    "n": 285,
+    "label": "keep",
+    "reason": "The 31 August committee addresses plan 220-1576412 after objections closed. Its approval concerns the whole planning area. Plan point (265237,766310) falls inside cell 1 and the displayed polygon exactly matches Xplan 465749.",
+    "uncertainty": "This is the plan extent. Application varies by land use and lot conditions. The depiction confers no parcel-specific approval.",
+    "source": "340623e9 pp1,6–8 item 2. 23ef2792 pp2–4,9–10,12. b165f6a1 object 465749, cell 1, mp_id 2005528148.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-flex-deposit::kz-plan-220-1576412",
+    "n": 286,
+    "label": "keep",
+    "reason": "The 26 April committee conditionally deposited plan 220-1576412 covering 10,593.4 dunams. Its 11/4 print references and area agree with Xplan cell 1. The displayed geometry equals the original and contains the plan point (265237,766310).",
+    "uncertainty": "The polygon provides plan-wide orientation. This earlier decision required corrections before deposit. It does not imply final approval or identical rights everywhere.",
+    "source": "94d4ca8c pp1,3–4 item 1. 23ef2792 pp2–4,9–10,12. b165f6a1 object 465749, cell 1, mp_id 2005528148.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-sapir-deposit::kz-plan-220-1602622",
+    "n": 287,
+    "label": "change",
+    "reason": "Keep the polygon for the Sapir commercial centre in Hen, district 10. The meeting identifies plan 220-1602622. The statutory location table gives block 201007 parcel 128 and (263885,766568), inside the exact Xplan cell 128 polygon. Revise the note describing 8 Sapir as residential. That use is unverified in the supplied originals.",
+    "uncertainty": "Page 2 gives 8 Sapir and lot 132 in an expressly nonstatutory introduction. Pages 4 and 9 identify Zavitan and commercial cell 128. Cite the conflicting description without asserting the use or precise location of the other address. Use the plan area only. Lot numbers and parcel numbers are distinct identifiers. The GIS area is 3,484.57 m² versus 3,490.02 m² in the plan table. The separate drawing listed on page 6 was not included.",
+    "source": "340623e9 pp1,3–6 item 1. 400f7e4a pp2–4,6,8–11. d666bb01 object 553611, cell 128, mp_id 2005543880.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:31",
+    "n": 31,
+    "label": "hold",
+    "reason": "The Efroni entries conflict. Facility 27259 carries education number 509596 but gives Efroni 97, roughly 1 km from Ministry 9395 at Efroni 1. Facility 39188 carries 446112, which the Ministry names Gefen, also recorded at facility 83007.",
+    "uncertainty": "The tender lacks an identifier or address capable of resolving the two candidates.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן עפרוני). 3f52c47d objects 27259,39188,83007. 4baaf2a6 objects 9395,7357.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:32",
+    "n": 31,
+    "label": "hold",
+    "reason": "Teena has institution number 509745 in both layers but the facility gives Gamla 3 while the Ministry gives HaShizaf. The points differ by about 80 m.",
+    "uncertainty": "The tender provides no street. The sources do not establish that both addresses identify one campus.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן תאנה). 3f52c47d object 9695. 4baaf2a6 object 9403.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:33",
+    "n": 31,
+    "label": "hold",
+    "reason": "Noam matches institution number 509620, but the facility gives Efroni 1 and the Ministry gives Agur. The positions differ by about 105 m.",
+    "uncertainty": "The same institution may have occupied different premises. No direct site tie resolves the streets.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן נועם). 3f52c47d object 16965. 4baaf2a6 object 9397.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:34",
+    "n": 31,
+    "label": "hold",
+    "reason": "Haruv matches institution number 509646. Efroni 1 in the facility layer conflicts with Agur in the Ministry record about 110 m away.",
+    "uncertainty": "The named school is identifiable but the two street references remain unreconciled.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן חרוב). 3f52c47d object 69895. 4baaf2a6 object 9398.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:35",
+    "n": 31,
+    "label": "reference",
+    "reason": "Shoshanim A matches institution 127167 and Hukok Street. The A-specific search point independently identifies the same cluster.",
+    "uncertainty": "The closely grouped A and B points support the campus only.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן שושנים א׳). 3f52c47d object 21419. 4baaf2a6 object 960. d201404a POI 93362.",
+    "facility": 21419,
+    "education": 960
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:36",
+    "n": 31,
+    "label": "reference",
+    "reason": "Shoshanim B is listed separately at Hukok 3 under institution number 127175. The B-specific GovMap search point is within a metre of the facility point.",
+    "uncertainty": "No corresponding B record appears in the supplied Ministry preschool layer. Keep the label distinct from A and identify the shared campus only.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן שושנים ב׳). 3f52c47d object 30014. d201404a POI 92574. Compare 4baaf2a6 object 960 for A.",
+    "facility": 30014,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:37",
+    "n": 31,
+    "label": "reference",
+    "reason": "Batra matches institution 509554 on Sussita in both layers. The facility gives number 20.",
+    "uncertainty": "The Ministry provides street-level support. Use the facility as an orientation point.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן בתרא). 3f52c47d object 9736. 4baaf2a6 object 9392.",
+    "facility": 9736,
+    "education": 9392
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:38",
+    "n": 31,
+    "label": "reference",
+    "reason": "HaEla matches institution 319525 at HaEla 1. The Ministry adds the therapeutic program description.",
+    "uncertainty": "The address also serves Dekel. The institution number distinguishes the program, without identifying a room.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן האלה). 3f52c47d object 16926. 4baaf2a6 object 4793.",
+    "facility": 16926,
+    "education": 4793
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:39",
+    "n": 31,
+    "label": "reference",
+    "reason": "Dvoranit preschool matches institution 509570 on Aya Street. The facility gives Aya 3.",
+    "uncertainty": "Dvoranit is the preschool name. The Ministry point is shared with other preschools on Aya, so the point identifies the campus only.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן דבורנית). 3f52c47d object 83006. 4baaf2a6 object 9394.",
+    "facility": 83006,
+    "education": 9394
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:40",
+    "n": 31,
+    "label": "reference",
+    "reason": "Rimon matches institution 509737 and Dror Street. The facility gives Dror 17.",
+    "uncertainty": "The points are approximately 84 m apart. The shared institution number and street support the campus only.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן רימון). 3f52c47d object 69884. 4baaf2a6 object 9402.",
+    "facility": 69884,
+    "education": 9402
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:41",
+    "n": 31,
+    "label": "reference",
+    "reason": "Dukhifat matches institution 509711 on Aya Street, with Aya 3 in the facility record.",
+    "uncertainty": "Use the shared Aya campus only. The Ministry coordinates coincide with other kindergartens.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן דוכיפת). 3f52c47d object 69891. 4baaf2a6 object 9401.",
+    "facility": 69891,
+    "education": 9401
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:42",
+    "n": 31,
+    "label": "reference",
+    "reason": "Kahal matches institution 805655 and Aya Street. The facility gives Aya 3.",
+    "uncertainty": "The shared Ministry point cannot separate buildings within this campus.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן כחל). 3f52c47d object 69890. 4baaf2a6 object 21199.",
+    "facility": 69890,
+    "education": 21199
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:43",
+    "n": 31,
+    "label": "reference",
+    "reason": "Tzofit matches institution 509695 and Aya Street, with Aya 3 in the facility record.",
+    "uncertainty": "The source list places another Dvoranit mention next to Tzofit. The separate education numbers distinguish the institutions on the shared campus.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן צופית). 3f52c47d object 83004. 4baaf2a6 object 9400.",
+    "facility": 83004,
+    "education": 9400
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:44",
+    "n": 31,
+    "label": "hold",
+    "reason": "The annex mentions Zavitan and two kindergartens. Facility 83058 uses number 575456, while the Ministry special preschool uses 653691. The points are widely separated.",
+    "uncertainty": "The two records do not establish which preschool or pair of premises the tender means.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גני זוויתן). 3f52c47d object 83058. 4baaf2a6 object 15115.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:45",
+    "n": 31,
+    "label": "reference",
+    "reason": "Dekel matches institution 371575 at HaEla 1 in both layers.",
+    "uncertainty": "The address is shared with HaEla. Identify the campus without specifying an entrance.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן דקל). 3f52c47d object 83016. 4baaf2a6 object 5666.",
+    "facility": 83016,
+    "education": 5666
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:46",
+    "n": 31,
+    "label": "reference",
+    "reason": "The Ministry records a unique Katzrin preschool explicitly named Chabad under number 813691 at Hasida 1. Its point is on Hasida Street. The synagogue and differently named Ohaley Yosef institution are separate records.",
+    "uncertainty": "Ministry-only orientation for the named preschool. No matching layer 330 preschool record or proof of occupancy on the tender date. Do not substitute the Hasida daycare from a different row.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן חב״ד). 4baaf2a6 object 21462. 1f9a7330 way 70091592. Compare 3f52c47d objects 83039,69883.",
+    "facility": null,
+    "education": 21462
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::mention:47",
+    "n": 31,
+    "label": "hold",
+    "reason": "The annex specifies a Zavitan day nursery. The candidate facility and Ministry entries both describe kindergartens and use different institution numbers.",
+    "uncertainty": "No matching daycare premises or tie to either preschool is supplied.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 Annex 13 row 5 (גן זוויתן – מעון יום). 3f52c47d object 83058. 4baaf2a6 object 15115.",
+    "facility": null,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::part:45.1",
+    "n": 31,
+    "label": "reference",
+    "reason": "The annex explicitly identifies old Gamla on Dvoranit, including the youth centre. The same distinction already appears in 2020. Facility 2488 is at Dvoranit 12 inside the older Gamla grounds.",
+    "uncertainty": "This is a historical campus reference only. The youth centre’s separate map entry and today’s Gilbon school cannot replace the named premises.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 row 1. 0bd6406f p41 row 1. 3f52c47d objects 2488 and 69909. 1f9a7330 way 89070860.",
+    "facility": 2488,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-tender-lighting-disqualification::part:45.2",
+    "n": 31,
+    "label": "reference",
+    "reason": "The annex separately names new Gamla on Gilbon. Facility 69909 and Ministry school 560 both give institution 213389 at Gilbon 9, consistent with the 2020 distinction.",
+    "uncertainty": "The points differ by about 138 m within the school area. The facility point overlaps neighboring school mapping. Label only the shared campus vicinity, without attributing a specific building or completed work.",
+    "source": "4ed060cb pp1–2. 161e3ce8 p45 row 2. 0bd6406f p41 row 2. 3f52c47d object 69909. 28c93a4b layer 17 object 560. 1f9a7330 ways 1587323284 and 1587323285.",
+    "facility": 69909,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-gamla-makers::part:makerspace",
+    "n": 112,
+    "label": "reference",
+    "reason": "Page 2 specifies equipment for the Gamla elementary school makerspace. The 2020 and 2026 municipal schedules distinguish the operating school on Gilbon from the former premises. Facility 69909 and Ministry school 560 share number 213389 and Gilbon 9.",
+    "uncertainty": "The records support orientation to the operating campus. The approximately 138 m separation makes exact building placement uncertain. The allocation does not establish installation.",
+    "source": "ea8c48d0 pp2–4 item 2. 0bd6406f p41 rows 1–2. 161e3ce8 p45 rows 1–2. 3f52c47d object 69909. 28c93a4b layer 17 object 560.",
+    "facility": 69909,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-gamla-makers::part:renovation",
+    "n": 112,
+    "label": "reference",
+    "reason": "Page 3 identifies renovation of Gamla on the other side of the youth centre for Odem. The 2022 lease and the bracketing municipal schedules tie that project to old Gamla on Dvoranit. Facility 2488 lies within those grounds.",
+    "uncertainty": "The site reference is for the former school. It does not locate the exact portion under renovation or Odem’s operations at another date.",
+    "source": "ea8c48d0 pp3–4 item 2. 3a59752c pp15,18. 0bd6406f p41 row 1. 161e3ce8 p45 row 1. 3f52c47d object 2488. 1f9a7330 way 89070860.",
+    "facility": 2488,
+    "education": null
+  },
+  {
+    "uid": "intake-kz-odem-lease::part:lease",
+    "n": 195,
+    "label": "reference",
+    "reason": "The 2022 lease vote explicitly names the old Gamla school complex. The 2020 and 2026 schedules give Dvoranit for that site. Facility 2488 at Dvoranit 12 lies within the old grounds.",
+    "uncertainty": "This identifies the leased campus only. The operating school, temporary location and separate future district 12 allocation have distinct locations. Approval is not proof of occupancy.",
+    "source": "3a59752c pp15–19, especially p18 lease vote. 0bd6406f p41 row 1. 161e3ce8 p45 row 1. 3f52c47d object 2488. 1f9a7330 way 89070860.",
+    "facility": 2488,
+    "education": null
+  }
+]

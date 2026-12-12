@@ -62,6 +62,8 @@ def read_edition(db, city):
     from .place_connections import apply_reviewed_locations
     add_event_layers(edition)
     apply_reviewed_locations(db, edition)
+    from .address_updates import apply_address_updates
+    apply_address_updates(db, edition)
     return edition
 
 

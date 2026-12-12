@@ -1,0 +1,884 @@
+[
+  {
+    "id": "intake-kz-arnona-discounts",
+    "n": 0,
+    "label": "non_site",
+    "reason": "The vote covers the 2026 discount chapter, separately from the tax order. Eligibility applies across the municipality.",
+    "source": "47df0446 pp14,15.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-arnona-implementation",
+    "n": 1,
+    "label": "non_site",
+    "reason": "The council implemented amended general discount rules, including income tests and occupancy criteria. No particular property was selected.",
+    "source": "532bb009 pp28,29,30,32.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-audit-reports-2023-24",
+    "n": 2,
+    "label": "context",
+    "reason": "The approved 2023–24 audits include a review of road works in the industrial area. The matching audit discusses roads 103 and 109 and the Mei Eden water line.",
+    "source": "0c0d9d45 pp12,14,17–18,27. 1255175b pp3,11. GovMap 6906c2d3 object 24434.",
+    "uncertainty": "The industrial zone identifies one audit topic only. It gives neither road geometry nor authority to build.",
+    "geography_ids": [
+      24434
+    ]
+  },
+  {
+    "id": "intake-kz-audited-accounts-2020",
+    "n": 3,
+    "label": "non_site",
+    "reason": "The majority approved the audited 2020 financial statements as a whole. No premises or works were selected.",
+    "source": "c2888c96 pp11.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-audited-accounts-2022",
+    "n": 4,
+    "label": "non_site",
+    "reason": "The audited 2022 financial statements cover council accounts. Schools on page 28 illustrate the accounting treatment of education expenses.",
+    "source": "e460b308 pp26,30.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-cardboard-paper-offer",
+    "n": 5,
+    "label": "non_site",
+    "reason": "Tender 13/20 covers collection of cardboard and paper. The signed recommendation names no collection route or bins.",
+    "source": "68097d4c pp1,2.",
+    "uncertainty": "A separate recycling layer does not establish which stations belonged to this tender.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-complaints-officer",
+    "n": 6,
+    "label": "non_site",
+    "reason": "Item 5 appoints the public complaints officer. The school item lower on the page is separate.",
+    "source": "59361755 pp30.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-development-company-recruitment",
+    "n": 7,
+    "label": "non_site",
+    "reason": "Item 9 authorizes a fresh search for the development company CEO. Public space development begins under item 10.",
+    "source": "59361755 pp32.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-golan-development-debate",
+    "n": 8,
+    "label": "non_site",
+    "reason": "The award recognizes a person. The cited regional projects explain the honor and have no location role in that decision.",
+    "source": "532bb009 pp6,8.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-hut-shel-hesed-property-relief",
+    "n": 9,
+    "label": "area",
+    "reason": "The mayor places the free grocery operation in the industrial area, the treasurer identifies Hut Shel Hesed, and the vote names that applicant.",
+    "source": "0f918466 pp29–31. GovMap 6906c2d3 object 24434.",
+    "uncertainty": "Approval is conditional. No street, lot or building was identified. The separate Keren Or operation cannot supply an address.",
+    "geography_ids": [
+      24434
+    ]
+  },
+  {
+    "id": "intake-kz-jubilee-tax-arrears",
+    "n": 10,
+    "label": "non_site",
+    "reason": "The jubilee arrears settlement establishes procedures for qualifying debtors. No individual tax property was selected.",
+    "source": "690f5f26 pp4,6,7,8,14,15.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-lighting-contract-removed",
+    "n": 11,
+    "label": "non_site",
+    "reason": "Item 8 withdrew a proposed direct lighting agreement after failed tenders. No work locations or route were attached to this agenda item.",
+    "source": "532bb009 pp32,33.",
+    "uncertainty": "The earlier tender schedules do not establish identical scope for this direct contract.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-mda-property-tax-relief",
+    "n": 12,
+    "label": "unresolved",
+    "reason": "The treasurer specifies MDA’s caravan and the mayor distinguishes a future building that would require another application.",
+    "source": "0f918466 pp28,30. GovMap search27 3ef7f8d5. Compare ea8c48d0 p7.",
+    "uncertainty": "GovMap 89055 identifies MDA generically. Neither that point nor a future station allocation locates this caravan.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-museum-board",
+    "n": 13,
+    "label": "non_site",
+    "reason": "The council replaced a museum board representative. The museum is the organization represented and the later resilience centre is unrelated.",
+    "source": "0f918466 pp31,32.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-nonprofit-land-criteria",
+    "n": 14,
+    "label": "non_site",
+    "reason": "The vote updated generally applicable land allocation criteria. Allocations to particular organizations are separate agenda items.",
+    "source": "0c0d9d45 pp39,40.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-operating-budget",
+    "n": 15,
+    "label": "non_site",
+    "reason": "The council approved an aggregate 2025 operating budget. Schools and transportation are examples in the financial discussion.",
+    "source": "600fe93e pp23.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-operating-budget-2023",
+    "n": 16,
+    "label": "non_site",
+    "reason": "The vote approves the overall 2023 budget. Remarks about sports facilities and industrial zone maintenance are discussion of priorities.",
+    "source": "b231432a pp34,35.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-orange-packaging-acceptance",
+    "n": 17,
+    "label": "non_site",
+    "reason": "Tender 40/2024 concerns service for packaging waste in orange bins without a route or named collection points.",
+    "source": "0d5873ab pp1,2.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-revised-budget-2025",
+    "n": 18,
+    "label": "non_site",
+    "reason": "The first of four votes updates the total 2025 budget. The comparison columns in the 2026 proposal list expenses and do not define a site for this vote.",
+    "source": "59361755 pp35. 4f2ecc88 pp15–17.",
+    "uncertainty": "The named facilities are budget lines, insufficient for assigning the full revision to them.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-revised-posts-2025",
+    "n": 19,
+    "label": "non_site",
+    "reason": "The second vote updates total 2025 staffing to 163.5 posts without assigning them to a geographic site.",
+    "source": "59361755 pp35.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-scholarship-awards-2024",
+    "n": 20,
+    "label": "non_site",
+    "reason": "The committee approves 58 scholarships for eligible students. A service office, letterhead or ceremony venue cannot locate the awards.",
+    "source": "574e8000 pp1.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-scholarship-open-university",
+    "n": 21,
+    "label": "non_site",
+    "reason": "The rule exempts Open University students from a syllabus requirement. No teaching or application venue is designated.",
+    "source": "ca0303b4 pp12–13.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-scholarship-study-hours",
+    "n": 22,
+    "label": "non_site",
+    "reason": "The scholarship threshold changes from 14 to 12 weekly hours. This is a student eligibility standard.",
+    "source": "ca0303b4 pp12.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-school-choice-transport-rejected",
+    "n": 23,
+    "label": "non_site",
+    "reason": "The rejected motion concerns school choice outside Katzrin and who funds travel. Schools in the debate illustrate the policy.",
+    "source": "7f5de3e4 pp5–10.",
+    "uncertainty": "There is no specified service route in this vote. A subsequent transport tender cannot supply one.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-solar-loan-request",
+    "n": 24,
+    "label": "unresolved",
+    "reason": "The council requests financing for PV installations on selected public roofs. Page 66 refers to a list shown to members without reproducing the names.",
+    "source": "c91a49ee pp66–73.",
+    "uncertainty": "The matching roof list is missing. Other solar proposals and illustrative roof repair examples cannot identify the properties.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-staff-budget",
+    "n": 25,
+    "label": "non_site",
+    "reason": "The second vote approves the council’s 2025 staffing budget and 168.2 posts in aggregate.",
+    "source": "600fe93e pp23.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-staff-posts-2023",
+    "n": 26,
+    "label": "non_site",
+    "reason": "The workforce vote covers 150 council posts for 2023. There are no premises or geographic allocations.",
+    "source": "b231432a pp35.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-staff-posts-2026",
+    "n": 27,
+    "label": "non_site",
+    "reason": "The fourth vote approves the 2026 staffing complement of 164.5 posts. It assigns no work site.",
+    "source": "59361755 pp35.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-street-cleaning-2022",
+    "n": 28,
+    "label": "non_site",
+    "reason": "The recommendation for tender 35/2022 is for a street cleaning service. Its two pages supply no route.",
+    "source": "8e6997dc pp1,2. 03677d14 pp4,27.",
+    "uncertainty": "The detailed cleaning schedule in 03677d14 belongs to a different year, 35/2025.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-summer-schools-ratification",
+    "n": 29,
+    "label": "unresolved",
+    "reason": "The ratification confirms the 1 July school renovation budget. It names no schools. Agur is described as a subsequent project. The separately approved Gamla elevator illustrates related adaptations during a later budget discussion.",
+    "source": "fd1d39ee pp3,9–11. Compare b846cb7f pp6–7.",
+    "uncertainty": "The Gamla reference is real but no list links individual works to the ratified sum. Do not infer Agur 50737, Gamla 125295, all 24 facilities or the other projects from that discussion.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-tamir-property-tax-relief",
+    "n": 30,
+    "label": "unresolved",
+    "reason": "Tamir is the institution receiving tax relief. Its occupied property is not identified in the motion, discussion or vote.",
+    "source": "0f918466 pp28–31. https://tammir.org.il/about/ . GovMap search17.",
+    "uncertainty": "The industrial area at the end of page 29 belongs to the next request. A general institutional directory does not identify the assessed premises.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-tender-lighting-disqualification",
+    "n": 31,
+    "label": "schedule",
+    "reason": "The signed disqualification identifies tender 2/2026. Annex 13 of the same lighting and electrical tender explicitly lists municipal facilities and addresses.",
+    "source": "4ed060cb pp1–2. 161e3ce8 pp1,44–45. GovMap sources specified per candidate.",
+    "uncertainty": "This is the published scope of a disqualified tender. It proves no award, performance or comprehensive mapping of all locations.",
+    "geography_ids": [
+      13917,
+      24432,
+      24434,
+      28407,
+      35842,
+      35843,
+      35845,
+      35849,
+      35851,
+      35852,
+      35854,
+      35859,
+      35866,
+      35878,
+      35890,
+      35894,
+      35919,
+      50728,
+      62908,
+      92574,
+      93362,
+      125287,
+      125294,
+      125295,
+      53492726
+    ],
+    "allowed": [
+      {
+        "page_rows": "44:1",
+        "ids": [
+          35845
+        ],
+        "precision": "street",
+        "source": "search2",
+        "reason": "Odem is listed in the address column. Show the street only and suppress residential details."
+      },
+      {
+        "page_rows": "44:2",
+        "ids": [
+          35849
+        ],
+        "precision": "street",
+        "source": "search3",
+        "reason": "Dudaim corresponds to Rehavat HaDudaim. Street reference only for the dwelling."
+      },
+      {
+        "page_rows": "44:3",
+        "ids": [
+          35852
+        ],
+        "precision": "street",
+        "source": "search5",
+        "reason": "The named street is Tayelet Gamla. No dwelling point."
+      },
+      {
+        "page_rows": "44:4",
+        "ids": [
+          35878
+        ],
+        "precision": "street",
+        "source": "search6",
+        "reason": "The named street is Tayelet Neve. No dwelling point."
+      },
+      {
+        "page_rows": "44:5–9",
+        "ids": [
+          35843
+        ],
+        "precision": "street",
+        "source": "search0",
+        "reason": "The five dwelling rows share Shizaf. Use one street reference without household detail."
+      },
+      {
+        "page_rows": "44:10",
+        "ids": [
+          35859
+        ],
+        "precision": "street",
+        "source": "search4",
+        "reason": "Alonim is the stated street. Suppress any residential point."
+      },
+      {
+        "page_rows": "44:11",
+        "ids": [
+          35842
+        ],
+        "precision": "street",
+        "source": "search1",
+        "reason": "The address names Orha. Street only, with no dwelling pin or occupancy details."
+      },
+      {
+        "page_rows": "44:12",
+        "ids": [
+          35919
+        ],
+        "precision": "street",
+        "source": "more0",
+        "reason": "The Tnufa club line identifies Hukok. The number is compound and only its first part is matched."
+      },
+      {
+        "page_rows": "44:13–15 and 45:7–8,20",
+        "ids": [
+          13917
+        ],
+        "precision": "complex",
+        "source": "more14",
+        "reason": "Eitan Centre is the specified complex for each listed function. No individual shop, office or shelter position is established."
+      },
+      {
+        "page_rows": "44:16",
+        "ids": [
+          35890
+        ],
+        "precision": "street",
+        "source": "more1",
+        "reason": "The address column gives Hasida, sufficient for that street only."
+      },
+      {
+        "page_rows": "45:1",
+        "ids": [
+          35866
+        ],
+        "precision": "street",
+        "source": "search10",
+        "reason": "Old Gamla and the youth centre share the explicitly listed Dvoranit street. The new Gamla school point cannot substitute."
+      },
+      {
+        "page_rows": "45:2",
+        "ids": [
+          125295,
+          35894
+        ],
+        "precision": "site and street",
+        "source": "more10, search8",
+        "reason": "Gamla school and Gilbon Street are consistent with the new school row and the parking reference in 03677d14 p27. Prefer one school reference, with street as fallback."
+      },
+      {
+        "page_rows": "45:3",
+        "ids": [
+          53492726,
+          28407
+        ],
+        "precision": "site and address",
+        "source": "search11, more4",
+        "reason": "Darkei Noam is named with Ramot Gilad 3. GovMap matches both the school and the street number. Treat as one school."
+      },
+      {
+        "page_rows": "45:4",
+        "ids": [
+          35854
+        ],
+        "precision": "street",
+        "source": "search12",
+        "reason": "Aya is the street given for Ulpana in this tender. Use solely as a historical tender reference because the operator lists a different address."
+      },
+      {
+        "page_rows": "45:5",
+        "ids": [
+          93362,
+          92574
+        ],
+        "precision": "site",
+        "source": "d201404a GovMap searches for Shoshanim",
+        "reason": "Both Shoshanim A and B are named in the kindergarten list and individually identifiable. They do not resolve the remaining kindergartens."
+      },
+      {
+        "page_rows": "45:6",
+        "ids": [
+          125294,
+          24432
+        ],
+        "precision": "site and area",
+        "source": "d201404a Pisgah search, 6906c2d3",
+        "reason": "The named Pisgah Centre point falls inside the named Ohalo College area. Use one reference for this row."
+      },
+      {
+        "page_rows": "45:11–13",
+        "ids": [
+          24434
+        ],
+        "precision": "area",
+        "source": "6906c2d3",
+        "reason": "The industrial zone is stated separately for the three storage and archive entries. No building points follow."
+      },
+      {
+        "page_rows": "45:14",
+        "ids": [
+          62908
+        ],
+        "precision": "site",
+        "source": "more8",
+        "reason": "The named public library is distinguishable from the adjacent community centre on the square."
+      },
+      {
+        "page_rows": "45:15,23",
+        "ids": [
+          125287
+        ],
+        "precision": "complex",
+        "source": "more12",
+        "reason": "Both office entries identify Government Centre as their location. Only the complex is verified."
+      },
+      {
+        "page_rows": "45:16,18,19,21,22",
+        "ids": [
+          35851
+        ],
+        "precision": "street",
+        "source": "more2",
+        "reason": "Zavitan is written as the street for the football ground, market, Family Park facilities, Katzrihai and farm. It is a shared reference, not a verified work point."
+      },
+      {
+        "page_rows": "45:19",
+        "ids": [
+          50728
+        ],
+        "precision": "site",
+        "source": "50781a51",
+        "reason": "Family Park is named explicitly. The park point identifies the parent site only, without pinpointing a facility."
+      }
+    ],
+    "rejected": [
+      {
+        "page_rows": "44:1–11",
+        "ids": [],
+        "reason": "All building and unit pins for personal dwellings are excluded. Only broad, deduplicated street references are appropriate."
+      },
+      {
+        "page_rows": "44:3–4",
+        "ids": [
+          67468811,
+          67468785,
+          35974
+        ],
+        "reason": "Neighborhood matches and Neve Ativ are different from the two named promenades."
+      },
+      {
+        "page_rows": "44:12",
+        "ids": [
+          53479729
+        ],
+        "reason": "The returned address verifies one number only. The source gives a compound number and no independent club point establishes the exact location."
+      },
+      {
+        "page_rows": "45:1",
+        "ids": [
+          125295
+        ],
+        "reason": "The operating Gamla school differs from the old Gamla building that hosts the youth centre."
+      },
+      {
+        "page_rows": "45:4",
+        "ids": [
+          50718,
+          50738,
+          50733,
+          72912786,
+          50725
+        ],
+        "reason": "Several Ulpana points compete. The operator lists Zavitan 34 (3f53f806 and d2bf1674) while the schedule says Aya. A kindergarten named Aya is a different facility."
+      },
+      {
+        "page_rows": "45:5",
+        "ids": [
+          50737,
+          35881,
+          50719
+        ],
+        "reason": "The row does not name Agur. The Zavitan inn is not a listed kindergarten. Do not infer locations for the remaining names from similarly named streets."
+      },
+      {
+        "page_rows": "45:9,10,17,24,25",
+        "ids": [],
+        "reason": "The general shelter, electrical and open-ended items lack mapped locations. No matching point for the named Lev Katzrin shelter was established."
+      },
+      {
+        "page_rows": "45:14",
+        "ids": [
+          63801
+        ],
+        "reason": "The community centre is a landmark for the square. Its building cannot substitute for the library."
+      },
+      {
+        "page_rows": "45:16,18,19,21,22",
+        "ids": [
+          50719
+        ],
+        "reason": "The inn shares a street or geographical name without matching any listed facility."
+      },
+      {
+        "page_rows": "45:20",
+        "ids": [
+          89055
+        ],
+        "reason": "The annex specifies the Eitan Centre shelter. A generic MDA station point does not establish shelter identity."
+      },
+      {
+        "page_rows": "44–45",
+        "ids": [
+          35880,
+          125302,
+          35961
+        ],
+        "reason": "Neither Sion nor Derech Hamayim appears as a scheduled address. Do not turn the industrial area into a specific street or import a different decision’s organisation."
+      }
+    ]
+  },
+  {
+    "id": "intake-kz-tenders-acting-chair",
+    "n": 32,
+    "label": "non_site",
+    "reason": "Item 7 ratifies a temporary appointment as acting chair of the tenders committee. The school signatory decision above it is separate.",
+    "source": "59361755 pp31.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-tenders-chair-deputy",
+    "n": 33,
+    "label": "non_site",
+    "reason": "Item 8 appoints a committee chair and deputy following a resignation. No service premises or works are involved.",
+    "source": "59361755 pp32.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-volunteer-institution-relief",
+    "n": 34,
+    "label": "street",
+    "reason": "Request 24 describes Keren Or Shel Hesed’s operating centre in an industrial area warehouse. Latet identifies that exact centre on Derech Hamayim in Katzrin’s industrial area. GovMap street 35961 falls inside feature 24434.",
+    "source": "532bb009 pp26–27. https://www.latet.org.il/assistance-request/ . GovMap search9 93b2a053, 6906c2d3 object 24434.",
+    "uncertainty": "Only a street reference for this named application is justified. The vote is conditional on legal advice. No warehouse number, cadastral parcel or other application is located.",
+    "geography_ids": [
+      35961,
+      24434
+    ]
+  },
+  {
+    "id": "intake-kz-add-grants-324",
+    "n": 35,
+    "label": "non_site",
+    "reason": "The procedural vote adds resilience and marketing grants to the agenda. Separate references to a market and football field do not locate this motion.",
+    "source": "a1e2dcea pp5,14,15.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-arnona-agenda-2022",
+    "n": 36,
+    "label": "non_site",
+    "reason": "The council adds the 2022 tax order to the agenda and decides on a single vote for its sections.",
+    "source": "a6ff9d21 pp3,4.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-arnona-agenda-2026",
+    "n": 37,
+    "label": "non_site",
+    "reason": "This vote allows debate and voting despite late circulation. It selects no taxable zone or property.",
+    "source": "47df0446 pp1,2,3.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-arnona-discounts-2022",
+    "n": 38,
+    "label": "non_site",
+    "reason": "The 2022 discount framework is a separate eligibility decision. It does not introduce the industrial tariff table.",
+    "source": "a6ff9d21 pp7,8.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-arnona-order-2022",
+    "n": 39,
+    "label": "context",
+    "reason": "The 2022 tax order was approved as a whole. Its tariff schedule specifically identifies the municipal industrial zone in classes 1.4.1–1.4.4.",
+    "source": "a6ff9d21 pp4,5,7,8. 3dc14c14 p4. GovMap 6906c2d3 object 24434.",
+    "uncertainty": "Only the industrial tariff rows provide geographic context. The solar classification and order as a whole are not confined to this zone. GovMap is illustrative and does not establish legal tax boundaries.",
+    "geography_ids": [
+      24434
+    ]
+  },
+  {
+    "id": "intake-kz-arnona-reservists-328",
+    "n": 40,
+    "label": "non_site",
+    "reason": "The discount depends on reservist status, percentage and floor area. No individual household or district is selected.",
+    "source": "3a59752c pp5,6.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-boundary-golan",
+    "n": 41,
+    "label": "unresolved",
+    "reason": "The proposal gives a northward direction toward Nashot junction and discusses the Meshushim channel. Page 13 expressly leaves the precise aerial map for later joint determination.",
+    "source": "eaa7da60 pp12–14. GovMap 6906c2d3 and search24.",
+    "uncertainty": "There is no verified expansion geometry. Meshushim neighborhood 24426 is not the river channel, and the proposed joint industrial zone is not the existing zone 24434.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-budget-2022",
+    "n": 42,
+    "label": "non_site",
+    "reason": "The council approved the 2022 aggregate revenue and expense budget. References to education and the community centre are part of the debate.",
+    "source": "d49453e6 pp5,6,18,19,20.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-budget-method-2022",
+    "n": 43,
+    "label": "non_site",
+    "reason": "The motion sets a single voting procedure for the budget sections.",
+    "source": "d49453e6 pp2,3.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-budget-method-328",
+    "n": 44,
+    "label": "non_site",
+    "reason": "The motion sets one vote per budget topic with provision for separate objections.",
+    "source": "b231432a pp2,3,4.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-ceo-launch-354",
+    "n": 45,
+    "label": "non_site",
+    "reason": "Item 4 opens selection of a development company CEO. District 11 and the therapy pool are discussed in other items.",
+    "source": "e79209f8 pp10,11.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-ceo-panel-355",
+    "n": 46,
+    "label": "non_site",
+    "reason": "Item 7 approves the company board protocol establishing a CEO selection panel.",
+    "source": "0c0d9d45 pp37.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-charter-355",
+    "n": 47,
+    "label": "non_site",
+    "reason": "Item 8 approves a charter change. The capital clause and examples of company activities do not allocate or authorize work at any premises.",
+    "source": "0c0d9d45 pp37,38,39.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-hatanur-appointment-338",
+    "n": 48,
+    "label": "non_site",
+    "reason": "This appoints Katzrin’s representative on the water corporation board. It identifies no water infrastructure.",
+    "source": "e460b308 pp49,50.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-hatanur-dividend-316",
+    "n": 49,
+    "label": "non_site",
+    "reason": "The council wants the dividend retained by the municipality and leaves actual allocation for a future decision. Road repairs illustrate possible uses.",
+    "source": "f7bb5101 pp21,22,23,24.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-hatanur-ratification-317",
+    "n": 50,
+    "label": "non_site",
+    "reason": "The decision renews the representative’s term as a water corporation director.",
+    "source": "0f459c78 pp8,9.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-hatanur-removed-337",
+    "n": 51,
+    "label": "non_site",
+    "reason": "The council removes a proposed director appointment from the agenda. There are no premises or works.",
+    "source": "13f8dd32 pp14.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-marketing-616-334",
+    "n": 52,
+    "label": "non_site",
+    "reason": "Budget 616 funds town marketing and image. Signage in Hen and HaYovel and festivals at an unnamed park are examples during joint discussion of two programs.",
+    "source": "7e49d77f pp17,18,19,20,21.",
+    "uncertainty": "No location list or assignment of sites to this vote is documented. The generic park mention does not identify Family Park 50728.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-merger-consultation",
+    "n": 53,
+    "label": "non_site",
+    "reason": "The rejected motion proposes discussions and a public survey on merging authorities. It supplies no proposed land transfer or parcel boundary.",
+    "source": "7e49d77f pp36,37,38,39,40,41.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-pais-advance-2028",
+    "n": 54,
+    "label": "unresolved",
+    "reason": "The vote advances Pais funding through 2028 in accordance with a specific 2025–28 project table. Page 12 refers to an attachment, but this 13-page PDF omits the table.",
+    "source": "066d2395 pp2,12–13. Compare 1944b191 pp13,17.",
+    "uncertainty": "The preceding sports hall item does not identify the contents of that table. The 2024–26 instrument in 1944b191 covers different years.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-resilience-324",
+    "n": 55,
+    "label": "non_site",
+    "reason": "The 2022 grant supports community resilience, including extracurricular and employment programs. The vote identifies no service venues.",
+    "source": "a1e2dcea pp5,6,15.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-resilience-617-334",
+    "n": 56,
+    "label": "non_site",
+    "reason": "Budget 617 continues resident programs such as extracurricular access and training. The joint discussion of two grants gives no assigned facilities.",
+    "source": "7e49d77f pp16,17,18,19,20,21.",
+    "uncertainty": "The youth centre surveyed residents. This does not identify the venue of the subsidized activities.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-revised-budget-2021",
+    "n": 57,
+    "label": "non_site",
+    "reason": "The council updates the overall 2021 budget as presented. No particular property or route was selected.",
+    "source": "d49453e6 pp2,3,4,5.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-revised-budget-2022",
+    "n": 58,
+    "label": "non_site",
+    "reason": "The 2022 amendment updates the aggregate budget. Odem, Government Centre and youth centre items illustrate expenditure and revenue accounting.",
+    "source": "b231432a pp4,5,6,7,13,14.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-shelter-grant",
+    "n": 59,
+    "label": "unresolved",
+    "reason": "The grant funds specified kinds of shelter works, including pumps and electrical repairs. No shelter addresses or numbers are tied to the 355,068 shekels.",
+    "source": "3ba71712 pp16,17.",
+    "uncertainty": "The industrial area belongs to the next development item. A list of all shelters cannot identify which repairs the grant covered.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-staff-2022",
+    "n": 60,
+    "label": "non_site",
+    "reason": "The council approves a total of 141.5 posts and corresponding staffing costs for 2022. No geographic deployment is specified.",
+    "source": "d49453e6 pp6,20.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-tel-hai-removed",
+    "n": 61,
+    "label": "unresolved",
+    "reason": "Planning item N_20260006 concerns a specific proposed allocation to Tel Hai but gives no lot, plan or location before removal from the agenda.",
+    "source": "a114cdd0 pp2–3. Compare 3a59752c pp10,13–14.",
+    "uncertainty": "The adjacent Kedma and other numbered plans concern different items. Earlier Tel Hai or Ohalo allocations cannot be assigned without an identity link.",
+    "geography_ids": []
+  },
+  {
+    "id": "intake-kz-town-marketing-324",
+    "n": 62,
+    "label": "non_site",
+    "reason": "The grant covers positioning, branding and exposure for Katzrin as a whole. The nearby planning proposals for other projects do not locate this vote.",
+    "source": "a1e2dcea pp5,6,15,16.",
+    "uncertainty": "No material uncertainty for this geographic classification.",
+    "geography_ids": []
+  }
+]

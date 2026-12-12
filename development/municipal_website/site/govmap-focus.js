@@ -239,12 +239,23 @@
       observer.observe(host);
     });
   }
+  async function configuration() {
+    if(!window.govmap)await loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js');
+    const response = await fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)});
+    if (!response.ok || !window.govmap) throw Error('Map unavailable');
+    return response.json();
+  }
   async function start(focus, point) {
     if(focus.local_only)await visibleHost();
-    if(!window.govmap)await loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js');
-    const response = await fetch('/context-api/map-config');
-    if (!response.ok || !window.govmap) throw Error('Map unavailable');
-    const config = await response.json();
+    // Retry a failed bootstrap once, before creating any provider frame.
+    // The provider can abort its own catalogue requests during normal startup.
+    // Only a failed API call or missing acknowledgement is a map failure.
+    let config;
+    try{config=await configuration();}
+    catch(error){
+      await new Promise(resolve=>setTimeout(resolve,350));
+      config=await configuration();
+    }
     await timeout(new Promise(resolve => {
       // Remember the initial layers too: a selection made during startup
       // must be able to turn them off after the provider finishes loading.

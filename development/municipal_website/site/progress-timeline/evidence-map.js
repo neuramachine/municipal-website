@@ -90,7 +90,7 @@ export function evidenceMaps(doc, nav, ui) {
         .map(({entry})=>({label:entry.date+' · '+entry.title,href:recordLink(entry.record,true).href}));
       for(const {place:p} of mentions){
         links.push(...(p.role_links||[]));
-        links.push({label:'מקור המיקום · '+p.provider,href:verifiedCopy(p.sha)});
+        if(!p.external_source)links.push({label:'מקור המיקום · '+p.provider,href:verifiedCopy(p.sha)});
         if(p.map_url)links.push({label:'המקום במפת המקור',href:p.map_url});
         else if(p.source_url)links.push({label:'פרסום המקור',href:p.source_url});
       }
@@ -246,7 +246,7 @@ export function evidenceMaps(doc, nav, ui) {
       for(const {place,entry} of mentions){
         group.append(el('p',place.limit));
         const row=el('div','','pt-links');
-        row.append(recordLink(entry.record,true),link('מקור המיקום · '+place.provider,verifiedCopy(place.sha),'',true));
+        row.append(recordLink(entry.record,true),link('מקור המיקום · '+place.provider,place.external_source?place.map_url:verifiedCopy(place.sha),'',true));
         if(place.map_url)row.append(link('המקום במפת המקור',place.map_url,'',true));
         else if(place.source_url)row.append(link('פרסום המקור',place.source_url,'',true));
         group.append(row);

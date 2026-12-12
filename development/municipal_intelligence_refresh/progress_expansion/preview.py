@@ -268,7 +268,7 @@ def registered_place(rid,data,features):
     # Link a POST-based geographic search through its verified saved response.
     public=[{k:f[k] for k in ('id','kind','name_he','geometry','limit_he','provider')} |
             {'map_url':camera(f)} |
-            {'source_url':'http://127.0.0.1:8794/source?id='+f['source_sha']} |
+            {'source_url':camera(f) if f.get('external_source') else 'http://127.0.0.1:8794/source?id='+f['source_sha']} |
             {k:f[k] for k in ('map_symbol','role_links','local_clipped') if k in f} for f in features]
     return dict(id='preview-plan:'+rid,municipality_id=city,
                 municipality_he=next(c.get('name_he') or c['name'] for c in data['municipalities'] if c['id']==city),

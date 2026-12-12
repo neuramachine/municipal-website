@@ -88,14 +88,24 @@ async function senior(browser,width){
 }
 
 async function closePoints(browser){
-  const {page,dash,gov,rendered,errors}=await open(browser,1440,'intake-kz-pais-program-344');
-  await rendered('selected',4);
+  const {page,dash,strip,gov,rendered,errors}=await open(browser,1440,'intake-kz-pais-program-344');
+  const normal=await rendered('selected',3);
+  assert.deepEqual(normal.sites.sort(),['kz-ancient-exact','kz-poi-121995','kz-poi-125287']);
+  const toggle=strip.locator('[data-map-context]');
+  await toggle.click();
+  const hub=await rendered('selected',1);
+  assert.deepEqual(hub.sites,['address|ADDR|53768532']);
+  assert.match(hub.notice,/דבורנית 3/);
+  await toggle.click();
+  const restored=await rendered('selected',3);
+  assert.deepEqual(restored.sites.sort(),normal.sites);
+  assert.deepEqual(restored.camera,normal.camera);
   const targets=gov.locator('#map-point-targets button');
-  const badge=gov.locator('#map-point-targets button[aria-label*="3 מקומות סמוכים"]');
+  const badge=gov.locator('#map-point-targets button[aria-label*="2 מקומות סמוכים"]');
   await badge.click();
   const cards=dash.locator('.protocolMapObject[open] article');
   await cards.first().waitFor();
-  assert.equal(await cards.count(),3);
+  assert.equal(await cards.count(),2);
   assert.ok(await cards.evaluateAll(items=>items.every(card=>card.querySelector('a'))));
   await page.keyboard.press('Escape');
   await gov.evaluate(()=>{
@@ -103,10 +113,10 @@ async function closePoints(browser){
     const [x,y]=focus.shapes.find(s=>s.type==='point').wkts[0].match(/[\d.]+/g).map(Number);
     govmap.zoomToXY({x,y,level:10,marker:false},'map');
   });
-  await targets.nth(2).waitFor();
+  await targets.nth(1).waitFor();
   assert.equal(await badge.count(),0);
   assert.deepEqual(errors,[]);
-  console.log('Three nearby points, one badge, three source cards, three separate markers at level 10');
+  console.log('Two nearby points, one badge, two source cards, two separate markers at level 10 and a separate hub context');
   await page.close();
 }
 

@@ -1,0 +1,644 @@
+{
+  "intake-kz-licensing-5742-3-2024": {
+    "label": {
+      "precision": "permit_parcels",
+      "identifiers": {
+        "permit": 5713,
+        "block": 201054,
+        "parcels": [
+          156,
+          157,
+          158
+        ],
+        "lot": 501,
+        "parcel_all": [
+          224375,
+          226238,
+          228103
+        ]
+      }
+    },
+    "reason": "The issued permit names the same application, meeting and project lot as the conditional decision. All three parcel numbers on that permit match registry polygons.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-housing-supply/sources/session-09-24-permit.pdf",
+        "sha256": "fdb202dca87b46ed124fcd20ac50c07532b388f9871a8d0686222525d59948bd",
+        "reference": "pp. 1, 5, meeting 09/24 on 02/09/2024, 5742-3/2024. The table lists 201054/156 and lot 208. The works description says lot 501."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/housing-delivery/sources/5713n0.pdf",
+        "sha256": "564049025c688ff415cd07da37b38b907ef82dae68133a252949b937478c7273",
+        "reference": "p. 1, permit 5713, application 5742-3/2024, file 912/5742, lot 501, 201054/156–158."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/housing-delivery/sources/5796n0.pdf",
+        "sha256": "2876bc2a43f89f7882ffa46b0334a7f49dab0aafbef3fa3155a2e5814e0c9501",
+        "reference": "p. 1, permit 5796, same lot and parcels, המשושים 74,76,78, separate application 5866-1/2023."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-housing-supply/sources/govlots.json",
+        "sha256": "e253a1d5aab673ef5cfe6fe238fcaff115fa5dd99d98b4b39e3c09c3fa74308c",
+        "reference": "parcel_all EPSG:3857, objectid 224375, 226238, 228103 in order."
+      }
+    ],
+    "uncertainty": "Preserve the minutes’ conflicting lot and shorter parcel list. The polygons locate the permitted site only. Neither the work footprint nor commencement is established."
+  },
+  "intake-kz-licensing-5743-3-2024": {
+    "label": {
+      "precision": "permit_parcels",
+      "identifiers": {
+        "permit": 5714,
+        "block": 201054,
+        "parcels": [
+          159,
+          160
+        ],
+        "lot": 503,
+        "parcel_all": [
+          229924,
+          241534
+        ]
+      }
+    },
+    "reason": "The issued permit explicitly identifies this application and the lot in its description. It lists both registry parcels. The related permit also matches the application number cited in the description.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-housing-supply/sources/session-09-24-permit.pdf",
+        "sha256": "fdb202dca87b46ed124fcd20ac50c07532b388f9871a8d0686222525d59948bd",
+        "reference": "pp. 1, 4, meeting 09/24, 5743-3/2024. The table lists 201054/159 and lot 211. The description identifies lot 503 and linked application 10000291848."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/housing-delivery/sources/5714n0.pdf",
+        "sha256": "f2895e0adf17a1a59aa1ea4837d69bebf7a5c198768349a70f2b4581f58c596d",
+        "reference": "p. 1, permit 5714, 5743-3/2024, file 912/5743, lot 503, 201054/159,160."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/housing-delivery/sources/5795n0.pdf",
+        "sha256": "0e710e4a724012b86a6b91b3419305586baabaef8a494be04909a509abfe6e00",
+        "reference": "p. 1, permit 5795, application 10000291848, same plot and parcels, המשושים 80."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-housing-supply/sources/govlots.json",
+        "sha256": "e253a1d5aab673ef5cfe6fe238fcaff115fa5dd99d98b4b39e3c09c3fa74308c",
+        "reference": "parcel_all EPSG:3857, objectid 229924 and 241534 respectively."
+      }
+    ],
+    "uncertainty": "The minutes’ table differs from the description and permit. Treat the polygons as permit references. No footprint or work status is established."
+  },
+  "intake-kz-tech-5479": {
+    "label": {
+      "precision": "later_permit_parcel_orientation",
+      "identifiers": {
+        "permit": 5525,
+        "historical_block_parcel": "201000/8",
+        "later_block_parcel": "201092/5",
+        "lot": 4,
+        "parcel_all": [
+          748419
+        ]
+      }
+    },
+    "reason": "The authorization to start work carries the original application and permit numbers, lot 4 and project description. It provides a later parcel reference for that project. The original permit supplies the earlier address and parcel.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/PermitedProtocol_RashutRishuy_07-22.pdf",
+        "sha256": "5b4756d2421c7735c9692d42df532c1d0227764bfa0d2d697bfdc20c4428f627",
+        "reference": "pp. 1, 3–4, 07/22, 5479-2/2021, file 301/5479, 201000/8, דרך השמן 4, lots written 4 and 8_4. Conditional approval."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/5525n0.pdf",
+        "sha256": "fccb26033b41075abbb98a27ea89d13ce0f8c2c07289753bf58cb1eaced2fe61",
+        "reference": "p. 1, permit 5525, application 5479-2/2021, 201000/8, lot 4, דרך השמן 4, office and high-tech building of 2,506 square metres."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/5525n2.pdf",
+        "sha256": "2b2398058438bac222a8673bd038e5ba9cb9d2d80fbd4113b9946f4b453b4d5d",
+        "reference": "p. 1, November 2025 authorization to start work, permit 5525, 5479-2/2021, 201092/5, lot 4, same project description."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/engineering-power/sources/industry-power.json",
+        "sha256": "4226e339ece3ff2ad4ccc040c21bdbb9ef0258476e129cfbd4f56288aa18d7bc",
+        "reference": "parcel_all EPSG:3857, 201092/5 objectid 748419. This extract has no block 201000."
+      }
+    ],
+    "uncertainty": "The later parcel is only a guide to the same project. No cadastral history proves the boundaries equivalent to 201000/8 in 2022. Permission to start does not show commencement."
+  },
+  "intake-kz-tech-5525-extension": {
+    "label": {
+      "precision": "decision_parcel",
+      "identifiers": {
+        "permit": 5525,
+        "block": 201092,
+        "parcels": [
+          5
+        ],
+        "lot": 4,
+        "parcel_all": [
+          748419
+        ]
+      }
+    },
+    "reason": "The 2025 extension identifies the parcel directly. The later authorization for permit 5525 independently repeats it.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/session-15-25-permit.pdf",
+        "sha256": "baf34064802800c67a5be4b1e635c793c493fb0c52d2022bf66e89d7416dca7d",
+        "reference": "pp. 1, 4, meeting 15/25, 5479-3/2025, 301/5479, extension of 5525, 201092/5, lot 4, דרך השמן 4. The minutes say work had not begun."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/5525n0.pdf",
+        "sha256": "fccb26033b41075abbb98a27ea89d13ce0f8c2c07289753bf58cb1eaced2fe61",
+        "reference": "p. 1, earlier permit 5525, 5479-2/2021, 201000/8, same lot 4 and street address."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/industry-access/sources/5525n2.pdf",
+        "sha256": "2b2398058438bac222a8673bd038e5ba9cb9d2d80fbd4113b9946f4b453b4d5d",
+        "reference": "p. 1, permit 5525 authorization, November 2025, 201092/5, lot 4."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/engineering-power/sources/industry-power.json",
+        "sha256": "4226e339ece3ff2ad4ccc040c21bdbb9ef0258476e129cfbd4f56288aa18d7bc",
+        "reference": "parcel_all EPSG:3857, objectid 748419."
+      }
+    ],
+    "uncertainty": "The earlier parcel number is different. The registry geometry identifies the extension parcel only. Neither an exact building outline nor subsequent work is established."
+  },
+  "intake-kz-district12-branding": {
+    "label": {
+      "precision": "plan_area_orientation",
+      "identifiers": {
+        "district": 12,
+        "plan": "תמל/ 1032",
+        "pl_id": 99000514015,
+        "objectid": 4698
+      }
+    },
+    "reason": "The vote names District 12 as the subject of branding and advertising. The official plan is explicitly titled Katzrin District 12.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 325 · פרוטוקול דיונים סרו.pdf",
+        "sha256": "e70183e66b7c5a674c744fea3bb57c4742388f12d073803e63a148cb96444915",
+        "reference": "pp. 7–9, council 325. The resolution box on p. 8 names מיתוג ופרסום צמיחה דמוגרפית רובע 12. Adjacent votes cover other subjects."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/plans.json",
+        "sha256": "7cdd85cc2ee4b53a4efea096c9a4fd6ac2e722577263bcd4f84e42f46df3f1f3",
+        "reference": "pl_id 99000514015, קצרין - רובע 12, תמל/ 1032."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin-public-investment/capital/sources/all-plans.json",
+        "sha256": "555f6c0ba65c7576924b11ba320c73cf8634da9cbb62efc834cee88693bb3dc9",
+        "reference": "objectid 4698, same plan ID, title and number."
+      }
+    ],
+    "uncertainty": "The plan outline gives geographic context. It does not identify advertising locations or a construction site."
+  },
+  "intake-kz-grants-package-341": {
+    "label": {
+      "precision": "partial_district_orientation",
+      "identifiers": {
+        "districts": [
+          10,
+          11
+        ],
+        "govmap_22": [
+          24423,
+          24424
+        ]
+      }
+    },
+    "reason": "The treasurer locates the synagogue budget in districts 10–11, describes Hen near Maagalim, and discusses a daycare and mikveh in the heart of district 11. These district references belong to specific parts of the package.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת ישיבת מועצה מן המניין מס' 341.pdf",
+        "sha256": "3a29054e661f6ea6f406ff2de19c35837bbd26a240e80185a11cd2959eee1aae",
+        "reference": "pp. 14–20, council 341. On p. 18 the treasurer says ברובעים 10-11, ברובע חן and בלב רובע 11. District 12 appears in an example about a prior campaign. Page 20 records approval of the package."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+        "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "reference": "Katzrin neighborhood layer 22, objectId 24423 רובע 10 (חן), 24424 רובע 11. Reference areas only."
+      }
+    ],
+    "uncertainty": "Do not map the whole package to these two districts or attach any individual parcel, building or completed work. The earlier marketing example supplies no basis for a District 12 site here."
+  },
+  "intake-kz-transformers-44-accept": {
+    "label": {
+      "precision": "district_orientation",
+      "identifiers": {
+        "district": "אזור תעשייה",
+        "govmap_22": [
+          24434
+        ],
+        "neighborhood_lookup": 67468738
+      }
+    },
+    "reason": "The handwritten transformer tender identifies the Katzrin industrial zone. The corresponding neighborhood lookup lies within the named area polygon.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 44.pdf",
+        "sha256": "af870477801f2043055fc964ab0fe23a1ffab2f0a94d822c33dca74e99d88f69",
+        "reference": "pp. 1–2, tender 44/2023, handwritten heading on p. 1 includes באזה״ת קצרין. Page 2 repeats the industrial zone in the subject of the recommendation."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/katzrin_refresh/sources/industry.json",
+        "sha256": "94dfa2cd99792c21572a5558aa435eccc80999902aa2c727440f2b78724bd2d9",
+        "reference": "neighborhood|LAYER_NEIGHBORHOODS_AREA|67468738, אזור תעשייה קצרין."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-22.json",
+        "sha256": "6906c2d32a5a84bdd94f3651e8795672b79b1c848ad406612a0daf0fe4e04e95",
+        "reference": "Katzrin, objectId 24434, אזור תעשייה, nbr_id 41006501."
+      }
+    ],
+    "uncertainty": "No site number, transformer point or parcel is established. The zone gives orientation only. Acceptance does not demonstrate installation."
+  },
+  "intake-kz-tender-lighting-disqualification::18": {
+    "label": {
+      "precision": "withhold",
+      "identifiers": {}
+    },
+    "reason": "The annex identifies the Civil Guard building by the Lev Katzrin shelter. The supplied records do not identify the shelter uniquely.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 10, מבנה משא״ז."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, row 10, מקלט לב קצרין."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "Katzrin facility names supply no direct identity for the named shelter or Civil Guard building."
+      }
+    ],
+    "uncertainty": "A unique shelter record or address is missing. A city center or unrelated public shelter would be speculative."
+  },
+  "intake-kz-tender-lighting-disqualification::31": {
+    "label": {
+      "precision": "withhold",
+      "identifiers": {}
+    },
+    "reason": "Ofaroni has two different facility records and the municipal address conflicts with them. Education identifiers also point to different institutions.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן עפרוני — רחוב זוויתן."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "Katzrin objectId 27259 עפרוני at עפרוני 97, education code 509596. ObjectId 39188 גן עפרוני at עפרוני 1, code 446112."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 9395 / 509596 גן טיפולי עפרוני at עפרוני 1. ObjectId 7357 / 446112 is גן גפן."
+      }
+    ],
+    "uncertainty": "The tender supplies no education code, therapeutic designation or street to distinguish the alternatives. No specific site or unique registry object is defensible."
+  },
+  "intake-kz-tender-lighting-disqualification::32": {
+    "label": {
+      "precision": "street_orientation",
+      "identifiers": {
+        "street": "שיזף",
+        "street_mid_point": 35843,
+        "education_code": 509745
+      }
+    },
+    "reason": "The municipal directory and Ministry preschool record agree on Shizaf Street for Teena. The Ministry record has the same institution code as the conflicting facility record. Use the named street midpoint only.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן תאנה — רחוב שיזף."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 9403 / 509745 גן תאנה, השיזף, no house number."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/search0.json",
+        "sha256": "4cf0593abba6ff0159d2fbb3837cad1845aa906a28e480c2627c6d0690ff5112",
+        "reference": "STREET_MID_POINT 35843, שיזף קצרין."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 9695, education code 509745, תאנה, גמלא 3."
+      }
+    ],
+    "uncertainty": "The other registry lists Gamla 3. Neither an exact entrance nor the address at the tender date is established."
+  },
+  "intake-kz-tender-lighting-disqualification::33": {
+    "label": {
+      "precision": "street_orientation",
+      "identifiers": {
+        "street": "עגור",
+        "street_mid_point": 35881,
+        "education_code": 509620
+      }
+    },
+    "reason": "The municipal entry and Ministry record agree on Agur Street. The institution code resolves the spelling variation נועם / נעם. The Ministry places more than one kindergarten at this point.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן נועם — רחוב עגור."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 9397 / 509620 גן נעם, עגור, no house number. Same coordinates as 9398."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/search20.json",
+        "sha256": "801b974750a670eaf95c7cb74f90af1cfa55b5faaa3f44d9a944240b909a4893",
+        "reference": "STREET_MID_POINT 35881, עגור קצרין."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 16965, education code 509620, גן נועם, עפרוני 1."
+      }
+    ],
+    "uncertainty": "The facility registry differs on street. Use only street orientation, with no inference of a particular building or the unrelated generic Agur POI."
+  },
+  "intake-kz-tender-lighting-disqualification::34": {
+    "label": {
+      "precision": "street_orientation",
+      "identifiers": {
+        "street": "עגור",
+        "street_mid_point": 35881,
+        "education_code": 509646
+      }
+    },
+    "reason": "The municipal entry and Ministry record agree on Agur Street for Haruv. The Ministry point is shared with Noam.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן חרוב — רחוב עגור."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 9398 / 509646 גן חרוב, עגור, no house number. Same coordinates as 9397."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/search20.json",
+        "sha256": "801b974750a670eaf95c7cb74f90af1cfa55b5faaa3f44d9a944240b909a4893",
+        "reference": "STREET_MID_POINT 35881, עגור קצרין."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 69895, education code 509646, חרוב, עפרוני 1."
+      }
+    ],
+    "uncertainty": "The facility registry differs on street. The midpoint gives orientation only. There is no defensible individual building point."
+  },
+  "intake-kz-tender-lighting-disqualification::35": {
+    "label": {
+      "precision": "disputed_registry_background",
+      "identifiers": {
+        "govmap_330": 21419,
+        "education_code": 127167
+      }
+    },
+    "reason": "The facility registry uniquely distinguishes Shoshanim A from B. Its education identifier matches the Ministry listing. The municipal directory places A on a different street.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן שושנים א׳ — רחוב דוברת."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 21419, גן שושנים א, חוקוק 3, code 127167."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 960 / 127167 גן שושנים א׳, חוקוק, no house number."
+      }
+    ],
+    "uncertainty": "The two registries give different coordinates. Keep only the explicitly disputed registry reference. Do not present it as a verified tender location."
+  },
+  "intake-kz-tender-lighting-disqualification::36": {
+    "label": {
+      "precision": "disputed_registry_background",
+      "identifiers": {
+        "govmap_330": 30014,
+        "education_code": 127175
+      }
+    },
+    "reason": "The facility registry uniquely identifies Shoshanim B by name and suffix. The municipal entry contradicts the street.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן שושנים ב׳ — רחוב דבורת."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 30014, גן שושנים ב, חוקוק 3, code 127175."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "No matching 127175 in the supplied Ministry data. Code 127167 is Shoshanim A."
+      }
+    ],
+    "uncertainty": "Only the disputed registry object can be named. The Ministry data cannot corroborate B, and A cannot stand in for B."
+  },
+  "intake-kz-tender-lighting-disqualification::44": {
+    "label": {
+      "precision": "withhold",
+      "identifiers": {}
+    },
+    "reason": "The annex explicitly lists two Zavitan kindergartens. The municipal directory names a single Zavitan kindergarten and a separately named Ofaroni on the same street. The two registries provide different identifiers and locations.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, row 5, זויתן שני גנים, separate from גן זויתן-מעון יום."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן זוויתן and גן עפרוני both list רחוב זוויתן."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 83058, זויתן, זויתן 97, code 575456."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 15115 / 653691, גן מיוחד זויתן, זויתן. No code 575456 found."
+      }
+    ],
+    "uncertainty": "The specific pair cannot be identified. The shared street name cannot establish that either point represents the pair. No independent street midpoint for Zavitan is supplied."
+  },
+  "intake-kz-tender-lighting-disqualification::46": {
+    "label": {
+      "precision": "withhold",
+      "identifiers": {}
+    },
+    "reason": "There are two distinct Chabad-related Katzrin preschool identities. The tender does not say which one it means.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן אוהלי יוסף יצחק (חב״ד) — רחוב דרור."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 69883, אוהלי יוסף יצחק, דרור 17, code 577940."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 12504 / 577940 גן ממח אוהלי יוסף יצ, דרור 17. A separate objectId 21462 / 813691 is גן חבד, חסידה 1."
+      }
+    ],
+    "uncertainty": "Neither the Chabad abbreviation nor the municipal alias distinguishes Dror from Hasida. No point or street selection is warranted."
+  },
+  "intake-kz-tender-lighting-disqualification::47": {
+    "label": {
+      "precision": "withhold",
+      "identifiers": {}
+    },
+    "reason": "The annex distinguishes the Zavitan day care from its two Zavitan kindergartens. None of the supplied matching names confirms the day care.",
+    "evidence": [
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/פרוטוקול ועדת מכרזים פרוטוקול ועדת מכרזים מס' 22026.pdf",
+        "sha256": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "reference": "p. 2, tender 2/2026 disqualification decision. No work is established."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, annex, row 5, kindergarten list."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal_data/sources/katzrin/originals/מכרז חשמל 02.2026 גמור ----.pdf",
+        "sha256": "161e3ce8059268f736c39c25ffdb217b9f5833d21a93460c4b5dbd6d3eee2a05",
+        "reference": "p. 45, row 5, גן זויתן-מעון יום is a separate listing."
+      },
+      {
+        "path": "/tmp/katzrin-gaps.5U21TW/gardens.html",
+        "sha256": "c17a50211d847a64e8a3d1df1c9148bc8174b97937b98b6bbbc19d8a00303dd4",
+        "reference": "גן זוויתן is listed as a kindergarten."
+      },
+      {
+        "path": "/Users/igor/Desktop/projects/DocSegmantation/municipal-website-release/development/municipal_intelligence_refresh/resident_geography/katzrin/sources/govmap-330.json",
+        "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+        "reference": "objectId 83058 is גן ילדים, code 575456."
+      },
+      {
+        "path": "/tmp/katzrin-addresses.80ofhW/preschools.geojson",
+        "sha256": "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "reference": "Katzrin objectId 15115 / 653691 is גן מיוחד זויתן, preschool only."
+      }
+    ],
+    "uncertainty": "There is no specific day care identifier or independently linked address. A similarly named kindergarten is insufficient."
+  }
+}

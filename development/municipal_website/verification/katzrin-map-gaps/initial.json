@@ -1,0 +1,104 @@
+{
+  "intake-kz-licensing-5742-3-2024": {
+    "initial": "parcel:201054/156,157,158",
+    "reason": "Use the permit set for lot 501. The meeting recorded lot 208 and parcel 156 but the description identifies 501.",
+    "evidence": "09/24 p5, permits 5713 and 5796 p1, GovMap parcel_all",
+    "uncertainty": "Parcel limits only. Show the field conflict."
+  },
+  "intake-kz-licensing-5743-3-2024": {
+    "initial": "parcel:201054/159,160",
+    "reason": "Use the permit set for lot 503. Meeting field 211 disagrees and lists only 159.",
+    "evidence": "09/24 p4, permits 5714 and 5795 p1, GovMap parcel_all",
+    "uncertainty": "Parcel limits only. Show the field conflict."
+  },
+  "intake-kz-tech-5479": {
+    "initial": "parcel:201092/5",
+    "reason": "Permit 5525, application 5479-2/2021, lot 4 and address link the site. The initial meeting and permit give 201000/8. Extension and start authorization give 201092/5.",
+    "evidence": "07/22 pp3–4, 15/25 p4, 5525n0 and 5525n2 p1, parcel_all",
+    "uncertainty": "Distinguish the historical identifier from the later map reference. No conclusion on occupancy or exact footprint."
+  },
+  "intake-kz-tech-5525-extension": {
+    "initial": "parcel:201092/5",
+    "reason": "Permit 5525, application 5479-2/2021, lot 4 and address link the site. The initial meeting and permit give 201000/8. Extension and start authorization give 201092/5.",
+    "evidence": "07/22 pp3–4, 15/25 p4, 5525n0 and 5525n2 p1, parcel_all",
+    "uncertainty": "Distinguish the historical identifier from the later map reference. No conclusion on occupancy or exact footprint."
+  },
+  "intake-kz-district12-branding": {
+    "initial": "plan:99000514015",
+    "reason": "District 12 is the subject of promotion.",
+    "evidence": "XPlan 99000514015, TML 1032, meeting p8",
+    "uncertainty": "Complete plan for orientation only. No shop, works or other package items located here."
+  },
+  "intake-kz-grants-package-341": {
+    "initial": "plan:99000514015",
+    "reason": "The discussion uses District 12 as an example of marketing.",
+    "evidence": "XPlan 99000514015, TML 1032, meeting p18",
+    "uncertainty": "Complete plan for orientation only. No shop, works or other package items located here."
+  },
+  "intake-kz-transformers-44-accept": {
+    "initial": "district:24434",
+    "reason": "Tender 44/2023 refers to the industrial district. The layer 22 named area is appropriate.",
+    "evidence": "Committee pp1–2 and GovMap layer 22 Katzrin record 24434",
+    "uncertainty": "No individual installation location or proof of delivery."
+  },
+  "intake-kz-tender-lighting-disqualification::18": {
+    "initial": "withhold",
+    "reason": "A named shelter is not a verified location for the unit.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::31": {
+    "initial": "withhold",
+    "reason": "Directory says Zavitan, Ministry 9395 Efroni. The facility records also differ.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::32": {
+    "initial": "street:35843",
+    "reason": "The directory says Shizaf and education object 9403 HaShizaf. Facility 9695 says Gamla.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::33": {
+    "initial": "street:35881",
+    "reason": "Noam matches education object 9397 on Agur and the municipal listing. Facility 16965 says Efroni.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::34": {
+    "initial": "street:35881",
+    "reason": "Haruv matches education object 9398 on Agur and the municipal listing. Facility 69895 says Efroni.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::35": {
+    "initial": "registry_only:960",
+    "reason": "Education 960 and housing 21419 both use Hukok. Directory says Dovrot. Keep a qualified registry reference only.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::36": {
+    "initial": "registry_only:30014",
+    "reason": "Housing 30014 explicitly identifies Shoshanim B on Hukok. Directory says Dvorat. Display only as an explicitly disputed registry object.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::44": {
+    "initial": "withhold",
+    "reason": "Two gardens in schedule. The Ministry and facility numbers conflict. Directory has only one Zavitan entry.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::46": {
+    "initial": "withhold",
+    "reason": "Ministry includes two similar Habad candidates on different streets, one at Hasida and one on Dror. Directory names Ohalei Yosef Yitzhak on Dror. Cannot select one for the short schedule name.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  },
+  "intake-kz-tender-lighting-disqualification::47": {
+    "initial": "withhold",
+    "reason": "The schedule says day nursery. Kindergarten evidence does not identify the nursery.",
+    "evidence": "Annex 13 p45 rows 5 or 10, decision p2. Council directory, Ministry preschools and housing layer 330, GovMap street results.",
+    "uncertainty": "Rejected tender only. Undated directory. No proof of work or entrance."
+  }
+}

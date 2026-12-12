@@ -1,0 +1,106 @@
+[
+  {
+    "uid": "intake-kz-cardboard-paper-offer::web",
+    "n": 5,
+    "id": "intake-kz-cardboard-paper-offer",
+    "label": "non_site",
+    "locations": [],
+    "source": "68097d4c pp. 1–2, recommendation accepted 30 June 2020. Matching 39bfb747 printed tender 13/20 pp. 1–2, 4 §15, 15, 36 annexes 1–2, 49–50.",
+    "reason": "The matching paper and cardboard tender covers the municipality. The schedule gives counts of collection points for cardboard, newspapers and white paper (21, 75 and 2) and frequencies. It supplies no street list or named recycling plant. The council address at Eitan Centre and preliminary tour are administrative.",
+    "uncertainty": "Future position reporting and instructions for weighing do not identify the 2020 collection sites. A separate inventory without proof of membership in this tender cannot supply them."
+  },
+  {
+    "uid": "intake-kz-mda-property-tax-relief::web",
+    "n": 12,
+    "id": "intake-kz-mda-property-tax-relief",
+    "label": "unresolved",
+    "locations": [],
+    "source": "0f918466 pp. 28, 30, 27 May 2025. First allocation notice 1a20a7e9 p. 1. GovMap 3ef7f8d5 POI 89055.",
+    "reason": "The treasurer identifies MDA’s caravan. A future building would need another request. The notice proposes establishing a station at block 201000 parcel 94 lot 405 on Gilbon. It does not place the caravan there. The POI merely says MDA Katzrin.",
+    "uncertainty": "The caravan address or a dated record connecting it to POI 89055 is missing. Do not locate the tax discount at the proposed station or a generic station marker."
+  },
+  {
+    "uid": "intake-kz-orange-packaging-acceptance::web",
+    "n": 17,
+    "id": "intake-kz-orange-packaging-acceptance",
+    "label": "external",
+    "locations": [
+      "Afula (עפולה) — sorting destination city at publication only, text only."
+    ],
+    "source": "0d5873ab pp. 1–2, recommendation accepted 12 December 2024. https://katsrin.com/bids/346/ tender 40/2024 closes 24 November. 558941a9 DOCX word/document.xml, 1-based w:p including blanks, paragraphs 1–3, 10, 13–19, 103, 165, 381–388, 466–468, 726–728. Supplementary 40/24 clarification DOCX files, same paragraph method. 130a8b78 ¶¶2–6, 37, 44, 78–80. 9ead8bbf ¶¶2–6, 37, 44, 83–86. df94f14a ¶¶3, 16–31.",
+    "reason": "The updated tender matches the number, municipality, packaging service and closing date. Annex B identifies a sorting station in Afula at publication. The price provisions repeat that wording and allow the council to change the destination. Local deployment is determined as needed. Eitan Centre is the council address. The two contractor-tour versions both say the winner will receive the precise collection-point list. The final questions address washing and indexing without changing the destination.",
+    "uncertainty": "The September deadline in 9ead8bbf is superseded by the November extension in the municipal notice, 130a8b78 and the updated tender. No named sorting facility, fixed route or local bin addresses are supplied. Neither the tender nor the clarifications prove actual delivery."
+  },
+  {
+    "uid": "intake-kz-street-cleaning-2022::web",
+    "n": 28,
+    "id": "intake-kz-street-cleaning-2022",
+    "label": "schedule",
+    "locations": [
+      "Hen district — GovMap 22 object 24423 (District 10), pp. 26–27.",
+      "Batra district — GovMap 22 object 24425, OSM node 837376785, planning reference 220-0893453 object 19887, pp. 26–27.",
+      "Gamla district — GovMap 22 object 24427, OSM node 837376790, pp. 26–27.",
+      "Neve district — GovMap 22 object 24428, planning reference 220-1120856 object 29138, pp. 26–27.",
+      "Kedma district — GovMap 22 object 24429, planning reference 220-0829002 object 16321, pp. 26–27.",
+      "Afek district — OSM node 837376779 inside the named planning reference 220-0876730 object 19889, pp. 26–27.",
+      "Industrial area — GovMap 22 object 24434, pp. 8, 11, 26–29.",
+      "Eitan commercial centre — GovMap POI 13917 and OSM way 361601941, pp. 8, 10, 26–29.",
+      "Lev Katzrin Mall forecourt — OSM mall way 292099076 as landmark only, pp. 10, 26, 28.",
+      "Community centre (מתנ״ס) — OSM way 361601971 as a local landmark, p. 26.",
+      "Country club forecourt — OSM sports centre area way 981321192 and building 361601944 as landmarks only, p. 27.",
+      "Daliyot Street — GovMap street 35856, pp. 26–27.",
+      "Sa’ar Street — GovMap street 35940, portions in Batra and Hen only, p. 26.",
+      "Yehudiya Street — GovMap street 35925, pp. 26–27. The staffing division specifically refers to Afek and the Hen portion.",
+      "Gilbon Street — GovMap street 35894, OSM way 70091587, pp. 26–27.",
+      "Sion Street (שיאון) — OSM tertiary ways including 48767901 and 346587922, p. 27.",
+      "Zavitan Street (זוויתן) — OSM tertiary ways including 54394648 and 54463866, p. 27.",
+      "Meshushim Street (המשושים) — OSM tertiary ways including 70106258 and 361153860, pp. 26–27. This is a road, not a district or river.",
+      "Gamla promenade — OSM ways 70116646, 364226965 and steps 364226966, p. 27.",
+      "Neve promenade — OSM way 70116626, p. 27.",
+      "Afek promenade — OSM way 70106178, p. 27.",
+      "Batra promenade — OSM ways 70091566, 364226964, p. 27.",
+      "Hermon promenade — OSM ways 70116560, 1552281375, p. 27. Distinct from Derekh HaHermon.",
+      "Hatzavim promenade — OSM way 1233661253, pp. 26–27."
+    ],
+    "source": "8e6997dc pp. 1–2, 12 June 2022. c3510b23 p. 3 tender 35/2022, pp. 8, 10–11, staffing annex D p. 26, work plan annex E pp. 27–28 and summary p. 29. GovMap layer 22 6906c2d3, planning service 257313b2, Eitan 1ce397da, streets c634105f, 92572043, d97fd231, 22c60a75, OSM 1f9a7330.",
+    "reason": "The signed record and work annexes identify the same 2022 street-cleaning tender. Both the staffing table and work plan explicitly identify service areas. Eitan is expressly included in the work itself. Only named districts, roads, paths and landmarks are suitable as schedule references. Road way IDs are examples of named segments. Planning records locate districts only.",
+    "uncertainty": "Staff allocations and scope could change. The record proves neither performance nor a fixed 2022 boundary, entrance, road segment or route. Keep text only for Gamla school parking (two school ways 89070860 and 1587323284, no identified car park), the unnamed preparatory school, artists’ street, market square, football forecourt, roller rink, Katzrihai, Pele entrance, Batra stream, Hen promenade and Hutzot Katzrin parking. Do not equate Park Katzrin with Family Park or the antiquities park from name similarity alone. District 24426 is not a substitute for Meshushim Street. Modern features are orientation aids."
+  },
+  {
+    "uid": "intake-kz-summer-schools-ratification::web",
+    "n": 29,
+    "id": "intake-kz-summer-schools-ratification",
+    "label": "context",
+    "locations": [
+      "Gamla school, Gilbon 9 — GovMap POI 125295, facility 69909, education feature 560, institution 213389. School campus context only."
+    ],
+    "source": "fd1d39ee pp. 3, 10–11, 29 July 2025, ratification of 1 July. Shishi BaGolan, 28 August 2025, summer renovations section, https://www.shishibagolan.co.il/%D7%91%D7%A7%D7%A6%D7%A8%D7%99%D7%9F-%D7%9E%D7%A9%D7%A7%D7%99%D7%A2%D7%99%D7%9D-%D7%91%D7%97%D7%99%D7%A0%D7%95%D7%9A/ GovMap dab71b1f, 3f52c47d and education 28c93a4b.",
+    "reason": "The ratification gives a pooled sum. In the same meeting the mayor expressly connects adaptations at Gamla to summer renovations, distinguishing the separately approved lift. The dated report also describes the lift at Gamla. The named POI and two matching school records support the Gilbon 9 campus.",
+    "uncertainty": "The school register and facility points are offset. Facility 2488 also lists institution 213389 at a conflicting Dvoranit 12 address. Do not use it. The broader report covers about NIS 3 million, the ratification nearly NIS 1 million. No school allocation, specific lift funding, completion, or inclusion of the other reported schools follows from this vote."
+  },
+  {
+    "uid": "intake-kz-tamir-property-tax-relief::web",
+    "n": 30,
+    "id": "intake-kz-tamir-property-tax-relief",
+    "label": "context",
+    "locations": [
+      "Tamir preparatory academy, Oliphant 1, Katzrin — GovMap POI 50720 as institutional context only. Supporting street 35943. Block 201055 parcel 150, feature 212511, is a historical location check only."
+    ],
+    "source": "0f918466 pp. 28–31, 27 May 2025. Municipal first notice 10712692 p. 1 dated 21 July 2020. Association 580422657 https://next.obudget.org/i/org/association/580422657 and academy visitor information https://tammir.org.il/common-questions/ GovMap 758c1ac5, c6bc7f03, 22ab210f.",
+    "reason": "The vote and discussion name the preparatory academy. The notice names its association 58-042265-7 and continuing academy activity at block 201055 parcel 150. The named POI lies inside that parcel, whose stated area of 14,025 m² matches the notice. The association listing and academy visitor information agree on Oliphant 1.",
+    "uncertainty": "The 2020 notice sought applications. Neither it nor the later visitor page identifies the assessed property in May 2025. The street midpoint is not a house-number point. Use the institution marker only. No proof of a grant of land, occupancy or a tax boundary. The industrial-area discussion concerns the following applicant."
+  },
+  {
+    "uid": "intake-kz-boundary-golan::web",
+    "n": 41,
+    "id": "intake-kz-boundary-golan",
+    "label": "direction",
+    "locations": [
+      "Nashot junction (צומת נשוט) — GovMap junction 415. POI 52975 duplicates its position. Use one direction landmark only.",
+      "Meshushim stream — GovMap waterFlow 1010755 identifies the named watercourse for text context only. Its representative point cannot locate the discussed reach."
+    ],
+    "source": "eaa7da60 pp. 12–14, item 9, 1 October 2024, especially p. 13. GovMap 301c1255, da41b527 and f6784a9e.",
+    "reason": "The mayor twice indicates north toward the junction transcribed as צומת נשות and mentions the Meshushim channel. The corresponding junction נשוט is north of town. The precise aerial delineation was deferred to both authorities. The vote endorses expansion with Golan.",
+    "uncertainty": "The junction name uses a different final consonant in the transcript. It is a directional landmark only. Do not substitute Katzrin North junction 408, turn the generic stream point into an endpoint, draw a corridor, or infer an adopted boundary."
+  }
+]

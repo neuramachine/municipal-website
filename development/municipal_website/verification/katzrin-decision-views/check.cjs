@@ -1,4 +1,4 @@
-// NODE_PATH="$(npm root -g)" node check.cjs http://127.0.0.1:8769 [summary.json]
+// NODE_PATH="$(npm root -g)" node check.cjs http://127.0.0.1:8769 [summary.json] [municipality] [width]
 // Verify every selection against the published place catalogue. Network tile
 // rendering is deliberately outside this test and checked separately in GovMap.
 const {chromium}=require('playwright');
@@ -9,7 +9,8 @@ const city=process.argv[4]||'municipality-katzrin';
 (async()=>{
   const browser=await chromium.launch();
   try {
-    const p=await browser.newPage({viewport:{width:1440,height:960}});
+    const width=Number(process.argv[5]||1440);
+    const p=await browser.newPage({viewport:{width,height:960},hasTouch:width<600});
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.route(url=>url.origin!==origin,route=>route.abort());
@@ -22,7 +23,7 @@ const city=process.argv[4]||'municipality-katzrin';
       record:id,scope:'record:'+id,event:'record-'+id}),{waitUntil:'domcontentloaded'});
     const dash=p.frameLocator('main > iframe');
     await dash.locator('.pt-decision-map:visible').waitFor({timeout:60000});
-    const result=await dash.locator('#rag-dashboard').evaluate(async(root,{records,city})=>{
+    const result=await dash.locator('#rag-dashboard').evaluate(async(root,{records,city,width})=>{
       const pack=await (await fetch('/context-api/resident-geography?municipality='+city+'&research=1&progress_preview=1')).json();
       const {events,issues}=await (await fetch('/progress-timeline/reviewed.json')).json();
       const {decisionMap}=await import('/progress-timeline/decision-map.js');
@@ -67,6 +68,45 @@ const city=process.argv[4]||'municipality-katzrin';
         if(!menu)return;
         menu.value=value;check(menu.value===value,'unavailable '+value);
         menu.dispatchEvent(new Event('change'));
+      }
+      counts.context_layers=0;counts.context_references=0;
+      counts.orientation_only=0;counts.explicit_gaps=0;
+      function verifyContext(owners){
+        const layers=owners.filter(r=>c.record_info[r].context_layer);
+        const toggle=()=>doc.querySelector('[data-map-context]');
+        same(!!toggle(),layers.length===1,'optional layer control');
+        if(!layers.length)return;
+        const snapshot=()=>[view.key,view.record_ids,view.focus.camera_key,view.focus.bounds,
+          view.focus.shapes.map(s=>s.site_ids),view.focus.map_notices];
+        const initial=snapshot();
+        for(const owner of layers){
+          const layer=c.record_info[owner].context_layer;
+          if(layers.length===1)toggle().click();
+          else{
+            doc.querySelector('.pt-map-why').click();
+            doc.querySelectorAll('dialog article')[owners.indexOf(owner)].querySelector('h4 + button').click();
+          }
+          same(view.record_ids,[owner],'context only belongs to one decision');
+          same(view.focus.context_owner,owner,'context owner');
+          check(view.focus.map_notices.includes(layer.note),'context qualification');
+          same(view.focus.shapes.flatMap(s=>s.site_ids).sort(),layer.places.map(p=>p.site_id).sort(),'context membership');
+          distinct(view.focus.shapes);
+          check(!view.focus.timeline_bounds,'context cannot set stage bounds');
+          if(mode==='selected'){
+            for(const [index,place] of layer.places.entries()){
+              doc.querySelector('.pt-map-why').click();
+              const cards=doc.querySelectorAll('.pt-context-reference');
+              same(cards.length,layer.places.length,'context details');
+              check(cards[index].textContent.includes(place.limit),'context limit');
+              cards[index].querySelector('button').click();
+              same(view.focus.shapes.map(s=>s.style_key),[place.object],'individual context');
+              counts.context_references++;
+            }
+          }
+          toggle().click();
+          same(snapshot(),initial,'return from context');
+          counts.context_layers++;
+        }
       }
       function verify(owners,site,narrow=false,full=false){
         same(view.record_ids,owners,'owners');
@@ -150,6 +190,7 @@ const city=process.argv[4]||'municipality-katzrin';
             check(b.every((x,i)=>i<2?x>=rendered.bounds[i]:x<=rendered.bounds[i]),'stage outside viewport');
           }
         }
+        if(!site&&!full)verifyContext(owners);
         if(mode!=='selected'||site||full)return;
         check(layers.size>1&&[...layers.values()].some(l=>l.background),'aerial catalogue');
         if(!f.town_only&&f.shapes.some(s=>s.type==='polygon')&&
@@ -190,6 +231,14 @@ const city=process.argv[4]||'municipality-katzrin';
         if(expand){
           expand.click();verify([id],null,false,true);counts.focused_votes++;
         }
+        if(sites.length&&sites.every(p=>p.orientation_only)){
+          check(/להתמצאות|בלבד/.test(view.focus.note_he),'missing orientation caption');
+          counts.orientation_only++;
+        }
+        if(c.record_info[id].finding==='evidence_gap'&&c.record_info[id].unlocated_subject){
+          check(!sites.length&&view.focus.map_notices.includes(c.record_info[id].note),'gap explanation');
+          counts.explicit_gaps++;
+        }
         if(sites.length)counts.mapped++;
         else if(c.records[id].some(p=>!p.fallback))counts.text_only++;
         else counts.municipal_only++;
@@ -221,9 +270,9 @@ const city=process.argv[4]||'municipality-katzrin';
         if(stages.length>1){select('*');verify(stages);counts.timeline_overviews++;counts.fixed_timelines++;}
       }
       frame.remove();
-      return {city,counts,automatic,prioritized_layers:shortcuts,object_layers:[...checkedLayers].filter(id=>id!=='name-search').sort(),
+      return {city,width,counts,automatic,prioritized_layers:shortcuts,object_layers:[...checkedLayers].filter(id=>id!=='name-search').sort(),
         catalogue_layers:Object.keys(atlas.labels).length,catalogue_objects:Object.keys(atlas.objects).length};
-    },{records,city});
+    },{records,city,width});
     assert.deepEqual(errors,[]);
     console.log(result);
     if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(result,null,2)+'\n');

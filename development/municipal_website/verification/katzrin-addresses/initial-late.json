@@ -1,0 +1,153 @@
+{
+  "status": "provisional",
+  "items": [
+    {
+      "uid": "intake-kz-batra-550-temporary::kz-batra-550",
+      "n": 288,
+      "id": "intake-kz-batra-550-temporary",
+      "site": "kz-batra-550",
+      "label": "keep",
+      "reason": "Lot 550 in Batra and the temporary use in permit 5711 match the commercial cell. Only part of the building is involved.",
+      "source": {
+        "stage": "katzrin/batra-offices#temporary",
+        "sha": "65aff1e1825e36c40a8ea893956555b4d932e3dee3bd6e31f1f6aab36db972bf",
+        "pages": [
+          15,
+          16,
+          17,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_07-24/SignedProtocol/PermitedProtocol_Mlia_07-24.pdf"
+      },
+      "extra": [
+        "d47222:1"
+      ]
+    },
+    {
+      "uid": "intake-kz-noam-wing-jan::kz-poi-28407",
+      "n": 289,
+      "id": "intake-kz-noam-wing-jan",
+      "site": "kz-poi-28407",
+      "label": "keep",
+      "reason": "The same application 4530-7/2025 names Darkei Noam on lot 301_1 in Afek. GovMap facility 49624 agrees with the school point. Rimon in the application and Ramot Gilad in the inventory do not establish a shared entrance.",
+      "source": {
+        "stage": "katzrin/noam-wing#jan",
+        "sha": "f315e4bad4a1d46890978025e76c9ac6928ae95f2e59ad5450e97120ab8cd84c",
+        "pages": [
+          6,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/RashutRishuy_01-26/SignedProtocol/PermitedProtocol_RashutRishuy_01-26.pdf"
+      },
+      "extra": [
+        "3f52c4:49624",
+        "161e3c:45"
+      ]
+    },
+    {
+      "uid": "intake-kz-noam-wing-jul::kz-poi-28407",
+      "n": 290,
+      "id": "intake-kz-noam-wing-jul",
+      "site": "kz-poi-28407",
+      "label": "keep",
+      "reason": "The same application 4530-7/2025 names Darkei Noam on lot 301_1 in Afek. GovMap facility 49624 agrees with the school point. Rimon in the application and Ramot Gilad in the inventory do not establish a shared entrance.",
+      "source": {
+        "stage": "katzrin/noam-wing#jul",
+        "sha": "5b34c5e7cb80a5465b68deb7332133f3f65765a22aed8b818d658f33bd938c98",
+        "pages": [
+          3,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/RashutRishuy_08-26/SignedProtocol/PermitedProtocol_RashutRishuy_08-26.pdf"
+      },
+      "extra": [
+        "3f52c4:49624",
+        "161e3c:45"
+      ]
+    },
+    {
+      "uid": "intake-kz-noam-wing-nov::kz-poi-28407",
+      "n": 291,
+      "id": "intake-kz-noam-wing-nov",
+      "site": "kz-poi-28407",
+      "label": "keep",
+      "reason": "The same application 4530-7/2025 names Darkei Noam on lot 301_1 in Afek. GovMap facility 49624 agrees with the school point. Rimon in the application and Ramot Gilad in the inventory do not establish a shared entrance.",
+      "source": {
+        "stage": "katzrin/noam-wing#nov",
+        "sha": "65a7eaee1fe1c578c427a532b367a0bd9548a851bdf01ac567f7865429c9e2d0",
+        "pages": [
+          14,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/RashutRishuy_11-26/SignedProtocol/PermitedProtocol_RashutRishuy_11-26.pdf"
+      },
+      "extra": [
+        "3f52c4:49624",
+        "161e3c:45"
+      ]
+    },
+    {
+      "uid": "intake-kz-yovel-447-ancillary::kz-parcel-201031-78",
+      "n": 292,
+      "id": "intake-kz-yovel-447-ancillary",
+      "site": "kz-parcel-201031-78",
+      "label": "keep",
+      "reason": "Block 201031 parcel 78 and lot 447 match permit 5868. Keep the two street names separate as printed and registered.",
+      "source": {
+        "stage": "katzrin/yovel-447-home#ancillary",
+        "sha": "5c3be240b3019e29e58c1c51e44e972bbe85aa380bf4ce55f8880ede35d675ca",
+        "pages": [
+          4,
+          5,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2025/RashutRishuy_07-25/SignedProtocol/PermitedProtocol_RashutRishuy_07-25.pdf"
+      },
+      "extra": [
+        "3a44fd:1"
+      ]
+    },
+    {
+      "uid": "intake-kz-yovel-447-april::kz-parcel-201031-78",
+      "n": 293,
+      "id": "intake-kz-yovel-447-april",
+      "site": "kz-parcel-201031-78",
+      "label": "keep",
+      "reason": "The April case includes 78 and part of 176. The mapped 78 is explicitly incomplete. No footprint of 176 is inferred.",
+      "source": {
+        "stage": "katzrin/yovel-447-plan#april",
+        "sha": "e577f7ce5c417f31fa0bca7f2573448b262fa639b2dd706b0a3c1c68674dc492",
+        "pages": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_03-24/SignedProtocol/PermitedProtocol_Mlia_03-24.pdf"
+      },
+      "extra": []
+    },
+    {
+      "uid": "intake-kz-yovel-447-july::kz-parcel-201031-78",
+      "n": 294,
+      "id": "intake-kz-yovel-447-july",
+      "site": "kz-parcel-201031-78",
+      "label": "keep",
+      "reason": "The July revision names 78 only. A rejected proposal establishes no built house.",
+      "source": {
+        "stage": "katzrin/yovel-447-plan#july",
+        "sha": "4710b169e3bf5ec2845a1e825694ba1ccbabda40747d7c0c798f21279f2d924d",
+        "pages": [
+          3,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_05-24/SignedProtocol/PermitedProtocol_Mlia_05-24.pdf"
+      },
+      "extra": []
+    }
+  ]
+}

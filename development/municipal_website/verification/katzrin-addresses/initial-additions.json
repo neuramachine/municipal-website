@@ -1,0 +1,664 @@
+{
+  "status": "provisional",
+  "items": [
+    {
+      "uid": "intake-kz-eshel-deposit::kz-plan-220-1379676",
+      "id": "intake-kz-eshel-deposit",
+      "n": 284,
+      "site": "kz-plan-220-1379676",
+      "label": "keep",
+      "reason": "The committee identifies plan 220-1379676 for commercial lot 302. Its cell 100 is the area, with no specific hotel or parking location.",
+      "source": {
+        "stage": "katzrin/eshel-center#deposit",
+        "sha": "a6a8a229fb5b5f476c971c420e535dab23290828474966f374964c964816ffe4",
+        "pages": [
+          6,
+          7,
+          8,
+          9,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_10-24/SignedProtocol/PermitedProtocol_Mlia_10-24.pdf"
+      },
+      "extra": [
+        "0d0db6:4"
+      ]
+    },
+    {
+      "uid": "intake-kz-flex-approval::kz-plan-220-1576412",
+      "id": "intake-kz-flex-approval",
+      "n": 285,
+      "site": "kz-plan-220-1576412",
+      "label": "keep",
+      "reason": "Plan 220-1576412 applies across the planning area. The vote follows the objection period. A single street would be misleading.",
+      "source": {
+        "stage": "katzrin/planning-flexibility#approval",
+        "sha": "340623e9e3d59fc2a00a2a51f501e2a097618c4c1a5ae4189751b7d1c0011cf9",
+        "pages": [
+          6,
+          7,
+          8,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/Mlia_05-26/TranscriptDiscussion/TranscriptDiscussion_Mlia_05-26.pdf"
+      },
+      "extra": [
+        "23ef27:9"
+      ]
+    },
+    {
+      "uid": "intake-kz-flex-deposit::kz-plan-220-1576412",
+      "id": "intake-kz-flex-deposit",
+      "n": 286,
+      "site": "kz-plan-220-1576412",
+      "label": "keep",
+      "reason": "The conditional deposit identifies the same 220-1576412 planning extent. Cell 1 does not override underlying zoning.",
+      "source": {
+        "stage": "katzrin/planning-flexibility#deposit",
+        "sha": "94d4ca8c8c1daf7c16a97157f31013a9d7d57f884cf6ad49addf73e2ea04ee3d",
+        "pages": [
+          3,
+          4,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/Mlia_01-26/SignedProtocol/PermitedProtocol_Mlia_01-26.pdf"
+      },
+      "extra": [
+        "23ef27:9"
+      ]
+    },
+    {
+      "uid": "intake-kz-sapir-deposit::kz-plan-220-1602622",
+      "id": "intake-kz-sapir-deposit",
+      "n": 287,
+      "site": "kz-plan-220-1602622",
+      "label": "keep",
+      "reason": "Plan 220-1602622 concerns Sapir retail in District 10. The plan sheet supports cell 128 on Zavitan, with the inconsistent residential address kept visible.",
+      "source": {
+        "stage": "katzrin/sapir-retail#deposit",
+        "sha": "340623e9e3d59fc2a00a2a51f501e2a097618c4c1a5ae4189751b7d1c0011cf9",
+        "pages": [
+          3,
+          4,
+          5,
+          6,
+          1
+        ],
+        "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2026/Mlia_05-26/TranscriptDiscussion/TranscriptDiscussion_Mlia_05-26.pdf"
+      },
+      "extra": [
+        "400f7e:4"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:31",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 31,
+      "name": "גן עפרוני",
+      "label": "hold",
+      "reason": "The two facility points for Ofroni are inconsistent and one education number is used for Gefen.",
+      "education": 9395,
+      "facility": 27259,
+      "school_code": 509596,
+      "facility_code": 509596,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:32",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 32,
+      "name": "גן תאנה",
+      "label": "hold",
+      "reason": "The common institution number leads to different streets, Shizaf and Gamla.",
+      "education": 9403,
+      "facility": 9695,
+      "school_code": 509745,
+      "facility_code": 509745,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:33",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 33,
+      "name": "גן נועם",
+      "label": "hold",
+      "reason": "Education and facilities records differ between Agur and Ofroni.",
+      "education": 9397,
+      "facility": 16965,
+      "school_code": 509620,
+      "facility_code": 509620,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:34",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 34,
+      "name": "גן חרוב",
+      "label": "hold",
+      "reason": "The same institution has records on both Agur and Ofroni.",
+      "education": 9398,
+      "facility": 69895,
+      "school_code": 509646,
+      "facility_code": 509646,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:35",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 35,
+      "name": "גן שושנים א׳",
+      "label": "reference",
+      "reason": "The named Shoshanim A and the institutional identifier agree on Hukok.",
+      "education": 960,
+      "facility": 21419,
+      "school_code": 127167,
+      "facility_code": 127167,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:36",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 36,
+      "name": "גן שושנים ב׳",
+      "label": "reference",
+      "reason": "Shoshanim B is explicit in the schedule and the facility record on Hukok. Avoid inferring that it operates now.",
+      "education": null,
+      "facility": 30014,
+      "school_code": null,
+      "facility_code": 127175,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:37",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 37,
+      "name": "גן בתרא",
+      "label": "reference",
+      "reason": "The identifier and Susita agree across the two sources.",
+      "education": 9392,
+      "facility": 9736,
+      "school_code": 509554,
+      "facility_code": 509554,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:38",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 38,
+      "name": "גן האלה",
+      "label": "reference",
+      "reason": "The identifier and HaEla agree. Use the institution marker only.",
+      "education": 4793,
+      "facility": 16926,
+      "school_code": 319525,
+      "facility_code": 319525,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:39",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 39,
+      "name": "גן דבורנית",
+      "label": "reference",
+      "reason": "Dvoranit is the name of the preschool. Both sources place it on Aya.",
+      "education": 9394,
+      "facility": 83006,
+      "school_code": 509570,
+      "facility_code": 509570,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:40",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 40,
+      "name": "גן רימון",
+      "label": "reference",
+      "reason": "The institutional identifier and Dror agree. No doorway is inferred.",
+      "education": 9402,
+      "facility": 69884,
+      "school_code": 509737,
+      "facility_code": 509737,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:41",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 41,
+      "name": "גן דוכיפת",
+      "label": "reference",
+      "reason": "The two records agree on Aya and the school number. One point can represent several names.",
+      "education": 9401,
+      "facility": 69891,
+      "school_code": 509711,
+      "facility_code": 509711,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:42",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 42,
+      "name": "גן כחל",
+      "label": "reference",
+      "reason": "Kahal is on Aya by the same institution number. Share an overlapping marker.",
+      "education": 21199,
+      "facility": 69890,
+      "school_code": 805655,
+      "facility_code": 805655,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:43",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 43,
+      "name": "גן צופית",
+      "label": "reference",
+      "reason": "Tzofit is on Aya by the same institution number. Share an overlapping marker.",
+      "education": 9400,
+      "facility": 83004,
+      "school_code": 509695,
+      "facility_code": 509695,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:44",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 44,
+      "name": "גני זוויתן",
+      "label": "hold",
+      "reason": "The schedule says two kindergartens. Distinct codes and addresses cannot identify the pair.",
+      "education": 15115,
+      "facility": 83058,
+      "school_code": 653691,
+      "facility_code": 575456,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:45",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 45,
+      "name": "גן דקל",
+      "label": "reference",
+      "reason": "The same education code identifies Dekel on HaEla. Avoid a second marker at the same coordinate.",
+      "education": 5666,
+      "facility": 83016,
+      "school_code": 371575,
+      "facility_code": 371575,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:46",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 46,
+      "name": "גן חב״ד",
+      "label": "reference",
+      "reason": "The Ministry education register identifies a single Chabad kindergarten at Hasida. Do not infer premises of a similarly named network.",
+      "education": 21462,
+      "facility": null,
+      "school_code": 813691,
+      "facility_code": null,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::mention:47",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "mention": 47,
+      "name": "גן זוויתן – מעון יום",
+      "label": "hold",
+      "reason": "A daycare is separate from the two kindergartens. No matched daycare record established.",
+      "education": null,
+      "facility": null,
+      "school_code": null,
+      "facility_code": null,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "4baaf2a66b7ad794acffa0dadfaac2a56282c7cbc4dc2749d2c912583962bb2b",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::part:45.1",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "part": "45.1",
+      "label": "reference",
+      "reason": "The scope names old Gamla on Dvoranit.",
+      "facility": 2488,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "0bd640:41",
+        "00832a:42",
+        "ea8c48:2-3",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-tender-lighting-disqualification::part:45.2",
+      "id": "intake-kz-tender-lighting-disqualification",
+      "n": 31,
+      "part": "45.2",
+      "label": "reference",
+      "reason": "The scope names new Gamla on Gilbon.",
+      "facility": 69909,
+      "source": {
+        "stage": "katzrin/tenders-committee#gap-tender-final",
+        "sha": "4ed060cb102f2b8841cc85afd29b19f52cc2a92f18270ae9b6d0794e36ce68dc",
+        "pages": [
+          2
+        ],
+        "url": "https://katsrin.com/uploads/n/1774436097.3769.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "0bd640:41",
+        "00832a:42",
+        "ea8c48:2-3",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-gamla-makers::part:makerspace",
+      "id": "intake-kz-gamla-makers",
+      "n": 112,
+      "part": "makerspace",
+      "label": "reference",
+      "reason": "The learning component concerns the operating school.",
+      "facility": 69909,
+      "source": {
+        "stage": "katzrin/gamla#4",
+        "sha": "ea8c48d0052e585fc924e86e527d38c987395313470f4d45d7c7960cd0a98665",
+        "pages": [
+          2,
+          3,
+          4
+        ],
+        "url": "https://katsrin.com/uploads/n/1678280685.4500.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "0bd640:41",
+        "00832a:42",
+        "ea8c48:2-3",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-gamla-makers::part:renovation",
+      "id": "intake-kz-gamla-makers",
+      "n": 112,
+      "part": "renovation",
+      "label": "reference",
+      "reason": "The separate Odem renovation names the old school opposite the youth centre.",
+      "facility": 2488,
+      "source": {
+        "stage": "katzrin/gamla#4",
+        "sha": "ea8c48d0052e585fc924e86e527d38c987395313470f4d45d7c7960cd0a98665",
+        "pages": [
+          2,
+          3,
+          4
+        ],
+        "url": "https://katsrin.com/uploads/n/1678280685.4500.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "0bd640:41",
+        "00832a:42",
+        "ea8c48:2-3",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    },
+    {
+      "uid": "intake-kz-odem-lease::part:lease",
+      "id": "intake-kz-odem-lease",
+      "n": 195,
+      "part": "lease",
+      "label": "reference",
+      "reason": "The lease names old Gamla. The facility record and municipal property schedules match that school and its street.",
+      "facility": 2488,
+      "source": {
+        "stage": "katzrin/odem#odem-lease",
+        "sha": "3a59752cbc2683e230162fea618ea2eb2a76352916e1173554e98bd4ff785348",
+        "pages": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "url": "https://katsrin.com/uploads/n/1678862567.5012.pdf"
+      },
+      "extra": [
+        "161e3c:45",
+        "0bd640:41",
+        "00832a:42",
+        "ea8c48:2-3",
+        "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305"
+      ]
+    }
+  ]
+}
