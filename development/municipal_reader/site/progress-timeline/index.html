@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/welcome.css">
+  <title>הרשות שלי · החלטות ומקורות</title>
+  <link rel="icon" href="/mark.svg">
+</head>
+<body>
+  <p id="timeline-launch"><a href="http://127.0.0.1:8890/">פתיחת אתר הקריאה המקומי</a></p>
+  <a class="skip-link" href="#page-content">דילוג לתוכן העמוד</a>
+  <main id="page-content" tabindex="-1">
+    <div id="reader-welcome" role="status"><img src="/mark.svg" alt="" width="50" height="50"><strong>הרשות שלי</strong><span>טוענים את ההחלטות והמקורות…</span><progress></progress></div>
+    <iframe title="הרשות שלי · החלטות, מקורות ומפה"></iframe>
+    <noscript>להצגת המפה וציר ההתקדמות יש להפעיל JavaScript.</noscript>
+  </main>
+  <script>
+    (() => {
+      const launch = document.getElementById('timeline-launch');
+      if (location.protocol === 'file:') {
+        // The dashboard and its data are served by the local municipal website.
+        const link = launch.querySelector('a');
+        const site = new URL(link.href);
+        site.search = location.search;
+        site.hash = location.hash;
+        link.href = site.href;
+        location.replace(site.href);
+        return;
+      }
+      launch.hidden = true;
+      const style = document.createElement('link');
+      style.rel = 'stylesheet';
+      style.href = '/layout.css';
+      document.head.append(style);
+      import('./shell.js?v=98');
+    })();
+  </script>
+</body>
+</html>

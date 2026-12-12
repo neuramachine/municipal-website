@@ -1,0 +1,1 @@
+#reader-welcome{background:#f7f8fc;position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;font:17px Arial,sans-serif;gap:12px;color:#424860}#reader-welcome strong{font-size:25px;color:#22223b}#reader-welcome progress{accent-color:#6041c9;width:176px;height:6px}#reader-welcome[hidden]{display:none}
