@@ -108,11 +108,13 @@ class MacUpdateTests(unittest.TestCase):
         with (patch.object(manage.grp, 'getgrnam', return_value=SimpleNamespace(gr_gid=123)),
               patch.object(manage, 'install_release', return_value=staged),
               patch.object(manage, 'verify_candidate', side_effect=RuntimeError('Candidate failed parity')) as verify,
+              patch.object(manage, 'stage_reader_route') as route,
               patch.object(manage, 'switch') as switch,
               patch.object(manage, 'publish_controller') as publish):
             with self.assertRaisesRegex(RuntimeError, 'Candidate failed parity'):
                 manage.update_release(staged, {}, settings)
             verify.assert_called_once_with(staged, ORIGIN)
+            route.assert_not_called()
             switch.assert_not_called()
             publish.assert_not_called()
 
@@ -123,11 +125,33 @@ class MacUpdateTests(unittest.TestCase):
         with (patch.object(manage.grp, 'getgrnam', return_value=SimpleNamespace(gr_gid=123)),
               patch.object(manage, 'install_release', return_value=staged),
               patch.object(manage, 'verify_candidate', events.verify),
+              patch.object(manage, 'stage_reader_route', events.route),
               patch.object(manage, 'switch', events.switch),
               patch.object(manage, 'publish_controller', events.publish)):
             manage.update_release(staged, {}, settings)
-        self.assertEqual(events.mock_calls, [call.verify(staged, ORIGIN), call.switch(staged, anonymous_local=True),
+        self.assertEqual(events.mock_calls, [call.verify(staged, ORIGIN), call.route(staged, {}, None, 123),
+                                            call.switch(staged, anonymous_local=True),
                                             call.publish(staged, 123)])
+
+    def test_reader_routing_inherits_access_and_preserves_the_primary_route(self):
+        primary = {'hostname': 'residents.example', 'service': 'http://127.0.0.1:29070',
+                   'originRequest': {'access': {'required': True}}}
+        fallback = {'service': 'http_status:404'}
+        tunnel = {'ingress': [primary, fallback]}
+        settings, combined = manage.reader_routing({'hostname': 'residents.example'}, tunnel,
+                                                   'new.residents.example')
+        self.assertEqual(tunnel['ingress'], [primary, fallback])
+        self.assertEqual(settings['reader_hostname'], 'new.residents.example')
+        self.assertEqual(combined['ingress'], [primary, {**primary, 'hostname': 'new.residents.example'}, fallback])
+        with self.assertRaisesRegex(RuntimeError, 'subdomain'):
+            manage.reader_routing({'hostname': 'residents.example'}, tunnel, 'other.example')
+
+    def test_ui_changes_do_not_change_the_shared_data_fingerprint(self):
+        manifest = {'resident/timeline.json': 'a'*64, 'resident/dashboard.html': 'b'*64,
+                    'development/municipal_reader/site/reader.js': 'c'*64}
+        ui = {**manifest, 'resident/dashboard.html': 'd'*64, 'development/municipal_reader/site/reader.js': 'e'*64}
+        self.assertEqual(manage.snapshot_id(manifest), manage.snapshot_id(ui))
+        self.assertNotEqual(manage.snapshot_id(manifest), manage.snapshot_id({**ui, 'resident/timeline.json': 'f'*64}))
 
 
 if __name__ == '__main__':

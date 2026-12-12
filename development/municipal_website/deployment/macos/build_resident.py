@@ -18,6 +18,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
 from macos.resident_catalog import SOURCE_EXTENSIONS
+from macos.manage import snapshot_id
 from municipal_intelligence_refresh.resident_geography.local_maps import add_event_layers
 import packing_parity
 from readiness import question_coverage
@@ -38,6 +39,7 @@ RECORDED = Path('/Users/igor/Desktop/projects/DocSegmantation')
 WEB = Path('development/municipal_website')
 MACOS = WEB / 'deployment/macos'
 EVENT_MAP = Path('development/municipal_intelligence_refresh/resident_geography/local_sources/katzrin/event-layers.json')
+READER = Path('development/municipal_reader')
 EVENT_MAP_SOURCE_HOSTS = {'ags.iplan.gov.il', 'apps.land.gov.il', 'data.gov.il', 'www.gov.il',
                           'www.govmap.gov.il', 'www.over.org.il'}
 EVENT_MAP_SOURCE_PARAMETERS = {
@@ -448,7 +450,7 @@ def answers(raw, ids, docs):
                      'human_ground_truth':False})
 
 
-def stage_code(checkout, site, commit):
+def stage_code(checkout, site, commit, *, reader=False):
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('Use the full Git commit ID to package the website')
     git = ['git', '-C', checkout]
@@ -457,6 +459,11 @@ def stage_code(checkout, site, commit):
     for name in files:
         path = Path(name)
         if not name or 'verification' in path.parts:
+            continue
+        if path.is_relative_to(READER):
+            if reader and (path.is_relative_to(READER / 'site') and path.suffix in {'.js','.css','.html','.svg'}
+                           or path.is_relative_to(READER / 'captures') and path.suffix in {'.csv','.png'}):
+                selected.append(name)
             continue
         if not (path.suffix == '.py' and path.parts[0] in ('development','municipal_data')
                 or path.is_relative_to(MACOS)
@@ -645,6 +652,8 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--release', required=True)
     parser.add_argument('--commit', required=True)
+    parser.add_argument('--original-commit', help='pinned original interface revision')
+    parser.add_argument('--reader-commit', help='pinned Reader interface revision')
     parser.add_argument('--allow-source', nargs='*', default=[], metavar='DOC-ID:SHA256',
                         help='Publisher-verified additions to the pinned catalog')
     parser.add_argument('--reuse-corpus', type=Path, help='Previously prepared resident source package')
@@ -654,6 +663,14 @@ def main():
                         help='Restrict the fresh corpus to previously approved ID and SHA-256 pairs')
     parser.add_argument('--citation-replacements', type=Path, help='Reviewed replacement citations')
     args = parser.parse_args()
+    interfaces = {'original': args.original_commit, 'reader': args.reader_commit}
+    dual = any(interfaces.values())
+    if dual:
+        for revision in interfaces.values():
+            if not re.fullmatch(r'[0-9a-f]{40}', revision or '') or subprocess.run(
+                    ['git', '-C', str(args.checkout), 'merge-base', '--is-ancestor', revision, args.commit],
+                    check=False).returncode:
+                parser.error('Both full interface commits must be included in the deployment commit')
     additions = {tuple(value.split(':',1)) for value in args.allow_source}
     raw = lambda item: load(args.raw_exports / (item + '.json'))
     reviewed_presentation = raw('presentation')
@@ -664,7 +681,9 @@ def main():
 
     resident = args.package / 'site/resident'
     resident.mkdir(parents=True, exist_ok=False)
-    stage_code(args.checkout, resident.parent, args.commit)
+    stage_code(args.checkout, resident.parent, args.commit, reader=dual)
+    if dual and not (resident.parent / READER / 'site/progress-timeline/index.html').is_file():
+        raise RuntimeError('The pinned release is missing the Reader interface')
     stage_govmap(args.preview, resident.parent)
     if args.reuse_corpus and additions:
         parser.error('--allow-source requires building the corpus from the reviewed preview')
@@ -729,9 +748,12 @@ def main():
         stage_cache(args.preview, resident, sources)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
-    dump(args.package / 'release.json', {'release':args.release, 'commit':args.commit,
+    manifest = {'release':args.release, 'commit':args.commit, 'snapshot':snapshot_id(files),
          'resident_scope_approved': False, 'files':files,
-         'citations': citations})
+         'citations': citations}
+    if dual:
+        manifest['interfaces'] = interfaces
+    dump(args.package / 'release.json', manifest)
     print('Scoped files prepared', {'documents':len(sources), 'decisions':len(ids), 'stories':len(stories),
                                      'source_types':dict(Counter(row['mime'] for row in sources.values()))})
 

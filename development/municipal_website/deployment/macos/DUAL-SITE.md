@@ -1,0 +1,40 @@
+# Deploy the original website and Municipal Reader
+
+The two hostnames select their own HTML, styles, and scripts. All resident data, catalogue, citation, search, map, and answer requests use the same loopback gateway and resident server. Reader previews get their input from the same hash-checked source archive. The public gateway rejects Reader previews on the original hostname and rejects unregistered sources on either hostname.
+
+## Prepare the release
+
+Bring the two selected interface commits into a deployment checkout based on the Mac deployment branch. Preserve both histories. Record the original, Reader, and integrated deployment commits. Keep interface patches in their corresponding directories. For an interface-only update, keep the other interface's commit and verify that the shared data fingerprint and the other interface's assets match the previous release.
+
+Follow the [Katzrin release guide](RELEASE.md) for the data. The publication reference is the reviewed site on port 8769. Compare its underlying decision IDs against the SQLite registry and compare the Reader responses on port 8890. Capture one snapshot for a data release and keep the raw exports, SQLite files, source approvals, and provenance private. Recheck the reviewed content and scoped database rows after capture. Verify new evidence before adding it. Record missing evidence and hold the release if a required approval is unresolved.
+
+Use the applicable build command in the release guide and add the two full Git revisions as `--original-commit` and `--reader-commit`. The builder copies only Reader presentation assets and registered preview images. The local reader launcher and research services are not part of the production package. The manifest records `interfaces` and the shared `snapshot`. For a verified code-only update, reuse the matching approved data. Use a new release name for each candidate.
+
+## Stage and switch
+
+1. Run the [regression tests](../README.md) and `katzrinctl verify-package`. Run the full staged readiness suite on isolated ports. The existing comparison, source approval, browser, and native Ollama checks still apply. The dual check compares both sites' data bytes, Clalit question and search suggestions, source admission, Reader preview images, and browser behavior. Keep the currently serving release in place if a required check fails.
+2. Check the authorized Reader hostname in Cloudflare DNS and confirm the existing tunnel and edge certificate cover it. Use a first-level subdomain such as `new.municipalityguide.org`. After the candidate passes, route its DNS to the **same named tunnel**. Confirm HTTPS reaches the expected edge and the primary hostname still serves. The new hostname can return the tunnel's catch-all response until the switch.
+3. Use the deployment checkout's controller. It stages again under the production service account and validates the combined tunnel rules before switching.
+
+   ```sh
+   sudo "$macos/katzrinctl" update "$package" --reviewed-origin http://127.0.0.1:8769 \
+     --reader-hostname new.municipalityguide.org
+   sudo '/Library/Application Support/Katzrin/bin/katzrinctl' status
+   ```
+
+   Subsequent updates inherit the Reader hostname from the current release. Both tunnel routes point to the same restricted gateway and use the existing authentication policy. The base tunnel configuration stays with the original service. The effective two-host configuration follows the selected release.
+4. Verify both HTTPS pages in a clean browser. Compare their `X-Municipal-Edition` header and response hashes against the staged manifest. Exercise search suggestions, explicit answer submission, approved citations and previews, question navigation, Back and Forward, maps and aerial imagery on desktop and mobile. Explicitly open the reviewed Clalit question. Record the verified live URLs and Ready receipt. Roll back if live verification fails.
+
+   ```sh
+   "$release_python" "$macos/dual_readiness.py" \
+     https://municipalityguide.org https://new.municipalityguide.org "$package/release.json"
+   ```
+
+## Roll back
+
+```sh
+sudo '/Library/Application Support/Katzrin/bin/katzrinctl' rollback
+sudo '/Library/Application Support/Katzrin/bin/katzrinctl' status
+```
+
+Verify the former commit and snapshot on the restored hostname or hostnames. A rollback to a release from before Reader restores the primary site. The Reader hostname then returns the tunnel's catch-all response until a Ready dual release is selected.

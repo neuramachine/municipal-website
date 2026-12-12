@@ -1,5 +1,7 @@
 # Release Katzrin to municipalityguide.org
 
+The main website and Municipal Reader can run on the same restricted origin, catalogue and model service. See the [dual-interface deployment instructions](DUAL-SITE.md) for Git pins, staging, hostname configuration and rollback.
+
 | Request | What to do |
 | --- | --- |
 | Git operations only | Complete the requested Git operations. Stop here. No database export or deployment is needed. |

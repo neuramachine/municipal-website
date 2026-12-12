@@ -76,6 +76,29 @@ def filehash(path):
         return digest.hexdigest()
 
 
+def snapshot_id(files):
+    """Fingerprint the shared resident data independently of the page layouts."""
+    data = {name: digest for name, digest in files.items()
+            if (name.startswith('resident/') and name != 'resident/dashboard.html')
+            or (name.startswith('development/municipal_intelligence_refresh/resident_geography/')
+                and Path(name).suffix in {'.json', '.geojson'})}
+    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def reader_routing(settings, config, hostname):
+    primary = settings['hostname']
+    if not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.' + re.escape(primary), hostname):
+        raise RuntimeError('Use a single Reader subdomain of the existing public hostname')
+    ingress = config['ingress']
+    route = next((item for item in ingress if item.get('hostname') == primary), {})
+    if (route.get('service') != 'http://127.0.0.1:29070'
+            or (ingress and ingress[-1] != {'service': 'http_status:404'})
+            or any(item.get('hostname') == hostname for item in ingress)):
+        raise RuntimeError('The current tunnel does not have the expected restricted ingress')
+    return ({**settings, 'reader_hostname': hostname},
+            {**config, 'ingress': [*ingress[:-1], {**route, 'hostname': hostname}, ingress[-1]]})
+
+
 def atomic(path, raw, gid=0, mode=0o640):
     fd, filename = tempfile.mkstemp(dir=path.parent)
     pending = Path(filename)
@@ -98,6 +121,17 @@ def source_package(folder):
             not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', data.get('release', ''))):
         raise RuntimeError('An approved resident-only release manifest is required')
     index = data['files']
+    if 'snapshot' in data and data['snapshot'] != snapshot_id(index):
+        raise RuntimeError('The shared resident snapshot fingerprint differs from the manifest')
+    if 'interfaces' in data:
+        interfaces = data['interfaces']
+        if (not isinstance(interfaces, dict) or set(interfaces) != {'original', 'reader'}
+                or not all(isinstance(revision, str) and re.fullmatch(r'[0-9a-f]{40}', revision)
+                           for revision in interfaces.values())
+                or data.get('snapshot') != snapshot_id(index)
+                or 'development/municipal_reader/site/progress-timeline/index.html' not in index
+                or str(SUPPORT / 'reader_views.py') not in index):
+            raise RuntimeError('Invalid dual-interface release manifest')
     required = [SUPPORT / n for n in ('service.py', 'preflight.py', 'manage.py', 'katzrinctl',
                                      'gateway.py', 'encoder.json', 'instruct.json',
                                      'resident_server.py', 'resident_catalog.py')]
@@ -298,8 +332,35 @@ def update_release(folder, data, settings):
     gid = grp.getgrnam(ACCOUNT).gr_gid
     release = install_release(folder, data, gid)
     verify_candidate(release, settings.reviewed_origin)
+    stage_reader_route(release, data, getattr(settings, 'reader_hostname', None), gid)
     switch(release, anonymous_local=settings.anonymous_local)
     publish_controller(release, gid)
+
+
+def stage_reader_route(release, data, hostname, gid):
+    active = current()
+    inherited = active / 'reader-hostname' if active else None
+    if hostname is None and inherited and inherited.is_file():
+        hostname = inherited.read_text().strip()
+    if hostname is None:
+        return
+    if 'interfaces' not in data:
+        raise RuntimeError('The active Reader hostname requires a dual-interface package')
+    target = release / 'reader-hostname'
+    if active == release and (not target.is_file() or target.read_text().strip() != hostname):
+        raise RuntimeError('Use a new release name when changing the Reader hostname')
+    config = ROOT / 'config'
+    settings = json.loads((config / 'gateway.json').read_text())
+    tunnel = json.loads((config / 'cloudflared.json').read_text())
+    _, combined = reader_routing(settings, tunnel, hostname)
+    pending = release / 'cloudflared-validation.json'
+    atomic(pending, json.dumps(combined).encode(), gid)
+    try:
+        run('/usr/bin/sudo', '-u', ACCOUNT, str(ROOT / 'bin/cloudflared'),
+            'tunnel', '--config', str(pending), 'ingress', 'validate')
+        atomic(target, (hostname + '\n').encode(), gid)
+    finally:
+        pending.unlink(missing_ok=True)
 
 
 def setup(settings, folder, data):
@@ -500,6 +561,7 @@ def main():
     update = commands.add_parser('update')
     update.add_argument('package', type=Path)
     update.add_argument('--reviewed-origin', default='http://127.0.0.1:8769')
+    update.add_argument('--reader-hostname', help='approved Reader subdomain on the existing named tunnel')
     update.add_argument('--anonymous-local', action='store_true',
                         help='allow local visitors without sign-in, with no tunnel configured')
     commands.add_parser('verify-package').add_argument('package', type=Path)

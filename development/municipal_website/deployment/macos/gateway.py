@@ -29,6 +29,7 @@ layout.css ask-layout.css ask-layout.js ask-mobile.css ask-typography.css
 research-mode.js municipality-menu.js citizen-guidance.js question-answers.css
 question-answers.js map-focus.js govmap-focus.js
 progress-timeline/decision-history.js progress-timeline/evidence-map.js
+progress-timeline/decision-map.js progress-timeline/entity-places.js
 progress-timeline/menu-search.js progress-timeline/neighborhoods.js
 progress-timeline/question-header.js progress-timeline/question-previews.js
 progress-timeline/shell.js progress-timeline/timeline-background.js
@@ -49,9 +50,17 @@ QUERY_KEYS = set('v q id page sha record event scope view timeline from to x y r
                  'easting northing center layer key name topic place question shape '
                  'lat lon lng center_x center_y margin mode municipality research '
                  'progress_preview history stage evidence-key citizen_question search_label '
-                 'document_from document_to outcome layer_ids section resolution layers level archive raw live date_from date_to'.split())
+                 'document_from document_to outcome layer_ids section resolution layers level archive raw live date_from date_to layout'.split())
 NARRATIVE_SOURCE = '/municipalities/api/ui/rag-dashboard/narratives/source/'
 CORPUS_SOURCE = re.compile(r'/context-api/corpus-source/(doc-[0-9a-f]{20})')
+READER_SOURCE = re.compile(r'/context-api/reader-source/(doc-[0-9a-f]{20})')
+READER_INTERNAL = '/__resident_reader'
+READER_ASSETS = frozenset('/' + name for name in '''
+ask-layout.js mark.svg reader.css reader.js source-viewer.css source-viewer.js welcome.css
+progress-timeline/index.html progress-timeline/shell.js progress-timeline/timeline.js
+progress-timeline/question-header.js
+'''.split())
+READER_VIEWS = READER_ASSETS | {PAGE, '/municipalities/ask'}
 
 
 class Gateway(ThreadingHTTPServer):
@@ -59,7 +68,8 @@ class Gateway(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 32
 
-    def __init__(self, address, origin_port, settings, citations, resources, evidence=None):
+    def __init__(self, address, origin_port, settings, citations, resources, evidence=None, *,
+                 local_reader=False, snapshot=None):
         super().__init__(address, Proxy)
         self.origin_port = origin_port
         local_host = f'{LOCAL}:{self.server_port}'
@@ -69,6 +79,15 @@ class Gateway(ThreadingHTTPServer):
             if not re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', host):
                 raise ValueError('Invalid gateway hostname')
             self.hosts[host] = 'https://' + host
+        self.reader_origins = {'http://' + local_host} if local_reader else set()
+        reader_host = settings.get('reader_hostname')
+        if reader_host:
+            primary = settings.get('hostname', '')
+            if not primary or not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.' +
+                                               re.escape(primary), reader_host):
+                raise ValueError('The Reader hostname must be a subdomain of the primary site')
+            self.hosts[reader_host] = 'https://' + reader_host
+            self.reader_origins.add(self.hosts[reader_host])
         anonymous = settings.get('anonymous', False)
         if type(anonymous) is not bool:
             raise ValueError('Gateway anonymous mode must be a boolean')
@@ -78,6 +97,7 @@ class Gateway(ThreadingHTTPServer):
         self.citations = citations
         self.evidence = evidence or {}
         self.resources = resources
+        self.snapshot = snapshot
         presentation = json.loads(resources.get('/api/presentation', b'{}'))
         self.records = {row['id'] for row in presentation.get('episodes', [])
                         if row.get('municipality_id') == CITY}
@@ -134,6 +154,8 @@ class Proxy(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
         self.send_header('X-Frame-Options', 'SAMEORIGIN')
+        if self.server.ready and self.server.snapshot:
+            self.send_header('X-Municipal-Edition', self.server.snapshot)
         # The tunnel supplies the visitor protocol. Local HTTP stays available.
         if self.request_origin().startswith('https://') and self.headers.get_all('X-Forwarded-Proto') == ['https']:
             self.send_header('Strict-Transport-Security', 'max-age=31536000')
@@ -177,14 +199,20 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
 
         path = urlsplit(self.path).path
+        reader = public_origin in server.reader_origins
         citation = CORPUS_SOURCE.fullmatch(path)
+        preview = READER_SOURCE.fullmatch(path) if reader else None
         approved_source = citation and server.citations.get(citation[1])
+        approved_preview = preview and server.citations.get(preview[1])
+        reader_view = reader and path in READER_VIEWS
         posting = self.command == 'POST'
         narrative = unquote(path.removeprefix(NARRATIVE_SOURCE)) if path.startswith(NARRATIVE_SOURCE) else None
         if posting:
             if path not in POST:
                 return self.reply(404)
-        elif path not in PAGES | ASSETS | MAP_ROUTES | RESIDENT_RESOURCES.keys() | {'/', '/municipalities/api/source', '/question-source-page'} and not approved_source and not narrative:
+        elif (path not in PAGES | ASSETS | MAP_ROUTES | RESIDENT_RESOURCES.keys() | {
+                '/', '/municipalities/api/source', '/question-source-page'} and
+                not (approved_source or approved_preview or narrative or reader_view)):
             return self.reply(404)
 
         if not server.ready:
@@ -211,11 +239,15 @@ class Proxy(BaseHTTPRequestHandler):
             if payload is None:
                 return self.reply(404)
             return self.reply(200, payload, [('Content-Type', 'application/json; charset=utf-8')])
-        if path in MAP_ROUTES or approved_source or path == '/municipalities/ask':
+        if approved_preview and (query.get('live', ['0']) != ['0'] or
+                                 not re.fullmatch(r'[0-9]{1,5}', query.get('page', ['0'])[0])):
+            return self.reply(404)
+        if path in MAP_ROUTES or approved_source or approved_preview or path == '/municipalities/ask':
             query.update(municipality=[CITY], research=['1'], progress_preview=['1'])
         # The app uses research=1 internally for its timeline. No research pages,
         # archives, diagnostics, broad catalog routes, or exports are proxied.
-        target = path + ('?' + urlencode(query, doseq=True) if query else '')
+        upstream_path = READER_INTERNAL + path if reader_view or approved_preview else path
+        target = upstream_path + ('?' + urlencode(query, doseq=True) if query else '')
         internal_origin = f'http://{LOCAL}:{server.origin_port}'
         headers = {'Host': f'{LOCAL}:{server.origin_port}'}
         body = None
@@ -245,11 +277,11 @@ class Proxy(BaseHTTPRequestHandler):
         elif self.headers.get('Content-Length', '0') != '0':
             return self.reply(400)
         try:
-            self.proxy(target, body, headers, path, approved_source)
+            self.proxy(target, body, headers, path, approved_source, approved_preview)
         except (OSError, HTTPException, ValueError):
             self.close_connection = True
 
-    def proxy(self, target, body, headers, path, source):
+    def proxy(self, target, body, headers, path, source, preview=None):
         upstream = HTTPConnection(LOCAL, self.server.origin_port, timeout=135)
         try:
             # A few app routes have static-only HEAD handlers. Use the same
@@ -265,6 +297,9 @@ class Proxy(BaseHTTPRequestHandler):
             mime = response.headers.get_content_type()
             if source and (mime not in SOURCE_RESPONSE_TYPES or
                            response.getheader('ETag') != '"' + source + '"'):
+                return self.reply(404)
+            if preview and (mime not in {'application/json', 'image/jpeg', 'image/png'} or
+                            response.getheader('ETag') != '"' + preview + '"'):
                 return self.reply(404)
             if path in POST:
                 raw = response.read(4_000_001)

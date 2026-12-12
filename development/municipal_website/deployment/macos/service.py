@@ -148,6 +148,18 @@ def verify_map(preview, site):
     return ids
 
 
+def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=False):
+    gateway = stack.enter_context(Gateway(
+        (LOCAL, 0), WEBSITE, {'anonymous': True}, source_map, resources, aliases,
+        local_reader=reader, snapshot=snapshot))
+    gateway.ready = True
+    worker = Thread(target=gateway.serve_forever, daemon=True)
+    worker.start()
+    stack.callback(worker.join)
+    stack.callback(gateway.shutdown)
+    return f'http://{LOCAL}:{gateway.server_port}'
+
+
 def run(root, verification=False, *, candidate=None):
     if os.geteuid() == 0 or platform.machine() != 'arm64':
         raise RuntimeError('Use an unprivileged native ARM64 process')
@@ -174,6 +186,8 @@ def run(root, verification=False, *, candidate=None):
     if not (verification or data.get('resident_scope_approved') is True):
         raise RuntimeError('The resident-only data release has not been approved')
     commit = data['commit']
+    interfaces = data.get('interfaces')
+    snapshot = data.get('snapshot')
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise RuntimeError('Invalid release commit')
     if not verification or candidate is not None:
@@ -200,6 +214,18 @@ def run(root, verification=False, *, candidate=None):
     tunnel = bool(settings.get('hostname') and tunnel_config.is_file())
     if bool(settings.get('hostname')) != tunnel:
         raise RuntimeError('The gateway hostname and named tunnel must be configured together')
+    reader_hostname = release / 'reader-hostname'
+    if tunnel and reader_hostname.is_file():
+        if not interfaces:
+            raise RuntimeError('The Reader route requires a dual-interface release')
+        from manage import reader_routing
+        settings, combined = reader_routing(settings, json.loads(tunnel_config.read_text()),
+                                             reader_hostname.read_text().strip())
+        # The primary tunnel configuration remains the rollback baseline.
+        tunnel_config = root / 'run/cloudflared-active.json'
+        temporary = tunnel_config.with_suffix('.tmp')
+        temporary.write_text(json.dumps(combined))
+        temporary.replace(tunnel_config)
     ports = [WEBSITE, GATEWAY, OLLAMA]
     if tunnel:
         ports.append(TUNNEL_METRICS)
@@ -228,7 +254,8 @@ def run(root, verification=False, *, candidate=None):
         'OLLAMA_NOPRUNE': '1', 'OLLAMA_NO_CLOUD': '1',
     }
     with ExitStack() as stack:
-        gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources, aliases))
+        gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources,
+                                              aliases, snapshot=snapshot))
         Thread(target=gateway.serve_forever, daemon=True).start()
         stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)
@@ -275,16 +302,13 @@ def run(root, verification=False, *, candidate=None):
         logging.info('Checking packing parity, saved questions, and browser regressions before Ready')
         # The resident resources are served by the gateway. Use the same
         # routes on a temporary loopback listener while the public one is closed.
-        with Gateway((LOCAL, 0), WEBSITE, {'anonymous': True}, source_map, resources, aliases) as checking:
-            checking.ready = True
-            checker = Thread(target=checking.serve_forever, daemon=True)
-            checker.start()
-            try:
-                release_checks = readiness.run(f'http://{LOCAL}:{checking.server_port}',
-                                               resident_dir=site / 'resident', manifest=data)
-            finally:
-                checking.shutdown()
-                checker.join()
+        with ExitStack() as checks:
+            original = check_gateway(checks, resources, source_map, aliases, snapshot)
+            release_checks = readiness.run(original, resident_dir=site / 'resident', manifest=data)
+            if interfaces:
+                from dual_readiness import verify
+                reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True)
+                release_checks['interfaces'] = verify(original, reader, data)
         logging.info('Checking the council-minutes answer and approved citation')
         citation = verify_citation(preview, source_map, answer_model)
         logging.info('Checking the reviewed map record')
@@ -294,6 +318,8 @@ def run(root, verification=False, *, candidate=None):
                    'verification_only': verification, 'ollama_version': version,
                    'answer_model': answer_model, 'models': preview.DIGESTS,
                    'release_checks': release_checks, 'warmup': citation, 'map_site_ids': places}
+        if interfaces:
+            receipt.update(interfaces=interfaces, snapshot=snapshot)
         if candidate is not None:
             return receipt
         pending.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')

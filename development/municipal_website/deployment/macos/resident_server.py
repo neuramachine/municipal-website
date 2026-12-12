@@ -15,15 +15,17 @@ import sys
 from urllib.parse import parse_qs, unquote, urlsplit
 from zipfile import ZipFile
 
-import pymupdf
 from shapely.geometry import Point, shape
 
-from gateway import ASSETS, CITY, CORPUS_SOURCE, LOCAL, NARRATIVE_SOURCE, PAGE, POST
+from gateway import (ASSETS, CITY, CORPUS_SOURCE, LOCAL, NARRATIVE_SOURCE, PAGE, POST,
+                     READER_ASSETS, READER_INTERNAL, READER_SOURCE)
+from reader_views import ReaderPreviews, pdf_preview
 from resident_catalog import ResidentCatalog
 
 SITE = Path(__file__).resolve().parents[2]
 ROOT = SITE.parents[1]
 DATA = ROOT / 'resident'
+READER = SITE.parent / 'municipal_reader'
 sys.path[:0] = [str(SITE), str(SITE.parent)]
 
 import local_answers
@@ -34,7 +36,8 @@ from municipal_intelligence_refresh import corpus_api
 from municipal_intelligence_refresh.progress_expansion.preview import registered_place
 from municipal_intelligence_refresh.resident_geography.local_maps import selected_atlas
 
-MIME = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html', '.woff2':'font/woff2'}
+MIME = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html',
+        '.woff2':'font/woff2', '.svg':'image/svg+xml'}
 CSP = ("default-src 'self'; script-src {scripts}; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.govmap.gov.il; "
        "connect-src 'self' https://www.govmap.gov.il; frame-src 'self' https://www.govmap.gov.il; "
@@ -45,9 +48,11 @@ def data(name):
     return json.loads((DATA / name).read_bytes())
 
 
-def load_app_page(path, *, map_sdk=False):
+def load_app_page(path, *, map_sdk=False, reader=False):
     """Build the script policy once from a verified, immutable release template."""
     body = path.read_bytes()
+    if reader:
+        body = body.replace(b'href="http://127.0.0.1:8890/"', b'href="/progress-timeline/"', 1)
     scripts = "'self'"
     if map_sdk:
         scripts += ' https://www.govmap.gov.il'
@@ -117,6 +122,17 @@ class Edition:
             '/municipalities/ask': load_app_page(DATA / 'dashboard.html'),
             '/govmap-focus.html': load_app_page(SITE / 'site/govmap-focus.html', map_sdk=True),
         }
+        if (READER / 'site/progress-timeline/index.html').is_file():
+            self.pages[READER_INTERNAL + PAGE] = load_app_page(READER / 'site/progress-timeline/index.html',
+                                                             reader=True)
+            self.pages[READER_INTERNAL + '/progress-timeline/index.html'] = self.pages[READER_INTERNAL + PAGE]
+            body, policy = self.pages['/municipalities/ask']
+            extras = (b'<script defer src="/source-viewer.js"></script><link rel="stylesheet" href="/source-viewer.css">'
+                      b'<script defer src="/reader.js"></script><link rel="stylesheet" href="/reader.css">')
+            if b'</head>' not in body:
+                raise ValueError('Reader requires the shared dashboard template')
+            self.pages[READER_INTERNAL + '/municipalities/ask'] = body.replace(b'</head>', extras + b'</head>', 1), policy
+            self.reader_previews = ReaderPreviews(READER, self.catalog, self.publications)
 
     def context(self, query):
         record = query.get('record')
@@ -202,6 +218,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(body, 'text/html; charset=utf-8', policy=policy)
             if path in ASSETS:
                 return self.asset(path)
+            if path.startswith(READER_INTERNAL + '/'):
+                return self.reader(path.removeprefix(READER_INTERNAL), query)
             if match := CORPUS_SOURCE.fullmatch(path):
                 return self.source(match[1])
             if path == '/municipalities/api/source' or path.startswith(NARRATIVE_SOURCE):
@@ -257,18 +275,27 @@ class Handler(BaseHTTPRequestHandler):
             file = SITE / 'site' / url[1:]
         self.send(file.read_bytes(), MIME[file.suffix])
 
+    def reader(self, path, query):
+        previews = getattr(self.server.edition, 'reader_previews', None)
+        if previews is None:
+            return self.send_error(404)
+        if path in READER_ASSETS:
+            file = READER / 'site' / path[1:]
+            return self.send(file.read_bytes(), MIME[file.suffix])
+        match = READER_SOURCE.fullmatch(path)
+        if match is None or query.get('live', '0') != '0':
+            return self.send_error(404)
+        body, mime, digest = previews.get(match[1], int(query.get('page', '0')))
+        return self.send(body, mime, digest)
+
     def source(self, ident, image_page=None):
         file, kind, digest = self.server.edition.catalog.source(ident)
         if image_page is not None:
             if kind != 'application/pdf':
                 return self.send_error(404)
-            with pymupdf.open(file) as pdf:
-                if not 1 <= image_page <= len(pdf):
-                    return self.send_error(404)
-                page = pdf[image_page-1]
-                scale = min(1.3, 1800 / max(page.rect.width, page.rect.height))
-                return self.send(page.get_pixmap(matrix=pymupdf.Matrix(scale,scale)).tobytes('png'),
-                                 'image/png')
+            if image_page < 1:
+                return self.send_error(404)
+            return self.send(pdf_preview(file, image_page, 1800, max_scale=1.3), 'image/png')
         if kind in ('text/html', 'application/xml', 'application/json'):
             # Keep the registered byte fingerprint. The response type and
             # nosniff header prevent the original HTML from executing.

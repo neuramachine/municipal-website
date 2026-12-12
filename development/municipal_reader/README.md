@@ -10,6 +10,8 @@ Open [the reader](http://127.0.0.1:8890/) or run [start.command](start.command).
 
 [reader_http.py](reader_http.py) keeps requests on the reader's browser origin. It adds the reader styles and scripts only to the dashboard. Maps, reviewed records, timelines, questions, research, searches, answers and source downloads go to port 8769. Reader image previews reuse the source registration checks and attached archive from the same checkout. The original site can run without the reader.
 
+For the public Mac installation, use the [dual-interface deployment guide](../municipal_website/deployment/macos/DUAL-SITE.md). Both public interfaces use the same approved resident release. The local launcher is for development.
+
 ## Starting and stopping
 
 [start.py](start.py) reuses ports 8767, 8768 and 8769 and starts missing dependencies from the attached website checkout. It verifies the archive path with the backend. It stops only processes that it started when it exits. If the shared server goes away, requests fail visibly until it is back. The reader does not use the earlier private runtime, ports 8891 and 8892, or the former map synchronization script. Existing private files can stay in place.

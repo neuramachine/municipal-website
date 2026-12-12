@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'macos'))
-from gateway import Gateway, LOCAL, PAGE
+from gateway import Gateway, LOCAL, PAGE, READER_INTERNAL
 from resident_server import Handler, SITE, load_app_page
 
 
@@ -52,6 +52,42 @@ class GatewaySecurityTests(unittest.TestCase):
             return response.status, response.headers, response.read()
         finally:
             conn.close()
+
+    def test_reader_uses_a_host_specific_view_with_shared_scope_and_data(self):
+        resident = {'/api/presentation': b'{"episodes":[]}'}
+        primary = self.public['Host']
+        reader = {**self.public, 'Host': 'new.' + primary}
+        origin = ThreadingHTTPServer((LOCAL, 0), Handler)
+        digest, source = 'a' * 64, 'doc-' + 'a' * 20
+        previews = SimpleNamespace(get=lambda ident, page: (b'{"kind":"pdf"}', 'application/json', digest))
+        origin.edition = SimpleNamespace(reader_previews=previews, pages={
+            PAGE: (b'original presentation', ''),
+            READER_INTERNAL + PAGE: (b'reader presentation', ''),
+        })
+        with serving(origin), serving(Gateway(
+                (LOCAL, 0), origin.server_port, {'anonymous': True, 'hostname': primary,
+                                                'reader_hostname': reader['Host']},
+                {source: digest}, resident, snapshot='b' * 64)) as gateway:
+            gateway.ready = True
+            def get(host, path):
+                conn = HTTPConnection(LOCAL, gateway.server_port, timeout=3)
+                try:
+                    conn.request('GET', path, headers=host)
+                    response = conn.getresponse()
+                    return response.status, response.getheader('X-Municipal-Edition'), response.read()
+                finally:
+                    conn.close()
+            self.assertEqual(get(self.public, PAGE)[2], b'original presentation')
+            self.assertEqual(get(reader, PAGE)[2], b'reader presentation')
+            self.assertEqual(get(self.public, '/api/presentation'), get(reader, '/api/presentation'))
+            self.assertEqual(get(reader, '/api/presentation')[1], 'b' * 64)
+            preview = '/context-api/reader-source/' + source
+            self.assertEqual(get(reader, preview)[0], 200)
+            self.assertEqual(get(self.public, preview)[0], 404)
+            self.assertEqual(get(reader, preview + '?live=1')[0], 404)
+            self.assertEqual(get(reader, READER_INTERNAL + PAGE)[0], 404)
+            self.assertEqual(get(reader, '/context-api/reader-source/doc-' + '1' * 20)[0], 404)
+            self.assertEqual(get(reader, '/api/presentation?municipality=municipality-akko')[0], 404)
 
     def test_public_headers_cover_pages_data_redirects_and_errors(self):
         for method, path, status in [('GET', PAGE, 200), ('HEAD', PAGE, 200),
