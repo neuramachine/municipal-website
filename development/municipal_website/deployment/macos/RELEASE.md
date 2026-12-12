@@ -1,0 +1,93 @@
+# Release Katzrin to municipalityguide.org
+
+| Request | What to do |
+| --- | --- |
+| Git operations only | Complete the requested Git operations. Stop here. No database export or deployment is needed. |
+| Deploy code only, such as a CSS fix | Check the current local edition against the approved snapshot. If it matches, reuse the saved inputs and database. Skip the export. |
+| Deploy changed data, with or without code changes | Export the changed edition. Rebuild the public database if the catalogue, evidence, or searchable content changed. |
+| Unsure whether data changed | Resolve the difference or capture a new reviewed snapshot. Hold publication if the comparison or source review is incomplete. |
+
+A Git diff covers tracked files. A decision added to a local SQLite database can be missing from that diff. A data-only release can therefore use the same Git commit and a new package.
+
+## Check for data changes before a deployment
+
+Keep the development server running on `http://127.0.0.1:8769`. Confirm that it serves the reviewed Katzrin edition and any requested additions or edits. Find the last Ready package and its matching private snapshot, raw exports, and source approvals in the previous release record. Use the package that matches the running release, since the newest directory may be a failed candidate.
+
+Run the examples from the root of the deployment checkout at the selected commit. Set `previous` to the absolute path of the retained approved package containing `release.json`. Use the deployment Python environment with the pinned [requirements](../../requirements.txt). Stop at any command failure and resolve it before continuing.
+
+```sh
+release_python='/Users/igor/.codex/worktrees/katzrin-mac-8b/bf21-candidate-venv/bin/python'
+deployment="$PWD/development/municipal_website/deployment"
+macos="$deployment/macos"
+origin='http://127.0.0.1:8769'
+commit="$(git rev-parse HEAD)"
+"$macos/katzrinctl" verify-package "$previous"
+"$release_python" "$macos/preflight.py" "$previous" --reviewed-origin "$origin"
+```
+
+These are read-only checks. `verify-package` checks the previous package against its own manifest. [preflight.py](preflight.py) compares the reviewed content, both menus, linked answers, and catalogue IDs with the running development site. It cannot detect every change to the backing files.
+
+Before reusing data, also check the inputs outside that comparison.
+
+- Compare current source hashes, approved citation versions, and searchable page text and metadata with the previous reviewed inventory. A corrected PDF can have the same ID. A corrected search entry can have the same PDF. Use read-only comparisons against the backing data or existing trusted fingerprints.
+- Check for changes to the saved guidance, answers, municipality menu, dashboard template, map sample, and local map inputs. A code change that alters a generated export needs that export refreshed.
+- If a required input changed, follow the data path below. If a check fails because the local site is unavailable, restore access and rerun it before deciding. A failed integrity check rules out reusing that package.
+
+## Code-only release
+
+Reuse the previous private snapshot as `preview`, the matching unfiltered export directory as `exports`, and the approved package as `previous`. Keep the reviewed `packing-parity.json` alongside those exports. Use a new absolute `package` path and a unique `release_name`. Include the previous approved `--citation-replacements` file when the saved answers depend on it.
+
+```sh
+"$release_python" "$macos/build_resident.py" "$PWD" "$preview" "$exports" "$package" \
+  --release "$release_name" --commit "$commit" --reuse-corpus "$previous" \
+  --citation-replacements "$replacements"
+```
+
+Omit the last option when there are no replacement citations. `--reuse-corpus` checks and copies the approved database, publisher register, original sources, and search text cache. The builder still reads the saved exports and map inputs. Compare the candidate's resident file hashes and citation register with the previous manifest. Investigate any unexpected change before continuing to [verification](#verify-and-publish).
+
+## Data release
+
+1. Record added, edited, and removed IDs. Capture the reviewed local edition before filtering, including both menus and the questions linked to each decision. Use a new private `work` directory outside Git. Set `dev_checkout` and `dev_data_root` to the absolute paths serving port 8769. The following helper is local to this Mac. If it is unavailable, use an equivalent consistent read-only capture of the same inputs.
+
+   ```sh
+   "$release_python" '/Users/igor/.codex/worktrees/katzrin-mac-8b/local-copy-work/snapshot_local.py' \
+     "$dev_checkout" "$dev_data_root" "$work"
+   preview="$work/private-site"
+   exports="$work/development-exports"
+   "$release_python" "$deployment/packing_parity.py" "$origin" "$exports/packing-parity.json"
+   ```
+
+2. Check the snapshot summary and source inventory. Repeat the capture if the edition changed during the copy. Complete the reference with the audited `catalog_ids`, `approved_additional_catalog_ids`, `required_source_sha256`, `sample_pdf_sha256`, and any `approved_citation_versions`. Use the reviewed edition as the reference throughout.
+3. Verify new and replacement evidence against its registered hash, cited page, and claim. Record replacement versions separately. Keep credentials, private research, and captures containing browser tokens out of the package. If a required source cannot be published, record the affected IDs and hold the release.
+4. Build in a new `package` directory with a unique `release_name`. For a change confined to website exports, such as a revised answer citing the same evidence, use the code-only build command with the **new** `preview` and `exports` and the verified previous corpus. For changed catalogue entries, evidence, searchable pages, or metadata, rebuild the corpus from the new snapshot. Use the current reviewed approval file of document IDs and SHA-256 values.
+
+   ```sh
+   "$release_python" "$macos/build_resident.py" "$PWD" "$preview" "$exports" "$package" \
+     --release "$release_name" --commit "$commit" --source-approvals "$approvals"
+   ```
+
+   Supply reviewed additions, excerpts, verified source copies, and citation replacements as applicable. See [build_resident.py](build_resident.py) for the available options. The builder rejects `--source-approvals` and `--allow-source` with `--reuse-corpus`.
+
+## Verify and publish
+
+1. Run the [deployment regression suite](../README.md) for either path. Review the candidate's resident scope and the changes against the previous release. Only after approval, set `resident_scope_approved` to `true` in the candidate's `release.json`. Verify the candidate and compare it with the running local site again.
+
+   ```sh
+   "$macos/katzrinctl" verify-package "$package"
+   "$release_python" "$macos/preflight.py" "$package" --reviewed-origin "$origin"
+   shasum -a 256 "$package/release.json" "$package/site/resident/packing-parity.json" \
+     "$package/site/resident/corpus.sqlite3"
+   ```
+
+2. If all checks pass, update with that exact package. The controller runs the staged checks under the service account on separate loopback ports before switching traffic. These include question coverage, citations, search timeout handling, GovMap, and the cited warm-up with both pinned Metal models. A staging failure leaves the current site serving. If production startup fails after the switch, the controller restores the previous release.
+
+   ```sh
+   sudo "$macos/katzrinctl" update "$package" --reviewed-origin "$origin"
+   sudo '/Library/Application Support/Katzrin/bin/katzrinctl' status
+   ```
+
+3. Confirm the expected commit is Ready. On [municipalityguide.org](https://municipalityguide.org/), check the requested changes by ID or feature, both menus, linked answers, a hosted citation, GovMap, and blocked private routes. If live acceptance fails, [roll back](README.md#operate-and-recover) and verify the restored site.
+
+## Record the release
+
+Save the commit, release name, reviewed origin, package and data checksums, and results of the staged and live checks. Record the changed IDs or the comparisons supporting reuse. Keep the paths to the approved package, private snapshot, raw exports, source inventory, and approval and replacement files in the private release record so the next operator can reuse them. Record the original capture time for reused data and the time of the latest comparison.

@@ -29,6 +29,10 @@ Download the manifest and its encrypted volumes. Install `age` 1.3 or newer and 
 
 Pass `NEW_DATA_FOLDER` to `attach-local-data.py` in the startup instructions. Configure GovMap and Ollama for the host before using their live features.
 
+## Update the public Katzrin site
+
+For `municipalityguide.org`, follow the [Mac release guide](development/municipal_website/deployment/macos/RELEASE.md). A Git push needs no data export. For a deployment, check for local data changes before choosing whether to reuse the approved snapshot.
+
 ## Start the private Katzrin cloud preview
 
 Stage the checked-out repository as `site/` in a private directory on the Linux GPU host. Restore the matching municipal data, map edition, and search catalog into that checkout. The staging directory also needs `.venv/` with the website requirements, `runtime/` with Ollama 0.40.21 and its CUDA 12 backend, the two pinned models in `models/`, and the `cloudflared` binary. Set `GOVMAP_KEY_FILE` to the private key file for the preview and keep `preview-config.json` private with an `authorization` field containing the full Basic authorization header value.

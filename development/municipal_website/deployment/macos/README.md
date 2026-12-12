@@ -24,7 +24,7 @@ sudo "$ctl" rollback
 
 The daemon supervises the site and Ollama. The gateway returns Starting until the two pinned models are loaded on Metal, the original PDF passes the citation check, and the map record matches. Logs rotate in `/Library/Application Support/Katzrin/logs`. Stop removes the service listeners and disables automatic startup until Start enables it again.
 
-For later releases, capture a new packing reference from the reviewed development site and use the matching raw exports with `build_resident.py`. The builder keeps the release unapproved until resident publication is reviewed. Use `verify-package` to check the release files before requesting an update.
+For every update, follow the [Katzrin release guide](RELEASE.md). Verified code-only releases reuse the approved data. Changes to reviewed content or evidence require updated inputs. Both paths use the same readiness checks.
 
 `setup` and `update` run the deployment regression tests and compare the candidate with the running reviewed site at `http://127.0.0.1:8769`. Use `--reviewed-origin` when the reviewed site runs on a different loopback port. The comparison covers decision text, stories, timelines, menu order, saved answer text and citations, source catalogue IDs, and maps. The staged candidate then runs the full Ready gate and both Metal models under the service account on separate ports without a tunnel. An update switches traffic only after those checks pass. If the daemon fails to become Ready after a switch, the controller restores the prior release.
 
