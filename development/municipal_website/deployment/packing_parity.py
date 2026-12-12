@@ -21,6 +21,9 @@ SOURCE_HASH = re.compile(r'[a-f0-9]{64}')
 DOCUMENT_ID = re.compile(r'doc-[a-f0-9]{20}')
 MAP_RETRY_DELAYS = (1, 3)
 MAP_RETRY_STATUSES = {404, 429, 500, 502, 503, 504}
+ADDITIONAL_SECTIONS = {'decision_topics', 'map_decision_places', 'map_decision_context',
+                       'map_place_objects', 'map_site_context', 'map_symbol_overrides',
+                       'map_drawing_groups', 'map_municipality_area'}
 
 
 class MapBehaviorMismatch(RuntimeError):
@@ -150,8 +153,17 @@ def snapshot(timeline, presentation, geography, *, source_versions=None):
     stories = {row['id']: {'label': row['label'], 'events': [fields(e, 'id episode_id') for e in row['events']]}
                for row in presentation['topic_graph']['scenarios'] if row['municipality_id'] == CITY}
     atlas = geography['local_map']
+    places = geography.get('decision_places', {})
+    place_roles = {
+        ident: [fields(row, 'object site_id name kind provider sha role fallback orientation_only '
+                            'limit context_for map_url source_url role_links') for row in rows]
+        for ident, rows in places.get('records', {}).items() if ident in decisions
+    }
+    place_keys = {row['object'] for rows in place_roles.values() for row in rows if row.get('object')}
     return {
         'decisions': decisions,
+        'decision_topics': {row['episode_id']: fields(row, 'topic_ids primary_topic_id') for row in
+                            presentation['topic_graph'].get('assignments', []) if row['episode_id'] in decisions},
         'decision_links': {' / '.join(key): value for key, value in decision_links.items()},
         'decision_context_documents': context_documents,
         'stories': stories,
@@ -176,6 +188,17 @@ def snapshot(timeline, presentation, geography, *, source_versions=None):
         'map_event_links': atlas.get('site_links', {}),
         'map_event_notices': atlas.get('site_notices', {}),
         'map_event_matches': atlas.get('matched_sites', {}),
+        'map_decision_places': place_roles,
+        'map_decision_context': {
+            ident: fields(row, 'title source review_state finding note unlocated_subject non_site_context uncertain_mentions')
+            for ident, row in places.get('record_info', {}).items() if ident in decisions
+        },
+        'map_place_objects': {key: fields(row, 'id name name_he geometry kind provider source_sha map_symbol')
+                              for key, row in places.get('objects', {}).items() if key in place_keys},
+        'map_site_context': atlas.get('site_context_from', {}),
+        'map_symbol_overrides': atlas.get('display_symbols', {}),
+        'map_drawing_groups': atlas.get('drawing_groups', {}),
+        'map_municipality_area': atlas.get('municipality_area', {}),
         'map_places_by_decision': atlas['record_sites'],
         'map_layers_by_decision': atlas['decisions'],
         'map_question_decisions': {row['id']: row.get('decisions', [])
@@ -245,8 +268,17 @@ def summarize(changes):
                        for section, delta in changes.items()}, ensure_ascii=False, indent=2)
 
 
+def content_differences(reference, actual):
+    observed = fingerprints(actual)
+    # Earlier approved editions can be staged for code-only updates. A
+    # reference captured with the new fields compares every section.
+    if not reference.keys() & ADDITIONAL_SECTIONS:
+        observed = {name: value for name, value in observed.items() if name not in ADDITIONAL_SECTIONS}
+    return differences(reference, observed)
+
+
 def content_check(reference, actual):
-    changes = differences(reference, fingerprints(actual))
+    changes = content_differences(reference, actual)
     if changes:
         raise RuntimeError('Packaged content differs from reviewed Katzrin:\n' + summarize(changes))
 

@@ -20,7 +20,7 @@ def compare_package(site, origin):
     reference = load(resident / packing_parity.REFERENCE_FILE)
     timeline = packing_parity.lookup(packing_parity.TIMELINE, origin)
     live = packing_parity.served_content(origin, timeline)
-    changes = packing_parity.differences(packing_parity.fingerprints(live), reference['content'])
+    changes = packing_parity.content_differences(reference['content'], live)
     if changes:
         raise RuntimeError('The candidate review snapshot differs from the running development site:\n'
                            + packing_parity.summarize(changes))

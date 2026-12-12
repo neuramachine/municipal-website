@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -19,6 +20,7 @@ from readiness import require
 CLALIT = 'intake-kz-clalit-clinic-lease'
 CLALIT_QUESTION = 'katzrin/health-services:old-clinic'
 SOURCE = 'doc-db4876c9a4338c2cdb74'
+QUESTION = 'כמה כסף אישרה מועצת קצרין בישיבה 312 לשיפוץ מוזיאון קצרין?'
 GEO_QUERY = urlencode({'municipality': CITY, 'research': 1, 'progress_preview': 1})
 
 
@@ -48,6 +50,7 @@ def check_reader_browser(original, reader):
         'municipality': CITY, 'view': 'records', 'scope': 'record:' + CLALIT,
         'record': CLALIT, 'event': 'record-' + CLALIT,
     })
+    question = route + '#' + urlencode({'question': CLALIT_QUESTION})
     readings = {}
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel='chrome', timeout=15_000) as browser:
@@ -70,10 +73,44 @@ def check_reader_browser(original, reader):
                         search.wait_for(state='attached')
                         require(search.evaluate('el => el.ownerDocument.documentElement.scrollWidth') <= width + 2,
                                 f'{label} has horizontal page overflow')
-                        readings[label].append({'width': width, 'clalit_decision': 'passed'})
+                        answer = frame.locator('#pt-dialog[open] .qaContent, .pt-docked-answer[open] .qaContent').first
+                        page.goto(origin + question, wait_until='domcontentloaded')
+                        answer.wait_for()
+                        require('כללית' in answer.inner_text(), f'{label} displayed a different Clalit answer')
+                        page.go_back(wait_until='domcontentloaded')
+                        answer.wait_for(state='hidden')
+                        page.go_forward(wait_until='domcontentloaded')
+                        answer.wait_for()
+                        readings[label].append({'width': width, 'clalit_question_and_history': 'passed'})
+                        if width == 1280:
+                            explicit_search(page, origin, route)
+                            readings[label][-1]['explicit_submitted_answer'] = 'passed'
                     finally:
                         page.close()
     return readings
+
+
+def explicit_search(page, origin, route):
+    page.goto(origin + route, wait_until='domcontentloaded')
+    frame = page.frame_locator('main > iframe')
+    frame.locator('#municipal-menu-matches').wait_for(state='attached')
+    field = frame.locator('#ask-question')
+    ask = origin + '/context-api/ask'
+    pending = []
+    page.on('request', lambda request: pending.append(request) if request.url == ask else None)
+    with page.expect_response(origin + '/context-api/search-suggestions', timeout=25_000) as suggested:
+        field.fill(QUESTION)
+    require(suggested.value.ok and suggested.value.json()['results'] and not pending,
+            'Typing did not produce suggestions without starting generation')
+    with page.expect_response(ask, timeout=25_000) as submitted:
+        field.press('Enter')
+    response = submitted.value
+    require(response.ok, 'Explicit search submission failed')
+    reply = response.json()
+    require(reply.get('status') == 'answered' and any(
+        re.search(r'(?<![\d.,])50[,. ]?000(?![\d.,])', statement.get('text', ''))
+        and SOURCE in reply['results'][statement['reference']-1].get('href', '')
+        for statement in reply.get('statements', [])), 'Explicit answer lacks the reviewed amount and citation')
 
 
 def verify(original, reader, manifest, *, browser=True):

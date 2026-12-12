@@ -305,12 +305,12 @@ def run(root, verification=False, *, candidate=None):
         with ExitStack() as checks:
             original = check_gateway(checks, resources, source_map, aliases, snapshot)
             release_checks = readiness.run(original, resident_dir=site / 'resident', manifest=data)
+            logging.info('Checking the council-minutes answer and approved citation')
+            citation = verify_citation(preview, source_map, answer_model)
             if interfaces:
                 from dual_readiness import verify
                 reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True)
                 release_checks['interfaces'] = verify(original, reader, data)
-        logging.info('Checking the council-minutes answer and approved citation')
-        citation = verify_citation(preview, source_map, answer_model)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)
         preview.require_models()

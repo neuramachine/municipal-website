@@ -10,6 +10,12 @@ Follow the [Katzrin release guide](RELEASE.md) for the data. The publication ref
 
 Use the applicable build command in the release guide and add the two full Git revisions as `--original-commit` and `--reader-commit`. The builder copies only Reader presentation assets and registered preview images. The local reader launcher and research services are not part of the production package. The manifest records `interfaces` and the shared `snapshot`. For a verified code-only update, reuse the matching approved data. Use a new release name for each candidate.
 
+For a data release, use the snapshot helper from the release guide. Then run `verify_capture.py` against that private capture. This replaces the basic reference-capture command for the dual release and preserves the approved evidence settings from the previous package. Update the additional source IDs and citation versions after validating newly required evidence.
+
+```sh
+"$release_python" "$macos/verify_capture.py" "$dev_checkout" "$work" "$previous"
+```
+
 ## Stage and switch
 
 1. Run the [regression tests](../README.md) and `katzrinctl verify-package`. Run the full staged readiness suite on isolated ports. The existing comparison, source approval, browser, and native Ollama checks still apply. The dual check compares both sites' data bytes, Clalit question and search suggestions, source admission, Reader preview images, and browser behavior. Keep the currently serving release in place if a required check fails.

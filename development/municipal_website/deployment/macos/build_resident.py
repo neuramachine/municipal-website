@@ -19,7 +19,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
 from macos.resident_catalog import SOURCE_EXTENSIONS
 from macos.manage import snapshot_id
-from municipal_intelligence_refresh.resident_geography.local_maps import add_event_layers
+from municipal_intelligence_refresh.resident_geography.local_maps import read_edition
 import packing_parity
 from readiness import question_coverage
 
@@ -254,7 +254,9 @@ def presentation(raw, sources, versions=None):
     nodes = by_id(graph['nodes'])
     parents = list(topics)
     for ident in parents:
-        parent = nodes[ident].get('parent_id')
+        # Reviewed assignments also use topic aliases without a separate
+        # display node. Keep the assignment and its original fallback label.
+        parent = nodes.get(ident, {}).get('parent_id')
         if parent and parent not in topics:
             topics.add(parent)
             parents.append(parent)
@@ -492,9 +494,12 @@ def stage_govmap(preview, site):
     directory = Path('development/municipal_intelligence_refresh/resident_geography/katzrin/sources')
     target = site / directory
     target.mkdir(parents=True, exist_ok=True)
-    for layer in ('17', '18', '330'):
+    for layer in ('17', '18', '22', '143', '330'):
         name = f'govmap-{layer}.json'
-        row = load(preview / directory / name)
+        source = preview / directory / name
+        if layer in ('22', '143') and not source.is_file():
+            continue
+        row = load(source)
         link = urlsplit(row['archive'])
         if (row['source'] != f'https://www.govmap.gov.il/?lay={layer}'
                 or link.scheme != 'https' or link.netloc != 'www.over.org.il'
@@ -724,7 +729,11 @@ def main():
     geography_payload['local_map'] = portable_event_atlas(geo['local_map'])
     dump(resident / 'geography.json', geography_payload)
     with read_db(args.preview / PILOT) as db:
-        edition = json.loads(db.execute('SELECT edition FROM resident_local_maps WHERE city=?', (CITY,)).fetchone()[0])
+        # Use the same reviewed map projection as the development origin,
+        # including its document-bound address and place assignments.
+        edition = read_edition(db, CITY)
+        if not edition:
+            raise ValueError('The reviewed Katzrin map edition is missing')
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='preview_office_references'").fetchone():
             edition['office_references'] = {
                 ident: json.loads(office) for ident, office in
@@ -732,7 +741,6 @@ def main():
             }
     for name in ('records','decisions','outside'):
         edition[name] = keys(edition[name], ids)
-    add_event_layers(edition, resident.parent / EVENT_MAP)
     local_map_payload = portable(edition)
     local_map_payload['atlas'] = portable_event_atlas(edition['atlas'])
     dump(resident / 'local-map.json', local_map_payload)
