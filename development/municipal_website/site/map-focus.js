@@ -130,6 +130,10 @@
     bus:['#11717b','תחנת אוטובוס','M5 17V5q0-2 2-2h10q2 0 2 2v12l-2 2H7Z M6 7h12v6H6Z M7 21v-3m10 3v-3 M7 15h2m6 0h2'],
     street:['#275b83','נקודת ייחוס ברחוב','M8 3 5 21M16 3l3 18M12 4v3m0 3.5v3m0 3.5v3'],
     building:['#52627d','מבנה','M3 10l9-7 9 7 M5 10v11h14V10 M10 21v-7h4v7'],
+    charging:['#00746b','עמדת טעינה · נקודת ייחוס','M3 21h13 M5 20V3h9v17 M10 6l-2 5h4l-3 5 M14 11h2q2 0 2 2v3q0 3 3 1V8l-3-3'],
+    community:['#794379','מרכז קהילתי · מיקום משוער','M2 10 12 3l10 7 M4 11v9h16v-9 M8 18q0-4 4-4t4 4 M10 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+    public:['#36567b','מבנה ציבור','M2 8 12 3l10 5H2 M5 11v6m5-6v6m4-6v6m5-6v6 M3 20h18'],
+    poi:['#40697e','נקודת עניין','M12 22Q4 14 4 10a8 8 0 0 1 16 0q0 4-8 12 M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0'],
     office:['#506070','בניין המועצה · להתמצאות','M2 8l10-5 10 5Z M3 21h18 M6 11v7m6-7v7m6-7v7'],
     plan:['#884a84','גבול תכנית','M4 7l9-4 7 4-2 13-9-1-6-4Z'],
     parcel:['#a85d16','חלקה','M4 5h11l5 5-4 10H4Z M11 5v14'],
@@ -155,8 +159,9 @@
     aerial:['#536550','תצלום אוויר','M3 3h18v18H3Z M3 9h18M9 9v12m6-12v12'],
     landmark:['#535d75','מקום מתועד','M12 2l9 9-9 11-9-11Z M10 11h4']
   };
-  function mapSymbol(key,size=24,anchor=false) {
-    const [color,label,path]=symbols[key]||symbols.landmark;
+  function mapSymbol(key,size=24,anchor=false,override) {
+    const [original,label,path]=symbols[key]||symbols.landmark;
+    const color=override||original;
     const stroke='<path d="'+path+'" fill="none" stroke-linecap="round" stroke-linejoin="round" ';
     const pin=key==='address';
     // GovMap centers the image over its coordinate. Pad below the pin so
@@ -169,8 +174,11 @@
     return {color,label,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),height,offset};
   }
   function placeSymbol(kind,sourceSymbol) {
-    if(kind==='address'||kind==='street')return kind;
-    return sourceSymbol||(kind==='municipal-office'?'office':'landmark');
+    if(sourceSymbol && sourceSymbol!=='landmark' && symbols[sourceSymbol])return sourceSymbol;
+    return ({'municipal-office':'office',school_buildings:'school',schools:'school',preschools:'school',
+      neighborhood:'area',zone:'area',stops:'bus',site:'building',clinics:'health',
+      lots:'parcel',libraries:'culture',sports:'sport'})[kind]||
+      (symbols[kind]?kind:'landmark');
   }
   // Several layers share a source symbol. Give their display geometry a
   // distinct appearance while retaining the source's coordinates and links.
@@ -187,6 +195,7 @@
     return layerSymbols[item.layer]||item.symbol;
   }
   function layerSwatch(layer,atlas) {
+    if(layer.nameSearch)return null;
     const item=atlas?.objects[layer.objects?.[0]];
     return item?{symbol:contextSymbol(item),type:item.geometry.type}:providerSwatches[layer.id];
   }
@@ -214,7 +223,8 @@
     }
     return rings.some(([outer,...holes])=>inside(outer)&&!holes.some(inside));
   }
-  function distinctContext(primary, siteIds) {
+  function distinctContext(primary, siteIds, atlas) {
+    const groups=new Set([...siteIds].map(id=>atlas.drawing_groups?.[id]||id));
     const shown=primary.flatMap(s=>s.wkts);
     const tokens=new Map();
     const parts=wkt=>{
@@ -228,9 +238,11 @@
       const a=parts(wkt),b=parts(other);
       return a.length===b.length && a.every((value,i)=>value===b[i]||Math.abs(Number(value)-Number(b[i]))<0.01);
     });
-    return (id,item)=>!siteIds.has(id)&&!item.geometry.wkts.every(alreadyShown);
+    return (id,item)=>!siteIds.has(id)&&!groups.has(atlas.drawing_groups?.['layer/'+id])&&
+      !item.geometry.wkts.every(alreadyShown);
   }
   function localLayers(atlas, records, focus, suggested) {
+    records=focus?.layer_record_ids||records;
     const primary=(focus?.shapes||[]).filter(s=>!s.background);
     const siteIds=new Set(primary.flatMap(s=>s.site_ids||[]));
     const keys=primary.length?[...siteIds]:[...new Set(records.flatMap(r=>atlas.record_sites[r]||[]))];
@@ -238,19 +250,42 @@
     const defaults=new Set(suggested||records.flatMap(r=>atlas.decisions[r]?.layers||[]));
     const questionMode=focus?.question_layer_mode;
     const matchingLayers=[],documentedLayers=[],requestedPointLayers=[];
-    const addsGeometry=distinctContext(primary,siteIds);
+    const addsGeometry=distinctContext(primary,siteIds,atlas);
     const linkedRecords=new Map(keys.map(key=>[key,records.filter(r=>atlas.record_sites[r]?.includes(key))]));
+    // A literal name search can return several different places. It has no
+    // effect on source markers, camera, entity membership or automatic layers.
+    if(focus?.town_only && focus.search_names?.length){
+      const names=new Set(focus.search_names);
+      const objects=Object.keys(atlas.objects).filter(id=>names.has(atlas.objects[id].name));
+      if(objects.length)options.set('name-search',{id:'name-search',label_he:'שמות זהים בלבד',
+        nameSearch:true,aliases:[],objects,otherSites:true,recommended:false,
+        limit_he:'השם זהה. אין אימות שזה המקום שנדון בהחלטה.'});
+    }
     for(const [layer,label] of Object.entries(atlas.labels)){
       const details=atlas.event_layers?.[layer];
       const otherSites=Boolean(details && !keys.some(key=>Object.hasOwn(atlas.near[key]||{},layer)));
       if(otherSites){
         const objects=(atlas.event_objects?.[layer]||[]).filter(id=>addsGeometry(id,atlas.objects[id]));
         if(objects.length||details.aliases?.length||details.background||details.url){
-          options.set(layer,{id:layer,aliases:[],...details,objects,otherSites:true,recommended:false});
+          options.set(layer,{id:layer,aliases:[],...details,objects,otherSites:true,recommended:false,
+            suggested:focus?.town_only&&defaults.has(layer)});
         }
         continue;
       }
       const ids=new Set(),documented=new Set();
+      if(focus?.town_only){
+        // These are the published examples in the local catalogue, not an
+        // assignment of a particular facility to an unlocated decision.
+        const linked=[...new Set(records.flatMap(id=>{
+          const rule=atlas.decisions[id];
+          return rule?.layers.includes(layer)?rule.background[layer]||[]:[];
+        }))];
+        const objects=linked.length?linked:Object.keys(atlas.objects).filter(id=>atlas.objects[id].layer===layer);
+        if(linked.length)documentedLayers.push(layer);
+        if(objects.length)options.set(layer,{id:layer,label_he:label,aliases:[],objects,otherSites:!linked.length,
+          suggested:defaults.has(layer),recommended:false});
+        continue;
+      }
       for(const key of keys){
         const linked=linkedRecords.get(key);
         const possible=atlas.near[key]?.[layer]||[];
@@ -289,12 +324,38 @@
         if(objects.length && details.matched_records?.some(id=>records.includes(id)))matchingLayers.push(layer);
       }
     }
-    // Geographic overlap is enough to offer a layer in the menu. Automatic
-    // context needs a source link or a point category requested by the map.
+    // Give explicit source matches priority over all nearby context.
+    // Questions only auto-enable documented or requested objects.
     const ranked=[...defaults];
-    const layer=matchingLayers[0]||ranked.find(id=>documentedLayers.includes(id))||documentedLayers[0]||
+    const layer=(!questionMode&&matchingLayers[0])||ranked.find(id=>documentedLayers.includes(id))||documentedLayers[0]||
       ranked.find(id=>requestedPointLayers.includes(id));
     if(layer)options.get(layer).recommended=true;
+    if((focus?.decision_mode||questionMode) && !focus.town_only){
+      // Presentation hints for locally indexed objects. A nearby stop, parcel
+      // or neighborhood is context and never a newly inferred decision site.
+      const symbols=new Set(primary.map(s=>s.symbol));
+      const access=['street','community','public','health','culture','sport','charging'].some(s=>symbols.has(s));
+      const priorities=access?['transport','neighborhoods']:
+        symbols.has('industry')?['industry','govmap_land_use','plans']:
+        symbols.has('school')?['neighborhoods','transport']:
+        symbols.has('plan')||primary.some(s=>s.type==='polygon')?
+          ['govmap_land_use','govmap_plan_areas','cadaster','blocks','plans']:['neighborhoods','cadaster','transport'];
+      // An event-specific plan annotation or mapped path is more useful
+      // than a generic block. Regional examples remain opt-in in the drawer.
+      const boundEvents=[...options.values()].filter(o=>o.govmap_layers&&!o.otherSites&&o.objects.length);
+      const near=[...new Set([...matchingLayers,...boundEvents.map(o=>o.id),...priorities,...ranked])].map(id=>options.get(id))
+        .filter(o=>o?.objects?.length&&!o.otherSites);
+      near.forEach((o,i)=>{o.priority=near.length-i;o.suggested=true;});
+      // Keep comparisons and multi-site votes clear. Only display a small
+      // contextual layer when the source did not supply a stronger match.
+      if(!layer&&focus.decision_mode&&!focus.timeline_bounds&&primary.length===1){
+        const preferred=near.find(o=>o.objects.length<=3&&(
+          (access&&o.id==='transport')||(symbols.has('industry')&&o.id==='industry')||
+          (primary[0].type==='polygon'&&['govmap_plan_areas','govmap_land_use'].includes(o.id))||
+          (!access&&primary[0].type==='point'&&o.id==='neighborhoods')));
+        if(preferred){preferred.recommended=true;preferred.contextOnly=true;}
+      }
+    }
     return options;
   }
   // Find the smallest disk containing the vertices. A disk is convex, so
@@ -350,8 +411,29 @@
     }
     return {x:c.x,y:c.y,radius_m:radius};
   }
+  function combineDrawings(main,backdrop,atlas) {
+    // Draw the source first in the index so it owns the symbol and role.
+    // Return background shapes first for painting, with the vote on top.
+    const groups=new Map(),exact=new Map(),result=[];
+    for(const s of [...main,...backdrop]){
+      const id=s.background?'layer/'+s.layerObjectId:s.site_ids?.[0];
+      const key=atlas.drawing_groups?.[id]||id,geometry=s.wkts.join('|');
+      const prior=groups.get(key)||exact.get(geometry);
+      if(key)groups.set(key,prior||s);
+      exact.set(geometry,prior||s);
+      if(!prior){result.push(s);continue;}
+      const join=(a,b)=>[...new Set([a,b].filter(Boolean))].join(' / ');
+      prior.site_ids=[...new Set([...(prior.site_ids||[]),...(s.site_ids||[])])];
+      prior.label_he=join(prior.label_he,s.label_he);
+      const a=prior.reference,b=s.reference;
+      a.name=join(a.name,b.name);a.note=join(a.note,b.note);
+      a.links=[...new Map([...a.links,...b.links].map(link=>[link.href,link])).values()];
+    }
+    return result.sort((a,b)=>Number(!!b.background)-Number(!!a.background));
+  }
   function localFocus(focus, atlas, options, enabled, records, camera, overview=false) {
-    const onlyContext=records.length && !records.some(r=>atlas.record_sites[r]?.length) &&
+    records=focus.layer_record_ids||records;
+    const onlyContext=!focus.town_only && records.length && !records.some(r=>atlas.record_sites[r]?.length) &&
       records.some(r=>enabled.some(layer=>atlas.decisions[r]?.background?.[layer]?.length));
     const main=(onlyContext?[]:focus.shapes||[]).filter(s=>!s.background).map(s=>{
       const key=s.type==='point'?placeSymbol(s.place_kind||s.reference?.kind||focus.kind,s.symbol):s.symbol||'landmark';
@@ -359,19 +441,18 @@
       const sites=s.site_ids||[];
       const extra=sites.flatMap(id=>atlas.site_links?.[id]||[]);
       const links=[...new Map([...(reference.links||[]),...extra].map(link=>[link.href,link])).values()];
-      const match=sites.map(id=>atlas.matched_sites?.[id]).find(Boolean);
-      const notices=sites.map(id=>atlas.site_notices?.[id]).filter(Boolean);
+      const match=!s.later_context && sites.map(id=>atlas.matched_sites?.[id]).find(Boolean);
+      const notices=sites.map(id=>atlas.site_notices?.[id]).filter(Boolean)
+        .map(note=>s.later_context?'מידע מאוחר יותר: '+note:note);
       return {...s,symbol:key,color:s.comparison_color||mapSymbol(key).color,style_key:s.comparison_color||key,
         ...(s.type==='polygon'?{rings:polygonRings(s.wkts)}:{}),
         reference:{...reference,links,...(match?{match_he:match}:{}),
           note:[...new Set([reference.note,...notices].filter(Boolean))].join(' ')}};
     });
-    const backdrop=[], seen=new Set(main.flatMap(s=>s.wkts));
+    const backdrop=[];
     let bounds=onlyContext?null:focus.bounds?.slice();
     for(const layer of enabled)for(const id of options.get(layer)?.objects||[]){
       const f=atlas.objects[id], g=f.geometry;
-      if(g.wkts.every(w=>seen.has(w)))continue;
-      g.wkts.forEach(w=>seen.add(w));
       const distances=main.filter(s=>s.type==='point').flatMap(s=>s.wkts.map(w=>{
         const coords=w.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/ig)?.map(Number);
         return coords?.length===2?{metres:Math.round(Math.hypot(coords[0]-g.bounds[0],coords[1]-g.bounds[1])),name:s.label_he}:null;
@@ -383,15 +464,21 @@
         sport_sites:'מתקן במאגר הספורט ליד המקום המתועד. שעות פעילות יש לבדוק מול המפעיל.',
         health_sites:'כתובת במאגר מוסדות ומרפאות. שעות קבלה ושירותים יש לבדוק מול הספק.'};
       const documented=records.filter(r=>atlas.decisions[r]?.specific?.[layer]?.includes(id)).map(r=>atlas.decisions[r]?.note).filter(Boolean);
-      const note=[...new Set(documented),f.note_he||meaning[layer]||'שכבת רקע ליד המקום שנבחר.',near,f.source,f.date,f.clipped?'מוצג החלק שבתוך תחום המפה המקומית.':''].filter(Boolean).join(' ');
+      const option=options.get(layer);
+      const explanation=option.nameSearch?atlas.labels[f.layer]+' · '+option.limit_he:
+        option.otherSites?'רקע במרחב הרשות בלבד. לא נקבע קשר להחלטה.':meaning[layer];
+      const note=[...new Set(documented),options.get(layer).otherSites?explanation:null,
+        f.note_he||explanation||'שכבת רקע ליד המקום שנבחר.',near,f.source,f.date,
+        f.clipped?'מוצג החלק שבתוך תחום המפה המקומית.':''].filter((v,i,list)=>v&&list.indexOf(v)===i).join(' ');
       const match=atlas.event_layers?.[layer]?.matched_records?.some(id=>records.includes(id))&&f.match_he;
       const symbol=contextSymbol(f);
-      backdrop.push({type:g.type,wkts:g.wkts,label_he:f.name,background:true,layer,symbol,
-        style_key:'context-'+symbol,color:mapSymbol(symbol).color,
+      const mutedPoint=focus.decision_mode&&g.type==='point'&&(!option.recommended||option.contextOnly);
+      backdrop.push({type:g.type,wkts:g.wkts,label_he:f.name,background:true,layer,layerObjectId:id,symbol,
+        style_key:'context-'+symbol,color:mutedPoint?'#536674':mapSymbol(symbol).color,
         layer_label_he:atlas.event_layers?.[layer]?.label_he,
         ...(g.type==='polygon'?{rings:polygonRings(g.wkts)}:{}),
         reference:{name:f.name,kind:layer==='transport'?'stop':g.type,note,
-          ...(match?{match_he:match}:{context:atlas.event_layers?.[layer]?.label_he}),
+          ...(match?{match_he:match}:{context:focus.decision_mode?option.label_he:atlas.event_layers?.[layer]?.label_he}),
           links:[{label:f.source,href:f.url},...(f.copy?[{label:f.note_he?'מקור נוסף':'עותק השכבה שנבדק',href:f.copy}]:[])],evidence:true}});
       // Nearby stops share the street view. A whole cadastral block or plan
       // can extend far beyond the subject and must never set the camera.
@@ -408,14 +495,14 @@
     const notices=[...new Set(main.flatMap(s=>s.site_ids||[]).map(id=>atlas.site_notices?.[id]).filter(Boolean))];
     const pointAliases=[...new Set(enabled.filter(id=>providerSwatches[id]?.type==='point')
       .flatMap(id=>options.get(id)?.aliases||[]))];
-    const result={...focus,local_only:true,point_only:false,radius_m:0,shapes:[...backdrop,...main],
+    const result={...focus,local_only:true,point_only:false,radius_m:0,shapes:combineDrawings(main,backdrop,atlas),
       native_point_area:layerPointArea(atlas.itm_bounds,pointAliases),
-      map_notices:notices,
+      map_notices:[...(focus.map_notices??notices),...enabled.filter(l=>options.get(l)?.nameSearch).map(l=>options.get(l).limit_he)],
       note_he:[...notes,onlyContext?'מסומנים אזורי רקע להחלטה.':focus.note_he].filter(Boolean).join(' '),
       ...(onlyContext?{kind:'context-area',label_he:'אזור רקע להחלטה'}:{}),camera_key:(focus.camera_key||camera)+(onlyContext?'~area':'')};
     const radius=main.reduce((largest,s)=>Math.max(largest,pointContext(s.symbol==='street'?'street':s.place_kind||s.symbol).circle_radius_m),0);
     const ringRadius=main.length===1 && focus.circle_radius_m ? focus.circle_radius_m : radius;
-    const ring=localRing(result.shapes.filter(s=>!options.get(s.layer)?.otherSites),ringRadius,atlas.itm_bounds);
+    const ring=focus.timeline_bounds?null:localRing(result.shapes.filter(s=>!options.get(s.layer)?.otherSites),ringRadius,atlas.itm_bounds);
     const singleAddress=main.length===1 && main[0].type==='point' && main[0].symbol==='address';
     result.orientation_ring=singleAddress?null:ring;
     result.circle_radius_m=ring?.radius_m||0;
@@ -432,7 +519,11 @@
         if(!overview)bounds=lead.bounds;
       }
     }
-    if(bounds && (main.length||onlyContext)){
+    if(focus.timeline_bounds){
+      bounds=focus.timeline_bounds;
+      result.camera_key=focus.camera_key;
+    }
+    if(bounds && (main.length||onlyContext||focus.timeline_bounds)){
       const [x,y,u,v]=bounds;
       result.bounds=bounds;result.center={x:(x+u)/2,y:(y+v)/2,crs:2039};
       result.fit_radius_m=Math.max(u-x,v-y)/2 || 130;
@@ -442,9 +533,10 @@
   function markerShapes(features) {
     if(features.some(f=>f.map_symbol)){
       const groups=new Map();
-      for(const f of features)for(const w of f.geometry.wkts){
+      for(const f of features){
+        const w=f.geometry.wkts.join('|');
         let s=groups.get(w);
-        if(!s){s={type:f.geometry.type,wkts:[w],site_ids:[],symbol:f.map_symbol,place_kind:f.kind,labels:[],notes:[],links:[]};groups.set(w,s);}
+        if(!s){s={type:f.geometry.type,wkts:f.geometry.wkts,site_ids:[],symbol:f.map_symbol,place_kind:f.kind,labels:[],notes:[],links:[]};groups.set(w,s);}
         s.site_ids.push(f.id);s.labels.push(f.name_he);
         if(f.limit_he)s.notes.push(f.limit_he);
         if(f.local_clipped)s.notes.push('מוצג החלק שבתוך תחום המפה המקומית.');
@@ -549,7 +641,11 @@
     const span = requiredSpan(focus);
     if (!span.width && !span.height) return focus.level;
     let level = 10;
-    const requiredResolution = Math.max(span.width/Math.max(1,width),span.height/Math.max(1,height));
+    // Reserve room for the decision caption and the optional source warning.
+    const reserved=focus.timeline_bounds?Math.min(height*0.55,176):
+      focus.decision_mode?Math.min(height*0.55,focus.map_notices?.length?176:122):
+      Math.min(height*0.5,focus.toolbar_height||0);
+    const requiredResolution = Math.max(span.width/Math.max(1,width),span.height/Math.max(1,height-reserved));
     while (level > 0 && metersPerPixel(level) < requiredResolution) level--;
     return level;
   }

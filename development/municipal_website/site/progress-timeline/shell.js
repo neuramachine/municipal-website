@@ -1,4 +1,4 @@
-import {mountTimeline} from './timeline.js?v=90';
+import {mountTimeline} from './timeline.js?v=94';
 
 const frame = document.querySelector('iframe');
 const dashboardPath = '/municipalities/ask';
@@ -124,7 +124,7 @@ async function attach() {
   }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/progress-timeline/timeline.css?v=46';
+  css.href = '/progress-timeline/timeline.css?v=48';
   doc.head.append(css);
   const dashboard = doc.getElementById('rag-dashboard');
   function navigate(query, hash = '', fromSearch = false) {

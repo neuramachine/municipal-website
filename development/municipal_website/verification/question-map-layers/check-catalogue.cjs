@@ -123,11 +123,25 @@ async function runCity(page, city, rows, data, pack, savedAnswers) {
         const layers = map.localLayers(view.local_map, view.record_ids, view.focus, view.layers);
         const items = enabled.flatMap(layer => (layers.get(layer)?.objects || []).map(id => ({layer,id})));
         const displayed = map.localFocus(view.focus, view.local_map, layers, enabled, view.record_ids, view.key);
+        const drawn=displayed.shapes.filter(s=>!s.background);
+        // Different site identities can legitimately share one marker. Verify
+        // every source, its label, geometry group and links on the actual shape.
+        const group=id=>view.local_map.drawing_groups?.[id]||id;
+        const retained=primary.every(s=>drawn.some(d=>{
+          const same=s.wkts.join('|')===d.wkts.join('|')||
+            (s.site_ids?.length&&group(s.site_ids[0])===group(d.site_ids?.[0]));
+          return same&&d.label_he.includes(s.label_he)&&(s.site_ids||[]).every(k=>d.site_ids?.includes(k))&&
+            (s.reference?.links||[]).every(a=>d.reference.links.some(b=>a.href===b.href));
+        }));
+        const ids=displayed.shapes.map(s=>group(s.background?'layer/'+s.layerObjectId:s.site_ids?.[0])||s.wkts.join('|'));
+        if(new Set(ids).size!==ids.length)throw Error('Repeated drawing for '+row.id);
         Object.assign(output, {
           view:{focus:{shapes:primary.map(s => ({site_ids:s.site_ids, symbol:s.symbol})),
             question_layer_mode:view.focus.question_layer_mode}, record_ids:view.record_ids},
           items, displayed:displayed.shapes.filter(s => s.background).map(s => ({name:s.label_he, layer:s.layer})),
-          primaryPreserved:displayed.shapes.filter(s => !s.background).length === primary.length
+          consolidated:primary.length-drawn.length,
+          linkedMap:view.key.includes('/answer/'),
+          primaryPreserved:retained&&drawn.length<=primary.length
         });
       }
       found.push(output);
@@ -218,7 +232,9 @@ async function main() {
       const result = await runCity(page, city, cases.get(city) || [], data, packs.get(city), guided.get(city) || []);
       assert.deepEqual(errors, [], 'Browser errors for ' + city);
       results.push({city, ...result});
-      console.log(city, result.found.length, 'answer routes,', result.guided.length, 'saved-answer cases');
+      console.log(city, result.found.length, 'answer routes,', result.guided.length, 'saved-answer cases,',
+        result.found.filter(q=>q.linkedMap).length,'linked maps,',
+        result.found.filter(q=>q.consolidated>0).length,'answers with merged drawings');
     }
   } finally {
     await browser.close();

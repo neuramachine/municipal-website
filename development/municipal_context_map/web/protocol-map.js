@@ -18,7 +18,7 @@
     control.classList.add('protocolMapIcon');control.setAttribute('aria-label',label);control.title=label;
   }
   function objectSwatch(type,symbol,color){
-    const style=MunicipalMapFocus.mapSymbol(symbol,18);
+    const style=MunicipalMapFocus.mapSymbol(symbol,18,false,color);
     const mark=el(type==='point'?'img':'i',null,'protocolObjectSwatch');
     mark.setAttribute('aria-hidden','true');
     if(type==='point'){
@@ -127,32 +127,41 @@
     objectSource.href=url;
     if(!objectDialog.open)objectDialog.showModal();
   }
+  function referenceCard(reference){
+    const marker=el('article');
+    const role=reference.match_he||(reference.context?'הקשר גאוגרפי · '+reference.context:
+      reference.evidence && reference.kind==='stop'?'תחנת אוטובוס · שכבת רקע':
+      reference.evidence && reference.kind==='polygon'?'תחום מסומן במקור המיקום':
+      reference.evidence && reference.kind==='line'?'תוואי מסומן במקור המיקום':
+      reference.kind==='address'?'כתובת במפה':
+      reference.kind==='street'?'נקודת ייחוס ברחוב':'נקודת הייחוס במפה');
+    marker.append(el('h3',reference.name),el('p',role,'protocolMapObjectLayer'));
+    if(reference.note)marker.append(el('p',reference.note));
+    if(inPreview && reference.evidence){
+      for(const item of reference.links||[]){
+        let href;
+        try{href=new URL(item.href,location.origin);}catch(_){continue;}
+        const local=href.hostname===location.hostname && ['http:','https:'].includes(href.protocol) &&
+          ['/progress-timeline/','/source'].includes(href.pathname);
+        // Reviewed map references also cite council sites and service operators.
+        const publication=href.protocol==='https:' && !href.username && !href.password;
+        if(!local && !publication)continue;
+        const row=el('p');row.append(objectLink(item.label,href.href));marker.append(row);
+      }
+    }
+    return marker;
+  }
   async function showMapObject(query){
     objectLookup?.abort();
     const request=objectLookup=new AbortController();
     const reference=query.reference;
-    const marker=reference?.name?el('article'):null;
+    if(inPreview&&reference?.members?.length){
+      const hint=el('p','המספר מציין מקומות סמוכים. אפשר להגדיל את המפה כדי לראות את הסימונים בנפרד.');
+      openMapObject(mapMessage.public_url,hint,...reference.members.map(referenceCard));
+      return;
+    }
+    const marker=reference?.name?referenceCard(reference):null;
     if(marker){
-      const role=reference.match_he||(reference.context?'הקשר גאוגרפי · '+reference.context:
-        reference.evidence && reference.kind==='stop'?'תחנת אוטובוס · שכבת רקע':
-        reference.evidence && reference.kind==='polygon'?'תחום מסומן במקור המיקום':
-        reference.evidence && reference.kind==='line'?'תוואי מסומן במקור המיקום':
-        reference.kind==='address'?'כתובת במפה':
-        reference.kind==='street'?'נקודת ייחוס ברחוב':'נקודת הייחוס במפה');
-      marker.append(el('h3',reference.name),el('p',role,'protocolMapObjectLayer'));
-      if(reference.note)marker.append(el('p',reference.note));
-      if(inPreview && reference.evidence){
-        for(const item of reference.links||[]){
-          let href;
-          try{href=new URL(item.href,location.origin);}catch(_){continue;}
-          const local=href.hostname===location.hostname && ['http:','https:'].includes(href.protocol) &&
-            ['/progress-timeline/','/source'].includes(href.pathname);
-          // Reviewed map references also cite council sites and service operators.
-          const publication=href.protocol==='https:' && !href.username && !href.password;
-          if(!local && !publication)continue;
-          const row=el('p');row.append(objectLink(item.label,href.href));marker.append(row);
-        }
-      }
       const url=new URL(mapMessage.public_url);
       url.searchParams.set('c',query.point.x+','+query.point.y);
       url.searchParams.set('z',String(query.level));
@@ -181,7 +190,12 @@
   objectDialog.addEventListener('close',()=>{
     if(!objectDialog.open)objectLookup?.abort();
   });
-  const actions=el('div',null,'protocolMapActions');actions.append(layerBox,infoButton);
+  const aerial=button('תצלום אוויר',()=>{
+    const layer=currentLayers.find(l=>l.background);
+    if(layer)layerBody.querySelector('input[data-layer-id="'+layer.id+'"]')?.click();
+  });
+  aerial.className='protocolAerial';aerial.hidden=true;
+  const actions=el('div',null,'protocolMapActions');actions.append(layerBox,aerial,infoButton);
   const primary=el('div',null,'protocolMapPrimary');primary.append(searchBox,actions);
   const placeStatus=el('span',null,'protocolPlaceStatus');placeStatus.hidden=true;
   const placeLabel=el('span');placeLabel.setAttribute('role','status');
@@ -219,15 +233,16 @@
   let navigationTarget=null,navigationRequest=0,reviewedFocus=null;
   let lookupQuery='',lookupPending=null,lookupController=null;
   let contextPending=Promise.resolve();
-  let matterKey='',layerIntent='question';
+  let matterKey='',layerIntent='question',backgroundChoice=null;
   let sourceCaption='',mapFocus=null,mapMessage=null,mapSequence=0,collectionData=null,collectionPending=null,mapSelection='',renderProvider='govmap';
   let layerReport=[];
   // Only the research preview supplies a neighborhood question or a reviewed topic.
   let geographyQuestion=null, unmappedQuestion=null, storyPolicy=null, overviewSelection='';
   function localSelection(data,focus){
-    if(!data?.local_map)return null;
+    if(!data)return null;
     const question=geographyQuestion?.city===data.municipality_id?geographyQuestion:null;
     const atlas=question?.local_map||data.local_map;
+    if(!atlas)return null;
     const records=question?.record_ids||data.local_record_ids||[];
     const options=MunicipalMapFocus.localLayers(atlas,records,focus||question?.focus,question?.layers);
     return {atlas,records,options};
@@ -251,16 +266,28 @@
     for(const x of (local?[...local.options.values()]:[...data.layers,...(data.available_map_layers||[])])){
       if(!catalogue.has(x.id))catalogue.set(x.id,x);
     }
-    const group=layer=>recommended.has(layer.id)?0:sourceOnly(layer)?3:layer.otherSites?2:1;
-    const sorted=[...catalogue.values()].sort((a,b)=>group(a)-group(b));
-    currentLayers=sorted.map(x=>({...x,checked:layerIntent==='question'?recommended.has(x.id):layerIntent==='custom'&&Boolean(previous.get(x.id))}));
+    const group=layer=>layer.background?-1:recommended.has(layer.id)&&!layer.contextOnly?0:sourceOnly(layer)?3:layer.otherSites?2:1;
+    const sorted=[...catalogue.values()].sort((a,b)=>group(a)-group(b)||
+      Number(!!b.contextOnly)-Number(!!a.contextOnly)||(b.priority||0)-(a.priority||0)||
+      Number(!!b.suggested)-Number(!!a.suggested));
+    // A small plan is easiest to locate against actual buildings. Keep
+    // street names for navigation and one backdrop throughout a chronology.
+    const selected=geographyQuestion?.focus;
+    const box=selected?.bounds;
+    const compactPlan=selected?.decision_mode==='selected'&&!selected.town_only&&box&&
+      Math.max(box[2]-box[0],box[3]-box[1])<=600&&selected.shapes.some(s=>s.type==='polygon');
+    currentLayers=sorted.map(x=>({...x,checked:x.background?(backgroundChoice??Boolean(compactPlan)):
+      layerIntent==='question'?recommended.has(x.id):layerIntent==='custom'&&Boolean(previous.get(x.id))}));
     layerBody.replaceChildren();
     if(data.decision_map||geographyQuestion)layerBody.append(placesOnlyButton);
     if(local&&!local.options.size)layerBody.append(el('p',data.decision_map?.local_scope_note||'למקומות המוצגים אין שכבת רקע מקומית מתאימה במקורות שנבדקו.'));
     const groups=[geographyQuestion||data.citizen_question||data.question?'שכבות לפי השאלה':local?'שכבות מקומיות לפי הנושא':data.decision_map?'שכבות רלוונטיות לכל המפה':'שכבות לפי העניין',
       local?'שכבות נוספות ליד המקומות המוצגים':data.decision_map?'שכבות נוספות לכל המפה':'שכבות נוספות',
       'שכבות נוספות במרחב הרשות','מקורות לבדיקה ב-GovMap'];
-    if(currentLayers.some(layer=>group(layer)===2)){
+    const decision=geographyQuestion?.focus.decision_mode;
+    if(decision)groups[0]=geographyQuestion.focus.town_only?'אזור רקע מהמקור בלבד':'התאמה למקור ההחלטה';
+    if(geographyQuestion?.focus.town_only)groups[2]='דוגמאות במרחב הרשות · רקע בלבד';
+    if(currentLayers.some(layer=>group(layer)===2)&&currentLayers.some(layer=>group(layer)<2)){
       const jump=button('דילוג לשאר השכבות ברשות ↓',()=>{
         const heading=layerBody.querySelector('#protocol-map-other-layers');
         layerBody.scrollTop+=heading.getBoundingClientRect().top-layerBody.getBoundingClientRect().top-9;
@@ -269,11 +296,11 @@
       jump.className='protocolLayerJump';
       layerBody.append(jump);
     }
-    let lastGroup=-1;
+    let lastGroup=-2;
     for(const layer of currentLayers){
       const section=group(layer);
       if(section!==lastGroup){
-        const heading=el('strong',groups[section]);
+        const heading=el('strong',layer.background?'מפת רקע':groups[section]);
         layerBody.append(heading);
         if(section===2){
           heading.id='protocol-map-other-layers';heading.tabIndex=-1;
@@ -290,11 +317,17 @@
         continue;
       }
       const row=el('label');const check=el('input');check.type='checkbox';check.dataset.layerId=layer.id;
-      check.addEventListener('change',()=>{layerIntent='custom';layer.checked=check.checked;syncLayers();draw();});
+      check.addEventListener('change',()=>{
+        if(layer.background)backgroundChoice=check.checked;
+        else layerIntent='custom';
+        layer.checked=check.checked;syncLayers();draw();
+      });
       const swatch=MunicipalMapFocus.layerSwatch(layer,local?.atlas);
       row.append(check);
       if(swatch)row.append(objectSwatch(swatch.type,swatch.symbol));
-      row.append(document.createTextNode(layer.label_he));layerBody.append(row);
+      const count=decision&&layer.objects?.length?' ('+layer.objects.length+')':'';
+      row.append(document.createTextNode(layer.label_he+count));layerBody.append(row);
+      if(layer.background&&layer.limit_he)layerBody.append(el('small',layer.limit_he));
     }
     syncLayers();
   }
@@ -322,12 +355,12 @@
   function usePlaceBackground(){
     layerIntent='focus';currentLayers.forEach(layer=>layer.checked=false);syncLayers();
   }
-  const placesOnlyButton=button('חזרה למפת הבסיס',()=>{usePlaceBackground();draw();});
+  const placesOnlyButton=button('חזרה למפת הבסיס',()=>{backgroundChoice=false;usePlaceBackground();draw();});
   function renderCaption(){
     // Put a missing-location explanation first so it remains visible in the
     // compact toolbar even when several selected layer names occupy the row.
     const parts=geographyQuestion?[mapFocus?.note_he||geographyQuestion.focus.note_he]:mapFocus?.kind==='default'?[mapFocus.note_he,sourceCaption]:[sourceCaption,mapFocus?.note_he];
-    info.toggleAttribute('data-resident-question',Boolean(geographyQuestion));
+    info.toggleAttribute('data-resident-question',Boolean(geographyQuestion&&!geographyQuestion.focus.decision_mode));
     if(geographyQuestion&&panel.dataset.mapRender==='fallback')parts.push('מוצגת מפת התמצאות. הסימונים שנבחרו לשאלה אינם זמינים כרגע.');
     else if(panel.dataset.mapRender==='fallback'&&contextData?.decision_map)parts.push(mapFocus?.kind==='municipal-office'?
       'מוצג אזור משרדי הרשות. סמל המבנה אינו זמין כרגע.':'מוצגת מפת GovMap להתמצאות. סימוני המקור אינם זמינים כרגע.');
@@ -411,8 +444,17 @@
         statuses.some(x=>x==='unavailable')?'חלק מהשכבה אינו זמין ב-GovMap':
         statuses.some(x=>x==='unconfirmed')?'הפעלת השכבה לא אושרה':'ממתין ל-GovMap…';
       const row=check.closest('label');
-      if(row){row.dataset.layerStatus=message;row.title=[message,layer?.reason_he,layer?.limit_he].filter(Boolean).join(' · ');}
+      if(row){
+        row.dataset.layerStatus=message;
+        const names=geographyQuestion?.focus.decision_mode && layer.objects?.map(id=>geographyQuestion.local_map.objects[id].name);
+        row.title=[message,layer?.reason_he,layer?.limit_he,names&&names.join(' · ')].filter(Boolean).join(' · ');
+      }
     }
+    const imagery=currentLayers.find(l=>l.background);
+    aerial.hidden=!imagery;
+    aerial.setAttribute('aria-pressed',String(!!imagery?.checked));
+    aerial.textContent=imagery?.checked?'מפה רגילה':'תצלום אוויר';
+    aerial.title=[aerial.textContent,imagery?.limit_he].filter(Boolean).join(' · ');
     const active=currentLayers.filter(x=>x.checked),count=active.length;
     const available=currentLayers.filter(x=>!sourceOnly(x)).length;
     const hasCatalogue=currentLayers.some(x=>x.govmap_layers);
@@ -422,7 +464,7 @@
     const layerLabel='שכבות גאוגרפיות'+(contextData?.local_map?' מקומיות':contextData?.decision_map?' לכל המפה':'')+
       (hasCatalogue?' · '+available+' זמינות':'')+(count?' · '+count+' נבחרו':'');
     layerTitle.setAttribute('aria-label',layerLabel);layerTitle.title=layerLabel;layerBox.dataset.selectionSource=layerIntent;
-    const origin=layerIntent==='custom'?'נבחרו ידנית':geographyQuestion?'לפי השאלה':storyPolicy?'לפי ציר ההתקדמות':contextData?.citizen_question||contextData?.question?'לפי השאלה':'לפי העניין';
+    const origin=layerIntent==='custom'?'נבחרו ידנית':geographyQuestion?.focus.decision_mode?'לפי ההחלטות במפה':geographyQuestion?'לפי השאלה':storyPolicy?'לפי ציר ההתקדמות':contextData?.citizen_question||contextData?.question?'לפי השאלה':'לפי העניין';
     const failed=active.filter(layer=>layer.objects&&['unavailable','fallback'].includes(panel.dataset.mapRender)||layer.aliases.some(alias=>['unavailable','unconfirmed'].includes(layerReport.find(x=>x.alias===alias)?.status)));
     const pending=active.some(layer=>layer.objects&&panel.dataset.mapRender!=='rendered'||layer.aliases.some(alias=>!layerReport.find(x=>x.alias===alias)||layerReport.find(x=>x.alias===alias).status==='loading'));
     layerStatus.textContent=count?(failed.length?'לא אושרה הפעלה: '+failed.map(x=>x.label_he).join(' · '):pending?'מפעיל שכבות ב-GovMap…':
@@ -452,6 +494,7 @@
     // Keep one provider map alive: changing layers must not undo manual zoom.
     const aliases=currentLayers.filter(x=>x.checked).flatMap(x=>x.aliases);
     if(!contextData?.local_map&&geographyQuestion?.key===mapMessage?.selection_key&&geographyQuestion&&
+      Number(currentLayers.some(x=>x.checked&&x.background))===mapMessage.background&&
       JSON.stringify(aliases)===JSON.stringify(mapMessage.layers)){
       syncLayers();renderCaption();return;
     }
@@ -459,7 +502,7 @@
     const selection=geographyQuestion?geographyQuestion.key:navigationTarget?'navigation:'+navigationTarget.url:contextKey+'|'+(selectedPlace?.id||'');
     if(selection!==mapSelection)overviewSelection='';
     const local=localSelection(contextData,mapFocus);
-    if(local && navigationTarget){mapFocus={...mapFocus,local_only:true,local_scope:local.atlas.itm_bounds,point_only:true,radius_m:0};}
+    if(local && navigationTarget && !geographyQuestion){mapFocus={...mapFocus,local_only:true,local_scope:local.atlas.itm_bounds,point_only:true,radius_m:0};}
     else if(local){
       mapFocus=MunicipalMapFocus.localFocus(mapFocus,local.atlas,local.options,currentLayers.filter(l=>l.checked).map(l=>l.id),local.records,selection,overviewSelection===selection);
     }
@@ -473,7 +516,9 @@
       const shown=new Set(), primary=mapFocus.shapes.filter(s=>!s.background);
       for(const s of [...primary,...mapFocus.shapes.filter(s=>s.background)]){
         const style=MunicipalMapFocus.mapSymbol(s.symbol), item=el('span');
-        const name=s.layer_label_he||(!s.background&&primary.length<=3?s.label_he:style.label);
+        const name=mapFocus.decision_mode && s.background?
+          (local.options.get(s.layer)?.recommended&&!local.options.get(s.layer).contextOnly?'מקור · ':'רקע · ')+(s.layer_label_he||local.options.get(s.layer)?.label_he||style.label):
+          s.layer_label_he||(!s.background&&(primary.length<=3||s.comparison_color||mapFocus.decision_mode)?s.label_he:style.label);
         if(inPreview && name===style.label && ['plan','area'].includes(s.symbol))continue;
         if(shown.has(name))continue;shown.add(name);
         const mark=objectSwatch(s.type,s.symbol,s.color);
@@ -481,6 +526,23 @@
       }
     }
     if(mapFocus.orientation_ring)localLegend.append(el('span','רדיוס התמצאות · '+mapFocus.orientation_ring.radius_m+' מ׳'));
+    if(local&&(mapFocus.decision_mode||mapFocus.question_layer_mode)){
+      // Shortcuts and the full drawer share a single layer selection state.
+      const candidates=currentLayers.filter(l=>(l.objects?.length||l.suggested&&l.aliases.length)&&(!l.otherSites||mapFocus.town_only)&&(!l.recommended||l.contextOnly));
+      const score=l=>l.contextOnly?20:l.priority?5+l.priority:l.nameSearch?4:l.suggested?3:mapFocus.town_only?Number(['neighborhoods','transport'].includes(l.id)):Number(!!l.govmap_layers);
+      for(const layer of candidates.sort((a,b)=>score(b)-score(a)).slice(0,2)){
+        const count=layer.objects?.length?' ('+layer.objects.length+')':'';
+        const toggle=button((layer.checked?'− ':'+ ')+layer.label_he+count,()=>{
+          layer.checked=!layer.checked;layerIntent='custom';draw();
+          localLegend.querySelector('[data-context-layer="'+layer.id+'"]')?.focus({preventScroll:true});
+        });
+        toggle.dataset.contextLayer=layer.id;
+        toggle.setAttribute('aria-pressed',String(layer.checked));
+        toggle.title=(layer.otherSites?'דוגמאות ברשות בלבד':'רקע ליד המקום')+' · '+(layer.objects||[]).map(id=>local.atlas.objects[id].name).join(' · ');
+        localLegend.append(toggle);
+      }
+      localLegend.hidden=!localLegend.childElementCount;
+    }
     if(typeof mapFocus.story_overview==='boolean'){
       const toggle=button(mapFocus.story_overview?'התמקדות ב'+mapFocus.story_lead.name:'הצגת כל המקומות',()=>{
         overviewSelection=overviewSelection===selection?'':selection;draw(true);
@@ -488,6 +550,12 @@
       localLegend.append(toggle);
     }
     if(!localLegend.childElementCount)localLegend.hidden=true;
+    if(local&&mapFocus.question_layer_mode&&!mapFocus.timeline_bounds){
+      // The compact answer legend and mismatch notice float above GovMap.
+      // Fit the answer into the remaining map without moving its coordinates.
+      const bottom=(discrepancies.hidden?primary:discrepancies).getBoundingClientRect().bottom;
+      mapFocus.toolbar_height=Math.max(0,Math.ceil(bottom-frame.getBoundingClientRect().top));
+    }
     if(selection!==mapSelection){
       objectLookup?.abort();
       if(objectDialog.open)objectDialog.close();
@@ -508,7 +576,7 @@
       fullMap.title=mapFocus.kind==='municipal-office'?'פתיחת אזור משרדי הרשות ב-GovMap':
         mapFocus.shapes?.length||mapFocus.point_only?'פתיחת האזור ב-GovMap. סימוני ההחלטה מוצגים במפה שבאתר.':fullMap.getAttribute('aria-label');
     }
-    panel.dataset.mapScope=geographyQuestion?'resident-question':navigationTarget?'govmap-search':mapFocus.kind==='municipal-office'?'municipal-office':
+    panel.dataset.mapScope=mapFocus.decision_mode?'decision':geographyQuestion?'resident-question':navigationTarget?'govmap-search':mapFocus.kind==='municipal-office'?'municipal-office':
       selectedFeature||reviewedFocus?.shapes?.length?'source-place':'municipality-overview';
     const city=contextData?.municipality_overview?.name_he;
     panel.setAttribute('aria-label',geographyQuestion?geographyQuestion.focus.label_he:navigationTarget?'חיפוש מקום: '+navigationTarget.label:reviewedFocus?reviewedFocus.label_he:selectedFeature?'מפה והקשר: '+selectedPlace.name_he:'מפת התמצאות'+(city?' — '+city:''));
@@ -834,6 +902,7 @@
       if(!changed&&data.decision_map&&JSON.stringify(data.record_ids)!==JSON.stringify(contextData?.record_ids)){
         changed=true;resetSelection();
       }
+      if(contextData?.municipality_id!==data.municipality_id)backgroundChoice=null;
       contextData=data;details.hidden=true;details.open=false;
       if(geographyQuestion && geographyQuestion.city!==data.municipality_id)geographyQuestion=null;
       if(unmappedQuestion && unmappedQuestion.city!==data.municipality_id)unmappedQuestion=null;

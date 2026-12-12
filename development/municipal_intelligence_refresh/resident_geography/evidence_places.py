@@ -109,6 +109,8 @@ def evidence_places(db, city, pack, edition=None):
                                site_id=feature['id'], orientation_only=bool(feature.get('orientation_only')), role_links=feature.get('role_links',[]),
                                context_for=feature.get('context_for'),
                                map_url=feature.get('viewer_url') or feature.get('map_url'), source_url=source[0]))
+            if 'mention_id' in feature:
+                places[-1]['mention_id'] = feature['mention_id']
         if rid in reviewed_questions:
             question = reviewed_questions[rid]
             interest[rid] = dict(places=places, note=question['note'], layers=question['layers'])

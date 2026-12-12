@@ -1,0 +1,67 @@
+{
+  "review": "Independent Codex source review of the supplied minutes and map records. No files created.",
+  "items": [
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:1",
+      "label": "named_landmark",
+      "project_identity": "פארק המשפחה, named alongside the roller-skating court in the budget package.",
+      "feature": "GovMap poi|POI_MID_POINT|50728, פארק המשפחה קצרין. OSM way 1320668398, פארק המשפחה.",
+      "latitude": 32.98806452,
+      "longitude": 35.69024074,
+      "source": [
+        "328 pp. 7, 9–10",
+        "family.json, result 50728",
+        "govmap-search.json, פארק המשפחה קצרין",
+        "katzrin.osm, way 1320668398"
+      ],
+      "reason": "The treasurer explicitly names Family Park and the council approves the budgets as presented. The GovMap point falls inside the independently named OSM park.",
+      "uncertainty": "Display the park as a landmark only. The records do not establish a construction footprint, entrance, or the position of another component within the park."
+    },
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:2",
+      "label": "approximate_reference",
+      "project_identity": "TBR 614, planning and construction of a community building for Katzrin seniors, including a day center.",
+      "feature": "OSM node 685384292, shared by Hamat way 70106242 and Yehudiya way 346338922.",
+      "latitude": 32.9938001,
+      "longitude": 35.6830587,
+      "source": [
+        "328 pp. 7–10",
+        "334 pp. 3–4, including the numbered TBR 614 resolution",
+        "338 p. 9, treasurer’s site description, and p. 10, budget discussion",
+        "katzrin.osm, node 685384292 and ways 70106242, 346338922"
+      ],
+      "reason": "Meeting 334 links budget 614 to the seniors’ community building. Meeting 338 describes an update to that project and explicitly identifies the green corner near the playground at Hamat and Yehudiya. The named roads share this mapped node.",
+      "uncertainty": "Use the intersection only as an orientation point based on the later discussion. The 2022 vote supplies no exact location. The existing seniors’ club is expressly distinguished from the proposed day center. Neither that club nor the general community center is a defensible substitute."
+    },
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:3",
+      "label": "text_only",
+      "project_identity": "מגרש גלגיליות, a roller-skating court named together with Family Park.",
+      "feature": null,
+      "source": [
+        "328 pp. 7, 9–10",
+        "314 pp. 13–14, separate discussion of the skatepark",
+        "govmap-search.json, פארק גלגיליות קצרין returned no matching results",
+        "katzrin.osm, no independently identified roller-skating court"
+      ],
+      "reason": "The package names the court but gives no independent location. The joint budget wording does not establish where the court sits. The same discussion separately mentions skatepark planning and construction.",
+      "uncertainty": "A failed map search does not establish absence. The court cannot be placed at the Family Park point, the skatepark, or another sports facility on this evidence."
+    },
+    {
+      "id": "mention:intake-kz-tbr-package-328-2022:4",
+      "label": "approximate_reference",
+      "project_identity": "Planning and construction of a skatepark, discussed as an additional allocation in 328.",
+      "feature": "GovMap poi|POI_MID_POINT|125313, סקייטפארק קצרין.",
+      "latitude": 32.99715133,
+      "longitude": 35.68750394,
+      "source": [
+        "328 pp. 7, 9–10",
+        "314 pp. 13–14",
+        "govmap-search.json, סקייטפארק קצרין result 125313 and קאנטרי קצרין result 14703",
+        "katzrin.osm, way 364226962, tagged amenity=bicycle_parking"
+      ],
+      "reason": "Meeting 314 discusses a dismantled former skatepark and a proposed replacement in the former skatepark area near the country club. Meeting 328 discusses funding for skatepark planning and construction. GovMap identifies a present-day Katzrin skatepark in the described vicinity. It is suitable as a related facility for orientation.",
+      "uncertainty": "The minutes do not establish that the mapped facility was present in November 2022 or occupies the exact funded site. The OSM feature named Skatepark is tagged as bicycle parking and cannot establish the worksite. Avoid identifying this point as the roller-skating court, an entrance, or the former park."
+    }
+  ]
+}

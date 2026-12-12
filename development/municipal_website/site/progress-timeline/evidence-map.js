@@ -15,7 +15,10 @@ export function evidenceMaps(doc, nav, ui) {
   }
   function makeBook(kind,id,scope){
     if (!scope || !pack?.decision_places?.records || scope.city!==pack.city) return null;
-    const entries=scope.entries.map(entry=>({...entry,places:pack.decision_places.records[entry.record] || []}));
+    // The research list includes text-only connections and jurisdiction defaults.
+    // Only existing reviewed geometry belongs in this map renderer.
+    const entries=scope.entries.map(entry=>({...entry,places:(scope.useEntryPlaces?entry.places:pack.decision_places.records[entry.record] || [])
+      .filter(place=>place.object && pack.decision_places.objects[place.object])}));
     return {...scope,kind,id,entries,located:entries.filter(entry=>entry.places.length)};
   }
   function mapLink(title,kind,id,css='pt-show-map') {
@@ -76,14 +79,16 @@ export function evidenceMaps(doc, nav, ui) {
     const allKeys=[...allObjects.keys()];
     const places=[], shapes=[], styles=[];
     for (const [key,mentions] of objects) {
-      const obj=pack.decision_places.objects[key], symbol=obj.symbol||'landmark';
+      const obj=pack.decision_places.objects[key], atlas=pack.local_map;
+      const icon=mentions.map(({entry,place})=>atlas?.record_symbols?.[entry.record]?.[place.site_id]||
+        atlas?.display_symbols?.[place.site_id]).find(Boolean);
+      const symbol=icon||win.MunicipalMapFocus.placeSymbol(mentions[0].place.kind,obj.symbol);
       const color=pack.local_map?win.MunicipalMapFocus.mapSymbol(symbol).color:colors[allKeys.indexOf(key)%colors.length];
       const name=[...new Set(mentions.map(m=>m.place.name))].join(' / ');
       const note=[...new Set(mentions.map(m=>m.place.limit))].join(' ');
       const links=mentions.filter(({entry})=>entry.record)
         .map(({entry})=>({label:entry.date+' · '+entry.title,href:recordLink(entry.record,true).href}));
-      const references=[...new Map(mentions.map(({place})=>[place.sha,place])).values()];
-      for(const p of references){
+      for(const {place:p} of mentions){
         links.push(...(p.role_links||[]));
         links.push({label:'מקור המיקום · '+p.provider,href:verifiedCopy(p.sha)});
         if(p.map_url)links.push({label:'המקום במפת המקור',href:p.map_url});
@@ -92,7 +97,8 @@ export function evidenceMaps(doc, nav, ui) {
       places.push({id:key,name_he:name,kind:mentions[0].place.kind,geometry:obj.geometry});
       shapes.push({type:obj.geometry.type,wkts:obj.geometry.wkts,label_he:name,color,style_key:key,
         symbol:pack.local_map?symbol:undefined,place_kind:mentions[0].place.kind,site_ids:mentions.map(m=>m.place.site_id),rings:obj.rings,
-        reference:{name,note,links,evidence:true,kind:obj.geometry.type==='point'?mentions[0].place.kind:obj.geometry.type}});
+        reference:{name,note,links:[...new Map(links.map(link=>[link.href,link])).values()],
+          ...(icon?{context:win.MunicipalMapFocus.mapSymbol(icon).label}:{}),evidence:true,kind:obj.geometry.type==='point'?mentions[0].place.kind:obj.geometry.type}});
       styles.push({label:name,color,type:obj.geometry.type,symbol:pack.local_map?symbol:null});
     }
     const p={id:b.id,name_he:b.title,features:places};
@@ -143,6 +149,12 @@ export function evidenceMaps(doc, nav, ui) {
     const record_ids=(rid?[rid]:b.located.map(e=>e.record).filter(Boolean));
     const selectedLayers=pack.local_map?[...new Set(record_ids.flatMap(id=>pack.local_map.decisions[id]?.layers||[]))]:[];
     return {city:pack.city,key:camera+'~'+enabled.join(','),layers:selectedLayers,focus,local_map:pack.local_map,record_ids};
+  }
+  function decisionView(entries, key, title) {
+    // Decision entries may be narrowed to a single object in a multi-site vote.
+    const b=makeBook('timeline',key,{city:pack.city,title,entries,useEntryPlaces:true});
+    if(!b?.located.length)return null;
+    return focusFor(selection('timeline~'+key,b));
   }
   function change(rid,enabled) {
     const {b}=current;
@@ -329,5 +341,5 @@ export function evidenceMaps(doc, nav, ui) {
     lastInterest={key,pack,view};return view;
   }
   function setPack(value){if(pack!==value){pack=value;currentToken='';current=null;controls(null);}}
-  return {setPack,storyView,interestView,entryLink,sync,stageMapToken,dismissStageMap,detail,ready:()=>Boolean(pack?.decision_places?.records)};
+  return {setPack,decisionView,storyView,interestView,entryLink,sync,stageMapToken,dismissStageMap,detail,ready:()=>Boolean(pack?.decision_places?.records)};
 }

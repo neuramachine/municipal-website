@@ -68,12 +68,15 @@
     const primary=overlaps.filter(s=>!s.background);
     // Keep the event first and include selected planning features inside it.
     // Otherwise a district outline would absorb every click on its land use.
-    const context=overlaps.filter(s=>s.background&&s.layer_label_he);
+    const context=overlaps.filter(s=>s.background&&(s.layer_label_he||state.focus.decision_mode));
     const matching=context.filter(s=>s.reference.match_he);
-    const hits=primary.length?[...matching,...primary,...context.filter(s=>!s.reference.match_he)]:overlaps;
+    // The authority boundary is only a locator. Let the resident inspect
+    // a district or planning polygon inside it without hitting the whole town.
+    const hits=state.focus.town_only&&context.length?context:
+      primary.length?[...matching,...primary,...context.filter(s=>!s.reference.match_he)]:overlaps;
     if(hits.length===1)return hits[0].reference;
     if(hits.length) return {kind:'polygon',evidence:true,match_he:hits[0].reference.match_he,name:hits.map(s=>s.label_he).join(' / '),
-      note:hits.map(s=>s.reference.note).join(' '),links:hits.flatMap(s=>s.reference.links)};
+      note:hits.map(s=>s.reference.note).join(' '),links:[...new Map(hits.flatMap(s=>s.reference.links).map(link=>[link.href,link])).values()]};
   }
   async function loadCirclePoints(params, signal) {
     // The saved points are usable before the wider archive query completes.
@@ -202,9 +205,16 @@
     return MunicipalMapFocus.fittedLevel(focus, document.documentElement.clientWidth, document.documentElement.clientHeight);
   }
   function extentChanged(event) {
+    const oldLevel=nativeLevel;
     nativeExtent=event.extent;nativeLevel=event.lod?.level;
     state.extent = event.extent; state.level = event.lod?.level;
     syncPointTargets();
+    // Deliberate zoom can separate a group. Repaint the points at the new
+    // scale without moving the camera or changing any location assignments.
+    if(oldLevel!==nativeLevel&&oldLevel!=null&&!autoFit&&renderedRevision===revision&&latest?.focus.decision_mode&&
+       latest.focus.shapes.filter(s=>s.type==='point'&&!s.background).length>1){
+      latest={...latest,recenter:false};revision++;apply();
+    }
     if (!autoFit || !event.extent || event.lod?.level !== autoFit.level) return;
     const box = event.extent, x = (box.xmin + box.xmax) / 2, y = (box.ymin + box.ymax) / 2;
     if (Math.hypot(x - autoFit.center.x, y - autoFit.center.y) > 30) return;
@@ -324,7 +334,38 @@
     }
     return circles;
   }
+  // A group exists only at the current screen scale. Retain every original
+  // feature and citation, and use a member coordinate rather than a new site.
+  function displayPoints(focus) {
+    if(!focus.decision_mode||!nativeExtent||!innerWidth)return focus.shapes;
+    const resolution=(nativeExtent.xmax-nativeExtent.xmin)/innerWidth;
+    const groups=[],rest=[];
+    for(const s of focus.shapes){
+      if(s.type!=='point'||s.background||s.wkts.length!==1||!s.reference){rest.push(s);continue;}
+      const point=coordinates(s.wkts[0]);
+      if(!point){rest.push(s);continue;}
+      const near=groups.find(g=>Math.hypot(point.x-g.x,point.y-g.y)<28*resolution);
+      if(near)near.items.push(s);
+      else groups.push({...point,items:[s]});
+    }
+    for(const {items} of groups){
+      const first=items[0];
+      if(items.length===1){rest.push(first);continue;}
+      const members=items.map(s=>s.reference);
+      const label=items.length+' מקומות סמוכים · '+members.map(m=>m.name).join(' / ');
+      rest.push({...first,style_key:'count-'+items.length,count:items.length,label_he:label,
+        color:'#493273',reference:{name:label,evidence:true,members}});
+    }
+    return rest;
+  }
+  function countSymbol(n){
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'+
+      '<circle cx="12" cy="12" r="11" fill="#493273" stroke="white" stroke-width="2"/>'+
+      '<text x="12" y="16.5" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="white">'+n+'</text></svg>';
+    return {url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
+  }
   async function drawFocus(focus, current, nextDraw) {
+    if(focus.decision_mode)nextDraw+='|'+nativeLevel;
     if (nextDraw === drawKey) return;
     const newNames = [], ids = [], markers = [];
     let committed = false;
@@ -369,9 +410,9 @@
         }
         const order=s=>s.type==='point'?(s.background?3:4):s.background?0:({polygon:1,line:2})[s.type];
         const groups=new Map();
-        for(const s of [...focus.shapes].sort((a,b)=>order(a)-order(b))){
+        for(const s of [...displayPoints(focus)].sort((a,b)=>order(a)-order(b)||Number(!!b.secondary)-Number(!!a.secondary))){
           const kind=s.place_kind||s.reference?.kind;
-          const symbol=s.type==='point'&&['address','street'].includes(kind)?kind:s.symbol;
+          const symbol=s.type==='point'&&focus.local_only?MunicipalMapFocus.placeSymbol(kind,s.symbol):s.symbol;
           const key=s.type+'-'+s.style_key+(symbol?'-'+symbol:'');
           if(!groups.has(key))groups.set(key,[]);
           groups.get(key).push({...s,symbol});
@@ -383,8 +424,9 @@
           const parts=shapes.flatMap(s=>s.wkts.map(wkt=>({wkt,label:s.label_he,reference:s.reference||{name:s.label_he,kind:s.place_kind||s.type,note:focus.note_he}})));
           if(type==='point'){
             if(symbol){
-              const size=background?24:symbol==='address'?32:28;
-              const icon=MunicipalMapFocus.mapSymbol(symbol,size,true);
+              const size=focus.decision_mode?(background?18:24):background?24:symbol==='address'?32:28;
+              const icon=shapes[0].count?countSymbol(shapes[0].count):
+                MunicipalMapFocus.mapSymbol(symbol,size,true,focus.decision_mode?color:undefined);
               if(!await drawMarkers(parts,icon,size,'local-'+key))return;
               continue;
             }
@@ -394,8 +436,9 @@
               '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">'+icon+'</svg>');
             if(!await drawMarkers(parts,{url},20,'resident-'+key))return;
           } else if(type==='polygon'){
-            const symbol={outlineColor:[...rgb,background ? 0.8 : 1],outlineWidth:background ? 2 : 3,
-              fillColor:[...rgb,background ? 0.035 : 0.13]};
+            const muted=background||shapes[0].secondary||focus.town_only;
+            const symbol={outlineColor:[...rgb,muted ? 0.8 : 1],outlineWidth:muted ? 2 : 3,
+              fillColor:[...rgb,muted ? 0.035 : 0.13]};
             if(!await drawParts(parts,govmap.geometryType.POLYGON,symbol,'resident-'+key))return;
           } else if(type==='line'){
             if(!await drawParts(parts,govmap.geometryType.POLYLINE,{color:[...rgb,1],width:4},'resident-'+key))return;
@@ -487,14 +530,16 @@
         const level = fittedLevel(focus);
         cameraLevel=level;
         const radius = focus.fit_radius_m || focus.radius_m;
-        autoFit = radius ? {center:focus.center, span:MunicipalMapFocus.requiredSpan(focus), level} : null;
-        govmap.zoomToXY({...focus.center, level, marker: false}, 'map');
+        const inset=Math.min(innerHeight*0.5,focus.toolbar_height||0);
+        const target={x:point.x,y:point.y+inset*MunicipalMapFocus.metersPerPixel(level)/2};
+        autoFit = radius ? {center:target, span:MunicipalMapFocus.requiredSpan(focus), level} : null;
+        govmap.zoomToXY({...target, level, marker: false}, 'map');
         // The SDK call itself has no acknowledgement. Confirm the actual
         // provider extent before reporting a completed decision-map update.
         const since=Date.now();
         while(current===revision){
           const e=nativeExtent;
-          if(e&&nativeLevel===cameraLevel&&Math.hypot((e.xmin+e.xmax)/2-point.x,(e.ymin+e.ymax)/2-point.y)<Math.max(40,radius*.01))break;
+          if(e&&nativeLevel===cameraLevel&&Math.hypot((e.xmin+e.xmax)/2-target.x,(e.ymin+e.ymax)/2-target.y)<Math.max(40,radius*.01))break;
           if(Date.now()-since>6000)throw Error('Map camera did not update');
           await new Promise(resolve=>setTimeout(resolve,60));
         }

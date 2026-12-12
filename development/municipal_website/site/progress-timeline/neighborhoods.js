@@ -1,10 +1,13 @@
-import {evidenceMaps} from './evidence-map.js?v=10';
+import {evidenceMaps} from './evidence-map.js?v=13';
+import {decisionMap} from './decision-map.js?v=3';
 
 // Research questions have their own route. A council decision is an optional source.
 export function neighborhoods(doc, nav, ui) {
   const {el, link, detailLink, recordLink, section} = ui;
   const win=doc.defaultView, root=doc.getElementById('rag-dashboard');
   const evidence=evidenceMaps(doc,nav,ui);
+  const decisions=decisionMap(doc,ui,evidence,sync);
+  let dismissedDecision='',answerVisible=false;
   let city='', pending=null, pack=null, failed=false, lastState, lastMode, catalogueCity='';
   let activeStory=null, activeQuestion=null, activeMapRoute='', activeMapKind='';
   const cache=new Map();
@@ -70,7 +73,12 @@ export function neighborhoods(doc, nav, ui) {
   function mapFor(q,choice) {
     const ids=choice?.features||q.features;
     if(!ids?.length||!win.MunicipalMapFocus)return null;
-    const features=ids.map(id=>pack.features[id]).filter(Boolean);
+    const features=ids.map(id=>pack.features[id]).filter(Boolean).map(f=>{
+      if(!pack.local_map)return f;
+      const icon=pack.local_map.display_symbols?.[f.id];
+      return {...f,map_symbol:icon||win.MunicipalMapFocus.placeSymbol(f.kind,f.map_symbol),
+        source_url:f.source_url||pack.sources[f.source]?.url};
+    });
     if(!features.length)return null;
     const label=choice ? choice.name+' · '+q.title : q.title;
     const p={id:q.id,name_he:label,limit_he:q.limit,features};
@@ -100,6 +108,7 @@ export function neighborhoods(doc, nav, ui) {
       for(const s of focus.shapes){
         if(s.type==='polygon' && areas.length>1)s.comparison_color=s.color;
         const style=win.MunicipalMapFocus.mapSymbol(s.symbol);
+        if(s.reference&&s.site_ids.some(id=>pack.local_map.display_symbols?.[id]))s.reference.context=style.label;
         const name=s.comparison_color?s.label_he:style.label;
         legend.set(name,{color:s.comparison_color||style.color,label:name});
       }
@@ -107,11 +116,48 @@ export function neighborhoods(doc, nav, ui) {
     }
     Object.assign(focus,{kind:'resident-question',question_layer_mode:'curated',label_he:choice?.name||q.title,
       note_he:choice?.text||q.limit,multi_location:true});
+    if(pack.local_map){
+      const notes=features.map(f=>pack.local_map.site_notices?.[f.id]);
+      focus.map_notices=[...new Set([q.limit,...notes].filter(Boolean))];
+    }
     return {city,key:city+'/'+q.id+'/'+(choice?.area||''),layers:q.layers,focus,local_map:pack.local_map,record_ids:[]};
+  }
+  // A vote can bundle unrelated projects. Prefer a map already linked to
+  // this answer. A sibling map may orient a question only if the answer
+  // cites its evidence and the publication for every displayed feature.
+  function answerMap(id){
+    const answer=ui.questionFor(id);
+    if(!pack?.local_map||answer?.city!==city||pack.decision_places?.interest?.[id]?.places?.length)return null;
+    const maps=pack.questions.filter(m=>m.story_question&&m.features?.length&&!m.choices?.length);
+    let matches=maps.filter(m=>m.story_question===id);
+    if(!matches.length){
+      const refs=new Set(answer.citations),urls=new Set(answer.parts.flatMap(p=>p.sources||[]).map(s=>s.url).filter(Boolean));
+      matches=maps.filter(m=>{
+        const peer=ui.questionFor(m.story_question);
+        return peer?.issue===answer.issue&&peer.citations?.length>=2&&peer.citations.every(k=>refs.has(k))&&
+          m.features.every(k=>urls.has(pack.sources[pack.features[k]?.source]?.url));
+      });
+    }
+    if(matches.length!==1)return null;
+    const view=mapFor(matches[0],null);
+    if(!view)return null;
+    view.key+='/answer/'+id;
+    view.focus.label_he=answer.title;
+    view.focus.camera_key=view.key;
+    view.focus.question_layer_mode='evidence';
+    // The related map supplies context, never a new claim about the outcome.
+    if(matches[0].story_question!==id)view.focus.map_notices.unshift('רקע ממקורות התשובה · '+matches[0].title);
+    return view;
   }
   function sync(){
     const [kind,token]=[...nav.detail()][0]||[];
-    const comparison=evidence.sync(kind,token);
+    const timeline=lastMode==='progress'&&root.entityPlaces?.();
+    const [route,id,record]=kind==='stage'?['stage',token]:
+      ['evidence-map','evidence-key'].includes(kind)?token.split('~'):[];
+    const stage=timeline&&(route==='stage'?timeline.timeline.find(r=>r.source.stage===id)?.record_id:
+      route==='timeline'&&id===lastState.current&&(!record||timeline.timeline.some(r=>r.record_id===record))?
+        record||'*':'');
+    const comparison=evidence.sync(stage&&route==='timeline'?'':kind,token);
     const renter=kind==='renter-question'||kind==='renter-map';
     const mapQuestion=kind==='map-question'||kind==='neighborhood-map';
     const questionId=renter?pack?.renters.find(row=>row.id===token)?.related?.[0]:token;
@@ -133,19 +179,31 @@ export function neighborhoods(doc, nav, ui) {
     let automatic=null;
     if(!dismissStoryMap){
       if(native)automatic=native.guiding?evidence.interestView('native',native.id,lastState?.current,native):null;
-      else if(isInterest)automatic=evidence.interestView(kind,token,lastState?.current)||evidence.storyView(token);
-      else automatic=evidence.storyView(storyId);
+      else if(isInterest)automatic=(kind==='question'&&answerMap(token))||
+        evidence.interestView(kind,token,lastState?.current)||evidence.storyView(token);
+      else if(storyId)automatic=answerMap(storyId)||evidence.storyView(storyId);
     }
-    const view=comparison||activeQuestion||automatic;
+    const decisionKey=[city,lastState?.current,lastMode].join('|');
+    if(dismissedDecision!==decisionKey)dismissedDecision='';
+    let view=comparison||activeQuestion||automatic;
+    const canShowDecision=!view&&!questionRoute&&!storyId&&!dismissedDecision&&
+      lastState?.current&&!lastState.p.has('search_place')&&!lastState.p.has('citizen_question');
+    if(stage)view=decisions.update(pack,lastMode,timeline,lastState,stage);
+    else if(canShowDecision)view=decisions.update(pack,lastMode,timeline||root.entityPlaces?.(),lastState);
+    else decisions.clear();
     // Questions without their own map may leave the linked decision in view.
     // Its background layers should not become recommendations for the answer.
     const unmapped=!view&&!dismissStoryMap&&questionRoute?{city,key:questionRoute}:null;
+    answerVisible=Boolean(questionRoute&&view);
     root.residentGeographyMap?.update(activeStory,view,unmapped);
     controls();
   }
   win.addEventListener('research-guidance-map',event=>{nativeScope=event.detail;sync();});
   win.addEventListener('resident-geography-map-ready',sync);
   win.addEventListener('resident-geography-map-exit',()=>{
+    if(doc.querySelector('.pt-decision-map:not([hidden])')){
+      dismissedDecision=[city,lastState?.current,lastMode].join('|');
+    }
     dismissStoryMap=true;
     const route=nav.detail();
     const stage=route.get('stage');
@@ -207,7 +265,10 @@ export function neighborhoods(doc, nav, ui) {
       if(other)body.push(detailLink(other.title,'map-question',id,'pt-question'));
     }
     if(q.decisions?.length)body.push(section('החלטות מועצה שנוגעות לשאלה',...q.decisions.map(d=>{
-      const row=el('div','','pt-source');row.append(recordLink(d.id),el('p',d.why));return row;
+      const row=el('div','','pt-source');
+      row.append(recordLink(typeof d==='string'?d:d.id));
+      if(d.why)row.append(el('p',d.why));
+      return row;
     })));
     if(q.group){
       const poll=el('p',q.criterion+' · '+q.percent+'% ממשתתפי סקר מחפשי השכירות הארצי ציינו שיקול זה. ','pt-metadata');
@@ -221,5 +282,5 @@ export function neighborhoods(doc, nav, ui) {
     }
     return {title:q.title,body};
   }
-  return {state,sync,detail,entryLink:evidence.entryLink,stageMapToken:evidence.stageMapToken,ready:evidence.ready};
+  return {state,sync,detail,hasAnswerMap:()=>answerVisible,stageButton:decisions.stageButton,placePack:()=>pack,entryLink:evidence.entryLink,stageMapToken:evidence.stageMapToken,ready:evidence.ready};
 }
