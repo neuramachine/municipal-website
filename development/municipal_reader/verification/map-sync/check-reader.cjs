@@ -2,6 +2,23 @@
 // Run with NODE_PATH="$(npm root -g)" node verification/map-sync/check-reader.cjs
 const {chromium,webkit,request} = require('playwright');
 const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const path = require('node:path');
+const reader = path.resolve(__dirname,'../..');
+
+// Match actual published IDs with the source registry, even as new votes arrive.
+function registry(city) {
+  const sql = `
+import json, sqlite3, sys
+from start import inputs
+database=inputs()/'development/municipal_intelligence_refresh/progress_pilot/pilot.sqlite3'
+with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as db:
+    rows=db.execute('''SELECT r.id FROM records r JOIN issues i ON r.issue=i.id
+        WHERE i.city=? AND r.is_decision=1 AND r.original_live=1 ORDER BY r.id''',(sys.argv[1],))
+    print(json.dumps([row[0] for row in rows]))
+`;
+  return JSON.parse(execFileSync('python3',['-B','-c',sql,city],{cwd:reader,encoding:'utf8'}));
+}
 const origin='http://127.0.0.1:8890';
 const release='http://127.0.0.1:8769';
 const city='municipality-katzrin';
@@ -27,12 +44,14 @@ async function compare(){
     assert.deepEqual(data,await get(release,'/progress-timeline/reviewed.json'),'Different timeline editions');
     const issues=new Set(data.issues.filter(i=>i.city===city).map(i=>i.id));
     const ids=data.records.filter(r=>issues.has(r.issue)&&r.is_decision&&r.original_live).map(r=>r.id);
-    assert.equal(ids.length,299);
+    const expectedIds=registry(city);
+    assert.ok(expectedIds.length>0);
+    assert.deepEqual(ids.sort(),expectedIds);
     assert.deepEqual(ids.sort(),Object.keys(pack.decision_places.records).sort());
     assert.equal(data.questions.find(q=>q.id===question)?.title,label);
     const items=pack.decision_places.records[id].filter(p=>p.object);
     assert.deepEqual(items.map(p=>p.site_id),['poi|POI_MID_POINT|87906']);
-    console.log('Same full geography response, timeline export and 299 decision IDs on both ports');
+    console.log('Same full geography response, timeline export and',ids.length,'registered decision IDs on both ports');
   }finally{await client.dispose()}
 }
 async function check(engine,phone){

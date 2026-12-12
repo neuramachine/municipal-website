@@ -359,10 +359,15 @@ async function check(browserType,phone,sizes){
     const originalSource=await find('.pt-question-sources .pt-source-group').elementHandle();
     if(phone)await click('.pt-question-sources .r-source-toggle');
     await find(action).evaluate((n,compact)=>{
-      // Leave the action in view so a real tap does not scroll it into view.
-      if(compact)window.scrollTo(0,57);
+      // Measure the visible header. Its action moved above the title, so a
+      // fixed 42px scroll hides the button and Playwright scrolls BEFORE click.
+      const workspace=document.querySelector('.mainCivicWorkspace');
+      const edge=compact ? document.querySelector('.SearchHeader').getBoundingClientRect().bottom :
+        workspace.getBoundingClientRect().top + (parseFloat(getComputedStyle(workspace).scrollPaddingTop)||0);
+      const room=Math.floor(n.getBoundingClientRect().top-edge)-2;
+      if(compact)window.scrollTo(0,window.scrollY+Math.min(57,room));
       else {
-        document.querySelector('.mainCivicWorkspace').scrollTop=42;
+        workspace.scrollTop+=Math.min(42,room);
         document.querySelector('.pt-question-sources').scrollTop=310;
       }
     },phone);
