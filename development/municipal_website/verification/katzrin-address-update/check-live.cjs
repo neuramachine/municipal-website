@@ -55,6 +55,10 @@ async function verify(browser,width,[slug,expected,count]){
   }
   try{
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
+    if(await page.locator('#reader-welcome').count()){
+      await dash.locator('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached',timeout:60000});
+      await dash.locator(width<600?'.r-mobile-map':'.r-open-map').first().click();
+    }
     await strip.waitFor({timeout:70000});
     gov=page.frames().find(f=>f.url().includes('/govmap-focus.html'));
     const initial=await read();
@@ -75,7 +79,13 @@ async function verify(browser,width,[slug,expected,count]){
     if(slug==='licensing-5743-3-2024')assert.match(initial.notes,/211.*503/);
     const toggle=strip.locator('[data-map-context]');
     const sources=dash.locator('.pt-map-sources[open]');
-    const mode=t=>dash.locator('.pt-modes button').filter({hasText:t}).click();
+    const mode=async t=>{
+      const reader=await page.locator('#reader-welcome').count();
+      // The reader switches decision modes in its reading panel.
+      if(reader)await dash.locator(width<600?'.rm-open-decision':'.rm-return').click();
+      await dash.locator('.pt-modes button').filter({hasText:t}).click();
+      if(reader)await dash.locator(width<600?'.r-mobile-map':'.r-open-map').first().click();
+    };
     if(count){
       await toggle.click();
       const layer=await read('selected',true);

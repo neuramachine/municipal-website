@@ -637,12 +637,13 @@
     const diameter = (focus.fit_radius_m || focus.radius_m || 0) * fitMargin;
     return {width:diameter, height:diameter};
   }
-  function fittedLevel(focus, width, height) {
+  function fittedLevel(focus, width, height, externalCaption=false) {
     const span = requiredSpan(focus);
     if (!span.width && !span.height) return focus.level;
     let level = 10;
     // Reserve room for the decision caption and the optional source warning.
-    const reserved=focus.timeline_bounds?Math.min(height*0.55,176):
+    const reserved=externalCaption?Math.min(height*0.5,focus.toolbar_height||0):
+      focus.timeline_bounds?Math.min(height*0.55,176):
       focus.decision_mode?Math.min(height*0.55,focus.map_notices?.length?176:122):
       Math.min(height*0.5,focus.toolbar_height||0);
     const requiredResolution = Math.max(span.width/Math.max(1,width),span.height/Math.max(1,height-reserved));

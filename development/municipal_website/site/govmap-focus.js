@@ -1,6 +1,9 @@
 /* GovMap draws the verified geometry from each map feature's cited source. */
 (() => {
   'use strict';
+  // An inline host can collapse the frame while keeping a decision selected.
+  // Its controls occupy their own row outside the provider viewport.
+  const inline = new URLSearchParams(location.search).get('layout') === 'inline';
   let latest, revision = 0, renderedRevision, starting, ready = false, busy = false;
   let layers = [], viewKey = '', drawKey = '', autoFit = null;
   let nativeExtent=null,nativeLevel=null,cameraLevel=null,recoveryRevision=null;
@@ -202,7 +205,7 @@
     return response.json();
   }
   function fittedLevel(focus) {
-    return MunicipalMapFocus.fittedLevel(focus, document.documentElement.clientWidth, document.documentElement.clientHeight);
+    return MunicipalMapFocus.fittedLevel(focus, document.documentElement.clientWidth, document.documentElement.clientHeight, inline);
   }
   function extentChanged(event) {
     const oldLevel=nativeLevel;
@@ -229,7 +232,7 @@
   // A phone may load the decision before the map scrolls into view.
   // Start the provider timeout only once it can initialise its embedded map.
   function visibleHost() {
-    const host=document.getElementById('map');
+    const host=inline ? document.documentElement : document.getElementById('map');
     return new Promise(resolve=>{
       const observer=new IntersectionObserver(entries=>{
         if(entries.some(e=>e.isIntersecting && e.intersectionRect.width && e.intersectionRect.height)){
@@ -246,7 +249,7 @@
     return response.json();
   }
   async function start(focus, point) {
-    if(focus.local_only)await visibleHost();
+    if(focus.local_only && !inline)await visibleHost();
     // Retry a failed bootstrap once, before creating any provider frame.
     // The provider can abort its own catalogue requests during normal startup.
     // Only a failed API call or missing acknowledgement is a map failure.
@@ -500,6 +503,8 @@
     busy = true;
     const request = latest, current = revision;
     try {
+      if(inline)await visibleHost();
+      if(current!==revision)return;
       const point = await itm(request.focus);
       if (current !== revision) return;
       if (!point) {publicFallback(); return;}
@@ -508,6 +513,7 @@
       showProvider('govmap');
       if (!starting) starting = start(request.focus, point);
       await starting;
+      if(inline)await visibleHost();
       if (current !== revision) return;
       showProvider('govmap');
       const focus = {...request.focus, center: {x: point.x, y: point.y}};
@@ -599,7 +605,9 @@
   new ResizeObserver(() => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (!ready || !latest || !(state.focus?.fit_radius_m || state.focus?.radius_m)) return;
+      if (!ready || !latest || !innerHeight || !innerWidth) return;
+      const focus=inline ? latest.focus : state.focus;
+      if (!(focus?.fit_radius_m || focus?.radius_m)) return;
       // A real viewport change gets one fresh fit; layer changes do not.
       latest = {...latest, recenter: true}; revision++; apply();
     }, 200);

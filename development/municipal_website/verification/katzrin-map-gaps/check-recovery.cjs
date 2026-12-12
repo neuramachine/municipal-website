@@ -16,6 +16,13 @@ async function check(browser,width,budget){
     url.hash='selected-view='+id;
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
     const dash=page.frameLocator('main > iframe');
+    if(await page.locator('#reader-welcome').count()){
+      await dash.locator('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached',timeout:60000});
+      // Open the mobile map once the actual vote has replaced the initial
+      // municipal overview. A new selection starts its own recovery attempt.
+      await dash.locator('.pt-decision-map:not([hidden])').waitFor({state:'attached',timeout:60000});
+      await dash.locator(width<600?'.r-mobile-map':'.r-open-map').first().click();
+    }
     const panel=dash.locator('#narrative-map');
     const strip=dash.locator('.pt-decision-map:visible');
     const retry=strip.locator('.pt-map-retry');

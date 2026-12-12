@@ -18,6 +18,12 @@ async function open(browser,width,record){
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(urlFor(record),{waitUntil:'domcontentloaded'});
   const dash=page.frameLocator('main > iframe'),strip=dash.locator('.pt-decision-map:visible');
+  const reader=await page.locator('#reader-welcome').count();
+  const reveal=()=>dash.locator(width<600?'.r-mobile-map':'.r-open-map').first().click();
+  if(reader){
+    await dash.locator('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached',timeout:60000});
+    await reveal();
+  }
   await strip.waitFor({timeout:80000});
   const gov=page.frames().find(f=>f.url().includes('/govmap-focus.html'));
   async function rendered(mode,count){
@@ -34,11 +40,11 @@ async function open(browser,width,record){
         drawings:geometries.length,notice:focus.map_notices.join(' ')};
     });
   }
-  return {page,dash,strip,gov,rendered,errors};
+  return {page,dash,strip,gov,rendered,errors,reader,reveal};
 }
 
 async function senior(browser,width){
-  const {page,dash,strip,gov,rendered,errors}=await open(browser,width,id);
+  const {page,dash,strip,gov,rendered,errors,reader,reveal}=await open(browser,width,id);
   const first=await rendered('selected',1);
   function checkSite(actual){
     assert.deepEqual(actual.sites,[junction]);
@@ -67,7 +73,11 @@ async function senior(browser,width){
   assert.equal(await refs.count(),4);
   assert.equal(await refs.filter({hasText:'מגרש גלגיליות · אזכור ללא סימון'}).locator('button').count(),0);
   await dash.locator('.pt-map-sources header button').click();
-  const tab=name=>dash.locator('.pt-modes button').filter({hasText:name}).click();
+  const tab=async name=>{
+    if(reader)await dash.locator(width<600?'.rm-open-decision':'.rm-return').click();
+    await dash.locator('.pt-modes button').filter({hasText:name}).click();
+    if(reader)await reveal();
+  };
   await tab('החלטות קשורות');
   const menu=strip.locator('select');
   await menu.selectOption('intake-kz-senior-centre-budget-614');
@@ -77,7 +87,9 @@ async function senior(browser,width){
   const buttons=dash.locator('[data-map-stage]');
   assert.equal(await buttons.count(),6);
   for(let n=0;n<6;n++){
+    if(reader && width<600)await dash.locator('.rm-open-decision').click();
     await buttons.nth(n).click();
+    if(reader)await dash.locator('body.map-expanded #layout-govmap').waitFor();
     checkSite(await rendered('progress',1));
   }
   await menu.selectOption('*');
@@ -88,7 +100,7 @@ async function senior(browser,width){
 }
 
 async function closePoints(browser){
-  const {page,dash,strip,gov,rendered,errors}=await open(browser,1440,'intake-kz-pais-program-344');
+  const {page,dash,strip,gov,rendered,errors,reader}=await open(browser,1440,'intake-kz-pais-program-344');
   const normal=await rendered('selected',3);
   assert.deepEqual(normal.sites.sort(),['kz-ancient-exact','kz-poi-121995','kz-poi-125287']);
   const toggle=strip.locator('[data-map-context]');
@@ -102,6 +114,18 @@ async function closePoints(browser){
   assert.deepEqual(restored.camera,normal.camera);
   const targets=gov.locator('#map-point-targets button');
   const badge=gov.locator('#map-point-targets button[aria-label*="2 מקומות סמוכים"]');
+  if(reader){
+    // In the wider inline viewport the initial level is 8. The two points
+    // are ~32 pixels apart there, so first check both individual markers.
+    assert.equal(restored.camera[0],8);
+    assert.equal(await targets.count(),2);
+    assert.equal(await badge.count(),0);
+    await gov.evaluate(()=>{
+      const {extent:e}=window.municipalMapState;
+      govmap.zoomToXY({x:(e.xmin+e.xmax)/2,y:(e.ymin+e.ymax)/2,level:7,marker:false},'map');
+    });
+    await gov.waitForFunction(()=>window.municipalMapState.level===7);
+  }
   await badge.click();
   const cards=dash.locator('.protocolMapObject[open] article');
   await cards.first().waitFor();

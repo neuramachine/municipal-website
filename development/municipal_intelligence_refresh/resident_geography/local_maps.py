@@ -432,7 +432,9 @@ def selected_atlas(edition, ids, keys):
         if feature['layer'] in event_objects:
             event_objects[feature['layer']].append(fid)
             used.add(fid)
-    atlas = dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in used},
+    # Equal geometries share the first drawing ID. Give different server
+    # processes the same order, even when their Python hash seeds differ.
+    atlas = dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in sorted(used)},
                  decisions=rules,record_sites={rid:[f['id'] for f in edition['records'].get(rid, [])] for rid in rules})
     if event_layers:
         atlas.update(event_layers=event_layers,event_objects=event_objects)

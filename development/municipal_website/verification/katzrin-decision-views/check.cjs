@@ -22,6 +22,10 @@ const city=process.argv[4]||'municipality-katzrin';
     await p.goto(base+'?'+new URLSearchParams({municipality:city,research:'1',view:'records',
       record:id,scope:'record:'+id,event:'record-'+id}),{waitUntil:'domcontentloaded'});
     const dash=p.frameLocator('main > iframe');
+    if(await p.locator('#reader-welcome').count()){
+      await dash.locator('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached',timeout:60000});
+      await dash.locator(width<600?'.r-mobile-map':'.r-open-map').first().click();
+    }
     await dash.locator('.pt-decision-map:visible').waitFor({timeout:60000});
     const result=await dash.locator('#rag-dashboard').evaluate(async(root,{records,city,width})=>{
       const pack=await (await fetch('/context-api/resident-geography?municipality='+city+'&research=1&progress_preview=1')).json();
@@ -31,6 +35,8 @@ const city=process.argv[4]||'municipality-katzrin';
       const atlas=pack.local_map,c=pack.decision_places,m=window.MunicipalMapFocus;
       const profiles=JSON.parse(document.getElementById('decision-collection').textContent).resident_decision_context;
       const contains=new Set(records.map(r=>r.id));
+      if(contains.size!==records.length||Object.keys(c.records).length!==contains.size||
+         Object.keys(c.records).some(key=>!contains.has(key)))throw Error('Timeline and map inventories differ');
       const frame=document.createElement('iframe');
       frame.hidden=true;document.body.append(frame);
       const doc=frame.contentDocument;
