@@ -1,0 +1,20 @@
+# Municipal archive checkpoint 91
+
+The archive contains **164,903 documents** and **6,023,033 official Ministry financial data rows**. This pass added 18 originals with 81 searchable pages and verified the source roles of two existing PDFs.
+
+## Remaining gaps
+
+- **Council minutes.** 51 municipality-years remain open across 31 of the later 194 authorities. 19 are from 2023 onward. A covered year has at least one verified held sitting. The seven new records fill individual meeting gaps in years that already had coverage. [Council year grid](checked-council-year-coverage-81-checked.tsv) · [Recent gap sources](recent-council-gaps-and-source-checks-83.md)
+- **Signed FY2025 statements.** 168 of 194 authorities have a verified signed original. 26 remain open, including two examined originals with unresolved opinion or edition evidence. [Exact audit coverage](fy2025-signed-opinion-coverage-reconciliation-90.json)
+- **Budgets.** The municipality table now shows verified years for operating-budget proposals or published schedules, direct council adoptions and direct Ministry approvals. The budget-stage grid covers 194 authorities. Two more source-confirmed stages entered the grid. [Budget stage grid](verified-fiscal-stage-grid-91.tsv) · [New stage witnesses](verified-fiscal-stage-additions-91.json)
+- **Statutory planning.** 145 of 224 eligible authorities have a recent verified instruction original. 79 still lack one. [Planning inventory](verified-planning-and-work-programme-inventory-91-checked.tsv)
+- **Annual work programmes.** 22 of 224 eligible authorities have a verified recent programme. 202 remain open. Seven independently reviewed Kfar Saba programmes already in the archive cover 2023–2026. The coverage check now reads their earlier verified metadata and uses original programme years. Tamar’s existing FY2024 proposal book contains departmental work programmes. [Municipality gap table](municipal-gaps-by-authority-91.tsv)
+- **Register backlog.** The checkpoint has 27,263 known unattempted URLs, 22,185 delivered originals needing review and 624 unresolved delivery URLs. The latest intake resolved 81 previously unattempted Betar Illit links to 39 searchable originals already archived and 42 scanned editions awaiting review. [Register queue](checkpoint-91-post-intake-register-queue.json)
+
+## Documents added or classified
+
+- **Council minutes.** Added six held Mevo’ot HaHermon minutes from 2021–2022 and one held Bet Arye-Ofarim meeting from December 2021. Mevo’ot approval of the FY2023 NIS 89.269 million annual budget is recorded on the December 14, 2022 original. A January 2021 filing has a conflicting 2020 year printed in the body. The verified register and nearby held minutes support the 2021 date. The source retains the printed discrepancy. The December 7 Bet Arye-Ofarim meeting failed quorum and remains held outside the verified meetings. [Original meeting review](register-delta/eight-new-official-council-sitting-pdfs-91/independent-written.json)
+- **Planning.** Added written instructions for Givat Shmuel, Qiryat Mal’akhi, Kefar Yona, Gezer, Ganne Tiqwa, Misgav, Arad, Qalansawe, Yokneam Illit and Hura. The inventory recognizes their exact verified role spelling. Printed stages and catalogue milestones retain separate evidence. [Exact additions](checkpoint-91-readback.json)
+- **Kiryat Ata, Kiryat Motzkin and Tamar.** Added Kiryat Ata’s official draft 2026 tax order. Classified Kiryat Motzkin’s 2025 municipal internal audit report and Tamar’s FY2024 proposal and programme book. The tax draft and budget proposal each have their own status. [Existing role and document readback](checkpoint-91-readback.json)
+
+SQLite passed its database-wide quick check. The standalone explorer verified 5,139 source-page responses. A separate readback covered 297 physical entries in the new originals, both existing role bindings and seven existing Kfar Saba programmes. [Explorer item readback](checkpoint-91-explorer-item-readback.json) · [Database check](checkpoint-91-sqlite-integrity.json)
