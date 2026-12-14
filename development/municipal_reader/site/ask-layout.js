@@ -397,7 +397,7 @@
   // The progress timeline supplies its published city catalogue.
   const localPageSize = 20;
   let localSearch, localBox, localCount, moreLocal, moreSearch, localHits = [], localDecisionSearch = false;
-  let completedQuery = null;
+  let completedQuery = null, fromHome=false;
   const questionRouteKeys = ['citizen_question', 'answer', 'search_place', 'search_label'];
   let linkedLabel = new URLSearchParams(location.search).get('search_label');
   // GovMap and pending requests compare the original query even after the
@@ -507,6 +507,7 @@
     return request === controller && !request.signal.aborted && key === currentKey();
   }
   function selectMatch(label) {
+    fromHome=false;
     if (label !== linkedLabel) forgetLinkedLabel();
     searchInput.value = label;
     resetSearch();
@@ -515,7 +516,7 @@
     showSearchDropdown(false);
   }
   function isPilotQuestion(query) {
-    return searchCity() === 'municipality-katzrin' && (/[?？]/u.test(query) ||
+    return (/[?？]/u.test(query) ||
       /^(?:מי|מה|מתי|איפה|היכן|מדוע|למה|איך|כיצד|כמה|האם|איזה|אילו|באיזה|באיזו)(?:\s|$)/u.test(query) ||
       /^(?:who|what|when|where|why|how|which|does|is|are)\b/i.test(query));
   }
@@ -577,6 +578,21 @@
   }
   root.layoutSearch = {
     getQuery: queryNow, bindMatchLink,
+    openReaderQuery(query,address){
+      clearSearch();
+      // The dashboard may select a default record during startup. It was
+      // never chosen by the person asking this city-wide question.
+      fromHome=true;
+      searchInput.focus({preventScroll:true});
+      searchInput.value=query;
+      schedule();
+      if(address){
+        root.dataset.homeAddress='true';
+        clearTimeout(previewTimer);
+        if(numberedAddress(query))submitAddress(controller);
+        else showMap(controller);
+      }
+    },
     showMatch, selectMatch,
     selectResidentQuestion(label) {
       const url = new URL(location.href);
@@ -628,8 +644,8 @@
       moreSearch.hidden = true;
       moreSearch.addEventListener('click', () => {
         const address = numberedAddress(queryNow()) && !localDecisionSearch && !localHits[0]?.numberMatch;
-        clearLocalResults();
-        searchInput.setAttribute('aria-controls', resultList.id);
+        // Keep reviewed matches while the remote answer is pending or unavailable.
+        searchInput.setAttribute('aria-controls', localBox.id+' '+resultList.id);
         setActive(-1);
         if (address) { submitAddress(controller); return; }
         stage = 'pending';
@@ -699,8 +715,12 @@
       const kindLabel = localSearch && r.kind === 'question' ? 'שאלה מהמאגר' : kinds[r.kind];
       link.append(searchNode('small',[kindLabel,r.municipality,bases[r.status],r.page && 'עמוד ' + r.page].filter(Boolean).join(' · ')),
                   searchNode('strong',r.title));
-      const excerpt = (r.status === 'catalog' || r.status === 'graph_field') && r.matched ? r.matched : (r.body || r.matched);
-      if (r.source_only) {
+      const raw = (r.status === 'catalog' || r.status === 'graph_field') && r.matched ? r.matched : (r.body || r.matched);
+      // Index rows can contain serialized field lists and internal ids.
+      // Retain full source passages. Never turn an index field into a quote.
+      const fields=['graph_field','catalog'].includes(r.status);
+      const excerpt = fields&&(r.status==='graph_field'||/\b[a-z][\w -]*\s*=/i.test(raw))?'':raw;
+      if (r.source_only && !fields && excerpt) {
         const quote = searchNode('blockquote', excerpt);
         quote.dir = 'auto';
         link.append(quote, searchNode('small', 'פתיחת המקור'));
@@ -736,7 +756,7 @@
     return fetch('/context-api/' + endpoint, {
       method:'POST', headers:{'Content-Type':'application/json'}, signal,
       body:JSON.stringify({query:queryNow(), municipality:searchCity(),
-        record:params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
+        record:fromHome?'':params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
     }).then(response => {
       if (endpoint === 'ask' && [401,403,429].includes(response.status)) {
         if (response.headers.get('content-type')?.includes('application/json')) return response.json();
@@ -751,7 +771,8 @@
     try {
       const data = await fetchSearch('search-suggestions', request.signal);
       if (current(request) && (stage === 'pending' || stage === 'asking' ||
-          (dropdown.dataset.searchState === 'timed_out' && data.results.length))) renderHits(data.results);
+          (stage==='retry' && dropdown.dataset.searchState!=='access' &&
+            !resultList.childElementCount && data.results.length))) renderHits(data.results);
     } catch {
       // Suggestions are optional. The full search owns the final status.
     }
@@ -785,7 +806,7 @@
     }
     function retry(status) {
       stage = 'retry';
-      searchStatus(status, retryMessages[status]);
+      searchStatus(status, retryMessages[status]+(localHits.length?' אפשר להמשיך בתוצאות מהמאגר.':''));
       dropdown.scrollTop = 0;
     }
     // Stop the spinner at the deadline even if the browser is still reading
@@ -815,7 +836,7 @@
         return;
       }
       if (Object.hasOwn(retryMessages, data.status)) {
-        if (data.results?.length) renderHits(data.results);
+        if(data.results?.length&&!resultList.childElementCount)renderHits(data.results);
         return retry(data.status);
       }
       if (!['answered','insufficient_evidence'].includes(data.status)) return retry('error');
@@ -872,7 +893,7 @@
       previewTimer = setTimeout(() => placeSearch?.warmAddress(addressLookupText(queryNow())), 200);
       return;
     }
-    previewTimer = setTimeout(() => preview(request), 300);
+    if(!localHits.length)previewTimer = setTimeout(() => preview(request), 300);
     searchStatus('ready', '');
   }
   function submitQuery() {
@@ -937,7 +958,7 @@
     if (type === 'focusin' && event.target === header) return;
     if (!searchForm.contains(event.target) && !previousShortcut.contains(event.target)) showSearchDropdown(false);
   });
-  function clearSearch() { forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }
+  function clearSearch() { fromHome=false; forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }
   citySelect.addEventListener('change', clearSearch);
   document.getElementById('narrative-reset').addEventListener('click', clearSearch);
   resetSearch();

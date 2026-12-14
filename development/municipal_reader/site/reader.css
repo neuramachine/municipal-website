@@ -1018,14 +1018,13 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
   body.reader.map-expanded #rag-dashboard #narrative-map:has(.pt-decision-map:not([hidden]) :is(select,[data-map-context],[data-expand-peer])),
   body.reader.map-expanded #rag-dashboard #narrative-map:has(.pt-decision-map[data-mode=progress]:not([hidden])){
     --reader-map-panel:clamp(126px,20dvh,166px);
-    --reader-map-note:0px;
   }
   body.reader.map-expanded #rag-dashboard #narrative-map:has(.protocolMapDiscrepancies:not([hidden])){
-    --reader-map-note:clamp(38px,6dvh,54px);
+    --reader-map-note:clamp(60px,9dvh,86px);
   }
   body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map:is(:has(select,[data-map-context],[data-expand-peer]),[data-mode=progress]){
     box-sizing:border-box;
-    height:calc(var(--reader-map-panel) - var(--reader-map-note))!important;
+    height:calc(var(--reader-map-panel) - var(--reader-map-note,0px))!important;
     max-height:none!important;overflow:auto!important;scrollbar-width:thin;
   }
   body.reader.map-expanded #rag-dashboard #narrative-map:has(.pt-decision-map:not([hidden]) :is(select,[data-map-context],[data-expand-peer])) .protocolMapDiscrepancies:not([hidden]),
@@ -1362,3 +1361,70 @@ body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt
   width:auto!important;flex:none!important
 }
 body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt-map-why{font-size:13.5px!important}
+
+/* Location search has its own evidence list. No decision is selected by proximity. */
+body.reader.map-expanded.r-nearby #rag-dashboard#rag-dashboard .mainCivicWorkspace>.timelinePanel,
+body.reader.map-expanded.r-nearby #rag-dashboard#rag-dashboard #narrative-map :is(.rm-summary,.rm-context,.pt-decision-map),
+body.reader #rag-dashboard .rm-around[hidden]{display:none!important}
+body.reader #rag-dashboard .rm-around{
+  direction:rtl;grid-area:1/2;background:#fff;color:#304261;min-height:0;min-width:0;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:15px;line-height:1.5;
+  text-align:start;border-radius:14px;
+}
+body.reader #rag-dashboard .rm-near-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;
+  padding:8px 14px;background:#f5f3ff;border-bottom:1px solid #e3e0f5;z-index:1;
+}
+body.reader #rag-dashboard .rm-around h2{margin:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+body.reader #rag-dashboard .rm-around label{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px}
+body.reader #rag-dashboard #narrative-map .rm-around select{width:88px!important;min-width:0!important}
+body.reader #rag-dashboard .rm-around :is(select,.rm-leave){
+  font:inherit;color:#594598;background:white;display:inline-flex;align-items:center;gap:3px;
+  border-radius:9px;border:1px solid #dcd7ee;min-height:42px;padding:3px 7px;cursor:pointer;
+}
+body.reader #rag-dashboard .rm-results{padding:4px 18px 18px}
+body.reader #rag-dashboard .rm-results h3{margin:14px 0 2px;font-size:16px}
+body.reader #rag-dashboard .rm-results article{border-bottom:1px solid #e8ecf4;padding:11px 0}
+body.reader #rag-dashboard .rm-results :is(small,p,.rm-facility-source){display:block;color:#506383;margin:4px 0;font-size:14px}
+body.reader #rag-dashboard .rm-results :is(summary,a){color:#524290;cursor:pointer;font-weight:600}
+body.reader #rag-dashboard .rm-results summary{padding:10px 0}
+body.reader #rag-dashboard .rm-results .rm-caution{border-inline-start:3px solid #b2955b;padding:3px 10px;color:#705329;background:#fff9ee}
+body.reader.map-expanded #rag-dashboard #narrative-map>.rm-around{
+  order:9;border-block-start:1px solid #dce1ea;flex:0 1 42%;height:42%;max-height:44dvh;border-radius:0;
+}
+@media(min-width:600px) and (max-height:500px){
+  body.reader.map-expanded #rag-dashboard #narrative-map>.rm-around{
+    grid-area:auto!important;flex:auto;max-height:unset;height:auto
+  }
+}
+/* Keep navigational controls distinct from the sourced passages. */
+body.reader #rag-dashboard :is(.rq-project,.rq-overview){
+  border:1px solid #e0def3;background:#f9f8ff;border-radius:12px;padding:0 14px;
+  color:#344967;margin:12px 0;font-size:15px;line-height:1.6;overflow-wrap:anywhere;
+}
+body.reader #rag-dashboard :is(.rq-project,.rq-overview,.rq-ledger)>summary{
+  font-size:15px!important;line-height:1.5!important;cursor:pointer;color:#55438c;font-weight:650;
+  padding:11px 0!important;
+}
+body.reader #rag-dashboard .rq-project h3{font-size:16px;margin:16px 0 6px}
+body.reader #rag-dashboard .rq-project p{font-size:15px;line-height:1.6;margin:6px 0 12px}
+body.reader #rag-dashboard .rq-update{border-top:1px solid #dfdff3;padding-block:12px}
+body.reader #rag-dashboard .rq-update :is(small,strong,a){display:block}
+body.reader #rag-dashboard .rq-update small{font-size:14px;color:#546784}
+body.reader #rag-dashboard .rq-update a{color:#53458a;text-underline-offset:3px}
+body.reader #rag-dashboard .rq-ledger{background:#fff;border:1px solid #e5e3f0;border-radius:10px;padding-inline:12px}
+body.reader #rag-dashboard .rq-project .rq-note{color:#685431;background:#fffaef;border-radius:7px;padding:7px 10px;font-size:14px}
+body.reader #rag-dashboard :is(.rq-follow,.rq-back,.rq-jump){
+  background:#f0edff!important;color:#523f8d!important;border:none!important;border-radius:9px!important;
+  padding:8px 12px!important;cursor:pointer;font:inherit;font-size:14px!important;line-height:1.4!important;min-height:40px;
+}
+body.reader #rag-dashboard .rq-follow[aria-pressed=true]{background:#def3eb!important;color:#225c4f!important}
+body.reader #rag-dashboard .rq-jump{display:block;width:100%;white-space:normal;text-align:start;margin-bottom:6px}
+body.reader #rag-dashboard :is(.rq-follow,.rq-back,.rq-jump):hover{box-shadow:inset 0 0 0 1px #a69ad6}
+body.reader #rag-dashboard .rq-back{position:sticky;top:0;z-index:1}
+body.reader #rag-dashboard .rq-preview{border-inline-start:3px solid #8b78c5;padding-inline-start:12px!important}
+body.reader #rag-dashboard .r-unavailable{font-size:14px;color:#86572d}
+body.reader #rag-dashboard .protocolMapDiscrepancies:not([hidden]){min-height:48px;line-height:1.45}
+
+body.reader #rag-dashboard .rq-via{display:block;font-size:13px;color:#5e6680;padding:0 10px 6px}
+body.reader #rag-dashboard .rq-ledger+.rq-ledger{margin-top:8px}

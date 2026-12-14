@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
-const home='http://127.0.0.1:8890/';
+const {home,example}=require('./reader-url.cjs');
 async function check(engine,mobile){
   const browser=await engine.launch();
   try{
@@ -13,7 +13,7 @@ async function check(engine,mobile){
     page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)errors.push(new URL(r.url()).pathname)});
     page.on('pageerror',e=>errors.push(e.message));
     page.on('popup',()=>errors.push('Unexpected new tab'));
-    await page.goto(home,{waitUntil:'domcontentloaded'});
+    await page.goto(example,{waitUntil:'domcontentloaded'});
     const frame=page.frameLocator('main > iframe');
     const find=q=>frame.locator(q);
     const tap=async n=>mobile?n.tap():n.click();

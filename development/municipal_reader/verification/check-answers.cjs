@@ -4,7 +4,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const {chromium,webkit} = require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
-const home = 'http://127.0.0.1:8890/';
+const {home,example}=require('./reader-url.cjs');
 const output = process.argv[2] && path.resolve(process.argv[2]);
 const afek = 'אני גר באפק. האם עבודות התשתית מסדירות גם את הרישום של המגרש שלי?';
 const collection = 'איך אפשר לבדוק אם הקרטוניות הרשומות בקצרין מפונות בזמן?';
@@ -29,7 +29,7 @@ async function check(mobile) {
     const dialog = '#pt-dialog[open]';
     const evidence = '.pt-question-sources.rq-citations';
     const data = await (await p.request.get(home+'progress-timeline/reviewed.json')).json();
-    async function load(url=home){
+    async function load(url=example){
       await p.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
       await find('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached',timeout:45000});
       await p.locator('#reader-welcome').waitFor({state:'hidden'});

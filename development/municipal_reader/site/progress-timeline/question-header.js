@@ -1,4 +1,4 @@
-import {normalize} from './menu-search.js?v=2';
+import {normalize,citySearch} from './menu-search.js?v=5';
 
 // Two perspectives for the same reader. Bookmarks retain their original keys.
 export const audienceLabels={resident:'שאלות לתושב',decision:'שאלות על החלטות'};
@@ -122,6 +122,8 @@ export function questionHeader(doc,nav,resident,cityPicker) {
         }
       }
       row.append(link);
+      if (q.related?.length) row.append(node('small','rq-via','לפי החלטה קשורה'));
+      else if(q.context)row.append(node('small','rq-via',q.context));
       if (audience === 'decision' && byImpact && year !== null) {
         const date = node('small', 'pt-item-year', year);
         if (link.title) date.title = link.title;
@@ -163,8 +165,8 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     index.setAttribute('aria-label','נושאים');
     const sections = new Map(), controls = new Map(), resetFilters = [];
     function selectSubject(subject, focus) {
-      for (const reset of resetFilters) reset();
       panel.subject = sections.has(subject) ? subject : null;
+      for (const reset of resetFilters) reset();
       index.hidden = panel.subject !== null;
       for (const [key, section] of sections) section.hidden = key !== panel.subject;
       container.parentElement.scrollTop = 0;
@@ -172,7 +174,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     }
 
     for (const [subject, label] of labels) {
-      const members = questions.filter(q => q.subject === subject);
+      const members = questions.filter(q => q.subject === subject || q.related?.includes(subject));
       if (!members.length) continue;
       const section = node('section','pt-subject-section');
       const sectionId = container.id + '-' + subject;
@@ -232,7 +234,23 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     const active = doc.activeElement;
     const activeSubject = active?.closest('[data-subject]')?.dataset.subject;
     const restoreFocus = container.contains(active);
-    container.replaceChildren(index, ...sections.values());
+    const filterAll = node('input','pt-subject-filter rq-all');
+    filterAll.type='search';
+    filterAll.placeholder='חיפוש בכל השאלות ('+questions.length+')';
+    filterAll.setAttribute('aria-label',filterAll.placeholder);
+    const matches = node('div','rq-matches');
+    filterAll.oninput=()=>{
+      const query=normalize(filterAll.value);
+      index.hidden=Boolean(query);
+      matches.replaceChildren();
+      if (!query) return;
+      const words=query.split(' ');
+      const hits=questions.filter(q=>words.every(w=>normalize(q.title).includes(w)));
+      matches.append(node('p','',hits.length ? hits.length+' שאלות' : 'לא נמצאו שאלות מתאימות'));
+      if(hits.length)matches.append(questionList(hits,audience,byImpact,makeLink).list);
+    };
+    resetFilters.push(()=>{filterAll.value='';matches.replaceChildren();filterAll.hidden=panel.subject!==null;});
+    container.replaceChildren(filterAll,matches,index, ...sections.values());
     selectSubject(panel.subject, restoreFocus && (panel.subject
       ? sections.get(panel.subject)?.querySelector('button')
       : controls.get(activeSubject)) || null);
@@ -251,4 +269,122 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       fitMenu();
     }
   };
+}
+
+// Existing topic assignments are evidence about the decision, not new
+// classifications of the question. Keep the reason for each match visible.
+export function questionTopics(collection,city,data) {
+  const graph=collection.topic_graph;
+  const nodes=new Map(graph.nodes.map(n=>[n.id,n]));
+  const labels=new Map(graph.nodes.filter(n=>n.kind==='category'&&(!n.municipality_id||n.municipality_id===city))
+    .map(n=>[n.id,n.label_he||n.label]));
+  labels.set('safety','ביטחון וחירום');
+  labels.set('religion','דת ושירותי דת');
+  labels.set('overview','תמונה כללית');
+  labels.set('independent','מחקרים ושאלות ללא שיוך נושאי');
+  const byRecord=new Map();
+  for(const a of graph.assignments){
+    const ids=new Set();
+    for(const id of a.topic_ids) {
+      const seen=new Set();
+      for(let n=nodes.get(id);n&&!seen.has(n.id);n=nodes.get(n.parent_id)){
+        if(n.municipality_id&&n.municipality_id!==city)break;
+        seen.add(n.id);
+        if(n.kind==='category'&&labels.has(n.id))ids.add(n.id);
+      }
+    }
+    byRecord.set(a.episode_id,[...ids]);
+  }
+  const issueByQuestion=new Map((data?.questions||[]).filter(q=>q.city===city).map(q=>[q.id,q.issue]));
+  const related=q=>[...new Set((q.records||[]).flatMap(k=>byRecord.get(k)||[]))];
+  function subjects(q){
+    const current=collection.question_subjects?.[city]?.[q.kind]?.[q.id];
+    if(current?.[0]===q.title&&labels.has(current[1]))return [current[1]];
+    const ids=related(q);
+    return ids.length?ids:['independent'];
+  }
+  const titles=new Map((data?.issues||[]).filter(i=>i.city===city).map(i=>[i.id,i.title]));
+  const context=q=>titles.get(issueByQuestion.get(q.id))||(q.kind==='map-question'?'שאלה על המפה':'');
+  return {labels,byRecord,related,subjects,issueByQuestion,context};
+}
+
+// Preserve exact matches, dates and house numbers. For longer questions,
+// rank non-exact suggestions by rare words shared with reviewed titles.
+// Loose matches are navigation suggestions only, never an answer.
+export function readerSearch(rows){
+  const exactSearch=citySearch(rows);
+  const common=new Set(normalize('מה מי האם של את יש על או עם אני איך כמה אילו איזה איפה אפשר לי שלי את זה וגם כבר מתי למה').split(' '));
+  const words=s=>new Set(normalize(s).split(' ').filter(w=>w.length>=2&&!common.has(w)));
+  const same=(w,t)=>w===t||[w,t].some((v,i)=>v.length>3&&/^[ובכלמהש]/.test(v)&&v.slice(1)===(i?w:t));
+  const docs=rows.filter(r=>r.kind==='record'||r.audience).map(row=>({row,tokens:words(row.title)}));
+  const freq=new Map();
+  for(const {tokens} of docs) for(const t of tokens)freq.set(t,(freq.get(t)||0)+1);
+  return raw=>{
+    const result=exactSearch(raw);
+    const query=[...words(raw)];
+    const natural=/[?？]|^(?:האם|מתי|מה|איך|כמה|איפה|למה|מדוע|היכן|מי)\s/.test(raw);
+    if(result.decisionOnly||result.hits[0]?.exact||query.length<2||query.some(w=>/\d/.test(w)))return result;
+    if(!natural&&result.hits.length)return result;
+    const ranked=[];
+    const seen=new Set(result.hits.map(h=>h.row));
+    for(const {row,tokens} of docs){
+      if(seen.has(row)||row.detail?.awaiting_source_review)continue;
+      const matched=query.filter(q=>[...tokens].some(t=>same(t,q)));
+      if(matched.length<Math.max(2,Math.ceil(query.length*.55)))continue;
+      const score=matched.reduce((n,t)=>n+Math.log((docs.length+1)/(1+(freq.get(t)||0))),0);
+      ranked.push({row,score,similar:true});
+    }
+    ranked.sort((a,b)=>b.score-a.score||a.row.rank-b.row.rank);
+    const all=[...result.hits,...ranked.slice(0,8)];
+    if(natural)all.sort((a,b)=>Number(!!b.row.audience)-Number(!!a.row.audience));
+    return {...result,hits:all};
+  };
+}
+
+// Store only selected public identifiers and the versions seen on this
+// browser. Never persist a search, an address or an inferred personal profile.
+export function subscriptions(city) {
+  const key='reader.follows.v1.'+city;
+  let state={};
+  try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&typeof saved==='object'&&!Array.isArray(saved))state=saved;}catch{}
+  return {
+    entries:()=>Object.entries(state),
+    has:id=>Object.hasOwn(state,id),
+    changed:(id,version)=>Object.hasOwn(state,id)&&state[id]!==version,
+    save(id,version){
+      const next={...state};
+      if(version===null)delete next[id];else next[id]=version;
+      try{localStorage.setItem(key,JSON.stringify(next));state=next;return true;}catch{return false;}
+    }
+  };
+}
+export function projectUpdates(data,issue){
+  const events=Object.values(data.events).filter(e=>e.issue===issue.id);
+  const parts=[issue.status,issue.gap,issue.affected,issue.latest,
+    ...events.map(e=>JSON.stringify([e.id,e.observed,e.heading,e.body,e.source?.sha,e.pages])).sort(),
+    ...data.questions.filter(q=>q.issue===issue.id).map(q=>JSON.stringify([q.id,q.title,q.answer,q.citations])).sort()];
+  // A change marker for the UI only. Source identity always uses the published SHA.
+  let n=2166136261;
+  for(const s of parts)for(const c of s||'')n=Math.imul(n^c.charCodeAt(0),16777619);
+  return String(n>>>0);
+}
+
+// These are filters on published decision codes and event kinds. Neither
+// amounts nor payment status are inferred from a mention in the narrative.
+export const projectFilters=new Map([
+  ['budget','תקציב ומימון'],['procurement','מכרזים והתקשרויות'],['reports','דיווח וביקורת']
+]);
+export function projectEvidence(data){
+  const subjects=new Map(data.records.map(row=>[row.id,row.decision_subject?.code||'']));
+  const byIssue=new Map();
+  for(const event of Object.values(data.events)){
+    const code=subjects.get(event.record)||'';
+    const sections=[];
+    if(/(?:^|_)(?:budget|funding|accounts|tax|dividend)(?:_|$)/.test(code))sections.push('budget');
+    if(['tender','award'].includes(event.kind)||/^(?:tender|procurement)_/.test(code))sections.push('procurement');
+    if(event.kind==='report'||code.startsWith('audit_'))sections.push('reports');
+    if(!byIssue.has(event.issue))byIssue.set(event.issue,[]);
+    byIssue.get(event.issue).push({event,sections});
+  }
+  return byIssue;
 }

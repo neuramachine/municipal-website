@@ -52,6 +52,55 @@
     const node=$(selector);
     if(node && !node.querySelector(':scope > .r-icon'))node.prepend(icon(name));
   }
+  // These are straight-line measurements from the provider's pin to a
+  // published geometry in Israeli Transverse Mercator metres, never a claim
+  // that an address is affected or that a service is accessible by road.
+  function measure({x,y},object){
+    const g=object?.geometry;
+    if(g?.crs!==2039)return;
+    if(g.type==='point'){
+      const [a,b]=g.bounds||[];
+      return {distance:Math.hypot(x-a,y-b)};
+    }
+    const polygon=g.type==='polygon';
+    const paths=object.rings||g.wkts?.map(w=>[...w.matchAll(/\(([^()]+)\)/g)]
+      .map(m=>m[1].split(',').map(pair=>pair.trim().split(/\s+/).map(Number))));
+    if(!paths?.length||(!polygon&&g.type!=='line'))return;
+    if(polygon&&window.MunicipalMapFocus.insideRings(x,y,paths))return {distance:0,inside:true};
+    let distance=Infinity;
+    for(const line of paths.flat()){
+      for(let i=1;i<line.length;i++){
+        const [a,b]=line[i-1], dx=line[i][0]-a, dy=line[i][1]-b;
+        const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));
+        distance=Math.min(distance,Math.hypot(x-a-t*dx,y-b-t*dy));
+      }
+    }
+    return {distance};
+  }
+  function nearbyResults(pack,pin,radius){
+    const places=pack.decision_places, cache=new Map(), decisions=[], facilities=[];
+    for(const [id,list] of Object.entries(places?.records||{})){
+      let best;
+      for(const p of list){
+        if(p.fallback||!p.object)continue;
+        if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object]));
+        const hit=cache.get(p.object);
+        if(!hit||!(hit.distance<=radius))continue;
+        // Prefer a documented connection over a landmark for orientation.
+        if(!best||Number(p.orientation_only||0)<Number(best.place.orientation_only||0)||
+          (!!p.orientation_only===!!best.place.orientation_only&&hit.distance<best.distance))
+          best={...hit,place:p,id,title:places.record_info[id]?.title};
+      }
+      if(best?.title)decisions.push(best);
+    }
+    for(const f of Object.values(pack.features||{})){
+      const hit=measure(pin,f);
+      if(hit?.distance<=radius&&f.name_he)
+        facilities.push({...hit,title:f.name_he,source:pack.sources?.[f.source]});
+    }
+    const nearest=(a,b)=>a.distance-b.distance||a.title.localeCompare(b.title,'he');
+    return [decisions.sort(nearest),facilities.sort(nearest)];
+  }
   function start(){
     const header=$('.SearchHeader'), workspace=$('.mainCivicWorkspace'), nav=$('.layoutSectionNav');
     const panel=$('.timelinePanel'), map=$('#narrative-map'), city=$('#narrative-municipality');
@@ -60,7 +109,9 @@
     const reading=$('.layoutReading'), discovery=$('.layoutDiscovery');
     const prev=$('[data-section="previous"]',nav), source=$('#layout-decision-sources');
     const brand=$('.municipalityBrand');
-    brand.href='/';brand.target='_top';
+    const homeURL=()=>'/progress-timeline/?'+new URLSearchParams({municipality:city.value});
+    brand.href=homeURL();brand.target='_top';
+    brand.addEventListener('click',()=>{brand.href=homeURL();});
     $('.brandMark',brand).textContent='';
     const back=action('r-previous','back','חזרה לפריט הקודם',()=>prev.click(),true);
     header.append(back);
@@ -107,6 +158,87 @@
     name.append(dateLine,headline);
     foot.append(name,openDecision);
     map.append(foot);
+    const nearby=el('section','rm-around'), results=el('div','rm-results');
+    const pinName=el('h2',''), radius=el('select',''), radiusLabel=el('label','','עד ');
+    for(const n of [250,500,1000,2000])radius.add(new Option(n+' מ׳',n,false,n===500));
+    radiusLabel.append(radius);
+    const nearbyHeader=el('div','rm-near-head');
+    const leave=action('rm-leave','right','חזרה',()=>displayMap(false));
+    nearbyHeader.append(leave,pinName,radiusLabel);
+    results.setAttribute('aria-live','polite');
+    nearby.append(nearbyHeader,results);
+    nearby.hidden=true;
+    let lastAround='',lastPack;
+    function around(){
+      const on=mapOpen&&map.dataset.mapScope==='govmap-search';
+      document.body.classList.toggle('r-nearby',on);
+      nearby.hidden=!on;
+      if(!on){lastAround='';return;}
+      const host=compact.matches?map:workspace;
+      if(nearby.parentElement!==host)host.append(nearby);
+      const state=$('#layout-govmap')?.contentWindow?.municipalMapState;
+      const focus=state?.focus, pin=focus?.center, label=map.getAttribute('aria-label')||'';
+      const pack=root.readerGeography?.();
+      const key=[city.value,label,state?.status,focus?.label_he,pin?.x,pin?.y,radius.value].join('|');
+      if(key===lastAround&&lastPack===pack)return;
+      lastAround=key;lastPack=pack;
+      const current=focus?.local_only&&focus.label_he&&label.endsWith(focus.label_he);
+      put(pinName,current?focus.label_he:label);
+      nearby.scrollTop=0;
+      if(!current||state.status!=='rendered'||!Number.isFinite(pin?.x)||!Number.isFinite(pin?.y)||
+        pin.x<1000||pin.y<1000||pin.crs&&pin.crs!==2039){
+        results.textContent='נדרשת נקודה מזוהה במפה כדי להציג תוצאות בסביבה.';
+        return;
+      }
+      if(pack?.city!==city.value||pack.geometry_crs!==2039){
+        results.textContent='אין כרגע מידע מקומי זמין להשוואה.';return;
+      }
+      const [decisions,facilities]=nearbyResults(pack,pin,Number(radius.value));
+      results.replaceChildren(el('p','rm-caution',(focus.reference_kind==='address'?'':'המיקום משוער. ')+
+        'מרחק אווירי מהסיכה. קרבה אינה מעידה על השפעה על הכתובת או על זמינות שירות.'));
+      function group(title,items){
+        results.append(el('h3','',title+' ('+items.length+')'));
+        if(!items.length)results.append(el('p','','אין תוצאות במידע שנבדק בטווח זה.'));
+        const extra=el('details','');
+        if(items.length>4){extra.append(el('summary','','עוד '+(items.length-4)));results.append(extra);}
+        items.forEach((item,i)=>{
+          const row=el('article',''),p=item.place;
+          const distance=item.inside?'הסיכה בתוך השטח המסומן':item.distance<1?'בנקודת הסימון':'כ־'+Math.round(item.distance)+' מ׳';
+          if(p){
+            const a=el('a','',item.title);
+            a.href='/progress-timeline/?'+new URLSearchParams({municipality:city.value,view:'records',
+              record:item.id,scope:'record:'+item.id,event:'record-'+item.id});
+            a.target='_top';
+            a.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)displayMap(false,false);});
+            row.append(a,el('small','',[distance,p.orientation_only?'להתמצאות בלבד':'מקום מקושר',p.name].join(' · ')));
+            if(p.limit)row.append(el('p','',p.limit));
+          }else{
+            row.append(el('strong','',item.title),el('small','',distance));
+            const src=item.source;
+            if(src?.url&&/^https?:\/\//i.test(src.url)){
+              const a=el('a','rm-facility-source',[src.title,src.as_of].filter(Boolean).join(' · '));
+              a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';row.append(a);
+            }
+          }
+          if(i>=4)extra.append(row);
+          else if(extra.parentElement)extra.before(row);
+          else results.append(row);
+        });
+      }
+      const local=decisions.filter(d=>!d.inside&&!d.place.orientation_only);
+      const areas=decisions.filter(d=>d.inside&&!d.place.orientation_only);
+      const landmarks=decisions.filter(d=>d.place.orientation_only);
+      group('החלטות ומקומות בסביבה',local);
+      if(areas.length)group('תכניות ותחומים שכוללים את הסיכה',areas);
+      group('שירותים ומוסדות בסביבה',facilities);
+      if(landmarks.length)group('מקומות להתמצאות בלבד',landmarks);
+    }
+    radius.onchange=around;
+    window.addEventListener('message',e=>{
+      if(e.origin===location.origin&&e.source===$('#layout-govmap')?.contentWindow&&e.data?.type==='municipal-map-status')update();
+    });
+    new MutationObserver(update).observe(map,{attributes:true,attributeFilter:['data-map-render','data-map-scope','aria-label']});
+
     // Reuse the real timeline action so comparisons, selection and sources
     // continue to refer to the same group of decisions after leaving the map.
     const mapRelated=action('rm-related','copy','החלטות קשורות',()=>{
@@ -156,6 +288,10 @@
     }
     function displayMap(open,restore=true){
       if(open===mapOpen || (open&&!city.value))return;
+      if(!open&&restore&&root.dataset.homeAddress&&map.dataset.mapScope==='govmap-search'){
+        parent.location.assign(homeURL());return;
+      }
+      if(!open)delete root.dataset.homeAddress;
       if(open){
         mapCity=city.value;
         readingScroll=compact.matches?window.scrollY:workspace.scrollTop;
@@ -180,7 +316,10 @@
       requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
     }
     function reveal(){displayMap(true);}
-    navHome.addEventListener('click',()=>displayMap(false,false));
+    navHome.addEventListener('click',()=>{
+      if(mapOpen)displayMap(false);
+      else parent.location.assign(homeURL());
+    });
     // Keyboard navigation uses the iframe document, including after a stage change.
     document.addEventListener('keydown',event=>{
       if(event.key!=='Escape'||!mapOpen||event.defaultPrevented||
@@ -522,6 +661,7 @@
         mapKey=locationKey;
         mapInfo.textContent=dialog||workspace.dataset.readerView!=='selected'?cityName:hasSite?'מיקום מתועד':places?'להתמצאות בלבד':cityName;
       }
+      around();
       mapSummary(dialog,isEmpty?cityName:label);
       mapTools();
       decorateCards();
