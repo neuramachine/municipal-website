@@ -4,6 +4,7 @@ from contextlib import closing
 from hashlib import file_digest
 import json
 import math
+import os
 import sqlite3
 from urllib.request import urlopen
 
@@ -42,6 +43,10 @@ class ResearchIndex:
             self.settings = json.loads(db.execute('SELECT data FROM settings').fetchone()[0])
             if self.settings['signature'] != signature(root, city):
                 raise ValueError('Stale research index')
+            self.enrichment = None
+            if sidecar := os.getenv('MUNICIPAL_REVIEWED_ENRICHMENT'):
+                from reviewed_search import ReviewedSearch
+                self.enrichment = ReviewedSearch(sidecar,db,self.settings)
             for kind, details in db.execute('SELECT kind, details FROM items ORDER BY rowid'):
                 i = len(self.rows)
                 data = json.loads(details)
@@ -106,9 +111,16 @@ class ResearchIndex:
                         continue
                     affinity = float(self.matrix[i] @ self.matrix[j])
                     boosts[j] = max(boosts[j], strength * max(0, affinity-.3))
+        if self.enrichment is not None:
+            self.enrichment.boost(query, scope_words, boosts)
         return dense, lexical, scores + boosts, terms
 
     def query(self, query, scope_words, select_sources=None):
+        if self.enrichment is not None:
+            from official_pages import lookup
+            verified = lookup(self.enrichment.pointers,query,scope_words,self.catalog)
+            if verified is not None:
+                return verified
         with closing(sqlite3.connect(self.uri, uri=True)) as db:
             ranked = self.scores(db, query, scope_words)
             with answer_timing.span('evidence_selection'):

@@ -33,6 +33,16 @@ def main():
     state.mkdir(exist_ok=True)
     os.environ.update(MUNICIPAL_SEARCH_STATE=str(state), MUNICIPAL_RESEARCH_INDEX=str(index),
                       MUNICIPAL_OLLAMA_API=api, MUNICIPAL_AI_SHARE_REQUESTS='0', MUNICIPAL_KEEP_ENCODER_LOADED='1')
+    # Load the reviewed companion index alongside the base index on every
+    # local start. An explicit empty override allows baseline troubleshooting.
+    reviewed = verification/'offline-enrichment/search.sqlite3'
+    selected = os.environ.setdefault('MUNICIPAL_REVIEWED_ENRICHMENT', str(reviewed))
+    if selected == str(reviewed):
+        manifest = json.loads(reviewed.with_name('manifest.json').read_bytes())
+        if not any(row['path'] == str(reviewed.relative_to(verification.parents[2]))
+                   and row['sha256'] == digest(reviewed) for row in manifest['outputs']):
+            raise ValueError('Local search index differs from the reviewed companion file')
+    print('Reviewed search:', selected or 'disabled', flush=True)
     os.environ.setdefault("GOVMAP_KEY_FILE", str(verification.parent/".local/govmap-key"))
     import resident_server as resident
     import retrieval_vectors

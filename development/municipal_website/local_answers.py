@@ -157,10 +157,12 @@ def ask_from_passages(query, city, city_label, record, selected_title):
     status = 'busy'
     if _slot.acquire(blocking=False):
         try:
-            keep = lease()
+            # Exact reviewed webpage excerpts need no model service, even for a lease.
+            keep = None if os.getenv('MUNICIPAL_REVIEWED_ENRICHMENT') else lease()
             def passage_chat(instruction, content, shape, max_tokens, keep, *, timeout):
                 def generate():
-                    return chat(instruction, content, shape, max_tokens, keep, timeout=timeout)
+                    lifetime = lease() if keep is None else keep
+                    return chat(instruction, content, shape, max_tokens, lifetime, timeout=timeout)
                 if not SHARE_REQUESTS:
                     return generate()
                 # Reuse only a generation over the same freshly retrieved text,

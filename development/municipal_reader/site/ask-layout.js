@@ -373,10 +373,10 @@
   resultList.setAttribute('aria-label', 'קישורים במאגר');
   const mapResults = searchNode('div', '', 'layoutPlaceResults');
   mapResults.hidden = true;
-  const askButton = searchNode('button', 'קבלת תשובה');
+  const askButton = searchNode('button', 'קבלת תשובה', 'searchAskButton');
   askButton.type = 'submit';
   askButton.hidden = true;
-  dropdown.append(feedback, askButton, mapResults, answerBox, resultList);
+  dropdown.append(feedback, askButton, answerBox, mapResults, resultList);
   searchForm.append(dropdown);
   searchInput.setAttribute('role', 'combobox');
   searchInput.setAttribute('aria-autocomplete', 'list');
@@ -386,7 +386,13 @@
     topic:'נושא', document:'מסמך', story:'סיפור', entity:'פריט במאגר', connection:'קשר', municipality:'רשות'};
   const bases = {catalog:'פרטי קטלוג', page_text:'טקסט מקור לחיפוש', open_question:'שאלה פתוחה'};
   const answerTimeoutMs = 15000;
-  const answerTimeoutMessage = 'לא התקבלה תשובה בזמן. אפשר לנסות שוב בלחיצה על Enter.';
+  const retryMessages = {
+    timed_out:'זמן ההמתנה לתשובה הסתיים. אפשר לנסות שוב.',
+    busy:'המערכת עונה כרגע לשאלה אחרת. אפשר לנסות שוב בעוד כמה רגעים.',
+    rate_limited:'נשלחו יותר מדי שאלות. אפשר לנסות שוב בעוד דקה.',
+    model_unavailable:'המודל המקומי אינו זמין כרגע. אפשר לנסות שוב מאוחר יותר.',
+    error:'לא ניתן לקבל תשובה כרגע. אפשר לנסות שוב.'
+  };
   let controller, placeSearch, previewTimer, activeResult = -1, composing = false, key = '', stage = '';
   // The progress timeline supplies its published city catalogue.
   const localPageSize = 20;
@@ -441,6 +447,7 @@
     }
   }
   function searchStatus(state, message, busy = false) {
+    askButton.textContent = stage === 'retry' ? 'ניסיון נוסף' : 'קבלת תשובה';
     askButton.hidden = !['ready','local-results','browse-results'].includes(state) && stage !== 'retry';
     dropdown.dataset.searchState = state;
     feedback.textContent = message;
@@ -491,6 +498,8 @@
     stage = '';
     searchStatus('idle', '');
     resultList.replaceChildren();
+    dropdown.append(resultList); // Restore the normal suggestion order after a source-only result.
+    dropdown.scrollTop = 0;
     answerBox.replaceChildren();
     setActive(-1);
   }
@@ -626,8 +635,9 @@
         stage = 'pending';
         answer(controller);
       });
-      feedback.after(localCount, localBox, moreLocal, moreSearch);
-      if (!dropdown.hidden && queryNow() && ['pending','asking','address'].includes(stage)) schedule();
+      // A late menu registration must not reset a submitted question.
+      mapResults.before(localCount, localBox, moreLocal, moreSearch);
+      if (!dropdown.hidden && queryNow() && ['pending','address'].includes(stage)) schedule();
     },
     registerPlaces(provider) {
       placeSearch = provider;
@@ -728,6 +738,8 @@
       body:JSON.stringify({query:queryNow(), municipality:searchCity(),
         record:params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
     }).then(response => {
+      if (endpoint === 'ask' && response.status === 429) return {status:'rate_limited'};
+      if (endpoint === 'ask' && [408,504].includes(response.status)) return {status:'timed_out'};
       if (!response.ok) throw Error('Search unavailable');
       return response.json();
     });
@@ -752,44 +764,63 @@
   async function answer(request) {
     if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
     stage = 'asking';
-    searchStatus('answering', 'מעבד את החיפוש…', true);
-    const timedOut = 'timed_out';
+    if (moreSearch) moreSearch.hidden = true;
+    setActive(-1);
+    dropdown.scrollTop = 0;
+    searchStatus('answering', 'מחפש תשובה במקורות… ההמתנה עשויה להימשך עד 15 שניות.', true);
     const attempt = new AbortController();
     const cancel = () => attempt.abort();
     request.signal.addEventListener('abort', cancel, {once:true});
     const deadline = performance.now() + answerTimeoutMs;
-    const timer = setTimeout(() => attempt.abort(timedOut), answerTimeoutMs);
+    function stillAsking() {
+      if (request !== controller || attempt.signal.aborted) return false;
+      if (current(request)) return true;
+      // The city picker may finish initializing without an input event.
+      resetSearch();
+      showSearchDropdown(false);
+      return false;
+    }
+    function retry(status) {
+      stage = 'retry';
+      searchStatus(status, retryMessages[status]);
+      dropdown.scrollTop = 0;
+    }
+    // Stop the spinner at the deadline even if the browser is still reading
+    // the response. A late response cannot finish a subsequent retry.
+    function expire() {
+      if (!stillAsking()) return;
+      cancel();
+      retry('timed_out');
+    }
+    const timer = setTimeout(expire, answerTimeoutMs);
     try {
       const data = await fetchSearch('ask', attempt.signal);
       clearTimeout(timer);
-      if (!current(request)) return;
-      if (performance.now() >= deadline) attempt.abort(timedOut);
-      attempt.signal.throwIfAborted();
+      if (!stillAsking()) return;
+      if (performance.now() >= deadline) return expire();
       if (data.map_lookup) {
-        // Switch from provisional text matches to GovMap and matching saved places.
         renderHits([]);
         await showMap(request);
         return;
       }
-      const retryable = ['busy','model_unavailable',timedOut].includes(data.status);
-      if (!retryable || data.results.length) renderHits(data.results);
+      if (Object.hasOwn(retryMessages, data.status)) {
+        if (data.results?.length) renderHits(data.results);
+        return retry(data.status);
+      }
+      if (!['answered','insufficient_evidence'].includes(data.status)) return retry('error');
+      renderHits(data.results);
       renderAnswer(data);
-      const messages = {answered:'תשובת המודל המקומי', insufficient_evidence:'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.',
-        busy:'המודל משיב לשאלה אחרת. אפשר לנסות שוב בלחיצה על Enter.',
-        model_unavailable:'המודל המקומי אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.',
-        [timedOut]:answerTimeoutMessage};
-      stage = retryable ? 'retry' : 'done';
-      if (stage === 'done') showMatch(answerLabel(data));
       const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);
+      if (sourcesOnly) answerBox.after(resultList);
+      stage = 'done';
+      showMatch(answerLabel(data));
       searchStatus(data.status, sourcesOnly
         ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
-        : messages[data.status]);
+        : data.status === 'answered' ? 'תשובת המודל המקומי' : 'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.');
       if (data.warnings?.includes('pages_unavailable')) feedback.append(' חיפוש בעמודי המסמכים הושלם חלקית.');
+      dropdown.scrollTop = 0;
     } catch {
-      if (!current(request)) return;
-      stage = 'retry';
-      if (attempt.signal.reason === timedOut) searchStatus(timedOut, answerTimeoutMessage);
-      else searchStatus('error', 'החיפוש אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.');
+      if (stillAsking()) retry('error');
     } finally {
       clearTimeout(timer);
       request.signal.removeEventListener('abort', cancel);

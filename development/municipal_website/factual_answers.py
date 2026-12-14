@@ -148,6 +148,12 @@ def source_results(query, hits):
 def answer(chat, request, keep, hits, catalog):
     """Use one answer-model call. The model cannot emit a structured value."""
     passages = request['passages']
+    # Only an exact, independently reviewed official excerpt can take this path.
+    if len(hits)==len(passages)==1 and hits[0]['unit']=='official_excerpt':
+        quote = passages[0]['text']
+        if not quote or quote!=hits[0]['body']:
+            raise ValueError('Changed official excerpt')
+        return dict(reference=1,text=quote,quote=quote,additional=[],address_lookup=False)
     sources = [[p['reference'],p['title'][:90],p['text']] for p in passages]
     fields = field_options(passages,hits,catalog)
     log = es.trace.get()

@@ -174,7 +174,9 @@ def select(index, db, query, scope, ranked, select_sources):
     linked = defaultdict(list)
     anchors = []
     anchored = set()
-    research_scores = dense[:index.split]+.22*lexical[:index.split]
+    # Include optional decision-to-question routing when selecting citation anchors.
+    research_scores = (scores[:index.split] if getattr(index, 'enrichment', None) is not None
+                       else dense[:index.split]+.22*lexical[:index.split])
     for rank,n in enumerate(np.argsort(-research_scores,kind='stable')[:8]):
         kind,key,title,body,details = db.execute(
             'SELECT kind,id,title,body,details FROM items WHERE rowid=?',(int(n)+1,)).fetchone()
@@ -220,6 +222,15 @@ def select(index, db, query, scope, ranked, select_sources):
         item = dict(ident=doc,title=title,page=pages[0],pages=pages,body=text,unit=unit,score=float(score))
         if key not in units or units[key][0]['score'] < score:
             units[key] = (item,via,structured)
+
+    # A different formulation can suggest an official excerpt, but only the
+    # ordinary source selector and grounded answer model may accept it.
+    if (select_sources and getattr(index,'enrichment',None) is not None and
+            not NUMBER.search(normalize(query)) and not months):
+        from official_pages import related
+        for doc,sha,page,quote in related(index.enrichment.pointers,words):
+            if index.catalog.rows[doc]['sha256']==sha:
+                add(doc,[page],quote,'official_candidate',1.65,'reviewed web listing')
 
     # A vote can also be retrieved directly, without a linked research entry.
     # Only look one page back for a preceding turn in the same document.
