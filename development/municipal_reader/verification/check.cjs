@@ -130,14 +130,21 @@ async function check(browserType,phone,sizes){
     await find('.r-related[aria-pressed=true]').waitFor();
     const ids=await frame.locator('.nTimelineEvent:visible').evaluateAll(rows=>rows.map(row=>row.dataset.episodeId));
     assert.deepEqual(ids.sort(),[initialId,...published].sort());
+    await click('.nTimelineEvent[data-episode-id="'+published[1]+'"]:visible');
+    await find('.nTimelineEvent.active[data-episode-id="'+published[1]+'"]').waitFor();
     await openMap();
-    await find('.pt-map-actions select:visible').waitFor();
-    await find('.pt-map-actions select').selectOption(published[1]);
+    const relatedMap='.pt-decision-map[data-mode=native]';
+    await find(relatedMap+' .rm-legend>span:not(.rm-hint):visible').waitFor();
+    assert.equal(await frame.locator(relatedMap+' select').count(),0);
+    // The three linked decisions in this fixture describe the same street.
+    assert.equal(await find('#layout-govmap').evaluate(el=>
+      el.contentWindow.municipalMapState.focus.shapes.filter(s=>!s.background).length),1);
     await click('.pt-map-why');
     await find('.pt-map-sources[open] article').waitFor();
     assert.equal(await frame.locator('.pt-map-sources[open] article').count(),2);
     await click('.pt-map-sources[open] header button');
     await click(mapReturn);
+    await click('.nTimelineEvent[data-episode-id="'+initialId+'"]:visible');
     await click('.pt-selected-mode');
     assert.equal(await current(),initialId);
     if(!phone){
