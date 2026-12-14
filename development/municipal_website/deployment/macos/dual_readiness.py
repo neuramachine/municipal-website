@@ -271,8 +271,11 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False):
             _, homepage = fetch(origin, '/progress-timeline/', expected)
             for route in ('/privacy', '/terms'):
                 mime, page = fetch(origin, route, expected)
-                require(mime == 'text/html' and b'<h1>' in page and b'mailto:' in page
-                        and f'href="{route}"'.encode() in homepage, 'Missing public disclosure ' + route)
+                require(mime == 'text/html', 'Wrong disclosure MIME type at ' + origin + route)
+                require(b'<h1>' in page, 'Missing disclosure heading at ' + origin + route)
+                require(b'mailto:neuramachine@gmail.com' in page,
+                        'Missing support link at ' + origin + route)
+                require(f'href="{route}"'.encode() in homepage, 'Missing homepage link to ' + origin + route)
             if session['google']:
                 # Check the login request without following it or sending credentials.
                 _, raw = fetch(origin, '/_account/google', expected, payload=b'{}')

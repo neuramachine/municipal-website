@@ -160,7 +160,11 @@ class Proxy(BaseHTTPRequestHandler):
         return self.server.hosts.get(hosts[0], '') if len(hosts) == 1 else ''
 
     def end_headers(self):
-        self.send_header('Cache-Control', 'private, no-store')
+        # Keep the support address readable without proxy-injected JavaScript.
+        cache = 'private, no-store'
+        if getattr(self, 'path', '') in POLICY_FILES:
+            cache += ', no-transform'
+        self.send_header('Cache-Control', cache)
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
         self.send_header('X-Frame-Options', 'SAMEORIGIN')
