@@ -121,6 +121,11 @@ class SourceLinks(HTMLParser):
 
 
 
+def span_page_numbers(boundaries, start, end):
+    # A blank physical page has an offset but contributes no source text.
+    return [page for a, b, page in boundaries if max(start, a) < min(end, b)]
+
+
 def chunks(text, size=PASSAGE_CHARS, step=650):
     """Overlapping source spans, including across physical-page boundaries."""
     start = 0
@@ -291,7 +296,7 @@ class SourceIndex:
                         self.add(dict(base, page=page['page'], pages=[page['page']], body=body,
                                       start=start, end=end, unit='table', cells=table['cells']))
             for start, end, body in ([] if any(page.get('units') for page in pages) else chunks(full)):
-                span_pages = [page for left, right, page in boundaries if left < end and right > start]
+                span_pages = span_page_numbers(boundaries, start, end)
                 if span_pages:
                     self.add(dict(base, page=span_pages[0], pages=span_pages, body=body,
                                   start=start, end=end, unit='text'))
@@ -593,7 +598,7 @@ class SourceIndex:
                     windows = [(a + left, b + left, text) for a, b, text in chunks(full[left:right], size=650, step=300)]
                 for start, end, body in windows:
                     candidates[('text', start, end)] = dict(body=body, start=start, end=end, unit='text',
-                        pages=[page for a, b, page in self.boundaries[ident] if a < end and b > start])
+                        pages=span_page_numbers(self.boundaries[ident], start, end))
             options = list(candidates.values())
             if row['html'] and len(options) <= 2 and len(full) <= 1300:
                 options = [dict(body=full.strip(), start=0, end=len(full), pages=[1], unit='text')]
@@ -646,7 +651,7 @@ class SourceIndex:
                     if overlap > 0:
                         if not dialogue and right - left <= 1500:
                             other.update(start=left, end=right, body=full[left:right],
-                                pages=[page for a, b, page in self.boundaries[ident] if a < right and b > left])
+                                pages=span_page_numbers(self.boundaries[ident], left, right))
                         merged = True
                         break
                 if not merged and len(selected) < 2:

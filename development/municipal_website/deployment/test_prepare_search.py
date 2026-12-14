@@ -40,6 +40,11 @@ class SearchPreparationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Research index'):
                     build_resident.attach_research_index(source, root)
 
+    def test_source_spans_omit_pages_without_searchable_text(self):
+        pages = [(0, 0, 1), (1, 5, 2), (6, 6, 3), (7, 9, 4), (10, 10, 5)]
+        self.assertEqual(source_passages.span_page_numbers(pages, 0, 11), [2, 4])
+        self.assertEqual(source_passages.span_page_numbers(pages, 5, 7), [])
+
     def test_reviewed_excerpt_takes_precedence_over_pdf_page_number(self):
         from types import SimpleNamespace
         import pymupdf
