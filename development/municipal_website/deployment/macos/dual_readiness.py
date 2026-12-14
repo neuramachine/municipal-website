@@ -44,7 +44,7 @@ def reject(origin, path):
             require(error.code == 404, f'Expected the restricted route {path} to return 404')
 
 
-def check_reader_browser(original, reader):
+def check_reader_browser(original, reader, *, test_recovery=False):
     from playwright.sync_api import sync_playwright
 
     route = '/progress-timeline/?' + urlencode({
@@ -102,7 +102,13 @@ def check_reader_browser(original, reader):
                         explicit_search(page, origin, route)
                         readings[label][-1]['explicit_submitted_answer'] = 'passed'
                         print(f'Checking {label} GovMap at width {width}', file=sys.stderr, flush=True)
-                        map_controls(page, origin, label == 'reader', width)
+                        # Use an isolated context so a cached response from the
+                        # previous decision cannot satisfy the catalogue check.
+                        check_map_start(browser, origin, label == 'reader', width, height)
+                        readings[label][-1]['govmap_catalogue'] = 'passed'
+                        if test_recovery and label == 'reader':
+                            check_map_start(browser, origin, True, width, height, interrupt=True)
+                            readings[label][-1]['interrupted_map_start'] = 'recovered'
                         readings[label][-1]['map_layers_and_aerial'] = 'passed'
                     finally:
                         page.close()
@@ -130,6 +136,45 @@ def explicit_search(page, origin, route):
         re.search(r'(?<![\d.,])50[,. ]?000(?![\d.,])', statement.get('text', ''))
         and SOURCE in reply['results'][statement['reference']-1].get('href', '')
         for statement in reply.get('statements', [])), 'Explicit answer lacks the reviewed amount and citation')
+
+
+def verify_catalogue(statuses):
+    # A redundant request may be cancelled by GovMap itself. A page with
+    # only cancellations or any failed catalogue response must never pass.
+    require(bool(statuses) and all(200 <= code < 300 for code in statuses),
+            f'GovMap layer catalogue did not load cleanly. HTTP responses {statuses}')
+
+
+def check_map_start(browser, origin, reader, width, height, *, interrupt=False):
+    if interrupt:
+        require(urlsplit(origin).hostname == '127.0.0.1', 'Map fault injection requires an isolated gateway')
+    page = browser.new_page(viewport={'width': width, 'height': height})
+    statuses, attempts = [], []
+
+    def observe(response):
+        url = urlsplit(response.url)
+        if (url.scheme, url.netloc, url.path) == ('https', 'www.govmap.gov.il', '/api/layers-catalog/baseLayers') \
+                and response.request.method == 'GET':
+            statuses.append(response.status)
+
+    def interrupt_once(route):
+        attempts.append(True)
+        if len(attempts) == 1:
+            route.abort('aborted')
+        else:
+            route.continue_()
+
+    try:
+        page.on('response', observe)
+        if interrupt:
+            page.route(origin + '/context-api/map-config', interrupt_once)
+        page.set_default_timeout(12_000)
+        map_controls(page, origin, reader, width)
+        verify_catalogue(statuses)
+        if interrupt:
+            require(len(attempts) >= 2, 'Interrupted map configuration was not retried')
+    finally:
+        page.close()
 
 
 def map_controls(page, origin, reader, width):
@@ -177,7 +222,7 @@ def map_rendered(page, origin, width, expected, phase):
                        f'Last observed state {state!r}')
 
 
-def verify(original, reader, manifest, *, browser=True):
+def verify(original, reader, manifest, *, browser=True, test_recovery=False):
     expected = manifest['snapshot']
     paths = {path: manifest['files']['resident/' + filename] for path, filename in RESIDENT_RESOURCES.items()}
     paths['/context-api/resident-geography?' + GEO_QUERY] = None
@@ -235,7 +280,7 @@ def verify(original, reader, manifest, *, browser=True):
     report = {'snapshot': expected, 'data_sha256': hashes, 'shared_suggestions': 'passed',
               'approved_citation': 'passed', 'restricted_routes': 'passed', 'reader_preview': 'passed'}
     if browser:
-        report['browser'] = check_reader_browser(original, reader)
+        report['browser'] = check_reader_browser(original, reader, test_recovery=test_recovery)
     return report
 
 

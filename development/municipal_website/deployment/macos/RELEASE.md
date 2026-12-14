@@ -88,6 +88,17 @@ Omit the last option when there are no replacement citations. `--reuse-corpus` c
 
 ## Verify and publish
 
+For every dual release, including code-only updates, run the Reader regressions from the repository root with the local Reader on port 8890. Use Node with global Playwright. Keep this server private.
+
+```sh
+node --test development/municipal_reader/verification/test-map-retry.cjs &&
+node development/municipal_reader/verification/check.cjs
+```
+
+The Reader test may replay a workflow once in a fresh browser context when GovMap cancels its own layer catalogue request. Investigate any repeated cancellation, browser crash, failed HTTP response or failed interaction before publishing.
+
+The staged service checks both interfaces on desktop and mobile. It requires a successful GovMap layer catalogue response and a rendered map before and after switching to aerial imagery. It also interrupts the first Reader configuration request on an isolated loopback gateway and requires automatic recovery at each width. Confirm the staging receipt contains `govmap_catalogue` for both sites and `interrupted_map_start` for the Reader. Live checks use normal requests.
+
 1. Run the [deployment regression suite](../README.md) for either path. Review the candidate's resident scope and the changes against the previous release. Only after approval, set `resident_scope_approved` to `true` in the candidate's `release.json`. Verify the candidate and compare it with the running local site again.
 
    ```sh

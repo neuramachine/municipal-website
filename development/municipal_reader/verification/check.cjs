@@ -30,7 +30,9 @@ async function check(browserType,phone,sizes){
       })();`});
       page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
       page.on('response',resp=>{
-        if(resp.url().startsWith(home) && resp.status()>=400)
+        const url=new URL(resp.url());
+        const catalogue=url.origin==='https://www.govmap.gov.il' && url.pathname==='/api/layers-catalog/baseLayers';
+        if((resp.url().startsWith(home)||catalogue) && resp.status()>=400)
           errors.push(resp.status()+' '+new URL(resp.url()).pathname);
       });
       page.on('request',req=>{
@@ -88,6 +90,8 @@ async function check(browserType,phone,sizes){
       assert.ok((await page.title()).includes(initial));
       console.log(browserType.name(), 'initial record',initialId);
       for(const [width,height] of sizes){
+        // Let WebKit finish the previous layout before changing orientation.
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
         await page.setViewportSize({width,height});
         await page.waitForTimeout(250);
         const result=await find('#rag-dashboard').evaluate(root=>{
@@ -113,6 +117,8 @@ async function check(browserType,phone,sizes){
       await openMap(phone?'.r-map-head':'.rm-more');
       await page.waitForTimeout(650);
       for(const [width,height] of sizes) {
+        // Let WebKit finish the previous layout before changing orientation.
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
         await page.setViewportSize({width,height});
         await page.waitForTimeout(280);
         const result=await find('#rag-dashboard').evaluate(root=>{

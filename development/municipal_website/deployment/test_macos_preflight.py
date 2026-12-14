@@ -16,6 +16,24 @@ from test_packing_parity import reviewed_data
 ORIGIN = 'http://127.0.0.1:8769'
 
 
+class MapRegressionTests(unittest.TestCase):
+    def setUp(self):
+        directory = str(Path(__file__).resolve().parent / 'macos')
+        self.enterContext(patch.object(sys, 'path', [directory, *sys.path]))
+
+    def test_catalogue_must_succeed_without_http_failures(self):
+        from macos.dual_readiness import verify_catalogue
+        verify_catalogue([200])
+        for results in ([], [502], [200, 502], [403, 200]):
+            with self.subTest(results=results), self.assertRaises(RuntimeError):
+                verify_catalogue(results)
+
+    def test_map_interruption_only_on_private_gateway(self):
+        from macos.dual_readiness import check_map_start
+        with self.assertRaisesRegex(RuntimeError, 'isolated gateway'):
+            check_map_start(None, 'https://example.org', True, 390, 844, interrupt=True)
+
+
 class MacPreflightTests(unittest.TestCase):
     def setUp(self):
         self.work = self.enterContext(TemporaryDirectory())

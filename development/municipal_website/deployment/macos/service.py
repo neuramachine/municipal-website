@@ -328,7 +328,7 @@ def run(root, verification=False, *, candidate=None):
             if interfaces:
                 from dual_readiness import verify
                 reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True, accounts=test_accounts)
-                release_checks['interfaces'] = verify(original, reader, data)
+                release_checks['interfaces'] = verify(original, reader, data, test_recovery=verification)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)
         preview.require_models()
