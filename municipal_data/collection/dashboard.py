@@ -1,0 +1,393 @@
+"""Loopback operations UI. Notes and bounded collection controls require a local token."""
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import secrets
+import time
+from urllib.parse import parse_qs, urlsplit
+
+import api_plan
+import threading
+import ledger as L
+import runs
+
+PORT = 8817
+TOKEN = secrets.token_urlsafe()
+FILES = {'/runs.js':('runs.js','text/javascript'),'/runs.css':('runs.css','text/css'),'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}
+STAGES = {
+    'downloaded':'1',
+    'processed':"(extraction IS NOT NULL OR step='done')",
+    'verified':"(receipt IS NOT NULL OR stage='verified')",
+    'stored':"stage='stored'",
+    'ready':"step='store'",
+    'review':"step IN ('initial','independent','adjudicate','proof','prior_review')",
+    'recover':"step='recover'",
+    'inspect':"step IN ('inspect','repair','text_check')",
+    'process':"step='process'",
+    'held':"stage='held'",
+}
+NO_ROUTE = """NOT EXISTS (SELECT 1 FROM sources s WHERE s.city=a.city AND
+            s.kind IN ('register','json','table','sitemap') AND s.status='ready')"""
+
+def rows(db,sql,params=()):
+    return [dict(x) for x in db.execute(sql,params)]
+
+def overview(db,city):
+    meta = {k:json.loads(v) for k,v in db.execute('SELECT key,value FROM meta')}
+    params = (city,) if city else ()
+    where = 'city=?' if city else '1'
+    count = lambda sql:db.execute(sql,params).fetchone()[0]
+    fields = ','.join(f'count(*) FILTER (WHERE {sql}) AS {key}' for key,sql in STAGES.items())
+    stats = dict(db.execute(f'SELECT {fields} FROM items WHERE {where}',params).fetchone())
+    stats['untried'] = count(f"SELECT count(*) FROM sources WHERE {where} AND kind='file' AND last IS NULL AND status!='failed'")
+    stats['errors'] = count(f'SELECT count(*) FROM issues WHERE {where} AND resolved IS NULL')
+    stats['routes'] = count(f"SELECT count(*) FROM sources WHERE {where} AND kind IN ('register','json','table','sitemap') AND status='ready'")
+    stats['missing'] = count(f'SELECT count(*) FROM authorities a WHERE {where} AND {NO_ROUTE}')
+    stats['check'] = count(f"SELECT count(*) FROM sources WHERE {where} AND status='check'")
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        stats['archive'] = arc.execute(f"SELECT count(*) FROM documents WHERE {where.replace('city=', 'municipality=')}",params).fetchone()[0]
+    stats['gaps'] = dict(db.execute(f"SELECT kind,count(*) FROM gaps WHERE {where} AND closed_by IS NULL GROUP BY kind",params))
+    stats['recent'] = count(f"SELECT count(*) FROM gaps WHERE {where} AND kind='council' AND year>=2023 AND closed_by IS NULL")
+    cities = rows(db,'SELECT city,he,code FROM authorities ORDER BY city COLLATE NOCASE')
+    baseline = json.loads(db.execute('SELECT baseline FROM authorities WHERE city=?',params).fetchone()[0]) if city else None
+    return dict(service='municipal-collection',checkpoint=meta['checkpoint'],paused=bool(L.paused()),
+                cities=cities,stats=stats,baseline=baseline,token=TOKEN,updated=time.time())
+
+def archive_list(q):
+    args,where = [],['1']
+    if q.get('city'):
+        where.append('municipality=?')
+        args.append(q['city'])
+    if text:=q.get('q','').strip():
+        where.append("""(instr(lower(id),lower(?)) OR instr(sha256,lower(?)) OR
+          (retrieval_status!='sealed_not_opened' AND instr(lower(source_path),lower(?))))""")
+        args.extend([text]*3)
+    if q.get('filter')=='searchable':
+        where.append("text_pages>0 AND retrieval_status!='sealed_not_opened'")
+    elif q.get('filter')=='empty':
+        where.append("text_pages=0 AND retrieval_status!='sealed_not_opened'")
+    offset = max(0,int(q.get('offset',0)))
+    suffix = ' FROM documents WHERE '+' AND '.join(where)
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        total = arc.execute('SELECT count(*)'+suffix,args).fetchone()[0]
+        selected = rows(arc,'SELECT id,municipality city,source_path,pages,text_pages,retrieval_status'+suffix+
+                        ' ORDER BY rowid DESC LIMIT 25 OFFSET ?',(*args,offset))
+    for x in selected:
+        path = x.pop('source_path')
+        x['title'] = 'Sealed original' if x['retrieval_status']=='sealed_not_opened' else L.Path(path or '').name
+    return dict(items=selected,offset=offset,total=total)
+
+def archive_detail(ident):
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        x = dict(arc.execute("""SELECT id,municipality city,source_path,pages,text_pages,sha256,
+                    metadata_status,retrieval_status,metadata_json FROM documents WHERE id=?""",(ident,)).fetchone())
+        metadata = x.pop('metadata_json')
+        if x['retrieval_status']=='sealed_not_opened':
+            return dict(id=ident,city=x['city'],sealed=True)
+        m = json.loads(metadata or '{}')
+        x['title'] = m.get('publisher_title') or L.Path(x['source_path'] or '').name
+        x['role'] = m.get('document_type')
+        x['years'] = m.get('catalog_year_strings')
+        x['topics'] = m.get('source_topics')
+        x['urls'] = [r[0] for r in arc.execute('SELECT url FROM source_urls WHERE document_id=? LIMIT 10',(ident,))]
+        return x
+
+def listing(db,q):
+    view = q['view']
+    if view=='archive':
+        return archive_list(q)
+    filt = q.get('filter','')
+    city = q.get('city','')
+    args = []
+    conditions = ['1']
+    sort = 'id'
+    if view=='documents':
+        table = 'items'
+        fields = 'id,city,title,url,stage,step,years,hints,detail,doc,media,receipt,owner,expires,origin'
+        conditions.append(STAGES.get(filt,'1'))
+        search = ['title','city','sha','url','doc','detail','hints']
+        sort = "CASE step WHEN 'store' THEN 0 WHEN 'proof' THEN 1 WHEN 'independent' THEN 2 WHEN 'initial' THEN 3 ELSE 4 END,priority,id"
+    elif view=='sources':
+        table = 'sources'
+        fields = 'id,city,kind,title,url,status,years,hints,last,origin,due,attempts'
+        conditions.append({'register':"kind IN ('register','json','table','sitemap') AND status='ready'",
+            'untried':"kind='file' AND last IS NULL AND status!='failed'",'check':"status='check'",
+            'failed':"status='failed'",'seen':'last IS NOT NULL'}.get(filt,'1'))
+        search = ['title','city','url','hints']
+        sort = 'last DESC,priority,id'
+    elif view=='issues':
+        table = 'issues'
+        fields = '*'
+        if filt!='all':
+            conditions.append('resolved IS NOT NULL' if filt=='resolved' else 'resolved IS NULL')
+        search = ['city','message','category','resolution']
+        sort = 'id DESC'
+    elif view in ('gaps','missing'):
+        table = 'authorities a'
+        fields = 'city,code AS id,he,home,archive_count,searchable'
+        search = ['city','he','code']
+        if view=='missing':
+            conditions.append(NO_ROUTE)
+        else:
+            if filt:
+                conditions.append('EXISTS (SELECT 1 FROM gaps g WHERE g.city=a.city AND closed_by IS NULL AND kind=?)')
+                args.append(filt)
+            if q.get('year'):
+                conditions.append("""EXISTS (SELECT 1 FROM gaps g WHERE g.city=a.city AND closed_by IS NULL
+                    AND year=? AND (?='' OR kind=?))""")
+                args.extend([int(q['year']),filt,filt])
+        sort = 'city COLLATE NOCASE'
+    else:
+        raise ValueError('Unknown view')
+    if city:
+        conditions.append('city=?')
+        args.append(city)
+    if view in ('documents','sources'):
+        for key,field in (('year','years'),('family','hints')):
+            if val:=q.get(key):
+                conditions.append(f'EXISTS(SELECT 1 FROM json_each({field}) WHERE CAST(value AS TEXT)=?)')
+                args.append(val)
+    if q.get('q','').strip():
+        conditions.append('('+' OR '.join(f'instr(lower(coalesce({field},"")),lower(?))>0' for field in search)+')')
+        args.extend([q['q'].strip()]*len(search))
+    suffix = ' FROM '+table+' WHERE '+' AND '.join(conditions)
+    total = db.execute('SELECT count(*)'+suffix,args).fetchone()[0]
+    offset = max(0,int(q.get('offset',0)))
+    items = rows(db,'SELECT '+fields+suffix+' ORDER BY '+sort+' LIMIT 25 OFFSET ?',(*args,offset))
+    if view in ('gaps','missing'):
+        for x in items:
+            x['baseline'] = json.loads(db.execute('SELECT baseline FROM authorities WHERE code=?',(x['id'],)).fetchone()[0])
+            x['open'] = gaps(db,x['city'])
+    return {'items':items,'total':total,'offset':offset}
+
+def gaps(db,city):
+    result = {}
+    for k,y in db.execute('SELECT kind,year FROM gaps WHERE city=? AND closed_by IS NULL ORDER BY year',(city,)):
+        result.setdefault(k,[]).append(y)
+    return result
+
+def detail(db,entity,ident):
+    if entity=='archive':
+        return archive_detail(ident)
+    ident = int(ident)
+    if entity=='authority':
+        a = dict(db.execute('SELECT * FROM authorities WHERE code=?',(ident,)).fetchone())
+        a['open'] = gaps(db,a['city'])
+        a['baseline'] = json.loads(a['baseline'])
+        a['closed'] = rows(db,'SELECT kind,year,closed_by FROM gaps WHERE city=? AND closed_by IS NOT NULL',(a['city'],))
+        return a
+    x = L.get(db,{'item':'items','source':'sources','issue':'issues'}[entity],ident)
+    if entity=='item':
+        x['locations'] = rows(db,'SELECT city,url FROM links WHERE item=?',(ident,))
+        x['reviews'] = rows(db,'SELECT step,agent,at FROM reviews WHERE item=?',(ident,))
+        if x['doc']:
+            with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+                rec = arc.execute("""SELECT pages,text_pages,retrieval_status,
+                    json_extract(metadata_json,'$.document_type') role FROM documents WHERE id=? AND sha256=?""",
+                    (x['doc'],x['sha'])).fetchone()
+                x['archive'] = dict(rec) if rec else None
+    x['events'] = rows(db,'SELECT action,at,info FROM events WHERE entity=? AND ref=? ORDER BY id DESC LIMIT 24',(entity,ident))
+    return x
+
+def note(db,body):
+    text = body.get('message','').strip()
+    L.require(3<=len(text)<=1600,'Enter 3 to 1600 characters')
+    with db:
+        if body.get('resolve'):
+            ident = int(body['resolve'])
+            L.require(db.execute('UPDATE issues SET resolution=?,resolved=? WHERE id=? AND resolved IS NULL',
+                                 (text,time.time(),ident)).rowcount,'Already resolved')
+            L.event(db,'issue',ident,'resolved',{'note':text})
+        else:
+            city = body['city']
+            L.require(db.execute('SELECT 1 FROM authorities WHERE city=?',(city,)).fetchone(),'Choose a municipality')
+            entity,ref = body.get('entity'),body.get('ref')
+            if entity:
+                x = L.get(db,{'item':'items','source':'sources'}[entity],int(ref))
+                L.require(x['city']==city,'Wrong municipality')
+            L.problem(db,city,entity,ref,'Note',text)
+    return {'ok':True}
+
+# A tab holds only a random reference. Never return the key to the browser.
+_sessions={}
+_session_lock=threading.Lock()
+
+def tab_key(body):
+    with _session_lock:
+        now=time.monotonic()
+        for ref,(_,until) in list(_sessions.items()):
+            if until<=now:
+                del _sessions[ref]
+        ref=body.pop('tabRef','')
+        action=body.get('action')
+        if action=='rememberKey':
+            key=body.get('apiKey')
+            api_plan.check_key(key)
+            _sessions.pop(ref,None)
+            ref=secrets.token_urlsafe()
+            _sessions[ref]=(key,now+12*3600)
+            return dict(tabRef=ref)
+        if action=='forgetKey':
+            _sessions.pop(ref,None)
+            return dict(ok=True)
+        if action=='hasKey':
+            return dict(present=ref in _sessions)
+        if action=='start' and ref and not body.get('apiKey'):
+            L.require(ref in _sessions,'Key expired. Enter the project key again.')
+            body['apiKey']=_sessions[ref][0]
+
+def history_files(db,control,q):
+    ident=int(q['run'])
+    job=control.execute('SELECT city FROM runs WHERE id=?',(ident,)).fetchone()
+    L.require(job,'Unknown run')
+    city=job[0]
+    offset=max(0,int(q.get('offset',0)))
+    # Use the complete operation journal, not the last 150 activity rows.
+    refs={}
+    for row in control.execute("""SELECT lane,ref,json_extract(detail,'$.item') delivery,
+        json_extract(detail,'$.same_bytes') duplicate FROM steps WHERE run=? AND status='ok'
+        AND lane IN ('process','file','store') ORDER BY id DESC""",(ident,)):
+        ref=row['ref'] if row['lane']!='file' else row['delivery'] or row['duplicate']
+        if ref:
+            refs.setdefault(ref,set()).add(row['lane'] if not row['duplicate'] else 'duplicate')
+    files=[]
+    requested=int(q['item']) if 'item' in q else None
+    if requested is not None:
+        L.require(requested in refs,'File does not belong to this run')
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        for ref in ([requested] if requested is not None else list(refs)[offset:offset+20]):
+            item=L.get(db,'items',ref)
+            protected=(item['city']!=city or item['step']=='inspect' or item['stage']=='held' or
+                arc.execute("SELECT 1 FROM documents WHERE sha256=? AND retrieval_status='sealed_not_opened'",
+                            (item['sha'],)).fetchone())
+            path=L.Path(item['path'] or '').resolve()
+            available=not protected and path.is_relative_to(L.DATA) and path.is_file()
+            if requested is not None:
+                L.require(available,'Document on hold or missing')
+                raw=L.original(item).read_bytes()
+                L.require(L.sha(raw)==item['sha'],'Document changed')
+                return raw
+            files.append(dict(id=ref,title=item['title'] if not protected else 'On hold',
+                         path=str(path) if available else '',url=item['url'] if not protected else '',
+                         stages=sorted(refs[ref])))
+    where="""FROM sources WHERE city=? AND kind IN ('file','article') AND json_extract(proof,'$.run')=?"""
+    args=(city,ident)
+    count=db.execute('SELECT count(*) '+where,args).fetchone()[0]
+    links=rows(db,'SELECT id,title,url,status '+where+' ORDER BY id DESC LIMIT 20 OFFSET ?',(*args,offset))
+    return dict(files=files,links=links,localTotal=len(refs),linkTotal=count)
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,fmt,*args):
+        # Do not log query text or create unbounded access logs for auto-refresh.
+        if getattr(self,'command','') not in ('GET','POST'):
+            super().log_message(fmt,*args)
+
+    def reply(self,code,result,mime='application/json'):
+        data = result if isinstance(result,bytes) else L.encode(result).encode()
+        self.send_response(code)
+        self.send_header('Content-Type',mime+'; charset=utf-8')
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header('Content-Length',str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def handle_api(self,post):
+        host = f'127.0.0.1:{self.server.server_port}'
+        if self.headers.get('Host')!=host:
+            return self.reply(403,{'error':'Use the local 127.0.0.1 address'})
+        url = urlsplit(self.path)
+        if not post and url.path in FILES:
+            path,mime = FILES[url.path]
+            return self.reply(200,(L.HERE/path).read_bytes(),mime)
+        q = {k:v[0] for k,v in parse_qs(url.query).items()}
+        with closing(L.ledger('rw' if post else 'ro')) as db:
+            if post:
+                n = int(self.headers.get('Content-Length',0))
+                if (url.path not in ('/api/note','/api/runs') or self.headers.get_all('Origin')!=['http://'+host] or
+                    self.headers.get_content_type()!='application/json' or
+                    self.headers.get('X-Desk-Token')!=TOKEN or not 0<n<=(64000 if url.path=='/api/runs' else 12000)):
+                    return self.reply(403,{'error':'Local request rejected'})
+                body = json.loads(self.rfile.read(n))
+                if url.path=='/api/note':
+                    data=note(db,body)
+                else:
+                    data=tab_key(body)
+                    if data is None:
+                        data=self.server.manager.command(db,body)
+            elif url.path in ('/api/run-files','/api/original'):
+                with closing(runs.database()) as control:
+                    L.require(('item' in q)==(url.path=='/api/original'),'Invalid document request')
+                    data=history_files(db,control,q)
+                if isinstance(data,bytes):
+                    # Only show PDF inline. Never execute publisher HTML on the desk origin.
+                    pdf=data.startswith(b'%PDF-')
+                    extension='pdf' if pdf else 'bin'
+                    if not pdf:
+                        # Only suggest known document formats. Unknown content stays a download.
+                        item=L.get(db,'items',int(q['item']))
+                        suffix=L.Path(urlsplit(item['url']).path).suffix.lower().lstrip('.')
+                        if suffix in ('doc','docx','xls','xlsx','csv','txt','odt','ods','ppt','pptx','rtf'):
+                            extension=suffix
+                    self.send_response(200)
+                    self.send_header('Content-Type','application/pdf' if pdf else 'application/octet-stream')
+                    self.send_header('Content-Disposition',('inline' if pdf else 'attachment')+
+                        f'; filename="document-{int(q["item"])}.{extension}"')
+                    self.send_header('Cache-Control','no-store')
+                    self.send_header('X-Content-Type-Options','nosniff')
+                    self.send_header('Content-Length',str(len(data)))
+                    self.end_headers()
+                    return self.wfile.write(data)
+            elif url.path=='/api/console':
+                with closing(runs.database()) as control:
+                    data=runs.console_log.page(control,int(q.get('run',0)),int(q.get('after',0)),int(q.get('before',0)))
+            elif url.path=='/api/runs':
+                with closing(runs.database()) as control:
+                    data = runs.activity(control,q.get('city',''),int(q.get('id',0)))
+                for job in data['runs']:
+                    job['keyMissing']=job['needsKey'] and job['id'] not in self.server.manager.keys
+                if q.get('catalog'):
+                    data['catalog']={r['city']:dict(home=r['home'],registers=r['routes'],gaps=gaps(db,r['city']))
+                        for r in db.execute("""SELECT a.city,a.home,count(s.id) routes FROM authorities a
+                        LEFT JOIN sources s ON a.city=s.city AND s.kind IN ('register','json','sitemap','table')
+                        AND s.status='ready' GROUP BY a.city""")}
+                if city:=q.get('city'):
+                    a = db.execute('SELECT home FROM authorities WHERE city=?',(city,)).fetchone()
+                    L.require(a,'Unknown city')
+                    data.update(home=a['home'],gaps=gaps(db,city))
+            elif url.path=='/api/overview':
+                data = overview(db,q.get('city',''))
+            elif url.path=='/api/list':
+                data = listing(db,q)
+            elif url.path=='/api/detail':
+                data = detail(db,q['entity'],q['id'])
+            else:
+                return self.reply(404,{'error':'Unknown route'})
+            self.reply(200,data)
+
+    def dispatch(self,post):
+        try:
+            self.handle_api(post)
+        except (BrokenPipeError,ConnectionResetError):
+            pass
+        except Exception as exc:
+            self.reply(400,{'error':str(exc)})
+
+    def do_GET(self):
+        self.dispatch(False)
+
+    def do_POST(self):
+        self.dispatch(True)
+
+def serve():
+    with ThreadingHTTPServer(('127.0.0.1',PORT),Handler) as http:
+        print(f'Collection desk at http://127.0.0.1:{PORT}/',flush=True)
+        with L.exclusive('.desk.lock'):
+            http.manager = runs.Manager()
+            http.manager.start()
+            try:
+                http.serve_forever()
+            finally:
+                http.manager.shutdown()
+

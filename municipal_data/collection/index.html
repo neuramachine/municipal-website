@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collection desk · Municipal archive</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/runs.css"><script defer src="/runs.js"></script><script defer src="/app.js"></script></head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#116452"/><path d="M7 26h22M10 22V12l8-4 8 4v10M14 22v-7m4 7v-7m4 7v-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Collection desk</div>
+<nav aria-label="Collection"><button data-view="overview">Overview</button><button data-view="runs">Collect</button><button data-view="documents">Documents</button><button data-view="archive">Archive</button><button data-view="sources">Sources</button><button data-view="gaps">Coverage</button><button data-view="issues">Issues</button></nav>
+<span id="status" class="badge">Connecting</span></div></header>
+<main class="wrap">
+<div class="mast"><div><div id="eyebrow" class="kicker">Municipal archive</div><h1 id="heading">Collection overview</h1><p id="subtitle"></p></div>
+<div class="controls"><label class="picker"><span id="pin"></span><select id="city" aria-label="Municipality"><option>All municipalities</option></select></label><button class="square" id="refresh" aria-label="Refresh data" title="Refresh data"></button></div></div>
+<div id="error" role="alert" hidden></div>
+<section id="screen" aria-live="polite"><div class="panel empty">Opening the local ledger…</div></section>
+<footer><span id="updated"></span><button id="help">How this works</button></footer>
+</main>
+<dialog id="drawer"><div class="dialogHead"><span id="category" class="kicker"></span><button class="square" id="close" aria-label="Close">✕</button></div><div id="detail"></div></dialog>
+</body></html>

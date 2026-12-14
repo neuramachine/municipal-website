@@ -1,0 +1,221 @@
+"""Bounded public downloads. Each observation is retained even when the URL is reused."""
+from contextlib import closing
+from datetime import datetime, timezone
+import ipaddress
+import json
+from pathlib import Path
+import re
+import shutil
+import socket
+import time
+from urllib.parse import quote, urljoin, urldefrag, urlsplit
+from urllib.request import build_opener, Request, HTTPRedirectHandler
+from urllib.error import HTTPError
+
+import ledger as L
+from bs4 import BeautifulSoup
+from collect_2020 import DOWNLOAD_DISK_RESERVE, UA
+from document_links_2020 import extract, public_pointer
+from bootstrap import survey_tools
+
+MAX_BODY = 80_000_000
+DAY = 86400
+
+def check_public(url, hosts):
+    L.require(L.allowed(url,hosts),'URL requires a checked official host and a public GET route')
+    target = urlsplit(url)
+    infos = socket.getaddrinfo(target.hostname,target.port or 443, type=socket.SOCK_STREAM)
+    L.require(infos and all(ipaddress.ip_address(a[4][0]).is_global for a in infos),
+              'Destination is not a public Internet address')
+
+def fetch(row, hosts):
+    class Guard(HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            L.running()
+            L.require(row['kind']!='table','Review the changed table endpoint')
+            check_public(newurl,hosts)
+            return super().redirect_request(req,fp,code,msg,headers,newurl)
+    check_public(row['url'],hosts)
+    headers = {'User-Agent':UA,'Accept-Encoding':'identity'}
+    if row['etag']:
+        headers['If-None-Match'] = row['etag']
+    if row['modified']:
+        headers['If-Modified-Since'] = row['modified']
+    url = quote(row['url'],safe=":/?&=+#,$;!@%'()*[]")
+    body = None
+    if row['kind']=='table':
+        from registers import request_data
+        proof = json.loads(row['proof'])
+        url = proof['endpoint']
+        check_public(url,hosts)
+        L.require(urlsplit(url).scheme=='https' and urlsplit(url).netloc==urlsplit(row['url']).netloc
+                  and urlsplit(url).path.endswith('/GetTables'),'Unknown table reader')
+        body = request_data(proof)
+        headers['Content-Type']='application/json;charset=UTF-8'
+        headers['Referer']=urldefrag(row['url']).url
+    request = Request(url,headers=headers,data=body)
+    try:
+        response = build_opener(Guard).open(request,timeout=22)
+    except HTTPError as exc:
+        if exc.code==304 and row['sha']:
+            return None
+        raise
+    with response:
+        L.require(response.status==200,'Expected a complete HTTP 200 response')
+        size = int(response.headers.get('Content-Length',0))
+        L.require(0<=size<=MAX_BODY,'Response exceeds the size limit')
+        buf = bytearray()
+        started = time.monotonic()
+        while part:=response.read(256*1024):
+            L.running()
+            buf.extend(part)
+            L.require(len(buf)<=MAX_BODY and time.monotonic()-started<100,'Response size or time limit')
+        L.require(buf and (not size or len(buf)==size),'Empty or truncated response')
+        return bytes(buf),dict(final_url=response.geturl(),media=response.headers.get_content_type(),
+                  etag=response.headers.get('ETag'),modified=response.headers.get('Last-Modified'),
+                  http_status=200,request_url=row['url'],authentication='none')
+
+def entries(raw, row, final_url, hosts):
+    """API field paths are configured per register. Never guess hidden requests or follow scripts."""
+    if row['kind']=='sitemap':
+        from xml.etree import ElementTree
+        from document_links_2020 import DOCUMENT_SUFFIXES
+        L.require(b'<!DOCTYPE' not in raw.upper(),'Unexpected document type in sitemap')
+        root = ElementTree.fromstring(raw)
+        for node in root.findall('.//{*}loc'):
+            url = (node.text or '').strip()
+            if Path(urlsplit(url).path).suffix.lower() in DOCUMENT_SUFFIXES:
+                yield 'file',url,'',{'literal_value':url}
+        return
+    if row['kind']=='table':
+        from registers import table_entries
+        yield from table_entries(json.loads(raw),urldefrag(row['url']).url)
+        return
+    if row['kind']=='json':
+        field = json.loads(row['proof'])['field']
+        def follow(value, parts):
+            if not parts:
+                if isinstance(value,str) and value.strip():
+                    yield value
+            elif parts[0]=='*' and isinstance(value,list):
+                for child in value:
+                    yield from follow(child,parts[1:])
+            elif isinstance(value,dict) and parts[0] in value:
+                yield from follow(value[parts[0]],parts[1:])
+        for value in follow(json.loads(raw),field.split('.')):
+            yield 'file',urljoin(final_url,value),'',{'field':field,'literal_value':value}
+        return
+    parsed = extract(raw,final_url,hosts)
+    for link in parsed['items']:
+        if link['route_kind'] in ('file','attachment_external'):
+            yield 'file',link['resolved_url'],link['publisher_link_text'],link
+    # Keep bounded pagination and embedded viewers as candidates for a checked source.
+    soup = BeautifulSoup(raw,'html.parser')
+    for tag in soup.select('a[rel~=next][href],iframe[src]'):
+        value = tag.get('href') or tag.get('src')
+        target = urljoin(parsed['base_url'],value)
+        if public_pointer(target) and not re.search(r'\.pdf($|\?)',target,re.I):
+            yield 'register',target,tag.get_text(' ',strip=True),{'tag':tag.name,'literal_value':value}
+
+def register(db, row, raw, receipt, hosts):
+    tools = survey_tools()
+    new = seen = 0
+    with closing(L.connect(L.ARCHIVE,'ro')) as archive:
+        for kind,url,label,proof in entries(raw,row,receipt['final_url'],hosts):
+            url = urldefrag(url).url
+            if not public_pointer(url):
+                continue
+            if seen % 100 == 0:
+                L.running()
+            seen += 1
+            if seen>60000:
+                raise ValueError('Large register. Split the publisher year filters before retrying.')
+            hints = tools.register_types(label,url) or json.loads(row['hints'])
+            years = tools.YEARS.findall(label) or tools.url_year_cues(url)
+            # Recheck known attachments later. A changed response at one URL is a new edition.
+            prior = archive.execute('SELECT document_id FROM source_urls WHERE url=?',(url,)).fetchone()
+            local = db.execute('SELECT 1 FROM links WHERE city=? AND url=?',(row['city'],url)).fetchone()
+            ident = L.add_source(db,row['city'],kind,url,label,hints,years,'register',
+                   {'parent':row['id'],'receipt':receipt,'pointer':proof,'run':L.run_id.get()},hosts,
+                   'check' if kind=='register' else None)
+            if ident:
+                new += 1
+                if prior or local:
+                    db.execute('UPDATE sources SET due=? WHERE id=?',(time.time()+14*DAY,ident))
+    if not seen:
+        L.problem(db,row['city'],'source',row['id'],'Register',
+                  'No file links found. Check row pagination, frame, language, public API or a changed publisher layout.')
+    return {'found':seen,'added':new}
+
+def delivery(db,row,raw,receipt):
+    h = receipt['sha256']
+    city = row['city']
+    source = dict(municipality=city,url=row['url'],title_hint=row['title'],family_cues=json.loads(row['hints']),
+                  year_cues=json.loads(row['years']),capture=receipt,source=row['id'],run=L.run_id.get())
+    existing = db.execute('SELECT id,city FROM items WHERE sha=?',(h,)).fetchone()
+    if existing:
+        db.execute('INSERT OR IGNORE INTO links VALUES(?,?,?,?)',(existing[0],city,row['url'],L.encode(source)))
+        L.event(db,'item',existing[0],'same_bytes',source)
+        if city!=existing['city']:
+            L.problem(db,city,'source',row['id'],'Attribution','Identical bytes already linked to a different authority')
+        return {'same_bytes':existing[0]}
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        hit = arc.execute('SELECT * FROM documents WHERE sha256=?',(h,)).fetchone()
+        prior = arc.execute('SELECT document_id FROM source_urls WHERE url=?',(row['url'],)).fetchone()
+    stage,step,detail,doc = 'downloaded','process','Retained original',None
+    if hit and hit['municipality']==city and hit['retrieval_status']!='sealed_not_opened':
+        stage,step,detail,doc = 'stored','done' if hit['text_pages'] else 'recover','Existing archive hash',hit['id']
+    elif hit or prior or (row['sha'] and row['sha']!=h) or db.execute(
+              'SELECT 1 FROM links WHERE city=? AND url=?',(city,row['url'])).fetchone():
+        step,detail = 'inspect','Changed URL edition or existing protected / cross-authority hash. Preserve both bindings.'
+    elif row['kind']!='article' and (receipt['media']=='text/html' or re.search(br'<(?:!doctype\s+html|html)\b',raw[:700],re.I)):
+        step,detail = 'inspect','HTML response at an attachment URL. Check for a soft error or viewer.'
+    ident = L.insert_item(db,h,receipt['path'],receipt['media'],len(raw),[source],stage,step,'monitor',detail,doc)
+    L.event(db,'item',ident,stage,receipt)
+    if step=='inspect':
+        L.problem(db,city,'item',ident,'Delivery check',detail)
+    return {'item':ident,'step':step}
+
+def poll(db,row,request=None):
+    L.running()
+    L.require(row['status']=='ready','Source is on hold')
+    L.require(shutil.disk_usage(L.STATE).free>=DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
+    hosts = json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(row['city'],)).fetchone()[0])
+    archive_page = row['kind'] in ('register','json','table','sitemap')
+    interval = (2 if archive_page else 30)*DAY
+    response = (request or fetch)(row,hosts)
+    L.running()
+    now = time.time()
+    if response is None:
+        db.execute('UPDATE sources SET last=?,due=?,attempts=0 WHERE id=?',(now,now+interval,row['id']))
+        L.event(db,'source',row['id'],'unchanged',{'http_status':304})
+        return {'unchanged':True}
+    raw, receipt = response
+    path = L.save_bytes(raw,'.response')
+    receipt.update(sha256=path.stem,bytes=len(raw),path=str(path),observed_at=datetime.now(timezone.utc).isoformat())
+    outcome = {'unchanged':True}
+    if path.stem!=row['sha']:
+        if archive_page:
+            if row['kind']=='table':
+                receipt['request_sha256']=json.loads(row['proof'])['request_sha256']
+            outcome = register(db,row,raw,receipt,hosts)
+        else:
+            outcome = delivery(db,row,raw,receipt)
+    db.execute('UPDATE sources SET last=?,due=?,attempts=0,etag=?,modified=?,sha=? WHERE id=?',
+               (now,now+interval,receipt.get('etag'),receipt.get('modified'),path.stem,row['id']))
+    L.event(db,'source',row['id'],'checked',dict(receipt=receipt,outcome=outcome))
+    db.execute("""UPDATE issues SET resolved=?,resolution='Publisher delivered a response on retry'
+        WHERE entity='source' AND ref=? AND category='Delivery' AND resolved IS NULL""",(now,row['id']))
+    L.running()
+    return outcome
+
+def failure(db,row,exc):
+    tries = row['attempts']+1
+    status = 'failed' if tries>=3 or getattr(exc,'code',None) in (401,403,404,410) else 'ready'
+    db.execute('UPDATE sources SET status=?,attempts=?,last=?,due=? WHERE id=?',
+               (status,tries,time.time(),time.time()+min(7*DAY,1800*4**(tries-1)),row['id']))
+    L.event(db,'source',row['id'],'failure',{'error':str(exc),'attempt':tries})
+    if not db.execute("SELECT 1 FROM issues WHERE entity='source' AND ref=? AND category='Delivery' AND resolved IS NULL",
+                      (row['id'],)).fetchone():
+        L.problem(db,row['city'],'source',row['id'],'Delivery',exc)
+

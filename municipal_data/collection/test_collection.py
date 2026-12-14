@@ -1,0 +1,201 @@
+"""No network, real label creation or writes to the working municipal archive."""
+from contextlib import ExitStack, closing
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import ledger as L
+import collect_2020
+import dashboard
+import intake
+import process
+import review
+import pymupdf
+
+CITY = 'Example Borough'
+HOST = 'example.test'
+URL = 'https://example.test/files/a.pdf'
+TITLE = 'Ordinary council minutes'
+REGISTER = b"""<html><head><base href="/files/"></head><body>
+<a href="a.pdf">Example annual meeting 2025</a>
+<a href="photo.jpg">Photo</a><a href="https://elsewhere.test/b.pdf">Cross-site PDF</a>
+<a rel="next" href="/more">More</a></body></html>"""
+
+def fixture():
+    doc = pymupdf.open()
+    p = doc.new_page(width=500,height=220)
+    p.insert_text((26,50),'Example Borough | Ordinary council minutes',fontsize=18)
+    p.insert_text((26,96),'Meeting held 12 June 2025. Quorum confirmed.',fontsize=15)
+    p.insert_text((26,138),'Council voted to open the library. Adopted 7 to 1.',fontsize=15)
+    scan = pymupdf.open()
+    p = scan.new_page(width=500,height=220)
+    p.insert_text((24,64),'Example Borough',fontsize=21)
+    p.insert_text((24,110),'Library hours',fontsize=19)
+    p.insert_text((24,155),'Monday 09:00 to 16:00',fontsize=19)
+    pix = p.get_pixmap(matrix=pymupdf.Matrix(3,3))
+    back = doc.new_page(width=500,height=220)
+    back.insert_image(back.rect,stream=pix.tobytes('png'))
+    return doc.tobytes()
+
+class Workflow(unittest.TestCase):
+    def setUp(self):
+        suite = ExitStack()
+        self.addCleanup(suite.close)
+        root = Path(suite.enter_context(tempfile.TemporaryDirectory())).resolve()
+        self.root = root
+        (root/'state').mkdir()
+        (root/'logs').mkdir()
+        with closing(L.connect(L.ARCHIVE,'ro')) as real:
+            definitions = [real.execute("SELECT sql FROM sqlite_master WHERE name=?",(table,)).fetchone()[0]
+                for table in ['documents','pages','page_search','source_urls','document_formats','provenance',
+                              'collection_2020_sources','expansion_scope']]
+        suite.enter_context(patch.multiple(L,DATA=root,STATE=root/'state',ARCHIVE=root/'test.sqlite3',STOPS=(root/'STOP',)))
+        suite.enter_context(patch.object(L.corpus,'ROOT',root))
+        suite.enter_context(patch.object(collect_2020,'OUT',root))
+        db = suite.enter_context(closing(L.connect(L.STATE/'collection.sqlite3','rwc')))
+        self.db = db
+        db.executescript(L.SCHEMA)
+        db.execute('INSERT INTO authorities VALUES(?,?,?,?,?,?,?,?)',(CITY,1,'',URL,L.encode([HOST]),'{}',0,0))
+        db.execute('INSERT INTO gaps VALUES(?,?,?,NULL)',(CITY,'council',2025))
+        db.execute("INSERT INTO meta VALUES('checkpoint','0')")
+        db.commit()
+        self.arc = suite.enter_context(closing(L.connect(L.ARCHIVE,'rwc')))
+        self.arc.executescript(';\n'.join(definitions)+'; CREATE TABLE municipal_collection_scope(municipality,collection_decision);')
+        self.arc.execute("INSERT INTO municipal_collection_scope VALUES(?,'collect')",(CITY,))
+        self.arc.commit()
+
+    def route(self,kind,url,proof=None):
+        with self.db:
+            return L.add_source(self.db,CITY,kind,url,'',[],[],'fixture',proof or {},[HOST])
+
+    def poll(self,i,data,media='application/pdf'):
+        def send(row,hosts):
+            if data is None:
+                return None
+            return data,dict(final_url=row['url'],request_url=row['url'],http_status=200,
+                            media=media,authentication='none',etag='example')
+        with self.db:
+            return intake.poll(self.db,L.get(self.db,'sources',i),send)
+
+    def test_public_pages_and_duplicate_editions(self):
+        r = self.route('register','https://example.test/index')
+        self.assertEqual(self.poll(r,REGISTER,'text/html'),{'found':3,'added':3})
+        self.assertTrue(self.poll(r,None)['unchanged'])
+        self.assertTrue(self.poll(r,REGISTER,'text/html')['unchanged'])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM sources WHERE status='check'").fetchone()[0],2)
+        self.assertFalse(self.db.execute("SELECT 1 FROM sources WHERE url LIKE '%.jpg'").fetchone())
+        file = self.db.execute('SELECT id FROM sources WHERE url=?',(URL,)).fetchone()[0]
+        self.assertEqual(self.poll(file,b'first content')['step'],'process')
+        alias = self.route('file','https://example.test/alias.pdf')
+        self.assertEqual(self.poll(alias,b'first content'),{'same_bytes':1})
+        self.assertEqual(self.poll(file,b'different edition')['step'],'inspect')
+        self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],2)
+        self.assertEqual(self.poll(self.route('file','https://example.test/error.pdf'),b'<html>Error</html>','text/html')['step'],'inspect')
+        self.assertEqual(self.db.execute('SELECT count(*) FROM issues').fetchone()[0],2)
+        self.assertFalse(L.allowed('https://example.test.other.example/test.pdf',[HOST]))
+        with self.assertRaises(ValueError):
+            intake.check_public('http://127.0.0.1/a.pdf',['127.0.0.1'])
+
+    def test_embedded_table_cells(self):
+        body = dict(items=[dict(Attachments=None,Fields=[
+            dict(Value=json.dumps(dict(Url='/reports/audit.pdf',Caption='Annual report'))),
+            dict(Value=json.dumps(dict(Url='/about.html'))),dict(Value=None)])])
+        found = list(intake.entries(L.encode(body).encode(),dict(kind='table',url=URL),URL,[HOST]))
+        self.assertEqual([x[:3] for x in found],[('file','https://example.test/reports/audit.pdf','Annual report')])
+        self.assertEqual(list(intake.entries(b'{"items":null}',dict(kind='table',url=URL),URL,[HOST])),[])
+
+    def test_sources(self):
+        i = self.route('json','https://example.test/feed',{'field':'items.*.Attachments.*'})
+        result = self.poll(i,b'{"items":[{"Attachments":["/annual.docx","/ignore.png"]}]}','application/json')
+        self.assertEqual(result,{'found':1,'added':1})
+        s = self.route('sitemap','https://example.test/map.xml')
+        result = self.poll(s,b'<urlset><url><loc>https://example.test/a.xlsx</loc></url></urlset>','application/xml')
+        self.assertEqual(result,{'found':1,'added':1})
+        with self.db:
+            for _ in range(3):
+                intake.failure(self.db,L.get(self.db,'sources',s),TimeoutError('timeout'))
+        self.assertEqual(L.get(self.db,'sources',s)['status'],'failed')
+        dashboard.note(self.db,{'message':'Check address','city':CITY})
+        dashboard.note(self.db,{'resolve':2,'message':'Alternate route found'})
+        self.assertEqual(dashboard.listing(self.db,{'view':'issues','filter':'resolved'})['total'],1)
+        self.assertEqual(dashboard.gaps(self.db,CITY),{'council':[2025]})
+
+    def submit_label(self,agent,step,role='minutes'):
+        packet = review.take(self.db,agent,step,1)
+        if step=='independent':
+            self.assertNotIn('candidate_path',packet)
+            self.assertNotIn('clues',packet)
+            self.assertNotIn('excerpts',packet)
+        # Fixed fixture inputs simulate separate signed-off steps, not actual reviewers.
+        body = dict(id=1,step=step,sha256=packet['sha256'],decision='retain',municipality=CITY,
+                    publisher=CITY,relationship='municipal',title=TITLE,dates={'meeting':'2025-06-12'},
+                    year_field='meeting',role=role,topics=['library'],reason='Quorum and vote printed',
+                    evidence='Page 1 lines 2 and 3',uncertainty='',
+                    coverage={'council':{'date_field':'meeting','evidence':'p1 held vote'}})
+        if step=='initial':
+            body['excerpts']={'1':'Council voted to open the library. Adopted 7 to 1.'}
+        else:
+            body['source_only']=True
+        return review.submit(self.db,agent,body)
+
+    def test_pipeline_and_readback(self):
+        get = lambda:L.get(self.db,'items',1)
+        f = self.route('file',URL)
+        raw = fixture()
+        self.poll(f,raw)
+        with self.db:
+            process.process(self.db,get())
+            self.assertEqual(process.candidate(get())['empty'],[2])
+            process.process(self.db,get(),[2])
+        sections = process.candidate(get())['sections']
+        print('Synthetic PDF extraction, native and targeted OCR:',sections,flush=True)
+        self.assertIn('Monday',sections['2'])
+        self.submit_label('author','initial')
+        with self.assertRaises(ValueError):
+            review.take(self.db,'author','independent',1)
+        self.submit_label('second','independent','council_minutes')
+        self.assertEqual(get()['step'],'adjudicate')
+        with self.assertRaises(ValueError):
+            review.take(self.db,'second','adjudicate',1)
+        packet = review.take(self.db,'third','adjudicate',1)
+        review.submit(self.db,'third',dict(id=1,step='adjudicate',sha256=packet['sha256'],choose='independent',
+                     evidence='Page 1',reason='The printed body is the council'))
+        with self.assertRaises(ValueError):
+            review.store(self.db,get())
+        packet = review.take(self.db,'second','proof',1)
+        answer = dict(id=1,step='proof',sha256=packet['sha256'],accept=True,observations={'1':'Vote 7 to 1'},
+                      evidence='Page 1',reason='Exact fixture excerpt',text_sha256='wrong')
+        with self.assertRaises(ValueError):
+            review.submit(self.db,'second',answer)
+        answer['text_sha256']=packet['text_sha256']
+        review.submit(self.db,'second',answer)
+        verified = get()
+        (self.root/'STOP').touch()
+        with self.assertRaises(ValueError):
+            review.store(self.db,verified)
+        with self.assertRaises(ValueError):
+            self.poll(f,None)
+        (self.root/'STOP').unlink()
+        path = Path(verified['path'])
+        path.write_bytes(b'wrong')
+        with self.assertRaises(ValueError):
+            review.store(self.db,verified)
+        path.write_bytes(raw)
+        self.assertEqual(self.arc.execute('SELECT count(*) FROM documents').fetchone()[0],0)
+        result = review.store(self.db,verified)
+        self.assertEqual(get()['stage'],'stored')
+        self.assertTrue(result['readback'])
+        # Simulate a crash after the archive committed but before the ledger caught up.
+        review.store(self.db,verified)
+        self.assertEqual(self.arc.execute('SELECT count(*) FROM documents').fetchone()[0],1)
+        self.assertEqual(self.arc.execute("SELECT document_id FROM page_search WHERE page_search MATCH 'library'").fetchone()[0],result['document_id'])
+        self.assertEqual(dict(self.arc.execute('SELECT page,raw_text FROM pages')),{1:'Council voted to open the library. Adopted 7 to 1.',2:''})
+        self.assertEqual(dashboard.gaps(self.db,CITY),{})
+        self.assertEqual(self.arc.execute('PRAGMA quick_check').fetchone()[0],'ok')
+
+if __name__=='__main__':
+    unittest.main(verbosity=2)
+
