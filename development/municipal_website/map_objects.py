@@ -89,7 +89,14 @@ def catalog(hour):
 def fetch_layer_features(layer, bbox):
     url = f"{ARCHIVE}/api/tables/{layer['table']}/features"
     query = urlencode({'bbox': ','.join(map(str, bbox)), 'limit': 80})
-    result = fetch_json(f'{url}?{query}', 4_000_000)
+    return archive_features(f'{url}?{query}', int(time() // 300))
+
+
+@lru_cache(maxsize=16)
+def archive_features(url, window):
+    # Only valid responses are reusable. A failed layer is fetched again on
+    # the next lookup while successful layers survive brief archive outages.
+    result = fetch_json(url, 4_000_000)
     if result.get('type') != 'FeatureCollection' or not isinstance(result.get('features'), list):
         raise ValueError('Invalid spatial response from the map archive')
     return result['features'], bool(result.get('exceededTransferLimit'))

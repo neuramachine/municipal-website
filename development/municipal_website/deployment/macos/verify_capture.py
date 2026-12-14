@@ -65,8 +65,11 @@ def map_reference(origin):
     for delay in (0, *packing_parity.MAP_RETRY_DELAYS):
         sleep(delay)
         try:
-            return packing_parity.map_behavior(origin)
-        except (TimeoutError, URLError) as error:
+            sample = packing_parity.map_behavior(origin)
+            if not sample.get('archive_circle_markers'):
+                raise packing_parity.MapBehaviorMismatch('Empty GovMap archive response during capture')
+            return sample
+        except (TimeoutError, URLError, packing_parity.MapBehaviorMismatch) as error:
             if isinstance(error, HTTPError) and error.code not in packing_parity.MAP_RETRY_STATUSES:
                 raise
             if delay == packing_parity.MAP_RETRY_DELAYS[-1]:

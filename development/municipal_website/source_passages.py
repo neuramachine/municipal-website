@@ -191,7 +191,13 @@ def document_text(catalog, ident, indexed):
         with pymupdf.open(path) as pdf:
             for number, page in enumerate(pdf, 1):
                 native = page.get_text()
-                text = compact(native if native.strip() else indexed.get(number, ''))
+                # A scanned page can have only a page number in its text layer.
+                # For reviewed excerpts use exactly the approved page text.
+                row = getattr(catalog, 'rows', {}).get(ident, {})
+                if row.get('retrieval_status') == 'reviewed_ocr_excerpt_indexed':
+                    text = compact(indexed.get(number, ''))
+                else:
+                    text = compact(native if native.strip() else indexed.get(number, ''))
                 tables = []
                 # Only pages with actual ruled geometry need table detection.
                 # Plain minutes are read as continuous paragraphs.

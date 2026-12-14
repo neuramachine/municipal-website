@@ -256,6 +256,24 @@ class PackingParityTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'saved_answers'):
             parity.content_check(original, parity.snapshot(*candidate))
 
+    def test_archive_failure_is_not_cached_and_complete_response_expires(self):
+        import map_objects
+        data = {'type': 'FeatureCollection', 'features': [{'id': 'example'}]}
+        self.addCleanup(map_objects.archive_features.cache_clear)
+        with patch.object(map_objects, 'fetch_json', side_effect=[OSError(), data, data]) as get:
+            with self.assertRaises(OSError):
+                map_objects.archive_features('test', 1)
+            for window in (1, 1, 2):
+                self.assertEqual(map_objects.archive_features('test', window), (data['features'], False))
+            self.assertEqual(get.call_count, 3)
+
+    def test_empty_archive_cannot_become_the_reference(self):
+        from macos import verify_capture
+        with patch.object(parity, 'map_behavior', return_value={'archive_circle_markers': []}), \
+                patch.object(verify_capture, 'sleep'):
+            with self.assertRaises(parity.MapBehaviorMismatch):
+                verify_capture.map_reference('http://127.0.0.1:8769')
+
     def test_map_check_follows_archive_continuation_and_rejects_missing_marker(self):
         point = {'matches': [{'name': 'Council office', 'layer': 'Government'}]}
         marker = {'layerId': '43', 'name': 'Council office', 'x': 100, 'y': 200}

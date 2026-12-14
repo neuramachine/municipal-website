@@ -40,6 +40,20 @@ class SearchPreparationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Research index'):
                     build_resident.attach_research_index(source, root)
 
+    def test_reviewed_excerpt_takes_precedence_over_pdf_page_number(self):
+        from types import SimpleNamespace
+        import pymupdf
+        root = Path(self.enterContext(TemporaryDirectory()))
+        path = root / 'report.pdf'
+        with pymupdf.open() as doc:
+            doc.new_page().insert_text((72, 72), '1')
+            doc.save(path)
+        catalog = SimpleNamespace(rows={'record': {'retrieval_status': 'reviewed_ocr_excerpt_indexed'}},
+                                  source=lambda ident: (path, 'application/pdf', sha256(path.read_bytes()).hexdigest()))
+        with patch.object(source_passages, 'CACHE', root / 'cache'):
+            pages = source_passages.document_text(catalog, 'record', {1: 'Reviewed excerpt'})
+            self.assertEqual(pages[0]['text'], 'Reviewed excerpt')
+
     def test_scoped_extraction_ignores_private_cache_and_checks_archived_bytes(self):
         raw = b'municipal record'
         digest = sha256(raw).hexdigest()
