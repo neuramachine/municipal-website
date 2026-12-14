@@ -256,6 +256,10 @@ def run(root, verification=False, *, candidate=None):
     with ExitStack() as stack:
         gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources,
                                               aliases, snapshot=snapshot))
+        # Accounts survive edition changes. The public service never receives a Decision Desk.
+        if (root / 'config/enable-accounts').is_file():
+            from accounts import Accounts
+            gateway.accounts = Accounts(root / 'state/accounts')
         Thread(target=gateway.serve_forever, daemon=True).start()
         stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)

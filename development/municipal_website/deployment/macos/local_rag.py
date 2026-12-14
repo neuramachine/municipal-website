@@ -1,18 +1,23 @@
 """Run both interfaces against the same local edition. Ctrl-C stops this instance."""
 from contextlib import ExitStack
+import argparse
 from hashlib import file_digest
 from http.server import ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+from secrets import compare_digest
 import signal
 import socket
 import subprocess
 from threading import Thread
 import time
 from urllib.request import Request, urlopen
+from urllib.error import URLError
+import webbrowser
 
 import gateway
+from accounts import Accounts
 
 host = gateway.LOCAL
 home = Path(__file__).resolve().parents[5]
@@ -20,7 +25,10 @@ verification = Path.home()/'Desktop/projects/DocSegmantation/development/municip
 index = verification/'research-retrieval/research.sqlite3'
 edition = home/'repair/edition6/site/resident'
 state = home/'local-rag'
-api = f'http://{host}:31984/api/'
+desk = verification.parents[1]/'municipal_intelligence_refresh/decision_pipeline'
+workspace = verification/'offline-enrichment'
+admin_port = 31985
+admin_origin = f'http://{host}:{admin_port + 1}'
 
 
 def digest(path):
@@ -28,9 +36,34 @@ def digest(path):
         return file_digest(stream, 'sha256').hexdigest()
 
 
-def main():
+def reopen(origin=None):
+    """Reissue an expired first-run link from this Mac, never from a web request."""
+    origin = origin or admin_origin
+    if not (state/'accounts/accounts.sqlite3').is_file():
+        return False
+    try:
+        with urlopen(origin+'/_account/launcher', timeout=2) as response:
+            marker = json.load(response)['instance']
+    except URLError:
+        return False
+    local = Accounts(state/'accounts', desk)
+    if not compare_digest(marker, local.launcher_id()):
+        raise RuntimeError('Another preview is using the administration port.')
+    webbrowser.open(local.setup_link(origin))
+    return True
+
+
+def main(*, admin=False, open_browser=False):
     os.umask(0o077)
     state.mkdir(exist_ok=True)
+    # Both launch modes should open the Reader. Verify its instance before
+    # sending an invitation, including when the regular launcher got here first.
+    if open_browser and (reopen() or reopen(f'http://{host}:31982')):
+        return
+    # A pre-existing preview may still be in use. Never restart its workers or share its model port.
+    first = admin_port if admin else 31981
+    model_port = first + 3
+    api = f'http://{host}:{model_port}/api/'
     os.environ.update(MUNICIPAL_SEARCH_STATE=str(state), MUNICIPAL_RESEARCH_INDEX=str(index),
                       MUNICIPAL_OLLAMA_API=api, MUNICIPAL_AI_SHARE_REQUESTS='0', MUNICIPAL_KEEP_ENCODER_LOADED='1')
     # Load the reviewed companion index alongside the base index on every
@@ -52,19 +85,34 @@ def main():
             digest(edition/Path(k).name) != v for k,v in receipt['edition_hashes'].items()):
         raise ValueError('Index or resident edition differs from accepted data')
     with ExitStack() as stack:
-        backend = stack.enter_context(ThreadingHTTPServer((host, 31983),resident.Handler))
+        backend = stack.enter_context(ThreadingHTTPServer((host, first+2),resident.Handler))
         backend.edition = app = resident.Edition()
         resources = {k:(edition/name).read_bytes() for k,name in gateway.RESIDENT_RESOURCES.items()}
         citations = {k:v['sha256'] for k,v in app.publications.items()}
+        ports = [(first,False),(first+1,True)]
+        # The Decision Desk always has a single stable address for its authenticated tab.
+        if not admin:
+            ports.append((admin_port,False))
         sites = [stack.enter_context(gateway.Gateway((host,port),backend.server_port,
                  {'anonymous':True},citations,resources,app.aliases,local_reader=reader))
-                 for port,reader in [(31981,False),(31982,True)]]
+                 for port,reader in ports]
+        tools = None
+        if selected == str(reviewed):
+            from enrichment_desk import EnrichmentDesk
+            tools = EnrichmentDesk(app.catalog, index, edition, desk, workspace, reviewed,
+                                   reviewed.with_name('web.json'))
+            stack.callback(tools.close)
+        accounts = Accounts(state/'accounts', tools)
+        for site in sites:
+            site.accounts = accounts
         # Never connect this instance to another job's model server.
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            probe.bind((host,31984))
-        env = dict(os.environ, OLLAMA_HOST=f'{host}:31984',OLLAMA_NO_CLOUD='1',
+            probe.bind((host,model_port))
+        env = dict(os.environ, OLLAMA_HOST=f'{host}:{model_port}',OLLAMA_NO_CLOUD='1',
                    OLLAMA_NOPRUNE='1',OLLAMA_NUM_PARALLEL='1',OLLAMA_MAX_LOADED_MODELS='2')
+        for key in ('OPENAI_API_KEY', 'MUNICIPAL_GOOGLE_CLIENT_SECRET'):
+            env.pop(key, None)
         worker = subprocess.Popen(['ollama','serve'],env=env,start_new_session=True)
         try:
             for _ in range(80):
@@ -100,6 +148,9 @@ def main():
                 stack.callback(server.shutdown)
             for site in sites:
                 print(f'http://{host}:{site.server_port}{gateway.PAGE}',flush=True)
+            if open_browser:
+                reader = f'http://{host}:{first+1}'
+                webbrowser.open(accounts.setup_link(reader) if tools else reader+gateway.PAGE)
             worker.wait()
         finally:
             if worker.poll() is None:
@@ -109,7 +160,11 @@ def main():
 
 if __name__=='__main__':
     signal.signal(signal.SIGTERM,lambda *_: exit(0))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--admin', action='store_true', help='Run alongside an older preview')
+    parser.add_argument('--open', action='store_true', help='Open local admin setup or sign in')
+    args = parser.parse_args()
     try:
-        main()
+        main(admin=args.admin, open_browser=args.open)
     except KeyboardInterrupt:
         pass

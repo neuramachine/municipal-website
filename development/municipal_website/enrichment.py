@@ -189,8 +189,8 @@ def populate(db,settings,parity,folder,web_records):
     db.execute('INSERT INTO diagnostics VALUES(?,?)',(city,encode(skipped)))
 
 
-def connect(index,state=':memory:',parity=None,folder=None,web_records=None):
-    db = sqlite3.connect(state,uri=True)
+def connect(index,state=':memory:',parity=None,folder=None,web_records=None, *, check_same_thread=True):
+    db = sqlite3.connect(state,uri=True,check_same_thread=check_same_thread)
     db.row_factory = sqlite3.Row
     db.execute('ATTACH DATABASE ? AS src',(index.resolve().as_uri()+'?mode=ro',))
     check(not db.execute('SELECT 1 FROM main.sqlite_master').fetchone() or

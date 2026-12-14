@@ -8,6 +8,7 @@ from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import re
+import sqlite3
 from threading import BoundedSemaphore, Lock
 from time import monotonic
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
@@ -98,6 +99,7 @@ class Gateway(ThreadingHTTPServer):
         self.evidence = evidence or {}
         self.resources = resources
         self.snapshot = snapshot
+        self.accounts = None
         presentation = json.loads(resources.get('/api/presentation', b'{}'))
         self.records = {row['id'] for row in presentation.get('episodes', [])
                         if row.get('municipality_id') == CITY}
@@ -199,6 +201,10 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
 
         path = urlsplit(self.path).path
+        if server.accounts is not None and path.startswith('/_account/'):
+            if not server.ready:
+                return self.reply(503)
+            return server.accounts.handle(self, public_origin)
         reader = public_origin in server.reader_origins
         citation = CORPUS_SOURCE.fullmatch(path)
         preview = READER_SOURCE.fullmatch(path) if reader else None
@@ -271,15 +277,30 @@ class Proxy(BaseHTTPRequestHandler):
                 body = json.dumps(data).encode()
             except (ValueError, TypeError, AttributeError):
                 return self.reply(400)
-            if path == '/context-api/ask' and not server.allow_answer():
-                return self.reply(429, headers=[('Retry-After', '60')])
             headers.update({'Origin': internal_origin, 'Content-Type': 'application/json'})
         elif self.headers.get('Content-Length', '0') != '0':
             return self.reply(400)
+        reservation = None
+        completed = False
         try:
-            self.proxy(target, body, headers, path, approved_source, approved_preview)
+            if path == '/context-api/ask':
+                if server.accounts is not None:
+                    try:
+                        reservation = server.accounts.reserve('ai_search', self.headers, public_origin)
+                    except sqlite3.Error:
+                        return self.reply(503)
+                    if reservation.denial:
+                        status, reason = reservation.denial
+                        return self.reply(status, json.dumps({'access': reason}).encode(),
+                                          [('Content-Type','application/json; charset=utf-8')])
+                if not server.allow_answer():
+                    return self.reply(429, headers=[('Retry-After', '60')])
+            completed = self.proxy(target, body, headers, path, approved_source, approved_preview)
         except (OSError, HTTPException, ValueError):
             self.close_connection = True
+        finally:
+            if reservation:
+                reservation.finish(completed)
 
     def proxy(self, target, body, headers, path, source, preview=None):
         upstream = HTTPConnection(LOCAL, self.server.origin_port, timeout=135)
@@ -306,8 +327,18 @@ class Proxy(BaseHTTPRequestHandler):
                 if len(raw) > 4_000_000:
                     return self.reply(502)
                 value = json.loads(raw)
-                return self.reply(200, json.dumps(self.approved_results(value, path)).encode(),
-                                  [('Content-Type', 'application/json; charset=utf-8')])
+                result = self.approved_results(value, path)
+                self.reply(200, json.dumps(result).encode(),
+                           [('Content-Type', 'application/json; charset=utf-8')])
+                return result.get('status') in ('answered', 'insufficient_evidence') and not result.get('map_lookup')
+            if path == '/municipalities/ask' and self.server.accounts is not None:
+                # Both interfaces share this approved dashboard. Leave its inline script hash intact.
+                body = response.read()
+                policy = response.getheader('Content-Security-Policy')
+                if mime != 'text/html' or not policy or b'</head>' not in body or b'</body>' not in body:
+                    return self.reply(502)
+                return self.reply(200, self.server.accounts.dashboard(body), [
+                    ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
             self.send_response_only(response.status)
             for name in ('Content-Type', 'Content-Length', 'Content-Security-Policy'):
                 if response.getheader(name):

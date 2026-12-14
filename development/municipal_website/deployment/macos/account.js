@@ -1,0 +1,275 @@
+(() => {
+  'use strict'
+  const dialog = document.getElementById('account-dialog')
+  const entry = document.getElementById('site-account')
+  if (!dialog || !entry) return
+  const $ = id => dialog.querySelector('#'+id)
+  const search = document.getElementById('ask-question')
+  const ask = document.querySelector('.searchAskButton')
+  const counter = document.createElement('span')
+  counter.id = 'account-search-counter'
+  ask?.after(counter)
+  ask?.setAttribute('aria-describedby', counter.id)
+  const errors = {
+    invalid_email:'כתובת הדוא״ל אינה תקינה.',
+    invalid_login:'כתובת הדוא״ל או הסיסמה שגויות.',
+    registration_failed:'לא ניתן ליצור את החשבון. אם כבר נרשמת, אפשר לעבור לכניסה.',
+    short_password:'יש לבחור סיסמה באורך 15 תווים לפחות.',
+    setup_expired:'קישור ההקמה פג או כבר היה בשימוש. יש לפתוח קישור חדש מהמחשב המקומי.',
+    try_later:'בוצעו ניסיונות רבים. אפשר לנסות שוב בעוד חמש דקות.',
+    google_failed:'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.',
+    google_unavailable:'הכניסה עם Google אינה מוגדרת כראוי באתר זה. אפשר להיכנס עם דוא״ל וסיסמה.',
+    forbidden:'אין הרשאה לפעולה זו. יש להיכנס שוב עם חשבון מנהל.',
+    sign_in:'יש להיכנס שוב לחשבון.'
+  }
+  let intent = {}
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('municipal-account-handoff'))
+    sessionStorage.removeItem('municipal-account-handoff')
+    if (saved && saved.until > Date.now()) intent = saved
+  } catch {}
+  let {setup = '', mode = ''} = intent
+  let register = Boolean(setup), user, members = [], busy = false
+
+  async function request(action, data) {
+    const response = await fetch('/_account/'+action, data ? {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+    } : {})
+    const result = await response.json()
+    if (!response.ok) throw Error(result.error)
+    return result
+  }
+  function error(code) {
+    $('account-error').hidden = !code
+    $('account-error').textContent = code ? errors[code] || 'לא ניתן להשלים את הפעולה כעת. יש לנסות שוב.' : ''
+  }
+  async function perform(task) {
+    if (busy) return
+    busy = true
+    const buttons = dialog.querySelectorAll('button:not(#account-close)')
+    buttons.forEach(b => b.disabled = true)
+    error('')
+    try { await task() }
+    catch (e) { error(e.message) }
+    finally {
+      buttons.forEach(b => b.disabled = false)
+      busy = false
+    }
+  }
+  function show(panel, title, info) {
+    for (const id of ['guest','member','account-offer','account-management']) $(id).hidden = panel !== id
+    $('account-title').textContent = title
+    $('account-info').textContent = info
+    dialog.scrollTop = 0
+  }
+  function form() {
+    const title = setup ? 'הגדרת חשבון מנהל' : register ? 'יצירת חשבון בחינם'
+      : mode === 'sign_in' ? 'כדי להמשיך, יש להיכנס לחשבון' : 'כניסה לחשבון'
+    const info = setup ? 'קישור חד־פעמי. אפשר להירשם או להיכנס לחשבון קיים כדי להגדיר אותו כמנהל.'
+      : mode === 'desk' ? 'יש להיכנס עם חשבון מנהל כדי לגשת לכלי ההעשרה.'
+      : register ? 'פתיחת חשבון באתר היא בחינם. ההצטרפות לעמותה נעשית בנפרד.'
+      : mode === 'sign_in' ? `בחשבון חינמי אפשר לבצע עד ${user.limits.free} חיפושי AI ביום. השאלה שלך נשמרה כאן.`
+      : `עד ${user.limits.free} חיפושי AI ביום בחינם, עם תשובות מתוך מסמכי הרשות.`
+    show('guest',title,info)
+    $('account-google').hidden = !user.google
+    $('password').autocomplete = register ? 'new-password' : 'current-password'
+    $('password').minLength = register ? 15 : 1
+    $('hint').hidden = !register
+    $('submit').textContent = register ? 'יצירת חשבון' : 'כניסה'
+    $('mode-label').textContent = register ? 'כבר יש לך חשבון?' : 'עדיין אין לך חשבון?'
+    $('mode').textContent = register ? 'כניסה לחשבון' : 'הרשמה בחינם'
+  }
+  function profile() {
+    show('member', user.admin ? 'כלי ניהול' : 'החשבון שלי', user.email)
+    if (!user.admin && mode === 'desk') error('forbidden')
+    $('tools').replaceChildren()
+    for (const [label, url] of user.links) {
+      const a = document.createElement('a')
+      a.textContent = label
+      a.href = url
+      a.target = '_blank'
+      a.rel = 'noopener noreferrer'
+      $('tools').append(a)
+    }
+    $('account-manage').hidden = !user.admin
+    $('account-plan').hidden = user.admin
+    $('account-upgrade').hidden = user.tier !== 'free'
+    if (user.admin) return
+    $('account-tier').textContent = user.tier === 'paid' ? 'חברות בעמותה' : 'חשבון חינמי'
+    $('account-upgrade').textContent = user.requested ? 'מצב בקשת ההצטרפות' : 'מידע על חברות בעמותה'
+    const {limit, remaining} = user.search
+    $('account-balance').textContent = `נותרו ${remaining} מתוך ${limit} חיפושי AI`
+    $('account-meter').max = limit
+    $('account-meter').value = remaining
+  }
+  function offer() {
+    const paid = user.tier === 'paid'
+    const title = user.requested ? 'הבקשה התקבלה' : paid ? 'מכסת החיפוש היומית הסתיימה' : 'הצטרפות לעמותה'
+    const info = user.requested ? 'בקשת ההצטרפות לעמותה ממתינה לבדיקה.'
+      : user.search.remaining === 0 ? `ניצלת את כל ${user.search.limit} חיפושי ה־AI להיום. המכסה תתחדש בחצות לפי שעון ישראל.`
+      : `החשבון החינמי כולל ${user.limits.free} חיפושי AI ביום.`
+    show('account-offer', title, info)
+    $('account-benefit').textContent = `לחברי העמותה עד ${user.limits.paid} חיפושי AI ביום`
+    $('account-terms').textContent = paid ? '' : user.requested ? 'אפשר לעקוב אחר הבקשה בחשבון שלך. דמי החבר אינם נגבים באתר.'
+      : 'החברות בעמותה כרוכה בדמי חבר. שליחת הבקשה היא בחינם ודמי החבר אינם נגבים באתר.'
+    $('request-upgrade').hidden = user.requested || paid
+  }
+  function listMembers() {
+    const term = $('member-search').value.toLowerCase().trim()
+    const list = $('member-list')
+    list.replaceChildren()
+    for (const member of members.filter(m => m.email.includes(term))) {
+      const row = document.createElement('div')
+      row.className = 'member-row'
+      row.dataset.state = member.state
+      const email = document.createElement('bdi')
+      email.dir = 'ltr'
+      email.textContent = member.email
+      const detail = document.createElement('small')
+      const state = {free:'חשבון חינמי',requested:'בקשת הצטרפות לעמותה',paid:'חברות בעמותה'}[member.state]
+      const method = member.google ? 'Google' : 'דוא״ל וסיסמה'
+      detail.textContent = state + ' · ' + method + ' · #' + member.id
+      row.append(email,detail)
+      function action(plan, label) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = label
+        button.onclick = () => perform(async () => {
+          if (!confirm(`${label}?\n${member.email} · ${method} (#${member.id})\nהפעולה מעדכנת את הגישה באתר בלבד. דמי חבר אינם נגבים כאן.`)) return
+          await request('membership',{user:member.id, plan})
+          await manage()
+        })
+        row.append(button)
+      }
+      if (member.state !== 'paid') action('paid','מתן גישה לחברי העמותה')
+      if (member.state !== 'free') action('free',member.state === 'requested' ? 'דחיית הבקשה' : 'החזרה לחשבון חינמי')
+      list.append(row)
+    }
+    if (!list.childElementCount) list.textContent = 'לא נמצאו חשבונות.'
+  }
+  async function manage() {
+    members = (await request('members')).members
+    show('account-management', 'ניהול חברי העמותה', 'לפני מתן גישה יש לוודא שהחברות בעמותה אושרה ושהחשבון נכון. דמי החבר מנוהלים בנפרד.')
+    listMembers()
+  }
+  async function refresh() {
+    user = await request('session')
+    const label = user.admin ? 'ניהול' : user.tier === 'paid' ? 'החברות שלי בעמותה' : user.email ? 'החשבון שלי' : 'כניסה'
+    const {remaining, limit} = user.search
+    counter.textContent = user.admin ? '' : remaining === 0
+      ? (user.email ? 'המכסה היומית הסתיימה' : 'כניסה להמשך החיפוש')
+      : `חיפושי AI שנותרו${user.email ? ' היום' : ' לאורחים'}: ${remaining} מתוך ${limit}`
+    entry.classList.toggle('signed-in', Boolean(user.email))
+    entry.title = user.email ? label+' · '+user.email : label
+    entry.setAttribute('aria-label',label)
+    entry.querySelector('b').textContent = (user.email || '').slice(0,1).toUpperCase()
+  }
+  function open(reason = '') {
+    mode = reason
+    perform(async () => {
+      if (!dialog.open) {
+        show('', 'החשבון שלי', 'טוענים את פרטי החשבון…')
+        dialog.showModal()
+      }
+      await refresh()
+      if (!dialog.open) return
+      if (!user.email || (setup && !user.admin)) form()
+      else if ((reason === 'upgrade' && user.tier === 'free') ||
+               (reason === 'daily_limit' && user.tier === 'paid')) offer()
+      else profile()
+      if (reason === 'google_failed') error(reason)
+    })
+  }
+  function reveal(visible) {
+    $('password').type = visible ? 'text' : 'password'
+    $('reveal-password').setAttribute('aria-pressed',String(visible))
+  }
+  entry.onclick = () => open()
+  $('account-close').onclick = $('account-later').onclick = () => dialog.close()
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return
+    const rect = dialog.getBoundingClientRect()
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close()
+  })
+  dialog.addEventListener('close', () => {
+    $('credentials').reset()
+    reveal(false)
+    error('')
+    members = []
+    $('member-list').replaceChildren()
+    $('member-search').value = ''
+    register = Boolean(setup)
+    if (['sign_in','upgrade','daily_limit'].includes(mode) && search?.value) search.focus({preventScroll:true})
+    mode = ''
+  })
+  $('reveal-password').onclick = () => reveal($('password').type === 'password')
+  $('mode').onclick = () => { register = !register; error(''); form() }
+  $('credentials').onsubmit = event => {
+    event.preventDefault()
+    perform(async () => {
+      await request(register ? 'register' : 'login', {email:$('email').value,password:$('password').value,setup})
+      setup = ''
+      await refresh()
+      dialog.close()
+    })
+  }
+  $('google').onclick = () => perform(async () => {
+    const result = await request('google',{setup})
+    // Never leave the decision for a placeholder client or a different site's callback.
+    const target = new URL(result.url, location.origin)
+    const client = target.searchParams.get('client_id') || ''
+    if (target.origin !== 'https://accounts.google.com' ||
+        !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(client) ||
+        target.searchParams.get('redirect_uri') !== location.origin + '/_account/google/callback') {
+      throw Error('google_unavailable')
+    }
+    try {
+      const draft = !search.closest('form')?.classList.contains('hasSearchMatch') ? search.value : ''
+      sessionStorage.setItem('municipal-google-return', JSON.stringify({
+        href:window.top.location.href, draft, until:Date.now()+600000
+      }))
+    } catch {}
+    window.top.location.assign(target.href)
+  })
+  $('logout').onclick = () => perform(async () => {
+    await request('logout',{})
+    await refresh()
+    dialog.close()
+  })
+  $('account-upgrade').onclick = offer
+  $('request-upgrade').onclick = () => perform(async () => {
+    await request('request-upgrade',{})
+    await refresh()
+    offer()
+  })
+  $('account-manage').onclick = () => perform(manage)
+  $('member-search').oninput = listMembers
+  $('account-back').onclick = profile
+  document.addEventListener('municipal-search-completed', () => refresh().catch(()=>{}))
+  document.addEventListener('municipal-access', event => open(event.detail))
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload() })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || busy) return
+    if (dialog.open && $('guest').hidden) open(mode)
+    else refresh().catch(()=>{})
+  })
+  if (['account','desk','google_failed'].includes(mode)) open(mode)
+  else refresh().catch(()=>{})
+
+  // Wait for the dashboard's own initial selection before restoring a draft.
+  // The reader can edit and submit it. Authentication never runs the model.
+  if (intent.draft && search) {
+    const root = document.getElementById('rag-dashboard')
+    const restore = () => {
+      if (!root.dataset.loaded) return
+      ready.disconnect()
+      search.value = intent.draft
+      search.dispatchEvent(new Event('input',{bubbles:true}))
+      if (!dialog.open) search.focus({preventScroll:true})
+    }
+    const ready = new MutationObserver(restore)
+    ready.observe(root,{attributes:true,attributeFilter:['data-loaded']})
+    restore()
+  }
+})()

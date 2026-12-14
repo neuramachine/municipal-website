@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Decision desk · Municipal research</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand"><img src="/mark.svg" alt="" />Decision desk</div>
+        <nav aria-label="Workspace">
+          <button data-view="queue">Documents</button><button data-view="decisions">Decisions</button
+          ><button data-view="issues">Issues <span id="issuesCount"></span></button>
+          <a class="desk-tab" href="http://127.0.0.1:31985/_account/desk/" title="Requires a local administrator account">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12M4 10h9M4 15h6M18 11v10m-5-5h10"/></svg>Enrichment
+          </a>
+        </nav>
+        <div class="live" title="Catalogue checked every five minutes while the desk runs">
+          <i></i><span id="connection">Local database</span>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1 id="title">Work queue</h1>
+          <p id="intro">Connecting to the local database…</p>
+        </div>
+        <div class="sync"><span id="stamp"></span><button class="primary" id="sync">Sync now</button></div>
+      </div>
+      <div id="warning" hidden role="alert"></div>
+      <section id="stages" aria-label="Filter by workflow stage"></section>
+      <div class="sheet">
+        <div class="tools">
+          <label id="search"
+            ><input
+              type="search"
+              dir="auto"
+              id="q"
+              placeholder="Search titles or document IDs"
+              aria-label="Search"
+          /></label>
+          <select id="city" aria-label="Municipality"></select>
+          <div id="filters"></div>
+          <button id="clear" aria-label="Clear filters" title="Clear filters">Reset</button>
+        </div>
+        <div class="summary"><strong id="count" aria-live="polite"></strong><span id="hint"></span></div>
+        <section id="rows" aria-label="Results"></section>
+        <div class="pager">
+          <span id="range"></span><button id="prev">Previous</button><button id="next">Next</button>
+        </div>
+      </div>
+      <footer>
+        <span>Decision desk &nbsp; / &nbsp; Local research workspace</span><span id="jobs"></span>
+      </footer>
+    </main>
+    <dialog id="drawer" aria-labelledby="docTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

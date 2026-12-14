@@ -14,9 +14,10 @@ from enrichment import check, encode
 
 
 class API:
-    def __init__(self):
-        self.key = os.environ.get('OPENAI_API_KEY')
+    def __init__(self, key=None):
+        self.key = key or os.environ.get('OPENAI_API_KEY')
         check(self.key, 'set OPENAI_API_KEY for network operations')
+        check(isinstance(self.key, str) and re.fullmatch(r'[!-~]{1,1024}', self.key), 'invalid API key')
 
     def send(self, path, data=None, mime='application/json'):
         conn = HTTPSConnection('api.openai.com', timeout=120)
@@ -45,6 +46,10 @@ class API:
         check(re.fullmatch(r'batch_[\w-]+',remote), 'invalid batch ID')
         return json.loads(self.send('batches/'+remote))
 
+    def cancel(self, remote):
+        check(re.fullmatch(r'batch_[\w-]+',remote), 'invalid batch ID')
+        return json.loads(self.send('batches/'+remote+'/cancel', b''))
+
     def lines(self, file_id):
         check(re.fullmatch(r'file[\w-]+',file_id), 'invalid file ID')
         for line in self.send('files/'+file_id+'/content').splitlines():
@@ -70,12 +75,15 @@ def plan(db, stage, expand, limit, budget):
     return bytes(payload), items
 
 
-def submit(db, api, stage, expand, limit, budget):
+def submit(db, api, stage, expand, limit, budget, *, expected=None):
     with db:
         db.execute('BEGIN IMMEDIATE')
         check(not db.execute("SELECT 1 FROM jobs WHERE status!='closed'").fetchone(),
               'collect or reconcile the existing job first')
         data, items = plan(db,stage,expand,limit,budget)
+        if expected is not None:
+            check(expected == e.digest([stage,expand,limit,str(budget),items]),
+                  'The plan changed. Preview it again before submitting.')
         check(items, 'no eligible requests within budget')
         job = db.execute("INSERT INTO jobs(stage,status,manifest) VALUES(?,'uploading',?)",
                          (stage,e.digest(list(items)))).lastrowid
@@ -141,7 +149,7 @@ def collect(db, api, job):
     check(batch['input_file_id']==row['upload'] and batch['id']==row['remote'], 'wrong batch')
     status = batch['status']
     if status not in ('completed','expired','cancelled','failed'):
-        return dict(job=job,status=status)
+        return dict(job=job,status=status,counts=batch.get('request_counts') or {})
     expected = dict(db.execute('SELECT k,reserved FROM work WHERE job=?',(job,)))
     outputs = {}
     for field in ('output_file_id','error_file_id'):

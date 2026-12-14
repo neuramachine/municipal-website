@@ -2,6 +2,49 @@
 
 Keep the existing research index and its matching resident edition. The optional SQLite file adds search hints and reviewed website excerpts. The online process needs no OpenAI key. A rebuild creates a new file and leaves the previous one in place.
 
+## Sign in and use the Decision Desk
+
+Open [the admin launcher](deployment/macos/open-admin.command) in Finder on the Mac hosting the data. It opens the [Reader](http://127.0.0.1:31986/progress-timeline/) after loading the two pinned local models. Leave the launcher window open while you work. No typed commands are needed. The [website](http://127.0.0.1:31985/progress-timeline/) and [Reader](http://127.0.0.1:31986/progress-timeline/) share the same local search selection when started this way. An older preview already running on 31981 and 31982 stays separate.
+
+On first launch, use the private browser link within 15 minutes. Register with an email address and a password of 15 or more characters, or sign in with an existing account. The link grants the first local administrator role once. If it expires, open the launcher again. Keep this link private. A normal signup from the website always creates a resident account. Email serves as a username. There is no email delivery or mailbox verification. Sessions expire after eight hours. Signing out revokes the session.
+
+Select the outlined account icon next to the map button in the Reader. On a phone it is beside the municipality selector. Signing in closes the dialog and leaves you on the website. Google returns to the same selection when tab storage is available. After sign-in, the icon becomes a filled circle with your email initial. Selecting it shows the three local research tools and Enrichment to the administrator. The existing tools on ports 8786, 8817 and 8785 must be running on the same Mac. They keep their own local access rules. The Enrichment tab checks the website session on every request. The ordinary site still allows guest browsing.
+
+1. Open **Enrichment** and select a queue record. Check the source pages, existing questions, proposed wording and review status. Several records can share one document.
+2. **Plan batch** is free. Inspect the exact titles and questions before authorizing an upload. Enter an OpenAI key for provider actions only. The page clears it when you leave. A key configured in the server environment also works. Check current provider rates before spending. The displayed costs are estimates based on reported tokens, outstanding reservations and missing usage. The cumulative ceiling in this interface is $20.
+3. **Start paid batch** requires explicit approval. Use **Check status & collect** to retrieve results. **Stop batch** requests cancellation. Check again to collect any partial results. Closing the tab does not cancel a job. If a submission is interrupted, check the provider using the input file ID before attaching a batch or confirming it was never sent.
+4. Download a review packet and import the completed independent Codex review as JSON Lines using the fields below. The reviewer needs access to the original archive. The software checks the packet and required fields. The independent source judgment still takes place outside the website. Only approved wording enters a build.
+5. Use **Indexes** to build, then **Compare search** to inspect the same question against two versions without generating an answer. **Activate** switches both views of this local instance. **Revert** restores the preceding selection. Both actions require confirmation. The original files remain intact. The desktop and command line share the queue specified below.
+
+### Search limits and association membership
+
+Opening decisions, saved questions, sources, maps and search suggestions is free. Submitting a question for an AI answer uses one search if the model answers or finishes without enough evidence. Map lookups, busy responses, failures and timeouts do not spend a search. The usage table stores counters as individual reservations without the question text.
+
+| Visitor | AI searches | At the limit |
+| --- | --- | --- |
+| Guest | 3 per browser for 30 days | Sign in or register for free |
+| Free account | 10 per day | Apply to join the association or wait until midnight |
+| Association member | 100 per day | Wait until midnight |
+| Local administrator | No daily quota | The service capacity limit still applies |
+
+Daily usage resets at midnight in Israel. It follows the account across sessions and membership changes. The website and Reader use the same local store. A guest trial depends on browser cookies, so it can be reset by clearing them. The separate six-requests-per-minute service limit protects each gateway even for administrators.
+
+Creating a website account is free. Joining the association is a separate step and involves membership dues. The website accepts applications without collecting dues. An application alone does not grant member access.
+
+Use **ניהול → ניהול חברי העמותה** to review applications and grant or remove website access for association members. Confirm membership and check the account number, sign-in method and email before granting access. Password accounts have unverified email addresses. Changing website access does not change the association’s official membership records or collect dues. Member access does not expire automatically or grant admin rights.
+
+[Membership rules](deployment/macos/membership.py) define the allowances. Future expensive features such as multi-document summaries or bulk exports should get their own rule and a server check before the work begins. A zero limit blocks a tier. Keep research tools, spending controls and index changes restricted to local administrators.
+
+### Optional Google sign-in
+
+Create a web application in [Google Cloud](https://developers.google.com/identity/openid-connect/openid-connect) and register the exact callback for each origin in use, for example `http://127.0.0.1:31985/_account/google/callback` and `http://127.0.0.1:31986/_account/google/callback`. For the regular launcher use ports 31981 and 31982 as well. Use Finder to place the downloaded web client configuration at `/Users/igor/.codex/worktrees/katzrin-dual/local-rag/accounts/google.json` and restart the local launcher. Alternatively set `MUNICIPAL_GOOGLE_CLIENT_ID` and `MUNICIPAL_GOOGLE_CLIENT_SECRET` in its private environment. Keep credentials, account databases and session data out of source control and shared archives.
+
+If Google shows `invalid_client`, start a fresh sign-in from the Reader. Old Google sign-in links can refer to an obsolete client. Browser tests use separate ports 32985 and 32986 with a dummy client. Never register those test ports in Google Cloud.
+
+Google sign-in uses the Google account identifier and requires a verified email. A matching email alone never links two accounts or confers admin rights. To use Google as the first admin, configure it before using the first invitation.
+
+For a future authorized public release, the service enables resident accounts only if its private configuration directory contains `enable-accounts`. It reads Google credentials from `state/accounts/google.json` under the service root. Register the corresponding HTTPS callbacks separately. That service never mounts the local research desk. No public deployment is part of local setup.
+
 ## Local setup on this checkout
 
 ```zsh

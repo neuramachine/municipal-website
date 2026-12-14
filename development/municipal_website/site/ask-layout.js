@@ -737,7 +737,10 @@
       body:JSON.stringify({query:queryNow(), municipality:searchCity(),
         record:params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
     }).then(response => {
-      if (endpoint === 'ask' && response.status === 429) return {status:'rate_limited'};
+      if (endpoint === 'ask' && [401,403,429].includes(response.status)) {
+        if (response.headers.get('content-type')?.includes('application/json')) return response.json();
+        if (response.status === 429) return {status:'rate_limited'};
+      }
       if (endpoint === 'ask' && [408,504].includes(response.status)) return {status:'timed_out'};
       if (!response.ok) throw Error('Search unavailable');
       return response.json();
@@ -797,6 +800,14 @@
       clearTimeout(timer);
       if (!stillAsking()) return;
       if (performance.now() >= deadline) return expire();
+      if (data.access) {
+        // Keep this question editable and retryable. Only a deliberate submit
+        // after sign-in or upgrade should use another search.
+        stage = 'retry';
+        searchStatus('access', '');
+        document.dispatchEvent(new CustomEvent('municipal-access', {detail:data.access}));
+        return;
+      }
       if (data.map_lookup) {
         renderHits([]);
         await showMap(request);
@@ -807,6 +818,7 @@
         return retry(data.status);
       }
       if (!['answered','insufficient_evidence'].includes(data.status)) return retry('error');
+      document.dispatchEvent(new Event('municipal-search-completed'));
       renderHits(data.results);
       renderAnswer(data);
       const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);

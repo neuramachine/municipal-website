@@ -1,0 +1,64 @@
+body {
+  --account-accent: #215fd0;
+  --account-hover: #174aab;
+  --account-tint: #ecf3ff;
+}
+body.reader {
+  --account-accent: #6046ba;
+  --account-hover: #493497;
+  --account-tint: #f1effe;
+}
+#rag-dashboard .SearchHeader .account-brand {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+#rag-dashboard .SearchHeader #site-account {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #596c85;
+  cursor: pointer;
+}
+#rag-dashboard .SearchHeader #site-account svg {
+  width: 32px; height: 32px; fill: none;
+  stroke: currentColor; stroke-width: 1.6; stroke-linecap: round;
+}
+#rag-dashboard .SearchHeader #site-account:hover { color: var(--account-accent); background: var(--account-tint); }
+#rag-dashboard .SearchHeader #site-account:focus-visible { outline: 3px solid #918bea; outline-offset: 2px; }
+#rag-dashboard .SearchHeader #site-account b,
+#rag-dashboard .SearchHeader #site-account.signed-in svg { display: none; }
+#rag-dashboard .SearchHeader #site-account.signed-in b {
+  display: grid; place-items: center; width: 29px; height: 29px;
+  background: var(--account-accent); color: white;
+  border-radius: 50%; font: 700 16px/1 Assistant, Arial, sans-serif;
+}
+#rag-dashboard .SearchHeader #site-account.signed-in:hover b { background: var(--account-hover); }
+/* After Map on wide screens. Keep Search on its own row on mobile. */
+body.reader #rag-dashboard .SearchHeader #site-account { order: 6; }
+@media (max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse) {
+  body.reader #rag-dashboard .SearchHeader #site-account { order: 2; }
+}
+@media (max-width:365px) {
+  /* Make room for the selected town when the previous-item action appears. */
+  body.reader #rag-dashboard .SearchHeader:has(.r-previous:not([hidden])) .nCitySelect > svg { display:none; }
+  body.reader #rag-dashboard .SearchHeader:has(.r-previous:not([hidden])) #narrative-municipality { padding-right:8px!important; }
+}
+@media (min-width:1101px) {
+  body:not(.reader).juneLayout #rag-dashboard .SearchHeader:has(.account-brand) {
+    grid-template-columns: max-content minmax(86px,1fr) minmax(180px, 2.65fr) var(--side-width);
+  }
+}
+@media (max-width: 650px) {
+  #rag-dashboard .SearchHeader .account-brand { gap: 4px; }
+}
+#rag-dashboard #account-search-counter { font: 570 14px/1.4 Assistant,Arial,sans-serif; color: #526482; }
+#rag-dashboard .searchAskButton[hidden] + #account-search-counter { display: none; }

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Enrichment · Decision desk</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="enrichment.css">
+  <script defer src="enrichment.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand"><img src="mark.svg" alt="">Decision desk</div>
+      <nav aria-label="Workspace">
+        <a class="desk-tab" href="http://127.0.0.1:8786/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M4 9h16M9 9v11"/></svg>Documents</a>
+        <a class="desk-tab" href="http://127.0.0.1:8786/#decisions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6"/></svg>Decisions</a>
+        <a class="desk-tab" href="http://127.0.0.1:8786/#issues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 3v.2M10.5 4L2 19a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1L13.5 4a1.8 1.8 0 0 0-3 0Z"/></svg>Issues</a>
+        <a class="desk-tab" href="./" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12M4 10h9M4 15h6M18 11v10m-5-5h10"/></svg>Enrichment</a>
+      </nav>
+      <a href="../" class="owner">Admin account ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1>Search enrichment</h1><p id="intro">Loading the reviewed edition…</p></div>
+      <div class="sync"><button id="refresh">Refresh</button><button class="primary" id="pilot">Plan batch</button></div>
+    </div>
+    <div id="warning" role="alert" hidden></div>
+    <div id="workspace" hidden>
+      <div class="sheet metrics">
+        <div>Awaiting wording<strong id="waiting"></strong></div>
+        <div>Reused questions<strong id="reused"></strong></div>
+        <div>Needs review<strong id="pending"></strong></div>
+        <div>Estimated API cost<strong id="cost"></strong></div>
+        <div>Active index<strong id="active"></strong></div>
+      </div>
+      <div class="switcher" role="group" aria-label="Enrichment tools">
+        <button data-panel="queue" aria-pressed="true">Queue</button>
+        <button data-panel="processing" aria-pressed="false">Processing</button>
+        <button data-panel="search" aria-pressed="false">Compare search</button>
+        <button data-panel="indexes" aria-pressed="false">Indexes</button>
+      </div>
+      <section id="queue" class="columns">
+        <div class="sheet">
+          <div class="filters">
+            <input id="term" type="search" dir="auto" placeholder="Find a title, document or record ID" aria-label="Find records">
+            <select id="filter" aria-label="Queue status"></select>
+            <select id="origin" aria-label="Source type">
+              <option value="">All sources</option><option value="decision">Decisions</option>
+              <option value="official_web">Official pages</option>
+            </select>
+          </div>
+          <div id="total" class="sub"></div>
+          <div id="listing"></div>
+          <div class="pager"><span id="range"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+        </div>
+        <article class="sheet panel" id="detail" aria-label="Selected source" aria-live="polite"></article>
+      </section>
+      <section id="processing" class="columns" hidden>
+        <div class="sheet panel">
+          <h2>Batch settings</h2>
+          <p id="pilot-note"></p>
+          <div class="fields">
+            <label>Stage<select id="stage"><option value="wording">Generate wording</option><option value="resolve">Resolve ambiguity</option></select></label>
+            <label>Group<select id="group"><option value="pilot">Pilot only</option><option value="all">Full queue</option></select></label>
+            <label>Record limit<input type="number" min="1" max="1000" value="4" id="limit"></label>
+            <label>Total budget (USD)<input type="number" min="0.000001" max="20" step="0.000001" value="20" id="budget"></label>
+          </div>
+          <p>The limit applies to this batch. The budget covers the entire queue, including earlier attempts.</p>
+          <button id="plan" class="primary">Preview batch · Free</button>
+          <div id="batch-preview" hidden></div>
+          <div id="api-key">
+            <label>OpenAI API key<input type="password" id="key" maxlength="1024" autocomplete="off" placeholder="Required for provider actions"></label>
+            <small>Kept in this tab until you clear it or leave. No key is needed to preview, build or compare.</small>
+            <button id="forget" class="mini">Clear key</button>
+          </div>
+          <div id="authorize" hidden>
+            <label class="consent"><input type="checkbox" id="paid">I approve sending the listed titles and questions to OpenAI and paying for this batch.</label>
+            <button id="start" class="primary" disabled>Start paid batch</button>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="sheet panel">
+            <h2>API spending</h2>
+            <dl id="spending"></dl>
+            <p>Usage estimates use the pipeline’s configured token rates. Check current rates and billing with the provider. Missing usage stays reserved.</p>
+          </div>
+          <div class="sheet panel">
+            <h2>Jobs</h2><div id="jobs"></div>
+            <p>Check status to collect completed results. Stopping requests cancellation. Work already processed may incur charges.</p>
+          </div>
+          <div class="sheet panel">
+            <h2>Independent review</h2>
+            <p>Export up to 100 proposals for independent Codex review against the original sources. Import the completed review file here. Only approved wording enters a build.</p>
+            <button id="export">Download review packet</button>
+            <label>Completed review (.jsonl)<input id="review-file" type="file" accept=".jsonl"></label>
+            <button id="import">Import review</button>
+          </div>
+        </div>
+      </section>
+      <section id="search" class="sheet panel" hidden>
+        <h2>Compare search results</h2>
+        <p>Run the same question through both indexes. This shows ranked source passages before answer generation. It leaves the website unchanged.</p>
+        <form id="compare">
+          <div class="fields">
+            <label>Before<select id="before"></select></label>
+            <label>After<select id="after"></select></label>
+          </div>
+          <div class="question">
+            <input id="query" type="search" dir="auto" required maxlength="500" aria-label="Search question" placeholder="Enter a resident question">
+            <button class="primary">Compare</button>
+          </div>
+        </form>
+        <div class="columns" id="results" aria-live="polite"></div>
+      </section>
+      <section id="indexes" class="sheet panel" hidden>
+        <div class="spread"><h2>Local search indexes</h2><button id="build" class="primary">Build index</button></div>
+        <p>Build a separate index using reviewed sources, reused questions and approved wording. A build leaves the active index unchanged.</p>
+        <div id="versions"></div>
+        <p id="selection"></p>
+        <button id="revert" disabled>Revert to previous index</button>
+      </section>
+      <footer><span>Decision desk &nbsp; / &nbsp; Local research workspace</span><a href="/progress-timeline/">Open website ↗</a></footer>
+    </div>
+  </main>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
