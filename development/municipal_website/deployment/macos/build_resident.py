@@ -763,7 +763,11 @@ def main():
     parser.add_argument('--research-index', type=Path, help='Offline research index for this exact snapshot')
     parser.add_argument('--reviewed-web', type=Path, help='Reviewed official website excerpts for this index')
     parser.add_argument('--email-accounts', action='store_true', help='Enable resident email accounts and AI quotas')
+    parser.add_argument('--google-accounts', action='store_true',
+                        help='Add Google sign-in to a dual-site email release')
     args = parser.parse_args()
+    if args.google_accounts and not (args.email_accounts and args.original_commit and args.reader_commit):
+        parser.error('--google-accounts requires --email-accounts and both interface commits')
     if args.reviewed_web and not args.research_index:
         parser.error('--reviewed-web requires --research-index')
     interfaces = {'original': args.original_commit, 'reader': args.reader_commit}
@@ -874,6 +878,8 @@ def main():
          'citations': citations}
     if args.email_accounts:
         manifest['email_accounts'] = True
+    if args.google_accounts:
+        manifest['google_accounts'] = True
     if dual:
         manifest['interfaces'] = interfaces
     dump(args.package / 'release.json', manifest)

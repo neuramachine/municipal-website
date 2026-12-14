@@ -18,6 +18,8 @@
   --rule-color: #cbd6e5;
   --pad: clamp(21px,6vw,38px);
 }
+#account-dialog .account-policies { display:flex; justify-content:center; gap:18px; margin-top:14px; font-size:14px }
+#account-dialog .account-policies a { color:var(--muted); text-underline-offset:3px }
 #account-dialog::backdrop { background: rgb(14 28 56 / 46%); backdrop-filter: blur(4px); }
 body:has(#account-dialog[open]) { overflow: hidden; }
 #account-dialog *, #account-dialog { box-sizing: border-box; }

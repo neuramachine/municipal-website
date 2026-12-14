@@ -84,6 +84,7 @@ class Accounts:
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.path = directory / 'accounts.sqlite3'
         self.desk = desk
+        self.google_origins = None
         self.slots = BoundedSemaphore(2)
         self.client = os.getenv('MUNICIPAL_GOOGLE_CLIENT_ID')
         self.secret = os.getenv('MUNICIPAL_GOOGLE_CLIENT_SECRET')
@@ -113,6 +114,25 @@ class Accounts:
                 self.activity = site_activity.Activity(directory)
             except (OSError, sqlite3.Error):
                 pass  # Analytics can be unavailable without preventing sign-in.
+
+    def configure_public_google(self, path, origins):
+        # Production keys live outside both the release and writable account state.
+        if self.desk is not None or len(origins) != 2 or not all(o.startswith('https://') for o in origins):
+            raise ValueError('Google sign-in requires both public HTTPS hosts')
+        if path.is_symlink() or not path.is_file() or path.stat().st_mode & 0o027:
+            raise ValueError('Google credentials must be private and read-only for the service group')
+        web = json.loads(path.read_bytes())['web']
+        client, secret = web.get('client_id'), web.get('client_secret')
+        if (not isinstance(client, str) or not client.endswith('.apps.googleusercontent.com')
+                or not isinstance(secret, str) or not secret.strip()
+                or sorted(web.get('redirect_uris', [])) != sorted(o + CALLBACK for o in origins)):
+            raise ValueError('Invalid Google client or public callbacks')
+        self.client, self.secret = client, secret
+        self.google_origins = frozenset(origins)
+
+    def google_enabled(self, origin):
+        return bool(self.client and self.secret and
+                    (self.google_origins is None or origin in self.google_origins))
 
     def db(self):
         db = sqlite3.connect(self.path)
@@ -173,7 +193,7 @@ class Accounts:
         return identity, email, salt, key
 
     def start_google(self, db, origin, invite):
-        if not self.client or not self.secret:
+        if not self.google_enabled(origin):
             raise Rejected('google_unavailable', 503)
         self.throttle(db, 'oauth')
         state, browser, verifier = (secrets.token_urlsafe(32) for _ in range(3))
@@ -194,7 +214,7 @@ class Accounts:
             row = db.execute("""DELETE FROM oauth WHERE state=? AND browser=? AND origin=? AND expires>?
                                 RETURNING verifier,invite""",
                              (digest(params['state'][0]), digest(browser), origin, time())).fetchone()
-        if not row or not self.client or not self.secret:
+        if not row or not self.google_enabled(origin):
             raise Rejected('google_failed')
         token = google_request('oauth2.googleapis.com', '/token', fields=dict(
             code=params['code'][0], client_id=self.client, client_secret=self.secret,
@@ -378,7 +398,7 @@ class Accounts:
                         subject = membership.subject_for(user, digest(ticket))
                         quota = membership.allowance(db, 'ai_search', level, subject, time())
                     return send(dict(email=user['email'] if user else None, admin=admin,
-                                     links=LINKS if admin else [], google=bool(self.client and self.secret),
+                                     links=LINKS if admin else [], google=self.google_enabled(origin),
                                      tier=level, requested=bool(user and user['state']=='requested'),
                                      search=quota, limits=membership.LIMITS['ai_search']), headers=headers)
                 if path in ('request-upgrade','members','membership'):

@@ -59,6 +59,10 @@ Add each reviewed version to the private verified source directory and its `sour
 
 For the email release, include `--email-accounts` on every final build. This keeps browsing open, enables resident registration and enforces the guest, free and member AI limits on both hosts. Google credentials are ignored. The two hosts share the account database but use separate browser sessions. Keep the service's private state outside the snapshot. Never transfer the local admin database. Public accounts cannot open the Decision Desk or grant memberships.
 
+For public Google sign-in, register both HTTPS hosts in a dedicated production web client. Each redirect URI is the corresponding site origin followed by `/_account/google/callback`. Keep the downloaded JSON private at `~/.config/municipality-guide/google.json` (directory mode 700, file mode 600). Run `install-google.command` on the Mac with the existing dual-site installation. It checks the installed hostnames and writes `config/google.json` as root with group _katzrin, mode 640. It refuses to replace a different key. No credential file belongs in Git, release packages or output archives.
+
+After Google publishing approval, add `--google-accounts` alongside `--email-accounts` to the final dual-site build. Loopback checks remain email-only. The public service checks both callbacks at startup. Run dual readiness on the HTTPS sites and complete a real Google sign-in on each, checking the return page and verifying that local tools remain unavailable. Use the previous email-only release for rollback.
+
 Build a private base package first. For a data change, regenerate its source text and use a separate search state and an isolated native Ollama with the pinned encoder. Set these variables to absolute paths, with the API pointing to the isolated loopback server including its trailing slash.
 
 ```sh

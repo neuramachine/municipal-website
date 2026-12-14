@@ -7,6 +7,7 @@ from resident_catalog import SOURCE_RESPONSE_TYPES
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 import re
 import sqlite3
 from threading import BoundedSemaphore, Lock
@@ -16,6 +17,12 @@ from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 CITY = 'municipality-katzrin'
 LOCAL = '127.0.0.1'
 PAGE = '/progress-timeline/'
+POLICY_FILES = {'/privacy':'privacy.html', '/terms':'terms.html', '/policy.css':'policy.css'}
+POLICY_FOOTER = ('<footer dir="rtl" style="display:flex;justify-content:center;gap:18px;'
+                 'background:white;border-top:1px solid #dde5f1;font:14px/28px Arial,sans-serif">'
+                 '<a style="color:#34527a" href="/privacy" target="_blank" rel="noopener">מדיניות פרטיות</a>'
+                 '<a style="color:#34527a" href="/terms" target="_blank" rel="noopener">תנאי שימוש</a>'
+                 '</footer>').encode()
 MAP_ROUTES = {
     '/context-api/context', '/context-api/places', '/context-api/place',
     '/context-api/resident-geography', '/context-api/map-config',
@@ -202,6 +209,16 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
 
         path = urlsplit(self.path).path
+        # Public disclosures need no session, quota cookie or analytics request.
+        if path in POLICY_FILES and server.accounts is not None:
+            if self.command not in ('GET', 'HEAD') or self.path != path:
+                return self.reply(404)
+            if not server.ready:
+                return self.reply(503)
+            mime = 'text/css' if path == '/policy.css' else 'text/html'
+            return self.reply(200, Path(__file__).with_name(POLICY_FILES[path]).read_bytes(), [
+                ('Content-Type', mime + '; charset=utf-8'),
+                ('Content-Security-Policy', "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'")])
         reader = public_origin in server.reader_origins
         # Never mix localhost, staging or release probes with the public sites.
         self.public_activity = server.public_activity if public_origin.startswith('https://') else None
@@ -354,6 +371,14 @@ class Proxy(BaseHTTPRequestHandler):
                 self.reply(200, json.dumps(result).encode(),
                            [('Content-Type', 'application/json; charset=utf-8')])
                 return 'address' if result.get('map_lookup') else result.get('status')
+            if path == PAGE and self.server.accounts:
+                # The shell's single flexible grid row leaves room for a natural-height footer.
+                body = response.read()
+                policy = response.getheader('Content-Security-Policy')
+                if mime != 'text/html' or not policy or body.count(b'</body>') != 1:
+                    return self.reply(502)
+                return self.reply(200, body.replace(b'</body>', POLICY_FOOTER + b'</body>'), [
+                    ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
             if path == '/municipalities/ask' and (self.server.accounts or self.public_activity):
                 # Both interfaces share this approved dashboard. Leave its inline script hash intact.
                 body = response.read()

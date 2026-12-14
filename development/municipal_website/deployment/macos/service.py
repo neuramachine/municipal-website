@@ -269,6 +269,12 @@ def run(root, verification=False, *, candidate=None):
         if data.get('email_accounts') or (root / 'config/enable-accounts').is_file():
             from accounts import Accounts
             gateway.accounts = Accounts(root / 'state/accounts', email_only=bool(data.get('email_accounts')))
+        # Loopback preflight never needs access to production credentials.
+        if data.get('google_accounts') and not verification:
+            if not data.get('email_accounts'):
+                raise RuntimeError('Google requires resident accounts')
+            origins = {url for url in gateway.hosts.values() if url.startswith('https://')}
+            gateway.accounts.configure_public_google(root / 'config/google.json', origins)
         Thread(target=gateway.serve_forever, daemon=True).start()
         stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)
@@ -337,6 +343,7 @@ def run(root, verification=False, *, candidate=None):
                    'answer_model': answer_model, 'models': preview.DIGESTS,
                    'release_checks': release_checks, 'warmup': citation, 'map_site_ids': places}
         receipt['email_accounts'] = bool(gateway.accounts)
+        receipt['google_accounts'] = bool(gateway.accounts and gateway.accounts.google_origins)
         if index in data['files']:
             receipt['research_index_sha256'] = data['files'][index]
         if interfaces:

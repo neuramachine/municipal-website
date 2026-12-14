@@ -8,7 +8,7 @@ import re
 import sys
 from time import monotonic
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 if __name__ == '__main__':
@@ -264,9 +264,27 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False):
                 require('no-store' in response.headers.get('Cache-Control', ''),
                         'Account response can be cached')
             require(session['tier'] == 'guest' and not session['admin'] and not session['links']
-                    and not session['google'] and session['email'] is None
+                    and session['google'] is bool(manifest.get('google_accounts') and origin.startswith('https://'))
+                    and session['email'] is None
                     and session['limits'] == {'guest': 3, 'free': 10, 'paid': 100, 'admin': None},
                     'Incorrect public account options')
+            _, homepage = fetch(origin, '/progress-timeline/', expected)
+            for route in ('/privacy', '/terms'):
+                mime, page = fetch(origin, route, expected)
+                require(mime == 'text/html' and b'<h1>' in page and b'mailto:' in page
+                        and f'href="{route}"'.encode() in homepage, 'Missing public disclosure ' + route)
+            if session['google']:
+                # Check the login request without following it or sending credentials.
+                _, raw = fetch(origin, '/_account/google', expected, payload=b'{}')
+                target = urlsplit(json.loads(raw)['url'])
+                params = parse_qs(target.query)
+                require(target.scheme == 'https' and target.netloc == 'accounts.google.com'
+                        and target.path == '/o/oauth2/v2/auth'
+                        and params.get('redirect_uri') == [origin + '/_account/google/callback']
+                        and params.get('scope') == ['openid email']
+                        and params.get('code_challenge_method') == ['S256']
+                        and params.get('state') and params.get('code_challenge'),
+                        'Incorrect Google authorization request')
             for private in ('/_account/desk/', '/_account/launcher', '/_account/members'):
                 reject(origin, private)
         kind, body = fetch(origin, path, expected)

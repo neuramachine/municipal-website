@@ -52,7 +52,7 @@ class AccountTests(unittest.TestCase):
     def request(self, route, data=None, cookie='', *, public=False, origin=None):
         headers = {'Cookie':cookie}
         if public:
-            headers.update({'Host':'city.example', 'X-Forwarded-Proto':'https'})
+            headers.update({'Host':('city.example' if public is True else public), 'X-Forwarded-Proto':'https'})
         if data is not None:
             headers.update({'Origin': origin or ('https://city.example' if public else self.origin),
                             'Content-Type':'application/json'})
@@ -71,6 +71,47 @@ class AccountTests(unittest.TestCase):
             self.assertIn(attr,cookie)
         self.assertEqual('Secure' in cookie, kwargs.get('public', False))
         return cookie.split(';')[0]
+
+    @patch('accounts.google_request')
+    def test_public_google_both_hosts(self, provider):
+        folder = Path(self.enterContext(TemporaryDirectory()))
+        self.site.accounts = public = accounts.Accounts(folder, email_only=True)
+        origins = {'https://city.example', 'https://new.city.example'}
+        path = folder / 'production.json'
+        web = dict(client_id='test.apps.googleusercontent.com', client_secret='fixture',
+                   redirect_uris=[o + accounts.CALLBACK for o in origins])
+        path.write_text(json.dumps(dict(web=web)))
+        path.chmod(0o644)
+        with self.assertRaises(ValueError):
+            public.configure_public_google(path, origins)
+        path.chmod(0o600)
+        with self.assertRaises(ValueError):
+            public.configure_public_google(path, {'https://wrong.example', 'https://city.example'})
+        public.configure_public_google(path, origins)
+        self.assertFalse(self.request('session')[2]['google'])
+        self.assertEqual(self.request('google', {})[0], 503)
+        for origin in sorted(origins):
+            host = urlsplit(origin).netloc
+            with patch.dict(self.site.hosts, {host:origin}):
+                def call(route, payload=None, cookie=''):
+                    return self.request(route, payload, cookie, public=host, origin=origin)
+                self.assertTrue(call('session')[2]['google'])
+                status, headers, data = call('google', {})
+                self.assertEqual(status, 200)
+                self.assertIn('Secure', headers['Set-Cookie'])
+                cookie = headers['Set-Cookie'].split(';')[0]
+                params = parse_qs(urlsplit(data['url']).query)
+                self.assertEqual(params['redirect_uri'], [origin + accounts.CALLBACK])
+                callback = 'google/callback?code=fixture&state=' + params['state'][0]
+                provider.side_effect = [{'access_token':'example'}, dict(
+                    sub='42', email_verified=True, email=self.credentials['email'])]
+                status, headers, _ = call(callback, cookie=cookie)
+                self.assertEqual(status, 303)
+                self.assertEqual(headers['Location'], accounts.ROOT+'#signed-in')
+                session = call('session', cookie=headers.get_all('Set-Cookie')[-1].split(';')[0])[2]
+                self.assertEqual(session['email'], 'test@example.org')
+                self.assertFalse(session['admin'] or session['links'])
+                self.assertEqual(call('desk/')[0], 404)
 
     def test_public_email_only_ignores_google_and_has_no_desk(self):
         folder = Path(self.enterContext(TemporaryDirectory()))
