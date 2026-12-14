@@ -331,6 +331,8 @@ class Proxy(BaseHTTPRequestHandler):
                 remapped[index] = len(results) + 1
                 result = {key: row[key] for key in
                           ('city', 'kind', 'title', 'body', 'matched', 'status', 'page', 'ident') if key in row}
+                if path == '/context-api/ask' and row.get('source_only') is True:
+                    result['source_only'] = True
                 results.append({**result, 'href': link, 'source': link})
             elif (path == '/context-api/search-suggestions' and row.get('kind') == 'decision'
                   and row.get('city') == CITY and row.get('ident') in self.server.records):

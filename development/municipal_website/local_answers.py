@@ -194,16 +194,32 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 return result.get('sources', [])
             with answer_timing.span('retrieval'):
                 hits, warnings = search_index.retrieve(query, city, full=True, select_sources=select_sources)
+            research = None
+            if not hits or os.getenv('MUNICIPAL_RESEARCH_INDEX'):
+                research = getattr(search_index.corpus_api.catalog(), 'research', None)
+            # For the opt-in index an empty selection is terminal. Navigation
+            # results remain available, outside the answer model's evidence.
+            if not hits and getattr(research, 'strict_selection', False):
+                browse, notices = search_index.retrieve(query, city)
+                return dict(status='insufficient_evidence', model=MODEL, statements=[], results=browse,
+                            warnings=warnings+notices, map_lookup=False)
             evidence = passage_evidence(hits)[:4]
             with answer_timing.span('final_answer'):
-                answer = answer_prompt.answer(
-                    passage_chat, {'question':query, 'municipality':city_label,
-                           'selected_record_title':selected_title, 'passages':evidence},
-                    keep, timeout=25, explicit_claim_check=True, source_limit=4)
+                request = dict(question=query, municipality=city_label,
+                               selected_record_title=selected_title, passages=evidence)
+                experimental = callable(getattr(type(research), 'render_answer', None))
+                if experimental:
+                    answer = research.render_answer(passage_chat, request, keep, hits, research.catalog)
+                else:
+                    answer = answer_prompt.answer(passage_chat, request, keep, timeout=25,
+                                                  explicit_claim_check=True, source_limit=4)
             answer_deadline.remaining()
             map_lookup = answer['address_lookup'] is True
             if not map_lookup:
                 statements = quoted_statements(answer, evidence)
+                if experimental and not statements:
+                    from factual_answers import source_results
+                    hits = source_results(query, hits)
             status = 'address' if map_lookup else 'answered' if statements else 'insufficient_evidence'
         except TimeoutError:
             status = 'timed_out'

@@ -373,7 +373,10 @@
   resultList.setAttribute('aria-label', 'קישורים במאגר');
   const mapResults = searchNode('div', '', 'layoutPlaceResults');
   mapResults.hidden = true;
-  dropdown.append(feedback, mapResults, answerBox, resultList);
+  const askButton = searchNode('button', 'קבלת תשובה');
+  askButton.type = 'submit';
+  askButton.hidden = true;
+  dropdown.append(feedback, askButton, mapResults, answerBox, resultList);
   searchForm.append(dropdown);
   searchInput.setAttribute('role', 'combobox');
   searchInput.setAttribute('aria-autocomplete', 'list');
@@ -382,7 +385,9 @@
   const kinds = {decision:'החלטה', question:'שאלות לדוגמא', address:'כתובת או מקום', person:'אדם',
     topic:'נושא', document:'מסמך', story:'סיפור', entity:'פריט במאגר', connection:'קשר', municipality:'רשות'};
   const bases = {catalog:'פרטי קטלוג', page_text:'טקסט מקור לחיפוש', open_question:'שאלה פתוחה'};
-  let controller, placeSearch, searchTimer, previewTimer, answerInFlight, activeResult = -1, composing = false, key = '', stage = '';
+  const answerTimeoutMs = 15000;
+  const answerTimeoutMessage = 'לא התקבלה תשובה בזמן. אפשר לנסות שוב בלחיצה על Enter.';
+  let controller, placeSearch, previewTimer, activeResult = -1, composing = false, key = '', stage = '';
   // The progress timeline supplies its published city catalogue.
   const localPageSize = 20;
   let localSearch, localBox, localCount, moreLocal, moreSearch, localHits = [], localDecisionSearch = false;
@@ -414,7 +419,6 @@
     dropdown.hidden = !open;
     searchInput.setAttribute('aria-expanded', String(open));
     if (!open) {
-      clearTimeout(searchTimer);
       clearTimeout(previewTimer);
       setActive(-1);
     }
@@ -437,6 +441,7 @@
     }
   }
   function searchStatus(state, message, busy = false) {
+    askButton.hidden = !['ready','local-results','browse-results'].includes(state) && stage !== 'retry';
     dropdown.dataset.searchState = state;
     feedback.textContent = message;
     resultList.setAttribute('aria-busy', String(busy));
@@ -475,7 +480,6 @@
     completedQuery = null;
     searchForm.classList.remove('hasSearchMatch');
     matchText.textContent = '';
-    clearTimeout(searchTimer);
     clearTimeout(previewTimer);
     controller?.abort();
     controller = new AbortController();
@@ -678,7 +682,7 @@
   function renderHits(rows) {
     resultList.replaceChildren();
     for (const r of rows) {
-      const link = linkTo(r);
+      const link = linkTo(r, '', r.source_only === true);
       link.className = 'nSearchResult';
       link.dataset.kind = r.kind;
       link.setAttribute('role','option');
@@ -686,7 +690,11 @@
       link.append(searchNode('small',[kindLabel,r.municipality,bases[r.status],r.page && 'עמוד ' + r.page].filter(Boolean).join(' · ')),
                   searchNode('strong',r.title));
       const excerpt = (r.status === 'catalog' || r.status === 'graph_field') && r.matched ? r.matched : (r.body || r.matched);
-      if (excerpt && excerpt !== r.title) link.append(searchNode('span',excerpt));
+      if (r.source_only) {
+        const quote = searchNode('blockquote', excerpt);
+        quote.dir = 'auto';
+        link.append(quote, searchNode('small', 'פתיחת המקור'));
+      } else if (excerpt && excerpt !== r.title) link.append(searchNode('span',excerpt));
       resultList.append(link);
     }
     setActive(-1);
@@ -727,7 +735,8 @@
   async function preview(request) {
     try {
       const data = await fetchSearch('search-suggestions', request.signal);
-      if (current(request) && (stage === 'pending' || stage === 'asking')) renderHits(data.results);
+      if (current(request) && (stage === 'pending' || stage === 'asking' ||
+          (dropdown.dataset.searchState === 'timed_out' && data.results.length))) renderHits(data.results);
     } catch {
       // Suggestions are optional. The full search owns the final status.
     }
@@ -742,40 +751,48 @@
   }
   async function answer(request) {
     if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
-    clearTimeout(searchTimer);
     stage = 'asking';
     searchStatus('answering', 'מעבד את החיפוש…', true);
+    const timedOut = 'timed_out';
+    const attempt = new AbortController();
+    const cancel = () => attempt.abort();
+    request.signal.addEventListener('abort', cancel, {once:true});
+    const deadline = performance.now() + answerTimeoutMs;
+    const timer = setTimeout(() => attempt.abort(timedOut), answerTimeoutMs);
     try {
-      // Aborting fetch cannot stop a model generation on the server. Let a previous
-      // generation finish, then send only the newest query from this search bar.
-      if (answerInFlight) await answerInFlight.catch(() => {});
+      const data = await fetchSearch('ask', attempt.signal);
+      clearTimeout(timer);
       if (!current(request)) return;
-      if (dropdown.hidden) { stage = 'pending'; return; }
-      const job = fetchSearch('ask');
-      answerInFlight = job;
-      let data;
-      try { data = await job; }
-      finally { if (answerInFlight === job) answerInFlight = null; }
-      if (!current(request)) return;
+      if (performance.now() >= deadline) attempt.abort(timedOut);
+      attempt.signal.throwIfAborted();
       if (data.map_lookup) {
         // Switch from provisional text matches to GovMap and matching saved places.
         renderHits([]);
         await showMap(request);
         return;
       }
-      renderHits(data.results);
+      const retryable = ['busy','model_unavailable',timedOut].includes(data.status);
+      if (!retryable || data.results.length) renderHits(data.results);
       renderAnswer(data);
       const messages = {answered:'תשובת המודל המקומי', insufficient_evidence:'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.',
         busy:'המודל משיב לשאלה אחרת. אפשר לנסות שוב בלחיצה על Enter.',
-        model_unavailable:'המודל המקומי אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.'};
-      stage = ['busy','model_unavailable'].includes(data.status) ? 'retry' : 'done';
+        model_unavailable:'המודל המקומי אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.',
+        [timedOut]:answerTimeoutMessage};
+      stage = retryable ? 'retry' : 'done';
       if (stage === 'done') showMatch(answerLabel(data));
-      searchStatus(data.status, messages[data.status]);
+      const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);
+      searchStatus(data.status, sourcesOnly
+        ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
+        : messages[data.status]);
       if (data.warnings?.includes('pages_unavailable')) feedback.append(' חיפוש בעמודי המסמכים הושלם חלקית.');
     } catch {
       if (!current(request)) return;
       stage = 'retry';
-      searchStatus('error', 'החיפוש אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.');
+      if (attempt.signal.reason === timedOut) searchStatus(timedOut, answerTimeoutMessage);
+      else searchStatus('error', 'החיפוש אינו זמין כרגע. אפשר לנסות שוב בלחיצה על Enter.');
+    } finally {
+      clearTimeout(timer);
+      request.signal.removeEventListener('abort', cancel);
     }
   }
   function schedule() {
@@ -813,7 +830,7 @@
       return;
     }
     previewTimer = setTimeout(() => preview(request), 300);
-    searchTimer = setTimeout(() => answer(request), 1000);
+    searchStatus('ready', '');
   }
   function submitQuery() {
     if (!queryNow() || composing) return;

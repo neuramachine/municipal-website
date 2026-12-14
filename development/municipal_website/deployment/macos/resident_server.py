@@ -137,6 +137,9 @@ class Edition:
         cache = Path(os.environ['MUNICIPAL_SEARCH_STATE'])
         seed_text_cache(cache)
         self.catalog = ResidentCatalog(DATA, cache, 'Katzrin')
+        if index_path := os.environ.get('MUNICIPAL_RESEARCH_INDEX'):
+            from research_index import ResearchIndex
+            self.catalog.research = ResearchIndex(Path(index_path), DATA, CITY, self.catalog)
         self.coverage = {'inventory':{'documents':len(self.catalog.rows),
                                       'text_pages':self.catalog.text_pages,
                                       'statuses':{'image_only_needs_text':self.catalog.images_only,

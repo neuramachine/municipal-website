@@ -439,6 +439,31 @@ _passage_key = _passage_index = None
 
 
 def city_page_hits(catalog, name, city, scope_words, queries, select_sources=None):
+    research = getattr(catalog, 'research', None)
+    if research is not None:
+        if city != research.city:
+            raise ValueError('Wrong research edition')
+        index = research
+        # A rewrite cannot relax the explicit identifiers of the submitted query.
+        if getattr(research, 'strict_selection', False):
+            queries = queries[:1]
+    else:
+        index = cached_passages(catalog, name, city)
+    hits, scores = {}, Counter()
+    for query in queries:
+        for position, item in enumerate(index.query(query, scope_words, select_sources=select_sources)):
+            key = item['ident'], item['page']
+            href = original(*key)
+            if getattr(research, 'render_answer', None) and item['unit']=='directory':
+                key += (item['body'],)
+            scores[key] += 1 / (12 + position)
+            hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],
+                matched='', href=href, source=href, status='page_text', kind='document', page=item['page'],
+                pages=item['pages'], unit=item['unit'], score=item['score']))
+    return [hits[key] for key in sorted(hits, key=lambda key: -scores[key])[:18]]
+
+
+def cached_passages(catalog, name, city):
     global _passage_key, _passage_index
     def file_state(path):
         try:
@@ -454,17 +479,7 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
             if key != _passage_key:
                 _passage_index = source_passages.SourceIndex(corpus_api, catalog, name, city)
                 _passage_key = key
-            index = _passage_index
-    hits, scores = {}, Counter()
-    for query in queries:
-        for position, item in enumerate(index.query(query, scope_words, select_sources=select_sources)):
-            key = item['ident'], item['page']
-            href = original(*key)
-            scores[key] += 1 / (12 + position)
-            hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],
-                matched='', href=href, source=href, status='page_text', kind='document', page=item['page'],
-                pages=item['pages'], unit=item['unit'], score=item['score']))
-    return [hits[key] for key in sorted(hits, key=lambda key: -scores[key])[:18]]
+            return _passage_index
 
 
 def rank(groups, preferred, query, limit, cities, scope_words=()):
@@ -520,6 +535,8 @@ def retrieve(query, city, expansions=(), preferred=(), *, full=False, anchor='',
                 pages = city_page_hits(catalog, name, city, scope_words, queries[:3], select_sources)
             except sqlite3.OperationalError:
                 warnings.append('pages_unavailable')
+                if getattr(getattr(catalog, 'research', None), 'strict_selection', False):
+                    return [], warnings
             else:
                 for page in pages:
                     page['municipality'] = cities[city]

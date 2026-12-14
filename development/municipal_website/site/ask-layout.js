@@ -681,7 +681,7 @@
   function renderHits(rows) {
     resultList.replaceChildren();
     for (const r of rows) {
-      const link = linkTo(r);
+      const link = linkTo(r, '', r.source_only === true);
       link.className = 'nSearchResult';
       link.dataset.kind = r.kind;
       link.setAttribute('role','option');
@@ -689,7 +689,11 @@
       link.append(searchNode('small',[kindLabel,r.municipality,bases[r.status],r.page && 'עמוד ' + r.page].filter(Boolean).join(' · ')),
                   searchNode('strong',r.title));
       const excerpt = (r.status === 'catalog' || r.status === 'graph_field') && r.matched ? r.matched : (r.body || r.matched);
-      if (excerpt && excerpt !== r.title) link.append(searchNode('span',excerpt));
+      if (r.source_only) {
+        const quote = searchNode('blockquote', excerpt);
+        quote.dir = 'auto';
+        link.append(quote, searchNode('small', 'פתיחת המקור'));
+      } else if (excerpt && excerpt !== r.title) link.append(searchNode('span',excerpt));
       resultList.append(link);
     }
     setActive(-1);
@@ -775,7 +779,10 @@
         [timedOut]:answerTimeoutMessage};
       stage = retryable ? 'retry' : 'done';
       if (stage === 'done') showMatch(answerLabel(data));
-      searchStatus(data.status, messages[data.status]);
+      const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);
+      searchStatus(data.status, sourcesOnly
+        ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
+        : messages[data.status]);
       if (data.warnings?.includes('pages_unavailable')) feedback.append(' חיפוש בעמודי המסמכים הושלם חלקית.');
     } catch {
       if (!current(request)) return;
