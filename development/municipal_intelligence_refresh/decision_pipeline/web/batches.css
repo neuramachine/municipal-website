@@ -1,0 +1,650 @@
+/* Shared navigation and type follow the municipal Collection Desk. */
+:root {
+  --ink: #162f30;
+  --muted: #5b6e70;
+  --teal: #086450;
+  --line: #dfe6e4;
+  --mist: #f5f8f7;
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  width: min(1192px, 93%);
+}
+header {
+  background: white;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+header .wrap {
+  height: 72px;
+}
+.brand {
+  font-size: 19px;
+  letter-spacing: -0.55px;
+  font-weight: 690;
+  white-space: nowrap;
+}
+.brand img {
+  width: 36px;
+}
+nav {
+  gap: 29px;
+  flex: 1;
+}
+header nav button,
+header nav .desk-tab,
+header nav button:hover:not(:disabled) {
+  background: none;
+  color: var(--muted);
+  padding: 2px 1px 0;
+  white-space: nowrap;
+}
+header nav button[aria-current='true'],
+header nav button:hover:not(:disabled),
+header nav .desk-tab:hover {
+  color: var(--teal);
+  background: none;
+  font-weight: 650;
+}
+header nav button[aria-current='true']:after {
+  left: 0;
+  right: 0;
+  background: var(--teal);
+}
+header nav svg,
+header nav #issuesCount {
+  display: none;
+}
+.live {
+  color: #146744;
+  background: #e8f4ed;
+  border-radius: 16px;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  white-space: nowrap;
+}
+.live i {
+  background: currentColor;
+  box-shadow: none;
+}
+.live.offline {
+  color: #90550a;
+  background: #fff2d9;
+}
+.deskKicker {
+  text-transform: uppercase;
+  letter-spacing: 1.55px;
+  color: var(--teal);
+  font-weight: 650;
+  font-size: 11px;
+}
+.heading {
+  margin: 36px 0 25px;
+}
+.heading h1 {
+  font-size: 34px;
+  letter-spacing: -1.25px;
+  line-height: 1.23;
+  margin: 7px 0;
+}
+.heading p {
+  font-size: 14px;
+}
+.sync button {
+  background: white;
+  border: 1px solid #d6e0dd;
+  color: var(--teal);
+  min-height: 40px;
+  padding: 8px 11px;
+}
+.sync button:hover:not(:disabled) {
+  background: #e9f6f1;
+}
+.processing .sync span {
+  display: none;
+}
+#batchDesk,
+#batchDialog {
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+#batchDesk h2,
+#batchDialog h2 {
+  font-size: 18px;
+  letter-spacing: -0.45px;
+  font-weight: 660;
+  line-height: 1.5;
+  margin: 0;
+}
+#batchDesk h3,
+#batchDialog h3 {
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.2px;
+}
+#batchDesk :is(small, p),
+#batchDialog :is(small, p) {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+#batchDesk small,
+#batchDialog small {
+  font-size: 12.5px;
+  font-weight: 400;
+}
+#batchDesk label,
+#batchDialog label {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+}
+#batchDesk :is(input:not([type='checkbox']), select),
+#batchDialog :is(input:not([type='checkbox']), select) {
+  min-height: 40px;
+  height: 40px;
+  padding: 8px 11px;
+  border: 1px solid #d6e0dd;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  width: 100%;
+  display: block;
+}
+#batchDesk label :is(input:not([type='checkbox']), select),
+#batchDialog label input:not([type='checkbox']) {
+  margin-top: 6px;
+}
+#batchDesk input:disabled {
+  background: #f1f3f3;
+}
+#batchDesk input[type='checkbox'],
+#batchDialog input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--teal);
+  cursor: pointer;
+  margin: 0;
+}
+#batchDesk label.check,
+#batchDialog label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 480;
+}
+#batchDesk .check input,
+#batchDialog .check input {
+  margin-top: 2px;
+}
+#batchDesk :is(.runBlock, .preview, .roleRow, #modelFields) > * + *,
+#configPrompt > * + * {
+  margin-top: 13px;
+}
+#batchDesk :is(.runBlock, .preview, .roleRow, #modelFields) > * + small {
+  margin-top: 4px;
+}
+#batchDesk .textButton,
+#batchDialog .textButton {
+  border: 0;
+  min-height: auto;
+  line-height: 1.5;
+  padding: 0;
+  font-size: 13px;
+  color: var(--teal);
+  background: none;
+  display: inline;
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#batchDesk .textButton:hover,
+#batchDialog .textButton:hover {
+  text-decoration: underline;
+}
+#batchDesk .danger,
+#batchDialog .danger {
+  color: #b7351c;
+}
+#batchDesk .textButton:disabled,
+#batchDialog .textButton:disabled {
+  opacity: 0.45;
+  text-decoration: none;
+}
+.bpanel,
+.groupCard {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #123a3204;
+  min-width: 0;
+}
+.runStrip,
+.runLayout,
+.runLayout aside,
+.runGrid,
+.numbers,
+.configRow {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+}
+.runStrip {
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+#workerStatus b {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--teal);
+}
+#batchDesk .slots select {
+  margin: 0 0 0 10px;
+  display: inline-block;
+  width: auto;
+  min-height: 34px;
+  height: 34px;
+  padding: 5px 10px;
+}
+.slots small {
+  margin-top: 3px;
+}
+#batchDesk .pauseHelp {
+  margin: 12px 0 20px;
+}
+.runLayout {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.runLayout aside {
+  min-width: 0;
+  gap: 18px;
+}
+#runForm {
+  overflow: hidden;
+}
+.runBlock,
+.preview,
+.historyBox {
+  padding: 21px 24px;
+}
+.runBlock + .runBlock,
+.runHistory {
+  border-top: 1px solid var(--line);
+}
+.runGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#batchDesk .configRow {
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+}
+#batchDesk .spread > select {
+  width: auto;
+  max-width: 100%;
+}
+.bcount {
+  display: inline-block;
+  background: #ecf7f3;
+  color: var(--teal);
+  font-weight: 600;
+  border-radius: 16px;
+  font-size: 12px;
+  padding: 5px 11px;
+}
+#cityList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid #dbe5e2;
+  border-radius: 10px;
+  max-height: 224px;
+  overflow: auto;
+}
+#cityList label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 520;
+  padding: 9px 11px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+#cityList label:has(:checked) {
+  background: #eaf6f1;
+  color: var(--teal);
+}
+#cityList label:hover {
+  background: #f5faf8;
+}
+#cityList .nothing {
+  padding: 14px;
+  grid-column: 1/-1;
+}
+#batchDesk details {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+#batchDesk summary {
+  font-size: 13px;
+  color: var(--teal);
+  cursor: pointer;
+}
+#batchDesk details label {
+  margin: 12px 0;
+}
+#batchDesk .explain,
+.selection {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--teal);
+  background: #ecf7f3;
+}
+.actionBar,
+.runButtons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.actionBar.runBlock {
+  background: #f8fbfa;
+  padding-block: 16px;
+}
+#batchDesk .actionBar small {
+  margin: 0;
+}
+.preview {
+  border-top: 3px solid #087d62;
+}
+.selection small {
+  margin-top: 4px;
+}
+.historyBox .runGrid {
+  margin: 15px 0;
+}
+#historyList {
+  max-height: 850px;
+  overflow: auto;
+}
+.noRuns {
+  padding: 24px 4px 12px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+.noRuns p {
+  margin-top: 6px;
+}
+.numbers {
+  grid-template-columns: repeat(3, 1fr);
+  color: var(--muted);
+  font-size: 12px;
+}
+.numbers strong {
+  display: block;
+  color: var(--ink);
+  font-size: 23px;
+  letter-spacing: -0.8px;
+}
+.previewCities {
+  max-height: 310px;
+  overflow: auto;
+}
+#batchDesk .previewCities details {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.previewCities summary b {
+  float: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+#batchDesk .previewCities button {
+  display: block;
+  margin: 8px 0;
+}
+.roleRow {
+  padding: 13px 14px;
+  background: #f8faf9;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.roleRow .runGrid {
+  grid-template-columns: 1.35fr 1fr;
+}
+#activeBatches {
+  max-height: 62vh;
+  overflow: auto;
+}
+.groupCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  margin-top: 12px;
+  background: #ecf7f3;
+  border: 1px solid #c2ded5;
+  color: #104c40;
+}
+.groupCard > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.groupCard > .runButtons {
+  max-width: 36%;
+  justify-content: flex-end;
+}
+.liveProgress {
+  font-size: 13px;
+  margin: 9px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--teal);
+  background: white;
+  border-radius: 5px;
+}
+.liveProgress small,
+.runHistory small,
+.runHistory strong {
+  margin: 4px 0;
+  display: block;
+}
+.liveProgress progress,
+.runHistory progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--teal);
+  display: block;
+  margin: 8px 0;
+}
+.runHistory {
+  padding: 15px 0;
+  font-size: 13px;
+}
+.runHistory :is(p, .code, .runButtons) {
+  margin: 8px 0;
+}
+.runHistory .code {
+  user-select: all;
+}
+.runHistory h4 {
+  text-align: start;
+}
+#batchDialog {
+  width: min(700px, 96vw);
+  background: white;
+}
+.batchHead {
+  position: sticky;
+  top: 0;
+  padding: 17px 22px;
+  background: white;
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+}
+#batchDialog .notice {
+  margin: 15px;
+}
+.resultBody {
+  padding: 14px 23px 40px;
+}
+#findResult {
+  margin-bottom: 12px;
+}
+#findResult input {
+  flex: 1 1 155px;
+  min-width: 0;
+}
+#findResult select {
+  flex: 1 1 125px;
+  max-width: 200px;
+}
+.resultBody pre {
+  text-align: start;
+}
+#configPrompt .runButtons {
+  margin-top: 18px;
+}
+@media (max-width: 1040px) {
+  header .wrap {
+    gap: 24px;
+  }
+  nav {
+    gap: 17px;
+  }
+  .runBlock,
+  .preview,
+  .historyBox {
+    padding: 18px;
+  }
+}
+@media (max-width: 900px) {
+  header .wrap {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-top: 11px;
+  }
+  header .brand img {
+    width: 30px;
+  }
+  header .live {
+    display: flex;
+  }
+  header nav {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 12px;
+    justify-content: space-between;
+    height: 42px;
+  }
+  .runLayout {
+    grid-template-columns: 1fr;
+  }
+  .groupCard {
+    display: block;
+  }
+  .groupCard > .runButtons {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 690px) {
+  .heading {
+    margin: 21px 0 18px;
+  }
+  .heading h1 {
+    font-size: 26px;
+  }
+  .deskKicker {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .heading p {
+    font-size: 13px;
+  }
+  .sync button {
+    font-size: 0;
+    gap: 0;
+  }
+  header nav button,
+  header nav .desk-tab,
+  header nav button:hover:not(:disabled) {
+    font-size: 13px;
+  }
+  header nav {
+    gap: 8px;
+    overflow: auto;
+  }
+  header .live {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .runStrip {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 14px;
+  }
+  #workerStatus {
+    grid-column: 1/-1;
+  }
+  #batchDesk .slots select {
+    margin-left: 2px;
+  }
+  .runBlock,
+  .preview,
+  .historyBox {
+    padding: 15px;
+  }
+  #cityList label {
+    padding: 9px 7px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  #batchDesk .configRow {
+    grid-template-columns: 1fr auto;
+  }
+  .configRow select {
+    grid-column: 1/-1;
+  }
+  #batchDesk :is(input:not([type='checkbox']), select) {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  #batchDesk .spread {
+    gap: 5px;
+  }
+  #batchDialog {
+    width: 100vw;
+  }
+}
+@media (max-width: 410px) {
+  header nav {
+    gap: 7px;
+  }
+  header nav button,
+  header nav .desk-tab,
+  header nav button:hover:not(:disabled) {
+    font-size: 12px;
+  }
+  #batchDesk .slots select {
+    padding: 3px;
+  }
+  #batchDesk .roleRow .runGrid {
+    grid-template-columns: 1fr;
+  }
+}
