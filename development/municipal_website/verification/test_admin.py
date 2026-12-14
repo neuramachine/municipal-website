@@ -21,6 +21,7 @@ import enrichment_desk
 import enrichment_review
 import gateway
 import membership
+import site_activity
 import test_enrichment as fixtures
 
 
@@ -101,7 +102,8 @@ class AccountTests(unittest.TestCase):
         cookie = self.session('register',dict(self.credentials,setup=setup))
         session = self.request('session',cookie=cookie)[2]
         self.assertTrue(session['admin'])
-        self.assertEqual(len(session['links']),4)
+        self.assertEqual(len(session['links']),5)
+        self.assertIn(['Analytics', '/_account/analytics/'],session['links'])
         self.assertNotIn('#',self.accounts.setup_link(self.origin))
         self.assertEqual(self.request('login',dict(self.credentials,setup=setup))[0],403)
         self.assertEqual(self.request('desk/status',cookie=cookie)[2],{'checked':True})
@@ -231,6 +233,112 @@ class AccountTests(unittest.TestCase):
             db.execute('UPDATE search_keys SET expires=?',(tomorrow+600,))
         with patch('membership.time',return_value=tomorrow):
             self.assertIsNone(reserve(second).denial)
+
+    def test_analytics_requires_a_current_local_admin_session(self):
+        setup = self.accounts.setup_link(self.origin).split('#setup=')[1]
+        admin = self.cookies('register',dict(self.credentials,setup=setup))
+        viewer = self.cookies('register',dict(self.credentials,email='resident@example.test'))
+        filters = dict(days=7,site='all')
+        path = 'analytics/summary'
+        for route, data in [('analytics/',None), ('analytics/analytics.js',None),
+                            ('analytics/analytics.css',None), (path,filters)]:
+            self.assertEqual(self.request(route,data)[0],401)
+            self.assertEqual(self.request(route,data,viewer)[0],403)
+            self.assertEqual(self.request(route,data,admin,public=True)[0],404)
+        self.assertEqual(self.request(path,filters,admin,origin='https://elsewhere.example')[0],403)
+        self.assertEqual(self.request(path,dict(filters,days=True),admin)[0],400)
+        self.assertEqual(self.request(path,dict(filters,site='elsewhere'),admin)[0],400)
+        self.assertEqual(self.request('activity',{'event':'visit'},admin)[0],200)
+        report = self.request(path,filters,admin)[2]
+        self.assertEqual(report['totals'],{})
+        self.assertEqual(report['accounts'],dict(free=1,members=0,pending=0))
+        self.assertIsNone(report['average_ms'])
+        self.request('request-upgrade',{},viewer)
+        self.assertEqual(self.request(path,filters,admin)[2]['accounts'],dict(free=1,members=0,pending=1))
+        self.request('membership',dict(user=2,plan='paid'),admin)
+        self.assertEqual(self.request(path,filters,admin)[2]['accounts'],dict(free=0,members=1,pending=0))
+        self.request('logout',{},admin)
+        self.assertEqual(self.request(path,filters,admin)[0],401)
+
+    def test_analytics_browser_actions_and_rankings(self):
+        setup = self.accounts.setup_link(self.origin).split('#setup=')[1]
+        admin = self.cookies('register',dict(self.credentials,setup=setup))
+        self.desk.catalog.rows = {'doc':dict(title='Official minutes')}
+        presentation = dict(episodes=[dict(id='r',subject='School funding')],
+            topic_graph=dict(nodes=[dict(id='edu',label='Education',parent_id=None),
+                                    dict(id='school',label='School',parent_id='edu'),
+                                    dict(id='money',label='Finance',parent_id=None)],
+                assignments=[dict(episode_id='r',topic_ids=['school','edu','money'])]))
+        with patch.multiple(self.site, records={'r'}, citations={'doc':'hash'}, evidence={'ref':'doc'},
+                            resources={'/api/presentation':json.dumps(presentation).encode()}):
+            for invalid in [dict(event='answered'),dict(event='visit',query='private question'),
+                            dict(event='record',item='private question'),dict(event='source',item='foreign')]:
+                self.assertEqual(self.request('activity',invalid)[0],400)
+            self.assertEqual(self.request('activity',dict(event='visit'),origin='https://other.test')[0],403)
+            for action in [dict(event='visit'),dict(event='reload'),dict(event='source',item='ref'),
+                           dict(event='source',item='doc'),dict(event='record',item='r')]:
+                self.assertEqual(self.request('activity',action)[0],200)
+            with patch.object(self.site,'reader_origins',{self.origin}):
+                self.request('activity',dict(event='visit'))
+            data = self.request('analytics/summary',dict(days=7,site='all'),admin)[2]
+            self.assertEqual(data['totals'],dict(loads=3,visit=2,reload=1,source=2,record=1))
+            self.assertEqual(data['sources'],[dict(id='doc',title='Official minutes',count=2)])
+            self.assertEqual(data['records'],[dict(id='r',title='School funding',count=1)])
+            self.assertEqual([(r['title'],r['count']) for r in data['topics']],[('Education',1),('Finance',1)])
+            self.assertEqual(self.request('analytics/summary',dict(days=1,site='reader'),admin)[2]['totals'],
+                             dict(visit=1,loads=1))
+            self.assertNotIn('example.org',json.dumps(data))
+            self.assertNotIn(b'private question',self.accounts.activity.path.read_bytes())
+
+    def test_analytics_daily_windows_and_retention(self):
+        from datetime import date, timedelta
+        end = date(2026,12,14)
+        with patch('site_activity.today',return_value=end-timedelta(days=31)) as clock:
+            activity = site_activity.Activity(self.accounts.path.parent.parent)
+            activity.count('classic','visit')
+            for age,ms in [(29,3000),(6,1000),(0,2000)]:
+                clock.return_value = end-timedelta(days=age)
+                activity.count('classic','answered',elapsed_ms=ms)
+            activity.count('reader','insufficient_evidence',elapsed_ms=5000)
+            activity.count('classic','timed_out',elapsed_ms=60000)
+            with closing(self.accounts.db()) as db:
+                for days,n,avg in [(1,3,3500),(7,4,2667),(30,5,2750)]:
+                    data = activity.summary(days,'all',db,self.site,self.desk.catalog)
+                    self.assertEqual(len(data['daily']),days)
+                    self.assertEqual(data['totals']['requests'],n)
+                    self.assertEqual(data['average_ms'],avg)
+            with closing(activity.connect()) as db:
+                self.assertEqual(db.execute('SELECT count(*) FROM counts').fetchone()[0],5)
+
+    @patch('gateway.HTTPConnection')
+    def test_analytics_counts_only_final_search_outcomes(self, origin):
+        self.site._answers.clear()
+        admin = self.cookies('register',dict(self.credentials,setup=self.accounts.setup_link(self.origin).split('#setup=')[1]))
+        guest = self.cookies('session')
+        upstream = origin.return_value.getresponse.return_value
+        upstream.status = 200
+        question = dict(query='How was the budget set?')
+        ask = '/context-api/ask'
+        with patch.object(self.site,'allow_answer',return_value=True):
+            upstream.read.return_value = b'{"status":"busy","results":[]}'
+            self.request(ask,question,admin)
+            self.request('/context-api/search-suggestions',question,guest)
+            for status in ('busy','address','timed_out','model_unavailable'):
+                upstream.read.return_value = json.dumps(dict(status=status,results=[])).encode()
+                self.request(ask,question,guest)
+            row = dict(source='/context-api/corpus-source/doc-'+'a'*20)
+            upstream.read.return_value = json.dumps(dict(status='answered',results=[row],
+                                                         statements=[dict(reference=1)])).encode()
+            self.assertEqual(self.request(ask,question,guest)[2]['status'],'insufficient_evidence')
+            with patch.object(self.site,'citations',{'doc-'+'a'*20:'ok'}):
+                self.assertEqual(self.request(ask,question,guest)[2]['status'],'answered')
+        with patch.object(self.site,'allow_answer',return_value=False):
+            self.assertEqual(self.request(ask,question,guest)[0],429)
+        self.assertEqual(self.request('session',cookie=guest)[2]['search']['remaining'],1)
+        report = self.request('analytics/summary',dict(days=1,site='all'),admin)[2]
+        self.assertEqual(report['totals'],dict(busy=2,timed_out=1,failed=1,answered=1,
+                                              insufficient_evidence=1,requests=6))
+        self.assertNotIn(question['query'].encode(),self.accounts.activity.path.read_bytes())
 
     def test_throttle(self):
         with closing(self.accounts.db()) as db:

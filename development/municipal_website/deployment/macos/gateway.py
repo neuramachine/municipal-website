@@ -281,7 +281,8 @@ class Proxy(BaseHTTPRequestHandler):
         elif self.headers.get('Content-Length', '0') != '0':
             return self.reply(400)
         reservation = None
-        completed = False
+        outcome = None
+        started = monotonic()
         try:
             if path == '/context-api/ask':
                 if server.accounts is not None:
@@ -291,16 +292,31 @@ class Proxy(BaseHTTPRequestHandler):
                         return self.reply(503)
                     if reservation.denial:
                         status, reason = reservation.denial
+                        outcome = reason
                         return self.reply(status, json.dumps({'access': reason}).encode(),
                                           [('Content-Type','application/json; charset=utf-8')])
                 if not server.allow_answer():
+                    outcome = 'busy'
                     return self.reply(429, headers=[('Retry-After', '60')])
-            completed = self.proxy(target, body, headers, path, approved_source, approved_preview)
+            outcome = self.proxy(target, body, headers, path, approved_source, approved_preview)
         except (OSError, HTTPException, ValueError):
             self.close_connection = True
         finally:
             if reservation:
-                reservation.finish(completed)
+                elapsed = round((monotonic()-started)*1000)
+                reservation.finish(outcome in ('answered', 'insufficient_evidence'))
+                # Unlimited administrators have neither a reservation row nor a denial.
+                # Only aggregate the outcome that made it through citation filtering.
+                if (server.accounts.activity and outcome != 'address' and
+                        (reservation.row is not None or reservation.denial)):
+                    if outcome not in ('answered', 'insufficient_evidence', 'busy', 'timed_out',
+                                       'sign_in', 'upgrade', 'daily_limit'):
+                        outcome = 'failed'
+                    try:
+                        server.accounts.activity.count('reader' if reader else 'classic',
+                                                       outcome, elapsed_ms=elapsed)
+                    except sqlite3.Error:
+                        pass  # Counter contention must never affect the answer or its quota.
 
     def proxy(self, target, body, headers, path, source, preview=None):
         upstream = HTTPConnection(LOCAL, self.server.origin_port, timeout=135)
@@ -330,7 +346,7 @@ class Proxy(BaseHTTPRequestHandler):
                 result = self.approved_results(value, path)
                 self.reply(200, json.dumps(result).encode(),
                            [('Content-Type', 'application/json; charset=utf-8')])
-                return result.get('status') in ('answered', 'insufficient_evidence') and not result.get('map_lookup')
+                return 'address' if result.get('map_lookup') else result.get('status')
             if path == '/municipalities/ask' and self.server.accounts is not None:
                 # Both interfaces share this approved dashboard. Leave its inline script hash intact.
                 body = response.read()

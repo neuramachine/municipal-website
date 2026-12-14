@@ -3,6 +3,7 @@ from base64 import urlsafe_b64encode
 from contextlib import closing
 from hashlib import scrypt, sha256
 import membership
+import site_activity
 from membership import digest
 from hmac import compare_digest
 from http.client import HTTPSConnection, HTTPException
@@ -29,6 +30,7 @@ LINKS = [
     ('Enrichment', ROOT + 'desk/'),
     ('Collection Desk', 'http://127.0.0.1:8817'),
     ('Evidence graph', 'http://127.0.0.1:8785/?entity=plan%3A304-0540534&candidates=0'),
+    ('Analytics', ROOT + 'analytics/'),
 ]
 
 
@@ -102,6 +104,13 @@ class Accounts:
                 CREATE TABLE IF NOT EXISTS attempts(identity TEXT, expires INT);
             """ + membership.SCHEMA)
         self.path.chmod(0o600)
+        # The public service has a different store and no local admin workspace.
+        self.activity = None
+        if self.desk is not None:
+            try:
+                self.activity = site_activity.Activity(directory)
+            except (OSError, sqlite3.Error):
+                pass  # Analytics can be unavailable without preventing sign-in.
 
     def db(self):
         db = sqlite3.connect(self.path)
@@ -263,14 +272,15 @@ class Accounts:
                 db.execute("INSERT OR REPLACE INTO memberships VALUES (?, 'paid')", (target,))
         return {'ok': True}
 
-    @staticmethod
-    def dashboard(body):
+    def dashboard(self, body):
         # Both resident views have the same dashboard. Preserve the inline script
         # bytes so their verified content-security policy still applies.
         extra = (b'<link rel="stylesheet" href="/_account/entry.css">'
                  b'<link rel="stylesheet" href="/_account/account.css">'
                  b'<script defer src="/_account/entry.js"></script>'
                  b'<script defer src="/_account/account.js"></script>')
+        if self.activity:
+            extra += b'<script defer src="/_account/activity.js"></script>'
         return body.replace(b'</head>', extra+b'</head>', 1).replace(
             b'</body>', (HERE/'account.html').read_bytes()+b'</body>', 1)
 
@@ -327,10 +337,30 @@ class Accounts:
                                       ('Content-Security-Policy', POLICY)])
             elif path in ('account.css', 'account.js', 'entry.js', 'entry.css'):
                 return asset(HERE / path)
+            elif path == 'activity.js' and self.activity:
+                return asset(HERE / path)
 
             with closing(self.db()) as db:
                 user = db.execute(membership.USER, (digest(old), time())).fetchone()
                 admin = bool(local and user and user['admin'])
+                if path == 'activity' and post and self.activity:
+                    event, item = site_activity.browser_event(data, request.server)
+                    if not admin:
+                        site = 'reader' if origin in request.server.reader_origins else 'classic'
+                        self.activity.count(site, event, item)
+                    return send(dict(ok=True))
+                if path.startswith('analytics/') and local:
+                    if not admin:
+                        raise Rejected('forbidden', 403 if user else 401)
+                    action = path[len('analytics/'):]
+                    if not post and action in ('', 'analytics.css', 'analytics.js'):
+                        return asset(HERE / (action or 'analytics.html'))
+                    if action == 'summary' and post:
+                        if self.activity is None:
+                            raise Rejected('unavailable', 503)
+                        return send(self.activity.summary(data['days'], data['site'], db,
+                                                          request.server, self.desk.catalog))
+                    raise Rejected('unknown_route', 404)
                 if path == 'session' and not post:
                     with db:
                         token = old if user else read_cookie(request.headers, name+'_trial')

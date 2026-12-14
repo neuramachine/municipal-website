@@ -24,7 +24,9 @@ import local_rag as app
 from pathlib import Path
 import os, signal, sys
 sys.path.insert(0, str(Path(app.__file__).resolve().parents[2]))
-import accounts, enrich_batch, membership
+import accounts, enrich_batch, membership, site_activity
+from datetime import timedelta
+from unittest.mock import patch
 # Reach both daily limits within the real gateway's six-requests-per-minute cap.
 membership.LIMITS['ai_search'].update(free=1,paid=2)
 os.environ.update(MUNICIPAL_GOOGLE_CLIENT_ID='test-client', MUNICIPAL_GOOGLE_CLIENT_SECRET='fixture')
@@ -35,6 +37,11 @@ app.state = scratch/'state'
 app.admin_port = int(sys.argv[2])
 app.admin_origin = f'http://{app.host}:{app.admin_port + 1}'
 app.workspace = scratch/'queue'
+# A known day outside the default week checks range filtering and zero days.
+history = app.state/'accounts'
+history.mkdir(parents=True)
+with patch('site_activity.today', return_value=site_activity.today()-timedelta(days=29)):
+    site_activity.Activity(history).count('reader','visit')
 def ready(url):
     import resident_server
     resident_server.local_answers.ask = lambda *a: dict(status='insufficient_evidence',results=[],statements=[])
@@ -86,6 +93,8 @@ async function check(browserType, width, setup) {
     const el = selector => frame.locator(selector)
     const click = selector => el(selector).click()
     const closed = () => el('#account-dialog').waitFor({state:'hidden'})
+    const activity = action => page.waitForResponse(r => r.url().endsWith('/_account/activity') &&
+      r.request().postDataJSON().event === action && r.ok())
     const dialogFits = async () => assert.ok(await el('#account-dialog').evaluate(d =>
       d.scrollWidth <= d.clientWidth+1 && d.offsetHeight < innerHeight && d.offsetWidth <= innerWidth))
     const login = async email => {
@@ -102,7 +111,9 @@ async function check(browserType, width, setup) {
       await el('#site-account:not(.signed-in)').waitFor()
     }
     for (const port of setup ? [first+1,first] : [first,first+1]) {
+      const firstLoad = activity('visit')
       await page.goto('http://127.0.0.1:'+port+'/progress-timeline/',{waitUntil:'domcontentloaded'})
+      await firstLoad
       await el('#rag-dashboard[data-loaded="true"]').waitFor()
       await el('#site-account[aria-label="כניסה"]').waitFor()
       assert.equal(await el('#site-account').innerText(), '')
@@ -122,6 +133,27 @@ async function check(browserType, width, setup) {
       await dialogFits()
       await page.keyboard.press('Escape')
       await closed()
+      if (width > 900) {
+        const pick = el('#narrative-story-picker .nStoryChoice[data-item-kind=record][aria-pressed=false]:visible').first()
+        const id = await pick.getAttribute('data-item-id')
+        const selection = activity('record')
+        await pick.click()
+        assert.equal((await selection).request().postDataJSON().item,id)
+        const source = activity('source')
+        await el('#narrative-timeline-detail .nDecisionRow button.nSourceButton:visible').first().click()
+        await el('#narrative-evidence-dialog[open]').waitFor()
+        await source
+        await page.keyboard.press('Escape')
+        // Refreshing a selected record is a page load, not another selection.
+        const reload = activity('reload')
+        await page.reload({waitUntil:'domcontentloaded'})
+        await reload
+        await el('#rag-dashboard[data-loaded="true"]').waitFor()
+        // The rest of this account test revisits its starting URL in several tabs.
+        await page.goto('http://127.0.0.1:'+port+'/progress-timeline/',{waitUntil:'domcontentloaded'})
+        await el('#rag-dashboard[data-loaded="true"]').waitFor()
+        await el('#site-account[aria-label="כניסה"]').waitFor()
+      }
     }
     const question = el('#ask-question')
     const ask = async (n, status) => {
@@ -178,12 +210,56 @@ async function check(browserType, width, setup) {
     await el('.member-row[data-state=paid]').filter({hasText:viewer}).waitFor()
     await click('#account-back')
     const links = await el('#tools a').evaluateAll(items => items.map(a => a.href))
+    const [analytics] = await Promise.all([
+      page.waitForEvent('popup'),click('#tools a[href="/_account/analytics/"]')
+    ])
+    analytics.setDefaultTimeout(12000)
+    const loaded = () => analytics.locator('#results:not([hidden]):not([aria-busy])').waitFor()
+    await loaded()
+    if (process.env.ANALYTICS_PREVIEW) {
+      await analytics.screenshot({path:path.join(process.env.ANALYTICS_PREVIEW,width+'.png'),fullPage:true})
+    }
+    const metric = key => analytics.locator('[data-key="'+key+'"] strong').innerText()
+    assert.equal(await metric('requests'),setup ? '6' : '14')
+    // The desktop test ends with two explicit opens of the saved original-site
+    // bookmark (member and guest below). Google returning to it must not add a third.
+    const bookmarked = setup ? 0 : 2
+    assert.equal(await metric('record'),String(2 + bookmarked))
+    assert.equal(await metric('source'),'2')
+    assert.equal(await analytics.locator('#members').innerText(),'1')
+    assert.equal(await analytics.locator('#rate').innerText(),'0%')
+    for (const name of ['records','topics','sources']) await analytics.locator('#'+name+' li').first().waitFor()
+    for (const site of ['classic','reader']) {
+      await analytics.selectOption('#site',site)
+      await loaded()
+      assert.equal(await metric('record'),String(1 + (site === 'classic' ? bookmarked : 0)))
+      assert.equal(await metric('source'),'1')
+    }
+    await analytics.click('[data-days="30"]')
+    await loaded()
+    assert.equal(await analytics.locator('#plot g').count(),30)
+    assert.equal(await analytics.locator('#plot g').first().getAttribute('aria-label').then(s=>s.endsWith(' · 1')),true)
+    await analytics.click('[data-key="source"]')
+    await analytics.locator('#plot svg[aria-label="Sources per day"]').waitFor()
+    await analytics.click('.search summary')
+    await analytics.locator('#limits').waitFor()
+    await analytics.click('#refresh')
+    await loaded()
+    assert.ok(await analytics.evaluate(() => document.body.scrollWidth <= innerWidth))
+    assert.ok(!(await analytics.locator('body').innerText()).includes(viewer))
+    await analytics.close()
+    console.log(browserType.name(),width,'px | admin Analytics, filters, selections, sources, AI outcomes and membership passed.')
     const viewerCtx = await browser.newContext({viewport:{width,height:850}})
     await viewerCtx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1'
       ? route.continue() : route.abort())
     const paid = await viewerCtx.newPage()
     const paidFrame = paid.frameLocator('iframe').first()
+    const bookmark = new URL(location).searchParams.get('record')
+    assert.ok(bookmark)
+    const openBookmark = paid.waitForResponse(r => r.url().endsWith('/_account/activity') &&
+      r.request().postDataJSON().item === bookmark && r.ok())
     await paid.goto(location,{waitUntil:'domcontentloaded'})
+    await openBookmark
     await paidFrame.locator('#site-account').click()
     await paidFrame.locator('#email').fill(viewer)
     await paidFrame.locator('#password').fill(password)
@@ -208,7 +284,7 @@ async function check(browserType, width, setup) {
     await viewerCtx.close()
     console.log(browserType.name(), 'guest prompt, in-place signup, free limit, request, approval, association member limit and revocation passed.')
     assert.deepEqual(links,['http://127.0.0.1:8786/',desk,'http://127.0.0.1:8817/',
-      'http://127.0.0.1:8785/?entity=plan%3A304-0540534&candidates=0'])
+      'http://127.0.0.1:8785/?entity=plan%3A304-0540534&candidates=0',account+'analytics/'])
     await page.goto(links[0])
     // Verify the real link but route the click to the disposable account store.
     assert.equal(await page.locator('a.desk-tab').getAttribute('href'),'http://127.0.0.1:31985/_account/desk/')
@@ -280,7 +356,12 @@ async function check(browserType, width, setup) {
     await el('#member').waitFor()
     await logout()
     assert.equal((await ctx.request.get(desk+'status')).status(),401)
+    // On the Reader this bookmark can match the current URL exactly. Open it
+    // from a different document so WebKit doesn't treat the action as a reload.
+    await page.goto('about:blank')
+    const guestBookmark = activity('record')
     await page.goto(location,{waitUntil:'domcontentloaded'})
+    assert.equal((await guestBookmark).request().postDataJSON().item,bookmark)
     await el('#rag-dashboard[data-loaded="true"]').waitFor()
     await question.fill('טיוטה לפני כניסה')
     await click('#site-account')

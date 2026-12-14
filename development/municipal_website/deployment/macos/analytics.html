@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Analytics · Municipality Guide</title>
+  <link rel="stylesheet" href="analytics.css">
+  <script defer src="analytics.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 23v-6m8 6V9m8 14V13"/></svg>
+        Municipality Guide
+      </div>
+      <span class="section">Analytics</span>
+      <a href="../">Admin account <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1>Website analytics</h1><p id="coverage" aria-live="polite">Loading activity…</p></div>
+      <div class="filters">
+        <select id="site" aria-label="Website view">
+          <option value="all">Both views</option><option value="reader">Reader</option><option value="classic">Original site</option>
+        </select>
+        <div id="period" role="group" aria-label="Time range">
+          <button data-days="1" aria-pressed="false">Today</button>
+          <button data-days="7" aria-pressed="true">7 days</button>
+          <button data-days="30" aria-pressed="false">30 days</button>
+        </div>
+        <button id="refresh" aria-label="Refresh analytics" title="Refresh analytics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <div id="results" hidden>
+      <div class="overview">
+        <section class="card traffic" aria-labelledby="activity">
+          <div class="row"><h2 id="activity">Site activity</h2><span id="stamp"></span></div>
+          <div id="metrics" role="group" aria-label="Select a metric to chart">
+            <button data-key="visit" aria-pressed="true">Tab visits<strong></strong></button>
+            <button data-key="loads" aria-pressed="false">Page loads<strong></strong></button>
+            <button data-key="record" aria-pressed="false">Decisions<strong></strong></button>
+            <button data-key="source" aria-pressed="false">Sources<strong></strong></button>
+            <button data-key="requests" aria-pressed="false">AI requests<strong></strong></button>
+          </div>
+          <div id="plot"></div>
+          <div class="row note"><p id="definition"></p><span id="point" aria-live="polite"></span></div>
+        </section>
+        <section class="card search" aria-labelledby="answers">
+          <h2 id="answers">AI search outcomes</h2>
+          <div class="rate"><strong id="rate"></strong><span id="ratio"></span></div>
+          <div id="breakdown"></div>
+          <details>
+            <summary>Limits and service issues</summary>
+            <div id="limits"></div>
+          </details>
+          <div class="row speed"><span>Average completion time</span><b id="speed"></b></div>
+        </section>
+      </div>
+      <div class="rankings">
+        <section class="card"><h2>Popular decisions</h2><p>Selections by record</p><div id="records"></div></section>
+        <section class="card"><h2>Popular topics</h2><p>Selections can cover more than one topic</p><div id="topics"></div></section>
+        <section class="card"><h2>Popular sources</h2><p>Opens by official document</p><div id="sources"></div></section>
+      </div>
+      <section class="card membership">
+        <div><h2>Membership now</h2><p>Both views · independent of date filters</p></div>
+        <div>Free accounts<strong id="free"></strong></div>
+        <div>Association members<strong id="members"></strong></div>
+        <div>Pending applications<strong id="pending"></strong><p>Included in free accounts</p></div>
+      </section>
+      <details class="method">
+        <summary>How activity is counted</summary>
+        <p>These totals cover this local installation. Signed-in admin actions are excluded. A tab visit is the first load in a browser tab for each site. Reloads count as page loads. Browser storage settings can affect these estimates. Neither number counts individual people.</p>
+        <p>Decision selections include direct links and changes of record. Refreshes and automatically featured decisions are excluded. Topics use the current municipal catalogue. Source opens include local document links and previews. The rankings show up to ten items each.</p>
+        <p>AI requests include blocked attempts. The answer rate uses only completed searches, including those without enough evidence. It measures how often an answer was returned. Correctness and reader satisfaction are unknown. Suggestions and address lookups are excluded.</p>
+        <p>Dates follow Israel time. The first day and today can be partial. Daily counters cover the latest 30 days. Analytics stores no question text, names, email addresses, IP addresses or visitor identifiers.</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
