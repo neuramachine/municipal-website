@@ -1428,3 +1428,86 @@ body.reader #rag-dashboard .protocolMapDiscrepancies:not([hidden]){min-height:48
 
 body.reader #rag-dashboard .rq-via{display:block;font-size:13px;color:#5e6680;padding:0 10px 6px}
 body.reader #rag-dashboard .rq-ledger+.rq-ledger{margin-top:8px}
+
+/* Decision questions follow the main Questions menu. Keep the heading and
+   filter available when the list is long or the trigger is behind the menu. */
+body.reader #rag-dashboard#rag-dashboard #pt-record-guidance {
+  > summary {
+    gap:6px!important;padding-inline:9px!important;
+    color:var(--brand)!important;background:var(--light)!important;
+    border:1px solid #ddd9f2!important;border-radius:10px!important;
+  }
+  > summary::after{margin-inline:1px 2px;transform:translateY(-2px) rotate(45deg)}
+  &[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+  > summary .layoutGuidanceTitle{font-size:14px!important;font-weight:650!important}
+  .layoutQuestionCount,.rq-menu-count {
+    display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;
+    border-radius:6px;font-size:13px;font-weight:650;line-height:1;
+    color:#594994;background:#e9e6f9!important;font-variant-numeric:tabular-nums;
+  }
+  > summary .layoutQuestionCount{background:white!important}
+  &[open]>summary,> summary:hover {
+    color:white!important;background:#695bb0!important;border-color:#695bb0!important;
+  }
+  &[open]>.layoutGuidanceQuestionMenu {
+    display:flex;flex-direction:column;gap:8px;overflow:hidden!important;
+    padding:10px 14px 14px!important;
+  }
+  .rq-menu-heading {
+    display:flex;align-items:center;gap:8px;flex:none;padding-inline-start:8px;
+    color:var(--brand);font-size:17px;line-height:1.4;
+  }
+  .rq-menu-heading strong{color:var(--ink);font-weight:700}
+  .rq-menu-close {
+    display:grid;place-items:center;flex:none;margin-inline-start:auto;
+    width:36px;height:36px;border:none;border-radius:9px;background:transparent;color:var(--secondary);
+  }
+  .rq-menu-close:hover{color:var(--brand);background:var(--light)}
+  .pt-subject-filter {
+    flex:none;width:100%;min-height:42px;padding:8px 12px;margin:0;border-radius:9px;
+    border:1px solid #cbd4e4;background:white;color:var(--ink);font:inherit;
+  }
+  .pt-subject-status{margin:0 6px;color:var(--secondary);font-size:14px}
+  .layoutQuestionList {
+    overflow-y:auto;overscroll-behavior:contain;min-height:0;list-style:none;
+    padding:0;margin:0;scroll-padding-block:4px;
+  }
+  .layoutQuestionList>li+li {border-block-start:1px solid #e6e9ef}
+  .layoutQuestionList .layoutQuestion {
+    display:grid;grid-template-columns:minmax(0,1fr) 8px;align-items:center;gap:14px;
+    width:100%;min-height:48px;padding:11px 13px;color:var(--text);background:white;
+    font-size:16px;font-weight:600;line-height:1.45;text-align:start;text-decoration:none;
+    white-space:normal;overflow-wrap:anywhere;border:0;border-radius:9px;
+  }
+  .layoutQuestion::after {
+    content:'';width:6px;height:6px;transform:rotate(45deg);
+    border:solid currentColor;border-width:0 0 1.5px 1.5px;opacity:.8;
+  }
+  .layoutQuestion:is(:hover,:focus-visible){background:var(--light);color:var(--brand)}
+  .layoutQuestion:focus-visible{outline-offset:-3px!important}
+}
+@media(min-width:901px) and (min-height:501px), (min-width:1001px){
+  body.reader #pt-record-guidance>summary{anchor-name:--record-questions}
+  body.reader #rag-dashboard#rag-dashboard #pt-record-guidance[open]>.layoutGuidanceQuestionMenu{
+    /* Default to the shared centered placement when CSS anchors are unavailable. */
+    --menu-top:calc(var(--header) + 74px);
+    @media(max-width:1070px){--menu-top:calc(var(--header) + 108px)}
+    @supports (top:anchor(bottom)){
+      --menu-top:calc(anchor(--record-questions bottom) + 12px);
+      left:clamp(var(--gap),anchor(--record-questions left),100vw - 480px - var(--gap))!important;
+      @media(max-width:1070px){
+        left:auto!important;
+        right:clamp(var(--gap),anchor(--record-questions right),100vw - 480px - var(--gap))!important;
+      }
+    }
+    top:var(--menu-top)!important;
+    max-height:calc(100dvh - var(--header) - 120px)!important;
+  }
+}
+@media(max-width:900px){
+  body.reader #rag-dashboard#rag-dashboard #pt-record-guidance {
+    .rq-menu-close{width:44px;height:44px}
+    > summary{padding-inline:7px!important}
+    @media(min-width:350px){> summary .layoutGuidanceTitle{display:inline}}
+  }
+}
