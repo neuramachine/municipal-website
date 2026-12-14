@@ -7,6 +7,7 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 import api_plan
+import mac_key
 import threading
 import ledger as L
 import runs
@@ -220,21 +221,30 @@ def tab_key(body):
                 del _sessions[ref]
         ref=body.pop('tabRef','')
         action=body.get('action')
-        if action=='rememberKey':
+        persistent=isinstance(ref,str) and ref.startswith('mac-')
+        if action in ('rememberKey','saveMacKey'):
             key=body.get('apiKey')
             api_plan.check_key(key)
-            _sessions.pop(ref,None)
-            ref=secrets.token_urlsafe()
-            _sessions[ref]=(key,now+12*3600)
+            if action=='saveMacKey':
+                ref='mac-'+secrets.token_urlsafe(32)
+                mac_key.save(ref,key)
+            else:
+                _sessions.pop(ref,None)
+                ref=secrets.token_urlsafe(32)
+                _sessions[ref]=(key,now+12*3600)
             return dict(tabRef=ref)
         if action=='forgetKey':
-            _sessions.pop(ref,None)
+            if persistent:
+                mac_key.lookup(ref,remove=True)
+            else:
+                _sessions.pop(ref,None)
             return dict(ok=True)
-        if action=='hasKey':
-            return dict(present=ref in _sessions)
-        if action=='start' and ref and not body.get('apiKey'):
-            L.require(ref in _sessions,'Key expired. Enter the project key again.')
-            body['apiKey']=_sessions[ref][0]
+        if action=='hasKey' or (action in ('start','resume','projectModels') and ref and not body.get('apiKey')):
+            key=mac_key.lookup(ref) if persistent else _sessions.get(ref,(None,))[0]
+            if action=='hasKey':
+                return dict(present=bool(key))
+            L.require(key,'Key expired. Enter the project key again.')
+            body['apiKey']=key
 
 def history_files(db,control,q):
     ident=int(q['run'])
@@ -341,9 +351,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self.wfile.write(data)
             elif url.path=='/api/console':
                 with closing(runs.database()) as control:
-                    data=runs.console_log.page(control,int(q.get('run',0)),int(q.get('after',0)),int(q.get('before',0)))
+                    data=runs.console_log.page(control,int(q.get('run',0)),int(q.get('after',0)),
+                                               int(q.get('before',0)),batch=int(q.get('batch',0)))
             elif url.path=='/api/runs':
                 with closing(runs.database()) as control:
+                    # Use one snapshot so running counts, batch totals and the live steps agree.
+                    control.execute('BEGIN')
                     data = runs.activity(control,q.get('city',''),int(q.get('id',0)))
                 for job in data['runs']:
                     job['keyMissing']=job['needsKey'] and job['id'] not in self.server.manager.keys

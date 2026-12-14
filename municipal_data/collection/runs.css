@@ -1,5 +1,23 @@
 .runStrip,.runLayout,.runGrid,.choices,.runActions{display:grid;align-items:start;gap:16px}
-.runStrip{grid-template-columns:auto 1fr auto;align-items:center;padding:16px 20px;margin-bottom:20px}
+.runStrip{grid-template-columns:1fr auto auto;align-items:center;padding:16px 20px}
+.workerSetting{font-size:13px;font-weight:600}
+.workerSetting select{margin-left:10px;min-height:34px;padding:5px 10px}
+.workerSetting small{margin-top:3px}
+#queueCounts{display:block;color:var(--main);margin-top:5px;font-size:13px}
+#batchList{display:grid;gap:8px;max-height:60vh;overflow:auto}
+#batchList:not(:empty){margin-top:12px}
+#batchList .groupCard{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border:1px solid #c2ded5;border-radius:12px}
+.batchInfo strong{display:block;font-size:13px;margin-top:5px}
+#batchList .flex{margin:0;justify-content:flex-end}
+.batchProgress{font-size:13px;line-height:1.45;margin:9px 0;padding:8px 12px;border-left:3px solid var(--main);background:#fff;border-radius:5px;overflow-wrap:anywhere}
+.batchProgress small{margin-top:3px}
+#batchList .flex{max-width:38%}
+@media(max-width:850px){#batchList .flex{max-width:100%}}
+.batchInfo{min-width:0;flex:1 1 50%}
+.stopHelp{font-size:13px;margin:12px 0 20px}
+#moreRuns{margin:6px 20px 16px}
+.historySearch .row{margin-top:8px}
+#history .panelHead{flex-wrap:wrap}
 .runStrip.suspended{background:#fffbf2;border-color:#f0dfba}
 .runStrip p,.runLayout p{font-size:13px}
 .runLayout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
@@ -37,7 +55,10 @@
 @media(max-width:850px){
  .runLayout{grid-template-columns:minmax(0,1fr);gap:14px}
  .runBlock,.runActions,.runCard{padding:16px}
- .runStrip{grid-template-columns:auto 1fr;gap:11px;padding:14px}
+ .runStrip{grid-template-columns:1fr;gap:11px;padding:14px}
+ #batchList .groupCard{display:block;padding:14px}
+ #batchList .flex{margin-top:12px}
+ .workerSetting small{display:inline;margin-left:10px}
  .runStrip button{grid-column:1/-1}
  .stages{display:flex}
  .runLayout .runGrid{gap:10px}
@@ -80,6 +101,12 @@ body:has(#runForm) .mast .controls{flex:none}
 #drawer #stream{background:#102625;color:#c5f7df;border:1px solid #224540;border-radius:10px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;height:60dvh;max-height:none;font:13px/1.55 ui-monospace,monospace}
 #resumeKey{width:100%}
 
+.liveBudget small{display:block;margin-top:4px}
+#batchList .liveBudget{background:transparent;padding:0}
+#batchList .liveBudget strong{display:inline}
+#batchList .liveBudget button{margin-top:4px}
+#historyBudgets{max-height:220px;overflow:auto;padding:0 20px}
+#historyBudgets:empty{display:none}
 .liveBudget{margin-top:10px;background:#f1f7f5;border-radius:8px;padding:10px 12px;font-size:13px}
 .liveBudget strong{color:var(--main)}
 .liveBudget button{margin-top:6px}

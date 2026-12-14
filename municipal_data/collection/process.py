@@ -153,13 +153,13 @@ def process(db,item,ocr=()):
     saved = L.save_bytes(L.encode(doc).encode(),'.json')
     nonempty = len(doc['sections'])-len(doc['empty'])
     detail = f'{nonempty} of {len(doc["sections"])} sections have candidate text. Original review required.'
-    L.running()
-    L.change(db,item['id'],'processed','initial' if nonempty else 'text_check',detail,
-             extraction=str(saved),media=doc['media'])
-    L.event(db,'item',item['id'],'extracted',dict(receipt=receipt,packet=str(saved),ocr=pages))
-    if not nonempty:
-        L.problem(db,item['city'],'item',item['id'],'Text check',
-                  'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')
+    with L.worker_write(db):
+        L.change(db,item['id'],'processed','initial' if nonempty else 'text_check',detail,
+                 extraction=str(saved),media=doc['media'])
+        L.event(db,'item',item['id'],'extracted',dict(receipt=receipt,packet=str(saved),ocr=pages))
+        if not nonempty:
+            L.problem(db,item['city'],'item',item['id'],'Text check',
+                      'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')
     return {'id':item['id'],'result':detail,'candidate':str(saved)}
 
 if __name__=='__main__':

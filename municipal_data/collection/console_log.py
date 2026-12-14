@@ -37,12 +37,15 @@ def clean(text):
     # Publisher strings must not emit terminal escapes, carriage returns or bidi controls.
     return ''.join(ch for ch in text if unicodedata.category(ch) not in ('Cc','Cf'))
 
-def page(db,run=0,after=0,before=0):
+def page(db,run=0,after=0,before=0,batch=0):
     cond,args=[],[]
     for expr,value in [('run=?',run),('t.id>?',after),('t.id<?',before)]:
         if value:
             cond.append(expr)
             args.append(value)
+    if batch:
+        cond.append('t.run IN (SELECT run FROM batches WHERE batch=?)')
+        args.append(batch)
     order='ASC' if after else 'DESC'
     sql="""SELECT t.*,r.city FROM transcript t JOIN runs r ON r.id=t.run WHERE """
     rows=db.execute(sql+(' AND '.join(cond) or '1')+' ORDER BY t.id '+order+' LIMIT 50',args)

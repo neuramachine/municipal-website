@@ -184,7 +184,12 @@ def poll(db,row,request=None):
     archive_page = row['kind'] in ('register','json','table','sitemap')
     interval = (2 if archive_page else 30)*DAY
     response = (request or fetch)(row,hosts)
-    L.running()
+    # Fetch outside the writer. A simultaneous identical delivery must see the
+    # first committed hash and attach its provenance instead of inserting twice.
+    with L.worker_write(db):
+        return record_response(db,row,response,hosts,archive_page,interval)
+
+def record_response(db,row,response,hosts,archive_page,interval):
     now = time.time()
     if response is None:
         db.execute('UPDATE sources SET last=?,due=?,attempts=0 WHERE id=?',(now,now+interval,row['id']))

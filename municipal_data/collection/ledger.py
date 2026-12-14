@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
+import threading
 import time
 from urllib.parse import urlsplit
 
@@ -92,11 +93,27 @@ def running():
     markers = paused()
     require(not markers, 'Collection paused by ' + ', '.join(markers))
 
-@contextmanager
+# A CLI command still needs exclusive access. Desk workers can overlap across
+# different municipalities, with one writer for deduplication and archive imports.
 def exclusive(name):
+    return _file_lock(name,fcntl.LOCK_EX)
+
+def desk_slot():
+    return _file_lock('.worker.lock',fcntl.LOCK_SH)
+
+_writer=threading.Lock()
+
+@contextmanager
+def worker_write(db):
+    with _writer,db:
+        running()
+        yield
+
+@contextmanager
+def _file_lock(name,mode):
     with (STATE / name).open('a') as f:
         try:
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(f, mode | fcntl.LOCK_NB)
         except BlockingIOError:
             raise ValueError('Another operation owns ' + str(f.name)) from None
         yield

@@ -50,7 +50,10 @@ def authorize(body,total):
               'Confirm enough unused promotional credit for the planning allowance.')
     return key
 
-def payload(packet,effort,model=MODEL):
+class BatchError(ValueError):
+    """The provider rejected access or capacity for the shared project."""
+
+def payload(packet,effort,model=MODEL,*,legacy=False):
     packet = dict(packet, registers=list(packet['registers']))
     params = dict(model=model,store=False,service_tier='default',reasoning=dict(effort=effort),
         instructions=codex_plan.RULES,max_output_tokens=2400 if effort in ('medium','high','xhigh') else OUTPUT_LIMIT,
@@ -61,7 +64,14 @@ def payload(packet,effort,model=MODEL):
         params['text']['format']['schema']=dict(shape,properties=dict(shape['properties'],lead={'type':'string'}),
                                                required=[*shape['required'],'lead'])
     # Bound input independently of the script or language in publisher labels.
+    shape=params['text']['format']['schema']
     while True:
+        if not legacy:
+            # Rebuild after each size trim. Never mutate the schema shared by concurrent calls.
+            ids=[r['id'] for r in packet['registers']]
+            items=dict(type='integer',enum=ids) if ids else dict(type='integer')
+            routes=dict(type='array',items=items,maxItems=min(12,len(ids)))
+            params['text']['format']['schema']=dict(shape,properties=dict(shape['properties'],routes=routes))
         raw = L.encode(dict(params,input=L.encode(packet))).encode()
         if len(raw)<=24000:
             return raw,packet
@@ -79,6 +89,8 @@ def plan(spec, packet, key, record_usage):
         conn.request('POST','/v1/responses',body=raw,headers={
             'Authorization':'Bearer '+key,'Content-Type':'application/json'})
         response = conn.getresponse()
+        if response.status in (401,403,429) or 500<=response.status<600:
+            raise BatchError(f'OpenAI API returned HTTP {response.status}. Check access, limits and service status.')
         L.require(response.status==200,f'OpenAI API returned HTTP {response.status}. Check the project key, limits and credit grant.')
         result = json.loads(response.read(512000))
         # An incomplete response can still be billed. Save the counters before validating the plan.
@@ -86,24 +98,40 @@ def plan(spec, packet, key, record_usage):
         n,m = int(usage['input_tokens']),int(usage['output_tokens'])
         record_usage(n,m)
         if hasattr(record_usage,'trace'):
-            record_usage.trace('API output',dict(status=result.get('status'),usage=usage,output=[
+            record_usage.trace('API output',dict(status=result.get('status'),model=result.get('model'),usage=usage,output=[
                 x for x in result.get('output',[]) if x.get('type')=='message']))
         L.running()
-        L.require(result.get('status')=='completed','API planning incomplete. No automatic retry.')
-        texts = [part['text'] for msg in result['output'] if msg['type']=='message'
-                 for part in msg['content'] if part['type']=='output_text']
-        L.require(len(texts)==1,'No usable API search plan.')
-        answer=json.loads(texts[0])
-        if 'investigate' in packet:
-            lead=answer.pop('lead',None)
-            L.require(isinstance(lead,str) and len(lead)<=1600,'Invalid investigation result')
-        out = codex_plan.validate(answer,sent,n+m)
-        if 'investigate' in packet:
-            out['lead']=lead
-        a,b,_=RATES[spec['model']]
-        return dict(out,provider='responses',model=result['model'],input_tokens=n,output_tokens=m,
-                    estimated_usd=round((n*a+m*b)/1_000_000,7))
+        return parse_plan(spec,sent,result)
     except (HTTPException,OSError,KeyError,TypeError,json.JSONDecodeError):
         raise ValueError('API planning interrupted or response invalid. Check usage before retrying.') from None
     finally:
         conn.close()
+
+
+def parse_plan(spec,sent,result):
+    # Both a live response and a saved receipt must pass the same plan checks.
+    n,m=int(result['usage']['input_tokens']),int(result['usage']['output_tokens'])
+    L.require(result.get('status')=='completed','API planning incomplete. No automatic retry.')
+    texts = [part['text'] for msg in result['output'] if msg['type']=='message'
+             for part in msg['content'] if part['type']=='output_text']
+    L.require(len(texts)==1,'No usable API search plan.')
+    answer=json.loads(texts[0])
+    if 'investigate' in sent:
+        lead=answer.pop('lead',None)
+        L.require(isinstance(lead,str) and len(lead)<=1600,'Invalid investigation result')
+    # Historical replies may contain IDs from outside the request. Never infer
+    # their sign or look them up in another city's sources. Keep the raw receipt.
+    routes=answer.get('routes') if isinstance(answer,dict) else None
+    ignored=[]
+    if isinstance(routes,list) and len(routes)<=12 and all(type(n) is int for n in routes):
+        allowed={r['id'] for r in sent['registers']}
+        ignored=[n for n in routes if n not in allowed]
+        answer['routes']=[n for n in routes if n in allowed]
+    out = codex_plan.validate(answer,sent,n+m)
+    if ignored:
+        out['ignored_routes']=ignored
+    if 'investigate' in sent:
+        out['lead']=lead
+    a,b,_=RATES[spec['model']]
+    return dict(out,provider='responses',model=result['model'],input_tokens=n,output_tokens=m,
+                estimated_usd=round((n*a+m*b)/1_000_000,7))

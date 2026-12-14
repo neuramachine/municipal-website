@@ -1,4 +1,4 @@
-"""Local, persistent run controls. One operation per turn across all municipalities."""
+"""Local, persistent run controls. Bounded parallel work with one active run per municipality."""
 from contextlib import closing
 import json
 import shutil
@@ -14,7 +14,11 @@ import intake
 import ledger as L
 import scope
 
+MAX_WORKERS = 8
+DEFAULT_WORKERS = 4
+
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS desk_settings(name TEXT PRIMARY KEY,value INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS runs(
  id INTEGER PRIMARY KEY,city TEXT NOT NULL,spec TEXT NOT NULL,status TEXT NOT NULL,
  created REAL,updated REAL,due REAL,pass INTEGER DEFAULT 1,plan TEXT,message TEXT);
@@ -107,15 +111,127 @@ def adjust_budget(db,body):
         SELECT run,?,'Batch limit changed',? FROM batches WHERE batch=?""",
         (time.time(),L.encode(dict(previousCents=current['limit'],budgetCents=amount)),batch))
 
+def worker_limit(db):
+    row=db.execute("SELECT value FROM desk_settings WHERE name='workers'").fetchone()
+    return min(MAX_WORKERS,max(1,row[0])) if row else DEFAULT_WORKERS
+
+def combined_plan(previous,plan):
+    if not previous:
+        return plan
+    return dict(previous,followup=plan,investigate_now=False,
+                aliases=list(dict.fromkeys(previous['aliases']+plan['aliases'])),
+                routes=plan['routes']+previous['routes'])
+
+def completed_response(db,ident,spec,lane):
+    """Read-only recovery of a paid response that arrived while a pause was taking effect."""
+    rows=db.execute("""SELECT event,body FROM transcript WHERE run=? AND event IN
+        ('codex input','investigate input','API input','API output') ORDER BY id DESC LIMIT 3""",
+        (ident,)).fetchall()
+    if [r['event'] for r in rows]!=['API output','API input',lane+' input']:
+        return None
+    try:
+        result,request,step=(json.loads(r['body']) for r in rows)
+        model=spec['model'] if lane=='codex' else spec['investigator']
+        packet=step['packet']
+        if (packet['city']!=spec['city'] or step['model']!=model or step['effort']!=spec['effort']
+                or ('investigate' in packet)!=(lane=='investigate')):
+            return None
+        # Rebuild the exact schema used at send time, including pre-enum requests.
+        routes=request['text']['format']['schema']['properties']['routes']
+        raw,sent=api_plan.payload(packet,spec['effort'],model,legacy='maxItems' not in routes)
+        if raw!=L.encode(request).encode():
+            return None
+        table='api_usage' if lane=='codex' else 'extra_usage'
+        usage=db.execute(f'SELECT input_tokens,output_tokens FROM {table} WHERE run=?',(ident,)).fetchone()
+        if not usage or tuple(usage)!=(result['usage']['input_tokens'],result['usage']['output_tokens']):
+            return None
+        # Old transcripts recorded the request model only. Do not infer the returned version.
+        result.setdefault('model',None)
+        plan=api_plan.parse_plan(dict(spec,model=model),sent,result)
+        # Only an identical navigation list can resolve temporary IDs on resume.
+        if any(route<=0 for route in plan['routes']):
+            if lane!='investigate':
+                return None
+            plan['navigation_hash']=L.sha(L.encode(packet['registers']).encode())
+            plan['pending_routes']=plan['routes']
+            plan['routes']=[]
+        return dict(plan,recovered=True,requested_model=model)
+    except (KeyError,ValueError,TypeError,AttributeError,IndexError):
+        return None
+
+def resume_check(db,ident,spec,plan):
+    """Use the same eligibility rules in history and in the locked Resume command."""
+    if db.execute("""SELECT 1 FROM runs WHERE city=? AND status IN
+            ('running','queued','waiting','pausing','stopping')""",(spec['city'],)).fetchone():
+        return 'Another run for this municipality is active.',None
+    recovered=None
+    lane='investigate' if plan else 'codex'
+    if not plan or spec.get('investigator') and 'followup' not in plan:
+        steps=list(db.execute("SELECT status,detail FROM steps WHERE run=? AND lane=?",(ident,lane)))
+        if steps:
+            if spec.get('provider')=='responses' and len(steps)==1 and (
+                    steps[0][0]=='interrupted' or (steps[0][0]=='error' and
+                    json.loads(steps[0][1]).get('error')=='Unknown Codex register')):
+                receipt=completed_response(db,ident,spec,lane)
+                if receipt:
+                    recovered=combined_plan(plan,receipt)
+            if not recovered:
+                return 'Planning was interrupted. Review usage and use settings to authorize a new run.',None
+    if needs_key(spec,recovered or plan):
+        try:
+            api_plan.check_expiry(spec['grantUntil'])
+        except ValueError as exc:
+            return str(exc),None
+    return '',recovered
+
+def restorable(job):
+    # The previous controller marked innocent peers failed on a local validation error.
+    # Never revive a user stop, an unrelated failure, or an unverified planning request.
+    if job['status']!='failed' or job['spec'].get('provider')!='responses':
+        return False
+    return job['message'] in ('Unknown Codex register',
+            'Batch halted after API error. Review usage and start a fresh run.',
+            'Batch halted after API error. Review usage before a fresh run.')
+
+def batch_progress(db,batch):
+    """Count real work started since the last resume, even after a reload or pause."""
+    # Resume writes all queue transitions under the scheduler lock before any
+    # worker can start. A running peer's older step belongs to the prior interval.
+    resumed=db.execute("""SELECT max(t.at) FROM batches b JOIN transcript t ON t.run=b.run
+        WHERE b.batch=? AND t.event='queued' AND t.body='Resuming saved settings'""",(batch,)).fetchone()[0]
+    stats=dict(db.execute("""SELECT count(*) FILTER(WHERE status='ok') completed,
+        count(*) FILTER(WHERE status='error') errors,
+        count(*) FILTER(WHERE status='interrupted') interrupted,
+        count(*) FILTER(WHERE status='ok' AND lane='register') registers,
+        coalesce(sum(CASE WHEN status='ok' AND lane='register' THEN json_extract(detail,'$.added') END),0) links,
+        count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.item') IS NOT NULL) files,
+        count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.step') IN ('done','recover')) matched,
+        count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.same_bytes') IS NOT NULL) duplicates,
+        count(*) FILTER(WHERE status='ok' AND lane='process') processed,
+        count(*) FILTER(WHERE status='ok' AND lane='store' AND json_extract(detail,'$.readback') IS NOT NULL) stored,
+        max(at) latest
+        FROM batches b JOIN steps s ON b.run=s.run WHERE b.batch=? AND s.at>=?""",
+        (batch,resumed or 0)).fetchone())
+    # A worker can be selecting a task or cooling down between downloads.
+    # Only active step receipts represent in-flight work.
+    stats['live']=[dict(r) for r in db.execute("""SELECT city,s.run,s.lane,s.at,s.ref
+        FROM batches b JOIN steps s ON b.run=s.run JOIN runs r ON r.id=b.run
+        WHERE b.batch=? AND s.status='active' AND r.status='running' ORDER BY s.at""",(batch,))]
+    stats['resumed']=resumed
+    return stats
+
 def activity(db,city='',ident=0):
-    cond = 'id=?' if ident else 'city=?' if city else '1'
+    # Do not lose paused cities when more recent runs fill the history.
+    cond = 'id=?' if ident else 'city=?' if city else """(status NOT IN ('finished','failed','stopped')
+             OR id IN (SELECT id FROM runs WHERE status IN ('finished','failed','stopped')
+                       ORDER BY updated DESC,id DESC LIMIT 500))"""
     param = (ident,) if ident else (city,) if city else ()
     output = []
     budgets={}
     for r in db.execute(f"""SELECT runs.*,batches.batch,u.input_tokens,u.output_tokens FROM runs
              LEFT JOIN batches ON batches.run=runs.id LEFT JOIN usage_totals u ON u.run=runs.id WHERE {cond} ORDER BY
              status IN ('running','pausing','stopping') DESC,status IN ('queued','waiting') DESC,
-             updated DESC,id DESC LIMIT 500""",param):
+             updated DESC,id DESC""",param):
         job = dict(r)
         for key in ('spec','plan'):
             job[key] = json.loads(r[key]) if r[key] else None
@@ -131,24 +247,44 @@ def activity(db,city='',ident=0):
             count(json_extract(detail,'$.unchanged')) unchanged,
             count(json_extract(detail,'$.readback')) imports
             FROM steps WHERE run=? AND status='ok'""",(r['id'],)).fetchone())
-        job['needsKey']=needs_key(job['spec'],job['plan'])
+        candidate=restorable(job)
+        issue,recovered=resume_check(db,r['id'],job['spec'],job['plan']) if r['status']=='paused' or candidate else ('',None)
+        job['restorable']=candidate and not issue
+        if r['status']!='paused':
+            issue,recovered='',None
+        job['resumeBlocked']=issue
+        job['recoverable']=bool(recovered)
+        job['needsKey']=not issue and needs_key(job['spec'],recovered or job['plan'])
         plan=job['plan'] or {}
         job['estimate']=sum(p.get('estimated_usd',0) for p in (plan,plan.get('followup',{})))
         if job['batch'] and job['spec'].get('provider')=='responses':
             if job['batch'] not in budgets:
                 budgets[job['batch']]=batch_budget(db,job['batch'])
-            job['budget']=budgets[job['batch']]
+            if ident:  # Retain the single-run API's batch reference for older clients.
+                job['budget']=budgets[job['batch']]
         if ident:
             job['steps'] = [dict(t) for t in db.execute('SELECT * FROM steps WHERE run=? ORDER BY id DESC LIMIT 150',(ident,))]
         output.append(job)
     paused = L.paused()
     groups = [dict(x) for x in db.execute("""SELECT batch,count(*) total,
         sum(status IN ('queued','waiting','running','pausing')) active,sum(status='paused') paused,
+        sum(status='queued') queued,sum(status='running') running,sum(status='waiting') waiting,
+        sum(status IN ('stopping','pausing')) settling,sum(status='stopped') stopped,
         sum(status='finished') finished,sum(status='failed') failed FROM batches JOIN runs ON id=run
-        GROUP BY batch HAVING count(*)>1 AND (active+paused)>0 ORDER BY batch DESC""")]
+        GROUP BY batch ORDER BY batch DESC""")]
+    restores={}
+    for job in output:
+        if job['restorable']:
+            restores.setdefault(job['batch'],[]).append(job['id'])
+    for g in groups:
+        g['restoreIds']=restores.get(g['batch'],[])
+    groups=[g for g in groups if g['restoreIds'] or
+            (g['total']>1 and g['active']+g['paused']+g['settling'])]
+    for group in groups:
+        group['progress']=batch_progress(db,group['batch'])
     usage = dict(db.execute("""SELECT coalesce(sum(calls),0) calls,coalesce(sum(input_tokens),0) inputs,
                          coalesce(sum(output_tokens),0) outputs FROM usage_totals""").fetchone())
-    return dict(usage=usage,runs=output,groups=groups,paused=bool(paused),markers=[L.Path(p).name for p in paused],
+    return dict(usage=usage,budgets=budgets,runs=output,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -232,9 +368,13 @@ class Manager:
     """Commands and state transitions are serialized. Network and file work never hold the control lock."""
     def __init__(self):
         self.lock = threading.Lock()
-        self.wake = threading.Event()
+        self.changed = threading.Condition(self.lock)
         self.closed = False
-        self.cancel = None
+        self.cancels = {}
+        self.halted = set()
+        self.slots = {}
+        self.deferred = {}
+        self.threads = []
         self.models = []
         self.keys = {}
         with closing(database()) as db, db:
@@ -248,21 +388,26 @@ class Manager:
                     continue
                 reason='Desk restarted. Inspect the last step before resuming.'
                 if needs_key(spec,plan):
-                    reason='Desk restarted. Re-enter the project key to resume pending API work.'
+                    reason='Desk restarted. Confirm API access on resume.'
                 set_state(db,row['id'],'stopped' if row['status']=='stopping' else 'paused',reason)
             db.execute("UPDATE steps SET status='interrupted' WHERE status='active'")
 
     def start(self):
-        self.worker = threading.Thread(target=self.loop,name='municipal-runs',daemon=True)
-        self.worker.start()
+        # Idle threads wait on the condition. Lowering the cap lets active steps finish.
+        for n in range(MAX_WORKERS):
+            thread=threading.Thread(target=self.loop,name=f'municipal-run-{n+1}',daemon=True)
+            self.threads.append(thread)
+            thread.start()
 
     def shutdown(self):
-        with self.lock:
+        with self.changed:
             self.closed = True
-            if self.cancel:
-                self.cancel.set()
-            self.wake.set()
-        self.worker.join(6)
+            for cancel in self.cancels.values():
+                cancel.set()
+            self.changed.notify_all()
+        deadline=time.monotonic()+6
+        for thread in self.threads:
+            thread.join(max(0,deadline-time.monotonic()))
 
     def specs(self,ledger,body):
         base = body.get('spec')
@@ -326,20 +471,35 @@ class Manager:
             L.running()
         changed = 0
         restored={}
+        skipped=[]
+        pending=self.pending(db) if action=='resume' else 0
         for job in jobs:
             state,ident = job['status'],job['id']
-            if action=='resume' and state=='paused':
-                L.require(job['plan'] or not db.execute("SELECT 1 FROM steps WHERE run=? AND lane='codex'",
-                          (ident,)).fetchone(),'Planning was interrupted. Use settings to authorize a fresh run.')
+            if action=='restore' and state=='failed':
+                L.require('batch' in body and isinstance(body.get('ids'),list),'Select the failed batch.')
+                spec=json.loads(job['spec'])
+                if ident not in body['ids'] or not restorable(dict(job,spec=spec)):
+                    continue
+                issue,_=resume_check(db,ident,spec,json.loads(job['plan'] or '{}'))
+                if issue:
+                    skipped.append(dict(id=ident,city=job['city'],reason=issue))
+                    continue
+                set_state(db,ident,'paused','Restored to paused. Resume to continue. Previous failure saved in Terminal.')
+            elif action=='resume' and state=='paused':
                 spec,plan=json.loads(job['spec']),json.loads(job['plan'] or '{}')
-                if needs_key(spec,plan):
-                    api_plan.check_expiry(spec['grantUntil'])
-                    L.require(not db.execute("SELECT 1 FROM steps WHERE run=? AND lane='investigate'",(ident,)).fetchone(),
-                              'Investigation already attempted. Review usage before starting a new run.')
-                    if ident not in self.keys:
-                        L.require(body.get('apiKey'),'The temporary API key was cleared. Re-enter it for this run.')
-                        restored[ident]=(api_plan.allowance(spec),api_plan.authorize(body,
-                            self.pending(db)+sum(v[0] for v in restored.values())+api_plan.allowance(spec)))
+                issue,recovered=resume_check(db,ident,spec,plan)
+                if issue:
+                    L.require('batch' in body,issue)
+                    skipped.append(dict(id=ident,city=job['city'],reason=issue))
+                    continue
+                if recovered:
+                    db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(recovered),ident))
+                    db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
+                               (ident,time.time(),'Plan restored','Reused completed API response. No repeat call.'))
+                if needs_key(spec,recovered or plan) and ident not in self.keys:
+                    L.require(body.get('apiKey'),'The temporary API key was cleared. Confirm API access to resume.')
+                    pending+=api_plan.allowance(spec)
+                    restored[ident]=api_plan.authorize(body,pending)
                 try:
                     # A paused waiting job starts a fresh pass on explicit resume.
                     if job['due']<0:
@@ -349,18 +509,22 @@ class Manager:
                     raise ValueError('Another run for this municipality is active') from None
             elif action in ('pause','stop') and (state in ('queued','waiting','running','pausing') or
                                                  (action=='stop' and state=='paused')):
+                self.deferred.pop(ident,None)
                 busy = state in ('running','pausing')
                 if busy:
-                    self.cancel.set()
+                    self.cancels[ident].set()
                 if action=='stop':
                     self.keys.pop(ident,None)
                 status = ('pausing' if busy else 'paused') if action=='pause' else ('stopping' if busy else 'stopped')
-                set_state(db,ident,status,'Interrupt requested' if busy else 'Stopped at a saved boundary',-1 if state=='waiting' else 0)
+                message='Interrupt requested' if busy else ('Paused. Resume to continue.' if action=='pause'
+                                                           else 'Stopped. Completed work is preserved.')
+                set_state(db,ident,status,message,-1 if state=='waiting' else 0)
             else:
                 continue
             changed+=1
-        self.keys.update({i:v[1] for i,v in restored.items()})
-        L.require(changed,'No runs available for this action. Refresh the history.')
+        L.require(changed,skipped[0]['reason'] if skipped else 'No runs available for this action. Refresh the history.')
+        self.keys.update(restored)
+        return dict(changed=changed,skipped=skipped)
 
     def pending(self,db):
         return sum(api_plan.allowance(json.loads(row['spec'])) for row in db.execute(
@@ -422,25 +586,36 @@ class Manager:
                 if key:
                     self.keys.update(dict.fromkeys(ids,key))
                 result.update(id=ids[0],ids=ids,batch=ids[0])
+            elif action=='workers':
+                limit=body.get('workers')
+                L.require(type(limit) is int and 1<=limit<=MAX_WORKERS,f'Choose 1 to {MAX_WORKERS} workers.')
+                db.execute("INSERT OR REPLACE INTO desk_settings VALUES('workers',?)",(limit,))
+                result['workers']=limit
             elif action=='budget':
                 adjust_budget(db,body)
             elif action=='pauseAll':
                 (L.STATE/'PAUSE').touch()
                 self.pause_all(db)
             elif action=='enable':
-                L.require(not self.cancel,'Wait for the active operation to finish stopping.')
+                L.require(not self.cancels,'Wait for the active operation to finish stopping.')
                 self.pause_all(db)
                 enable(body.get('key'),ledger)
             else:
-                self.change_jobs(db,body)
-            self.wake.set()
+                result.update(self.change_jobs(db,body))
+            self.changed.notify_all()
             return result
 
     def pause_all(self,db):
-        if self.cancel:
-            self.cancel.set()
+        self.deferred.clear()
+        for cancel in self.cancels.values():
+            cancel.set()
         db.execute("""UPDATE runs SET status=CASE WHEN status='running' THEN 'pausing' ELSE 'paused' END,
             message='Collection paused',due=CASE WHEN status='waiting' THEN -1 ELSE 0 END,updated=? WHERE status IN ('queued','running','waiting')""",(time.time(),))
+
+    def full(self,slot):
+        # Called only under the same lock as job claims. Give the worker back to
+        # the queue while a reader or a shared publisher is occupied.
+        return list(self.slots.values()).count(slot)>=(2 if slot=='process' else 1)
 
     def claim(self,db):
         with self.lock, db:
@@ -450,16 +625,25 @@ class Manager:
                 if db.execute("SELECT 1 FROM runs WHERE status IN ('queued','waiting')").fetchone():
                     self.pause_all(db)
                 return
-            row = db.execute("""SELECT * FROM runs WHERE status IN ('queued','waiting') AND due<=?
-                                ORDER BY updated,id LIMIT 1""",(time.time(),)).fetchone()
-            if not row:
+            if len(self.cancels)>=worker_limit(db):
                 return
+            candidates=db.execute("""SELECT id FROM runs WHERE status IN ('queued','waiting')
+                AND due<=? ORDER BY updated,id""",(time.time(),))
+            try:
+                ident=next((r[0] for r in candidates if r[0] not in self.deferred
+                            or not self.full(self.deferred[r[0]])),None)
+            finally:
+                candidates.close()
+            if ident is None:
+                return
+            self.deferred.pop(ident,None)
+            row=db.execute('SELECT * FROM runs WHERE id=?',(ident,)).fetchone()
             job = dict(row)
             if job['status']=='waiting':
                 job['pass']+=1
                 db.execute('UPDATE runs SET pass=? WHERE id=?',(job['pass'],job['id']))
             set_state(db,job['id'],'running','Finding eligible work')
-            self.cancel = threading.Event()
+            self.cancels[job['id']] = threading.Event()
             job['spec'] = json.loads(row['spec'])
             job['plan'] = json.loads(row['plan'] or '{}')
             job['spec'].setdefault('workflow','advanced')
@@ -468,19 +652,24 @@ class Manager:
     def loop(self):
         with closing(database()) as db:
             while not self.closed:
-                self.wake.clear()
+                delay=1
                 try:
-                    if not self.tick(db):
-                        self.wake.wait(2)
+                    if self.tick(db):
+                        continue
                 except Exception as exc:
                     print('Run controller error:',str(exc)[:250],flush=True)
-                    self.wake.wait(3)
+                    delay=3
+                with self.changed:
+                    if not self.closed:
+                        self.changed.wait(delay)
 
     def tick(self,db):
         job = self.claim(db)
         if not job:
             return False
-        token = L.cancelled.set(self.cancel)
+        ident=job['id']
+        cancel=self.cancels[ident]
+        token = L.cancelled.set(cancel)
         run_token = L.run_id.set(job['id'])
         status,reason,due = 'failed','Unexpected interruption',0
         try:
@@ -495,12 +684,18 @@ class Manager:
                 current = db.execute('SELECT status FROM runs WHERE id=?',(job['id'],)).fetchone()[0]
                 if current=='stopping':
                     status,reason = 'stopped','Stopped. Completed work is preserved.'
-                elif self.cancel.is_set() or L.paused():
+                elif ident in self.halted:
+                    status,reason='failed','Batch halted after API error. Review usage before a fresh run.'
+                elif cancel.is_set() or L.paused():
                     status,reason = 'paused','Paused. Resume to continue from the last saved operation.'
                 if status in ('finished','stopped','failed'):
                     self.keys.pop(job['id'],None)
-                self.cancel = None
-                set_state(db,job['id'],status,reason,due)
+                self.halted.discard(ident)
+                self.cancels.pop(ident)
+                self.slots.pop(ident,None)
+                if status!='queued':
+                    self.deferred.pop(ident,None)
+                set_state(db,ident,status,reason,due)
         return True
 
     def unit(self,db,ledger,job):
@@ -508,6 +703,22 @@ class Manager:
         s = job['spec']
         if not scope.years(ledger,s):
             return 'finished','No open target years in this range.',0
+        followup=job['plan'].get('followup',{})
+        if 'pending_routes' in followup:
+            # Delayed until an explicit Resume. Recovery never downloads, calls a
+            # model, or converts an ID into a URL without the original source list.
+            packet,pool=investigation(db,ledger,job)
+            pending=followup.pop('pending_routes')
+            same=L.sha(L.encode(packet['registers']).encode())==followup.pop('navigation_hash')
+            with L.desk_slot(),L.worker_write(ledger):
+                if same:
+                    followup=scope.record_routes(ledger,s,dict(followup,routes=pending),pool)
+                else:
+                    followup['ignored_routes']=followup.get('ignored_routes',[])+pending
+            plan=combined_plan(job['plan'],followup)
+            with db:
+                db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),job['id']))
+            return 'queued','Rechecked saved navigation against the source list.',0
         used = list(db.execute("""SELECT lane,ref,status FROM steps WHERE run=? AND pass=?
                  AND status!='interrupted' AND lane NOT IN ('codex','investigate') ORDER BY id""",(job['id'],job['pass'])))
         seen = {(x['lane'],x['ref']) for x in used}
@@ -572,35 +783,42 @@ class Manager:
                 else:
                     plan = codex_plan.plan(s,packet)
                 L.running()
-                with L.exclusive('.worker.lock'),ledger:
+                with L.desk_slot(),L.worker_write(ledger):
                     plan = scope.record_routes(ledger,s,plan,new)
                 with db:
-                    combined=plan
-                    if follow:
-                        combined=dict(job['plan'],followup=plan,investigate_now=False,
-                                      aliases=list(dict.fromkeys(job['plan']['aliases']+plan['aliases'])),
-                                      routes=plan['routes']+job['plan']['routes'])
+                    combined=combined_plan(job['plan'],plan)
                     db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(combined),job['id']))
                     db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(plan),step))
             except (Exception,SystemExit) as exc:
                 self.failed_step(db,step,exc)
                 with self.lock,db:
                     self.keys.pop(job['id'],None)
-                    if is_api and not self.cancel.is_set():
-                        # A bad key, quota error or malformed plan must not fan out across a batch.
-                        for row in db.execute('SELECT run FROM batches WHERE batch=(SELECT batch FROM batches WHERE run=?)',(job['id'],)):
+                    if is_api and isinstance(exc,api_plan.BatchError) and not L.cancelled.get().is_set() and not L.paused():
+                        # Only a shared provider failure can halt the other pending calls.
+                        for row in db.execute('''SELECT run,status FROM batches JOIN runs ON runs.id=batches.run
+                                WHERE batch=(SELECT batch FROM batches WHERE run=?)''',(job['id'],)):
                             if row[0] in self.keys:
                                 self.keys.pop(row[0])
-                                set_state(db,row[0],'failed','Batch halted after API error. Review usage and start a fresh run.')
+                                # Respect a user pause even if another city's pending call fails.
+                                # A future resume will require explicit API authorization again.
+                                if row['status'] in ('paused','pausing'):
+                                    continue
+                                self.deferred.pop(row[0],None)
+                                # Running peers own their city until their own finalizer exits.
+                                if row[0] in self.cancels:
+                                    self.halted.add(row[0])
+                                    self.cancels[row[0]].set()
+                                else:
+                                    set_state(db,row[0],'failed','Batch halted after API error. Review usage and start a fresh run.')
                 raise
             return 'queued','Search plan saved',0
-        with L.exclusive('.worker.lock'):
+        with L.desk_slot():
             L.running()
             if seed:
                 lane = 'register'
                 if not seed['id']:
                     hosts = json.loads(ledger.execute('SELECT hosts FROM authorities WHERE city=?',(s['city'],)).fetchone()[0])
-                    with ledger:
+                    with L.worker_write(ledger):
                         seed['id'] = L.add_source(ledger,s['city'],'register',s['seed'],'Starting index',[],[],
                             'desk',{'run':job['id'],'operator_selected':True},hosts)
                 ref = seed['id']
@@ -637,6 +855,11 @@ class Manager:
             label = row['title'] or row['url'][:240]
             with self.lock,db:
                 L.running()
+                slot='host:'+L.domain(row['url']) if lane in ('file','register') else lane
+                if self.full(slot):
+                    self.deferred[job['id']]=slot
+                    return 'queued','Waiting for a reader, publisher or archive slot.',0
+                self.slots[job['id']]=slot
                 step = log(db,job,lane,ref,label,'active',dict(id=ref,title=label,url=row['url'],
                              sha=row.get('sha'),pass_number=job['pass']))
                 set_state(db,job['id'],'running',f'{lane.capitalize()} #{ref} · {label}')
@@ -653,13 +876,14 @@ class Manager:
                     raise
                 if flow=='advanced' and (seed or sum(x['status']=='error' for x in used)>=2):
                     return 'failed',str(exc)[:350],0
-        if lane in ('register','file'):
-            self.cancel.wait(1.25)
+            finally:
+                if lane in ('register','file'):
+                    L.cancelled.get().wait(1.25)
         return 'queued','Checking the next eligible step',0
 
     def failed_step(self,db,step,exc):
         with db:
-            status = 'interrupted' if self.cancel.is_set() or L.paused() else 'error'
+            status = 'interrupted' if L.cancelled.get().is_set() or L.paused() else 'error'
             db.execute('UPDATE steps SET status=?,detail=? WHERE id=?',(status,L.encode({'error':str(exc)[:500]}),step))
 
     def complete(self,job,reason):

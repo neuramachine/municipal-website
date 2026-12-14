@@ -125,47 +125,94 @@ function rememberScope(preview=false){
   sessionStorage.setItem(draftKey,JSON.stringify({...runSpec(),preview,preset:$('#preset').value}))
  }catch{sessionStorage.removeItem(draftKey)}
 }
-function attachCredit(scopeKey){
+const macRef='desk-mac-key-v1'
+function keyRef(){
+ return localStorage.getItem(macRef)||sessionStorage.getItem(refKey)
+}
+function clearRef(ref){
+ if(localStorage.getItem(macRef)===ref){
+  localStorage.removeItem(macRef)
+  localStorage.removeItem(balanceKey)
+ }
+ sessionStorage.removeItem(refKey)
+ sessionStorage.removeItem(balanceKey)
+}
+function creditStore(){
+ return localStorage.getItem(macRef)?localStorage:sessionStorage
+}
+function creditDetails(){
+ return JSON.parse(creditStore().getItem(balanceKey)||'{}')
+}
+function sameBalance(input,saved){
+ // Browsers can format the same amount as 145 or 145.00.
+ return input.value!==''&&input.validity.valid&&input.valueAsNumber===Number(saved)
+}
+function deductCredit(cents,initial,ref){
+ const saved=creditDetails()
+ if(saved.ref!==ref)return
+ const rest=Math.max(0,Math.min(Math.round(Number(saved.balance)*100),initial)-cents)
+ creditStore().setItem(balanceKey,JSON.stringify({...saved,balance:(rest/100).toFixed(2),estimated:true}))
+}
+function attachCredit(scopeKey,reserve){
+ const cutoff=JSON.parse(scopeKey).spec.grantUntil
  const input=$('#grantKey'),button=$('#rememberKey'),info=$('#keyStatus')
  const balance=$('#grantBalance'),verified=$('#grantVerified')
  const today=new Date().toDateString()
- const saved=JSON.parse(sessionStorage.getItem(balanceKey)||'{}')
- if(saved.day===today)balance.value=saved.balance||''
- const update=()=>sessionStorage.setItem(balanceKey,JSON.stringify({day:today,balance:balance.value,confirmed:verified.checked?scopeKey:''}))
+ const saved=creditDetails()
+ const mac=$('#saveMacKey')
+ const same=saved.until===cutoff&&saved.day===today
+ if(saved.until===cutoff)balance.value=saved.balance||''
+ balance.dataset.reserve=reserve
+ const update=()=>creditStore().setItem(balanceKey,JSON.stringify({day:new Date().toDateString(),balance:balance.value,
+  until:cutoff,confirmed:verified.checked,ref:input.dataset.ref||''}))
  balance.oninput=()=>{verified.checked=false;update()}
- verified.onchange=update
- function display(active){
-  input.disabled=active
+ verified.onchange=()=>{
+  update()
+  if(verified.checked){
+   $('#creditHint').textContent=''
+   $('#runError').textContent=''
+   $('#error').hidden=true
+  }
+ }
+ function display(ref){
+  input.disabled=!!ref
+  input.dataset.ref=ref||''
   input.value=''
-  input.placeholder=active?'Key held by local desk':'sk-…'
-  button.textContent=active?'Forget key':'Keep key across reloads'
-  info.textContent=active?'Key ready for this tab. Expires after 12 hours or a desk restart.':'Optional. Keep the key in local server memory for 12 hours. Closing the tab discards its reference.'
+  input.placeholder=ref?'Saved project key':'sk-…'
+  mac.hidden=!!ref
+  button.textContent=ref?'Forget key':'Keep for this tab only'
+  info.textContent=ref?.startsWith('mac-')?'Mac Keychain connected. Forget key deletes the saved copy.':
+   ref?'Key ready for this tab. Expires after 12 hours or a desk restart.':'Save on this Mac to reuse across tabs and desk restarts. Only a random reference stays in this browser.'
  }
- button.onclick=async()=>{
-  const tabRef=sessionStorage.getItem(refKey)
-  button.disabled=true
+ async function change(persist){
+  const tabRef=input.dataset.ref
+  button.disabled=mac.disabled=true
   try{
-   if(input.disabled){
+   if(tabRef){
     await postRun({action:'forgetKey',tabRef})
-    sessionStorage.removeItem(refKey)
-    verified.checked=false;update();display(false)
+    clearRef(tabRef)
+    verified.checked=false;display(null)
    }else{
-    const result=await postRun({action:'rememberKey',tabRef,apiKey:input.value.trim()})
-    sessionStorage.setItem(refKey,result.tabRef)
-    display(true);update()
+    const result=await postRun({action:persist?'saveMacKey':'rememberKey',apiKey:input.value.trim()})
+    if(persist)localStorage.setItem(macRef,result.tabRef)
+    else sessionStorage.setItem(refKey,result.tabRef)
+    display(result.tabRef);update()
    }
-  }catch(e){info.textContent=e.message}finally{button.disabled=false}
+  }catch(e){info.textContent=e.message}finally{button.disabled=mac.disabled=false}
  }
- const tabRef=sessionStorage.getItem(refKey)
+ button.onclick=()=>change(false)
+ mac.onclick=()=>change(true)
+ const tabRef=keyRef()
  if(tabRef){
-  button.disabled=true
+  button.disabled=mac.disabled=input.disabled=verified.disabled=balance.disabled=true
+  info.textContent='Checking saved key…'
   postRun({action:'hasKey',tabRef}).then(({present})=>{
    if(!input.isConnected)return
-   if(!present)sessionStorage.removeItem(refKey)
-   display(present)
-   verified.checked=present&&saved.day===today&&saved.confirmed===scopeKey
-  }).catch(e=>info.textContent=e.message).finally(()=>button.disabled=false)
- }
+   if(!present)clearRef(tabRef)
+   display(present?tabRef:null)
+   verified.checked=!!(present&&same&&saved.ref===tabRef&&saved.confirmed&&sameBalance(balance,saved.balance)&&Math.round(balance.valueAsNumber*100)>=reserve)
+  }).catch(e=>{display(null);info.textContent=e.message}).finally(()=>button.disabled=mac.disabled=verified.disabled=balance.disabled=false)
+ }else display(null)
 }
 function previewResult(r,s){
  readyCities=r.rows.filter(t=>!t.skip).map(t=>t.city)
@@ -183,14 +230,16 @@ function previewResult(r,s){
  <p>Set aside <b>$${(r.reserve/100).toFixed(2)}</b> for this batch. Your limit is $${(s.spec.budgetCents/100).toFixed(2)}. ${r.reserve>s.spec.budgetCents?'<strong>Over budget. Reduce the selection or raise the limit.</strong>':''} The desk reserves an estimated upper bound before starting. OpenAI can use purchased credits if the grant runs out.</p>
  <p><a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/settings/organization/billing/credit-grants">Check remaining grant</a> · <a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com/api-keys">Project API keys</a></p>
  <label>Available promotional credit (USD)<input type="number" id="grantBalance" min="${(r.reserve/100).toFixed(2)}" step="0.01" placeholder="Enter your current balance"></label>
+ <small>After each start, the desk subtracts the full reservation. This local estimate cannot see spending elsewhere. Correct it using the grant page when needed.</small>
  <label>Linked organization’s project key<input type="password" id="grantKey" autocomplete="off" placeholder="sk-…" spellcheck="false"></label>
- <button type="button" class="secondary" id="rememberKey">Keep key across reloads</button>
+ <button type="button" class="secondary" id="saveMacKey">Save in Mac Keychain</button>
+ <button type="button" class="secondary" id="rememberKey">Keep for this tab only</button>
  <small id="keyStatus" role="status">Optional. Keep this key in server memory for 12 hours or until the desk restarts.</small>
- <label class="choice"><input type="checkbox" id="grantVerified">I checked the linked organization, balance and expiry.</label></section>`:
+ <label class="choice"><input type="checkbox" id="grantVerified">I checked the linked organization, balance and expiry.</label><small id="creditHint" role="alert"></small></section>`:
  '<p>'+(r.turns?'Up to '+r.turns+' Codex turns · Uses Codex allowance':'Local collection only')+'</p>'}
  <button class="primary" id="startRun" data-control="start" disabled>Start collection (${count})</button>
  <small id="startHint"></small>`
- if($('#grantKey'))attachCredit(previewKey)
+ if($('#grantKey'))attachCredit(previewKey,r.reserve)
  rememberScope(true)
  updateRunStatus(runsData)
  $('#runPreview').scrollIntoView({block:'nearest'})
@@ -256,7 +305,7 @@ function runForm(){
     <div id="excerptChoice" hidden><label class="choice"><input type="checkbox" id="shareExcerpt"> Analyze a public document excerpt</label>
     <small>Requests a follow-up even after a match. Sends up to 1,800 extracted characters from one processed document per city. Search leads only. The local terminal records this text.</small></div>
     <details><summary>Check models available to my project</summary>
-    <label>Project key for model lookup<input id="lookupKey" type="password" autocomplete="off"></label>
+    <label>Project key for model lookup (blank uses saved key)<input id="lookupKey" type="password" autocomplete="off"></label>
     <button class="link" id="lookupModels" type="button">Check API access</button>
     <small id="lookupStatus">Lists compatible models without starting a model turn. The key is cleared after lookup.</small></details>
     <p>Use a key from your linked API project. The grant does not cover Codex. The desk cannot see your balance or guarantee grant-only billing.</p>
@@ -374,43 +423,125 @@ function useSettings(spec,homepages=false){
 function tokenText(input,output){
  return fmt(input+output)+' tokens · '+fmt(input)+' input · '+fmt(output)+' output'
 }
+function workerControls(d){
+ const select=$('#workerLimit')
+ select.innerHTML=Array.from({length:d.maxWorkers},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('')
+ select.value=d.workers
+ select.onchange=async()=>{
+  const workers=Number(select.value)
+  select.disabled=true
+  try{
+   await postRun({action:'workers',workers})
+   await refreshRuns()
+  }catch(e){select.value=runsData.workers;report(e)}
+  finally{select.disabled=false}
+ }
+}
+function batchRows(batch){
+ return runsData.runs.filter(j=>j.batch===batch)
+}
+const clockTime=at=>new Date(at*1000).toLocaleTimeString('en-GB',{hour12:false})
+const stepNames={register:'Checking indexes',file:'Downloading',process:'Reading text',store:'Importing',codex:'Planning',investigate:'Checking gaps'}
+function batchProgress(g,spec){
+ const p=g.progress
+ if(!p)return ''
+ const since=p.resumed?'Since resume at '+clockTime(p.resumed):'Since start'
+ const latest=p.latest?'Last step started '+clockTime(p.latest):g.active?'Waiting for the first step':'No steps yet'
+ const steps=[fmt(p.completed)+' steps completed',p.errors&&fmt(p.errors)+' errors',p.interrupted&&fmt(p.interrupted)+' interrupted'].filter(Boolean)
+ const work=[fmt(p.registers)+' indexes checked',fmt(p.links)+' new links',fmt(p.files)+' files downloaded',
+  p.matched&&fmt(p.matched)+' already in archive',p.duplicates&&fmt(p.duplicates)+' duplicates',fmt(p.processed)+' processed',
+  spec?.lanes.includes('store')?fmt(p.stored)+' stored':'Archive writes off'].filter(Boolean)
+ const active=Object.keys(stepNames).map(k=>{
+  const matching=p.live.filter(x=>x.lane===k)
+  if(!matching.length)return ''
+  return '<small><b>'+stepNames[k]+'</b> · '+matching.map(x=>esc(x.city)+(x.ref?' #'+x.ref:'')).join(', ')+'</small>'
+ }).join('')
+ const pending=g.settling?'Finishing current operations':g.running?'Workers checking the queue or waiting between requests':
+   g.queued?'Queued for the next available worker':g.waiting?'Waiting for the next scheduled check':g.paused?'Batch paused':''
+ return '<div class="batchProgress"><b>'+since+'</b> · '+steps.join(' · ')+
+  '<small>'+work.join(' · ')+'</small><small>'+latest+'</small>'+
+  (active||pending&&'<small>'+pending+'</small>'||'')+'</div>'
+}
+function batchCard(g,paused){
+ const jobs=batchRows(g.batch)
+ const blocked=jobs.filter(j=>j.resumeBlocked).length, ready=g.paused-blocked
+ const recoverable=jobs.filter(j=>j.recoverable).length
+ const button=(k,v)=>'<button class="link" data-control="'+k+'" data-batch="'+g.batch+'">'+v+'</button>'
+ const counts=['running','queued','waiting','paused','settling','finished','failed','stopped']
+  .filter(k=>g[k]).map(k=>fmt(g[k])+' '+(k==='settling'?'pausing or stopping':k)).join(' · ')
+ const spec=jobs[0]?.spec
+ const restore=g.restoreIds.length
+ const totals=jobs.reduce((t,j)=>{
+  t.links+=j.results.links;t.files+=j.results.deliveries;t.processed+=j.counts.process||0;t.stored+=j.results.imports
+  return t
+ },{links:0,files:0,processed:0,stored:0})
+ const work=g.progress?.resumed&&jobs.length===g.total?'Batch total · '+fmt(totals.links)+' links · '+fmt(totals.files)+' downloads · '+fmt(totals.processed)+' processed'+(spec?.lanes.includes('store')?' · '+fmt(totals.stored)+' stored':''):''
+
+ const label=spec?[modeLabel(spec),spec.start+'–'+spec.end,...(spec.topics||[]),...(spec.families||[]).map(f=>families[f])].join(' · '):''
+ return '<article class="runCard groupCard"><div class="batchInfo"><h3>Batch #'+g.batch+' · '+g.total+' municipalities</h3>'+
+  '<small>'+esc(label)+'</small><strong>'+counts+'</strong>'+
+  batchProgress(g,spec)+(work?'<small>'+work+'</small>':'')+budgetLine(g.batch,true)+
+  (restore?'<small>'+restore+' failed runs can return to paused. Completed work and call history stay saved.</small>':'')+
+  (recoverable?'<small>'+recoverable+' saved API response'+(recoverable===1?'':'s')+' will be reused on resume.</small>':'')+
+  (blocked?'<small>'+blocked+' will remain paused. '+button('attention','Review blocked cities')+'</small>':'')+
+  '</div><div class="flex">'+button('cities','View cities')+button('console','Batch terminal')+
+  (restore?button('restore','Restore '+restore+' to paused'):'')+
+  (g.running+g.queued+g.waiting?button('pause','Pause batch'):'')+
+  (ready>0&&!paused&&!g.settling?button('resume','Resume batch ('+ready+')'):'')+
+  (g.active+g.paused?button('stop','Stop batch'):'')+'</div></article>'
+}
 function updateRunStatus(d){
  const u=d.usage
  $('#usageTotals').textContent=tokenText(u.inputs,u.outputs)+' · '+fmt(u.calls)+' reported calls'
  runsData=d
  const paused=d.paused
- $('#status').textContent=paused?'Collection paused':d.active?d.active+' active':'Collection enabled'
+ const counts={}
+ for(const j of d.runs)counts[j.status]=(counts[j.status]||0)+1
+ const running=counts.running||0
+ const heading=paused?'Collection paused':running?running+' running':counts.queued?'Queued':counts.waiting?'Scheduled':
+  d.active?'Finishing steps':counts.paused?'No active workers':'Ready to collect'
+ $('#status').textContent=heading
  $('#status').className='badge '+(paused?'warn':'')
  $('#switches').className='panel runStrip '+(paused?'suspended':'')
- $('#switches').innerHTML='<div>'+tone(paused?'clock':'stack',paused?3:0)+'</div><div><h3>'+
- (paused?'Collection is paused':'Collection is enabled')+'</h3><p>'+
- (paused?'You can preview settings. Enabling collection leaves paused runs on hold.':fmt(d.active)+' active across all municipalities · '+fmt(d.free)+' GiB free · '+d.reserve+' GiB reserved')+
- '</p></div><button class="secondary" data-control="'+(paused?'enable':'pauseAll')+'">'+(paused?'Enable collection':'Pause all')+'</button>'
+ const limit=$('#workerLimit')
+ if(!limit.disabled&&limit!==document.activeElement)limit.value=d.workers
+ $('#deskStatus').innerHTML='<h3>'+heading+'</h3><p>'+
+  (paused?'Enable collection first, then resume the batch or cities you want.':
+   !d.active&&counts.paused?'Resume a paused batch or municipality to start work.':fmt(d.free)+' GiB free · '+d.reserve+' GiB reserved')+
+  '</p><small>Checked '+clockTime(Date.now()/1000)+'</small>'
+ $('#queueCounts').textContent=['running','queued','waiting','paused','pausing','stopping'].filter(k=>counts[k]||['running','queued'].includes(k)).map(k=>(counts[k]||0)+' '+k).join(' · ')
+ const toggle=$('#toggleCollection')
+ toggle.dataset.control=paused?'enable':'pauseAll'
+ toggle.textContent=paused?'Enable collection':'Pause all'
  if($('#startRun')){
   const busy=d.runs.some(j=>readyCities.includes(j.city)&&activeRuns.includes(j.status))
   $('#startRun').disabled=paused||!previewKey||!readyCities.length||busy||overBudget
   $('#startHint').textContent=overBudget?'Preview a smaller batch or change the API budget.':!readyCities.length?'No work in scope. Adjust the filters.':busy?'A municipality is now busy. Preview again.':paused?'Enable collection above to start.':''
  }
- $('#batchList').innerHTML=d.groups.map(g=>{
-  const button=(k,v)=>'<button class="link" data-control="'+k+'" data-batch="'+g.batch+'">'+v+'</button>'
-  return '<article class="runCard groupCard"><h3>Batch #'+g.batch+' · '+g.total+' municipalities</h3><small>'+
-   g.active+' active · '+g.paused+' paused · '+g.finished+' finished · '+g.failed+' failed</small><div class="flex">'+
-   (g.active?button('pause','Pause batch'):'')+(g.paused&&!paused?button('resume','Resume batch'):'')+button('stop','Stop batch')+'</div></article>'
- }).join('')
+ $('#batchList').innerHTML=d.groups.map(g=>batchCard(g,paused)).join('')
+ const batches=$('#historyBatch')
+ const ids=[...new Set(d.runs.map(r=>r.batch).filter(Boolean))].sort((a,b)=>b-a)
+ if(batches.dataset.ids!==ids.join(',')){
+  const previous=batches.value
+  batches.innerHTML='<option value="">All batches</option>'+ids.map(id=>'<option value="'+id+'">Batch #'+id+'</option>').join('')
+  batches.dataset.ids=ids.join(',')
+  if(ids.includes(Number(previous)))batches.value=previous
+ }
  renderHistory()
  stamp()
 }
-const money=n=>'$'+(n/1e9).toFixed(6).replace(/(\.\d{2})0+$/,'$1')
-function budgetLine(j){
- const b=j.budget
+const money=n=>'$'+(n/1e9).toFixed(4).replace(/(\.\d{2})0+$/,'$1')
+function budgetLine(batch,inGroup=false){
+ const b=runsData.budgets[batch]
  if(!b)return ''
- return '<div class="liveBudget"><strong>'+money(b.left)+' remaining</strong> of $'+(b.limit/100).toFixed(2)+
-  ' · Batch #'+j.batch+'<small>Estimated spend '+money(b.spent)+(b.held?' · Pending or unreported '+money(b.held):'')+'</small>'+
-  (b.editable?'<button class="link" data-control="budget" data-job="'+j.id+'">Edit batch budget</button>':'')+'</div>'
+ return '<div class="liveBudget" data-budget="'+batch+'">'+(inGroup?'':'Batch #'+batch+' · ')+
+  '<strong>'+money(b.left)+' remaining</strong> of $'+(b.limit/100).toFixed(2)+' batch limit'+
+  '<small>Estimated spend '+money(b.spent)+(b.held?' · Pending or unreported '+money(b.held):'')+'</small>'+
+  (b.editable?'<button class="link" data-control="budget" data-batch="'+batch+'">Edit batch budget</button>':'')+'</div>'
 }
-function editBudget(j){
- const b=j.budget
- openDialog('Batch #'+j.batch,'<h2>Change collection budget</h2><p>Applies to every municipality in this batch. The separate OpenAI key limit stays unchanged.</p>'+
+function editBudget(batch){
+ const b=runsData.budgets[batch]
+ openDialog('Batch #'+batch,'<h2>Change collection budget</h2><p>Applies to every municipality in this batch. The separate OpenAI key limit stays unchanged.</p>'+
   '<p>Estimated spend '+money(b.spent)+' · Reserved '+money(b.held)+'</p>'+
   '<label>New batch limit (USD) <input id="newBudget" type="number" required step="0.01" min="0.01" max="100000" value="'+(b.limit/100).toFixed(2)+'"></label>'+
   '<p>Calls already sent can still incur charges. If the next call cannot fit, that run pauses. Raising the limit leaves paused runs on hold.</p>'+
@@ -419,7 +550,7 @@ function editBudget(j){
   const field=$('#newBudget'),error=$('#budgetError')
   if(!field.reportValidity())return
   try{
-   await postRun({action:'budget',batch:j.batch,previous:b.limit,cents:Math.round(field.valueAsNumber*100)})
+   await postRun({action:'budget',batch,previous:b.limit,cents:Math.round(field.valueAsNumber*100)})
    drawer.close()
    await refreshRuns()
   }catch(e){error.textContent=e.message}
@@ -449,30 +580,81 @@ async function runFiles(j,kind='files',offset=0){
  $('#docPrev').onclick=()=>show(kind,offset-20)
  $('#docNext').onclick=()=>show(kind,offset+20)
 }
+let historyLimit=20
+function filterHistory(){
+ historyLimit=20
+ renderHistory()
+}
+function historyMatches(){
+ const text=$('#historyFilter').value.trim().toLowerCase()
+ const batch=Number($('#historyBatch').value),status=$('#historyStatus').value
+ return runsData.runs.filter(j=>(!batch||j.batch===batch)&&
+  (!status||(status==='attention'?j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:j.status===status))&&
+  [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
+}
 function renderHistory(){
  const paused=runsData.paused
- const text=$('#historyFilter').value.trim().toLowerCase()
- const jobs=runsData.runs.filter(j=>[j.city,j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
- $('#runList').innerHTML=jobs.map(j=>{
+ const jobs=historyMatches(),visible=jobs.slice(0,historyLimit)
+ const filtered=$('#historyFilter').value||$('#historyBatch').value||$('#historyStatus').value
+ $('#historyCount').textContent=visible.length+' of '+jobs.length+' runs'
+ $('#moreRuns').hidden=visible.length===jobs.length
+ $('#copyMatches').hidden=!$('#historyBatch').value||!jobs.length
+ $('#copyMatches').textContent='Use settings for '+jobs.length+(jobs.length===1?' city':' cities')
+ // Open batches already show their shared limits above the form.
+ const open=new Set(runsData.groups.map(g=>g.batch))
+ const other=[...new Set(visible.map(j=>j.batch))].filter(b=>!open.has(b)&&runsData.budgets[b])
+ $('#historyBudgets').innerHTML=other.map(b=>budgetLine(b)).join('')
+ $('#runList').innerHTML=visible.map(j=>{
   const ctl=(key,title)=>'<button class="link" data-control="'+key+'" data-job="'+j.id+'">'+title+'</button>'
+  const ignored=(j.plan?.ignored_routes?.length||0)+(j.plan?.followup?.ignored_routes?.length||0)
   const action=['queued','running','waiting'].includes(j.status)?ctl('pause','Pause')+ctl('stop','Stop'):
-    j.status==='paused'?(paused?'':ctl('resume','Resume'))+ctl('stop','Stop'):j.status==='pausing'?ctl('stop','Stop'):''
+    j.status==='paused'?(paused||j.resumeBlocked?'':ctl('resume','Resume'))+ctl('stop','Stop'):j.status==='pausing'?ctl('stop','Stop'):''
   return `<article class="runCard"><div class="row"><button data-job="${j.id}" data-control="detail">${esc(j.city)} · #${j.id}${j.batch?' · Batch #'+j.batch:''}</button>
   ${pill(human(j.status),j.status==='failed'?'fail':j.status==='paused'||j.failures?'warn':activeRuns.includes(j.status)?'blue':'neutral')}</div>
-  <small>${esc(modeLabel(j.spec))} · ${j.failures} errors</small>
+  <small>${esc(modeLabel(j.spec))}${j.failures?' · '+j.failures+' failed step'+(j.failures===1?'':'s'):''}</small>
   ${(!j.spec.workflow||j.spec.workflow==='advanced')?`<small>Pass ${j.pass} of ${j.spec.passes} · ${j.used} of ${j.spec.limit} steps</small>
   <progress value="${j.used}" max="${j.spec.limit}" aria-label="Pass progress"></progress>`:''}
-  <div class="runTotals">${fmt(j.results.links)} new links · ${fmt(j.results.deliveries)} deliveries · ${fmt(j.counts.process)} processed · ${fmt(j.results.imports)} stored</div>
+  <div class="runTotals">${fmt(j.results.links)} new links · ${fmt(j.results.deliveries)} deliveries · ${fmt(j.counts.process)} processed · ${j.spec.lanes.includes('store')?fmt(j.results.imports)+' stored':'Archive writes off'}</div>
   ${j.input_tokens!=null?'<div class="runTotals">API · '+tokenText(j.input_tokens,j.output_tokens)+(j.estimate?' · ~$'+j.estimate.toFixed(5):'')+'</div>':''}
-  ${budgetLine(j)}
-  <p dir="auto">${esc(j.message)}</p><small>${j.status==='waiting'?'Next pass '+date(j.due):date(j.updated)} · ${esc(j.spec.model||'Local')}</small>
+  ${ignored?'<small>'+ignored+' suggestions ignored because they did not match the supplied source list.</small>':''}
+  <p dir="auto">${esc(j.resumeBlocked||(j.restorable?(j.message==='Unknown Codex register'?'The planner suggested links outside the source list.':'Another API request halted this run.')+' Restore from batch #'+j.batch+' to keep your progress.':j.recoverable?'Completed API response saved. Resume will reuse it.':j.message))}</p><small>${j.status==='waiting'?'Next pass '+date(j.due):date(j.updated)} · ${esc(j.spec.model||'Local')}</small>
   <div class="flex">${action}${ctl('files','Documents')+ctl('console','Terminal')+ctl('detail','Activity')}${ctl('copy','Use settings')}</div></article>`
- }).join('')||'<p class="empty">'+(text?'No matching runs.':'No runs yet. Your first run will appear here.')+'</p>'
+ }).join('')||'<p class="empty">'+(filtered?'No matching runs.':'No runs yet. Your first run will appear here.')+'</p>'
 }
+let lastRefresh=0,pollPending=false
 async function refreshRuns(){
- const n=++runRequest, city=state.city
+ const n=++runRequest,form=$('#runForm')
  const d=await api('runs')
- if(n===runRequest&&state.view==='runs'&&$('#runList')&&city===state.city)updateRunStatus(d)
+ if(n>lastRefresh&&state.view==='runs'&&form?.isConnected){
+  lastRefresh=n
+  updateRunStatus(d)
+ }
+}
+async function pollRuns(){
+ if(document.hidden||state.view!=='runs'||!$('#runForm')||pollPending)return
+ pollPending=true
+ try{await refreshRuns()}
+ catch(e){
+  if(state.view==='runs'&&$('#deskStatus')){
+   $('#status').textContent='Status unavailable'
+   $('#deskStatus').innerHTML='<h3>Updates interrupted</h3><p>Showing the last known counts. Retrying…</p>'
+  }
+ }finally{pollPending=false}
+}
+document.addEventListener('visibilitychange',pollRuns)
+async function resumeRuns(body){
+ await postRun(body)
+ if(drawer.open)drawer.close()
+ if(!$('#runForm'))return
+ // A Paused filter would hide every city just resumed.
+ if(body.batch){
+  $('#historyBatch').value=String(body.batch)
+  $('#historyStatus').value=$('#historyFilter').value=''
+  historyLimit=20
+ }
+ await refreshRuns()
+ const target=body.batch&&$('#batchList [data-batch="'+body.batch+'"]')?.closest('article')
+ if(body.batch)(target||$('#history'))?.scrollIntoView({block:'nearest'})
 }
 async function renderRuns(n){
  clearInterval(runTimer)
@@ -480,20 +662,48 @@ async function renderRuns(n){
  if(n!==seq)return
  catalog=d.catalog
  selectedCities=new Set(state.city?[state.city]:[])
- screenEl.innerHTML=`<div id="switches"></div><div class="runLayout">${runForm()}
+ screenEl.innerHTML=`<section id="switches" class="panel runStrip">
+ <div><div id="deskStatus"></div><strong id="queueCounts"></strong></div>
+ <label class="workerSetting">Parallel municipalities<select id="workerLimit"></select><small>Shared by all batches</small></label>
+ <button id="toggleCollection" class="secondary"></button>
+ </section>
+ <section id="batchList" aria-label="Open batches"></section>
+ <p class="stopHelp"><b>Pause</b> to continue later. <b>Stop</b> ends the run permanently. Saved files, database records and history stay available.</p>
+ <div class="runLayout">${runForm()}
  <aside><section class="panel runBlock" id="runPreview"></section>
  <section class="panel runBlock"><h2>API usage</h2><p id="usageTotals" class="runTotals"></p>
- <small>All Responses API usage reported to this desk. Excludes Codex and calls without returned counts. <a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">OpenAI usage</a></small></section>
- <section class="panel"><div class="panelHead"><h2>Run history</h2><button class="secondary" data-control="console">Open terminal</button></div><div id="batchList"></div><div class="historySearch"><input id="historyFilter" type="search" placeholder="Find a city, status or batch #" aria-label="Search run history"></div><div id="runList"></div></section></aside></div>`
+ <small>Batch limits are separate. Batches using the same project share its API credits. Usage includes reported Responses API calls only. <a href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer">OpenAI usage</a></small></section>
+ <section class="panel" id="history"><div class="panelHead"><h2>Run history</h2><button class="secondary" data-control="console">Open terminal</button></div>
+ <div class="historySearch">
+ <div class="runGrid"><select id="historyBatch" aria-label="Filter by batch"></select>
+ <select id="historyStatus" aria-label="Filter by status">${options({'':'All statuses',running:'Running',queued:'Queued',waiting:'Waiting',paused:'Paused',attention:'Needs attention',blocked:'Blocked on resume',failed:'Failed',finished:'Finished',stopped:'Stopped',pausing:'Pausing',stopping:'Stopping'},'')}</select></div>
+ <input id="historyFilter" type="search" placeholder="Find a city, status or batch #" aria-label="Search run history">
+ <div class="row"><small id="historyCount"></small><button class="link" id="copyMatches" hidden></button></div></div>
+ <div id="historyBudgets"></div><div id="runList"></div><button class="secondary" id="moreRuns" hidden>Show 20 more</button></section></aside></div>`
  const f=$('#runForm')
  setupCities()
+ workerControls(d)
+ historyLimit=20
+ $('#historyFilter').oninput=$('#historyStatus').onchange=$('#historyBatch').onchange=filterHistory
+ $('#moreRuns').onclick=()=>{historyLimit+=20;renderHistory()}
+ $('#copyMatches').onclick=()=>{
+  const jobs=historyMatches()
+  if(!jobs.length||!$('#historyBatch').value)return
+  if(!confirm('Replace the form with settings for '+jobs.length+' matching municipalities from batch #'+jobs[0].batch+'? You can preview before starting a new run. Existing runs stay unchanged.'))return
+  selectedCities=new Set(jobs.map(j=>j.city))
+  $('#runCity').value=''
+  $('#cityFilter').value='selected'
+  const homepages=jobs.length>1&&jobs.every(j=>j.spec.seed&&j.spec.seed===catalog[j.city]?.home)
+  useSettings(jobs[0].spec,homepages)
+  f.scrollIntoView({block:'start'})
+ }
  $('#lookupModels').onclick=async()=>{
   const field=$('#lookupKey'),status=$('#lookupStatus')
   const apiKey=field.value.trim()
   field.value=''
   status.textContent='Checking API project…'
   try{
-   const {models}=await postRun({action:'projectModels',apiKey})
+   const {models}=await postRun({action:'projectModels',apiKey,tabRef:apiKey?'':keyRef()})
    if(!field.isConnected)return
    for(const select of [$('#apiModel'),$('#investigator')]){
     for(const opt of select.options)opt.disabled=!!opt.value&&!models.includes(opt.value)
@@ -503,7 +713,6 @@ async function renderRuns(n){
    formState()
   }catch(e){status.textContent=e.message}
  }
- $('#historyFilter').oninput=renderHistory
  formState(false)
  updateRunStatus(d)
  f.onreset=()=>queueMicrotask(()=>{if(f.isConnected){
@@ -525,6 +734,7 @@ async function renderRuns(n){
  $('#checkCodex').onclick=()=>{formState();loadModels()}
  f.onsubmit=async e=>{
   e.preventDefault()
+  $('#error').hidden=true
   try{
    formState()
    const spec=runSpec(), key=JSON.stringify(spec)
@@ -548,26 +758,46 @@ async function renderRuns(n){
  }
  runTimer=setInterval(()=>{
   if(state.view!=='runs')return clearInterval(runTimer)
-  if(!document.hidden&&!drawer.open)refreshRuns().catch(report)
- },4000)
+  pollRuns()
+ },2000)
 }
 async function commandRun(action,id,batch){
  const job=runsData.runs.find(j=>j.id===id)
  const body={action,id,city:job?.city}
+ let reservation=0
  try{
   $('#error').hidden=true
-  if(action==='budget')return editBudget(job)
+  if(action==='cities'||action==='attention'){
+   $('#historyBatch').value=String(batch)
+   $('#historyFilter').value=''
+   $('#historyStatus').value=action==='attention'?'blocked':''
+   filterHistory()
+   $('#history').scrollIntoView({block:'start'})
+   return
+  }
+  if(action==='budget')return editBudget(batch)
+  if(action==='restore'){
+   const ids=runsData.groups.find(g=>g.batch===batch)?.restoreIds
+   if(!ids?.length||!confirm('Restore '+ids.length+' failed runs in batch #'+batch+' to paused? This keeps completed work and history. No collection or API call starts until you resume.'))return
+   await postRun({action,batch,ids})
+   await refreshRuns()
+   return
+  }
   if(action==='files')return await runFiles(job)
-  if(action==='console')return showConsole(id||0)
+  if(action==='console')return showConsole(id||0,batch||0)
   if(action==='resume'&&(job?.keyMissing||batch&&runsData.runs.some(r=>r.batch===batch&&r.status==='paused'&&r.keyMissing))){
    return restoreKey(batch?{action,batch}:body)
   }
   if(batch){
-   if(!confirm(human(action)+' batch #'+batch+'? This applies to all eligible runs in the batch. Completed results stay saved.'))return
+   const effect=action==='stop'?'This permanently ends all active and paused runs in this batch. Files, database records and history stay saved. Choose Pause to continue later.':
+    action==='resume'?'Only eligible paused cities will resume. Blocked cities remain paused.':'You can resume the batch later. Requests already sent may still be billed.'
+   if(!confirm(human(action)+' batch #'+batch+'? '+effect))return
+   if(action==='resume')return await resumeRuns({action,batch})
    await postRun({action,batch})
    await refreshRuns()
    return
   }
+  if(action==='resume')return await resumeRuns(body)
   if(action==='detail'){
    const j=(await api('runs',{id})).runs[0]
    openDialog('Run #'+id,'<h2>'+esc(j.city)+'</h2>'+line('Status',human(j.status))+line('Mode',modeLabel(j.spec))+
@@ -586,7 +816,7 @@ async function commandRun(action,id,batch){
    body.key=runsData.key
   }
   if(action==='pauseAll'&&!confirm('Pause all collection runs and the command-line municipal collector?'))return
-  if(action==='stop'&&!confirm('End run #'+id+' for '+job.city+'? Completed results stay saved. Use Pause instead if you want to resume.'))return
+  if(action==='stop'&&!confirm('Permanently end run #'+id+' for '+job.city+'? Files, database records and history stay saved. Choose Pause to continue later.'))return
   if(action==='start'){
    const selection=runSpec(),s=selection.spec,count=readyCities.length
    if(!count||previewKey!==JSON.stringify(selection))throw Error('Preview the current settings first.')
@@ -594,9 +824,29 @@ async function commandRun(action,id,batch){
    Object.assign(body,{...selection,cities:readyCities,allowStore:store,allowCodex:!!s.model&&!api})
    if(api){
     const balance=$('#grantBalance')
-    if(!$('#grantVerified').checked||(!$('#grantKey').disabled&&!$('#grantKey').value.trim())||!balance.value||!balance.reportValidity())
-     throw Error('Check the current grant, enter the balance and key, then confirm.')
-    Object.assign(body,{allowAPI:true,allowExcerpt:s.excerpt,tabRef:$('#grantKey').disabled?sessionStorage.getItem(refKey):'',apiKey:$('#grantKey').value.trim(),availableCents:Math.round(balance.valueAsNumber*100)})
+    reservation=Number(balance.dataset.reserve)
+    const key=$('#grantKey'),ref=key.dataset.ref,verified=$('#grantVerified')
+    if(verified.disabled)throw Error('Checking the saved key. Try Start again in a moment.')
+    if(!ref&&!key.value.trim()){
+     key.focus()
+     throw Error('Enter the project key or connect a saved key.')
+    }
+    if(!balance.value||!balance.reportValidity()){
+     balance.focus()
+     throw Error('Enter an available balance that covers this batch.')
+    }
+    const saved=creditDetails()
+    if(ref&&ref!==keyRef())throw Error('The saved key changed. Preview again to reconnect.')
+    if(ref&&saved.ref===ref&&(!sameBalance(balance,saved.balance)||saved.until!==s.grantUntil))
+     throw Error('The saved balance or expiry changed in another preview. Preview again to load it.')
+    if(!verified.checked||ref&&(saved.ref!==ref||saved.day!==new Date().toDateString()||!saved.confirmed)){
+     verified.checked=false
+     verified.focus()
+     const message='Confirm the balance and expiry using the checkbox above Start collection.'
+     $('#creditHint').textContent=message
+     throw Error(message)
+    }
+    Object.assign(body,{allowAPI:true,allowExcerpt:s.excerpt,tabRef:$('#grantKey').dataset.ref||'',apiKey:$('#grantKey').value.trim(),availableCents:Math.round(balance.valueAsNumber*100)})
    }
    if(!confirm('Start '+count+' of '+selection.cities.length+' municipalities? '+modeLabel(s)+
       (api?'\nUp to '+count*(s.investigator?2:1)+' Responses API calls. Batch limit $'+(s.budgetCents/100).toFixed(2)+'. '+(s.excerpt?'Send one public excerpt per city. ':'')+' Purchased credits may be used if the grant runs out.':
@@ -606,9 +856,14 @@ async function commandRun(action,id,batch){
    if(api)$('#grantKey').value=''
   }
   await postRun(body)
-  if(action==='start'&&$('#runForm')){sessionStorage.removeItem(balanceKey);formState()}
+  if(reservation)deductCredit(reservation,body.availableCents,body.tabRef)
+  if(action==='start'&&$('#runForm')){
+   formState()
+   $('#historyBatch').value=$('#historyStatus').value=$('#historyFilter').value=''
+   historyLimit=20
+  }
   await refreshRuns()
-  if(action==='start')$('#runList')?.scrollIntoView({block:'nearest'})
+  if(action==='start')$(body.cities.length>1?'#switches':'#runList')?.scrollIntoView({block:'nearest'})
  }catch(e){
   report(e)
   if($('#runError'))$('#runError').textContent=e.message
@@ -627,18 +882,31 @@ document.addEventListener('click',e=>{
 })
 
 function restoreKey(body){
- openDialog('Resume collection','<h2>Restore API access</h2><p>Resume pending work with a key from the same linked project. Check the current grant first. The original batch limit still applies.</p>'+
+ const jobs=body.batch?batchRows(body.batch).filter(j=>j.status==='paused'&&!j.resumeBlocked):runsData.runs.filter(j=>j.id===body.id)
+ const savedPlans=jobs.filter(j=>j.recoverable).length
+ const title=body.batch?'Resume batch #'+body.batch:'Resume '+jobs[0].city
+ openDialog('Resume collection','<h2>'+esc(title)+'</h2><p>'+jobs.length+' eligible '+(jobs.length===1?'municipality':'municipalities')+' · Up to '+Math.min(jobs.length,runsData.workers)+' at a time. '+
+  (savedPlans?'Reusing '+savedPlans+' completed API response'+(savedPlans===1?'':'s')+'. ':'')+
+  'Check the current grant. The original batch limit still applies. Calls already sent are never repeated automatically.</p>'+
   '<label>Project key <input id="resumeKey" type="password" autocomplete="off"></label><p><label>Available credit in USD <input id="resumeCredit" type="number" min="0.01" step="0.01"></label></p>'+
   '<p id="resumeError" role="alert"></p><button class="primary" id="restoreKey">Confirm and resume</button>')
+ const tabRef=keyRef(),saved=creditDetails()
+ if(tabRef){
+  $('#resumeKey').placeholder='Leave blank to use saved key'
+  $('#resumeKey').closest('label').firstChild.textContent='Saved key selected · Optional override '
+  if(saved.ref===tabRef&&saved.day===new Date().toDateString())$('#resumeCredit').value=saved.balance
+ }
  $('#restoreKey').onclick=async()=>{
   const el=$('#resumeKey'),err=$('#resumeError')
-  const args={...body,apiKey:el.value.trim(),availableCents:Math.round($('#resumeCredit').valueAsNumber*100),allowAPI:true}
+  const args={...body,tabRef,apiKey:el.value.trim(),availableCents:Math.round($('#resumeCredit').valueAsNumber*100),allowAPI:true}
   el.value=''
-  try{await postRun(args);drawer.close();await refreshRuns()}catch(e){err.textContent=e.message}
+  const confirmBtn=$('#restoreKey')
+  confirmBtn.disabled=true
+  try{await resumeRuns(args)}catch(e){err.textContent=e.message;confirmBtn.disabled=false}
  }
 }
-function showConsole(run){
- openDialog('Collection terminal'+(run?' · #'+run:' · All runs'),
+function showConsole(run,batch=0){
+ openDialog('Collection terminal'+(batch?' · Batch #'+batch:run?' · #'+run:' · All runs'),
   '<div class="flex"><button class="secondary" id="older">Older</button><button class="secondary" id="newer">Newer</button>'+
   '<button class="secondary" id="follow">Pause display</button><button class="link" id="native">Open Mac Terminal · All runs</button></div>'+
   '<p id="consoleStatus">Live · Read only</p><pre id="stream" tabindex="0"></pre>'+
@@ -655,7 +923,7 @@ function showConsole(run){
   if(busy||!stream.isConnected||!drawer.open)return
   busy=true
   try{
-   const params={run}
+   const params={run,batch}
    if(which==='older')params.before=lines[0]?.id||0
    if(which==='newer'||which==='poll')params.after=lines.at(-1)?.id||0
    const rows=await api('console',params)
@@ -663,6 +931,7 @@ function showConsole(run){
    if(!rows.length&&lines.length){if(!live)status.textContent='No more events in this direction';return}
    lines=which==='poll'?[...lines,...rows].slice(-150):rows
    paint()
+   if(which==='poll'&&rows.length===50)setTimeout(()=>{if(live)read('poll')},50)
   }catch(e){status.textContent=e.message}finally{busy=false}
  }
  $('#older').onclick=()=>{live=false;paint();read('older')}

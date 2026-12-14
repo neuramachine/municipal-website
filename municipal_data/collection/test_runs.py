@@ -124,6 +124,314 @@ class Controls(unittest.TestCase):
         self.tick()
         self.assertEqual(self.job(b)['status'],'finished')
 
+    def wait_for(self,predicate):
+        until=time.monotonic()+6
+        while time.monotonic()<until:
+            if predicate():
+                return
+            time.sleep(.03)
+        self.fail('Timed out waiting for workers: '+str([tuple(r) for r in self.control.execute(
+            "SELECT city,status,message FROM runs")]))
+
+    def start_workers(self):
+        self.manager.start()
+        def shutdown():
+            self.manager.shutdown()
+            self.assertFalse(any(t.is_alive() for t in self.manager.threads))
+        self.addCleanup(shutdown)
+
+    def file_pair(self):
+        with self.db:
+            for code,city in enumerate([CITY,OTHER]):
+                host=f'publisher-{code}.test'
+                self.db.execute('UPDATE authorities SET hosts=? WHERE city=?',(L.encode([host]),city))
+                L.add_source(self.db,city,'file',f'https://{host}/minutes.txt','Minutes',[],['2025'],
+                             'fixture',{},[host])
+        return self.command('start',cities=[CITY,OTHER],spec=dict(lanes=['file'],workflow='complete'))
+
+    def test_parallel_download_stop_isolated_and_cli_exclusion(self):
+        group=self.file_pair()
+        a,b=group['ids']
+        entered=[threading.Event(),threading.Event()]
+        release=threading.Event()
+        def fetch(row,hosts):
+            self.assertEqual(row['city'],CITY if L.run_id.get()==a else OTHER)
+            entered[row['city']==OTHER].set()
+            if row['city']==CITY:
+                L.cancelled.get().wait(6)
+                L.running()
+                raise AssertionError('City was not stopped')
+            self.assertTrue(release.wait(6))
+            L.running()
+            return b'Council meeting. Vote on item 2.',dict(final_url=row['url'],media='text/plain')
+        with patch.object(intake,'fetch',fetch):
+            self.start_workers()
+            try:
+                self.assertTrue(all(e.wait(4) for e in entered))
+                self.assertEqual(runs.activity(self.control)['groups'][0]['running'],2)
+                with self.assertRaisesRegex(ValueError,'Another operation'):
+                    with L.exclusive('.worker.lock'):
+                        pass
+                self.command('stop',id=a,city=CITY)
+                self.wait_for(lambda:self.job(a)['status']=='stopped')
+                self.assertEqual(self.job(b)['status'],'running')
+            finally:
+                release.set()
+            self.wait_for(lambda:self.job(b)['status']=='finished')
+        self.assertEqual(self.job(b)['results']['deliveries'],1)
+        self.assertEqual(self.job(a)['steps'][0]['status'],'interrupted')
+        self.assertFalse(self.db.execute('SELECT 1 FROM issues').fetchone())
+
+    def test_progress_resets_on_resume_and_terminal_is_scoped(self):
+        previous=self.start()
+        self.command('stop',id=previous,city=CITY)
+        a,b=self.file_pair()['ids']
+        def step(run,lane,status,detail):
+            with self.control:
+                return runs.log(self.control,self.job(run),lane,42,'fixture',status,detail)
+        step(a,'register','ok',dict(added=99))
+        self.command('pause',batch=a)
+        self.command('resume',batch=a)
+        step(a,'register','ok',dict(added=7))
+        step(b,'file','ok',dict(item=1,step='done'))
+        step(a,'file','ok',dict(same_bytes=3))
+        step(a,'process','ok',dict(candidate='example'))
+        step(b,'register','error',dict(error='404'))
+        with self.control:
+            runs.set_state(self.control,b,'running','Working')
+        step(b,'file','active',{})
+        stats=runs.activity(self.control)['groups'][0]['progress']
+        self.assertTrue(stats['resumed'])
+        self.assertEqual((stats['completed'],stats['errors'],stats['links'],stats['files']),(4,1,7,1))
+        self.assertEqual((stats['matched'],stats['duplicates'],stats['processed'],stats['stored']),(1,1,1,0))
+        self.assertEqual([row['run'] for row in stats['live']],[b])
+        lines=runs.console_log.page(self.control,batch=a)
+        self.assertTrue(lines)
+        self.assertFalse(any(f'#{previous} ' in r['text'] for r in lines))
+        self.assertEqual(runs.console_log.page(self.control,batch=a,after=lines[-2]['id']),lines[-1:])
+        self.assertEqual(runs.console_log.page(self.control,batch=a,before=lines[1]['id']),lines[:1])
+
+    def test_busy_host_yields_slot_to_next_city(self):
+        third='Third Borough'
+        with self.db:
+            self.db.execute('INSERT INTO authorities VALUES(?,?,?,?,?,?,?,?)',
+                            (third,3,'','https://third.test','["third.test"]','{}',0,0))
+            for n,city in enumerate((CITY,OTHER,third)):
+                host='third.test' if city==third else 'example.test'
+                L.add_source(self.db,city,'file',f'https://{host}/{n}.txt','Minutes',[],['2025'],
+                             'fixture',{},[host])
+        self.command('workers',workers=2)
+        group=self.command('start',cities=[CITY,OTHER,third],spec=dict(lanes=['file']))
+        entered=set()
+        def wait_for_pause(row,hosts):
+            entered.add(row['city'])
+            L.cancelled.get().wait(5)
+            L.running()
+        with patch.object(intake,'fetch',wait_for_pause):
+            self.start_workers()
+            self.wait_for(lambda:third in entered and len(entered)==2)
+            waiting=next(i for i in group['ids'] if self.job(i)['city'] not in entered)
+            self.assertEqual(self.job(waiting)['status'],'queued')
+            self.assertEqual(self.job(waiting)['steps'],[])
+            self.command('pause',batch=group['batch'])
+            self.wait_for(lambda:all(self.job(i)['status']=='paused' for i in group['ids']))
+            self.assertFalse(self.manager.deferred or self.manager.slots)
+
+    def test_concurrent_identical_files_preserve_provenance(self):
+        group=self.file_pair()
+        both=threading.Barrier(2,timeout=4)
+        def fetch(row,hosts):
+            both.wait()
+            return b'Same official attachment for multiple cities',dict(final_url=row['url'],media='text/plain')
+        with patch.object(intake,'fetch',fetch):
+            self.start_workers()
+            self.wait_for(lambda:all(self.job(i)['status']=='finished' for i in group['ids']))
+        self.assertEqual(self.db.execute('SELECT count(*) FROM items').fetchone()[0],1)
+        self.assertEqual({r[0] for r in self.db.execute('SELECT city FROM links')},{CITY,OTHER})
+        self.assertEqual(sum(self.job(i)['results']['duplicates'] for i in group['ids']),1)
+
+    def test_live_pool_limit_and_parallel_reservations(self):
+        for invalid in [0,runs.MAX_WORKERS+1,True,'2',None]:
+            with self.assertRaises(ValueError):
+                self.command('workers',workers=invalid)
+        self.command('workers',workers=1)
+        self.manager=runs.Manager()
+        self.assertEqual(runs.activity(self.control)['workers'],1)
+        group=self.command('start',**self.api_args())
+        a,b=group['ids']
+        entered=[threading.Event(),threading.Event()]
+        def plan(spec,packet,key,usage):
+            entered[spec['city']==OTHER].set()
+            L.cancelled.get().wait(6)
+            L.running()
+        with patch.object(api_plan,'plan',plan):
+            self.start_workers()
+            self.assertTrue(entered[0].wait(3))
+            self.assertEqual(self.job(b)['status'],'queued')
+            self.assertFalse(self.manager.tick(self.control))
+            self.command('workers',workers=2)
+            self.assertTrue(entered[1].wait(3))
+            self.assertEqual(self.job(a)['budget']['held'],60000000)
+            with self.assertRaisesRegex(ValueError,'below spent'):
+                self.command('budget',batch=a,previous=6,cents=5)
+            self.command('workers',workers=1)
+            self.assertEqual(len(self.manager.cancels),2)
+            self.command('pauseAll')
+            self.wait_for(lambda:all(self.job(i)['status']=='paused' for i in (a,b)))
+            self.assertFalse(self.manager.cancels)
+            self.assertTrue(all(self.job(i)['resumeBlocked'] for i in (a,b)))
+
+    def test_api_failure_preserves_user_paused_city(self):
+        args=self.api_args()
+        a,b=self.command('start',**args)['ids']
+        self.command('pause',id=b,city=OTHER)
+        with patch.object(api_plan,'plan',side_effect=api_plan.BatchError('Quota exhausted')):
+            self.tick()
+        self.assertEqual([self.job(i)['status'] for i in (a,b)],['failed','paused'])
+        self.assertFalse(self.manager.keys)
+        self.assertFalse(self.manager.tick(self.control))
+        with self.assertRaisesRegex(ValueError,'Confirm API access'):
+            self.command('resume',id=b,city=OTHER)
+        self.command('resume',id=b,city=OTHER,apiKey=args['apiKey'],allowAPI=True,availableCents=6)
+        self.assertEqual(self.job(b)['status'],'queued')
+
+    def test_planning_schema_and_rejected_ids_are_request_local(self):
+        packet=dict(registers=[dict(id=-i,title='a'*360) for i in range(1,81)],topics=[],investigate={})
+        raw,sent=api_plan.payload(packet,'low')
+        routes=json.loads(raw)['text']['format']['schema']['properties']['routes']
+        self.assertLessEqual(len(raw),24000)
+        self.assertLess(len(sent['registers']),80)
+        self.assertEqual(routes['items']['enum'],[r['id'] for r in sent['registers']])
+        self.assertNotIn('enum',codex_plan.SHAPE['properties']['routes']['items'])
+        answer=dict(aliases=[],lead='Test',routes=[1,-2,82])
+        result=dict(status='completed',model=api_plan.MODEL,usage=dict(input_tokens=15,output_tokens=20),
+                    output=[dict(type='message',content=[dict(type='output_text',text=json.dumps(answer))])])
+        plan=api_plan.parse_plan(dict(model=api_plan.MODEL),sent,result)
+        self.assertEqual(plan['routes'],[-2])
+        self.assertEqual(plan['ignored_routes'],[1,82])
+        self.assertEqual(json.loads(result['output'][0]['content'][0]['text']),answer)
+
+    def test_local_plan_error_leaves_unrelated_city_queued(self):
+        a,b=self.command('start',**self.api_args())['ids']
+        with patch.object(api_plan,'plan',side_effect=ValueError('Invalid Codex search phrases')):
+            self.tick()
+        self.assertEqual([self.job(i)['status'] for i in (a,b)],['failed','queued'])
+        self.assertIn(b,self.manager.keys)
+        self.assertFalse(self.job(a)['restorable'])
+
+    def test_legacy_navigation_receipt_never_rebinds_a_changed_source(self):
+        args=self.api_args()
+        args.update(cities=[CITY],availableCents=13)
+        args['spec'].update(investigator='gpt-5.4',workflow='complete')
+        a=self.command('start',**args)['id']
+        s=self.job(a)['spec']
+        packet=dict(city=CITY,topics=[],investigate={},registers=[dict(id=-1,path='/original')])
+        raw,_=api_plan.payload(packet,s['effort'],s['investigator'],legacy=True)
+        answer=dict(aliases=[],routes=[-1,1],lead='Fixture')
+        result=dict(status='completed',model=s['investigator'],usage=dict(input_tokens=20,output_tokens=10),
+                    output=[dict(type='message',content=[dict(type='output_text',text=json.dumps(answer))])])
+        self.command('pause',id=a,city=CITY)
+        with self.control:
+            plan=dict(aliases=[],routes=[],investigate_now=True)
+            self.control.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(plan),a))
+            step=runs.log(self.control,self.job(a),'investigate',None,'API','active',
+                          dict(packet=packet,effort=s['effort'],model=s['investigator']))
+            runs.console_log.record(self.control,a,'API input',json.loads(raw))
+            runs.console_log.record(self.control,a,'API output',result)
+            self.control.execute("INSERT INTO extra_usage VALUES(?,?,?)",(a,20,10))
+            self.control.execute("UPDATE steps SET status='interrupted' WHERE id=?",(step,))
+        self.assertTrue(self.job(a)['recoverable'])
+        self.manager=runs.Manager()
+        self.command('resume',id=a,city=CITY)
+        changed=dict(packet,registers=[dict(id=-1,path='/different')])
+        with patch.object(runs,'investigation',return_value=(changed,{})), patch.object(api_plan,'plan') as request:
+            self.tick()
+            request.assert_not_called()
+        saved=self.job(a)['plan']['followup']
+        self.assertEqual(saved['routes'],[])
+        self.assertEqual(saved['ignored_routes'],[1,-1])
+        self.assertEqual(self.job(a)['status'],'queued')
+        self.assertEqual(runs.activity(self.control)['usage']['calls'],1)
+
+    def test_legacy_batch_restore_is_paused_and_preserves_history(self):
+        args=self.api_args()
+        a,b=self.command('start',**args)['ids']
+        with self.control:
+            runs.set_state(self.control,a,'failed','Batch halted after API error. Review usage before a fresh run.')
+            runs.set_state(self.control,b,'stopped','Stopped by user')
+        self.manager=runs.Manager()
+        self.command('pauseAll')
+        state=runs.activity(self.control)
+        self.assertEqual(state['groups'][0]['restoreIds'],[a])
+        self.assertEqual(list(state['budgets']),[a])
+        self.assertTrue(all('budget' not in j for j in state['runs']))
+        self.assertEqual(self.command('restore',batch=a,ids=[a,b])['changed'],1)
+        self.assertEqual([self.job(i)['status'] for i in (a,b)],['paused','stopped'])
+        self.assertTrue(self.control.execute("SELECT 1 FROM transcript WHERE run=? AND event='failed'",(a,)).fetchone())
+        self.assertTrue(L.paused())
+        self.assertFalse(self.manager.tick(self.control))
+        self.assertEqual(runs.activity(self.control)['usage'],state['usage'])
+
+    def test_parallel_api_failure_does_not_requeue_a_peer(self):
+        group=self.command('start',**self.api_args())
+        both=threading.Barrier(2,timeout=4)
+        def plan(spec,packet,key,usage):
+            both.wait()
+            if spec['city']==CITY:
+                raise api_plan.BatchError('Quota exhausted')
+            L.cancelled.get().wait(5)
+            L.running()
+        with patch.object(api_plan,'plan',plan):
+            self.start_workers()
+            self.wait_for(lambda:all(self.job(i)['status']=='failed' for i in group['ids']))
+        self.assertFalse(self.manager.keys)
+        self.assertFalse(self.manager.cancels)
+        self.assertEqual(self.control.execute("SELECT count(*) FROM steps WHERE status='active'").fetchone()[0],0)
+
+    @patch.object(api_plan,'HTTPSConnection')
+    def test_pause_after_response_reuses_verified_receipt(self,connection):
+        args=self.api_args()
+        group=self.command('start',**args)
+        a,b=group['ids']
+        response=connection.return_value.getresponse.return_value
+        response.status=200
+        def late_response(*unused):
+            self.command('pause',batch=a)
+            content=dict(type='output_text',text=json.dumps(dict(aliases=['books'],routes=[])))
+            return json.dumps(dict(status='completed',model=api_plan.MODEL,
+                output=[dict(type='message',content=[content])],usage=dict(input_tokens=21,output_tokens=7))).encode()
+        response.read.side_effect=late_response
+        self.tick()
+        self.assertTrue(self.job(a)['recoverable'])
+        self.assertIsNone(self.job(a)['plan'])
+        # A corrupt receipt must never be used. Roll back this fixture change before resume.
+        self.control.execute('UPDATE api_usage SET input_tokens=0 WHERE run=?',(a,))
+        self.assertTrue(self.job(a)['resumeBlocked'])
+        self.control.rollback()
+        self.manager=runs.Manager()
+        self.command('resume',batch=a,apiKey=args['apiKey'],allowAPI=True,availableCents=6)
+        self.assertEqual(self.job(a)['plan']['aliases'],['books'])
+        self.assertTrue(self.job(a)['plan']['recovered'])
+        self.assertEqual(self.job(a)['steps'][0]['status'],'interrupted')
+        self.command('pause',id=b,city=OTHER)
+        self.tick()
+        self.assertEqual(connection.call_count,1)
+        self.assertEqual(runs.activity(self.control)['usage'],dict(calls=1,inputs=21,outputs=7))
+        self.assertEqual(self.job(a)['status'],'finished')
+
+    def test_batch_resume_skips_only_unsafe_cities(self):
+        group=self.command('start',**self.api_args())
+        a,b=group['ids']
+        self.command('pause',batch=a)
+        with self.control:
+            runs.log(self.control,self.job(a),'codex',None,'API','interrupted',{})
+        result=self.command('resume',batch=a)
+        self.assertEqual(result['changed'],1)
+        self.assertEqual(result['skipped'][0]['city'],CITY)
+        self.assertEqual([self.job(i)['status'] for i in (a,b)],['paused','queued'])
+        with self.assertRaisesRegex(ValueError,'interrupted'):
+            self.command('resume',id=a,city=CITY)
+
     def test_bounded_codex_and_repeat(self):
         with self.db:
             L.add_source(self.db,CITY,'file',INDEX+'old.pdf','Library minutes 2025',['protocols'],['2025'],'fixture',{},['example.test'])
@@ -235,6 +543,7 @@ class Controls(unittest.TestCase):
         group=self.command('start',**args)
         self.tick()
         self.assertEqual(self.job(group['id'])['status'],'failed')
+        self.assertEqual(self.job(group['ids'][1])['status'],'queued')
         self.assertEqual(runs.activity(self.control)['usage'],dict(inputs=9,outputs=2400,calls=1))
         self.manager=runs.Manager()
         self.assertEqual(runs.activity(self.control)['usage']['calls'],1)

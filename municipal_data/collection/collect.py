@@ -51,11 +51,11 @@ def do_work(db,kind,row,pages=()):
             if kind=='process':
                 return process.process(db,row,pages)
             if kind=='store':
-                return review.store(db,row)
+                with L.worker_write(db):
+                    return review.store(db,row)
             return {'source':row['id'],**intake.poll(db,row)}
     except Exception as exc:
-        L.running()
-        with db:
+        with L.worker_write(db):
             if kind=='process':
                 if row['step']=='process':
                     L.change(db,row['id'],'downloaded','repair',str(exc)[:450])
