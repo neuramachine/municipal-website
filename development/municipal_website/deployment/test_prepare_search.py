@@ -16,6 +16,30 @@ import source_passages
 
 
 class SearchPreparationTests(unittest.TestCase):
+    def test_research_index_rejects_wrong_encoder_and_stale_edition(self):
+        import json
+        import build_resident
+        import research_index
+        import cloud_preview
+        root = Path(self.enterContext(TemporaryDirectory()))
+        for name in ('presentation.json', 'timeline.json', 'geography.json', 'corpus.sqlite3',
+                     'source-text-cache.zip', 'official-sources.zip', 'packing-parity.json'):
+            (root / name).write_bytes(b'fixture')
+        signature = research_index.signature(root, build_resident.CITY)
+        encoder = cloud_preview.DIGESTS[cloud_preview.ENCODER]
+        source = root / 'fixture.sqlite3'
+        with closing(sqlite3.connect(source)) as db:
+            db.execute('CREATE TABLE settings(data TEXT)')
+            for digest in ('wrong', encoder):
+                db.execute('DELETE FROM settings')
+                db.execute('INSERT INTO settings VALUES(?)', (json.dumps(dict(signature=signature, encoder=digest)),))
+                db.commit()
+                if digest == encoder:
+                    build_resident.attach_research_index(source, root)
+                    (root / 'timeline.json').write_bytes(b'updated')
+                with self.assertRaisesRegex(ValueError, 'Research index'):
+                    build_resident.attach_research_index(source, root)
+
     def test_scoped_extraction_ignores_private_cache_and_checks_archived_bytes(self):
         raw = b'municipal record'
         digest = sha256(raw).hexdigest()

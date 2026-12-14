@@ -49,7 +49,7 @@ If Google shows `invalid_client`, start a fresh sign-in from the Reader. Old Goo
 
 Google sign-in uses the Google account identifier and requires a verified email. A matching email alone never links two accounts or confers admin rights. To use Google as the first admin, configure it before using the first invitation.
 
-For a future authorized public release, the service enables resident accounts only if its private configuration directory contains `enable-accounts`. It reads Google credentials from `state/accounts/google.json` under the service root. Register the corresponding HTTPS callbacks separately. That service never mounts the local research desk. No public deployment is part of local setup.
+The public release option `--email-accounts` enables resident email accounts and ignores Google credentials. A separate configuration using `enable-accounts` without this option reads Google credentials from `state/accounts/google.json` under the service root. Register the corresponding HTTPS callbacks separately. That service never mounts the local research desk. No public deployment is part of local setup.
 
 ## Local setup on this checkout
 

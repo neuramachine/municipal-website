@@ -72,6 +72,17 @@ class AccountTests(unittest.TestCase):
         self.assertEqual('Secure' in cookie, kwargs.get('public', False))
         return cookie.split(';')[0]
 
+    def test_public_email_only_ignores_google_and_has_no_desk(self):
+        folder = Path(self.enterContext(TemporaryDirectory()))
+        (folder/'google.json').write_text('{}')
+        with patch.dict('os.environ', MUNICIPAL_GOOGLE_CLIENT_ID='dummy', MUNICIPAL_GOOGLE_CLIENT_SECRET='dummy'):
+            self.site.accounts = accounts.Accounts(folder, email_only=True)
+        session = self.request('session', public=True)[2]
+        self.assertFalse(session['google'] or session['admin'] or session['links'])
+        for path in ('desk/', 'launcher', 'members'):
+            self.assertEqual(self.request(path, public=True)[0], 404)
+        self.assertEqual(self.request('register', self.credentials, public=True)[0], 200)
+
     def test_guest_and_email_accounts(self):
         self.assertEqual(self.request('desk/status')[0],401)
         self.assertEqual(self.request('desk/',None)[0],303)

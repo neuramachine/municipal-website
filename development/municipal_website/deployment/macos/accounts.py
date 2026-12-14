@@ -80,7 +80,7 @@ def google_request(host, path, *, fields=None, access=None):
 
 
 class Accounts:
-    def __init__(self, directory, desk=None):
+    def __init__(self, directory, desk=None, *, email_only=False):
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.path = directory / 'accounts.sqlite3'
         self.desk = desk
@@ -88,7 +88,9 @@ class Accounts:
         self.client = os.getenv('MUNICIPAL_GOOGLE_CLIENT_ID')
         self.secret = os.getenv('MUNICIPAL_GOOGLE_CLIENT_SECRET')
         credentials = directory / 'google.json'
-        if credentials.is_file():
+        if email_only:
+            self.client = self.secret = None
+        elif credentials.is_file():
             config = json.loads(credentials.read_bytes())['web']
             self.client, self.secret = config['client_id'], config['client_secret']
         with closing(self.db()) as db:

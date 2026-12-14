@@ -54,3 +54,18 @@ Use the private source inventory and release receipts. For each new dependency v
 For web captures, include only public excerpts or approved structured data. Remove session fields, private contacts, local paths and internal review notes. For documents that need redaction or conversion, render the reviewed pages into a fresh PDF with the same page numbers. Remove sensitive pixels before embedding, omit the original text layer and attachments, and compare the resulting pages with the reviewed originals. Keep the page checks and hashes privately. Use the source version kind `publisher_page_render` only when those checks pass. Both `publisher_sha256` and `replaces_sha256` must identify the original.
 
 Add each reviewed version to the private verified source directory and its `sources.json`. Register its new document ID in `approved_additional_catalog_ids` and its source version receipt in `approved_citation_versions`. Leave the original hashes in `required_source_sha256`. The builder uses the verified mapping for both interfaces. Preflight checks the actual decision aliases and refuses missing evidence, including references outside the question menus. Recheck the local edition immediately before the switch.
+
+## Email accounts and shared research search
+
+For the email release, include `--email-accounts` on every final build. This keeps browsing open, enables resident registration and enforces the guest, free and member AI limits on both hosts. Google credentials are ignored. The two hosts share the account database but use separate browser sessions. Keep the service's private state outside the snapshot. Never transfer the local admin database. Public accounts cannot open the Decision Desk or grant memberships.
+
+Build a private base package first. For a data change, regenerate its source text and use a separate search state and an isolated native Ollama with the pinned encoder. Set these variables to absolute paths, with the API pointing to the isolated loopback server including its trailing slash.
+
+```sh
+MUNICIPAL_SEARCH_STATE="$private/search" MUNICIPAL_OLLAMA_API="$api" \
+  "$python_bin" -B "$macos/build_research_index.py" "$base/site/resident" "$private/research.sqlite3"
+```
+
+Use a new output directory and release name for the final build. Keep the same approved exports and interface commits. Replace corpus preparation arguments with `--reuse-corpus "$base" --research-index "$private/research.sqlite3" --reviewed-web "$reviewed_web" --email-accounts`. The reviewed web file must contain independently checked records. The builder verifies the encoder and seven input hashes, then regenerates the companion search database and checks each archived quote. The service reads both databases only from the verified package. Never serve the base build.
+
+For code-only builds reuse the previous approved package and its research index only after verifying unchanged data and compatible indexing code. Check that the expected search hashes and account setting are present. Run the full checks and verify the Ready receipt reports email accounts and the packaged research index SHA-256. The temporary readiness accounts do not persist in the production database.

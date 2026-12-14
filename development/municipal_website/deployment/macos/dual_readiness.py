@@ -205,6 +205,17 @@ def verify(original, reader, manifest, *, browser=True):
             'Clalit search suggestions differ between interfaces')
     path = '/context-api/corpus-source/' + SOURCE
     for origin in (original, reader):
+        if manifest.get('email_accounts'):
+            with urlopen(origin + '/_account/session', timeout=10) as response:
+                session = json.load(response)
+                require('no-store' in response.headers.get('Cache-Control', ''),
+                        'Account response can be cached')
+            require(session['tier'] == 'guest' and not session['admin'] and not session['links']
+                    and not session['google'] and session['email'] is None
+                    and session['limits'] == {'guest': 3, 'free': 10, 'paid': 100, 'admin': None},
+                    'Incorrect public account options')
+            for private in ('/_account/desk/', '/_account/launcher', '/_account/members'):
+                reject(origin, private)
         kind, body = fetch(origin, path, expected)
         require(kind == 'application/pdf' and sha256(body).hexdigest() == manifest['citations'][SOURCE],
                 'The two interfaces must serve the same approved citation')

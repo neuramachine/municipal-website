@@ -715,6 +715,31 @@ def recite_timeline(timeline, replacements, sources):
     return update(timeline)
 
 
+def attach_research_index(source, resident, web_records=None):
+    """Only attach an offline index matching this exact resident edition."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    import cloud_preview
+    import research_index
+    target = resident.resolve() / 'research.sqlite3'
+    shutil.copyfile(source, target)
+    with closing(sqlite3.connect(target.as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
+        (raw,), = db.execute('SELECT data FROM settings').fetchall()
+        settings = json.loads(raw)
+        if (settings['signature'] != research_index.signature(resident, CITY)
+                or settings['encoder'] != cloud_preview.DIGESTS[cloud_preview.ENCODER]
+                or db.execute('PRAGMA integrity_check').fetchall() != [('ok',)]):
+            raise ValueError('Research index does not match the release or pinned encoder')
+
+    if web_records:
+        # Revalidate reviewed excerpts against the new archive. Never import
+        # a local admin queue, private desk export or an older hints database.
+        import enrichment
+        import enrichment_review
+        with closing(enrichment.connect(target, parity=resident / 'packing-parity.json',
+                                        web_records=web_records)) as db:
+            enrichment_review.build(db, resident / 'reviewed-search.sqlite3')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('checkout', type=Path)
@@ -735,7 +760,12 @@ def main():
     parser.add_argument('--source-approvals', type=Path,
                         help='Restrict the fresh corpus to previously approved ID and SHA-256 pairs')
     parser.add_argument('--citation-replacements', type=Path, help='Reviewed replacement citations')
+    parser.add_argument('--research-index', type=Path, help='Offline research index for this exact snapshot')
+    parser.add_argument('--reviewed-web', type=Path, help='Reviewed official website excerpts for this index')
+    parser.add_argument('--email-accounts', action='store_true', help='Enable resident email accounts and AI quotas')
     args = parser.parse_args()
+    if args.reviewed_web and not args.research_index:
+        parser.error('--reviewed-web requires --research-index')
     interfaces = {'original': args.original_commit, 'reader': args.reader_commit}
     dual = any(interfaces.values())
     if dual:
@@ -835,11 +865,15 @@ def main():
         html.replace('</head>', '<style>.protocolArchive{display:none}</style></head>', 1))
     if not args.reuse_corpus or args.rebuild_search:
         subprocess.run([sys.executable, '-I', '-B', resident.parent / MACOS / 'prepare_search.py'], check=True)
+    if args.research_index:
+        attach_research_index(args.research_index, resident, args.reviewed_web)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
     manifest = {'release':args.release, 'commit':args.commit, 'snapshot':snapshot_id(files),
          'resident_scope_approved': False, 'files':files,
          'citations': citations}
+    if args.email_accounts:
+        manifest['email_accounts'] = True
     if dual:
         manifest['interfaces'] = interfaces
     dump(args.package / 'release.json', manifest)

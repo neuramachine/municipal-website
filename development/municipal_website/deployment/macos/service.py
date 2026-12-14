@@ -149,10 +149,11 @@ def verify_map(preview, site):
     return ids
 
 
-def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=False):
+def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=False, accounts=None):
     gateway = stack.enter_context(Gateway(
         (LOCAL, 0), WEBSITE, {'anonymous': True}, source_map, resources, aliases,
         local_reader=reader, snapshot=snapshot))
+    gateway.accounts = accounts
     gateway.ready = True
     worker = Thread(target=gateway.serve_forever, daemon=True)
     worker.start()
@@ -254,13 +255,20 @@ def run(root, verification=False, *, candidate=None):
         'OLLAMA_NUM_PARALLEL': '1', 'OLLAMA_MAX_LOADED_MODELS': '2',
         'OLLAMA_NOPRUNE': '1', 'OLLAMA_NO_CLOUD': '1',
     }
+    index = 'resident/research.sqlite3'
+    if index in data['files']:
+        env['MUNICIPAL_RESEARCH_INDEX'] = str(site / index)
+        env['MUNICIPAL_AI_SHARE_REQUESTS'] = '0'
+        companion = 'resident/reviewed-search.sqlite3'
+        if companion in data['files']:
+            env['MUNICIPAL_REVIEWED_ENRICHMENT'] = str(site / companion)
     with ExitStack() as stack:
         gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources,
                                               aliases, snapshot=snapshot))
         # Accounts survive edition changes. The public service never receives a Decision Desk.
-        if (root / 'config/enable-accounts').is_file():
+        if data.get('email_accounts') or (root / 'config/enable-accounts').is_file():
             from accounts import Accounts
-            gateway.accounts = Accounts(root / 'state/accounts')
+            gateway.accounts = Accounts(root / 'state/accounts', email_only=bool(data.get('email_accounts')))
         Thread(target=gateway.serve_forever, daemon=True).start()
         stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)
@@ -308,13 +316,18 @@ def run(root, verification=False, *, candidate=None):
         # The resident resources are served by the gateway. Use the same
         # routes on a temporary loopback listener while the public one is closed.
         with ExitStack() as checks:
-            original = check_gateway(checks, resources, source_map, aliases, snapshot)
+            # Exercise the real login flow without consuming a visitor's quota.
+            test_accounts = None
+            if gateway.accounts:
+                scratch = checks.enter_context(TemporaryDirectory(dir=root / 'run'))
+                test_accounts = Accounts(Path(scratch), email_only=True)
+            original = check_gateway(checks, resources, source_map, aliases, snapshot, accounts=test_accounts)
             release_checks = readiness.run(original, resident_dir=site / 'resident', manifest=data)
             logging.info('Checking the council-minutes answer and approved citation')
             citation = verify_citation(preview, source_map, answer_model)
             if interfaces:
                 from dual_readiness import verify
-                reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True)
+                reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True, accounts=test_accounts)
                 release_checks['interfaces'] = verify(original, reader, data)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)
@@ -323,6 +336,9 @@ def run(root, verification=False, *, candidate=None):
                    'verification_only': verification, 'ollama_version': version,
                    'answer_model': answer_model, 'models': preview.DIGESTS,
                    'release_checks': release_checks, 'warmup': citation, 'map_site_ids': places}
+        receipt['email_accounts'] = bool(gateway.accounts)
+        if index in data['files']:
+            receipt['research_index_sha256'] = data['files'][index]
         if interfaces:
             receipt.update(interfaces=interfaces, snapshot=snapshot)
         if candidate is not None:
