@@ -81,6 +81,11 @@ class SharedRoutes(TestCase):
                 self.assertEqual(self.backend.last_path, route)
                 self.assertEqual(headers['X-Content-Type-Options'], 'nosniff')
 
+    def test_home_uses_live_presentation(self):
+        query = '?research=1&progress_preview=1'
+        self.assertEqual(self.get('/api/presentation' + query)[1], self.backend.edition)
+        self.assertEqual(self.backend.last_path, '/municipalities/api/presentation' + query)
+
     def test_dashboard_only_and_original_sources(self):
         self.assertIn(b'reader-welcome', self.get('/progress-timeline/')[1])
         self.assertIn(b'reader.js', self.get('/municipalities/ask?research=1')[1])

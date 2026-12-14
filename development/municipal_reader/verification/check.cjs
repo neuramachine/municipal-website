@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {chromium, webkit} = require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
-const home = 'http://127.0.0.1:8890/';
+const {home,example}=require('./reader-url.cjs');
 const {cancelledCatalogue, verifiedWorkflow}=require('./map-retry.cjs');
 async function check(browserType,phone,sizes){
   const browser = await browserType.launch({headless:true});
@@ -49,7 +49,7 @@ async function check(browserType,phone,sizes){
     const find=q=>frame.locator(q).first();
     const click=q=>find(q).click();
     const load=async()=>{
-      await page.goto(home,{waitUntil:'domcontentloaded',timeout:45000});
+      await page.goto(example,{waitUntil:'domcontentloaded',timeout:45000});
       await find('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached',timeout:45000});
       await find('.r-title').waitFor();
       await page.locator('#reader-welcome').waitFor({state:'hidden'});

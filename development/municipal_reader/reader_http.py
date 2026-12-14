@@ -76,6 +76,10 @@ class Reader(Handler):
             if self.command == 'GET':
                 self.wfile.write(data)
             return
+        # The public Reader exposes the compact presentation at this URL.
+        # The local website serves the same collection under /municipalities.
+        if path == '/api/presentation' and self.command == 'GET':
+            self.path = '/municipalities' + self.path
         self.forward_shared(path)
 
     def forward_shared(self, path):
