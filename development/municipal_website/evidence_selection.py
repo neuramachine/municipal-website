@@ -68,20 +68,24 @@ def original_lines(text):
                 yield entry
 
 
-def minutes(path, pages, words, exact, months, years):
+def minutes(path, pages, words, exact, months, years, title=""):
     """Pair a subject-bearing numeric turn and its own vote, never the next motion."""
     turns, date, last = [], '', None
     with pymupdf.open(path) as pdf:
         # Some minutes date only the cover. Cite it when it supplies the date.
         cover = sp.compact(pdf[0].get_text()[:180])
         cover_months = sp.query_months(cover)
+        # A meeting identifier belongs to the document only if the original
+        # cover confirms the catalogue title. Other IDs must occur in the vote.
+        heading = cover[:100].rsplit(' ', 1)[0]
+        document_ids = exact & identifiers(title) & identifiers(heading)
         for page in sorted(set(pages)):
             if not 1 <= page <= len(pdf):
                 continue
             if last is not None and page != last+1:
                 turns.clear()
             last = page
-            blocks = pdf[page-1].get_text('blocks')
+            blocks = pdf[page-1].get_text('blocks', sort=True)
             for pos,block in enumerate(blocks):
                 text = sp.compact(block[4])
                 if not text or not re.search(r'[a-zA-Zא-ת]', text):
@@ -105,15 +109,19 @@ def minutes(path, pages, words, exact, months, years):
                             options.append((len(common), number, turn))
                     context = sp.date_context(date) or cover_months
                     header = date or (cover if cover_months else '')
-                    if (exact <= identifiers(text) and (not months or months & context)
+                    if document_ids:
+                        header = heading
+                    if (exact <= (identifiers(text) | document_ids) and (not months or months & context)
                             and (not years or years & {y for y,m in context})):
                         used = {page}
-                        if not date and header:
+                        if document_ids or (not date and header):
                             used.add(1)
                         if options:
                             _,number,turn = max(options,key=lambda x:x[0])
                             used.add(number)
-                            yield sorted(used), ' '.join((header,turn,'…',text)).strip()
+                            # Open the amount page first. Preserve the vote and
+                            # original cover as supporting physical pages.
+                            yield [number, *sorted(used - {number})], ' '.join((header,turn,'…',text)).strip()
                         elif len(subject)>=2 and re.search(r'\d',text):
                             # The resolution can state the amount itself.
                             yield sorted(used), ' '.join((header,text)).strip()
@@ -255,7 +263,7 @@ def select(index, db, query, scope, ranked, select_sources):
             continue
         path,mime = verify(doc)
         if path.suffix.lower()=='.pdf' or mime=='application/pdf':
-            for used,body in minutes(path,pages,words,exact,months,years):
+            for used,body in minutes(path,pages,words,exact,months,years,index.catalog.rows[doc]['title']):
                 add(doc,used,body,'decision',2+len(overlap(words,body))/max(1,len(words)),key,True)
 
     for i in pool:

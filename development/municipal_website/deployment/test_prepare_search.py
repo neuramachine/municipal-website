@@ -40,6 +40,28 @@ class SearchPreparationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Research index'):
                     build_resident.attach_research_index(source, root)
 
+    def test_minutes_bind_document_number_to_cover_and_vote_to_subject(self):
+        import evidence_selection as selection
+        import pymupdf
+        path = Path(self.enterContext(TemporaryDirectory())) / 'minutes.pdf'
+        with pymupdf.open() as pdf:
+            pdf.new_page().insert_text((50, 70), 'Meeting 876 summary')
+            page = pdf.new_page()
+            # PDF storage order need not be reading order.
+            page.insert_text((50, 480), 'Chair: bridge repairs 24,000')
+            page.insert_text((50, 260), 'Decision: park funding approved')
+            pdf.new_page().insert_text((50, 140), 'Decision: bridge repairs approved')
+            pdf.save(path)
+        def retrieve(number, title):
+            return list(selection.minutes(path, [2, 3], {'bridge', 'repairs'},
+                                          {number}, set(), set(), title))
+        rows = retrieve('876', 'Meeting 876')
+        self.assertEqual(rows[0][0], [2, 1, 3])
+        self.assertIn('24,000', rows[0][1])
+        self.assertNotIn('park', rows[0][1])
+        self.assertFalse(retrieve('877', 'Meeting 877'))
+        self.assertFalse(retrieve('876', 'Meeting 877'))
+
     def test_source_spans_omit_pages_without_searchable_text(self):
         pages = [(0, 0, 1), (1, 5, 2), (6, 6, 3), (7, 9, 4), (10, 10, 5)]
         self.assertEqual(source_passages.span_page_numbers(pages, 0, 11), [2, 4])
