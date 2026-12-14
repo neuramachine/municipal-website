@@ -11,6 +11,22 @@ The main website and Municipal Reader can run on the same restricted origin, cat
 
 A Git diff covers tracked files. A decision added to a local SQLite database can be missing from that diff. A data-only release can therefore use the same Git commit and a new package.
 
+## Public analytics
+
+The first supported public release starts collection automatically for both public hostnames, even with accounts disabled. The local preview, staging and startup checks have separate state. Keep the production database at `/Library/Application Support/Katzrin/state/accounts/activity.sqlite3` outside release packages, Git and content snapshots. A release change or rollback reuses this database. A version predating analytics leaves it untouched but cannot collect or display new activity. Visits during gaps cannot be reconstructed.
+
+On the hosting Mac, sign in to the local admin website and open **Analytics → Public site**. The dashboard reads summaries through a local Unix socket. It checks the service identity and the service accepts requests from macOS administrator accounts. No public summary route is installed. Verify the public source and the expected start date after switching releases. Public record counts retain the first approved display labels used for each item each day.
+
+The service retains the current calendar month and the preceding 23 months. It verifies a SQLite backup at each supported startup with an existing database and daily while running. It keeps seven daily and three startup copies in `/Library/Application Support/Katzrin/state/accounts/activity-backups`. These are on the same drive. For migration or protection against disk failure, copy a verified snapshot to separate private storage.
+
+For recovery only, stop the service and preserve the existing database and any journal sidecars separately. Choose the verified snapshot in the backup directory and set `snapshot` to its absolute path. With a supported release installed, run the following as the service account. The command refuses to replace an existing database. Start the service and check the restored totals.
+
+```sh
+root='/Library/Application Support/Katzrin'
+sudo -u _katzrin "$root/current/venv/bin/python" -B \
+  "$root/current/site/development/municipal_website/deployment/macos/production_activity.py" --restore "$snapshot"
+```
+
 ## Check for data changes before a deployment
 
 Keep the development server running on `http://127.0.0.1:8769`. Confirm that it serves the reviewed Katzrin edition and any requested additions or edits. Find the last Ready package and its matching private snapshot, raw exports, and source approvals in the previous release record. Use the package that matches the running release, since the newest directory may be a failed candidate.

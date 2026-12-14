@@ -2,8 +2,9 @@
   'use strict'
   const $ = id => document.getElementById(id)
   const number = n => n.toLocaleString('en-US')
-  const date = iso => new Date(iso+'T12:00:00Z').toLocaleDateString('en-GB',
-    {day:'numeric',month:'short',timeZone:'Asia/Jerusalem'})
+  const date = iso => iso.length === 7
+    ? new Date(iso+'-01T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'Asia/Jerusalem'})
+    : new Date(iso+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Jerusalem'})
   const metricButtons = [...$('metrics').querySelectorAll('button')]
   const definitions = {
     visit:'First load per browser tab. One person may open several tabs.',
@@ -28,7 +29,7 @@
   }
   function plot() {
     if (!data || $('results').hidden) return
-    const entries = Object.entries(data.daily)
+    const entries = Object.entries(data.monthly || data.daily)
     const label = metricButtons.find(b => b.dataset.key === metric).firstChild.textContent
     $('definition').textContent = definitions[metric]
     $('point').textContent = ''
@@ -45,7 +46,7 @@
     const left = Math.max(32, number(ticks*step).length*8+10)
     const slot = (width-left)/entries.length
     const barWidth = Math.min(slot*.64,52)
-    const chart = svg('svg',{viewBox:`0 0 ${width} ${height+38}`,role:'group','aria-label':label+' per day'})
+    const chart = svg('svg',{viewBox:`0 0 ${width} ${height+38}`,role:'group','aria-label':label+(data.monthly?' per month':' per day')})
     for (let i=0;i<=ticks;i++) {
       const y = height-i*(height-14)/ticks
       chart.append(svg('line',{x1:left,x2:width,y1:y,y2:y}),
@@ -123,9 +124,9 @@
     const list = node('ol')
     for (const [i,item] of items.entries()) {
       const li = node('li')
-      const label = node(id === 'topics' ? 'span' : 'a',item.title)
+      const label = node(id === 'topics' || $('source').value === 'public' ? 'span' : 'a',item.title)
       label.dir = 'auto'
-      if (id !== 'topics') {
+      if (label.tagName === 'A') {
         label.href = id === 'records' ? '/progress-timeline/?view=records&record='+encodeURIComponent(item.id)
                                       : '/context-api/corpus-source/'+encodeURIComponent(item.id)
         label.target = '_blank'
@@ -152,38 +153,48 @@
   }
 
   function render() {
-    const dates = Object.keys(data.daily)
-    const range = dates.length === 1 ? date(data.through) : date(dates[0])+' – '+date(data.through)
-    $('coverage').textContent = range+' · Israel time · Local data since '+date(data.started)
+    const dates = Object.keys(data.monthly || data.daily)
+    const range = dates.length === 1 ? date(dates[0]) : date(dates[0])+' – '+date(dates.at(-1))
+    const source = $('source').selectedOptions[0].textContent
+    $('coverage').textContent = source+' · '+range+' · Israel time · Started '+date(data.started)+' '+data.started.slice(0,4)
     $('stamp').textContent = 'Updated '+new Date().toLocaleTimeString('en-GB',
       {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})
     for (const b of metricButtons) b.querySelector('strong').textContent = number(data.totals[b.dataset.key] || 0)
     outcomes(data.totals,data.average_ms)
     for (const id of ['records','topics','sources']) ranking(id,data[id])
-    for (const [key,n] of Object.entries(data.accounts)) $(key).textContent = number(n)
+    document.querySelector('.membership').hidden = !data.accounts
+    for (const [key,n] of Object.entries(data.accounts || {})) $(key).textContent = number(n)
     $('results').hidden = false
     plot()
   }
   async function refresh() {
     const current = ++sequence
+    const source = $('source').value
+    if (data && data.source !== source) {
+      $('results').hidden = true
+      $('coverage').textContent = 'Loading activity…'
+    }
     $('error').hidden = true
     $('refresh').disabled = true
     $('results').setAttribute('aria-busy','true')
     try {
       const response = await fetch('summary',{method:'POST',cache:'no-store',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({days,site:$('site').value})})
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({days,site:$('site').value,source})})
       if (current !== sequence) return
       if (!response.ok) throw Error([401,403].includes(response.status) ? 'session' : 'unavailable')
       const result = await response.json()
       if (current !== sequence) return
+      // An older local server may ignore the source filter during an upgrade.
+      if (result.source !== source) throw Error('unavailable')
       data = result
       render()
     } catch (error) {
       if (current !== sequence) return
       data = null
       $('results').hidden = true
-      $('coverage').textContent = 'Local administration'
+      $('coverage').textContent = $('source').selectedOptions[0].textContent
       $('error').textContent = error.message === 'session' ? 'Sign in with the local admin account to view analytics.'
+          : source === 'public' ? 'Public analytics is unavailable. The hosting Mac must be running a release that supports analytics.'
           : 'Analytics could not be loaded. Try refreshing.'
       $('error').hidden = false
     } finally {
@@ -199,11 +210,11 @@
     plot()
   }
   for (const button of $('period').children) button.onclick = () => {
-    days = Number(button.dataset.days)
+    days = Number(button.dataset.days) || button.dataset.days
     for (const b of $('period').children) b.setAttribute('aria-pressed',String(b === button))
     refresh()
   }
-  $('site').onchange = $('refresh').onclick = refresh
+  $('source').onchange = $('site').onchange = $('refresh').onclick = refresh
   new ResizeObserver(plot).observe($('plot'))
   document.addEventListener('visibilitychange',() => {
     if (document.hidden) {

@@ -22,6 +22,9 @@
     <div class="heading">
       <div><h1>Website analytics</h1><p id="coverage" aria-live="polite">Loading activity…</p></div>
       <div class="filters">
+        <select id="source" aria-label="Traffic source">
+          <option value="local">Local preview</option><option value="public">Public site</option>
+        </select>
         <select id="site" aria-label="Website view">
           <option value="all">Both views</option><option value="reader">Reader</option><option value="classic">Original site</option>
         </select>
@@ -29,6 +32,8 @@
           <button data-days="1" aria-pressed="false">Today</button>
           <button data-days="7" aria-pressed="true">7 days</button>
           <button data-days="30" aria-pressed="false">30 days</button>
+          <button data-days="12m" aria-pressed="false">12 months</button>
+          <button data-days="24m" aria-pressed="false">24 months</button>
         </div>
         <button id="refresh" aria-label="Refresh analytics" title="Refresh analytics">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
@@ -74,10 +79,10 @@
       </section>
       <details class="method">
         <summary>How activity is counted</summary>
-        <p>These totals cover this local installation. Signed-in admin actions are excluded. A tab visit is the first load in a browser tab for each site. Reloads count as page loads. Browser storage settings can affect these estimates. Neither number counts individual people.</p>
-        <p>Decision selections include direct links and changes of record. Refreshes and automatically featured decisions are excluded. Topics use the current municipal catalogue. Source opens include local document links and previews. The rankings show up to ten items each.</p>
+        <p>Public site and local preview use separate counters. Signed-in local admin actions are excluded. A tab visit is the first load in a browser tab for each site. Reloads count as page loads. Browser storage settings can affect these estimates. Neither number counts individual people.</p>
+        <p>Decision selections include direct links and changes of record. Refreshes and automatically featured decisions are excluded. Public rankings keep the catalogue labels used on the day of selection. Local rankings use the current catalogue. Source opens include document links and previews. The rankings show up to ten items each.</p>
         <p>AI requests include blocked attempts. The answer rate uses only completed searches, including those without enough evidence. It measures how often an answer was returned. Correctness and reader satisfaction are unknown. Suggestions and address lookups are excluded.</p>
-        <p>Dates follow Israel time. The first day and today can be partial. Daily counters cover the latest 30 days. Analytics stores no question text, names, email addresses, IP addresses or visitor identifiers.</p>
+        <p>Dates follow Israel time. Counts cover up to 24 calendar months including the current month. The first and latest periods can be partial. Analytics stores no question text, names, email addresses, IP addresses or visitor identifiers.</p>
       </details>
     </div>
   </main>

@@ -250,6 +250,14 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(self.request(path,dict(filters,site='elsewhere'),admin)[0],400)
         self.assertEqual(self.request('activity',{'event':'visit'},admin)[0],200)
         report = self.request(path,filters,admin)[2]
+        self.assertEqual(report['source'],'local')
+        with patch('production_activity.public_summary',side_effect=OSError) as remote:
+            public_filters = dict(filters,source='public')
+            self.assertEqual(self.request(path,public_filters,viewer)[0],403)
+            self.assertEqual(self.request(path,public_filters,admin,public=True)[0],404)
+            remote.assert_not_called()
+            self.assertEqual(self.request(path,public_filters,admin)[0],503)
+            remote.assert_called_once_with(7,'all')
         self.assertEqual(report['totals'],{})
         self.assertEqual(report['accounts'],dict(free=1,members=0,pending=0))
         self.assertIsNone(report['average_ms'])
@@ -293,8 +301,10 @@ class AccountTests(unittest.TestCase):
     def test_analytics_daily_windows_and_retention(self):
         from datetime import date, timedelta
         end = date(2026,12,14)
-        with patch('site_activity.today',return_value=end-timedelta(days=31)) as clock:
+        with patch('site_activity.today',return_value=date(2024,12,31)) as clock:
             activity = site_activity.Activity(self.accounts.path.parent.parent)
+            activity.count('classic','visit')
+            clock.return_value = date(2025,1,1)
             activity.count('classic','visit')
             for age,ms in [(29,3000),(6,1000),(0,2000)]:
                 clock.return_value = end-timedelta(days=age)
@@ -307,8 +317,12 @@ class AccountTests(unittest.TestCase):
                     self.assertEqual(len(data['daily']),days)
                     self.assertEqual(data['totals']['requests'],n)
                     self.assertEqual(data['average_ms'],avg)
+                months = activity.summary('24m','all',db,self.site,self.desk.catalog)['monthly']
+                self.assertEqual((len(months),min(months),max(months)),(24,'2025-01','2026-12'))
+                self.assertEqual(months['2025-01']['visit'],1)
+                self.assertEqual(months['2026-12']['requests'],4)
             with closing(activity.connect()) as db:
-                self.assertEqual(db.execute('SELECT count(*) FROM counts').fetchone()[0],5)
+                self.assertEqual(db.execute('SELECT count(*) FROM counts').fetchone()[0],6)
 
     @patch('gateway.HTTPConnection')
     def test_analytics_counts_only_final_search_outcomes(self, origin):

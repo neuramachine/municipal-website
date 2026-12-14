@@ -18,9 +18,9 @@ Select the outlined account icon next to the map button in the Reader. On a phon
 
 ### Website analytics
 
-Sign in to the local Reader or original site as the administrator and choose **Analytics** in the account menu. The screen opens in a new tab. Choose a view and a date range, then select a metric to see its daily totals. Open the limits section for blocked searches, busy responses and timeouts. The membership panel always shows current access across both views.
+Sign in to the local Reader or original site as the administrator and choose **Analytics** in the account menu. The screen opens in a new tab. **Local preview** shows development activity. **Public site** reads aggregate totals from the production service on the same Mac. The desktop process must run under a macOS administrator account. When the production service is unavailable or runs an older release, the public view shows an error. Local counts stay separate.
 
-The local admin installation stores up to 30 days of daily counts in its private accounts directory. It starts counting when the updated server starts. It has no historical search log or connection to public website traffic. Tab visits estimate traffic without identifying people. The answer rate measures how many completed searches returned an answer. It cannot establish whether an answer was correct.
+Select the original site, Reader or both. Short ranges use daily totals and the 12- and 24-month ranges use calendar months including the current partial month. The membership panel shows current access across both views when accounts are enabled. Tab visits estimate traffic without identifying people. The answer rate measures how many completed searches returned an answer. It cannot establish whether an answer was correct. See [release and recovery instructions](deployment/macos/RELEASE.md#public-analytics) for production storage.
 
 ### Search limits and association membership
 

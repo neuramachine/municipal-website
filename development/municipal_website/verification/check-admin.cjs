@@ -25,6 +25,8 @@ from pathlib import Path
 import os, signal, sys
 sys.path.insert(0, str(Path(app.__file__).resolve().parents[2]))
 import accounts, enrich_batch, membership, site_activity
+import production_activity
+from types import SimpleNamespace
 from datetime import timedelta
 from unittest.mock import patch
 # Reach both daily limits within the real gateway's six-requests-per-minute cap.
@@ -42,6 +44,15 @@ history = app.state/'accounts'
 history.mkdir(parents=True)
 with patch('site_activity.today', return_value=site_activity.today()-timedelta(days=29)):
     site_activity.Activity(history).count('reader','visit')
+# The browser test must never query a real production connection.
+with patch('site_activity.today', return_value=site_activity.today()-timedelta(days=760)):
+    public = production_activity.PublicActivity(scratch/'public')
+public.count('reader','visit')
+def summary(days,site):
+    if site=='classic':
+        raise OSError('Fixture offline')
+    return public.summary(days,site,None,SimpleNamespace(resources={}),None)
+production_activity.public_summary = summary
 def ready(url):
     import resident_server
     resident_server.local_answers.ask = lambda *a: dict(status='insufficient_evidence',results=[],statements=[])
@@ -247,6 +258,29 @@ async function check(browserType, width, setup) {
     await loaded()
     assert.ok(await analytics.evaluate(() => document.body.scrollWidth <= innerWidth))
     assert.ok(!(await analytics.locator('body').innerText()).includes(viewer))
+    await analytics.selectOption('#source','public')
+    await loaded()
+    await analytics.click('[data-days="24m"]')
+    await loaded()
+    await analytics.click('[data-key="visit"]')
+    await analytics.locator('#plot svg[aria-label="Tab visits per month"]').waitFor()
+    assert.equal(await analytics.locator('#plot g').count(),24)
+    assert.equal(await metric('visit'),'1')
+    assert.equal(await metric('record'),'0')
+    assert.ok(await analytics.locator('.membership').isHidden())
+    assert.match(await analytics.locator('#coverage').innerText(),/^Public site/)
+    assert.ok(await analytics.evaluate(() => document.body.scrollWidth <= innerWidth))
+    if (process.env.ANALYTICS_PREVIEW) {
+      await analytics.screenshot({path:path.join(process.env.ANALYTICS_PREVIEW,'public-'+width+'.png'),fullPage:true})
+    }
+    await analytics.selectOption('#site','classic')
+    await analytics.locator('#error').waitFor()
+    assert.ok(await analytics.locator('#results').isHidden())
+    await analytics.selectOption('#source','local')
+    await loaded()
+    assert.equal(await metric('source'),'1')
+    assert.ok(await analytics.locator('.membership').isVisible())
+    console.log(browserType.name(),'public and local counts independent, 24 months, unavailable source and recovery passed.')
     await analytics.close()
     console.log(browserType.name(),width,'px | admin Analytics, filters, selections, sources, AI outcomes and membership passed.')
     const viewerCtx = await browser.newContext({viewport:{width,height:850}})

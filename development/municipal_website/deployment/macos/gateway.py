@@ -100,6 +100,7 @@ class Gateway(ThreadingHTTPServer):
         self.resources = resources
         self.snapshot = snapshot
         self.accounts = None
+        self.public_activity = None
         presentation = json.loads(resources.get('/api/presentation', b'{}'))
         self.records = {row['id'] for row in presentation.get('episodes', [])
                         if row.get('municipality_id') == CITY}
@@ -201,11 +202,17 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
 
         path = urlsplit(self.path).path
+        reader = public_origin in server.reader_origins
+        # Never mix localhost, staging or release probes with the public sites.
+        self.public_activity = server.public_activity if public_origin.startswith('https://') else None
+        if self.public_activity and path in ('/_account/activity', '/_account/activity.js'):
+            if not server.ready:
+                return self.reply(503)
+            return self.public_activity.handle(self, public_origin, reader)
         if server.accounts is not None and path.startswith('/_account/'):
             if not server.ready:
                 return self.reply(503)
             return server.accounts.handle(self, public_origin)
-        reader = public_origin in server.reader_origins
         citation = CORPUS_SOURCE.fullmatch(path)
         preview = READER_SOURCE.fullmatch(path) if reader else None
         approved_source = citation and server.citations.get(citation[1])
@@ -302,21 +309,21 @@ class Proxy(BaseHTTPRequestHandler):
         except (OSError, HTTPException, ValueError):
             self.close_connection = True
         finally:
+            activity = self.public_activity
             if reservation:
-                elapsed = round((monotonic()-started)*1000)
                 reservation.finish(outcome in ('answered', 'insufficient_evidence'))
                 # Unlimited administrators have neither a reservation row nor a denial.
-                # Only aggregate the outcome that made it through citation filtering.
-                if (server.accounts.activity and outcome != 'address' and
-                        (reservation.row is not None or reservation.denial)):
-                    if outcome not in ('answered', 'insufficient_evidence', 'busy', 'timed_out',
-                                       'sign_in', 'upgrade', 'daily_limit'):
-                        outcome = 'failed'
-                    try:
-                        server.accounts.activity.count('reader' if reader else 'classic',
-                                                       outcome, elapsed_ms=elapsed)
-                    except sqlite3.Error:
-                        pass  # Counter contention must never affect the answer or its quota.
+                if reservation.row is not None or reservation.denial:
+                    activity = activity or server.accounts.activity
+            if activity and path == '/context-api/ask' and outcome != 'address':
+                if outcome not in ('answered', 'insufficient_evidence', 'busy', 'timed_out',
+                                   'sign_in', 'upgrade', 'daily_limit'):
+                    outcome = 'failed'
+                try:
+                    activity.count('reader' if reader else 'classic', outcome,
+                                   elapsed_ms=round((monotonic()-started)*1000))
+                except sqlite3.Error:
+                    pass  # Counter contention must never affect the answer or its quota.
 
     def proxy(self, target, body, headers, path, source, preview=None):
         upstream = HTTPConnection(LOCAL, self.server.origin_port, timeout=135)
@@ -347,13 +354,17 @@ class Proxy(BaseHTTPRequestHandler):
                 self.reply(200, json.dumps(result).encode(),
                            [('Content-Type', 'application/json; charset=utf-8')])
                 return 'address' if result.get('map_lookup') else result.get('status')
-            if path == '/municipalities/ask' and self.server.accounts is not None:
+            if path == '/municipalities/ask' and (self.server.accounts or self.public_activity):
                 # Both interfaces share this approved dashboard. Leave its inline script hash intact.
                 body = response.read()
                 policy = response.getheader('Content-Security-Policy')
                 if mime != 'text/html' or not policy or b'</head>' not in body or b'</body>' not in body:
                     return self.reply(502)
-                return self.reply(200, self.server.accounts.dashboard(body), [
+                if self.server.accounts:
+                    body = self.server.accounts.dashboard(body)
+                if self.public_activity:
+                    body = body.replace(b'</head>', b'<script defer src="/_account/activity.js"></script></head>', 1)
+                return self.reply(200, body, [
                     ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
             self.send_response_only(response.status)
             for name in ('Content-Type', 'Content-Length', 'Content-Security-Policy'):

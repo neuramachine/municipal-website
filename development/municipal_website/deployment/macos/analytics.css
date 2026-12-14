@@ -34,7 +34,7 @@ h1 { font-size: clamp(25px,3vw,32px); letter-spacing: -.04em; line-height: 1.25 
 h2 { font-size: 18px; font-weight: 660; letter-spacing: -.025em }
 p,#stamp,.note { font-size: 13px; color: var(--muted) }
 #coverage { margin-top: 5px; font-size: 14px }
-.filters { gap: 10px }
+.filters { gap: 10px; flex-wrap: wrap }
 select,#refresh { height: 42px }
 #refresh { padding: 9px 11px; line-height: 0 }
 #refresh svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
@@ -111,7 +111,7 @@ meter::-moz-meter-bar { background: #51b6a3; border-radius: 5px }
   .heading { margin-top: 22px }
   #plot { min-height: 164px }
 }
-@media (max-width: 560px) {
+@media (max-width: 780px) {
   .wrap { width: 93% }
   .brand { font-size: 16px; gap: 8px }
   .brand svg { width: 28px }
@@ -119,9 +119,9 @@ meter::-moz-meter-bar { background: #51b6a3; border-radius: 5px }
   .section { display: none }
   .filters { width: 100%; gap: 6px }
   .filters, #stamp, #coverage { font-size: 12px }
-  #period { flex: 1 }
+  #period { order: 1; width: 100% }
   #period button { flex: 1; white-space: nowrap; padding: 9px 4px }
-  select { max-width: 32%; padding: 5px 4px }
+  select { flex: 1; min-width: 0; padding: 5px 4px }
   #refresh { padding-inline: 9px }
   .card { padding: 16px }
   #metrics { grid-template-columns: repeat(6,1fr); gap: 3px; margin: 10px 0 14px }

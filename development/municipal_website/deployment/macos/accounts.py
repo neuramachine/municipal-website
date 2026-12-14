@@ -356,10 +356,17 @@ class Accounts:
                     if not post and action in ('', 'analytics.css', 'analytics.js'):
                         return asset(HERE / (action or 'analytics.html'))
                     if action == 'summary' and post:
+                        source = data.get('source','local')
+                        if source == 'public':
+                            from production_activity import public_summary
+                            return send(dict(public_summary(data['days'],data['site']),source='public'))
+                        if source != 'local':
+                            raise Rejected('invalid_request')
                         if self.activity is None:
                             raise Rejected('unavailable', 503)
-                        return send(self.activity.summary(data['days'], data['site'], db,
-                                                          request.server, self.desk.catalog))
+                        result = self.activity.summary(data['days'], data['site'], db,
+                                                       request.server, self.desk.catalog)
+                        return send(dict(result,source='local'))
                     raise Rejected('unknown_route', 404)
                 if path == 'session' and not post:
                     with db:

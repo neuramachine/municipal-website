@@ -11,12 +11,13 @@ import platform
 import re
 import signal
 import socket
+import sqlite3
 import subprocess
 import sys
 import syslog
 from tempfile import TemporaryDirectory
 from threading import Thread
-from time import sleep
+from time import monotonic, sleep
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
@@ -326,13 +327,31 @@ def run(root, verification=False, *, candidate=None):
             receipt.update(interfaces=interfaces, snapshot=snapshot)
         if candidate is not None:
             return receipt
+        # Only the public gateway records traffic. Candidate, parity and smoke
+        # checks use independent gateways and never touch production counters.
+        if tunnel and not verification:
+            from production_activity import PublicActivity, serve
+            gateway.public_activity = PublicActivity(root)
+            try:
+                stack.enter_context(serve(gateway,site/'resident'))
+            except OSError:
+                logging.exception('Local analytics connection unavailable. Collection continues.')
+            receipt['public_analytics'] = True
         pending.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
         pending.replace(ready)
         gateway.ready = True
         logging.info('Ready: pinned Metal models, approved cited answer, and map record')
+        next_backup_check = 0
         try:
             while all(proc.poll() is None for proc in workers):
                 sleep(1)
+                if gateway.public_activity and monotonic() >= next_backup_check:
+                    next_backup_check = monotonic()+60
+                    try:
+                        gateway.public_activity.maintain()
+                    except (OSError, sqlite3.Error):
+                        logging.exception('Daily analytics backup failed')
+                        next_backup_check = monotonic()+3600
             raise RuntimeError('A deployment worker exited')
         finally:
             gateway.ready = False
