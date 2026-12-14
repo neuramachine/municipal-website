@@ -44,6 +44,18 @@ def reject(origin, path):
             require(error.code == 404, f'Expected the restricted route {path} to return 404')
 
 
+def open_timeline(page, origin, route):
+    # The dashboard mounts before the separate reviewed timeline arrives.
+    # Keep a bounded cold-load wait distinct from the interaction deadline.
+    timeout = 60_000 if urlsplit(origin).scheme == 'https' else 12_000
+    response = page.goto(origin + route, wait_until='domcontentloaded', timeout=timeout)
+    require(response and response.ok, 'Could not load the decision page')
+    frame = page.frame_locator('main > iframe')
+    frame.locator('#pt-dialog').wait_for(state='attached', timeout=timeout)
+    page.locator('#reader-welcome').wait_for(state='hidden', timeout=timeout)
+    return frame
+
+
 def check_reader_browser(original, reader, *, test_recovery=False):
     from playwright.sync_api import sync_playwright
 
@@ -62,9 +74,7 @@ def check_reader_browser(original, reader, *, test_recovery=False):
                     page.set_default_timeout(12_000)
                     try:
                         print(f'Checking {label} Clalit and search at width {width}', file=sys.stderr, flush=True)
-                        res = page.goto(origin + route, wait_until='domcontentloaded')
-                        require(res and res.ok, f'{label} did not load the Clalit decision')
-                        frame = page.frame_locator('main > iframe')
+                        frame = open_timeline(page, origin, route)
                         record = frame.locator(f'#narrative-timeline-detail[data-episode-id="{CLALIT}"]')
                         record.wait_for(state='attached')
                         if label == 'reader':
@@ -79,7 +89,6 @@ def check_reader_browser(original, reader, *, test_recovery=False):
                         # The dashboard canonicalizes its query string on load.
                         # Use the visible decision URL so only the fragment changes.
                         # Rebuilding the query here caused four full document loads.
-                        frame.locator('#pt-dialog').wait_for(state='attached')
                         base = page.url.split('#', 1)[0]
                         document = page.evaluate('performance.timeOrigin')
                         dashboard = search.evaluate('el => el.ownerDocument.defaultView.performance.timeOrigin')
@@ -116,8 +125,7 @@ def check_reader_browser(original, reader, *, test_recovery=False):
 
 
 def explicit_search(page, origin, route):
-    page.goto(origin + route, wait_until='domcontentloaded')
-    frame = page.frame_locator('main > iframe')
+    frame = open_timeline(page, origin, route)
     frame.locator('#municipal-menu-matches').wait_for(state='attached')
     field = frame.locator('#ask-question')
     ask = origin + '/context-api/ask'
@@ -181,8 +189,7 @@ def map_controls(page, origin, reader, width):
     record = 'intake-kz-jubilee-tax-arrears'
     query = urlencode({'municipality': CITY, 'view': 'records', 'record': record,
                        'scope': 'record:' + record, 'event': 'record-' + record})
-    page.goto(origin + '/progress-timeline/?' + query, wait_until='domcontentloaded')
-    frame = page.frame_locator('main > iframe')
+    frame = open_timeline(page, origin, '/progress-timeline/?' + query)
     frame.locator(f'#narrative-timeline-detail[data-episode-id="{record}"]').wait_for(state='attached')
     if reader:
         frame.locator('.r-open-map' if width > 900 else '.r-mobile-map').click()

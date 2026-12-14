@@ -21,6 +21,20 @@ class MapRegressionTests(unittest.TestCase):
         directory = str(Path(__file__).resolve().parent / 'macos')
         self.enterContext(patch.object(sys, 'path', [directory, *sys.path]))
 
+    def test_cold_page_requires_both_timeline_and_visible_dashboard(self):
+        from macos.dual_readiness import open_timeline
+        for origin, timeout in (('https://example.org', 60_000), (ORIGIN, 12_000)):
+            with self.subTest(origin=origin):
+                page = Mock()
+                frame = open_timeline(page, origin, '/progress-timeline/')
+                frame.locator.assert_called_once_with('#pt-dialog')
+                frame.locator.return_value.wait_for.assert_called_once_with(state='attached', timeout=timeout)
+                page.locator.assert_called_once_with('#reader-welcome')
+                page.locator.return_value.wait_for.assert_called_once_with(state='hidden', timeout=timeout)
+                page.goto.return_value.ok = False
+                with self.assertRaises(RuntimeError):
+                    open_timeline(page, origin, '/progress-timeline/')
+
     def test_catalogue_must_succeed_without_http_failures(self):
         from macos.dual_readiness import verify_catalogue
         verify_catalogue([200])
