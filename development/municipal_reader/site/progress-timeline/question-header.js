@@ -151,6 +151,31 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     return {list, filter};
   }
 
+  // Topic and decision menus use the same Hebrew matching and filtering.
+  function addFilter(tools, {list,filter}, count, placeholder, label) {
+    if (count <= 10) return;
+    const input = node('input','pt-subject-filter');
+    input.type = 'search';
+    input.placeholder = placeholder;
+    input.setAttribute('aria-label', label);
+    const status = node('p','pt-subject-status');
+    status.setAttribute('role','status');
+    status.hidden = true;
+    tools.append(input, status);
+    function applyFilter() {
+      const found = filter(input.value);
+      list.scrollTop = 0;
+      status.hidden = !input.value.trim();
+      status.textContent = found ? found + ' מתוך ' + count : 'לא נמצאו שאלות מתאימות';
+    }
+    input.addEventListener('input', applyFilter);
+    return () => {
+      if (!input.value) return;
+      input.value = '';
+      applyFilter();
+    };
+  }
+
   function fillPanel(audience, questions, makeLink, labels) {
     const panel = panels[audience];
     const {container, menu} = panel;
@@ -188,32 +213,12 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       back.type = 'button';
       const top = node('div','pt-subject-top');
       top.append(back, heading);
-      const {list, filter} = questionList(members, audience, byImpact, makeLink);
+      const group = questionList(members, audience, byImpact, makeLink);
       const siblings = node('div','pt-subject-tools');
       siblings.append(top);
-      section.append(siblings, list);
-      // Longer subjects in a city can contain several dozen questions.
-      if (members.length > 10) {
-        const input = node('input','pt-subject-filter');
-        input.type = 'search';
-        input.placeholder = 'סינון שאלות בנושא';
-        input.setAttribute('aria-label', input.placeholder + ' ' + label);
-        const status = node('p','pt-subject-status');
-        status.setAttribute('role','status');
-        status.hidden = true;
-        siblings.append(input, status);
-        function applyFilter() {
-          const count = filter(input.value);
-          status.hidden = !input.value.trim();
-          status.textContent = count ? count + ' מתוך ' + members.length : 'לא נמצאו שאלות מתאימות';
-        }
-        input.addEventListener('input', applyFilter);
-        resetFilters.push(() => {
-          if (!input.value) return;
-          input.value = '';
-          applyFilter();
-        });
-      }
+      section.append(siblings, group.list);
+      const reset = addFilter(siblings,group,members.length,'סינון שאלות בנושא','סינון שאלות בנושא '+label);
+      if(reset)resetFilters.push(reset);
 
       const button = node('button','pt-subject-choice');
       button.type = 'button';
@@ -257,6 +262,13 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   }
   return {
     close: closeMenu,
+    recordList(container,questions,makeLink) {
+      const group=questionList(questions,'resident',false,makeLink);
+      const label='חיפוש בשאלות על ההחלטה';
+      const reset=addFilter(container,group,questions.length,label,label);
+      container.append(group.list);
+      return reset;
+    },
     fill(rows, makeLink, labels) {
       for (const audience of Object.keys(panels))
         fillPanel(audience, rows.filter(q => q.audience === audience), makeLink, labels);

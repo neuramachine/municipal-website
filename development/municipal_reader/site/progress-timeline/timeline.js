@@ -1177,7 +1177,24 @@ export function mountTimeline(doc, data, nav) {
   nativeGuidance.hidden = true;
   const {summary:nativeGuidanceButton,count:nativeGuidanceCount} = guidanceHeading();
   const nativeGuidanceMenu = el('div','','layoutGuidanceQuestionMenu layoutQuestionMenu');
+  const recordLabel='שאלות על ההחלטה';
+  nativeGuidanceButton.querySelector('.layoutQuestionIcon').replaceWith(icon('questions'));
+  nativeGuidanceButton.querySelector('.layoutGuidanceTitle').textContent='שאלות';
+  nativeGuidanceButton.title=recordLabel;
+  const recordHeading=el('div','','rq-menu-heading');
+  const closeRecordMenu=button('',()=>{
+    nativeGuidance.open=false;
+    nativeGuidanceButton.focus({preventScroll:true});
+  },'rq-menu-close');
+  closeRecordMenu.setAttribute('aria-label','סגירת השאלות על ההחלטה');
+  closeRecordMenu.append(icon('close'));
+  const recordCount=el('span','','rq-menu-count');
+  recordHeading.append(icon('questions'),el('strong',recordLabel),recordCount,closeRecordMenu);
   nativeGuidance.append(nativeGuidanceButton,nativeGuidanceMenu);
+  let resetRecordFilter;
+  nativeGuidance.addEventListener('toggle',()=>{
+    if(!nativeGuidance.open)resetRecordFilter?.();
+  });
   const existingGuidance = get('timeline-story-questions');
   const nativeTools = existingGuidance?.closest('.timelineResearchControls');
   const nativeHeader = panel.querySelector('.timelineHeader');
@@ -1198,16 +1215,17 @@ export function mountTimeline(doc, data, nav) {
     nativeGuidanceMenu.replaceChildren();
     if (!qs.length) return;
     nativeGuidanceCount.textContent=qs.length;
-    const list=el('ul','','layoutQuestionList');
-    for(const q of qs) {
-      const row=el('li'),a=questionLink(q,record,{centered:true});
+    recordCount.textContent=qs.length;
+    nativeGuidanceButton.setAttribute('aria-label',recordLabel+' ('+qs.length+')');
+    nativeGuidanceMenu.append(recordHeading);
+    resetRecordFilter=header.recordList(nativeGuidanceMenu,qs,q=>{
+      const a=questionLink(q,record,{centered:true});
       // The ordinary dashboard binds its answer window to .layoutGuidanceQuestion.
       // These links already open the reviewed timeline answer.
       a.classList.add('layoutQuestion');
       a.addEventListener('click',()=>{ nativeGuidance.open=false; });
-      row.append(a);list.append(row);
-    }
-    nativeGuidanceMenu.append(list);
+      return a;
+    });
   }
   const workspace = panel.closest('.mainCivicWorkspace');
   function fitOverview() {
