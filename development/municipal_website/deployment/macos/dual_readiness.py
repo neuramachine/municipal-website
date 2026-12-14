@@ -206,7 +206,8 @@ def verify(original, reader, manifest, *, browser=True):
     path = '/context-api/corpus-source/' + SOURCE
     for origin in (original, reader):
         if manifest.get('email_accounts'):
-            with urlopen(origin + '/_account/session', timeout=10) as response:
+            request = Request(origin + '/_account/session', headers={'User-Agent': 'Mozilla/5.0'})
+            with urlopen(request, timeout=10) as response:
                 session = json.load(response)
                 require('no-store' in response.headers.get('Cache-Control', ''),
                         'Account response can be cached')

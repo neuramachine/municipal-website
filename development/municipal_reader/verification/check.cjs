@@ -5,38 +5,45 @@ const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {chromium, webkit} = require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const home = 'http://127.0.0.1:8890/';
+const {cancelledCatalogue, verifiedWorkflow}=require('./map-retry.cjs');
 async function check(browserType,phone,sizes){
   const browser = await browserType.launch({headless:true});
   try {
-    const page=await browser.newPage({viewport:{width:sizes[0][0],height:sizes[0][1]},
-      locale:'he-IL',timezoneId:'Asia/Jerusalem',isMobile:phone,hasTouch:phone});
-    page.setDefaultTimeout(10000);
-    const errors=[];
-    const cancellations=[];
-    // WebKit can omit the frame name from a rejected request's stack.
-    // Record the origin without suppressing any page errors or logging URLs.
-    await page.addInitScript(()=>{
-      window.addEventListener('unhandledrejection',event=>{
-        console.warn('Rejected request in',location.origin,event.reason?.name || 'unknown');
+    const errors=[], cancellations=[];
+    let page,frame;
+    async function freshPage(){
+      // Give a replay its own browser context, including an empty HTTP cache.
+      if(page)await page.context().close();
+      page=await browser.newPage({viewport:{width:sizes[0][0],height:sizes[0][1]},
+        locale:'he-IL',timezoneId:'Asia/Jerusalem',isMobile:phone,hasTouch:phone});
+      page.setDefaultTimeout(10000);
+      // WebKit omits the frame URL in some stacks. Record the actual origin
+      // and abort signal in that frame. No promise rejection is suppressed.
+      await page.exposeBinding('readerCatalogueAbort',({frame})=>{
+        if(new URL(frame.url()).origin==='https://www.govmap.gov.il')cancellations.push(true);
       });
-    });
-    page.on('console',m=>{
-      if(m.text().startsWith('Rejected request in'))console.warn(m.text());
-      if(m.text()==='Rejected request in https://www.govmap.gov.il CanceledError')cancellations.push(m.text());
-    });
-    page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
-    page.on('response',resp=>{
-      if(resp.url().startsWith(home) && resp.status()>=400)
-        errors.push(resp.status()+' '+new URL(resp.url()).pathname);
-    });
-    page.on('request',req=>{
-      const url=new URL(req.url());
-      if(['localhost','127.0.0.1'].includes(url.hostname) && url.port==='8769')
-        errors.push('Unexpected request to existing website');
-    });
-    const health = await page.request.get(home+'reader-health');
-    assert.equal((await health.json()).app,'municipal-reader');
-    const frame=page.frameLocator('main > iframe');
+      await page.addInitScript({content:`(() => {
+        const cancelled=${cancelledCatalogue.toString()};
+        window.addEventListener('unhandledrejection',event=>{
+          if(cancelled(location.origin,event.reason))window.readerCatalogueAbort();
+        });
+      })();`});
+      page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
+      page.on('response',resp=>{
+        if(resp.url().startsWith(home) && resp.status()>=400)
+          errors.push(resp.status()+' '+new URL(resp.url()).pathname);
+      });
+      page.on('request',req=>{
+        const url=new URL(req.url());
+        if(['localhost','127.0.0.1'].includes(url.hostname) && url.port==='8769')
+          errors.push('Unexpected request to existing website');
+      });
+      const health = await page.request.get(home+'reader-health');
+      assert.equal((await health.json()).app,'municipal-reader');
+      frame=page.frameLocator('main > iframe');
+    }
+    await freshPage();
+    const checkFlow=(name,run)=>verifiedWorkflow(name,run,errors,cancellations,freshPage);
     const find=q=>frame.locator(q).first();
     const click=q=>find(q).click();
     const load=async()=>{
@@ -45,40 +52,11 @@ async function check(browserType,phone,sizes){
       await find('.r-title').waitFor();
       await page.locator('#reader-welcome').waitFor({state:'hidden'});
     };
-    await load();
-    const initial=await find('.r-title').innerText();
     const current=()=>find('#narrative-timeline-detail').getAttribute('data-episode-id');
-    const initialId=await current();
-    assert.ok(initialId && initial.length>4);
-    assert.ok((await page.title()).includes(initial));
-    console.log(browserType.name(), 'initial record',initialId);
-    for(const [width,height] of sizes){
-      await page.setViewportSize({width,height});
-      await page.waitForTimeout(250);
-      const result=await find('#rag-dashboard').evaluate(root=>{
-        const q=sel=>root.querySelector(sel);
-        const rect=sel=>q(sel).getBoundingClientRect();
-        const overflow=Array.from(root.querySelectorAll('.SearchHeader,.dashboardGrid,.mainCivicWorkspace,.pt-bar,.pt-modes,.pt-selected-decision,.pt-section p,.r-title,.layoutSectionNav'))
-          .filter(n=>n.clientWidth>0 && n.scrollWidth>n.clientWidth+2).map(n=>n.className);
-        return {width:root.ownerDocument.documentElement.scrollWidth,overflow,
-          titleY:rect('.r-title').top,headerY:rect('.SearchHeader').bottom,
-          nav:rect('.layoutSectionNav').height>0,
-          buttons:[...root.querySelectorAll('.layoutSectionNav button')].map(n=>n.getBoundingClientRect().height).filter(Boolean)};
-      });
-      assert.ok(result.width<=width+1 && result.titleY>=result.headerY && result.titleY<height,JSON.stringify(result));
-      assert.deepEqual(result.overflow,[]);
-      assert.equal(result.nav,phone);
-      if(phone)assert.ok(result.buttons.length===4 && result.buttons.every(h=>h>=44));
-      console.log(width+'x'+height,'title and controls fit');
-    }
-    await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
     // The published links, not the number painted on a button, are the
     // reference for the actual list that opens from either map layout.
     const linkedIds=id=>find('#decision-collection').evaluate((el,key)=>
       JSON.parse(el.textContent).resident_decision_context[key].links.map(link=>link.other),id);
-    const published=await linkedIds(initialId);
-    assert.equal(published.length,2);
-    assert.equal(await find('.r-related-count').textContent(),String(published.length));
     const mapButton=phone?'.r-mobile-map':'.r-open-map';
     const mapReturn=phone?'.rm-open-decision':'.rm-return';
     const rendered=async()=>{
@@ -101,154 +79,188 @@ async function check(browserType,phone,sizes){
       await rendered();
     };
     const openMap=async (which=mapButton)=>{await click(which);await waitMap();};
-    await openMap(phone?'.r-map-head':'.rm-more');
-    await page.waitForTimeout(650);
-    for(const [width,height] of sizes) {
-      await page.setViewportSize({width,height});
-      await page.waitForTimeout(280);
-      const result=await find('#rag-dashboard').evaluate(root=>{
-        const box=q=>root.querySelector(q).getBoundingClientRect();
-        const frame=box('#layout-govmap'),link=box('.rm-related');
-        const view=root.ownerDocument.defaultView;
-        const clipped=[...root.querySelectorAll('.protocolMapActions,.rm-tabbar,.rm-summary,.SearchHeader,.rm-quick,.rm-details,.layoutSectionNav')]
-          .filter(n=>n.clientWidth>0 && n.scrollWidth>n.clientWidth+2).map(n=>n.className);
-        return {height:Math.round(frame.height),width:Math.round(frame.width),toolbar:box('.protocolMapActions').height,clipped,
-          viewport:view.innerWidth,scroll:root.ownerDocument.documentElement.scrollWidth,
-          reachable:link.width>0 && link.x>=0 && link.right<=view.innerWidth+1 && link.bottom<view.innerHeight &&
-            !!root.ownerDocument.elementFromPoint(link.x+link.width/2,link.y+link.height/2)?.closest('.rm-related')};
-      });
-      assert.equal(result.scroll,result.viewport);
-      assert.deepEqual(result.clipped,[],JSON.stringify(result));
-      assert.ok(result.height>height*.40 && result.width>=width*.50 && result.toolbar<=52 && result.reachable,JSON.stringify(result));
-      console.log(width+'x'+height,'map',result.width+'x'+result.height,'related button reachable');
-    }
-    await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
-    assert.match(await find('.rm-related').textContent(),/החלטות קשורות \(2\)/);
-    await page.waitForTimeout(600);
-    await rendered();
-    await click('.rm-related');
-    await find('.r-related[aria-pressed=true]').waitFor();
-    const ids=await frame.locator('.nTimelineEvent:visible').evaluateAll(rows=>rows.map(row=>row.dataset.episodeId));
-    assert.deepEqual(ids.sort(),[initialId,...published].sort());
-    await click('.nTimelineEvent[data-episode-id="'+published[1]+'"]:visible');
-    await find('.nTimelineEvent.active[data-episode-id="'+published[1]+'"]').waitFor();
-    await openMap();
-    const relatedMap='.pt-decision-map[data-mode=native]';
-    await find(relatedMap+' .rm-legend>span:not(.rm-hint):visible').waitFor();
-    assert.equal(await frame.locator(relatedMap+' select').count(),0);
-    // The three linked decisions in this fixture describe the same street.
-    assert.equal(await find('#layout-govmap').evaluate(el=>
-      el.contentWindow.municipalMapState.focus.shapes.filter(s=>!s.background).length),1);
-    await click('.pt-map-why');
-    await find('.pt-map-sources[open] article').waitFor();
-    assert.equal(await frame.locator('.pt-map-sources[open] article').count(),2);
-    await click('.pt-map-sources[open] header button');
-    await click(mapReturn);
-    await click('.nTimelineEvent[data-episode-id="'+initialId+'"]:visible');
-    await click('.pt-selected-mode');
-    assert.equal(await current(),initialId);
-    if(!phone){
+    let initialId;
+    await checkFlow('decision and linked places',async()=>{
+      await load();
+      const initial=await find('.r-title').innerText();
+      initialId=await current();
+      assert.ok(initialId && initial.length>4);
+      assert.ok((await page.title()).includes(initial));
+      console.log(browserType.name(), 'initial record',initialId);
+      for(const [width,height] of sizes){
+        await page.setViewportSize({width,height});
+        await page.waitForTimeout(250);
+        const result=await find('#rag-dashboard').evaluate(root=>{
+          const q=sel=>root.querySelector(sel);
+          const rect=sel=>q(sel).getBoundingClientRect();
+          const overflow=Array.from(root.querySelectorAll('.SearchHeader,.dashboardGrid,.mainCivicWorkspace,.pt-bar,.pt-modes,.pt-selected-decision,.pt-section p,.r-title,.layoutSectionNav'))
+            .filter(n=>n.clientWidth>0 && n.scrollWidth>n.clientWidth+2).map(n=>n.className);
+          return {width:root.ownerDocument.documentElement.scrollWidth,overflow,
+            titleY:rect('.r-title').top,headerY:rect('.SearchHeader').bottom,
+            nav:rect('.layoutSectionNav').height>0,
+            buttons:[...root.querySelectorAll('.layoutSectionNav button')].map(n=>n.getBoundingClientRect().height).filter(Boolean)};
+        });
+        assert.ok(result.width<=width+1 && result.titleY>=result.headerY && result.titleY<height,JSON.stringify(result));
+        assert.deepEqual(result.overflow,[]);
+        assert.equal(result.nav,phone);
+        if(phone)assert.ok(result.buttons.length===4 && result.buttons.every(h=>h>=44));
+        console.log(width+'x'+height,'title and controls fit');
+      }
+      await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
+      const published=await linkedIds(initialId);
+      assert.equal(published.length,2);
+      assert.equal(await find('.r-related-count').textContent(),String(published.length));
+      await openMap(phone?'.r-map-head':'.rm-more');
+      await page.waitForTimeout(650);
+      for(const [width,height] of sizes) {
+        await page.setViewportSize({width,height});
+        await page.waitForTimeout(280);
+        const result=await find('#rag-dashboard').evaluate(root=>{
+          const box=q=>root.querySelector(q).getBoundingClientRect();
+          const frame=box('#layout-govmap'),link=box('.rm-related');
+          const view=root.ownerDocument.defaultView;
+          const clipped=[...root.querySelectorAll('.protocolMapActions,.rm-tabbar,.rm-summary,.SearchHeader,.rm-quick,.rm-details,.layoutSectionNav')]
+            .filter(n=>n.clientWidth>0 && n.scrollWidth>n.clientWidth+2).map(n=>n.className);
+          return {height:Math.round(frame.height),width:Math.round(frame.width),toolbar:box('.protocolMapActions').height,clipped,
+            viewport:view.innerWidth,scroll:root.ownerDocument.documentElement.scrollWidth,
+            reachable:link.width>0 && link.x>=0 && link.right<=view.innerWidth+1 && link.bottom<view.innerHeight &&
+              !!root.ownerDocument.elementFromPoint(link.x+link.width/2,link.y+link.height/2)?.closest('.rm-related')};
+        });
+        assert.equal(result.scroll,result.viewport);
+        assert.deepEqual(result.clipped,[],JSON.stringify(result));
+        assert.ok(result.height>height*.40 && result.width>=width*.50 && result.toolbar<=52 && result.reachable,JSON.stringify(result));
+        console.log(width+'x'+height,'map',result.width+'x'+result.height,'related button reachable');
+      }
+      await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
+      assert.match(await find('.rm-related').textContent(),/החלטות קשורות \(2\)/);
+      await page.waitForTimeout(600);
+      await rendered();
+      await click('.rm-related');
+      await find('.r-related[aria-pressed=true]').waitFor();
+      const ids=await frame.locator('.nTimelineEvent:visible').evaluateAll(rows=>rows.map(row=>row.dataset.episodeId));
+      assert.deepEqual(ids.sort(),[initialId,...published].sort());
+      await click('.nTimelineEvent[data-episode-id="'+published[1]+'"]:visible');
+      await find('.nTimelineEvent.active[data-episode-id="'+published[1]+'"]').waitFor();
       await openMap();
-      await click('.rm-source');
-      await find('#narrative-reading:visible').waitFor();
-      assert.equal(await frame.locator('body.map-expanded').count(),0);
-    }
-    console.log('Map selected the published links, compared two decisions and returned to the reader');
-    await page.locator('a.skip-link').focus();
-    await page.keyboard.press('Enter');
-    await find('.r-title:focus').waitFor();
-    await click('.r-progress');
-    await find('.pt-stage:visible').waitFor();
-    assert.ok(await frame.locator('.pt-stage:visible').count()>=2);
-    await click('.r-related');
-    await find('.nTimelineEvent:not(.active):visible').waitFor();
-    await click('.nTimelineEvent:not(.active):visible');
-    await click('.pt-selected-mode');
-    await find('.r-title').waitFor();
-    assert.notEqual(await current(),initialId);
-    console.log('Timeline, related selection and skip link OK');
-    await load();
-    if(phone)await click('#layout-decision-sources');
-    await click('.layoutSnapshotZoom:visible');
-    await find('#source-snapshot-dialog[open] img').waitFor();
-    await click('.r-zoom button');
-    assert.ok(await find('.layoutSourcePreviewBody').evaluate(e=>e.scrollWidth>e.clientWidth));
-    await click('#source-snapshot-dialog>header button');
-    if(phone && await find('#layout-compact-drawer').isVisible())await click('#layout-compact-drawer>header button');
-    if(!phone){
-      await click('button.nSourceButton:visible');
-      const href=await find('#narrative-source a').getAttribute('href');
-      const response=await page.request.get(new URL(href,home).href);
-      assert.equal(response.status(),200);
-      assert.match(response.headers()['content-type'],/pdf/);
-      await response.dispose();
-      await click('#narrative-evidence-close');
-    }
-    await click(phone?'.r-mobile-map':'.r-open-map');
-    await find('#layout-govmap:visible').waitFor();
-    assert.equal(await find('.r-map-head').getAttribute('aria-expanded'),'true');
-    await waitMap();
-    await click('.protocolLayerMenu summary');
-    await find('.protocolLayerMenu[open] label').waitFor();
-    await click('.protocolLayerMenu summary');
-    console.log('Source preview, zoom and map layer controls OK');
-    await click(phone?'.r-mobile-questions':'.r-questions');
-    await click('.pt-subject-choice:visible');
-    await click('.layoutQuestions[open] .layoutQuestion:visible');
-    await find('.pt-docked-answer[open] .qaContent').waitFor();
-    const offset=await find('.pt-docked-answer[open]').evaluate(n=>n.getBoundingClientRect().top-n.parentElement.getBoundingClientRect().top);
-    assert.ok(offset>=0 && offset<=5,'Answer must start at the top of the panel');
-    // The active search match must appear once, with a working map return.
-    const question=await find('.pt-docked-answer[open] h2').innerText();
-    assert.ok(await find('#ask-playground-form').evaluate(form=>{
-      const style=node=>node.ownerDocument.defaultView.getComputedStyle(node);
-      const overlay=form.querySelector('.searchMatchText');
-      return !overlay.offsetHeight ||
-        (style(form.querySelector('input')).color==='rgba(0, 0, 0, 0)' && style(overlay).whiteSpace==='nowrap');
-    }));
-    await click(mapButton);
-    await find('body.map-expanded #layout-govmap').waitFor();
-    await rendered();
-    await page.waitForTimeout(550);
-    await click(mapReturn);
-    assert.equal(await find('.pt-docked-answer[open] h2').innerText(),question);
-    await click('dialog[open] .qaClose');
-    await find('.r-title').waitFor();
-    assert.equal(await current(),initialId);
-    await find('#ask-question').fill('ארנונה');
-    await find('#municipal-menu-matches [data-group]').waitFor();
-    await click('#municipal-menu-matches a[data-kind=decision]');
-    await find('#municipal-search-dropdown').waitFor({state:'hidden'});
-    await find('.r-title').waitFor();
-    await page.waitForTimeout(350);
-    const taxId=await current();
-    assert.notEqual(taxId,initialId);
-    if(phone)await click('[data-section=discovery]');
-    await click('.nStoryChoice[data-item-kind=record]:visible strong');
-    await page.waitForTimeout(350);
-    assert.notEqual(await current(),taxId);
-    assert.equal(await find('#ask-question').inputValue(),'');
-    if(phone) {
-      await click('.r-previous');
-      await page.waitForTimeout(450);
-      assert.equal(await current(),taxId);
-    }
-    console.log('Question return, grouped search, selection and search clearing OK');
-    await find('#narrative-municipality').selectOption('municipality-afula');
-    await find('[data-progress-view=uncovered] .nTimelineEvent:visible').waitFor();
-    const ratio=await find('.nTimelineEvent:visible').evaluate(n=>n.clientWidth/n.closest('.timelinePanel').clientWidth);
-    assert.ok(ratio>.80,'Fallback decisions should be full-width');
-    await find('#narrative-municipality').selectOption('municipality-akko');
-    await find('.r-archive:visible').waitFor();
-    await click(mapButton);
-    await find('.rm-context:not([hidden]) .rm-hint:visible').waitFor();
-    const archiveMap=await find('#layout-govmap').boundingBox();
-    assert.ok(archiveMap.width>sizes[0][0]*.9,'Archive map uses the available width');
-    await click(mapButton);
-    await click('.r-archive');
-    await find('.layoutCollectionOverview[open] .layoutDocumentLink').waitFor();
-    assert.ok(await find('#municipal-document-search').isVisible());
-    console.log('Afula full-width records and Akko archive OK');
+      const relatedMap='.pt-decision-map[data-mode=native]';
+      await find(relatedMap+' .rm-legend>span:not(.rm-hint):visible').waitFor();
+      assert.equal(await frame.locator(relatedMap+' select').count(),0);
+      // The three linked decisions in this fixture describe the same street.
+      assert.equal(await find('#layout-govmap').evaluate(el=>
+        el.contentWindow.municipalMapState.focus.shapes.filter(s=>!s.background).length),1);
+      await click('.pt-map-why');
+      await find('.pt-map-sources[open] article').waitFor();
+      assert.equal(await frame.locator('.pt-map-sources[open] article').count(),2);
+      await click('.pt-map-sources[open] header button');
+      await click(mapReturn);
+      await click('.nTimelineEvent[data-episode-id="'+initialId+'"]:visible');
+      await click('.pt-selected-mode');
+      assert.equal(await current(),initialId);
+      if(!phone){
+        await openMap();
+        await click('.rm-source');
+        await find('#narrative-reading:visible').waitFor();
+        assert.equal(await frame.locator('body.map-expanded').count(),0);
+      }
+      console.log('Map selected the published links, compared two decisions and returned to the reader');
+      await page.locator('a.skip-link').focus();
+      await page.keyboard.press('Enter');
+      await find('.r-title:focus').waitFor();
+      await click('.r-progress');
+      await find('.pt-stage:visible').waitFor();
+      assert.ok(await frame.locator('.pt-stage:visible').count()>=2);
+      await click('.r-related');
+      await find('.nTimelineEvent:not(.active):visible').waitFor();
+      await click('.nTimelineEvent:not(.active):visible');
+      await click('.pt-selected-mode');
+      await find('.r-title').waitFor();
+      assert.notEqual(await current(),initialId);
+      console.log('Timeline, related selection and skip link OK');
+    });
+    await checkFlow('sources, questions and archive',async()=>{
+      await load();
+      if(phone)await click('#layout-decision-sources');
+      await click('.layoutSnapshotZoom:visible');
+      await find('#source-snapshot-dialog[open] img').waitFor();
+      await click('.r-zoom button');
+      assert.ok(await find('.layoutSourcePreviewBody').evaluate(e=>e.scrollWidth>e.clientWidth));
+      await click('#source-snapshot-dialog>header button');
+      if(phone && await find('#layout-compact-drawer').isVisible())await click('#layout-compact-drawer>header button');
+      if(!phone){
+        await click('button.nSourceButton:visible');
+        const href=await find('#narrative-source a').getAttribute('href');
+        const response=await page.request.get(new URL(href,home).href);
+        assert.equal(response.status(),200);
+        assert.match(response.headers()['content-type'],/pdf/);
+        await response.dispose();
+        await click('#narrative-evidence-close');
+      }
+      await click(phone?'.r-mobile-map':'.r-open-map');
+      await find('#layout-govmap:visible').waitFor();
+      assert.equal(await find('.r-map-head').getAttribute('aria-expanded'),'true');
+      await waitMap();
+      await click('.protocolLayerMenu summary');
+      await find('.protocolLayerMenu[open] label').waitFor();
+      await click('.protocolLayerMenu summary');
+      console.log('Source preview, zoom and map layer controls OK');
+      await click(phone?'.r-mobile-questions':'.r-questions');
+      await click('.pt-subject-choice:visible');
+      await click('.layoutQuestions[open] .layoutQuestion:visible');
+      await find('.pt-docked-answer[open] .qaContent').waitFor();
+      const offset=await find('.pt-docked-answer[open]').evaluate(n=>n.getBoundingClientRect().top-n.parentElement.getBoundingClientRect().top);
+      assert.ok(offset>=0 && offset<=5,'Answer must start at the top of the panel');
+      // The active search match must appear once, with a working map return.
+      const question=await find('.pt-docked-answer[open] h2').innerText();
+      assert.ok(await find('#ask-playground-form').evaluate(form=>{
+        const style=node=>node.ownerDocument.defaultView.getComputedStyle(node);
+        const overlay=form.querySelector('.searchMatchText');
+        return !overlay.offsetHeight ||
+          (style(form.querySelector('input')).color==='rgba(0, 0, 0, 0)' && style(overlay).whiteSpace==='nowrap');
+      }));
+      await click(mapButton);
+      await find('body.map-expanded #layout-govmap').waitFor();
+      await rendered();
+      await page.waitForTimeout(550);
+      await click(mapReturn);
+      assert.equal(await find('.pt-docked-answer[open] h2').innerText(),question);
+      await click('dialog[open] .qaClose');
+      await find('.r-title').waitFor();
+      assert.equal(await current(),initialId);
+      await find('#ask-question').fill('ארנונה');
+      await find('#municipal-menu-matches [data-group]').waitFor();
+      await click('#municipal-menu-matches a[data-kind=decision]');
+      await find('#municipal-search-dropdown').waitFor({state:'hidden'});
+      await find('.r-title').waitFor();
+      await page.waitForTimeout(350);
+      const taxId=await current();
+      assert.notEqual(taxId,initialId);
+      if(phone)await click('[data-section=discovery]');
+      await click('.nStoryChoice[data-item-kind=record]:visible strong');
+      await page.waitForTimeout(350);
+      assert.notEqual(await current(),taxId);
+      assert.equal(await find('#ask-question').inputValue(),'');
+      if(phone) {
+        await click('.r-previous');
+        await page.waitForTimeout(450);
+        assert.equal(await current(),taxId);
+      }
+      console.log('Question return, grouped search, selection and search clearing OK');
+      await find('#narrative-municipality').selectOption('municipality-afula');
+      await find('[data-progress-view=uncovered] .nTimelineEvent:visible').waitFor();
+      const ratio=await find('.nTimelineEvent:visible').evaluate(n=>n.clientWidth/n.closest('.timelinePanel').clientWidth);
+      assert.ok(ratio>.80,'Fallback decisions should be full-width');
+      await find('#narrative-municipality').selectOption('municipality-akko');
+      await find('.r-archive:visible').waitFor();
+      await click(mapButton);
+      await find('.rm-context:not([hidden]) .rm-hint:visible').waitFor();
+      const archiveMap=await find('#layout-govmap').boundingBox();
+      assert.ok(archiveMap.width>sizes[0][0]*.9,'Archive map uses the available width');
+      await click(mapButton);
+      await click('.r-archive');
+      await find('.layoutCollectionOverview[open] .layoutDocumentLink').waitFor();
+      assert.ok(await find('#municipal-document-search').isVisible());
+      console.log('Afula full-width records and Akko archive OK');
+    });
     // Exercise a record with a municipal boundary only, then one published
     // in the catalogue without a corresponding stage in the timeline file.
     const direct=async id=>{
@@ -260,87 +272,91 @@ async function check(browserType,phone,sizes){
       await page.locator('#reader-welcome').waitFor({state:'hidden'});
       assert.equal(await current(),id);
     };
-    const single='intake-kz-jubilee-tax-arrears';
-    await direct(single);
-    assert.deepEqual(await linkedIds(single),[]);
-    assert.equal(await find('.r-related').isVisible(),false);
-    const type=await find('.pt-selected-decision').evaluate(panel=>{
-      const styles=q=>panel.ownerDocument.defaultView.getComputedStyle(panel.querySelector(q));
-      return {title:parseFloat(styles('.r-title').fontSize),text:parseFloat(styles('.pt-decision-summary p').fontSize),
-        color:styles('.pt-decision-summary p').color,paper:styles('.r-title').getPropertyValue('--paper').trim()};
-    });
-    assert.ok(type.title>=20 && type.title<=23 && type.text===(phone?15.5:16),JSON.stringify(type));
-    assert.equal(type.color,'rgb(73, 92, 116)');
-    assert.equal(type.paper,'#f7f9fc');
-    await openMap();
-    assert.equal(await find('.rm-related').isVisible(),false);
-    await rendered();
-    const mapSize=await find('#layout-govmap').boundingBox();
-    console.log('Tax decision',type.title+'px heading',type.text+'px body','map',mapSize.width+'x'+mapSize.height);
-    await click('.protocolLayerMenu summary');
-    const filter=find('.rm-filter-input');
-    await filter.fill('xyz987');
-    await find('.rm-clear:visible').waitFor();
-    assert.equal(await frame.locator('.protocolMapPopover label:visible').count(),0);
-    const geometryCount=()=>find('#layout-govmap').evaluate(n=>n.contentWindow.municipalMapState.geometries.length);
-    const baseline=await geometryCount();
-    assert.ok(baseline>0);
-    await filter.fill('שכונות');
-    const matching='.protocolMapPopover label:visible';
-    assert.equal(await frame.locator(matching).count(),1);
-    const check=find(matching+' input');
-    const layerSize=Number(await find(matching+' .rm-count').textContent());
-    const before=await check.isChecked();
-    await click(matching);
-    assert.equal(await check.isChecked(),!before);
-    await rendered();
-    const after=await geometryCount();
-    assert.ok(layerSize>0 && Math.abs(after-baseline)===layerSize,'GovMap displays the chosen layer');
-    console.log('GovMap geometries before and after selecting the layer',baseline,after);
-    await filter.fill('');
-    await page.keyboard.press('Escape');
-    await find('body.map-expanded .protocolLayerMenu:not([open])').waitFor();
-    if(!phone){
-      const shortcut=find('.rm-quick button:has-text("שכונות")');
-      assert.equal(await shortcut.getAttribute('aria-pressed'),String(!before));
-      await shortcut.click();
-      await find('.rm-quick button[aria-pressed="'+before+'"]:has-text("שכונות")').waitFor();
-    }
-    const aerial=find('.protocolAerial');
-    const prior=await aerial.getAttribute('aria-pressed');
-    await aerial.click();
-    assert.notEqual(await aerial.getAttribute('aria-pressed'),prior);
-    await rendered();
-    await page.waitForTimeout(450);
-    await aerial.click();
-    assert.equal(await aerial.getAttribute('aria-pressed'),prior);
-    await rendered();
-    await click('.protocolMapActions>button.protocolMapIcon');
-    await find('#protocol-map-info[open]').waitFor();
-    await click('#protocol-map-info .protocolMapInfoHeader button');
-    await click(mapReturn);
-    assert.equal(await current(),single);
-    assert.equal(await find('#layout-govmap').isVisible(),!phone);
-    if(phone){
+    await checkFlow('boundary and layers',async()=>{
+      const single='intake-kz-jubilee-tax-arrears';
+      await direct(single);
+      assert.deepEqual(await linkedIds(single),[]);
+      assert.equal(await find('.r-related').isVisible(),false);
+      const type=await find('.pt-selected-decision').evaluate(panel=>{
+        const styles=q=>panel.ownerDocument.defaultView.getComputedStyle(panel.querySelector(q));
+        return {title:parseFloat(styles('.r-title').fontSize),text:parseFloat(styles('.pt-decision-summary p').fontSize),
+          color:styles('.pt-decision-summary p').color,paper:styles('.r-title').getPropertyValue('--paper').trim()};
+      });
+      assert.ok(type.title>=20 && type.title<=23 && type.text===(phone?15.5:16),JSON.stringify(type));
+      assert.equal(type.color,'rgb(73, 92, 116)');
+      assert.equal(type.paper,'#f7f9fc');
       await openMap();
-      await click('.rm-search');
-      await find('#ask-question:focus').waitFor();
-    }
-    console.log('Zero linked decisions, layer search, neighborhood toggle, aerial view and map information OK');
-    const newer='intake-kz-noam-wing-nov';
-    await direct(newer);
-    const date=await find('.r-date').textContent(), title=await find('.r-title').textContent();
-    await openMap();
-    await page.waitForTimeout(500);
-    await click('.pt-map-why');
-    const caption=await find('.pt-map-sources[open] article h3').textContent();
-    assert.ok(caption.includes(date) && caption.includes(title),caption);
-    assert.equal((await linkedIds(newer)).length,1);
-    await click('.pt-map-sources[open] header button');
-    await click('.rm-related');
-    await find('.nTimelineEvent:not(.active):visible').waitFor();
-    assert.equal(await frame.locator('.nTimelineEvent:visible').count(),2);
-    console.log('Newer record kept its own date, title and one linked decision');
+      assert.equal(await find('.rm-related').isVisible(),false);
+      await rendered();
+      const mapSize=await find('#layout-govmap').boundingBox();
+      console.log('Tax decision',type.title+'px heading',type.text+'px body','map',mapSize.width+'x'+mapSize.height);
+      await click('.protocolLayerMenu summary');
+      const filter=find('.rm-filter-input');
+      await filter.fill('xyz987');
+      await find('.rm-clear:visible').waitFor();
+      assert.equal(await frame.locator('.protocolMapPopover label:visible').count(),0);
+      const geometryCount=()=>find('#layout-govmap').evaluate(n=>n.contentWindow.municipalMapState.geometries.length);
+      const baseline=await geometryCount();
+      assert.ok(baseline>0);
+      await filter.fill('שכונות');
+      const matching='.protocolMapPopover label:visible';
+      assert.equal(await frame.locator(matching).count(),1);
+      const check=find(matching+' input');
+      const layerSize=Number(await find(matching+' .rm-count').textContent());
+      const before=await check.isChecked();
+      await click(matching);
+      assert.equal(await check.isChecked(),!before);
+      await rendered();
+      const after=await geometryCount();
+      assert.ok(layerSize>0 && Math.abs(after-baseline)===layerSize,'GovMap displays the chosen layer');
+      console.log('GovMap geometries before and after selecting the layer',baseline,after);
+      await filter.fill('');
+      await page.keyboard.press('Escape');
+      await find('body.map-expanded .protocolLayerMenu:not([open])').waitFor();
+      if(!phone){
+        const shortcut=find('.rm-quick button:has-text("שכונות")');
+        assert.equal(await shortcut.getAttribute('aria-pressed'),String(!before));
+        await shortcut.click();
+        await find('.rm-quick button[aria-pressed="'+before+'"]:has-text("שכונות")').waitFor();
+      }
+      const aerial=find('.protocolAerial');
+      const prior=await aerial.getAttribute('aria-pressed');
+      await aerial.click();
+      assert.notEqual(await aerial.getAttribute('aria-pressed'),prior);
+      await rendered();
+      await page.waitForTimeout(450);
+      await aerial.click();
+      assert.equal(await aerial.getAttribute('aria-pressed'),prior);
+      await rendered();
+      await click('.protocolMapActions>button.protocolMapIcon');
+      await find('#protocol-map-info[open]').waitFor();
+      await click('#protocol-map-info .protocolMapInfoHeader button');
+      await click(mapReturn);
+      assert.equal(await current(),single);
+      assert.equal(await find('#layout-govmap').isVisible(),!phone);
+      if(phone){
+        await openMap();
+        await click('.rm-search');
+        await find('#ask-question:focus').waitFor();
+      }
+      console.log('Zero linked decisions, layer search, neighborhood toggle, aerial view and map information OK');
+    });
+    await checkFlow('new decision',async()=>{
+      const newer='intake-kz-noam-wing-nov';
+      await direct(newer);
+      const date=await find('.r-date').textContent(), title=await find('.r-title').textContent();
+      await openMap();
+      await page.waitForTimeout(500);
+      await click('.pt-map-why');
+      const caption=await find('.pt-map-sources[open] article h3').textContent();
+      assert.ok(caption.includes(date) && caption.includes(title),caption);
+      assert.equal((await linkedIds(newer)).length,1);
+      await click('.pt-map-sources[open] header button');
+      await click('.rm-related');
+      await find('.nTimelineEvent:not(.active):visible').waitFor();
+      assert.equal(await frame.locator('.nTimelineEvent:visible').count(),2);
+      console.log('Newer record kept its own date, title and one linked decision');
+    });
     // Opening additional details must not replace the answer or its sources.
     const loan='אושרה הלוואה של כ־5.37 מיליון ש״ח לגגות. מה מממן את שאר הפרויקט?';
     const answer='dialog.pt-docked-answer[open]';
@@ -356,112 +372,114 @@ async function check(browserType,phone,sizes){
         title:document.title, record:document.querySelector('#narrative-timeline-detail').dataset.episodeId
       };
     });
-    await load();
-    await find('#ask-question').fill(loan);
-    await click('#municipal-menu-matches a[data-kind=question]');
-    await find(action).waitFor();
-    await page.waitForTimeout(400);
-    const url=page.url();
-    const originalText=await find(answer+' .qaContent .pt-section').elementHandle();
-    const originalSource=await find('.pt-question-sources .pt-source-group').elementHandle();
-    if(phone)await click('.pt-question-sources .r-source-toggle');
-    await find(action).evaluate((n,compact)=>{
-      // Measure the visible header. Its action moved above the title, so a
-      // fixed 42px scroll hides the button and Playwright scrolls BEFORE click.
-      const workspace=document.querySelector('.mainCivicWorkspace');
-      const edge=compact ? document.querySelector('.SearchHeader').getBoundingClientRect().bottom :
-        workspace.getBoundingClientRect().top + (parseFloat(getComputedStyle(workspace).scrollPaddingTop)||0);
-      const room=Math.floor(n.getBoundingClientRect().top-edge)-2;
-      if(compact)window.scrollTo(0,window.scrollY+Math.min(57,room));
-      else {
-        workspace.scrollTop+=Math.min(42,room);
-        document.querySelector('.pt-question-sources').scrollTop=310;
+    await checkFlow('question navigation',async()=>{
+      await load();
+      await find('#ask-question').fill(loan);
+      await click('#municipal-menu-matches a[data-kind=question]');
+      await find(action).waitFor();
+      await page.waitForTimeout(400);
+      const url=page.url();
+      const originalText=await find(answer+' .qaContent .pt-section').elementHandle();
+      const originalSource=await find('.pt-question-sources .pt-source-group').elementHandle();
+      if(phone)await click('.pt-question-sources .r-source-toggle');
+      await find(action).evaluate((n,compact)=>{
+        // Measure the visible header. Its action moved above the title, so a
+        // fixed 42px scroll hides the button and Playwright scrolls BEFORE click.
+        const workspace=document.querySelector('.mainCivicWorkspace');
+        const edge=compact ? document.querySelector('.SearchHeader').getBoundingClientRect().bottom :
+          workspace.getBoundingClientRect().top + (parseFloat(getComputedStyle(workspace).scrollPaddingTop)||0);
+        const room=Math.floor(n.getBoundingClientRect().top-edge)-2;
+        if(compact)window.scrollTo(0,window.scrollY+Math.min(57,room));
+        else {
+          workspace.scrollTop+=Math.min(42,room);
+          document.querySelector('.pt-question-sources').scrollTop=310;
+        }
+      },phone);
+      const beforeDetails=await readingPosition();
+      assert.equal(beforeDetails.heading,loan);
+      assert.equal(beforeDetails.search,loan);
+      assert.ok(phone ? beforeDetails.y>0 && beforeDetails.expanded : beforeDetails.workspace>0 && beforeDetails.sources>0);
+      async function unchanged(){
+        assert.deepEqual(await readingPosition(),beforeDetails);
+        // Check the same live elements, even if a rebuild would look identical.
+        for(const handle of [originalText,originalSource])assert.ok(await handle.evaluate(n=>n.isConnected));
       }
-    },phone);
-    const beforeDetails=await readingPosition();
-    assert.equal(beforeDetails.heading,loan);
-    assert.equal(beforeDetails.search,loan);
-    assert.ok(phone ? beforeDetails.y>0 && beforeDetails.expanded : beforeDetails.workspace>0 && beforeDetails.sources>0);
-    async function unchanged(){
-      assert.deepEqual(await readingPosition(),beforeDetails);
-      // Check the same live elements, even if a rebuild would look identical.
-      for(const handle of [originalText,originalSource])assert.ok(await handle.evaluate(n=>n.isConnected));
-    }
-    async function returned(){
-      await find(popup).waitFor({state:'hidden'});
-      await find(action+':focus').waitFor();
-      await page.waitForTimeout(150);
-      assert.equal(page.url(),url);
-      await unchanged();
-    }
-    for(const exit of ['close','escape','back','outside',...(phone ? ['touch'] : [])]){
-      // Wait for the browser to paint the scrolled position, then compare
-      // the visible answer both before and after each interaction.
-      await find(action).evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-      await unchanged();
-      if(exit==='touch')await find(action).tap();
-      else await click(action);
+      async function returned(){
+        await find(popup).waitFor({state:'hidden'});
+        await find(action+':focus').waitFor();
+        await page.waitForTimeout(150);
+        assert.equal(page.url(),url);
+        await unchanged();
+      }
+      for(const exit of ['close','escape','back','outside',...(phone ? ['touch'] : [])]){
+        // Wait for the browser to paint the scrolled position, then compare
+        // the visible answer both before and after each interaction.
+        await find(action).evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        await unchanged();
+        if(exit==='touch')await find(action).tap();
+        else await click(action);
+        await find(closePopup).waitFor();
+        await unchanged();
+        const rect=await find(popup).boundingBox();
+        assert.ok(rect.height<page.viewportSize().height*.75 && rect.x>0);
+        if(exit==='close'){
+          const detailsUrl=page.url();
+          for(const fragment of ['summary','stage']){
+            const link=popup+' a[href*="#'+fragment+'="]';
+            await click(link);
+            await page.waitForURL(u=>u.hash.startsWith('#'+fragment+'='));
+            await unchanged();
+            await click(closePopup);
+            await find(link+':focus').waitFor();
+            assert.equal(page.url(),detailsUrl);
+          }
+          await click(closePopup);
+        }else if(exit==='touch')await find(closePopup).tap();
+        else if(exit==='escape')await page.keyboard.press('Escape');
+        else if(exit==='outside')await page.mouse.click(5,18);
+        else await page.goBack();
+        await returned();
+      }
+      await page.goForward();
       await find(closePopup).waitFor();
       await unchanged();
-      const rect=await find(popup).boundingBox();
-      assert.ok(rect.height<page.viewportSize().height*.75 && rect.x>0);
-      if(exit==='close'){
-        const detailsUrl=page.url();
-        for(const fragment of ['summary','stage']){
-          const link=popup+' a[href*="#'+fragment+'="]';
-          await click(link);
-          await page.waitForURL(u=>u.hash.startsWith('#'+fragment+'='));
-          await unchanged();
-          await click(closePopup);
-          await find(link+':focus').waitFor();
-          assert.equal(page.url(),detailsUrl);
-        }
-        await click(closePopup);
-      }else if(exit==='touch')await find(closePopup).tap();
-      else if(exit==='escape')await page.keyboard.press('Escape');
-      else if(exit==='outside')await page.mouse.click(5,18);
-      else await page.goBack();
+      await click(closePopup);
       await returned();
-    }
-    await page.goForward();
-    await find(closePopup).waitFor();
-    await unchanged();
-    await click(closePopup);
-    await returned();
-    if(!phone){
-      // A question has a return-to-answer control instead of the decision's
-      // map explanation. Verify the rendered map in this context.
-      await click(mapButton);
-      await find('body.map-expanded #layout-govmap').waitFor();
-      await rendered();
-      assert.equal(await find('.rm-return').innerText(),'חזרה לתשובה');
+      if(!phone){
+        // A question has a return-to-answer control instead of the decision's
+        // map explanation. Verify the rendered map in this context.
+        await click(mapButton);
+        await find('body.map-expanded #layout-govmap').waitFor();
+        await rendered();
+        assert.equal(await find('.rm-return').innerText(),'חזרה לתשובה');
+        await click(action);
+        await click(closePopup);
+        await find(action+':focus').waitFor();
+        assert.ok(await find('body.map-expanded #layout-govmap').isVisible());
+        assert.equal((await readingPosition()).heading,loan);
+      }
+      console.log('Question search, nested links, Close, Escape, Back, Forward, backdrop and reading positions OK');
+    });
+    await checkFlow('menu return',async()=>{
+      // A menu answer also has a separate return to the previous decision.
+      await load();
+      await click(phone?'.r-mobile-questions':'.r-questions');
+      await click('.layoutQuestions[open] button:text-is("שאלות על החלטות")');
+      await click('.layoutQuestions[open] .pt-subject-choice[data-subject="environment"]');
+      await find('.pt-subject-filter:visible').fill('5.37');
+      await frame.locator('.layoutQuestion:visible').filter({hasText:loan}).click();
       await click(action);
       await click(closePopup);
       await find(action+':focus').waitFor();
-      assert.ok(await find('body.map-expanded #layout-govmap').isVisible());
       assert.equal((await readingPosition()).heading,loan);
-    }
-    console.log('Question search, nested links, Close, Escape, Back, Forward, backdrop and reading positions OK');
-
-    // A menu answer also has a separate return to the previous decision.
-    await load();
-    await click(phone?'.r-mobile-questions':'.r-questions');
-    await click('.layoutQuestions[open] button:text-is("שאלות על החלטות")');
-    await click('.layoutQuestions[open] .pt-subject-choice[data-subject="environment"]');
-    await find('.pt-subject-filter:visible').fill('5.37');
-    await frame.locator('.layoutQuestion:visible').filter({hasText:loan}).click();
-    await click(action);
-    await click(closePopup);
-    await find(action+':focus').waitFor();
-    assert.equal((await readingPosition()).heading,loan);
-    await click(answer+' .qaClose');
-    await find('.r-title').waitFor();
-    assert.equal(await current(),initialId);
-    console.log('Menu question and prior decision restored at the correct steps');
+      await click(answer+' .qaClose');
+      await find('.r-title').waitFor();
+      assert.equal(await current(),initialId);
+      console.log('Menu question and prior decision restored at the correct steps');
+    });
     console.log(browserType.name(),'all workflow assertions passed');
-    if(errors.length)console.log('GovMap cancellations observed',cancellations.length,'total errors',errors.length);
     assert.deepEqual(errors,[]);
-    console.log('No page errors or failed local responses');
+    console.log('All workflows completed cleanly. GovMap catalogue cancellations recorded:',cancellations.length);
   } finally {
     await browser.close();
   }
