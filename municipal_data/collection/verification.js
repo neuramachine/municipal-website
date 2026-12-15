@@ -32,7 +32,9 @@ function watchDrawer(anchor,refresh){
  setTimeout(tick,2000)
 }
 function stageText(step){
- return String(step||'').replace(/\binitial\b/,'Classifying').replace(/\bindependent\b/,'Independent review')
+ return String(step||'').replace(/\bcited\b/,'· PDF passages ·').replace(/\bvisual\b/,'· Scanned pages ·')
+  .replace(/\bdiagnosis\b/,'· Checking why the readings differ').replace(/\brecovery\b/,'· Stronger review ·')
+  .replace(/\binitial\b/,'Classifying').replace(/\bindependent\b/,'Independent review')
   .replace(/\badjudicate\b/,'Checking differences').replace(/\bproof\b/,'Verifying text').replace(/\btopics (\d+-\d+)/,'Pages $1')
 }
 function pausedReview(job){
@@ -47,6 +49,78 @@ function reviewProgress(job){
 }
 function resumeReview(job){
  return '<button class="link classLink" data-resume-review="'+job.run+'">Continue processing #'+job.run+'…</button>'
+}
+function heldEvidence(job,rows,itemId){
+ if(job?.status!=='held')return ''
+ // Only the last decision on this job can explain its current hold.
+ // Older disagreements may have been resolved by a later source check.
+ const last=rows?.filter(r=>r.job===job.id).sort((a,b)=>b.callId-a.callId)[0]
+ if(last?.result!=='Unresolved'||!last.reason)return ''
+ const notes=last.pageNotes||[]
+ return '<div class="heldEvidence"><b>Why the reviewer stopped</b>'+
+  '<p dir="auto">'+esc(last.reason)+'</p><small>No changes were imported from this review.</small>'+
+  (job.diagnoseTarget?'<button class="primary" data-diagnose="'+job.id+'" data-run="'+job.run+
+   '" data-document="'+Number(itemId)+'">Diagnose pages '+esc(job.diagnoseTarget.span)+'…</button>':'')+
+  (notes.length?'<details><summary>Reviewer observations · '+fmt(notes.length)+' pages</summary>'+
+    notes.map(n=>'<p>'+pageLink(itemId,n.page)+'<small dir="auto">'+esc(n.observation)+'</small></p>').join('')+'</details>':'')+
+  '</div>'
+}
+function diagnosisSummary(rows,itemId,job){
+ const latest=rows?.filter(r=>r.job===(job?.id??rows[0]?.job)&&r.diagnosis).sort((a,b)=>b.callId-a.callId)[0]
+ if(!latest)return ''
+ const d=latest.diagnosis
+ const span=latest.step.split(' ')[1]
+ const followup=rows.some(r=>r.job===latest.job&&r.callId>latest.callId&&r.step.startsWith('topics '+span+' recovery '))
+ const flagged={initial:'First reading flagged',independent:'Independent reading flagged',both:'Both readings flagged',none:'No reading singled out'}
+ const action=job?.outputLimit&&followup?'The diagnosis was saved. See reviewer history for the last completed check.':
+  d.retry?(followup?'Stronger review requested. See the result in reviewer history.':'A stronger reading is eligible within the budget.'):
+  'No retry. This review needs clearer source evidence.'
+ return '<section class="reviewProgress diagnosisSummary"><b>Diagnosis · '+esc(d.cause)+'</b>'+
+  '<small>AI assessment · '+esc(latest.model)+' · '+esc(latest.effort)+' · '+esc(flagged[d.fault])+'</small><p dir="auto">'+esc(d.reason)+'</p>'+
+  '<div class="flex">'+d.pages.map(n=>pageLink(itemId,n)).join(' ')+'</div>'+
+  '<details><summary>Source observations</summary><small dir="auto">'+esc(d.evidence)+'</small></details>'+
+  '<small>'+action+'</small></section>'
+}
+function reviewerHistory(rows,itemId){
+ if(!rows?.length)return ''
+ const roles={initial:'First reading',independent:'Independent review',proof:'Text verification',adjudicate:'Adjudication',comparison:'Second opinion',diagnosis:'Source diagnosis'}
+ const automatic=rows.filter(r=>r.automatic).length
+ const title=automatic?'Automatic reviewer used · '+fmt(automatic)+' '+(automatic===1?'check':'checks'):'Reviewer history'
+ const latest=[...rows].sort((a,b)=>b.callId-a.callId)
+ return '<details class="reviewerHistory"><summary>'+title+'</summary><small>Latest activity first</small>'+latest.map(r=>{
+  const span=r.step.match(/\b\d+-\d+\b/)?.[0]
+  const original=span&&itemId&&r.step.startsWith('topics ')?pageLink(itemId,Number(span.split('-')[0])):''
+  const role=(r.step.includes(' recovery ')?'Stronger review · ':r.step.includes(' visual ')?'Scan recheck · ':'')+(roles[r.phase]||human(r.phase))
+  return '<section class="reviewProgress" data-review-index="'+Number(r.callId)+'"><b>'+esc((r.automatic?'Automatic reviewer · ':'')+role+(span?' · Pages '+span:'')+(r.step.includes(' cited ')?' · PDF passages':''))+'</b>'+
+   '<small>'+esc((r.run?'Run #'+r.run:'Job #'+r.job)+' · '+date(r.at)+' · '+r.model+' · '+r.effort+' · '+r.result)+'</small>'+
+   (r.extended?'<small>Output tokens · '+(r.outputs==null?'Limit 64,000':fmt(r.outputs)+' of 64,000')+'</small>':'')+
+   (r.cause?'<p>Reason for review · '+esc(r.cause)+'</p>':'')+
+   (r.reason?'<small dir="auto">'+esc(r.reason)+'</small>':'')+
+   (r.evidence?'<small dir="auto">'+esc(r.evidence)+'</small>':'')+original+'</section>'
+ }).join('')+'</details>'
+}
+function pageLink(item,page){
+ if(!Number.isInteger(Number(item))||!Number.isInteger(page)||page<1)return ''
+ return '<a target="_blank" rel="noopener" class="readingLink" href="/api/reading-original?item='+Number(item)+'#page='+page+'">Original page '+page+' ↗</a>'
+}
+function topicEvidence(parts,id){
+ if(!Array.isArray(parts)||!parts.some(p=>p?.citationSource==='original_pdf'))return ''
+ // A passage repeated on several pages can be only a running header
+ // above a scanned table. Give the operator the physical page as well.
+ const counts=new Map()
+ for(const part of parts)for(const t of part.topics||[]){
+  if(!counts.has(t.quote))counts.set(t.quote,new Set())
+  counts.get(t.quote).add(t.page)
+ }
+ const repeated=t=>counts.get(t.quote).size>1
+ return '<details class="topicEvidence"><summary>Check topic citations · '+parts.length+' sections</summary>'+
+  parts.map(part=>{
+   const topics=part.topics||[]
+   return '<details><summary>'+(part.inspected?'Selected original pages':'Pages '+esc(part.pages))+' · '+topics.length+' topics'+(topics.some(repeated)?' · Repeated text':'')+'</summary>'+
+    topics.map(t=>'<section class="reviewProgress"><b>'+esc(t.label)+'</b>'+
+     (repeated(t)?'<small>This text appears on several pages. Check the original for the full table or image.</small>':'')+
+     '<p dir="auto">'+esc(t.quote)+'</p>'+pageLink(id,t.page)+'</section>').join('')+'</details>'
+  }).join('')+'</details>'
 }
 function retryClassification(id,revision,run=0){
  return '<button type="button" class="secondary" data-reclassify data-file-review="'+Number(id)+'" data-run="'+Number(run)+'" data-revision="'+Number(revision)+'">Reclassify…</button>'
@@ -89,15 +163,17 @@ async function showClassification(button,anchor=null,previous=''){
  if(!archived&&reviewProgress(last)){
   html+='<div role="status" class="reviewProgress"><b>'+esc(reviewProgress(last))+'</b>'+
    (last.model?'<small>'+esc(last.model)+' · '+esc(last.effort)+'</small>':'')+
+   heldEvidence(last,item.reviewHistory,id)+
    (paused?'<p>'+esc(last.message)+'<br>Continue to check saved replies and finish the remaining steps.</p>'+
     (state.view==='runs'?resumeReview(last):'<button class="link" data-view="runs">Open collection work</button>'):'')+'</div>'
  }
+ html+=diagnosisSummary(item.reviewHistory,archived?item.reviewItem:id,last)+reviewerHistory(item.reviewHistory,archived?item.reviewItem:id)
  if(x&&!x.sealed){
   const model=item.classificationModel
   html+='<h3 dir="auto">'+esc(x.title||item.title)+'</h3>'+
    line('Document type',human(x.role||'Unclassified'))+
    line('Status',rec?'Existing archive record':item.doc?'Classified and imported':'Checked · Import pending')+
-   line('Topics',topics?.length?[topics].flat().join(', '):'No topics recorded')+
+   line('Topics',topics?.length?[topics].flat().join(', '):busy?'Review in progress':paused?'Review paused':'No topics recorded')+
    (rec?.archiveReview?line('Archive review',rec.archiveReview.model+' · '+rec.archiveReview.effort)+sub('Classification and text evidence by page',rec.archiveReview.sections):rec?.topicReview?line('Topic review',rec.topicReview.model+' · '+rec.topicReview.effort)+sub('Topic evidence by page',rec.topicReview.sections):'')+
    line(x.year_field?'Source date · '+human(x.year_field):x.catalogDate?'Catalogue date':'Catalogue year',
         x.year_field?x.dates[x.year_field]:x.catalogDate||x.years||'—')
@@ -114,7 +190,7 @@ async function showClassification(button,anchor=null,previous=''){
    if(rec.roleEvidence)html+=sub('Recorded source evidence',rec.roleEvidence)
   }
   if(!archived&&rec&&(!rec.topics?.length||!rec.role||!rec.text_pages||!rec.catalogDate)){
-   if(!single&&!paused&&!busy)html+='<p>In Results, open this run’s Details and choose Start processing saved files.</p>'
+   if(!single&&!paused&&!busy&&last?.status!=='held'&&!last?.outputLimit)html+='<p>In Results, open this run’s Details and choose Start processing saved files.</p>'
   }
   if(!archived)html+=textLinks(item)
   else if(rec.text_pages)html+=readingLink(id,'archive',true)
@@ -133,7 +209,15 @@ async function showClassification(button,anchor=null,previous=''){
  if(back)html+='<p><button class="secondary" id="backToDocs">Back to run documents</button></p>'
  if(html===previous)return
  const restore=back?returnToFiles:null
+ const historyOpen=anchor?.querySelector('.reviewerHistory')?.open
+ const scroll=drawer.scrollTop
+ const entries=historyOpen&&scroll>0?[...anchor.querySelectorAll('[data-review-index]')]:[]
+ const first=entries.find(el=>el.getBoundingClientRect().bottom>0)
+ const top=first?.getBoundingClientRect().top
  openDialog('Classification','<section id="liveClassification">'+html+'</section>')
+ if(historyOpen&&$('#liveClassification .reviewerHistory'))$('#liveClassification .reviewerHistory').open=true
+ const same=first&&$('#liveClassification [data-review-index="'+first.dataset.reviewIndex+'"]')
+ if(anchor)drawer.scrollTop=same?same.getBoundingClientRect().top-top:scroll
  if(button.reviewBack)$('#backToReview').onclick=button.reviewBack
  if(restore)$('#backToDocs').onclick=restore
  if(!archived&&(busy||paused||item.verifiable||item.step==='process'||single)){
@@ -216,11 +300,15 @@ function setupReview(items){
    status.innerHTML=[...new Set(jobs.map(j=>j.batch))].map(id=>{
     const list=jobs.filter(j=>j.batch===id)
     const sum=k=>list.reduce((v,j)=>v+(j[k]||0),0)
-    const rate=result.options[list[0].model]
-    const cost=(sum('inputs')*rate.input+sum('outputs')*rate.output)/1e6
+    const cost=list.reduce((total,j)=>{
+     if(codexClass(j.model))return total
+     const rate=result.options[j.model]
+     return total+(j.cost??((j.inputs*rate.input+j.outputs*rate.output)/1e6))
+    },0)
+    const models=[...new Set(list.flatMap(j=>j.models||[j.model]))].join(' + ')
     const current=list.find(j=>j.status==='working')
-    const head=(list[0].comparison?'Independent review #'+id:list[0].run?'Classification · Run #'+list[0].run:'Classification #'+id)+' · '+esc(list[0].model)+' · '+esc(list[0].effort)+' · '+(list[0].comparison?list.filter(j=>['agreement','differences','uncertain'].includes(j.status)).length+'/'+list.length+' compared · ':list.filter(j=>['stored','enriched'].includes(j.status)).length+'/'+list.length+' merged · '+list.filter(j=>j.status==='staged').length+' awaiting review · ')+
-     fmt(sum('inputs')+sum('outputs'))+' tokens · ~$'+cost.toFixed(4)+(sum('pending')?' · '+sum('pending')+' calls without usage':'')
+    const head=(list[0].comparison?'Independent review #'+id:list[0].run?'Classification · Run #'+list[0].run:'Classification #'+id)+' · '+esc(models)+' · '+esc(list[0].effort)+' · '+(list[0].comparison?list.filter(j=>['agreement','differences','uncertain'].includes(j.status)).length+'/'+list.length+' compared · ':list.filter(j=>['stored','enriched'].includes(j.status)).length+'/'+list.length+' merged · '+list.filter(j=>j.status==='staged').length+' awaiting review · ')+
+     fmt(sum('inputs')+sum('outputs'))+' tokens · '+(codexClass(list[0].model)?'Codex allowance':'~$'+cost.toFixed(4))+(sum('pending')?' · '+sum('pending')+' calls without usage':'')
     return '<details data-batch="'+id+'"'+(expanded.has(String(id))?' open':'')+'><summary>'+head+'</summary>'+list.map(j=>'<p><button class="link" data-detail="item" data-id="'+j.item+'">'+esc(j.city)+' #'+j.item+'</button> · '+esc(j.status)+' · '+esc(j.message)+'</p>').join('')+'</details>'+
      (list.some(active)?'<div class="row">'+(current?'Checking '+esc(current.city)+' #'+current.item+' · '+esc(current.message):'Queued')+(list[0].run?'<small>Pause or stop from Collect</small>':'<button class="link" id="stopReview">Stop classification</button>')+'</div>':'')
    }).join('')
@@ -241,12 +329,11 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
  const setup=await api('verification')
  if(file&&(!file.button.isConnected||!drawer.open))return
  const count=items.length
- const preferred=localStorage.getItem(pref+'model')
+ const preferred=localStorage.getItem(pref+'providerModel')
  const level=localStorage.getItem(pref+'effort')
- const model=Object.hasOwn(setup.options,preferred)?preferred:setup.model
+ const model=Object.hasOwn(setup.options,preferred)||codexClass(preferred)?preferred:'codex'
  const effort=setup.efforts.includes(level)?level:setup.effort
- let cents=calls*setup.options[model].cents/4
- const names=Object.fromEntries(Object.keys(setup.options).map(k=>[k,apiNames[k]+(k.endsWith('-nano')?' (deprecated)':'')]))
+ let cents=0
  const saved=creditDetails(),ref=keyRef()
  const same=ref&&ref===saved.ref
  const amount=same&&saved.day===new Date().toDateString()?saved.balance:''
@@ -257,22 +344,24 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
     (file.reclassify?(sourceNotice(file.attribution)||'<p>Municipal source unconfirmed. The file must establish the municipality.</p>')+'<label>Focus for the first reading (optional)<textarea id="reviewFocus" maxlength="600" dir="auto"></textarea></label><small>The independent reader won’t see your note or previous results.</small>':line('Missing',fieldNames(file.fields)))+
     '<p class="destination">Only this file. Passing results wait in Review for your approval. The original collection stays unchanged.</p>':
     '<h2>'+(compare?'Review ':'Classify ')+count+' document'+(count===1?'':'s')+'</h2>')+
-  '<div class="runGrid"><label>'+(compare?'Reviewer':'Classification')+' model<select id="reviewModel">'+options(names,model)+'</select></label>'+
+  '<div class="runGrid"><label>'+(compare?'Reviewer':'Classification')+' model<select id="reviewModel">'+classifierOptions(setup.options,model)+'</select></label>'+
   '<label>Reasoning<select id="reviewEffort">'+options(Object.fromEntries(setup.efforts.map(k=>[k,human(k)])),effort)+'</select></label></div>'+
   (file?'':compare?'<p>OpenAI receives the public document and municipality name. The reviewer works independently. You’ll see differences side by side.</p>':
   '<p>The desk checks each original against a separate reading and checks the retained text. Only passing results can enter the archive.</p>')+
-  '<div class="reviewCost">'+(file?'Required budget ':'Reserve ')+'<b id="reviewReserve"></b> · Up to '+calls+' paid call'+(calls===1?'':'s')+
+  '<button class="link" id="reviewAccess" type="button">Load Codex models</button>'+
+  '<p id="reviewAgent">'+(compare?'A fresh Codex agent checks the original without seeing the classification. Uses your signed-in allowance. No API key fallback.':codexNote)+'</p>'+
+  '<div id="reviewRates"><div class="reviewCost">'+(file?'Required budget ':'Reserve ')+'<b id="reviewReserve"></b> · '+(file?'Up to '+calls+' regular calls':'Up to '+calls+' paid call'+(calls===1?'':'s'))+
   '<small>'+(file?'This is a separate limit for one file. ':'Separate from collection spending. ')+'Actual charges depend on tokens used. Purchased credits may be used.</small></div>'+
   '<details class="reviewScope"><summary>API details · <span id="reviewRate"></span></summary>'+
   '<p>Document IDs · '+items.map(j=>'#'+j.id).join(', ')+'</p><p id="tokenPrices"></p>'+
-  (file?'<small>Up to four calls per section for classification and checks. Verified public source links accompany the original. No database merge without approval.</small>':compare?'<small>One call per section. The reviewer checks classification without seeing the initial labels. This does not verify every transcribed character.</small>':
-  '<small>Original pages, workbook values and extracted text may go to OpenAI for classification, independent reading, adjudication and text checks. Files over 24 rendered pages or 80 KB of extracted text, missing formula results and unsupported originals need separate review. No automatic paid retry.</small>')+'</details>'+
-  (compare?'':'<small>Original pages and extracted content will be sent to OpenAI.</small>')+
-  '<form id="verifyForm"><div class="runGrid"><label>Available credit (USD)<input type="number" id="reviewCredit" required step="0.01" min="'+(cents/100).toFixed(2)+'" value="'+esc(amount||'')+'"></label>'+
+  (file?'<small>Up to four regular calls per section and one replacement for each failed check. Verified public source links accompany the original. No database merge without approval.</small>':compare?'<small>One call per section. The reviewer checks classification without seeing the initial labels. This does not verify every transcribed character.</small>':
+  '<small>Original pages, workbook values and extracted text may go to OpenAI for classification, independent reading, adjudication and text checks. Files over 24 rendered pages or 80 KB of extracted text, missing formula results and unsupported originals need separate review.</small>')+'</details>'+
+  (compare?'':'<small>Original pages and extracted content go to OpenAI. Each failed check can receive one automatic review within the limit.</small>')+
+  '</div><form id="verifyForm"><div id="reviewAccount"><div class="runGrid"><label>Available credit (USD)<input type="number" id="reviewCredit" required step="0.01" min="'+(cents/100).toFixed(2)+'" value="'+esc(amount||'')+'"></label>'+
   '<label>Grant cutoff date<input id="reviewUntil" type="date" required value="'+esc(until||'')+'"></label></div>'+
   '<label>'+(ref?'Saved project key · optional override':'Project API key')+'<input id="reviewKey" type="password" autocomplete="off" '+(ref?'':'required')+'></label>'+
-  '<label class="choice"><input type="checkbox" id="manualHold" '+(localStorage.getItem('desk.merge.hold')==='1'?'checked':'')+'> Review before merge</label>'+
-  '<label><input type="checkbox" id="reviewConsent" required> I checked the balance and authorize this paid request. <span id="manualMode"></span></label>'+
+  '</div><label class="choice"><input type="checkbox" id="manualHold" '+(localStorage.getItem('desk.merge.hold')!=='0'?'checked':'')+'> Review before merge</label>'+
+  '<label><input type="checkbox" id="reviewConsent" required> <span id="reviewTerms">I checked the balance and authorize this paid request.</span> <span id="manualMode"></span></label>'+
   '<p id="verifyError" role="alert"></p><button class="primary">'+(file?'Start for this file':compare?'Start independent review':'Start classification')+'</button></form>'+
   (file?'<p><button class="secondary" id="cancelFileReview">'+(file.run?'Back to run documents':'Cancel')+'</button></p>':compare?'<button class="link" id="cancelCompare">Back to review queue</button>':''))
  if(file)$('#cancelFileReview').onclick=back
@@ -286,7 +375,18 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
  hold.onchange=()=>{localStorage.setItem('desk.merge.hold',hold.checked?'1':'0');mode()}
  mode()
  const picker=$('#reviewModel'),reasoning=$('#reviewEffort')
+ agentPicker($('#reviewAccess'),picker,setup.options)
  function updatePricing(){
+  const signed=codexClass(picker.value)
+  classReasoning(picker,reasoning)
+  $('#reviewRates').hidden=$('#reviewAccount').hidden=!!signed
+  $('#reviewAgent').hidden=!signed
+  $('#reviewAccount').querySelectorAll('input').forEach(el=>{el.disabled=!!signed})
+  $('#reviewConsent').checked=false
+  $('#reviewTerms').textContent=signed?'Send public source material to Codex using my account allowance.':'I checked the balance and authorize this paid request.'
+  $('#verifyError').textContent=file?.blocked||''
+  if(file)$('#verifyForm button').disabled=!!file.blocked
+  if(signed){cents=0;return}
   const rate=setup.options[picker.value]
   cents=calls*rate.cents/4
   $('#reviewCredit').min=(cents/100).toFixed(2)
@@ -299,7 +399,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
  }
  picker.onchange=reasoning.onchange=()=>{
   updatePricing()
-  localStorage.setItem(pref+'model',picker.value)
+  localStorage.setItem(pref+'providerModel',picker.value)
   localStorage.setItem(pref+'effort',reasoning.value)
  }
  updatePricing()
@@ -308,8 +408,9 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   const button=e.target.querySelector('button'),err=$('#verifyError')
   const balance=Math.round($('#reviewCredit').valueAsNumber*100)
   if(button.disabled)return
-  const access={allowAPI:true,shareOriginals:true,availableCents:balance,tabRef:ref,apiKey:$('#reviewKey').value.trim()}
-  const grantUntil=$('#reviewUntil').value
+  const signed=codexClass(picker.value)
+  const access=signed?{allowCodex:true,shareOriginals:true}:{allowAPI:true,shareOriginals:true,availableCents:balance,tabRef:ref,apiKey:$('#reviewKey').value.trim()}
+  const grantUntil=signed?'':$('#reviewUntil').value
   const args=file?{...access,action:'start',allowStore:false,spec:{
    reviewFile:{id:file.id,run:file.run,revision:file.revision,signature:file.signature,...(file.reclassify?{reclassify:true,focus:$('#reviewFocus').value}:{})},
    classModel:picker.value,classEffort:reasoning.value,budgetCents:cents,grantUntil,reviewBeforeMerge:true}}:
@@ -321,7 +422,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   if(file)$('#cancelFileReview').disabled=true
   try{
    const result=await postRun(args)
-   if(same&&!args.apiKey)deductCredit(cents,balance,ref)
+   if(!signed&&same&&!args.apiKey)deductCredit(cents,balance,ref)
    if(file){
     // This is a separate, bounded job. Never resubmit if refreshing its status fails.
     if(!button.isConnected||!drawer.open)return
@@ -349,6 +450,27 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
  }
 }
 document.addEventListener('click',e=>{
+ const diagnose=e.target.closest('[data-diagnose]')
+ if(diagnose){
+  diagnose.disabled=true
+  const id=Number(diagnose.dataset.run),doc=Number(diagnose.dataset.document)
+  Promise.all([refreshRuns(),api('detail',{entity:'item',id:doc,run:id})]).then(([,item])=>{
+   if(!diagnose.isConnected||!drawer.open)return
+   const job=runsData.runs.find(j=>j.id===id),target=item.classificationJob?.diagnoseTarget
+   if(!job||job.resumeBlocked||!target||target.id!==Number(diagnose.dataset.diagnose)||
+      (job.classificationRecovery&&job.classificationRecovery.id!==target.id))
+    throw Error(job?.resumeBlocked||'The review changed or another document is interrupted. Check Work before continuing.')
+   confirmContinue({action:'resume',id,city:job.city,diagnoseJob:target.id,diagnoseTarget:target})
+  }).catch(error=>{
+   if(diagnose.isConnected){
+    diagnose.disabled=false
+    const warning=document.createElement('small')
+    warning.textContent=error.message
+    diagnose.after(warning)
+   }
+  })
+  return
+ }
  const resume=e.target.closest('[data-resume-review]')
  if(resume){
   resume.disabled=true
@@ -508,6 +630,7 @@ async function openProposal(id,run=0,query='',resultFilter='',current=()=>true){
  const sections=Object.entries(p.text||{})
  openDialog('Review before merge','<button class="link" id="proposalBack">← Review queue</button>'+
   '<h2>'+esc(x.city)+' · #'+x.item+'</h2><h3 dir="auto">'+esc(p.title)+'</h3>'+
+  diagnosisSummary(x.reviewHistory,x.item)+reviewerHistory(x.reviewHistory,x.item)+
   '<div id="proposalComparison">'+reviewDiff(x.comparison)+'</div>'+
   replacementDiff(x.previous,p)+sourceNotice(x.attribution)+
   line('Status',rejected?'Rejected':'Awaiting your approval')+
@@ -521,6 +644,7 @@ async function openProposal(id,run=0,query='',resultFilter='',current=()=>true){
   (!rejected?'<button class="secondary" id="reviewProposal">Review with another model</button>':'')+
   retryClassification(x.item,x.revision)+
   (p.reason?'<p dir="auto">'+esc(p.reason)+'</p>':'')+
+  topicEvidence(p.evidence,x.item)+
   (typeof p.evidence==='string'?'<p dir="auto">'+esc(p.evidence)+'</p>':sub('Source evidence by page',p.evidence))+
   (p.coverage?sub('Coverage claims',p.coverage):'')+
   (sections.length?'<h3>Text to merge · '+sections.length+' sections</h3>'+sections.map(([n,v])=>'<details><summary>Section '+esc(n)+'</summary><pre dir="auto">'+esc(v)+'</pre></details>').join(''):'')+

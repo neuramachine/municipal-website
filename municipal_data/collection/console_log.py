@@ -52,7 +52,19 @@ def page(db,run=0,after=0,before=0,batch=0):
     lines=[]
     for row in rows:
         stamp=datetime.fromtimestamp(row['at']).strftime('%Y-%m-%d %H:%M:%S')
-        lines.append(dict(id=row['id'],text=clean(f"{stamp}  #{row['run']} {row['city']}  {row['event']}  {row['body']}")))
+        event=row['event']
+        # A successful worker step can return an unresolved classification.
+        # Explain that distinction without rewriting the stored transcript.
+        if event=='classify ok':
+            try:
+                outcome=json.loads(row['body'])
+            except (TypeError,ValueError):
+                outcome=None
+            if isinstance(outcome,dict) and outcome.get('stage')=='held':
+                event='Classification held'
+        elif event=='Automatic review':
+            event='Automatic review requested · Reason for review'
+        lines.append(dict(id=row['id'],text=clean(f"{stamp}  #{row['run']} {row['city']}  {event}  {row['body']}")))
     return lines if after else lines[::-1]
 
 if __name__=='__main__':

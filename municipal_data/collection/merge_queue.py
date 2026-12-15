@@ -45,11 +45,12 @@ def queue(db,run=0,rejected=False,control=None,status=''):
     # Filter by the same original IDs counted on Results. Keep p.run intact
     # so the operator can see which follow-up actually created each proposal.
     city,members='',[]
-    if run:
+    if run or status=='held':
         import runs
         if control is None:
             with closing(runs.database()) as control:
                 return queue(db,run,rejected,control,status)
+    if run:
         members=list(runs.history_ids(control,run))
         source=control.execute('SELECT city FROM runs WHERE id=?',(run,)).fetchone()
         if not source or not members:
@@ -63,8 +64,28 @@ def queue(db,run=0,rejected=False,control=None,status=''):
             AND (?=0 OR (i.city=? AND i.id IN (SELECT value FROM json_each(?))))
             ORDER BY i.updated DESC""",(run,city,L.encode(members)))
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            return [dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
-                    for r in rows if reader.visible(arc,dict(r,stage='processed'))]
+            held=[dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
+                  for r in rows if reader.visible(arc,dict(r,stage='processed'))]
+            # A failed enrichment must leave an existing document in the
+            # archive. Its hold therefore lives in the review journal only.
+            for job in control.execute("""SELECT j.item,j.city,j.run,j.message,j.revision
+                FROM verification_jobs j JOIN (
+                    SELECT item,max(id) last FROM verification_jobs WHERE comparison IS NULL GROUP BY item
+                ) latest ON j.id=latest.last
+                WHERE j.status IN ('held','needs review') AND j.run IS NOT NULL
+                AND (?=0 OR (j.city=? AND j.item IN (SELECT value FROM json_each(?))))
+                ORDER BY j.updated DESC""",(run,city,L.encode(members))):
+                item=db.execute("SELECT * FROM items WHERE id=? AND city=? AND revision=? AND stage='stored'",
+                                (job['item'],job['city'],job['revision'])).fetchone()
+                if not item:
+                    continue
+                record=runs.verification.sections.missing(arc,dict(item),True)
+                if record:
+                    meta=json.loads(record['metadata_json'] or '{}')
+                    held.append(dict(item=job['item'],run=job['run'],city=job['city'],revision=job['revision'],
+                                     title=meta.get('publisher_title') or meta.get('catalog_title') or item['title'],
+                                     detail=job['message']))
+            return held
     if status=='approved':
         # Archive matches and automatic imports do not establish operator approval.
         rows=db.execute("""SELECT p.item,p.run,p.title,p.role,i.city,i.revision,i.sha,i.step,i.stage,i.doc

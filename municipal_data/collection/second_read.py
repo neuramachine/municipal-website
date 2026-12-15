@@ -75,7 +75,9 @@ def initial_fields(db,control,item,proposal):
     if not item['doc']:
         return review.record(db,item['id'])['initial']['body']
     parts=[json.loads(r[0]) for r in control.execute(
-        "SELECT answer FROM section_reviews WHERE job=? AND step LIKE 'topics % initial' ORDER BY rowid",
+        """SELECT coalesce(a.answer,s.answer) FROM section_reviews s LEFT JOIN section_reviews a
+           ON a.job=s.job AND a.step=s.step||' / reviewer'
+           WHERE s.job=? AND (s.step LIKE 'topics % initial' OR s.step='document initial') ORDER BY s.rowid""",
         (proposal['update']['job_id'],))]
     fields={}
     if parts and 'topics' in proposal['changes']:

@@ -102,8 +102,23 @@ def render(path,ext,digest,total=0,*pages):
                 L.require(not doc.needs_pass and 0<len(doc)<=MAX_PAGES,
                       'Locked or over 24 rendered pages. Assign a full source review separately.')
             images=[]
+            native={}
+            scanned=[]
             for number in pages:
                 page=doc[number-1]
+                if total and ext=='.pdf':
+                    # Use only text from the exact page rendered below.
+                    try:
+                        text=page.get_text()
+                        native[str(number)]=text if len(text.encode())<=MAX_TEXT else ''
+                        # A selectable heading can sit above a full scanned
+                        # table. Do not let the heading stand in for the body.
+                        if len(text.strip())<500 and any(
+                                (pymupdf.Rect(image['bbox'])&page.rect).get_area()>=.35*page.rect.get_area()
+                                for image in page.get_image_info()):
+                            scanned.append(number)
+                    except (RuntimeError,ValueError):
+                        native[str(number)]=''
                 w,h=page.rect.width,page.rect.height
                 L.require(0<min(w,h)<=max(w,h)<40000,'Unusable page dimensions.')
                 scale=min(3,1900/max(w,h))
@@ -111,7 +126,7 @@ def render(path,ext,digest,total=0,*pages):
                 images.append(base64.b64encode(pix.tobytes('jpeg',jpg_quality=90)).decode())
                 L.require(sum(map(len,images))<=MAX_IMAGES,'Large rendered original needs scoped review.')
             L.require(L.digest(path)==digest,'Original changed during rendering.')
-            return dict(images=images,text='',workbook=values)
+            return dict(images=images,text='',workbook=values,native=native,scanned=scanned)
 
 def prepare(item,doc,total=0,pages=()):
     path=L.original(item)

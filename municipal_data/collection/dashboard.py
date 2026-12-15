@@ -302,7 +302,9 @@ def tab_key(body):
 def classification_job(control,item,run=0):
     # The same original can belong to a collection and several follow-ups.
     # A running job takes precedence over a newer but paused attempt.
-    row=control.execute("""SELECT j.id,j.run,j.status,j.message,j.model,j.effort,r.status runStatus,
+    row=control.execute("""SELECT j.id,j.run,j.status,j.message,j.item,j.units,j.revision,
+            coalesce((SELECT group_concat(DISTINCT model) FROM review_rates WHERE job=j.id),j.model) model,
+            j.effort,r.status runStatus,
             (SELECT count(*) FROM section_reviews WHERE job=j.id) saved
             FROM verification_jobs j LEFT JOIN runs r ON r.id=j.run
             WHERE j.item=? AND j.comparison IS NULL
@@ -314,9 +316,38 @@ def classification_job(control,item,run=0):
                                   ORDER BY id DESC LIMIT 1""",(item['id'],)).fetchone()
         if active:
             return dict(run=active[0],status='working',message='Extracting text and tables')
-    if not row or (row['status']=='interrupted' and row['runStatus']=='paused' and
-                   not runs.recovery(control,row['run'])):
+    if not row:
         return None
+    trail=dict(control.execute("""SELECT count(*) FILTER (WHERE instr(step,' / reviewer')>0) automatic,
+            count(*) FILTER (WHERE instr(step,'independent')>0 OR instr(step,'proof')>0 OR instr(step,'adjudicate')>0) checks
+            FROM verification_calls WHERE job=?""",(row['id'],)).fetchone())
+    row=dict(row,**trail)
+    limited=runs.verification.diagnosis.limit_message(control,row)
+    if limited and not runs.verification.diagnosis.truncated(control,row):
+        return dict(row,message=limited,model=runs.verification.model.MODEL,
+                    effort=runs.verification.diagnosis.effort(row),outputLimit=True)
+    if row['status']=='working' and runs.verification.diagnosis.STEPS.fullmatch(row['message'].rsplit(' · ',1)[-1]):
+        row.update(model=runs.verification.model.MODEL,effort=runs.verification.diagnosis.effort(row))
+    if (row['runStatus']=='paused' and row['status']=='held' and item.get('doc')
+            and row['revision']==item.get('revision') and item.get('step') in ('done','recover')):
+        row['diagnoseTarget']=runs.verification.diagnosis.candidate(control,row)
+    if row['runStatus']=='paused' and (row['status']=='interrupted' or runs.verification.unavailable(row)
+                                        or runs.verification.diagnosis.truncated(control,row)
+                                        or runs.verification.citation_recovery(control,row)
+                                        or runs.verification.auto.legacy_issue(control,row)):
+        pending=runs.recovery(control,row['run'])
+        if not pending or pending['id']!=row['id']:
+            return None
+        if pending['unavailable']:
+            return dict(row,status='interrupted',message='Review service temporarily unavailable (HTTP 503). Confirm a retry to continue.')
+        if pending.get('cutoff'):
+            return dict(row,status='interrupted',message='Response limit reached. Confirm one larger request to finish the check.')
+        if pending['savedReviewer']:
+            return dict(row,message='Reviewer reply saved during pause. Continue to validate the saved reply without repeating the call.')
+        if pending.get('citation'):
+            return dict(row,status='interrupted',message='Citation mismatch. Continue to recheck pages '+pending['citation']+' using passages from the original PDF.')
+        if pending['problem']:
+            return dict(row,status='interrupted',message='Automatic review on continue · '+pending['problem'])
     return dict(row)
 
 def history_files(db,control,q):
@@ -401,6 +432,7 @@ class Handler(BaseHTTPRequestHandler):
                 with closing(runs.database()) as control:
                     if 'item' in q:
                         data=runs.merge_queue.detail(db,int(q['item']))
+                        data['reviewHistory']=runs.verification.auto.history(control,data['item'])
                     else:
                         run=int(q.get('run',0))
                         data=runs.merge_queue.queue(db,run,q.get('rejected')=='1',control=control,status=q.get('status',''))
@@ -491,6 +523,11 @@ class Handler(BaseHTTPRequestHandler):
                 if q['entity']=='item':
                     with closing(runs.database()) as control:
                         data['classificationJob']=classification_job(control,data,int(q.get('run',0)))
+                        if data.get('reading') or data.get('reclassifiable') or data.get('verifiable'):
+                            data['reviewHistory']=runs.verification.auto.history(control,data['id'])
+                if q['entity']=='archive' and data.get('reviewItem'):
+                    with closing(runs.database()) as control:
+                        data['reviewHistory']=runs.verification.auto.history(control,data['reviewItem'])
             else:
                 return self.reply(404,{'error':'Unknown route'})
             self.reply(200,data)

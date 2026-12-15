@@ -1,11 +1,14 @@
 """Classification for collection runs and individually selected originals."""
 from contextlib import closing
 import json
+import re
 import threading
 import time
 
 import api_plan
+import codex_review
 import attribution
+import automatic_review as auto
 import reclassify
 import collect
 import ledger as L
@@ -14,10 +17,11 @@ import reader
 import review
 import review_model as model
 import review_source
+import section_diagnosis as diagnosis
 import sections
 import second_read
 
-SCHEMA="""
+SCHEMA=auto.SCHEMA+"""
 CREATE TABLE IF NOT EXISTS section_reviews(
  job INTEGER,step TEXT,digest TEXT,answer TEXT,receipt TEXT,PRIMARY KEY(job,step));
 CREATE TABLE IF NOT EXISTS verification_jobs(
@@ -25,7 +29,46 @@ CREATE TABLE IF NOT EXISTS verification_jobs(
  status TEXT,message TEXT,updated REAL);
 CREATE TABLE IF NOT EXISTS verification_calls(
  job INTEGER,step TEXT,at REAL,inputs INTEGER,outputs INTEGER,PRIMARY KEY(job,step));
+CREATE TABLE IF NOT EXISTS review_windows(
+ job INTEGER PRIMARY KEY,remaining INTEGER NOT NULL,topics INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS review_rates(
+ job INTEGER,step TEXT,model TEXT NOT NULL,PRIMARY KEY(job,step));
+CREATE TABLE IF NOT EXISTS extended_review_calls(
+ job INTEGER,step TEXT,span TEXT,extra_cents INTEGER,PRIMARY KEY(job,step));
 """
+
+class ReviewPause(ValueError):
+    """No request was sent. The existing response journal can be resumed."""
+
+class BudgetPause(ReviewPause):
+    """A new request would exceed the authorized limit."""
+
+def reserve_call(control,job,step,attempt,name,extended=False):
+    # The caller already owns the control DB write transaction. Transfer the
+    # current call's hold to its durable usage row in that same transaction.
+    import runs
+    selected=job['model']
+    charge=model.OPTIONS[name]['cents']//4
+    ceiling=model.OPTIONS[selected]['cents']//4
+    if extended:
+        charge+=diagnosis.EXTRA_CENTS
+    needed=charge
+    if step.startswith('topics ') and not step.endswith(auto.SUFFIX) and not diagnosis.STEPS.fullmatch(step):
+        phase=step.split()[-1]
+        if job['adaptive']:
+            needed=ceiling+charge*{'initial':2,'independent':1,'adjudicate':0}[phase]
+        else:
+            needed=ceiling*{'initial':4,'independent':3,'adjudicate':2}[phase]
+    batch=control.execute('SELECT batch FROM batches WHERE run=?',(job['run'],)).fetchone()[0]
+    control.execute('UPDATE review_windows SET remaining=0 WHERE job=?',(job['id'],))
+    if runs.batch_budget(control,batch)['left']<needed*10_000_000:
+        raise BudgetPause(f"Insufficient remaining batch budget for #{job['item']} at {step}. "
+                          f"Next reservation ${needed/100:.2f}. Saved replies will be reused on continue.")
+    control.execute('UPDATE review_windows SET remaining=? WHERE job=?',(needed-charge,job['id']))
+    control.execute('INSERT INTO review_rates VALUES(?,?,?)',(job['id'],attempt,name))
+    if extended:
+        control.execute('INSERT INTO extended_review_calls VALUES(?,?,?,?)',
+                        (job['id'],attempt,diagnosis.STEPS.fullmatch(step)[1],diagnosis.EXTRA_CENTS))
 
 def status(db):
     jobs=[dict(r) for r in db.execute("""SELECT j.id,j.batch,j.item,j.revision,j.city,j.status,j.message,j.updated,j.model,j.effort,j.run,j.comparison,count(c.step) calls,coalesce(sum(inputs),0) inputs,
@@ -33,6 +76,18 @@ def status(db):
         LEFT JOIN verification_calls c ON j.id=c.job WHERE batch IN
         (SELECT DISTINCT batch FROM verification_jobs ORDER BY batch DESC LIMIT 5)
         GROUP BY j.id ORDER BY j.batch DESC,j.id""")]
+    for job in jobs:
+        # Rate each actual request, including failed calls with reported tokens.
+        # A fixed-price job can acquire per-request pricing at its first
+        # diagnosis. Keep all its earlier calls in the same cost breakdown.
+        usage=db.execute("""SELECT coalesce(r.model,?),coalesce(sum(c.inputs),0),coalesce(sum(c.outputs),0)
+            FROM verification_calls c LEFT JOIN review_rates r ON c.job=r.job AND c.step=r.step
+            WHERE c.job=? AND EXISTS(SELECT 1 FROM review_rates WHERE job=c.job)
+            GROUP BY 1""",(job['model'],job['id'])).fetchall()
+        if usage:
+            job['models']=[name for name,_,_ in usage]
+            job['cost']=sum(i*model.OPTIONS[name]['input']+o*model.OPTIONS[name]['output']
+                            for name,i,o in usage)/1e6
     return dict(jobs=jobs,model=model.MODEL,effort=model.EFFORT,options=model.OPTIONS,efforts=model.EFFORTS)
 
 def set_status(db,j,state,message):
@@ -40,47 +95,105 @@ def set_status(db,j,state,message):
         db.execute('UPDATE verification_jobs SET status=?,message=?,updated=? WHERE id=?',
                    (state,message[:400],time.time(),j))
 
-def interrupted(control,run):
-    """Only the most recent unfinished classification may resume, in its own run."""
-    job=control.execute('SELECT * FROM verification_jobs WHERE run=? ORDER BY id DESC LIMIT 1',(run,)).fetchone()
-    if not job or job['status']!='interrupted':
+def unavailable(job):
+    # Older desks saved a 503 as "needs review", so recognize those paused
+    # runs too. Do not treat authentication or failed source checks as outages.
+    return job['status'] in ('needs review','interrupted') and (job['message'] or '').startswith('Review API returned HTTP 503.')
+
+def citation_recovery(control,job):
+    """Permit recovery with new evidence only. Never repeat a current adjudication."""
+    if job['status']!='held' or not job['message'].startswith('Unresolved source evidence on pages '):
+        return ''
+    row=control.execute("""SELECT s.step,json_extract(s.answer,'$.choose') choice,
+            json_extract(s.receipt,'$.sourceContract') version
+        FROM section_reviews s JOIN review_windows w ON s.job=w.job
+        WHERE s.job=? AND w.topics=1 ORDER BY s.rowid DESC LIMIT 1""",(job['id'],)).fetchone()
+    if not row or row['choice']!='unable_to_judge' or row['version'] not in (4,5):
+        return ''
+    tail=' cited' if row['version']==5 else ''
+    match=re.fullmatch(r'topics (\d+-\d+)'+tail+' adjudicate',row['step'])
+    return match[1] if match else ''
+
+def interrupted(control,run,selected=None):
+    """Resume the unfinished classification or a specifically pinned held file."""
+    if selected is None:
+        selected=control.execute("SELECT json_extract(spec,'$._sectionJob') FROM runs WHERE id=?",(run,)).fetchone()
+        selected=selected[0] if selected else None
+    job=control.execute("""SELECT * FROM verification_jobs WHERE run=? AND (? IS NULL OR id=?)
+                           ORDER BY id DESC LIMIT 1""",(run,selected,selected)).fetchone()
+    target=diagnosis.candidate(control,job) if selected else None
+    cutoff=diagnosis.truncated(control,job)
+    problem=auto.legacy_issue(control,job) if job else ''
+    citation=citation_recovery(control,job) if job and not target else ''
+    if not job or (job['status']!='interrupted' and not unavailable(job) and not problem and not citation and not target and not cutoff):
         return None
     calls=control.execute('SELECT step FROM verification_calls WHERE job=? ORDER BY rowid',(job['id'],)).fetchall()
     saved={r[0] for r in control.execute('SELECT step FROM section_reviews WHERE job=?',(job['id'],))}
     # Retry attempts have separate usage rows. Only the original logical step
     # gets a response, and only when no previous response was received.
-    missing={r[0].split(' / retry ')[0] for r in calls}-saved
+    replaced={r[0] for r in control.execute('SELECT step FROM review_interventions WHERE job=?',(job['id'],))}
+    pending=control.execute("""SELECT a.step FROM review_interventions a
+        JOIN section_reviews s ON s.job=a.job AND s.step=a.step||' / reviewer'
+        WHERE a.job=? AND a.status='pending' ORDER BY s.rowid DESC LIMIT 1""",(job['id'],)).fetchone()
+    missing={r[0].split(' / retry ')[0] for r in calls}-saved-replaced
     retry=f"{job['id']}/{len(calls)}" if missing else ''
-    return dict(id=job['id'],item=job['item'],saved=len(saved),retry=retry,
-                retryCents=model.OPTIONS[job['model']]['cents']//4 if missing else 0)
+    if (unavailable(job) or cutoff) and not missing:
+        return None
+    rate=control.execute('SELECT model FROM review_rates WHERE job=? AND step=?',
+                         (job['id'],calls[-1][0])).fetchone() if missing else None
+    match=diagnosis.STEPS.fullmatch(calls[-1][0].split(' / retry ')[0]) if calls else None
+    larger=bool(cutoff and cutoff['limit']==diagnosis.EXTENDED_LIMIT or
+                match and diagnosis.extended(control,job['id'],match[1]))
+    signed=codex_review.agent(job['model'])
+    cents=model.OPTIONS[rate[0] if rate else job['model']]['cents']//4 if missing and not signed else 0
+    return dict(id=job['id'],item=job['item'],saved=len(saved),retry=retry,problem=problem,
+                savedReviewer=pending[0] if pending else '',citation=citation,diagnosis=target,
+                unavailable=unavailable(job),cutoff=cutoff,failedStep=next(iter(missing),''),
+                extended=larger,retryCents=cents+(diagnosis.EXTRA_CENTS if larger and missing else 0))
 
 def resume_job(db,control,job,item,spec):
     """Bind progress to the same original and the judgments committed by this job."""
     history=review.record(db,item['id']) if not item['doc'] and not spec.get('reviewFile',{}).get('reclassify') else {}
-    L.require(job['status']=='interrupted' and job['item']==item['id'] and job['city']==item['city']
+    selected=spec.get('_sectionJob')==job['id'] and diagnosis.candidate(control,job)
+    L.require((selected or diagnosis.truncated(control,job) or job['status']=='interrupted' or unavailable(job) or auto.legacy_issue(control,job)
+               or citation_recovery(control,job)) and job['item']==item['id'] and job['city']==item['city']
               and job['model']==spec['classModel'] and job['effort']==spec['classEffort']
               and job['revision']+len(history)==item['revision'],
               'Review or document revision changed. Inspect this file before starting a new review.')
     replies=control.execute('SELECT step,digest,receipt FROM section_reviews WHERE job=? ORDER BY rowid',
                             (job['id'],)).fetchall()
     L.require(all(r['digest']==item['sha'] for r in replies),'Original changed since the saved response.')
+    replaced={r['step']:r['lost'] for r in control.execute('SELECT step,lost FROM review_interventions WHERE job=?',(job['id'],))}
     calls=[r[0] for r in control.execute("""SELECT step FROM verification_calls
-             WHERE job=? AND instr(step,' / retry ')=0 ORDER BY rowid""",(job['id'],))]
+             WHERE job=? AND instr(step,' / retry ')=0 ORDER BY rowid""",(job['id'],)) if not replaced.get(r[0])]
     # Calls are sequential. At most the final call can lack a reply. Do not
     # dispatch a new step when a receipt is orphaned or the section order changed.
     L.require([r['step'] for r in replies]==calls[:len(replies)] and len(replies)<=len(calls)<=len(replies)+1
-              and len(calls)<=4*job['units'],'Incomplete review journal. Check the saved calls before retrying.')
+              and sum(not diagnosis.STEPS.fullmatch(s) for s in calls)<=4*job['units']+len(replaced)+migration_calls(control,job['id'])
+              and sum(bool(diagnosis.STEPS.fullmatch(s)) for s in calls)<=5*job['units'],
+              'Incomplete review journal. Check the saved calls before retrying.')
     for step,entry in history.items():
-        receipts=[json.loads(r['receipt']) for r in replies if r['step'].split()[0]==step]
+        receipts=[json.loads(r['receipt']) for r in replies if r['step'].split()[0]==step and r['step'] not in replaced]
         committed=entry['body']
         L.require(receipts and committed['sha256']==item['sha'] and entry['agent']==actor(item['id'],step,job)
                   and receipts==[p['receipt'] for p in committed.get('sections',[committed])],
                   'Another review changed this document. Inspect its history before continuing.')
     # The original job owns both its paid calls and its reservation. Do not
     # create a second job or count a restored response as a new API call.
+    cutoff=diagnosis.truncated(control,job)
+    larger=cutoff['span'] if cutoff and cutoff['limit']==diagnosis.EXTENDED_LIMIT else None
     control.execute("UPDATE verification_jobs SET status='working',message='Checking saved responses',updated=? WHERE id=?",
                     (time.time(),job['id']))
-    return dict(job,revision=item['revision'],pendingSteps=[s for s in calls if s.split()[0] not in history])
+    control.execute('UPDATE review_windows SET remaining=0 WHERE job=?',(job['id'],))
+    return dict(job,revision=item['revision'],extendedSpan=larger,pendingSteps=[s for s in calls if s.split()[0] not in history])
+
+def migration_calls(control,ident):
+    # Every additional reading also checks the rolling batch limit.
+    return 3*control.execute("""SELECT count(*) FROM section_reviews s JOIN review_windows w ON s.job=w.job
+        WHERE s.job=? AND w.topics=1 AND s.step LIKE 'topics % adjudicate'
+        AND ((json_extract(s.answer,'$.choose')='unable_to_judge' AND json_extract(s.receipt,'$.sourceContract')=4)
+            OR (s.step LIKE 'topics % cited adjudicate' AND json_extract(s.receipt,'$.sourceContract')=5))
+        """,(ident,)).fetchone()[0]
 
 def restored_response(control,job,item,step,body):
     row=control.execute("""SELECT s.*,c.inputs,c.outputs FROM section_reviews s JOIN verification_calls c
@@ -91,17 +204,18 @@ def restored_response(control,job,item,step,body):
     receipt=json.loads(row['receipt'])
     name=body['model']
     L.require(row['digest']==item['sha'] and receipt.get('request_sha256')==L.sha(L.encode(body).encode())
-              and receipt.get('model') in (name,name+'-'+model.SNAPSHOTS[name])
+              and (receipt.get('model')==name or name in model.SNAPSHOTS and receipt.get('model')==name+'-'+model.SNAPSHOTS[name])
               and receipt.get('effort')==body['reasoning']['effort'] and receipt.get('response_id')
               and (receipt.get('input_tokens'),receipt.get('output_tokens'))==(row['inputs'],row['outputs'])
-              and row['inputs'] is not None and row['outputs'] is not None
+              and (codex_review.agent(name) and receipt.get('provider')=='codex' or row['inputs'] is not None and row['outputs'] is not None)
               and receipt.get('rendered_pages')==sum(c['type']=='input_image' for c in body['input'][0]['content']),
               'Saved response does not match this request. No paid retry. Inspect the source and start a new review if needed.')
     return json.loads(row['answer']),receipt
 
 def actor(i,step,settings):
     role='independent' if step=='proof' else step
-    return f"responses-{settings['model']}-{settings['effort']}-{i}-{role}"
+    prefix='agent' if codex_review.agent(settings['model']) else 'responses'
+    return f"{prefix}-{settings['model']}-{settings['effort']}-{i}-{role}"
 
 def check_item(db,arc,ident,revision,settings):
     item=L.get(db,'items',ident)
@@ -118,8 +232,11 @@ def check_item(db,arc,ident,revision,settings):
 
 def run_file(db,control,job,key,until):
     ident=job['item']
+    window=control.execute('SELECT topics FROM review_windows WHERE job=?',(job['id'],)).fetchone()
+    job=dict(job,adaptive=bool(window and window['topics']))
     spec=json.loads(control.execute('SELECT spec FROM runs WHERE id=?',(job['run'],)).fetchone()[0]) if job['run'] else {}
-    hold=spec.get('reviewBeforeMerge',False) if job['run'] else bool(job['hold'])
+    targeted=spec.get('_sectionJob')==job['id']
+    hold=(targeted or spec.get('reviewBeforeMerge',False)) if job['run'] else bool(job['hold'])
     recovering='pendingSteps' in job.keys()
     item=L.get(db,'items',ident)
     pinned=spec.get('reviewFile',{})
@@ -130,15 +247,43 @@ def run_file(db,control,job,key,until):
         AND json_extract(receipt,'$.sourceContract') IS NULL""",(job['id'],)).fetchone()
     if legacy:
         evidence=None
-    def ask(step,body):
+    automatic=bool(spec.get('autoReview') or ('automatic' in job.keys() and job['automatic']))
+    signed=codex_review.agent(job['model'])
+    # A document interrupted between readings must finish under its original rules.
+    legacy_catalogue=bool(signed and recovering and control.execute(
+        """SELECT 1 FROM section_reviews WHERE job=?
+           AND json_extract(receipt,'$.catalogueRules') IS NULL LIMIT 1""",(job['id'],)).fetchone())
+    def send(step,body,pages,source=None):
+        nonlocal window
         L.running()
-        api_plan.check_expiry(until)
-        body=attribution.attach(body,step,evidence,pinned.get('focus'))
+        if not codex_review.agent(job['model']):
+            api_plan.check_expiry(until)
+        old=control.execute("""SELECT coalesce(json_extract(receipt,'$.sourceContract'),1),
+                json_extract(receipt,'$.outputLimit')
+                FROM section_reviews WHERE job=? AND step=?""",(job['id'],step)).fetchone() if recovering else None
+        version=old[0] if old else (9 if automatic else 2)
+        special=diagnosis.STEPS.fullmatch(step)
+        if version>=8 and special:
+            # Reasoning and the final structured answer share this allowance.
+            # Do not mutate the inputs of any already completed request.
+            larger=(not old and special[2].startswith('recovery ') and
+                    (job.get('extendedSpan')==special[1] or diagnosis.extended(control,job['id'],special[1])))
+            limit=(old[1] or diagnosis.OUTPUT_LIMIT) if old else diagnosis.EXTENDED_LIMIT if larger else diagnosis.OUTPUT_LIMIT
+            body=dict(body,max_output_tokens=limit)
+        if version>=3:
+            body=model.page_contract(body,pages,version)
         saved=None
         if recovering and job['pendingSteps']:
             L.require(job['pendingSteps'].pop(0)==step,'Review step changed. No paid retry. Inspect the saved review.')
             saved=restored_response(control,job,item,step,body)
-        message=('Checking saved response · ' if saved else '')+step
+        # An earlier, billed attempt without a usable reply is not a replay.
+        ask.replayed=bool(saved)
+        if targeted and spec.get('_sectionSpan') and not saved:
+            special=diagnosis.STEPS.fullmatch(step)
+            if not special or special[1]!=spec['_sectionSpan']:
+                raise ReviewPause(f"Section checked for #{ident}. Continue to process the unread sections of this document.")
+        message=getattr(ask,'position','')+('Checking saved response · ' if saved else '')+(
+            'Automatic reviewer · '+step.removesuffix(auto.SUFFIX) if step.endswith(auto.SUFFIX) else step)
         set_status(control,job['id'],'working',message)
         with control:
             if job['run']:
@@ -152,24 +297,109 @@ def run_file(db,control,job,key,until):
             calls=[r[0] for r in control.execute('SELECT step FROM verification_calls WHERE job=?',(job['id'],))]
             attempt=step
             if step in calls:
-                L.require(recovering and job.get('retry')==f"{job['id']}/{len(calls)}",
+                L.require(recovering and (signed or job.get('retry')==f"{job['id']}/{len(calls)}"),
                           'No usable response. Confirm a paid retry before continuing.')
                 attempt=f'{step} / retry {len(calls)}'
+            elif step.endswith(auto.SUFFIX):
+                L.require(automatic and control.execute('SELECT 1 FROM review_interventions WHERE job=? AND step=?',
+                          (job['id'],step.removesuffix(auto.SUFFIX))).fetchone(),'No automatic review requested.')
+            elif diagnosis.STEPS.fullmatch(step):
+                L.require(ask.diagnose and body['model']==model.MODEL and job['run'],'Section diagnosis not authorized.')
+                # A historical fixed-price job may have used a cheaper model.
+                # Charge the actual model and reserve each new request separately.
+                if not window:
+                    control.execute('INSERT INTO review_windows VALUES(?,?,?)',(job['id'],0,0))
+                    window=True
             else:
-                L.require(sum(' / retry ' not in s for s in calls)<(1 if job['comparison'] else 4)*job['units'],
+                allowance=(1 if job['comparison'] else 4)*job['units']+migration_calls(control,job['id'])
+                L.require(sum(' / retry ' not in s and not s.endswith(auto.SUFFIX)
+                              and not diagnosis.STEPS.fullmatch(s) for s in calls)<allowance,
                           'Classification reservation exhausted.')
+            if signed:
+                L.require(body['model']==job['model'],'Codex model changed during review.')
+            elif window:
+                reserve_call(control,job,step,attempt,body['model'],body['max_output_tokens']==diagnosis.EXTENDED_LIMIT)
+            elif automatic and job['run'] and ' / retry ' not in attempt and sum(
+                    ' / retry ' not in s for s in calls)>=4*job['units']:
+                import runs
+                batch=control.execute('SELECT batch FROM batches WHERE run=?',(job['run'],)).fetchone()[0]
+                cents=model.OPTIONS[body['model']]['cents']//4
+                if runs.batch_budget(control,batch)['left']<cents*10_000_000:
+                    raise BudgetPause(f"Insufficient remaining batch budget for reviewer on #{ident}. Reserve ${cents/100:.2f} more and continue.")
+            elif automatic and not job['run']:
+                L.require(len(calls)<4*job['units'],'Review limit reached. No additional request sent.')
             control.execute('INSERT INTO verification_calls VALUES(?,?,?,NULL,NULL)',(job['id'],attempt,time.time()))
+            if automatic:
+                event='Automatic reviewer started' if step.endswith(auto.SUFFIX) else 'Classification request sent'
+                if diagnosis.STEPS.fullmatch(step):
+                    event='Checking source of disagreement' if step.endswith(' diagnosis') else 'Stronger section review'
+                auto.report(control,job,event,step.removesuffix(auto.SUFFIX),
+                            body['model']+' · '+body['reasoning']['effort']+' · Waiting for reply')
         def usage(inputs,outputs):
             with control:
                 control.execute('UPDATE verification_calls SET inputs=?,outputs=? WHERE job=? AND step=?',
                                 (inputs,outputs,job['id'],attempt))
-        response,receipt=model.call(body,key,usage)
-        receipt=dict(receipt,sourceContract=2,attribution=evidence)
+        if signed:
+            response,receipt=codex_review.call(body,usage,source)
+        else:
+            response,receipt=model.call(body,key,usage)
+        receipt=dict(receipt,sourceContract=version,attribution=evidence)
+        if signed and not legacy_catalogue:
+            receipt['catalogueRules']=2
+        if special:
+            receipt['outputLimit']=body['max_output_tokens']
+        if step.endswith(auto.SUFFIX):
+            receipt['automaticReviewer']=True
         with control:
             control.execute('INSERT INTO section_reviews VALUES(?,?,?,?,?)',
                             (job['id'],step,item['sha'],L.encode(response),L.encode(receipt)))
+            if automatic:
+                auto.report(control,job,'Reviewer reply saved' if step.endswith(auto.SUFFIX) else 'Classification reply saved',
+                            step.removesuffix(auto.SUFFIX),'Validation pending')
         L.running()
         return response,receipt
+
+    def ask(step,body,*,pages=None,validate=None,visual=None,source=None):
+        if signed and not source and 'topics' in body['text']['format']['schema']['properties']:
+            body=codex_review.topic_rules(body,legacy_catalogue)
+        body=attribution.attach(body,step,evidence,pinned.get('focus'))
+        if source:
+            L.require(signed,'Unexpected document tool.')
+            # Every reading (including a replacement) starts with no opened pages.
+            return auto.check(control,job,lambda name,request,p:send(name,request,p,source()),
+                              step,body,[],validate,None,document=True)
+        special=diagnosis.STEPS.fullmatch(step)
+        if special:
+            # Never recursively review the diagnostic or its one correction.
+            answer,receipt=send(step,body,pages)
+            answer=model.checked_pages(answer,receipt,pages,len(pages))
+            result=validate(answer,receipt)
+            if special[2]=='diagnosis' and not ask.replayed:
+                with control:
+                    auto.report(control,job,'Section diagnosis',step,result['cause']+
+                                (' · Checking this section again' if result['retry'] else ' · Kept out of import'))
+            return result
+        if not automatic:
+            result=send(step,body,[])
+            return validate(*result) if validate else result
+        if pages is None:
+            images=sum(c['type']=='input_image' for c in body['input'][0]['content'])
+            pages=list(range(1,images+1))
+        result=auto.check(control,job,send,step,body,pages,validate,visual)
+        if step.startswith('topics ') and step.endswith(' adjudicate') and step not in ask.prior:
+            choice=result[0]['choose']
+            with control:
+                auto.report(control,job,'Adjudication returned',step,choice)
+        return result
+    ask.automatic=automatic
+    ask.legacy_catalogue=legacy_catalogue
+    ask.diagnose=automatic and (targeted or spec.get('diagnoseSections',False))
+    ask.remaining=job['pendingSteps'] if recovering else []
+    ask.prior=set(job['pendingSteps']) if recovering else set()
+    if recovering:
+        # Keep the inputs of any paid passage-based call exactly reproducible.
+        ask.v5={r[0] for r in control.execute("""SELECT step FROM section_reviews
+            WHERE job=? AND json_extract(receipt,'$.sourceContract')=5""",(job['id'],))}
 
     if job['comparison']:
         return second_read.run(db,control,job,ask)
@@ -201,7 +431,8 @@ def classify_original(db,control,job,ask,spec,hold,until):
     revision=item['revision']
     for _ in range(4):
         L.running()
-        api_plan.check_expiry(until)
+        if not codex_review.agent(job['model']):
+            api_plan.check_expiry(until)
         current=L.get(db,'items',ident)
         step=current['step']
         agent=actor(ident,step,job)
@@ -224,8 +455,12 @@ def classify_original(db,control,job,ask,spec,hold,until):
                 answer=sections.full(item,doc,parts,packet,ask)
             else:
                 body=model.request_body(packet,item['city'],doc,original,job['model'],job['effort'])
-                response,receipt=ask(step,body)
-                answer=model.submission(packet,response,doc,receipt)
+                if ask.automatic:
+                    answer=ask(step,body,validate=lambda response,receipt:
+                               model.validated(packet,response,doc,receipt,item))
+                else:
+                    response,receipt=ask(step,body)
+                    answer=model.submission(packet,response,doc,receipt)
             checkpoint=dict(run=job['run'],job=job['id']) if hold else None
             result=collect.submit_review(db,agent,answer,checkpoint=checkpoint)
         finally:
@@ -257,8 +492,9 @@ def classify(db,control,job,key,until):
     except Exception as exc:
         flag=L.cancelled.get()
         stopped=L.paused() or (flag and flag.is_set())
-        set_status(control,job['id'],'interrupted' if stopped else 'needs review',str(exc))
-        if not stopped:
+        transient=isinstance(exc,(model.ServiceUnavailable,ReviewPause)) or (codex_review.agent(job['model']) and not isinstance(exc,auto.Failed))
+        set_status(control,job['id'],'interrupted' if stopped or transient else 'needs review',str(exc))
+        if not stopped and not isinstance(exc,ReviewPause):
             with db:
                 L.problem(db,job['city'],'item',job['item'],'Classification',str(exc))
         raise
@@ -306,16 +542,20 @@ class Verifier:
         hold=body.get('reviewBeforeMerge',False)
         L.require(not compare or hold is True,'Comparisons must never merge records.')
         L.require(type(hold) is bool and body.get('shareOriginals') is True and body.get('allowStore') is (not hold) and
-                  isinstance(body.get('model'),str) and body['model'] in model.OPTIONS and body.get('effort') in model.EFFORTS,
+                  isinstance(body.get('model'),str) and (body['model'] in model.OPTIONS or codex_review.agent(body['model'])) and body.get('effort') in model.EFFORTS,
                   'Confirm the model, sharing public originals and importing verified records.')
         until=body.get('grantUntil')
-        api_plan.check_expiry(until)
         units=second_read.cost(db,items) if compare else [1]*len(items)
-        amount=sum(units)*model.OPTIONS[body['model']]['cents']//(4 if compare else 1)
-        L.require(body.get('limitCents')==amount,'Review reservation changed. Confirm again.')
-        L.require(type(body.get('availableCents')) is int and body['availableCents']>=pending+amount,
-                  'Include enough for pending API work and the selected verification batch.')
-        key=api_plan.authorize(body,pending+amount)
+        if codex_review.agent(body['model']):
+            body=dict(body,model=codex_review.resolve(body['model'],body['effort'],body.get('allowCodex')))
+            amount,key=0,None
+        else:
+            api_plan.check_expiry(until)
+            amount=sum(units)*model.OPTIONS[body['model']]['cents']//(4 if compare else 1)
+            L.require(body.get('limitCents')==amount,'Review reservation changed. Confirm again.')
+            L.require(type(body.get('availableCents')) is int and body['availableCents']>=pending+amount,
+                      'Include enough for pending API work and the selected verification batch.')
+            key=api_plan.authorize(body,pending+amount)
         batch=None
         with closing(L.connect(L.ARCHIVE,'ro')) as arc, control:
             for entry,count in zip(items,units,strict=True):
@@ -330,11 +570,12 @@ class Verifier:
                     control.execute('UPDATE verification_jobs SET batch=? WHERE id=?',(batch,j))
         self.reserve=amount
         self.cancel.clear()
-        self.thread=threading.Thread(target=self.work,args=(batch,key,until),daemon=True,name='document-verification')
+        self.thread=threading.Thread(target=self.work,args=(batch,key,until,body.get('autoReview') is True and not compare),
+                                     daemon=True,name='document-verification')
         self.thread.start()
         return dict(batch=batch,reserve=amount)
 
-    def work(self,batch,key,until):
+    def work(self,batch,key,until,automatic=False):
         token=L.cancelled.set(self.cancel)
         try:
             with closing(self.database()) as control,closing(L.ledger()) as db:
@@ -345,8 +586,12 @@ class Verifier:
                     set_status(control,job['id'],'working','Preparing original')
                     try:
                         with L.desk_slot():
+                            if automatic:
+                                job=dict(job,automatic=True)
                             stage,msg=run_file(db,control,job,key,until)
                         set_status(control,job['id'],stage,msg)
+                        if automatic and stage=='held' and msg!='exclude':
+                            break
                     except Exception as exc:
                         cancelled=self.cancel.is_set() or L.paused()
                         set_status(control,job['id'],'interrupted' if cancelled else 'needs review',str(exc) or 'Review failed')

@@ -17,24 +17,77 @@ intake.fetch=api_plan.plan=api_plan.project_models=codex_plan.plan=dashboard.mac
 t=test_verification.AdvancedReview()
 t.setUp()
 try:
-    t.file_selection()
-    with closing(runs.database()) as control,control:
-        control.execute('INSERT INTO batches VALUES(88,88)')
-        control.execute("UPDATE runs SET created=1,updated=1,due=0,message='Paused' WHERE id=88")
+    archive=sys.argv[1].startswith('archive-')
+    if archive:
+        t.legacy()
+    else:
+        t.file_selection()
+        with closing(runs.database()) as control,control:
+            control.execute('INSERT INTO batches VALUES(88,88)')
+            control.execute("UPDATE runs SET created=1,updated=1,due=0,message='Paused' WHERE id=88")
     retry=sys.argv[1]=='retry'
     if retry:
         t.overrides={k:dict(decision='unable_to_judge',reason='No printed city') for k in ('initial','independent')}
         t.args.update(model='gpt-5.4-mini',effort='medium',limitCents=72)
         t.finish('held')
         t.overrides={}
-    gates={k:threading.Event() for k in ((3,) if retry else (1,4))}
+    fault=sys.argv[1] in ('repair','failure','pause-reviewer','service')
+    if sys.argv[1]=='service':
+        def service():
+            t.response.status=503 if t.http.request.call_count==2 else 200
+            return t.response
+        t.http.getresponse.side_effect=service
+    gates={k:threading.Event() for k in ((3,) if retry or fault or archive else (1,4))}
+    if sys.argv[1]=='archive-source':
+        gates[4]=threading.Event()
     def delayed(size):
         n=t.http.request.call_count
         if n in gates:
             if not gates[n].wait(35):
                 raise TimeoutError('Fixture wait expired')
-        return t.answer(size)
+        data=t.answer(size)
+        if archive:
+            data=json.loads(data)
+            response=data['output'][0]['content'][0]
+            answer=dict(reason='PDF evidence check',evidence='See opening hours on page 2',
+                        page_checks=dict(page_1='Vote',page_2='Opening hours'),all_pages_inspected=True)
+            if n==4:
+                request=json.loads(t.http.request.call_args.kwargs['body'])
+                assert request['text']['format']['name']=='section_diagnosis'
+                damaged=sys.argv[1]=='archive-source'
+                answer.update(cause='damaged_source' if damaged else 'reading_error',
+                              sufficient_original=not damaged,affected_pages=[2],faulty_reading='initial',
+                              reason='Table edge unreadable' if damaged else 'Incorrect reading of opening hours')
+            elif n==3:
+                answer['choose']='initial' if sys.argv[1]=='archive-ok' else 'unable_to_judge'
+                if answer['choose']=='unable_to_judge':
+                    answer['reason']='Unconfirmed table value. '*24+'The closing hour is unclear.'
+            else:
+                answer.update(certain=True,topics=[
+                    dict(label='Library vote' if n==1 or n>=5 else 'Opening the library',source='p1.001',image_quote=''),
+                    dict(label='Hours',source='p2.image',image_quote='Monday 09:00 to 16:00')])
+            response['text']=L.encode(answer)
+            return L.encode(data).encode()
+        if fault:
+            data=json.loads(data)
+            response=data['output'][0]['content'][0]
+            answer=json.loads(response['text'])
+            page_keys=json.loads(t.http.request.call_args.kwargs['body'])
+            assert page_keys['text']['format']['schema']['properties']['page_checks']['required']==['page_1','page_2']
+            answer['page_checks']={'page_'+str(c['page']):c['observation'] for c in answer['page_checks']}
+            if n==2 or n==3 and sys.argv[1]=='failure':
+                del answer['page_checks']['page_2']
+            response['text']=L.encode(answer)
+            return L.encode(data).encode()
+        return data
     t.response.read.side_effect=delayed
+    if archive:
+        spec=dict(city=t.item['city'],workflow='complete',lanes=['classify'],completeArchive=True,
+                  sectional=True,undated=True,classModel='gpt-5.4',classEffort='low',economy=True,
+                  grantUntil='2099-01-01',budgetCents=240,reviewBeforeMerge=True)
+        t.manager.command(t.db,dict(action='start',spec=spec,allowAPI=True,shareOriginals=True,
+                             autoReview=True,diagnoseSections=sys.argv[1]=='archive-source',
+                             allowStore=False,availableCents=240,apiKey=t.args['apiKey']))
     with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as server:
         server.manager=t.manager
         t.manager.start()
@@ -44,9 +97,12 @@ try:
             code=command.strip()
             if code=='exit':
                 break
-            if code=='check':
+            if code=='archive':
+                print(json.dumps(dict(calls=t.http.request.call_count,topics=t.metadata().get('source_topics'))))
+            elif code=='check':
                 print(json.dumps(dict(calls=t.http.request.call_count,
-                  proposals=[r[0] for r in t.db.execute("SELECT item FROM merge_proposals ORDER BY item")],
+                  proposals=[r[0] for r in t.db.execute("SELECT item FROM merge_proposals ORDER BY item")]
+                     if t.db.execute("SELECT 1 FROM sqlite_master WHERE name='merge_proposals'").fetchone() else [],
                   archive=t.f.arc.execute("SELECT count(*) FROM documents").fetchone()[0])))
             else:
                 gates[int(code)].set()
@@ -56,8 +112,8 @@ try:
 finally:
     t.doCleanups()
 `
-async function scenario(browser,width,batch,pause,retry=false){
- const proc=spawn(python,['-Bu','-c',fixture,retry?'retry':'ordinary'],{cwd:__dirname,stdio:['pipe','pipe','inherit']})
+async function scenario(browser,width,batch,pause,retry=false,fault=''){
+ const proc=spawn(python,['-Bu','-c',fixture,fault||(retry?'retry':'ordinary')],{cwd:__dirname,stdio:['pipe','pipe','inherit']})
  const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]()
  const exit=once(proc,'exit')
  const errors=[]
@@ -77,11 +133,100 @@ async function scenario(browser,width,batch,pause,retry=false){
   const rows='#runList [data-job="89"]'
   const key='sk-'+'test'.repeat(6)
   await page.goto(url+'/#collect')
+  if(fault.startsWith('archive-')){
+   const check=async()=>{proc.stdin.write('archive\n');return JSON.parse((await lines.next()).value)}
+   await click('#showWork')
+   await wait('.workSteps:has-text("PDF passages"):has-text("Checking differences")')
+   assert.deepEqual(await check(),{calls:3,topics:null})
+   proc.stdin.write('3\n')
+   if(fault==='archive-source'){
+    await wait('.workSteps:has-text("Checking why the readings differ")')
+    await click('#showResults')
+    await click('#runList [data-control=files]')
+    await click('[data-classification="1"]')
+    await wait('#liveClassification [role=status]:has-text("gpt-5.4 · high")')
+    await click('.reviewerHistory summary')
+    await wait('.reviewerHistory section:first-of-type:has-text("Source diagnosis"):has-text("high · In progress")')
+    await close()
+    await click('#showWork')
+    proc.stdin.write('4\n')
+   }
+   if(fault!=='archive-ok')await wait('.workSteps:has-text("Reviewer could not resolve")')
+   await click('#mergeQueue')
+   if(fault==='archive-source'){
+    await click('[data-review-state=held]')
+    await click('[data-result="1"]')
+    await wait('.diagnosisSummary:has-text("Unreadable or damaged original"):has-text("No retry")')
+    assert.equal(await page.locator('.diagnosisSummary a').getAttribute('href'),'/api/reading-original?item=1#page=2')
+    assert.equal(await page.locator('[data-diagnose],#approveProposal').count(),0)
+    await fits()
+    assert.deepEqual(await check(),{calls:4,topics:null})
+   }else if(fault==='archive-diagnose'){
+    await click('[data-review-state=held]')
+    await click('[data-result="1"]')
+    await click('[data-diagnose]')
+    await wait('#diagnosisPlan:has-text("Only document #1"):has-text("Pages 1-2")')
+    await fits()
+    await click('#cancelContinue')
+    assert.deepEqual(await check(),{calls:3,topics:null})
+    await click('#mergeQueue')
+    await click('[data-review-state=held]')
+    await click('[data-result="1"]')
+    await click('[data-diagnose]')
+    await click('#confirmContinue')
+    await wait('.workSteps:has-text("Paused after #1")')
+    await click('#mergeQueue')
+    await click('[data-proposal="1"]')
+    await wait('.diagnosisSummary:has-text("Reading or citation error"):has-text("Incorrect reading of opening hours")')
+    await wait('.diagnosisSummary:has-text("AI assessment"):has-text("First reading flagged")')
+    await click('.diagnosisSummary summary')
+    await wait('.diagnosisSummary details small:has-text("See opening hours on page 2")')
+    await click('.reviewerHistory summary')
+    await wait('.reviewerHistory:has-text("Source diagnosis"):has-text("Stronger review"):has-text("high")')
+    await fits()
+    assert.deepEqual(await check(),{calls:6,topics:null})
+    await click('#approveProposal')
+    await wait('#detail:has-text("#1 merged")')
+    assert.deepEqual(await check(),{calls:6,topics:['Hours','Library vote']})
+   }else if(fault==='archive-hold'){
+    await click('[data-review-state=held]')
+    await click('[data-result="1"]')
+    await wait('.heldEvidence:has-text("The closing hour is unclear.")')
+    await click('.heldEvidence summary')
+    await wait('.heldEvidence small:has-text("Opening hours")')
+    assert.equal(await page.locator('.heldEvidence a').last().getAttribute('href'),'/api/reading-original?item=1#page=2')
+    assert.equal(await page.locator('#approveProposal').count(),0)
+    await click('.reviewerHistory summary')
+    await wait('.reviewerHistory:has-text("Unresolved"):has-text("See opening hours on page 2")')
+    await fits()
+    await click('#backToReview')
+    await wait('[data-result="1"]')
+    assert.deepEqual(await check(),{calls:3,topics:null})
+   }else{
+    await click('[data-proposal="1"]')
+    await click('.topicEvidence > summary')
+    await click('.topicEvidence details > summary')
+    await wait('.topicEvidence:has-text("Council voted to open the library"):has-text("Monday 09:00 to 16:00")')
+    const href=await page.locator('.topicEvidence a').last().getAttribute('href')
+    assert.equal(href,'/api/reading-original?item=1#page=2')
+    const original=await page.request.get(url+href)
+    assert.equal(original.headers()['content-type'],'application/pdf')
+    await fits()
+    assert.deepEqual(await check(),{calls:3,topics:null})
+    await click('#approveProposal')
+    await wait('#detail:has-text("#1 merged")')
+    assert.deepEqual(await check(),{calls:3,topics:['Hours','Library vote']})
+   }
+   assert.deepEqual(errors,[])
+   console.log(width,fault,'passed',await check())
+   return
+  }
   await click('#showResults')
   if(batch){
    await page.selectOption('#historyBatch','88')
    await click('#repairMatches')
    await click('#finishOptions summary')
+   await page.selectOption('#finishModel','gpt-5.4')
    await page.fill('#finishUntil','2099-01-01')
    await page.check('#finishHold')
    await click('#finishRefresh')
@@ -102,11 +247,98 @@ async function scenario(browser,width,batch,pause,retry=false){
     assert.equal(await page.isChecked('#reviewConsent'),false)
     await fits()
    }else await click('[data-file-review="1"]')
+   await page.selectOption('#reviewModel','gpt-5.4')
    await page.fill('#reviewUntil','2099-01-01')
    await page.fill('#reviewCredit','50')
    await page.fill('#reviewKey',key)
    await page.check('#reviewConsent')
    await click('#verifyForm button')
+  }
+  if(fault){
+   const check=async()=>{proc.stdin.write('check\n');return JSON.parse((await lines.next()).value)}
+   await wait('[data-work="89"] .workSteps:has-text("Automatic reviewer")')
+   assert.deepEqual(await check(),{calls:3,proposals:[],archive:0})
+   await page.reload()
+   await click('#showWork')
+   await wait('[data-work="89"] .workSteps:has-text("Automatic reviewer")')
+   if(fault==='pause-reviewer'){
+    await click('[data-work="89"] [data-control=pause]')
+    await wait('[data-work="89"]:has-text("Pausing")')
+   }
+   proc.stdin.write('3\n')
+   if(fault==='pause-reviewer'){
+    await wait('[data-work="89"] .workSteps:has-text("Reviewer reply saved")')
+    await click('[data-work="89"] .workDetails summary')
+    await click('[data-work="89"] [data-control=console]')
+    await wait('#stream:has-text("Reviewer reply saved")')
+    assert.match(await page.innerText('#stream'),/Automatic reviewer started/)
+    await close()
+    await click('#showResults')
+    await click(rows+'[data-control=files]')
+    await click('[data-classification="1"]')
+    await click('.reviewerHistory summary')
+    await wait('.reviewerHistory:has-text("validation pending")')
+    await click('[data-resume-review="89"]')
+    await wait('#detail:has-text("Reviewer reply saved")')
+    assert.equal(await page.locator('#confirmRetry').count(),0)
+    await page.check('#pauseAfterReview')
+    await fits()
+    await click('#cancelContinue')
+    assert.deepEqual(await check(),{calls:3,proposals:[],archive:0})
+    await click('#showWork')
+    await click('[data-work="89"] [data-control=resume]')
+    await page.check('#pauseAfterReview')
+    await click('#confirmContinue')
+    await wait('[data-work="89"] .workSteps:has-text("Paused after #1")')
+    assert.deepEqual(await check(),{calls:4,proposals:[1],archive:0})
+    await page.reload()
+    await click('#showWork')
+    await click('[data-work="89"] [data-control=resume]')
+    await wait('#confirmContinue')
+    assert.equal(await page.locator('#pauseAfterReview').count(),0)
+    await click('#confirmContinue')
+   }
+   if(fault==='failure'){
+    await wait('[data-work="89"] .workSteps:has-text("Reviewer could not resolve")')
+    assert.deepEqual(await check(),{calls:3,proposals:[],archive:0})
+    await click('#showResults')
+    await click(rows+'[data-control=files]')
+    await wait('[data-file-id="1"]:has-text("Automatic reviewer used")')
+    await click('[data-classification="1"]')
+    await click('.reviewerHistory summary')
+    await wait('.reviewerHistory:has-text("Missing page evidence for 2")')
+    await wait('.reviewerHistory:has-text("Failed")')
+    await fits()
+    await close()
+    await click('#showWork')
+    await click('[data-work="89"] [data-control=resume]')
+    await wait('#detail:has-text("Continue to move on")')
+    await click('#confirmContinue')
+   }
+   await click('#mergeQueue')
+   await wait('[data-proposal="2"]')
+   const before=await check()
+   assert.deepEqual(before,{calls:fault==='failure'?6:7,proposals:fault==='failure'?[2]:[1,2],archive:0})
+   if(fault!=='failure'){
+    await click('[data-proposal="1"]')
+    await click('.reviewerHistory summary')
+    const text=await page.innerText('.reviewerHistory')
+    assert.match(text,/Automatic reviewer · Independent review/)
+    assert.match(text,fault==='service'?/HTTP 503/:/Missing page evidence for 2/)
+    assert.match(text,/Evidence checks passed/)
+    await fits()
+    await click('#approveProposal')
+    await wait('#detail:has-text("#1 merged")')
+    assert.equal((await check()).archive,1)
+   }
+   await close()
+   await click('#showResults')
+   await click(rows+'[data-control=files]')
+   await wait('[data-file-id="1"]:has-text("Automatic reviewer used")')
+   assert.doesNotMatch(await page.innerText('[data-file-id="2"]'),/Automatic reviewer used/)
+   assert.deepEqual(errors,[])
+   console.log(width,fault,'passed. Before approval',before)
+   return
   }
   await wait('[data-work="89"] .workSteps:has-text("Classifying")')
   if(pause){
@@ -185,6 +417,14 @@ async function run(){
  const browser=await chromium.launch()
  try{
   for(const width of [1370,390]){
+   if(!process.argv.includes('--reclassify')){
+    for(const fault of ['archive-source','archive-diagnose','archive-ok','archive-hold'])await scenario(browser,width,true,false,false,fault)
+    if(process.argv.includes('--archive'))continue
+   }
+   if(!process.argv.includes('--reclassify')){
+    for(const fault of ['pause-reviewer','service','repair','failure'])await scenario(browser,width,true,false,false,fault)
+    if(process.argv.includes('--automatic'))continue
+   }
    await scenario(browser,width,false,false,true)
    await scenario(browser,width,false,true,true)
    if(process.argv.includes('--reclassify'))continue

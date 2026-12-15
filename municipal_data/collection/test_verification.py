@@ -387,6 +387,60 @@ class AdvancedReview(unittest.TestCase):
             self.assertEqual(view['files'][0]['classificationJob']['status'],'interrupted')
             return run,job['classificationRecovery']
 
+    def test_review_service_unavailable(self):
+        _,_,args=self.file_selection()
+        args['spec'].update(budgetCents=72)
+        run=self.manager.command(self.db,args)['id']
+        self.response.status=503
+        with closing(runs.database()) as control:
+            self.manager.tick(control)
+            job=runs.activity(control,ident=run)['runs'][0]
+            self.assertEqual(job['status'],'paused')
+            self.assertIn('503',job['message'])
+            pending=job['classificationRecovery']
+            self.assertTrue(pending['unavailable'])
+            self.assertEqual((pending['failedStep'],pending['retryCents']),('initial',18))
+            with self.assertRaisesRegex(ValueError,'paid retry'):
+                self.manager.command(self.db,dict(action='resume',batch=run))
+            self.manager.command(self.db,dict(action='budget',batch=run,previous=72,cents=120))
+            resume=dict(action='resume',batch=run,retryJobs=[pending['retry']])
+            self.manager.command(self.db,resume)
+            self.manager.tick(control)
+            with self.assertRaisesRegex(ValueError,'paid retry'):
+                self.manager.command(self.db,resume)
+            self.assertEqual(self.http.request.call_count,2)
+            self.response.status=200
+            self.manager.command(self.db,dict(resume,retryJobs=[runs.recovery(control,run)['retry']]))
+            self.manager.tick(control)
+            self.assertEqual(self.http.request.call_count,5)
+            self.assertEqual(runs.batch_budget(control,run)['held'],360000000)
+            self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+
+    @patch.object(sections,'WIDTH',1)
+    def test_legacy_503_archived_section(self):
+        old=self.legacy()
+        _,_,args=self.file_selection()
+        run=self.manager.command(self.db,args)['id']
+        def send(body,key,usage):
+            if calls.call_count==2:
+                raise ValueError('Review API returned HTTP 503. Check access and usage before retrying.')
+            answer,receipt=self.topic_response(body,key,usage)
+            receipt.update(model=body['model'],effort=body['reasoning']['effort'],response_id='fixture',
+                           request_sha256=L.sha(L.encode(body).encode()),input_tokens=50,output_tokens=10)
+            return answer,receipt
+        with closing(runs.database()) as control,patch.object(review_model,'call',side_effect=send) as calls:
+            self.manager.tick(control)
+            pending=runs.recovery(control,run)
+            self.assertEqual((pending['saved'],pending['failedStep']),(1,'topics 1-1 independent'))
+            self.assertEqual(dashboard.classification_job(control,L.get(self.db,'items',self.ident),run)['status'],'interrupted')
+            self.manager.command(self.db,dict(action='budget',batch=run,previous=144,cents=200))
+            self.manager.command(self.db,dict(action='resume',batch=run,retryJobs=[pending['retry']]))
+            self.manager.tick(control)
+            self.assertEqual(calls.call_count,6)
+            self.assertEqual(control.execute('SELECT count(*) FROM verification_jobs WHERE run=?',(run,)).fetchone()[0],1)
+        self.assertEqual(self.metadata(),old)
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+
     def test_resume_paid_reply_after_restart(self):
         run,info=self.pause_classification()
         self.assertEqual((info['saved'],info['retry']),(1,''))
@@ -822,6 +876,119 @@ class AdvancedReview(unittest.TestCase):
         self.assertIn('$1.44',job['message'])
         self.assertFalse(self.http.request.called)
         self.assertEqual(self.metadata(),old)
+
+    def economy_response(self,body,key,usage):
+        content=body['input'][0]['content']
+        images=sum(c['type']=='input_image' for c in content)
+        phase=body['text']['format']['name']
+        if not images:
+            self.assertEqual(phase,'topics_initial')
+            data=json.loads(content[0]['text'])
+            self.assertEqual(data['page'],1)
+            self.assertIn('open the library',data['extracted_text'])
+            quote='open the library'
+            answer=dict(page_checks=[dict(page=1,observation=quote)],all_pages_inspected=True,
+                        reason='Vote on page 1',evidence=quote,certain=True,
+                        topics=[dict(label='library',page=1,quote=quote)])
+            usage(50,10)
+        else:
+            # Independent requests contain only the original, never the draft.
+            answer,_=self.topic_response(body,key,usage)
+        return answer,dict(rendered_pages=images,model=body['model'],effort=body['reasoning']['effort'],
+                           response_id='fixture',input_tokens=50,output_tokens=10,
+                           request_sha256=L.sha(L.encode(body).encode()))
+
+    @patch.object(sections,'WIDTH',1)
+    def test_economy_budget_and_exact_resume(self):
+        old=self.legacy()
+        with patch.object(review_model,'call',side_effect=self.economy_response) as calls,closing(runs.database()) as c:
+            job=self.sectional_run(96,classModel='gpt-5.4',completeArchive=True,economy=True,reviewBeforeMerge=True)
+            run=job['id']
+            self.assertEqual(job['status'],'paused',job['message'])
+            self.assertIn('topics 2-2 initial',job['message'])
+            self.assertEqual((calls.call_count,job['failures']),(2,0))
+            self.assertEqual(self.metadata(),old)
+            self.assertEqual(runs.recovery(c,run)['saved'],2)
+            self.assertEqual(runs.batch_budget(c,run)['held'],0)
+            self.manager.command(self.db,dict(action='budget',batch=run,previous=96,cents=120))
+            self.manager.command(self.db,dict(action='resume',batch=run))
+            self.manager.tick(c)
+            self.manager.tick(c)
+            self.assertEqual([call.args[0]['model'] for call in calls.call_args_list],['gpt-5.4-mini']*4+['gpt-5.4'])
+            self.assertEqual(runs.class_usage(c,run=run),(605000,0,250,50))
+            usage=verification.status(c)['jobs'][0]
+            self.assertAlmostEqual(usage['cost'],.000605)
+            self.assertEqual(set(usage['models']),{'gpt-5.4-mini','gpt-5.4'})
+            self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+            self.assertEqual(self.metadata(),old)
+
+    @patch.object(sections,'WIDTH',1)
+    def test_economy_opt_in_existing_pause_and_503(self):
+        old=self.legacy()
+        job=self.sectional_run(240,classModel='gpt-5.4',completeArchive=True,reviewBeforeMerge=True)
+        self.assertEqual(job['status'],'paused')
+        self.assertFalse(self.http.request.called)
+        run=job['id']
+        self.manager.command(self.db,dict(action='resume',batch=run,economy=True))
+        with closing(runs.database()) as c:
+            def outage(body,key,usage):
+                self.assertEqual(body['model'],'gpt-5.4-mini')
+                self.assertEqual(runs.batch_budget(c,run)['held'],960000000)
+                raise review_model.ServiceUnavailable('Review API returned HTTP 503. No response.')
+            with patch.object(review_model,'call',side_effect=outage):
+                self.manager.tick(c)
+            pending=runs.recovery(c,run)
+            self.assertEqual(pending['retryCents'],18)
+            self.assertEqual(runs.batch_budget(c,run)['held'],180000000)
+            with self.assertRaisesRegex(ValueError,'paid retry'):
+                self.manager.command(self.db,dict(action='resume',batch=run))
+            self.manager.command(self.db,dict(action='resume',batch=run,retryJobs=[pending['retry']]))
+            with patch.object(review_model,'call',side_effect=self.economy_response):
+                self.manager.tick(c)
+            self.assertEqual(runs.class_usage(c,run=run),(605000,180000000,250,50))
+            self.assertEqual(self.metadata(),old)
+            self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+
+    @patch.object(sections,'WIDTH',1)
+    def test_economy_defer_and_continue(self):
+        self.legacy()
+        newer=self.f.poll(self.f.route('file','https://example.test/files/new.pdf'),fixture.fixture()+b'\n')['item']
+        process.process(self.db,L.get(self.db,'items',newer))
+        with self.db:
+            self.db.execute('UPDATE items SET priority=-1 WHERE id=?',(newer,))
+        with patch.object(review_model,'call',side_effect=self.economy_response) as calls,closing(runs.database()) as c:
+            job=self.sectional_run(120,classModel='gpt-5.4',completeArchive=True,economy=True,reviewBeforeMerge=True)
+            self.assertEqual((job['budgetDeferred'],calls.call_count),(1,5),job['message'])
+            self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+            self.assertEqual(L.get(self.db,'items',newer)['step'],'initial')
+            self.manager.tick(c)
+            self.assertEqual(runs.activity(c,ident=job['id'])['runs'][0]['status'],'paused')
+            self.manager.command(self.db,dict(action='budget',batch=job['id'],previous=120,cents=300))
+            self.manager.command(self.db,dict(action='resume',batch=job['id']))
+        with closing(runs.database()) as c:
+            self.manager.tick(c)
+            self.manager.tick(c)
+            finished=runs.activity(c,ident=job['id'])['runs'][0]
+            self.assertEqual((finished['status'],finished['budgetDeferred']),('finished',0),finished['message'])
+            self.assertEqual(L.get(self.db,'items',newer)['step'],'merge')
+
+    @patch.object(sections,'WIDTH',1)
+    def test_economy_ambiguous_draft_cannot_win(self):
+        old=self.legacy()
+        def uncertain(body,key,usage):
+            answer,receipt=self.economy_response(body,key,usage)
+            name=body['text']['format']['name']
+            if name=='topics_initial':
+                answer['certain']=False
+            if name=='topics_adjudicate':
+                answer['choose']='initial'
+            return answer,receipt
+        with patch.object(review_model,'call',side_effect=uncertain) as calls:
+            job=self.sectional_run(120,classModel='gpt-5.4',completeArchive=True,economy=True)
+            self.assertEqual(calls.call_count,3)
+            self.assertEqual(calls.call_args.args[0]['model'],'gpt-5.4')
+            self.assertEqual(self.metadata(),old)
+            self.assertEqual(job['incomplete'],1)
 
     @patch.object(sections,'WIDTH',1)
     def test_legacy_missing_evidence(self):

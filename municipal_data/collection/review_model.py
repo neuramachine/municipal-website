@@ -1,5 +1,5 @@
 """Stateless public-source review. No planner output, tools or shared conversation."""
-from http.client import HTTPSConnection
+from http.client import HTTPException, HTTPSConnection
 import json
 import re
 import api_plan
@@ -19,6 +19,94 @@ def obj(**fields):
 
 def array(item):
     return dict(type='array',items=item)
+
+def page_contract(body,pages,version=4):
+    """Give each expected page its own required field, including blank pages."""
+    if not pages:
+        return body
+    fmt=body['text']['format']
+    props=fmt['schema']['properties']
+    schema=obj(**dict(props,page_checks=obj(**{'page_'+str(n):STR for n in pages})))
+    instructions=body['instructions']+"""
+For page_checks fill every required page key. Use the supplied numbering, never a printed
+footer number. Describe one concrete, visible fact or short source phrase for each page.
+For a blank or unreadable page describe that condition honestly. Do not borrow observations
+from other pages. Distinguish a continuation from a new subject. Check the last page too."""
+    # Recreate paid request bodies exactly on resume, including the old
+    # instructions and schema. Only change new reviews.
+    if version>=9 and fmt['name']=='section_diagnosis':
+        instructions+="""
+For each reading you flag, give just the strongest demonstrable error. Inspect the
+body of the table, all columns, notes and continuation rows before saying a claim
+has no support. Absence from headings or extracted text is insufficient. A topic may
+be present even if the proposed wording overstates it. Distinguish those two cases.
+In evidence, identify the physical page, row or control and a short exact visible
+phrase when legible. For a damaged source describe the visible defect. If you cannot
+isolate a material error or defect, report uncertain. Keep the reason to two sentences."""
+    if version>=7 and fmt['name'].startswith('cited_') and 'topics' in props:
+        instructions=instructions.replace('Do not type a quote.',
+            'For a numbered passage ID, the application supplies the quotation.')
+        instructions+="""
+For each source ending in .image, image_quote MUST contain visible words supporting the
+specific topic, never an empty string, a repeated page heading or the publisher name alone.
+Check marked and unmarked options separately. Do not add conditions, exceptions or a legal
+effect that the source does not state. In a table distinguish separate substantive subjects
+from repeated rows. When the text cannot support a subject, abstain rather than reconstruct it."""
+    if version>=4 and fmt['name'].startswith('topics_'):
+        if 'topics' in props:
+            item=props['topics']['items']
+            schema['properties']['topics']=array(obj(**dict(item['properties'],page=dict(INT,enum=pages))))
+            instructions=instructions.replace('For absent claims use empty value, page 0 and empty quote.',
+                'Only for absent document-level title, date or role use empty value, page 0 and empty quote.'
+                if any(k in props for k in ('title','date','role')) else '')
+            instructions+="""
+page_checks covers every page. topics is a separate list of substantive subjects, not a page log.
+For pages without a subject omit the topic entirely. Never emit a placeholder or a blank citation.
+If the whole section has no subject, use an empty topics list. Consolidate repeated discussion of
+the same matter. Include every distinct substantive matter, not each paragraph or argument.
+Prefer short, continuous, directly legible quotations in the original language. Avoid paraphrases,
+guessed text and reconstructed rows. Use plain English subject labels, separate from the quotations.
+Use only claims that can be supported by this section on its own."""
+        else:
+            instructions+="""
+Verify each eligible proposal directly against the pages. Ignore ineligible proposals. Check
+each proposed topic and its supporting quotation on the cited physical page. Distinguish formatting
+differences (spaces and line wraps) from content changes. Require complete substantive coverage.
+If no eligible proposal is fully supported choose unable_to_judge and explain the precise gap."""
+    return dict(body,text={'format':dict(fmt,schema=schema)},instructions=instructions)
+
+def page_issue(answer,pages):
+    checks=answer.get('page_checks')
+    if isinstance(checks,dict):
+        keys=['page_'+str(n) for n in pages]
+        missing=[n for n,k in zip(pages,keys) if not review.nonempty(checks.get(k))]
+        valid=set(checks)==set(keys)
+    else:
+        # Older receipts contain an ordered array. Never fill, drop or reorder
+        # an observation to turn a partial inspection into a complete one.
+        numbers=[c['page'] for c in checks if isinstance(c,dict) and type(c.get('page')) is int
+                 and review.nonempty(c.get('observation'))] if isinstance(checks,list) else []
+        missing=[n for n in pages if n not in numbers]
+        valid=isinstance(checks,list) and len(checks)==len(pages) and numbers==pages
+    if missing:
+        return 'Missing page evidence for '+', '.join(map(str,missing))
+    if not valid:
+        return 'Unexpected, repeated or out-of-order page evidence'
+    if answer.get('all_pages_inspected') is not True:
+        return 'Incomplete source inspection'
+    return ''
+
+def checked_pages(answer,receipt,pages,images):
+    L.require(isinstance(answer,dict),'Invalid review response')
+    issue=page_issue(answer,pages)
+    L.require(not issue,issue)
+    L.require(receipt.get('rendered_pages')==images,'Rendered page count does not match the request')
+    L.require(review.nonempty(answer.get('reason')) and review.nonempty(answer.get('evidence')),
+              'Missing reason or source evidence')
+    checks=answer['page_checks']
+    if isinstance(checks,dict):
+        return dict(answer,page_checks=[dict(page=n,observation=checks['page_'+str(n)]) for n in pages])
+    return answer
 
 STR=dict(type='string')
 INT=dict(type='integer')
@@ -126,26 +214,69 @@ def submission(packet,answer,doc,receipt):
         result['observations']=indexed(answer['observations'],'section',lambda x:x['observation'])
     return result
 
+def validated(packet,answer,doc,receipt,item):
+    """Validate the model's output before any change to the document or archive."""
+    result=submission(packet,answer,doc,receipt)
+    step=packet['step']
+    L.require(review.nonempty(result['reason']) and review.nonempty(result['evidence']),'Missing source evidence.')
+    if step in ('initial','independent'):
+        review.valid_label(result,item)
+        if step=='independent':
+            L.require(result['source_only'] is True,'Independent reading missing.')
+        elif result['decision']=='retain':
+            L.require(result['excerpts'] and any(any(c.isalnum() for c in value) for value in result['excerpts'].values()),
+                      'No usable excerpts selected.')
+    elif step=='proof':
+        L.require(result['accept'] is True and result['observations'].keys()==packet['excerpts'].keys()
+                  and all(map(review.nonempty,result['observations'].values())),'Text evidence disputed. No import.')
+    else:
+        L.require(result['choose'] in ('initial','independent','unable_to_judge'),'Invalid adjudication.')
+    return result
+
+class ServiceUnavailable(ValueError):
+    """A review failed before the API returned a usable response."""
+
+class InvalidResponse(ValueError):
+    """The service returned an unusable answer, with any reported usage recorded."""
+
 def call(payload,key,usage):
     raw=L.encode(payload).encode()
-    connection=HTTPSConnection('api.openai.com',timeout=180)
+    limit=payload.get('max_output_tokens',0)
+    connection=HTTPSConnection('api.openai.com',timeout=1800 if limit>16000 else 420 if limit>8000 else 180)
     try:
         L.running()
         connection.request('POST','/v1/responses',body=raw,headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
         response=connection.getresponse()
+        if response.status in (408,500,502,503,504):
+            raise ServiceUnavailable(f'Review API returned HTTP {response.status}. Service temporarily unavailable. No review reply was saved.')
         L.require(response.status==200,f'Review API returned HTTP {response.status}. Check access and usage before retrying.')
         data=json.loads(response.read(1500000))
+    except (HTTPException,TimeoutError,ConnectionError) as exc:
+        raise ServiceUnavailable('Review connection interrupted. No usable reply.') from exc
+    except (json.JSONDecodeError,UnicodeDecodeError) as exc:
+        raise InvalidResponse('Review service returned unreadable data.') from exc
     finally:
         connection.close()
-    counts=data['usage']
-    i,o=int(counts['input_tokens']),int(counts['output_tokens'])
+    try:
+        counts=data['usage']
+        i,o=counts['input_tokens'],counts['output_tokens']
+        if type(i) is not int or type(o) is not int or min(i,o)<0:
+            raise InvalidResponse('Invalid review usage receipt.')
+    except (KeyError,TypeError) as exc:
+        raise InvalidResponse('Missing review usage receipt.') from exc
     usage(i,o)
     name=payload['model']
-    L.require(data.get('status')=='completed' and data.get('model') in (name,name+'-'+SNAPSHOTS[name]),
-              'Incomplete review or unexpected model. No automatic retry.')
-    messages=[p['text'] for m in data['output'] if m.get('type')=='message'
-              for p in m['content'] if p.get('type')=='output_text']
-    L.require(len(messages)==1,'Missing structured review.')
-    return json.loads(messages[0]),dict(model=data['model'],effort=payload['reasoning']['effort'],request_sha256=L.sha(raw),
+    L.require(data.get('model') in (name,name+'-'+SNAPSHOTS[name]),'Unexpected model. No automatic retry.')
+    if data.get('status')!='completed':
+        raise InvalidResponse('Incomplete review response')
+    try:
+        messages=[p['text'] for m in data['output'] if m.get('type')=='message'
+                  for p in m['content'] if p.get('type')=='output_text']
+        if len(messages)!=1 or not data.get('id'):
+            raise InvalidResponse('Missing structured review.')
+        answer=json.loads(messages[0])
+    except (KeyError,AttributeError,TypeError,json.JSONDecodeError) as exc:
+        raise InvalidResponse('Malformed structured review.') from exc
+    return answer,dict(model=data['model'],effort=payload['reasoning']['effort'],request_sha256=L.sha(raw),
                                       response_id=data['id'],input_tokens=i,output_tokens=o,
                                       rendered_pages=sum(c['type']=='input_image' for c in payload['input'][0]['content']))

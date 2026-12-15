@@ -76,7 +76,7 @@ def key(answer):
             [(k,answer[k]['value'],answer[k]['page']) for k in ('role','title','date') if k in answer],
             answer.get('transcriptions'))
 
-def proof(body,selected,pages,ask,span):
+def proof(body,selected,pages,ask,span,*,recovery=False):
     text=selected['transcriptions']
     content=body['input'][0]['content']
     # A fresh proof sees only the source images and the selected transcript.
@@ -89,15 +89,15 @@ per physical page using the supplied absolute numbers and one observation per no
 using its absolute page number as a string. Inspect every page. Give reason and evidence.""",
         input=[dict(role='user',content=[dict(type='input_text',text=L.encode(text)),*images])],
         text={'format':dict(type='json_schema',name='archive_proof',strict=True,schema=M.SHAPES['proof'])})
-    result,receipt=ask('scan proof '+span,request)
-    observations=M.indexed(result['observations'],'section',lambda x:x['observation'])
-    L.require(result['accept'] is True and result['all_pages_inspected'] is True and
-              receipt['rendered_pages']==len(pages) and [c['page'] for c in result['page_checks']]==pages and
-              all(review.nonempty(c['observation']) for c in result['page_checks']) and
-              set(observations)=={str(t['page']) for t in text if t['text'].strip()} and
-              all(review.nonempty(v) for v in observations.values()) and review.nonempty(result['reason'])
-              and review.nonempty(result['evidence']),'Scan transcription failed source proof. No import.')
-    return result['evidence']
+    def validate(result,receipt):
+        M.checked_pages(result,receipt,pages,len(pages))
+        observations=M.indexed(result['observations'],'section',lambda x:x['observation'])
+        L.require(result['accept'] is True and
+                  set(observations)=={str(t['page']) for t in text if t['text'].strip()} and
+                  all(review.nonempty(v) for v in observations.values()),'Scan transcription failed source proof. No import.')
+        return result['evidence']
+    step='topics '+span+' recovery proof' if recovery else 'scan proof '+span
+    return ask(step,request,pages=pages,validate=validate)
 
 def complete(meta,fields,results,labels,job,item):
     provenance=dict(job=job['id'],model=job['model'],effort=job['effort'],sha256=item['sha'],

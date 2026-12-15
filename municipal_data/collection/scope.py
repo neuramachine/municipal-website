@@ -2,6 +2,7 @@
 from contextlib import closing, nullcontext
 from datetime import date
 import sections
+import codex_review
 import json
 from pathlib import Path
 import time
@@ -17,7 +18,7 @@ GAPS = {'council':['protocols'],'signed_audit':['finance','audit'],'budget_book'
 FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans','other'}
 LANES = ('process','classify','register','file','store')
 DEFAULT = dict(reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
-               families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
+               economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
 
@@ -33,6 +34,8 @@ def validate(db, args):
                   and s['workflow'] in ('complete','quick') and not s['seed'] and not s['model'] and not s['provider'],
                   'History reprocessing only uses local files. Clear the history selection for other work.')
     L.require(type(s['sectional']) is bool,'Invalid sectional review setting')
+    L.require(type(s['economy']) is bool and (not s['economy'] or s['completeArchive']),
+              'Economy mode requires automatic classification with archive checks.')
     L.require(s['workflow'] in ('complete','quick','scheduled','persistent','continuous','advanced'),'Invalid mode')
     L.require(type(s['excerpt']) is bool and isinstance(s['investigator'],str),'Invalid investigation settings')
     L.require(not s['excerpt'] or s['investigator'],'Select an investigation model before sharing text')
@@ -75,10 +78,13 @@ def validate(db, args):
     L.require(bool(s['model'])==bool(s['effort']),'Choose both a model and effort')
     if 'classify' in s['lanes']:
         import review_model,api_plan
-        L.require(isinstance(s['classModel'],str) and s['classModel'] in review_model.OPTIONS
+        L.require(isinstance(s['classModel'],str) and (s['classModel'] in review_model.OPTIONS or codex_review.agent(s['classModel']))
                   and s['classEffort'] in review_model.EFFORTS,'Select the classification model and reasoning.')
         L.require('file' not in s['lanes'] or 'process' in s['lanes'],'Classification after download requires text extraction.')
-        api_plan.check_expiry(s['grantUntil'])
+        if codex_review.agent(s['classModel']):
+            L.require(not s['economy'],'Codex uses the signed-in allowance. Turn off API reservations.')
+        else:
+            api_plan.check_expiry(s['grantUntil'])
     else:
         L.require(not (s['classModel'] or s['classEffort']),'Enable classification first.')
     if s['provider']=='responses':
@@ -208,7 +214,8 @@ def seed_row(db,s,seen):
     return dict(route)
 
 def preview(db,s):
-    largest=unreadable=0
+    largest=unreadable=topicCount=0
+    topicEstimate=0
     counts = {k:0 for k in s['lanes']}
     sample = []
     seed = seed_row(db,s,set())
@@ -221,12 +228,20 @@ def preview(db,s):
         counts[lane]+=1
         if s.get('history') and lane=='classify':
             try:
-                largest=max(largest,sections.units(L.get(db,'items',r['id']),True))
+                item=L.get(db,'items',r['id'])
+                units=sections.units(item,True)
+                plan=sections.economy_plan(item,s) if s.get('economy') else None
+                if plan:
+                    topicCount+=1
+                    topicEstimate+=plan['estimate']
+                else:
+                    largest=max(largest,min(1,units) if s.get('economy') else units)
             except (ValueError,OSError):
                 unreadable+=1
         if len(sample)<6:
             sample.append(dict(lane=lane,title=r['title'],url=r['url'],id=r['id']))
-    return dict(counts=counts,sample=sample,largest=largest,unreadable=unreadable,years=sorted(years(db,s)),turns=int(bool(s['model']))+int(bool(s.get('investigator'))),
+    return dict(counts=counts,sample=sample,largest=largest,unreadable=unreadable,topicCount=topicCount,
+                topicEstimate=topicEstimate,years=sorted(years(db,s)),turns=int(bool(s['model']))+int(bool(s.get('investigator'))),
                 maximum=s['limit']*s['passes'])
 
 def navigation(db,s):

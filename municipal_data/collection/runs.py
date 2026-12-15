@@ -11,6 +11,7 @@ import api_plan
 import archive_review
 import merge_queue
 import codex_plan
+import codex_review
 import collect
 import console_log
 import intake
@@ -54,6 +55,9 @@ def log(db,job,lane,ref,label,status,detail):
             VALUES(?,?,?,?,?,?,?,?)""",(job['id'],job['pass'],time.time(),lane,ref,label,status,L.encode(detail))).lastrowid
 
 def set_state(db,ident,status,message,due=0):
+    if status=='paused':
+        # A restored failed task must never be hidden while it can run again.
+        db.execute("DELETE FROM desk_settings WHERE name=?",('deleted-result:'+str(ident),))
     db.execute('UPDATE runs SET status=?,message=?,updated=?,due=? WHERE id=?',
                (status,message,time.time(),due,ident))
 
@@ -77,15 +81,20 @@ def enable(key,ledger):
         p.rename(dest/(p.name+'-'+str(time.time_ns())))
 
 def class_reserve(spec):
-    if 'classify' not in spec.get('lanes',[]):
+    if 'classify' not in spec.get('lanes',[]) or codex_review.agent(spec['classModel']):
         return 0
     return verification.model.OPTIONS[spec['classModel']]['cents']
+
+def initial_reserve(spec):
+    if spec.get('economy'):
+        return verification.sections.topic_cost(spec['classModel'])
+    return class_reserve(spec)
 
 def pipeline_next(db,ledger,job):
     # Durable continuation across worker rotation, reloads and pauses. Already
     # attempted paid reviews are never replayed, including after a lost response.
     spec=job['spec']
-    if not class_reserve(spec):
+    if 'classify' not in spec.get('lanes',[]):
         return None
     # No other source is started while this municipality has a continuation.
     # A completed classification (including a hold) ends the chain.
@@ -116,11 +125,26 @@ def pipeline_next(db,ledger,job):
 
 def class_usage(db,*,batch=None,run=None):
     spent=held=inputs=outputs=0
-    for j in db.execute("""SELECT j.model,j.status,j.units,count(c.step)-count(c.inputs) missing,
+    where="b.batch=?" if batch else "j.run=?"
+    # Rolling jobs have one shared hold, even when two different models
+    # contributed usage. Historical jobs retain their original reservation.
+    held=db.execute("""SELECT coalesce(sum(w.remaining),0) FROM review_windows w
+        JOIN verification_jobs j ON j.id=w.job JOIN batches b ON b.run=j.run
+        WHERE j.status='working' AND """+where,(batch or run,)).fetchone()[0]*10_000_000
+    # Missing usage keeps both the normal reservation and the larger
+    # output allowance, even after a timeout or server restart.
+    held+=db.execute("""SELECT coalesce(sum(e.extra_cents),0) FROM extended_review_calls e
+        JOIN verification_calls c ON c.job=e.job AND c.step=e.step
+        JOIN verification_jobs j ON j.id=e.job JOIN batches b ON b.run=j.run
+        WHERE c.inputs IS NULL AND """+where,(batch or run,)).fetchone()[0]*10_000_000
+    for j in db.execute("""SELECT coalesce(m.model,j.model) model,w.job rolling,j.status,j.units,count(c.step)-count(c.inputs) missing,
          count(c.step) FILTER(WHERE instr(c.step,' / retry ')=0) started,
          coalesce(sum(c.inputs),0) i,coalesce(sum(c.outputs),0) o FROM verification_jobs j
          JOIN batches b ON b.run=j.run LEFT JOIN verification_calls c ON c.job=j.id
-         WHERE """+("b.batch=?" if batch else "j.run=?")+" GROUP BY j.id",(batch or run,)):
+         LEFT JOIN review_windows w ON w.job=j.id LEFT JOIN review_rates m ON m.job=j.id AND m.step=c.step
+         WHERE """+where+" GROUP BY j.id,coalesce(m.model,j.model)",(batch or run,)):
+        if codex_review.agent(j['model']):
+            continue
         rate=verification.model.OPTIONS[j['model']]
         cost=j['i']*round(rate['input']*1000)+j['o']*round(rate['output']*1000)
         inputs+=j['i']
@@ -128,7 +152,7 @@ def class_usage(db,*,batch=None,run=None):
         spent+=cost
         # Count every unreported attempt, even after a retry. Reported calls
         # are already in spend. Only unstarted steps need another reservation.
-        remaining=4*j['units']-j['started'] if j['status']=='working' else 0
+        remaining=4*j['units']-j['started'] if j['status']=='working' and not j['rolling'] else 0
         held+=(j['missing']+max(0,remaining))*rate['cents']*10_000_000//4
     return spent,held,inputs,outputs
 
@@ -168,6 +192,8 @@ def batch_budget(db,batch):
     return dict(limit=limit,spent=spent,held=held,left=max(0,limit*10_000_000-spent-held),editable=editable)
 
 def adjust_budget(db,body):
+    if not db.in_transaction:
+        db.execute('BEGIN IMMEDIATE')
     batch,amount=body.get('batch'),body.get('cents')
     L.require(type(batch) is int and type(amount) is int and 1<=amount<=10000000,'Enter a valid batch limit.')
     current=batch_budget(db,batch)
@@ -253,6 +279,55 @@ def resume_check(db,ident,spec,plan):
             return str(exc),None
     return '',recovered
 
+def editable_models(spec,plan,pending):
+    # A completed plan has already spent its allowance. Repricing it would also
+    # change historical batch costs. Only offer stages that can still run.
+    fields={}
+    if spec.get('classModel') and not (spec.get('reviewFile') and pending):
+        fields['classModel']='codex' if codex_review.agent(spec['classModel']) else 'api'
+    if not plan and (spec.get('model') or ('register' in spec['lanes'] and not spec.get('history')
+                     and not (spec.get('seed') and spec.get('workflow')=='advanced' and spec['limit']==1))):
+        fields['model']='api' if spec.get('provider')=='responses' else 'codex'
+    if spec.get('investigator') and 'followup' not in (plan or {}):
+        fields['investigator']='api'
+    return fields
+
+def change_models(db,job,spec,plan,pending,body,models):
+    changes=body['modelChanges']
+    allowed=editable_models(spec,plan,pending)
+    L.require(isinstance(changes,dict) and changes and changes.keys()<=allowed.keys()
+              and not body.get('diagnoseJob'),'Choose a model for an unfinished stage.')
+    old=spec.copy()
+    for field,choice in changes.items():
+        L.require(isinstance(choice,dict) and set(choice)=={'name','effort'}
+                  and all(isinstance(v,str) for v in choice.values()),'Invalid model selection.')
+        name,effort=choice['name'],choice['effort']
+        classifier=field=='classModel'
+        if allowed[field]=='codex':
+            L.require(body.get('allowCodex') is True and any(
+                m['name']==name and effort in m['efforts'] for m in models),
+                'Load available Codex models and choose a supported effort.')
+            if classifier:
+                name='codex:'+name
+            else:
+                spec['provider']='codex'
+        else:
+            rates=verification.model.OPTIONS if classifier else api_plan.RATES
+            L.require(body.get('allowAPI') is True and name in rates and effort in verification.model.EFFORTS,
+                      'Confirm an available API model and reasoning level.')
+        spec[field]=name
+        spec['classEffort' if classifier else 'effort']=effort
+    if 'investigator' in changes and 'model' in changes:
+        L.require(changes['investigator']['effort']==changes['model']['effort'],'Search stages share one effort.')
+    # A search-only API run reserves the planner allowance at authorization.
+    # Its stored key must not silently authorize a larger reservation.
+    if api_plan.allowance(spec)>api_plan.allowance(old) and not class_reserve(spec):
+        L.require(body.get('availableCents') is not None,'Confirm remaining API credit for the increased search allowance.')
+    diff={k:[old.get(k),v] for k,v in spec.items() if old.get(k)!=v}
+    if diff:
+        db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
+                   (job['id'],time.time(),'Models changed',L.encode(diff)))
+
 def restorable(job):
     # The previous controller marked innocent peers failed on a local validation error.
     # Never revive a user stop, an unrelated failure, or an unverified planning request.
@@ -316,8 +391,8 @@ def history_files(db,run):
 def history_ids(db,run):
     return set(history_files(db,run))
 
-def recovery(db,run):
-    pending=verification.interrupted(db,run)
+def recovery(db,run,selected=None):
+    pending=verification.interrupted(db,run,selected)
     if pending:
         with closing(L.ledger('ro')) as ledger:
             item=L.get(ledger,'items',pending['item'])
@@ -425,10 +500,30 @@ def completion(db,job):
                 "SELECT 1 FROM verification_jobs WHERE run=? AND status='held'",(job['id'],)).fetchone():
             job['completion']='Previous result kept'
 
+def change_results(db,body):
+    """Delete from Results only. Run IDs are also source, review and billing references."""
+    ids=body.get('ids')
+    L.require(isinstance(ids,list) and 1<=len(ids)<=500 and
+              all(type(i) is int and i>0 for i in ids) and len(set(ids))==len(ids),'Select distinct results.')
+    deleting=body['action']=='deleteResults'
+    db.execute('BEGIN IMMEDIATE')
+    for ident in ids:
+        row=db.execute('SELECT status FROM runs WHERE id=?',(ident,)).fetchone()
+        L.require(row and row[0] in ('finished','failed','stopped'),
+                  'Only ended runs can be deleted. Stop active or paused work first.')
+        key='deleted-result:'+str(ident)
+        if deleting:
+            change=db.execute('INSERT OR IGNORE INTO desk_settings VALUES(?,?)',(key,int(time.time())))
+        else:
+            change=db.execute('DELETE FROM desk_settings WHERE name=?',(key,))
+        L.require(change.rowcount==1,'Results changed. Refresh before trying again.')
+    return dict(ok=True,changed=len(ids))
+
 def activity(db,city='',ident=0):
     # Do not lose paused cities when more recent runs fill the history.
     cond = 'id=?' if ident else 'city=?' if city else """(status NOT IN ('finished','failed','stopped')
              OR id IN (SELECT id FROM runs WHERE status IN ('finished','failed','stopped')
+                       AND NOT EXISTS (SELECT 1 FROM desk_settings WHERE name='deleted-result:'||runs.id)
                        ORDER BY updated DESC,id DESC LIMIT 500))"""
     param = (ident,) if ident else (city,) if city else ()
     output = []
@@ -464,9 +559,36 @@ def activity(db,city='',ident=0):
         job['recoverable']=bool(recovered)
         if r['status']=='paused' and class_reserve(job['spec']):
             job['classificationRecovery']=recovery(db,r['id'])
+            # Older releases used the same generic message for every incomplete reply.
+            if job['message'].endswith('Incomplete review response'):
+                previous=db.execute('SELECT * FROM verification_jobs WHERE run=? ORDER BY id DESC LIMIT 1',
+                                    (r['id'],)).fetchone()
+                job['message']=verification.diagnosis.limit_message(db,previous) or job['message']
+            if job['spec'].get('completeArchive') and not job['spec'].get('reviewFile') and not job['classificationRecovery']:
+                with closing(L.ledger('ro')) as ledger:
+                    try:
+                        follow=pipeline_next(db,ledger,job)
+                        if follow and follow[0]=='classify':
+                            job['topicPlan']=verification.sections.economy_plan(L.get(ledger,'items',follow[1]),job['spec'])
+                    except (ValueError,OSError):
+                        pass  # An unavailable original must not hide the run controls.
+        if r['status']=='paused' and not issue:
+            interrupted=job.get('classificationRecovery')
+            if codex_review.agent(job['spec'].get('classModel')):
+                interrupted=recovery(db,r['id'])
+            job['editableModels']=editable_models(job['spec'],recovered or job['plan'],interrupted)
+            if interrupted:
+                job['pinnedModel']=dict(db.execute('SELECT item,model,effort FROM verification_jobs WHERE id=?',
+                                                   (interrupted['id'],)).fetchone())
+        job['budgetDeferred']=db.execute("SELECT count(*) FROM steps WHERE run=? AND status IN ('deferred','budget_retry')",
+                                         (r['id'],)).fetchone()[0]
         job['needsKey']=not issue and needs_key(job['spec'],recovered or job['plan'])
         plan=job['plan'] or {}
         job['estimate']=sum(p.get('estimated_usd',0) for p in (plan,plan.get('followup',{})))
+        if codex_review.agent(job['spec'].get('classModel')):
+            job['agentTokens']=dict(db.execute("""SELECT sum(c.inputs) inputs,sum(c.outputs) outputs,
+                count(c.step)-count(c.inputs) pending FROM verification_jobs j
+                JOIN verification_calls c ON c.job=j.id WHERE j.run=?""",(job['id'],)).fetchone())
         if class_reserve(job['spec']):
             cost,_,i,o=class_usage(db,run=job['id'])
             job['estimate']+=cost/1e9
@@ -502,7 +624,13 @@ def activity(db,city='',ident=0):
     extra=db.execute('SELECT count(inputs),coalesce(sum(inputs),0),coalesce(sum(outputs),0) FROM verification_calls').fetchone()
     for field,count in zip(('calls','inputs','outputs'),extra):
         usage[field]+=count
-    return dict(usage=usage,budgets=budgets,runs=output,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
+    # Deleted entries stay searchable without recalculating their document
+    # counts or taking places in the 500 recent results.
+    deleted=[dict(row) for row in db.execute("""SELECT r.id,r.city,r.status,r.updated,b.batch
+        FROM desk_settings s JOIN runs r ON s.name='deleted-result:'||r.id
+        LEFT JOIN batches b ON b.run=r.id WHERE (?='' OR r.city=?) AND (?=0 OR r.id=?)
+        ORDER BY s.value DESC,r.id DESC""",(city,city,ident,ident))]
+    return dict(usage=usage,budgets=budgets,runs=output,deletedResults=deleted,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
                 active=db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','waiting','running','pausing','stopping')").fetchone()[0])
@@ -601,7 +729,7 @@ def drained(db,ledger,job):
     return 'finished','Available work exhausted.'+(' Inspect recorded errors and Issues.' if errors else ''),0
 
 def needs_key(s,plan):
-    return 'classify' in s.get('lanes',[]) or s.get('provider')=='responses' and (not plan or bool(s.get('investigator') and 'followup' not in plan))
+    return bool(class_reserve(s)) or s.get('provider')=='responses' and (not plan or bool(s.get('investigator') and 'followup' not in plan))
 
 REPEAT=('persistent','continuous','scheduled')
 
@@ -736,9 +864,11 @@ class Manager:
                     sample.extend(dict(t,city=s['city']) for t in r['sample'][:6-len(sample)])
             rows.append(dict(city=s['city'],years=r['years'],counts=r['counts'],skip=reason,
                              deferred=s.get('_deferred',0),
-                             largest=r.get('largest',0)*class_reserve(s),unreadable=r.get('unreadable',0)))
+                             topicCount=r.get('topicCount',0),topicEstimate=r.get('topicEstimate',0),
+                             largest=max(r.get('largest',0)*class_reserve(s),initial_reserve(s) if r.get('topicCount') else 0),
+                             unreadable=r.get('unreadable',0)))
         count=sum(not x['skip'] for x in rows)
-        reserve=count*api_plan.allowance(specs[0])+(class_reserve(specs[0]) if count else 0)
+        reserve=count*api_plan.allowance(specs[0])+(initial_reserve(specs[0]) if count else 0)
         if count and class_reserve(specs[0]):
             reserve=max(reserve,specs[0]['budgetCents'])
         if specs[0]['workflow']!='advanced':
@@ -764,6 +894,10 @@ class Manager:
         renewed=set()
         skipped=[]
         pending=self.pending(db) if action=='resume' else 0
+        editing=action=='resume' and 'modelChanges' in body
+        edited=[]
+        if editing:
+            L.require(isinstance(body.get('modelSnapshot'),dict),'Reopen the paused jobs before changing models.')
         for job in jobs:
             state,ident = job['status'],job['id']
             if action=='restore' and state=='failed':
@@ -784,6 +918,60 @@ class Manager:
                     skipped.append(dict(id=ident,city=job['city'],reason=issue))
                     continue
                 pending_review=recovery(db,ident) if class_reserve(spec) else None
+                if editing:
+                    stamp=str(ident)
+                    L.require(body['modelSnapshot'].get(stamp)==job['updated'],'Paused jobs changed. Open Continue again.')
+                    edited.append(stamp)
+                    pinned=pending_review or (recovery(db,ident) if spec.get('classModel') else None)
+                    before=api_plan.allowance(spec)
+                    change_models(db,job,spec,recovered or plan,pinned,body,self.models)
+                    if ident in self.keys and not class_reserve(spec):
+                        pending+=api_plan.allowance(spec)-before
+                        if api_plan.allowance(spec)>before:
+                            L.require(type(body.get('availableCents')) is int and body['availableCents']>=pending,
+                                      'Check the credit available for all active searches.')
+                if 'diagnoseJob' in body:
+                    chosen=body['diagnoseJob']
+                    L.require('batch' not in body and type(chosen) is int and class_reserve(spec)
+                              and spec.get('sectional') and body.get('autoReview') is True
+                              and (not pending_review or pending_review['id']==chosen),
+                              'Finish the interrupted review before diagnosing another file.')
+                    pending_review=recovery(db,ident,chosen)
+                    L.require(pending_review and pending_review['diagnosis']
+                              and pending_review['diagnosis']==body.get('diagnoseTarget'),
+                              'The held section changed. Reopen this document.')
+                    spec['_sectionJob']=chosen
+                    spec['_sectionSpan']=pending_review['diagnosis']['span']
+                elif not pending_review:
+                    spec.pop('_sectionJob',None)
+                    spec.pop('_sectionSpan',None)
+                elif job['message'].startswith('Section checked for #'):
+                    spec.pop('_sectionSpan',None)
+                if body.get('diagnoseSections') is True and class_reserve(spec) and spec.get('sectional'):
+                    spec['diagnoseSections']=True
+                # This optional stop applies to one specific interrupted review.
+                # A stale selection must never dispatch a different document.
+                if spec.get('_sectionJob'):
+                    spec['_pauseAfterReview']=spec['_sectionJob']
+                elif 'pauseAfterReview' in body:
+                    L.require(len(jobs)==1 and pending_review and not spec.get('reviewFile')
+                              and spec.get('reviewBeforeMerge') and type(body['pauseAfterReview']) is int
+                              and body['pauseAfterReview']==pending_review['id'],
+                              'Selected review changed. Check the paused document before continuing.')
+                    spec['_pauseAfterReview']=pending_review['id']
+                else:
+                    spec.pop('_pauseAfterReview',None)
+                if pending_review and pending_review.get('citation'):
+                    L.require(isinstance(body.get('confirmCitations'),list) and pending_review['id'] in body['confirmCitations'],
+                              'Confirm the new review using PDF passages before continuing.')
+                if class_reserve(spec) and (body.get('autoReview') is True or pending_review and pending_review.get('problem')):
+                    spec['autoReview']=True
+                if class_reserve(spec) and body.get('economy') is True and spec.get('completeArchive') and not spec.get('reviewFile'):
+                    # A previously started job keeps its own strategy and hashes.
+                    spec['economy']=True
+                if spec!=json.loads(job['spec']):
+                    db.execute('UPDATE runs SET spec=? WHERE id=?',(L.encode(spec),ident))
+                db.execute("UPDATE steps SET status='budget_retry' WHERE run=? AND status='deferred'",(ident,))
                 if pending_review and pending_review['retry']:
                     approved=body.get('retryJobs')
                     L.require(isinstance(approved,list) and pending_review['retry'] in approved,
@@ -829,6 +1017,8 @@ class Manager:
                 continue
             changed+=1
         L.require(changed,skipped[0]['reason'] if skipped else 'No runs available for this action. Refresh the history.')
+        if editing:
+            L.require(set(edited)==body['modelSnapshot'].keys(),'Paused jobs changed. Open Continue again.')
         self.keys.update(restored)
         self.retries.update(retries)
         return dict(changed=changed,skipped=skipped)
@@ -850,6 +1040,9 @@ class Manager:
 
     def command(self,ledger,body):
         action = body.get('action')
+        if action in ('deleteResults','restoreResults'):
+            with self.lock,closing(database()) as control,control:
+                return change_results(control,body)
         if action=='mergeDecision':
             with self.lock,closing(database()) as control:
                 ensure_no_reclassification(control,body.get('item'))
@@ -876,18 +1069,30 @@ class Manager:
         key = None
         if action in ('preview','start'):
             specs = self.specs(ledger,body)
+            if body.get('autoReview') is True:
+                for selection in specs:
+                    if class_reserve(selection):
+                        selection['autoReview']=True
+                        if body.get('diagnoseSections') is True and selection.get('sectional'):
+                            selection['diagnoseSections']=True
             spec = specs[0]
             if action=='preview':
                 if 'cities' in body:
                     return self.preview(ledger,specs)
                 result=scope.preview(ledger,spec)
                 if class_reserve(spec):
-                    result['reserve']=max(spec['budgetCents'],api_plan.allowance(spec)+class_reserve(spec))
+                    result['reserve']=max(spec['budgetCents'],api_plan.allowance(spec)+initial_reserve(spec))
                 return result
+            if codex_review.agent(spec['classModel']):
+                L.require(body.get('shareOriginals') is True and body.get('allowStore') is (not spec['reviewBeforeMerge']),
+                          'Confirm sending originals to Codex and the selected merge mode.')
+                chosen=codex_review.resolve(spec['classModel'],spec['classEffort'],body.get('allowCodex'))
+                for selection in specs:
+                    selection.update(classModel=chosen,autoReview=True)
             if spec['provider']=='responses' or class_reserve(spec):
                 L.require(not class_reserve(spec) or (body.get('shareOriginals') is True and body.get('allowStore') is (not spec['reviewBeforeMerge'])),
                           'Confirm sending original documents for classification and the selected merge mode.')
-                reserve=len(specs)*api_plan.allowance(spec)+class_reserve(spec)
+                reserve=len(specs)*api_plan.allowance(spec)+initial_reserve(spec)
                 # Legacy clients omitted the limit. They only authorized the exact initial reservation.
                 budget=spec['budgetCents'] if 'budgetCents' in body['spec'] else reserve
                 for settings in specs:
@@ -1076,10 +1281,21 @@ class Manager:
         used = list(db.execute("""SELECT lane,ref,status FROM steps WHERE run=? AND pass=?
                  AND status!='interrupted' AND lane NOT IN ('codex','investigate') ORDER BY id""",(job['id'],job['pass'])))
         seen = {(x['lane'],x['ref']) for x in used}
+        deferred=[x['ref'] for x in used if x['status']=='deferred']
+        retry=db.execute("""SELECT id,ref,detail FROM steps WHERE run=? AND status='budget_retry'
+                         ORDER BY id LIMIT 1""",(job['id'],)).fetchone()
         flow=s['workflow']
         if flow=='advanced' and sum(x['status']=='error' for x in used)>=3:
             return 'failed','Three errors in this pass. Inspect the activity and Issues.',0
-        recover=recovery(db,job['id']) if class_reserve(s) else None
+        recover=recovery(db,job['id']) if s.get('classModel') else None
+        if recover:
+            # Finish the interrupted document with its exact request hashes and
+            # prices. The next unit reads the newly selected model from runs.
+            pinned=db.execute('SELECT model,effort FROM verification_jobs WHERE id=? AND run=?',
+                              (recover['id'],job['id'])).fetchone()
+            s=dict(s,classModel=pinned['model'],classEffort=pinned['effort'])
+        if s.get('_pauseAfterReview') and (not recover or recover['id']!=s['_pauseAfterReview']):
+            return 'paused','Selected document changed. No other work started.',0
         repeat=s.get('reviewFile',{}).get('reclassify')
         if repeat:
             prior=db.execute('SELECT status,message FROM verification_jobs WHERE run=?',(job['id'],)).fetchone()
@@ -1088,11 +1304,32 @@ class Manager:
             follow_item=('classify',s['reviewFile']['id'])
         else:
             follow_item=('classify',recover['item']) if recover else pipeline_next(db,ledger,job)
+        if not follow_item and retry:
+            # This document was previously selected in this exact run, before
+            # any API calls. Never substitute changed bytes or another revision.
+            current=L.get(ledger,'items',retry['ref'])
+            pin=json.loads(retry['detail'])
+            if (current['sha']!=pin['sha'] or current['revision']!=pin['revision'] or
+                    current['owner'] and current['expires']>time.time() or
+                    not verification.sections.units(current,True)):
+                with db:
+                    db.execute("UPDATE steps SET status='changed' WHERE id=?",(retry['id'],))
+                return 'queued','Deferred file changed or claimed. Check its current status in Documents.',0
+            follow_item=('classify',retry['ref'])
+        else:
+            retry=None
+        if deferred and not follow_item:
+            message=f'Insufficient remaining batch budget. {len(deferred)} deferred, starting with #{deferred[0]}. Edit budget and continue.'
+            batch=db.execute('SELECT batch FROM batches WHERE run=?',(job['id'],)).fetchone()[0]
+            minimum=verification.sections.topic_cost(s['classModel'])
+            if batch_budget(db,batch)['left']<minimum*10_000_000 or (flow=='advanced' and len(used)>=s['limit']):
+                return 'paused',message,0
         if not follow_item and flow=='advanced' and len(used)>=s['limit']:
             return self.complete(job,'Operation limit reached.')
         limited=False
         picked=set()
         if flow=='quick':
+            picked.update(deferred)
             for row in db.execute("SELECT lane,ref,detail FROM steps WHERE run=? AND status='ok' AND lane IN ('file','store','process','classify')",(job['id'],)):
                 doc=json.loads(row['detail']).get('item') if row['lane']=='file' else row['ref']
                 if doc:
@@ -1122,6 +1359,7 @@ class Manager:
                 L.running()
                 if is_api:
                     # Serialize authorization and the step reservation with live limit edits.
+                    db.execute('BEGIN IMMEDIATE')
                     batch=db.execute('SELECT batch FROM batches WHERE run=?',(job['id'],)).fetchone()[0]
                     budget=batch_budget(db,batch)
                     needed=api_plan.RATES[s['model']][2]
@@ -1195,7 +1433,7 @@ class Manager:
                 order = lanes[offset:]+lanes[:offset]
                 best = {}
                 rank = job['plan'].get('routes',[])
-                if class_reserve(s) and 'file' not in s['lanes']:
+                if s.get('classModel') and 'file' not in s['lanes']:
                     # Only the explicit recovery path may revisit a paid attempt.
                     seen.update(('classify',x[0]) for x in db.execute(
                         'SELECT item FROM verification_jobs WHERE run=?',(job['id'],)))
@@ -1208,6 +1446,8 @@ class Manager:
                     if order[0] in best and (order[0]!='register' or not rank or best[order[0]]==rank[0]):
                         break
                 if not best:
+                    if deferred:
+                        return 'paused',message,0
                     if (s.get('investigator') and 'followup' not in job['plan'] and
                         (s.get('excerpt') or s['gap'] or not successful_work(db,job,ledger))):
                         with db:
@@ -1236,25 +1476,45 @@ class Manager:
                     self.deferred[job['id']]=slot
                     return 'queued','Waiting for a reader, publisher or archive slot.',0
                 if lane=='classify':
-                    opts=verification.model.OPTIONS[s['classModel']]
+                    signed=codex_review.agent(s['classModel'])
+                    opts={'cents':0} if signed else verification.model.OPTIONS[s['classModel']]
                     units=verification.sections.units(row,s.get('completeArchive'),repeat) if s.get('sectional') else 1
                     if not units:
                         return 'queued','Archive record already complete.',0
                     amount=units*opts['cents']
+                    rolling=s.get('economy') and not s.get('reviewFile')
+                    plan=None
                     if recover:
                         prior=db.execute('SELECT * FROM verification_jobs WHERE id=? AND run=?',
                                          (recover['id'],job['id'])).fetchone()
                         L.require(prior and prior['units']==units,'Document size changed. Preview again.')
-                        amount-=recover['saved']*opts['cents']//4
-                    if batch_budget(db,batch)['left']<amount*10_000_000:
+                        amount=max(recover['retryCents'],amount-recover['saved']*opts['cents']//4)
+                        # A rolling job checks the next unsaved request only,
+                        # after replaying the exact original request hashes.
+                        if recover.get('diagnosis') or db.execute('SELECT 1 FROM review_windows WHERE job=?',(prior['id'],)).fetchone():
+                            amount=0
+                    elif rolling:
+                        plan=verification.sections.economy_plan(row,s)
+                        amount=plan['reserve'] if plan else opts['cents']
+                    if not db.in_transaction:
+                        db.execute('BEGIN IMMEDIATE')
+                    if retry:
+                        db.execute("UPDATE steps SET status='retried' WHERE id=?",(retry['id'],))
+                    if not signed and batch_budget(db,batch)['left']<amount*10_000_000:
+                        if rolling and not recover:
+                            log(db,job,lane,ref,label,'deferred',dict(sha=row['sha'],revision=row['revision'],reserve=amount))
+                            return 'queued',f'Deferred #{ref}. Next section reserves ${amount/100:.2f}. Checking other files.',0
                         return 'paused',f'Insufficient remaining batch budget for classification #{ref}. Need ${amount/100:.2f} for {units} review unit(s). Edit budget and resume.',0
-                    api_plan.check_expiry(s['grantUntil'])
-                    key=self.keys[job['id']]
+                    if not signed:
+                        api_plan.check_expiry(s['grantUntil'])
+                    key=None if signed else self.keys[job['id']]
                     if recover:
                         classification=verification.resume_job(ledger,db,prior,row,s)
                         classification['retry']=self.retries.pop(job['id'],None)
                     else:
                         classification=verification.enqueue(db,job['id'],row,s,units)
+                        if rolling:
+                            db.execute('INSERT INTO review_windows VALUES(?,?,?)',(classification['id'],amount,int(bool(plan))))
                 self.slots[job['id']]=slot
                 step = log(db,job,lane,ref,label,'active',dict(id=ref,title=label,url=row['url'],
                              sha=row.get('sha'),pass_number=job['pass']))
@@ -1279,12 +1539,33 @@ class Manager:
                     outcome['needs_text']=L.get(ledger,'items',ref)['step']=='text_check'
                 with db:
                     db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(outcome),step))
+                if (lane=='classify' and s.get('autoReview') and outcome.get('stage')=='held'
+                        and outcome.get('detail')!='exclude'):
+                    return 'paused',f"Reviewer could not resolve #{ref}. {outcome['detail'].rstrip('.')}. Kept out of import. Continue to move on.",0
+                if lane=='classify' and s.get('_pauseAfterReview'):
+                    result='Waiting in Review.' if outcome.get('stage')=='staged' else str(outcome['detail'])
+                    return 'paused',f'Paused after #{ref} as requested. {result} Continue for the next document.',0
+            except verification.ReviewPause as exc:
+                with db:
+                    db.execute("UPDATE steps SET status='interrupted',detail=? WHERE id=?",(L.encode(dict(reason=str(exc))),step))
+                return 'paused',str(exc),0
             except (Exception,SystemExit) as exc:
                 self.failed_step(db,step,exc)
                 L.running()
                 if isinstance(exc,SystemExit) or shutil.disk_usage(L.STATE).free<intake.DOWNLOAD_DISK_RESERVE:
                     raise
+                if lane=='classify' and codex_review.agent(s['classModel']):
+                    return 'paused',f'Codex stopped on #{ref}. No API fallback. '+str(exc)[:220],0
                 if lane=='classify' and db.execute('SELECT 1 FROM verification_calls WHERE job=?',(classification['id'],)).fetchone():
+                    if isinstance(exc,verification.auto.Failed):
+                        return 'paused',f'Reviewer could not resolve #{ref}. {str(exc)[:230]} Kept out of import. Continue to move on.',0
+                    if isinstance(exc,verification.model.ServiceUnavailable):
+                        return 'paused',f'Review service temporarily unavailable (HTTP 503). Continue to retry document #{ref} first.',0
+                    if isinstance(exc,verification.model.InvalidResponse):
+                        failed=db.execute('SELECT * FROM verification_jobs WHERE id=?',(classification['id'],)).fetchone()
+                        limited=verification.diagnosis.limit_message(db,failed)
+                        if limited:
+                            return 'paused',limited,0
                     return 'paused','Classification stopped. Check usage and document before resuming. '+str(exc)[:200],0
                 if flow=='advanced' and (seed or sum(x['status']=='error' for x in used)>=2):
                     return 'failed',str(exc)[:350],0

@@ -16,6 +16,9 @@ with closing(ledger.ledger('ro')) as src:
     ledger.STATE=Path(sys.argv[1])
     with closing(ledger.connect(ledger.STATE/'collection.sqlite3','rwc')) as dest:
         src.backup(dest)
+        # The empty Review test needs an empty queue regardless of live proposals.
+        with dest:
+            dest.execute("UPDATE items SET step='done' WHERE step='merge'")
 ledger.STOPS=(ledger.STATE/'PAUSE',)
 ledger.STOPS[0].touch()
 fake_keys={}
@@ -65,7 +68,8 @@ async function testFollowup(context,url,errors,width){
   spec:{...base.runs[0].spec,lanes:['register','file','process'],classModel:'',history:'',reviewBeforeMerge:false},localFiles:6,incomplete:5,waitingMerge:1}
  const other={...source,id:811,city:'Katzrin'}
  const child={...other,id:821,batch:821,status:'paused',resumeBlocked:'',localFiles:1,incomplete:1,
-  spec:{...other.spec,lanes:['process','classify','store'],history:'run:811',classModel:'gpt-5.4',reviewBeforeMerge:true}}
+  editableModels:{classModel:'api'},topicPlan:{item:123,pages:412,sections:35,reserve:96,estimate:1.883,escalated:6.607},
+  spec:{...other.spec,lanes:['process','classify','store'],history:'run:811',classModel:'gpt-5.4',completeArchive:true,reviewBeforeMerge:true}}
  const third={...source,id:812,city:'Afula'}
  const actions=[]
  // An original collection and a processing job for one of its cities can both be paused.
@@ -77,6 +81,7 @@ async function testFollowup(context,url,errors,width){
   const r=route.request()
   if(r.method()==='GET')return route.fulfill({json:{...base,runs:history,groups,budgets,active:0,paused:false}})
   const body=r.postDataJSON()
+  if(body.action==='models')return route.fulfill({json:{models:[{name:'fixture',efforts:['medium','high']}]}})
   actions.push(body)
   if(body.action==='filePreview')return route.fulfill({json:{...body.file,fields:['topics'],units:14,signature:'fixture',city:'Jerusalem'}})
   if(body.action==='preview'){
@@ -114,6 +119,17 @@ async function testFollowup(context,url,errors,width){
   assert.match(await page.innerText('#detail'),/wait for you in Review/)
   assert.match(await page.innerText('#detail'),/Collection #810/)
   assert.match(await page.innerText('#detail'),/\$9.00 remaining/)
+  assert.ok(await page.isChecked('#resumeEconomy'))
+  assert.match(await page.innerText('#economyInfo'),/\$0.96 next section reservation/)
+  assert.match(await page.innerText('#economyInfo'),/\$1.88.*\$6.61/)
+  await page.uncheck('#resumeEconomy')
+  assert.ok(!await page.isVisible('#economyInfo'))
+  await page.check('#resumeEconomy')
+  await page.click('#resumeModels summary')
+  await page.selectOption('#resume-classModel','gpt-5.4-mini')
+  await page.selectOption('#resume-classEffort','medium')
+  assert.match(await page.innerText('#modelHint'),/gpt-5.4-mini · medium/)
+  assert.ok(!await page.isVisible('#economyInfo'))
   // Another tab changes the limit while this confirmation is open.
   budgets[821].limit=1200
   await page.click('#confirmContinue')
@@ -164,6 +180,7 @@ async function testFollowup(context,url,errors,width){
   await page.check('#finishHold')
   assert.ok(!await page.isVisible('#finishBudget'))
   await page.click('#finishOptions > summary')
+  await page.selectOption('#finishModel','gpt-5.4')
   await page.fill('#finishBudget','40')
   await page.fill('#finishDocuments','4')
   await page.fill('#finishUntil','2099-01-01')
@@ -225,6 +242,13 @@ async function testFollowup(context,url,errors,width){
   await page.fill('#reviewKey','sk-'+'sample'.repeat(4))
   await page.click('#verifyForm button')
   assert.ok(actions.every(x=>x.action==='filePreview'))
+  if(width===390){
+   await page.click('#reviewAccess')
+   await page.selectOption('#reviewModel','codex:fixture')
+   assert.equal(await page.isVisible('#reviewCredit'),false)
+   assert.equal(await page.isVisible('#reviewKey'),false)
+   assert.match(await page.innerText('#reviewTerms'),/Codex/)
+  }
   await page.check('#reviewConsent')
   await page.click('#verifyForm button')
   await page.waitForSelector('#batchList [data-work="840"]')
@@ -233,7 +257,12 @@ async function testFollowup(context,url,errors,width){
   assert.equal(actions.filter(x=>x.action==='start').length,1)
   assert.equal(sent.spec.reviewBeforeMerge,true)
   assert.equal(sent.allowStore,false)
-  assert.equal(sent.spec.budgetCents,1008)
+  if(width===390){
+   assert.equal(sent.spec.classModel,'codex:fixture')
+   assert.equal(sent.allowCodex,true)
+   assert.ok(!('apiKey' in sent)&&!('tabRef' in sent)&&!('allowAPI' in sent))
+   assert.equal(sent.spec.budgetCents,0)
+  }else assert.equal(sent.spec.budgetCents,1008)
   assert.deepEqual(sent.spec.reviewFile,{run:810,id:31,revision:5,signature:'fixture'})
   console.log(width,'px passed. One-file preview, cancel, scoped consent, pricing and mandatory Review.')
   console.log(width,'px passed. Linked tasks, safe cancellation, changed budget, saved files and unchanged draft.')
@@ -335,7 +364,14 @@ async function run(){
    await wait('#proposalRows:has-text("No results waiting for review")')
    assert.ok(!await page.isVisible('#proposalQuery'))
    await click('#close')
+   assert.equal(await page.inputValue('#classModel'),'codex')
+   assert.equal(await page.isVisible('#apiBudget'),false)
+   await page.selectOption('#classModel','gpt-5.4')
    await click('#classReserve')
+   assert.ok(await page.isChecked('#economy'))
+   await page.uncheck('#economy')
+   assert.match(await page.innerText('#classPricing'),/Reserve every section/)
+   await page.check('#economy')
    assert.match(await page.innerText('#classPricing'),/12 pages per section/)
    await page.selectOption('#classModel','gpt-5.4-mini')
    await page.selectOption('#classEffort','medium')
@@ -412,9 +448,17 @@ async function run(){
    await wait('[data-control=resume]')
    await click('#batchList [data-control=resume]')
    await wait('#confirmContinue')
+   await click('#resumeModels summary')
+   await page.selectOption('#resume-model','fixture')
+   assert.equal(await page.inputValue('#resume-effort'),'low')
+   assert.match(await page.innerText('#modelHint'),/Codex allowance/)
+   await fits('resume model choice')
    await click('#cancelContinue')
    await wait('#batchList [data-control=resume]')
    await click('#batchList [data-control=resume]')
+   await click('#resumeModels summary')
+   await wait('#resume-model')
+   assert.equal(await page.inputValue('#resume-model'),'')
    await click('#confirmContinue')
    await wait('.runCard .pill:text-is("Running")')
    await click('#batchList .workDetails > summary')
@@ -438,6 +482,15 @@ async function run(){
    await click('#close')
    await click('[data-control=detail]');await wait('dialog[open] summary')
    await click('#close')
+   const ended=await page.getAttribute('#runList [data-control=deleteResults]','data-job')
+   await click('#runList [data-control=deleteResults]')
+   await page.locator('#runList [data-job="'+ended+'"]').first().waitFor({state:'detached'})
+   await page.selectOption('#historyStatus','deleted')
+   await click('#runList [data-control=restoreResults][data-job="'+ended+'"]')
+   await wait('#runList .empty')
+   await page.selectOption('#historyStatus','')
+   await wait('#runList [data-control=files][data-job="'+ended+'"]')
+   console.log(width,'px passed. Delete and restore an ended result.')
    await click('#showSetup')
    await page.check('[data-city-choice="Jerusalem"]')
    await click('#advancedScope summary');await page.check('#eachHome')
@@ -655,7 +708,10 @@ async function run(){
    assert.equal(await reviewPage.getAttribute('a[href^="/reader?"]','href'),'/reader?item=1')
    await reviewPage.click('#reviewSelected')
    await reviewPage.waitForSelector('#verifyForm')
-   assert.match(await reviewPage.innerText('#detail'),/gpt-5.4-mini · medium/)
+   if(width===390){
+    assert.equal(await reviewPage.inputValue('#reviewModel'),'codex:fixture')
+    assert.equal(await reviewPage.isVisible('#reviewKey'),false)
+   }else assert.match(await reviewPage.innerText('#detail'),/gpt-5.4-mini · medium/)
    await reviewPage.selectOption('#reviewModel','gpt-5.4')
    await reviewPage.check('#reviewConsent')
    await reviewPage.selectOption('#reviewModel','gpt-5.4-mini')
@@ -667,6 +723,7 @@ async function run(){
    await reviewPage.click('#reviewSelected')
    assert.equal(await reviewPage.inputValue('#reviewModel'),'gpt-5.4-mini')
    assert.equal(await reviewPage.inputValue('#reviewEffort'),'medium')
+   await reviewPage.uncheck('#manualHold')
    await reviewPage.fill('#reviewCredit','0.72')
    await reviewPage.fill('#reviewUntil','2099-01-01')
    await reviewPage.fill('#reviewKey','sk-'+'sample'.repeat(4))

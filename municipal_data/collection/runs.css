@@ -42,6 +42,13 @@
 #detail .resumeLead{font-size:16px;font-weight:600}
 .resumePlan{background:#eef7f4;border-radius:10px;padding:14px;color:var(--main);margin:18px 0}
 .resumePlan p{margin:5px 0 0;font-size:14px}
+#resumeModels summary{cursor:pointer;font-weight:650}
+#resumeModels .runGrid{grid-template-columns:minmax(0,1.7fr) minmax(116px,1fr);gap:12px;margin-top:12px}
+#resumeModels select{margin:5px 0 0}
+#resumeModels label{font-size:14px;font-weight:600}
+#currentClass[hidden],#currentSearch[hidden],#resumeModels [hidden]{display:none}
+#modelHint:not(:empty){margin-bottom:12px;color:var(--main)}
+@media(max-width:520px){#resumeModels .runGrid{grid-template-columns:1fr}}
 #resumeError{color:#993e24}
 #resumeCredit{display:block;width:100%}
 #runForm #savedTools{padding-top:4px}
@@ -295,7 +302,15 @@ body:has(#runForm) .mast .controls{flex:none}
 .reviewProgress{padding:14px 16px;border-inline-start:3px solid var(--main);background:#edf6f3;border-radius:6px;overflow-wrap:anywhere}
 .reviewProgress small{display:block;margin-top:5px}
 .reviewProgress p{margin:8px 0}
+.heldEvidence{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.heldEvidence details{margin-top:10px}
+.heldEvidence [data-diagnose],.diagnosisSummary{margin-block:12px}
+.diagnosisSummary .flex{flex-wrap:wrap;margin-top:8px}
+.reviewProgress:has(.heldEvidence){background:#fff7e8;border-inline-start-color:#a3650e}
 .reviewProgress .classLink{padding:5px 0;text-decoration:underline;text-underline-offset:3px}
+.reviewerHistory .reviewProgress,.topicEvidence .reviewProgress{margin-block:8px}
+.reviewerHistory .readingLink,.topicEvidence .readingLink{display:inline-block;margin-top:5px}
+.topicEvidence details{margin:10px 0 10px 12px;overflow-wrap:anywhere}
 #drawer:has(#localDocs){width:min(680px,100%)}
 #drawer:has(#proposalQuery),#drawer:has(.diffGrid){width:min(640px,100%)}
 .docRow a{font-size:13px;overflow-wrap:anywhere;direction:ltr;text-align:left;color:var(--main);text-decoration:underline}

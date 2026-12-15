@@ -50,6 +50,30 @@ class Controls(unittest.TestCase):
     def tick(self):
         self.manager.tick(self.control)
 
+    def test_delete_and_restore_results_only(self):
+        first=self.start()
+        second=self.start(OTHER)
+        self.command('stop',id=first,city=CITY)
+        self.command('pause',id=second,city=OTHER)
+        for ids in ([first,second],[first,first],[],[False],[999999]):
+            with self.assertRaises(ValueError):
+                self.command('deleteResults',ids=ids)
+        self.assertFalse(runs.activity(self.control)['deletedResults'])
+        self.command('stop',id=second,city=OTHER)
+        with self.control:
+            self.control.execute('INSERT INTO api_usage VALUES(?,?,?)',(first,120,20))
+            runs.log(self.control,dict(id=first,**{'pass':1}),'register',11,'Example','ok',dict(added=4))
+        before=runs.activity(self.control)
+        self.assertEqual(self.command('deleteResults',ids=[first,second])['changed'],2)
+        after=runs.activity(self.control)
+        self.assertEqual(after['runs'],[])
+        self.assertEqual({x['id'] for x in after['deletedResults']},{first,second})
+        self.assertEqual(after['usage'],before['usage'])
+        self.assertEqual(self.job(first)['results']['links'],4)
+        self.command('restoreResults',ids=[first,second])
+        self.assertEqual(runs.activity(self.control)['runs'],before['runs'])
+        self.assertFalse(runs.activity(self.control)['deletedResults'])
+
     def test_pause_switches_and_validation(self):
         L.STOPS[0].write_text('Paused by user after checkpoint 0.\n')
         with self.assertRaises(ValueError):
@@ -574,6 +598,54 @@ class Controls(unittest.TestCase):
         self.assertEqual(runs.activity(self.control)['groups'][0]['active'],2)
         self.command('stop',batch=group['batch'])
         self.assertEqual([self.job(i)['status'] for i in (a,b)],['stopped','stopped'])
+
+    def test_change_models_on_resume(self):
+        self.manager.models.append(dict(name='other',efforts=['medium']))
+        spec=dict(lanes=['register','classify'],workflow='complete',model='fixture',effort='low',
+                  classModel='codex:fixture',classEffort='low',reviewBeforeMerge=True)
+        with patch.object(codex_plan,'models',return_value=self.manager.models):
+            group=self.command('start',cities=[CITY,OTHER],spec=spec,allowCodex=True,shareOriginals=True,allowStore=False)
+        a,b=group['ids']
+        self.command('pause',batch=a)
+        stamps={str(i):self.job(i)['updated'] for i in (a,b)}
+        changes=dict(model=dict(name='other',effort='medium'),classModel=dict(name='other',effort='medium'))
+        args=dict(batch=a,modelChanges=changes,modelSnapshot=stamps,allowCodex=True)
+        for bad in (dict(allowCodex=False),dict(modelSnapshot={str(a):stamps[str(a)]}),
+                    dict(modelChanges=dict(classModel=dict(name='other',effort='low'))),
+                    dict(modelChanges=dict(classModel=dict(name='gpt-5.4',effort='high')))):
+            with self.assertRaises(ValueError):
+                self.command('resume',**{**args,**bad})
+            for i in (a,b):
+                self.assertEqual(self.job(i)['status'],'paused')
+                self.assertEqual(self.job(i)['spec']['model'],'fixture')
+        self.command('resume',**args)
+        for i in (a,b):
+            current=self.job(i)['spec']
+            self.assertEqual((current['model'],current['classModel'],current['classEffort'],current['effort']),
+                             ('other','codex:other','medium','medium'))
+            self.assertTrue(current['reviewBeforeMerge'])
+            self.assertEqual(self.control.execute("SELECT count(*) FROM transcript WHERE run=? AND event='Models changed'",(i,)).fetchone()[0],1)
+        self.command('pause',id=a,city=CITY)
+        self.command('resume',id=a,city=CITY,allowCodex=True,modelSnapshot={str(a):self.job(a)['updated']},
+                     modelChanges=dict(classModel=dict(name='fixture',effort='low')))
+        self.assertEqual(self.job(a)['spec']['classModel'],'codex:fixture')
+        self.assertEqual(self.job(b)['spec']['classModel'],'codex:other')
+
+    def test_planner_change_respects_budget_and_plan(self):
+        args=self.api_args()
+        group=self.command('start',**args)
+        a,b=group['ids']
+        self.command('pause',batch=a)
+        args=dict(id=a,city=CITY,modelSnapshot={str(a):self.job(a)['updated']},allowAPI=True,
+                  modelChanges=dict(model=dict(name='gpt-5.4',effort='medium')))
+        with self.assertRaises(ValueError):
+            self.command('resume',availableCents=6,**args)
+        with self.control:
+            self.control.execute('UPDATE runs SET plan=? WHERE id=?',('{"routes":[]}',a))
+        self.assertNotIn('model',self.job(a)['editableModels'])
+        with self.assertRaises(ValueError):
+            self.command('resume',availableCents=100,**args)
+        self.assertEqual(self.job(a)['spec']['model'],api_plan.MODEL)
 
     def api_args(self):
         return dict(spec=dict(provider='responses',model=api_plan.MODEL,effort='none',grantUntil='2099-01-01',
