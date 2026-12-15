@@ -1,0 +1,98 @@
+{
+  "city": "municipality-katzrin",
+  "geography": "9e7bd81a77c83b98fa701464c14d3ca718feddc554a18b9ddaa218d27b3b0103",
+  "comparisons": [
+    {
+      "layers": [125, 210506],
+      "title": "גבולות רשויות וסמכות תמרור בכבישים",
+      "source": "רשות תמרור - כבישים · משרד התחבורה · 20.07.2026",
+      "note": "השכבה מציגה מקטעים שבהם סמכות התמרור הועברה לגוף אחר. יש לבדוק את מקטע הכביש עצמו."
+    },
+    {
+      "layers": [125, 237756, 214075],
+      "title": "שמות רחובות ונקודות עניין · מועצה אזורית גולן",
+      "source": "שמות רחובות · 05.07.2026 · נקודות עניין · 28.07.2025",
+      "note": "המידע האזורי עשוי להיות חלקי. הופעת מקום בשכבה אינה קובעת מי אחראי עליו."
+    }
+  ],
+  "sources": {
+    "facilities": {
+      "file": "govmap-330.json",
+      "sha256": "3f52c47dc745873b01676490d14bd7a75b240e1a17b56d81be01b99eb8a52305",
+      "archive": "https://www.over.org.il/api/versions/72d877e9-0920-450a-a90c-f5ecc68d8f8e/download/_geojson",
+      "date": "2026-11-14",
+      "url": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=330",
+      "source": "משרד הבינוי והשיכון · סקר מוסדות ציבור"
+    },
+    "preschools": {
+      "file": "govmap-18.json",
+      "sha256": "a0fcdf8bb9091e3e74eb4fc3539304f060fc7578398ec9c4b1898a528994e0db",
+      "archive": "https://www.over.org.il/api/versions/9ffdd766-40d1-498f-b652-4906f607f5bd/download/_geojson",
+      "date": "2026-11-07",
+      "url": "https://www.govmap.gov.il/?c=265000,766400&z=6&lay=18",
+      "source": "משרד החינוך · גני ילדים"
+    }
+  },
+  "points": {
+    "facilities-9695": {
+      "layer": "facilities",
+      "name": "תאנה",
+      "lon": 35.68823835376852,
+      "lat": 32.99369160189244
+    },
+    "facilities-21077": {
+      "layer": "facilities",
+      "name": "הספרדי גמלא",
+      "lon": 35.68705834201284,
+      "lat": 32.99116252107582
+    },
+    "facilities-30014": {
+      "layer": "facilities",
+      "name": "גן שושנים ב",
+      "lon": 35.6853867351741,
+      "lat": 32.99464034015522
+    },
+    "facilities-69890": {
+      "layer": "facilities",
+      "name": "כחל",
+      "lon": 35.68997018775216,
+      "lat": 32.99146680991682
+    },
+    "facilities-69891": {
+      "layer": "facilities",
+      "name": "דוכיפת",
+      "lon": 35.69005607602072,
+      "lat": 32.99152057511487
+    },
+    "facilities-83004": {
+      "layer": "facilities",
+      "name": "צופית",
+      "lon": 35.69003388793883,
+      "lat": 32.991376396761744
+    },
+    "facilities-83014": {
+      "layer": "facilities",
+      "name": "אולם ספורט",
+      "lon": 35.69517221338572,
+      "lat": 32.98993169237957
+    },
+    "facilities-83039": {
+      "layer": "facilities",
+      "name": "בית חב''ד",
+      "lon": 35.686043267205186,
+      "lat": 32.99535011567295
+    },
+    "preschools-9400": {
+      "layer": "preschools",
+      "name": "גן צופית",
+      "lon": 35.68951474589461,
+      "lat": 32.9918271591082
+    },
+    "preschools-9401": {
+      "layer": "preschools",
+      "name": "גן דוכיפת",
+      "lon": 35.68951474589461,
+      "lat": 32.9918271591082
+    }
+  }
+}

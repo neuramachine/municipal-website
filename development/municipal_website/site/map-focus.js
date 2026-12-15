@@ -241,6 +241,872 @@
     return (id,item)=>!siteIds.has(id)&&!groups.has(atlas.drawing_groups?.['layer/'+id])&&
       !item.geometry.wkts.every(alreadyShown);
   }
+  // GovMap's embed accepts aliases, while its public map and object service
+  // use numeric layer IDs. These are national sources, independent of town
+  // and topic. A layer being enabled is not evidence of local coverage.
+  const nationalGroups=[
+    ['תכנון ובנייה',[
+      [203,'mehoziot_app_taba','קווים כחולים · גבולות תכניות'],
+      [21,'sub_gush_all','גושים'],[15,'parcel_all','חלקות'],
+      [14,'mehoziot_app_yk','ייעודי קרקע · מבא״ת'],
+      [11,'retzefmigrashim','רצף מגרשי תב״ע · רמ״י'],
+      [202,'mt_il','מרחבי תכנון'],[359,'tochniotshivuk','תכניות לשיווק · רמ״י'],
+      [362,'michrazim','גבולות מכרזי מקרקעין · רמ״י'],[363,'michrazim_haluka','מגרשי מכרז · רמ״י']]],
+    ['גבולות ואוכלוסייה',[
+      [125,'regional_authorities','רשויות מקומיות'],[124,'local_committees','ועדים מקומיים'],
+      [224990,'layer_224990','נפות משרד הפנים'],[22,'neighborhoods_area','שכונות'],
+      [13,'stat_area_2022','אזורים סטטיסטיים · מפקד האוכלוסין 2022']]],
+    ['שירותים לציבור',[
+      [17,'school','בתי ספר'],[18,'kids_g','גני ילדים'],
+      [330,'public_institutions_survey','סקר מוסדות ציבור'],[400,'sport','מתקני ספורט']]],
+    ['שירותי בריאות',[
+      [96,'clinics','מוסדות ומרפאות'],[200555,'tipat_halav','תחנות טיפת חלב'],
+      [100,'emergancy_hospitals','בתי חולים']]],
+    ['תחבורה',[
+      [20,'bus_stops','תחנות אוטובוס'],[210506,'roadauthority','רשות תמרור · כבישים'],
+      [239488,'area_authority','רשות תמרור · מתחמים'],
+      [242999,'ACCIDENTS','אירועי תאונות דרכים']]],
+    ['נחלים וניקוז',[
+      [53,'water_flow','נחלים'],[142,'basin','אגני ניקוז'],[237715,'layer_237715','תת־אגני ניקוז'],
+      [227584,'layer_227584','נחלים · תמ״א 1'],
+      [227582,'layer_227582','פשט הצפה · תמ״א 1'],[227583,'layer_227583','שטח הצפה · תמ״א 1'],
+      [227580,'layer_227580','אתרי ויסות נגר'],[227581,'layer_227581','שטח שמור לאתרי ויסות נגר']]],
+    ['טבע ומורשת',[
+      [303,'open_area_sens','רגישות שטחים פתוחים · יחידות נוף'],
+      [166,'rtg_ecological_corridors','מסדרונות אקולוגיים'],
+      [216477,'res_parks_meforat','שמורות וגנים בתכניות מפורטות'],
+      [216478,'layer_216478','שמורות וגנים מוצעים'],
+      [200540,'res_parks_colelani','שמורות וגנים בתכניות כוללניות'],
+      [159,'res_parks_tmm','שמורות וגנים בתכניות מתאר מחוזיות'],
+      [158,'res_parks_tama','שמורות וגנים בתכניות מתאר ארציות'],
+      [442,'moreshet_sites','אתרי מורשת לאומית']]]
+  ];
+  const nationalLayers=nationalGroups.flatMap(([group,rows])=>rows.map(([id,alias,label_he])=>({
+    group,id:'national-'+id,number:String(id),label_he,aliases:[alias],national:true,govmap_layers:[id]
+  })));
+  const lotLayers=['11','14','15','21'];
+  const transportLayers=['20','210506','239488'];
+  const transportLabel={'20':'תחנות אוטובוס','210506':'רשות תמרור בכבישים','239488':'רשות תמרור במתחמים'};
+  const jurisdictionLayers=['125','202','124','224990'];
+  const jurisdictionName={'125':'רשות מקומית','202':'מרחב תכנון','124':'ועד מקומי','224990':'נפה'};
+  const tenderLayers=['362','363'];
+  const natureLayers=['303','216477','216478'];
+  const natureLabel={'303':'רגישות שטחים פתוחים','216477':'שמורות וגנים בתכניות מפורטות','216478':'שמורות וגנים מוצעים'};
+  const waterPlan=['227584','227582','227583','227580','227581'];
+  const drainageLayers=['53','142','237715',...waterPlan];
+  const waterNote='פשט הצפה ושטח הצפה הם סימונים שונים בתשריט ארצי בקנה מידה 1:100,000. אין להסיק מהם או מהיעדרם מה הסיכון להצפה במגרש. סימון אתר ויסות אינו מעיד שהוקם.';
+  function healthSource(id){
+    const family=String(id)==='200555',link=document.createElement('a');
+    link.textContent=family?'איתור טיפת חלב במשרד הבריאות':'בדיקת מוסדות במאגר משרד הבריאות';
+    link.href=family?'https://www.gov.il/he/service/appointment_for_family_health_centers':'https://registries.health.gov.il/Institutions';
+    link.target='_blank';link.rel='noopener noreferrer';
+    return link;
+  }
+  const serviceLabel=id=>id==='200555'?'תחנות טיפת חלב':'בתי חולים';
+  function nationalMenu(rows,change){
+    const box=document.createElement('details'),title=document.createElement('summary');
+    box.className='nationalLayers';
+    const note=document.createElement('p');
+    note.textContent='שכבות רקע לכל נושא. הכיסוי תלוי באזור וברמת הזום. בחירת שכבה אינה מעידה על קשר להחלטה.';
+    const tools=document.createElement('div'),choices=document.createElement('div');
+    tools.className='nationalActions';choices.className='nationalChoices';
+    const presets=[
+      ['קווים כחולים · גוש וחלקה',['203','21','15']],
+      ['רשות, מרחב תכנון, ועד מקומי ונפה',jurisdictionLayers],
+      ['מגרש וייעוד קרקע מול חלקה',lotLayers],
+      ['מכרזי רמ״י מול מגרשים וחלקות',[...tenderLayers,'11','15','21']],
+      ['אוכלוסייה · חינוך, מרפאות ותחבורה',['13','17','18','96','200555','20']],
+      ['תחנות ורשויות תמרור',transportLayers],
+      ['תכניות, נחלים ואגני ניקוז',['203','53','142','227584']],
+      ['תכניות, שטחים פתוחים ושמורות',['203',...natureLayers]]
+    ].map(([name,ids])=>{
+      const button=document.createElement('button');
+      button.type='button';button.textContent=name;button.dataset.preset=ids.join(',');
+      button.onclick=()=>{
+        for(const row of rows)if(ids.includes(row.number))row.checked=true;
+        change();
+      };
+      tools.append(button);
+      return {button,ids};
+    });
+    const clear=document.createElement('button');
+    clear.type='button';
+    clear.textContent='ניקוי שכבות ארציות';
+    tools.append(clear);box.append(title,note,tools,choices);
+    const entries=[];
+    for(const [name] of nationalGroups){
+      const group=document.createElement('div'),heading=document.createElement('b');
+      heading.textContent=name;group.append(heading);choices.append(group);
+      for(const layer of rows.filter(layer=>layer.group===name)){
+        const button=document.createElement('button'),badge=document.createElement('span');
+        button.type='button';button.dataset.national=layer.number;
+        button.append(layer.label_he,badge);group.append(button);
+        button.onclick=()=>{layer.checked=!layer.checked;change();};
+        entries.push({layer,group,button,badge});
+      }
+      if(group.querySelector('[data-national="200555"]')){
+        const help=document.createElement('small');
+        help.textContent='המיקומים להמחשה. יש לבדוק מול נותן השירות את הכתובת, הזכאות ושעות הפעילות.';
+        group.append(help,healthSource('200555'),healthSource('100'));
+      }
+      if(group.querySelector('[data-national="227582"]')){
+        const help=document.createElement('small');
+        help.textContent=waterNote;
+        group.append(help);
+      }
+    }
+    clear.onclick=()=>{for(const row of rows)row.checked=false;change();};
+    const normal=s=>s.replace(/['"״׳]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    box.filterLayers=raw=>{
+      const text=normal(raw);
+      const bundle=new Set();
+      for(const {button,ids} of presets){
+        button.hidden=!!text&&!normal(button.textContent).includes(text);
+        if(!button.hidden)for(const id of ids)bundle.add(id);
+      }
+      let count=0;
+      for(const group of choices.children)group.hidden=true;
+      for(const {layer,button,group} of entries){
+        const name=normal(layer.group+' '+layer.label_he);
+        const included=bundle.has(layer.number);
+        button.hidden=!!text&&!included&&layer.number!==text&&!text.split(' ').every(t=>name.includes(t));
+        if(!button.hidden){count++;group.hidden=false;}
+      }
+      box.hidden=!!text&&!count;
+      box.open=!!text&&!!count;
+      note.hidden=!!text;tools.hidden=!!text&&!bundle.size;
+      return count;
+    };
+    box.sync=report=>{
+      const status=new Map(report.map(r=>[r.alias.toLowerCase(),r.status]));
+      let count=0,failed=0,pending=0;
+      for(const {layer,button,badge} of entries){
+        const current=layer.checked?(status.get(layer.aliases[0].toLowerCase())||'loading'):'off';
+        const label={off:'',loading:'טוען…',enabled:'פעילה',unavailable:'לא זמינה',unconfirmed:'לא אושרה'}[current];
+        if(layer.checked)count++;
+        if(current==='loading')pending++;
+        if(current==='unavailable'||current==='unconfirmed')failed++;
+        const pressed=String(!!layer.checked);
+        if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+        if(button.dataset.status!==current){button.dataset.status=current;badge.textContent=label;}
+      }
+      const summary='שכבות ארציות · GovMap'+(count?' ('+count+')':'')+
+        (failed?' · '+failed+' לא אושרו':pending?' · טוען…':'');
+      if(title.textContent!==summary)title.textContent=summary;
+      clear.disabled=!count;
+    };
+    box.sync([]);
+    return box;
+  }
+  function pointURL(point,ids,level=11){
+    const center=point.x.toFixed(2)+','+point.y.toFixed(2);
+    const url=new URL('https://www.govmap.gov.il/');
+    url.searchParams.set('c',center);
+    url.searchParams.set('z',String(level));
+    if(ids.length){
+      const layers=[...new Set(ids)].join(',');
+      url.searchParams.set('lay',layers);
+      url.searchParams.set('bs',layers+'|'+center);
+    }
+    return url.href;
+  }
+  // A separate land-use view keeps overlapping designations readable even
+  // when the combined GovMap result contains many lots or parcels.
+  function lotComparison(point){
+    const box=document.createElement('div');
+    box.className='lotComparison';
+    for(const [layers,text] of [
+      [['14'],'ייעוד הקרקע בנקודה · מבא״ת ב־GovMap'],
+      [lotLayers,'השוואת מגרש, ייעוד וחלקה בנקודה ב־GovMap']
+    ]){
+      const link=document.createElement('a');
+      link.href=pointURL(point,layers);
+      link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent=text;
+      box.append(link);
+    }
+    const note=document.createElement('small');
+    note.textContent='מספר חלקה שייך לגוש ומספר מגרש שייך לתכנית. ייתכנו כמה תוצאות בנקודה, במיוחד ליד גבול. בדקו את מספר התכנית ואת המזהה בכל תוצאה.';
+    box.append(note);
+    return box;
+  }
+  // One shared on-demand check for a user-selected point. Never run this
+  // lookup for a decision's bounding box centre, which may be off the site.
+  function pointCheck(point,{kind='planning',expand=false,signal,compare=true,govmapRequests,radius,services=[],nature=natureLayers,transport=transportLayers,drawCanopy}={}){
+    const box=document.createElement('details'),title=document.createElement('summary');
+    const output=document.createElement('div'),note=document.createElement('p');
+    const source=document.createElement('a');
+    const streamRadius=Math.min(2000,radius||500);
+    const parkRadius=Math.min(2000,radius||0);
+    const canopyRadius=Math.min(100,radius||100);
+    const transportRadius=Math.min(2000,radius||250);
+    const transportRange='עד '+Number(transportRadius.toFixed(2))+' מ׳';
+    const [ids,heading,description]={
+      planning:[['21','15','203'],'גוש, חלקה, תכניות וייעודי קרקע',
+        'בדיקה בנקודה בלבד. גוש וחלקה לפי המרכז למיפוי ישראל. XPLAN מציגה תכניות שהוגשו מקוון משנת 2011. ייתכנו תכניות חופפות. גבול תכנית או אישורה אינם היתר בנייה.'],
+      tender:[tenderLayers,'מכרזי מקרקעין · גבולות ומתחמים של רמ״י',
+        'בדיקה בנקודה בשתי שכבות ארכיון שהעדכון שלהן עשוי להיות שונה. סימון במפה אינו מעיד שמכרז פתוח, שנבחר זוכה או שניתן היתר. למצב עדכני יש לבדוק באתר רמ״י.'],
+      authority:[jurisdictionLayers,'רשות מקומית, מרחב תכנון, ועד מקומי ונפה',
+        'גבול רשות ומרחב תכנון עשויים להיות שונים. מרחב תכנון יכול לכלול כמה רשויות. ועד מקומי של יישוב אינו ועדה לתכנון ובנייה. סמוך לגבול ייתכנו כמה התאמות או הבדלים בין המקורות.'],
+      drainage:[['53','142'],'נחלים, אגן ורשות ניקוז',
+        'האגן ורשות הניקוז נבדקים בנקודה שסומנה. המרחק נמדד בקו אווירי לקו בשכבת הנחלים של מפ״י. הקרבה לקו אינה מעידה על כיוון הזרימה או על מצב הנחל כיום.'],
+      nature:[nature,'שטחים פתוחים, שמורות וגנים',
+        'דירוג הרגישות מתייחס ליחידת נוף שלמה ואינו סקר של המגרש. '+
+        (parkRadius?'מרחק לשמורה או לגן נמדד בקו אווירי עד לשטח המסומן, ולא לכניסה. ':'הבדיקה בנקודה בלבד. ')+
+        'יש הבדל בין הצעה, תכנית והכרזה. היעדר סימון אינו מעיד על היעדר מגבלות.'],
+      canopy:[[],'חופות עצים · עד '+Number(canopyRadius.toFixed(2))+' מ׳ מהנקודה',
+        'השטח מחושב לפי קווי המתאר של חופות העצים במפה הארצית. הכיסוי עלול להיות חלקי. המפה אינה מדידה של הצל כיום.'],
+      transport:[transport,transport.length===1?transportLabel[transport[0]]:transport.includes('20')?'תחנות ורשויות תמרור':'רשויות תמרור',
+        (transport.includes('20')?'המרחק לתחנה הוא בקו אווירי. יש לבדוק בנפרד מסלול הליכה, נגישות ונסיעות בפועל. ':'')+
+        (transport.some(id=>id!=='20')?'משרד התחבורה מציג קטעי דרך ומתחמים שבהם סמכות התמרור הועברה לגוף אחר. הסמכות נוגעת לתמרור בלבד. היעדר התאמה אינו קובע מי אחראי.':'')],
+      health:[services,services.map(serviceLabel).join(' ו')+' · עד '+Math.round(radius)+' מ׳',
+        'מרחק אווירי עד הסימון במפה. הכיסוי חלקי והמיקום עשוי להיות משוער. יש לוודא כתובת ופעילות מול נותן השירות.'],
+      census:[['13'],'אוכלוסייה וגילים · מפקד 2022',
+        'הנתונים מתייחסים לגבולות מפקד הלמ״ס ב־2022. אין כאן ספירה ברדיוס שסומן או מידע על מספר המשתמשים בשירותים.']
+    }[kind];
+    source.href=pointURL(point,ids);
+    source.target='_blank';source.rel='noopener noreferrer';source.textContent='פתיחת הנקודה והשכבות ב־GovMap';
+    box.className='pointCheck '+kind+'Check';
+    title.textContent=heading;
+    note.textContent=description;
+    output.setAttribute('aria-live','polite');
+    box.append(title,note,output,source);
+    if(kind==='canopy'){
+      source.href='https://ags.iplan.gov.il/services/?f=PlanningPublic&s=nationalcanopytrees/MapServer';
+      source.textContent='שכבת חופות העצים · מינהל התכנון';
+    }
+    if(kind==='authority'){
+      const directory=document.createElement('a'),help=document.createElement('small');
+      directory.href='https://www.gov.il/he/pages/local_committees_1';
+      directory.target='_blank';directory.rel='noopener noreferrer';
+      directory.textContent='איתור ועדה לתכנון ובנייה במינהל התכנון';
+      help.textContent='הרשות לפי GovMap. יתר הגבולות לפי שירות המפות של מינהל התכנון ומשרד הפנים. המידע מיועד להתמצאות. יש לוודא את הסמכות מול הוועדה.';
+      box.append(directory,help);
+    }
+    if(kind==='nature'){
+      const plan=document.createElement('a');
+      plan.href=pointURL(point,['158','159','200540','216477'],8);
+      plan.target='_blank';plan.rel='noopener noreferrer';
+      plan.textContent='השוואה בין תכניות ארציות, מחוזיות, כוללניות ומפורטות ב־GovMap';
+      box.append(plan);
+    }
+    if(kind==='drainage'){
+      const plan=document.createElement('a'),limit=document.createElement('small');
+      plan.href=pointURL(point,waterPlan,8);
+      plan.target='_blank';plan.rel='noopener noreferrer';
+      plan.textContent='השוואה לתשריט הארצי · נחלים, הצפה וויסות נגר';
+      limit.textContent=waterNote;
+      box.append(plan,limit);
+    }
+    if(kind==='planning'){
+      if(compare)output.before(lotComparison(point));
+      const records=document.createElement('a');
+      records.href='https://mavat.iplan.gov.il/SV1';
+      records.target='_blank';records.rel='noopener noreferrer';
+      records.textContent='חיפוש מידע תכנוני במינהל התכנון';
+      box.append(records);
+    }
+    const line=(tag,text,parent)=>{
+      const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+    };
+    function showTenders({tenders},parent){
+      let complete=true,found=false;
+      const external=(label,url,container)=>{
+        const a=line('a',label,container);
+        a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+      };
+      for(const id of tenderLayers){
+        const part=tenders[id],section=line('div','',parent);
+        const label=id==='362'?'גבול מכרז':'מגרש במכרז';
+        if(part.status==='unavailable'){
+          line('p',label+' · השכבה אינה זמינה כעת.',section);
+          complete=false;continue;
+        }
+        if(!part.items.length)line('p',label+' · אין התאמה בנקודה בארכיון זה.',section);
+        for(const item of part.items){
+          found=true;
+          line('b',label+' · '+item.number+(item.area?' · מתחם '+item.area:''),section);
+          if(item.url)external('פרטי מכרז '+item.number+' ברמ״י',item.url,section);
+        }
+        external('ארכיון שכבה '+id+' · '+part.archived_at,part.source_url,section);
+      }
+      const record=tenders.register;
+      if(record?.status==='ok'){
+        line('b','לפי רמ״י · לכל המתחם',parent);
+        line('small','סימון המתחם אינו בהכרח מספר המגרש בתכנית. הרשימות נפרדות. לזיהוי החלקה בנקודה עצמה פתחו את בדיקת הגוש והחלקה.',parent);
+        const group=line('div','',parent);
+        for(const [plan,plot] of record.plots)line('div','תכנית '+plan+' · מגרש '+plot,group);
+        const parcels=line('div','',parent);
+        for(const [block,parcel] of record.parcels)line('div','גוש '+block+' · חלקה '+parcel,parcels);
+      }else if(record?.status==='unavailable'){
+        line('p','לא ניתן לאמת כעת את פרטי המתחם ברמ״י.',parent);
+        complete=false;
+      }else if(found){
+        line('p','אין התאמה חד־משמעית בין שתי השכבות ופרטי המתחם ברמ״י. לא שויכו מגרשי תכנון או חלקות.',parent);
+      }
+      line('small','ייתכנו הבדלים בגבולות ובמועדי העדכון. היעדר סימון אינו שולל מכרז בעבר או בהווה.',parent);
+      return complete;
+    }
+    function showNature({nature},parent){
+      const id=parent.dataset.lookup,part=nature[id];
+      if(part.status==='unavailable'){
+        line('p',natureLabel[id]+' · הנתונים אינם זמינים כעת.',parent);
+        return false;
+      }
+      const range=part.radius_m?'עד '+Math.round(part.radius_m).toLocaleString('he-IL')+' מ׳':'בנקודה';
+      line('b',natureLabel[id]+' · '+range,parent);
+      if(part.status==='empty')line('p','אין התאמה בארכיון השכבה בטווח הזה.',parent);
+      if(part.status==='partial')line('p','גבול בשכבה לא ניתן לבדיקה כאן. ייתכנו התאמות נוספות.',parent);
+      for(const item of part.items){
+        const row=line('div','',parent);
+        if(id==='303'){
+          const scope=[item.unit,item.region].filter(Boolean);
+          line('b',scope.join(' · ')||'שם אזור לא פורסם',row);
+          if(item.km2)line('small','שטח האזור בשכבה · כ־'+item.km2.toLocaleString('he-IL',{maximumSignificantDigits:4})+' קמ״ר',row);
+          line('b','רגישות כוללת · '+(item.overall||'אין דירוג במקור'),row);
+          if(!item.ratings.length)line('small','אין פירוט לפי נושאים במקור.',row);
+          let group=row;
+          for(const [i,rating] of item.ratings.entries()){
+            if(i===4){
+              group=line('details','',row);
+              line('summary','דירוגים נוספים ביחידת הנוף',group);
+            }
+            line('div',rating.label+' · '+rating.value,group);
+          }
+        }else{
+          const distance=item.distance_m<1?'פחות ממטר':'כ־'+Math.round(item.distance_m).toLocaleString('he-IL')+' מ׳';
+          line('b',item.name+' · '+item.category,row);
+          line('div',item.at_point?'הנקודה בשטח המסומן או על גבולו':'מחוץ לשטח · '+distance+' מהנקודה',row);
+          line('small','מעמד בשכבה · '+item.designation+' · '+(item.plan?'תכנית '+item.plan:'אין מספר תכנית במקור'),row);
+        }
+      }
+      const link=line('a','ארכיון שכבה '+id+' · '+part.archived_at,parent);
+      link.href=part.source_url;link.target='_blank';link.rel='noopener noreferrer';
+      return true;
+    }
+    function showDrainage({drainage},parent){
+      const id=parent.dataset.lookup;
+      const result=drainage[id];
+      const label={'53':'שכבת הנחלים','142':'אגן ניקוז','227366':'רשות ניקוז'}[id];
+      if(result.status==='partial'){
+        line('p','התקבלה רשימה חלקית. אין די מידע לקביעת המרחק הקרוב ביותר.',parent);
+        return false;
+      }
+      if(!['ok','empty'].includes(result.status)){
+        line('p','לא ניתן לבדוק כעת את הנתונים של '+label+'.',parent);
+        return false;
+      }
+      if(id==='53'){
+        const range='בטווח '+Math.round(result.radius_m)+' מ׳';
+        if(result.status==='empty'){
+          line('p','לא נמצאו קווים בשכבת הנחלים '+range+'. ייתכנו ערוצים שאינם מופיעים במפה.',parent);
+          return true;
+        }
+        const d=result.distance_m<1?'פחות ממטר':'כ־'+Math.round(result.distance_m)+' מ׳';
+        line('b','המרחק הקרוב ביותר לקו ממופה · '+d,parent);
+        line('small','הבדיקה '+range+' מהנקודה',parent);
+        for(const item of result.nearest){
+          const name=item.name||'קו ללא שם במקור';
+          const link=line('a',name+' · מיקום הקו ב־GovMap',parent);
+          link.href=pointURL(item.point,['53']);link.target='_blank';link.rel='noopener noreferrer';
+          line('small',item.year?'שנת נתוני המקור · '+item.year:'שנת המקור אינה ידועה',parent);
+        }
+        return true;
+      }
+      if(result.status==='empty')line('p','אין התאמה בנקודה בשכבה של '+label+'.',parent);
+      if(result.areas.length>1)line('small','נמצאו כמה תחומים בנקודה. מוצגות כל ההתאמות.',parent);
+      for(const area of result.areas){
+        line('b',label+' · '+area.name+(area.code?' ('+area.code+')':''),parent);
+      }
+      const link=line('a','עותק בארכיון · '+result.archived_at,parent);
+      link.href=result.source_url;link.target='_blank';link.rel='noopener noreferrer';
+      return true;
+    }
+    function showServices({points,incomplete_layers},parent){
+      const id=parent.dataset.lookup;
+      if(incomplete_layers?.includes(id)){
+        line('p','השכבה לא התקבלה במלואה. אפשר לבדוק ישירות במשרד הבריאות.',parent);
+        return false;
+      }
+      const distance=p=>Math.hypot(p.x-point.x,p.y-point.y);
+      const nearby=points.filter(p=>p.layerId===id&&distance(p)<=radius)
+        .sort((a,b)=>distance(a)-distance(b));
+      const label=serviceLabel(id);
+      line('b',label+' · סימונים בארכיון ('+nearby.length+')',parent);
+      if(!nearby.length)line('small','לא נמצאו סימונים בטווח. ייתכנו שירותים שאינם מופיעים בשכבה.',parent);
+      for(const p of nearby){
+        const row=line('div','',parent);
+        const link=line('a',[p.provider,p.name].filter(Boolean).join(' · '),row);
+        link.href=pointURL(p,[id]);link.target='_blank';link.rel='noopener noreferrer';
+        const place=p.address||[p.town,'אין כתובת מלאה בסימון'].filter(Boolean).join(' · ');
+        line('small',place+' · כ־'+Math.round(distance(p))+' מ׳ לסימון',row);
+      }
+      return true;
+    }
+    function showCensus({census},parent){
+      const {status}=census;
+      if(status!=='ok'){
+        const messages={
+          outside:'לא נמצא אזור סטטיסטי בנקודה זו במפת 2022.',
+          boundary:'הנקודה משויכת לכמה אזורים. יש לבחור נקודה בתוך אזור אחד.',
+          unpublished:'אין נתון מפקד שאפשר לשייך בוודאות לנקודה זו.'
+        };
+        line('p',messages[status]||'נתוני המפקד אינם זמינים כעת.',parent);
+        return !!messages[status];
+      }
+      const {locality,area,members,population,age_percent,source_url}=census;
+      const scope=!members.length?'כל היישוב '+locality:
+        members.length===1?locality+' · אזור סטטיסטי '+area:
+        locality+' · אזורים '+members.join(' ו־')+' יחד';
+      line('b',scope+' · כ־'+population.toLocaleString('he-IL')+' תושבים',parent);
+      if(!members.length)line('small','הלמ״ס פרסמה נתון לכל היישוב בלבד.',parent);
+      if(members.length>1)line('small','הנקודה באזור '+area+'. המפקד מציג נתון משותף לאזורים אלה.',parent);
+      const ages=['עד גיל 19','גיל 20 עד 64','גיל 65 ומעלה'];
+      const breakdown=line('div','',parent);
+      breakdown.className='censusAges';
+      ages.forEach((age,i)=>{
+        const row=line('small','',breakdown);
+        line('span',age,row);
+        line('bdi',age_percent[i]===null?'לא פורסם':age_percent[i]+'%',row);
+      });
+      const link=line('a','נתוני הלמ״ס ליישוב במאגר המידע הממשלתי',parent);
+      link.href=source_url;link.target='_blank';link.rel='noopener noreferrer';
+      return true;
+    }
+    function showAuthority(data,parent){
+      if(data.authority_status!=='ok'){
+        line('p',data.authority_status==='empty'?'לא הוחזרה רשות לנקודה זו בשכבה.':'נתוני הרשויות אינם זמינים כעת.',parent);
+        return data.authority_status==='empty';
+      }
+      for(const item of data.matches){
+        const row=line('div','',parent);
+        line('b','רשות מקומית · '+item.name,row);
+        for(const field of item.fields)line('small',field.label+' · '+field.value,row);
+      }
+      return true;
+    }
+    function showJurisdiction({jurisdictions},parent){
+      const id=parent.dataset.lookup,label=jurisdictionName[id],part=jurisdictions[id];
+      if(part.status==='unavailable'){
+        line('p',label+' · השכבה אינה זמינה כעת.',parent);
+        return false;
+      }
+      if(part.status==='empty')line('p',label+' · לא נמצאה התאמה בנקודה בשכבה זו.',parent);
+      if(part.status==='partial')line('p',label+' · התקבלה תשובה חלקית מהמקור.',parent);
+      for(const item of part.items){
+        const row=line('div','',parent);
+        if(!item.name){
+          line('small','ועד מקומי · לא צוין שם ועד בשכבה בנקודה זו.',row);
+          continue;
+        }
+        line('b',label+' · '+item.name,row);
+        const info=[item.code&&'קוד '+label+' '+item.code,item.kind&&'סוג '+item.kind,
+          item.district&&'מחוז '+item.district,item.authority&&'רשות '+item.authority,
+          item.authority_code&&'קוד רשות '+item.authority_code].filter(Boolean);
+        if(info.length)line('small',info.join(' · '),row);
+      }
+      return part.status!=='partial';
+    }
+    function showParcel(data,parent){
+      if(data.cadastre_status==='ok'){
+        for(const item of data.matches){
+          const text=[item.name,...item.fields.map(f=>f.label+' '+f.value)];
+          line('b',text.join(' · '),parent);
+        }
+        return true;
+      }
+      line('p',data.cadastre_status==='empty'?'לא נמצאה התאמה במאגר הגושים והחלקות.':'נתוני הגוש והחלקה אינם זמינים כעת.',parent);
+      return data.cadastre_status==='empty';
+    }
+    function showTransport(id,data,parent){
+      const result=data.transport?.[id],stop=id==='20',site=id==='239488';
+      line('b',transportLabel[id]+' · '+(site?'בנקודה שנבחרה':transportRange),parent);
+      if(!result||result.status==='unavailable'){
+        line('p','השכבה אינה זמינה כעת.',parent);
+        return false;
+      }
+      if(result.status==='partial')line('small','המידע חלקי. לא ניתן לבדוק את כל הרשומות באזור.',parent);
+      if(result.status==='empty'){
+        line('p',site?'הנקודה אינה בתוך מתחם שמופיע בעותק זה.':
+          stop?'לא נמצאו נקודות תחנה בעיגול בעותק זה.':'לא נמצאו קטעי דרך בשכבה זו בעיגול.',parent);
+      }else if(result.total){
+        const title=stop?'מיקומי תחנות':site?'מתחמים':'קטעי דרך';
+        line('small',title+' · '+result.total+(result.items.length<result.total?
+          ' · מוצגים '+result.items.length+' הקרובים':'')+(!stop&&!site?' · המרחק בקו אווירי לקו הדרך':''),
+          parent);
+      }
+      for(const item of result.items){
+        const distance=item.distance_m<1?'פחות ממטר':'כ־'+Math.round(item.distance_m)+' מ׳';
+        const road=[item.number!=null?'דרך '+item.number:'',item.name].filter(Boolean).join(' · ');
+        const text=stop?item.name+' · תחנה '+item.code:site?item.name||'מתחם ללא שם במקור':road||'קטע ללא שם או מספר במקור';
+        const row=line('div','',parent);
+        const link=line('a',text+(site?'':' · '+distance),row);
+        // Open the actual stop or closest point on the road. Only a site
+        // is inspected at the resident's pin, including shared boundaries.
+        link.href=pointURL(item.point,[id]);link.target='_blank';link.rel='noopener noreferrer';
+        if(!stop)line('small','רשות התמרור · '+item.authority+' ('+item.code+')',row);
+        if(stop&&item.records>1){
+          const details=line('details','',row);
+          details.className='stopDirections';
+          line('summary',item.records+' רשומות תחנה באותו מיקום',details);
+          for(const description of item.descriptions)line('small',description,details);
+        }
+      }
+      const archive=line('a','ארכיון שכבת GovMap · '+result.archived_at.split('-').reverse().join('.'),parent);
+      archive.href=result.source_url;archive.target='_blank';archive.rel='noopener noreferrer';
+      return true;
+    }
+    function showCanopy({canopy},parent){
+      if(canopy?.status==='empty'){
+        line('p','לא נמצאו חופות ממופות בעיגול. ייתכן שהאזור לא מופה או שהמיפוי חלקי.',parent);
+        return true;
+      }
+      if(canopy?.status!=='ok'||canopy.radius_m!==canopyRadius||
+         !(canopy.area_m2>0&&Number.isFinite(canopy.area_m2))||!canopy.wkts?.length){
+        line('p','אין כעת נתונים מלאים לחישוב שטח החופות.',parent);
+        return false;
+      }
+      const area=canopy.area_m2<1?'פחות מ־1':'כ־'+Math.round(canopy.area_m2).toLocaleString('he-IL');
+      line('b',area+' מ״ר של חופות עצים ממופות',parent);
+      if(drawCanopy){
+        const toggle=line('button','הצגת החופות בירוק במפה',parent);
+        toggle.type='button';
+        toggle.setAttribute('aria-pressed','false');
+        const state=line('small','',parent);
+        const clear=()=>{
+          toggle.disabled=false;
+          toggle.setAttribute('aria-pressed','false');
+          toggle.textContent='הצגת החופות בירוק במפה';
+          state.textContent='';
+          drawCanopy(point,[],null);
+        };
+        toggle.onclick=()=>{
+          if(toggle.getAttribute('aria-pressed')==='true'){clear();return;}
+          toggle.disabled=true;
+          state.textContent='טוענים את קווי המתאר…';
+          drawCanopy(point,canopy.wkts,ok=>{
+            toggle.disabled=false;
+            toggle.setAttribute('aria-pressed',String(ok));
+            toggle.textContent=ok?'הסתרת החופות במפה':'הצגת החופות בירוק במפה';
+            state.textContent=ok?'':'לא ניתן להציג את החופות כרגע. שטח החופות עדיין זמין.';
+          });
+        };
+        box.addEventListener('toggle',()=>{
+          if(!box.open&&(toggle.disabled||toggle.getAttribute('aria-pressed')==='true'))clear();
+        });
+      }
+      return true;
+    }
+    function showPlans(data,parent){
+      if(!data.plans_status||data.plans_status==='unavailable'){
+        line('p','נתוני התכניות אינם זמינים כעת.',parent);
+        return false;
+      }
+      if(data.plans.length)line('b','תכניות בנקודה ('+data.plans.length+')',parent);
+      else if(data.plans_status==='ok')line('p','לא חזרו תכניות מ־XPLAN לנקודה זו. ייתכנו תכניות שאינן מופיעות במערכת.',parent);
+      if(data.plans_status==='partial')line('p','המקור החזיר רשימה חלקית.',parent);
+      for(const plan of data.plans){
+        const row=line('div','',parent);
+        const number=plan.fields[0].value;
+        const name=number===plan.name?number:number+' · '+plan.name;
+        const link=line(plan.plan_url?'a':'b',name,row);
+        if(plan.plan_url){
+          link.href=plan.plan_url;link.target='_blank';link.rel='noopener noreferrer';
+        }
+        line('small',plan.fields.slice(1).map(f=>f.label+' '+f.value).join(' · '),row);
+        const uses=line('details','',row);
+        uses.className='planUses';
+        const summary=line('summary','ייעודי הקרקע בתכנית כולה',uses);
+        summary.setAttribute('aria-label',summary.textContent+' · '+number);
+        // Keep the complete source wording, including referrals to other plans.
+        // A plan-wide list cannot tell us what applies at the clicked point.
+        if(plan.plan_land_uses){
+          line('small','הרשימה מתייחסת לכל שטח התכנית. לבדיקת הנקודה פתחו את שכבת מבא״ת ב־GovMap.',uses);
+          line('div',plan.plan_land_uses.replace(/,\s*/g,', '),uses);
+        }else line('small','ברשומת התכנית ב־XPLAN אין פירוט ייעודים.',uses);
+        if(plan.edition_id)line('small','מזהה להשוואה בשכבת מבא״ת ב־GovMap · '+plan.edition_id,uses);
+        const mapLink=line('a','מפת התכנית ב־XPLAN',uses);
+        mapLink.href='https://ags.iplan.gov.il/xplan/?p1='+encodeURIComponent(number);
+        mapLink.target='_blank';mapLink.rel='noopener noreferrer';
+      }
+      return data.plans_status==='ok';
+    }
+    // GovMap and XPLAN can answer at different speeds or fail independently.
+    // Show the first answer immediately and retry only the affected source.
+    function lookup(ids,label,render){
+      const part=line('div','',output);
+      part.dataset.lookup=ids;
+      async function load(){
+        if(signal?.aborted)return;
+        const controller=new AbortController();
+        const abort=()=>controller.abort();
+        signal?.addEventListener('abort',abort,{once:true});
+        const timer=setTimeout(abort,18000);
+        part.replaceChildren();
+        line('p','בודקים '+label+'…',part);
+        try{
+          const circle=kind==='health';
+          const params=new URLSearchParams({x:point.x,y:point.y,layers:ids,
+            ...(circle?{radius,archive:1}:{level:11,resolution:1})});
+          if(ids==='53')params.set('radius',streamRadius);
+          if(kind==='canopy')params.set('radius',canopyRadius);
+          if(kind==='transport')params.set('radius',transportRadius);
+          if(kind==='nature'&&ids!=='303'&&parkRadius)params.set('radius',parkRadius);
+          const endpoint=circle?'map-circle-points':'map-object';
+          const response=await fetch('/context-api/'+endpoint+'?'+params,{signal:controller.signal});
+          if(!response.ok)throw Error('Map source unavailable');
+          const data=await response.json();
+          part.replaceChildren();
+          if(render(data,part))return;
+        }catch{
+          if(signal?.aborted)return;
+          part.replaceChildren();
+          line('p','לא ניתן לבדוק '+label+' כעת.'+(kind==='canopy'?'':' אפשר לפתוח את הנקודה ב־GovMap.'),part);
+        }finally{
+          clearTimeout(timer);
+          signal?.removeEventListener('abort',abort);
+        }
+        const retry=line('button','בדיקה חוזרת · '+label,part);retry.type='button';retry.onclick=load;
+      }
+      // The parcel and authority requests for this click go to the same
+      // WFS host. Avoid sending both at once. XPLAN has a separate endpoint.
+      if(govmapRequests&&['125','21,15','53'].includes(ids)){
+        line('p','ממתינים לבדיקת '+label+'…',part);
+        govmapRequests.last=(govmapRequests.last||Promise.resolve()).then(load);
+      }else load();
+    }
+    box.ontoggle=()=>{
+      if(!box.open||output.childElementCount)return;
+      if(kind==='authority'){
+        for(const id of jurisdictionLayers)lookup(id,jurisdictionName[id],id==='125'?showAuthority:showJurisdiction);
+      }
+      else if(kind==='tender')lookup(tenderLayers.join(','),'מכרזים ומתחמים',showTenders);
+      else if(kind==='nature')for(const id of nature)lookup(id,natureLabel[id],showNature);
+      else if(kind==='canopy')lookup('canopy','חופות עצים',showCanopy);
+      else if(kind==='transport'){
+        for(const id of transport)lookup(id,transportLabel[id],(data,parent)=>showTransport(id,data,parent));
+      }
+      else if(kind==='drainage'){
+        lookup('142','אגן ניקוז',showDrainage);
+        lookup('227366','רשות ניקוז',showDrainage);
+        lookup('53','נחלים',showDrainage);
+      }
+      else if(kind==='census')lookup('13','מפקד 2022',showCensus);
+      else if(kind==='health'){
+        for(const id of services){
+          lookup(id,serviceLabel(id),showServices);
+          output.append(healthSource(id));
+        }
+      }
+      else{
+        lookup('21,15','גוש וחלקה',showParcel);
+        lookup('203','תכניות',showPlans);
+      }
+    };
+    box.open=expand;
+    return box;
+  }
+  function busStops(atlas){
+    const inventory=atlas?.transport_inventory;
+    return (inventory?.ids||[]).flatMap(id=>{
+      const stop=atlas.objects[id];
+      if(!stop?.stop_code||stop.layer!=='transport'||stop.geometry?.type!=='point')return [];
+      // A line can have different destinations even on the same side of the road.
+      const lines=new Map();
+      for(const [line,headsign] of stop.departures||[]){
+        const destination=headsign.replace(/\s*_\s*/g,' · ')||'היעד לא צוין בלוח הנסיעות';
+        if(!lines.has(destination))lines.set(destination,[]);
+        lines.get(destination).push(line);
+      }
+      const routes=[...lines].map(([to,numbers])=>({to,numbers,label:numbers.join(', ')+' ← '+to}));
+      const date=inventory.service_date?.split('-').reverse().join('.');
+      const notice=!stop.departures||!date?'אין לוח נסיעות מאומת לתחנה זו.':
+        routes.length?'קווים ויעדים לפי לוח '+date:'לא נמצאו נסיעות לעלייה רגילה בלוח '+date+'.';
+      return [{id,stop,routes,notice}];
+    });
+  }
+  function stopDetails({routes,notice}){
+    const info=document.createElement(routes.length?'details':'p');
+    info.className='stopDirections';
+    if(!routes.length){info.textContent=notice;return info;}
+    const summary=document.createElement('summary');
+    summary.textContent=notice;
+    info.append(summary);
+    for(const route of routes){
+      const row=document.createElement('div'),lines=document.createElement('bdi');
+      lines.dir='ltr';lines.textContent=route.numbers.join(', ');
+      row.append(lines,' ← '+route.to);info.append(row);
+    }
+    const source=document.createElement('small');
+    source.textContent='משרד התחבורה · לוח מתוכנן, ללא מידע בזמן אמת';
+    info.append(source);
+    return info;
+  }
+  // A source point remains distinct even if a different layer shares its name.
+  // Use the publication's layer number, recentering the link on the actual point.
+  function directoryPoints(atlas){
+    const rows=[];
+    for(const [id,item] of Object.entries({...atlas.directory_points,...atlas.objects})){
+      if(!item.name||item.layer==='transport'||atlas.event_layers?.[item.layer]||
+          item.geometry?.type!=='point'||item.geometry.crs!==2039||item.geometry.wkts.length!==1)continue;
+      const [x,y]=item.geometry.bounds;
+      if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+      let source;
+      try{source=new URL(item.url);}catch{continue;}
+      const layer=source.searchParams.get('lay');
+      if(source.origin!=='https://www.govmap.gov.il'||!/^\d+$/.test(layer))continue;
+      const point=x.toFixed(2)+','+y.toFixed(2);
+      const url=source.origin+'/?c='+point+'&z=11&lay='+layer+'&bs='+layer+'%7C'+point;
+      rows.push({id,place:{...item,url}});
+    }
+    return rows;
+  }
+  // Only link public, sourced coordinates. Freehand pins and typed addresses
+  // must never be added to these URLs. Coverage is checked on GovMap itself.
+  function comparisonLinks(atlas,place){
+    if(!atlas?.point_comparisons?.length||!place?.url)return [];
+    let base;
+    try{base=new URL(place.url);}catch{return [];}
+    const own=base.searchParams.get('lay'),point=base.searchParams.get('c');
+    if(base.origin!=='https://www.govmap.gov.il'||!/^\d+$/.test(own)||!point)return [];
+    return atlas.point_comparisons.map(({layers,title,source,note})=>{
+      const ids=[...new Set([own,...layers.map(String)])].join(',');
+      return {title,source,note,url:base.origin+'/?c='+point+'&z=10&lay='+ids};
+    });
+  }
+  function comparisonDetails(links){
+    const details=document.createElement('details'),title=document.createElement('summary');
+    details.className='placeComparisons';
+    title.textContent='השוואת שכבות בנקודה זו ב־GovMap';
+    details.append(title);
+    for(const {title,source,note,url} of links){
+      const link=document.createElement('a'),caption=document.createElement('small'),limit=document.createElement('p');
+      link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=title;
+      caption.textContent=source;limit.textContent=note;
+      details.append(link,caption,limit);
+    }
+    return details;
+  }
+  // The home picker and the decision map share one catalogue. Choosing a
+  // reference point never attaches it to a decision or changes its evidence.
+  function placeDirectory(atlas,select,origin,geography){
+    if(!atlas)return;
+    const buses=busStops(atlas).map(bus=>({...bus,place:bus.stop}));
+    // A cited document can explicitly exclude a site. Keep the municipality's
+    // description and limitations together, without inferring tender membership.
+    const areas=[];
+    for(const area of Object.values(geography?.features||{})){
+      const pin=geography.area_pins?.[area.id];
+      if(!area.name_he||pin?.length!==2||!pin.every(Number.isFinite))continue;
+      const links=(area.role_links||[]).filter(link=>{
+        try{
+          const url=new URL(link.href);
+          return url.protocol==='https:'&&!url.username&&!url.password;
+        }catch{return false;}
+      });
+      if(!links.length)continue;
+      areas.push({id:area.id,place:{name:area.name_he,layer:'reference-areas',
+        area,links,geometry:{bounds:pin}}});
+    }
+    const entries=[...buses,...directoryPoints(atlas),...areas];
+    if(!entries.length)return;
+    const labels={...atlas.labels,'reference-areas':'שטחים ומגרשים עם מקורות'};
+    const layerName=place=>labels[place.layer]||place.source;
+    entries.sort((a,b)=>a.place.name.localeCompare(b.place.name,'he',{numeric:true}));
+    const directory=document.createElement('details'),title=document.createElement('summary');
+    const input=document.createElement('input'),list=document.createElement('div');
+    const group=document.createElement('select'),counts=new Map();
+    for(const {place} of entries)counts.set(place.layer,(counts.get(place.layer)||0)+1);
+    group.setAttribute('aria-label','סינון לפי שכבה');
+    group.append(new Option('כל השכבות ברשימה',''));
+    for(const [id,count] of counts)group.append(new Option(labels[id]+' ('+count+')',id));
+    directory.className='placeDirectory';
+    input.type='search';input.placeholder=areas.length?'מקום, מגרש, חלקה, מכרז או תחנה':'שם מקום, מספר תחנה, קו או יעד';
+    input.setAttribute('aria-label',input.placeholder);
+    list.className='placeList';
+    directory.append(title,input,group,list);
+    const normalize=s=>s.toLowerCase().replace(/["׳״'’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    let pending=entries;
+    function render(){
+      list.replaceChildren();
+      const from=origin?.();
+      if(!pending.length)list.textContent='לא נמצאו מקומות מתאימים';
+      for(const entry of pending){
+        const {place,match}=entry;
+        const row=document.createElement('div'),show=document.createElement('button');
+        show.type='button';show.textContent=place.name;
+        if(place.area)show.dataset.areaId=entry.id;
+        else show.dataset.placeId=entry.id;
+        if(place.stop_code)show.dataset.stopCode=place.stop_code;
+        show.setAttribute('aria-label','הצגה במפה · '+place.name+' · '+layerName(place));
+        show.addEventListener('click',()=>{
+          directory.open=false;select(entry);
+        });
+        row.append(show);
+        if(place.area){
+          const detail=document.createElement('div');
+          detail.textContent=[place.area.role_he,place.area.limit_he].filter(Boolean).join(' · ');
+          row.append(detail);
+        }else if(!place.stop_code){
+          const link=document.createElement('a');
+          link.textContent=[layerName(place),place.date,'GovMap'].filter(Boolean).join(' · ');
+          link.href=place.url;link.target='_blank';link.rel='noopener noreferrer';
+          row.append(link);
+        }
+        if(from&&!place.area){
+          const [x,y]=place.geometry.bounds,meters=Math.round(Math.hypot(from.x-x,from.y-y));
+          const distance=document.createElement('div');
+          distance.className='placeDistance';
+          distance.textContent=meters.toLocaleString('he-IL')+' מ׳ בקו אווירי מהנקודה שנבחרה';
+          row.append(distance);
+        }
+        if(match){
+          const line=document.createElement('div');
+          line.textContent=match.label;row.append(line);
+        }
+        if(entry.stop)row.append(stopDetails(entry));
+        list.append(row);
+      }
+    }
+    let current='';
+    directory.filterPlaces=(text,external=false)=>{
+      current=text;
+      if(external)group.value='';
+      const query=normalize(text),terms=query.replace(/(?:^|\s)קו\s+(?=\d)/gu,' ').trim().split(' ');
+      const byRoute=[];
+      pending=entries.filter(entry=>{
+        if(group.value&&group.value!==entry.place.layer)return false;
+        const {place}=entry;
+        const name=normalize([place.name,layerName(place),place.area?.role_he,place.area?.limit_he]
+          .filter(Boolean).join(' ')).split(' ');
+        const rest=terms.filter(t=>!name.some(w=>/^\d+$/.test(t)?w===t:w.includes(t)));
+        if(!rest.length)return true;
+        const match=entry.routes?.find(r=>rest.every(t=>r.numbers.includes(t)||(!/^\d+$/.test(t)&&normalize(r.to).includes(t))));
+        if(match)byRoute.push({...entry,match});
+        return false;
+      });
+      pending.push(...byRoute);
+      title.textContent=(query||group.value?'מקומות מתאימים':areas.length?'חיפוש מקומות, מגרשים ותחנות':'חיפוש מקומות ותחנות')+' ('+pending.length+')';
+      if(external){
+        directory.hidden=!!text&&!pending.length;
+        directory.open=!!text&&!!pending.length;
+      }
+      if(directory.open)render();
+      return pending.length;
+    };
+    directory.addEventListener('toggle',()=>{if(directory.open)render();});
+    input.addEventListener('input',()=>directory.filterPlaces(input.value));
+    group.addEventListener('change',()=>directory.filterPlaces(current));
+    directory.selectStop=code=>{
+      const matches=buses.filter(entry=>entry.stop.stop_code===code);
+      if(matches.length!==1)return false;
+      directory.open=false;
+      select(matches[0]);
+      return true;
+    };
+    directory.filterPlaces('');
+    return directory;
+  }
   function localLayers(atlas, records, focus, suggested) {
     records=focus?.layer_record_ids||records;
     const primary=(focus?.shapes||[]).filter(s=>!s.background);
@@ -450,9 +1316,10 @@
           note:[...new Set([reference.note,...notices].filter(Boolean))].join(' ')}};
     });
     const backdrop=[];
+    const stops=enabled.includes('transport')?new Map(busStops(atlas).map(s=>[s.id,s])):new Map();
     let bounds=onlyContext?null:focus.bounds?.slice();
     for(const layer of enabled)for(const id of options.get(layer)?.objects||[]){
-      const f=atlas.objects[id], g=f.geometry;
+      const f=atlas.objects[id], g=f.geometry, bus=stops.get(id);
       const distances=main.filter(s=>s.type==='point').flatMap(s=>s.wkts.map(w=>{
         const coords=w.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/ig)?.map(Number);
         return coords?.length===2?{metres:Math.round(Math.hypot(coords[0]-g.bounds[0],coords[1]-g.bounds[1])),name:s.label_he}:null;
@@ -478,6 +1345,7 @@
         layer_label_he:atlas.event_layers?.[layer]?.label_he,
         ...(g.type==='polygon'?{rings:polygonRings(g.wkts)}:{}),
         reference:{name:f.name,kind:layer==='transport'?'stop':g.type,note,
+          ...(bus?{bus:{notice:bus.notice,routes:bus.routes}}:{}),
           ...(match?{match_he:match}:{context:focus.decision_mode?option.label_he:atlas.event_layers?.[layer]?.label_he}),
           links:[{label:f.source,href:f.url},...(f.copy?[{label:f.note_he?'מקור נוסף':'עותק השכבה שנבדק',href:f.copy}]:[])],evidence:true}});
       // Nearby stops share the street view. A whole cadastral block or plan
@@ -650,5 +1518,5 @@
     while (level > 0 && metersPerPixel(level) < requiredResolution) level--;
     return level;
   }
-  globalThis.MunicipalMapFocus = Object.freeze({localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
+  globalThis.MunicipalMapFocus = Object.freeze({nationalLayers,nationalMenu,healthSource,drainageLayers,tenderLayers,natureLayers,jurisdictionLayers,transportLayers,pointURL,pointCheck,lotLayers,lotComparison,busStops,stopDetails,placeDirectory,comparisonLinks,comparisonDetails,localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
 })();

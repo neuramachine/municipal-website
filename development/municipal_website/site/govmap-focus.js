@@ -15,7 +15,11 @@
   // These are GovMap catalogue geometry types, not inferred decision topics.
   // Several opaque area layers can conceal point symbols and the base map.
   const areaLayers = new Set(['parcel_all', 'sub_gush_all', 'neighborhoods_area', 'retzefmigrashim','mehoziot_app_taba','economylots_v2',
-    'basin','layer_237715','tochniotshivuk']);
+    'basin','layer_237715','layer_227582','layer_227583','layer_227581',
+    'tochniotshivuk','michrazim','michrazim_haluka','mehoziot_app_yk','mt_il','regional_authorities','local_committees',
+    'layer_224990','stat_area_2022','area_authority',
+    'open_area_sens','res_parks_meforat','layer_216478','res_parks_colelani','res_parks_tmm',
+    'res_parks_tama','rtg_ecological_corridors']);
   const boundaryColor = [91,39,130];
   const radiusHalo = {outlineColor:[255,255,255,1], outlineWidth:5, fillColor:[255,255,255,0.08]};
   const radiusOutline = {outlineColor:[70,78,92,1], outlineWidth:2, fillColor:[255,255,255,0]};
@@ -32,8 +36,12 @@
   }
   function inspectPoint(point, clickedLayerId, reference) {
     if (!latest || !nativeExtent || state.status !== 'rendered' || renderedRevision !== revision) return;
+    // Selected area contexts also apply at a facility pin.
     const layerIds=layers.map(alias=>renderers.get(alias.toLowerCase())?.id)
-      .filter(id=>nativeLayers.has(id) && (!clickedLayerId || id===clickedLayerId));
+      .filter(id=>nativeLayers.has(id) && (!clickedLayerId || id===clickedLayerId || id==='13' ||
+        MunicipalMapFocus.drainageLayers.includes(id)||MunicipalMapFocus.tenderLayers.includes(id)||
+        MunicipalMapFocus.transportLayers.includes(id)||
+        MunicipalMapFocus.natureLayers.includes(id)||MunicipalMapFocus.jurisdictionLayers.includes(id)));
     // A base-map address search still supports lookup at street level.
     if (!reference && !layerIds.length && (latest.focus?.local_only || layers.length || nativeLevel < 8)) return;
     const resolution=(nativeExtent.xmax-nativeExtent.xmin)/innerWidth;
@@ -79,6 +87,9 @@
       primary.length?[...matching,...primary,...context.filter(s=>!s.reference.match_he)]:overlaps;
     if(hits.length===1)return hits[0].reference;
     if(hits.length) return {kind:'polygon',evidence:true,match_he:hits[0].reference.match_he,name:hits.map(s=>s.label_he).join(' / '),
+      // A thematic overlay must not hide a unique decision outline. Avoid
+      // choosing one of several overlapping decisions on the user's behalf.
+      ...(primary.length===1&&primary[0].reference.parcelOutline?{parcelOutline:primary[0].reference.parcelOutline}:{}),
       note:hits.map(s=>s.reference.note).join(' '),links:[...new Map(hits.flatMap(s=>s.reference.links).map(link=>[link.href,link])).values()]};
   }
   async function loadCirclePoints(params, signal) {
@@ -110,7 +121,7 @@
     }
     const radius = focus?.circle_radius_m || focus?.radius_m;
     const layerIds = state.layers.map(alias => alias.toLowerCase())
-      .filter(alias => !areaLayers.has(alias))
+      .filter(alias => !areaLayers.has(alias) && !MunicipalMapFocus.drainageLayers.includes(renderers.get(alias)?.id))
       .map(alias => renderers.get(alias)?.id).filter(id => nativeLayers.has(id));
     const area=focus?.native_point_area;
     const areaLayerIds=(area?.aliases||[]).map(alias=>renderers.get(alias.toLowerCase())?.id)
@@ -294,6 +305,7 @@
     report('layers_loading', {provider: 'govmap'});
     let missing = desired.filter(alias => !renderers.has(alias.toLowerCase()));
     const deadline = Date.now() + 5000;
+    const pending = [];
     state.layer_attempts = {};
     // onLoad can precede the last catalogue/legend entry, especially in WebKit.
     // Retry only missing entries, with one shared deadline and no endless poll.
@@ -302,7 +314,14 @@
       if (current !== revision || Date.now() >= deadline) break;
       for (const alias of missing) state.layer_attempts[alias] = (state.layer_attempts[alias] || 0) + 1;
       try {
-        const result = await timeout(govmap.getLayerRenderer({LayerNames: missing}, 'map'), deadline - Date.now());
+        // A stalled first call used to consume all five seconds. Reserve
+        // time for a second request while still accepting a late answer
+        // from the first. Forget settled batches before retrying a subset.
+        pending.push(govmap.getLayerRenderer({LayerNames: missing}, 'map'));
+        const remaining = deadline - Date.now();
+        const result = await timeout(Promise.any(pending), attempt ? remaining : Math.min(2300, remaining));
+        if (current !== revision) return;
+        pending.length = 0;
         for (const item of result?.data?.renderers || []) {
           renderers.set(item.layerName.toLowerCase(), {id: String(item.layerId), caption: item.layerCaption});
         }
@@ -451,8 +470,12 @@
             if(!await drawMarkers(parts,{url},20,'resident-'+key))return;
           } else if(type==='polygon'){
             const muted=background||shapes[0].secondary||focus.town_only;
-            const symbol={outlineColor:[...rgb,muted ? 0.8 : 1],outlineWidth:muted ? 2 : 3,
-              fillColor:[...rgb,muted ? 0.035 : 0.13]};
+            // Tree crowns can be only a few pixels wide. A decision's
+            // thick outline would fill small gaps between adjacent crowns.
+            const symbol=shapes[0].style_key==='canopy'
+              ? {outlineColor:[...rgb,0.8],outlineWidth:0.6,fillColor:[...rgb,0.44]}
+              : {outlineColor:[...rgb,muted ? 0.8 : 1],outlineWidth:muted ? 2 : 3,
+                fillColor:[...rgb,muted ? 0.035 : 0.13]};
             if(!await drawParts(parts,govmap.geometryType.POLYGON,symbol,'resident-'+key))return;
           } else if(type==='line'){
             if(!await drawParts(parts,govmap.geometryType.POLYLINE,{color:[...rgb,1],width:4},'resident-'+key))return;

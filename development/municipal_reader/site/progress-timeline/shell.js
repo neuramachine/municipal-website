@@ -834,7 +834,7 @@ async function startHome(){
   function prepareMap(){
     if(mapTask)return mapTask;
     const controller=areaController=new AbortController();
-    mapTask=Promise.all([geography(),import('/reader.js')]).then(([pack])=>{
+    mapTask=Promise.all([geography(),import('/reader.js'),import('/map-focus.js?v=27')]).then(([pack])=>{
       if(controller.signal.aborted)return;
       if(pack)mountPicker(controller);
       else mapTask=null;
@@ -916,6 +916,70 @@ async function startHome(){
     heading.append(status,radius,reset);
     const map=node('iframe','','rh-map');
     map.title='מפת היישוב לבחירת נקודה';
+    function pickPlace({place}){
+      if(!drawArea)return;
+      clearLocationText();
+      const [x,y]=place.geometry.bounds;
+      selection.pin=place.area?{x,y,area:place.area,links:place.links}:
+        {x,y,symbol:place.symbol,comparisons:window.MunicipalMapFocus.comparisonLinks(geo.local_map,place)};
+      const [x0,y0,x1,y1]=place.area?.geometry.bounds||[];
+      const span=place.area?Math.max(Math.abs(x-x0),Math.abs(x-x1),Math.abs(y-y0),Math.abs(y-y1)):0;
+      selection.radius=selection.preset??(place.area?(presets.find(r=>r>=span)||2000):500);
+      selection.label=place.name;
+      drawArea();
+      radius.focus({preventScroll:true});
+    }
+    const directory=window.MunicipalMapFocus.placeDirectory(geo.local_map,pickPlace,()=>selection.pin,geo);
+    const national=window.MunicipalMapFocus.nationalLayers.map(layer=>({...layer,checked:false}));
+    const sourceLink=node('a','','rh-national-source');
+    const serviceResults=node('section');
+    let serviceKey='';
+    sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';
+    function coverage(pin){
+      if(!pin)return;
+      const {itm_bounds,national_bounds}=geo.local_map;
+      const inside=rings=>rings&&window.MunicipalMapFocus.insideRings(pin.x,pin.y,rings);
+      if(inside(itm_bounds))return 'local';
+      if(inside(national_bounds))return 'national';
+      return 'outside';
+    }
+    function updateSource(){
+      const ids=national.filter(layer=>layer.checked).map(layer=>layer.number);
+      const services=ids.filter(id=>id==='200555'||id==='100');
+      const {pin,radius}=selection;
+      const key=pin&&services.length&&coverage(pin)!=='outside'?[pin.x,pin.y,radius,...services].join(','):'';
+      if(serviceKey!==key){
+        serviceKey=key;
+        serviceResults.replaceChildren();
+        if(key)serviceResults.append(window.MunicipalMapFocus.pointCheck(pin,{
+          kind:'health',services,radius,signal:controller.signal
+        }));
+      }
+      serviceResults.hidden=!key;
+      sourceLink.hidden=!selection.pin||!ids.length;
+      if(sourceLink.hidden){sourceLink.removeAttribute('href');return;}
+      sourceLink.href=window.MunicipalMapFocus.pointURL(selection.pin,ids);
+      sourceLink.textContent='הצגת הנקודה והשכבות שנבחרו ב־GovMap ('+ids.length+')';
+    }
+    const nationalMenu=window.MunicipalMapFocus.nationalMenu(national,()=>{
+      drawArea?.layersChanged();
+      updateSource();
+      // A fast first click can run before the menu has its final height.
+      // GovMap waits for a visible frame on both sides of its initial load.
+      requestAnimationFrame(()=>{
+        if(!nationalMenu.open||areaPanel.inert||home.hidden||controller.signal.aborted)return;
+        const view=home.getBoundingClientRect();
+        if(map.getBoundingClientRect().top>view.bottom-100){
+          home.scrollTop+=nationalMenu.getBoundingClientRect().top-view.top;
+        }
+      });
+    });
+    nationalMenu.addEventListener('toggle',()=>{
+      if(!nationalMenu.open||areaPanel.inert||home.hidden)return;
+      if(directory)directory.open=false;
+      nationalMenu.scrollIntoView({block:'start',behavior:'instant'});
+    });
+    directory?.addEventListener('toggle',()=>{if(directory.open)nationalMenu.open=false;});
     const results=node('div','','rh-nearby');
     const details=node('aside','','rh-place-card');
     details.hidden=true;
@@ -990,13 +1054,16 @@ async function startHome(){
     });
     tools.append(map);
     region.append(tools,details,results);
-    areaPanel.append(region,fallback);
+    if(directory)areaPanel.append(directory);
+    areaPanel.append(nationalMenu,region,fallback);
     const failed=()=>{
       if(controller.signal.aborted)return;
       controller.abort();
       drawArea=null;
       region.classList.remove('rh-picked');
       map.remove();results.replaceChildren();
+      if(directory)directory.remove();
+      nationalMenu.remove();
       radius.hidden=reset.hidden=true;
       status.textContent='לא ניתן להציג את המפה כרגע. אפשר לחפש כתובת למעלה או לבחור אזור מהרשימה.';
       heading.append(button('ניסיון נוסף',()=>{discardMap();choose('area');}));
@@ -1023,6 +1090,29 @@ async function startHome(){
       const linked=decisions.filter(d=>!d.place.orientation_only);
       nearRecords=new Set(linked.map(d=>d.id));
       results.replaceChildren();
+      const area=selection.pin.area;
+      const scope=coverage(selection.pin);
+      if(scope==='national'){
+        results.append(node('p','הנקודה בתוך גבול הרשות במפה, מחוץ לשטח החיפוש המקומי. השכבות הארציות זמינות. הכיסוי של מקומות והחלטות בסביבה חלקי.','rh-map-coverage'));
+      }else if(scope==='outside'){
+        const link=node('a','בדיקת הרשות ומרחב התכנון ב־GovMap','rh-national-source');
+        link.href=window.MunicipalMapFocus.pointURL(selection.pin,window.MunicipalMapFocus.jurisdictionLayers);
+        link.target='_blank';link.rel='noopener noreferrer';
+        results.append(node('p','הנקודה מחוץ לתחום הבדיקה של המפה המקומית. אפשר לבדוק את הגבולות במפה הארצית.','rh-map-coverage'),link);
+      }
+      if(area){
+        const panel=node('article','','rh-selected-area');
+        panel.append(node('strong',area.name_he),node('small','הסיכה היא נקודת דוגמה בתוך השטח המסומן. הבדיקות מתייחסות לנקודה בלבד.'));
+        for(const text of [area.role_he,area.limit_he])if(text)panel.append(node('p',text));
+        for(const item of selection.pin.links){
+          const link=node('a',item.label||'למקור');
+          link.href=item.href;link.target='_blank';link.rel='noopener noreferrer';
+          panel.append(link);
+        }
+        results.append(panel);
+      }
+      if(selection.pin.comparisons?.length)
+        results.append(window.MunicipalMapFocus.comparisonDetails(selection.pin.comparisons));
       if(!linked.length)results.append(node('p','לא נמצאו החלטות מקושרות בטווח הזה. אפשר להגדיל את המרחק או לבחור נקודה אחרת.'));
       else{
         // Lead with the numbered places. Fill remaining slots with other
@@ -1062,6 +1152,17 @@ async function startHome(){
         }
         results.append(list);
       }
+      updateSource();
+      results.append(sourceLink,serviceResults);
+      if(scope!=='outside')results.append(window.MunicipalMapFocus.pointCheck(selection.pin),
+        window.MunicipalMapFocus.pointCheck(selection.pin,{kind:'tender',signal:controller.signal}),
+        window.MunicipalMapFocus.pointCheck(selection.pin,{kind:'authority',signal:controller.signal}),
+        window.MunicipalMapFocus.pointCheck(selection.pin,{kind:'transport',radius:selection.radius,signal:controller.signal}),
+        window.MunicipalMapFocus.pointCheck(selection.pin,{kind:'drainage',radius:selection.radius,signal:controller.signal}),
+        window.MunicipalMapFocus.pointCheck(selection.pin,{kind:'nature',radius:selection.radius,signal:controller.signal}),
+        window.MunicipalMapFocus.pointCheck(selection.pin,{kind:'canopy',radius:selection.radius,
+          signal:controller.signal,drawCanopy:drawArea.canopy}),
+        window.MunicipalMapFocus.pointCheck(selection.pin,{kind:'census'}));
       if(features.length){
         const places=node('details');
         const extra=node('details');
@@ -1070,6 +1171,11 @@ async function startHome(){
         for(const [i,item] of features.entries()){
           const row=node('article');
           row.append(node('strong',item.title),node('small',distance(item)));
+          if(item.bus){
+            row.dataset.stopCode=item.bus.stop.stop_code;
+            row.append(window.MunicipalMapFocus.stopDetails(item.bus));
+            row.append(button('סימון התחנה במפה',()=>pickPlace({place:item.bus.stop}),'rh-show-stop'));
+          }
           if(item.limit)row.append(node('p',item.limit));
           const matches=maps.byFeature.get(item.feature);
           if(matches?.length){
@@ -1078,7 +1184,12 @@ async function startHome(){
             for(const q of matches)related.append(questionView({...q,place:item.feature},true));
             row.append(related);
           }
-          if(/^https?:\/\//i.test(item.source?.url||'')){
+          if(item.bus){
+            const stop=item.bus.stop;
+            const source=node('a','GovMap · '+stop.date);
+            source.href=stop.url;source.target='_blank';source.rel='noopener noreferrer';
+            row.append(source);
+          }else if(/^https?:\/\//i.test(item.source?.url||'')){
             const source=node('a',item.source.title||'למקור');
             source.href=item.source.url;source.target='_blank';source.rel='noopener noreferrer';
             row.append(source);
@@ -1096,7 +1207,8 @@ async function startHome(){
       }
     };
     try{
-      drawArea=home.openAreaMap(map,geo,selection,controller.signal,{loading,ready,failed,hover,inspect,onPick:clearLocationText});
+      drawArea=home.openAreaMap(map,geo,selection,controller.signal,{loading,ready,failed,hover,inspect,
+        national,nationalMenu,onPick:clearLocationText});
       radius.onchange=()=>{selection.preset=selection.radius=Number(radius.value);drawArea();};
     }catch{failed();}
   }
@@ -1391,7 +1503,9 @@ async function startHome(){
     const point=/^POINT\s*\(\s*([-+\d.e]+)\s+([-+\d.e]+)\s*\)$/i.exec(c.shape||'');
     if(!point||!c.text||!geo?.local_map?.search_bounds)return;
     const x=Number(point[1]),y=Number(point[2]);
-    if(!Number.isFinite(x)||!Number.isFinite(y)||!window.MunicipalMapFocus.insideRings(x,y,geo.local_map.search_bounds))return;
+    if(!Number.isFinite(x)||!Number.isFinite(y))return;
+    const inside=rings=>rings&&window.MunicipalMapFocus.insideRings(x,y,rings);
+    if(!inside(geo.local_map.search_bounds)&&!inside(geo.local_map.national_search_bounds))return;
     return {label:c.text,type:c.type,partial:c.partial_match,original:c.originalText,
       lon:x/6378137*180/Math.PI,lat:Math.atan(Math.sinh(y/6378137))*180/Math.PI};
   }
@@ -1421,8 +1535,9 @@ async function startHome(){
       try{
         const pin=await get('/context-api/map-center?'+new URLSearchParams({x:place.lon,y:place.lat}));
         if(!valid())return;
+        const inside=rings=>rings&&window.MunicipalMapFocus.insideRings(pin.x,pin.y,rings);
         if(!drawArea||!Number.isFinite(pin.x)||!Number.isFinite(pin.y)||
-          !window.MunicipalMapFocus.insideRings(pin.x,pin.y,geo.local_map.itm_bounds))throw Error('Outside local map');
+          (!inside(geo.local_map.itm_bounds)&&!inside(geo.local_map.national_bounds)))throw Error('Outside local map');
         cancelLookup();
         selection.pin={x:pin.x,y:pin.y};
         selection.radius=selection.preset??500;
@@ -1493,7 +1608,17 @@ async function startHome(){
     term=search.value.trim();
     if(!term){render();return search.focus();}
     if(!collection)return;
-    if(tab==='area')return locate(term);
+    if(tab==='area'){
+      // An exact stop number is local to the available edition. Do not send
+      // it as an address or guess a street from the number alone.
+      if(/^\d+$/.test(term)){
+        const requested=term;
+        await prepareMap();
+        if(tab!=='area'||search.value.trim()!==requested)return;
+        if(areaPanel.querySelector('.placeDirectory')?.selectStop(requested))return;
+      }
+      return locate(term);
+    }
     // Typing only filters the catalogue. A deliberate home submission asks
     // across the city, even for questions that end with a year or lot number.
     if(tab==='home'&&readerQuestion(term))return openSearch(false);

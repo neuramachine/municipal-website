@@ -118,7 +118,27 @@
       }
       if(best?.title)decisions.push(best);
     }
+    // An existing question and a context stop may point to the very same
+    // platform. Preserve the question link, using the published drawing group
+    // rather than merging names (opposite directions can share a name).
+    const atlas=pack.local_map,byFeature=new Map();
+    for(const bus of geometry?.busStops?.(atlas)||[]){
+      const hit=measure(pin,bus.stop,radius,geometry);
+      if(!hit)continue;
+      const key=atlas.drawing_groups?.['layer/'+bus.id];
+      const feature=pack.features?.[key];
+      const same=feature?.kind==='stops'&&[bus.stop.stop_id,bus.stop.stop_code].includes(key.split('-').at(-1));
+      if(same&&!byFeature.has(key))byFeature.set(key,bus);
+      else features.push({...hit,feature:bus.id,title:bus.stop.name,bus,
+        source:{title:'פרטי התחנה ב־GovMap',url:bus.stop.url,as_of:bus.stop.date}});
+    }
     for(const f of Object.values(pack.features||{})){
+      const bus=byFeature.get(f.id);
+      if(bus){
+        features.push({...measure(pin,bus.stop,radius,geometry),feature:f.id,title:bus.stop.name,bus,
+          limit:f.limit_he,source:pack.sources?.[f.source]});
+        continue;
+      }
       const hit=measure(pin,f,radius,geometry);
       if(hit&&f.name_he)
         features.push({...hit,feature:f.id,title:f.name_he,limit:f.limit_he,source:pack.sources?.[f.source]});
@@ -285,13 +305,41 @@
   // Reuse the existing same-origin GovMap host and its geometry renderer.
   // Listen for free clicks only in this picker. Evidence maps retain their
   // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
-  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick,hover,inspect}){
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick,hover,inspect,national,nationalMenu}){
     const boundary=pack.local_map?.municipality_area?.geometry;
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
     }
     const [x0,y0,x1,y1]=boundary.bounds;
     let revision=0,delivered=0,cancelTap,pendingView;
+    let lastFocus,wireId=0,layerChange=false;
+    // Layer changes preserve the chosen radius, current camera, numbered
+    // decisions and scroll position. Each SDK message needs its own ID.
+    function sendLayers(){
+      if(!lastFocus||signal.aborted)return;
+      layerChange=false;
+      const selected=national.filter(layer=>layer.checked);
+      const url=frame.contentWindow.MunicipalMapFocus.pointURL(lastFocus.center,
+        selected.map(layer=>layer.number),lastFocus.level);
+      frame.contentWindow.postMessage({type:'municipal-map-focus',requestId:++wireId,focus:lastFocus,
+        layers:selected.flatMap(layer=>layer.aliases),public_url:url},location.origin);
+    }
+    draw.layersChanged=()=>{
+      nationalMenu.sync([]);
+      if(delivered===revision)sendLayers();
+      else layerChange=true;
+    };
+    // Reuse the existing GovMap drawing and camera. A new pin or radius
+    // builds a fresh focus without carrying over the old canopy footprints.
+    let canopyResult;
+    draw.canopy=(pin,wkts,notify)=>{
+      if(pin!==selection.pin||signal.aborted||delivered!==revision||!lastFocus)return;
+      lastFocus.shapes=lastFocus.shapes.filter(s=>s.style_key!=='canopy');
+      if(wkts.length)lastFocus.shapes.unshift({type:'polygon',style_key:'canopy',
+        wkts,background:true,color:'#087747',label_he:'חופות עצים ממופות'});
+      canopyResult=notify;
+      sendLayers();
+    };
     let ringLevel, cameraKey, matches, marks, names=[], zoomTimer;
     // Moving the camera while GovMap is confirming the pin can make it
     // wait for the old zoom until timeout. Keep only the latest gesture.
@@ -311,10 +359,11 @@
     }
     function draw(level,zoomOnly=false){
       if(signal.aborted)return;
+      canopyResult=null;
       clearInterval(zoomTimer);
       pendingView=null;
       if(!zoomOnly)cancelTap?.();
-      const {pin}=selection;
+      const pin=selection.pin&&{x:selection.pin.x,y:selection.pin.y};
       const {MunicipalMapFocus:geometry,govmap}=frame.contentWindow;
       if(names.length){govmap.clearGeometriesByName(names,'map');names=[];}
       clearTimeout(timer);timer=timeout();
@@ -343,7 +392,12 @@
         focus.level=level;
         focus.fit_radius_m=0;
         focus.orientation_ring={...pin,radius_m:selection.radius};
-        focus.shapes.push({type:'point',place_kind:'address',symbol:'address',color:'#553cb5',
+        const area=selection.pin.area;
+        if(area)focus.shapes.push({type:'polygon',wkts:area.geometry.wkts,
+          color:'#6854ac',label_he:area.name_he});
+        const symbol=selection.pin.symbol;
+        focus.shapes.push({type:'point',place_kind:symbol==='bus'?'stop':symbol||'address',symbol:symbol||'address',
+          color:symbol?geometry.mapSymbol(symbol).color:'#553cb5',
           label_he:selection.label||'הנקודה שבחרתם',wkts:['POINT('+pin.x+' '+pin.y+')']});
         matches=nearbyResults(pack,pin,selection.radius,geometry);
         marks=highlightSites(focus,matches[0],pack.decision_places?.objects,geometry);
@@ -355,8 +409,9 @@
             color:'#6854ac',label_he:pack.name});
         }
       }
-      frame.contentWindow.postMessage({type:'municipal-map-focus',requestId:++revision,
-        focus,layers:[],public_url:'https://www.govmap.gov.il/'},location.origin);
+      lastFocus=focus;
+      revision++;
+      sendLayers();
     }
     // Resolve only the sites actually drawn for this circle. Always use
     // the live extent so a pan never leaves a target at its old position.
@@ -416,9 +471,17 @@
     window.addEventListener('message',async event=>{
       if(event.origin!==location.origin||event.source!==frame.contentWindow||
         event.data?.type!=='municipal-map-status')return;
-      const {status,requestId}=event.data;
+      const {status,requestId,layer_statuses}=event.data;
       if(status==='ready'){draw();return;}
-      if(requestId!==revision)return;
+      if(requestId!==wireId)return;
+      if(layer_statuses)nationalMenu.sync(layer_statuses);
+      if(status==='fallback'&&lastFocus?.shapes.some(s=>s.style_key==='canopy')){
+        // An optional layer must not cost the reader the original map.
+        canopyResult?.(false);
+        draw.canopy(selection.pin,[],null);
+        return;
+      }
+      if(status==='rendered'&&lastFocus?.shapes.some(s=>s.style_key==='canopy'))canopyResult?.(true);
       if(status==='fallback'){failed();return;}
       // A resize of the same view (including returning from a decision)
       // must not rebuild the result list, lose focus or scroll again.
@@ -437,7 +500,7 @@
         }
         catch{failed();return;}
       }
-      const current=()=>requestId===revision&&!signal.aborted;
+      const current=()=>requestId===wireId&&!signal.aborted;
       const drawn=await showNumbers(govmap,marks,revision,current);
       if(!current()){
         if(drawn.length&&!signal.aborted)govmap.clearGeometriesByName(drawn,'map');
@@ -447,6 +510,7 @@
       clearTimeout(timer);
       delivered=revision;
       ready(...matches);
+      if(layerChange)sendLayers();
       // Another EXTENT_CHANGE subscription replaces the provider host's
       // listener. Read its confirmed level only while a pin is active.
       if(selection.pin)zoomTimer=setInterval(syncZoom,100);
@@ -572,6 +636,7 @@
             if(p.limit)row.append(el('p','',p.limit));
           }else{
             row.append(el('strong','',item.title),el('small','',distance));
+            if(item.bus)row.append(MunicipalMapFocus.stopDetails(item.bus));
             if(item.limit)row.append(el('p','',item.limit));
             const questions=root.readerPlaceQuestions?.(item.feature);
             if(questions){
@@ -706,9 +771,12 @@
     // The layer controller recreates these rows when the location changes.
     // Keep each checkbox and its change handler intact when filtering.
     function addFilter(pop){
-      if(!pop || $('.rm-filter',pop) || !$('label[data-layer-status],a[data-layer-source]',pop))return;
+      if(!pop || $('.rm-filter',pop) || !$('label[data-layer-status],a[data-layer-source],.placeDirectory,.nationalLayers',pop))return;
+      const directory=$('.placeDirectory',pop);
+      const national=$('.nationalLayers',pop);
+      if(directory)$('input',directory).hidden=true;
       const filter=el('div','rm-filter'),query=el('input','rm-filter-input');
-      query.type='search';query.placeholder='חיפוש בשכבות';
+      query.type='search';query.placeholder=directory?'שכבה, שם מקום, תחנה או יעד':'חיפוש בשכבות';
       query.setAttribute('aria-label',query.placeholder);
       const noResults=el('span','rm-clear','לא נמצאו שכבות');
       noResults.hidden=true;noResults.setAttribute('role','status');
@@ -725,17 +793,19 @@
       }
       query.addEventListener('input',()=>{
         const text=query.value.trim();
-        for(const row of rows)row.hidden=!row.textContent.includes(text);
-        for(const heading of pop.querySelectorAll('strong')){
+        const placeCount=directory?.filterPlaces(text,true);
+        const layerCount=national?.filterLayers(text);
+        for(const row of rows)row.hidden=!row.textContent.includes(text)&&!row.title.includes(text);
+        for(const heading of pop.querySelectorAll(':scope > strong')){
           let visible=false;
           for(let n=heading.nextElementSibling;n&&n.tagName!=='STRONG';n=n.nextElementSibling){
             if(rows.includes(n)&&!n.hidden)visible=true;
           }
           heading.hidden=!!text&&!visible;
         }
-        for(const note of pop.querySelectorAll('small'))note.hidden=!!note.previousElementSibling?.hidden;
-        for(const n of pop.querySelectorAll('p:not(:has(a[data-layer-source])),.protocolLayerJump'))n.hidden=!!text;
-        noResults.hidden=rows.some(n=>!n.hidden);
+        for(const note of pop.querySelectorAll(':scope > small'))note.hidden=!!note.previousElementSibling?.hidden;
+        for(const n of pop.querySelectorAll(':scope > p:not(:has(a[data-layer-source])),.protocolLayerJump'))n.hidden=!!text;
+        noResults.hidden=!!placeCount||!!layerCount||rows.some(n=>!n.hidden);
         pop.scrollTop=0;
       });
     }
@@ -810,6 +880,7 @@
       const signature=original.innerHTML;
       if(signature!==lastLegend){
         lastLegend=signature;
+        quick.classList.toggle('rm-point-actions',!!original.querySelector('[data-point-action]'));
         quick.replaceChildren();
         legend.replaceChildren();
         for(const swatch of original.querySelectorAll(':scope > span'))legend.append(swatch.cloneNode(true));
@@ -817,9 +888,11 @@
           const text=button.textContent.replace(/^[+\-−]\s*/u,'');
           const label=text.replace(/\s*\(\d+\)$/u,'');
           const number=text.match(/\((\d+)\)$/u)?.[1];
-          const proxy=action('',button.dataset.contextLayer==='transport'?'bus':'areas',label,()=>{
+          const pointAction=button.dataset.pointAction;
+          const glyph=pointAction==='back'?'back':button.dataset.contextLayer==='transport'?'bus':'areas';
+          const proxy=action('',glyph,pointAction==='back'?'חזרה':label,()=>{
             original.querySelectorAll('button')[index]?.click();
-            requestAnimationFrame(()=>quick.children[index]?.focus({preventScroll:true}));
+            if(!pointAction)requestAnimationFrame(()=>quick.children[index]?.focus({preventScroll:true}));
           });
           proxy.title=button.title ? text+' · '+button.title : text;
           proxy.setAttribute('aria-label',text);

@@ -34,7 +34,7 @@ import map_objects
 import search_index
 from municipal_intelligence_refresh import corpus_api
 from municipal_intelligence_refresh.progress_expansion.preview import registered_place
-from municipal_intelligence_refresh.resident_geography.local_maps import selected_atlas
+from municipal_intelligence_refresh.resident_geography.local_maps import complete_directory, selected_atlas
 
 MIME = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html',
         '.woff2':'font/woff2', '.svg':'image/svg+xml'}
@@ -126,8 +126,40 @@ class Edition:
         self.map_base = data('map-base.json')
         self.evidence = {row['id']:row for row in self.collection['evidence']}
         self.geography = data('geography.json')
+        # Only the national layers can use the full municipality. Local search
+        # data, saved points and document access retain the edition's mask.
+        self.municipality = map_objects.municipal_boundary(self.geography, CITY)
+        if self.municipality is not None:
+            local = self.geography['local_map']
+            local['national_bounds'] = map_objects.boundary_rings(self.municipality)
+            local['national_search_bounds'] = map_objects.boundary_rings(self.municipality, web_mercator=True)
+        # Derived navigation points stay in memory. They do not modify the
+        # approved feature geometry or attach any decision to an area.
+        pin_area = self.area if self.municipality is None else self.municipality
+        if pins := map_objects.area_pins(self.geography.get('features', {}).values(), pin_area):
+            self.geography['area_pins'] = pins
+        if DATA != ROOT / 'resident' and self.geography.get('local_map'):
+            # The local preview can use an older immutable snapshot. Complete
+            # its index in memory only when the captured source hash matches.
+            # Packaged releases always use their own published map data.
+            complete_directory(self.edition)
+        # Decision and neighbourhood requests must share the same edition,
+        # including when the exported geography predates the directory.
+        atlas = self.edition['atlas']
+        if self.geography.get('local_map') and self.geography.get('city') == self.edition.get('city'):
+            local = self.geography['local_map']
+            local.setdefault('directory_points', {}).update(atlas.get('directory_points', {}))
+            if atlas.get('point_comparisons'):
+                local['point_comparisons'] = atlas['point_comparisons']
+            if inventory := atlas.get('transport_inventory'):
+                local['transport_inventory'] = inventory
+                local['objects'].update({k: atlas['objects'][k] for k in inventory['ids']})
         # Use the same verified source versions as the timeline and Reader.
         archive = map_documents(self.publications, data('packing-parity.json').get('approved_citation_versions', {}))
+        decision_places = self.geography.get('decision_places', {})
+        self.parcel_documents = map_objects.parcel_documents(decision_places, archive)
+        for key in self.parcel_documents:
+            decision_places['objects'][key]['has_parcel_source'] = True
         self.places = {}
         for ident, features in self.edition['records'].items():
             place = resident_place(ident, self.collection, features, archive)
@@ -196,19 +228,41 @@ class Edition:
                 'layers':[], 'available_map_layers':[], 'question':None,
                 'citizen_question':None, 'indexed_place_count':len(self.places),'coverage':self.coverage}
 
-    def map_point(self, query):
+    def map_point(self, query, *, national=False):
         x, y = (float(query[k]) for k in ('x','y'))
+        if not (0 <= x <= 400000 and 0 <= y <= 900000):
+            raise ValueError('Invalid map point')
         point = Point(x,y)
-        if not self.area.covers(point):
+        if not self.area.covers(point) and not (
+                national and self.municipality is not None and self.municipality.covers(point)):
             raise ValueError('Map lookup outside the published area')
         return point
 
     def map_lookup(self, query):
-        self.map_point(query)
+        national = ('shape' not in query and 'layer' not in query
+                    and set(query.get('layers', '').split(',')) <= map_objects.NATIONAL_CHECKS)
+        point = self.map_point(query, national=national)
+        if query.get('layer') == 'parcel_all' and 'shape' in query:
+            # Resolve the clicked outline and its document inside this edition.
+            # No client-supplied filename, geometry or remote URL is accepted.
+            key = query['shape']
+            doc = self.parcel_documents[key]
+            geometry = self.geography['decision_places']['objects'][key]['geometry']
+            try:
+                path, kind, digest = self.catalog.source(doc)
+                if (kind not in ('text/plain', 'application/json') or path.stat().st_size > 12_000_000
+                        or digest != self.publications[doc]['sha256']):
+                    raise ValueError('Invalid parcel witness')
+                parcels = map_objects.parcel_components(geometry, point, path.read_bytes(), digest)
+                return {'parcels': parcels, 'status': 'matched' if parcels else 'unconfirmed'}
+            except (ValueError, OSError, KeyError, AttributeError, TypeError, IndexError, map_objects.ShapelyError):
+                return {'parcels': [], 'status': 'unavailable'}
         return map_objects.lookup(query)
 
     def circle_points(self, query):
-        self.map_point(query)
+        archive = (query.get('archive') == '1' and 0 < float(query['radius']) <= 2000
+                   and set(query.get('layers', '').split(',')) <= map_objects.HEALTH_TABLES.keys())
+        self.map_point(query, national=archive)
         return map_objects.circle_points(query)
 
 

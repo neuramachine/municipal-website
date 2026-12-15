@@ -1,3 +1,5 @@
+@import url('/context-assets/protocol-map.css?v=12');
+
 #reader-welcome{background:#f7f8fc;position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;font:17px Arial,sans-serif;gap:12px;color:#424860}#reader-welcome strong{font-size:25px;color:#22223b}#reader-welcome progress{accent-color:#6041c9;width:176px;height:6px}#reader-welcome[hidden]{display:none}
 
 @font-face{font-family:Assistant;src:url('/fonts/assistant-hebrew.woff2') format('woff2');font-display:swap}
@@ -209,6 +211,28 @@
 #reader-home .rh-caption .rh-address{margin-inline-start:auto;color:#543ba7;font-size:16px}
 #reader-home .rh-caption .rh-reset{font-size:15px}
 #reader-home .rh-alternate{margin:14px 0}
+#reader-home :is(.nationalLayers,.placeDirectory){background:white;border:1px solid #d9dfef;border-radius:12px;padding:0 14px;margin:8px 0}
+#reader-home :is(.nationalLayers,.placeDirectory) summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:650;color:#554695}
+#reader-home .nationalLayers{font-size:16px}
+#reader-home .nationalChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:0 16px;max-height:min(30dvh,305px);overflow:auto;margin-bottom:8px;overscroll-behavior:contain}
+#reader-home .nationalLayers[open]{max-height:54dvh;overflow:auto}
+#reader-home .nationalLayers button{min-height:44px;font:inherit}
+#reader-home .pointCheck{font-size:16px}
+#reader-home .rh-national-source:not([hidden]){display:block;color:#554694;padding:12px 0;font-size:16px;font-weight:650}
+#reader-home .placeDirectory :is(input,select){box-sizing:border-box;width:100%;padding:10px;border:1px solid #bdc7da;border-radius:8px;background:white;color:inherit;font:inherit;margin:2px 0}
+#reader-home .placeList a{display:inline-block;padding:7px 4px;color:#554695;font-size:15px}
+#reader-home .placeDistance{font-size:15px;color:#346064}
+#reader-home .placeComparisons :is(a,small){display:block;margin:6px 0}
+#reader-home .placeComparisons a{color:#554695;font-weight:650}
+#reader-home .placeComparisons p{line-height:1.45;margin:6px 0 16px}
+#reader-home .placeList{max-height:42dvh;overflow:auto;overscroll-behavior:contain;margin:8px 0}
+#reader-home .placeList>div{border-top:1px solid #e1e5ef;padding:6px 0}
+#reader-home :is(.placeList button,.rh-show-stop){font:inherit;font-weight:650;color:#205782;background:#eff6fb;min-height:44px;border:0;border-radius:8px;padding:6px 10px;text-align:start;cursor:pointer}
+#reader-home .placeList button{width:100%}
+#reader-home :is(.placeList button,.rh-show-stop):hover{background:#e1effb}
+#reader-home .stopDirections{line-height:1.5;overflow-wrap:anywhere;font-size:15px}
+#reader-home .stopDirections>div{padding:5px 0;border-top:1px solid #edf1f6}
+#reader-home .stopDirections bdi{font-weight:650}
 #reader-home .rh-alternate summary,#reader-home .rh-nearby summary{min-height:44px;padding:9px 0;color:#554695;cursor:pointer;font-weight:650}
 #reader-home .rh-nearby>:is(details,section){margin:10px 0;background:#fff;border:1px solid #e1e5ef;border-radius:14px;padding:6px 22px}
 #reader-home .rh-nearby h3{font-size:19px;margin:8px 0 12px}

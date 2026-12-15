@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pyproj import Transformer
 from shapely import force_2d, from_wkt, to_wkt, union_all
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 from shapely.ops import transform
 
 from .evidence_places import archived_layer
@@ -46,6 +46,37 @@ def geometry(g, kind):
                     wkts=[to_wkt(p, rounding_precision=6) for p in parts])
 
 
+def complete_directory(edition):
+    """Restore places omitted by the nearby limits of older local editions."""
+    from .transit import add_transport
+    add_transport(edition)
+    atlas = edition['atlas']
+    folder = HERE / 'local_sources' / edition['city'].removeprefix('municipality-')
+    source = folder / 'extra-places.json'
+    if not source.is_file():
+        return
+    extra = json.loads(source.read_bytes())
+    if extra['city'] != edition['city'] or extra['geography'] != edition.get('inputs', {}).get('geography'):
+        return
+    atlas['point_comparisons'] = extra.get('comparisons', [])
+    if 'directory_points' in atlas:
+        return  # Newly compiled editions retain their full point inventory.
+    project = Transformer.from_crs(4326,2039,always_xy=True)
+    area = shape({'type':'MultiPolygon','coordinates':edition['itm_bounds']})
+    points = {}
+    for key, row in extra['points'].items():
+        if key in atlas['objects']:
+            continue
+        layer = row['layer']
+        info = extra['sources'][layer]
+        point = Point(*project.transform(row['lon'], row['lat']))
+        if layer in atlas['labels'] and area.covers(point):
+            points[key] = dict(layer=layer, name=row['name'], geometry=geometry(point,'point'),
+                               symbol=SYMBOLS[layer], clipped=False, url=info['url'],
+                               source=info['source'], date=info['date'])
+    atlas['directory_points'] = points
+
+
 def read_edition(db, city):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='resident_local_maps'").fetchone():
         return None
@@ -64,6 +95,7 @@ def read_edition(db, city):
     apply_reviewed_locations(db, edition)
     from .address_updates import apply_address_updates
     apply_address_updates(db, edition)
+    complete_directory(edition)
     return edition
 
 
@@ -351,7 +383,9 @@ def compile_city(db, folder, pack):
     merc=transform(Transformer.from_crs(2039,3857,always_xy=True).transform,scope)
     mask=[poly.__geo_interface__['coordinates'] for poly in elements(merc,'polygon')]
     return dict(city=city,search_bounds=mask,itm_bounds=[p.__geo_interface__['coordinates'] for p in elements(scope,'polygon')],scope=geometry(scope,'polygon'),features=features,records=records,decisions=decisions,outside=outside,interest=interest,
-                atlas=dict(labels=labels,near=nearby,objects={k:v for k,v in candidates.items() if k in used}),
+                atlas=dict(labels=labels,near=nearby,objects={k:v for k,v in candidates.items() if k in used},
+                           directory_points={k:v for k,v in candidates.items()
+                                             if k not in used and v['geometry']['type']=='point' and v['layer']!='transport'}),
                 inputs=dict(geography=sha256((folder/'geography.json').read_bytes()).hexdigest(),
                             presentation=sha256((folder/'presentation.json').read_bytes()).hexdigest()))
 
@@ -425,6 +459,11 @@ def selected_atlas(edition, ids, keys):
     near={key:whole['near'][key] for key in keys if key in whole['near']}
     used={fid for row in near.values() for fids in row.values() for fid in fids}
     used.update(fid for rule in rules.values() for group in rule['background'].values() for fid in group)
+    # Nearby rows are recommendations. They are not a catalogue of stops, and
+    # truncating them can hide the return journey on the other side of a road.
+    inventory = whole.get('transport_inventory')
+    if inventory:
+        used.update(inventory['ids'])
     event_layers=whole.get('event_layers', {})
     event_objects={layer: [] for layer in event_layers}
     # The small, reviewed municipal catalogue is also available away from its
@@ -437,6 +476,16 @@ def selected_atlas(edition, ids, keys):
     # processes the same order, even when their Python hash seeds differ.
     atlas = dict(search_bounds=edition['search_bounds'],itm_bounds=edition['itm_bounds'],labels=whole['labels'],near=near,objects={fid:whole['objects'][fid] for fid in sorted(used)},
                  decisions=rules,record_sites={rid:[f['id'] for f in edition['records'].get(rid, [])] for rid in rules})
+    if inventory:
+        atlas['transport_inventory'] = inventory
+    if whole.get('point_comparisons'):
+        atlas['point_comparisons'] = whole['point_comparisons']
+    # A name lookup can cross the whole local edition. Keep the extra points
+    # out of nearby rankings, automatic layers and evidence assignments.
+    atlas['directory_points'] = dict(whole.get('directory_points', {}))
+    atlas['directory_points'].update({fid: obj for fid, obj in whole['objects'].items()
+                                      if fid not in used and obj['layer'] != 'transport'
+                                      and obj['geometry']['type'] == 'point'})
     if event_layers:
         atlas.update(event_layers=event_layers,event_objects=event_objects)
         atlas['record_symbols'] = {rid: whole['record_symbols'][rid] for rid in rules

@@ -97,4 +97,57 @@
 .protocolMapDiscrepancies p { margin:0; }
 .protocolMapDiscrepancies p+p { margin-top:4px; }
 
+.protocolMapPopover .placeDirectory { min-width:0; padding-block:5px; border-bottom:1px solid #dce3ed; }
+.placeDirectory summary,.stopDirections summary { color:#425189; cursor:pointer; padding:6px 0; font-weight:600; }
+.placeDirectory :is(input[type=search],select) { box-sizing:border-box; width:100%; background:white; color:inherit; padding:8px; border:1px solid #bac6dd; border-radius:6px; font:inherit; margin:2px 0; }
+.placeDirectory .placeList a { display:inline-block; color:#425189; padding:7px 4px; }
+.placeDirectory .placeDistance { color:#346064; }
+.placeComparisons summary { cursor:pointer; color:#425189; padding:9px 0; font-weight:600; }
+.placeComparisons :is(a,small) { display:block; margin:6px 0; }
+.placeComparisons p { line-height:1.45; margin:6px 0 16px; }
+
+.nationalLayers,.pointCheck { min-width:0; text-align:start; color:#233f58; font-size:14px; line-height:1.45; }
+.nationalLayers>summary,.pointCheck>summary { color:#503e90; cursor:pointer; padding:8px 0; font-weight:650; }
+.nationalLayers>p,.pointCheck>p { margin:0 0 8px; color:#465b72; }
+.nationalLayers .nationalActions { display:flex; gap:4px; flex-wrap:wrap; padding-bottom:6px; }
+.nationalLayers :is(div,button)[hidden] { display:none!important; }
+.nationalLayers .nationalChoices>div { border-top:1px solid #dce3ed; padding:8px 0; }
+.nationalLayers .nationalChoices b { display:block; margin-bottom:5px; }
+.nationalLayers .nationalChoices :is(a,small) { display:block; padding:5px 0; }
+.nationalLayers .nationalChoices a { color:#503e90; }
+.nationalLayers button,.pointCheck button { background:white; font:inherit; cursor:pointer; border:1px solid #ccd6e6; padding:7px 9px; border-radius:8px; color:#2d4762; text-align:start; line-height:1.35; white-space:normal; }
+.nationalLayers .nationalActions button:first-child { color:white; background:#554694; border-color:#554694; font-weight:650; }
+.nationalLayers .nationalActions button:disabled { opacity:.5; cursor:default; }
+.nationalLayers .nationalChoices button { display:flex; align-items:center; width:100%; justify-content:flex-start; gap:7px; margin:3px 0; }
+.nationalLayers .nationalChoices button:before { content:''; width:12px; height:12px; flex:none; border:1px solid #768aa0; border-radius:3px; }
+.nationalLayers .nationalChoices button[aria-pressed=true] { background:#eeebfb; border-color:#8270be; color:#493786; }
+.nationalLayers .nationalChoices button[aria-pressed=true]:before { content:'✓'; background:#554694; color:white; font-weight:bold; text-align:center; line-height:12px; }
+.nationalLayers button span { margin-inline-start:auto; font-size:12px; color:#524393; }
+.nationalLayers button:is([data-status=unavailable],[data-status=unconfirmed]) span { color:#8a4208; }
+/* Let the host card scroll through the plans and on to the authority in one gesture. */
+.pointCheck [data-lookup] { overflow-wrap:anywhere; }
+.pointCheck :is(a,small,b) { display:block; margin:6px 0; }
+.pointCheck a { color:#554694; font-weight:650; }
+.pointCheck [data-lookup]>div { padding:5px 0; border-top:1px solid #dce3ed; }
+.pointCheck .planUses>summary { cursor:pointer; padding:7px 0; color:#503e90; font-weight:650; }
+.pointCheck .planUses[open] { padding:0 10px 4px; border-radius:7px; background:#f4f2fc; }
+.pointCheck .planUses small { margin:0 0 5px; color:#40556e; }
+.pointCheck .planUses div { margin:5px 0 9px; }
+.pointCheck .censusAges { display:grid; grid-template-columns:repeat(auto-fit,minmax(89px,1fr)); gap:4px; }
+.pointCheck .censusAges small { text-align:center; background:#f2f5fa; padding:5px 2px; border-radius:7px; }
+.pointCheck .censusAges bdi { display:block; color:#233f58; font-size:1.14em; font-weight:650; }
+.lotComparison,.parcelOutline { margin:8px 0; color:#223d56; line-height:1.5; }
+.lotComparison { padding:8px 12px; background:#f4f2fc; border-inline-start:3px solid #6755ab; border-radius:6px; }
+.lotComparison a { display:block; color:#4b358b; font-weight:650; padding:4px 0; }
+.lotComparison small,.parcelOutline small { display:block; font-size:.94em; color:#40556e; }
+.parcelPart { display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; margin:4px 0; padding:3px 8px; border-radius:6px; background:#f2f5f9; }
+.parcelPart[data-at-point=true] { background:#e4f5ef; color:#065245; }
+.parcelPart a { margin-inline-start:auto; padding:7px 0; }
+.placeDirectory .placeList>div { border-top:1px solid #e3e8f3; padding:5px 0; }
+.placeDirectory .placeList button { display:block; width:100%; text-align:start; padding:8px 4px; border:0; background:#ecf4fb; color:#164773; border-radius:6px; cursor:pointer; font:inherit; font-weight:650; }
+.placeDirectory .placeList button:hover { background:#dceafa; }
+.stopDirections,.placeList { text-align:start; line-height:1.5; overflow-wrap:anywhere; white-space:normal; font-size:13px; }
+.stopDirections>div { padding:4px 0; border-top:1px solid #e9edf5; }
+.stopDirections bdi { font-weight:650; }
+
 .protocolLocalLegend:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;font-size:.8rem}.protocolLocalLegend span{display:inline-flex;align-items:center;gap:4px}.protocolLocalLegend i{display:inline-block}

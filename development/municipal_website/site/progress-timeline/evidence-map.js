@@ -98,6 +98,7 @@ export function evidenceMaps(doc, nav, ui) {
       shapes.push({type:obj.geometry.type,wkts:obj.geometry.wkts,label_he:name,color,style_key:key,
         symbol:pack.local_map?symbol:undefined,place_kind:mentions[0].place.kind,site_ids:mentions.map(m=>m.place.site_id),rings:obj.rings,
         reference:{name,note,links:[...new Map(links.map(link=>[link.href,link])).values()],
+          ...(obj.has_parcel_source?{parcelOutline:key}:{}),
           ...(icon?{context:win.MunicipalMapFocus.mapSymbol(icon).label}:{}),evidence:true,kind:obj.geometry.type==='point'?mentions[0].place.kind:obj.geometry.type}});
       styles.push({label:name,color,type:obj.geometry.type,symbol:pack.local_map?symbol:null});
     }

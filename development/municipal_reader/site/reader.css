@@ -717,6 +717,10 @@ body.reader #narrative-map .protocolMapDiscrepancies:not([hidden]){background:#f
  body.reader.map-expanded #rag-dashboard #narrative-map{width:100%!important;height:100%!important;min-height:0!important;display:flex!important;flex:1 1 0px!important;border:none!important;border-radius:0!important}
  body.reader.map-expanded #narrative-map .protocolMapTools{padding:0 12px!important;border-top:0!important;background:var(--surface)!important}
  body.reader.map-expanded #narrative-map .protocolMapActions .rm-quick{display:none!important}
+ body.reader.map-expanded #narrative-map .protocolMapActions .rm-point-actions{display:inline-flex!important;gap:1px}
+ body.reader.map-expanded #narrative-map .protocolMapActions:has(.rm-point-actions) :is(.rm-layers-text,.protocolLayerCount){display:none!important}
+ body.reader.map-expanded #narrative-map .protocolMapActions:has(.rm-point-actions) button.protocolAerial{font-size:0!important;gap:0!important}
+ body.reader.map-expanded #narrative-map .protocolMapActions:has(.rm-point-actions) button.protocolAerial:after{display:none!important}
  body.reader #narrative-map .protocolMapActions :is(.protocolMapIcon,.protocolAerial){font-size:13.5px!important;gap:5px!important}
  body.reader #narrative-map .protocolMapActions .protocolAerial{padding:0 6px!important}
  body.reader #narrative-map .protocolMapActions .protocolAerial:after{margin-right:4px}

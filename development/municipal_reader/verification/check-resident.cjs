@@ -37,7 +37,16 @@ async function checkCircle(page,map,pack){
     const expected=Object.keys(records).filter(id=>records[id].some(valid));
     const ids=await panel.locator('article a.rh-link').evaluateAll(ns=>ns.map(a=>new URL(a.href).searchParams.get('record')));
     assert.deepEqual(ids.sort(),expected.sort());
-    const places=Object.values(pack.features).filter(f=>f.name_he&&fits(f.geometry)).map(f=>f.name_he);
+    // Verify the union independently of the Reader's feature identifiers.
+    // The legacy points were rounded to millimetres.
+    const atlas=pack.local_map;
+    const stops=(atlas?.transport_inventory?.ids||[]).map(id=>atlas.objects[id]);
+    const represented=f=>f.kind==='stops'&&stops.some(s=>{
+      const [x,y]=s.geometry.bounds, [a,b]=f.geometry.bounds;
+      return Math.hypot(x-a,y-b)<.001;
+    });
+    const places=Object.values(pack.features).filter(f=>f.name_he&&fits(f.geometry)&&!represented(f)).map(f=>f.name_he);
+    places.push(...stops.filter(s=>fits(s.geometry)).map(s=>s.name));
     assert.deepEqual((await panel.locator('article>strong').allTextContents()).sort(),places.sort());
     for(const shape of view.shapes)assert.ok(badges.some(({id})=>records[id].some(p=>valid(p)&&
       JSON.stringify(objects[p.object].geometry.wkts)===JSON.stringify(shape))));
@@ -865,4 +874,5 @@ async function check(engine,mobile){
     console.log(engine.name(),'city scope, delayed document fallback and clean snippets passed');
   }finally{await browser.close();}
 }
-(async()=>{await check(chromium,false);await check(webkit,true);})().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={checkCircle};
+if(require.main===module)(async()=>{await check(chromium,false);await check(webkit,true);})().catch(e=>{console.error(e);process.exitCode=1;});
