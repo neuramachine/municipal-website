@@ -305,7 +305,7 @@
   // Reuse the existing same-origin GovMap host and its geometry renderer.
   // Listen for free clicks only in this picker. Evidence maps retain their
   // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
-  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick,hover,inspect,national,nationalMenu}){
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick,hover,inspect,national,nationalMenu,density}){
     const boundary=pack.local_map?.municipality_area?.geometry;
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
@@ -322,6 +322,7 @@
       const url=frame.contentWindow.MunicipalMapFocus.pointURL(lastFocus.center,
         selected.map(layer=>layer.number),lastFocus.level);
       frame.contentWindow.postMessage({type:'municipal-map-focus',requestId:++wireId,focus:lastFocus,
+        density:window.MunicipalMapFocus.densityPlan(density,national,nationalMenu,pack.local_map,null,marks),
         layers:selected.flatMap(layer=>layer.aliases),public_url:url},location.origin);
     }
     draw.layersChanged=()=>{

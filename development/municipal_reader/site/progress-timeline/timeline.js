@@ -8,50 +8,7 @@ import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,sub
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
 
-// Each row starts with the two comparison layers to enable. In a mixed
-// view, prefer the most specific pair over generic plans and street context.
-// The ordering is independent of the order in which shapes were drawn.
-const nationalProfiles={
-  tender:[362,363,11],parcel:[203,15,21,11,14],
-  preschool:[18,20],school:[17,20],clinic:[96,20],sport:[400,20],
-  boundary:[125,202,203,14,303,216477],landUse:[14,303,203,216477,53,142],
-  neighborhood:[22,13,20],plan:[203,14,125,202,303,216477],transport:[20,210506,239488]
-};
-function sourceLayer(href){
-  if(!href)return;
-  let url;
-  try{url=new URL(href);}catch{return;}
-  if(url.hostname==='apps.land.gov.il'&&url.pathname.startsWith('/MichrazimSite/'))return 'tender';
-  if(url.hostname==='ags.iplan.gov.il'&&url.pathname.endsWith('/Xplan/MapServer/4/query'))return 'landUse';
-  if(url.hostname==='open.govmap.gov.il'){
-    const type=url.searchParams.get('typeNames');
-    if(type==='regional_authorities')return 'boundary';
-    if(type==='parcel_all')return 'parcel';
-  }
-}
-function suggestNationalLayers(sites){
-  const profiles=new Set();
-  for(const {kind,symbol,parcel,urls,comparisons} of sites){
-    const sources=urls.map(sourceLayer);
-    if(sources.includes('tender'))profiles.add('tender');
-    if(parcel||kind==='parcel'||kind==='lots'||symbol==='parcel'||sources.includes('parcel'))profiles.add('parcel');
-    else if(symbol==='park'||sources.includes('landUse'))profiles.add('landUse');
-    else if(sources.includes('boundary'))profiles.add('boundary');
-    else if(kind==='plan'||symbol==='plan'){
-      if(comparisons.includes('boundary'))profiles.add('boundary');
-      else if(comparisons.includes('landUse'))profiles.add('landUse');
-      else profiles.add('plan');
-    }
-    if(kind==='neighborhood'||symbol==='neighborhood')profiles.add('neighborhood');
-    if(kind==='preschools'||symbol==='preschool')profiles.add('preschool');
-    else if(kind==='schools'||kind==='school_buildings'||symbol==='school')profiles.add('school');
-    if(kind==='clinics'||symbol==='health')profiles.add('clinic');
-    if(kind==='sports'||symbol==='sport')profiles.add('sport');
-    if(kind==='stops'||kind==='street'||symbol==='street')profiles.add('transport');
-  }
-  const ids=Object.keys(nationalProfiles).filter(key=>profiles.has(key)).flatMap(key=>nationalProfiles[key]);
-  return [...new Set(ids)].map(String);
-}
+const {sourceLayer,suggestNationalLayers}=window.MunicipalMapFocus;
 
 // This module is mounted exclusively by the separate page, in its own copy
 // of the municipal dashboard. The dashboard still owns record and map selection.
@@ -1159,7 +1116,7 @@ export function mountTimeline(doc, data, nav) {
     return event || {display_date:'תאריך לא זמין', body:''};
   }
   const geography=neighborhoods(doc,nav,{el,link,detailLink,questionLink,recordLink,verifiedCopy,section,
-    scope:mapScope,questionFor:id=>questions.get(id),refresh:()=>{refresh();restore();},
+    scope:mapScope,questionFor:id=>questions.get(id),refresh:()=>{refresh();restore();nav.onGeographySettled();},
     stageFor:mapStage,
     relationFor:(anchor,other)=>relatedLinks(anchor,state.city).find(link=>link.other===other)});
   // With no argument follow the live selection, including a published story's
@@ -1197,7 +1154,7 @@ export function mountTimeline(doc, data, nav) {
       // current question, or maps explicitly citing this vote at this marker.
       const linked=map?[map]:(maps.byFeature.get(feature)||[]).filter(q=>q.markers.get(feature)?.includes(record));
       const comparisons=linked.flatMap(q=>q.sourceIds.map(id=>sourceLayer(indexedPack.sources?.[id]?.url)));
-      sites.push({kind:place.kind,symbol:shape.symbol,parcel:shape.reference.parcelOutline,urls,comparisons});
+      sites.push({kind:place.kind,symbol:shape.symbol,parcel:shape.reference.parcelOutline,urls,comparisons,shape});
     };
     for(const {shape,related,linked} of markers){
       if(focus.town_only||focus.context_owner||shape.background||selected&&shape!==selected)continue;
@@ -1230,9 +1187,13 @@ export function mountTimeline(doc, data, nav) {
       }
     }
     const initial=place&&features.has(place)?nav.takePlaceLayers?.(city,map.id,place):null;
-    const suggestions=suggestNationalLayers(sites);
-    return {city,timeline,question,matches,features,place,suggestions,
-      defaults:new Set(suggestions.slice(0,2)),manual:initial?new Set(initial):null,
+    const guidance=suggestNationalLayers(sites);
+    // A public building mentioned in one part of a multi-site decision
+    // should supply context only near that building, not at every site.
+    const anchors=sites.filter(site=>site.shape.type==='point'&&
+      suggestNationalLayers([site]).profile===guidance.profile).flatMap(site=>site.shape.wkts);
+    return {city,timeline,question,matches,features,place,...guidance,anchors,
+      defaults:new Set(guidance.suggestions.slice(0,2)),manual:initial?new Set(initial):null,
       continues(previous){
         if(previous?.city!==city)return false;
         if(timeline&&timeline===previous.timeline)return true;
@@ -2544,7 +2505,9 @@ export function mountTimeline(doc, data, nav) {
   render();
   return {
     restore, refresh,
-    syncRoute() {
+    syncRoute({fromHome=false}={}) {
+      // A new homepage click should not inherit the last timeline tab.
+      if(fromHome)choice=choiceRecord=null;
       lastKey = '';
       render();
     },

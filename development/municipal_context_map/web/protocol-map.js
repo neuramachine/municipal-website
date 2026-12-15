@@ -287,6 +287,8 @@
   });
   aerial.className='protocolAerial';aerial.hidden=true;
   const actions=el('div',null,'protocolMapActions');actions.append(layerBox,aerial,infoButton);
+  const density=inPreview?MunicipalMapFocus.densityControl('החלטה בלבד',()=>draw()):null;
+  if(density)actions.insertBefore(density,aerial);
   const primary=el('div',null,'protocolMapPrimary');primary.append(searchBox,actions);
   const placeStatus=el('span',null,'protocolPlaceStatus');placeStatus.hidden=true;
   const placeLabel=el('span');placeLabel.setAttribute('role','status');
@@ -373,17 +375,13 @@
     // A cleared set is a manual choice too. Only an untouched view follows
     // automatic defaults. Local layers always follow their own source records.
     const guidance=geographyQuestion?.city===data.municipality_id?geographyQuestion.national:null;
-    const chosen=guidance?.manual??guidance?.defaults;
     const national=MunicipalMapFocus.nationalLayers.map(layer=>({...layer,
-      checked:chosen?chosen.has(layer.number):layerIntent==='custom'&&Boolean(previous.get(layer.id))}));
+      checked:!guidance&&layerIntent==='custom'&&Boolean(previous.get(layer.id))}));
     currentLayers.push(...national);
     layerBody.replaceChildren();
-    nationalMenu=MunicipalMapFocus.nationalMenu(national,(automatic=false)=>{
-      if(guidance&&automatic){
-        guidance.manual=null;
-        for(const row of national)row.checked=guidance.defaults.has(row.number);
-      }else if(guidance)guidance.manual=new Set(national.filter(row=>row.checked).map(row=>row.number));
-      else layerIntent='custom';
+    nationalMenu=MunicipalMapFocus.nationalMenu(national,action=>{
+      if(action==='saved'){syncLayers();return;}
+      if(!guidance)layerIntent='custom';
       draw();
     },guidance);
     layerBody.append(nationalMenu);
@@ -565,7 +563,7 @@
       const layer=currentLayers.find(x=>x.id===check.dataset.layerId);
       check.checked=layer?.checked||false;check.disabled=false;
       const statuses=(layer?.aliases||[]).map(alias=>layerReport.find(x=>x.alias===alias)?.status||'loading');
-      const message=!check.checked?'':layer?.objects?.length?(panel.dataset.mapRender==='rendered'?'עצמים מקומיים מוצגים במפה':panel.dataset.mapRender==='fallback'?'הסימונים לא נטענו':'ממתין להצגה במפה'):statuses.every(x=>x==='enabled')?'הופעלה ב-GovMap':
+      const message=!check.checked?'':density?.dataset.mode==='focus'?'שכבת רקע מוסתרת':layer?.objects?.length?(panel.dataset.mapRender==='rendered'?'עצמים מקומיים מוצגים במפה':panel.dataset.mapRender==='fallback'?'הסימונים לא נטענו':'ממתין להצגה במפה'):statuses.every(x=>x==='enabled')?'הופעלה ב-GovMap':
         statuses.some(x=>x==='unavailable')?'חלק מהשכבה אינו זמין ב-GovMap':
         statuses.some(x=>x==='unconfirmed')?'הפעלת השכבה לא אושרה':'ממתין ל-GovMap…';
       const row=check.closest('label');
@@ -583,19 +581,20 @@
     const active=currentLayers.filter(x=>x.checked),count=active.length;
     const available=currentLayers.filter(x=>!sourceOnly(x)).length;
     const hasCatalogue=currentLayers.some(x=>x.govmap_layers);
-    layerCount.hidden=!hasCatalogue||!available;
-    layerCount.textContent=String(available);
+    layerCount.hidden=!hasCatalogue||!available||Boolean(density&&!count);
+    layerCount.textContent=String(density?count:available);
     placesOnlyButton.hidden=(!contextData?.decision_map&&!geographyQuestion)||!count;
     const layerLabel='שכבות גאוגרפיות'+(contextData?.local_map?' מקומיות וארציות':contextData?.decision_map?' לכל המפה':'')+
       (hasCatalogue?' · '+available+' זמינות':'')+(count?' · '+count+' נבחרו':'');
     layerTitle.setAttribute('aria-label',layerLabel);layerTitle.title=layerLabel;layerBox.dataset.selectionSource=layerIntent;
-    const origin=active.some(x=>x.national)?(geographyQuestion?.national?.manual===null?
-      'שכבות במפה (הארציות נבחרו אוטומטית)':'שכבות במפה (הארציות נבחרו ידנית)'):
+    const nationalMode=nationalMenu?.dataset.selection;
+    const origin=active.some(x=>x.national)?(nationalMode==='auto'?'שכבות במפה (הארציות נבחרו אוטומטית)':
+      nationalMode==='saved'?'שכבות במפה (הארציות לפי העדפה שמורה)':'שכבות במפה (הארציות נבחרו ידנית)'):
       layerIntent==='custom'?'נבחרו ידנית':geographyQuestion?.focus.decision_mode?'לפי ההחלטות במפה':geographyQuestion?'לפי השאלה':storyPolicy?'לפי ציר ההתקדמות':contextData?.citizen_question||contextData?.question?'לפי השאלה':'לפי העניין';
     const failed=active.filter(layer=>layer.objects&&['unavailable','fallback'].includes(panel.dataset.mapRender)||layer.aliases.some(alias=>['unavailable','unconfirmed'].includes(layerReport.find(x=>x.alias===alias)?.status)));
     const pending=active.some(layer=>layer.objects&&panel.dataset.mapRender!=='rendered'||layer.aliases.some(alias=>!layerReport.find(x=>x.alias===alias)||layerReport.find(x=>x.alias===alias).status==='loading'));
     layerStatus.textContent=count?(failed.length?'לא אושרה הפעלה: '+failed.map(x=>x.label_he).join(' · '):pending?'מפעיל שכבות ב-GovMap…':
-      origin+': '+active.map(x=>x.label_he).join(' · ')):
+      (density?.dataset.mode==='focus'?'שכבות שנבחרו ומוסתרות':origin)+': '+active.map(x=>x.label_he).join(' · ')):
       layerIntent==='focus'?'מפת בסיס. אפשר להוסיף שכבות לכל המפה בתפריט השכבות.':
       layerIntent==='search'?'מפת בסיס — חיפוש כתובת או מקום':layerIntent==='custom'?'מפת בסיס — השכבות כובו':'מפת בסיס — ללא שכבות שנקבעו לעניין זה';
     layerStatus.title=layerStatus.textContent+(count&&contextData?.local_map&&!active.some(x=>x.national)?' · מוצגים עצמים מקומיים ליד המקום שנבחר.':count?' · GovMap קובע אילו פרטים מוצגים בקנה המידה הנוכחי. אישור הפעלה אינו מבטיח שקיימים פרטים באזור.':'');
@@ -633,7 +632,7 @@
   function draw(recenter=false){
     // Keep one provider map alive: changing layers must not undo manual zoom.
     const aliases=currentLayers.filter(x=>x.checked).flatMap(x=>x.aliases);
-    if(!pickedPoint&&!contextData?.local_map&&geographyQuestion?.key===mapMessage?.selection_key&&geographyQuestion&&
+    if(!pickedPoint&&!contextData?.local_map&&density?.dataset.mode===mapMessage?.density?.mode&&geographyQuestion?.key===mapMessage?.selection_key&&geographyQuestion&&
       Number(currentLayers.some(x=>x.checked&&x.background))===mapMessage.background&&
       JSON.stringify(aliases)===JSON.stringify(mapMessage.layers)){
       syncLayers();renderCaption();return;
@@ -662,6 +661,16 @@
         shapes:[...mapFocus.shapes.filter(s=>s.layerObjectId!==id),marker]};
     }
     if(mapFocus.local_only && contextData?.decision_map?.local_scope_note && !geographyQuestion)mapFocus.note_he=contextData.decision_map.local_scope_note+' '+(mapFocus.kind==='municipal-office'?'בניין המועצה מסומן להתמצאות.':mapFocus.note_he);
+    if(density){
+      const label=mapFocus.decision_mode?'החלטה בלבד':'מקומות בלבד';
+      if(density.firstChild.textContent!==label)density.firstChild.textContent=label;
+      // Keep the original fit and all primary locations. Source matches
+      // and a deliberately inspected marker remain available in every view.
+      if(density.dataset.mode==='focus'&&mapFocus.shapes?.some(s=>!s.background)){
+        mapFocus={...mapFocus,shapes:mapFocus.shapes.filter(s=>!s.background||s.reference?.match_he||
+          (pickedPoint&&s.layerObjectId===pickedPoint.id))};
+      }
+    }
     const notices=mapFocus.map_notices||[];
     discrepancies.hidden=!notices.length;
     discrepancies.replaceChildren(...notices.map(notice=>el('p',notice)));
@@ -737,6 +746,8 @@
     renderProvider=mapFocus.provider;syncLayers();renderCaption();
     const url=mapURL();panel.setAttribute('aria-busy','true');
     mapMessage={type:'municipal-map-focus',requestId:++mapSequence,focus:mapFocus,decision_places:Boolean(contextData?.decision_map||geographyQuestion),
+      density:density&&MunicipalMapFocus.densityPlan(density,currentLayers,nationalMenu,local?.atlas,
+        pickedPoint?pickedPoint.place.geometry.wkts:geographyQuestion?.national?.anchors),
       background:currentLayers.some(x=>x.checked&&x.background)?1:0,
       layers:aliases,public_url:url,recenter,selection_key:selection};
     panel.dataset.mapFocus=mapFocus.kind;panel.dataset.mapRadius=String(mapFocus.radius_m);sendMap();

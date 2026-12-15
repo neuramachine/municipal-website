@@ -303,10 +303,170 @@
     return link;
   }
   const serviceLabel=id=>id==='200555'?'תחנות טיפת חלב':'בתי חולים';
+  // Each profile names its two defaults, why they help, and optional extras.
+  // In mixed views use the first matching profile, independent of draw order.
+  function profile(label,first,whyFirst,second,whySecond,...extras){
+    return {label,layers:[first,second,...extras],reasons:{[first]:whyFirst,[second]:whySecond}};
+  }
+  const nationalProfiles={
+    tender:profile('מכרזי מקרקעין',362,'להשוואת השטח המסומן לגבול המכרז.',363,'לזיהוי החלוקה למגרשים במכרז.',11),
+    parcel:profile('מגרשים וחלקות',203,'לבדיקת גבולות התכניות סביב המגרש.',15,'להשוואת המגרש לגבולות החלקות הרשומות.',21,11,14),
+    preschool:profile('גני ילדים',18,'לאיתור גנים בסביבת הגן המסומן.',20,'לבדיקת מיקום התחנות ליד הגן.'),
+    school:profile('בתי ספר',17,'להשוואת המיקום המסומן למיקומי בתי הספר.',20,'לאיתור תחנות בקרבת בית הספר.'),
+    clinic:profile('שירותי בריאות',96,'לאיתור מוסדות בריאות בסביבה.',20,'לבדיקת מיקום התחנות ליד השירות.'),
+    sport:profile('מתקני ספורט',400,'להשוואה למתקני ספורט בסביבה.',20,'לאיתור תחנות ליד המתקן.'),
+    boundary:profile('גבולות שיפוט',125,'להשוואת השטח המסומן לגבול הרשות.',202,'לבדיקת מרחב התכנון ביחס לגבול הרשות.',203,14,303,216477),
+    landUse:profile('ייעודי קרקע',14,'לבדיקת הייעודים בתכניות באזור.',303,'להשוואה לרגישות השטחים הפתוחים בסביבה.',203,216477,53,142),
+    industry:profile('אזורי תעשייה',11,'לבדיקת חלוקת אזור התעשייה למגרשים.',14,'להשוואת ייעודי הקרקע באזור ובשוליו.',22,15),
+    public:profile('מבני ציבור ותרבות',330,'להשוואה למוסדות ציבור בסביבה.',20,'לאיתור תחנות ליד המבנה.'),
+    commerce:profile('מרכזים מסחריים',14,'לבדיקת ייעודי הקרקע סביב המרכז.',20,'לאיתור תחנות בקרבת המרכז המסחרי.'),
+    charging:profile('עמדות טעינה',210506,'לבדיקת רשות התמרור בדרכי הגישה לעמדה.',239488,'לבדיקת תחומי האחריות לתמרור במתחם.'),
+    recycling:profile('נקודות מיחזור',22,'לזיהוי השכונה שבה מסומנת הנקודה.',125,'לבדיקת מיקום הנקודה ביחס לגבול הרשות.'),
+    neighborhood:profile('שכונות',22,'להשוואת האזור המסומן לגבולות השכונות.',13,'להשוואה לחלוקת האזור במפקד 2022.',20),
+    plan:profile('תכניות',203,'להשוואה לגבולות תכניות באזור.',14,'לבדיקת הייעודים שבתוך גבולות התכנית.',125,202,303,216477),
+    transport:profile('רחובות ותחבורה',20,'לאיתור תחנות לאורך הרחוב ובסביבתו.',210506,'לבדיקת רשות התמרור בכבישים באזור.',239488),
+    building:profile('מבנים וכתובות',22,'לזיהוי השכונה סביב הכתובת המסומנת.',20,'לאיתור תחנות בסביבת הכתובת.')
+  };
+  function sourceLayer(href){
+    if(!href)return;
+    let url;
+    try{url=new URL(href);}catch{return;}
+    if(url.hostname==='apps.land.gov.il'&&url.pathname.startsWith('/MichrazimSite/'))return 'tender';
+    if(url.hostname==='www.govmap.gov.il'&&url.searchParams.get('lay')==='22')return 'neighborhood';
+    if(url.hostname==='ags.iplan.gov.il'&&url.pathname.endsWith('/Xplan/MapServer/4/query'))return 'landUse';
+    if(url.hostname==='open.govmap.gov.il'){
+      const type=url.searchParams.get('typeNames');
+      if(type==='regional_authorities')return 'boundary';
+      if(type==='parcel_all')return 'parcel';
+    }
+  }
+  function suggestNationalLayers(sites){
+    const profiles=new Set();
+    for(const {kind,symbol,parcel,urls,comparisons=[]} of sites){
+      const sources=urls.map(sourceLayer);
+      if(sources.includes('tender'))profiles.add('tender');
+      if(parcel||kind==='parcel'||kind==='lots'||symbol==='parcel'||sources.includes('parcel'))profiles.add('parcel');
+      else if(symbol==='park'||sources.includes('landUse'))profiles.add('landUse');
+      else if(sources.includes('boundary'))profiles.add('boundary');
+      else if(kind==='plan'||symbol==='plan'){
+        if(comparisons.includes('boundary'))profiles.add('boundary');
+        else if(comparisons.includes('landUse'))profiles.add('landUse');
+        else profiles.add('plan');
+      }
+      if(kind==='neighborhood'||symbol==='neighborhood'||kind==='zone'&&sources.includes('neighborhood'))profiles.add('neighborhood');
+      if(kind==='preschools'||symbol==='preschool')profiles.add('preschool');
+      else if(kind==='schools'||kind==='school_buildings'||symbol==='school')profiles.add('school');
+      if(kind==='clinics'||symbol==='health')profiles.add('clinic');
+      if(kind==='sports'||symbol==='sport')profiles.add('sport');
+      if(symbol==='industry')profiles.add('industry');
+      if(kind==='libraries'||symbol==='culture'||symbol==='public')profiles.add('public');
+      if(symbol==='commerce'||symbol==='charging'||symbol==='recycling')profiles.add(symbol);
+      if(kind==='address'||symbol==='address'||symbol==='building'&&['poi','site'].includes(kind))profiles.add('building');
+      if(kind==='stops'||kind==='street'||symbol==='street')profiles.add('transport');
+    }
+    return layerGuidance(Object.keys(nationalProfiles).filter(key=>profiles.has(key)));
+  }
+  function layerGuidance(keys){
+    const primary=nationalProfiles[keys[0]];
+    const ids=keys.flatMap(key=>nationalProfiles[key].layers);
+    return {profile:keys[0],label:primary?.label,reasons:primary?.reasons,suggestions:[...new Set(ids)].map(String)};
+  }
+
+  // Display is separate from selection. Comparing with the base map should
+  // never save an empty preference or discard a choice on a linked timeline.
+  function densityControl(firstLabel,change){
+    const bar=document.createElement('div');
+    bar.className='mapDensity';
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','תצוגת המפה');
+    bar.dataset.mode='context';
+    for(const [mode,label,hint] of [
+      ['focus',firstLabel,'רק הסימונים של הנושא הנבחר, ללא שכבות רקע'],
+      ['context','עם הקשר','רקע מותאם למקום ולזום. נקודות קרובות מתוך המאגר המקומי בלבד'],
+      ['all','כל השכבות','הצגת כל השכבות שנבחרו במלואן ב־GovMap']
+    ]){
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.density=mode;
+      button.textContent=label;
+      button.title=hint;
+      button.setAttribute('aria-pressed',String(mode===bar.dataset.mode));
+      button.onclick=()=>{
+        if(mode===bar.dataset.mode)return;
+        bar.dataset.mode=mode;
+        for(const item of bar.children)item.setAttribute('aria-pressed',String(item===button));
+        change();
+      };
+      bar.append(button);
+    }
+    return bar;
+  }
+
+  // Native point layers cover the entire viewport. Use only published
+  // points with an exact GovMap layer ID for the local comparison. Never
+  // derive a facility or a stop from an address or a decision marker.
+  const pointNumbers=new Set(['17','18','20','96','100','330','400','442','200555','242999','227580']);
+  function densityPlan(bar,rows,menu,atlas,anchors,marks=[]){
+    const mode=bar.dataset.mode;
+    const selected=rows.filter(row=>row.national&&row.checked);
+    if(mode!=='context'||!selected.length)return {mode};
+    const automatic=menu?.dataset.selection==='auto';
+    const points=selected.filter(row=>pointNumbers.has(row.number));
+    const detailed=automatic?selected.filter(row=>!jurisdictionLayers.includes(row.number)).flatMap(row=>row.aliases):[];
+    if(!points.length)return {mode,detailed};
+    const indexed=new Map(points.map(row=>[row.number,row]));
+    const candidates=[];
+    for(const [id,item] of Object.entries({...atlas?.directory_points,...atlas?.objects})){
+      const g=item.geometry;
+      if(!item.name||g?.type!=='point'||g.crs!==2039||g.wkts?.length!==1)continue;
+      let url;
+      try{url=new URL(item.url);}catch{continue;}
+      const row=indexed.get(url.searchParams.get('lay'));
+      if(!row||url.origin!=='https://www.govmap.gov.il')continue;
+      const coords=g.wkts[0].match(/^POINT\s*\(\s*([-+\d.e]+)\s+([-+\d.e]+)\s*\)$/i);
+      if(!coords)continue;
+      const x=Number(coords[1]),y=Number(coords[2]);
+      if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+      candidates.push({id,x,y,alias:row.aliases[0],symbol:item.symbol||'poi',wkt:g.wkts[0],
+        reference:{name:item.name,kind:'point',context:row.label_he,evidence:true,
+          note:[item.note_he,item.source,item.date].filter(Boolean).join(' · '),
+          links:[{label:item.source||row.label_he,href:item.url}]}});
+    }
+    return {mode,detailed,pointLayers:points.flatMap(row=>row.aliases),candidates,
+      anchors:automatic?anchors:undefined,reserved:marks.map(({x,y})=>({x,y}))};
+  }
+
+  // Persist only an explicitly saved list of catalogue IDs. An empty list
+  // means "no national layers", while no entry means follow the defaults.
+  function savedLayers(key,rows){
+    try{
+      const ids=JSON.parse(localStorage.getItem(key));
+      if(Array.isArray(ids)&&ids.length<=rows.length&&ids.every(id=>rows.some(row=>row.number===id)))
+        return new Set(ids);
+    }catch{} // A blocked browser store must not prevent loading the map.
+    return null;
+  }
   function nationalMenu(rows,change,guidance){
     const box=document.createElement('details'),title=document.createElement('summary');
     box.className='nationalLayers';
+    const key=guidance?.city&&guidance.profile?'reader.layers.v1.'+guidance.city+'.'+guidance.profile:null;
+    let saved=key?savedLayers(key,rows):null;
+    const selected=()=>new Set(rows.filter(row=>row.checked).map(row=>row.number));
+    const apply=ids=>{for(const row of rows)row.checked=ids.has(row.number);};
+    // On the home map a saved choice is a shortcut, never a startup layer.
+    let savedActive=!!saved&&!guidance?.manualOnly;
+    if(guidance)apply(guidance.manual??(savedActive?saved:guidance.defaults));
+    const feedback=document.createElement('small');
+    feedback.setAttribute('role','status');
+    const edited=()=>{
+      if(guidance)guidance.manual=selected();
+      if(feedback.textContent)feedback.textContent='';
+      change();
+    };
     const note=document.createElement('p');
+    const densityNote=document.createElement('p');
+    densityNote.hidden=true;
+    densityNote.className='densityNote';
     note.textContent='שכבות רקע לכל נושא. הכיסוי תלוי באזור וברמת הזום. בחירת שכבה אינה מעידה על קשר להחלטה.';
     const tools=document.createElement('div'),choices=document.createElement('div');
     tools.className='nationalActions';choices.className='nationalChoices';
@@ -324,7 +484,7 @@
       button.type='button';button.textContent=name;button.dataset.preset=ids.join(',');
       button.onclick=()=>{
         for(const row of rows)if(ids.includes(row.number))row.checked=true;
-        change();
+        edited();
       };
       tools.append(button);
       return {button,ids};
@@ -332,7 +492,7 @@
     const clear=document.createElement('button');
     clear.type='button';
     clear.textContent='ניקוי שכבות ארציות';
-    tools.append(clear);box.append(title,note,tools,choices);
+    tools.append(clear);box.append(title,note,densityNote,tools,choices);
     const entries=[];
     const shortcuts=document.createElement('div');
     shortcuts.className='nationalSuggestions';
@@ -346,7 +506,7 @@
         const button=document.createElement('button'),badge=document.createElement('span');
         button.type='button';button.dataset.national=layer.number;
         button.append(layer.label_he,badge);group.append(button);
-        button.onclick=()=>{layer.checked=!layer.checked;change();};
+        button.onclick=()=>{layer.checked=!layer.checked;edited();};
         entries.push({layer,group,button,badge});
       }
       if(group.querySelector('[data-national="200555"]')){
@@ -367,21 +527,65 @@
       const button=document.createElement('button'),badge=document.createElement('span');
       button.type='button';button.dataset.suggestLayer=id;
       button.append(entry.layer.label_he,badge);
+      if(guidance.reasons?.[id]){
+        const why=document.createElement('small');
+        why.dataset.layerReason=id;
+        why.textContent=guidance.reasons[id];
+        button.append(why);
+        entry.button.title=why.textContent;
+      }
       button.onclick=entry.button.onclick;
       shortcuts.append(button);
       entry.shortcut={button,badge};
     }
     const countSuggested=shortcuts.childElementCount-1;
-    const restore=document.createElement('button');
-    if(countSuggested){
+    const useSaved=document.createElement('button');
+    const restore=document.createElement('button'),save=document.createElement('button');
+    if(key){
+      const preferences=document.createElement('div');
+      preferences.className='nationalPreferences';
+      save.type='button';save.dataset.saveNational='';
       restore.type='button';restore.dataset.restoreNational='';
-      restore.textContent='חזרה לבחירה אוטומטית';
-      restore.onclick=()=>change(true);
-      shortcuts.append(restore);
-      note.textContent='להשוואה בלבד. בחירת שכבה אינה מעידה על קשר להחלטה. המידע עשוי להיות מאוחר ממנה והכיסוי תלוי באזור ובזום.';
-      tools.before(shortcuts);
+      save.onclick=()=>{
+        const ids=selected();
+        try{localStorage.setItem(key,JSON.stringify([...ids]));}
+        catch{feedback.textContent='השמירה בדפדפן נכשלה. הבחירה נשארה במפה הנוכחית.';return;}
+        saved=ids;savedActive=true;guidance.manual=null;
+        feedback.textContent='הבחירה נשמרה בדפדפן זה.';
+        change('saved');
+      };
+      restore.onclick=()=>{
+        if(saved){
+          try{localStorage.removeItem(key);}
+          catch{feedback.textContent='לא ניתן למחוק את הבחירה השמורה בדפדפן.';return;}
+          saved=null;savedActive=false;
+          feedback.textContent='הבחירה השמורה נמחקה.';
+        }else feedback.textContent='';
+        guidance.manual=null;
+        apply(guidance.defaults);
+        change();
+      };
+      if(guidance.manualOnly){
+        useSaved.type='button';useSaved.dataset.applyNational='';
+        useSaved.textContent='הצגת השכבות השמורות';
+        useSaved.onclick=()=>{
+          if(!saved)return;
+          savedActive=true;guidance.manual=null;
+          feedback.textContent='';
+          apply(saved);
+          change();
+        };
+        preferences.append(useSaved);
+      }
+      preferences.append(save,restore,feedback);
+      const scope=document.createElement('small');
+      scope.textContent=guidance.manualOnly?'השכבות נשמרות בדפדפן זה ומוצגות רק לפי בחירתכם.':
+        'השמירה חלה על מפות '+guidance.label+' ברשות זו, בדפדפן הזה בלבד.';
+      preferences.append(scope);
+      if(countSuggested)note.textContent='להשוואה בלבד. בחירת שכבה אינה מעידה על קשר להחלטה. המידע עשוי להיות מאוחר ממנה והכיסוי תלוי באזור ובזום.';
+      tools.before(shortcuts,preferences);
     }
-    clear.onclick=()=>{for(const row of rows)row.checked=false;change();};
+    clear.onclick=()=>{for(const row of rows)row.checked=false;edited();};
     const normal=s=>s.replace(/['"״׳]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     box.filterLayers=raw=>{
       const text=normal(raw);
@@ -406,31 +610,47 @@
     };
     box.sync=report=>{
       const status=new Map(report.map(r=>[r.alias.toLowerCase(),r.status]));
+      const limited=report.some(r=>['nearby','sparse'].includes(r.status));
+      const zoom=report.some(r=>r.status==='zoom');
+      const hidden=report.some(r=>r.status==='hidden');
+      densityNote.hidden=!limited&&!hidden&&!zoom;
+      densityNote.textContent=hidden?'שכבות הרקע מוסתרות. הבחירה נשמרת במפה.':
+        zoom?'כדי לראות את פרטי הרקע, הגדילו את המפה או בחרו ״כל השכבות״.':
+        'התצוגה מותאמת לזום. מוצג מבחר נקודות קרובות מהמאגר המקומי. לתצוגה מלאה בחרו ״כל השכבות״.';
+      const mode=guidance?.manual?'manual':savedActive?'saved':countSuggested?'auto':'none';
+      if(key&&box.dataset.selection!==mode){
+        box.dataset.selection=mode;
+        const prefix={auto:'בחירה אוטומטית',manual:'בחירה ידנית',saved:'בחירה שמורה',none:'העדפות שכבות'};
+        heading.textContent=prefix[mode]+' · '+guidance.label;
+        useSaved.hidden=!saved||mode==='saved';
+        restore.hidden=mode==='auto'||(mode==='none'&&!saved);
+        restore.textContent=saved?(countSuggested?'מחיקה וחזרה לאוטומטי':'מחיקת ההעדפה'):
+          countSuggested?'חזרה לבחירה אוטומטית':'איפוס הבחירה';
+        save.hidden=mode==='saved'||(guidance.manualOnly&&mode==='none');
+        save.disabled=mode==='none';
+        save.textContent=saved?'עדכון ההעדפה':'שמירת הבחירה';
+        save.title='שמירת שכבות למפות '+guidance.label+' ברשות זו בדפדפן הזה';
+      }
       let count=0,failed=0,pending=0;
       for(const entry of entries){
         const {layer,shortcut}=entry;
         const current=layer.checked?(status.get(layer.aliases[0].toLowerCase())||'loading'):'off';
-        const label={off:'',loading:'טוען…',enabled:'פעילה',unavailable:'לא זמינה',unconfirmed:'לא אושרה'}[current];
+        const label={off:'',loading:'טוען…',enabled:'פעילה',unavailable:'לא זמינה',unconfirmed:'לא אושרה',
+          nearby:'מבחר קרוב',sparse:'ללא סימון נוסף',zoom:'בהגדלה',hidden:'מוסתרת'}[current];
         if(layer.checked)count++;
         if(current==='loading')pending++;
         if(current==='unavailable'||current==='unconfirmed')failed++;
         const pressed=String(!!layer.checked);
         for(const {button,badge} of shortcut?[entry,shortcut]:[entry]){
           if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
-          if(button.dataset.status!==current){button.dataset.status=current;badge.textContent=label;}
-        }
-      }
-      const automatic=countSuggested&&guidance.manual===null;
-      if(countSuggested){
-        const mode=automatic?'auto':'manual';
-        if(box.dataset.selection!==mode){
-          box.dataset.selection=mode;
-          heading.textContent=automatic?'בחירה אוטומטית לפי המקום':'בחירה ידנית · הצעות לפי המקום';
-          restore.hidden=Boolean(automatic);
+          if(button.dataset.status!==current)button.dataset.status=current;
+          const text=layer.checked&&!guidance?.reasons?.[layer.number]&&key&&mode!=='auto'?
+            (mode==='saved'?'שמורה':'ידנית')+' · '+label:label;
+          if(badge.textContent!==text)badge.textContent=text;
         }
       }
       const summary='שכבות ארציות · GovMap'+(count?' ('+count+')':countSuggested?' · '+countSuggested+' הצעות':'')+
-        (automatic?' · אוטומטי':'')+
+        (mode==='auto'?' · אוטומטי':mode==='saved'?' · שמור':'')+
         (failed?' · '+failed+' לא אושרו':pending?' · טוען…':'');
       if(title.textContent!==summary)title.textContent=summary;
       clear.disabled=!count;
@@ -1558,5 +1778,6 @@
     while (level > 0 && metersPerPixel(level) < requiredResolution) level--;
     return level;
   }
-  globalThis.MunicipalMapFocus = Object.freeze({nationalLayers,nationalMenu,healthSource,drainageLayers,tenderLayers,natureLayers,jurisdictionLayers,transportLayers,pointURL,pointCheck,lotLayers,lotComparison,busStops,stopDetails,placeDirectory,comparisonLinks,comparisonDetails,localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
+  globalThis.MunicipalMapFocus = Object.freeze({sourceLayer,suggestNationalLayers,densityControl,densityPlan,
+    nationalLayers,nationalMenu,healthSource,drainageLayers,tenderLayers,natureLayers,jurisdictionLayers,transportLayers,pointURL,pointCheck,lotLayers,lotComparison,busStops,stopDetails,placeDirectory,comparisonLinks,comparisonDetails,localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
 })();

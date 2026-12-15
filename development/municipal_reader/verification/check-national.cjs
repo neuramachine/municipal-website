@@ -568,6 +568,7 @@ async function checkTransport(page,mobile){
   const before=await confirmed(map,[]);
   assert.equal(before.ring.radius_m,100);
   await menu.locator(':scope > summary').click();
+  await page.locator('#reader-home [data-density=all]').click();
   await menu.locator('[data-preset="20,210506,239488"]').click();
   const active=await confirmed(map,['bus_stops','roadauthority','area_authority']);
   assert.deepEqual(active.shapes,before.shapes);
@@ -714,7 +715,9 @@ async function check(browserType,mobile){
       page.on('request',r=>{if(r.url().includes('/context-api/map-object?'))exact.push(r.url());});
       await page.locator('[data-tab=area]').click();
       const menu=page.locator('#reader-home .nationalLayers'), map=page.locator('.rh-map');
+      // Validate the full native catalogue, independent of local samples.
       await menu.locator('summary').click();
+      await page.locator('#reader-home [data-density=all]').click();
       assert.equal(await menu.locator('button[data-national]').count(),groups.flat().length);
       await menu.locator('.nationalActions button').first().click();
       await menu.locator('[data-national="203"][data-status="enabled"]').waitFor();
@@ -868,6 +871,7 @@ async function check(browserType,mobile){
       await find(mobile?'.r-mobile-map':'.r-open-map').click();
       await find('#narrative-map[data-map-render=rendered]').waitFor({state:'attached'});
       const map=find('#layout-govmap'),menu=find('.protocolLayerMenu');
+      await find('[data-density=all]').click();
       const original=await confirmed(map,['mehoziot_app_taba','mehoziot_app_yk']);
       await menu.locator(':scope > summary').click();
       const search=menu.locator('.rm-filter-input');

@@ -186,10 +186,13 @@
       document.body.append(frame);
     }
     const embeddedURL=new URL(latest.public_url);
+    // A fallback embed cannot reproduce the local, distance-limited points.
+    if(latest.density&&latest.density.mode!=='all')embeddedURL.searchParams.delete('lay');
     embeddedURL.searchParams.set('lm','4'); // GovMap's Hidden layer-menu mode.
     const url=embeddedURL.href;
     if (frame.src !== url) frame.src = url;
     state.focus = latest.focus; state.orientation_geometries=[];state.geometries = []; state.layers = []; state.extent = null;
+    state.contextPoints=[];
     state.layer_statuses = latest.layers.map(alias => ({alias, status: 'unconfirmed'}));
     report('fallback',{provider:'govmap'});
   }
@@ -218,6 +221,10 @@
   function fittedLevel(focus) {
     return MunicipalMapFocus.fittedLevel(focus, document.documentElement.clientWidth, document.documentElement.clientHeight, inline);
   }
+  function scaleDependent(request){
+    return request?.focus.decision_mode&&request.focus.shapes.filter(s=>s.type==='point'&&!s.background).length>1||
+      request?.decision_places&&(request.density?.pointLayers?.length||request.density?.detailed?.length);
+  }
   function extentChanged(event) {
     const oldLevel=nativeLevel;
     nativeExtent=event.extent;nativeLevel=event.lod?.level;
@@ -225,8 +232,7 @@
     syncPointTargets();
     // Deliberate zoom can separate a group. Repaint the points at the new
     // scale without moving the camera or changing any location assignments.
-    if(oldLevel!==nativeLevel&&oldLevel!=null&&!autoFit&&renderedRevision===revision&&latest?.focus.decision_mode&&
-       latest.focus.shapes.filter(s=>s.type==='point'&&!s.background).length>1){
+    if(oldLevel!==nativeLevel&&oldLevel!=null&&!autoFit&&renderedRevision===revision&&scaleDependent(latest)){
       latest={...latest,recenter:false};revision++;apply();
     }
     if (!autoFit || !event.extent || event.lod?.level !== autoFit.level) return;
@@ -355,6 +361,57 @@
     const x = Number(match[1]), y = Number(match[2]);
     return Number.isFinite(x) && Number.isFinite(y) ? {x, y} : null;
   }
+  // Keep the selection intact. Only this view of it is sent to the native
+  // layer API, which otherwise draws every point in the viewport.
+  function displayContext(request,focus){
+    const d=request.density, reports=[], points=[];
+    const overview=nativeLevel<8;
+    const layers=request.layers.filter(alias=>{
+      if(d?.mode==='focus')reports.push({alias,status:'hidden'});
+      else if(overview&&(d?.detailed?.includes(alias)||d?.pointLayers?.includes(alias)))reports.push({alias,status:'zoom'});
+      else if(d?.pointLayers?.includes(alias))reports.push({alias,status:'sparse'});
+      else return true;
+      return false;
+    });
+    const result={layers,reports,points};
+    if(overview||!d?.candidates?.length||!focus.local_only)return result;
+    const scale=MunicipalMapFocus.metersPerPixel(nativeLevel);
+    const fixed=(focus.shapes||[]).filter(s=>s.type==='point');
+    const positions=shapes=>shapes.flatMap(s=>s.wkts).map(coordinates).filter(Boolean);
+    const keepClear=[...positions(fixed),...d.reserved];
+    const anchors=d.anchors?.length?d.anchors.map(coordinates).filter(Boolean):positions(fixed.filter(s=>!s.background));
+    const ring=focus.orientation_ring;
+    if(!anchors.length&&ring)anchors.push(ring);
+    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const range=Math.min(ring?.radius_m||350,500);
+    const nearest=d.candidates.map(p=>({...p,distance:Math.min(...anchors.map(a=>distance(p,a)))}))
+      .filter(p=>p.distance<=range&&(!ring||distance(p,ring)<=ring.radius_m)&&
+        !keepClear.some(q=>distance(p,q)<(request.decision_places?30:36)*scale)).sort((a,b)=>a.distance-b.distance);
+    // A group sits on a real member, never a fabricated midpoint. The
+    // smaller separation at street level lets the members split on zoom.
+    const gap=(nativeLevel<10?38:26)*scale;
+    const limit=nativeLevel<10?5:10;
+    const groups=[];
+    for(const point of nearest){
+      const group=groups.find(items=>distance(items[0],point)<gap);
+      // Nearby reserves numbered markers and taps for decisions and
+      // pin placement. Keep one actual symbol per group in that picker.
+      if(group){
+        if(request.decision_places)group.push(point);
+      }
+      else if(groups.length<limit)groups.push([point]);
+    }
+    for(const items of groups){
+      const first=items[0];
+      for(const point of items)reports.find(row=>row.alias===point.alias).status='nearby';
+      const reference=items.length===1?first.reference:{
+        name:items.length+' מקומות בסביבה',members:items.map(item=>item.reference)};
+      points.push({type:'point',background:true,style_key:'near-'+items.length,
+        symbol:first.symbol,color:'#496982',label_he:reference.name,wkts:[first.wkt],reference,
+        count:items.length>1?items.length:undefined});
+    }
+    return result;
+  }
   function pointCircles(parts, contextRadius) {
     // Enlarge the circle around each point independently of the camera and pin.
     const resolution = MunicipalMapFocus.metersPerPixel(cameraLevel);
@@ -391,9 +448,9 @@
     }
     return rest;
   }
-  function countSymbol(n){
+  function countSymbol(n,nearby=false){
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">'+
-      '<circle cx="12" cy="12" r="11" fill="#493273" stroke="white" stroke-width="2"/>'+
+      '<circle cx="12" cy="12" r="11" fill="'+(nearby?'#496982':'#493273')+'" stroke="white" stroke-width="2"/>'+
       '<text x="12" y="16.5" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="white">'+n+'</text></svg>';
     return {url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
   }
@@ -457,9 +514,10 @@
           const parts=shapes.flatMap(s=>s.wkts.map(wkt=>({wkt,label:s.label_he,reference:s.reference||{name:s.label_he,kind:s.place_kind||s.type,note:focus.note_he}})));
           if(type==='point'){
             if(symbol){
-              const size=focus.decision_mode?(background?18:24):background?24:symbol==='address'?32:28;
-              const icon=shapes[0].count?countSymbol(shapes[0].count):
-                MunicipalMapFocus.mapSymbol(symbol,size,true,focus.decision_mode?color:undefined);
+              const nearby=key.startsWith('point-near-');
+              const size=nearby?(shapes[0].count?21:17):focus.decision_mode?(background?18:24):background?24:symbol==='address'?32:28;
+              const icon=shapes[0].count?countSymbol(shapes[0].count,nearby):
+                MunicipalMapFocus.mapSymbol(symbol,size,true,focus.decision_mode||nearby?color:undefined);
               if(!await drawMarkers(parts,icon,size,'local-'+key))return;
               continue;
             }
@@ -586,16 +644,39 @@
         if(current!==revision)return;
         viewKey = nextCamera;
       }
-      if (request.decision_places) {
-        await drawFocus(focus, current, nextView);
-        if (current !== revision) return;
-        if (!placesOnly) await applyLayers(request, current);
-      } else {
-        await applyLayers(request, current);
-        if (current !== revision) return;
-        await drawFocus(focus, current, nextView + '|' + state.layers.join(','));
-      }
+      const displayLevel=nativeLevel;
+      const display=displayContext(request,focus);
+      const native={...request,layers:display.layers};
+      const first=!request.decision_places||!native.layers.length;
+      if(first&&!placesOnly)await applyLayers(native,current);
+      if(current!==revision)return;
+      const key=nextView+'|'+(request.decision_places?'':state.layers.join(','));
+      if(display.points.length){
+        try{
+          await drawFocus({...focus,shapes:[...focus.shapes,...display.points]},current,
+            key+'|'+JSON.stringify(display.points));
+        }catch(error){
+          // A failed optional drawing cannot cost the user the decision or pin.
+          if(current!==revision)return;
+          display.points=[];
+          for(const row of display.reports)if(row.status==='nearby')row.status='unavailable';
+          await drawFocus(focus,current,key);
+        }
+      }else await drawFocus(focus,current,key);
+      if(current!==revision)return;
+      if(!first)await applyLayers(native,current);
       if (current !== revision) return;
+      // Extent events can precede geometry acknowledgements. Catch up to
+      // the final zoom without refitting the camera or losing the selection.
+      if(displayLevel!==nativeLevel&&scaleDependent(request)){
+        latest={...request,recenter:false};
+        revision++;
+        return;
+      }
+      state.displayLevel=displayLevel;
+      state.contextPoints=display.points;
+      state.displayMode=request.density?.mode;
+      state.layer_statuses.push(...display.reports);
       const publicURL = new URL(request.public_url); publicURL.searchParams.set('z', String(nativeLevel));
       state.focus = focus;state.fallback_reason=null;renderedRevision=current;
       report('rendered', {provider:'govmap',kind: focus.kind, radius_m: focus.radius_m,public_url:publicURL.href});

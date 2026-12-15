@@ -943,6 +943,19 @@ body.reader.map-expanded .r-previous,body.reader.map-expanded .r-empty{display:n
 body.reader.map-expanded #rag-dashboard#rag-dashboard .timelinePanel:has(>dialog.pt-docked-answer[open])>.rm-tabbar{display:flex!important}
 body.reader #narrative-map .protocolMapActions .protocolLayerMenu summary{flex:none}
 body.reader #narrative-map .protocolMapActions .rm-quick{min-width:0;overflow:auto;flex:0 1 auto;scrollbar-width:thin}
+body.reader #narrative-map .protocolMapActions .mapDensity{order:0}
+body.reader #narrative-map .protocolMapActions .rm-quick:not(.rm-point-actions){order:1}
+/* A medium desktop shares its width with the decision panel. The
+   single-column tablet layout has room for all three buttons inline. */
+@media (max-width:740px), (min-width:901px) and (max-width:1240px) {
+  body.reader.map-expanded #rag-dashboard #narrative-map :is(.protocolMapPrimary,.protocolMapActions):has(.mapDensity){
+    flex-wrap:wrap!important;height:auto!important;padding-block:2px!important
+  }
+  body.reader.map-expanded #narrative-map .protocolMapActions .mapDensity{
+    order:7;flex-basis:100%;margin-bottom:4px
+  }
+  body.reader.map-expanded #narrative-map .mapDensity button[data-density]{padding:5px}
+}
 body.reader #narrative-map .protocolMapActions .protocolAerial[hidden],body.reader #narrative-map .protocolMapActions span.protocolLayerCount[hidden]{display:none!important}
 body.reader #narrative-map .rm-legend{max-height:100%;overflow:auto;scrollbar-width:thin}
 body.reader #narrative-map .rm-legend>span{max-width:100%;flex-shrink:0;white-space:nowrap}

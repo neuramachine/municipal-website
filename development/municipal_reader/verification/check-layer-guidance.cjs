@@ -41,16 +41,23 @@ async function check(engine,mobile){
   const log=(...args)=>console.log(engine.name(),...args);
   const go=url=>page.goto(url,{waitUntil:'domcontentloaded'});
   const rendered=()=>find('#narrative-map[data-map-render=rendered]').waitFor({state:'attached'});
-  async function openMap(){
+  async function openMap(full=true){
     await find('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached'});
     if(!await find('body.map-expanded').count())await find(mobile?'.r-mobile-map':'.r-open-map').click();
     await rendered();
+    // These checks exercise every selected provider alias, including
+    // simulated failures. The density checks cover the default local view.
+    const all=find('[data-density="all"]');
+    if(full&&await all.getAttribute('aria-pressed')!=='true'){
+      await all.click();
+      await rendered();
+    }
   }
-  async function question(hash){
+  async function question(hash,full=true){
     // Same mounted Reader, so an unrelated topic has to clear state itself.
     await page.evaluate(h=>{location.hash=h;},hash);
     await find('#pt-dialog[open][data-view="'+hash.split('=')[0]+'"]').waitFor({state:'attached'});
-    await openMap();
+    await openMap(full);
   }
   async function catalogue(){
     for(const box of [menu,national])if(!await box.evaluate(n=>n.open))await box.locator(':scope > summary').click();
@@ -70,6 +77,11 @@ async function check(engine,mobile){
   }
   async function automatic(ids,aliases){
     await checkMenu(ids,ids,'auto');
+    const reasons=await national.locator('[data-suggest-layer][aria-pressed=true] [data-layer-reason]')
+      .evaluateAll(ns=>ns.map(n=>[Number(n.dataset.layerReason),n.textContent]));
+    assert.deepEqual(reasons.map(([id])=>id).sort(),[...ids].sort());
+    assert.equal(new Set(reasons.map(([,text])=>text)).size,ids.length);
+    assert.ok(reasons.every(([,text])=>text.length>10&&text.length<100));
     for(const id of ids)await layer(id,'enabled');
     await rendered();
     const actual=await map.evaluate(n=>n.contentWindow.municipalMapState.layers);
@@ -100,8 +112,92 @@ async function check(engine,mobile){
     assert.deepEqual(await evidence(),before,'Background changed a source, date, local layer or geometry');
     await closeMenu();
   }
+  async function density(){
+    const record='intake-kz-veteran-infrastructure-2025';
+    const state=()=>map.evaluate(n=>{
+      const s=n.contentWindow.municipalMapState;
+      return {mode:s.displayMode,level:s.level,points:s.contextPoints,layers:s.layers,
+        status:s.layer_statuses,shapes:s.focus.shapes,extent:s.extent};
+    });
+    async function switchView(mode){
+      await find('[data-density="'+mode+'"]').click();
+      await rendered();
+      const current=await state();
+      assert.equal(current.mode,mode);
+      return current;
+    }
+    await go(decision(record));await openMap(false);
+    await checkMenu([330,20],[330,20],'auto');
+    const overview=await state();
+    assert.equal(overview.mode,'context');
+    assert.equal(await find('.protocolLayerCount').innerText(),'2');
+    assert.deepEqual(overview.layers,[]);
+    assert.deepEqual(overview.points,[]);
+    assert.deepEqual(overview.status.map(s=>s.status),['zoom','zoom']);
+    for(const p of geo.decision_places.records[record]){
+      const g=geo.decision_places.objects[p.object].geometry;
+      assert.ok(overview.shapes.some(s=>JSON.stringify(s.wkts)===JSON.stringify(g.wkts)),p.name);
+    }
+    const full=await switchView('all');
+    assert.deepEqual(full.layers.sort(),['bus_stops','public_institutions_survey']);
+    const plain=await switchView('focus');
+    assert.deepEqual(plain.layers,[]);
+    assert.deepEqual(plain.shapes,overview.shapes);
+    assert.deepEqual(plain.extent,overview.extent);
+    await checkMenu([330,20],[330,20],'auto');
+    await switchView('context');
+    const places=geo.decision_places;
+    const anchor=places.records[record].map(p=>places.objects[p.object]).find(o=>o.symbol==='public');
+    const [x,y]=anchor.geometry.bounds;
+    async function zoom(level){
+      await map.evaluate((n,view)=>{n.contentWindow.govmap.zoomToXY(view,'map');},{x,y,level,marker:false});
+      await page.waitForFunction(level=>{
+        const s=document.querySelector('main > iframe').contentDocument.getElementById('layout-govmap').contentWindow.municipalMapState;
+        return s.status==='rendered'&&s.level===level&&s.displayLevel===level&&s.contextPoints?.length>0;
+      },level);
+      const view=await state();
+      assert.deepEqual(view.layers,[]);
+      assert.deepEqual(view.shapes,overview.shapes);
+      const local=[...Object.values(geo.local_map.objects),...Object.values(geo.local_map.directory_points)];
+      for(const point of view.points){
+        const obj=local.find(o=>o.geometry.wkts.includes(point.wkts[0]));
+        assert.ok(obj&&['facilities','transport'].includes(obj.layer));
+        const [a,b]=obj.geometry.bounds;
+        assert.ok(Math.hypot(x-a,y-b)<=350);
+      }
+      log('density zoom',level,view.points.length,'background symbols');
+      return view;
+    }
+    const groups=await zoom(9);
+    assert.ok(groups.points.length<=5&&groups.points.some(p=>p.count>1));
+    const group=frame.frameLocator('#layout-govmap').locator('#map-point-targets button[aria-label*="מקומות בסביבה"]').first();
+    await group.click();
+    const popup=find('#protocol-map-object[open]');
+    await popup.waitFor();
+    assert.ok(await popup.locator('article h3').count()>=2);
+    await popup.locator('.protocolMapInfoHeader button').click();
+    const street=await zoom(10);
+    assert.ok(street.points.length>groups.points.length&&street.points.length<=10);
+    const focused=await switchView('focus');
+    assert.deepEqual(focused.points,[]);
+    assert.deepEqual(focused.extent,street.extent);
+    assert.deepEqual((await switchView('context')).points,street.points);
+    await question('map-question=school-bus&place=schools-213389',false);
+    await checkMenu([17,20],[17,20],'auto');
+    await site('schools-213389');
+    const school=await state();
+    assert.deepEqual(school.layers,[]);
+    const only=await switchView('focus');
+    assert.deepEqual(only.shapes,school.shapes.filter(s=>!s.background));
+    assert.deepEqual((await switchView('context')).shapes,school.shapes);
+    await question('map-question=kz-capital-park-use&place=kz-urban-garden',false);
+    await checkMenu([14,303],[14,303],'auto');
+    for(const key of ['kz-urban-garden','kz-urban-cell-4','plan-220-0722918'])await site(key);
+    log('budget decision, comparison, grouped details, school and park passed');
+  }
   async function lotHistory(){
-    await go(decision(lot));await openMap();
+    // Zoomed-in lot outlines stay available in the default contextual view.
+    await go(decision(lot));await openMap(false);
     await automatic([203,15],['mehoziot_app_taba','parcel_all']);
     await checkMenu([203,21,15,11,14],[203,15],'auto');
     const original=await evidence();
@@ -111,7 +207,8 @@ async function check(engine,mobile){
     assert.ok(original.shapes[0].reference.links.some(l=>l.href===mention.map_url));
     await find(mobile?'.rm-open-decision':'.rm-return').click();
     await frame.getByRole('button',{name:'ציר התקדמות',exact:true}).first().click();
-    await openMap();
+    await openMap(false);
+    assert.equal(await find('[data-density=context]').getAttribute('aria-pressed'),'true');
     await automatic([203,15],['mehoziot_app_taba','parcel_all']);
     await choose(15,'off');
     // Also keep a manual choice outside the suggested set.
@@ -193,6 +290,92 @@ async function check(engine,mobile){
     await automatic([14,303],['mehoziot_app_yk','open_area_sens']);
     assert.deepEqual(await evidence(),before);
   }
+  async function moreContexts(){
+    await go(decision('intake-kz-basalt-hub-agreement'));await openMap();
+    await automatic([14,11],['mehoziot_app_yk','retzefmigrashim']);
+    for(const [id,feature,ids,aliases] of [
+      ['clinic-library','facility-113407',[330,20],['public_institutions_survey','bus_stops']],
+      ['kz-workplace','kz-poi-125287',[330,20],['public_institutions_survey','bus_stops']],
+      ['eitan-shop-center','eitan-center',[14,20],['mehoziot_app_yk','bus_stops']],
+      ['ev-public-places','kz-ev-place0',[210506,239488],['roadauthority','area_authority']],
+      ['ev-public-places','kz-ev-address',[22,20],['neighborhoods_area','bus_stops']],
+      ['cardboard-eitan-point','eitan-room',[125,22],['regional_authorities','neighborhoods_area']],
+      ['school-density','zone-24427',[22,13],['neighborhoods_area','stat_area_2022']]
+    ]){
+      await question('map-question='+id+'&place='+feature);
+      await automatic(ids,aliases);await site(feature);
+    }
+  }
+  async function preferences(){
+    const key='reader.layers.v1.'+city+'.parcel';
+    const value=()=>page.evaluate(k=>localStorage.getItem(k),key);
+    const save=()=>national.locator('[data-save-national]').click();
+    await go(decision(lot));await openMap();
+    await automatic([203,15],['mehoziot_app_taba','parcel_all']);
+    const before=await evidence();
+    await catalogue();
+    const why=national.locator('[data-layer-reason="15"]');
+    await why.waitFor();assert.match(await why.innerText(),/חלקות/);
+    await closeMenu();await choose(15,'off');
+    assert.equal(await value(),null,'An unsaved change should only affect this visit');
+    await catalogue();await save();
+    await checkMenu([203,15],[203],'saved');
+    assert.deepEqual(JSON.parse(await value()),['203']);
+    assert.deepEqual(await evidence(),before);
+    await page.reload({waitUntil:'domcontentloaded'});await openMap();
+    await checkMenu([203,15],[203],'saved');await layer(203,'enabled');
+    assert.deepEqual((await evidence()).shapes.map(s=>s.wkts),before.shapes.map(s=>s.wkts));
+    await question('map-question=kz-friday-gamla');
+    await automatic([17,20],['school','bus_stops']);
+    await question('map-question=kz-supply-1&place='+parcel);
+    await checkMenu([203,15],[203],'saved');
+    // Empty is an explicit preference, distinct from removing the preference.
+    await catalogue();await national.locator('.nationalActions button').last().click();
+    await layer(203,'off');await save();
+    assert.deepEqual(JSON.parse(await value()),[]);
+    await question('map-question=kz-friday-gamla');
+    await question('map-question=kz-supply-1&place='+parcel);
+    await checkMenu([203,15],[],'saved');
+    await catalogue();await national.locator('[data-restore-national]').click();await closeMenu();
+    assert.equal(await value(),null);
+    await automatic([203,15],['mehoziot_app_taba','parcel_all']);
+    // Reject stale IDs. A blocked write must not be reported as a success.
+    await page.evaluate(k=>localStorage.setItem(k,'["203","unknown"]'),key);
+    await question('map-question=kz-friday-gamla');
+    await question('map-question=kz-supply-1&place='+parcel);
+    await automatic([203,15],['mehoziot_app_taba','parcel_all']);
+    await choose(15,'off');await catalogue();
+    await national.evaluate((n,key)=>{
+      const store=n.ownerDocument.defaultView.Storage.prototype,write=store.setItem;
+      store.setItem=function(k,v){if(k===key)throw new Error('Storage blocked');return write.call(this,k,v);};
+    },key);
+    await save();
+    assert.match(await national.locator('[role=status]').innerText(),/נכשלה/);
+    await checkMenu([203,15],[203],'manual');
+    assert.deepEqual(JSON.parse(await value()),['203','unknown']);
+    log('preference reload, context isolation, empty selection, removal, invalid ID and blocked write passed');
+  }
+  async function nearbyPreference(){
+    const layers=page.locator('#reader-home .nationalLayers');
+    async function visit(){
+      await go(start);await page.locator('[data-tab=area]').click();
+      await layers.locator('summary').click();
+    }
+    await visit();
+    await layers.locator('[data-national="22"]').click();
+    await layers.locator('[data-national="22"][data-status=enabled]').waitFor();
+    await layers.locator('[data-save-national]').click();
+    await visit();
+    await layers.locator('[data-national="22"][data-status=off]').waitFor();
+    assert.equal(await layers.getAttribute('data-selection'),'none');
+    await layers.locator('[data-apply-national]').click();
+    await layers.locator('[data-national="22"][data-status=enabled]').waitFor();
+    assert.equal(await layers.getAttribute('data-selection'),'saved');
+    await layers.locator('[data-restore-national]').click();
+    await layers.locator('[data-national="22"][data-status=off]').waitFor();
+    assert.equal(await layers.getAttribute('data-selection'),'none');
+    log('Nearby selection saved, reopened and removed');
+  }
   async function tender(){
     await go(start);await page.locator('[data-tab=area]').click();
     const directory=page.locator('#reader-home .placeDirectory');
@@ -228,6 +411,9 @@ async function check(engine,mobile){
   try{
     await reset();
     geo=await (await page.request.get(home+'context-api/resident-geography?municipality='+city+'&research=1&progress_preview=1')).json();
+    await verifiedWorkflow(engine.name()+' density',density,errors,cancellations,reset);
+    if(process.argv.includes('--density'))return;
+    await reset();
     await verifiedWorkflow(engine.name()+' Reader',async()=>{
       await lotHistory();await otherPlaces();
     },errors,cancellations,reset);
@@ -241,8 +427,10 @@ async function check(engine,mobile){
         assert.deepEqual(await map.evaluate(n=>n.contentWindow.municipalMapState.layers),[]);
       },errors,cancellations,reset);
     }
-    await reset();
-    await verifiedWorkflow(engine.name()+' tender',tender,errors,cancellations,reset);
+    for(const run of [tender,moreContexts,preferences,nearbyPreference]){
+      await reset();
+      await verifiedWorkflow(engine.name()+' '+run.name,run,errors,cancellations,reset);
+    }
     log('national layer checks passed');
   }finally{await browser.close();}
 }

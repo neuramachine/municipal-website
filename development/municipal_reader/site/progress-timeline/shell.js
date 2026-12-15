@@ -35,13 +35,14 @@ function catalogue(){
 const isHome=(url=location)=>!url.hash&&[...new URLSearchParams(url.search).keys()].every(k=>['municipality','research'].includes(k));
 let attached, surface, expected = '';
 const main=frame.parentElement;
-let preparedCity, readyTimer;
+let preparedCity, pendingRoute, readyTimer, geographySettled, styled;
 const welcome=document.getElementById('reader-welcome');
 const dismiss=()=>{ if(welcome) welcome.hidden=true; };
 function retry(){
   if(main.inert){
     preparedCity=null;
-    if(!pendingSearch)return; // Background failure must not cover the feed.
+    if(!pendingRoute)return; // Background failure must not cover the feed.
+    pendingRoute=null;
     showDashboard();
   }
   welcome.hidden=false;
@@ -53,19 +54,31 @@ function retry(){
 }
 function dashboardReady(){
   if(attached!==frame.contentDocument||!surface)return;
+  const dashboard=attached.getElementById('rag-dashboard');
+  if(!dashboard.dataset.readerReady||!styled)return;
+  if(main.inert&&pendingRoute){
+    // These answers live in the city's geography catalogue. Never show
+    // the default decision while the requested answer is still arriving.
+    if(!geographySettled&&/^#(map-question|renter-question)=/.test(location.hash))return;
+    // Apply the underlying record first. The timeline otherwise interprets
+    // the new fragment as belonging to the previously selected record.
+    const changed=key(attached.location.search)!==key(pendingRoute);
+    if(changed)dashboard.applySearchRoute(pendingRoute);
+    if(changed||pendingRoute.has('record'))surface.syncRoute({fromHome:true});
+    pendingRoute=null;
+    surface.restore();
+    showDashboard();
+    syncAddress(attached.location.search);
+    document.title=attached.title;
+    frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('reader-activated'));
+  }
   clearTimeout(readyTimer);
-  if(main.inert&&!pendingSearch)return;
+  if(main.inert)return;
   dismiss();
   if(pendingSearch){
     const {query,address}=pendingSearch;
     pendingSearch=null;
-    if(main.inert){
-      showDashboard();
-      syncAddress(attached.location.search);
-      document.title=attached.title;
-      frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('reader-activated'));
-    }
-    attached.getElementById('rag-dashboard').layoutSearch.openReaderQuery(query,address);
+    dashboard.layoutSearch.openReaderQuery(query,address);
   }
 }
 window.addEventListener('reader-ready',dashboardReady);
@@ -106,24 +119,34 @@ function showDashboard(){
   main.hidden=false;
   preparedCity=null;
 }
-function prepareSearch(city){
+function prepareDashboard(city){
   if(home.hidden||!isHome())return;
   // Use the same city-wide route as the search form. No question is sent
   // until the resident submits it, even when returning with Back.
   preparedCity=city;
   main.inert=true;
   main.hidden=false;
+  // A normal Back can keep the mounted Reader. Start clean if a separate
+  // search, map or overlay was left open, or the municipality changed.
+  if(surface&&attached===frame.contentDocument&&attached.getElementById('narrative-municipality').value===city&&
+      !attached.querySelector('body.map-expanded,dialog[open]:not(#pt-dialog),:popover-open')&&
+      !attached.getElementById('ask-question').value){
+    surface.restore();
+    return;
+  }
   loadDashboard(new URLSearchParams({municipality:city,view:'records',research:'1'}));
 }
 function openDashboard() {
   const p=params();
-  if(pendingSearch&&preparedCity===p.get('municipality')){
-    if(attached?.getElementById('rag-dashboard')?.dataset.readerReady)dashboardReady();
-    else{
-      // Very early Enter: finish this same load with the home screen in place.
-      home.inert=true;
-      home.setAttribute('aria-busy','true');
-    }
+  if(main.inert&&preparedCity===p.get('municipality')){
+    // A click during startup joins the in-flight preparation, including
+    // Forward navigation. Leave the feed visible until the route is ready.
+    pendingRoute=p;
+    home.inert=true;
+    home.setAttribute('aria-busy','true');
+    clearTimeout(readyTimer);
+    readyTimer=setTimeout(retry,25000);
+    dashboardReady();
     return;
   }
   showDashboard();
@@ -132,7 +155,8 @@ function openDashboard() {
 }
 function loadDashboard(p){
   clearTimeout(readyTimer);
-  moduleReady=import('./timeline.js?v=101').catch(()=>null);
+  geographySettled=styled=false;
+  moduleReady=import('./timeline.js?v=102').catch(()=>null);
   catalogue();
   readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
@@ -146,7 +170,7 @@ function loadDashboard(p){
   p.set('progress_preview','1');
   attached = surface = null;
   // A different destination must never expose the previous decision while
-  // its replacement loads. Search activation bypasses this function entirely.
+  // its replacement loads. Prepared destinations bypass this function.
   if(frame.contentDocument?.URL!=='about:blank'){
     frame.remove();
     main.append(frame);
@@ -201,6 +225,7 @@ function writeDetail(kind, id, replace = false, fromQuestionMenu = false, center
   surface?.restore();
 }
 function readDetail() {
+  if(pendingRoute)return new URLSearchParams();
   const detail = new URLSearchParams(location.hash.slice(1));
   const [kind,city] = [...detail][0] || [];
   // Translate old menu keys during same-page navigation without moving the
@@ -250,6 +275,13 @@ async function attach() {
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
   css.href = '/progress-timeline/timeline.css?v=48';
+  // A slow stylesheet must not expose an unfinished layout on first click.
+  css.onload=()=>{
+    if(attached!==doc)return;
+    styled=true;
+    dashboardReady();
+  };
+  css.onerror=()=>{if(attached===doc)retry();};
   // Insert before Reader styles once. Re-appending an active link triggers
   // another transfer and can remove the layout if that transfer fails.
   const styles=doc.querySelector('link[href^="/reader.css"]');
@@ -272,6 +304,11 @@ async function attach() {
   dashboard.navigatePreviousItem = query => navigate(query, detailFragment('selected-view', query.get('record')), true);
   surface = components.mountTimeline(doc, data, {
     detail: readDetail,
+    onGeographySettled(){
+      if(attached!==doc)return;
+      geographySettled=true;
+      if(pendingRoute)dashboardReady();
+    },
     takePlaceLayers(city,question,place){
       if(pendingPlace?.city!==city||pendingPlace.question!==question||pendingPlace.place!==place)return;
       const {layers}=pendingPlace;
@@ -351,7 +388,7 @@ function syncAddress(search){
 window.addEventListener('popstate', () => {
   if(isHome()){
     if(!resumeHome){location.reload();return;}
-    returningTo=pendingSearch=attached=surface=null;
+    returningTo=pendingSearch=pendingRoute=pendingPlace=null;
     resumeHome();
     return;
   }
@@ -380,7 +417,7 @@ if (initialDetail === 'resident-questions' || initialDetail === 'council-questio
 if(isHome())startHome();
 else openDashboard();
 
-// Render the decision list first, then prepare search behind it.
+// Prepare the Reader behind the feed without waiting for a click.
 async function startHome(){
   if(!home){
     // Static markup only. Published data is inserted as text below.
@@ -472,7 +509,7 @@ async function startHome(){
         saved=fresh;
         render();
       }
-      prepareSearch(current);
+      prepareDashboard(current);
       home.scrollTop=top;
       (trigger.isConnected?trigger:search).focus({preventScroll:true});
     };
@@ -981,9 +1018,12 @@ async function startHome(){
       sourceLink.href=window.MunicipalMapFocus.pointURL(selection.pin,ids);
       sourceLink.textContent='הצגת הנקודה והשכבות שנבחרו ב־GovMap ('+ids.length+')';
     }
-    let nationalEdited=false;
-    const nationalMenu=window.MunicipalMapFocus.nationalMenu(national,()=>{
-      nationalEdited=true;
+    const nearbyLayers={city:current,profile:'nearby',manualOnly:true,label:'בסביבה שלי',defaults:new Set(),manual:null};
+    function changeLayers(action){
+      if(action==='saved'){
+        nationalMenu.sync(map.contentWindow.municipalMapState?.layer_statuses||[]);
+        return;
+      }
       drawArea?.layersChanged();
       updateSource();
       // A fast first click can run before the menu has its final height.
@@ -992,10 +1032,14 @@ async function startHome(){
         if(!nationalMenu.open||areaPanel.inert||home.hidden||controller.signal.aborted)return;
         const view=home.getBoundingClientRect();
         if(map.getBoundingClientRect().top>view.bottom-100){
-          home.scrollTop+=nationalMenu.getBoundingClientRect().top-view.top;
+          home.scrollTo({top:home.scrollTop+nationalMenu.getBoundingClientRect().top-view.top,behavior:'instant'});
         }
       });
-    });
+    }
+    const nationalMenu=window.MunicipalMapFocus.nationalMenu(national,changeLayers,nearbyLayers);
+    // Density controls apply only to optional layers the visitor chooses.
+    const density=window.MunicipalMapFocus.densityControl('סימון בלבד',changeLayers);
+    nationalMenu.querySelector('summary').after(density);
     nationalMenu.addEventListener('toggle',()=>{
       if(!nationalMenu.open||areaPanel.inert||home.hidden)return;
       if(directory)directory.open=false;
@@ -1108,7 +1152,9 @@ async function startHome(){
         status.textContent='בחרו נקודה במפה או הקלידו כתובת בשדה החיפוש למעלה.';
         return;
       }
-      status.textContent='לחצו על סימון לפרטים או על מקום אחר להזזת הסיכה.';
+      const numbered=decisions.some(item=>item.number);
+      status.textContent=numbered?'עד 3 מקומות הקשורים להחלטות מסומנים במפה. לחצו על מספר לפרטים.':
+        'לחצו על מקום אחר במפה להזזת הסיכה.';
       const linked=decisions.filter(d=>!d.place.orientation_only);
       nearRecords=new Set(linked.map(d=>d.id));
       results.replaceChildren();
@@ -1208,7 +1254,7 @@ async function startHome(){
               // Transfer only on the explicit question link for this feature,
               // never on a decision found by the distance search.
               a.placeLayers=()=>({city:current,question:q.id,place:item.feature,
-                layers:nationalEdited?national.filter(row=>row.checked).map(row=>row.number):null});
+                layers:nearbyLayers.manual?[...nearbyLayers.manual]:null});
               related.append(a);
             }
             row.append(related);
@@ -1237,7 +1283,7 @@ async function startHome(){
     };
     try{
       drawArea=home.openAreaMap(map,geo,selection,controller.signal,{loading,ready,failed,hover,inspect,
-        national,nationalMenu,onPick:clearLocationText});
+        national,nationalMenu,density,onPick:clearLocationText});
       radius.onchange=()=>{selection.preset=selection.radius=Number(radius.value);drawArea();};
     }catch{failed();}
   }
@@ -1695,12 +1741,15 @@ async function startHome(){
     discardMap();geoTask=null;
     selection={pin:null,radius:500,label:''};nearRecords.clear();
     history.replaceState(null,'','?'+new URLSearchParams({municipality:current}));
-    arrange();choose('home');prepareSearch(current);
+    arrange();choose('home');prepareDashboard(current);
   };
   note.textContent='טוענים החלטות…';
   try{
-    const [published,menu]=await Promise.all([fetch('/api/presentation?research=1&progress_preview=1').then(r=>r.json()),
+    const feedData=Promise.all([fetch('/api/presentation?research=1&progress_preview=1').then(r=>r.json()),
       fetch('/municipality-menu.json').then(r=>r.json()).catch(()=>({}))]);
+    // Start the main document in parallel with the feed, even on a slow connection.
+    prepareDashboard(current);
+    const [published,menu]=await feedData;
     collection=published;
     const cities=collection.municipalities.filter(c=>c.episode_count||collection.episodes.some(r=>r.municipality_id===c.id));
     for(const c of cities)city.add(new Option(menu.municipalities?.[c.id]?.name_he||collection.hebrew_presentation?.municipalities?.[c.id]||c.name,c.id));
@@ -1713,9 +1762,9 @@ async function startHome(){
       tab=prior.tab;filter=prior.filter;pageSize=prior.pageSize;
       search.placeholder=tab==='area'?'כתובת, רחוב או מקום':tab==='projects'?'חיפוש פרויקט או מקום':search.placeholder;
     }
+    if(preparedCity!==current)prepareDashboard(current);
     await render();
     if(prior)home.scrollTop=prior.top;
-    prepareSearch(current);
     // After first paint, prepare the local map while someone reads the
     // homepage. Reuse this instance; never save addresses or provider tiles.
     setTimeout(()=>{if(tab==='home'&&!term&&!search.value)warmMap();},1100);
