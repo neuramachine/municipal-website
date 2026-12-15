@@ -5,7 +5,9 @@
   // Old bookmarks and Google callbacks land here. Only restore a resident site
   // URL saved by this tab. Never put a draft question in the Google request.
   if (location.pathname === '/_account/') {
-    let target = home
+    // Reader's feed has no embedded account dialog. Open the dashboard for
+    // setup, Desk sign-in and returns without a saved decision.
+    let target = home + '?view=records'
     const hash = location.hash.slice(1)
     const returning = ['signed-in','google_failed'].includes(hash)
     const intent = {mode: returning || hash === 'desk' ? hash : 'account'}

@@ -537,6 +537,11 @@ export function namedProject(issues,raw,events,evidence){
   return matches.length===1?matches[0]:undefined;
 }
 
+export function readerQuestion(raw){
+  return /[?？]|^(?:האם|מתי|מה|איך|כמה|איפה|למה|מדוע|היכן|מי|כיצד|איזה|אילו|באיזה|באיזו)\s/u.test(raw)||
+    /^(?:who|what|when|where|why|how|which|does|is|are)\b/i.test(raw);
+}
+
 // Preserve exact matches, dates and house numbers. For longer questions,
 // rank non-exact suggestions by rare words shared with reviewed titles.
 // Loose matches are navigation suggestions only, never an answer.
@@ -554,7 +559,7 @@ export function readerSearch(rows){
     const numbers=raw.match(/\d+/g)||[];
     if(numbers.length)result.hits=result.hits.filter(({row,exact})=>exact||hasNumbers(
       [row.title,...(row.aliases||[]),row.terms,row.summary].join(' '),numbers));
-    const natural=/[?？]|^(?:האם|מתי|מה|איך|כמה|איפה|למה|מדוע|היכן|מי)\s/.test(raw);
+    const natural=readerQuestion(raw);
     if(result.decisionOnly||result.hits[0]?.exact||query.length<2)return result;
     if(!natural&&(numbers.length||result.hits.length))return result;
     const titleMatches=tokens=>query.filter(q=>[...tokens].some(t=>same(t,q)));

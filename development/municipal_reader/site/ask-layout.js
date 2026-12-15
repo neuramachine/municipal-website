@@ -15,7 +15,12 @@
   mapFrame.title = 'GovMap — המפה הממשלתית';
   mapFrame.referrerPolicy = 'strict-origin-when-cross-origin';
   mapFrame.allowFullscreen = true;
-  mapFrame.src = '/govmap-focus.html?v=33&layout=inline';
+  const mapURL = '/govmap-focus.html?v=33&layout=inline';
+  if (window.frameElement?.parentElement.inert) {
+    // Home already has its own map. Avoid starting a second provider while
+    // the search view is hidden. The controller replays its focus on load.
+    window.addEventListener('reader-activated', () => mapFrame.contentWindow.location.replace(mapURL), {once:true});
+  } else mapFrame.src = mapURL;
   mapPanel.setAttribute('aria-label', 'GovMap — מפה כללית');
   mapPanel.setAttribute('aria-busy', 'true');
   mapPanel.querySelector('.nEmptyMap').replaceWith(mapFrame);
@@ -595,6 +600,11 @@
         clearTimeout(previewTimer);
         if(numberedAddress(query))submitAddress(controller);
         else showMap(controller);
+      }else{
+        // The home form already received an explicit submit. Keep its local
+        // matches and use the same quota, retry and citation UI as Enter.
+        stage='pending';
+        answer(controller);
       }
     },
     showMatch, selectMatch,

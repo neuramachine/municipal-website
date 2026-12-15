@@ -1,4 +1,4 @@
-"""Run both interfaces against the same local edition. Ctrl-C stops this instance."""
+"""Run the Reader against the local edition. Ctrl-C stops this instance."""
 from contextlib import ExitStack
 import argparse
 from hashlib import file_digest
@@ -97,15 +97,16 @@ def main(*, admin=False, open_browser=False):
         backend.edition = app = resident.Edition()
         resources = {k:(edition/name).read_bytes() for k,name in gateway.RESIDENT_RESOURCES.items()}
         citations = {k:v['sha256'] for k,v in app.publications.items()}
-        ports = [(first,False),(first+1,True)]
-        # The Decision Desk always has a single stable address for its authenticated tab.
-        # A separately launched admin preview already serves the Desk on
-        # this port. Leave it running when refreshing the resident website.
-        if not admin and not existing_preview(admin_origin):
-            ports.append((admin_port,False))
+        # Keep the classic interface off both the gateway and the private backend.
+        del app.pages[gateway.PAGE], app.pages['/municipalities/ask']
+        ports = [] if admin else [first+1]
+        # Keep the Desk link and registered Google callback available when
+        # the regular launcher runs alone. Both ports now serve Reader.
+        if admin or not existing_preview(admin_origin):
+            ports.extend((admin_port, admin_port+1))
         sites = [stack.enter_context(gateway.Gateway((host,port),backend.server_port,
-                 {'anonymous':True},citations,resources,app.aliases,local_reader=reader))
-                 for port,reader in ports]
+                 {'anonymous':True},citations,resources,app.aliases,local_reader=True))
+                 for port in ports]
         tools = None
         if selected == str(reviewed):
             from enrichment_desk import EnrichmentDesk

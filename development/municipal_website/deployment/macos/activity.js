@@ -1,6 +1,11 @@
 // Count actions in the shared resident document. No query, full URL, account or tab ID is sent.
-(() => {
+(function startActivity() {
   'use strict'
+  // A prepared Reader can be discarded without ever being shown.
+  if (window.frameElement?.parentElement.inert) {
+    window.addEventListener('reader-activated',startActivity,{once:true})
+    return
+  }
   const root = document.getElementById('rag-dashboard')
   const detail = document.getElementById('narrative-timeline-detail')
   if (!root || !detail) return

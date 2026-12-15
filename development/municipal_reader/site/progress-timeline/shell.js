@@ -1,4 +1,4 @@
-import {questionTopics, readerSearch, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone} from './question-header.js?v=19';
+import {questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone} from './question-header.js?v=19';
 import {normalize} from './menu-search.js?v=5';
 
 const frame = document.querySelector('iframe');
@@ -34,10 +34,16 @@ function catalogue(){
 // A running Reader can still have an earlier entry page cached in memory.
 const isHome=(url=location)=>!url.hash&&[...new URLSearchParams(url.search).keys()].every(k=>['municipality','research'].includes(k));
 let attached, surface, expected = '';
+const main=frame.parentElement;
+let preparedCity, readyTimer;
 const welcome=document.getElementById('reader-welcome');
 const dismiss=()=>{ if(welcome) welcome.hidden=true; };
-window.addEventListener('reader-ready', dismiss);
 function retry(){
+  if(main.inert){
+    preparedCity=null;
+    if(!pendingSearch)return; // Background failure must not cover the feed.
+    showDashboard();
+  }
   welcome.hidden=false;
   welcome.querySelector('span').textContent='הטעינה לא הושלמה. אפשר לנסות שוב או לחזור לדף הבית.';
   welcome.querySelector('progress').hidden=true;
@@ -45,14 +51,26 @@ function retry(){
   const again=document.createElement('button');
   again.textContent='ניסיון נוסף';again.onclick=()=>location.reload();welcome.append(again);
 }
-window.addEventListener('reader-ready',()=>{
+function dashboardReady(){
+  if(attached!==frame.contentDocument||!surface)return;
+  clearTimeout(readyTimer);
+  if(main.inert&&!pendingSearch)return;
+  dismiss();
   if(pendingSearch){
     const {query,address}=pendingSearch;
     pendingSearch=null;
-    frame.contentDocument.getElementById('rag-dashboard').layoutSearch.openReaderQuery(query,address);
+    if(main.inert){
+      showDashboard();
+      syncAddress(attached.location.search);
+      document.title=attached.title;
+      frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('reader-activated'));
+    }
+    attached.getElementById('rag-dashboard').layoutSearch.openReaderQuery(query,address);
   }
-});
+}
+window.addEventListener('reader-ready',dashboardReady);
 document.querySelector('.skip-link').addEventListener('click',event=>{
+  if(main.inert)return;
   const action=frame.contentDocument?.querySelector('.narrativeSkip');
   if(action){event.preventDefault(); action.click();}
 });
@@ -77,26 +95,62 @@ function key(query) {
   p.sort();
   return p.toString();
 }
-function openDashboard() {
+function showDashboard(){
   if(home){
     home.hidden=true;
+    home.inert=false;
+    home.removeAttribute('aria-busy');
     document.querySelector('.skip-link').href='#page-content';
   }
-  frame.parentElement.hidden=false;
+  main.inert=false;
+  main.hidden=false;
+  preparedCity=null;
+}
+function prepareSearch(city){
+  if(home.hidden||!isHome())return;
+  // Use the same city-wide route as the search form. No question is sent
+  // until the resident submits it, even when returning with Back.
+  preparedCity=city;
+  main.inert=true;
+  main.hidden=false;
+  loadDashboard(new URLSearchParams({municipality:city,view:'records',research:'1'}));
+}
+function openDashboard() {
+  const p=params();
+  if(pendingSearch&&preparedCity===p.get('municipality')){
+    if(attached?.getElementById('rag-dashboard')?.dataset.readerReady)dashboardReady();
+    else{
+      // Very early Enter: finish this same load with the home screen in place.
+      home.inert=true;
+      home.setAttribute('aria-busy','true');
+    }
+    return;
+  }
+  showDashboard();
   welcome.hidden=false;
+  loadDashboard(p);
+}
+function loadDashboard(p){
+  clearTimeout(readyTimer);
   moduleReady=import('./timeline.js?v=101').catch(()=>null);
   catalogue();
-  setTimeout(()=>{if(!welcome.hidden)retry();},25000);
-  const p = params();
+  readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
   const record = p.get('record');
   const featured = Boolean(record && (!new URLSearchParams(location.search).has('record') ||
     (!location.hash && history.state?.featuredRecord === record)));
-  frame.toggleAttribute('data-featured-entry', featured);
+  // The initial record in a prepared search was not selected by the user.
+  frame.toggleAttribute('data-featured-entry', featured||main.inert);
   if (featured) history.replaceState({...history.state, featuredRecord:record}, '');
   expected = key(p);
   p.set('progress_preview','1');
   attached = surface = null;
+  // A different destination must never expose the previous decision while
+  // its replacement loads. Search activation bypasses this function entirely.
+  if(frame.contentDocument?.URL!=='about:blank'){
+    frame.remove();
+    main.append(frame);
+  }
   frame.contentWindow.location.replace(dashboardPath + '?' + p);
 }
 function detailFragment(kind, id, centered, place) {
@@ -249,10 +303,13 @@ async function attach() {
     }
   });
   surface.restore();
+  // A dashboard with no selected municipality can be ready before its
+  // timeline has mounted. Finish the handoff once both are available.
+  if(dashboard.dataset.readerReady)dashboardReady();
 }
 frame.addEventListener('load', attach);
 window.addEventListener('message', event => {
-  if (isHome() || event.origin !== location.origin || event.source !== frame.contentWindow ||
+  if (event.origin !== location.origin || event.source !== frame.contentWindow ||
       event.data?.type !== 'municipal-route') return;
   const doc = frame.contentDocument;
   const route = new URL(event.data.href, location.origin);
@@ -260,21 +317,22 @@ window.addEventListener('message', event => {
       route.origin !== location.origin) return;
   if (expected && key(route.search) !== expected && doc.readyState === 'loading') return;
   expected = '';
-  // The native page owns its query. The separate page owns its pathname
-  // and only the fragment used to bookmark a research detail.
-  const next = new URL(location.href);
-  next.search = route.search;
-  next.searchParams.delete('progress_preview');
-  if (next.href !== location.href) history.replaceState(history.state, '', next);
+  if(!main.inert&&!isHome())syncAddress(route.search);
   attach();
   surface?.refresh();
 });
+function syncAddress(search){
+  // The native page owns its query. The separate page owns its pathname
+  // and only the fragment used to bookmark a research detail.
+  const next = new URL(location.href);
+  next.search = search;
+  next.searchParams.delete('progress_preview');
+  if (next.href !== location.href) history.replaceState(history.state, '', next);
+}
 window.addEventListener('popstate', () => {
   if(isHome()){
     if(!resumeHome){location.reload();return;}
     returningTo=pendingSearch=attached=surface=null;
-    frame.parentElement.hidden=true;
-    frame.contentWindow.location.replace('about:blank');
     resumeHome();
     return;
   }
@@ -303,8 +361,7 @@ if (initialDetail === 'resident-questions' || initialDetail === 'council-questio
 if(isHome())startHome();
 else openDashboard();
 
-// Render the decision list first. The full research and embedded decision
-// viewer stay out of the initial load.
+// Render the decision list first, then prepare search behind it.
 async function startHome(){
   if(!home){
     // Static markup only. Published data is inserted as text below.
@@ -355,6 +412,8 @@ async function startHome(){
   home.hidden=false;
   const get=id=>document.getElementById('rh-'+id);
   const search=get('query'), city=get('city'), feed=get('content'), note=get('feedback');
+  // Wait for the municipality selection before accepting the first submit.
+  search.disabled=get('form').querySelector('button').disabled=true;
   const skip=document.querySelector('.skip-link');
   skip.href='#rh-query';
   let tab='home', filter='', term='', sequence=0, pageSize=12;
@@ -385,6 +444,8 @@ async function startHome(){
     resumeHome=()=>{
       dismiss();
       home.hidden=false;
+      home.inert=false;
+      home.removeAttribute('aria-busy');
       skip.href='#rh-query';
       document.title=title;
       const fresh=subscriptions(current);
@@ -392,6 +453,7 @@ async function startHome(){
         saved=fresh;
         render();
       }
+      prepareSearch(current);
       home.scrollTop=top;
       (trigger.isConnected?trigger:search).focus({preventScroll:true});
     };
@@ -1229,7 +1291,7 @@ async function startHome(){
       }));
       else{
         if(numberedAddress(term))caption.append(button('חיפוש כתובת במפה',()=>locate(term),'rh-address'));
-        feed.append(button('חיפוש נוסף במסמכים ובמפה',()=>openSearch(false),'rh-more'));
+        feed.append(button('קבלת תשובה ממסמכי הרשות',()=>openSearch(false),'rh-more'));
       }
       if(project)feed.append(projectView(project));
       // Geography is optional. Keep text results usable while it loads,
@@ -1321,7 +1383,7 @@ async function startHome(){
     return text;
   }
   function numberedAddress(value){
-    return /^(?:[\p{L}״"'׳’.\-־–]+\s+){1,6}\d{1,4}[\p{L}]?$/u.test(localText(value));
+    return !readerQuestion(value)&&/^(?:[\p{L}״"'׳’.\-־–]+\s+){1,6}\d{1,4}[\p{L}]?$/u.test(localText(value));
   }
   function mapCandidate(c){
     // GovMap autocomplete supplies Web Mercator points. Check the published
@@ -1416,6 +1478,7 @@ async function startHome(){
   function openSearch(address){
     if(!search.value.trim())return search.focus();
     if(!collection)return;
+    clearTimeout(timer);
     navigate(route(),{query:search.value.trim(),address});
   }
   let timer;
@@ -1431,6 +1494,9 @@ async function startHome(){
     if(!term){render();return search.focus();}
     if(!collection)return;
     if(tab==='area')return locate(term);
+    // Typing only filters the catalogue. A deliberate home submission asks
+    // across the city, even for questions that end with a year or lot number.
+    if(tab==='home'&&readerQuestion(term))return openSearch(false);
     if((tab==='home'||tab==='recent')&&!filter&&numberedAddress(term)){
       const {hits,decisionOnly}=readerSearch(rows)(term);
       if(!decisionOnly&&!hits[0]?.exact){
@@ -1447,6 +1513,15 @@ async function startHome(){
            !namedProject(issues,query,data.events,evidence))return locate(query,true);
         return;
       }
+    }else if(tab==='home'){
+      const query=term, cityId=current;
+      const {hits,decisionOnly}=readerSearch(rows)(query);
+      if(decisionOnly||hits[0]?.exact)return render();
+      await Promise.all([geography(),render()]);
+      if(home.hidden||tab!=='home'||current!==cityId||term!==query||search.value.trim()!==query)return;
+      if(data&&namedProject(issues,query,data.events,evidence))return;
+      if(maps?.search(query).some(hit=>hit.exact||hit.numberRank))return;
+      return openSearch(false);
     }
     render();
   };
@@ -1466,7 +1541,7 @@ async function startHome(){
     discardMap();geoTask=null;
     selection={pin:null,radius:500,label:''};nearRecords.clear();
     history.replaceState(null,'','?'+new URLSearchParams({municipality:current}));
-    arrange();choose('home');
+    arrange();choose('home');prepareSearch(current);
   };
   note.textContent='טוענים החלטות…';
   try{
@@ -1478,6 +1553,7 @@ async function startHome(){
     if(!cities.some(c=>c.id===current))current=cities[0]?.id||current;
     city.value=current;saved=subscriptions(current);
     arrange();
+    search.disabled=get('form').querySelector('button').disabled=false;
     const prior=history.state?.feed;
     if(prior&&(prior.tab==='recent'||[...home.querySelectorAll('[data-tab]')].some(b=>b.dataset.tab===prior.tab))){
       tab=prior.tab;filter=prior.filter;pageSize=prior.pageSize;
@@ -1485,6 +1561,7 @@ async function startHome(){
     }
     await render();
     if(prior)home.scrollTop=prior.top;
+    prepareSearch(current);
     // After first paint, prepare the local map while someone reads the
     // homepage. Reuse this instance; never save addresses or provider tiles.
     setTimeout(()=>{if(tab==='home'&&!term&&!search.value)warmMap();},1100);

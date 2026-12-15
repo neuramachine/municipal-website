@@ -21,6 +21,10 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 HERE = Path(__file__).resolve().parent
 ROOT = '/_account/'
 CALLBACK = ROOT + 'google/callback'
+# Both Reader previews share the local account store and host cookies. Google
+# has a registered callback on the admin Reader port, not the regular port.
+LOCAL_READER = 'http://127.0.0.1:31982'
+LOCAL_GOOGLE = 'http://127.0.0.1:31986'
 LIFETIME = 8 * 3600
 POLICY = ("default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
           "form-action 'self'; connect-src 'self'")
@@ -201,20 +205,30 @@ class Accounts:
         with db:
             db.execute('INSERT INTO oauth VALUES (?,?,?,?,?,?)',
                        (digest(state), digest(browser), origin, verifier, invite, time()+600))
-        args = dict(client_id=self.client, redirect_uri=origin+CALLBACK, state=state, response_type='code',
+        callback = LOCAL_GOOGLE if origin == LOCAL_READER else origin
+        args = dict(client_id=self.client, redirect_uri=callback+CALLBACK, state=state, response_type='code',
                     scope='openid email', code_challenge=challenge, code_challenge_method='S256',
                     prompt='select_account')
         return 'https://accounts.google.com/o/oauth2/v2/auth?' + urlencode(args), browser
 
-    def finish_google(self, db, origin, query, browser):
-        params = parse_qs(query, max_num_fields=16)
-        if len(params.get('code', ())) != 1 or len(params.get('state', ())) != 1 or not browser:
+    def take_google_state(self, db, origin, params, browser):
+        if len(params.get('state', ())) != 1 or not browser or not self.google_enabled(origin):
             raise Rejected('google_failed')
+        # Only the registered loopback callback can finish a 31982 request.
+        # The return origin comes from the original request, never the URL.
+        if origin == LOCAL_READER:
+            raise Rejected('google_failed')
+        alternate = LOCAL_READER if origin == LOCAL_GOOGLE else origin
         with db:
-            row = db.execute("""DELETE FROM oauth WHERE state=? AND browser=? AND origin=? AND expires>?
-                                RETURNING verifier,invite""",
-                             (digest(params['state'][0]), digest(browser), origin, time())).fetchone()
-        if not row or not self.google_enabled(origin):
+            row = db.execute("""DELETE FROM oauth WHERE state=? AND browser=? AND origin IN (?,?) AND expires>?
+                                RETURNING verifier,invite,origin""",
+                             (digest(params['state'][0]), digest(browser), origin, alternate, time())).fetchone()
+        if not row:
+            raise Rejected('google_failed')
+        return row
+
+    def finish_google(self, origin, params, row):
+        if len(params.get('code', ())) != 1 or 'error' in params:
             raise Rejected('google_failed')
         token = google_request('oauth2.googleapis.com', '/token', fields=dict(
             code=params['code'][0], client_id=self.client, client_secret=self.secret,
@@ -430,15 +444,19 @@ class Accounts:
                     return send(dict(ok=True), headers=[cookie(name, token, LIFETIME, secure), *headers])
                 if parsed.path == CALLBACK and request.command == 'GET':
                     headers = [cookie(name+'_oauth', '', 0, secure)]
+                    target = ROOT
                     try:
-                        identity, invite = self.finish_google(db, origin, parsed.query,
-                                                             read_cookie(request.headers, name+'_oauth'))
+                        params = parse_qs(parsed.query, max_num_fields=16)
+                        row = self.take_google_state(db, origin, params, read_cookie(request.headers, name+'_oauth'))
+                        if row['origin'] != origin:
+                            target = LOCAL_READER + ROOT
+                        identity, invite = self.finish_google(origin, params, row)
                         token = self.issue(db, identity, old, invite)
                         with db:
                             _, scoped = access_headers(db, token, True)
-                        headers.extend([*scoped, cookie(name, token, LIFETIME, secure), ('Location', ROOT+'#signed-in')])
+                        headers.extend([*scoped, cookie(name, token, LIFETIME, secure), ('Location', target+'#signed-in')])
                     except (Rejected, KeyError, TypeError, OSError, HTTPException, ValueError):
-                        headers.append(('Location', ROOT+'#google_failed'))
+                        headers.append(('Location', target+'#google_failed'))
                     return request.reply(303, headers=headers)
 
             if path.startswith('desk/') and local:

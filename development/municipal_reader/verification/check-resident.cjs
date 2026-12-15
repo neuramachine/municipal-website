@@ -69,7 +69,14 @@ async function check(engine,mobile){
     }
     const tab=name=>p.locator('[data-tab='+name+']').click();
     await start();
-    assert.ok(!requests.some(s=>['/progress-timeline/reviewed.json','/context-api/resident-geography','/municipalities/ask'].includes(s)));
+    // Home stays usable while the actual search dashboard mounts once.
+    const dashboardLoads=()=>requests.filter(s=>s==='/municipalities/ask').length;
+    const prepared=find(p,'#rag-dashboard[data-reader-ready=true]');
+    await prepared.waitFor({state:'attached'});
+    assert.equal(dashboardLoads(),1);
+    assert.equal(await p.locator('main>iframe').isVisible(),false);
+    assert.equal(new URL(p.url()).search,'');
+    assert.deepEqual(asked,[]);
     assert.ok(await p.locator('#reader-home').evaluate(n=>n.scrollWidth<=innerWidth));
     const opening=p.locator('.rh-overview');
     assert.equal(await p.locator('#reader-home .rh-filter,#reader-home .rh-chip').count(),0);
@@ -471,7 +478,8 @@ async function check(engine,mobile){
       await closeAnswer();
       assert.equal(await input.inputValue(),query);
       await tab('home');
-      await search('מתי יתחיל האכלוס ברובע 12?');
+      // Suggestions stay local until the resident actually submits.
+      await input.fill('מתי יתחיל האכלוס ברובע 12?');
       const first=p.locator('.rh-question').first();
       await first.waitFor();
       assert.match(await first.innerText(),/2027.*2028/);
@@ -833,13 +841,20 @@ async function check(engine,mobile){
         matched:'subject label = test',href:example}]}});
     });
     await start();
+    await prepared.waitFor({state:'attached'});
+    const beforeEnter=dashboardLoads();
+    const dashboardNode=await prepared.elementHandle();
     const preview=p.waitForRequest(r=>r.url().endsWith('/context-api/search-suggestions'));
     await p.locator('#rh-query').fill(cityQuery);
-    await p.locator('#rh-query').press('Enter');
-    await p.locator('.rh-more').first().click();
-    assert.equal((await preview).postDataJSON().record,'');
+    await p.locator('#rh-content .rh-more').first().waitFor();
     assert.deepEqual(asked,[query]);
-    await find(p,'.searchAskButton').click();
+    const submitted=p.waitForRequest(r=>r.url().endsWith('/context-api/ask'));
+    await p.locator('#rh-query').press('Enter');
+    assert.deepEqual((await submitted).postDataJSON(),{query:cityQuery,municipality:'municipality-katzrin',record:''});
+    assert.equal(dashboardLoads(),beforeEnter);
+    assert.ok(await dashboardNode.evaluate(n=>n.isConnected));
+    assert.ok(await p.locator('#reader-welcome').isHidden());
+    assert.equal((await preview).postDataJSON().record,'');
     await find(p,'[data-search-state=timed_out]').waitFor();
     release();
     const result=find(p,'#municipal-search-dropdown [data-kind=connection]');

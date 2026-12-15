@@ -2,6 +2,9 @@
 
 @font-face{font-family:Assistant;src:url('/fonts/assistant-hebrew.woff2') format('woff2');font-display:swap}
 [hidden],#page-content[hidden]{display:none!important}
+/* Keep the dashboard at its real size so it can finish layout before Enter. */
+#page-content[inert]{position:fixed;inset:0;visibility:hidden;pointer-events:none}
+#reader-home[aria-busy=true] #rh-form button{cursor:progress;opacity:.65}
 #reader-home{overflow:auto;background:#f6f7fb;height:100dvh;color:#202840;font:17px/1.55 Assistant,Arial,sans-serif}
 #reader-home :is(button,select,input),#reader-welcome button{font:inherit;cursor:pointer;border:1px solid #d9ddeb;border-radius:11px;background:white;color:#433880;padding:8px 14px;font-weight:650;min-height:44px}
 #reader-home :focus-visible,#reader-welcome button:focus-visible{outline:3px solid #8260db;outline-offset:2px}

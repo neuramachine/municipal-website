@@ -219,9 +219,11 @@
     // Never leave the decision for a placeholder client or a different site's callback.
     const target = new URL(result.url, location.origin)
     const client = target.searchParams.get('client_id') || ''
+    const callbackOrigin = location.origin === 'http://127.0.0.1:31982'
+      ? 'http://127.0.0.1:31986' : location.origin
     if (target.origin !== 'https://accounts.google.com' ||
         !/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(client) ||
-        target.searchParams.get('redirect_uri') !== location.origin + '/_account/google/callback') {
+        target.searchParams.get('redirect_uri') !== callbackOrigin + '/_account/google/callback') {
       throw Error('google_unavailable')
     }
     try {

@@ -1021,7 +1021,8 @@
       const label=(dialog && $('h1,h2,h3',dialog)?.textContent)||title?.textContent||(workspace.dataset.progressView==='progress'?$('#pt-title'):$('#timeline-title'))?.textContent;
       const nextTitle=[!city.value?'בחירת רשות':isEmpty?'מסמכי הרשות':label,city.value?cityName:'','הרשות שלי'].filter(Boolean).join(' · ');
       if(nextTitle!==lastTitle){
-        lastTitle=nextTitle;document.title=nextTitle;parent.document.title=nextTitle;
+        lastTitle=nextTitle;document.title=nextTitle;
+        if(!window.frameElement?.parentElement.inert)parent.document.title=nextTitle;
       }
       if(lastSelected!==key){
         if(mapOpen && (mapCity!==city.value || dialog && !lastSelected.endsWith('/'+dialog.id)))displayMap(false,false);

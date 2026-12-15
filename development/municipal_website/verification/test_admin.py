@@ -436,6 +436,38 @@ class AccountTests(unittest.TestCase):
         return 'google/callback?code=example&state='+params['state'][0],headers['Set-Cookie'].split(';')[0]
 
     @patch('accounts.google_request')
+    def test_reader_google_callback_returns_to_starting_port(self, provider):
+        self.accounts.client, self.accounts.secret = 'test-client','test-private'
+        with patch.object(accounts, 'LOCAL_READER', self.origin), \
+             patch.dict(self.site.hosts, {'callback.test':accounts.LOCAL_GOOGLE}):
+            def start():
+                status, headers, data = self.request('google', {})
+                self.assertEqual(status, 200)
+                params = parse_qs(urlsplit(data['url']).query)
+                self.assertEqual(params['redirect_uri'], [accounts.LOCAL_GOOGLE+accounts.CALLBACK])
+                return 'google/callback?state='+params['state'][0], headers['Set-Cookie'].split(';')[0]
+
+            route, cookie = start()
+            callback = route+'&code=example'
+            self.assertIn('failed', self.request(callback, cookie=cookie)[1]['Location'])
+            self.assertIn('failed', self.request(callback, public='callback.test')[1]['Location'])
+            provider.assert_not_called()
+            provider.side_effect = [{'access_token':'example'}, dict(
+                sub='42', email_verified=True, email=self.credentials['email'])]
+            status, headers, _ = self.request(callback, cookie=cookie, public='callback.test')
+            self.assertEqual(status, 303)
+            self.assertEqual(headers['Location'], self.origin+accounts.ROOT+'#signed-in')
+            self.assertEqual(provider.call_args_list[0].kwargs['fields']['redirect_uri'],
+                             accounts.LOCAL_GOOGLE+accounts.CALLBACK)
+            sid = headers.get_all('Set-Cookie')[-1].split(';')[0]
+            self.assertEqual(self.request('session', cookie=sid)[2]['email'], 'test@example.org')
+            self.assertIn('failed', self.request(callback, cookie=cookie, public='callback.test')[1]['Location'])
+            route, cookie = start()
+            failed = self.request(route+'&error=access_denied', cookie=cookie, public='callback.test')
+            self.assertEqual(failed[1]['Location'], self.origin+accounts.ROOT+'#google_failed')
+            self.assertEqual(provider.call_count, 2)
+
+    @patch('accounts.google_request')
     def test_google_session_and_separate_identities(self, provider):
         setup = self.accounts.setup_link(self.origin).split('#setup=')[1]
         self.session('register',dict(self.credentials,setup=setup))
