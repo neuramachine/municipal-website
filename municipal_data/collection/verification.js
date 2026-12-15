@@ -546,11 +546,11 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
   '<p><small>'+({pending:'Passing classifications waiting for your approval.',held:'Unresolved classifications. Open a file to see why or reclassify it.',rejected:'Proposals you rejected. Open one to reconsider it.',approved:'Files you approved and merged into the archive.'})[status]+'</small></p>'+
   '<label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
-  (pending?'<label>Reviewer results<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">Not compared</option></select></label><div class="flex reviewTools"><button class="primary" id="comparePicked" disabled>Review with model</button><button class="link" id="pickUnreviewed"></button><button class="link" id="stopCompare" hidden>Stop review</button></div>':'')+
+  (pending?'<label>Reviewer results<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">Not compared</option></select></label><div class="flex reviewTools"><button class="primary" id="comparePicked" disabled>Review with model</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Remove selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div>':'')+
   '<small id="proposalCount"></small><div id="proposalRows"></div>')
  const input=$('#proposalQuery'),list=$('#proposalRows')
  input.value=query
- let unreviewed=[]
+ let unreviewed=[],eligible=[],removing=false
  if(pending)$('#compareFilter').value=resultFilter
  if(run)$('#allProposals').onclick=()=>openMergeList(0,status,input.value).catch(report)
  $('#reviewStates').onclick=e=>{
@@ -564,7 +564,9 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   }
   const q=input.value.trim().toLowerCase(),filter=$('#compareFilter')?.value
   const filtered=rows.filter(x=>!filter||(filter==='none'?!x.comparison:filter==='flags'?x.comparison&&!comparing(x)&&x.comparison.status!=='agreement':x.comparison?.status===filter)).filter(x=>[x.city,x.title,x.role,human(x.role),'#'+x.item,'run #'+x.run].join(' ').toLowerCase().includes(q))
-  // A bulk selection stays inside the current filter and skips previous reviews.
+  eligible=filtered.filter(x=>!comparing(x))
+  const available=new Set(eligible.map(x=>x.item))
+  for(const id of picked)if(!available.has(id))picked.delete(id)
   unreviewed=filtered.filter(x=>!x.comparison).slice(0,25)
   $('#proposalCount').textContent=fmt(filtered.length)+' of '+fmt(rows.length)+' results'
   list.innerHTML=filtered.map(x=>history?
@@ -576,17 +578,47 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  }
  function update(){
   if(!pending)return
-  $('#pickUnreviewed').textContent=picked.size?'Clear selection':'Select unreviewed ('+unreviewed.length+')'
+  $('#pickUnreviewed').textContent='Select unreviewed ('+unreviewed.length+')'
   $('#pickUnreviewed').disabled=!picked.size&&!unreviewed.length
-  $('#comparePicked').disabled=!picked.size||rows.some(comparing)
-  $('#comparePicked').textContent='Review with model ('+picked.size+'/25)'
+  $('#pickAll').disabled=!eligible.length
+  $('#pickAll').textContent=picked.size?'Clear selection':'Select all ('+eligible.length+')'
+  $('#pickUnreviewed').hidden=!!picked.size
+  $('#removePicked').disabled=!picked.size||removing
+  $('#removePicked').textContent='Remove selected ('+picked.size+')'
+  $('#comparePicked').disabled=!picked.size||picked.size>25||rows.some(comparing)
+  $('#comparePicked').textContent=picked.size>25?'Select up to 25 for model review':'Review with model ('+picked.size+'/25)'
   $('#stopCompare').hidden=!rows.some(comparing)
  }
  if(pending){
   $('#compareFilter').onchange=()=>{picked.clear();paint();update()}
-  $('#pickUnreviewed').onclick=()=>{
+  $('#pickAll').onclick=()=>{
    if(picked.size)picked.clear()
-   else for(const x of unreviewed)picked.add(x.item)
+   else for(const x of eligible)picked.add(x.item)
+   paint();update()
+  }
+  $('#removePicked').onclick=async()=>{
+   const selected=eligible.filter(x=>picked.has(x.item))
+   if(removing||!selected.length)return
+   if(!confirm('Move '+selected.length+' pending proposal(s) to Rejected? This records a review issue for each. Original documents and archive records stay unchanged. You can return them to Pending from Rejected.'))return
+   removing=true
+   const panel=$('#detail .reviewTools')
+   panel.inert=true
+   list.inert=true
+   let done=0,error=''
+   try{
+    for(const x of selected){
+     panel.querySelector('#removePicked').textContent='Removing '+(done+1)+' of '+selected.length
+     await postRun({action:'mergeDecision',decision:'reject',item:x.item,signature:x.signature,
+      revision:x.revision,comparison:x.comparison?.id,reason:'Removed from Pending by operator.',allowStore:false})
+     done++
+    }
+   }catch(e){error=' Stopped. '+e.message}
+   finally{removing=false;panel.inert=false;list.inert=false}
+   if(state.view==='runs')refreshRuns().catch(report)
+   if(panel.isConnected&&drawer.open)openMergeList(run,status,input.value,'Moved '+done+' of '+selected.length+' to Rejected.'+error,$('#compareFilter').value).catch(report)
+  }
+  $('#pickUnreviewed').onclick=()=>{
+   for(const x of unreviewed)picked.add(x.item)
    paint();update()
   }
   $('#comparePicked').onclick=()=>previewVerification(rows.filter(x=>picked.has(x.item)).map(reviewEntry),true,run,input.value).catch(report)
@@ -594,7 +626,6 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   list.onchange=e=>{
    if(!e.target.dataset.pick)return
    const id=Number(e.target.dataset.pick)
-   if(e.target.checked&&picked.size>=25){e.target.checked=false;return}
    if(e.target.checked)picked.add(id);else picked.delete(id)
    update()
   }
@@ -602,7 +633,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
  paint();update()
  watchDrawer(list,async current=>{
   const fresh=await fetchRows()
-  if(!current()||JSON.stringify(rows)===JSON.stringify(fresh))return
+  if(removing||!current()||JSON.stringify(rows)===JSON.stringify(fresh))return
   const old=new Map(rows.map(x=>[x.item,x]))
   rows=fresh
   for(const id of picked){

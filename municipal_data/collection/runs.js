@@ -29,17 +29,31 @@ function classifierOptions(rates,current){
  for(const k of Object.keys(rates))names[k]='API · '+apiNames[k]+(k.endsWith('-nano')?' (deprecated)':'')
  return options(names,current)
 }
+let loadingModels
 function agentPicker(button,picker,rates){
- button.onclick=async()=>{
+ async function load(manual){
   button.disabled=true
+  button.textContent='Loading Codex models…'
   try{
-   modelChoices=(await postRun({action:'models'})).models
-   picker.innerHTML=classifierOptions(rates,picker.value)
-   button.textContent='Codex models available in the list'
-   picker.focus()
+   loadingModels??=postRun({action:'models'}).finally(()=>{loadingModels=null})
+   const {models}=await loadingModels
+   if(!models?.length)throw new Error('No Codex models returned.')
+   modelChoices=models
+   if(!picker.isConnected)return
+   const value=picker.value
+   picker.innerHTML=classifierOptions(rates,value)
+   const effort=$('#'+picker.id.replace('Model','Effort'))
+   const previous=effort.value
+   classReasoning(picker,effort)
+   if(previous!==effort.value)effort.dispatchEvent(new Event('change',{bubbles:true}))
+   button.textContent='Refresh Codex models'
+   if(manual)picker.focus()
   }catch(e){button.textContent=e.message+' Retry'}
   finally{button.disabled=false}
  }
+ button.onclick=()=>load(true)
+ if(!modelChoices.length)load(false)
+ else button.textContent='Refresh Codex models'
 }
 function classReasoning(picker,reasoning){
  const chosen=modelChoices.find(m=>'codex:'+m.name===picker.value)
@@ -914,6 +928,12 @@ async function runFiles(j,kind='files',offset=0,anchor=null,previous=''){
  $('#docNext').onclick=()=>show(kind,offset+20)
 }
 let historyLimit=20
+const pickedResults=new Set()
+let resultScope=''
+function resultPicker(j){
+ if(openJob(j))return ''
+ return '<input type="checkbox" data-result-pick="'+j.id+'" aria-label="Select run #'+j.id+' · '+esc(j.city)+'" '+(pickedResults.has(j.id)?'checked':'')+'> '
+}
 function filterHistory(){
  historyLimit=20
  renderHistory()
@@ -936,9 +956,19 @@ function renderHistory(){
  $('#historyCount').textContent=visible.length+' of '+jobs.length+' runs'
  $('#moreRuns').hidden=visible.length===jobs.length
  $('#copyMatches').hidden=deleted||!$('#historyBatch').value||!jobs.length||jobs.some(j=>j.spec.history)
- const ended=jobs.filter(j=>!openJob(j)).length
- $('#changeMatches').hidden=ended<2||!filtered||ended>500
- $('#changeMatches').textContent=(deleted?'Restore ':'Delete ')+fmt(ended)+' ended results'
+ // Keep selections across paging and polling, never across filters.
+ const scope=JSON.stringify(['#historyFilter','#historyBatch','#historyStatus'].map(id=>$(id).value))
+ if(resultScope!==scope)pickedResults.clear()
+ resultScope=scope
+ const ended=new Set(jobs.filter(j=>!openJob(j)).map(j=>j.id))
+ for(const id of pickedResults)if(!ended.has(id))pickedResults.delete(id)
+ $('#pickResults').hidden=!ended.size
+ $('#pickResults').disabled=pickedResults.size===ended.size
+ $('#pickResults').textContent='Select all ('+fmt(ended.size)+')'
+ $('#clearResults').hidden=!pickedResults.size
+ $('#changeMatches').hidden=!pickedResults.size
+ $('#changeMatches').textContent=(deleted?'Restore selected':'Delete selected')+' ('+fmt(pickedResults.size)+')'
+ $('#resultScope').textContent=jobs.length>ended.size?'Active and paused runs cannot be deleted.':''
  const eligible=followupTargets(jobs)
  $('#repairMatches').hidden=!$('#historyBatch').value||!eligible.length
  $('#repairMatches').textContent='Process saved files · '+fmt(eligible.length)+(eligible.length===1?' city':' cities')
@@ -955,7 +985,7 @@ function renderHistory(){
  const expanded=new Set(Array.from($('#runList').querySelectorAll('details[open]'),el=>el.dataset.run))
  const html=visible.map(j=>{
   const ctl=(key,title)=>'<button class="link" data-control="'+key+'" data-job="'+j.id+'">'+title+'</button>'
-  if(deleted)return '<article class="runCard"><div class="runIdentity"><b>'+esc(j.city)+'</b><small>#'+j.id+
+  if(deleted)return '<article class="runCard"><div class="runIdentity">'+resultPicker(j)+'<b>'+esc(j.city)+'</b><small>#'+j.id+
    (j.batch?' · Batch #'+j.batch:'')+'</small></div><div>'+esc(human(j.status))+' · '+date(j.updated)+
    '</div><div class="flex resultActions">'+ctl('restoreResults','Restore')+'</div></article>'
   const ignored=(j.plan?.ignored_routes?.length||0)+(j.plan?.followup?.ignored_routes?.length||0)
@@ -966,7 +996,7 @@ function renderHistory(){
   const warn=j.resumeBlocked||j.restorable||j.recoverable||j.failures||j.status==='failed'
   return `<article class="runCard">
   <div class="runIdentity">
-   <button data-job="${j.id}" data-control="detail">${esc(j.city)}</button>
+   ${resultPicker(j)}<button data-job="${j.id}" data-control="detail">${esc(j.city)}</button>
    <small class="sourceTag">${esc(workKind(j.spec).label)}</small>
    <small>#${j.id}${j.batch&&j.batch!==j.id?' · Batch #'+j.batch:''} · ${j.status==='waiting'?'Next '+date(j.due):date(j.updated)}</small>
   </div>
@@ -1322,7 +1352,8 @@ async function renderRuns(n){
  <div class="runGrid"><select id="historyBatch" aria-label="Filter by batch"></select>
  <select id="historyStatus" aria-label="Filter by status">${options({'':'All statuses',running:'Running',queued:'Queued',waiting:'Waiting',paused:'Paused',attention:'Needs attention',unfinished:'Saved files to finish',followup:'Processing saved files',blocked:'Cannot continue',failed:'Failed',finished:'Finished (all)',merge:'Awaiting review',gaps:'Finished with gaps',classified:'Fully classified',stopped:'Stopped',pausing:'Pausing',stopping:'Stopping'},'')}</select></div>
  <input id="historyFilter" type="search" placeholder="Find a city, status or batch #" aria-label="Search run history">
- <div class="row"><small id="historyCount"></small><button class="link" id="clearRunFilters" hidden>Show all runs</button><button class="link" id="repairMatches" hidden>Process saved files</button><button class="link" id="copyMatches" hidden></button><button class="link" id="changeMatches" hidden></button></div></div>
+ <div class="row"><small id="historyCount"></small><button class="link" id="clearRunFilters" hidden>Show all runs</button><button class="link" id="repairMatches" hidden>Process saved files</button><button class="link" id="copyMatches" hidden></button></div>
+ <div class="row"><button class="link" id="pickResults" hidden></button><button class="link" id="clearResults" hidden>Clear selection</button><button class="link" id="changeMatches" hidden></button><small id="resultScope"></small></div></div>
  <details id="pastCosts"><summary>Completed batch costs</summary><div id="historyBudgets"></div></details><div id="runList"></div><button class="secondary" id="moreRuns" hidden>Show 20 more</button></section></section>`
  const f=$('#runForm')
  // Native validation needs the invalid field to be visible, even in a collapsed group.
@@ -1336,7 +1367,20 @@ async function renderRuns(n){
  workerControls(d)
  historyLimit=20
  $('#historyStatus').add(new Option('Deleted results','deleted'))
- $('#changeMatches').onclick=()=>changeResults(historyMatches().filter(j=>!openJob(j)),$('#historyStatus').value==='deleted').catch(report)
+ pickedResults.clear()
+ $('#runList').onchange=e=>{
+  const id=Number(e.target.dataset.resultPick)
+  if(!id)return
+  if(e.target.checked)pickedResults.add(id);else pickedResults.delete(id)
+  renderHistory()
+  $('#runList [data-result-pick="'+id+'"]')?.focus({preventScroll:true})
+ }
+ $('#pickResults').onclick=()=>{
+  for(const j of historyMatches())if(!openJob(j))pickedResults.add(j.id)
+  renderHistory()
+ }
+ $('#clearResults').onclick=()=>{pickedResults.clear();renderHistory()}
+ $('#changeMatches').onclick=()=>changeResults(historyMatches().filter(j=>pickedResults.has(j.id)&&!openJob(j)),$('#historyStatus').value==='deleted').catch(report)
  $('#historyFilter').oninput=$('#historyStatus').onchange=$('#historyBatch').onchange=filterHistory
  $('#clearRunFilters').onclick=()=>{
   $('#historyBatch').value=$('#historyStatus').value=$('#historyFilter').value=''
@@ -1591,10 +1635,21 @@ function reprocess(jobs,origin,defaults={}){
 }
 async function changeResults(jobs,restore){
  if(!jobs.length)return
- const target=jobs.length===1?jobs[0].city+' #'+jobs[0].id:jobs.length+' matching ended runs, including matches on other pages'
+ const target=jobs.length===1?jobs[0].city+' #'+jobs[0].id:jobs.length+' selected runs across all pages'
  if(!restore&&!confirm('Delete '+target+' from Results? Files, reviews, archive records and API usage stay saved. You can restore the rows under Deleted results.'))return
- await postRun({action:restore?'restoreResults':'deleteResults',ids:jobs.map(j=>j.id)})
- await refreshRuns()
+ const button=$('#changeMatches')
+ if(button.disabled)return
+ button.disabled=true
+ try{
+  for(let start=0;start<jobs.length;start+=500){
+   const ids=jobs.slice(start,start+500).map(j=>j.id)
+   await postRun({action:restore?'restoreResults':'deleteResults',ids})
+   for(const id of ids)pickedResults.delete(id)
+  }
+ }finally{
+  button.disabled=false
+  await refreshRuns()
+ }
 }
 async function commandRun(action,id,batch){
  const job=runsData.runs.find(j=>j.id===id)
