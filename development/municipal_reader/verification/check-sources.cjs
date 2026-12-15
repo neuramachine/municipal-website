@@ -4,13 +4,65 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home,example}=require('./reader-url.cjs');
+
+async function checkPublicPanel(page,mobile){
+  // The packaged Reader loads the same script without the local live-catalog opt-in.
+  await page.route('**/municipalities/ask?*',async route=>{
+    const response=await route.fetch();
+    const body=(await response.text()).replace(' data-live-catalog','');
+    await route.fulfill({response,body});
+  });
+  const rows=[{text_pages:2},{text_pages:0},{text_pages:1,snippet:'קטע מתוך המסמך',match_page:2}]
+    .map((row,i)=>({id:'doc-'+String(i+1).repeat(20),title:'מסמך '+i,format:'PDF',pages:2,...row}));
+  await page.route('**/context-api/corpus?*',route=>route.fulfill({
+    json:{results:rows,total:rows.length,page:1,pages:1}
+  }));
+  const requests=[];
+  await page.route('**/context-api/reader-source/**',route=>{
+    const url=new URL(route.request().url());
+    requests.push(url);
+    // Fail the page image for one file and the metadata for the next.
+    if(url.pathname.endsWith(rows[2].id) && !url.searchParams.has('page'))
+      return route.fulfill({json:{kind:'pdf',pages:2,original:'https://example.org/source.pdf'}});
+    return route.fulfill({status:503,body:''});
+  });
+  await page.goto(example,{waitUntil:'domcontentloaded'});
+  const frame=page.frameLocator('main > iframe');
+  const tap=n=>mobile?n.tap():n.click();
+  await frame.locator('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached'});
+  if(mobile)await tap(frame.locator('[data-section=discovery]'));
+  await tap(frame.locator('.layoutCollectionOverview>summary'));
+  const cards=frame.locator('#municipal-document-results a.layoutDocumentLink');
+  await cards.nth(2).waitFor();
+  assert.deepEqual(await cards.locator('span').allTextContents(),[
+    'ניתן לחפש בטקסט של המסמך.','טקסט לחיפוש אינו זמין. ניתן לפתוח את המקור.',rows[2].snippet
+  ]);
+  const dialog=frame.locator('#archive-viewer:modal');
+  for(const i of [2,0]){
+    const link=cards.nth(i);
+    await tap(link.locator('small'));
+    await dialog.locator('[role=status]').filter({hasText:'לא ניתן'}).waitFor();
+    const file=dialog.locator('.av-file');
+    assert.ok(await file.isVisible());
+    assert.equal(await file.evaluate(n=>n.href),await link.evaluate(n=>n.href));
+    assert.equal(await dialog.locator('.av-original').isVisible(),i===2);
+    await tap(dialog.locator('.av-close'));
+    await dialog.waitFor({state:'hidden'});
+  }
+  assert.deepEqual(requests.map(u=>[u.pathname.split('/').pop(),u.searchParams.get('page')]),
+    [[rows[2].id,null],[rows[2].id,'2'],[rows[0].id,null]]);
+  assert.ok(requests.every(u=>!u.searchParams.has('live')));
+}
+
 async function check(engine,mobile){
   const browser=await engine.launch();
   try{
     const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},
       isMobile:mobile,hasTouch:mobile,locale:'he-IL'});
     const errors=[];
-    page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)errors.push(new URL(r.url()).pathname)});
+    page.on('response',r=>{
+      if(r.url().startsWith(home)&&r.status()>=400)errors.push(new URL(r.url()).pathname);
+    });
     page.on('pageerror',e=>errors.push(e.message));
     page.on('popup',()=>errors.push('Unexpected new tab'));
     await page.goto(example,{waitUntil:'domcontentloaded'});
@@ -38,6 +90,7 @@ async function check(engine,mobile){
       const y=await position();
       await tap(action);
       await waitImage(1);
+      assert.equal(new URL(await img.evaluate(n=>n.src)).searchParams.get('live'),'1');
       const title=await link.locator('strong').textContent();
       assert.equal(await find('#archive-title').textContent(),title);
       const [w,h]=await img.evaluate(n=>[n.naturalWidth,n.naturalHeight]);
@@ -73,6 +126,12 @@ async function check(engine,mobile){
       console.log(engine.name(),title,w,h,'zoom, original and return OK');
     }
     assert.deepEqual(errors,[]);
+    await checkPublicPanel(page,mobile);
+    assert.deepEqual(errors,[
+      '/context-api/reader-source/doc-'+'3'.repeat(20),
+      '/context-api/reader-source/doc-'+'1'.repeat(20)
+    ]);
+    console.log(engine.name(),'public preview URLs, text availability and PDF fallbacks OK');
   }finally{await browser.close()}
 }
 (async()=>{await check(chromium,false);await check(webkit,true)})().catch(e=>{console.error(e);process.exitCode=1});

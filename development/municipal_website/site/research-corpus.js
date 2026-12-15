@@ -56,7 +56,11 @@
       for(const row of result.results){
         const link=el('a',null,'layoutDocumentLink');link.href='/context-api/corpus-source/'+encodeURIComponent(row.id)+'?'+sourceQuery+'#page='+(row.match_page||1);
         link.target='_blank';link.rel='noopener';link.dataset.documentId=row.id;
-        link.append(el('strong',row.title),el('span',row.snippet||'טקסט לחיפוש אינו זמין. ניתן לפתוח את המקור.'),
+        if(row.format==='PDF')link.type='application/pdf';
+        // The catalog returns excerpts only for matches in the document body.
+        const description=row.snippet || (Number(row.text_pages)>0
+          ? 'ניתן לחפש בטקסט של המסמך.' : 'טקסט לחיפוש אינו זמין. ניתן לפתוח את המקור.');
+        link.append(el('strong',row.title),el('span',description),
           el('small',`${row.format} · ${row.text_pages} עמודים עם טקסט מתוך ${row.pages} · פתיחת המקור ↗`));sourceResults.append(link);
       }
       if(result.page>1)sourceResults.append(button('העמוד הקודם',()=>{corpusPage--;renderSourceDocuments();}));

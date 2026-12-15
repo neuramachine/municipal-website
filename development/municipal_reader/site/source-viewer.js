@@ -1,5 +1,8 @@
 (() => {
   if (!document.getElementById('rag-dashboard')) return;
+  // Only the local Reader can preview live catalog records. Public previews
+  // use the approved snapshot, even when the shared dashboard links include live=1.
+  const liveCatalog = document.currentScript?.hasAttribute('data-live-catalog');
   const dialog = document.createElement('dialog');
   dialog.id='archive-viewer';
   dialog.setAttribute('aria-labelledby','archive-title');
@@ -83,6 +86,7 @@
   async function openSource(link){
     const url=new URL(link.href);
     const page=Number(new URLSearchParams(url.hash.slice(1)).get('page'))||1;
+    if(!liveCatalog)url.searchParams.delete('live');
     url.pathname=url.pathname.replace('/corpus-source/','/reader-source/');
     url.hash='';
     const title=link.querySelector('strong')?.textContent||'מקור';
@@ -93,7 +97,10 @@
     zoom=100;
     get('small').textContent='ארכיון מסמכים';
     get('h2').textContent=title;
-    original.hidden=file.hidden=true;
+    original.hidden=true;
+    original.removeAttribute('href');
+    // The file link is independent of preview metadata and page rendering.
+    file.hidden=link.type!=='application/pdf';
     file.href=link.href;
     message('טוען את המקור…');
     dialog.showModal();
@@ -114,7 +121,10 @@
       if(info.kind==='other')message('לתצוגה יש לפתוח את המסמך המקורי.');
       else display(Math.min(owner.count,Math.max(1,page)));
     }catch{
-      if(active===owner)message('לא ניתן לטעון את המקור כרגע.');
+      if(active===owner){
+        file.hidden=false;
+        message('לא ניתן לטעון את התצוגה המקדימה. אפשר לפתוח את המסמך המקורי.');
+      }
     }
   }
   close.onclick=()=>dialog.close();

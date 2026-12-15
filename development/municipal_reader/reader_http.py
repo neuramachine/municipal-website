@@ -19,7 +19,7 @@ VIEWS = {
     )
 }
 VIEWS['/progress-timeline/'] = VIEWS['/progress-timeline/index.html']
-EXTRAS = (b'<script defer src="/source-viewer.js"></script><link rel="stylesheet" href="/source-viewer.css">'
+EXTRAS = (b'<script defer data-live-catalog src="/source-viewer.js"></script><link rel="stylesheet" href="/source-viewer.css">'
           b'<script defer src="/reader.js"></script><link rel="stylesheet" href="/reader.css">')
 SKIP_HEADERS = {'server', 'date', 'connection', 'keep-alive', 'transfer-encoding',
                 'proxy-authenticate', 'proxy-authorization', 'upgrade', 'te', 'trailer'}
