@@ -43,7 +43,7 @@ def route(url,hosts):
     u=canonical(url)
     if not L.allowed(u,hosts) or any(p.search(u) for p in (FILE,IMAGE,ASSET)):
         return ''
-    if re.search(r'(^|[/?.&=_-])(login|signin|logon|cdn-cgi|buy|cart|register-account|logout|session|auth|oauth|admin|wp-admin|password|submit|unsubscribe|delete|checkout|captcha|token|sign-in|כניסה|התחברות|אזור-אישי)([/?.&=_-]|$)',unquote(u),re.I):
+    if re.search(r'(^|[/?.&=_-])(preview|nonce|csrf|apikey|signature|access_token|login|signin|logon|cdn-cgi|buy|cart|register-account|logout|session|auth|oauth|admin|wp-admin|password|submit|unsubscribe|delete|checkout|captcha|token|sign-in|כניסה|התחברות|אזור-אישי)([/?.&=_-]|$)',unquote(u),re.I):
         return ''
     if re.search(r'(^|/)order(/|$)',unquote(urlsplit(u).path),re.I):
         return ''

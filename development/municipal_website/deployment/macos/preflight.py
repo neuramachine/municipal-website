@@ -47,7 +47,10 @@ def compare_package(site, origin):
     if questions != load(resident / 'question-coverage.json'):
         raise RuntimeError('The candidate question reference differs from the reviewed local site')
 
-    citations = load(site.parent / 'release.json')['citations']
+    from macos.manage import web_sources
+    manifest = load(site.parent / 'release.json')
+    web_sources(site, manifest)
+    citations = manifest['citations']
     packing_parity.catalogue_check(expected_ids, citations,
                                   approved_additions=reference['approved_additional_catalog_ids'])
     publishers = load(resident / 'publishers.json')

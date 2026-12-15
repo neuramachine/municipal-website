@@ -58,6 +58,11 @@ class ResearchIndex:
                 self.services = Services(city,catalog,self.directory.municipality)
                 from reviewed_pdfs import ReviewedPDFs
                 self.pdfs = ReviewedPDFs(city,self.directory.municipality)
+            if fingerprint := os.getenv('MUNICIPAL_WEB_DIGEST'):
+                from official_web import WebIndex
+                if self.directory is None:
+                    raise ValueError('Web evidence requires the reviewed edition')
+                catalog.web = self.web = WebIndex(root, self, {}, package=fingerprint)
             entities = []
             self.context = None
             for kind, key, details in db.execute('SELECT kind, id, details FROM items ORDER BY rowid'):

@@ -135,8 +135,8 @@ def load_release(root,key,signature,city,verify=False):
 
 
 class WebIndex:
-    """A local-only companion to a signed ResearchIndex. No crawling or generation here."""
-    def __init__(self,root,research,citations):
+    """Reviewed web companion to an edition-bound ResearchIndex. No crawling or generation here."""
+    def __init__(self,root,research,citations,*,package=None):
         from threading import Lock
         self.root,self.research,self.citations=root,research,citations
         self.signature=digest(encoded(research.settings['signature']))
@@ -145,9 +145,24 @@ class WebIndex:
         self.pages=()
         self.hidden=frozenset()
         self.paths={}
-        self.reload()
+        self.package=package
+        if package:
+            # Production never reads the private collection queue or follows
+            # mutable pointers. The release manifest pins this exact snapshot.
+            raw=(root/'official-web.json').read_bytes()
+            check(digest(raw)==package,'Changed packaged index')
+            data=json.loads(raw)
+            check(data['signature']==self.signature and data['city']==research.city and data['format']==1,
+                  'Packaged web index belongs to a different research edition')
+            self._install(data,package)
+            for ident in self.paths:
+                self.source(ident)
+        else:
+            self.reload()
 
     def reload(self):
+        if self.package:
+            return
         try:
             self._load()
         except (OSError,ValueError,TypeError,KeyError):
@@ -165,30 +180,36 @@ class WebIndex:
             if key==self.key:
                 return
             data=load_release(self.root,key,self.signature,self.research.city,verify=True)
-            catalog=self.research.catalog
-            paths={}
-            rows={}
-            for item in data['pages']:
-                doc,sha=item['doc'],item['sha']
-                check(doc not in catalog.rows or doc in self.paths,'Web source collides with edition')
-                check(doc not in paths or paths[doc][1]==sha,'Duplicate source ID')
-                paths[doc]=(self.root/'objects'/(sha+'.html'),sha)
-                rows[doc]=dict(id=doc,title=item['title'],sha256=sha,media_type='text/html',
-                               retrieval_status='native_text_indexed',source_path=doc+'.html',
-                               municipality=catalog.city_name)
-            for doc in self.paths.keys()-paths.keys():
-                self.citations.pop(doc,None)
-            catalog.rows={**{k:v for k,v in catalog.rows.items() if k not in self.paths},**rows}
-            self.paths=paths
-            self.citations.update({k:v[1] for k,v in paths.items()})
-            self.hidden=frozenset(data['hidden'])
-            self.pages=tuple(dict(p,terms=frozenset(p['terms'])) for p in data['pages'])
-            self.key=key
+            self._install(data,key)
+
+    def _install(self,data,key):
+        catalog=self.research.catalog
+        paths={}
+        rows={}
+        for item in data['pages']:
+            doc,sha=item['doc'],item['sha']
+            check(doc not in catalog.rows or doc in self.paths,'Web source collides with edition')
+            check(doc not in paths or paths[doc][1]==sha,'Duplicate source ID')
+            check(re.fullmatch('[0-9a-f]{64}',sha) and doc=='doc-'+sha[:20] and item['city']==self.research.city,
+                  'Invalid web source')
+            path=self.root/'web-copies'/(sha+'.txt') if self.package else self.root/'objects'/(sha+'.html')
+            paths[doc]=(path,sha)
+            rows[doc]=dict(id=doc,title=item['title'],sha256=sha,media_type='text/plain' if self.package else 'text/html',
+                           retrieval_status='native_text_indexed',source_path=path.name,
+                           municipality=catalog.city_name)
+        for doc in self.paths.keys()-paths.keys():
+            self.citations.pop(doc,None)
+        catalog.rows={**{k:v for k,v in catalog.rows.items() if k not in self.paths},**rows}
+        self.paths=paths
+        self.citations.update({k:v[1] for k,v in paths.items()})
+        self.hidden=frozenset(data['hidden'])
+        self.pages=tuple(dict(p,terms=frozenset(p['terms'])) for p in data['pages'])
+        self.key=key
 
     def source(self,ident):
         path,sha=self.paths[ident]
         check(not path.is_symlink() and digest(path.read_bytes())==sha,'Changed web capture')
-        return path,'text/html',sha
+        return path,'text/plain' if self.package else 'text/html',sha
 
     def candidates(self,query,scope=()):
         import evidence_selection as es
@@ -261,7 +282,7 @@ def answer(chat,question,keep,hits,passages,catalog):
     for i,(hit,p) in enumerate(zip(hits,passages,strict=True),1):
         focus=hit['focus']
         path,kind,sha=catalog.source(hit['ident'])
-        if (kind!='text/html' or sha!=catalog.rows[hit['ident']]['sha256'] or p['reference']!=i
+        if (kind not in ('text/html','text/plain') or sha!=catalog.rows[hit['ident']]['sha256'] or p['reference']!=i
                 or hit['body']!=p['text'] or not hit['body'].endswith(' '.join(' '.join(focus['blocks']).split()))):
             return abstain
         blocks=[]

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly release · Collection desk</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/weekly.css">
+<script defer src="/weekly.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="http://127.0.0.1:8817/">
+<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#116452"/><path d="M7 26h22M10 22V12l8-4 8 4v10M14 22v-7m4 7v-7m4 7v-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+Collection desk</a><span class="local">Local preview only</span></div></header>
+<main class="wrap">
+<div class="intro"><div class="kicker" id="week">Release preparation</div>
+<h1>Weekly release</h1><p>Collect official pages once during a release week. Compare the approved changes before publishing.</p></div>
+<div class="grid">
+<section class="panel box"><div class="line"><h2>Next collection</h2><span id="timer">Off</span></div>
+<p id="when">No release scheduled</p>
+<form id="schedule"><div class="line fields"><label>Release time · Israel<input required type="datetime-local" id="at"></label>
+<label>Page limit<input required id="limit" type="number" min="1" max="30" value="10"></label></div>
+<div class="buttons"><button class="primary" id="arm">Schedule once</button><button id="cancel" type="button" disabled>Cancel schedule</button></div></form>
+<p class="fine">The timer turns off after one run. Keep this Mac awake and the local helper open. You can close this tab.</p></section>
+<section class="panel box"><h2 id="progress">This release</h2><p id="release">Reading the local queue…</p>
+<div id="counts"></div>
+<div class="buttons"><button id="prepare">Collect now</button><button id="compare">Compare approved pages</button></div>
+<p id="message" role="status"></p></section>
+</div>
+<div id="problem" role="alert" hidden></div>
+<section class="panel box" id="changes" hidden><div class="line"><h2>Public search index</h2><span id="kind"></span></div>
+<p id="about"></p><div id="metrics"></div>
+<details><summary id="pageCount">Page changes</summary><div id="pages"></div></details>
+<details id="pending"><summary>Pages awaiting review</summary><p id="instructions"></p><div id="queue"></div></details>
+</section>
+<section class="panel box" id="reader" hidden><div class="line"><h2>Reader comparison</h2>
+<div class="buttons"><a id="old" target="_blank" rel="noopener" href="http://127.0.0.1:32143/progress-timeline/">Open public copy ↗</a>
+<a id="new" target="_blank" rel="noopener" href="http://127.0.0.1:32153/progress-timeline/">Open candidate ↗</a></div></div>
+<p id="testStatus"></p><div class="buttons"><button id="test" class="primary">Test both Readers</button><button id="stop">Stop previews</button></div>
+<div id="answers"></div></section>
+<details class="panel box" id="visits" hidden><summary>Collection log</summary><div id="log"></div></details>
+<footer>Runs locally. No automatic approval, upload or public installation.</footer>
+</main></body></html>

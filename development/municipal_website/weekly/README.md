@@ -1,0 +1,21 @@
+# Weekly municipal release
+
+Open **Weekly release** at the bottom of Collection Desk. If the helper is closed, double-click **Open Weekly Release.command** here. The local controls are at [127.0.0.1:32139](http://127.0.0.1:32139/).
+
+1. Pick one release date and Israel time. Choose **Schedule once**, or use **Collect now** in a new release week. Ten due pages is the default, with a limit of 30. The schedule can be changed or cancelled. No selection means no collection.
+2. Keep the Mac awake and the helper running. Closing the tab is fine. It consumes the one-time schedule before starting. It skips missed times over an hour late and never starts a second batch in the same Monday–Sunday week. Resume continues the frozen batch after interruption.
+3. New or changed pages wait for independent review. The operator can ask Codex to review this week's pending originals under the repository rules and save the receipts in the location shown in the panel. Use **Compare approved pages** to include completed approvals. That action can also continue with approved material only. Pending pages are excluded. Check for losses, hidden records and unexpected changes.
+4. **Test both Readers** starts isolated local copies and checks the normal Hebrew search box and cited bytes. The public copy uses the retained installed package. The proposed copy uses its data and layouts with the staged search code and approved web texts. Check the changed answers, dates, sources and links. An unchanged answer is a regression check, not new evidence of accuracy. Saved checks resume per package. Stop the old weekly previews before testing a different build.
+5. Stop at review. Neither the controls nor the test tools can install a release, change a public route, approve a record or change the supervised Reader. A development overlay is explicitly ineligible for installation. A subsequent production build requires committed code, approval of the package and the normal release process. If the proposal is rejected, **Stop previews** leaves the installed version untouched.
+
+## Local operator notes
+
+The private workspace is a sibling of the website checkout named `weekly-release`. Override it with `WEEKLY_WORKSPACE`. Keep the path configuration, HTML captures, queue and review history outside Git. No models, tokens, passwords or account files belong in a release.
+
+The local `config.json` contains paths for `package` (retained public release), `receipt` (its Ready installation log), `gateway` (loopback Reader URL), `desk`, `python` (Desk environment), `reader_python`, `approved` (existing private official-web root), `models` and `key` (existing map key file path only). After a public release, select its retained package and receipt before the next run. Preparation checks the gateway snapshot and the prior installation record. A missing or changed baseline blocks comparison. A changed core research edition needs a separate reconciled workspace.
+
+The week folder contains the frozen plan, responses, pending list, approvals and index diff. The release subfolder contains the paired browser evidence. To preselect a bounded batch, place a JSON array of due URLs from the Desk registry in `YYYY-Www-urls.json` beside the config before collecting. The collector rejects off-registry URLs and respects the worker lock, pause state, host restrictions and request pacing.
+
+Use the existing official refresh review format. Each receipt binds the city, URL, content and original hash, with separate initial and independent judgments, evidence, dates and adjudication of disagreements. The staged package carries a text transcription of the approved main content, publisher URL and hash bindings. Raw HTML, the private queue, internal opinions and test questions stay outside the public files. Full resident builds can supply `--official-web` with the matching private municipality state directory alongside the research and reviewed search indexes.
+
+The two preview services use loopback port ranges 32140–32144 and 32150–32154. They use isolated temporary accounts and the existing pinned models. No preview shares a production account store. The helper checks available memory before starting each service. Stop previews from the panel to free their resources. Closing the helper stops its timer. There is no login task or background scheduler.

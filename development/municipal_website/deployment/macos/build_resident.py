@@ -500,7 +500,7 @@ def stage_code(checkout, site, commit, *, reader=False):
     selected = []
     for name in files:
         path = Path(name)
-        if not name or 'verification' in path.parts:
+        if not name or 'verification' in path.parts or path.is_relative_to(WEB/'weekly'):
             continue
         if path.is_relative_to(READER):
             if reader and (path.is_relative_to(READER / 'site') and path.suffix in {'.js','.css','.html','.svg'}
@@ -740,6 +740,52 @@ def attach_research_index(source, resident, web_records=None):
             enrichment_review.build(db, resident / 'reviewed-search.sqlite3')
 
 
+def attach_official_web(root, resident, key=None):
+    """Project independently reviewed HTML into inert, self-contained public evidence."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    import official_web as web
+    import research_index
+    def allowed(url):
+        parsed = urlsplit(url)
+        return publisher(url) and not parsed.fragment and all(
+            public_parameter(parsed, k, values)
+            for k, values in parse_qs(parsed.query, keep_blank_values=True, strict_parsing=True).items())
+
+    with read_db(resident.resolve() / 'research.sqlite3') as db:
+        signature = json.loads(db.execute('SELECT data FROM settings').fetchone()[0])['signature']
+    web.check(signature == research_index.signature(resident, CITY), 'Different research edition')
+    fingerprint = web.digest(web.encoded(signature))
+    key = key or load(root / 'current.json')['active']
+    release = web.load_release(root, key, fingerprint, CITY, verify=True)
+    queue = load(root / 'queue.json')
+    rows = {(r['key'], r['sha']): r for r in queue['history'] if r['change'] != 'decoration'}
+    copies = resident / 'web-copies'
+    copies.mkdir()
+    pages = []
+    for page in release['pages']:
+        proof = queue['reviews'][page['key']]
+        row = rows[page['key'], page['sha']]
+        checked = web.version(root, row, proof)
+        web.check(all(checked[k] == page[k] for k in
+                      ('doc','city','title','url','final_url','meaning','terms','blocks','proof','dates')),
+                  'Unverified web content')
+        web.check(not page['conflict'] and allowed(page['url'])
+                  and allowed(page['final_url']), 'Conflicting or restricted web source')
+        raw = web.verified_object(root, page['sha']).read_bytes()
+        text = web.content(raw, page['final_url'])['text']
+        if re.search(r'(?i)(?:[?&](?:nonce|_wpnonce|password|token|access_token|signature|key)=|file://|/Users/)', text):
+            raise ValueError('Private link in web evidence')
+        copy = (page['title']+'\n'+page['final_url']+'\n\n'+text+'\n').encode()
+        digest = web.digest(copy)
+        (copies / (digest+'.txt')).write_bytes(copy)
+        public = {k: page[k] for k in ('city','title','url','final_url','meaning','retrieved',
+                                       'dates','active','blocks','terms')}
+        pages.append(dict(public, sha=digest, doc='doc-'+digest[:20], original_sha=page['sha'],
+                          receipt=proof['review_digest']))
+    dump(resident / 'official-web.json', dict(format=1, signature=fingerprint, city=CITY,
+                                              pages=pages, hidden=release['hidden']))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('checkout', type=Path)
@@ -761,6 +807,7 @@ def main():
                         help='Restrict the fresh corpus to previously approved ID and SHA-256 pairs')
     parser.add_argument('--citation-replacements', type=Path, help='Reviewed replacement citations')
     parser.add_argument('--research-index', type=Path, help='Offline research index for this exact snapshot')
+    parser.add_argument('--official-web', type=Path, help='Private reviewed web state for this municipality')
     parser.add_argument('--reviewed-web', type=Path, help='Reviewed official website excerpts for this index')
     parser.add_argument('--email-accounts', action='store_true', help='Enable resident email accounts and AI quotas')
     parser.add_argument('--google-accounts', action='store_true',
@@ -873,8 +920,12 @@ def main():
         html.replace('</head>', '<style>.protocolArchive{display:none}</style></head>', 1))
     if not args.reuse_corpus or args.rebuild_search:
         subprocess.run([sys.executable, '-I', '-B', resident.parent / MACOS / 'prepare_search.py'], check=True)
+    if args.official_web and not args.research_index:
+        parser.error('--official-web requires --research-index and a reviewed search index')
     if args.research_index:
         attach_research_index(args.research_index, resident, args.reviewed_web)
+    if args.official_web:
+        attach_official_web(args.official_web, resident)
     check_lookups(resident.parent, citations, CITY)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
@@ -889,6 +940,8 @@ def main():
         manifest['google_accounts'] = True
     if dual:
         manifest['interfaces'] = interfaces
+    from macos.manage import web_sources
+    web_sources(resident.parent, manifest)
     dump(args.package / 'release.json', manifest)
     print('Scoped files prepared', {'documents':len(sources), 'decisions':len(ids), 'stories':len(stories),
                                      'source_types':dict(Counter(row['mime'] for row in sources.values()))})

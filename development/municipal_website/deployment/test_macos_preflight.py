@@ -73,7 +73,7 @@ class MacPreflightTests(unittest.TestCase):
         (self.resident / name).write_text(json.dumps(data))
 
     def write_catalogue(self, citations):
-        (self.site.parent / 'release.json').write_text(json.dumps({'citations': citations}))
+        (self.site.parent / 'release.json').write_text(json.dumps({'citations': citations, 'files': {}}))
         self.write('publishers.json', {ident: {'sha256': digest} for ident,digest in citations.items()})
 
     def test_search_tables_are_pinned_to_the_approved_edition(self):

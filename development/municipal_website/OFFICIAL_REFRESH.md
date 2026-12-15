@@ -36,7 +36,7 @@ official_refresh status
 
 ## Scheduling and recovery
 
-An existing local scheduler can run the function definition followed by one refresh command each hour. No timer was installed. Use a cap of 1–50 URLs per invocation. Start with 10. Use 6–12 hours for time-sensitive notices and tender indexes, 24 hours for discovery indexes, 48–72 hours for routine announcements, and 7 days for stable services. Override specific registered or discovered URLs using `--intervals` with a JSON object mapping complete URLs to hours, for example `--intervals '{"https://katsrin.com/news/":12}'`. Repeat this setting each run. It sets the next due time after a successful check. Repeat `--url` to limit a run to known addresses. Use the exact URL from the queue.
+Use the [weekly release helper](weekly/README.md) for release preparation. Choose one date, Israel time and page limit in Collection Desk → Weekly release. No hourly polling or permanent schedule is needed. The helper uses a separate staging queue. It never publishes to the running Reader.
 
 The operation holds the Desk worker lock while collecting. If busy or paused, retry later without changing collection controls. Resume an interruption with the same command. Each finished page has a checkpoint. A server error backs off from 30 minutes up to a week. A denial or removal stops automatic requests for that URL. After the publisher restores access, use `--retry --url` on a due URL. This still checks Desk holds, approved hosts, DNS, robots, redirects and pacing. The worker uses public GET requests without cookies, form submission or script execution.
 

@@ -138,6 +138,8 @@ def source_package(folder):
             not re.fullmatch(r'[0-9a-f]{40}', data.get('commit', '')) or
             not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', data.get('release', ''))):
         raise RuntimeError('An approved resident-only release manifest is required')
+    if data.get('preview_only'):
+        raise RuntimeError('A development overlay cannot be installed')
     index = data['files']
     if 'snapshot' in data and data['snapshot'] != snapshot_id(index):
         raise RuntimeError('The shared resident snapshot fingerprint differs from the manifest')
@@ -182,6 +184,7 @@ def source_package(folder):
         if (item.resolve(strict=True) != item or not item.is_file()
                 or filehash(item) != digest):
             raise RuntimeError(f'Release file check failed for {member}')
+    web_sources(site, data)
     return folder, data
 
 
@@ -646,6 +649,41 @@ def main():
             if dest is None:
                 raise RuntimeError('No previous Ready release is available')
             switch(dest)
+
+
+def web_sources(site, manifest):
+    """Additional immutable text copies. Keep the signed base catalogue separate."""
+    name = 'resident/official-web.json'
+    index = site / name
+    files = manifest['files']
+    if name not in files:
+        if index.exists() or any(k.startswith('resident/web-copies/') for k in files):
+            raise ValueError('Unexpected web release content')
+        return {}
+    if not {'resident/research.sqlite3','resident/reviewed-search.sqlite3'} <= files.keys():
+        raise ValueError('The web release requires both reviewed indexes')
+    if index.is_symlink() or filehash(index) != files[name]:
+        raise ValueError('Changed web release')
+    web = json.loads(index.read_bytes())
+    sources = {}
+    paths = set()
+    for page in web['pages']:
+        doc, sha = page['doc'], page['sha']
+        if (not re.fullmatch('[0-9a-f]{64}',sha) or doc != 'doc-'+sha[:20]
+                or doc in sources or doc in manifest['citations'] or page['city']!=web['city']
+                or not re.fullmatch('[0-9a-f]{64}',page['receipt'])
+                or not re.fullmatch('[0-9a-f]{64}',page['original_sha'])):
+            raise ValueError('Unbound web source')
+        path = 'resident/web-copies/'+sha+'.txt'
+        original = site / path
+        if (files.get(path)!=sha or original.is_symlink() or filehash(original)!=sha
+                or not page['blocks'] or not all(t in original.read_text() for t in page['blocks'])):
+            raise ValueError('Incomplete web source')
+        sources[doc] = sha
+        paths.add(path)
+    if paths!={k for k in files if k.startswith('resident/web-copies/')}:
+        raise ValueError('Unexpected web copies')
+    return sources
 
 
 if __name__ == '__main__':

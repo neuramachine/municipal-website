@@ -185,6 +185,8 @@ def run(root, verification=False, *, candidate=None):
     if verification and settings.get('hostname'):
         raise RuntimeError('Verification must stay on loopback')
     data = json.loads((release / 'release.json').read_text())
+    if not verification and data.get('preview_only'):
+        raise RuntimeError('Development overlays are for loopback testing only')
     if not (verification or data.get('resident_scope_approved') is True):
         raise RuntimeError('The resident-only data release has not been approved')
     commit = data['commit']
@@ -206,7 +208,8 @@ def run(root, verification=False, *, candidate=None):
             with path.open('rb') as stream:
                 if file_digest(stream, 'sha256').hexdigest() != digest:
                     raise RuntimeError(f'Release fingerprint differs: {name}')
-    source_map = data['citations']
+    from manage import web_sources
+    source_map = {**data['citations'], **web_sources(site, data)}
     if not source_map or not all(re.fullmatch(r'doc-[a-f0-9]{20}', k)
                                  and re.fullmatch(r'[a-f0-9]{64}', v) for k, v in source_map.items()):
         raise RuntimeError('Invalid approved citation register')
@@ -260,6 +263,8 @@ def run(root, verification=False, *, candidate=None):
         'OLLAMA_NUM_PARALLEL': '1', 'OLLAMA_MAX_LOADED_MODELS': '2',
         'OLLAMA_NOPRUNE': '1', 'OLLAMA_NO_CLOUD': '1',
     }
+    if 'resident/official-web.json' in data['files']:
+        env['MUNICIPAL_WEB_DIGEST'] = data['files']['resident/official-web.json']
     index = 'resident/research.sqlite3'
     if index in data['files']:
         env['MUNICIPAL_RESEARCH_INDEX'] = str(site / index)
