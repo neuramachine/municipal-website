@@ -1,0 +1,145 @@
+"""Durable operator checkpoint in the collection ledger, separate from the corpus."""
+from contextlib import closing
+import json
+import shutil
+import time
+import ledger as L
+import reader
+import review
+import attribution
+
+WAIT='Awaiting review before merge. The main archive is unchanged.'
+
+def digest(data):
+    return L.sha(L.encode(data).encode())
+
+def new_data(db,item):
+    _,label,pages,_,proof,_=review.material(db,dict(item,step='store'))
+    receipt=label.get('receipt',{})
+    return dict(model=receipt.get('model'),effort=receipt.get('effort'),title=label['title'],role=label['role'],topics=label['topics'],dates=label['dates'],
+                publisher=label['publisher'],relationship=label['relationship'],coverage=label['coverage'],
+                evidence=label['evidence'],reason=label['reason'],selection=proof['selection'],
+                proof=proof['judgments']['proof']['body'],text={str(n):v for n,v in pages if v},
+                proofHash=digest(proof))
+
+def stage(db,item,run,job=None,update=None):
+    # Called inside the same ledger transaction as proof acceptance. An approved
+    # candidate never spends a committed instant in the automatic store lane.
+    L.require(db.in_transaction and L.get(db,'items',item['id'])==item,'Document changed before staging.')
+    L.require(update is not None or item['step']=='store','Missing text proof.')
+    data=update or new_data(db,item)
+    data['item']=item
+    db.execute("""CREATE TABLE IF NOT EXISTS merge_proposals(
+        item INTEGER PRIMARY KEY,run INTEGER,job INTEGER,created REAL,title TEXT,
+        role TEXT,signature TEXT,payload TEXT)""")
+    db.execute('INSERT INTO merge_proposals VALUES(?,?,?,?,?,?,?,?)',
+               (item['id'],run,job,time.time(),data['title'],data['role'],digest(data),L.encode(data)))
+    L.change(db,item['id'],item['stage'],'merge',WAIT)
+    return dict(id=item['id'],step='merge',stage='staged',detail=WAIT,classified=True)
+
+def queue(db,run=0,rejected=False,control=None,status=''):
+    status=status or ('rejected' if rejected else 'pending')
+    L.require(status in ('pending','held','rejected','approved'),'Unknown review status.')
+    if status!='held' and not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='merge_proposals'").fetchone():
+        return []
+    # Filter by the same original IDs counted on Results. Keep p.run intact
+    # so the operator can see which follow-up actually created each proposal.
+    city,members='',[]
+    if run:
+        import runs
+        if control is None:
+            with closing(runs.database()) as control:
+                return queue(db,run,rejected,control,status)
+        members=list(runs.history_ids(control,run))
+        source=control.execute('SELECT city FROM runs WHERE id=?',(run,)).fetchone()
+        if not source or not members:
+            return []
+        city=source[0]
+    if status=='held':
+        # Only completed classification holds, never quarantined downloads.
+        rows=db.execute("""SELECT i.id item,i.title,i.city,i.revision,i.detail,i.sha,i.step,i.stage
+            FROM items i WHERE i.stage='held' AND i.step='closed'
+            AND EXISTS(SELECT 1 FROM reviews WHERE item=i.id AND step='independent')
+            AND (?=0 OR (i.city=? AND i.id IN (SELECT value FROM json_each(?))))
+            ORDER BY i.updated DESC""",(run,city,L.encode(members)))
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            return [dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
+                    for r in rows if reader.visible(arc,dict(r,stage='processed'))]
+    if status=='approved':
+        # Archive matches and automatic imports do not establish operator approval.
+        rows=db.execute("""SELECT p.item,p.run,p.title,p.role,i.city,i.revision,i.sha,i.step,i.stage,i.doc
+            FROM merge_proposals p JOIN items i ON i.id=p.item
+            JOIN events e ON e.entity='item' AND e.ref=p.item AND e.action='operator_merge'
+            AND json_extract(e.info,'$.signature')=p.signature
+            WHERE i.stage='stored' AND i.step='done' AND i.doc IS NOT NULL
+            AND (?=0 OR (i.city=? AND p.item IN (SELECT value FROM json_each(?))))
+            ORDER BY e.at DESC""",(run,city,L.encode(members)))
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            return [dict(r) for r in rows if reader.visible(arc,r)]
+    return [dict(r) for r in db.execute("""SELECT p.item,p.run,p.title,p.role,p.created,p.signature,
+           i.city,i.revision,i.doc,i.detail FROM merge_proposals p JOIN items i ON i.id=p.item
+           WHERE i.step=? AND (?=0 OR (i.city=? AND p.item IN (SELECT value FROM json_each(?))))
+           ORDER BY p.created,p.item""",
+           ('rejected' if status=='rejected' else 'merge',run,city,L.encode(members)))]
+
+def load(db,ident):
+    item=L.get(db,'items',ident)
+    L.require(item['step'] in ('merge','rejected'),'Proposal already handled or unavailable.')
+    row=db.execute('SELECT * FROM merge_proposals WHERE item=?',(ident,)).fetchone()
+    data=json.loads(row['payload'])
+    L.require(digest(data)==row['signature'],'Proposal changed. Inspect the saved review.')
+    return item,row,data
+
+def version(db,row):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='review_versions'").fetchone():
+        return db.execute('SELECT previous,attribution FROM review_versions WHERE item=? AND job=?',
+                          (row['item'],row['job'])).fetchone()
+
+def detail(db,ident):
+    item,row,data=load(db,ident)
+    prior=version(db,row)
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        L.require(reader.visible(arc,item),'Document on hold.')
+    return dict(item=ident,run=row['run'],city=item['city'],revision=item['revision'],signature=row['signature'],
+                step=item['step'],doc=item['doc'],message=item['detail'],
+                previous=json.loads(prior[0]) if prior else None,attribution=json.loads(prior[1]) if prior else None,
+                proposal={k:v for k,v in data.items() if k not in ('item','update','proofHash')})
+
+def decide(db,body):
+    import intake
+    import sections
+    action=body.get('decision')
+    L.require(action in ('merge','reject','reopen') and type(body.get('item')) is int,'Choose one proposal.')
+    with L.desk_slot(),L.worker_write(db):
+        db.execute('BEGIN IMMEDIATE')
+        item,row,data=load(db,body['item'])
+        ident=item['id']
+        L.require(item['revision']==body.get('revision') and row['signature']==body.get('signature')
+                  and item['step']==('rejected' if action=='reopen' else 'merge'),'Stale selection. Open the proposal again.')
+        L.event(db,'item',ident,'operator_'+action,dict(signature=row['signature'],run=row['run']))
+        if action!='merge':
+            reason=str(body.get('reason','')).strip()[:1000]
+            if action=='reject':
+                L.require(reason,'Record why this result should stay out of the archive.')
+                L.problem(db,item['city'],'item',ident,'Merge review',reason)
+            L.change(db,ident,item['stage'],'rejected' if action=='reject' else 'merge',
+                     reason if action=='reject' else WAIT)
+            return dict(ok=True)
+        L.require(body.get('allowStore') is True,'Confirm this merge.')
+        L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
+        before=data['item']
+        L.require(all(item[k]==v for k,v in before.items() if k not in ('revision','updated','detail','step')),
+                  'Document changed since review.')
+        L.original(item)
+        prior=version(db,row)
+        if prior:
+            L.require(json.loads(prior[1])==attribution.publisher(db,item),'Publisher evidence changed. Reclassify before merging.')
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            L.require(reader.visible(arc,item),'Document on hold.')
+        if item['doc']:
+            sections.publish(db,item,**data['update'])
+        else:
+            L.require(digest(new_data(db,item))==digest({k:v for k,v in data.items() if k!='item'}),
+                      'Text, source evidence or classification changed. Merge blocked.')
+            review.store(db,item,approved=True)
+        return dict(ok=True,document=L.get(db,'items',ident)['doc'])

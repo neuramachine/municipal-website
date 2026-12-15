@@ -22,15 +22,16 @@ const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const tone=(k,n=0)=>'<span class="icon" style="--tint:'+['#e6f4ee','#e9f2fe','#f1ecfd','#fff3dc','#ffede7'][n]+';--tone:'+['#116750','#3169a7','#7554b1','#ac690e','#ab4832'][n]+'">'+icon(k)+'</span>'
 const name={runs:'Collection runs',archive:'Archive records',overview:'Collection overview',documents:'Documents',sources:'Publisher sources',gaps:'Municipal coverage',missing:'Missing register routes',issues:'Issue log'}
 const kinds={council:'Council minutes',signed_audit:'Signed FY2025 statements',planning:'Planning instructions',programme:'Annual work programmes',budget_book:'Budget proposal or schedule',adoption:'Council budget adoption',ministry:'Ministry budget approval'}
-const labels={process:'Process text',initial:'Initial judgment',independent:'Independent review',adjudicate:'Adjudication',proof:'Check text',store:'Store in DB',done:'Searchable',recover:'Text missing',inspect:'Inspect source',text_check:'Check for scans',repair:'Processing issue',prior_review:'Prior review packet',closed:'Held'}
+const labels={merge:'Awaiting review',rejected:'Rejected before merge',process:'Process text',initial:'Initial judgment',independent:'Independent review',adjudicate:'Adjudication',proof:'Check text',store:'Store in DB',done:'Searchable',recover:'Text missing',inspect:'Inspect source',text_check:'Check for scans',repair:'Processing issue',prior_review:'Prior review packet',closed:'Held'}
 const filters={
  archive:{'':'All records',searchable:'With searchable text',empty:'Openable without text'},
- documents:{'':'All originals',downloaded:'Downloaded',processed:'Processed',verified:'Verified',stored:'Stored in DB',process:'Ready to process',review:'Needs review',ready:'Ready to store',inspect:'Needs inspection',recover:'Missing searchable text',held:'Held'},
+ documents:{'':'All originals',downloaded:'Downloaded',candidate:'Extracted text & tables',advanced:'Ready for classification',classified:'Classified & imported',processed:'Processed',verified:'Verified',stored:'Stored in DB',process:'Ready to process',review:'Needs review',ready:'Ready to store',inspect:'Needs inspection',recover:'Missing searchable text',held:'Held'},
  sources:{'':'All sources',register:'Active registers',untried:'Untried links',failed:'Failed requests',check:'Check route',seen:'Checked by monitor'},
  gaps:{'':'All municipalities',...kinds},issues:{'':'Open issues',resolved:'Resolved',all:'All issues'}
 }
 let data,seq=0,queryTimer
-let state={view:location.hash==='#collect'?'runs':'overview',city:'',q:'',filter:'',year:'',family:'',offset:0}
+const docFilters={'#review':'advanced','#classified':'classified','#extracted':'candidate'}
+let state={view:location.hash==='#collect'?'runs':docFilters[location.hash]?'documents':'overview',city:'',q:'',filter:docFilters[location.hash]||'',year:'',family:'',offset:0}
 const drawer=$('#drawer')
 const screenEl=$('#screen')
 const action=(view,text,filter='')=>'<button class="action" data-view="'+view+'" data-filter="'+filter+'">'+text+icon('arrow')+'</button>'
@@ -67,20 +68,29 @@ function toolbar(){
  (docs||view==='gaps'?'<select id="year" aria-label="Year"><option value="">'+(docs?'Any year clue':'All periods')+'</option>'+(docs?'':'<option value="0" '+(state.year==='0'?'selected':'')+'>Recent inventory</option>')+years.map(y=>'<option '+(String(y)===state.year?'selected':'')+'>'+y+'</option>').join('')+'</select>':'')+
  (view==='issues'?'<button class="primary" id="newNote">+ Log issue</button>':'')+'</div><div id="results" class="panel"></div>'
 }
+function readingLink(id,kind,archive=false){
+ if(!kind)return ''
+ const href='/reader?'+(archive?'doc':'item')+'='+encodeURIComponent(id)
+ return '<a class="readingLink" href="'+href+'" target="_blank" rel="noopener">'+
+  (kind==='archive'?'Archive text':'Text &amp; tables')+' ↗</a>'
+}
+function textLinks(x){
+ return readingLink(x.id,x.reading)+(x.reading==='candidate'&&x.doc?readingLink(x.doc,'archive',true):'')
+}
 function tableRow(x){
  const v=state.view
  let id=x.id,entity,cols
  const link=(v)=>'<button>'+esc(v)+'</button>'
  if(v==='archive'){
     entity='archive'
-    cols=[link(x.city||'Shared / unassigned')+'<small>'+esc(id)+'</small>','<div dir="auto">'+esc(x.title)+'</div>',pill(x.retrieval_status==='sealed_not_opened'?'Sealed':x.text_pages?'Has text':'No text',x.text_pages?'':'warn'),fmt(x.text_pages)+' / '+fmt(x.pages)]
+    cols=[link(x.city||'Shared / unassigned')+'<small>'+esc(id)+'</small>','<div dir="auto">'+esc(x.title)+'</div>'+readingLink(id,x.text_pages&&x.retrieval_status!=='sealed_not_opened'?'archive':'',true)+(x.retrieval_status==='sealed_not_opened'?'':classLink(id,true)),pill(x.retrieval_status==='sealed_not_opened'?'Sealed':x.text_pages?'Has text':'No text',x.text_pages?'':'warn'),fmt(x.text_pages)+' / '+fmt(x.pages)]
  }else if(v==='documents'||v==='sources'){
     const file=v==='documents'
     entity=file?'item':'source'
     let url=x.url
     try{url=decodeURIComponent(url.split('/').pop()||url)}catch{}
     cols=[link(x.city)+'<small>#'+id+' · '+(file?esc(x.stage):esc(x.kind))+'</small>',
-      '<div dir="auto">'+esc(x.title||url.slice(0,100))+'</div><small>'+esc([join(x.hints),join(x.years)].filter(Boolean).join(' · ')||'No register clues')+'</small>',
+      '<div dir="auto">'+esc(x.title||url.slice(0,100))+'</div><small>'+esc([join(x.hints),join(x.years)].filter(Boolean).join(' · ')||'No register clues')+'</small>'+(file?documentLinks(x):''),
       file?pill(labels[x.step],['recover','repair','inspect','prior_review'].includes(x.step)?'warn':x.step==='done'?'':'blue'):pill(human(x.status),x.status==='ready'?'':'warn'),
       file?(x.receipt?'Verified receipt':x.doc?'Archive match':x.owner&&x.expires>Date.now()/1000?'Claimed':human(x.origin)):(x.last?date(x.last):x.status==='failed'?'Prior failure':'Awaiting check')]
  }else if(v==='issues'){
@@ -117,6 +127,10 @@ async function showList(){
   const d=await api('list',state)
   if(n!==seq)return
   $('#results').innerHTML=table(d);stamp()
+  if(state.view==='documents'){
+   history.replaceState(null,'',location.pathname+(Object.keys(docFilters).find(k=>docFilters[k]===state.filter)||''))
+   setupReview(d.items)
+  }
  }catch(e){report(e)}
 }
 async function show(){
@@ -133,7 +147,7 @@ async function show(){
   $('#eyebrow').textContent='Municipal archive  /  Checkpoint '+d.checkpoint
   $('#heading').textContent=name[v]
   $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',archive:'All database records, including earlier collections. Search by file name, document ID or hash.',overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
-    documents:'One entry per file hash. Register titles and years are clues. Open a row for the evidence.',
+    documents:'Open Text & tables after extraction. Archive text shows the indexed version. Open Classification for the document type, dates, topics and evidence.',
     sources:'Public registers and document URLs. Review alternate hosts before fetching.',
     gaps:'Open checks show missing evidence. Select a budget stage to see its missing years.',
     missing:'No active register route in this ledger. Earlier archived documents are still available.',
@@ -160,7 +174,7 @@ async function details(entity,id){
  let html='<h2>'+esc(x.city)+'</h2>'
  if(entity==='archive'){
    if(x.sealed)html+='<p>Sealed original. No file access.</p>'
-   else html+='<h3 dir="auto">'+esc(x.title)+'</h3>'+line('With text',fmt(x.text_pages)+' / '+fmt(x.pages))+line('Recorded role',x.role||'Undetermined')+line('Metadata status',human(x.metadata_status))+line('Retrieval',human(x.retrieval_status))+line('Catalogue years',x.years||'—')+line('Reviewed topics',x.topics||'—')+sub('Archive path and checksum',x.source_path+'\n'+x.sha256)+'<h3>Publisher sources</h3>'+(x.urls.map(u=>'<p>'+safeUrl(u)+'</p>').join('')||'<p>No URL binding.</p>')
+   else html+='<h3 dir="auto">'+esc(x.title)+'</h3>'+readingLink(id,x.text_pages?'archive':'',true)+line('With text',fmt(x.text_pages)+' / '+fmt(x.pages))+line('Recorded role',x.role||'Undetermined')+line('Metadata status',human(x.metadata_status))+line('Retrieval',human(x.retrieval_status))+line('Catalogue years',x.years||'—')+line('Reviewed topics',x.topics||'—')+sub('Archive path and checksum',x.source_path+'\n'+x.sha256)+'<h3>Publisher sources</h3>'+(x.urls.map(u=>'<p>'+safeUrl(u)+'</p>').join('')||'<p>No URL binding.</p>')
  }else if(entity==='authority'){
   const b=x.baseline,early=b.council_audit_scope.startsWith('earlier')
   html+='<p>'+esc(x.he)+' · '+id+'</p>'+safeUrl(x.home)+'<h3>Archive at checkpoint '+data.checkpoint+'</h3>'+line('Documents',fmt(x.archive_count))+line('With text',fmt(x.searchable))+
@@ -179,10 +193,15 @@ async function details(entity,id){
  }else{
   html+='<h3 dir="auto">'+esc(x.title||'Untitled publisher link')+'</h3><p>'+safeUrl(x.url)+'</p>'
   if(entity==='item'){
-    html+=line('Stage',human(x.stage))+line('Next step',labels[x.step])+line('Media',x.media)+line('File size',fmt(x.size)+' bytes')+'<p>'+esc(x.detail)+'</p>'
+    html+=documentLinks(x)+line('Stage',human(x.stage))+line('Next step',labels[x.step])+line('Media',x.media)+line('File size',fmt(x.size)+' bytes')+'<p>'+esc(x.detail)+'</p>'
     if(x.doc)html+='<h3>Database record</h3><button class="link" data-detail="archive" data-id="'+esc(x.doc)+'">View in archive →</button>'+line('ID',x.doc)+(x.archive?line('Sections with text',x.archive.text_pages+' / '+x.archive.pages)+line('Recorded role',x.archive.role||'Undetermined'):'<p>Archive binding needs rechecking.</p>')
     html+=sub('Original and checksum',x.path+'\n'+x.sha)+sub('Publisher links',x.locations)
     if(x.receipt)html+=sub('Verification receipt',JSON.parse(x.receipt))
+    if(x.reviewed){
+     html+='<h3>Verified classification</h3>'+line('Role',x.reviewed.role)+line('Issuer',x.reviewed.publisher)+
+      line('Topics',x.reviewed.topics.join(', '))+line('Year based on',x.reviewed.year_field)+
+      sub('Evidence and dates',x.reviewed)
+    }
     if(x.reviews.length)html+=sub('Review steps',x.reviews)
     if(x.extraction)html+=sub('Candidate text location',x.extraction)
   }else{
@@ -219,6 +238,7 @@ function go(view,filter='',city=state.city){
  window.scrollTo(0,0);show()
 }
 document.addEventListener('click',async e=>{
+ if(e.target.closest('a.readingLink,[data-verify],[data-classification],[data-select-review]'))return
  const b=e.target.closest('[data-detail],[data-view],button')
  if(!b)return
  const d=b.dataset
@@ -246,6 +266,13 @@ document.addEventListener('submit',async e=>{
  e.preventDefault()
  try{await api('note',{},Object.fromEntries(new FormData(e.target)));drawer.close();go('issues')}
  catch(err){$('#noteError').textContent=err.message}
+})
+// Direct links should also work when the desk is already open in this tab.
+window.addEventListener('hashchange',()=>{
+ const filter=docFilters[location.hash]
+ if(filter)go('documents',filter,'')
+ else if(location.hash==='#collect')go('runs','','')
+ else if(!location.hash)go('overview','','')
 })
 $('#pin').innerHTML=icon('pin');$('#refresh').innerHTML=icon('refresh')
 show()

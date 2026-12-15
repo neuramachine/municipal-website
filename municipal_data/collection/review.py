@@ -20,6 +20,13 @@ COVERAGE = {
 STEPS = ('initial','independent','adjudicate','proof')
 
 def record(db, ident):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='review_versions'").fetchone():
+        # The original reviews stay immutable. Archived section reviews have
+        # their own source journal and do not replace the original text proof.
+        version=db.execute("""SELECT judgments FROM review_versions WHERE item=? AND judgments!='{}'
+                              ORDER BY revision DESC LIMIT 1""",(ident,)).fetchone()
+        if version:
+            return json.loads(version[0])
     return {x['step']:dict(agent=x['agent'],at=x['at'],body=json.loads(x['body']))
             for x in db.execute('SELECT * FROM reviews WHERE item=? ORDER BY at',(ident,))}
 
@@ -134,7 +141,7 @@ def take(db,agent,step,ident=None,city=None):
                 return result
     raise ValueError('No eligible unclaimed task for this reviewer and step')
 
-def submit(db,agent,b):
+def submit(db,agent,b,checkpoint=None):
     L.running()
     with db:
         db.execute('BEGIN IMMEDIATE')
@@ -184,6 +191,10 @@ def submit(db,agent,b):
                 status,nxt,detail = 'held','closed','Text evidence disputed. No import.'
         db.execute('INSERT INTO reviews VALUES(?,?,?,?,?)',(i,step,agent,time.time(),L.encode(b)))
         L.change(db,i,status,nxt,detail)
+        if status=='verified' and checkpoint is not None:
+            import merge_queue
+            L.running()
+            return merge_queue.stage(db,L.get(db,'items',i),**checkpoint)
         if nxt=='adjudicate' or (status=='held' and detail!='exclude'):
             L.problem(db,item['city'],'item',i,'Review',detail+' '+b['reason'])
         if step=='adjudicate' and nxt=='proof':
@@ -232,11 +243,21 @@ def verify(arc,item,did,pages,proof):
               and json.loads(arc.execute('SELECT catalog_years_json FROM expansion_scope WHERE document_id=?',(did,)).fetchone()[0])
                   ==meta['catalog_year_strings'],'Provenance or year check failed')
 
-def store(db,item):
+def store(db,item,approved=False):
     from contextlib import closing
+    import attribution
     import collect_2020
     L.running()
+    current=L.get(db,'items',item['id'])
+    if approved:
+        L.require(current==item and item['step']=='merge','Merge selection changed.')
+        item=dict(item,step='store')
+    else:
+        L.require(current['step'] not in ('merge','rejected'),'Operator review required before merge.')
     path,b,pages,years,proof,ext = material(db,item)
+    publication=b.get('receipt',{}).get('attribution')
+    if publication:
+        L.require(attribution.publisher(db,item)==publication,'Publisher evidence changed. Reclassify before importing.')
     city,url,h = item['city'],item['url'],item['sha']
     did = 'doc-'+h[:20]
     with collect_2020.task_lock(),closing(L.connect(L.ARCHIVE)) as arc,arc:

@@ -1,0 +1,1120 @@
+"""Only synthetic originals, mocked Responses requests and a disposable archive."""
+from contextlib import closing
+import json
+from pathlib import Path
+import unittest
+from zipfile import ZipFile
+from unittest.mock import patch
+
+import dashboard
+import ledger as L
+import process
+import reader
+import review
+import review_model
+import review_source
+import runs
+import scope
+import sections
+import test_collection as fixture
+import verification
+
+class AdvancedReview(unittest.TestCase):
+    def setUp(self):
+        f=fixture.Workflow()
+        f.setUp()
+        self.addCleanup(f.doCleanups)
+        self.f=f
+        self.db=f.db
+        self.ident=f.poll(f.route('file',fixture.URL),fixture.fixture())['item']
+        process.process(f.db,L.get(f.db,'items',self.ident))
+        self.item=L.get(f.db,'items',self.ident)
+        self.manager=runs.Manager()
+        self.addCleanup(self.manager.shutdown)
+        self.args=dict(action='verify',items=[dict(id=self.ident,revision=self.item['revision'])],
+                       apiKey='sk-'+'test'*6,grantUntil='2099-01-01',limitCents=240,availableCents=240,
+                       shareOriginals=True,allowStore=True,allowAPI=True,model='gpt-5.4',effort='high')
+        self.requests={}
+        self.overrides={}
+        self.stop=False
+        mock=patch('review_model.HTTPSConnection')
+        self.http=mock.start().return_value
+        self.addCleanup(mock.stop)
+        self.response=self.http.getresponse.return_value
+        self.response.status=200
+        self.response.read.side_effect=self.answer
+
+    def answer(self,size):
+        body=json.loads(self.http.request.call_args.kwargs['body'])
+        step=body['text']['format']['name'].removeprefix('review_')
+        self.requests[step]=body
+        if self.stop:
+            self.manager.command(self.db,dict(action='stopVerification'))
+        answer=dict(reason='Printed decision',evidence='Page 1, vote 7 to 1',all_pages_inspected=True,
+                    page_checks=[dict(page=1,observation='Quorum and vote'),dict(page=2,observation='Library hours')])
+        if step in ('initial','independent'):
+            answer.update(decision='retain',uncertainty='',municipality=fixture.CITY,publisher=fixture.CITY,
+                          relationship='municipal',title=fixture.TITLE,role='minutes',topics=['library'],
+                          dates=[dict(field='meeting',value='2025-06-12')],year_field='meeting',
+                          coverage=[dict(kind='council',date_field='meeting',evidence='p1, quorum confirmed')])
+            if step=='initial':
+                answer.update(excerpts=[dict(section='1',first_line=1,last_line=3)])
+            else:
+                answer.update(source_only=True)
+        elif step=='adjudicate':
+            answer.update(choose='independent')
+        else:
+            answer.update(accept=True,observations=[dict(section='1',observation='Vote and quorum on p1')])
+        answer.update(self.overrides.get(step,{}))
+        return L.encode(dict(model=body['model']+'-'+review_model.SNAPSHOTS[body['model']],status='completed',id='fixture-'+step,
+               output=[dict(type='message',content=[dict(type='output_text',text=L.encode(answer))])],
+               usage=dict(input_tokens=50,output_tokens=10))).encode()
+
+    def finish(self,state):
+        self.manager.command(self.db,self.args)
+        self.manager.verifier.thread.join(20)
+        self.assertFalse(self.manager.verifier.busy())
+        with closing(runs.database()) as control:
+            job=verification.status(control)['jobs'][0]
+        self.assertEqual(job['status'],state,job)
+        self.assertIsNone(L.get(self.db,'items',self.ident)['owner'])
+        if state!='stored':
+            self.assertEqual(self.f.arc.execute('SELECT count(*) FROM documents').fetchone()[0],0)
+        return job
+
+    def sectional_run(self,budget=240,**options):
+        spec=dict(city=fixture.CITY,workflow='complete',lanes=['classify'],undated=True,sectional=True,
+                  classModel='gpt-5.4-mini',classEffort='medium',grantUntil='2099-01-01',budgetCents=budget)
+        spec.update(options)
+        args=dict(action='start',spec=spec,allowAPI=True,availableCents=budget,apiKey=self.args['apiKey'])
+        ident=self.manager.command(self.db,dict(args,shareOriginals=True,allowStore=not spec.get('reviewBeforeMerge')))['id']
+        with closing(runs.database()) as db:
+            for _ in range(2):
+                self.manager.tick(db)
+            return runs.activity(db,ident=ident)['runs'][0]
+
+    def legacy(self):
+        self.finish('stored')
+        meta=self.metadata()
+        del meta['source_topics']
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(meta),))
+        self.http.reset_mock()
+        return meta
+
+    def metadata(self):
+        return json.loads(self.f.arc.execute('SELECT metadata_json FROM documents').fetchone()[0])
+
+    def topic_response(self,body,key,usage):
+        content=body['input'][0]['content']
+        name=body['text']['format']['name']
+        if name=='topics_independent':
+            self.assertTrue(content[0]['text'].startswith('Original page'))
+        n=int(content[-2]['text'].split()[-1])
+        quote='Library hours' if n==2 else 'open the library'
+        answer=dict(page_checks=[dict(page=n,observation=quote)],all_pages_inspected=True,
+                    evidence=quote,reason='Printed on page')
+        if name=='topics_adjudicate':
+            answer['choose']='independent'
+        else:
+            label='opening times' if n==2 and name=='topics_initial' else 'library'
+            answer.update(certain=True,topics=[dict(label=label,page=n,quote=quote)])
+        usage(50,10)
+        return answer,dict(rendered_pages=1)
+
+    def archived_scan(self):
+        meta=self.legacy()
+        for field in ('document_type','original_document_role','verified_source_dates','publisher_title'):
+            meta.pop(field,None)
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET pages=0,text_pages=0,characters=0,metadata_json=?',(L.encode(meta),))
+            self.f.arc.execute('DELETE FROM pages')
+            self.f.arc.execute('DELETE FROM page_search')
+        with self.db:
+            L.change(self.db,self.ident,'stored','recover','Existing archive hash',extraction=None)
+        return meta
+
+    def archive_answer(self,body,key,usage):
+        name=body['text']['format']['name']
+        content=body['input'][0]['content']
+        answer=dict(page_checks=[dict(page=n,observation='Library') for n in (1,2)],
+                    all_pages_inspected=True,reason='Printed heading and vote',evidence='Library hours, p2')
+        if name=='archive_proof':
+            answer.update(accept=True,observations=[dict(section=str(n),observation='Library') for n in (1,2)])
+        else:
+            self.assertTrue(content[0]['text'].startswith('Original page'))
+            answer.update(certain=True,topics=[dict(label='library',page=2,quote='Library hours')],
+                role=dict(value='municipal_council_minutes',page=1,quote='Ordinary council minutes'),
+                date=dict(value='2025-06-12',page=1,quote='12 June 2025'),
+                title=dict(value='Ordinary council minutes',page=1,quote='Ordinary council minutes'),
+                transcriptions=[dict(page=1,text='Council voted to open the library. Adopted 7 to 1.'),
+                                dict(page=2,text='Library hours')])
+        usage(50,10)
+        return answer,dict(rendered_pages=2)
+
+    def test_recover_and_enrich(self):
+        old=self.archived_scan()
+        with patch.object(review_model,'call',side_effect=self.archive_answer) as api:
+            job=self.sectional_run(completeArchive=True)
+        self.assertEqual(job.get('completion'),'Fully classified',job)
+        self.assertEqual(api.call_count,3)
+        meta=self.metadata()
+        self.assertEqual(meta['collection_review'],old['collection_review'])
+        self.assertEqual(meta['catalog_date'],'2025-06-12')
+        self.assertEqual(meta['document_type'],'municipal_council_minutes')
+        self.assertEqual(meta['source_topics'],['library'])
+        self.assertEqual(tuple(self.f.arc.execute('SELECT pages,text_pages FROM documents').fetchone()),(2,2))
+        self.assertEqual(self.f.arc.execute("SELECT count(*) FROM page_search WHERE page_search MATCH 'library'").fetchone()[0],2)
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'done')
+        self.assertEqual(sections.units(L.get(self.db,'items',self.ident),True),0)
+
+    def test_rejected_recovery(self):
+        old=self.archived_scan()
+        def deny(*args):
+            answer,receipt=self.archive_answer(*args)
+            if 'accept' in answer:
+                answer['accept']=False
+            return answer,receipt
+        with patch.object(review_model,'call',side_effect=deny):
+            job=self.sectional_run(completeArchive=True)
+        self.assertEqual(job['status'],'paused',job)
+        self.assertEqual(old,self.metadata())
+        self.assertEqual(self.f.arc.execute('SELECT count(*) FROM pages').fetchone()[0],0)
+        self.assertEqual(self.f.arc.execute('SELECT count(*) FROM page_search').fetchone()[0],0)
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'recover')
+
+    def test_history_selection(self):
+        with closing(runs.database()) as control,control:
+            control.execute("INSERT INTO runs(id,city,spec,status) VALUES(88,?,?,'finished')",
+                            (fixture.CITY,L.encode(dict(scope.DEFAULT,city=fixture.CITY))))
+            control.execute("INSERT INTO batches VALUES(88,44)")
+            for key in ('item','same_bytes'):
+                runs.log(control,{'id':88,'pass':1},'file',777,'local','ok',{key:self.ident})
+            runs.log(control,{'id':88,'pass':1},'file',778,'404','error',{})
+            self.assertEqual(runs.activity(control,ident=88)['runs'][0]['completion'],'Finished with gaps')
+        other=self.f.poll(self.f.route('file',fixture.URL+'?another'),fixture.fixture())['item']
+        self.assertNotEqual(other,self.ident)
+        for history in ('run:88','batch:44'):
+            spec=dict(city=fixture.CITY,workflow='complete',lanes=['process','classify','store'],history=history,
+                      sectional=True,completeArchive=True,undated=True,classModel='gpt-5.4-mini',classEffort='medium',
+                      grantUntil='2099-01-01',budgetCents=240)
+            result=self.manager.command(self.db,dict(action='preview',spec=spec))
+            self.assertEqual(result['counts'],dict(process=0,classify=1,store=0))
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(action='preview',spec=dict(spec,lanes=['file','process','classify'])))
+        job=self.sectional_run(completeArchive=True,lanes=spec['lanes'],history='run:88')
+        self.assertEqual(job['completion'],'Fully classified',job)
+        self.assertEqual(L.get(self.db,'items',other)['step'],'process')
+
+    def file_selection(self):
+        other=self.f.poll(self.f.route('file',fixture.URL+'?another'),fixture.fixture())['item']
+        process.process(self.db,L.get(self.db,'items',other))
+        with closing(runs.database()) as control,control:
+            control.execute("INSERT INTO runs(id,city,spec,status) VALUES(88,?,?,'paused')",
+                            (fixture.CITY,L.encode(dict(scope.DEFAULT,city=fixture.CITY))))
+            for ident in (other,self.ident):
+                runs.log(control,{'id':88,'pass':1},'file',777,'local','ok',dict(item=ident))
+            row=next(x for x in dashboard.history_files(self.db,control,dict(run=88))['files'] if x['id']==self.ident)
+        selection=dict(id=self.ident,run=88,revision=row['revision'])
+        plan=self.manager.command(self.db,dict(action='filePreview',file=selection))
+        self.assertEqual(plan['fields'],row['reviewFields'])
+        spec=dict(reviewFile=dict(selection,signature=plan['signature']),reviewBeforeMerge=True,
+                  budgetCents=72*plan['units'],classModel='gpt-5.4-mini',classEffort='medium',grantUntil='2099-01-01')
+        args=dict(action='start',spec=spec,allowAPI=True,availableCents=spec['budgetCents'],
+                  shareOriginals=True,allowStore=False,apiKey=self.args['apiKey'])
+        return other,plan,args
+
+    @patch.object(sections,'WIDTH',1)
+    def test_review_one_archived_file(self):
+        old=self.legacy()
+        other,plan,args=self.file_selection()
+        self.assertEqual((plan['fields'],plan['units']),(['topics'],2))
+        self.assertEqual(args['spec']['budgetCents'],144)
+        self.assertFalse(self.http.request.called)
+        with patch.object(review_model,'call',side_effect=self.topic_response):
+            ident=self.manager.command(self.db,args)['id']
+            with closing(runs.database()) as control:
+                for _ in range(2):
+                    self.manager.tick(control)
+                job=runs.activity(control,ident=ident)['runs'][0]
+                self.assertEqual(job['completion'],'Awaiting review',job)
+                self.assertEqual(job['spec']['_items'],[self.ident])
+                self.assertEqual(job['counts'],dict(classify=1))
+                self.assertEqual(control.execute('SELECT status FROM runs WHERE id=88').fetchone()[0],'paused')
+        self.assertEqual(self.metadata(),old)
+        self.assertEqual(L.get(self.db,'items',other)['step'],'initial')
+        self.assertEqual([r['item'] for r in runs.merge_queue.queue(self.db,ident)],[self.ident])
+        self.assertEqual(set(runs.merge_queue.detail(self.db,self.ident)['proposal']['topics']),{'library'})
+
+    def retry_args(self,run=0):
+        item=L.get(self.db,'items',self.ident)
+        request=dict(id=self.ident,run=run,revision=item['revision'],reclassify=True)
+        plan=self.manager.command(self.db,dict(action='filePreview',file=request))
+        spec=dict(reviewFile=dict(request,signature=plan['signature'],focus='Inspect table headings'),
+                  classModel='gpt-5.4',classEffort='high',reviewBeforeMerge=True,
+                  budgetCents=240*plan['units'],grantUntil='2099-01-01')
+        return dict(action='start',spec=spec,allowAPI=True,availableCents=spec['budgetCents'],
+                    shareOriginals=True,allowStore=False,apiKey=self.args['apiKey'])
+
+    def retry_one(self,args):
+        run=self.manager.command(self.db,args)['id']
+        with closing(runs.database()) as control:
+            for _ in range(2):
+                self.manager.tick(control)
+            row=runs.activity(control,ident=run)['runs'][0]
+            self.assertEqual(row['status'],'finished',row)
+            self.assertEqual(row['counts'],dict(classify=1))
+        return row
+
+    def test_held_retry_official_source(self):
+        other,_,_=self.file_selection()
+        self.overrides={k:dict(decision='unable_to_judge',reason='No printed municipality') for k in ('initial','independent')}
+        self.finish('held')
+        self.assertEqual([r['item'] for r in runs.merge_queue.queue(self.db,88,status='held')],[self.ident])
+        before=review.record(self.db,self.ident)
+        self.assertTrue(dashboard.detail(self.db,'item',self.ident)['reclassifiable'])
+        with closing(runs.database()) as control:
+            with self.assertRaises(ValueError):
+                dashboard.history_files(self.db,control,dict(run=88,item=self.ident))
+        args=self.retry_args(88)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(args,allowStore=True))
+        self.overrides={}
+        self.retry_one(args)
+        self.assertEqual(L.get(self.db,'items',other)['step'],'initial')
+        self.assertIn('Inspect table headings',L.encode(self.requests['initial']))
+        blind=L.encode(self.requests['independent'])
+        self.assertNotIn('Inspect table headings',blind)
+        self.assertNotIn('No printed municipality',blind)
+        for step in ('initial','independent'):
+            source=json.loads(self.requests[step]['input'][1]['content'][0]['text'])['verified_publication']
+            self.assertEqual((source['municipality'],source['file']),(fixture.CITY,fixture.URL))
+        detail=runs.merge_queue.detail(self.db,self.ident)
+        self.assertEqual(detail['previous']['reason'],'No printed municipality')
+        self.assertEqual(detail['proposal']['role'],'minutes')
+        self.assertEqual(before['initial']['body'],json.loads(self.db.execute(
+            "SELECT body FROM reviews WHERE step='initial'").fetchone()[0]))
+        self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+        self.manager.command(self.db,self.pending())
+        self.assertEqual(self.metadata()['collection_review']['judgments']['initial']['body']['decision'],'retain')
+
+    def test_retry_pending_rejected_and_failed(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        first=self.pending()
+        args=self.retry_args()
+        self.overrides={k:dict(decision='unable_to_judge') for k in ('initial','independent')}
+        self.retry_one(args)
+        self.assertEqual(first,self.pending())
+        self.manager.command(self.db,dict(first,decision='reject',reason='Check the role'))
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,args)
+        self.overrides={k:dict(role='council_minutes') for k in ('initial','independent')}
+        self.retry_one(self.retry_args())
+        detail=runs.merge_queue.detail(self.db,self.ident)
+        self.assertEqual((detail['previous']['role'],detail['proposal']['role']),('minutes','council_minutes'))
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,first)
+        self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+
+    def test_retry_archived(self):
+        self.finish('stored')
+        old=self.metadata()
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            self.retry_one(self.retry_args())
+        self.assertEqual(self.metadata(),old)
+        self.manager.command(self.db,self.pending())
+        self.assertEqual(self.metadata()['document_type'],'municipal_council_minutes')
+        self.assertEqual(self.metadata()['collection_review'],old['collection_review'])
+        with self.f.arc:
+            self.f.arc.execute("UPDATE documents SET retrieval_status='sealed_not_opened'")
+        with self.assertRaises(ValueError):
+            self.retry_args()
+
+    def test_no_attribution_for_shared_or_changed_sources(self):
+        proof=verification.attribution.publisher
+        self.assertIsNotNone(proof(self.db,self.item))
+        with self.db:
+            self.db.execute("INSERT INTO links VALUES(?,?,?,?)",(self.ident,'Other',fixture.URL,'{}'))
+        self.assertIsNone(proof(self.db,self.item))
+        with self.db:
+            self.db.execute("DELETE FROM links WHERE city='Other'")
+            self.db.execute("UPDATE links SET proof=json_set(proof,'$.capture.final_url','https://other.test/file')")
+        self.assertIsNone(proof(self.db,self.item))
+
+    def test_register_link_bound_to_saved_attachment(self):
+        url='https://example.test/statistics'
+        page=self.f.route('register',url)
+        self.f.poll(page,b'<html><a href="/tables/2025/summary.xlsx">Statistics</a></html>','text/html')
+        target=self.db.execute("SELECT id FROM sources WHERE url LIKE '%summary.xlsx'").fetchone()[0]
+        ident=self.f.poll(target,b'Synthetic attachment for receipt checks only')['item']
+        item=L.get(self.db,'items',ident)
+        source=verification.attribution.publisher(self.db,item)
+        self.assertEqual((source['listing'],source['offset']),(url,6))
+        with self.db:
+            self.db.execute("UPDATE sources SET proof=json_set(proof,'$.pointer.source_byte_offset',7) WHERE id=?",(target,))
+        self.assertIsNone(verification.attribution.publisher(self.db,item))
+
+    def test_review_one_new_file(self):
+        other,plan,args=self.file_selection()
+        self.assertEqual(plan['fields'],['classification'])
+        ident=self.manager.command(self.db,args)['id']
+        with closing(runs.database()) as control:
+            for _ in range(2):
+                self.manager.tick(control)
+        self.assertEqual([r['item'] for r in runs.merge_queue.queue(self.db,ident)],[self.ident])
+        self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+        self.assertEqual(L.get(self.db,'items',other)['step'],'initial')
+
+    def pause_classification(self,when='initial',lost=False):
+        _,_,args=self.file_selection()
+        run=self.manager.command(self.db,args)['id']
+        def delayed(size):
+            response=self.answer(size)
+            if when in self.requests:
+                self.manager.command(self.db,dict(action='pause',batch=run))
+                if lost:
+                    raise TimeoutError('No reply')
+            return response
+        with closing(runs.database()) as control:
+            self.response.read.side_effect=delayed
+            self.manager.tick(control)
+            self.response.read.side_effect=self.answer
+            job=runs.activity(control,ident=run)['runs'][0]
+            self.assertEqual(job['status'],'paused')
+            view=dashboard.history_files(self.db,control,dict(run=run))
+            self.assertEqual(view['localTotal'],job['localFiles'])
+            self.assertEqual(view['files'][0]['stages'],[])
+            self.assertEqual(view['files'][0]['classificationJob']['status'],'interrupted')
+            return run,job['classificationRecovery']
+
+    def test_resume_paid_reply_after_restart(self):
+        run,info=self.pause_classification()
+        self.assertEqual((info['saved'],info['retry']),(1,''))
+        manager=runs.Manager()
+        self.addCleanup(manager.shutdown)
+        with closing(runs.database()) as control:
+            raw=control.execute('SELECT * FROM section_reviews').fetchone()
+            manager.command(self.db,dict(action='resume',batch=run,allowAPI=True,availableCents=72,apiKey=self.args['apiKey']))
+            for _ in range(2):
+                manager.tick(control)
+            self.assertEqual(self.http.request.call_count,3)
+            self.assertEqual(control.execute("SELECT * FROM section_reviews WHERE step='initial'").fetchone(),raw)
+            self.assertEqual(control.execute('SELECT count(*) FROM verification_jobs').fetchone()[0],1)
+            self.assertEqual(control.execute('SELECT count(*) FROM verification_calls').fetchone()[0],3)
+            self.assertEqual(runs.batch_budget(control,run)['spent'],247500)
+            self.assertEqual(runs.batch_budget(control,run)['held'],0)
+            for ident in (88,run):
+                self.assertEqual(runs.activity(control,ident=ident)['runs'][0]['waitingMerge'],1)
+                self.assertEqual([r['item'] for r in runs.merge_queue.queue(self.db,ident,control=control)],[self.ident])
+            self.assertFalse(runs.merge_queue.queue(self.db,99,control=control))
+            self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_resume_after_committed_judgment(self):
+        run,info=self.pause_classification('independent')
+        self.assertEqual(info['saved'],2)
+        history=review.record(self.db,self.ident)
+        self.assertEqual(list(history),['initial'])
+        self.manager.command(self.db,dict(action='resume',batch=run))
+        with closing(runs.database()) as control:
+            self.manager.tick(control)
+        self.assertEqual(self.http.request.call_count,3)
+        self.assertEqual(review.record(self.db,self.ident)['initial'],history['initial'])
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+
+    def test_resume_changed_request(self):
+        run,_=self.pause_classification()
+        self.manager.command(self.db,dict(action='resume',batch=run))
+        with closing(runs.database()) as control,patch.object(review_model,'RULES','Changed instructions'):
+            self.manager.tick(control)
+            job=runs.activity(control,ident=run)['runs'][0]
+            self.assertEqual(job['status'],'paused')
+            self.assertIn('does not match',job['message'])
+        self.assertEqual(self.http.request.call_count,1)
+        self.assertFalse(review.record(self.db,self.ident))
+
+    def test_resume_changed_revision(self):
+        run,_=self.pause_classification()
+        with self.db:
+            L.change(self.db,self.ident,'processed','initial','Edited independently')
+        self.manager.command(self.db,dict(action='resume',batch=run))
+        with closing(runs.database()) as control:
+            self.manager.tick(control)
+            job=runs.activity(control,ident=run)['runs'][0]
+            self.assertIn('revision changed',job['message'])
+        self.assertEqual(self.http.request.call_count,1)
+        self.assertFalse(review.record(self.db,self.ident))
+
+    def test_resume_orphaned_receipt(self):
+        run,_=self.pause_classification()
+        with closing(runs.database()) as control:
+            with control:
+                control.execute("DELETE FROM verification_calls WHERE step='initial'")
+            self.manager.command(self.db,dict(action='resume',batch=run))
+            self.manager.tick(control)
+            job=runs.activity(control,ident=run)['runs'][0]
+            self.assertIn('Incomplete review journal',job['message'])
+        self.assertEqual(self.http.request.call_count,1)
+        self.assertFalse(review.record(self.db,self.ident))
+
+    def test_missing_response_needs_consent_and_budget(self):
+        run,info=self.pause_classification(lost=True)
+        self.assertEqual((info['saved'],info['retryCents']),(0,18))
+        with self.assertRaisesRegex(ValueError,'paid retry'):
+            self.manager.command(self.db,dict(action='resume',batch=run))
+        resume=dict(action='resume',batch=run,retryJobs=[info['retry']])
+        with closing(runs.database()) as control:
+            self.manager.command(self.db,resume)
+            self.manager.tick(control)
+            self.assertIn('Insufficient',runs.activity(control,ident=run)['runs'][0]['message'])
+            self.assertEqual(self.http.request.call_count,1)
+            self.manager.command(self.db,dict(action='budget',batch=run,previous=72,cents=90))
+            self.manager.command(self.db,resume)
+            self.manager.tick(control)
+            self.assertEqual(self.http.request.call_count,4)
+            self.assertEqual(runs.batch_budget(control,run)['held'],180000000)
+            self.assertEqual(control.execute("SELECT count(*) FROM verification_calls WHERE inputs IS NULL").fetchone()[0],1)
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+
+    @patch.object(sections,'WIDTH',1)
+    def test_resume_archive_section(self):
+        old=self.legacy()
+        _,_,args=self.file_selection()
+        run=self.manager.command(self.db,args)['id']
+        def send(body,key,usage):
+            answer,receipt=self.topic_response(body,key,usage)
+            receipt.update(model=body['model'],effort=body['reasoning']['effort'],response_id='fixture',
+                           request_sha256=L.sha(L.encode(body).encode()),input_tokens=50,output_tokens=10)
+            if calls.call_count==3:
+                self.manager.command(self.db,dict(action='pause',batch=run))
+            return answer,receipt
+        with closing(runs.database()) as control,patch.object(review_model,'call',side_effect=send) as calls:
+            self.manager.tick(control)
+            self.assertEqual(verification.interrupted(control,run)['saved'],3)
+            self.manager.command(self.db,dict(action='resume',batch=run))
+            self.manager.tick(control)
+            self.assertEqual(calls.call_count,5)
+        self.assertEqual(self.metadata(),old)
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+
+    def test_review_one_paused_and_changed_before_dispatch(self):
+        old=self.legacy()
+        _,plan,args=self.file_selection()
+        ident=self.manager.command(self.db,args)['id']
+        self.manager.command(self.db,dict(action='pause',batch=ident))
+        with self.assertRaisesRegex(ValueError,'paused task'):
+            self.manager.command(self.db,args)
+        self.manager.command(self.db,dict(action='resume',batch=ident))
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(dict(old,title='Changed')),))
+        with closing(runs.database()) as control:
+            self.manager.tick(control)
+            row=control.execute('SELECT status,message FROM runs WHERE id=?',(ident,)).fetchone()
+            self.assertEqual(row['status'],'failed')
+            self.assertIn('changed',row['message'])
+        self.assertFalse(self.http.request.called)
+        self.assertFalse(runs.merge_queue.queue(self.db))
+
+    def test_review_one_guards(self):
+        old=self.legacy()
+        other,plan,args=self.file_selection()
+        spec=args['spec']
+        for overrides in [dict(allowStore=True),dict(cities=[fixture.CITY]),dict(availableCents=1),
+                          dict(spec=dict(spec,reviewBeforeMerge=False)),dict(spec=dict(spec,budgetCents=71)),
+                          dict(spec=dict(spec,reviewFile=dict(spec['reviewFile'],id=other))),
+                          dict(spec=dict(spec,reviewFile=dict(spec['reviewFile'],run=999)))]:
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(args,**overrides))
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(dict(old,title='Changed')),))
+        with self.assertRaisesRegex(ValueError,'changed'):
+            self.manager.command(self.db,args)
+        with self.f.arc:
+            self.f.arc.execute("UPDATE documents SET retrieval_status='sealed_not_opened'")
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(action='filePreview',file=spec['reviewFile']))
+        self.assertFalse(self.http.request.called)
+        with closing(runs.database()) as control:
+            self.assertEqual(control.execute('SELECT count(*) FROM runs').fetchone()[0],1)
+
+    def test_incomplete_archive_abstains(self):
+        old=self.archived_scan()
+        def uncertain(*args):
+            answer,receipt=self.archive_answer(*args)
+            answer['certain']=False
+            return answer,receipt
+        with patch.object(review_model,'call',side_effect=uncertain):
+            job=self.sectional_run(completeArchive=True)
+        self.assertEqual(job['completion'],'Finished with gaps',job)
+        self.assertEqual(old,self.metadata())
+        self.assertEqual(job['incomplete'],1)
+
+    def test_existing_fields_stay_intact(self):
+        meta=self.legacy()
+        meta['source_topics']=['existing topic']
+        for k in ('document_type','original_document_role'):
+            meta.pop(k,None)
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(meta),))
+        def only_role(body,key,usage):
+            shape=body['text']['format']['schema']['properties']
+            self.assertIn('role',shape)
+            self.assertFalse({'date','title','transcriptions'} & shape.keys())
+            answer,receipt=self.archive_answer(body,key,usage)
+            return {k:v for k,v in answer.items() if k in shape},receipt
+        with patch.object(review_model,'call',side_effect=only_role):
+            job=self.sectional_run(completeArchive=True)
+        self.assertEqual(job['completion'],'Fully classified',job)
+        new=self.metadata()
+        self.assertEqual(new['document_type'],'municipal_council_minutes')
+        self.assertTrue(all(new[k]==v for k,v in meta.items()))
+
+    def test_unchanged_source_identity(self):
+        row=dict(self.db.execute('SELECT * FROM sources WHERE url=?',(fixture.URL,)).fetchone())
+        self.assertEqual(runs.unchanged_item(self.db,row),self.ident)
+        for field in ('city','url','sha'):
+            self.assertIsNone(runs.unchanged_item(self.db,{**row,field:'changed'}))
+
+    def test_automatic_scan_candidate(self):
+        import pymupdf
+        with pymupdf.open(stream=fixture.fixture(),filetype='pdf') as pdf:
+            pdf.delete_page(0)
+            item=self.f.poll(self.f.route('file',fixture.URL+'?scan'),pdf.tobytes())['item']
+        process.process(self.db,L.get(self.db,'items',item),'auto')
+        candidate=process.candidate(L.get(self.db,'items',item))
+        print('Scan-only candidate',candidate['sections'])
+        self.assertEqual(candidate['ocr'],[1])
+        self.assertIn('Library',candidate['sections']['1'])
+        self.assertIsNone(L.get(self.db,'items',item)['doc'])
+
+    def pending(self):
+        data=runs.merge_queue.detail(self.db,self.ident)
+        return dict(action='mergeDecision',item=self.ident,signature=data['signature'],revision=data['revision'],
+                    decision='merge',allowStore=True)
+
+    def test_saved_file_limit(self):
+        other,_,args=self.file_selection()
+        args['spec'].update(history='run:88',workflow='quick',documents=1,sectional=True,completeArchive=True,
+                           lanes=['process','classify','store'],undated=True,city=fixture.CITY)
+        del args['spec']['reviewFile']
+        args['cities']=[fixture.CITY]
+        preview=self.manager.command(self.db,dict(args,action='preview'))
+        self.assertEqual((preview['counts']['classify'],preview['rows'][0]['deferred']),(1,1))
+        run=self.manager.command(self.db,args)['id']
+        with closing(runs.database()) as control:
+            for _ in range(2):
+                self.manager.tick(control)
+            self.assertEqual(len(runs.history_ids(control,run)),1)
+            self.assertEqual(runs.activity(control,ident=run)['runs'][0]['status'],'finished')
+        self.assertEqual(self.http.request.call_count,3)
+        self.assertEqual(sorted(L.get(self.db,'items',i)['step'] for i in (self.ident,other)),['initial','merge'])
+
+    def test_merge_checkpoint(self):
+        job=self.sectional_run(reviewBeforeMerge=True,lanes=['classify','store'])
+        self.assertEqual(job.get('completion'),'Awaiting review',job)
+        self.assertEqual(len(runs.merge_queue.queue(self.db,job['id'])),1)
+        self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+        item=L.get(self.db,'items',self.ident)
+        with self.assertRaises(ValueError):
+            review.store(self.db,dict(item,step='store'))
+        proposal=self.pending()
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(proposal,allowStore=False))
+        self.manager.command(self.db,dict(proposal,decision='reject',reason='Review title'))
+        self.assertEqual(len(runs.merge_queue.queue(self.db,status='rejected')),1)
+        self.assertFalse(runs.merge_queue.queue(self.db,status='approved'))
+        self.assertFalse(runs.merge_queue.queue(self.db))
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,proposal)
+        self.manager.command(self.db,dict(self.pending(),decision='reopen'))
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,proposal)
+        self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+        self.manager.command(self.db,self.pending())
+        self.assertEqual(self.metadata()['source_topics'],['library'])
+        self.assertEqual([r['item'] for r in runs.merge_queue.queue(self.db,status='approved')],[self.ident])
+        self.assertFalse(runs.merge_queue.queue(self.db))
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,proposal)
+
+    def test_scan_checkpoint(self):
+        old=self.archived_scan()
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            job=self.sectional_run(completeArchive=True,reviewBeforeMerge=True)
+        self.assertEqual(job.get('completion'),'Awaiting review',job)
+        self.assertEqual(self.metadata(),old)
+        self.assertFalse(self.f.arc.execute('SELECT * FROM pages').fetchone())
+        self.assertEqual(runs.merge_queue.detail(self.db,self.ident)['proposal']['text']['2'],'Library hours')
+        self.manager.command(self.db,self.pending())
+        self.assertEqual(self.metadata()['source_topics'],['library'])
+        self.assertEqual(self.f.arc.execute('SELECT count(*) FROM page_search').fetchone()[0],2)
+
+    def test_archive_checkpoint_stale(self):
+        old=self.legacy()
+        with patch.object(sections,'WIDTH',1),patch.object(review_model,'call',side_effect=self.topic_response):
+            job=self.sectional_run(reviewBeforeMerge=True)
+        self.assertEqual(job.get('completion'),'Awaiting review',job)
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(dict(old,title='Changed')),))
+        with self.assertRaisesRegex(ValueError,'Archive changed'):
+            self.manager.command(self.db,self.pending())
+        self.assertEqual(self.metadata()['title'],'Changed')
+        self.assertEqual(len(runs.merge_queue.queue(self.db)),1)
+
+    def test_individual_checkpoint(self):
+        self.args.update(reviewBeforeMerge=True,allowStore=False)
+        self.finish('staged')
+        self.assertEqual(len(runs.merge_queue.queue(self.db)),1)
+
+    def compare_pending(self):
+        entry=self.pending()
+        items=[dict(id=self.ident,revision=entry['revision'],signature=entry['signature'])]
+        preview=self.manager.command(self.db,dict(action='comparisonPreview',items=items))
+        self.assertEqual(preview['calls'],1)
+        args=dict(self.args,items=items,compare=True,reviewBeforeMerge=True,allowStore=False,limitCents=60)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(args,limitCents=59))
+        self.manager.command(self.db,args)
+        self.manager.verifier.thread.join(10)
+        self.assertFalse(self.manager.verifier.busy())
+        with closing(runs.database()) as control:
+            row=runs.merge_queue.detail(self.db,self.ident)
+            verification.second_read.attach(control,[row],True)
+            return row['comparison']
+
+    def test_independent_comparison(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        proposal=self.pending()
+        self.requests.clear()
+        self.overrides['independent']=dict(topics=['education'])
+        result=self.compare_pending()
+        self.assertEqual(list(self.requests),['independent'])
+        body=self.requests['independent']
+        self.assertEqual(body['model'],'gpt-5.4')
+        self.assertEqual(set(json.loads(body['input'][0]['content'][0]['text'])),
+                         {'authority','format','coverage_rules','page_count','source_text'})
+        self.assertEqual(result['status'],'differences',result)
+        self.assertEqual(result['changes'],[dict(field='topics',original=['library'],reviewer=['education'])])
+        self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,proposal)
+        with self.assertRaises(ValueError):
+            self.manager.command(self.db,dict(proposal,comparison=result['id']))
+        self.manager.command(self.db,dict(proposal,comparison=result['id'],acknowledge=True))
+        self.assertEqual(self.metadata()['source_topics'],['library'])
+
+    def test_comparison_archive_scan(self):
+        old=self.archived_scan()
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            self.sectional_run(completeArchive=True,reviewBeforeMerge=True)
+        result=self.compare_pending()
+        self.assertEqual(result['status'],'differences',result)
+        self.assertIn('role',{c['field'] for c in result['changes']})
+        self.assertEqual(self.metadata(),old)
+        self.assertFalse(self.f.arc.execute('SELECT * FROM page_search').fetchone())
+
+    def test_comparison_multiple_sections(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        entry=self.pending()
+        items=[dict(id=self.ident,revision=entry['revision'],signature=entry['signature'])]
+        seen=[]
+        def read_section(body,key,usage):
+            content=body['input'][0]['content']
+            count=sum(v['type']=='input_image' for v in content)
+            seen.append(count)
+            self.http.request(body=L.encode(body))
+            answer=json.loads(json.loads(self.answer(0))['output'][0]['content'][0]['text'])
+            answer['page_checks']=answer['page_checks'][:count]
+            usage(50,10)
+            return answer,dict(rendered_pages=count,response_id='comparison',model=body['model'])
+        with patch.object(verification.second_read,'WIDTH',1),patch.object(review_model,'call',side_effect=read_section):
+            preview=self.manager.command(self.db,dict(action='comparisonPreview',items=items))
+            self.assertEqual(preview['calls'],2)
+            args=dict(self.args,items=items,compare=True,reviewBeforeMerge=True,allowStore=False,limitCents=120)
+            self.manager.command(self.db,args)
+            self.manager.verifier.thread.join(15)
+        self.assertEqual(seen,[1,2])
+        with closing(runs.database()) as control:
+            row=runs.merge_queue.detail(self.db,self.ident)
+            verification.second_read.attach(control,[row],True)
+            self.assertEqual(row['comparison']['status'],'agreement',row['comparison'])
+            self.assertEqual(len(row['comparison']['evidence']),2)
+        self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+
+    def test_store_lane_checkpoint(self):
+        with patch.object(review,'store',side_effect=ValueError('Cannot import')):
+            self.manager.command(self.db,self.args)
+            self.manager.verifier.thread.join(15)
+        with self.db:
+            self.db.execute("UPDATE issues SET resolved=1 WHERE category='Storage'")
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'store')
+        spec=dict(city=fixture.CITY,workflow='complete',lanes=['store'],undated=True,reviewBeforeMerge=True)
+        self.manager.command(self.db,dict(action='start',spec=spec,allowStore=False))
+        with closing(runs.database()) as control:
+            self.manager.tick(control)
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+        self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+
+    def test_comparison_agreement(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        result=self.compare_pending()
+        self.assertEqual(result['status'],'agreement',result)
+        self.assertEqual(result['changes'],[])
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'merge')
+
+    def test_comparison_uncertain(self):
+        self.sectional_run(reviewBeforeMerge=True)
+        self.overrides['independent']=dict(decision='unable_to_judge',uncertainty='Ambiguous source')
+        result=self.compare_pending()
+        self.assertEqual(result['status'],'uncertain',result)
+        self.assertEqual(result['changes'][0]['field'],'decision')
+        self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_archive_route(self):
+        self.legacy()
+        spec=dict(city=fixture.CITY,classModel='gpt-5.4',lanes=['file','process','classify'])
+        job=dict(id=123,**{'pass':1},spec=spec)
+        with closing(runs.database()) as control:
+            for key in ('same_bytes','item'):
+                runs.log(control,job,'file',1,'fixture','ok',{key:self.ident})
+                spec['sectional']=False
+                self.assertIsNone(runs.pipeline_next(control,self.db,job))
+                spec['sectional']=True
+                self.assertEqual(runs.pipeline_next(control,self.db,job),('classify',self.ident))
+            with self.f.arc:
+                self.f.arc.execute("UPDATE documents SET retrieval_status='sealed_not_opened'")
+            self.assertIsNone(runs.pipeline_next(control,self.db,job))
+
+    @patch.object(sections,'WIDTH',1)
+    def test_concurrent_archive_edit(self):
+        old=self.legacy()
+        def edit(*args):
+            if not old.get('source_topics'):
+                old['source_topics']=['existing']
+                with self.f.arc:
+                    self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(old),))
+            return self.topic_response(*args)
+        with patch.object(review_model,'call',side_effect=edit):
+            job=self.sectional_run()
+        self.assertEqual(job['status'],'paused')
+        self.assertEqual(self.metadata(),old)
+
+    @patch.object(sections,'WIDTH',1)
+    def test_legacy(self):
+        old=self.legacy()
+        before=list(self.f.arc.execute('SELECT * FROM pages'))
+        with patch.object(review_model,'call',side_effect=self.topic_response) as api:
+            job=self.sectional_run()
+            self.assertEqual(job['status'],'finished',job)
+            self.assertEqual(api.call_count,5)
+        new=self.metadata()
+        self.assertEqual(new.pop('source_topics'),['library'])
+        self.assertEqual(new.pop('collection_topic_review')['sections'][1]['selected'],'independent')
+        self.assertEqual(old,new)
+        self.assertEqual(before,list(self.f.arc.execute('SELECT * FROM pages')))
+        self.assertEqual(sections.units(L.get(self.db,'items',self.ident)),0)
+        self.assertEqual(job['results']['imports'],0)
+
+    @patch.object(sections,'WIDTH',1)
+    def test_legacy_budget(self):
+        old=self.legacy()
+        job=self.sectional_run(72)
+        self.assertEqual(job['status'],'paused',job)
+        self.assertIn('$1.44',job['message'])
+        self.assertFalse(self.http.request.called)
+        self.assertEqual(self.metadata(),old)
+
+    @patch.object(sections,'WIDTH',1)
+    def test_legacy_missing_evidence(self):
+        old=self.legacy()
+        def incomplete(*args):
+            answer,receipt=self.topic_response(*args)
+            if answer['page_checks'][0]['page']==2:
+                answer['page_checks']=[]
+            return answer,receipt
+        with patch.object(review_model,'call',side_effect=incomplete):
+            job=self.sectional_run()
+        self.assertEqual(job['status'],'paused')
+        self.assertIn('Missing page evidence',job['message'])
+        self.assertEqual(old,self.metadata())
+
+    def test_new_sections(self):
+        import pymupdf
+        with pymupdf.open(stream=fixture.fixture(),filetype='pdf') as pdf:
+            for _ in range(23):
+                pdf.fullcopy_page(0)
+            item=self.f.poll(self.f.route('file',fixture.URL+'?extended'),pdf.tobytes())['item']
+        process.process(self.db,L.get(self.db,'items',item))
+        with self.db:
+            L.change(self.db,self.ident,'held','closed','Only run the long fixture')
+        def send(body,key,usage):
+            content=body['input'][0]['content']
+            count=len(content)//2
+            data=json.loads(content[0]['text'])
+            self.http.request(body=L.encode(body))
+            result=json.loads(self.answer(0))
+            answer=json.loads(result['output'][0]['content'][0]['text'])
+            answer['page_checks']=[dict(page=n,observation='Library') for n in range(1,count+1)]
+            if 'candidate' in data:
+                answer['excerpts'][0]['section']=min(data['candidate'],key=int)
+            if 'excerpts' in data:
+                answer['observations'][0]['section']=next(iter(data['excerpts']))
+            usage(50,10)
+            return answer,dict(rendered_pages=count,response_id='fixture',model=body['model'],effort='medium')
+        with patch.object(review_model,'call',side_effect=send) as api:
+            job=self.sectional_run()
+        self.assertEqual(job['status'],'finished',job)
+        self.assertEqual(api.call_count,9)
+        self.assertEqual(self.metadata()['source_topics'],['library'])
+        proof=review.record(self.db,item)['proof']['body']
+        self.assertEqual(set(proof['observations']),{'1','13','25'})
+        self.assertEqual(len(proof['sections']),3)
+
+    def test_pipeline(self):
+        spec=dict(city=fixture.CITY,workflow='complete',lanes=['process','classify'],undated=True,
+                  classModel='gpt-5.4-mini',classEffort='medium',grantUntil='2099-01-01',budgetCents=72)
+        with self.db:
+            L.change(self.db,self.ident,'downloaded','process','Reprocess fixture')
+        args=dict(action='start',spec=spec,allowAPI=True,availableCents=72,apiKey=self.args['apiKey'])
+        with self.assertRaisesRegex(ValueError,'sending'):
+            self.manager.command(self.db,args)
+        ident=self.manager.command(self.db,dict(args,shareOriginals=True,allowStore=True))['id']
+        with closing(runs.database()) as db:
+            for _ in range(3):
+                self.manager.tick(db)
+            job=runs.activity(db,ident=ident)['runs'][0]
+            self.assertEqual(job['status'],'finished',job)
+            self.assertEqual(job['counts'],dict(process=1,classify=1))
+            self.assertEqual(job['input_tokens'],150)
+            self.assertEqual(job['budget']['spent'],247500)
+            self.assertEqual(job['budget']['held'],0)
+            self.assertIn('classify',dashboard.history_files(self.db,db,dict(run=ident))['files'][0]['stages'])
+        self.assertEqual(list(self.requests),['initial','independent','proof'])
+        self.assertEqual(L.get(self.db,'items',self.ident)['stage'],'stored')
+        self.assertEqual(job['results']['imports'],1)
+        self.assertEqual(self.f.arc.execute('SELECT count(*) FROM documents').fetchone()[0],1)
+
+    def test_download_to_classification_with_pause_and_budget(self):
+        # An earlier unclassified file is outside a new full cycle.
+        url='https://example.test/files/new.pdf'
+        self.f.route('file',url)
+        spec=dict(city=fixture.CITY,workflow='quick',documents=1,lanes=['register','file','process','classify'],
+                  undated=True,classModel='gpt-5.4-mini',classEffort='medium',
+                  grantUntil='2099-01-01',budgetCents=100)
+        args=dict(action='start',spec=spec,allowAPI=True,availableCents=100,apiKey=self.args['apiKey'],
+                  shareOriginals=True,allowStore=True)
+        ident=self.manager.command(self.db,args)['id']
+        raw=fixture.fixture()+b'\n'
+        receipt=dict(final_url=url,request_url=url,http_status=200,media='application/pdf',authentication='none')
+        cmd=lambda action,**kw:self.manager.command(self.db,dict(action=action,batch=ident,**kw))
+        with closing(runs.database()) as db, patch('intake.fetch',return_value=(raw,receipt)) as fetch:
+            self.manager.tick(db)
+            cmd('pause')
+            cmd('resume')
+            self.manager.tick(db)
+            cmd('budget',previous=100,cents=71)
+            self.manager.tick(db)
+            self.assertEqual(runs.activity(db,ident=ident)['runs'][0]['status'],'paused')
+            self.assertFalse(self.http.request.called)
+            cmd('budget',previous=71,cents=100)
+            cmd('resume')
+            self.manager.tick(db)
+            self.manager.tick(db)
+            job=runs.activity(db,ident=ident)['runs'][0]
+            self.assertEqual(job['status'],'finished',job)
+            self.assertEqual(job['counts'],dict(file=1,process=1,classify=1))
+            self.assertEqual(job['results']['imports'],1)
+            self.assertEqual(fetch.call_count,1)
+            result=dashboard.history_files(self.db,db,dict(run=ident))['files'][0]
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'initial')
+        item=dashboard.detail(self.db,'item',result['id'])
+        self.assertEqual(item['stage'],'stored')
+        self.assertEqual(item['reviewed']['role'],'minutes')
+        self.assertIn('7 to 1',item['checkedText']['1'])
+        self.assertEqual(item['classificationModel']['effort'],'medium')
+        self.assertEqual(item['classificationSource'],'initial')
+
+    def test_classification_separate_from_planning(self):
+        spec=dict(city=fixture.CITY,workflow='complete',lanes=['classify'],undated=True,
+                  provider='responses',model='gpt-5.4-nano',effort='low',topics=['library'],
+                  classModel='gpt-5.4-mini',classEffort='high',grantUntil='2099-01-01',budgetCents=100)
+        args=dict(action='start',spec=spec,allowAPI=True,shareOriginals=True,allowStore=True,
+                  availableCents=100,apiKey=self.args['apiKey'])
+        with self.db:
+            self.db.execute("UPDATE items SET title='Library report' WHERE id=?",(self.ident,))
+        ident=self.manager.command(self.db,args)['id']
+        def planner(spec,packet,key,record_usage):
+            self.assertEqual(spec['model'],'gpt-5.4-nano')
+            record_usage(10,4)
+            return dict(aliases=[],routes=[],provider='responses')
+        with closing(runs.database()) as db,patch('api_plan.plan',side_effect=planner) as call:
+            for _ in range(3):
+                self.manager.tick(db)
+            job=runs.activity(db,ident=ident)['runs'][0]
+            self.assertEqual(job['status'],'finished',job)
+            self.assertEqual(call.call_count,1)
+            self.assertEqual(job['results']['imports'],1)
+            self.assertEqual(job['input_tokens'],160)
+            self.assertEqual(job['budget']['spent'],254500)
+            self.assertEqual(job['budget']['held'],0)
+        self.assertEqual(self.requests['proof']['model'],'gpt-5.4-mini')
+        self.assertEqual(self.requests['proof']['reasoning']['effort'],'high')
+
+    def test_source_review_and_import(self):
+        query={'item':self.ident}
+        doc=reader.load(self.db,query)
+        self.assertEqual(doc['kind'],'candidate')
+        self.assertIn('7 to 1',doc['packet']['sections']['1'])
+        self.assertTrue(reader.original_bytes(self.db,query).startswith(b'%PDF'))
+        self.assertEqual(reader.tables(self.db,dict(query,section=1)),[])
+        self.assertEqual(self.finish('stored')['calls'],3)
+        self.assertEqual(list(self.requests),['initial','independent','proof'])
+        for step,body in self.requests.items():
+            self.assertEqual((body['model'],body['reasoning']['effort'],body['store']),('gpt-5.4','high',False))
+            content=body['input'][0]['content']
+            self.assertEqual(len([c for c in content if c['type']=='input_image']),2)
+            self.assertNotIn('previous_response_id',body)
+            evidence=json.loads(content[0]['text'])
+            self.assertEqual('candidate' in evidence,step=='initial')
+            self.assertEqual('excerpts' in evidence,step=='proof')
+            self.assertNotIn('competing',evidence)
+        item=L.get(self.db,'items',self.ident)
+        self.assertEqual(item['stage'],'stored')
+        archived=reader.load(self.db,dict(doc=item['doc']))
+        self.assertEqual(archived['kind'],'archive')
+        self.assertEqual(archived['packet']['sections']['1'],doc['packet']['sections']['1'])
+        self.assertEqual(archived['packet']['sections']['2'],'')
+        self.assertEqual(self.f.arc.execute('SELECT count(*) FROM page_search').fetchone()[0],1)
+        self.assertFalse(dashboard.detail(self.db,'item',self.ident)['verifiable'])
+        with closing(runs.database()) as control:
+            self.assertEqual(runs.activity(control)['usage'],dict(calls=3,inputs=150,outputs=30))
+            spec=scope.validate(self.db,dict(city=fixture.CITY,lanes=['process','store'],topics=['library']))
+            job=dict(id=1,spec=spec,plan={},**{'pass':1})
+            self.assertFalse(runs.successful_work(control,job,self.db))
+            runs.log(control,job,'process',self.ident,'example','ok',dict(candidate=True))
+            self.assertTrue(runs.successful_work(control,job,self.db))
+            spec['topics']=['bicycle']
+            self.assertFalse(runs.successful_work(control,job,self.db))
+        self.assertEqual(dashboard.detail(self.db,'item',self.ident)['reviewed']['role'],'minutes')
+
+    def check_option(self,model,effort,cents):
+        self.args.update(model=model,effort=effort,limitCents=cents,availableCents=cents)
+        job=self.finish('stored')
+        self.assertEqual((job['model'],job['effort']),(model,effort))
+        for step,body in self.requests.items():
+            self.assertEqual((body['model'],body['reasoning']['effort']),(model,effort))
+            receipt=review.record(self.db,self.ident)[step]['body']['receipt']
+            self.assertEqual(receipt['effort'],effort)
+            self.assertTrue(receipt['model'].startswith(model+'-'))
+
+    def test_mini(self):
+        self.check_option('gpt-5.4-mini','medium',72)
+
+    def test_nano(self):
+        self.check_option('gpt-5.4-nano','low',20)
+
+    def test_disagreement(self):
+        self.overrides['initial']=dict(role='agenda')
+        self.assertEqual(self.finish('stored')['calls'],4)
+        self.assertEqual(list(self.requests),['initial','independent','adjudicate','proof'])
+        h=review.record(self.db,self.ident)
+        self.assertEqual(h['initial']['body']['role'],'agenda')
+        self.assertEqual(h[review.winner(h)]['body']['role'],'minutes')
+        self.assertEqual(len(set(v['agent'] for v in h.values())),3)
+        self.assertEqual(json.loads(self.f.arc.execute('SELECT metadata_json FROM documents').fetchone()[0])['document_type'],'minutes')
+
+    def test_proof_rejected(self):
+        self.overrides['proof']=dict(accept=False)
+        self.finish('held')
+        self.assertFalse(review.record(self.db,self.ident)['proof']['body']['accept'])
+        with self.assertRaisesRegex(ValueError,'on hold'):
+            reader.load(self.db,dict(item=self.ident))
+
+    def test_approval_guards(self):
+        for change in [dict(shareOriginals=False),dict(allowStore=False),dict(allowAPI=False),
+                       dict(effort='invalid'),dict(model='unknown'),dict(model='gpt-5.4-mini'),dict(availableCents=239),
+                       dict(items=self.args['items']*2),dict(items=[dict(id=self.ident,revision=-2)])]:
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(self.args,**change))
+        self.assertFalse(self.http.request.called)
+        self.assertFalse(self.manager.verifier.busy())
+
+    def test_stop(self):
+        self.stop=True
+        self.assertEqual(self.finish('interrupted')['calls'],1)
+        self.assertFalse(review.record(self.db,self.ident))
+
+    def test_unavailable(self):
+        self.response.status=403
+        self.assertEqual(self.finish('needs review')['pending'],1)
+        self.assertEqual(self.http.request.call_count,1)
+
+    def test_changed_extraction(self):
+        Path(self.item['extraction']).write_text('{}')
+        with self.assertRaisesRegex(ValueError,'Extraction changed'):
+            reader.load(self.db,dict(item=self.ident))
+        self.finish('needs review')
+        self.assertFalse(self.http.request.called)
+
+    def test_incomplete_inspection(self):
+        self.overrides['independent']=dict(all_pages_inspected=False)
+        self.finish('needs review')
+        self.assertEqual(list(review.record(self.db,self.ident)),['initial'])
+
+    def test_missing_page_evidence(self):
+        self.overrides['proof']=dict(page_checks=[dict(page=1,observation='Vote')])
+        self.finish('needs review')
+        self.assertNotIn('proof',review.record(self.db,self.ident))
+
+    def test_uncertain_retention(self):
+        self.overrides['initial']=dict(uncertainty='Missing date')
+        self.finish('needs review')
+        self.assertEqual(len(self.requests),1)
+
+    def test_rtl_grid_keeps_numbers(self):
+        # Visual left-to-right glyph positions in a right-to-left cell.
+        from unittest.mock import Mock
+        page=Mock()
+        chars=[dict(c=letter,bbox=(i,0,i+1,2),origin=(i,2)) for i,letter in enumerate('1,234 בא')]
+        page.get_text.return_value=dict(blocks=[dict(lines=[dict(dir=(1,0),spans=[dict(chars=chars,size=2)])])])
+        rect=(0,0,12,2)
+        self.assertEqual(reader.rtl_cell(page,rect,'1,234 בא'),'אב 1,234')
+        self.assertEqual(reader.rtl_cell(page,rect,'12.8'),'12.8')
+        self.assertEqual(reader.rtl_cell(page,rect,'1,234 גבא'),'1,234 גבא')
+
+    def test_workbook_cache(self):
+        path=self.f.root/'book.xlsx'
+        for value in ['72.749921200000003','']:
+            with ZipFile(path,'w') as z:
+                z.writestr('xl/workbook.xml','<workbook xmlns:r="urn:test"><sheet name="Total" r:id="r1"/></workbook>')
+                z.writestr('xl/_rels/workbook.xml.rels','<rels><rel Id="r1" Target="worksheets/sheet1.xml"/></rels>')
+                z.writestr('xl/worksheets/sheet1.xml',
+                           '<sheet><row><c r="B7"><f>1+1</f><v>'+value+'</v></c></row></sheet>')
+            dest=self.f.root/('print'+value+'.xlsx')
+            cells={}
+            if value:
+                review_source.static_workbook(path,dest,cells)
+                self.assertEqual(cells,{'Total':{'B7':value}})
+                with ZipFile(dest) as z:
+                    raw=z.read('xl/worksheets/sheet1.xml')
+                    self.assertNotIn(b'1+1',raw)
+                    self.assertIn(value.encode(),raw)
+            else:
+                with self.assertRaisesRegex(ValueError,'saved formula result'):
+                    review_source.static_workbook(path,dest,cells)
+
+    def test_source_limits(self):
+        with patch.object(review_source,'MAX_PAGES',1):
+            with self.assertRaisesRegex(ValueError,'24 rendered pages'):
+                review_source.render(L.original(self.item),'.pdf',self.item['sha'])
+        with patch.object(review_source,'MAX_TEXT',2):
+            self.finish('needs review')
+        self.assertFalse(self.http.request.called)
+
+    def test_import_failure(self):
+        with patch.object(review,'store',side_effect=ValueError('Storage unavailable')):
+            self.finish('needs review')
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'store')
+        self.assertTrue(self.db.execute("SELECT 1 FROM issues WHERE category='Storage'").fetchone())
+
+if __name__=='__main__':
+    unittest.main()

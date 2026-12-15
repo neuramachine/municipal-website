@@ -1,18 +1,25 @@
 """Local, persistent run controls. Bounded parallel work with one active run per municipality."""
 from contextlib import closing
 import json
+from datetime import date
 import shutil
 import sqlite3
 import threading
 import time
 
 import api_plan
+import archive_review
+import merge_queue
 import codex_plan
 import collect
 import console_log
 import intake
 import ledger as L
 import scope
+import verification
+import review
+import reader
+import reclassify
 
 MAX_WORKERS = 8
 DEFAULT_WORKERS = 4
@@ -69,6 +76,62 @@ def enable(key,ledger):
     for p in paths:
         p.rename(dest/(p.name+'-'+str(time.time_ns())))
 
+def class_reserve(spec):
+    if 'classify' not in spec.get('lanes',[]):
+        return 0
+    return verification.model.OPTIONS[spec['classModel']]['cents']
+
+def pipeline_next(db,ledger,job):
+    # Durable continuation across worker rotation, reloads and pauses. Already
+    # attempted paid reviews are never replayed, including after a lost response.
+    spec=job['spec']
+    if not class_reserve(spec):
+        return None
+    # No other source is started while this municipality has a continuation.
+    # A completed classification (including a hold) ends the chain.
+    row=db.execute("""SELECT lane,status,ref,json_extract(detail,'$.item') item,json_extract(detail,'$.same_bytes') duplicate FROM steps
+        WHERE run=? AND lane IN ('file','process','classify') AND status!='interrupted'
+        ORDER BY id DESC LIMIT 1""",(job['id'],)).fetchone()
+    if not row or row['status']!='ok' or row['lane']=='classify':
+        return None
+    ref=row['item'] if row['lane']=='file' else row['ref']
+    if not ref and spec.get('sectional') and row['lane']=='file':
+        ref=row['duplicate']
+    if not ref or db.execute("""SELECT 1 FROM verification_jobs j
+             WHERE run=? AND item=? AND EXISTS(SELECT 1 FROM verification_calls c WHERE c.job=j.id)""",
+             (job['id'],ref)).fetchone():
+        return None
+    item=L.get(ledger,'items',ref)
+    if item['city']!=spec['city'] or item['owner'] and item['expires']>time.time():
+        return None
+    if item['step'] in ('done','recover') and spec.get('sectional') and verification.sections.units(item,spec.get('completeArchive')):
+        return 'classify',ref
+    if row['duplicate'] and not spec.get('completeArchive'):
+        return None
+    if item['step']=='initial':
+        return 'classify',ref
+    if (item['step']=='process' or item['step']=='text_check' and row['lane']=='file' and spec.get('completeArchive')) and 'process' in spec['lanes']:
+        return 'process',ref
+    return None
+
+def class_usage(db,*,batch=None,run=None):
+    spent=held=inputs=outputs=0
+    for j in db.execute("""SELECT j.model,j.status,j.units,count(c.step)-count(c.inputs) missing,
+         count(c.step) FILTER(WHERE instr(c.step,' / retry ')=0) started,
+         coalesce(sum(c.inputs),0) i,coalesce(sum(c.outputs),0) o FROM verification_jobs j
+         JOIN batches b ON b.run=j.run LEFT JOIN verification_calls c ON c.job=j.id
+         WHERE """+("b.batch=?" if batch else "j.run=?")+" GROUP BY j.id",(batch or run,)):
+        rate=verification.model.OPTIONS[j['model']]
+        cost=j['i']*round(rate['input']*1000)+j['o']*round(rate['output']*1000)
+        inputs+=j['i']
+        outputs+=j['o']
+        spent+=cost
+        # Count every unreported attempt, even after a retry. Reported calls
+        # are already in spend. Only unstarted steps need another reservation.
+        remaining=4*j['units']-j['started'] if j['status']=='working' else 0
+        held+=(j['missing']+max(0,remaining))*rate['cents']*10_000_000//4
+    return spent,held,inputs,outputs
+
 def batch_budget(db,batch):
     """Account for all members, even outside the history page. Use integer nanodollars."""
     spent=held=0
@@ -81,10 +144,12 @@ def batch_budget(db,batch):
         FROM batches b JOIN runs r ON r.id=b.run LEFT JOIN api_usage a ON a.run=r.id
         LEFT JOIN extra_usage e ON e.run=r.id WHERE b.batch=?""",(batch,)):
         spec=json.loads(r['spec'])
-        if spec.get('provider')!='responses':
+        if spec.get('provider')!='responses' and not class_reserve(spec):
             return None
         limit=spec.get('budgetCents')
         editable |= r['status'] in ('queued','running','waiting','paused','pausing')
+        if spec.get('provider')!='responses':
+            continue
         for name,i,o,started in [('model','ai','ao','planning'),('investigator','ei','eo','investigating')]:
             if not spec.get(name):
                 continue
@@ -96,6 +161,10 @@ def batch_budget(db,batch):
                 held+=reserve*10_000_000
     if limit is None:
         return None
+    if class_reserve(spec):
+        cost,inflight,_,_=class_usage(db,batch=batch)
+        held+=inflight
+        spent+=cost
     return dict(limit=limit,spent=spent,held=held,left=max(0,limit*10_000_000-spent-held),editable=editable)
 
 def adjust_budget(db,body):
@@ -208,7 +277,8 @@ def batch_progress(db,batch):
         count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.step') IN ('done','recover')) matched,
         count(*) FILTER(WHERE status='ok' AND lane='file' AND json_extract(detail,'$.same_bytes') IS NOT NULL) duplicates,
         count(*) FILTER(WHERE status='ok' AND lane='process') processed,
-        count(*) FILTER(WHERE status='ok' AND lane='store' AND json_extract(detail,'$.readback') IS NOT NULL) stored,
+        count(*) FILTER(WHERE status='ok' AND lane='classify' AND json_extract(detail,'$.classified')=1) classified,
+        count(*) FILTER(WHERE status='ok' AND lane IN ('classify','store') AND json_extract(detail,'$.readback') IS NOT NULL) stored,
         max(at) latest
         FROM batches b JOIN steps s ON b.run=s.run WHERE b.batch=? AND s.at>=?""",
         (batch,resumed or 0)).fetchone())
@@ -219,6 +289,141 @@ def batch_progress(db,batch):
         WHERE b.batch=? AND s.status='active' AND r.status='running' ORDER BY s.at""",(batch,))]
     stats['resumed']=resumed
     return stats
+
+def unchanged_item(ledger,row):
+    # An unchanged response has no new bytes. Bind only the exact previously
+    # captured URL, municipality and source digest, never a newer URL edition.
+    prior=ledger.execute("""SELECT i.id FROM items i JOIN links l ON l.item=i.id
+        WHERE i.sha=? AND i.city=? AND l.city=i.city AND l.url=?""",
+        (row['sha'],row['city'],row['url'])).fetchone()
+    return prior[0] if prior else None
+
+def history_files(db,run):
+    # File refs identify publisher URLs. Only the response links identify the actual bytes.
+    files={}
+    for row in db.execute("""SELECT lane,status,ref,json_extract(detail,'$.item') delivery,
+            json_extract(detail,'$.same_bytes') duplicate FROM steps WHERE run=?
+            AND ((lane='file' AND status='ok') OR lane IN ('process','store','classify')) ORDER BY id DESC""",(run,)):
+        ref=row['ref'] if row['lane']!='file' else row['delivery'] or row['duplicate']
+        if ref:
+            # A file stays visible during and after an interruption. Only
+            # completed operations should appear as successful milestones.
+            stages=files.setdefault(ref,set())
+            if row['status']=='ok':
+                stages.add('duplicate' if row['duplicate'] else row['lane'])
+    return files
+
+def history_ids(db,run):
+    return set(history_files(db,run))
+
+def recovery(db,run):
+    pending=verification.interrupted(db,run)
+    if pending:
+        with closing(L.ledger('ro')) as ledger:
+            item=L.get(ledger,'items',pending['item'])
+        # A separate job can finish the same original while this one is paused.
+        pinned=json.loads(db.execute('SELECT spec FROM runs WHERE id=?',(run,)).fetchone()[0]).get('reviewFile',{})
+        if pinned.get('reclassify'):
+            return pending if pinned['revision']==item['revision'] else None
+        if item['step'] in ('merge','rejected','closed','store'):
+            return None
+        if item['doc']:
+            with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+                if not verification.sections.missing(arc,item,True):
+                    return None
+    return pending
+
+def review_fields(ledger,arc,item):
+    """Cheap eligibility for run rows. Size and check the original only on demand."""
+    if (item['stage']=='held' or item['owner'] and (item['expires'] or 0)>time.time()
+            or ledger.execute("SELECT 1 FROM issues WHERE entity='item' AND ref=? AND category='Storage' AND resolved IS NULL",
+                              (item['id'],)).fetchone()):
+        return []
+    if not item['doc']:
+        return ['classification'] if item['step']=='initial' and item['extraction'] and reader.visible(arc,item) else []
+    row=verification.sections.missing(arc,item,True)
+    if not row:
+        return []
+    fields=archive_review.gaps(json.loads(row['metadata_json'] or '{}'))
+    return fields+([] if row['text_pages'] else ['text'])
+
+def ensure_no_reclassification(control,ident):
+    L.require(not control.execute("""SELECT 1 FROM runs WHERE status IN ('queued','running','waiting','pausing','stopping')
+              AND json_extract(spec,'$.reviewFile.reclassify')=1 AND json_extract(spec,'$.reviewFile.id')=?""",
+              (ident,)).fetchone(),'Reclassification in progress. Wait for the new result.')
+
+def file_blocker(control,plan):
+    if L.paused():
+        return 'Enable collection in Work first.'
+    if control.execute("SELECT 1 FROM verification_jobs WHERE item=? AND status IN ('working','queued')",(plan['id'],)).fetchone():
+        return 'Wait for the current review to finish.'
+    if control.execute("SELECT 1 FROM runs WHERE city=? AND status IN ('queued','running','waiting','pausing','stopping')",
+                       (plan['city'],)).fetchone():
+        return 'Pause the active task for this municipality before starting.'
+    prior=control.execute("""SELECT id FROM runs WHERE status='paused' AND city=?
+        AND json_extract(spec,'$.reviewFile.id')=?""",(plan['city'],plan['id'])).fetchone()
+    if prior:
+        return f"Document already has a paused task. Open Work to continue #{prior[0]}."
+    return ''
+
+def file_preview(ledger,control,selection,restoring=False):
+    """Bind one saved file to its source run, original bytes and current catalogue."""
+    L.require(isinstance(selection,dict) and all(type(selection.get(k)) is int for k in ('run','id','revision')),
+              'Select one saved file from a run.')
+    run,ident=selection['run'],selection['id']
+    source=control.execute('SELECT city FROM runs WHERE id=?',(run,)).fetchone()
+    item=L.get(ledger,'items',ident)
+    repeat=selection.get('reclassify') is True
+    L.require((repeat and run==0) or (source and source['city']==item['city'] and ident in history_ids(control,run)),
+              'This file is outside the selected run.')
+    if repeat:
+        L.require(item['revision']==selection['revision'],'Document changed. Reopen the classification.')
+        return reclassify.plan(ledger,item,selection)
+    if restoring and not item['doc'] and item['step'] in review.STEPS:
+        # Compare the pinned signature at dispatch revision. resume_job checks
+        # that every intervening revision belongs to this very same review.
+        item=dict(item,step='initial',revision=selection['revision'])
+    L.require(item['revision']==selection['revision'],'Document changed. Reopen the run documents.')
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        fields=review_fields(ledger,arc,item)
+        L.require(fields,'Nothing eligible for classification. Refresh the document status.')
+        record=verification.sections.missing(arc,item,True) if item['doc'] else None
+        snapshot=list(record) if record else item['extraction']
+    L.original(item)
+    units=verification.sections.units(item,True)
+    L.require(units>0,'Document changed. Preview again.')
+    signature=L.sha(L.encode([run,ident,item['revision'],item['sha'],item['doc'],snapshot,fields,units]).encode())
+    return dict(run=run,id=ident,revision=item['revision'],city=item['city'],fields=fields,units=units,signature=signature)
+
+def completion(db,job):
+    ids=history_ids(db,job['id'])
+    pending=waiting=rejected=0
+    if ids:
+        with closing(L.ledger('ro')) as ledger,closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            for ident in ids:
+                item=ledger.execute("SELECT doc,sha,step,stage FROM items WHERE id=? AND city=?",
+                                    (ident,job['city'])).fetchone()
+                if item and item['step']=='merge':
+                    waiting+=1
+                    continue
+                if item and item['step']=='rejected':
+                    rejected+=1
+                    continue
+                if item and (item['step']!='done' or item['stage']!='stored'):
+                    item=None
+                row=item and arc.execute("""SELECT metadata_json FROM documents WHERE id=? AND sha256=?
+                        AND municipality=? AND text_pages>0 AND retrieval_status!='sealed_not_opened'""",
+                        (item['doc'],item['sha'],job['city'])).fetchone()
+                if not row or archive_review.gaps(json.loads(row[0] or '{}')):
+                    pending+=1
+    job.update(waitingMerge=waiting,rejected=rejected)
+    job['localFiles']=len(ids)
+    job['incomplete']=pending
+    if job['status']=='finished':
+        job['completion']='Awaiting review' if waiting else 'Finished with gaps' if pending or rejected or job['failures'] else 'Fully classified' if ids else 'Finished'
+        if job['spec'].get('reviewFile',{}).get('reclassify') and db.execute(
+                "SELECT 1 FROM verification_jobs WHERE run=? AND status='held'",(job['id'],)).fetchone():
+            job['completion']='Previous result kept'
 
 def activity(db,city='',ident=0):
     # Do not lose paused cities when more recent runs fill the history.
@@ -245,8 +450,11 @@ def activity(db,city='',ident=0):
             count(json_extract(detail,'$.item')) deliveries,
             count(json_extract(detail,'$.same_bytes')) duplicates,
             count(json_extract(detail,'$.unchanged')) unchanged,
+            count(*) FILTER(WHERE json_extract(detail,'$.stage')='enriched') enriched,
             count(json_extract(detail,'$.readback')) imports
             FROM steps WHERE run=? AND status='ok'""",(r['id'],)).fetchone())
+        if job['status'] in ('finished','stopped','paused','failed'):
+            completion(db,job)
         candidate=restorable(job)
         issue,recovered=resume_check(db,r['id'],job['spec'],job['plan']) if r['status']=='paused' or candidate else ('',None)
         job['restorable']=candidate and not issue
@@ -254,10 +462,17 @@ def activity(db,city='',ident=0):
             issue,recovered='',None
         job['resumeBlocked']=issue
         job['recoverable']=bool(recovered)
+        if r['status']=='paused' and class_reserve(job['spec']):
+            job['classificationRecovery']=recovery(db,r['id'])
         job['needsKey']=not issue and needs_key(job['spec'],recovered or job['plan'])
         plan=job['plan'] or {}
         job['estimate']=sum(p.get('estimated_usd',0) for p in (plan,plan.get('followup',{})))
-        if job['batch'] and job['spec'].get('provider')=='responses':
+        if class_reserve(job['spec']):
+            cost,_,i,o=class_usage(db,run=job['id'])
+            job['estimate']+=cost/1e9
+            job['input_tokens']=(job['input_tokens'] or 0)+i
+            job['output_tokens']=(job['output_tokens'] or 0)+o
+        if job['batch'] and (job['spec'].get('provider')=='responses' or class_reserve(job['spec'])):
             if job['batch'] not in budgets:
                 budgets[job['batch']]=batch_budget(db,job['batch'])
             if ident:  # Retain the single-run API's batch reference for older clients.
@@ -284,6 +499,9 @@ def activity(db,city='',ident=0):
         group['progress']=batch_progress(db,group['batch'])
     usage = dict(db.execute("""SELECT coalesce(sum(calls),0) calls,coalesce(sum(input_tokens),0) inputs,
                          coalesce(sum(output_tokens),0) outputs FROM usage_totals""").fetchone())
+    extra=db.execute('SELECT count(inputs),coalesce(sum(inputs),0),coalesce(sum(outputs),0) FROM verification_calls').fetchone()
+    for field,count in zip(('calls','inputs','outputs'),extra):
+        usage[field]+=count
     return dict(usage=usage,budgets=budgets,runs=output,groups=groups,workers=worker_limit(db),maxWorkers=MAX_WORKERS,paused=bool(paused),markers=[L.Path(p).name for p in paused],
                 key=pause_key() if paused else '',free=shutil.disk_usage(L.STATE).free//2**30,
                 reserve=intake.DOWNLOAD_DISK_RESERVE//2**30,
@@ -330,15 +548,38 @@ def investigation(db,ledger,job):
                     path=unquote(urlsplit(r['url']).path)[:110]) for r in pool.values()])
     return packet,pool
 
-def successful_work(db,job):
+def successful_work(db,job,ledger):
     lanes=job['spec']['lanes']
     # The deepest selected stage defines success. A download alone cannot satisfy a processing goal.
-    lane=next(k for k in ('store','process','file','register') if k in lanes)
-    key={'store':'readback','file':'item','process':'candidate','register':'added'}[lane]
-    return bool(db.execute("""SELECT 1 FROM steps WHERE run=? AND status='ok' AND lane=?
+    lane=next(k for k in ('classify','store','process','file','register') if k in lanes)
+    if job['spec'].get('reviewBeforeMerge') and db.execute(
+            "SELECT 1 FROM steps WHERE run=? AND status='ok' AND json_extract(detail,'$.stage')='staged' LIMIT 1",
+            (job['id'],)).fetchone():
+        return True
+    key={'classify':'classified','store':'readback','file':'item','process':'candidate','register':'added'}[lane]
+    if db.execute("""SELECT 1 FROM steps WHERE run=? AND status='ok' AND lane=?
         AND json_extract(detail,?) IS NOT NULL AND json_extract(detail,?)!=0
         AND coalesce(json_extract(detail,'$.step'),'')!='inspect' AND coalesce(json_extract(detail,'$.needs_text'),0)=0 LIMIT 1""",
-        (job['id'],lane,'$.'+key,'$.'+key)).fetchone())
+        (job['id'],lane,'$.'+key,'$.'+key)).fetchone():
+        return True
+    if lane!='store' or 'process' not in lanes:
+        return False
+    # A separately authorized proof may already have imported a file this run
+    # extracted. Recognize that receipt without inventing a run operation.
+    spec=job['spec']
+    ys=scope.years(ledger,spec)
+    for ref, in db.execute("SELECT DISTINCT ref FROM steps WHERE run=? AND lane='process' AND status='ok'",(job['id'],)):
+        item=L.get(ledger,'items',ref)
+        if item['city']!=spec['city'] or item['stage']!='stored' or not item['doc']:
+            continue
+        receipt=json.loads(item['receipt'] or '{}')
+        if receipt.get('verification')!='collection_review' or receipt.get('document_id')!=item['doc']:
+            continue
+        history=review.record(ledger,ref)
+        item['reviewed_topics']=' '.join(history[review.winner(history)]['body']['topics'])
+        if scope.eligible(item,spec,ys,job['plan'] or {},'store'):
+            return True
+    return False
 
 def drained(db,ledger,job):
     s=job['spec']
@@ -350,7 +591,7 @@ def drained(db,ledger,job):
         if s['gap']:
             return 'waiting','Waiting for verified evidence to close the selected gap.',due
         # Keep checking until a useful result exists and recoverable failures have been retried.
-        if not successful_work(db,job):
+        if not successful_work(db,job,ledger):
             return 'waiting','No matching result yet. Checking again after the interval.',due
         for r in db.execute("SELECT DISTINCT ref FROM steps WHERE run=? AND lane IN ('register','file') AND status='error'",(job['id'],)):
             source=L.get(ledger,'sources',r[0])
@@ -360,7 +601,7 @@ def drained(db,ledger,job):
     return 'finished','Available work exhausted.'+(' Inspect recorded errors and Issues.' if errors else ''),0
 
 def needs_key(s,plan):
-    return s.get('provider')=='responses' and (not plan or bool(s.get('investigator') and 'followup' not in plan))
+    return 'classify' in s.get('lanes',[]) or s.get('provider')=='responses' and (not plan or bool(s.get('investigator') and 'followup' not in plan))
 
 REPEAT=('persistent','continuous','scheduled')
 
@@ -377,6 +618,8 @@ class Manager:
         self.threads = []
         self.models = []
         self.keys = {}
+        self.retries = {}
+        self.verifier=verification.Verifier(database)
         with closing(database()) as db, db:
             db.executescript(SCHEMA+console_log.SCHEMA)
             # Restore durable schedules only at a safe boundary. A stale running step could
@@ -402,22 +645,53 @@ class Manager:
     def shutdown(self):
         with self.changed:
             self.closed = True
+            self.verifier.cancel.set()
             for cancel in self.cancels.values():
                 cancel.set()
             self.changed.notify_all()
         deadline=time.monotonic()+6
-        for thread in self.threads:
+        for thread in self.threads+([self.verifier.thread] if self.verifier.thread else []):
             thread.join(max(0,deadline-time.monotonic()))
 
     def specs(self,ledger,body):
         base = body.get('spec')
         L.require(isinstance(base,dict),'Missing collection settings')
+        if 'reviewFile' in base:
+            # Build the scope here. A single-file approval never authorizes a
+            # city-wide search, more downloads, or an automatic archive write.
+            L.require(body.get('action')=='start' and base.get('reviewBeforeMerge') is True
+                      and set(base)=={'reviewFile','classModel','classEffort','grantUntil','budgetCents','reviewBeforeMerge'}
+                      and 'cities' not in body and not body.get('homepages'),'Single-file classification must wait in Review.')
+            selection=base['reviewFile']
+            with closing(database()) as control:
+                plan=file_preview(ledger,control,selection)
+            L.require(selection.get('signature')==plan['signature'],'Document changed. Preview again.')
+            settings=scope.validate(ledger,dict({k:v for k,v in base.items() if k!='reviewFile'},city=plan['city'],
+                lanes=['classify'],workflow='complete',sectional=True,completeArchive=True,undated=True,articles=True,
+                start=2020,end=date.today().year+1))
+            L.require(settings['budgetCents']==plan['units']*class_reserve(settings),'Reservation changed. Preview again.')
+            settings.update(history='run:'+str(plan['run']),_items=[plan['id']],reviewFile=plan)
+            if not plan.get('reclassify'):
+                L.require(any(scope.candidates(ledger,settings,{},set())),'This file is not eligible for classification.')
+            return [settings]
         cities = body.get('cities',[base.get('city')])
         L.require(isinstance(cities,list) and 1<=len(cities)<=500 and all(isinstance(c,str) and c for c in cities)
                   and len(set(cities))==len(cities),'Choose distinct municipalities')
         L.require(not base.get('seed') or len(cities)==1,'A starting URL belongs to one municipality only')
         L.require(type(body.get('homepages',False)) is bool and not (body.get('homepages') and base.get('seed')),
                   'Use either municipal homepages or one starting URL')
+        members={}
+        if base.get('history'):
+            origin=base['history']
+            L.require(isinstance(origin,str) and origin.startswith(('run:','batch:')) and origin.split(':',1)[1].isdigit(),
+                      'Invalid history selection.')
+            with closing(database()) as control:
+                column='r.id' if origin.startswith('run:') else 'b.batch'
+                for row in control.execute(f"""SELECT r.id,r.city,r.status FROM runs r LEFT JOIN batches b
+                        ON b.run=r.id WHERE {column}=?""",(int(origin.split(':')[1]),)):
+                    L.require(row['status'] in ('paused','finished','failed','stopped') or row['city'] not in cities,
+                              'Wait for the selected source run to finish or pause it.')
+                    members.setdefault(row['city'],set()).update(history_ids(control,row['id']))
         result = []
         for city in cities:
             params = dict(base,city=city)
@@ -426,7 +700,17 @@ class Manager:
                 L.require(home and home[0],f'No municipal homepage for {city}')
                 params['seed'] = home[0]
             try:
-                result.append(scope.validate(ledger,params))
+                checked=scope.validate(ledger,params)
+                if checked['history']:
+                    L.require(city in members,'Municipality outside selected history.')
+                    checked['_items']=sorted(members[city])
+                    # Pin distinct originals before dispatch. A failed step or a
+                    # restart must never grow the paid selection beyond the cap.
+                    if checked['workflow']=='quick':
+                        eligible=dict.fromkeys(r['id'] for _,r in scope.candidates(ledger,checked,{},set()))
+                        checked['_items']=list(eligible)[:checked['documents']]
+                        checked['_deferred']=len(eligible)-len(checked['_items'])
+                result.append(checked)
             except ValueError as exc:
                 raise ValueError(f'{city} · {exc}') from None
         return result
@@ -450,8 +734,13 @@ class Manager:
                 turns+=r['turns']
                 if len(sample)<6:
                     sample.extend(dict(t,city=s['city']) for t in r['sample'][:6-len(sample)])
-            rows.append(dict(city=s['city'],years=r['years'],counts=r['counts'],skip=reason))
-        reserve = sum(not x['skip'] for x in rows)*api_plan.allowance(specs[0])
+            rows.append(dict(city=s['city'],years=r['years'],counts=r['counts'],skip=reason,
+                             deferred=s.get('_deferred',0),
+                             largest=r.get('largest',0)*class_reserve(s),unreadable=r.get('unreadable',0)))
+        count=sum(not x['skip'] for x in rows)
+        reserve=count*api_plan.allowance(specs[0])+(class_reserve(specs[0]) if count else 0)
+        if count and class_reserve(specs[0]):
+            reserve=max(reserve,specs[0]['budgetCents'])
         if specs[0]['workflow']!='advanced':
             maximum=None
         return dict(rows=rows,counts=counts,turns=turns,maximum=maximum,sample=sample,reserve=reserve)
@@ -471,6 +760,8 @@ class Manager:
             L.running()
         changed = 0
         restored={}
+        retries={}
+        renewed=set()
         skipped=[]
         pending=self.pending(db) if action=='resume' else 0
         for job in jobs:
@@ -492,13 +783,27 @@ class Manager:
                     L.require('batch' in body,issue)
                     skipped.append(dict(id=ident,city=job['city'],reason=issue))
                     continue
+                pending_review=recovery(db,ident) if class_reserve(spec) else None
+                if pending_review and pending_review['retry']:
+                    approved=body.get('retryJobs')
+                    L.require(isinstance(approved,list) and pending_review['retry'] in approved,
+                              'A prior request has no saved reply. Confirm the paid retry before continuing.')
+                    retries[ident]=pending_review['retry']
+                    db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
+                               (ident,time.time(),'Paid retry authorized',L.encode(pending_review)))
                 if recovered:
                     db.execute('UPDATE runs SET plan=? WHERE id=?',(L.encode(recovered),ident))
                     db.execute('INSERT INTO transcript(run,at,event,body) VALUES(?,?,?,?)',
                                (ident,time.time(),'Plan restored','Reused completed API response. No repeat call.'))
                 if needs_key(spec,recovered or plan) and ident not in self.keys:
                     L.require(body.get('apiKey'),'The temporary API key was cleared. Confirm API access to resume.')
-                    pending+=api_plan.allowance(spec)
+                    if not class_reserve(spec):
+                        pending+=api_plan.allowance(spec)
+                    if class_reserve(spec):
+                        batch=db.execute('SELECT batch FROM batches WHERE run=?',(ident,)).fetchone()[0]
+                        if batch not in renewed and not any(r[0] in self.keys for r in db.execute('SELECT run FROM batches WHERE batch=?',(batch,))):
+                            pending+=(batch_budget(db,batch)['left']+9_999_999)//10_000_000
+                            renewed.add(batch)
                     restored[ident]=api_plan.authorize(body,pending)
                 try:
                     # A paused waiting job starts a fresh pass on explicit resume.
@@ -509,6 +814,7 @@ class Manager:
                     raise ValueError('Another run for this municipality is active') from None
             elif action in ('pause','stop') and (state in ('queued','waiting','running','pausing') or
                                                  (action=='stop' and state=='paused')):
+                self.retries.pop(ident,None)
                 self.deferred.pop(ident,None)
                 busy = state in ('running','pausing')
                 if busy:
@@ -524,14 +830,40 @@ class Manager:
             changed+=1
         L.require(changed,skipped[0]['reason'] if skipped else 'No runs available for this action. Refresh the history.')
         self.keys.update(restored)
+        self.retries.update(retries)
         return dict(changed=changed,skipped=skipped)
 
     def pending(self,db):
-        return sum(api_plan.allowance(json.loads(row['spec'])) for row in db.execute(
-            "SELECT id,spec FROM runs WHERE status IN ('queued','paused','waiting','running','pausing')") if row['id'] in self.keys)
+        pending=self.verifier.reserve
+        batches=set()
+        for row in db.execute("""SELECT id,spec,batch FROM runs JOIN batches ON run=id
+            WHERE status IN ('queued','paused','waiting','running','pausing')"""):
+            if row['id'] not in self.keys:
+                continue
+            spec=json.loads(row['spec'])
+            if not class_reserve(spec):
+                pending+=api_plan.allowance(spec)
+            elif row['batch'] not in batches:
+                pending+=(batch_budget(db,row['batch'])['left']+9_999_999)//10_000_000
+                batches.add(row['batch'])
+        return pending
 
     def command(self,ledger,body):
         action = body.get('action')
+        if action=='mergeDecision':
+            with self.lock,closing(database()) as control:
+                ensure_no_reclassification(control,body.get('item'))
+                verification.second_read.guard(control,body)
+                return merge_queue.decide(ledger,body)
+        if action=='filePreview':
+            with closing(database()) as control:
+                preview=file_preview(ledger,control,body.get('file'))
+                preview['blocked']=file_blocker(control,preview)
+                return preview
+        if action=='comparisonPreview':
+            items=body.get('items')
+            L.require(isinstance(items,list) and 1<=len(items)<=25,'Select 1–25 proposals.')
+            return dict(calls=sum(verification.second_read.cost(ledger,items)))
         if action=='projectModels':
             return {'models':api_plan.project_models(body.get('apiKey'))}
         if action=='terminal':
@@ -546,28 +878,40 @@ class Manager:
             specs = self.specs(ledger,body)
             spec = specs[0]
             if action=='preview':
-                return self.preview(ledger,specs) if 'cities' in body else scope.preview(ledger,spec)
-            if spec['provider']=='responses':
-                reserve=len(specs)*api_plan.allowance(spec)
+                if 'cities' in body:
+                    return self.preview(ledger,specs)
+                result=scope.preview(ledger,spec)
+                if class_reserve(spec):
+                    result['reserve']=max(spec['budgetCents'],api_plan.allowance(spec)+class_reserve(spec))
+                return result
+            if spec['provider']=='responses' or class_reserve(spec):
+                L.require(not class_reserve(spec) or (body.get('shareOriginals') is True and body.get('allowStore') is (not spec['reviewBeforeMerge'])),
+                          'Confirm sending original documents for classification and the selected merge mode.')
+                reserve=len(specs)*api_plan.allowance(spec)+class_reserve(spec)
                 # Legacy clients omitted the limit. They only authorized the exact initial reservation.
                 budget=spec['budgetCents'] if 'budgetCents' in body['spec'] else reserve
                 for settings in specs:
                     settings['budgetCents']=budget
                 L.require(reserve<=budget,'Batch exceeds the API spending limit. Reduce its scope or change the limit.')
+                if class_reserve(spec):
+                    reserve=budget
                 L.require(not spec.get('excerpt') or body.get('allowExcerpt') is True,'Confirm sending a document excerpt')
                 key = api_plan.authorize(body,reserve)
-            elif spec['model']:
+            if spec['model'] and spec['provider']!='responses':
                 L.require(body.get('allowCodex') is True and any(
                     spec['model']==m['name'] and spec['effort'] in m['efforts'] for m in self.models),
                     'Check Codex access and confirm the selected model first.')
             if 'store' in spec['lanes']:
-                L.require(body.get('allowStore') is True,'Confirm writing verified records to the archive')
+                L.require(body.get('allowStore') is (not spec['reviewBeforeMerge']),'Confirm the selected merge mode')
         with self.lock, closing(database()) as db, db:
             L.require(not self.closed,'Desk is shutting down')
             now = time.time()
             result = {'ok':True}
             if action=='start':
                 L.running()
+                if spec.get('reviewFile'):
+                    blocked=file_blocker(db,spec['reviewFile'])
+                    L.require(not blocked,blocked)
                 L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Disk reserve reached')
                 if key:
                     L.require(self.pending(db)+reserve<=body['availableCents'],
@@ -586,6 +930,14 @@ class Manager:
                 if key:
                     self.keys.update(dict.fromkeys(ids,key))
                 result.update(id=ids[0],ids=ids,batch=ids[0])
+            elif action=='verify':
+                if body.get('compare') and isinstance(body.get('items'),list):
+                    for entry in body['items']:
+                        if isinstance(entry,dict):
+                            ensure_no_reclassification(db,entry.get('id'))
+                return self.verifier.start(ledger,db,body,self.pending(db))
+            elif action=='stopVerification':
+                self.verifier.cancel.set()
             elif action=='workers':
                 limit=body.get('workers')
                 L.require(type(limit) is int and 1<=limit<=MAX_WORKERS,f'Choose 1 to {MAX_WORKERS} workers.')
@@ -606,6 +958,7 @@ class Manager:
             return result
 
     def pause_all(self,db):
+        self.verifier.cancel.set()
         self.deferred.clear()
         for cancel in self.cancels.values():
             cancel.set()
@@ -695,6 +1048,7 @@ class Manager:
                 self.slots.pop(ident,None)
                 if status!='queued':
                     self.deferred.pop(ident,None)
+                    self.retries.pop(ident,None)
                 set_state(db,ident,status,reason,due)
         return True
 
@@ -725,19 +1079,28 @@ class Manager:
         flow=s['workflow']
         if flow=='advanced' and sum(x['status']=='error' for x in used)>=3:
             return 'failed','Three errors in this pass. Inspect the activity and Issues.',0
-        if flow=='advanced' and len(used)>=s['limit']:
+        recover=recovery(db,job['id']) if class_reserve(s) else None
+        repeat=s.get('reviewFile',{}).get('reclassify')
+        if repeat:
+            prior=db.execute('SELECT status,message FROM verification_jobs WHERE run=?',(job['id'],)).fetchone()
+            if prior and not recover:
+                return 'finished',prior['message'],0
+            follow_item=('classify',s['reviewFile']['id'])
+        else:
+            follow_item=('classify',recover['item']) if recover else pipeline_next(db,ledger,job)
+        if not follow_item and flow=='advanced' and len(used)>=s['limit']:
             return self.complete(job,'Operation limit reached.')
         limited=False
         picked=set()
         if flow=='quick':
-            for row in db.execute("SELECT lane,ref,detail FROM steps WHERE run=? AND status='ok' AND lane IN ('file','store','process')",(job['id'],)):
+            for row in db.execute("SELECT lane,ref,detail FROM steps WHERE run=? AND status='ok' AND lane IN ('file','store','process','classify')",(job['id'],)):
                 doc=json.loads(row['detail']).get('item') if row['lane']=='file' else row['ref']
                 if doc:
                     picked.add(doc)
             limited=len(picked)>=s['documents']
-        seed = None if limited else scope.seed_row(ledger,s,seen)
+        seed = None if limited or follow_item else scope.seed_row(ledger,s,seen)
         follow=bool(s.get('investigator') and job['plan'] and 'followup' not in job['plan'] and job['plan'].get('investigate_now'))
-        if not seed and s['model'] and (not job['plan'] or follow):
+        if not seed and not follow_item and s['model'] and (not job['plan'] or follow):
             task='investigate' if follow else 'codex'
             if db.execute("SELECT 1 FROM steps WHERE run=? AND lane=?",(job['id'],task)).fetchone():
                 return 'failed','Planning was interrupted. Start a new run to authorize another turn.',0
@@ -748,7 +1111,7 @@ class Manager:
                 packet,new = scope.plan_inputs(ledger,s,seen)
             is_api = s.get('provider')=='responses'
             if not packet['registers'] and not packet['topics'] and not follow:
-                if not s.get('investigator'):
+                if not s.get('investigator') and not class_reserve(s):
                     with self.lock:
                         self.keys.pop(job['id'],None)
                 with db:
@@ -777,7 +1140,7 @@ class Manager:
                             db.execute(f'INSERT INTO {table} VALUES(?,?,?)',(job['id'],inputs,outputs))
                     record_usage.trace=lambda event,data: console_log.record(db,job['id'],event,data)
                     plan = api_plan.plan(s,packet,key,record_usage)
-                    if follow or not s.get('investigator'):
+                    if (follow or not s.get('investigator')) and not class_reserve(s):
                         with self.lock:
                             self.keys.pop(job['id'],None)
                 else:
@@ -814,7 +1177,11 @@ class Manager:
             return 'queued','Search plan saved',0
         with L.desk_slot():
             L.running()
-            if seed:
+            if class_reserve(s):
+                batch=db.execute('SELECT batch FROM batches WHERE run=?',(job['id'],)).fetchone()[0]
+            if follow_item:
+                lane,ref=follow_item
+            elif seed:
                 lane = 'register'
                 if not seed['id']:
                     hosts = json.loads(ledger.execute('SELECT hosts FROM authorities WHERE city=?',(s['city'],)).fetchone()[0])
@@ -828,6 +1195,10 @@ class Manager:
                 order = lanes[offset:]+lanes[:offset]
                 best = {}
                 rank = job['plan'].get('routes',[])
+                if class_reserve(s) and 'file' not in s['lanes']:
+                    # Only the explicit recovery path may revisit a paid attempt.
+                    seen.update(('classify',x[0]) for x in db.execute(
+                        'SELECT item FROM verification_jobs WHERE run=?',(job['id'],)))
                 for k,r in scope.candidates(ledger,s,job['plan'],seen):
                     if limited and (k in ('file','register') or r['id'] not in picked):
                         continue
@@ -838,7 +1209,7 @@ class Manager:
                         break
                 if not best:
                     if (s.get('investigator') and 'followup' not in job['plan'] and
-                        (s.get('excerpt') or s['gap'] or not successful_work(db,job))):
+                        (s.get('excerpt') or s['gap'] or not successful_work(db,job,ledger))):
                         with db:
                             db.execute('UPDATE runs SET plan=? WHERE id=?',
                                 (L.encode(dict(job['plan'],investigate_now=True)),job['id']))
@@ -852,6 +1223,11 @@ class Manager:
                 ref = best[lane]
             row = L.get(ledger,'sources' if lane in ('file','register') else 'items',ref)
             L.require(row['city']==s['city'],'Work belongs to a different municipality')
+            if s.get('reviewFile'):
+                # Recheck on dispatch too. The job may have waited in the queue.
+                pinned=s['reviewFile']
+                L.require(lane=='classify' and ref==pinned['id'] and s['reviewBeforeMerge']
+                          and file_preview(ledger,db,pinned,restoring=bool(recover))==pinned,'Selected file changed. Preview it again.')
             label = row['title'] or row['url'][:240]
             with self.lock,db:
                 L.running()
@@ -859,12 +1235,46 @@ class Manager:
                 if self.full(slot):
                     self.deferred[job['id']]=slot
                     return 'queued','Waiting for a reader, publisher or archive slot.',0
+                if lane=='classify':
+                    opts=verification.model.OPTIONS[s['classModel']]
+                    units=verification.sections.units(row,s.get('completeArchive'),repeat) if s.get('sectional') else 1
+                    if not units:
+                        return 'queued','Archive record already complete.',0
+                    amount=units*opts['cents']
+                    if recover:
+                        prior=db.execute('SELECT * FROM verification_jobs WHERE id=? AND run=?',
+                                         (recover['id'],job['id'])).fetchone()
+                        L.require(prior and prior['units']==units,'Document size changed. Preview again.')
+                        amount-=recover['saved']*opts['cents']//4
+                    if batch_budget(db,batch)['left']<amount*10_000_000:
+                        return 'paused',f'Insufficient remaining batch budget for classification #{ref}. Need ${amount/100:.2f} for {units} review unit(s). Edit budget and resume.',0
+                    api_plan.check_expiry(s['grantUntil'])
+                    key=self.keys[job['id']]
+                    if recover:
+                        classification=verification.resume_job(ledger,db,prior,row,s)
+                        classification['retry']=self.retries.pop(job['id'],None)
+                    else:
+                        classification=verification.enqueue(db,job['id'],row,s,units)
                 self.slots[job['id']]=slot
                 step = log(db,job,lane,ref,label,'active',dict(id=ref,title=label,url=row['url'],
                              sha=row.get('sha'),pass_number=job['pass']))
                 set_state(db,job['id'],'running',f'{lane.capitalize()} #{ref} · {label}')
             try:
-                outcome = collect.do_work(ledger,lane,row)
+                if lane=='classify':
+                    outcome=verification.classify(ledger,db,classification,key,s['grantUntil'])
+                else:
+                    if lane=='store' and s.get('reviewBeforeMerge'):
+                        with L.worker_write(ledger):
+                            ledger.execute('BEGIN IMMEDIATE')
+                            outcome=merge_queue.stage(ledger,row,job['id'])
+                    elif lane=='process' and s.get('completeArchive') and (row['media'] or '').startswith('application/pdf'):
+                        outcome=collect.do_work(ledger,lane,row,'auto')
+                    else:
+                        outcome = collect.do_work(ledger,lane,row)
+                if lane=='file' and s.get('completeArchive') and outcome.get('unchanged'):
+                    prior=unchanged_item(ledger,row)
+                    if prior:
+                        outcome['same_bytes']=prior
                 if lane=='process':
                     outcome['needs_text']=L.get(ledger,'items',ref)['step']=='text_check'
                 with db:
@@ -874,6 +1284,8 @@ class Manager:
                 L.running()
                 if isinstance(exc,SystemExit) or shutil.disk_usage(L.STATE).free<intake.DOWNLOAD_DISK_RESERVE:
                     raise
+                if lane=='classify' and db.execute('SELECT 1 FROM verification_calls WHERE job=?',(classification['id'],)).fetchone():
+                    return 'paused','Classification stopped. Check usage and document before resuming. '+str(exc)[:200],0
                 if flow=='advanced' and (seed or sum(x['status']=='error' for x in used)>=2):
                     return 'failed',str(exc)[:350],0
             finally:

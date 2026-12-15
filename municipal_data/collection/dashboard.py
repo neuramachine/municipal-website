@@ -11,11 +11,18 @@ import mac_key
 import threading
 import ledger as L
 import runs
+import reader
+import review
 
 PORT = 8817
 TOKEN = secrets.token_urlsafe()
 FILES = {'/runs.js':('runs.js','text/javascript'),'/runs.css':('runs.css','text/css'),'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}
+FILES.update({'/verification.js':('verification.js','text/javascript'),'/reader':('reader.html','text/html'),'/reader.js':('reader.js','text/javascript'),
+              '/reader.css':('reader.css','text/css')})
 STAGES = {
+    'classified':"step='done' AND json_extract(receipt,'$.verification')='collection_review'",
+    'advanced':"extraction IS NOT NULL AND doc IS NULL AND step IN ('initial','independent','adjudicate','proof')",
+    'candidate':"extraction IS NOT NULL AND stage!='held' AND step NOT IN ('inspect','prior_review')",
     'downloaded':'1',
     'processed':"(extraction IS NOT NULL OR step='done')",
     'verified':"(receipt IS NOT NULL OR stage='verified')",
@@ -86,12 +93,25 @@ def archive_detail(ident):
         if x['retrieval_status']=='sealed_not_opened':
             return dict(id=ident,city=x['city'],sealed=True)
         m = json.loads(metadata or '{}')
-        x['title'] = m.get('publisher_title') or L.Path(x['source_path'] or '').name
-        x['role'] = m.get('document_type')
+        x['title'] = m.get('publisher_title') or m.get('catalog_title') or L.Path(x['source_path'] or '').name
+        # Historical imports can carry a source-reviewed role alongside a
+        # null catalogue type. Keep the original evidence and date status separate.
+        verified=m.get('verified_document_type')
+        x['role']=(verified.get('role') if isinstance(verified,dict) else None) or m.get('original_document_role') or m.get('document_type')
+        x['roleEvidence']=verified if isinstance(verified,dict) else None
+        x['catalogDate']=m.get('catalog_date')
+        x['dateStatus']=m.get('date_validation')
+        x['roleStatus']=m.get('document_type_validation')
         x['years'] = m.get('catalog_year_strings')
         x['topics'] = m.get('source_topics')
+        x['archiveReview'] = m.get('collection_archive_review')
+        x['topicReview'] = m.get('collection_topic_review')
         x['urls'] = [r[0] for r in arc.execute('SELECT url FROM source_urls WHERE document_id=? LIMIT 10',(ident,))]
         return x
+
+def verifiable(item):
+    return bool(item['extraction'] and not item['doc'] and item['step'] in ('initial','independent','adjudicate','proof')
+                and (not item['owner'] or (item['expires'] or 0)<time.time()))
 
 def listing(db,q):
     view = q['view']
@@ -104,7 +124,7 @@ def listing(db,q):
     sort = 'id'
     if view=='documents':
         table = 'items'
-        fields = 'id,city,title,url,stage,step,years,hints,detail,doc,media,receipt,owner,expires,origin'
+        fields = 'id,city,title,url,stage,step,years,hints,detail,doc,media,receipt,owner,expires,origin,extraction,revision'
         conditions.append(STAGES.get(filt,'1'))
         search = ['title','city','sha','url','doc','detail','hints']
         sort = "CASE step WHEN 'store' THEN 0 WHEN 'proof' THEN 1 WHEN 'independent' THEN 2 WHEN 'initial' THEN 3 ELSE 4 END,priority,id"
@@ -155,6 +175,11 @@ def listing(db,q):
     total = db.execute('SELECT count(*)'+suffix,args).fetchone()[0]
     offset = max(0,int(q.get('offset',0)))
     items = rows(db,'SELECT '+fields+suffix+' ORDER BY '+sort+' LIMIT 25 OFFSET ?',(*args,offset))
+    if view=='documents':
+        for x in items:
+            x['reading']=reader.availability(x)
+            x['verifiable']=verifiable(x)
+            x.pop('extraction')
     if view in ('gaps','missing'):
         for x in items:
             x['baseline'] = json.loads(db.execute('SELECT baseline FROM authorities WHERE code=?',(x['id'],)).fetchone()[0])
@@ -169,7 +194,15 @@ def gaps(db,city):
 
 def detail(db,entity,ident):
     if entity=='archive':
-        return archive_detail(ident)
+        record=archive_detail(ident)
+        if not record.get('sealed'):
+            link=db.execute('SELECT * FROM items WHERE doc=? AND city=? AND sha=?',
+                            (ident,record['city'],record['sha256'])).fetchone()
+            if link:
+                with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+                    if runs.reclassify.eligible(db,arc,dict(link)):
+                        record.update(reclassifiable=True,reviewItem=link['id'],revision=link['revision'])
+        return record
     ident = int(ident)
     if entity=='authority':
         a = dict(db.execute('SELECT * FROM authorities WHERE code=?',(ident,)).fetchone())
@@ -179,14 +212,34 @@ def detail(db,entity,ident):
         return a
     x = L.get(db,{'item':'items','source':'sources','issue':'issues'}[entity],ident)
     if entity=='item':
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            x['reclassifiable']=runs.reclassify.eligible(db,arc,x)
+        if x['reclassifiable'] and x['stage']=='held':
+            x['holdReasons']={s:h['body']['reason'] for s,h in review.record(db,ident).items()}
+        x['reading']=reader.availability(x)
         x['locations'] = rows(db,'SELECT city,url FROM links WHERE item=?',(ident,))
         x['reviews'] = rows(db,'SELECT step,agent,at FROM reviews WHERE item=?',(ident,))
+        x['verifiable']=verifiable(x)
+        if x['reviews'] and x['stage'] in ('verified','stored'):
+            history=review.record(db,ident)
+            if history.get('proof',{}).get('body',{}).get('accept'):
+                label=history[review.winner(history)]['body']
+                x['reviewed']={k:v for k,v in label.items() if k not in ('excerpts','receipt')}
+                x['classificationModel']=label.get('receipt',{})
+                x['classificationSource']=review.winner(history)
+                x['checkedText']=history['initial']['body'].get('excerpts',{})
+                x['textEvidence']=history['proof']['body'].get('observations',{})
         if x['doc']:
             with closing(L.connect(L.ARCHIVE,'ro')) as arc:
                 rec = arc.execute("""SELECT pages,text_pages,retrieval_status,
-                    json_extract(metadata_json,'$.document_type') role FROM documents WHERE id=? AND sha256=?""",
+                    json_extract(metadata_json,'$.collection_archive_review.reclassified') reclassified,
+                    coalesce(json_extract(metadata_json,'$.verified_document_type.role'),
+                                json_extract(metadata_json,'$.original_document_role'),
+                                json_extract(metadata_json,'$.document_type')) role FROM documents WHERE id=? AND sha256=?""",
                     (x['doc'],x['sha'])).fetchone()
                 x['archive'] = dict(rec) if rec else None
+                if rec and rec['reclassified']:
+                    x.pop('reviewed',None)
     x['events'] = rows(db,'SELECT action,at,info FROM events WHERE entity=? AND ref=? ORDER BY id DESC LIMIT 24',(entity,ident))
     return x
 
@@ -239,12 +292,32 @@ def tab_key(body):
             else:
                 _sessions.pop(ref,None)
             return dict(ok=True)
-        if action=='hasKey' or (action in ('start','resume','projectModels') and ref and not body.get('apiKey')):
+        if action=='hasKey' or (action in ('start','resume','projectModels','verify') and ref and not body.get('apiKey')):
             key=mac_key.lookup(ref) if persistent else _sessions.get(ref,(None,))[0]
             if action=='hasKey':
                 return dict(present=bool(key))
             L.require(key,'Key expired. Enter the project key again.')
             body['apiKey']=key
+
+def classification_job(control,item,run=0):
+    # The same original can belong to a collection and several follow-ups.
+    # A running job takes precedence over a newer but paused attempt.
+    row=control.execute("""SELECT j.id,j.run,j.status,j.message,j.model,j.effort,r.status runStatus,
+            (SELECT count(*) FROM section_reviews WHERE job=j.id) saved
+            FROM verification_jobs j LEFT JOIN runs r ON r.id=j.run
+            WHERE j.item=? AND j.comparison IS NULL
+            ORDER BY j.status IN ('working','queued') DESC,
+            j.run=? AND r.status='paused' AND j.status='interrupted' DESC,
+            j.updated DESC,j.id DESC LIMIT 1""",(item['id'],run)).fetchone()
+    if item['step'] in ('process','text_check'):
+        active=control.execute("""SELECT run FROM steps WHERE ref=? AND lane='process' AND status='active'
+                                  ORDER BY id DESC LIMIT 1""",(item['id'],)).fetchone()
+        if active:
+            return dict(run=active[0],status='working',message='Extracting text and tables')
+    if not row or (row['status']=='interrupted' and row['runStatus']=='paused' and
+                   not runs.recovery(control,row['run'])):
+        return None
+    return dict(row)
 
 def history_files(db,control,q):
     ident=int(q['run'])
@@ -253,13 +326,7 @@ def history_files(db,control,q):
     city=job[0]
     offset=max(0,int(q.get('offset',0)))
     # Use the complete operation journal, not the last 150 activity rows.
-    refs={}
-    for row in control.execute("""SELECT lane,ref,json_extract(detail,'$.item') delivery,
-        json_extract(detail,'$.same_bytes') duplicate FROM steps WHERE run=? AND status='ok'
-        AND lane IN ('process','file','store') ORDER BY id DESC""",(ident,)):
-        ref=row['ref'] if row['lane']!='file' else row['delivery'] or row['duplicate']
-        if ref:
-            refs.setdefault(ref,set()).add(row['lane'] if not row['duplicate'] else 'duplicate')
+    refs=runs.history_files(control,ident)
     files=[]
     requested=int(q['item']) if 'item' in q else None
     if requested is not None:
@@ -267,9 +334,7 @@ def history_files(db,control,q):
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
         for ref in ([requested] if requested is not None else list(refs)[offset:offset+20]):
             item=L.get(db,'items',ref)
-            protected=(item['city']!=city or item['step']=='inspect' or item['stage']=='held' or
-                arc.execute("SELECT 1 FROM documents WHERE sha256=? AND retrieval_status='sealed_not_opened'",
-                            (item['sha'],)).fetchone())
+            protected=item['city']!=city or not reader.visible(arc,item)
             path=L.Path(item['path'] or '').resolve()
             available=not protected and path.is_relative_to(L.DATA) and path.is_file()
             if requested is not None:
@@ -277,9 +342,15 @@ def history_files(db,control,q):
                 raw=L.original(item).read_bytes()
                 L.require(L.sha(raw)==item['sha'],'Document changed')
                 return raw
-            files.append(dict(id=ref,title=item['title'] if not protected else 'On hold',
+            repeat=item['city']==city and runs.reclassify.eligible(db,arc,item)
+            files.append(dict(id=ref,title=item['title'] if not protected or repeat else 'On hold',
+                         reclassifiable=repeat,
                          path=str(path) if available else '',url=item['url'] if not protected else '',
-                         stages=sorted(refs[ref])))
+                         reading=reader.availability(item) if not protected else '',step=item['step'],revision=item['revision'],
+                         doc=item['doc'] if not protected else None,
+                         classificationJob=classification_job(control,item,ident) if available or repeat else None,
+                         reviewFields=runs.review_fields(db,arc,item) if available else [],
+                         verifiable=not protected and verifiable(item),stages=sorted(refs[ref])))
     where="""FROM sources WHERE city=? AND kind IN ('file','article') AND json_extract(proof,'$.run')=?"""
     args=(city,ident)
     count=db.execute('SELECT count(*) '+where,args).fetchone()[0]
@@ -326,6 +397,45 @@ class Handler(BaseHTTPRequestHandler):
                     data=tab_key(body)
                     if data is None:
                         data=self.server.manager.command(db,body)
+            elif url.path=='/api/merge':
+                with closing(runs.database()) as control:
+                    if 'item' in q:
+                        data=runs.merge_queue.detail(db,int(q['item']))
+                    else:
+                        run=int(q.get('run',0))
+                        data=runs.merge_queue.queue(db,run,q.get('rejected')=='1',control=control,status=q.get('status',''))
+                    if 'item' in q or q.get('status') not in ('held','approved'):
+                        runs.verification.second_read.attach(control,[data] if 'item' in q else data,'item' in q)
+            elif url.path=='/api/verification':
+                with closing(runs.database()) as control:
+                    data=runs.verification.status(control)
+                    for job in data['jobs']:
+                        if job['status']=='staged':
+                            current=L.get(db,'items',job['item'])
+                            if current['step'] in ('done','rejected'):
+                                job.update(status='stored' if current['step']=='done' else 'rejected',message=current['detail'])
+            elif url.path=='/api/reading':
+                data=reader.load(db,q)
+            elif url.path=='/api/reading-tables':
+                data=reader.tables(db,q)
+            elif url.path in ('/api/reading-json','/api/reading-original'):
+                export=url.path.endswith('-json')
+                raw=L.encode(reader.load(db,q)['packet']).encode() if export else reader.original_bytes(db,q)
+                pdf=not export and raw.startswith(b'%PDF-')
+                suffix='.bin'
+                if not export and not pdf:
+                    ext=reader.load(db,q)['packet']['extension']
+                    if ext in ('.doc','.docx','.xls','.xlsx','.csv','.txt','.odt','.ods','.ppt','.pptx','.rtf'):
+                        suffix=ext
+                self.send_response(200)
+                self.send_header('Content-Type','application/json' if export else 'application/pdf' if pdf else 'application/octet-stream')
+                self.send_header('Content-Disposition','attachment; filename="extraction.json"' if export else
+                                 'inline' if pdf else f'attachment; filename="original{suffix}"')
+                self.send_header('Cache-Control','no-store')
+                self.send_header('X-Content-Type-Options','nosniff')
+                self.send_header('Content-Length',str(len(raw)))
+                self.end_headers()
+                return self.wfile.write(raw)
             elif url.path in ('/api/run-files','/api/original'):
                 with closing(runs.database()) as control:
                     L.require(('item' in q)==(url.path=='/api/original'),'Invalid document request')
@@ -358,9 +468,12 @@ class Handler(BaseHTTPRequestHandler):
                     # Use one snapshot so running counts, batch totals and the live steps agree.
                     control.execute('BEGIN')
                     data = runs.activity(control,q.get('city',''),int(q.get('id',0)))
+                data['mergeCount']=db.execute("SELECT count(*) FROM items WHERE step='merge'").fetchone()[0]
                 for job in data['runs']:
                     job['keyMissing']=job['needsKey'] and job['id'] not in self.server.manager.keys
                 if q.get('catalog'):
+                    data['classOptions']=runs.verification.model.OPTIONS
+                    data['classEfforts']=runs.verification.model.EFFORTS
                     data['catalog']={r['city']:dict(home=r['home'],registers=r['routes'],gaps=gaps(db,r['city']))
                         for r in db.execute("""SELECT a.city,a.home,count(s.id) routes FROM authorities a
                         LEFT JOIN sources s ON a.city=s.city AND s.kind IN ('register','json','sitemap','table')
@@ -375,6 +488,9 @@ class Handler(BaseHTTPRequestHandler):
                 data = listing(db,q)
             elif url.path=='/api/detail':
                 data = detail(db,q['entity'],q['id'])
+                if q['entity']=='item':
+                    with closing(runs.database()) as control:
+                        data['classificationJob']=classification_job(control,data,int(q.get('run',0)))
             else:
                 return self.reply(404,{'error':'Unknown route'})
             self.reply(200,data)

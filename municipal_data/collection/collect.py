@@ -66,6 +66,25 @@ def do_work(db,kind,row,pages=()):
                 intake.failure(db,row,exc)
         raise
 
+def submit_review(db,agent,answer,auto_store=True,checkpoint=None):
+    """Keep the proof receipt durable, even if the separately committed import fails."""
+    with L.desk_slot(),L.worker_write(db):
+        result=review.submit(db,agent,answer,checkpoint)
+        if result['stage']!='verified' or not auto_store:
+            return result
+        item=L.get(db,'items',result['id'])
+        try:
+            L.running()
+            L.require(shutil.disk_usage(L.STATE).free>=intake.DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
+            receipt=review.store(db,item)
+        except Exception as exc:
+            # Commit the issue independently of the failing writer transaction.
+            db.rollback()
+            with db:
+                L.problem(db,item['city'],'item',item['id'],'Storage',str(exc)[:400])
+            raise
+        return dict(receipt,stage='stored',step='done',detail='Imported and verified by archive readback.')
+
 def cycle(db,args):
     L.running()
     # Rotate the starting lane even for callers doing only one operation per run.
@@ -154,6 +173,7 @@ def parser():
     submit = subs.add_parser('submit')
     submit.add_argument('path',type=Path)
     submit.add_argument('--agent',required=True)
+    submit.add_argument('--defer-import',action='store_true',help='Leave a successful proof queued for a later import')
     add = subs.add_parser('add')
     add.add_argument('city')
     add.add_argument('kind',choices=['register','file','json','article','sitemap'])
@@ -213,7 +233,7 @@ def main():
             elif cmd=='take':
                 output(review.take(db,args.agent,args.step,args.id,args.city))
             elif cmd=='submit':
-                output(review.submit(db,args.agent,L.read(args.path.resolve())))
+                output(submit_review(db,args.agent,L.read(args.path.resolve()),not args.defer_import))
             elif cmd=='release':
                 with db:
                     L.require(db.execute('UPDATE items SET owner=NULL,expires=NULL WHERE id=? AND owner=?',

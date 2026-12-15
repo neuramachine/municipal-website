@@ -1,0 +1,574 @@
+'use strict'
+let verifyTimer
+function classLink(id,archive=false){
+ return '<button type="button" class="link classLink" data-classification="'+esc(id)+'" data-archive="'+archive+'">Classification</button>'
+}
+function fieldNames(fields){
+ return fields.map(k=>({role:'document type',date:'date',title:'title',topics:'topics',text:'searchable text',classification:'classification'})[k]||k).join(', ')
+}
+// A delayed response must never reopen a closed drawer or replace a newer
+// document, consent form or proposal. Poll only while this view is mounted.
+function watchDrawer(anchor,refresh){
+ const current=()=>drawer.open&&anchor.isConnected
+ async function tick(){
+  if(!current())return
+  if(!document.hidden){
+   try{
+    const keep=await refresh(current)
+    if(current())anchor.querySelector('.refreshError')?.remove()
+    if(keep===false)return
+   }catch(e){
+    if(current()&&!anchor.querySelector('.refreshError')){
+     const warning=document.createElement('small')
+     warning.className='refreshError'
+     warning.setAttribute('role','status')
+     warning.textContent='Could not update. Retrying…'
+     anchor.prepend(warning)
+    }
+   }
+  }
+  if(current())setTimeout(tick,2000)
+ }
+ setTimeout(tick,2000)
+}
+function stageText(step){
+ return String(step||'').replace(/\binitial\b/,'Classifying').replace(/\bindependent\b/,'Independent review')
+  .replace(/\badjudicate\b/,'Checking differences').replace(/\bproof\b/,'Verifying text').replace(/\btopics (\d+-\d+)/,'Pages $1')
+}
+function pausedReview(job){
+ return job?.status==='interrupted'&&job.runStatus==='paused'
+}
+function reviewProgress(job){
+ if(!job)return ''
+ if(pausedReview(job))return 'Paused · '+(job.saved?fmt(job.saved)+' saved '+(job.saved===1?'reply':'replies'):'No saved reply')+' · Run #'+job.run
+ if(job.status==='working')return stageText(job.message)
+ if(['queued','interrupted','needs review','held'].includes(job.status))return human(job.status)+' · '+(job.message==='unable_to_judge'?'Unable to confirm':job.message)
+ return ''
+}
+function resumeReview(job){
+ return '<button class="link classLink" data-resume-review="'+job.run+'">Continue processing #'+job.run+'…</button>'
+}
+function retryClassification(id,revision,run=0){
+ return '<button type="button" class="secondary" data-reclassify data-file-review="'+Number(id)+'" data-run="'+Number(run)+'" data-revision="'+Number(revision)+'">Reclassify…</button>'
+}
+function sourceNotice(proof){
+ return proof?'<p class="destination" style="overflow-wrap:anywhere">Verified municipal source · '+esc(proof.municipality)+
+  '<br>'+safeUrl(proof.listing||proof.file)+'</p>':''
+}
+function replacementDiff(before,after){
+ if(!before)return ''
+ const print=v=>Array.isArray(v)?v.join(', '):v&&typeof v==='object'?JSON.stringify(v):v||'—'
+ const fields=['title','role','dates','topics','publisher','relationship','model','effort','reason']
+ return '<section><h3>Reclassification</h3><small>Previous result · '+esc(before.status)+'</small>'+
+  '<div class="diffGrid"><b>Previous</b><b>Proposed</b>'+fields.filter(k=>print(before[k])!==print(after[k])).map(k=>
+   '<strong>'+esc(human(k))+'</strong><span dir="auto">'+esc(print(before[k]))+'</span><span dir="auto">'+esc(print(after[k]))+'</span>').join('')+
+  '</div></section>'
+}
+function documentLinks(x,run=0){
+ const original=x.reading?'<a class="readingLink" target="_blank" rel="noopener" href="/api/reading-original?item='+x.id+'">Original ↗</a>':''
+ const targets=run&&x.reviewFields?.length&&!['working','queued'].includes(x.classificationJob?.status)
+ const single=pausedReview(x.classificationJob)?resumeReview(x.classificationJob):targets?`<button type="button" class="link classLink" data-file-review="${x.id}" data-revision="${x.revision}" data-run="${run}">Classify and review…</button>`:''
+ const repeat=x.reclassifiable&&!['working','queued'].includes(x.classificationJob?.status)&&!single
+ return '<div class="documentLinks">'+original+textLinks(x)+classLink(x.id)+single+(repeat?retryClassification(x.id,x.revision,run):'')+'</div>'
+}
+async function showClassification(button,anchor=null,previous=''){
+ const back=button.closest('.docRow')
+ const id=button.dataset.classification||button.dataset.result,archived=button.dataset.archive==='true'
+ const current=()=>anchor?anchor.isConnected&&drawer.open:button.isConnected&&(!back||drawer.open)
+ const item=await api('detail',{entity:archived?'archive':'item',id,run:back?.dataset.run||0})
+ if(!current())return
+ if(!archived&&['merge','rejected'].includes(item.step))return openProposal(item.id,0,'','',current)
+ const last=item.classificationJob
+ const paused=pausedReview(last),busy=['queued','working'].includes(last?.status)
+ const single=!paused&&!busy&&back?.querySelector('[data-file-review]')
+ const rec=archived?item:item.doc&&(!item.reviewed||!item.reviewed.topics?.length)?await api('detail',{entity:'archive',id:item.doc}):null
+ if(!current())return
+ const x=item.reviewed||rec
+ const topics=rec?.topics||x?.topics
+ let html='<h2>'+esc(item.city)+' · '+esc(id)+'</h2>'
+ if(!archived&&reviewProgress(last)){
+  html+='<div role="status" class="reviewProgress"><b>'+esc(reviewProgress(last))+'</b>'+
+   (last.model?'<small>'+esc(last.model)+' · '+esc(last.effort)+'</small>':'')+
+   (paused?'<p>'+esc(last.message)+'<br>Continue to check saved replies and finish the remaining steps.</p>'+
+    (state.view==='runs'?resumeReview(last):'<button class="link" data-view="runs">Open collection work</button>'):'')+'</div>'
+ }
+ if(x&&!x.sealed){
+  const model=item.classificationModel
+  html+='<h3 dir="auto">'+esc(x.title||item.title)+'</h3>'+
+   line('Document type',human(x.role||'Unclassified'))+
+   line('Status',rec?'Existing archive record':item.doc?'Classified and imported':'Checked · Import pending')+
+   line('Topics',topics?.length?[topics].flat().join(', '):'No topics recorded')+
+   (rec?.archiveReview?line('Archive review',rec.archiveReview.model+' · '+rec.archiveReview.effort)+sub('Classification and text evidence by page',rec.archiveReview.sections):rec?.topicReview?line('Topic review',rec.topicReview.model+' · '+rec.topicReview.effort)+sub('Topic evidence by page',rec.topicReview.sections):'')+
+   line(x.year_field?'Source date · '+human(x.year_field):x.catalogDate?'Catalogue date':'Catalogue year',
+        x.year_field?x.dates[x.year_field]:x.catalogDate||x.years||'—')
+  if(item.reviewed){
+   html+=line('Publisher',x.publisher)+line('Relationship',x.relationship)+
+    (model?.model?line('Model',model.model+' · '+model.effort):'')+
+    line('Selected judgment',human(item.classificationSource))+
+    '<h3>Why this classification</h3><p dir="auto">'+esc(x.reason)+'</p><p dir="auto">'+esc(x.evidence)+'</p>'+
+    sub('Dates and coverage',{dates:x.dates,coverage:x.coverage})+
+    sub('Checked text by section',item.checkedText)+sub('Source checks',item.textEvidence)
+  }else{
+   if(rec.catalogDate)html+=line('Date validation',human(rec.dateStatus||'Unknown'))
+   html+=line('Classification basis',human(rec.roleEvidence?.basis||rec.roleStatus||rec.metadata_status||'Unknown'))
+   if(rec.roleEvidence)html+=sub('Recorded source evidence',rec.roleEvidence)
+  }
+  if(!archived&&rec&&(!rec.topics?.length||!rec.role||!rec.text_pages||!rec.catalogDate)){
+   if(!single&&!paused&&!busy)html+='<p>In Results, open this run’s Details and choose Start processing saved files.</p>'
+  }
+  if(!archived)html+=textLinks(item)
+  else if(rec.text_pages)html+=readingLink(id,'archive',true)
+ }else{
+  if(item.title)html+='<h3 dir="auto">'+esc(item.title)+'</h3>'
+  if(!busy)html+=line(paused?'Pending step':'Status',item.step==='process'?'Waiting for text extraction':human(labels[item.step]||item.stage||'Unavailable'))+
+   '<p>'+esc(item.holdReasons?.adjudicate||item.holdReasons?.proof||item.holdReasons?.initial||item.detail||'No confirmed classification available.')+'</p>'
+  if(item.step==='process'&&!busy)html+='<p>Classification needs text first. Choose Start processing saved files in Results to extract and classify these documents.</p>'
+  if(!single&&item.verifiable&&!busy&&!paused)html+='<p>Collect and classify documents includes classification after each download. For an earlier extraction, you can run classification here.</p>'+verifyButton(item)
+  if(item.reading)html+=textLinks(item)
+ }
+ if(item.holdReasons)html+=sub('Why the original was held',item.holdReasons)
+ if(item.reclassifiable&&!paused&&!busy)html+='<p>'+retryClassification(item.reviewItem||item.id,item.revision,back?.dataset.run)+'</p>'
+ else if(single&&(item.revision==null||Number(single.dataset.revision)===item.revision))html+='<p>'+single.outerHTML+'</p>'
+ if(button.reviewBack)html='<button class="link" id="backToReview">← Back to review</button>'+html
+ if(back)html+='<p><button class="secondary" id="backToDocs">Back to run documents</button></p>'
+ if(html===previous)return
+ const restore=back?returnToFiles:null
+ openDialog('Classification','<section id="liveClassification">'+html+'</section>')
+ if(button.reviewBack)$('#backToReview').onclick=button.reviewBack
+ if(restore)$('#backToDocs').onclick=restore
+ if(!archived&&(busy||paused||item.verifiable||item.step==='process'||single)){
+  const panel=$('#liveClassification')
+  watchDrawer(panel,()=>showClassification(button,panel,html))
+ }
+}
+let returnToFiles
+function verifyButton(x){
+ if(!x.verifiable)return ''
+ return '<button type="button" class="link reviewOne" data-verify="'+x.id+'" data-revision="'+x.revision+'">Classify</button>'
+}
+function setupReview(items){
+ clearInterval(verifyTimer)
+ const panel=document.createElement('section')
+ panel.className='panel reviewPanel'
+ panel.innerHTML='<div class="row"><div><b>Document classification</b><small>Review classification and text against original pages. Choose automatic merge or review first.</small></div>'+
+  '<div class="flex"><button class="link" id="openMergeList">Review queue</button><button class="link" id="reviewAll">Select eligible on page</button><button class="secondary" id="reviewSelected" disabled>Classify selected</button></div></div><div id="reviewProgress"></div>'
+ panel.querySelector('#openMergeList').onclick=()=>openMergeList().catch(report)
+ if(state.filter!=='advanced'){
+  const queue=document.createElement('button')
+  queue.className='link'
+  queue.textContent='Show classification queue →'
+  queue.onclick=()=>go('documents','advanced')
+  panel.querySelector('.flex').prepend(queue)
+ }
+ if(state.filter!=='classified'){
+  const done=document.createElement('button')
+  done.className='link'
+  done.textContent='Classified & imported →'
+  done.onclick=()=>go('documents','classified')
+  panel.querySelector('.flex').prepend(done)
+ }
+ $('#results').before(panel)
+ for(const p of document.querySelectorAll('.reviewPanel'))if(p!==panel)p.remove()
+ const eligible=items.filter(x=>x.verifiable)
+ for(const item of eligible){
+  const cell=panel.nextElementSibling.querySelector('tr[data-id="'+item.id+'"] td')
+  if(!cell)continue
+  const box=document.createElement('input')
+  box.type='checkbox'
+  box.dataset.selectReview=item.id
+  box.setAttribute('aria-label','Select document '+item.id+' for verification')
+  cell.prepend(box)
+ }
+ const boxes=[...document.querySelectorAll('[data-select-review]')]
+ const selected=()=>eligible.filter(x=>boxes.some(b=>b.checked&&Number(b.dataset.selectReview)===x.id))
+ function update(){
+  const n=selected().length
+  $('#reviewSelected').disabled=!n
+  $('#reviewSelected').textContent='Classify selected ('+n+')'
+  $('#reviewAll').hidden=$('#reviewSelected').hidden=!boxes.length
+  $('#reviewAll').disabled=!boxes.length
+  $('#reviewAll').textContent=n&&n===boxes.length?'Clear selection':'Select eligible on page'
+ }
+ for(const b of boxes)b.onchange=update
+ $('#reviewAll').onclick=()=>{
+  const checked=boxes.some(b=>!b.checked)
+  for(const b of boxes)b.checked=checked
+  update()
+ }
+ $('#reviewSelected').onclick=()=>previewVerification(selected()).catch(report)
+ update()
+ const active=j=>['queued','working'].includes(j.status)
+ let wasBusy=false,busy=false
+ async function refresh(){
+  if(busy||document.hidden||!panel.isConnected)return
+  busy=true
+  try{
+   const result=await api('verification')
+   if(!panel.isConnected)return
+   const jobs=result.jobs,working=jobs.some(active)
+   if(wasBusy&&!working&&!drawer.open&&state.view==='documents'){await showList();return}
+   wasBusy=working||(wasBusy&&drawer.open)
+   const status=panel.querySelector('#reviewProgress')
+   const stamp=JSON.stringify(jobs)
+   if(status.snapshot===stamp)return
+   status.snapshot=stamp
+   const expanded=new Set([...status.querySelectorAll('details[open]')].map(x=>x.dataset.batch))
+   status.innerHTML=[...new Set(jobs.map(j=>j.batch))].map(id=>{
+    const list=jobs.filter(j=>j.batch===id)
+    const sum=k=>list.reduce((v,j)=>v+(j[k]||0),0)
+    const rate=result.options[list[0].model]
+    const cost=(sum('inputs')*rate.input+sum('outputs')*rate.output)/1e6
+    const current=list.find(j=>j.status==='working')
+    const head=(list[0].comparison?'Independent review #'+id:list[0].run?'Classification · Run #'+list[0].run:'Classification #'+id)+' · '+esc(list[0].model)+' · '+esc(list[0].effort)+' · '+(list[0].comparison?list.filter(j=>['agreement','differences','uncertain'].includes(j.status)).length+'/'+list.length+' compared · ':list.filter(j=>['stored','enriched'].includes(j.status)).length+'/'+list.length+' merged · '+list.filter(j=>j.status==='staged').length+' awaiting review · ')+
+     fmt(sum('inputs')+sum('outputs'))+' tokens · ~$'+cost.toFixed(4)+(sum('pending')?' · '+sum('pending')+' calls without usage':'')
+    return '<details data-batch="'+id+'"'+(expanded.has(String(id))?' open':'')+'><summary>'+head+'</summary>'+list.map(j=>'<p><button class="link" data-detail="item" data-id="'+j.item+'">'+esc(j.city)+' #'+j.item+'</button> · '+esc(j.status)+' · '+esc(j.message)+'</p>').join('')+'</details>'+
+     (list.some(active)?'<div class="row">'+(current?'Checking '+esc(current.city)+' #'+current.item+' · '+esc(current.message):'Queued')+(list[0].run?'<small>Pause or stop from Collect</small>':'<button class="link" id="stopReview">Stop classification</button>')+'</div>':'')
+   }).join('')
+   if($('#stopReview'))$('#stopReview').onclick=async()=>{
+    if(confirm('Stop classification? Already sent calls may incur charges. Saved reviews and imports are kept.')){
+     try{await postRun({action:'stopVerification'})}catch(e){report(e)}
+    }
+   }
+  }catch(e){report(e)}finally{busy=false}
+ }
+ refresh()
+ const timer=setInterval(()=>{if(!panel.isConnected)clearInterval(timer);else refresh()},3000)
+ verifyTimer=timer
+}
+async function previewVerification(items,compare=false,run=0,query='',file=null){
+ const calls=file?file.units*4:compare?(await postRun({action:'comparisonPreview',items})).calls:items.length*4
+ const pref=compare?'desk.second.':'desk.review.'
+ const setup=await api('verification')
+ if(file&&(!file.button.isConnected||!drawer.open))return
+ const count=items.length
+ const preferred=localStorage.getItem(pref+'model')
+ const level=localStorage.getItem(pref+'effort')
+ const model=Object.hasOwn(setup.options,preferred)?preferred:setup.model
+ const effort=setup.efforts.includes(level)?level:setup.effort
+ let cents=calls*setup.options[model].cents/4
+ const names=Object.fromEntries(Object.keys(setup.options).map(k=>[k,apiNames[k]+(k.endsWith('-nano')?' (deprecated)':'')]))
+ const saved=creditDetails(),ref=keyRef()
+ const same=ref&&ref===saved.ref
+ const amount=same&&saved.day===new Date().toDateString()?saved.balance:''
+ const until=(same&&saved.until)||(file&&$('#grantUntil')?.value)||''
+ const back=file?.run?returnToFiles:()=>drawer.close()
+ openDialog(file?'Document #'+file.id+' · '+file.city:compare?'Independent model review':'Document classification',
+  (file?'<h2>'+(file.reclassify?'Reclassify':'Classify and review')+'</h2><p dir="auto">'+esc(file.name)+'</p>'+
+    (file.reclassify?(sourceNotice(file.attribution)||'<p>Municipal source unconfirmed. The file must establish the municipality.</p>')+'<label>Focus for the first reading (optional)<textarea id="reviewFocus" maxlength="600" dir="auto"></textarea></label><small>The independent reader won’t see your note or previous results.</small>':line('Missing',fieldNames(file.fields)))+
+    '<p class="destination">Only this file. Passing results wait in Review for your approval. The original collection stays unchanged.</p>':
+    '<h2>'+(compare?'Review ':'Classify ')+count+' document'+(count===1?'':'s')+'</h2>')+
+  '<div class="runGrid"><label>'+(compare?'Reviewer':'Classification')+' model<select id="reviewModel">'+options(names,model)+'</select></label>'+
+  '<label>Reasoning<select id="reviewEffort">'+options(Object.fromEntries(setup.efforts.map(k=>[k,human(k)])),effort)+'</select></label></div>'+
+  (file?'':compare?'<p>OpenAI receives the public document and municipality name. The reviewer works independently. You’ll see differences side by side.</p>':
+  '<p>The desk checks each original against a separate reading and checks the retained text. Only passing results can enter the archive.</p>')+
+  '<div class="reviewCost">'+(file?'Required budget ':'Reserve ')+'<b id="reviewReserve"></b> · Up to '+calls+' paid call'+(calls===1?'':'s')+
+  '<small>'+(file?'This is a separate limit for one file. ':'Separate from collection spending. ')+'Actual charges depend on tokens used. Purchased credits may be used.</small></div>'+
+  '<details class="reviewScope"><summary>API details · <span id="reviewRate"></span></summary>'+
+  '<p>Document IDs · '+items.map(j=>'#'+j.id).join(', ')+'</p><p id="tokenPrices"></p>'+
+  (file?'<small>Up to four calls per section for classification and checks. Verified public source links accompany the original. No database merge without approval.</small>':compare?'<small>One call per section. The reviewer checks classification without seeing the initial labels. This does not verify every transcribed character.</small>':
+  '<small>Original pages, workbook values and extracted text may go to OpenAI for classification, independent reading, adjudication and text checks. Files over 24 rendered pages or 80 KB of extracted text, missing formula results and unsupported originals need separate review. No automatic paid retry.</small>')+'</details>'+
+  (compare?'':'<small>Original pages and extracted content will be sent to OpenAI.</small>')+
+  '<form id="verifyForm"><div class="runGrid"><label>Available credit (USD)<input type="number" id="reviewCredit" required step="0.01" min="'+(cents/100).toFixed(2)+'" value="'+esc(amount||'')+'"></label>'+
+  '<label>Grant cutoff date<input id="reviewUntil" type="date" required value="'+esc(until||'')+'"></label></div>'+
+  '<label>'+(ref?'Saved project key · optional override':'Project API key')+'<input id="reviewKey" type="password" autocomplete="off" '+(ref?'':'required')+'></label>'+
+  '<label class="choice"><input type="checkbox" id="manualHold" '+(localStorage.getItem('desk.merge.hold')==='1'?'checked':'')+'> Review before merge</label>'+
+  '<label><input type="checkbox" id="reviewConsent" required> I checked the balance and authorize this paid request. <span id="manualMode"></span></label>'+
+  '<p id="verifyError" role="alert"></p><button class="primary">'+(file?'Start for this file':compare?'Start independent review':'Start classification')+'</button></form>'+
+  (file?'<p><button class="secondary" id="cancelFileReview">'+(file.run?'Back to run documents':'Cancel')+'</button></p>':compare?'<button class="link" id="cancelCompare">Back to review queue</button>':''))
+ if(file)$('#cancelFileReview').onclick=back
+ if(compare)$('#cancelCompare').onclick=()=>openMergeList(run,false,query).catch(report)
+ const hold=$('#manualHold')
+ if(compare||file){hold.checked=true;hold.closest('label').style.display='none'}
+ function mode(){
+  $('#reviewConsent').checked=false
+  $('#manualMode').textContent=file?'':compare?'Compare only. No merge.':hold.checked?'Results wait for my approval.':'Passing records will be imported automatically.'
+ }
+ hold.onchange=()=>{localStorage.setItem('desk.merge.hold',hold.checked?'1':'0');mode()}
+ mode()
+ const picker=$('#reviewModel'),reasoning=$('#reviewEffort')
+ function updatePricing(){
+  const rate=setup.options[picker.value]
+  cents=calls*rate.cents/4
+  $('#reviewCredit').min=(cents/100).toFixed(2)
+  $('#reviewConsent').checked=false
+  $('#reviewReserve').textContent='$'+(cents/100).toFixed(2)+(file?' for '+file.units+(file.units===1?' section':' sections'):calls>1?' total ($'+(rate.cents/400).toFixed(2)+' per call)':'')
+  $('#reviewRate').textContent=picker.value+' · '+reasoning.value
+  $('#tokenPrices').textContent='$'+rate.input.toFixed(2)+' input / $'+rate.output.toFixed(2)+' output per million tokens. Reasoning affects token use. The reservation stays the same for each reasoning level.'
+  $('#verifyError').textContent=file?.blocked||''
+  if(file)$('#verifyForm button').disabled=!!file.blocked
+ }
+ picker.onchange=reasoning.onchange=()=>{
+  updatePricing()
+  localStorage.setItem(pref+'model',picker.value)
+  localStorage.setItem(pref+'effort',reasoning.value)
+ }
+ updatePricing()
+ $('#verifyForm').onsubmit=async e=>{
+  e.preventDefault()
+  const button=e.target.querySelector('button'),err=$('#verifyError')
+  const balance=Math.round($('#reviewCredit').valueAsNumber*100)
+  if(button.disabled)return
+  const access={allowAPI:true,shareOriginals:true,availableCents:balance,tabRef:ref,apiKey:$('#reviewKey').value.trim()}
+  const grantUntil=$('#reviewUntil').value
+  const args=file?{...access,action:'start',allowStore:false,spec:{
+   reviewFile:{id:file.id,run:file.run,revision:file.revision,signature:file.signature,...(file.reclassify?{reclassify:true,focus:$('#reviewFocus').value}:{})},
+   classModel:picker.value,classEffort:reasoning.value,budgetCents:cents,grantUntil,reviewBeforeMerge:true}}:
+   {...access,action:'verify',compare,items:compare?items:items.map(x=>({id:x.id,revision:x.revision})),allowStore:!hold.checked,
+    reviewBeforeMerge:hold.checked,model:picker.value,effort:reasoning.value,limitCents:cents,grantUntil}
+  $('#reviewKey').value=''
+  picker.disabled=reasoning.disabled=button.disabled=true
+  if(compare)$('#cancelCompare').disabled=true
+  if(file)$('#cancelFileReview').disabled=true
+  try{
+   const result=await postRun(args)
+   if(same&&!args.apiKey)deductCredit(cents,balance,ref)
+   if(file){
+    // This is a separate, bounded job. Never resubmit if refreshing its status fails.
+    if(!button.isConnected||!drawer.open)return
+    drawer.close()
+    if(state.view!=='runs'){go('runs');return}
+    collectionView('work')
+    $('#historyFilter').value=$('#historyStatus').value=''
+    refreshRuns().then(()=>{
+     if(!$('#historyBatch'))return
+     $('#historyBatch').value=String(result.batch)
+     filterHistory()
+     if(!batchRows(result.batch).some(openJob))collectionView('results')
+    }).catch(report)
+    return
+   }
+   if(compare){await openMergeList(run,false,query,'Independent review started. Status updates automatically.');return}
+   drawer.close()
+   go('documents','advanced',state.view==='documents'?state.city:'')
+  }catch(error){
+   err.textContent=error.message
+   picker.disabled=reasoning.disabled=button.disabled=false
+   if(compare&&$('#cancelCompare'))$('#cancelCompare').disabled=false
+   if(file&&$('#cancelFileReview'))$('#cancelFileReview').disabled=false
+  }
+ }
+}
+document.addEventListener('click',e=>{
+ const resume=e.target.closest('[data-resume-review]')
+ if(resume){
+  resume.disabled=true
+  refreshRuns().then(()=>{
+   if(!resume.isConnected||!drawer.open)return
+   const id=Number(resume.dataset.resumeReview),job=runsData.runs.find(j=>j.id===id)
+   if(!job?.classificationRecovery||job.resumeBlocked)throw Error(job?.resumeBlocked||'Work has changed. Reopen the document.')
+   confirmContinue({action:'resume',id,city:job.city})
+  }).catch(error=>{
+   if(resume.isConnected){
+    resume.disabled=false
+    const warning=document.createElement('small')
+    warning.textContent=error.message
+    resume.after(warning)
+   }
+  })
+  return
+ }
+ const button=e.target.closest('[data-file-review]')
+ if(button){
+  const file={run:Number(button.dataset.run),id:Number(button.dataset.fileReview),revision:Number(button.dataset.revision)}
+  if(button.hasAttribute('data-reclassify'))file.reclassify=true
+  const name=button.closest('.docRow')?.querySelector('bdi')?.textContent||$('#detail h3')?.textContent||''
+  button.disabled=true
+  postRun({action:'filePreview',file}).then(plan=>{
+   if(button.isConnected&&drawer.open)return previewVerification([file],false,0,'',{...plan,name,button})
+  }).catch(error=>{
+   if(!button.isConnected)return
+   const message=button.closest('section,p')?.querySelector('.reviewProblem')||document.createElement('small')
+   message.className='reviewProblem'
+   message.setAttribute('role','alert')
+   message.textContent=error.message
+   button.after(message)
+  }).finally(()=>{button.disabled=false})
+  return
+ }
+ const link=e.target.closest('[data-classification]')
+ if(link){showClassification(link).catch(report);return}
+ const b=e.target.closest('[data-verify]')
+ if(b)previewVerification([{id:Number(b.dataset.verify),revision:Number(b.dataset.revision)}]).catch(report)
+})
+
+// Only an explicit decision on the displayed revision can publish a proposal.
+function reviewEntry(x){
+ return {id:x.item,revision:x.revision,signature:x.signature}
+}
+function comparing(x){return ['queued','working'].includes(x.comparison?.status)}
+function reviewSummary(c){
+ if(!c)return 'Not compared'
+ return human(c.status)+' · '+c.model+' · '+c.message
+}
+function reviewDiff(c){
+ if(!c)return ''
+ const show=v=>esc(typeof v==='string'?v:Array.isArray(v)&&v.every(t=>typeof t==='string')?v.join(', '):JSON.stringify(v))
+ return '<section class="comparison"><h3>Independent review</h3><p>'+esc(reviewSummary(c))+' · '+esc(c.effort)+'</p>'+
+  (c.changes?.length?'<div class="diffGrid"><b>Classifier proposal</b><b>Reviewer</b>'+
+   c.changes.map(d=>'<strong>'+esc(human(d.field))+'</strong><span dir="auto">'+show(d.original)+'</span><span dir="auto">'+show(d.reviewer)+'</span>').join('')+'</div>':'')+
+  (c.initialChanges?.length?'<div class="diffGrid"><b>Initial classifier</b><b>Reviewer</b>'+
+   c.initialChanges.map(d=>'<strong>'+esc(human(d.field))+'</strong><span dir="auto">'+show(d.original)+'</span><span dir="auto">'+show(d.reviewer)+'</span>').join('')+'</div>':'')+
+  (c.evidence?sub('Reviewer evidence and uncertainty',c.evidence):'')+
+  '<small>Wording differences can trigger a flag. Agreement does not establish correctness. Merging uses the original proposal.</small></section>'
+}
+async function openMergeList(run=0,status='pending',query='',notice='',resultFilter=''){
+ if(typeof status==='boolean')status=status?'rejected':'pending'
+ const names={pending:'Pending',held:'Held',rejected:'Rejected',approved:'Approved'}
+ const pending=status==='pending',history=status==='held'||status==='approved'
+ const fetchRows=()=>api('merge',{run,status})
+ let rows=await fetchRows()
+ const picked=new Set()
+ openDialog('Review before merge','<h2>'+names[status]+' ('+fmt(rows.length)+')</h2>'+
+  (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'')+
+  '<p role="status">'+esc(notice)+'</p><div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
+  Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
+  '<p><small>'+({pending:'Passing classifications waiting for your approval.',held:'Unresolved classifications. Open a file to see why or reclassify it.',rejected:'Proposals you rejected. Open one to reconsider it.',approved:'Files you approved and merged into the archive.'})[status]+'</small></p>'+
+  '<label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
+  (pending?'<label>Reviewer results<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">Not compared</option></select></label><div class="flex reviewTools"><button class="primary" id="comparePicked" disabled>Review with model</button><button class="link" id="pickUnreviewed"></button><button class="link" id="stopCompare" hidden>Stop review</button></div>':'')+
+  '<small id="proposalCount"></small><div id="proposalRows"></div>')
+ const input=$('#proposalQuery'),list=$('#proposalRows')
+ input.value=query
+ let unreviewed=[]
+ if(pending)$('#compareFilter').value=resultFilter
+ if(run)$('#allProposals').onclick=()=>openMergeList(0,status,input.value).catch(report)
+ $('#reviewStates').onclick=e=>{
+  const next=e.target.dataset.reviewState
+  if(next&&next!==status)openMergeList(run,next,input.value).catch(report)
+ }
+ function paint(){
+  $('#detail h2').textContent=names[status]+' ('+fmt(rows.length)+')'
+  for(const el of [input.closest('label'),$('#compareFilter')?.closest('label'),$('#detail .reviewTools'),$('#proposalCount')]){
+   if(el)el.hidden=!rows.length
+  }
+  const q=input.value.trim().toLowerCase(),filter=$('#compareFilter')?.value
+  const filtered=rows.filter(x=>!filter||(filter==='none'?!x.comparison:filter==='flags'?x.comparison&&!comparing(x)&&x.comparison.status!=='agreement':x.comparison?.status===filter)).filter(x=>[x.city,x.title,x.role,human(x.role),'#'+x.item,'run #'+x.run].join(' ').toLowerCase().includes(q))
+  // A bulk selection stays inside the current filter and skips previous reviews.
+  unreviewed=filtered.filter(x=>!x.comparison).slice(0,25)
+  $('#proposalCount').textContent=fmt(filtered.length)+' of '+fmt(rows.length)+' results'
+  list.innerHTML=filtered.map(x=>history?
+   '<article class="proposal"><small>'+esc(x.city)+' · #'+x.item+'</small><button class="link" data-result="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button><small>'+esc(human(x.detail||x.role||status))+'</small></article>':
+   '<article class="proposal">'+(pending&&!comparing(x)?'<input type="checkbox" aria-label="Select document '+x.item+'" data-pick="'+x.item+'" '+(picked.has(x.item)?'checked':'')+'>':'')+'<small>'+esc(x.city)+' · #'+x.item+(x.run?' · Run #'+x.run:'')+' · '+(x.doc?'Update':'New')+'</small>'+
+    '<button class="link" data-proposal="'+x.item+'" dir="auto">'+esc(x.title||'Document #'+x.item)+'</button><small>'+esc(human(x.role))+'</small>'+
+    '<small class="'+(x.comparison&&!comparing(x)&&x.comparison.status!=='agreement'?'flagged':'')+'">'+esc(reviewSummary(x.comparison))+'</small></article>').join('')||
+    '<p>'+(q||filter?'No matching results.':pending?'No results waiting for review.':'No '+names[status].toLowerCase()+' results.')+'</p>'
+ }
+ function update(){
+  if(!pending)return
+  $('#pickUnreviewed').textContent=picked.size?'Clear selection':'Select unreviewed ('+unreviewed.length+')'
+  $('#pickUnreviewed').disabled=!picked.size&&!unreviewed.length
+  $('#comparePicked').disabled=!picked.size||rows.some(comparing)
+  $('#comparePicked').textContent='Review with model ('+picked.size+'/25)'
+  $('#stopCompare').hidden=!rows.some(comparing)
+ }
+ if(pending){
+  $('#compareFilter').onchange=()=>{picked.clear();paint();update()}
+  $('#pickUnreviewed').onclick=()=>{
+   if(picked.size)picked.clear()
+   else for(const x of unreviewed)picked.add(x.item)
+   paint();update()
+  }
+  $('#comparePicked').onclick=()=>previewVerification(rows.filter(x=>picked.has(x.item)).map(reviewEntry),true,run,input.value).catch(report)
+  $('#stopCompare').onclick=()=>{if(confirm('Stop this review batch? Calls already sent can still incur charges.'))postRun({action:'stopVerification'}).catch(report)}
+  list.onchange=e=>{
+   if(!e.target.dataset.pick)return
+   const id=Number(e.target.dataset.pick)
+   if(e.target.checked&&picked.size>=25){e.target.checked=false;return}
+   if(e.target.checked)picked.add(id);else picked.delete(id)
+   update()
+  }
+ }
+ paint();update()
+ watchDrawer(list,async current=>{
+  const fresh=await fetchRows()
+  if(!current()||JSON.stringify(rows)===JSON.stringify(fresh))return
+  const old=new Map(rows.map(x=>[x.item,x]))
+  rows=fresh
+  for(const id of picked){
+   const next=rows.find(x=>x.item===id),prior=old.get(id)
+   if(!next||next.signature!==prior.signature||next.revision!==prior.revision||comparing(next))picked.delete(id)
+  }
+  paint();update()
+ })
+ input.oninput=()=>{picked.clear();paint();update()}
+ list.onclick=e=>{
+  const result=e.target.closest('[data-result]')
+  if(result){
+   result.reviewBack=()=>openMergeList(run,status,input.value).catch(report)
+   showClassification(result).catch(report)
+   return
+  }
+  const b=e.target.closest('[data-proposal]')
+  if(b)openProposal(Number(b.dataset.proposal),run,input.value,$('#compareFilter')?.value||'').catch(report)
+ }
+}
+async function openProposal(id,run=0,query='',resultFilter='',current=()=>true){
+ const x=await api('merge',{item:id}),p=x.proposal,rejected=x.step==='rejected'
+ if(!current())return
+ const dates=typeof p.dates==='object'&&p.dates?Object.entries(p.dates).map(([k,v])=>human(k)+' · '+v).join(' / '):p.dates
+ const sections=Object.entries(p.text||{})
+ openDialog('Review before merge','<button class="link" id="proposalBack">← Review queue</button>'+
+  '<h2>'+esc(x.city)+' · #'+x.item+'</h2><h3 dir="auto">'+esc(p.title)+'</h3>'+
+  '<div id="proposalComparison">'+reviewDiff(x.comparison)+'</div>'+
+  replacementDiff(x.previous,p)+sourceNotice(x.attribution)+
+  line('Status',rejected?'Rejected':'Awaiting your approval')+
+  line('Action',x.doc?'Update existing record':'Add new record')+
+  (p.changes?line('Fields to update',p.changes.map(human).join(', ')):'')+
+  line('Document type',human(p.role))+line('Topics',(p.topics||[]).join(', ')||'No topics')+line('Dates',dates||'No date')+
+  (p.model?line('Model',p.model+' · '+p.effort):'')+
+  (p.publisher?line('Publisher',p.publisher)+line('Relationship',p.relationship):'')+
+  '<div class="flex"><a target="_blank" rel="noopener" class="readingLink" href="/api/reading-original?item='+x.item+'">Original ↗</a>'+
+  (!x.doc||!p.changes?.includes('text')?'<a target="_blank" rel="noopener" class="readingLink" href="/reader?item='+x.item+'">'+(x.doc?'Current archive text':'Full extraction')+' ↗</a>':'')+'</div>'+
+  (!rejected?'<button class="secondary" id="reviewProposal">Review with another model</button>':'')+
+  retryClassification(x.item,x.revision)+
+  (p.reason?'<p dir="auto">'+esc(p.reason)+'</p>':'')+
+  (typeof p.evidence==='string'?'<p dir="auto">'+esc(p.evidence)+'</p>':sub('Source evidence by page',p.evidence))+
+  (p.coverage?sub('Coverage claims',p.coverage):'')+
+  (sections.length?'<h3>Text to merge · '+sections.length+' sections</h3>'+sections.map(([n,v])=>'<details><summary>Section '+esc(n)+'</summary><pre dir="auto">'+esc(v)+'</pre></details>').join(''):'')+
+  (p.proof?sub('Text verification',p.proof):'')+
+  '<p id="mergeError" role="alert"></p>'+
+  (rejected?'<p>Rejection reason</p><p dir="auto">'+esc(x.message)+'</p><button class="secondary" id="reopenProposal">Return to review</button>':
+   '<p>Approval writes this document to the main database. Rejecting keeps it out and records an issue.</p>'+
+   '<button class="primary" id="approveProposal">Approve and merge</button>'+
+   '<details><summary>Reject this result</summary><label>Reason<textarea id="rejectReason" maxlength="1000"></textarea></label><button class="secondary" id="rejectProposal">Reject and record issue</button></details>'))
+ $('#proposalBack').onclick=()=>openMergeList(run,rejected,query,'',resultFilter).catch(report)
+ if($('#reviewProposal'))$('#reviewProposal').onclick=()=>previewVerification([reviewEntry(x)],true,run,query).catch(report)
+ if(comparing(x)){
+  const panel=$('#proposalComparison')
+  const controls=$('#detail').querySelectorAll('#approveProposal,#rejectProposal,#reviewProposal,#reopenProposal,[data-reclassify]')
+  for(const b of controls)b.disabled=true
+  watchDrawer(panel,async mounted=>{
+   const fresh=await api('merge',{item:id})
+   if(!mounted())return
+   if(fresh.signature!==x.signature||fresh.revision!==x.revision){
+    $('#mergeError').textContent='This proposal changed. Return to the queue to reopen it.'
+    return false
+   }
+   x.comparison=fresh.comparison
+   panel.innerHTML=reviewDiff(x.comparison)
+   if(!comparing(x)){
+    for(const b of controls)b.disabled=false
+    return false
+   }
+  })
+ }
+ async function decide(decision){
+  const reason=$('#rejectReason')?.value.trim()
+  if(decision==='reject'&&!reason){$('#mergeError').textContent='Enter a reason for rejecting this result.';return}
+  const warning=!!x.comparison&&x.comparison.status!=='agreement'
+  if(decision==='merge'&&warning&&!confirm('The reviewer flagged differences or did not confirm the classification. Keep the original proposal anyway?'))return
+  if(decision==='merge'&&!confirm('Merge '+x.city+' document #'+x.item+' into the main database?'))return
+  const buttons=[...$('#detail').querySelectorAll('button')],err=$('#mergeError')
+  buttons.forEach(b=>b.disabled=true)
+  try{
+   await postRun({action:'mergeDecision',item:x.item,signature:x.signature,revision:x.revision,decision,reason,comparison:x.comparison?.id,acknowledge:warning,allowStore:decision==='merge'})
+   if(state.view==='runs')refreshRuns().catch(report)
+   if(state.view==='documents')showList().catch(report)
+   if(err.isConnected&&drawer.open)await openMergeList(run,rejected,query,'#'+x.item+' '+({merge:'merged.',reject:'rejected.',reopen:'returned to review.'}[decision]),resultFilter)
+  }catch(e){err.textContent=e.message;buttons.forEach(b=>b.disabled=false)}
+ }
+ if(rejected)$('#reopenProposal').onclick=()=>decide('reopen')
+ else{
+  $('#approveProposal').onclick=()=>decide('merge')
+  $('#rejectProposal').onclick=()=>decide('reject')
+ }
+}

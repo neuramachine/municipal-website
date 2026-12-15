@@ -34,6 +34,10 @@ def pdf_pages(path, ocr):
     pages = []
     with pymupdf.open(path,filetype='pdf') as doc:
         L.require(not doc.needs_pass and 0<len(doc)<=1500,'Locked or very large PDF needs scoped reading')
+        if ocr=='auto':
+            # Automatic OCR is for scan-only PDFs. Leave mixed originals
+            # and explicitly chosen page ranges under their existing workflow.
+            ocr=[] if any(p.get_text('text').strip() for p in doc) else list(range(1,len(doc)+1))
         L.require(set(ocr)<=set(range(1,len(doc)+1)), 'Requested OCR page is outside the document')
         for i,p in enumerate(doc,1):
             text = p.get_text('text')
@@ -46,7 +50,7 @@ def pdf_pages(path, ocr):
                     env=dict(os.environ,OMP_THREAD_LIMIT='1'))
                 text = out.stdout.decode()
             pages.append((i,text))
-    return pages
+    return pages,ocr
 
 def extract(path, media, ocr):
     L.require(path.stat().st_size<=80_000_000,'Original needs a larger-file review')
@@ -60,7 +64,7 @@ def extract(path, media, ocr):
             mime,ext = identify_extra(path)
     L.require(not ocr or ext=='.pdf','OCR is for selected PDF pages only')
     if ext=='.pdf':
-        pages = pdf_pages(path,ocr)
+        pages,ocr = pdf_pages(path,ocr)
     elif ext=='.xlsx':
         pages,info = xlsx_pages(path)
     elif ext=='.pptx':
@@ -125,13 +129,15 @@ def process(db,item,ocr=()):
     L.require(not item['owner'] or (item['expires'] or 0)<time.time(),'Review in progress')
     path = L.original(item)
     receipt = capture(db,item)
-    pages = sorted(set(ocr))
+    pages = [] if ocr=="auto" else sorted(set(ocr))
     if item['extraction']:
         pages = sorted(set(candidate(item)['ocr'])|set(pages))
     L.require(len(pages)<=12,'Choose up to twelve source-checked scan pages per file')
+    if ocr=='auto':
+        pages='auto'
     # An individual corrupt file or slow renderer must not take down the queue.
     command = [sys.executable,str(Path(__file__).resolve()),str(path),item['media'],L.encode(pages)]
-    deadline = time.monotonic()+120+65*len(pages)
+    deadline = time.monotonic()+120+65*(1500 if pages=='auto' else len(pages))
     with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE) as child:
         try:
             while True:
@@ -151,6 +157,7 @@ def process(db,item,ocr=()):
     doc = json.loads(stdout)
     L.require(doc['sha256']==item['sha'],'Original changed during reading')
     saved = L.save_bytes(L.encode(doc).encode(),'.json')
+    pages=doc['ocr']
     nonempty = len(doc['sections'])-len(doc['empty'])
     detail = f'{nonempty} of {len(doc["sections"])} sections have candidate text. Original review required.'
     with L.worker_write(db):

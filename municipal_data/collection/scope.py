@@ -1,5 +1,7 @@
 """Resolve a user's collection scope against local evidence. No network or model in preview."""
+from contextlib import closing, nullcontext
 from datetime import date
+import sections
 import json
 from pathlib import Path
 import time
@@ -13,8 +15,8 @@ import review
 GAPS = {'council':['protocols'],'signed_audit':['finance','audit'],'budget_book':['finance'],
         'adoption':['protocols','finance'],'ministry':['finance'],'planning':['planning'],'programme':['work_plans']}
 FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans','other'}
-LANES = ('process','register','file','store')
-DEFAULT = dict(workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
+LANES = ('process','classify','register','file','store')
+DEFAULT = dict(reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
                families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
@@ -22,6 +24,15 @@ DEFAULT = dict(workflow='advanced',documents=10,interval=60,budgetCents=0,invest
 def validate(db, args):
     L.require(isinstance(args,dict) and args.keys()<=DEFAULT.keys()|{'city'},'Unknown collection setting')
     s = {**DEFAULT,**args}
+    L.require(type(s['reviewBeforeMerge']) is bool and (not s['reviewBeforeMerge'] or
+              'classify' in s['lanes'] or 'store' in s['lanes']),'Select classification or pending imports for review.')
+    L.require(type(s['completeArchive']) is bool and isinstance(s['history'],str),'Invalid archive options')
+    L.require(not s['completeArchive'] or (s['sectional'] and 'classify' in s['lanes']),'Enable classification first.')
+    if s['history']:
+        L.require(s['completeArchive'] and set(s['lanes'])=={'classify','process','store'}
+                  and s['workflow'] in ('complete','quick') and not s['seed'] and not s['model'] and not s['provider'],
+                  'History reprocessing only uses local files. Clear the history selection for other work.')
+    L.require(type(s['sectional']) is bool,'Invalid sectional review setting')
     L.require(s['workflow'] in ('complete','quick','scheduled','persistent','continuous','advanced'),'Invalid mode')
     L.require(type(s['excerpt']) is bool and isinstance(s['investigator'],str),'Invalid investigation settings')
     L.require(not s['excerpt'] or s['investigator'],'Select an investigation model before sharing text')
@@ -62,12 +73,20 @@ def validate(db, args):
                                (kind!='register' OR status!='ready')""",(city,s['seed'])).fetchone()
         L.require(not conflict,'Use a ready HTML register. Check other or held routes in Sources.')
     L.require(bool(s['model'])==bool(s['effort']),'Choose both a model and effort')
+    if 'classify' in s['lanes']:
+        import review_model,api_plan
+        L.require(isinstance(s['classModel'],str) and s['classModel'] in review_model.OPTIONS
+                  and s['classEffort'] in review_model.EFFORTS,'Select the classification model and reasoning.')
+        L.require('file' not in s['lanes'] or 'process' in s['lanes'],'Classification after download requires text extraction.')
+        api_plan.check_expiry(s['grantUntil'])
+    else:
+        L.require(not (s['classModel'] or s['classEffort']),'Enable classification first.')
     if s['provider']=='responses':
         import api_plan
         L.require(s['model'] in api_plan.RATES and (not s['investigator'] or s['investigator'] in api_plan.RATES) and s['effort'] in ('none','low','medium','high','xhigh'),'Invalid API planner')
         api_plan.check_expiry(s['grantUntil'])
     else:
-        L.require(s['provider'] in ('','codex') and not s['grantUntil'],'Invalid planner configuration')
+        L.require(s['provider'] in ('','codex') and (not s['grantUntil'] or 'classify' in s['lanes']),'Invalid planner configuration')
     return s
 
 def years(db,s):
@@ -105,6 +124,7 @@ def eligible(row,s,ys,plan,lane,ignore_topics=False):
 def candidates(db,s,plan,seen,planning=False):
     """Rotate stages after each unit so new register links and originals enter this pass."""
     ys = years(db,s)
+    selected=set(s['_items']) if s.get('history') else None
     city = s['city']
     if not ys:
         return
@@ -134,29 +154,44 @@ def candidates(db,s,plan,seen,planning=False):
                 yield lane,r
     if planning:
         return
-    for lane in ('process','store'):
+    for lane in ('process','classify','store'):
         if lane not in s['lanes']:
             continue
-        for found in db.execute("""SELECT id,url,title,hints,years,media FROM items WHERE city=? AND step=?
-            AND (owner IS NULL OR expires<=?) AND NOT EXISTS (SELECT 1 FROM issues
-            WHERE entity='item' AND ref=items.id AND category='Storage' AND resolved IS NULL)
-            ORDER BY priority,id""",(city,lane,now)):
-            r = dict(found)
-            if not s['articles'] and (r['media'] or '').split(';')[0] in ('text/html','application/xhtml+xml'):
-                continue
-            if (lane,r['id']) in seen:
-                continue
-            if s['fresh'] and (not L.run_id.get() or not db.execute(
-                    "SELECT 1 FROM links WHERE item=? AND city=? AND url=? AND json_extract(proof,'$.run')=?",
-                    (r['id'],city,r['url'],L.run_id.get())).fetchone()):
-                continue
-            if lane=='store':
-                h = review.record(db,r['id'])
-                label = h[review.winner(h)]['body']
-                r.update(title=label['title'],reviewed_topics=' '.join(label['topics']),
-                         years=L.encode([label['dates'][label['year_field']][:4]]))
-            if eligible(r,s,ys,plan,lane):
-                yield lane,r
+        if 'classify' in s['lanes'] and 'file' in s['lanes'] and lane in ('classify','process'):
+            # The scheduler follows this run's new downloads directly. Do not
+            # spend its classification budget on unrelated older material.
+            continue
+        step='initial' if lane=='classify' else lane
+        backfill=lane=='classify' and s.get('sectional')
+        with closing(L.connect(L.ARCHIVE,'ro')) if backfill else nullcontext() as arc:
+            for found in db.execute("""SELECT id,url,title,hints,years,media,step,stage,doc,sha,city FROM items WHERE city=? AND step IN (?,?,?)
+                AND (owner IS NULL OR expires<=?) AND NOT EXISTS (SELECT 1 FROM issues
+                WHERE entity='item' AND ref=items.id AND category='Storage' AND resolved IS NULL)
+                ORDER BY priority,id""",(city,step,'done' if backfill else step,
+                        'recover' if backfill and s.get('completeArchive') else
+                        'text_check' if lane=='process' and s.get('completeArchive') else step,now)):
+                r = dict(found)
+                if selected is not None and r['id'] not in selected:
+                    continue
+                if r['step']=='text_check' and not (r['media'] or '').startswith('application/pdf'):
+                    continue
+                if not s['articles'] and (r['media'] or '').split(';')[0] in ('text/html','application/xhtml+xml'):
+                    continue
+                if (lane,r['id']) in seen:
+                    continue
+                if s['fresh'] and (not L.run_id.get() or not db.execute(
+                        "SELECT 1 FROM links WHERE item=? AND city=? AND url=? AND json_extract(proof,'$.run')=?",
+                        (r['id'],city,r['url'],L.run_id.get())).fetchone()):
+                    continue
+                if lane=='store':
+                    h = review.record(db,r['id'])
+                    label = h[review.winner(h)]['body']
+                    r.update(title=label['title'],reviewed_topics=' '.join(label['topics']),
+                             years=L.encode([label['dates'][label['year_field']][:4]]))
+                if eligible(r,s,ys,plan,lane):
+                    if r['step'] in ('done','recover') and not sections.missing(arc,r,s.get('completeArchive')):
+                        continue
+                    yield lane,r
 
 def seed_row(db,s,seen):
     if not s['seed'] or not years(db,s):
@@ -173,6 +208,7 @@ def seed_row(db,s,seen):
     return dict(route)
 
 def preview(db,s):
+    largest=unreadable=0
     counts = {k:0 for k in s['lanes']}
     sample = []
     seed = seed_row(db,s,set())
@@ -183,9 +219,14 @@ def preview(db,s):
         if lane=='register' and seed and r['id']==seed['id']:
             continue
         counts[lane]+=1
+        if s.get('history') and lane=='classify':
+            try:
+                largest=max(largest,sections.units(L.get(db,'items',r['id']),True))
+            except (ValueError,OSError):
+                unreadable+=1
         if len(sample)<6:
             sample.append(dict(lane=lane,title=r['title'],url=r['url'],id=r['id']))
-    return dict(counts=counts,sample=sample,years=sorted(years(db,s)),turns=int(bool(s['model']))+int(bool(s.get('investigator'))),
+    return dict(counts=counts,sample=sample,largest=largest,unreadable=unreadable,years=sorted(years(db,s)),turns=int(bool(s['model']))+int(bool(s.get('investigator'))),
                 maximum=s['limit']*s['passes'])
 
 def navigation(db,s):
