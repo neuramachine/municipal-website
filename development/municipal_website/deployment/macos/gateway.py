@@ -423,8 +423,14 @@ class Proxy(BaseHTTPRequestHandler):
                     ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
             self.send_response_only(response.status)
             for name in ('Content-Type', 'Content-Length', 'Content-Security-Policy'):
-                if response.getheader(name):
-                    self.send_header(name, response.getheader(name))
+                value = response.getheader(name)
+                # The reviewed text copies are UTF-8. Without a charset, a
+                # browser opening a plain-text source may guess Windows-1252.
+                if (source and name == 'Content-Type' and value == 'text/plain'
+                        and self.request_origin() in self.server.reader_origins):
+                    value = 'text/plain; charset=utf-8'
+                if value:
+                    self.send_header(name, value)
             self.end_headers()
             if self.command != 'HEAD':
                 while block := response.read(65536):
@@ -447,7 +453,7 @@ class Proxy(BaseHTTPRequestHandler):
                 if path == '/context-api/ask' and row.get('source_only') is True:
                     result['source_only'] = True
                 results.append({**result, 'href': link, 'source': link})
-            elif (path == '/context-api/search-suggestions' and row.get('kind') == 'decision'
+            elif (path in ('/context-api/search-suggestions','/context-api/ask') and row.get('kind') == 'decision'
                   and row.get('city') == CITY and row.get('ident') in self.server.records):
                 # Decision suggestions navigate to a record in the approved
                 # resident presentation. Their raw research fields stay internal.

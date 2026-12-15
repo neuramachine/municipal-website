@@ -22,6 +22,8 @@ SOURCE_RESPONSE_TYPES = frozenset({'application/pdf', 'text/plain', 'image/jpeg'
 
 class ResidentCatalog:
     def __init__(self, root, cache, city_name):
+        self.city_name = city_name
+        self.web = None
         self.database = self.metadata_database = root / 'corpus.sqlite3'
         self.archive = root / 'official-sources.zip'
         self.cache = cache / 'originals'
@@ -86,6 +88,8 @@ class ResidentCatalog:
         return {'total':total,'pages':max(1,(total+19)//20),'page':page,'results':results}
 
     def source(self, identifier):
+        if self.web and identifier in self.web.paths:
+            return self.web.source(identifier)
         row = self.rows[identifier]
         member = row['source_path']
         if member != identifier + '.' + SOURCE_EXTENSIONS[row['media_type']]:

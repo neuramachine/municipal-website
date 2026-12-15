@@ -162,6 +162,29 @@ class GatewaySecurityTests(unittest.TestCase):
             self.assertEqual(get(reader, '/context-api/reader-source/doc-' + '1' * 20)[0], 404)
             self.assertEqual(get(reader, '/api/presentation?municipality=municipality-akko')[0], 404)
 
+    def test_reader_text_source_declares_utf8_without_changing_registered_bytes(self):
+        body = 'מכתב החלטה ודרישות פתוחות'.encode()
+        digest = sha256(body).hexdigest()
+        source = 'doc-' + digest[:20]
+        with TemporaryDirectory() as folder:
+            file = Path(folder) / 'source.txt'
+            file.write_bytes(body)
+            origin = ThreadingHTTPServer((LOCAL, 0), Handler)
+            origin.edition = SimpleNamespace(pages={}, catalog=SimpleNamespace(
+                source=lambda ident: (file, 'text/plain', digest)))
+            with serving(origin), serving(Gateway((LOCAL, 0), origin.server_port,
+                    {'anonymous': True}, {source: digest}, {}, local_reader=True)) as reader:
+                reader.ready = True
+                conn = HTTPConnection(LOCAL, reader.server_port, timeout=3)
+                try:
+                    conn.request('GET', '/context-api/corpus-source/' + source)
+                    response = conn.getresponse()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.headers.get_content_charset(), 'utf-8')
+                    self.assertEqual(response.read(), body)
+                finally:
+                    conn.close()
+
     def test_public_headers_cover_pages_data_redirects_and_errors(self):
         for method, path, status in [('GET', PAGE, 200), ('HEAD', PAGE, 200),
                                      ('GET', '/api/presentation', 200), ('GET', '/', 302),

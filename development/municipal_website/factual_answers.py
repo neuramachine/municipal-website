@@ -370,6 +370,12 @@ def source_results(query, hits):
 def answer(chat, request, keep, hits, catalog):
     """Use one answer-model call. The model cannot emit a structured value."""
     passages = request['passages']
+    if hits and all(h['unit']=='refreshed_web' for h in hits):
+        from official_web import answer
+        return answer(chat,request['question'],keep,hits,passages,catalog)
+    if hits and all(h['unit']=='reviewed_context' for h in hits):
+        from research_context import synthesize
+        return synthesize(chat,request['question'],keep,hits,passages)
     # Reviewed record hits are terminal. A list of possible matches is
     # navigation only and must never become a model choice between people.
     if any(h['unit'] in ('directory_result','tender_result','service_result','pdf_result') for h in hits):
@@ -377,15 +383,17 @@ def answer(chat, request, keep, hits, catalog):
     # Only the identifier-checked path can combine construction documents.
     if len(hits)>1 and any(h['unit']=='reviewed_pdf' for h in hits):
         return dict(reference=0,text='',quote='',additional=[],address_lookup=False)
-    if len(hits)==len(passages)==2 and all(h['unit']=='official_pdf' for h in hits):
+    if len(hits)==len(passages)==2 and all(h['unit'] in (
+            'official_pdf','official_service','official_contact','official_tender','official_excerpt') for h in hits):
         # Each statement travels with its own document, original page and quotation.
         statements=[]
         for ref,(h,p) in enumerate(zip(hits,passages),1):
-            if not h.get('focus') or not h['body'] or p['text']!=h['body'] or p['reference']!=ref:
+            text = h['body'] if h['unit']=='official_excerpt' else h.get('focus')
+            if not text or not h['body'] or p['text']!=h['body'] or p['reference']!=ref:
                 raise ValueError('Changed paired PDF evidence')
-            statements.append(dict(reference=ref,text=h['focus'],quote=h['body']))
+            statements.append(dict(reference=ref,text=text,quote=h['body']))
         return dict(statements[0],additional=statements[1:],address_lookup=False)
-    if len(hits)==len(passages)==1 and hits[0]['unit'] in ('official_contact','official_tender','official_service','official_pdf'):
+    if len(hits)==len(passages)==1 and hits[0]['unit'] in ('official_contact','official_tender','official_service','official_pdf','official_partial'):
         quote=passages[0]['text']
         if not quote or quote!=hits[0]['body'] or not hits[0].get('focus'):
             raise ValueError('Changed official record evidence')

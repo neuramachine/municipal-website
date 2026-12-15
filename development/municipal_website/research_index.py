@@ -5,6 +5,7 @@ from hashlib import file_digest
 import json
 import math
 import os
+import re
 import sqlite3
 from urllib.request import urlopen
 
@@ -57,7 +58,9 @@ class ResearchIndex:
                 self.services = Services(city,catalog,self.directory.municipality)
                 from reviewed_pdfs import ReviewedPDFs
                 self.pdfs = ReviewedPDFs(city,self.directory.municipality)
-            for kind, details in db.execute('SELECT kind, details FROM items ORDER BY rowid'):
+            entities = []
+            self.context = None
+            for kind, key, details in db.execute('SELECT kind, id, details FROM items ORDER BY rowid'):
                 i = len(self.rows)
                 data = json.loads(details)
                 if kind == 'source':
@@ -73,12 +76,18 @@ class ResearchIndex:
                     self.rows.append(None)
                     # These are routing keys only. Never use an event summary as evidence.
                     meta = data.get('metadata', {})
+                    if i!=len(entities):
+                        raise ValueError('Research entity ordering')
+                    entities.append((kind,key,meta))
                     if kind == 'issue' and meta.get('place'):
                         self.places[meta['id']] = meta['place']
                     elif kind == 'event' and meta.get('date_role') in (
                             'document_date', 'report_signed', 'publication_date'):
                         self.reports.append((meta, data['links']))
             self.split = len(self.links)
+            if self.directory and self.directory.municipality:
+                from research_context import Context
+                self.context = Context(root,self,entities)
             self.versions = {doc: json.loads(meta).get('source_version') or {}
                              for doc, meta in db.execute('SELECT id,metadata FROM documents')}
             self.numbers = evidence_selection.number_index(db)
@@ -135,6 +144,46 @@ class ResearchIndex:
         return dense, lexical, scores + boosts, terms
 
     def query(self, query, scope_words, select_sources=None):
+        web = getattr(self,'web',None)
+        if web:
+            web.reload()
+        # Split only independent questions with their own interrogative. Shared
+        # subjects or identifiers must be resolved as a unit by a single provider.
+        if getattr(self,'context',None):
+            parts = re.split(r'\?\s*(?:ו)?(?=מה |מי |כמה |איך |מתי )', query.strip().rstrip('?'))
+            if len(parts)==2 and all(len(sp.tokens(part))>=3 for part in parts):
+                groups = [self.structured(part,scope_words) for part in parts]
+                direct = ('official_pdf','official_contact','official_tender','official_service','official_excerpt')
+                matched = [row[0] for row in groups if row and len(row)==1 and row[0]['unit'] in direct]
+                if len(matched)==2 and matched[0]['ident']!=matched[1]['ident']:
+                    return matched
+                if len(matched)==1:
+                    hit = matched[0]
+                    return [dict(hit,unit='official_partial',focus=hit.get('focus',hit['body'])+
+                                 ' לשאלה הנוספת לא נמצא מענה מאומת.')]
+                return []
+        result = self.structured(query,scope_words)
+        if web and result and all(h['unit']=='service_result' for h in result):
+            # A topic-only service listing is navigation. A single more
+            # specific, reviewed original may answer an ordinary procedure.
+            from municipal_services import STATUS, unscoped
+            if not STATUS.intersection(unscoped(query,self.directory.municipality)):
+                candidates=list(web.candidates(query,scope_words))
+                words=evidence_selection.terms(query,scope_words)
+                if len(candidates)==1 and len(evidence_selection.overlap(
+                        words,candidates[0]['title'].split(' · ')[0]))>=2:
+                    return candidates
+        if result is not None:
+            return result
+        return self.ranked_pages(query, scope_words, select_sources)
+
+    def structured(self, query, scope_words):
+        result=self._structured(query,scope_words)
+        if getattr(self,'web',None) and result and any(r['ident'] in self.web.hidden for r in result):
+            return None
+        return result
+
+    def _structured(self, query, scope_words):
         if self.enrichment is not None:
             from official_pages import lookup
             directory = getattr(self, 'directory', None)
@@ -146,6 +195,15 @@ class ResearchIndex:
             tenders = getattr(self, 'tenders', None)
             if tenders:
                 result = tenders.lookup(query,self.catalog,lambda: self.ranked_pages(query,scope_words,None))
+                if result==[] and getattr(self,'web',None):
+                    # Only fill an absent registry key. Existing version
+                    # conflicts and invalid receipts stay terminal.
+                    from municipal_tenders import identifiers
+                    keys=identifiers(query)
+                    if len(keys)==1 and not any(k in tenders.by_key for k in keys):
+                        candidates=list(self.web.candidates(query,scope_words))
+                        if len(candidates)==1 and keys==identifiers(candidates[0]['body']):
+                            return candidates
                 if result is not None:
                     return result
             pdfs = getattr(self, 'pdfs', None)
@@ -162,7 +220,7 @@ class ResearchIndex:
                 contact = directory.lookup(query,self.catalog)
                 if contact is not None:
                     return contact
-        return self.ranked_pages(query, scope_words, select_sources)
+        return None
 
     def ranked_pages(self, query, scope_words, select_sources):
         with closing(sqlite3.connect(self.uri, uri=True)) as db:

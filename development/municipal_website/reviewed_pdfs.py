@@ -1,4 +1,5 @@
 """Lookup of visually reviewed PDF sections within the active resident catalog."""
+from datetime import date, datetime
 from hashlib import file_digest
 import json
 from pathlib import Path
@@ -42,7 +43,7 @@ def evidence(catalog, record, page, quote, answer=''):
 AMOUNT = set("""מה מהו כמה כסף גובה סכום סך כל הכול הכל סהכ היה הוא של את על עבור ב ל
 תקציב לתקציב הרגיל רגיל השנתי שנתי מועצה מקומית לשנה שנה שנת בשנת לשנת
 אישר אושר שאושר שאישר אישור מאושר הוקצה שהוקצה הקציבו הקצתה הקצאה הוקצב הוקצו
-שקלים שח לפי במסגרת מתוך""".split())
+שקלים שח לפי במסגרת מתוך עירוני עירייה רשות מוניציפלי מקומי""".split())
 UPDATE = re.compile(r'\b(?:(?:אחרי|לאחר|בעקבות) )?[בהל]?עדכון(?: (?:מספר|מס))? (\d+|הראשון|ראשון)\b')
 
 
@@ -51,6 +52,20 @@ def row_match(terms, table):
         label = row[0]
         if matches(terms,label) or (label.startswith('סה"כ ') and matches(terms,label[5:])):
             yield row
+
+
+def latest_approval(records, today):
+    """Only compare versions of the same approved series, never actual expenditure."""
+    eligible = {}
+    for record in records:
+        meta = record.get('letter', {})
+        if meta.get('approved') is not True or meta.get('actual') is not False:
+            continue
+        if datetime.strptime(meta['date'], '%d.%m.%Y').date() > today or meta['year'] > today.year:
+            continue
+        key = meta['year'], meta['update'] or 0
+        eligible.setdefault(key, []).append(record)
+    return eligible[max(eligible)] if eligible else []
 
 
 def financial(catalog, record, text, explicit):
@@ -91,6 +106,19 @@ def financial(catalog, record, text, explicit):
             rows = row_match(content[1:],table)
         for row in rows:
             found.append((table,row))
+    # Separate allocations require two independently matched labels on one
+    # printed table. Never calculate a sum or combine receipts with spending.
+    if (not found and len(remaining)==2 and remaining[0].startswith('ל')
+            and remaining[1].startswith('ול') and not set(text.split()) & {'סך','סהכ','יחד'}):
+        groups = [[(t,r) for t in record['tables'] for r in row_match([token],t)]
+                  for token in (remaining[0],remaining[1][1:])]
+        if all(len(group)==1 for group in groups):
+            (table,a), (other,b) = (group[0] for group in groups)
+            if table is other and a!=b and table['heading'].endswith('הוצאות'):
+                values = ' · '.join(f'{label} — {amount:,} ש״ח' for label,amount in (a,b))
+                body = f'{letter["heading"]} · {table["heading"]} · {table["unit"]} | {values}'
+                return evidence(catalog,record,table['page'],body,
+                                f'בתקציב המאושר{version} · {table["heading"]} · {values}.')
     if len(found)!=1:
         return source()
     table, (label, amount) = found[0]
@@ -167,8 +195,31 @@ class ReviewedPDFs:
                 return []
         explicit = bool(re.search(r'\b[בלה]?ה?תקציב\b',text))
         if explicit or re.search(r'\b(?:הוקצה|הוקצו|הוקצב|הקציבו)\b',text):
+            # Asking what was decided is different from asking for the amount.
+            # This distinction holds even when an approved table has the same year.
+            from research_context import DECISIONS
+            tokens = text.split()
+            if explicit and set(tokens) & (DECISIONS | {'דיון','נדון'}) and 'כמה' not in tokens:
+                return None
             years = re.findall(r'\b(?:19|20)\d{2}\b',text)
-            hits=[r for r in self.records if 'letter' in r and str(r['letter']['year']) in years]
+            hits=[r for r in self.records if r.get('letter',{}).get('approved') is True
+                  and r['letter'].get('actual') is False and str(r['letter']['year']) in years]
+            if not years and explicit:
+                if (any(c.isdigit() for c in text) or
+                        set(tokens) & {'היה','בעבר','הקודם','קודם','אשתקד','שעברה','מקורי','המקורי',
+                                       'בפועל','הצעה','הצעת','עדכון','לא','ללא','הבאה'}):
+                    return []
+                hits = latest_approval(self.records,date.today())
+                if not hits:
+                    return []
+                current = {'האחרון','האחרונה','הנוכחי','הנוכחית','העדכני','כיום','עכשיו','השנה'}
+                if 'השנה' in tokens and hits[0]['letter']['year']!=date.today().year:
+                    return []
+                text = ' '.join(t for t in tokens if t not in current)
+                meta = hits[0]['letter']
+                text += ' ' + str(meta['year'])
+                if meta['update']:
+                    text += ' עדכון ' + str(meta['update'])
             if len(hits)==1:
                 return financial(catalog,hits[0],text,explicit)
             if hits and explicit:

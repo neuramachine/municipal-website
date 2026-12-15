@@ -291,7 +291,9 @@ def select(index, db, query, scope, ranked, select_sources):
     # Include optional decision-to-question routing when selecting citation anchors.
     research_scores = (scores[:index.split] if getattr(index, 'enrichment', None) is not None
                        else dense[:index.split]+.22*lexical[:index.split])
-    for rank,n in enumerate(np.argsort(-research_scores,kind='stable')[:8]):
+    context = getattr(index,'context',None)
+    shortlist = context.expand(research_scores) if context else np.argsort(-research_scores,kind='stable')[:8]
+    for rank,n in enumerate(shortlist):
         kind,key,title,body,details = db.execute(
             'SELECT kind,id,title,body,details FROM items WHERE rowid=?',(int(n)+1,)).fetchone()
         metadata = json.loads(details)['metadata']
@@ -325,8 +327,18 @@ def select(index, db, query, scope, ranked, select_sources):
             verified[doc] = path,mime
         return verified[doc]
 
+    if context:
+        reviewed = context.collect(index,db,query,scores,years,months,verify)
+        if reviewed is not None:
+            report.update(outcome='reviewed research',final=reviewed)
+            return reviewed
+
+    web_index=getattr(index,'web',None)
     units = {}
     def add(doc,pages,body,unit,score,via,structured=False,*,title='',focus=None):
+        if web_index and doc in web_index.hidden:
+            reject(via,'superseded or withdrawn web evidence')
+            return
         title = title or index.catalog.rows[doc]['title'][:90]
         text = ' '.join(('[עמודים '+', '.join(map(str,pages))+'] '+body).split())
         if not body or len(text)>1500:
@@ -344,13 +356,25 @@ def select(index, db, query, scope, ranked, select_sources):
             title = ' · '.join([focus['date'],focus['issuer'],focus['place']])
             add(doc,[page],body,'report',1.8,i+1,title=title,focus=focus)
 
-    # A different formulation can suggest an official excerpt, but only the
-    # ordinary source selector and grounded answer model may accept it.
+    # Reviewed additions compete in the same compact shortlist. Date, ID,
+    # original bytes and municipal ownership stay bound to each candidate.
+    if web_index:
+        for hit in web_index.candidates(query,scope):
+            add(hit['ident'],hit['pages'],hit['body'],hit['unit'],hit['score'],
+                'approved refresh',True,title=hit['title'],focus=hit['focus'])
+
+    # Optional offline indexes can nominate local originals, never free-form
+    # answers or external URLs. Reuse the edition, ranking and citation gates.
     if (select_sources and getattr(index,'enrichment',None) is not None and
             not NUMBER.search(normalize(query)) and not months):
         from official_pages import related
-        for doc,sha,page,quote in related(index.enrichment.pointers,words):
-            if index.catalog.rows[doc]['sha256']==sha:
+        providers = (lambda q,terms: related(index.enrichment.pointers,terms),
+                     *getattr(index,'passage_providers',()))
+        for provider in providers:
+            for doc,sha,page,quote in provider(query,words):
+                row = index.catalog.rows.get(doc,{})
+                if row.get('sha256')!=sha or row.get('retrieval_status','').startswith(('sealed','excluded')):
+                    continue
                 add(doc,[page],quote,'official_candidate',1.65,'reviewed web listing')
 
     # Reuse the regular selector and its byte verification. Research links can

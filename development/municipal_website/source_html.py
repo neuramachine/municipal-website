@@ -77,17 +77,31 @@ class Document(HTMLParser):
         self.stack[-1].children.append(text)
 
 
-def read(html):
+def read(html, *, origin="", clean=False):
     document = Document()
     document.feed(html)
+    if clean:
+        # Optional for refreshes only. Leave the signed edition's extraction unchanged.
+        for node in document.root.walk():
+            attrs=node.attrs
+            classes=set((attrs.get('class') or '').lower().split())
+            if (node.tag in {'aside','template','form'} or 'hidden' in attrs
+                    or attrs.get('role') in {'navigation','banner','contentinfo','search'}
+                    or classes & {'breadcrumb','breadcrumbs','site-menu','menu','share-buttons','print-button',
+                                  'page-footer','last-updated','last-modified','current-time','site-clock'}):
+                node.children.clear()
     nodes = list(document.root.walk())
     canonical = next((node.attrs.get('href', '') for node in nodes
                       if node.tag == 'link' and 'canonical' in node.attrs.get('rel', '').split()), '')
     canonical = canonical or next((node.attrs.get('content', '') for node in nodes
                                     if node.tag == 'meta' and node.attrs.get('property') == 'og:url'), '')
     base = next((node.attrs.get('href', '') for node in nodes if node.tag == 'base'), '') or canonical
+    if origin:
+        base=urljoin(origin,base) if base else origin
     root = next((node for node in nodes if node.tag == 'main' or node.attrs.get('role') == 'main'), None)
     root = root or next((node for node in nodes if node.tag == 'article'), None)
+    if root is None and clean:
+        root=next((n for n in nodes if n.attrs.get('id') in ('content','main-content')),None)
     if root is None:
         # Without a content boundary, keep the already admitted indexed text.
         # Guessing from the whole DOM would index navigation as source evidence.

@@ -97,6 +97,12 @@ def main(*, admin=False, open_browser=False):
         backend.edition = app = resident.Edition()
         resources = {k:(edition/name).read_bytes() for k,name in gateway.RESIDENT_RESOURCES.items()}
         citations = {k:v['sha256'] for k,v in app.publications.items()}
+        # This opt-in companion is local only. The signed release and research
+        # index are still verified above and remain the rollback baseline.
+        if selected and (state/'official-web').is_dir():
+            from official_web import WebIndex
+            web = WebIndex(state/'official-web'/app.catalog.research.city,app.catalog.research,citations)
+            app.catalog.web = app.catalog.research.web = web
         # Keep the classic interface off both the gateway and the private backend.
         del app.pages[gateway.PAGE], app.pages['/municipalities/ask']
         ports = [] if admin else [first+1]

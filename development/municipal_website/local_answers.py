@@ -212,7 +212,8 @@ def ask_from_passages(query, city, city_label, record, selected_title):
             evidence = passage_evidence(hits)[:4]
             with answer_timing.span('final_answer'):
                 request = dict(question=query, municipality=city_label,
-                               selected_record_title=selected_title, passages=evidence)
+                               selected_record_title=(None if getattr(research,'strict_selection',False)
+                                                      else selected_title), passages=evidence)
                 experimental = callable(getattr(type(research), 'render_answer', None))
                 if experimental:
                     answer = research.render_answer(passage_chat, request, keep, hits, research.catalog)
@@ -227,6 +228,10 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                     from factual_answers import source_results
                     hits = source_results(query, hits)
             status = 'address' if map_lookup else 'answered' if statements else 'insufficient_evidence'
+            context = getattr(research, 'context', None)
+            if context and statements:
+                cited = [hits[item['reference']-1] for item in statements]
+                hits = [*hits,*context.navigation(cited)]
         except TimeoutError:
             status = 'timed_out'
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
