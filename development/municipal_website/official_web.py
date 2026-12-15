@@ -134,6 +134,21 @@ def load_release(root,key,signature,city,verify=False):
     return data
 
 
+def definition_links(blocks):
+    """Bind a rule to earlier standalone, quoted definitions in this article."""
+    prior=[]
+    links={}
+    for i,block in enumerate(blocks):
+        match=re.match(r'^\s*["“״]([^"”״\n]{1,80})["”״]\s*[-–—:]\s*\S',block)
+        if match:
+            term=match[1].strip()
+            if term:
+                prior.append((i,re.compile(r'(?<!\w)'+re.escape(term)+r'(?!\w)',re.I)))
+        elif prior:
+            links[i]=[j for j,pattern in prior if pattern.search(block)]
+    return links
+
+
 class WebIndex:
     """Reviewed web companion to an edition-bound ResearchIndex. No crawling or generation here."""
     def __init__(self,root,research,citations,*,package=None):
@@ -255,9 +270,14 @@ class WebIndex:
                 continue
             # Reserve neighbouring context for short answers, definitions and qualifications.
             selected={}
+            links=definition_links(page['blocks'])
             for _,i,block in sorted(ranked,key=lambda r:(-r[0],r[1])):
-                if len(block)+sum(len(v)+1 for v in selected.values())<=1350:
-                    selected[i]=block
+                # Include the full definition or leave the dependent rule out.
+                bundle={j:page['blocks'][j] for j in links.get(i,())}
+                bundle[i]=block
+                proposed=selected | bundle
+                if len(proposed)<=10 and sum(len(v)+1 for v in proposed.values())<=1351:
+                    selected=proposed
                 if len(selected)>=10:
                     break
             blocks=[selected[i] for i in sorted(selected)]
@@ -278,6 +298,7 @@ def answer(chat,question,keep,hits,passages,catalog):
     import evidence_selection as es
     abstain=dict(reference=0,text='',quote='',additional=[],address_lookup=False)
     options={}
+    companions={}
     sources=[]
     for i,(hit,p) in enumerate(zip(hits,passages,strict=True),1):
         focus=hit['focus']
@@ -286,9 +307,12 @@ def answer(chat,question,keep,hits,passages,catalog):
                 or hit['body']!=p['text'] or not hit['body'].endswith(' '.join(' '.join(focus['blocks']).split()))):
             return abstain
         blocks=[]
-        for block in focus['blocks']:
-            number=len(options)+1
+        first=len(options)+1
+        links=definition_links(focus['blocks'])
+        for offset,block in enumerate(focus['blocks']):
+            number=first+offset
             options[number]=(i,block)
+            companions[number]=[first+j for j in links.get(offset,())]
             blocks.append([number,block])
         sources.append(dict(title=hit['title'],historical=focus['history'],dates=focus['dates'],blocks=blocks))
     shape=dict(type='object',properties=dict(blocks=dict(type='array',items=dict(type='integer'),maxItems=2),
@@ -303,8 +327,15 @@ def answer(chat,question,keep,hits,passages,catalog):
         return abstain
     if not all(type(x) is int and x in options for x in ids):
         return abstain
+    # A quoted term can narrow the rule (e.g. through an exclusion).
+    # Only append verbatim evidence from the very same cited passage.
+    required=set(ids)
+    for number in ids:
+        required.update(companions[number])
+    if len(required)>2:
+        return abstain
     out=[]
-    for number in sorted(set(ids)):
+    for number in sorted(required):
         ref,block=options[number]
         hit=hits[ref-1]
         text=' '.join(block.split())

@@ -202,6 +202,32 @@ class Lifecycle(TestCase):
         d.args.url=[URL]
         self.assertEqual(d.schedule(),[URL])
 
+    def test_cited_rule_includes_its_own_definition(self):
+        definition='"Guests" – visitors other than registered members.'
+        rule='Guests must leave before closing.'
+        def select(articles,ids):
+            records={}
+            hits=[]
+            passages=[]
+            for i,blocks in enumerate(articles,1):
+                text=' '.join(blocks)
+                records[i]={'sha256':str(i)}
+                hits.append(dict(ident=i,body=text,title='Notice',
+                            focus=dict(blocks=blocks,dates={'published':None},history=False)))
+                passages.append(dict(reference=i,text=text))
+            catalog=SimpleNamespace(rows=records,source=lambda key:(None,'text/plain',str(key)))
+            return web.answer(lambda *args,**kwargs:dict(blocks=ids,conflict=False),
+                              'When must guests leave?',None,hits,passages,catalog)
+        other=['"Guests" – everybody.']
+        article=[definition,'Opening hours',rule]
+        result=select([other,article],[4])
+        self.assertEqual((result['reference'],result['quote']),(2,definition))
+        self.assertEqual(result['additional'],[dict(reference=2,text=rule,quote=rule)])
+        self.assertEqual(result,select([other,article],[2,4]))
+        self.assertEqual(select([other,[rule]],[2])['quote'],rule)
+        self.assertEqual(select([article],[2,3])['reference'],0)
+        self.assertFalse(web.definition_links([definition,'GuestsOnly'])[1])
+
     def test_discovery_and_host_boundary(self):
         self.d.routes[URL]['kind']='sitemap'
         raw=b'<urlset><url><loc>/also/</loc></url><url><loc>https://wrong.test/</loc></url><url><loc>/form.pdf</loc></url></urlset>'

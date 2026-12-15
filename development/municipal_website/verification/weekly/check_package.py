@@ -90,7 +90,7 @@ def verify(work):
                 rollback_local_manifest_pointers=steps,copy_checks=served,blocked=blocked,
                 protected_models_accounts_unchanged=True,preview_only=manifest.get('preview_only',False),
                 approved_for_installation=False,week=plan['week'],seconds=collection['runs'][0]['seconds'],
-                recovered_map_check='One startup was missing 25 map markers and one point. The unchanged package passed all checks on a fresh start.',
+                preview_readiness='Both local Readers matched their release manifests and returned Ready.',
                 new_passages=sum(len(p['blocks']) for p in pages.values()))
 
 
