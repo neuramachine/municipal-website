@@ -1,3 +1,4 @@
+import gzip
 from base64 import b64encode
 from contextlib import contextmanager
 from hashlib import sha256
@@ -81,6 +82,28 @@ class GatewaySecurityTests(unittest.TestCase):
             return response.status, response.headers, response.read()
         finally:
             conn.close()
+
+    def test_timeline_compression_preserves_bytes_and_cache_policy(self):
+        path = '/progress-timeline/reviewed.json'
+        body = b'{"events":[]}' + b' ' * 2048
+        with serving(Gateway((LOCAL, 0), 1, {'anonymous': True}, {}, {path: body})) as gateway:
+            gateway.ready = True
+            for encoding in ('gzip, br', 'gzip;q=0', 'identity'):
+                conn = HTTPConnection(LOCAL, gateway.server_port, timeout=3)
+                try:
+                    conn.request('GET', path, headers={'Accept-Encoding': encoding})
+                    res = conn.getresponse()
+                    self.assertEqual(res.status, 200)
+                    self.assertIn('no-store', res.getheader('Cache-Control'))
+                    self.assertEqual(res.getheader('Vary'), 'Accept-Encoding')
+                    if encoding == 'gzip, br':
+                        self.assertEqual(res.getheader('Content-Encoding'), 'gzip')
+                        self.assertEqual(gzip.decompress(res.read()), body)
+                    else:
+                        self.assertIsNone(res.getheader('Content-Encoding'))
+                        self.assertEqual(res.read(), body)
+                finally:
+                    conn.close()
 
     def test_reader_only_serves_both_hosts_without_opening_private_routes(self):
         primary = self.public['Host']

@@ -6,6 +6,7 @@ from hmac import compare_digest
 from resident_catalog import SOURCE_RESPONSE_TYPES
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import gzip
 import json
 from pathlib import Path
 import re
@@ -108,6 +109,11 @@ class Gateway(ThreadingHTTPServer):
         self.citations = citations
         self.evidence = evidence or {}
         self.resources = resources
+        # Compress immutable public data once, before it crosses the tunnel.
+        # Account, search and personalized responses never enter this table.
+        self.compressed = {key: gzip.compress(value, compresslevel=5, mtime=0)
+                           for key, value in resources.items()
+                           if key in RESIDENT_RESOURCES and len(value) >= 1024}
         self.snapshot = snapshot
         self.accounts = None
         self.public_activity = None
@@ -130,10 +136,22 @@ class Gateway(ThreadingHTTPServer):
             return True
 
     def process_request(self, request, address):
-        if not self.slots.acquire(blocking=False):
-            self.shutdown_request(request)
+        # A cold Reader page requests many modules together. Allow an
+        # existing worker to finish instead of resetting the tunnel socket.
+        if not self.slots.acquire(timeout=2):
+            try:
+                request.settimeout(1)
+                request.sendall(b'HTTP/1.0 503 Busy\r\nRetry-After: 2\r\nCache-Control: no-store\r\nContent-Length: 0\r\n\r\n')
+            except OSError:
+                pass
+            finally:
+                self.shutdown_request(request)
             return
-        super().process_request(request, address)
+        try:
+            super().process_request(request, address)
+        except BaseException:
+            self.slots.release()
+            raise
 
     def process_request_thread(self, request, address):
         try:
@@ -275,7 +293,12 @@ class Proxy(BaseHTTPRequestHandler):
             payload = server.resources.get(path)
             if payload is None:
                 return self.reply(404)
-            return self.reply(200, payload, [('Content-Type', 'application/json; charset=utf-8')])
+            headers = [('Content-Type', 'application/json; charset=utf-8'), ('Vary', 'Accept-Encoding')]
+            if path in server.compressed and 'gzip' in {
+                    part.strip().lower() for part in self.headers.get('Accept-Encoding', '').split(',')}:
+                payload = server.compressed[path]
+                headers.append(('Content-Encoding', 'gzip'))
+            return self.reply(200, payload, headers)
         if approved_preview and (query.get('live', ['0']) != ['0'] or
                                  not re.fullmatch(r'[0-9]{1,5}', query.get('page', ['0'])[0])):
             return self.reply(404)

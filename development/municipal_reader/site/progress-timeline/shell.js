@@ -8,11 +8,26 @@ const defaultCity = 'municipality-katzrin';
 const defaultRecord = 'intake-kz-daliyot-head-acceptance';
 let home=document.getElementById('reader-home');
 let requested, moduleReady, pendingSearch, resumeHome;
+async function readCatalogue(){
+  // Retry only this read-only request. A failed attempt must never replay
+  // navigation, an account action or an AI submission.
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const response=await fetch('./reviewed.json',{cache:'no-cache',signal:AbortSignal.timeout(22000)});
+      if(response.ok)return await response.json();
+      if(![502,503,504].includes(response.status))return null;
+    }catch(error){
+      if(!['TypeError','TimeoutError','AbortError'].includes(error.name))throw error;
+    }
+    if(!attempt)await new Promise(resolve=>setTimeout(resolve,1000));
+  }
+  return null;
+}
 function catalogue(){
-  if(!requested)requested=fetch('./reviewed.json',{cache:'no-cache'}).then(response=>{
-    if(!response.ok) throw Error('research unavailable');
-    return response.json();
-  }).catch(()=>{requested=null;return null;});
+  if(!requested)requested=readCatalogue().catch(()=>null).then(data=>{
+    if(!data)requested=null;
+    return data;
+  });
   return requested;
 }
 // Keep the home controls and their handlers in the same versioned module.

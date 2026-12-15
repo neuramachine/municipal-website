@@ -56,6 +56,18 @@ def open_timeline(page, origin, route):
     return frame
 
 
+def observe_assets(page, origin):
+    # No query strings, cookies or login callback values in diagnostics.
+    def log(request, status):
+        url = urlsplit(request.url)
+        if (url.netloc == urlsplit(origin).netloc and
+                (url.path.endswith(('.js', '.css', '/reviewed.json')) or
+                 url.path in ('/api/presentation', '/municipalities/ask'))):
+            print('Reader asset', url.path, status, file=sys.stderr, flush=True)
+    page.on('requestfailed', lambda request: log(request, 'not completed'))
+    page.on('response', lambda result: log(result.request, result.status) if result.status >= 400 else None)
+
+
 def check_reader_browser(original, reader, *, test_recovery=False, reader_only=False):
     from playwright.sync_api import sync_playwright
 
@@ -72,6 +84,7 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                 readings[label] = []
                 for width, height in ((1280, 900), (390, 844)):
                     page = browser.new_page(viewport={'width': width, 'height': height})
+                    observe_assets(page, origin)
                     page.set_default_timeout(12_000)
                     try:
                         if reader_only:
@@ -128,6 +141,7 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                         if test_recovery and label == 'reader':
                             check_map_start(browser, origin, True, width, height, interrupt=True)
                             readings[label][-1]['interrupted_map_start'] = 'recovered'
+                            readings[label][-1]['interrupted_timeline'] = 'recovered'
                         readings[label][-1]['map_layers_and_aerial'] = 'passed'
                     finally:
                         page.close()
@@ -167,7 +181,7 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False):
     if interrupt:
         require(urlsplit(origin).hostname == '127.0.0.1', 'Map fault injection requires an isolated gateway')
     page = browser.new_page(viewport={'width': width, 'height': height})
-    statuses, attempts = [], []
+    statuses, attempts, timeline = [], [], []
 
     def observe(response):
         url = urlsplit(response.url)
@@ -176,20 +190,25 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False):
             statuses.append(response.status)
 
     def interrupt_once(route):
-        attempts.append(True)
-        if len(attempts) == 1:
+        calls = timeline if route.request.url.endswith('/reviewed.json') else attempts
+        calls.append(True)
+        if len(calls) == 1:
             route.abort('aborted')
         else:
             route.continue_()
 
     try:
         page.on('response', observe)
+        if not interrupt:
+            observe_assets(page, origin)
         if interrupt:
             page.route(origin + '/context-api/map-config', interrupt_once)
+            page.route(origin + '/progress-timeline/reviewed.json', interrupt_once)
         page.set_default_timeout(12_000)
         map_controls(page, origin, reader, width)
         verify_catalogue(statuses)
         if interrupt:
+            require(len(timeline) == 2, 'Interrupted timeline must recover with one download retry')
             require(len(attempts) >= 2, 'Interrupted map configuration was not retried')
     finally:
         page.close()
