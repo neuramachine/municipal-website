@@ -104,13 +104,7 @@ export function mountTimeline(doc, data, nav) {
   answerHeading.tabIndex = -1;
   close.append(icon('close'));
   answerDetails.prepend(icon('info'));
-  const showLocation=button('הצגה במפה',()=>{
-    const map=get('narrative-map');
-    root.readerMap?.();
-    map.querySelector('.protocolLayerMenu summary')?.focus({preventScroll:true});
-  },'pt-show-location');
-  showLocation.hidden=true;
-  answerActions.append(questionLabel,answerDetails,showLocation,close);
+  answerActions.append(questionLabel,answerDetails,close);
   answerHeader.append(answerHeading,answerActions);
   modal.append(answerHeader,answerContent);
   doc.body.append(modal);
@@ -1320,20 +1314,34 @@ export function mountTimeline(doc, data, nav) {
   const progressPanel = el('div','','pt-progress-panel');
   const progressHeader = el('div','','timelineHeader pt-progress-header');
   const title = el('h2'); title.id = 'pt-title';
-  function guidanceHeading() {
-    const summary=el('summary'), icon=el('span','⌕','layoutQuestionIcon');
+  function guidanceHeading(details,label) {
+    const summary=el('summary');
     const count=el('span','','layoutQuestionCount');
-    icon.setAttribute('aria-hidden','true');
     count.setAttribute('aria-hidden','true');
-    summary.append(icon,el('span','שאלות עניין','layoutGuidanceTitle'),count);
-    return {summary,count};
+    summary.append(icon('questions'),el('span','שאלות','layoutGuidanceTitle'),count);
+    summary.title=label;
+    const heading=el('div','','rq-menu-heading');
+    const total=el('span','','rq-menu-count');
+    const closeMenu=button('',()=>{
+      details.open=false;
+      summary.focus({preventScroll:true});
+    },'rq-menu-close');
+    closeMenu.setAttribute('aria-label','סגירת השאלות');
+    closeMenu.append(icon('close'));
+    heading.append(icon('questions'),el('strong',label),total,closeMenu);
+    function updateCount(size){
+      details.hidden=!size;
+      count.textContent=total.textContent=String(size);
+      summary.setAttribute('aria-label',label+' ('+size+')');
+    }
+    return {summary,heading,updateCount};
   }
   const progressTools = el('div','','timelineResearchControls');
   progressTools.hidden = true;
   const guide = el('details','','layoutStoryQuestions layoutGuidanceQuestions');
   guide.id = 'pt-guidance';
-  const {summary:guideSummary,count:guideCount} = guidanceHeading();
-  const menu = el('div','','layoutQuestionMenu');
+  const {summary:guideSummary,heading:guideHeading,updateCount:updateGuideCount}=guidanceHeading(guide,'שאלות על ציר ההתקדמות');
+  const menu = el('div','','layoutGuidanceQuestionMenu layoutQuestionMenu');
   guide.append(guideSummary,menu);
   guideSummary.addEventListener('click',event => {
     event.preventDefault();
@@ -1376,21 +1384,8 @@ export function mountTimeline(doc, data, nav) {
   const nativeGuidance = el('details','','layoutStoryQuestions layoutGuidanceQuestions');
   nativeGuidance.id = 'pt-record-guidance';
   nativeGuidance.hidden = true;
-  const {summary:nativeGuidanceButton,count:nativeGuidanceCount} = guidanceHeading();
+  const {summary:nativeGuidanceButton,heading:recordHeading,updateCount:updateRecordCount}=guidanceHeading(nativeGuidance,'שאלות על ההחלטה');
   const nativeGuidanceMenu = el('div','','layoutGuidanceQuestionMenu layoutQuestionMenu');
-  const recordLabel='שאלות על ההחלטה';
-  nativeGuidanceButton.querySelector('.layoutQuestionIcon').replaceWith(icon('questions'));
-  nativeGuidanceButton.querySelector('.layoutGuidanceTitle').textContent='שאלות';
-  nativeGuidanceButton.title=recordLabel;
-  const recordHeading=el('div','','rq-menu-heading');
-  const closeRecordMenu=button('',()=>{
-    nativeGuidance.open=false;
-    nativeGuidanceButton.focus({preventScroll:true});
-  },'rq-menu-close');
-  closeRecordMenu.setAttribute('aria-label','סגירת השאלות על ההחלטה');
-  closeRecordMenu.append(icon('close'));
-  const recordCount=el('span','','rq-menu-count');
-  recordHeading.append(icon('questions'),el('strong',recordLabel),recordCount,closeRecordMenu);
   nativeGuidance.append(nativeGuidanceButton,nativeGuidanceMenu);
   let resetRecordFilter, recordMenuKey, pendingGuidance=false;
   nativeGuidance.addEventListener('toggle',()=>{
@@ -1460,14 +1455,11 @@ export function mountTimeline(doc, data, nav) {
     pendingGuidance=false;
     nativeGuidance.dataset.record=record||'';
     recordMenuKey=menuKey;
-    nativeGuidance.hidden = !qs.length;
+    updateRecordCount(qs.length);
     panel.classList.toggle('pt-record-guidance-active',Boolean(qs.length));
     nativeGuidance.open = false;
     nativeGuidanceMenu.replaceChildren();
     if (!qs.length) return;
-    nativeGuidanceCount.textContent=qs.length;
-    recordCount.textContent=qs.length;
-    nativeGuidanceButton.setAttribute('aria-label',recordLabel+' ('+qs.length+')');
     nativeGuidanceMenu.append(recordHeading);
     resetRecordFilter=header.recordList(nativeGuidanceMenu,qs,q=>{
       const a=questionLink(q,record,{kind:q.kind,centered:q.kind!=='map-question'});
@@ -1651,7 +1643,7 @@ export function mountTimeline(doc, data, nav) {
       guide.dataset.issue = i.id;
       guide.dataset.record = guideRecord;
       const rows = guidingQuestions(i,state.current);
-      guideCount.textContent = String(rows.length);
+      updateGuideCount(rows.length);
       const list = el('ul','','layoutQuestionList');
       list.dataset.residentPriority = 'true';
       for (const q of rows) {
@@ -1659,7 +1651,7 @@ export function mountTimeline(doc, data, nav) {
         a.classList.add('layoutQuestion');
         row.append(a); list.append(row);
       }
-      menu.replaceChildren(list);
+      menu.replaceChildren(guideHeading,list);
     }
     if(!single){
       const top=el('div','','pt-heading');
@@ -2440,7 +2432,7 @@ export function mountTimeline(doc, data, nav) {
     // A late map response can reveal the map action without replacing an
     // already readable question, its expanded sources or keyboard focus.
     const docked=!centered && (kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind));
-    showLocation.hidden=!(docked&&questionKinds.has(kind)&&geography.hasAnswerMap());
+    modal.toggleAttribute('data-answer-map',docked&&questionKinds.has(kind)&&geography.hasAnswerMap());
     const needsMapLink = !detail.label && !questionKinds.has(kind) && geography.ready();
     const signature = [state.city,kind,id,route.get('place'),needsMapLink,['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer,centered].join('|');
     if (opened === signature && modal.open) return;

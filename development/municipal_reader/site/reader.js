@@ -546,23 +546,17 @@
     $('#ask-playground-form').prepend(icon('search'));
     $('.nEyebrow',discovery).textContent='החלטות הרשות';
     $('.nEyebrow',reading).textContent='מקורות ותימוכין';
-    const mapHead=action('r-map-head','map','מפה ומקומות',()=>displayMap(!mapOpen));
-    const mapInfo=el('small','r-map-note');
-    mapHead.append(mapInfo,icon('down'));
-    mapHead.setAttribute('aria-controls','narrative-map');
-    workspace.insertBefore(mapHead,map);
-    let mapOpen=false, mapKey='', lastSelected='', lastTitle='', timer=0;
+    let mapOpen=false, mapInfo='', lastSelected='', lastTitle='', timer=0;
     let readingScroll=0, returnFocus, mapCity='';
-    const mapAction=action('r-open-map','map','מפה',()=>displayMap(!mapOpen));
-    const navMap=action('r-mobile-map','map','מפה',()=>displayMap(!mapOpen));
+    const mapAction=action('r-open-map','map','מפה',event=>displayMap(true,true,event.currentTarget));
+    mapAction.setAttribute('aria-controls',map.id);
     const navHome=$('[data-section="search"]',nav);
     const mapSearch=action('rm-search','search','חיפוש',()=>{
       displayMap(false,false);
       $('#ask-question').focus();
     },true);
-    header.append(mapAction,mapSearch);
-    nav.append(action('r-mobile-questions','questions','שאלות',()=>{}),navMap);
-    for(const button of [mapAction,navMap])button.setAttribute('aria-controls',map.id);
+    header.append(mapSearch);
+    nav.append(action('r-mobile-questions','questions','כל השאלות',()=>{}));
     const mapBar=el('div','rm-tabbar');
     const closeMap=action('rm-return','right','חזרה להחלטה',()=>displayMap(false));
     const evidence=action('rm-source','papers','מקורות ההחלטה',()=>{
@@ -580,7 +574,10 @@
     dateLine.append(date);
     name.append(dateLine,headline);
     foot.append(name,openDecision);
-    map.append(foot);
+    const loading=el('div','rm-loading','המפה נטענת…');
+    loading.setAttribute('role','status');
+    loading.prepend(icon('map'));
+    map.append(foot,loading);
     const nearby=el('section','rm-around'), results=el('div','rm-results');
     const pinName=el('h2',''), radius=el('select',''), radiusLabel=el('label','','עד ');
     for(const n of [250,500,1000,2000])radius.add(new Option(n+' מ׳',n,false,n===500));
@@ -688,12 +685,36 @@
       if(node && node.textContent!==text)node.textContent=text;
     }
     function mapSummary(dialog,label){
-      const decision=!dialog && workspace.dataset.readerView==='selected' && $('.r-title',panel);
+      const mode=workspace.dataset.readerView;
+      const decision=!dialog && empty.hidden && mode==='selected' && $('.r-title',panel);
       const tab=$('.r-related',panel);
       const count=Number(tab?.dataset.relatedCount);
+      const timeline=mode==='progress';
+      const relatedList=mode==='native'&&count>0;
+      const answerMap=dialog?.hasAttribute('data-answer-map');
+      const [destination,description]=dialog?.dataset.view==='stage'?['לשלב','מפת רקע לשלב']:
+        dialog?['לתשובה',answerMap?'הצגה במפה של התשובה':'מפת רקע להתמצאות']:
+        !empty.hidden?['למסמכים','מפה של הרשות']:timeline?['לציר ההתקדמות','מפה של ציר ההתקדמות']:
+        decision?['להחלטה','מפה של ההחלטה']:relatedList?['להחלטות הקשורות','מפה של ההחלטות הקשורות']:
+        ['לרשימה','מפה של הרשימה'];
+
+      // The timeline swaps toolbars on a mode change. Keep a single trigger
+      // with the visible questions, including when a record has none.
+      const bar=$('.pt-bar:not([hidden])',panel)||$('.timelineHeader',panel);
+      const tools=dialog?$('.pt-answer-actions',dialog):!empty.hidden?empty:
+        bar?.querySelector('.timelineResearchControls:not([hidden])')||bar;
+      if(tools && mapAction.parentNode!==tools){
+        if(dialog)tools.insertBefore(mapAction,$('.qaClose',tools));
+        else if(tools===empty)tools.append(mapAction);
+        else tools.prepend(mapAction);
+      }
+      mapAction.classList.toggle('pt-show-location',!!answerMap);
+      put($('span',mapAction),dialog?(answerMap?'הצגה במפה':'מפת רקע'):'מפה');
+      mapAction.title=description+(mapInfo?' · '+mapInfo:'');
+      mapAction.setAttribute('aria-label',description);
       const target=compact.matches?dateLine:mapBar;
       if(mapRelated.parentNode!==target)target.append(mapRelated);
-      mapRelated.hidden=!!dialog || !count || tab.disabled || tab.closest('.pt-bar').hidden;
+      mapRelated.hidden=!!dialog || !count || relatedList || tab.disabled || tab.closest('.pt-bar').hidden;
       if(count)put($('span',mapRelated),'החלטות קשורות ('+count+')');
       put(date,decision?$('.r-date',panel)?.textContent||'':'');
       put(headline,label||city.selectedOptions[0]?.textContent||'');
@@ -704,21 +725,17 @@
       const toolbar = mapOpen && !compact.matches && dialog?.matches('.rq-answer')
         ? $('.pt-answer-actions',dialog) : mapBar;
       if (closeMap.parentElement !== toolbar) toolbar.prepend(closeMap);
-      put($('span',closeMap),decision?'חזרה להחלטה':dialog?'חזרה לתשובה':'חזרה');
-      put($('span',openDecision),decision?'להחלטה':dialog?'לתשובה':'חזרה');
+      put($('span',closeMap),'חזרה '+destination);
+      put($('span',openDecision),destination);
     }
     function mapLayout(){
       document.body.classList.toggle('map-expanded',mapOpen);
       root.dispatchEvent(new Event('reader-map-layout'));
-      map.inert=compact.matches&&!mapOpen;
-      mapHead.setAttribute('aria-expanded',String(mapOpen));
-      mapAction.setAttribute('aria-pressed',String(mapOpen));
-      put($('span',mapAction),mapOpen&&root.classList.contains('r-no-records')?'חזרה':'מפה');
-      navMap.setAttribute('aria-current',mapOpen?'page':'false');
-      navMap.classList.toggle('r-current',mapOpen);
-      navHome.classList.toggle('r-current',!mapOpen);
+      map.inert=!mapOpen;
+      mapAction.setAttribute('aria-expanded',String(mapOpen));
+      mapAction.classList.toggle('r-mobile-map',compact.matches);
     }
-    function displayMap(open,restore=true){
+    function displayMap(open,restore=true,trigger){
       if(open===mapOpen || (open&&!city.value))return;
       if(!open&&restore&&root.dataset.homeAddress&&map.dataset.mapScope==='govmap-search'){
         parent.location.assign(homeURL());return;
@@ -727,7 +744,8 @@
       if(open){
         mapCity=city.value;
         readingScroll=compact.matches?window.scrollY:workspace.scrollTop;
-        returnFocus=document.activeElement;
+        // Safari does not always focus a button on tap.
+        returnFocus=trigger || document.activeElement;
       }else{
         const layers=$('.protocolLayerMenu',map);
         if(layers)layers.open=false;
@@ -741,17 +759,13 @@
       if(open){
         $('.protocolLayerMenu summary',map)?.focus({preventScroll:true});
       }else if(restore){
-        const origin=returnFocus?.getClientRects().length?returnFocus:compact.matches?navMap:mapAction;
+        const origin=returnFocus!==document.body && returnFocus?.getClientRects().length?returnFocus:mapAction;
         origin.focus({preventScroll:true});
       }
       update();
       requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
     }
-    function reveal(){displayMap(true);}
-    navHome.addEventListener('click',()=>{
-      if(mapOpen)displayMap(false);
-      else parent.location.assign(homeURL());
-    });
+    navHome.addEventListener('click',()=>parent.location.assign(homeURL()));
     // Keyboard navigation uses the iframe document, including after a stage change.
     document.addEventListener('keydown',event=>{
       if(event.key!=='Escape'||!mapOpen||event.defaultPrevented||
@@ -810,9 +824,6 @@
         pop.scrollTop=0;
       });
     }
-    const overview=el('div','rm-overview'),overviewNote=el('span','');
-    overview.append(icon('map'),el('strong','','מפה ומקומות'),overviewNote);
-    const expand=action('rm-more','expand','הרחבת המפה',reveal);
     const quick=el('div','rm-quick'),legend=el('div','rm-legend'),hint=el('span','rm-hint');
     // Questions and archive views do not have the decision-specific strip.
     const contextLegend=el('div','rm-context');
@@ -854,11 +865,8 @@
     connectRelatedMap();
     let lastLegend=null;
     function mapTools(){
-      const primary=$('.protocolMapPrimary',map);
       const menu=$('.protocolLayerMenu',map);
-      if(!primary||!menu)return;
-      if(!primary.parentNode.contains(overview))primary.before(overview,expand);
-      put(overviewNote,mapInfo.textContent);
+      if(!menu)return;
       if(quick.parentNode!==menu.parentNode)menu.after(quick);
       const count=$('.protocolLayerCount',menu);
       if(count&&!$('.rm-layers-text',menu)){
@@ -917,10 +925,10 @@
         if(legend.parentNode!==strip)strip.prepend(legend);
         const details=$('.pt-map-caption>span',strip)?.textContent;
         const repeats=swatches.some(s=>s.textContent===details);
-        put(hint,!compact.matches&&details&&!repeats?details:mapInfo.textContent);
+        put(hint,!compact.matches&&details&&!repeats?details:mapInfo);
         hint.hidden=strip.dataset.mode==='native' && swatches.length>0 ||
           compact.matches && swatches.length>1 && repeats;
-        hint.title=details||mapInfo.textContent;
+        hint.title=details||mapInfo;
       }
     }
     function decorateCards(){
@@ -1092,7 +1100,8 @@
       relatedQuestions();
       const selected=$('#narrative-timeline-detail')?.dataset.episodeId;
       const key=[city.value,selected,workspace.dataset.readerView,dialog?.id].join('/');
-      const label=(dialog && $('h1,h2,h3',dialog)?.textContent)||title?.textContent||(workspace.dataset.progressView==='progress'?$('#pt-title'):$('#timeline-title'))?.textContent;
+      const heading=workspace.dataset.readerView==='progress'?$('#pt-title'):title||$('#timeline-title');
+      const label=(dialog && $('h1,h2,h3',dialog)?.textContent)||heading?.textContent;
       const nextTitle=[!city.value?'בחירת רשות':isEmpty?'מסמכי הרשות':label,city.value?cityName:'','הרשות שלי'].filter(Boolean).join(' · ');
       if(nextTitle!==lastTitle){
         lastTitle=nextTitle;document.title=nextTitle;
@@ -1107,11 +1116,7 @@
       }
       const places=root.entityPlaces?.()?.selected?.find(r=>r.record_id===selected);
       const hasSite=places?.places?.some(p=>p.object&&!p.fallback&&!p.orientation_only);
-      const locationKey=key+Boolean(places)+Boolean(hasSite)+compact.matches;
-      if(mapKey!==locationKey){
-        mapKey=locationKey;
-        mapInfo.textContent=dialog||workspace.dataset.readerView!=='selected'?cityName:hasSite?'מיקום מתועד':places?'להתמצאות בלבד':cityName;
-      }
+      mapInfo=dialog||workspace.dataset.readerView!=='selected'?cityName:hasSite?'מיקום מתועד':places?'להתמצאות בלבד':cityName;
       around();
       mapSummary(dialog,isEmpty?cityName:label);
       mapTools();
@@ -1129,14 +1134,15 @@
     let scheduled=false;
     function update(){if(!scheduled){scheduled=true;requestAnimationFrame(render);}}
     new MutationObserver(update).observe(root,{childList:true,subtree:true,attributes:true,
-      attributeFilter:['data-loaded','data-municipality-id','data-episode-id','data-reader-view','data-map-focus','open']});
+      attributeFilter:['data-loaded','data-municipality-id','data-episode-id','data-reader-view','data-map-focus','data-answer-map','open']});
     compact.addEventListener('change',()=>{mapLayout();update();});
     city.addEventListener('change',()=>{displayMap(false,false);update();});
     document.addEventListener('click',e=>{
-      if(e.target.closest('[data-map-stage],#protocol-place-options [data-place-id],#protocol-place-options [data-govmap-id],.pt-show-place'))reveal();
+      const trigger=e.target.closest('[data-map-stage],#protocol-place-options [data-place-id],#protocol-place-options [data-govmap-id],.pt-show-place');
+      if(trigger)displayMap(true,true,trigger);
     });
     mapLayout();
-    root.readerMap=reveal;
+    root.readerMap=()=>displayMap(true);
     update();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

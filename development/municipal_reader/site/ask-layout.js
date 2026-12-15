@@ -153,7 +153,9 @@
   const sourceAction = document.createElement('button');
   sourceAction.type = 'button';
   sourceAction.id = 'layout-decision-sources';
-  sourceAction.textContent = 'מקורות ההחלטה';
+  sourceAction.textContent = 'מקורות';
+  sourceAction.title = 'מקורות ההחלטה';
+  sourceAction.setAttribute('aria-label', sourceAction.title);
   sourceAction.hidden = true;
   panel.querySelector('.timelineHeader').append(sourceAction);
   function rememberListPosition() {
@@ -171,7 +173,7 @@
       drawerTrigger = button;
       const browsing = section === discoveryPanel;
       drawerTitle.textContent = browsing ? 'החלטות · ' + citySelect.selectedOptions[0].textContent :
-        sourceAction.textContent;
+        sourceAction.title;
       drawerSubject.textContent = browsing ? '' : root.timelineDecisionPreview?.(reader.dataset.eventId)?.title ||
         discoveryPanel.querySelector('.nStoryChoice[aria-pressed="true"] strong')?.textContent || '';
       drawerSubject.hidden = !drawerSubject.textContent;

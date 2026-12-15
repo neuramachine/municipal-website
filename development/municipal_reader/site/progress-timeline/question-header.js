@@ -17,7 +17,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   council.append(heading,panel);
   group.append(resident,council);
   const toggle = doc.createElement('button');
-  toggle.type='button'; toggle.className='r-questions'; toggle.textContent='שאלות';
+  toggle.type='button'; toggle.className='r-questions'; toggle.textContent='כל השאלות';
   toggle.setAttribute('aria-expanded','false');
   toggle.setAttribute('aria-controls','pt-resident-questions pt-council-questions');
   group.prepend(toggle);

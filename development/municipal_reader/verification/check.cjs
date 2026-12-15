@@ -99,7 +99,14 @@ async function check(browserType,phone,sizes){
           const rect=sel=>q(sel).getBoundingClientRect();
           const overflow=Array.from(root.querySelectorAll('.SearchHeader,.dashboardGrid,.mainCivicWorkspace,.pt-bar,.pt-modes,.pt-selected-decision,.pt-section p,.r-title,.layoutSectionNav'))
             .filter(n=>n.clientWidth>0 && n.scrollWidth>n.clientWidth+2).map(n=>n.className);
+          const trigger=q('.r-open-map'), button=rect('.r-open-map'), guide=rect('#pt-record-guidance');
           return {width:root.ownerDocument.documentElement.scrollWidth,overflow,
+            contextual:root.querySelectorAll('.r-open-map').length===1 &&
+              trigger.parentNode===q('#pt-record-guidance').parentNode && !!trigger.closest('.pt-bar') &&
+              button.width>0 && button.left>=guide.right && button.left-guide.right<=12 &&
+              Math.abs(button.y-guide.y)<=2 && trigger.getAttribute('aria-controls')==='narrative-map',
+            buttonHeight:button.height,barHeight:rect('.pt-bar').height,
+            mapHidden:q('#narrative-map').inert && rect('#layout-govmap').height===0,
             titleY:rect('.r-title').top,headerY:rect('.SearchHeader').bottom,
             nav:rect('.layoutSectionNav').height>0,
             buttons:[...root.querySelectorAll('.layoutSectionNav button')].map(n=>n.getBoundingClientRect().height).filter(Boolean)};
@@ -107,14 +114,15 @@ async function check(browserType,phone,sizes){
         assert.ok(result.width<=width+1 && result.titleY>=result.headerY && result.titleY<height,JSON.stringify(result));
         assert.deepEqual(result.overflow,[]);
         assert.equal(result.nav,phone);
-        if(phone)assert.ok(result.buttons.length===4 && result.buttons.every(h=>h>=44));
+        assert.ok(result.contextual && result.mapHidden && result.barHeight<=100,JSON.stringify(result));
+        if(phone)assert.ok(result.buttonHeight>=44 && result.buttons.length===3 && result.buttons.every(h=>h>=44));
         console.log(width+'x'+height,'title and controls fit');
       }
       await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
       const published=await linkedIds(initialId);
       assert.equal(published.length,2);
       assert.equal(await find('.r-related-count').textContent(),String(published.length));
-      await openMap(phone?'.r-map-head':'.rm-more');
+      await openMap();
       await page.waitForTimeout(650);
       for(const [width,height] of sizes) {
         // Let WebKit finish the previous layout before changing orientation.
@@ -123,18 +131,32 @@ async function check(browserType,phone,sizes){
         await page.waitForTimeout(280);
         const result=await find('#rag-dashboard').evaluate(root=>{
           const box=q=>root.querySelector(q).getBoundingClientRect();
-          const frame=box('#layout-govmap'),link=box('.rm-related');
+          const frame=box('#layout-govmap'),tools=root.querySelector('.protocolMapActions');
           const view=root.ownerDocument.defaultView;
+          const reachable=selector=>{
+            const b=box(selector);
+            return b.width>0 && b.x>=0 && b.right<=view.innerWidth+1 && b.top>=0 && b.bottom<=view.innerHeight+1 &&
+              !!root.ownerDocument.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest(selector);
+          };
+          // Only the density selector may move to a second row.
+          const primary=[...tools.children].filter(n=>n.clientWidth && !n.matches('.mapDensity')).map(n=>n.getBoundingClientRect());
+          const bottom=Math.max(...primary.map(b=>b.bottom)),top=Math.min(...primary.map(b=>b.top));
+          const density=box('.protocolMapActions .mapDensity');
+          const rows=density.top>=bottom-1?2:1;
           const clipped=[...root.querySelectorAll('.protocolMapActions,.rm-tabbar,.rm-summary,.SearchHeader,.rm-quick,.rm-details,.layoutSectionNav')]
             .filter(n=>n.clientWidth>0 && n.scrollWidth>n.clientWidth+2).map(n=>n.className);
-          return {height:Math.round(frame.height),width:Math.round(frame.width),toolbar:box('.protocolMapActions').height,clipped,
+          return {height:Math.round(frame.height),width:Math.round(frame.width),toolbar:tools.clientHeight,
+            primary:bottom-top,density:density.height,rows,clipped,
             viewport:view.innerWidth,scroll:root.ownerDocument.documentElement.scrollWidth,
-            reachable:link.width>0 && link.x>=0 && link.right<=view.innerWidth+1 && link.bottom<view.innerHeight &&
-              !!root.ownerDocument.elementFromPoint(link.x+link.width/2,link.y+link.height/2)?.closest('.rm-related')};
+            inView:frame.top>=0 && frame.bottom<=view.innerHeight+1 && frame.left>=0 && frame.right<=view.innerWidth+1,
+            reachable:reachable('.rm-related') && reachable(box('.rm-return').width?'.rm-return':'.rm-open-decision')};
         });
         assert.equal(result.scroll,result.viewport);
         assert.deepEqual(result.clipped,[],JSON.stringify(result));
-        assert.ok(result.height>height*.40 && result.width>=width*.50 && result.toolbar<=52 && result.reachable,JSON.stringify(result));
+        assert.ok(result.primary>0 && result.primary<=52 && result.density>0 && result.density<=52 &&
+          result.toolbar<=52*result.rows,JSON.stringify(result));
+        assert.ok(result.height>height*.40 && result.width>=width*.50 && result.inView && result.reachable,JSON.stringify(result));
+        if(phone && width>height)assert.ok(result.height>=height-1,JSON.stringify(result));
         console.log(width+'x'+height,'map',result.width+'x'+result.height,'related button reachable');
       }
       await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
@@ -175,6 +197,31 @@ async function check(browserType,phone,sizes){
       await click('.r-progress');
       await find('.pt-stage:visible').waitFor();
       assert.ok(await frame.locator('.pt-stage:visible').count()>=2);
+      await find('.timelineResearchControls:has(#pt-guidance) .r-open-map').waitFor();
+      await click('#pt-guidance summary');
+      await click('#pt-guidance[open] .rq-menu-close');
+      await find('#pt-guidance:not([open]) summary:focus').waitFor();
+      await page.setViewportSize(phone?{width:375,height:667}:{width:1024,height:675});
+      await page.waitForTimeout(300);
+      const position=()=>find('.mainCivicWorkspace').evaluate(n=>n.scrollTop+window.scrollY);
+      await find('.mainCivicWorkspace').evaluate(n=>{n.scrollTop=n.scrollHeight;window.scrollTo(0,document.documentElement.scrollHeight);});
+      await page.waitForTimeout(150);
+      const y=await position();
+      assert.ok(y>50,'The timeline should scroll on a short screen');
+      // Click the visible sticky control without implicitly scrolling it into view.
+      const rect=await find(mapButton).boundingBox();
+      await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+      await waitMap();
+      await find('.pt-decision-map[data-mode=progress] select:visible').waitFor();
+      assert.match(await find(mapReturn).innerText(),/ציר ההתקדמות/);
+      assert.equal(await find('.rm-loading').isVisible(),false);
+      await click(mapReturn);
+      await find(mapButton+':focus').waitFor();
+      await find('.r-progress[aria-pressed=true]').waitFor();
+      await page.waitForTimeout(150);
+      assert.ok(Math.abs(await position()-y)<=1,'Map return should restore the timeline scroll position');
+      console.log('Timeline questions and map return restored focus and scroll',y);
+      await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
       await click('.r-related');
       await find('.nTimelineEvent:not(.active):visible').waitFor();
       await click('.nTimelineEvent:not(.active):visible');
@@ -201,14 +248,15 @@ async function check(browserType,phone,sizes){
         await response.dispose();
         await click('#narrative-evidence-close');
       }
-      await click(phone?'.r-mobile-map':'.r-open-map');
+      await click(mapButton);
       await find('#layout-govmap:visible').waitFor();
-      assert.equal(await find('.r-map-head').getAttribute('aria-expanded'),'true');
+      assert.equal(await find(mapButton).getAttribute('aria-expanded'),'true');
       await waitMap();
       await click('.protocolLayerMenu summary');
       await find('.protocolLayerMenu[open] label').waitFor();
       await click('.protocolLayerMenu summary');
       console.log('Source preview, zoom and map layer controls OK');
+      if(phone)await click(mapReturn);
       await click(phone?'.r-mobile-questions':'.r-questions');
       await click('.pt-subject-choice:visible');
       await click('.layoutQuestions[open] .layoutQuestion:visible');
@@ -253,15 +301,17 @@ async function check(browserType,phone,sizes){
       console.log('Question return, grouped search, selection and search clearing OK');
       await find('#narrative-municipality').selectOption('municipality-afula');
       await find('[data-progress-view=uncovered] .nTimelineEvent:visible').waitFor();
+      await find('.timelineHeader .r-open-map:visible').waitFor();
       const ratio=await find('.nTimelineEvent:visible').evaluate(n=>n.clientWidth/n.closest('.timelinePanel').clientWidth);
       assert.ok(ratio>.80,'Fallback decisions should be full-width');
       await find('#narrative-municipality').selectOption('municipality-akko');
       await find('.r-archive:visible').waitFor();
+      await find('.r-empty .r-open-map:visible').waitFor();
       await click(mapButton);
       await find('.rm-context:not([hidden]) .rm-hint:visible').waitFor();
       const archiveMap=await find('#layout-govmap').boundingBox();
       assert.ok(archiveMap.width>sizes[0][0]*.9,'Archive map uses the available width');
-      await click(mapButton);
+      await click('.rm-open-decision');
       await click('.r-archive');
       await find('.layoutCollectionOverview[open] .layoutDocumentLink').waitFor();
       assert.ok(await find('#municipal-document-search').isVisible());
@@ -339,7 +389,7 @@ async function check(browserType,phone,sizes){
       await click('#protocol-map-info .protocolMapInfoHeader button');
       await click(mapReturn);
       assert.equal(await current(),single);
-      assert.equal(await find('#layout-govmap').isVisible(),!phone);
+      assert.equal(await find('#layout-govmap').isVisible(),false);
       if(phone){
         await openMap();
         await click('.rm-search');
@@ -493,6 +543,6 @@ async function check(browserType,phone,sizes){
 (async()=>{
   let desktopFailure;
   try {await check(chromium,false,[[1440,900],[1366,768],[1280,720],[1024,768],[901,720],[1920,1080]]);} catch(err){desktopFailure=err;console.error('Desktop check failed:',err.message);}
-  await check(webkit,true,[[390,844],[320,640],[360,740],[430,932],[768,1024],[844,390]]);
+  await check(webkit,true,[[390,844],[320,568],[320,640],[350,720],[360,740],[430,932],[768,1024],[568,320],[844,390]]);
   if(desktopFailure)throw desktopFailure;
 })().catch(e=>{console.error(e);process.exitCode=1;});

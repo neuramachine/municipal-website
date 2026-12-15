@@ -13,13 +13,13 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader :is(button,summary,a,input,select):focus-visible{outline:3px solid #8560e3!important;outline-offset:2px}
 .reader .r-icon{width:19px!important;height:19px!important;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 .reader #rag-dashboard#rag-dashboard :is(button,span,div,details,section,a,p,li,article,aside,nav,header)[hidden]{display:none!important}
-.reader #rag-dashboard#rag-dashboard :is(.r-open-map,.r-questions,.r-previous,.r-share,.r-show-source,.r-archive),.reader .r-zoom button{
+.reader #rag-dashboard#rag-dashboard :is(.r-questions,.r-previous,.r-share,.r-show-source,.r-archive),.reader .r-zoom button{
   display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);padding:0 17px;background:white;
   color:var(--text);font:700 16px Assistant,Arial,sans-serif;height:44px;min-width:44px;justify-content:center;border-radius:12px
 }
 .reader #rag-dashboard#rag-dashboard :is(.r-questions,.r-archive){background:var(--brand);color:white;border-color:var(--brand)}
 .reader #rag-dashboard#rag-dashboard :is(.r-questions,.r-archive):hover{background:#4828aa}
-.reader #rag-dashboard#rag-dashboard :is(.r-open-map,.r-share,.r-show-source,.r-previous):hover,.reader .r-zoom button:hover{background:var(--light);color:var(--brand)}
+.reader #rag-dashboard#rag-dashboard :is(.r-share,.r-show-source,.r-previous):hover,.reader .r-zoom button:hover{background:var(--light);color:var(--brand)}
 /* Main navigation */
 .reader #rag-dashboard#rag-dashboard .SearchHeader{display:flex!important;flex:none;align-items:center;padding:0 clamp(18px,2vw,42px);gap:12px;
   height:var(--header);width:100%;border:0;border-radius:0;border-bottom:1px solid var(--rule);background:#fff;box-shadow:none;z-index:30;position:relative}
@@ -39,7 +39,6 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard #ask-question::placeholder{color:#647085}
 .reader #rag-dashboard#rag-dashboard .pt-question-header{display:flex;align-items:center;flex:none;position:static;gap:0}
 .reader #rag-dashboard#rag-dashboard .SearchHeader .layoutQuestions{position:static;min-width:0;width:0;flex:none;margin:0;padding:0;border:0}
-.reader #rag-dashboard#rag-dashboard .r-open-map{order:5}
 .reader #rag-dashboard#rag-dashboard .SearchHeader .layoutQuestionMenu,.reader #rag-dashboard#rag-dashboard .timelineResearchControls details[open]>div{
   position:fixed!important;top:calc(var(--header) + 8px)!important;left:var(--gap)!important;right:auto!important;
   width:min(480px,calc(100vw - 2 * var(--gap)))!important;max-width:none!important;height:auto!important;max-height:calc(100dvh - var(--header) - 32px)!important;
@@ -83,8 +82,8 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard .dashboardGrid:has(#narrative-toggle-discovery[aria-expanded=false]){grid-template-columns:var(--side) minmax(0,1fr) 48px}
 .reader #rag-dashboard#rag-dashboard .dashboardGrid:has(#narrative-toggle-reading[aria-expanded=false]):has(#narrative-toggle-discovery[aria-expanded=false]){grid-template-columns:48px minmax(0,1fr) 48px}
 }
-.reader #rag-dashboard#rag-dashboard :is(.layoutSidePanel,.timelinePanel,#narrative-map,.r-map-head,.r-empty){background:var(--paper);border:1px solid var(--rule);box-shadow:0 2px 4px #19244803;border-radius:var(--curve)}
-.reader #rag-dashboard#rag-dashboard .mainCivicWorkspace{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;gap:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scroll-padding-top:6px;position:relative}
+.reader #rag-dashboard#rag-dashboard :is(.layoutSidePanel,.timelinePanel,#narrative-map,.r-empty){background:var(--paper);border:1px solid var(--rule);box-shadow:0 2px 4px #19244803;border-radius:var(--curve)}
+.reader #rag-dashboard#rag-dashboard .mainCivicWorkspace{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;gap:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;position:relative}
 .reader #rag-dashboard#rag-dashboard .timelinePanel,.reader #rag-dashboard#rag-dashboard .r-empty{order:-2;flex:none;height:auto;min-height:0;max-height:none;display:block;padding:0;overflow:visible;width:100%;max-width:none;margin:0}
 .reader #rag-dashboard#rag-dashboard .layoutPanelToggle[aria-expanded=true]{height:60px;min-height:60px;padding:0 20px;border:0;border-bottom:1px solid var(--rule);gap:10px;background:#fff;border-radius:0;justify-content:flex-start}
 .reader #rag-dashboard#rag-dashboard .layoutPanelToggle[aria-expanded=true] .nEyebrow{color:var(--ink);font-size:18px;font-weight:800;line-height:1.35}
@@ -195,15 +194,10 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard .pt-progress-panel :is(p,li,a,button,strong,small){font-size:16px;line-height:1.5;max-height:none;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:unset}
 .reader #rag-dashboard#rag-dashboard .pt-progress-header{height:auto;margin-bottom:14px}
 .reader #rag-dashboard#rag-dashboard .pt-progress-header h2{font-size:23px;color:var(--ink);line-height:1.3;white-space:normal}
-/* Map tools occupy their own strip, clear of GovMap's native controls. */
-.reader #rag-dashboard#rag-dashboard .r-map-head{margin:var(--gap) 0 0;flex:none;order:0;display:flex;align-items:center;gap:10px;color:var(--ink);font:750 18px Assistant,Arial,sans-serif;padding:0 20px;height:56px;width:100%}
-
-.reader #rag-dashboard#rag-dashboard .r-map-head>.r-icon{color:var(--brand)}
-.reader #rag-dashboard#rag-dashboard .r-map-head>.r-icon:last-child{margin-inline-start:auto;color:var(--secondary)}
-
-.reader #rag-dashboard#rag-dashboard .r-map-note{font-size:14px;font-weight:500;color:var(--secondary)}
-.reader #rag-dashboard#rag-dashboard #narrative-map{order:1;flex:none;height:clamp(420px,54dvh,650px);min-height:0;max-height:none;width:100%;border-top:none;border-radius:0 0 var(--curve) var(--curve);margin:0;overflow:hidden}
-
+/* The map has its own viewport. Its provider and selection stay mounted
+   while reading, without intercepting the scroll wheel or keyboard focus. */
+body.reader:not(.map-expanded) #rag-dashboard #narrative-map,
+body.reader.map-expanded #rag-dashboard .r-open-map{display:none!important}
 .reader #rag-dashboard#rag-dashboard .protocolMapActions :is(button,summary,a){min-height:36px}
 .reader #rag-dashboard#rag-dashboard #narrative-map :is(.pt-map-caption,.pt-map-caption strong,.pt-map-actions button,.protocolMapDiscrepancies,.protocolLocalLegend button){font-size:14px;line-height:1.4}
 .reader #rag-dashboard#rag-dashboard.r-no-records :is(.timelinePanel,.layoutReading){display:none!important}
@@ -246,7 +240,6 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard #narrative-map :is(.pt-map-actions button,.protocolMapIcon){min-height:38px}
 .reader #rag-dashboard#rag-dashboard .pt-selected-decision .pt-decision-context{background:none;box-shadow:none}
 
-.reader #rag-dashboard#rag-dashboard .r-map-head:hover{color:var(--brand)}
 .reader #rag-dashboard#rag-dashboard .pt-bar .pt-modes :is(button,a){flex:none}
 .reader #rag-dashboard#rag-dashboard .pt-bar .pt-modes{gap:clamp(9px,1vw,20px)}
 @media(min-width:901px) and (max-width:1399px){
@@ -269,13 +262,13 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
  .reader #rag-dashboard#rag-dashboard #ask-playground-form :is(#ask-question,.searchMatchText){padding:0 12px 0 48px;font-size:16px}
  .reader #rag-dashboard#rag-dashboard .layoutMobileSearchSubmit{height:42px;width:44px;background:none;border:0;color:var(--brand)}
  .reader #rag-dashboard#rag-dashboard .r-previous{display:flex;order:2;padding:0;min-width:44px}
- .reader #rag-dashboard#rag-dashboard :is(.r-open-map,.r-questions),.reader #rag-dashboard#rag-dashboard .layoutSectionNav [data-section=previous]{display:none!important}
+ .reader #rag-dashboard#rag-dashboard .r-questions,.reader #rag-dashboard#rag-dashboard .layoutSectionNav [data-section=previous]{display:none!important}
  .reader #rag-dashboard#rag-dashboard :is(.pt-question-header,.SearchHeader>.layoutEmptyQuestions){position:absolute;inset:0 auto auto 0;width:0;padding:0;height:0}
  .reader #rag-dashboard#rag-dashboard :is(.SearchHeader .layoutQuestionMenu,.timelineResearchControls details[open]>div),.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown{position:fixed!important;inset:calc(var(--header) + 4px) var(--gap) auto var(--gap)!important;max-height:calc(100dvh - var(--header) - var(--dock) - 18px)!important;min-width:0!important;width:auto!important}
  .reader #rag-dashboard#rag-dashboard .dashboardGrid{display:block!important;max-width:760px;padding:var(--gap);margin:0 auto;overflow:visible;height:auto;width:100%}
  .reader #rag-dashboard#rag-dashboard .mainCivicWorkspace{display:flex!important;width:100%;height:auto;overflow:visible!important;min-height:0;max-width:100%;margin:0}
 
- .reader #rag-dashboard#rag-dashboard .layoutSectionNav{z-index:50;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));background:white;border:0;border-top:1px solid var(--rule);height:var(--dock);box-shadow:0 -2px 16px #2632590c;position:fixed;inset:auto 0 0;gap:3px}
+ .reader #rag-dashboard#rag-dashboard .layoutSectionNav{z-index:50;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));background:white;border:0;border-top:1px solid var(--rule);height:var(--dock);box-shadow:0 -2px 16px #2632590c;position:fixed;inset:auto 0 0;gap:3px}
  .reader #rag-dashboard#rag-dashboard .layoutSectionNav button{border:0;background:none;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#657189;gap:3px;height:100%;padding:1px;font-size:14px;font-weight:650;line-height:1.2}
  .reader #rag-dashboard#rag-dashboard .layoutSectionNav button span{font-size:14px}
  .reader #rag-dashboard#rag-dashboard .layoutSectionNav button :is(.r-icon,svg){width:22px!important;height:22px!important}
@@ -310,8 +303,6 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
  .reader #rag-dashboard#rag-dashboard #narrative-map .layoutGovMapFrame{height:clamp(260px,42dvh,490px)}
  .reader #rag-dashboard#rag-dashboard #narrative-map .protocolMapTools{padding:0 10px 9px}
  .reader #rag-dashboard#rag-dashboard #narrative-map :is(.protocolLocalLegend button,.protocolMapActions button,.protocolMapActions summary,.protocolMapActions a,.pt-map-actions button){min-height:44px}
- .reader #rag-dashboard#rag-dashboard .r-map-head{padding:0 14px;scroll-margin-top:5px}
- .reader #rag-dashboard#rag-dashboard .r-map-note{font-size:13px}
  .reader #rag-dashboard#rag-dashboard .layoutDecisionBrowser #narrative-story-picker .nStoryChoice{padding:14px}
  .reader #rag-dashboard#rag-dashboard .pt-progress-panel:not([hidden]){padding:16px}
 }
@@ -385,8 +376,6 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
  .reader #rag-dashboard#rag-dashboard .pt-docked-answer .qaContent :is(a,button){min-height:40px}
 }
 .reader #rag-dashboard#rag-dashboard .timelineResearchControls details[open]>div{bottom:auto!important}
-.reader #rag-dashboard#rag-dashboard .layoutSectionNav button.r-current{color:var(--brand)}
-.reader #rag-dashboard#rag-dashboard .layoutSectionNav button:not(.r-current)[aria-current=location]{color:var(--secondary);background:none}
 .reader #rag-dashboard#rag-dashboard .layoutReading .nDecisionRow .nSourceButton{display:inline-flex;align-items:center;gap:7px}
 .reader #rag-dashboard[data-has-city=false] :is(.r-open-map,.layoutSectionNav){display:none!important}
 .reader #rag-dashboard#rag-dashboard #narrative-intro h1{font-size:26px;line-height:1.35;color:var(--ink)}
@@ -470,7 +459,7 @@ body.reader .SearchHeader{height:var(--header)!important;gap:10px!important;min-
 body.reader .SearchHeader .municipalityBrand{gap:9px!important;margin-inline-end:14px!important;color:#39496a!important}
 body.reader .SearchHeader .municipalityBrand strong{font-size:21px!important;letter-spacing:-.5px!important;font-weight:700!important}
 body.reader .SearchHeader .brandMark{height:34px!important;width:34px!important;filter:saturate(.66) brightness(1.08)}
-body.reader .SearchHeader :is(#narrative-municipality,#ask-playground-form,.r-questions,.r-open-map,.nCitySelect){
+body.reader .SearchHeader :is(#narrative-municipality,#ask-playground-form,.r-questions,.nCitySelect){
   height:37px!important;border-radius:9px!important;line-height:1.35!important;font-size:14.5px!important;font-weight:600!important;box-shadow:none!important;
 }
 body.reader .SearchHeader #narrative-municipality{padding-right:36px!important;background:var(--surface)!important;color:var(--ink)!important;border-color:var(--rule)!important}
@@ -480,11 +469,10 @@ body.reader .SearchHeader #ask-playground-form{height:38px!important;background:
 body.reader .SearchHeader #ask-playground-form>svg{color:var(--secondary)!important;width:18px!important;height:18px!important;right:13px!important}
 body.reader .SearchHeader :is(#ask-question,.searchMatchText){font-size:14.5px!important;padding-right:40px!important;color:var(--text)}
 body.reader .SearchHeader #ask-question::placeholder{color:#677990!important;font-weight:450!important}
-body.reader .SearchHeader :is(.r-questions,.r-open-map){color:#54499b!important;border:1px solid #dadcec!important;padding:0 14px!important;background:transparent!important;gap:7px!important}
-body.reader .SearchHeader .r-questions,body.reader.map-expanded .SearchHeader .r-open-map{background:#695bb0!important;color:#faf9ff!important;border-color:#695bb0!important}
+body.reader .SearchHeader .r-questions{background:#695bb0!important;color:#faf9ff!important;border:1px solid #695bb0!important;padding:0 14px!important;gap:7px!important}
 body.reader.map-expanded .SearchHeader .r-questions{background:transparent!important;border-color:#d5dce9!important;color:var(--brand)!important}
 body.reader .dashboardGrid{gap:var(--gap)!important;padding:var(--gap)!important}
-body.reader .dashboardGrid :is(.layoutSidePanel,.timelinePanel,#narrative-map,.r-map-head){border:1px solid var(--rule)!important;background:var(--paper)!important;border-radius:var(--curve)!important;box-shadow:0 1px 2px #3d517804!important}
+body.reader .dashboardGrid :is(.layoutSidePanel,.timelinePanel,#narrative-map){border:1px solid var(--rule)!important;background:var(--paper)!important;border-radius:var(--curve)!important;box-shadow:0 1px 2px #3d517804!important}
 body.reader .dashboardGrid .layoutSidePanel,body.reader .layoutSidePanel :is(#narrative-reading,#narrative-discovery){background:var(--surface)!important}
 body.reader .layoutSidePanel :is(#narrative-reading,#narrative-discovery){color:var(--text)!important;padding:10px 14px!important}
 body.reader .layoutPanelToggle[aria-expanded=true]{padding:0 16px!important;gap:9px!important;background:var(--paper)!important;min-height:47px!important;height:47px!important;border-bottom:1px solid var(--rule)!important}
@@ -512,7 +500,23 @@ body.reader #rag-dashboard .nBadge{font-weight:600!important;font-size:12px!impo
 body.reader #rag-dashboard .nBadge:is([data-decision-type=approved],[data-decision-type=accepted]){background:#deefe9!important;color:#30745f!important}
 body.reader #rag-dashboard .nBadge:is([data-decision-type=removed],[data-decision-type=postponed]){background:#f4eada!important;color:#936227!important}
 body.reader #rag-dashboard .nBadge:is([data-decision-type=rejected],[data-decision-type=cancelled]){background:#fae8e7!important;color:#9b4e51!important}
-body.reader .pt-bar{border-bottom:1px solid var(--rule)!important;min-height:47px!important;gap:5px!important;padding:0 16px!important;flex-wrap:nowrap!important}
+/* Keep the current view and its actions together, even at the end of a long timeline. */
+body.reader #rag-dashboard .pt-bar{
+  position:sticky;top:0;z-index:5;background:var(--paper)!important;border-radius:var(--curve) var(--curve) 0 0!important;
+  border-bottom:1px solid var(--rule)!important;min-height:47px!important;gap:0 8px!important;
+  padding:0 16px!important;flex-wrap:wrap!important
+}
+body.reader:not(.map-expanded) :is(#pt-content,#narrative-timeline) :is(button,a,h1){scroll-margin-top:var(--reader-toolbar,56px)}
+body.reader #rag-dashboard#rag-dashboard .pt-bar>.timelineResearchControls{margin-inline-start:auto;flex:none;padding-block:5px}
+body.reader #rag-dashboard .r-open-map{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;height:34px;padding:0 11px;border-radius:9px;white-space:nowrap;
+  border:1px solid #d6d1ed;background:var(--paper);color:var(--brand);font:650 14px/1.3 Assistant,Arial,sans-serif
+}
+body.reader #rag-dashboard .r-open-map:hover{background:var(--light);border-color:#bcb5e2}
+body.reader #rag-dashboard .r-empty .r-open-map{margin-inline-start:10px;height:44px}
+body.reader #rag-dashboard .pt-bar .timelineResearchControls summary{min-height:34px!important}
+body.reader #rag-dashboard .pt-bar .layoutContextDocuments summary{min-width:34px;justify-content:center}
+body.reader #rag-dashboard .pt-bar .layoutContextDocuments summary:is(:hover,:focus-visible){background:var(--light)!important}
 body.reader .pt-bar .pt-modes{display:flex!important;gap:15px!important}
 body.reader .pt-bar .pt-modes>:is(button,a){font-size:14.5px!important;font-weight:560!important;color:var(--secondary)!important;line-height:1.25!important;min-height:46px!important;border-bottom-width:2px!important;padding:2px 0 0!important;gap:6px!important}
 body.reader .pt-bar .pt-modes>[aria-pressed=true]{font-weight:680!important;color:var(--brand)!important;border-color:var(--brand)!important}
@@ -573,7 +577,24 @@ body.reader .layoutReading .r-suggestions a+a{border-color:var(--rule)!important
   body.reader .SearchHeader #ask-question::placeholder{font-size:14px!important}
   body.reader .SearchHeader #ask-playground-form .layoutMobileSearchSubmit{height:38px!important}
 
-  body.reader .dashboardGrid .pt-bar{min-height:0!important;gap:2px!important;padding:0 11px 6px!important;flex-wrap:wrap!important}
+  body.reader #rag-dashboard .dashboardGrid .pt-bar{top:var(--header);min-height:0!important;gap:0!important;padding:0 10px 4px!important}
+  body.reader #rag-dashboard .timelinePanel{--reader-toolbar:102px}
+  body.reader #rag-dashboard#rag-dashboard .pt-bar>.timelineResearchControls{padding-block:0}
+  body.reader #rag-dashboard .r-open-map{height:44px;padding-inline:9px}
+  body.reader #rag-dashboard .pt-bar .layoutContextDocuments summary{min-width:44px}
+  @media(max-height:600px){
+    body.reader #rag-dashboard .dashboardGrid .pt-bar{position:static}
+  }
+  @media(min-width:660px){
+    body.reader #rag-dashboard .dashboardGrid .pt-bar{column-gap:10px!important;padding-block:4px!important}
+    body.reader #rag-dashboard#rag-dashboard .pt-bar .pt-modes{flex:0 1 auto;width:auto;gap:14px!important}
+    body.reader #rag-dashboard .pt-bar .layoutCompactHeading{margin-inline-start:auto!important}
+    body.reader #rag-dashboard#rag-dashboard .pt-bar>.timelineResearchControls{margin-inline-start:0}
+  }
+  @media(max-width:360px){
+    body.reader #rag-dashboard .dashboardGrid .pt-bar{padding-inline:5px!important}
+    body.reader #rag-dashboard .pt-bar .r-open-map{padding-inline:6px;gap:4px}
+  }
   body.reader .pt-bar .pt-modes{gap:11px!important;justify-content:space-between!important}
   body.reader .pt-bar .pt-modes>:is(button,a){font-size:14px!important;min-height:42px!important;white-space:normal!important;flex-shrink:1!important}
   body.reader .pt-bar :is(#layout-decision-sources,.timelineResearchControls summary){font-size:13.5px!important;background:transparent!important;min-height:35px!important;height:35px!important;color:var(--brand)!important;border:0!important;font-weight:600!important}
@@ -590,12 +611,7 @@ body.reader .layoutReading .r-suggestions a+a{border-color:var(--rule)!important
   body.reader .layoutSectionNav button{background:transparent!important;color:var(--secondary)!important;gap:2px!important;height:52px!important;border-radius:9px!important;font-size:13px!important}
   body.reader .layoutSectionNav button span{font-size:13px!important;font-weight:580!important}
   body.reader #rag-dashboard .layoutSectionNav button :is(svg,.r-icon){height:20px!important;width:20px!important}
-  body.reader:not(.map-expanded) .layoutSectionNav button[data-section=search],body.reader.map-expanded .layoutSectionNav button.r-mobile-map{color:var(--brand)!important;background:#eae8f9!important}
-  body.reader:not(.map-expanded) .dashboardGrid .r-map-head{display:flex!important;height:46px!important;font-size:15px!important;font-weight:600!important;
-  padding:0 14px!important;gap:9px!important;color:var(--ink)!important;align-items:center!important}
-  body.reader:not(.map-expanded) .r-map-head>.r-icon:last-child{transform:rotate(90deg)!important}
-  body.reader:not(.map-expanded) .r-map-head .r-map-note{font-size:13px!important}
-  body.reader:not(.map-expanded) #narrative-map{position:absolute!important;visibility:hidden!important;pointer-events:none!important;height:0!important;overflow:hidden!important}
+  body.reader .layoutSectionNav button[aria-expanded=true]{color:var(--brand)!important;background:#eae8f9!important}
 }
 
 /* Map, native layer tools and mobile focus view */
@@ -673,7 +689,6 @@ body.reader #narrative-map .pt-map-actions{display:flex!important;gap:6px;align-
 body.reader #narrative-map .pt-map-why{margin:0!important;padding:0!important;min-height:0!important;height:32px!important;border:none!important;display:flex!important;align-items:center;gap:6px;
   font-family:inherit!important;font-weight:600!important;font-size:13.5px!important;line-height:1.3!important;color:var(--brand)!important;background:transparent!important}
 body.reader #narrative-map .pt-map-why svg{height:15px!important;width:15px!important}
-body.reader.map-expanded .r-map-head{display:none!important}
 body.reader.map-expanded .mainCivicWorkspace{overflow:visible!important;max-width:none!important}
 body.reader.map-expanded #narrative-map{height:100%!important;max-height:none!important;display:flex!important;flex-direction:column!important;
   align-items:stretch!important;justify-content:flex-start!important;margin:0!important;visibility:visible!important;clip-path:none!important;
@@ -682,13 +697,20 @@ body.reader.map-expanded #narrative-map{height:100%!important;max-height:none!im
 body.reader.map-expanded #narrative-map .layoutGovMapFrame{
   flex:1 1 0px!important;height:0!important;min-height:0!important;max-height:none!important
 }
+body.reader #narrative-map .rm-loading{display:none}
+body.reader.map-expanded #narrative-map:is([data-map-render=loading],:not([data-map-render])[aria-busy=true]) .rm-loading{
+  display:flex;align-items:center;gap:8px;pointer-events:none;position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 14px;
+  background:var(--paper);color:var(--brand);border:1px solid var(--rule);border-radius:10px;
+  font-size:15px;font-weight:600;white-space:nowrap
+}
 body.reader #narrative-map .protocolMapDiscrepancies:not([hidden]){background:#f6efe4!important;color:#805c37!important;border-color:#d8ad78!important;padding:6px 10px!important;font-size:13px!important;margin:0 0 7px!important}
 @media(min-width:901px) and (not ((max-width:1000px) and (max-height:500px) and (pointer:coarse))) {
- body.reader:not(.map-expanded) .r-map-head{display:none!important}
 
  body.reader.map-expanded .dashboardGrid{grid-template-columns:minmax(0,1fr) clamp(328px,27.5vw,410px)!important;flex:1 1 0px!important;overflow:hidden!important}
  body.reader.map-expanded .dashboardGrid>.layoutSidePanel{display:none!important}
-  body.reader.map-expanded .timelinePanel .pt-bar{display:none!important}
+ body.reader.map-expanded .timelinePanel .pt-bar{display:none!important}
+ body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .timelinePanel{min-height:100%}
  body.reader.map-expanded .rm-tabbar{display:flex!important;align-items:center;justify-content:space-between;height:50px;padding:0 17px;border-bottom:1px solid var(--rule);background:#f2f5fb;position:sticky;top:0;z-index:2}
  body.reader .rm-tabbar button,body.reader .rm-open-decision,body.reader .rm-search{
    display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;padding:0;background:transparent;font:620 14.5px/1.3 Assistant,Arial,sans-serif;color:var(--brand);height:36px
@@ -709,7 +731,9 @@ body.reader #narrative-map .protocolMapDiscrepancies:not([hidden]){background:#f
 }
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
  body.reader.map-expanded{--header:54px;--gap:0px;height:100dvh!important;min-height:0!important;overflow:hidden!important}
- body.reader.map-expanded #rag-dashboard{--header:54px;--gap:0px;height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0 0 var(--mobileNav)!important;overflow:hidden!important}
+ body.reader.map-expanded #rag-dashboard{--header:54px;--gap:0px;height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;overflow:hidden!important}
+ /* In the map view its summary and return action take the place of the bottom navigation. */
+ body.reader.map-expanded #rag-dashboard#rag-dashboard .layoutSectionNav{display:none!important}
  body.reader.map-expanded .SearchHeader{height:var(--header)!important;flex-wrap:nowrap!important;align-items:center!important;padding:5px 13px!important;gap:9px!important;justify-content:space-between!important}
  body.reader.map-expanded .SearchHeader #ask-playground-form,body.reader.map-expanded .SearchHeader .r-questions{display:none!important}
  body.reader.map-expanded .SearchHeader .nCitySelect{max-width:155px!important;margin-inline-start:auto!important}
@@ -754,9 +778,8 @@ body.reader #narrative-map .protocolMapDiscrepancies:not([hidden]){background:#f
  body.reader.map-expanded #rag-dashboard#rag-dashboard .timelinePanel #narrative-timeline .pt-selected-decision{padding:16px 18px 18px!important}
 
 }
-/* Layer list, inline map and touch controls */
+/* Layer list and touch controls */
 
-body.reader .rm-overview,body.reader .rm-more{display:none}
 body.reader #narrative-map .protocolAerial::before{
   content:"";display:inline-block;flex:none;width:17px;height:17px;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c7089' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='19' height='17' x='2.5' y='3.5' rx='3'/%3E%3Cpath d='m3 16 5-5 4 4 3-3 6 6'/%3E%3Ccircle cx='16.5' cy='8.5' r='1.5'/%3E%3C/svg%3E") center/contain no-repeat
@@ -804,16 +827,6 @@ body.reader #narrative-map .protocolMapActions .protocolMapPopover>small+strong{
 body.reader #narrative-map .protocolMapActions .protocolMapPopover label[hidden],body.reader #narrative-map .protocolMapActions .protocolMapPopover [hidden]{display:none!important}
 body.reader .rm-clear{padding:8px 4px;font-size:14px;color:var(--text)}
 @media(min-width:901px) and (not ((max-width:1000px) and (max-height:500px) and (pointer:coarse))) {
- body.reader:not(.map-expanded) #rag-dashboard #narrative-map .protocolMapTools{display:flex!important;flex-wrap:wrap;align-items:center!important;justify-content:space-between;min-height:43px;padding:0 15px!important}
- body.reader:not(.map-expanded) #rag-dashboard #narrative-map .protocolMapPrimary{display:none!important}
- body.reader:not(.map-expanded) #rag-dashboard #narrative-map .rm-overview{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;color:var(--ink)}
- body.reader:not(.map-expanded) #narrative-map .rm-overview svg{color:var(--brand)}
- body.reader:not(.map-expanded) #narrative-map .rm-overview strong{font-weight:630}
- body.reader:not(.map-expanded) #narrative-map .rm-overview span{font-size:13px;color:var(--secondary);font-weight:450;padding-inline-start:10px;border-inline-start:1px solid var(--rule)}
- body.reader:not(.map-expanded) #narrative-map .rm-more{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;font-size:13.5px;color:var(--brand);font-weight:580;height:34px;padding:0 3px}
- body.reader:not(.map-expanded) #narrative-map .rm-more svg{width:16px!important;height:16px!important}
-
- body.reader:not(.map-expanded) #rag-dashboard #narrative-map .protocolMapDiscrepancies:not([hidden]){flex-basis:100%}
  body.reader.map-expanded .timelinePanel h1.r-title{font-size:20px!important;font-weight:670!important}
  body.reader.map-expanded #narrative-map .rm-legend .rm-hint{font-size:13px!important}
  body.reader.map-expanded .pt-decision-summary p{font-size:15.5px!important}
@@ -883,7 +896,6 @@ body.reader #narrative-map .rm-legend .rm-hint{flex:0 1 auto;min-width:0}
  body.reader #rag-dashboard .pt-selected-decision .r-title{font-size:clamp(21px,1.64vw,23px)!important}
  body.reader.map-expanded #rag-dashboard .pt-selected-decision .r-title{font-size:20px!important}
  body.reader #rag-dashboard .layoutReading .nSourceButton{font-size:14px!important}
- body.reader:not(.map-expanded) #narrative-map .pt-decision-map{display:none!important}
 }
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse) {
  body.reader #rag-dashboard #narrative-map .protocolMapPopover .rm-filter svg{top:23px!important}
@@ -896,17 +908,12 @@ body.reader #narrative-map .rm-legend .rm-hint{flex:0 1 auto;min-width:0}
  body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary{padding-inline:16px!important}
  body.reader #rag-dashboard .layoutSectionNav button span{font-size:13px!important}
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolMapPopover>small:not([hidden]){font-size:13.5px!important}
- body.reader:not(.map-expanded) #rag-dashboard #narrative-map{display:none!important}
 }
 @media(max-width:360px){
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolLayerMenu>summary{gap:4px!important;padding-inline:6px!important}
  body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary{padding-inline:12px!important}
 }
 
-@media(min-width:901px) and (not ((max-width:1000px) and (max-height:500px) and (pointer:coarse))) {
- body.reader:not(.map-expanded) #rag-dashboard #narrative-map{flex:1 0 auto!important}
- body.reader:not(.map-expanded) #rag-dashboard #narrative-map .layoutGovMapFrame{height:clamp(186px,21dvh,300px)!important;flex:1 0 auto!important}
-}
 /* Keep the links for the active record visible in either map layout. */
 body.reader #narrative-story-picker .nStoryChoice[aria-pressed=true]{order:-1}
 body.reader .r-related-count{
@@ -937,8 +944,8 @@ body.reader #rag-dashboard #narrative-map .rm-legend:has(>span:nth-child(3))>spa
 body.reader #narrative-map .rm-legend:not(:has(>span:nth-child(3)))>span:first-child{white-space:normal}
 body.reader #narrative-map .rm-legend>span{overflow-wrap:anywhere}
 
-body.reader .rm-tabbar button,.reader .rm-more{cursor:pointer}
-body.reader .rm-tabbar button:hover,.reader .rm-more:hover,.reader .rm-related:hover{text-decoration:underline}
+body.reader .rm-tabbar button{cursor:pointer}
+body.reader .rm-tabbar button:hover,.reader .rm-related:hover{text-decoration:underline}
 body.reader.map-expanded .r-previous,body.reader.map-expanded .r-empty{display:none!important}
 body.reader.map-expanded #rag-dashboard#rag-dashboard .timelinePanel:has(>dialog.pt-docked-answer[open])>.rm-tabbar{display:flex!important}
 body.reader #narrative-map .protocolMapActions .protocolLayerMenu summary{flex:none}
@@ -947,7 +954,7 @@ body.reader #narrative-map .protocolMapActions .mapDensity{order:0}
 body.reader #narrative-map .protocolMapActions .rm-quick:not(.rm-point-actions){order:1}
 /* A medium desktop shares its width with the decision panel. The
    single-column tablet layout has room for all three buttons inline. */
-@media (max-width:740px), (min-width:901px) and (max-width:1240px) {
+@media (max-width:740px), (max-width:900px) and (max-height:500px), (min-width:901px) and (max-width:1240px) {
   body.reader.map-expanded #rag-dashboard #narrative-map :is(.protocolMapPrimary,.protocolMapActions):has(.mapDensity){
     flex-wrap:wrap!important;height:auto!important;padding-block:2px!important
   }
@@ -955,6 +962,8 @@ body.reader #narrative-map .protocolMapActions .rm-quick:not(.rm-point-actions){
     order:7;flex-basis:100%;margin-bottom:4px
   }
   body.reader.map-expanded #narrative-map .mapDensity button[data-density]{padding:5px}
+  /* Let long shortcut names shrink before they push the map tools onto a third row. */
+  body.reader.map-expanded #narrative-map .protocolMapActions .rm-quick{flex:1 1 0}
 }
 body.reader #narrative-map .protocolMapActions .protocolAerial[hidden],body.reader #narrative-map .protocolMapActions span.protocolLayerCount[hidden]{display:none!important}
 body.reader #narrative-map .rm-legend{max-height:100%;overflow:auto;scrollbar-width:thin}
@@ -991,6 +1000,12 @@ body.reader #rag-dashboard#rag-dashboard .pt-progress-panel :is(p,li,a,button,st
   body.reader .rm-tabbar:has(.rm-related:not([hidden])) .rm-source{min-width:32px;justify-content:center}
   body.reader.map-expanded #rag-dashboard#rag-dashboard.r-no-records .mainCivicWorkspace>#narrative-map{grid-column:1/-1!important}
   body.reader.map-expanded #rag-dashboard#rag-dashboard.r-no-records .dashboardGrid>.mainCivicWorkspace{grid-template-columns:1fr!important}
+  /* The archive has no decision panel to host a return action. */
+  body.reader.map-expanded #rag-dashboard.r-no-records .rm-summary{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;
+    border-top:1px solid var(--rule);background:var(--paper)
+  }
+  body.reader.map-expanded #rag-dashboard.r-no-records .rm-open-decision{display:inline-flex}
 }
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
   body.reader .rm-details:has(.rm-related:not([hidden])){margin-block:-6px -3px}
@@ -1006,6 +1021,10 @@ body.reader #rag-dashboard#rag-dashboard .pt-progress-panel :is(p,li,a,button,st
   body.reader .rm-details:has(.rm-related:not([hidden])) .rm-foot-date{display:none}
   body.reader.map-expanded #rag-dashboard .rm-details{justify-content:flex-start}
   body.reader.map-expanded #rag-dashboard .SearchHeader{gap:4px!important;padding-inline:8px!important}
+}
+@media(max-width:900px) and (max-height:700px){
+  body.reader.map-expanded #rag-dashboard .rm-summary{padding-block:5px!important}
+  body.reader.map-expanded #narrative-map .rm-summary strong{-webkit-line-clamp:1}
 }
 @media(max-height:500px) and (max-width:1000px){
   body.reader.map-expanded #rag-dashboard .rm-summary{padding-block:0!important}
@@ -1039,11 +1058,12 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
 body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-caption{display:block!important}
 body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-caption>*{display:none}
 @media(min-width:901px) and (max-width:1070px){
+  body.reader #rag-dashboard .timelinePanel{--reader-toolbar:100px}
   body.reader .pt-selected-decision .pt-decision-context{grid-template-columns:1fr!important}
   body.reader:not(.map-expanded) #rag-dashboard .pt-bar{flex-wrap:wrap!important;gap:0!important;padding-inline:8px!important}
   body.reader:not(.map-expanded) #rag-dashboard .pt-bar .pt-modes{flex:1 0 100%;flex-wrap:nowrap!important;justify-content:space-between;gap:6px!important}
   body.reader:not(.map-expanded) #rag-dashboard .pt-bar .pt-modes>*{flex-shrink:1!important;font-size:14px!important}
-  body.reader:not(.map-expanded) #rag-dashboard .pt-bar .timelineResearchControls{padding-block:2px 6px}
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .pt-bar .timelineResearchControls{padding-block:2px 6px}
   body.reader:not(.map-expanded) #rag-dashboard .pt-bar .layoutGuidanceTitle{display:inline!important}
   body.reader #rag-dashboard #narrative-map .rm-quick button{font-size:13.5px!important;padding:0 3px!important;gap:3px!important}
   body.reader #rag-dashboard #narrative-map .rm-quick button:first-child{flex-shrink:0!important;max-width:45%}
@@ -1053,8 +1073,10 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
   body.reader #rag-dashboard .pt-bar .pt-modes>:is(button,a){letter-spacing:-.15px}
 }
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
-  body.reader #rag-dashboard #narrative-map .pt-map-actions select{height:42px;min-width:0;flex:1 1 110px}
+  /* Let the stage name truncate before a navigation button wraps out of view. */
+  body.reader #rag-dashboard #narrative-map .pt-map-actions select{height:44px;min-width:0;flex:1 1 94px;overflow:hidden;text-overflow:ellipsis}
   body.reader #rag-dashboard #narrative-map .pt-map-actions:has(select){gap:4px}
+  body.reader #rag-dashboard #narrative-map .pt-map-actions select~button{min-width:44px;min-height:44px}
   body.reader #rag-dashboard #narrative-map .pt-decision-map:has(select){padding-block:2px 6px!important;gap:3px!important}
 }
 /* Keep the same provider viewport when a comparison, step or optional
@@ -1086,12 +1108,12 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
   }
 }
 /* In landscape the map uses the full height next to the controls. */
-@media(min-width:600px) and (max-width:900px) and (max-height:500px),
-      (min-width:600px) and (max-width:1000px) and (max-height:500px) and (pointer:coarse){
+@media(min-width:540px) and (max-width:900px) and (max-height:500px),
+      (min-width:540px) and (max-width:1000px) and (max-height:500px) and (pointer:coarse){
   body.reader #rag-dashboard{--header:56px;--mobileNav:50px}
   body.reader #rag-dashboard .SearchHeader{height:var(--header)!important}
   body.reader #rag-dashboard .layoutSectionNav button{height:44px!important}
-  body.reader.map-expanded #rag-dashboard{--tools:clamp(306px,41vw,364px)}
+  body.reader.map-expanded #rag-dashboard{--tools:min(50vw,clamp(306px,41vw,364px))}
   body.reader.map-expanded #rag-dashboard#rag-dashboard .SearchHeader{position:absolute!important;inset:0 0 auto auto!important;width:var(--tools)!important;z-index:40;padding-inline:8px!important;gap:4px!important}
   body.reader.map-expanded #rag-dashboard .SearchHeader .municipalityBrand strong{font-size:17px!important}
   body.reader.map-expanded #rag-dashboard #narrative-map{
@@ -1100,6 +1122,7 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
   body.reader.map-expanded #rag-dashboard #narrative-map .layoutGovMapFrame{
     grid-area:1/2/5/3;height:100%!important;width:100%!important;border-right:1px solid var(--rule)!important
   }
+  body.reader.map-expanded #rag-dashboard #narrative-map .rm-loading{left:calc((100% - var(--tools))/2)}
   body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapTools{grid-area:2/1;padding-inline:6px!important}
   body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapActions .protocolAerial::before,
   body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapActions .protocolAerial::after{display:none}
@@ -1111,16 +1134,24 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
     justify-content:flex-start!important;height:auto!important;max-height:none!important;
     gap:4px!important;overflow:auto!important;padding:4px 10px!important
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map .rm-legend{flex:none;max-height:none}
+  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map .rm-legend{
+    flex:none;max-height:none;flex-wrap:wrap;row-gap:3px
+  }
+  body.reader.map-expanded #rag-dashboard #narrative-map .rm-legend .rm-hint{flex:none}
   body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary{grid-area:4/1;padding:0 10px!important}
   body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary .rm-name{flex-direction:column!important;align-items:flex-start;gap:0!important}
   body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary strong{font-size:14px;padding-block:5px}
   body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary .rm-details:has(.rm-related:not([hidden]))+strong{display:none}
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-actions{width:100%;flex-wrap:wrap}
+  body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-actions{width:100%;flex-wrap:wrap!important;gap:4px}
+  body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-actions select{flex-basis:100%}
   body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-actions button{height:44px}
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map{justify-content:space-around!important}
   body.reader #rag-dashboard .pt-bar .pt-modes{padding-inline-end:10px;border-inline-end:1px solid var(--rule)}
   body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapDiscrepancies{max-height:38px!important;margin-bottom:3px!important;padding:2px 5px!important}
+  @media(max-width:650px){
+    body.reader.map-expanded #rag-dashboard .SearchHeader .municipalityBrand strong{display:none}
+    body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapActions .protocolAerial{font-size:0!important;gap:0!important;min-width:44px!important}
+    body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapActions .protocolAerial::before{display:inline-block}
+  }
 }
 
 /* The selected question uses an overlay while the field is idle.
@@ -1253,14 +1284,20 @@ body.reader #pt-dialog#pt-dialog.qaDialog:is(.rq-answer,[data-view=web],[data-vi
     .qaContent .pt-section:has(>.pt-links+details[data-question-sources]){display:flow-root}
     .qaContent .pt-section>.pt-links:has(>.pt-decision-link:only-child):has(+details[data-question-sources]:not([open])){float:inline-end;max-width:72%;margin-top:9px}
   }
+  @media(max-width:700px), (min-width:901px) and (max-width:1010px){
+    &.pt-docked-answer .pt-answer-actions .rq-label{display:none}
+    &.pt-docked-answer .pt-answer-actions button:not([hidden]){padding-inline:5px!important}
+    .pt-answer-actions button.qaClose:not([hidden]){margin-inline-start:auto}
+  }
+  @media(max-width:355px){
+    &.pt-docked-answer .pt-answer-actions button.qaClose:not([hidden]){font-size:0;gap:0;min-width:44px}
+  }
   @media(max-width:700px){
     --rq-pad:16px;
     header #pt-dialog-title{font-size:18px}
     &>header.pt-answer-header{gap:4px;padding:6px var(--rq-pad) 14px}
-    .pt-answer-actions button:not([hidden]){padding:5px 6px!important;min-height:42px;min-width:42px;font-size:14px}
+    .pt-answer-actions button:not([hidden]){padding:5px 6px!important;min-height:44px;min-width:44px;font-size:14px}
     .pt-answer-actions .rq-label{font-size:13px;gap:5px}
-    .pt-answer-actions:has(.pt-show-location:not([hidden])) .rq-label{display:none}
-    .pt-answer-actions button.qaClose:not([hidden]){margin-inline-start:auto}
     .qaContent .pt-section{padding:13px 0}
     .qaContent .pt-section>p,.qaContent .pt-section h3{font-size:15.5px;line-height:1.55}
     .qaContent :is(details[data-question-sources]>summary,.rq-refs,.pt-decision-link){min-height:40px}
@@ -1457,9 +1494,9 @@ body.reader #rag-dashboard .rm-results .rm-caution{border-inline-start:3px solid
 body.reader.map-expanded #rag-dashboard #narrative-map>.rm-around{
   order:9;border-block-start:1px solid #dce1ea;flex:0 1 42%;height:42%;max-height:44dvh;border-radius:0;
 }
-@media(min-width:600px) and (max-height:500px){
+@media(min-width:540px) and (max-height:500px){
   body.reader.map-expanded #rag-dashboard #narrative-map>.rm-around{
-    grid-area:auto!important;flex:auto;max-height:unset;height:auto
+    grid-area:3/1/5/2!important;flex:auto;max-height:unset;height:auto
   }
 }
 /* Keep navigational controls distinct from the sourced passages. */
@@ -1534,7 +1571,7 @@ body.reader #rag-dashboard .rq-via{display:block;font-size:13px;color:#5e6680;pa
 
 /* Decision questions follow the main Questions menu. Keep the heading and
    filter available when the list is long or the trigger is behind the menu. */
-body.reader #rag-dashboard#rag-dashboard #pt-record-guidance {
+body.reader #rag-dashboard#rag-dashboard :is(#pt-record-guidance,#pt-guidance) {
   > summary {
     gap:6px!important;padding-inline:9px!important;
     color:var(--brand)!important;background:var(--light)!important;
@@ -1637,8 +1674,8 @@ body.reader #pt-dialog .rq-place-focus{color:#005746;background:#e6f6f1;border-r
 body.reader #pt-dialog p.rq-place-focus{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 body.reader #pt-dialog .rq-all-places{display:inline-flex;align-items:center;margin-inline-start:auto;color:#005746;text-decoration:underline}
 @media(min-width:901px) and (min-height:501px), (min-width:1001px){
-  body.reader #pt-record-guidance>summary{anchor-name:--record-questions}
-  body.reader #rag-dashboard#rag-dashboard #pt-record-guidance[open]>.layoutGuidanceQuestionMenu{
+  body.reader :is(#pt-record-guidance,#pt-guidance)>summary{anchor-name:--record-questions}
+  body.reader #rag-dashboard#rag-dashboard :is(#pt-record-guidance,#pt-guidance)[open]>.layoutGuidanceQuestionMenu{
     /* Default to the shared centered placement when CSS anchors are unavailable. */
     --menu-top:calc(var(--header) + 74px);
     @media(max-width:1070px){--menu-top:calc(var(--header) + 108px)}
@@ -1655,9 +1692,10 @@ body.reader #pt-dialog .rq-all-places{display:inline-flex;align-items:center;mar
   }
 }
 @media(max-width:900px){
-  body.reader #rag-dashboard#rag-dashboard #pt-record-guidance {
+  body.reader #rag-dashboard#rag-dashboard :is(#pt-record-guidance,#pt-guidance) {
     .rq-menu-close{width:44px;height:44px}
     > summary{padding-inline:7px!important}
-    @media(min-width:350px){> summary .layoutGuidanceTitle{display:inline}}
+    > summary .layoutGuidanceTitle{display:inline}
+    @media(max-width:349px){> summary .r-icon{display:none}}
   }
 }
