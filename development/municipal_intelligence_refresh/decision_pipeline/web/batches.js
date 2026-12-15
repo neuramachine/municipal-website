@@ -26,7 +26,7 @@ window.processDesk = (() => {
     review: 'Independent review',
     adjudication: 'Adjudication',
   }
-  const running = ['queued', 'running', 'pausing', 'stopping'],
+  const running = ['running', 'queued', 'pausing', 'stopping'],
     open = [...running, 'paused']
   const statuses = {
     queued: 'Queued',
@@ -119,67 +119,148 @@ window.processDesk = (() => {
       el.textContent = ''
     }
   }
+  const paneKey = 'municipal.decision.page'
+  let pane
   function markup() {
     return `<div id="batchError" class="notice" role="alert" hidden></div>
-    <section class="bpanel runStrip">
-      <div id="workerStatus" role="status">Reading run history…</div>
-      <label class="slots">Parallel municipalities <select id="workers">${asOptions(Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i + 1, i + 1])))}</select><small>Shared by all batches</small></label>
-      <button type="button" id="pauseAll" data-cmd="pause_all">Pause all</button>
+    <form id="runForm" autocomplete="off" novalidate hidden>
+      <div class="runLayout">
+        <section class="bpanel" id="cityPicker">
+          <div class="panelHead"><h2><span class="stepNo">1</span>Municipalities</h2><span id="selectedCount" role="status"></span></div>
+          <div class="runGrid"><input id="citySearch" dir="auto" type="search" aria-label="Search municipalities" placeholder="Name or code">
+            <select id="cityFilter" aria-label="Municipality filter">${asOptions({ all: 'All municipalities', selected: 'Selected only', priority: 'With priority files', active: 'Active or paused' })}</select>
+          </div>
+          <div class="spread">${button('all', 'Select all', 'id="selectAll"')}${button('clear', 'Clear selection', 'id="clearCities"')}</div>
+          <div id="cityList" role="group" aria-label="Choose municipalities"></div>
+          <details id="savedTools"><summary>Save or reuse settings</summary>
+            <div class="configRow" hidden>
+              <select id="configs" aria-label="Load saved settings"></select>${button('delete', 'Delete', 'id="delConfig" hidden', 'danger')}
+            </div>
+            <div class="runButtons">${button('save', 'Save settings')}${button('reset', 'Reset settings')}</div>
+            <small>This tab remembers your setup. Named settings stay in this browser.</small>
+          </details>
+        </section>
+        <section class="bpanel" id="documentSetup">
+          <div class="panelHead"><h2><span class="stepNo">2</span>Documents</h2></div>
+          <div class="documentFilters">
+            <label>From year<input type="number" min="1900" max="2100" name="start" placeholder="Any"></label>
+            <label>Through<input type="number" min="1900" max="2100" name="end" placeholder="Any"></label>
+            <label>Topics <span>Optional</span><input dir="auto" name="topics" maxlength="500" placeholder="Comma-separated phrases"></label>
+          </div>
+          <details class="fold" id="typeScope">
+            <summary>Types · <span id="typeLabel"></span></summary>
+            <div class="subform">
+              <label>Coverage target<select name="gap">${options('All eligible years', optionsData.archive.targets)}</select></label>
+              <small id="targetCount"></small>
+              <div id="legacyScope" hidden></div>
+            </div>
+          </details>
+          <details class="fold" id="moreScope">
+            <summary>Sources, dates and exclusions<span id="filterCount"></span></summary>
+            <div class="subform">
+              <div class="runGrid">
+                <label>Work priority<select name="band">${asOptions({ all: 'All priorities', priority: 'Priority protocols', new: 'New arrivals', linked: 'Linked sources', archive: 'Earlier or undated', other: 'General' })}</select></label>
+                <label>File format<select name="format">${asOptions({ all: 'All formats', pdf: 'PDF', office: 'Office documents', web: 'HTML and text', image: 'Images' })}</select></label>
+              </div>
+              <label class="check"><input type="checkbox" name="undated" checked>Include sources without a catalogue year</label>
+              <label>Exclude phrases<input dir="auto" name="exclude" maxlength="500" placeholder="None"></label>
+              <small>Separate topics and exclusions with commas. Matches titles, IDs, links, topics and archive descriptions.</small>
+            </div>
+          </details>
+          <div class="taskOptions">
+            <label>What should the desk do?<select name="mode">${asOptions(optionsData.modes)}</select></label>
+            <details id="modelSection" hidden>
+              <summary>Models &amp; reasoning · <span id="modelCount"></span></summary>
+              <div class="subform">
+                <label>Drafting service<select name="service">${asOptions(serviceNames)}</select></label>
+                <div class="subform" id="modelFields"></div>
+              </div>
+            </details>
+            <details id="limits"><summary>Limits · <span id="limitLabel"></span></summary>
+              <div class="runGrid caps">
+                <div><label for="fileLimit">Files per municipality</label><div class="numeric">
+                  <input type="number" id="fileLimit" name="limit" min="1" max="10000" required>
+                  <label class="check"><input type="checkbox" id="allFiles" aria-label="All matching files"> All</label>
+                </div></div>
+                <div><label for="pageLimit">Pages per file</label><div class="numeric">
+                  <input type="number" id="pageLimit" name="maxPages" min="1" max="10000" required>
+                  <label class="check"><input type="checkbox" id="allPages" aria-label="All page lengths"> All</label>
+                </div></div>
+              </div>
+            </details>
+            <p id="modeHint"></p>
+          </div>
+        </section>
+      </div>
+      <section id="scopePreview">
+        <div><div id="countMessage" role="status"></div>
+          ${button('priorities', 'Include all priorities and page lengths', 'hidden')}
+          ${button('retry', 'Refresh count', 'hidden')}
+        </div>
+        <button class="primary" id="previewRun" type="submit" disabled>Preview batch</button>
+      </section>
+    </form>
+    <section id="workDesk" hidden>
+      <h2>Current work</h2>
+      <div id="batchList" class="bpanel"></div>
+      <details id="workSettings"><summary>Usage &amp; settings</summary>
+        <div class="bpanel usageGrid">
+          <div><strong id="queueCounts"></strong><small id="workTotals"></small></div>
+          <div><strong>Model usage</strong><p id="usageTotals"></p><small id="usageCost"></small></div>
+          <label>Parallel municipalities<select id="workers">${asOptions(Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i + 1, i + 1])))}</select><small>Shared by all batches</small></label>
+        </div>
+      </details>
     </section>
-    <div id="activeBatches"></div>
-    <p class="pauseHelp"><b>Pause</b> to continue later. <b>Stop</b> ends the run permanently. Saved pages, decisions and history stay available.</p>
-    <div class="runLayout">
-     <form class="bpanel" id="runForm" autocomplete="off" novalidate>
-      <div class="runBlock">
-       <div class="spread"><h2>Municipalities</h2><span class="bcount" id="cityCount"></span></div>
-       <div class="runGrid"><input id="citySearch" dir="auto" type="search" aria-label="Search municipalities" placeholder="Search by name or code">
-       <select id="cityFilter" aria-label="Municipality filter">${asOptions({ all: 'All municipalities', selected: 'Selected only', priority: 'With priority documents', active: 'Active or paused' })}</select></div>
-       <div class="spread">${button('all', 'Select all', 'id="selectAll"')}${button('clear', 'Clear selection', 'id="clearCities"')}</div>
-       <div id="cityList" aria-label="Choose municipalities"></div>
-       <div class="configRow"><select id="configs" aria-label="Load configuration"></select>${button('save', 'Save configuration')}${button('delete', 'Delete', 'id="delConfig"')}</div>
-       <small>Settings apply to every selected municipality. This tab restores your selection after reload.</small>
-      </div>
-      <div class="runBlock">
-       <div class="spread"><h2>Processing scope</h2>${button('reset', 'Reset')}</div>
-       <label>Coverage target<select name="gap">${options('All eligible years', optionsData.archive.targets)}</select></label>
-       <small id="targetCount" aria-live="polite"></small>
-       <div id="legacyScope" hidden></div>
-       <div class="runGrid">
-       <label>Work priority<select name="band">${asOptions({ priority: 'Priority protocols', new: 'New arrivals', linked: 'Linked sources', archive: 'Earlier or undated', other: 'General', all: 'All unreviewed sources' })}</select></label>
-       <label>File format<select name="format">${asOptions({ all: 'All formats', pdf: 'PDF', office: 'Office documents', web: 'HTML and text', image: 'Images' })}</select></label>
-       </div>
-       ${button('priorities', 'Include all priorities and page lengths')}
-       <label>Topics or search phrases<input dir="auto" name="topics" maxlength="500" placeholder="e.g. finance, ועדת כספים, document ID"></label>
-       <small>Separate phrases with commas. Search the title, document ID, publisher URL, topics or archive description.</small>
-       <details id="moreScope"><summary>Year range and exclusions</summary><div class="runGrid">
-       <label>From year<input type="number" min="1900" max="2100" name="start" placeholder="Any"></label>
-       <label>Through<input type="number" min="1900" max="2100" name="end" placeholder="Any"></label></div>
-       <label class="check"><input type="checkbox" name="undated" checked>Include sources without a catalogue year</label>
-       <label>Exclude phrases<input name="exclude" dir="auto" maxlength="500" placeholder="Comma-separated phrases"></label></details>
-      </div>
-      <div class="runBlock">
-       <div class="spread"><h2>Work to perform</h2><select id="modeSize" aria-label="Batch size"><option value="quick">Quick batch</option><option value="complete">All matching files</option></select></div>
-       <div class="runGrid"><label id="limitLabel">Documents per municipality<input type="number" name="limit" min="1" max="10000" required></label>
-       <label>Maximum pages per file<input type="number" name="maxPages" min="1" max="10000" placeholder="No limit"></label></div>
-       <label>Processing stage<select name="mode">${asOptions(optionsData.modes)}</select></label>
-       <p class="explain" id="modeHint"></p>
-       <small>Only unlocked sources at eligible stages are included. Longer conversions, comparisons of editions and material needing original-file inspection wait for supervised review.</small>
-      </div>
-      <div class="runBlock" id="modelSection">
-       <h2>Model settings</h2>
-       <label>Drafting service<select name="service">${asOptions(serviceNames)}</select></label>
-       <div id="modelFields"></div>
-      </div>
-      <div class="runBlock actionBar"><button class="primary" id="previewRun" type="submit">Preview scope</button><small>Preview makes no model calls.</small></div>
-     </form>
-     <aside><section class="bpanel preview" id="scopePreview"></section>
-     <section class="bpanel historyBox">
-       <div class="spread"><h2>Run history</h2><span class="bcount" id="historyCount">0</span></div>
-       <div class="runGrid"><input id="batchSearch" type="search" placeholder="City or batch number" aria-label="Search run history">
-       <select id="batchStatus" aria-label="Run status">${asOptions({ '': 'All statuses', ...statuses })}</select></div>
-       <div id="historyList"></div>
-     </section></aside>
-    </div>`
+    <section id="resultsDesk" hidden>
+      <section id="historyPanel" class="bpanel" hidden>
+        <div class="panelHead"><h2>Results by municipality</h2>${button('register', 'Decision register ' + icon('right'))}</div>
+        <div class="historySearch">
+          <select id="historyBatch" aria-label="Filter by batch"></select>
+          <select id="batchStatus" aria-label="Filter by status">${asOptions({ '': 'All statuses', ...statuses })}</select>
+          <input id="batchSearch" type="search" dir="auto" placeholder="Find a city, status or batch #" aria-label="Search run history">
+        </div>
+        <div class="runButtons historyCount"><small id="historyCount" role="status"></small>${button('clearHistory', 'Show all runs')}${button('use', '', 'id="reuseMatches" hidden')}</div>
+        <details id="pastCosts"><summary>Completed batch costs</summary><div id="costRows"></div></details>
+        <div id="historyList"></div>
+        <button type="button" data-cmd="more" hidden>Show 20 more</button>
+      </section>
+      <section class="bpanel" id="resultsPanel" aria-label="Results" hidden>
+        <div class="panelHead">
+          <h2 id="resultTitle">Results</h2>
+          <div class="runButtons" id="resultActions"></div>
+        </div>
+        <div id="batchSummary"></div>
+        <div id="resultTools"></div>
+        <div id="resultFeed">Loading results…</div>
+        <div id="resultPager" class="spread"></div>
+      </section>
+    </section>
+    <div class="deskFoot"><span id="deskUpdated"></span>${button('help', 'How this works')}</div>`
+  }
+
+  // Keep the form mounted so inspecting work never changes or submits the selection.
+  function switchPane(view, scroll = true) {
+    pane = view
+    const results = view === 'results' || view === 'detail'
+    $('#runForm').hidden = view !== 'setup'
+    $('#workDesk').hidden = view !== 'work'
+    $('#resultsDesk').hidden = !results
+    $('#historyPanel').hidden = view !== 'results' || !state.batches.length
+    $('#resultsPanel').hidden = !$('#historyPanel').hidden
+    $('#showSetup').setAttribute('aria-pressed', String(view === 'setup'))
+    $('#showResults').setAttribute('aria-pressed', String(results))
+    $('#showWork').setAttribute('aria-pressed', String(view === 'work'))
+    sessionStorage.setItem(paneKey, results ? 'results' : view)
+    if (scroll) window.scrollTo(0, 0)
+    if (view !== 'detail') {
+      target = null
+      loadId++
+    }
+    if (view === 'work') paintWork()
+    if (view === 'results') {
+      if (state.batches.length) historyRows()
+      else registerPreview().catch(error)
+    }
   }
   function cities() {
     const q = $('#citySearch').value.trim().toLowerCase(),
@@ -199,7 +280,7 @@ window.processDesk = (() => {
     )
   }
   function cityCount() {
-    $('#cityCount').textContent =
+    $('#selectedCount').textContent =
       selected.size + ' of ' + Object.keys(optionsData.cities).length + ' selected'
     $('#clearCities').disabled = !selected.size
   }
@@ -217,12 +298,14 @@ window.processDesk = (() => {
     cityCount()
   }
   function configOptions(current = '') {
+    const savedNames = Object.keys(saved())
+    $('.configRow').hidden = !savedNames.length
     $('#configs').innerHTML = options(
-      'Load configuration',
-      Object.fromEntries(Object.keys(saved()).map((k) => [k, k])),
+      'Load saved settings',
+      Object.fromEntries(savedNames.map((k) => [k, k])),
     )
     $('#configs').value = current
-    $('#delConfig').disabled = !current
+    $('#delConfig').hidden = !current
   }
   function fields() {
     return $('#runForm').elements
@@ -252,55 +335,213 @@ window.processDesk = (() => {
       start: date('start'),
       end: date('end'),
       undated: f.undated.checked,
-      limit: $('#modeSize').value === 'complete' ? 0 : Number(f.limit.value),
-      maxPages: Number(f.maxPages.value),
+      limit: f.limit.disabled ? 0 : Number(f.limit.value),
+      maxPages: f.maxPages.disabled ? 0 : Number(f.maxPages.value),
       budget: Math.round(Number($('#budget')?.value || 10) * 1000000),
       roles: roles(),
     }
   }
-  function refreshPreview() {
-    preview = null
-    serial++
-    showCoverage()
-    $('#scopePreview').innerHTML =
-      `<h2>Scope preview</h2><p>Preview to count matching documents and check the selected stages. No sources are changed.</p>
-    <div class="selection"><b>${selected.size} selected</b><small>${esc(optionsData.modes[fields().mode.value])} · ${esc(fields().limit.disabled ? 'All matches' : fields().limit.value + ' per municipality')}</small><small>${esc(serviceNames[fields().service.value])}</small></div>
-    <div class="spread">${button('models', 'Model settings ↓')}${button('goPreview', 'Preview scope')}</div>`
+  let previewTimer,
+    legacyScope = {}
+  function filterLabels(s) {
+    const f = fields()
+    return [
+      s.band !== 'all' && f.band.selectedOptions[0].textContent,
+      s.format !== 'all' && f.format.selectedOptions[0].textContent,
+      (s.start || s.end) &&
+        `${s.start || 'Any'} – ${s.end || 'Any'}${s.undated && !s.gap ? ' and undated' : ''}`,
+      !s.undated && !s.gap && 'Dated only',
+      s.topics && 'Include “' + s.topics + '”',
+      s.exclude && 'Exclude “' + s.exclude + '”',
+      s.archiveRole,
+      s.family,
+    ].filter(Boolean)
   }
-  let legacyScope = {}
-  function showCoverage() {
-    const f = fields(),
-      gap = f.gap.value
-    const { counts, total, assigned } = optionsData.archive
-    const legacy = $('#legacyScope')
+  function showScope(s) {
+    const { counts } = optionsData.archive
     const old = Object.values(legacyScope).filter(Boolean)
+    const legacy = $('#legacyScope')
     legacy.hidden = !old.length
     legacy.innerHTML = old.length
-      ? `<small>Saved filters · ${esc(old.join(' · '))}. Choosing a coverage target replaces these filters.</small>${button('clearLegacy', 'Clear old filters')}`
+      ? `<small>Saved filters · ${esc(old.join(' · '))}. A coverage target replaces these filters.</small>${button('clearLegacy', 'Clear old filters')}`
       : ''
     $('#targetCount').textContent = [
-      gap
-        ? counts[gap]
-          ? quantity(counts[gap], 'source') +
-            ' across all municipalities and stages. Preview applies your limits.'
-          : 'No sources have this recorded target yet. Choose All eligible years to include sources without a target.'
-        : num(assigned) +
-          ' of ' +
-          num(total) +
-          ' sources have a recorded target. This selection includes sources without one.',
+      s.gap &&
+        (counts[s.gap]
+          ? quantity(counts[s.gap], 'source') + ' across all municipalities and stages.'
+          : 'No sources have this target. Choose All eligible years to include unassigned sources.'),
       info.last_sync.coverage_warning,
     ]
       .filter(Boolean)
       .join(' ')
-    const wide = $('#batchDesk [data-cmd=priorities]')
-    wide.hidden = !counts[gap] || (f.band.value === 'all' && !Number(f.maxPages.value))
-    wide.textContent =
-      (f.band.value === 'all'
-        ? 'Include longer documents'
-        : Number(f.maxPages.value)
-          ? 'Include all priorities and page lengths'
-          : 'Include all priorities') +
-      (Number(f.maxPages.value) ? ' · current limit ' + quantity(Number(f.maxPages.value), 'page') : '')
+    fields().undated.closest('label').hidden = !!s.gap
+    $('#typeLabel').textContent = s.gap || s.archiveRole || s.family ? targetLabel(s) : 'All document types'
+    const filters = filterLabels({ ...s, start: null, end: null, topics: '' })
+    $('#filterCount').textContent = filters.length ? ' · ' + filters.join(' · ') : ''
+    $('#limitLabel').textContent = [
+      fields().limit.disabled ? 'All matches' : quantity(s.limit, 'file') + ' per municipality',
+      fields().maxPages.disabled ? 'All page lengths' : quantity(s.maxPages, 'page') + ' per file',
+    ].join(' · ')
+    const picks = [
+      ...new Set(
+        Object.values(s.roles)
+          .map((r) => r.model)
+          .filter(Boolean),
+      ),
+    ]
+    $('#modelCount').textContent =
+      s.service === 'responses'
+        ? 'API · ' + money(s.budget) + ' limit'
+        : 'Codex' +
+          (picks.length > 1
+            ? ' · ' + quantity(picks.length, 'model')
+            : models[picks[0]]
+              ? ' · ' + models[picks[0]].label
+              : '')
+  }
+  function refreshPreview() {
+    clearTimeout(previewTimer)
+    const id = ++serial
+    preview = null
+    $('#previewRun').disabled = true
+    const msg = $('#countMessage'),
+      retry = $('[data-cmd=retry]'),
+      wide = $('[data-cmd=priorities]')
+    retry.hidden = wide.hidden = true
+    const s = spec()
+    showScope(s)
+    if (!selected.size) {
+      msg.innerHTML = `<b>${esc(optionsData.modes[s.mode])} · ${esc(s.service === 'local' ? 'Local only' : $('#modelCount').textContent)}</b><small>Choose at least one municipality.</small>`
+      return
+    }
+    if (Object.values(s.roles).some((r) => r.provider === 'codex' && !models[r.model])) {
+      msg.textContent = $('#discovery')?.textContent.includes('Loading')
+        ? 'Loading Codex models…'
+        : 'Check Codex access in Models & reasoning.'
+      return
+    }
+    const invalid = $('#runForm :invalid')
+    if (invalid || (s.start && s.end && s.start > s.end)) {
+      const label = invalid?.getAttribute('aria-label') || invalid?.labels?.[0]?.textContent
+      msg.textContent = invalid
+        ? 'Check ' + (label || 'settings') + '. ' + invalid.validationMessage
+        : 'From year must be no later than Through year.'
+      return
+    }
+    if (/sk-[A-Za-z0-9_-]{15,}/.test(JSON.stringify(s))) {
+      msg.textContent = 'Remove private keys from public filters.'
+      return
+    }
+    msg.textContent = 'Counting matching files…'
+    // Only the latest valid form can enable start. A slow reply must not revive an old scope.
+    previewTimer = setTimeout(async () => {
+      try {
+        const p = await api('batch-preview', { spec: s }, true)
+        if (id !== serial || !visible) return
+        const cities = p.cities.filter((c) => c.selected).length
+        const busy = p.cities.filter((c) => c.busy).length
+        const skipped = [
+          busy && cityTotal(busy) + ' busy',
+          p.supervised && quantity(p.supervised, 'file') + ' need manual review',
+        ].filter(Boolean)
+        if (!p.total) {
+          msg.innerHTML =
+            '<b>No eligible files</b><small>' +
+            esc(
+              skipped.join(' · ') ||
+                (s.gap && !optionsData.archive.counts[s.gap]
+                  ? 'Try a different coverage target.'
+                  : 'Check the selected stage, limits and filters.'),
+            ) +
+            '</small>'
+          if (
+            (!s.gap || optionsData.archive.counts[s.gap]) &&
+            busy < s.cities.length &&
+            (s.maxPages || s.band !== 'all')
+          ) {
+            wide.hidden = false
+            wide.textContent =
+              s.band === 'all'
+                ? 'Remove page limit'
+                : s.maxPages
+                  ? 'Include all priorities and page lengths'
+                  : 'Include all priorities'
+          }
+          return
+        }
+        const cost = Math.max(
+          0,
+          ...Object.values(s.roles)
+            .filter((r) => r.provider === 'responses')
+            .map((r) => optionsData.api[r.model].reserve),
+        )
+        if (s.service === 'responses' && s.budget < cost) {
+          msg.textContent = 'Increase the API limit to at least ' + money(cost) + ' for one call.'
+          return
+        }
+        preview = { p, s }
+        msg.innerHTML = `<b>${quantity(p.total, 'file')} · ${cityTotal(cities)}</b><small>${quantity(p.pages, 'page')} estimated${skipped.length ? ' · ' + esc(skipped.join(' · ')) : ''}</small>`
+        $('#previewRun').disabled = false
+      } catch (e) {
+        if (id !== serial || !visible) return
+        msg.textContent = e.message
+        retry.hidden = false
+      }
+    }, 320)
+  }
+  function reviewBatch() {
+    if (!preview || JSON.stringify(spec()) !== JSON.stringify(preview.s)) return refreshPreview()
+    const { p, s } = preview
+    const using = s.service !== 'local',
+      paid = s.service === 'responses'
+    const count = p.cities.filter((c) => c.selected).length
+    const names = p.cities.filter((c) => c.selected).map((c) => name(c.city))
+    const filters = filterLabels(s)
+    dialog(
+      'Review batch',
+      `<div class="reviewBody">
+      <div><h3>${esc(optionsData.modes[s.mode])}</h3>
+        <p>${esc(names.length <= 3 ? names.join(', ') : cityTotal(count))} · ${esc(targetLabel(s))}</p>
+        <small>${s.limit ? 'Up to ' + quantity(s.limit, 'file') + ' per municipality' : 'All matches'} · ${s.maxPages ? 'Up to ' + quantity(s.maxPages, 'page') + ' per file' : 'No page limit'}</small>
+        ${filters.length ? `<small>${esc(filters.join(' · '))}</small>` : ''}
+      </div>
+      <div class="numbers"><div><strong>${num(p.total)}</strong>Files to process</div><div><strong>${num(p.pages)}</strong>Est. pages</div><div><strong>${num(p.eligible)}</strong>Eligible files</div></div>
+      <details class="previewCities"><summary>Included files by municipality</summary>
+        <small>Up to three examples per municipality.</small>
+        ${p.cities
+          .map(
+            (
+              c,
+            ) => `<div><b>${esc(name(c.city))}</b> · ${c.busy ? 'Busy, skipped' : c.selected ? num(c.selected) + ' of ' + num(c.available) : 'No matches'}
+          ${c.sample.map((x) => button('source', esc(x.title), 'data-key="' + esc(x.key) + '" dir="auto"')).join('')}</div>`,
+          )
+          .join('')}
+      </details>
+      ${count < s.cities.length ? `<p class="notice">${cityTotal(s.cities.length - count)} excluded. Check the file list for busy municipalities or empty selections.</p>` : ''}
+      ${p.supervised ? `<small>Excluded for manual review · ${quantity(p.supervised, 'file')}</small>` : ''}
+      ${
+        using
+          ? `<div class="modelSummary"><b>${esc(serviceNames[s.service])}</b>
+        ${Object.entries(s.roles)
+          .map(
+            ([k, r]) =>
+              `<small>${roleNames[k]} · ${esc(r.model)} · ${esc(r.effort)}${r.provider === 'responses' ? ' · ' + money(optionsData.api[r.model].reserve) + ' reserved per call' : paid ? ' · Codex' : ''}</small>`,
+          )
+          .join('')}</div>`
+          : '<p>Pages will be prepared locally. No model calls or decision extraction.</p>'
+      }
+      ${
+        paid
+          ? `<div><label>Project API key<input type="password" autocomplete="off" id="apiKey"></label>
+        <small>Held in memory for this batch. The ${money(s.budget)} limit covers all selected municipalities. Reservations are estimates. A file can require multiple calls.</small></div>
+        <label class="check"><input type="checkbox" id="chargeOK">I authorize API charges for this batch.</label>`
+          : ''
+      }
+      ${using ? '<label class="check"><input type="checkbox" id="modelsOK">I authorize sending these municipal pages and text to the listed services for the selected model steps.</label>' : ''}
+      <div class="runButtons confirmRow">${button('dismiss', 'Cancel')}<button class="primary" id="startBatch" type="button" data-cmd="start">${icon('process')} Start batch (${num(p.total)})</button></div>
+    </div>`,
+      'review',
+    )
   }
   function targetLabel(s) {
     return s.gap
@@ -313,25 +554,25 @@ window.processDesk = (() => {
     refreshPreview()
     clearError()
     const raw = JSON.stringify(spec())
-    if (!/sk-[A-Za-z0-9_-]{15,}/.test(raw)) sessionStorage.setItem(formKey, raw)
+    // A temporarily blank numeric field must never turn into "all" after reload.
+    if (!$('#runForm :invalid') && !/sk-[A-Za-z0-9_-]{15,}/.test(raw)) sessionStorage.setItem(formKey, raw)
   }
   function renderModelFields(prefs = {}, budget = 10000000) {
     const f = fields(),
       service = f.service.value,
       mode = f.mode.value
     const needsCodex = service === 'codex' || ['translate', 'full'].includes(mode)
+    const local = service === 'local'
     const hints = {
-      prepare: 'Render local pages and retain their hashes. No model is used.',
-      draft:
-        'Prepare files if needed and complete one initial translation packet or decision draft per file. Stop for an independent check.',
-      translate:
-        'Prepare and translate all pages. Independent Codex checks and dispute resolution come before extraction.',
-      full: 'Start at each source’s current stage. Translate, check, extract and independently review outcomes. Only supported results enter the research register.',
+      prepare: 'Local only. Choose Full decision cycle to extract decisions.',
+      draft: 'One translation or extraction draft per file, pending review.',
+      translate: 'Translate all pages and independently check the translation.',
+      full: 'Translate, extract and independently review decisions.',
     }
     $('#modeHint').textContent = hints[mode]
+    $('#modelSection').hidden = local
+    f.service.querySelector('option[value="local"]').hidden = !local
     let html = ''
-    if (service === 'local')
-      html = '<small>Choose Codex or the Responses API for model and reasoning controls.</small>'
     if (needsCodex)
       html += `<div class="spread">${button('discover', 'Refresh Codex models')}<small id="discovery" role="status">${Object.keys(models).length ? Object.keys(models).length + ' available models' : 'Loading available models…'}</small></div>`
     if (needsCodex && service === 'responses')
@@ -346,18 +587,15 @@ window.processDesk = (() => {
       const savedRole = prefs[role]?.provider === provider ? prefs[role] : remembered[provider + role]
       if (savedRole?.model && !choices[savedRole.model] && provider === 'codex')
         choices[savedRole.model] = savedRole.model + ' · check access'
-      html += `<div class="roleRow"><div class="spread"><b>${roleNames[role]}</b><small>${provider === 'responses' ? 'Responses API' : 'Codex'}</small></div><div class="runGrid">
-      <label>Model<select aria-label="${roleNames[role]} model" data-provider="${provider}" data-model="${role}" required>${Object.keys(choices).length ? asOptions(choices) : '<option value="">Check Codex access</option>'}</select></label>
-      <label>Reasoning<select aria-label="${roleNames[role]} reasoning" required id="effort-${role}"></select></label></div></div>`
+      html += `<div class="roleRow"><div>${roleNames[role]}${service === 'responses' ? '<small>' + (provider === 'responses' ? 'API' : 'Codex') + '</small>' : ''}</div>
+ <select aria-label="${roleNames[role]} model" data-provider="${provider}" data-model="${role}" required>${Object.keys(choices).length ? asOptions(choices) : '<option value="">Check access</option>'}</select>
+ <select aria-label="${roleNames[role]} reasoning" required id="effort-${role}"></select></div>`
     }
     if (service === 'responses')
       html += `<label>Batch limit (USD)<input id="budget" type="number" min="0.01" max="100000" step="0.01" required value="${budget / 1000000}"></label>
     <small>Shared across all selected municipalities. The desk reserves an allowance per request and replaces it with reported usage. Estimates cannot enforce the provider’s invoice.</small>
     <details><summary>Check API access</summary><label>Project API key<input type="password" id="lookupKey" autocomplete="off" placeholder="Used only to list available models"></label>
     ${button('lookup', 'Check API models')}<small>${checkedApi ? 'Available · ' + esc(checkedApi.join(', ')) : 'Optional. Enter the batch key in the preview to start.'}</small></details>`
-    if (needsCodex)
-      html +=
-        '<small>Each Codex step uses a fresh, read-only turn with tools disabled. Reviewers receive originals and the applicable rules. Earlier judgments are visible only during adjudication.</small>'
     $('#modelFields').innerHTML = html
     for (const el of $$('[data-model]')) {
       const provider = el.dataset.provider,
@@ -381,6 +619,11 @@ window.processDesk = (() => {
     const pick = preferred || (['review', 'adjudication'].includes(k) ? 'high' : 'low')
     if (list.includes(pick)) sel.value = pick
   }
+  function capControl(el, unlimited, fallback) {
+    if (unlimited && !el.disabled) el.dataset.limit = el.value
+    el.disabled = unlimited
+    el.value = unlimited ? '' : el.dataset.limit || fallback
+  }
   function restore(s) {
     legacyScope =
       s.archiveRole || s.family ? { archiveRole: s.archiveRole || '', family: s.family || '' } : {}
@@ -391,11 +634,16 @@ window.processDesk = (() => {
       f[key].value = s[key] ?? ''
     }
     f.undated.checked = s.undated
-    f.limit.value = s.limit || 3
-    f.maxPages.value = s.maxPages || ''
-    $('#modeSize').value = s.limit ? 'quick' : 'complete'
-    f.limit.disabled = !s.limit
-    $('#moreScope').open = !!(s.start || s.end || s.exclude || !s.undated)
+    f.limit.dataset.limit = s.limit || 3
+    f.maxPages.dataset.limit = s.maxPages || 8
+    f.limit.disabled = f.maxPages.disabled = true
+    $('#allFiles').checked = !s.limit
+    $('#allPages').checked = !s.maxPages
+    capControl(f.limit, !s.limit, 3)
+    capControl(f.maxPages, !s.maxPages, 8)
+    $('#moreScope').open = false
+    $('#modelSection').open = false
+    $('#typeScope').open = $('#limits').open = false
     $('#citySearch').value = ''
     $('#cityFilter').value = 'all'
     paintCities()
@@ -403,243 +651,498 @@ window.processDesk = (() => {
     refreshPreview()
   }
 
-  async function doPreview() {
-    if (!selected.size) throw Error('Select at least one municipality.')
-    if ($$('[data-provider="codex"]').some((el) => !models[el.value])) await discover()
-    if (!visible) return
-    if (!$('#runForm').reportValidity()) throw Error('Check the required settings and model selections.')
-    const s = spec(),
-      id = ++serial
-    clearError()
-    const p = await api('batch-preview', { spec: s }, true)
-    if (id !== serial || !visible) return
-    preview = { p, s }
-    const cities = p.cities.filter((c) => c.selected).length
-    const paid = s.service === 'responses',
-      using = s.service !== 'local'
-    const cost = paid
-      ? Math.max(
-          ...Object.values(s.roles)
-            .filter((r) => r.provider === 'responses')
-            .map((r) => optionsData.api[r.model].reserve),
-        )
-      : 0
-    $('#scopePreview').innerHTML =
-      `<div class="spread"><h2>Scope preview</h2><span class="bcount">${cities} ready</span></div>
-    <div class="numbers"><div><strong>${num(p.total)}</strong>documents</div><div><strong>${num(p.pages)}</strong>pages*</div><div><strong>${num(p.eligible)}</strong>eligible</div></div>
-    <p><b>${esc(optionsData.modes[s.mode])}</b> · ${s.limit ? 'Up to ' + num(s.limit) + ' per municipality' : 'All matching documents'} · ${s.maxPages ? num(s.maxPages) + ' pages maximum' : 'No page cap'}</p>
-    <small>${esc(targetLabel(s))} · ${['band', 'format'].map((key) => esc(fields()[key].selectedOptions[0].textContent)).join(' · ')}</small>
-    ${s.gap && !p.total ? `<p class="notice">${optionsData.archive.counts[s.gap] ? 'No matching sources are ready in this scope. Check the municipality, page limit, priority and processing stage.' : 'Collection Desk has no recorded matches in this queue. Choose All eligible years to include sources without a target.'}</p>` : ''}
-    <small>* Uses catalogue counts when pages have not been prepared. The page limit is checked again after rendering.</small>
-    ${p.supervised ? `<p><b>Supervised work · ${quantity(p.supervised, 'file')}</b><br>Converted and oversized sources stay outside this batch. Use Prepare pages and check the originals in Documents.</p>` : ''}
-    <div class="previewCities">${p.cities
-      .map(
-        (
-          c,
-        ) => `<details><summary><span>${esc(name(c.city))}</span><b>${c.busy ? 'Busy · skipped' : c.selected ? num(c.selected) + ' of ' + num(c.available) : 'No matches'}</b></summary>
-    <small>${quantity(c.pages, 'page')}${c.supervised ? ' · ' + num(c.supervised) + ' require supervision' : ''} · Up to three examples</small>${c.sample.map((x) => button('source', esc(x.title), 'data-key="' + esc(x.key) + '" dir="auto"')).join('')}</details>`,
-      )
-      .join('')}</div>
-    <div class="selection"><b>${esc(serviceNames[s.service])}</b>${Object.entries(s.roles)
-      .map(
-        ([k, r]) =>
-          `<small>${roleNames[k]} · ${esc(r.model)} · ${esc(r.effort)}${r.provider === 'responses' ? ' · ' + money(optionsData.api[r.model].reserve) + ' reserved per call' : ''}</small>`,
-      )
-      .join('')}</div>
-    ${
-      paid
-        ? `<label>Project API key<input id="apiKey" type="password" autocomplete="off"></label><small>Held in server memory for this batch only. No saved keys from Collection Desk are used.</small>
-      <p>Shared batch limit <b>${money(s.budget)}</b>. A reservation is an estimate, not the price per document. Several calls may be required.</p>
-      ${s.budget < cost ? '<p class="notice">Raise the limit to at least ' + money(cost) + ' to cover one call.</p>' : ''}
-      <label class="check"><input type="checkbox" id="chargeOK">I authorize API charges for this batch.</label>`
-        : ''
-    }
-    ${using ? `<label class="check"><input id="modelsOK" type="checkbox">I authorize sending the selected municipal source pages and text to the listed services and running the indicated model steps.</label>` : ''}
-    <div class="actionBar"><button type="button" class="primary" data-cmd="start" id="startBatch" ${!p.total || s.budget < cost ? 'disabled' : ''}>Start batch (${num(p.total)})</button></div>`
-    $('#scopePreview').scrollIntoView({ block: 'nearest' })
+  function dialog(title, inside, kind = 'form') {
+    const modal = tab()
+    modal.dataset.kind = kind
+    modal.innerHTML = `<div class="spread batchHead"><h2 id="batchDialogTitle">${esc(title)}</h2><button type="button" aria-label="Close" data-cmd="dismiss">${icon('close')}</button></div><div id="batchModalError" role="alert" class="notice" hidden></div><div class="resultBody">${inside}</div>`
+    if (!modal.open) modal.showModal()
+    modal.scrollTop = 0
   }
-
-  function runControls(b, r) {
+  const ongoing = (b) => b.runs.some((r) => open.includes(r.state))
+  function controls(b, r) {
     const attrs = `data-id="${b.id}"` + (r ? ` data-run="${r.id}"` : '')
     const rows = r ? [r] : b.runs
-    return `<div class="runButtons">${button('results', 'Results', attrs)}${button('decisions', 'Decisions (' + num(r ? r.outcomes : count(b, 'outcomes')) + ')', attrs)}${button('activity', r ? 'Activity' : 'Batch terminal', attrs)}
-    ${!r ? button('cities', 'View cities', attrs) : ''}
-    ${rows.some((x) => ['running', 'queued'].includes(x.state)) ? button('pause', r ? 'Pause' : 'Pause batch', attrs) : ''}
-    ${rows.some((x) => x.state === 'paused') ? button('resume', r ? 'Resume' : 'Resume batch', attrs) : ''}
-    ${rows.some((x) => ['running', 'queued', 'pausing', 'paused'].includes(x.state)) ? button('stop', r ? 'Stop' : 'Stop batch', attrs, 'danger') : ''}</div>`
+    return [
+      rows.some((x) => ['queued', 'running'].includes(x.state)) && button('pause', 'Pause', attrs),
+      rows.some((x) => x.state === 'paused') && button('resume', 'Resume', attrs),
+      rows.some((x) => ['queued', 'running', 'pausing', 'paused'].includes(x.state)) &&
+        button('stop', 'Stop', attrs, 'danger'),
+    ]
+      .filter(Boolean)
+      .join('')
   }
-  function totals(b) {
-    const n = count(b, 'total'),
-      complete = count(b, 'done') + count(b, 'attention') + count(b, 'failed') + count(b, 'stopped')
-    const api = b.spec.service === 'responses'
-    return `<strong>${num(complete)} / ${quantity(n, 'file')} · ${quantity(count(b, 'outcomes'), 'outcome')}</strong><progress max="${n}" value="${complete}"></progress>
-    <small>${count(b, 'done')} finished · ${count(b, 'attention')} need review · ${count(b, 'failed')} failed · ${count(b, 'stopped')} stopped</small>
-    ${b.calls ? `<small>${num(b.calls)} calls · ${num(b.input)} input + ${num(b.output)} output tokens reported</small>` : ''}
-    ${api ? `<strong>${money(b.budget - b.used - b.reserved)} available of ${money(b.budget)}</strong><small>${money(b.used)} estimated spend · ${money(b.reserved)} reserved or unconfirmed</small>${open.includes(statusOf(b)) ? button('budget', 'Edit batch budget', 'data-id="' + b.id + '"') : ''}` : ''}`
+  function reuse(b, runs = b.runs) {
+    return button(
+      'use',
+      runs.length === b.runs.length ? 'Use settings' : 'Use settings for ' + cityTotal(runs.length),
+      `data-id="${b.id}" data-matches="${esc(runs.map((r) => r.city).join(','))}"`,
+    )
   }
-  let historyLimit = 12
+  function place(b) {
+    return b.runs.length === 1 ? name(b.runs[0].city) : cityTotal(b.runs.length)
+  }
+  function progress(b) {
+    const total = count(b, 'total'),
+      done = count(b, 'done')
+    const closed = done + count(b, 'attention') + count(b, 'failed') + count(b, 'stopped')
+    const notes = ['attention', 'failed', 'stopped']
+      .filter((k) => count(b, k))
+      .map((k) => num(count(b, k)) + ' ' + (k === 'attention' ? 'need review' : k))
+    return `<div class="progressText"><b>${num(done)} of ${num(total)} finished</b>${notes.length ? ' · ' + notes.join(' · ') : ''}</div>
+      <progress aria-label="Files processed or closed" max="${total}" value="${closed}"></progress>`
+  }
+  function runCounts(runs) {
+    return open
+      .map((k) => {
+        const n = runs.filter((r) => r.state === k).length
+        return n ? num(n) + ' ' + k : ''
+      })
+      .filter(Boolean)
+      .join(' · ')
+  }
+
+  // Reconcile changing summaries without collapsing an operator's open rows.
+  function paintRows(el, html) {
+    const expanded = new Set([...el.querySelectorAll('details[open]')].map((d) => d.id))
+    paint(el, html)
+    for (const d of el.querySelectorAll('details')) if (expanded.has(d.id)) d.open = true
+  }
+  function paintWork() {
+    const active = state.batches.filter(ongoing)
+    paintRows(
+      $('#batchList'),
+      active
+        .map((b) => {
+          const current = b.runs.find((r) => r.current)
+          const paused = !b.runs.some((r) => ['queued', 'running'].includes(r.state))
+          const action = !paused ? 'pause' : b.runs.some((r) => r.state === 'paused') ? 'resume' : ''
+          const hint = current
+            ? [name(current.city), info.stages_map[current.task], current.current]
+                .filter(Boolean)
+                .join(' · ')
+            : b.runs.find((r) => r.note && open.includes(r.state))?.note
+          const attrs = `data-id="${b.id}"`
+          return `<article class="workCard">
+        <div class="workLine">
+          <div class="workTitle"><h3>${esc(optionsData.modes[b.spec.mode])}</h3>${pill(runCounts(b.runs), paused ? 'warn' : 'blue')}
+            <small>${esc(place(b))} · #${b.id}</small></div>
+          <div class="workSteps">${num(count(b, 'done'))} of ${num(count(b, 'total'))} finished · ${quantity(count(b, 'outcomes'), 'decision')}
+            <small dir="auto">${esc(hint || targetLabel(b.spec))}</small>
+          </div>
+          ${action ? `<button data-cmd="${action}" ${attrs}>${prettify(action)}</button>` : ''}
+        </div>
+        <div class="runButtons workActions">${button('openBatch', 'View results', attrs)}${button('activity', 'Activity', attrs)}</div>
+        <details id="work-${b.id}"><summary>Details</summary>
+          <small>${stamp(b.started)} · ${esc(targetLabel(b.spec))} · ${esc(serviceNames[b.spec.service])}</small>
+          ${progress(b)}
+          ${b.spec.service === 'responses' ? `<small>${money(b.budget - b.used - b.reserved)} left of ${money(b.budget)}</small>` : ''}
+          <div class="runButtons">${b.runs.length > 1 ? button('cities', 'Municipalities', attrs) : ''}${reuse(b)}
+          ${b.spec.service === 'responses' ? button('budget', 'Edit batch budget', attrs) : ''}
+          ${!paused && b.runs.some((r) => r.state === 'paused') ? button('resume', 'Resume paused', attrs) : ''}
+          ${b.runs.some((r) => ['queued', 'running', 'paused', 'pausing'].includes(r.state)) ? button('stop', 'Stop', attrs, 'danger') : ''}</div>
+        </details>
+      </article>`
+        })
+        .join('') ||
+        `<div class="nothing">No work in progress. ${button('resultsPane', 'View previous results')}</div>`,
+    )
+    const total = (key) => state.batches.reduce((v, b) => v + (b[key] || 0), 0)
+    $('#workTotals').textContent = 'Across ' + quantity(state.batches.length, 'batch', 'batches')
+    $('#usageTotals').textContent =
+      `${quantity(total('calls'), 'call')} · ${num(total('input'))} input + ${num(total('output'))} output tokens`
+    $('#usageCost').textContent =
+      `API estimate ${money(total('used'))} · ${money(total('reserved'))} reserved or unconfirmed`
+  }
+
+  let historyLimit = 20
   function historyRows() {
-    const q = $('#batchSearch').value.trim().toLowerCase()
-    const status = $('#batchStatus').value
+    const batches = $('#historyBatch')
+    const value = batches.value
+    paint(
+      batches,
+      '<option value="">All batches</option>' +
+        state.batches.map((b) => `<option value="${b.id}">#${b.id} · ${esc(place(b))}</option>`).join(''),
+    )
+    batches.value = value
+    const q = $('#batchSearch').value.trim().toLowerCase(),
+      status = $('#batchStatus').value
     const matches = state.batches
-      .map((b) => [
-        b,
-        b.runs.filter(
-          (r) =>
-            (!status || status === r.state) &&
-            (!q ||
-              ('#' + b.id + ' ' + name(r.city) + ' ' + optionsData.cities[r.city]?.he)
-                .toLowerCase()
-                .includes(q)),
-        ),
-      ])
-      .filter(([, runs]) => runs.length)
-    $('#historyCount').textContent = num(matches.length)
-    $('#historyList').innerHTML =
+      .filter((b) => !value || String(b.id) === value)
+      .flatMap((b) => b.runs.map((r) => ({ b, r })))
+      .filter(
+        ({ b, r }) =>
+          (!status || status === r.state) &&
+          (!q ||
+            [
+              name(r.city),
+              optionsData.cities[r.city]?.he,
+              optionsData.cities[r.city]?.code,
+              '#' + b.id,
+              statuses[r.state],
+            ]
+              .join(' ')
+              .toLowerCase()
+              .includes(q)),
+      )
+    $('#historyCount').textContent =
+      `${num(Math.min(historyLimit, matches.length))} of ${quantity(matches.length, 'run')}`
+    $('[data-cmd=clearHistory]').hidden = !value && !status && !q
+    const reuseBtn = $('#reuseMatches')
+    reuseBtn.hidden = !value || !matches.length
+    if (!reuseBtn.hidden) {
+      reuseBtn.dataset.id = value
+      reuseBtn.dataset.matches = matches.map(({ r }) => r.city).join(',')
+      reuseBtn.textContent = 'Use settings for ' + cityTotal(matches.length)
+    }
+    const completed = state.batches.filter((b) => !ongoing(b) && (!value || value === String(b.id)))
+    $('#pastCosts').hidden = !completed.length
+    if (completed.length)
+      paint(
+        $('#costRows'),
+        completed
+          .map(
+            (b) =>
+              `<small>#${b.id} · ${esc(place(b))} · ${quantity(b.calls || 0, 'call')} · API estimate ${money(b.used)} · ${money(b.reserved)} reserved or unconfirmed</small>`,
+          )
+          .join(''),
+      )
+    paintRows(
+      $('#historyList'),
       matches
         .slice(0, historyLimit)
-        .map(
-          ([
-            b,
-            runs,
-          ]) => `<article class="runHistory"><div class="spread"><h3>Batch #${b.id} · ${b.runs.length === 1 ? esc(name(b.runs[0].city)) : b.runs.length + ' municipalities'}</h3>${dot(statusOf(b))}</div>
-       <small>${stamp(b.started)} · ${esc(optionsData.modes[b.spec.mode])} · ${esc(targetLabel(b.spec))}</small>
-       ${totals(b)}
-       <small>${esc(
-         b.spec.service === 'local'
-           ? 'Local only'
-           : Object.values(b.spec.roles)
-               .map((r) => r.model + ' · ' + r.effort)
-               .filter((v, i, a) => a.indexOf(v) === i)
-               .join(' / '),
-       )}</small>
-       ${runControls(b)}
-       ${button('use', runs.length === b.runs.length ? 'Use settings' : 'Use settings for ' + runs.length + ' matched cities', 'data-id="' + b.id + '" data-matches="' + esc(runs.map((r) => r.city).join(',')) + '"')}
-       </article>`,
-        )
-        .join('') ||
-      `<div class="noRuns"><b>${state.batches.length ? 'No matching runs' : 'No runs yet'}</b><p>${state.batches.length ? 'Change the search or status filter.' : 'Start a batch to see activity, documents and outcomes here.'}</p></div>`
-    if (matches.length > historyLimit)
-      $('#historyList').insertAdjacentHTML('beforeend', button('more', 'Show more'))
+        .map(({ b, r }) => {
+          const attrs = `data-id="${b.id}" data-run="${r.id}"`
+          const notes = [
+            r.attention && num(r.attention) + ' need review',
+            r.failed && num(r.failed) + ' failed',
+            r.stopped && num(r.stopped) + ' stopped',
+          ].filter(Boolean)
+          return `<article class="runCard">
+        <div><h3>${esc(name(r.city))}</h3>${button('openBatch', esc(optionsData.modes[b.spec.mode]), `data-id="${b.id}" title="View entire batch"`)}
+          <small>#${r.id} · Batch #${b.id} · ${stamp(b.started)}</small></div>
+        <div><div class="runButtons">${dot(r.state)}<span>${num(r.done)} of ${num(r.total)} finished${notes.length ? ' · ' + notes.join(' · ') : ''}</span></div>
+          <details id="run-${r.id}"><summary>Details</summary>
+            <small>${esc(targetLabel(b.spec))} · ${esc(serviceNames[b.spec.service])}</small>
+            <small dir="auto">${esc(r.current || r.note)}</small>
+            <div class="runButtons">${button('activity', 'Activity', attrs)}${reuse(b, [r])}${controls(b, r)}</div>
+          </details>
+        </div>
+        <div class="runButtons runLinks">${b.spec.mode === 'full' || r.outcomes ? button('decisions', 'Decisions (' + num(r.outcomes) + ')', attrs) : ''}${button('results', 'Documents', attrs)}</div>
+      </article>`
+        })
+        .join('') || '<p class="nothing">No matching runs.</p>',
+    )
+    $('[data-cmd=more]').hidden = matches.length <= historyLimit
   }
   function paintStatus() {
-    const rows = state.batches.flatMap((b) => b.runs)
-    const active = rows.filter((r) => ['running', 'pausing', 'stopping'].includes(r.state))
-    const queued = rows.filter((r) => r.state === 'queued').length
-    const paused = rows.filter((r) => r.state === 'paused').length
-    const label = active.length
-      ? active.length + ' active worker' + (active.length === 1 ? '' : 's')
-      : queued
-        ? 'Waiting for a worker'
-        : 'No active workers'
-    $('#connection').textContent = label
-    $('#workerStatus').innerHTML =
-      `<h3>${label}</h3><small>${paused && !active.length ? 'Resume a paused batch or municipality to continue.' : active.length ? 'Current steps finish before a pause or stop.' : 'Select municipalities and preview the scope to start work.'} Checked ${ts(state.checked)}</small><b>${active.length} running · ${queued} queued · ${paused} paused</b>`
+    const runs = state.batches.flatMap((b) => b.runs)
+    const status = runCounts(runs)
+    const n = runs.filter((r) => running.includes(r.state)).length
+    const pending = info.groups.Review.reduce((sum, k) => sum + (info.stages[k] || 0), 0)
+    $('#liveCount').textContent = n ? ' (' + num(n) + ')' : ''
+    $('#reviewCount').textContent = pending ? ' (' + num(pending) + ')' : ''
+    $('#queueCounts').textContent = status || 'No active jobs'
+    if (!info.watch.error) $('#connection').textContent = status.split(' · ')[0] || 'Local database'
+    $('#pauseAll').hidden = !runs.some((r) => ['queued', 'running'].includes(r.state))
     if (document.activeElement !== $('#workers')) $('#workers').value = state.workers
-    $('#pauseAll').disabled = !active.length && !queued
-    $('#activeBatches').innerHTML = state.batches
-      .filter((b) => b.runs.some((r) => open.includes(r.state)))
-      .map((b) => {
-        const doing = b.runs.filter((r) => r.current)
-        const reasons = [
-          ...new Set(b.runs.filter((r) => r.note && open.includes(r.state)).map((r) => r.note)),
-        ]
-        return `<article class="groupCard"><div><h3>Batch #${b.id} · ${cityTotal(b.runs.length)}</h3>
-      <small>${esc(optionsData.modes[b.spec.mode])} · ${esc(targetLabel(b.spec))} · ${esc(serviceNames[b.spec.service])} · ${stamp(b.started)}</small>
-      <div class="liveProgress">${totals(b)}
-      <small>${doing.map((r) => esc(name(r.city) + ' · ' + info.stages_map[r.task] + ' · ' + r.current)).join('<br>') || esc(statuses[statusOf(b)])}</small>
-      ${reasons.length ? '<p>' + reasons.map(esc).join('<br>') + '</p>' : ''}</div>
-      </div>${runControls(b)}</article>`
-      })
-      .join('')
-    historyRows()
+    $('#deskUpdated').textContent = 'Local database · Updated ' + ts(state.checked)
   }
-  function dialog(title, inside) {
-    tab().innerHTML = `<div class="spread batchHead"><h2 id="batchDialogTitle">${esc(title)}</h2><button type="button" aria-label="Close" data-cmd="dismiss">${icon('close')}</button></div><div id="batchModalError" role="alert" class="notice" hidden></div><div class="resultBody">${inside}</div>`
-    if (!tab().open) {
-      tab().showModal()
-      tab().scrollTop = 0
+
+  function reviewQueue() {
+    dialog(
+      'Awaiting review',
+      `<div class="runGrid">
+      <select id="reviewGroup" aria-label="Queue">${asOptions({ Review: 'Awaiting review', 'On hold': 'On hold', issues: 'With open issues' })}</select>
+      <select id="reviewCity" aria-label="Municipality">${options('All municipalities', info.cities)}</select>
+    </div>
+    <div id="reviewRows"></div><div class="spread" id="reviewPages"></div>`,
+      'reviewQueue',
+    )
+    $('#reviewCity').onchange = $('#reviewGroup').onchange = () => reviewPage(0).catch(error)
+    return reviewPage(0)
+  }
+  async function reviewPage(offset) {
+    const request = ++readerId
+    const group = $('#reviewGroup').value
+    const issues = group === 'issues'
+    const label = $('#reviewGroup').selectedOptions[0].textContent
+    $('#batchDialogTitle').textContent = label
+    $('#reviewRows').textContent = 'Loading documents…'
+    $('#reviewPages').replaceChildren()
+    const { rows, total, limit } = await api('list', {
+      view: 'queue',
+      city: $('#reviewCity').value,
+      offset,
+      ...(issues ? { only: 'issues' } : { group }),
+    })
+    if (request !== readerId || !tab().open) return
+    $('#batchDialogTitle').textContent = label + ' (' + num(total) + ')'
+    $('#reviewRows').innerHTML =
+      rows
+        .map(
+          (r) => `<article class="runHistory">
+      <small>${esc(name(r.city))} · ${esc(info.stages_map[r.stage])}${r.gaps ? ' · ' + quantity(r.gaps, 'open issue') : ''}</small>
+      ${button(issues ? 'gaps' : 'source', esc(r.title || r.doc), `data-key="${esc(r.key)}" dir="auto"`)}
+    </article>`,
+        )
+        .join('') || '<p class="nothing">No documents in this queue.</p>'
+    if (total > limit)
+      $('#reviewPages').innerHTML =
+        button('reviewPage', 'Previous', `data-offset="${offset - limit}" ${!offset ? 'disabled' : ''}`) +
+        `<small>${num(offset + 1)}–${num(offset + rows.length)} of ${num(total)}</small>` +
+        button(
+          'reviewPage',
+          'Next',
+          `data-offset="${offset + limit}" ${offset + limit >= total ? 'disabled' : ''}`,
+        )
+    tab().scrollTop = 0
+  }
+  function help() {
+    dialog(
+      'How this works',
+      `<div class="subform">
+      <div><h3>New batch</h3><p>Choose municipalities, documents and a stage. Prepare pages is local. Choose Full decision cycle for reviewed decisions. Preview the file list and any model costs before you start.</p></div>
+      <div><h3>Work</h3><p>See active and paused batches. Pause finishes the current step. Stop keeps saved results. Set the number of parallel municipalities under Usage &amp; settings.</p></div>
+      <div><h3>Results</h3><p>Find a run by municipality or batch. Open Decisions for reviewed outcomes and evidence, Documents for individual files, or Activity for each processing step.</p></div>
+      <div><h3>Review</h3><p>Inspect sources awaiting checks or adjudication, documents on hold and open issues. Opening a source leaves its review status unchanged.</p></div>
+    </div>`,
+    )
+  }
+
+  function decisionRow(r, showSummary = false) {
+    return `<button type="button" class="decisionRow" data-cmd="decision" data-key="${esc(r.key)}" data-record="${esc(r.id)}">
+      <span class="decisionInfo"><span class="decisionMeta">${esc(name(r.city))} · ${esc(r.day || 'Undated')}${r.legacy ? ' · Prior research' : ''}</span>
+      <b dir="auto">${esc(r.label)}</b>${showSummary && r.body ? '<span class="outcomeText" dir="auto">' + esc(r.body) + '</span>' : ''}</span>
+      ${pill(prettify(r.code), r.code === 'approved' ? 'ok' : 'blue')}${icon('right')}
+    </button>`
+  }
+  // A new installation can already have reviewed records without any desk batches.
+  let registerTotal,
+    registerTimer,
+    registerOffset = 0
+  async function registerPreview(offset = registerOffset) {
+    if (pane !== 'results' || state.batches.length) return
+    if (!$('#registerCity')) {
+      $('#resultTitle').textContent = 'Reviewed decisions'
+      $('#resultActions').innerHTML = button('register', 'Decision register ' + icon('right'))
+      $('#resultTools').innerHTML = `<div class="historySearch">
+        <select id="registerCity" aria-label="Filter by municipality">${options('All municipalities', info.cities)}</select>
+        <select id="registerOutcome" aria-label="Filter by outcome">${options('All outcomes', choices(info.codes))}</select>
+        <input id="registerQuery" dir="auto" maxlength="170" type="search" aria-label="Search decisions" placeholder="Find a decision, topic or ID">
+      </div><small class="historyCount" id="registerCount" role="status"></small>`
+      $('#registerCity').onchange = $('#registerOutcome').onchange = () => registerPreview(0).catch(error)
+      $('#registerQuery').oninput = () => {
+        clearTimeout(registerTimer)
+        loadId++
+        registerTimer = setTimeout(() => registerPreview(0).catch(error), 220)
+      }
     }
-  }
-  let criteria = { filter: '', search: '' }
-  async function inspect(id, run, section, offset = 0, quiet = false) {
-    const b = state.batches.find((v) => v.id === id)
-    if (!b) return
-    target = { id, run, section, offset }
+    clearTimeout(registerTimer)
     const n = ++loadId
-    let title = 'Batch #' + id + (run ? ' · ' + name(b.runs.find((x) => x.id === run).city) : '')
+    const { rows, total, limit } = await api('list', {
+      view: 'decisions',
+      city: $('#registerCity').value,
+      code: $('#registerOutcome').value,
+      q: $('#registerQuery').value,
+      offset,
+    })
+    if (n !== loadId || !visible || target) return
+    if (offset && !rows.length) return registerPreview(0)
+    registerOffset = offset
+    registerTotal = info.decisions
+    $('#registerCount').textContent =
+      `${total ? num(offset + 1) + '–' + num(offset + rows.length) + ' of ' : ''}${quantity(total, 'decision')} from the register · No batches yet`
+    $('#resultFeed').scrollTop = 0
+    $('#resultFeed').innerHTML =
+      rows.map((r) => decisionRow(r)).join('') || '<p class="nothing">No matching decisions.</p>'
+    $('#resultPager').innerHTML =
+      total > limit
+        ? button(
+            'registerPage',
+            'Previous',
+            `data-offset="${offset - limit}" ${offset ? '' : 'disabled'}`,
+          ) +
+          button(
+            'registerPage',
+            'Next',
+            `data-offset="${offset + limit}" ${offset + limit >= total ? 'disabled' : ''}`,
+          )
+        : ''
+  }
+
+  // Preserve keyboard focus, expanded details and text selection between polls.
+  const lastHTML = new WeakMap()
+  function paint(el, html) {
+    if (lastHTML.get(el) === html) return
+    lastHTML.set(el, html)
+    el.innerHTML = html
+  }
+  function summary(b, run) {
+    const r = run && b.runs.find((x) => x.id === run)
+    const records = r ? [r] : b.runs
+    const active = records.filter((x) => x.current)
+    const notes = [...new Set(records.filter((x) => x.note && open.includes(x.state)).map((x) => x.note))]
+    const paid = b.spec.service === 'responses'
+    const service = serviceNames[b.spec.service]
+    const modelList = Object.entries(b.spec.roles)
+      .map(([k, v]) => `<small>${roleNames[k]} · ${esc(v.model)} · ${esc(v.effort)}</small>`)
+      .join('')
+    const title = `Batch #${b.id} · ${r ? name(r.city) : place(b)}`
+    if ($('#resultTitle').textContent !== title) $('#resultTitle').textContent = title
+    const expanded = $('#batchInfo')?.open
+    paint(
+      $('#batchSummary'),
+      `<div class="spread">
+        <div class="runButtons">${dot(r ? r.state : statusOf(b))}${r ? button('cities', 'All municipalities', 'data-id="' + b.id + '"') : ''}
+        <small>${esc(optionsData.modes[b.spec.mode])}</small></div>
+        <div class="runButtons">${controls(b, r)}${reuse(b, records)}</div>
+      </div>
+      ${progress({ runs: records })}
+      ${active.length ? `<small class="currentTask">${esc(active.map((x) => name(x.city) + ' · ' + info.stages_map[x.task] + ' · ' + x.current).join(' / '))}</small>` : ''}
+      ${notes.length ? '<p class="notice">' + notes.map(esc).join('<br>') + '</p>' : ''}
+      ${paid ? `<div class="spread"><strong>${money(b.budget - b.used - b.reserved)} left of ${money(b.budget)}</strong>${ongoing(b) ? button('budget', 'Edit batch budget', 'data-id="' + b.id + '"') : ''}</div>` : ''}
+      <details id="batchInfo"><summary>Batch details · ${stamp(b.started)}</summary>
+        <small>${esc(targetLabel(b.spec))} · ${esc(service)}</small>
+        ${modelList}
+        ${b.calls ? `<small>${num(b.calls)} calls · ${num(b.input)} input + ${num(b.output)} output tokens reported</small>` : ''}
+        ${paid ? `<small>${money(b.used)} estimated spend · ${money(b.reserved)} reserved or unconfirmed</small>` : ''}
+      </details>`,
+    )
+    $('#batchInfo').open = !!expanded
+    const tabs = { results: 'Documents', activity: 'Activity' }
+    if (!r && b.runs.length > 1) tabs.cities = 'Municipalities'
+    if (b.spec.mode === 'full' || count(b, 'outcomes')) {
+      const outcomes = r ? r.outcomes : count(b, 'outcomes')
+      const names = { decisions: 'Decisions (' + num(outcomes) + ')', ...tabs }
+      paintTabs(names, b.id, run)
+    } else paintTabs(tabs, b.id, run)
+  }
+  function paintTabs(sections, id, run) {
+    paint(
+      $('#batchTabs'),
+      Object.entries(sections)
+        .map(([k, label]) =>
+          button(
+            k,
+            label,
+            `data-id="${id}" data-run="${run || ''}" aria-pressed="${target.section === k}"`,
+          ),
+        )
+        .join(''),
+    )
+  }
+  const criteriaDefault = () => ({ search: '', filter: '' })
+  let criteria = criteriaDefault()
+  function selectBatch(b, run = null, section = null) {
+    switchPane('detail', pane !== 'detail')
+    $('#resultActions').innerHTML = button('resultsPane', 'All results')
+    target = {
+      id: b.id,
+      run,
+      section: section || (b.spec.mode === 'full' ? 'decisions' : 'results'),
+      offset: 0,
+    }
+    criteria = criteriaDefault()
+    $('#resultFeed').scrollTop = 0
+    $('#resultFeed').textContent = 'Loading results…'
+    lastHTML.delete($('#resultFeed'))
+    $('#resultPager').innerHTML = ''
+    const files = target.section === 'results'
+    $('#resultTools').innerHTML = `<div id="batchTabs" role="group" aria-label="View batch results"></div>
+      ${
+        target.section === 'cities'
+          ? ''
+          : `<form id="findResult">
+      <input type="search" id="resultSearch" aria-label="Search results" dir="auto" placeholder="${target.section === 'decisions' ? 'Search decisions' : 'Title or ID'}">
+      ${files ? `<select aria-label="Result filter" id="resultFilter">${asOptions({ '': 'All files', outcomes: 'With decisions', gaps: 'Open issues', attention: 'Needs review', failed: 'Failed', done: 'Finished', queued: 'Queued', running: 'Running', stopped: 'Stopped' })}</select>` : ''}
+      <button type="submit" aria-label="Search" title="Search">${icon('search')}</button></form>`
+      }`
+    const form = $('#findResult')
+    if (form) {
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        criteria = { search: $('#resultSearch').value, filter: $('#resultFilter')?.value || '' }
+        inspect(0).catch(error)
+      }
+      $('#resultSearch').oninput = (e) => {
+        if (!e.target.value) form.requestSubmit()
+      }
+      if (files) $('#resultFilter').onchange = () => form.requestSubmit()
+    }
+    summary(b, run)
+    return inspect(0)
+  }
+  function resultRow(r, logs) {
+    const attrs = 'data-key="' + esc(r.key) + '"'
+    if (logs)
+      return `<article class="runHistory">
+      <div class="spread"><b>${esc(info.stages_map[r.stage])} · ${ts(r.started)}</b>${dot(r.state)}</div>
+      <small>${esc(name(r.city))} · ${esc(r.model || 'Local preparation')} ${esc(r.effort)}${r.input !== null ? ' · ' + num(r.input) + ' input · ' + num(r.output) + ' output tokens' : ''}${r.charge ? ' · ' + money(r.charge) + (r.input === null ? ' reserved' : ' estimated') : ''}</small>
+      ${button('source', esc(r.title), attrs + ' dir="auto"')}<p>${esc(r.note)}</p></article>`
+    const pages = r.physical || r.indexed
+    return `<article class="runHistory">
+      <div class="spread"><small>${esc(name(r.city))} · ${esc(r.format.toUpperCase())} ${pages ? ' · ' + quantity(pages, 'page') : ''}</small>${dot(r.state)}</div>
+      <button class="sourceLink" type="button" data-cmd="source" ${attrs} dir="auto">${esc(r.title)}</button>
+      <small title="${esc(r.path)}">${esc(r.doc)} · ${esc(info.stages_map[r.stage])}</small>
+      ${r.note ? `<p>${esc(r.note)}</p>` : ''}
+      <div class="runButtons">
+        ${r.outcomes ? button('outcomes', 'Decisions (' + r.outcomes + ')', attrs) : ''}
+        ${r.prepared ? button('text', 'Text', attrs) : ''}
+        ${r.passes ? button('passes', 'Readings', 'data-file="' + r.id + '"') : ''}
+        ${r.gaps ? button('gaps', 'Issues (' + r.gaps + ')', attrs) : ''}
+      </div></article>`
+  }
+  async function inspect(offset, quiet = false) {
+    const { id, run, section } = target
+    const n = ++loadId
+    const feed = $('#resultFeed')
+    if (!quiet) feed.scrollTop = 0
     if (section === 'cities') {
-      dialog(
-        title + ' · Municipalities',
+      const b = state.batches.find((v) => v.id === id)
+      paint(
+        feed,
         b.runs
           .map(
-            (
-              r,
-            ) => `<article class="runHistory"><div class="spread"><h3>${esc(name(r.city))}</h3>${dot(r.state)}</div>
-         <b>${r.done} of ${r.total} finished · ${r.outcomes} outcomes</b>
-         <small>${r.attention} need review · ${r.failed} failed · ${r.steps || 0} steps</small>
-         <p>${esc(r.current || r.note)}</p>${runControls(b, r)}</article>`,
+            (r) => `<article class="runHistory">
+      <div class="spread"><h3>${esc(name(r.city))}</h3>${dot(r.state)}</div>
+      <small>${r.done} of ${r.total} finished · ${quantity(r.outcomes, 'decision')} · ${r.attention} need review · ${r.failed} failed</small>
+      <p>${esc(r.current || r.note)}</p><div class="runButtons">${button('openBatch', 'View results', `data-id="${id}" data-run="${r.id}"`)}${controls(b, r)}</div>
+      </article>`,
           )
           .join(''),
       )
       return
     }
     const res = await api('batch-results', { batch: id, run: run || '', tab: section, offset, ...criteria })
-    if (n !== loadId || (quiet && !tab().open)) return
-    const logs = section === 'activity'
-    const decisions = section === 'decisions'
-    const cards = res.rows
-      .map((r, i) => {
-        if (decisions)
-          return `<article class="runHistory"><div class="spread"><h3>${esc(name(r.city))} · ${ts(r.updated)}</h3>${pill(prettify(r.code), 'blue')}</div>
-        <h4 dir="auto">${esc(r.label)}</h4><p dir="auto">${esc(r.body)}</p>
-        <small>${esc(r.doc)} · Item ${num(r.position)} · ${esc(r.day || 'Date unknown')}</small>
-        ${button('decision', 'View decision and evidence', 'data-key="' + esc(r.key) + '" data-record="' + esc(r.id) + '"')}</article>`
-        const attrs = 'data-index="' + i + '" data-key="' + esc(r.key) + '"'
-        return `<article class="runHistory"><div class="spread"><h3>${esc(name(r.city))} · ${logs ? ts(r.started) : esc(r.format.toUpperCase())}</h3>${dot(r.state)}</div>
-      <h4 dir="auto">${esc(r.title)}</h4>
-      <small>${esc(r.doc)} · ${esc(info.stages_map[r.stage])}</small>
-      ${
-        logs
-          ? `<small>${esc(r.model || 'Local preparation')} ${esc(r.effort)}${r.input !== null ? ' · ' + num(r.input) + ' input · ' + num(r.output) + ' output tokens' : ''}${r.charge ? ' · ' + money(r.charge) + (r.input === null ? ' reserved' : ' estimated') : ''}</small>`
-          : `<small>${r.physical || r.indexed ? quantity(r.physical || r.indexed, 'page') : 'Unknown page count'} · ${quantity(r.outcomes, 'outcome')} · ${quantity(r.gaps, 'open issue')}</small><div class="code">${esc(r.path)}</div>`
-      }
-      <p>${esc(r.note || (r.state === 'running' ? 'In progress' : ''))}</p>
-      <div class="runButtons">${button('source', 'Document', attrs)}${!logs && r.prepared ? button('text', 'Text', attrs) : ''}
-        ${!logs && r.passes ? button('passes', 'Readings', 'data-file="' + r.id + '"') : ''}
-        ${!logs && r.outcomes ? button('outcomes', 'Decisions (' + r.outcomes + ')', attrs) : ''}${!logs && r.gaps ? button('gaps', 'Issues (' + r.gaps + ')', attrs) : ''}
-      </div></article>`
-      })
-      .join('')
-    dialog(
-      title + (logs ? ' · Live activity' : decisions ? ' · Reviewed decisions' : ' · Results'),
-      `<form id="findResult" class="runButtons">
-        <input type="search" id="resultSearch" aria-label="Search documents" dir="auto" value="${esc(criteria.search)}" placeholder="Title or document ID">
-        ${logs || decisions ? '' : `<select aria-label="Result filter" id="resultFilter">${asOptions({ '': 'All files', outcomes: 'With decisions', gaps: 'Open issues', attention: 'Needs review', failed: 'Failed', done: 'Finished', queued: 'Queued', running: 'Running', stopped: 'Stopped' })}</select>`}
-        <button type="submit">Filter</button>
-      </form><div class="spread"><small>${quantity(res.total, logs ? 'step' : decisions ? 'outcome' : 'document')} · Updated ${ts(state.checked)}</small>
-    <div class="runButtons">${button('prevResults', 'Previous', offset ? '' : 'disabled')}${button('nextResults', 'Next', offset + 30 < res.total ? '' : 'disabled')}</div></div>
-    ${cards || (decisions && !criteria.search ? '<p>No reviewed decisions yet. Each document’s outcomes appear here once its independent review is complete. Preparations and drafts are in Results.</p>' : '<p>No matching results yet.</p>')}`,
+    if (n !== loadId || !visible) return
+    if (offset && !res.rows.length) return inspect(0)
+    target.offset = offset
+    const logs = section === 'activity',
+      decisions = section === 'decisions'
+    const empty =
+      decisions && !criteria.search
+        ? `<p>Reviewed decisions appear here as each document clears review.</p>${button('results', 'See document progress', 'data-id="' + id + '" data-run="' + (run || '') + '"')}`
+        : `<p>${logs && !criteria.search ? 'Waiting for the first step.' : 'No matching results.'}</p>`
+    paint(
+      feed,
+      res.rows.map((r) => (decisions ? decisionRow(r, true) : resultRow(r, logs))).join('') ||
+        `<div class="nothing">${empty}</div>`,
     )
-    if (!logs && !decisions) $('#resultFilter').value = criteria.filter
-    $('#findResult').onsubmit = (e) => {
-      e.preventDefault()
-      criteria = { search: $('#resultSearch').value, filter: $('#resultFilter')?.value || '' }
-      inspect(id, run, section).catch(error)
-    }
-    if (!quiet) tab().scrollTop = 0
+    $('#resultPager').innerHTML =
+      `<small>${res.total > 30 ? num(offset + 1) + '–' + num(offset + res.rows.length) + ' of ' : ''}${quantity(res.total, logs ? 'step' : decisions ? 'decision' : 'document')} · Updated ${ts(state.checked)}</small>
+      ${res.total > 30 ? `<div class="runButtons">${button('prevResults', 'Previous', offset ? '' : 'disabled')}${button('nextResults', 'Next', offset + 30 < res.total ? '' : 'disabled')}</div>` : ''}`
   }
 
-  let textSource = '',
+  let readerId = 0,
+    textSource = '',
     historyTimer = null
   async function passes(file) {
-    const n = ++loadId
-    target.section = 'passes'
+    const n = ++readerId
     const r = await api('batch-passes', { file })
-    if (n !== loadId) return
+    if (n !== readerId || !visible) return
     dialog(
       'Saved readings',
-      `${button('backResults', '← Results')}
+      `${button('dismiss', '← Results')}
       <p>Each step preserves its own judgment. Initial readings are provisional. Use Decisions for reviewed outcomes.</p>
       ${r.rows
         .map(
@@ -658,14 +1161,13 @@ window.processDesk = (() => {
     )
   }
   async function readText(key, page) {
-    const n = ++loadId
-    target.section = 'text'
+    const n = ++readerId
     const r = await api('batch-text', { key, page })
-    if (n !== loadId) return
+    if (n !== readerId || !visible) return
     textSource = key
     dialog(
       'Document text',
-      `<div class="spread">${button('backResults', '← Results')}
+      `<div class="spread">${button('dismiss', '← Results')}
       <div class="runButtons">${button('readPage', 'Previous', 'data-n="' + (page - 1) + '" ' + (page > 1 ? '' : 'disabled'))}<b>Page ${page} / ${r.pages}</b>
       ${button('readPage', 'Next', 'data-n="' + (page + 1) + '" ' + (page < r.pages ? '' : 'disabled'))}</div></div>
       <h3 dir="auto">${esc(r.title)}</h3><h4>Rendered page text</h4><small>Check the page image for layout, tables and missing text.</small>
@@ -673,32 +1175,53 @@ window.processDesk = (() => {
       ${button('source', 'Open document', 'data-key="' + esc(key) + '"')}`,
     )
   }
-  async function refresh() {
+  // Keep a running batch in view without replacing the operator's filters or dialogs.
+  let feedDue = false,
+    starting = false
+  const busyKey = (s) =>
+    s?.batches.flatMap((b) => b.runs.filter((r) => open.includes(r.state)).map((r) => r.id)).join(',')
+  async function refresh(focus = null) {
     if (!visible) return
     const n = ++txn
     const s = await api('batches')
     if (n !== txn || !visible) return
+    const first = !state,
+      hadBatches = Boolean(state?.batches.length)
+    const previous = state?.batches.find((b) => b.id === target?.id)
+    const busyChanged = !first && busyKey(state) !== busyKey(s)
     state = s
     paintStatus()
-    if (
-      tab().open &&
-      target &&
-      ['cities', 'results', 'activity', 'decisions'].includes(target.section) &&
-      !$('#findResult')?.matches(':focus-within') &&
-      (!$('#findResult') ||
-        ($('#resultSearch').value === criteria.search &&
-          ($('#resultFilter')?.value || '') === criteria.filter)) &&
-      !drawer.open &&
-      !window.getSelection().toString()
-    ) {
-      await inspect(target.id, target.run, target.section, target.offset, true)
+    if (first) {
+      const prior = sessionStorage.getItem(paneKey)
+      switchPane(
+        ['results', 'work', 'setup'].includes(prior) ? prior : s.batches.some(ongoing) ? 'work' : 'setup',
+        false,
+      )
+    } else if (pane === 'work') paintWork()
+    else if (pane === 'results') {
+      if (Boolean(s.batches.length) !== hadBatches) switchPane('results', false)
+      else if (s.batches.length) historyRows()
+      else if (registerTotal !== info.decisions) await registerPreview()
+    }
+    if (busyChanged && $('#cityFilter').value === 'active') paintCities()
+    if (busyChanged && !(tab().open && tab().dataset.kind === 'review')) refreshPreview()
+    const b = s.batches.find((v) => v.id === (focus || target?.id))
+    if (focus && b) return selectBatch(b)
+    if (!target) return
+    if (!b) return switchPane('results')
+    summary(b, target.run)
+    if (ongoing(b) || !previous || ongoing(previous) || JSON.stringify(previous) !== JSON.stringify(b))
+      feedDue = true
+    if (feedDue && !drawer.open && !tab().open && !window.getSelection().toString()) {
+      feedDue = false
+      await inspect(target.offset, true)
     }
   }
   async function poll() {
-    if (!visible || polling || document.hidden) return
+    if (!visible || polling || document.hidden || starting) return
     polling = true
     try {
-      if (!tab().open || target?.section !== 'form') await refresh()
+      await refresh()
     } catch (e) {
       error(e)
     } finally {
@@ -725,7 +1248,11 @@ window.processDesk = (() => {
           const prior = el.value,
             level = $('#effort-' + el.dataset.model).value
           el.innerHTML = asOptions(choices)
-          if (models[prior]) el.value = prior
+          if (prior && !models[prior]) {
+            el.add(new Option(prior + ' · unavailable', prior))
+            $('#modelSection').open = true
+          }
+          if (prior) el.value = prior
           else if (models['gpt-6-luna']) el.value = 'gpt-6-luna'
           effort(el, prior === el.value ? level : null)
         }
@@ -735,6 +1262,8 @@ window.processDesk = (() => {
       .catch((e) => {
         if (!visible || !$('#discovery')) return
         $('#discovery').textContent = 'Sign in to Codex and refresh the model list.'
+        $('#modelSection').open = true
+        refreshPreview()
         throw e
       })
       .finally(() => {
@@ -743,15 +1272,13 @@ window.processDesk = (() => {
     return discovery
   }
   function promptForm(title, html, action, submit) {
-    target = { section: 'form' }
-    loadId++
     dialog(
       title,
       `<form id="configPrompt">${html}<div class="runButtons"><button type="submit" class="primary">${action}</button>${button('dismiss', 'Cancel')}</div></form>`,
     )
     $('#configPrompt').onsubmit = async (e) => {
       e.preventDefault()
-      const b = e.submitter
+      const b = e.submitter || e.target.querySelector('button[type=submit]')
       b.disabled = true
       try {
         await submit(new FormData(e.target))
@@ -774,6 +1301,34 @@ window.processDesk = (() => {
       tab().close()
       return
     }
+    if (cmd === 'registerPage') {
+      await registerPreview(Number(el.dataset.offset))
+      if (pane === 'results') window.scrollTo(0, 0)
+      return
+    }
+    if (cmd === 'register') return $('nav [data-view=decisions]').click()
+    if (cmd === 'setupPane') return switchPane('setup')
+    if (cmd === 'workPane') return switchPane('work')
+    if (cmd === 'resultsPane') return switchPane('results')
+    if (cmd === 'reviewQueue') return reviewQueue()
+    if (cmd === 'reviewPage') return reviewPage(Number(el.dataset.offset))
+    if (cmd === 'help') return help()
+    if (cmd === 'clearHistory') {
+      $('#batchSearch').value = $('#batchStatus').value = $('#historyBatch').value = ''
+      historyLimit = 20
+      return historyRows()
+    }
+    if (cmd === 'more') {
+      historyLimit += 20
+      return historyRows()
+    }
+    if (cmd === 'retry') return refreshPreview()
+    if (cmd === 'openBatch' || ['results', 'cities', 'decisions', 'activity'].includes(cmd)) {
+      if (tab().open) tab().close()
+      return selectBatch(b, run, cmd === 'openBatch' ? null : cmd)
+    }
+    if (['prevResults', 'nextResults'].includes(cmd))
+      return inspect(Math.max(0, target.offset + (cmd === 'prevResults' ? -30 : 30)))
     if (cmd === 'decision') return openSource(key, 'decisions-' + el.dataset.record)
     if (cmd === 'source' || cmd === 'gaps' || cmd === 'outcomes') {
       await openSource(key)
@@ -791,13 +1346,13 @@ window.processDesk = (() => {
     }
     if (cmd === 'priorities') {
       fields().band.value = 'all'
-      fields().maxPages.value = ''
+      $('#allPages').checked = true
+      capControl(fields().maxPages, true, 8)
       changed()
       return
     }
     if (cmd === 'text') return readText(key, 1)
     if (cmd === 'passes') return passes(el.dataset.file)
-    if (cmd === 'backResults') return inspect(target.id, target.run, 'results', target.offset)
     if (cmd === 'readPage') return readText(textSource, Number(el.dataset.n))
     if (cmd === 'all' || cmd === 'clear') {
       if (cmd === 'all') for (const [c] of cities()) selected.add(c)
@@ -806,8 +1361,6 @@ window.processDesk = (() => {
       changed()
       return
     }
-    if (cmd === 'models') return $('#modelSection').scrollIntoView({ block: 'center' })
-    if (cmd === 'goPreview') return $('#runForm').requestSubmit()
     if (cmd === 'reset') {
       remembered = {}
       checkedApi = null
@@ -830,9 +1383,16 @@ window.processDesk = (() => {
       return
     }
     if (cmd === 'save') {
+      const invalid = $('#runForm :invalid')
+      if (invalid) {
+        const fold = invalid.closest('details')
+        if (fold) fold.open = true
+        invalid.reportValidity()
+        return
+      }
       promptForm(
-        'Save configuration',
-        `<label>Configuration name<input name="name" required maxlength="80" value="${esc($('#configs').value)}"></label><p>Saving under an existing name replaces its settings. Keys are never saved.</p>`,
+        'Save settings',
+        `<label>Settings name<input name="name" required maxlength="80" value="${esc($('#configs').value)}"></label><p>Saved in this browser. Reuse a name to replace its settings. API keys are never saved.</p>`,
         'Save',
         async (data) => {
           const n = data.get('name').trim()
@@ -845,6 +1405,7 @@ window.processDesk = (() => {
             throw Error('Use only public text in configuration names and filters.')
           localStorage.setItem(configKey, JSON.stringify({ ...saved(), [n]: spec() }))
           configOptions(n)
+          tell('Saved “' + n + '”')
         },
       )
       return
@@ -859,71 +1420,64 @@ window.processDesk = (() => {
       return
     }
     if (cmd === 'use') {
-      restore({ ...b.spec, cities: matches.split(','), budget: b.budget })
+      if (tab().open) tab().close()
+      switchPane('setup')
+      restore({ ...b.spec, cities: matches.split(','), budget: b.budget || 10000000 })
       configOptions()
       changed()
-      $('#runForm').scrollIntoView({ block: 'start' })
       return
     }
     if (cmd === 'start') {
-      if (!preview || JSON.stringify(preview.s) !== JSON.stringify(spec()))
-        throw Error('Settings changed. Preview again.')
-      const { p, s } = preview,
-        auth = !!$('#modelsOK')?.checked,
-        paid = !!$('#chargeOK')?.checked
-      if (s.service !== 'local' && !auth) throw Error('Confirm the selected model calls in Scope preview.')
-      const key = $('#apiKey')?.value
+      if (!preview || JSON.stringify(preview.s) !== JSON.stringify(spec())) {
+        tab().close()
+        refreshPreview()
+        return tell('Settings changed. Check the updated count and review again.')
+      }
+      const { p, s } = preview
+      const auth = !!$('#modelsOK')?.checked,
+        paid = !!$('#chargeOK')?.checked,
+        key = $('#apiKey')?.value
+      if (s.service !== 'local' && !auth) throw Error('Confirm the selected model calls.')
       if (s.service === 'responses' && (!paid || !key))
         throw Error('Enter a project key and authorize API charges.')
-      if (
-        !confirm(
-          'Start ' +
-            quantity(p.total, 'document') +
-            ' across ' +
-            cityTotal(p.cities.filter((c) => c.selected).length) +
-            '?\n' +
-            optionsData.modes[s.mode] +
-            ' · ' +
-            serviceNames[s.service] +
-            (s.service === 'responses' ? '\nShared API limit ' + money(s.budget) : '') +
-            (s.service !== 'local'
-              ? '\nThis sends the selected evidence to the listed model services.'
-              : '\nPages will be prepared locally.'),
+      const closeButtons = $$('#batchDialog [data-cmd=dismiss]')
+      closeButtons.forEach((x) => (x.disabled = true))
+      tab().oncancel = (e) => e.preventDefault()
+      let out
+      try {
+        el.textContent = 'Starting…'
+        out = await api(
+          'batch-start',
+          {
+            spec: s,
+            fingerprint: p.fingerprint,
+            confirmed: true,
+            authorizeModels: auth,
+            authorizeAPI: paid,
+            key,
+          },
+          true,
         )
-      )
-        return
-      const out = await api(
-        'batch-start',
-        {
-          spec: s,
-          fingerprint: p.fingerprint,
-          confirmed: true,
-          authorizeModels: auth,
-          authorizeAPI: paid,
-          key,
-        },
-        true,
-      )
-      if ($('#apiKey')) $('#apiKey').value = ''
-      if (visible) {
-        refreshPreview()
-        await refresh()
-        $('#workerStatus').scrollIntoView({ block: 'center' })
-        tell('Batch #' + out.batch + ' started · ' + out.documents + ' documents')
+      } catch (e) {
+        if (/scope or source state changed/i.test(e.message)) {
+          tab().close()
+          refreshPreview()
+          return tell('The queue changed. Review the new file count before starting.')
+        }
+        throw e
+      } finally {
+        el.textContent = 'Start batch (' + num(p.total) + ')'
+        closeButtons.forEach((x) => (x.disabled = false))
+        tab().oncancel = null
       }
+      if (!visible) return
+      tab().close()
+      $('#moreScope').open = $('#modelSection').open = false
+      refreshPreview()
+      tell('Batch #' + out.batch + ' started · ' + quantity(out.documents, 'file'))
+      await refresh(out.batch)
       return
     }
-    if (['cities', 'results', 'activity', 'decisions'].includes(cmd)) {
-      criteria = { search: '', filter: '' }
-      return inspect(id, run, cmd)
-    }
-    if (['prevResults', 'nextResults'].includes(cmd))
-      return inspect(
-        target.id,
-        target.run,
-        target.section,
-        Math.max(0, target.offset + (cmd === 'prevResults' ? -30 : 30)),
-      )
     if (cmd === 'budget') {
       promptForm(
         'Batch #' + id + ' · API budget',
@@ -969,33 +1523,51 @@ window.processDesk = (() => {
   }
   async function handle(e) {
     const el = e.target.closest('[data-cmd]')
-    if (!el || el.disabled) return
+    if (!el || el.disabled || !state) return
     e.preventDefault()
     el.disabled = true
+    if (el.dataset.cmd === 'start') starting = true
     try {
       await command(el)
     } catch (ex) {
       error(ex)
     } finally {
-      el.disabled = false
-      if (el.id === 'pauseAll' && state)
-        el.disabled = !state.batches.some((b) =>
-          b.runs.some((r) => ['running', 'queued'].includes(r.state)),
-        )
+      if (el.dataset.cmd === 'start') starting = false
+      el.disabled = el.id === 'clearCities' && !selected.size
     }
   }
   function wire() {
     $('#batchDesk').onclick = handle
+    const tools = $('#processTools')
+    tools.hidden = false
+    tools.innerHTML = `<div class="deskViews" role="group" aria-label="Batch workspace">
+      <button id="showWork" data-cmd="workPane" aria-controls="workDesk">Work<span id="liveCount"></span></button>
+      <button id="showResults" data-cmd="resultsPane" aria-controls="resultsDesk">Results</button>
+      <button id="showReview" data-cmd="reviewQueue" aria-haspopup="dialog">Review<span id="reviewCount"></span></button>
+    </div>
+    <button type="button" id="pauseAll" data-cmd="pause_all" hidden>Pause all</button>
+    <button type="button" id="showSetup" data-cmd="setupPane" aria-controls="runForm">+ New batch</button>`
+    tools.onclick = handle
+    $('#citySearch').onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        if (cities().length === 1) $('#selectAll').click()
+      }
+    }
+    const filterHistory = () => {
+      historyLimit = 20
+      historyRows()
+    }
+    $('#batchSearch').oninput = $('#historyBatch').onchange = $('#batchStatus').onchange = filterHistory
     tab().onclick = handle
     tab().onclose = () => {
-      target = null
-      loadId++
+      if (tab().open) return
+      readerId++
       tab().replaceChildren()
+      if (visible && target) inspect(target.offset, true).catch(error)
     }
     $('#citySearch').oninput = paintCities
     $('#cityFilter').onchange = paintCities
-    $('#batchSearch').oninput = historyRows
-    $('#batchStatus').onchange = historyRows
     $('#workers').onchange = async (e) => {
       try {
         await control({ action: 'workers', workers: Number(e.target.value) })
@@ -1004,20 +1576,9 @@ window.processDesk = (() => {
       }
     }
     const form = $('#runForm')
-    form.onsubmit = async (e) => {
+    form.onsubmit = (e) => {
       e.preventDefault()
-      const b = $('#previewRun')
-      b.disabled = true
-      b.textContent = 'Counting…'
-      try {
-        await doPreview()
-      } catch (ex) {
-        refreshPreview()
-        error(ex)
-      } finally {
-        b.disabled = false
-        b.textContent = 'Preview scope'
-      }
+      if (preview && !tab().open) reviewBatch()
     }
     form.oninput = (e) => {
       const el = e.target
@@ -1040,12 +1601,13 @@ window.processDesk = (() => {
         renderModelFields(old, spec().budget)
       }
       if (el.dataset.model) effort(el)
-      if (el.id === 'modeSize') f.limit.disabled = el.value === 'complete'
+      if (el.id === 'allFiles') capControl(f.limit, el.checked, 3)
+      if (el.id === 'allPages') capControl(f.maxPages, el.checked, 8)
       changed()
     }
     $('#configs').onchange = () => {
       const k = $('#configs').value
-      $('#delConfig').disabled = !k
+      $('#delConfig').hidden = !k
       if (k) {
         restore(saved()[k])
         changed()
@@ -1097,6 +1659,16 @@ window.processDesk = (() => {
     serial++
     txn++
     clearInterval(historyTimer)
+    clearTimeout(previewTimer)
+    $('#processTools').hidden = true
+    $('#processTools').replaceChildren()
+    pane = null
+    clearTimeout(registerTimer)
+    registerOffset = 0
+    historyLimit = 20
+    state = target = preview = null
+    readerId++
+    loadId++
     if (tab().open) tab().close()
     $('#batchDesk').replaceChildren()
   }

@@ -46,7 +46,9 @@ async function setup(browser, width) {
     return r.continue()
   })
   await p.goto(base.href + '#process')
-  await p.waitForSelector('#cityList [data-city]')
+  await p.waitForSelector('#cityList [data-city]', { state: 'attached' })
+  await p.waitForSelector('#showSetup[aria-pressed]')
+  if (!(await p.isVisible('#runForm'))) await p.click('#showSetup')
   return p
 }
 
@@ -55,7 +57,84 @@ async function readOnly(browser, width) {
   const p = await setup(browser, width)
   assert.equal(await p.locator('#cityList input').count(), 29)
   assert.equal(await p.locator('[data-city*="ramla"]').count(), 0)
+  assert(await p.isDisabled('#previewRun'))
+  assert(!(await p.isVisible('#modelSection')))
+  assert(!(await p.isVisible('[name=band]')))
+  assert(await p.isVisible('#cityList'))
+  assert.equal(await p.innerText('#selectedCount'), '0 of 29 selected')
+  const [left, right] = await Promise.all(
+    ['#cityPicker', '#documentSetup'].map((x) => p.locator(x).boundingBox()),
+  )
+  if (width > 900) assert(left.x + left.width <= right.x)
+  else assert(left.y + left.height <= right.y)
+  await p.click('#showWork')
+  await p.click('#workSettings summary')
+  assert(await p.isVisible('#workers'))
+  await fit(p)
+  await p.click('#showResults')
+  await p.waitForSelector('#historyPanel:visible, .decisionRow:visible')
+  if (await p.isVisible('#resultsPanel')) {
+    const result = p.locator('.decisionRow').first()
+    const firstId = await result.getAttribute('data-record')
+    if (await p.isVisible('#resultPager button:last-child')) {
+      await p.click('#resultPager button:last-child')
+      await p.waitForFunction(
+        (id) => document.querySelector('.decisionRow')?.dataset.record !== id,
+        firstId,
+      )
+      await p.click('#resultPager button:first-child')
+      await p.waitForFunction(
+        (id) => document.querySelector('.decisionRow')?.dataset.record === id,
+        firstId,
+      )
+    }
+    const entries = await (await p.request.get(base.href + 'api/list?view=decisions')).json()
+    const { city, code } = entries.rows[0]
+    await p.selectOption('#registerCity', city)
+    await p.selectOption('#registerOutcome', code)
+    const filtered = await (
+      await p.request.get(base.href + 'api/list?view=decisions&' + new URLSearchParams({ city, code }))
+    ).json()
+    await p.waitForFunction(
+      (expected) =>
+        Array.from(document.querySelectorAll('.decisionRow'), (r) => r.dataset.record).join() === expected,
+      filtered.rows.map((r) => r.id).join(),
+    )
+    await p.fill('#registerQuery', 'no-such-decision-for-ui-check')
+    await p.waitForSelector('#resultFeed .nothing')
+    await p.fill('#registerQuery', '')
+    await result.click()
+    await p.waitForSelector('#drawer .entry.focus')
+    await p.click('#dismiss')
+  }
+  await p.click('#showReview')
+  await p.waitForFunction(() => document.querySelector('#batchDialogTitle')?.textContent.includes('('))
+  const queue = await (await p.request.get(base.href + 'api/list?view=queue&group=Review')).json()
+  assert.equal(
+    await p.innerText('#batchDialogTitle'),
+    'Awaiting review (' + queue.total.toLocaleString('en-US') + ')',
+  )
+  await p.selectOption('#reviewGroup', 'issues')
+  await p.waitForSelector('#reviewRows article')
+  const issue = p.locator('#reviewRows button').first()
+  const key = await issue.getAttribute('data-key')
+  if (await p.locator('#reviewPages button').count()) {
+    await p.click('#reviewPages button:last-child')
+    await p.waitForSelector('#reviewPages button:first-child:enabled')
+    assert.notEqual(await issue.getAttribute('data-key'), key)
+    await p.click('#reviewPages button:first-child')
+    await p.waitForSelector('#reviewPages button:first-child:disabled')
+    assert.equal(await issue.getAttribute('data-key'), key)
+  }
+  await issue.click()
+  await p.waitForSelector('#drawer[open] #issues[open]')
+  await p.click('#dismiss')
+  assert(await p.isVisible('#reviewRows'))
+  assert.equal(await p.inputValue('#reviewGroup'), 'issues')
+  await p.click('#batchDialog ' + cmd('dismiss'))
+  await p.click('#showSetup')
   await p.click('#selectAll')
+
   assert.equal(await p.locator('#cityList input:checked').count(), 29)
   await p.click('#clearCities')
   for (const text of ['רמת גן', '8600', 'Ramat Gan']) {
@@ -66,16 +145,28 @@ async function readOnly(browser, width) {
   await p.fill('#citySearch', '')
   await p.selectOption('#cityFilter', 'selected')
   assert.equal(await p.locator('#cityList input').count(), 1)
+  await p.click('#showResults')
+  await p.click('#showSetup')
+  assert.equal(await p.locator('#cityList input:checked').count(), 1)
+  await p.click('#limits summary')
+  await p.click('#moreScope summary')
   await p.selectOption('[name=format]', 'pdf')
-  await p.selectOption('#modeSize', 'complete')
+  await p.check('#allFiles')
   assert(await p.isDisabled('[name=limit]'))
-  await p.selectOption('#modeSize', 'quick')
+  await p.uncheck('#allFiles')
+  assert.equal(await p.inputValue('[name=limit]'), '3')
   await p.fill('[name=limit]', '2')
   await p.click('#previewRun')
   await p.waitForSelector('#startBatch:enabled')
+  assert.match(await p.innerText('#batchDialog'), /2\s+Files to process/)
   await fit(p)
+  await p.click('#batchDialog ' + cmd('dismiss'))
   await p.fill('[name=topics]', 'A different filter')
-  assert.equal(await p.locator('#startBatch').count(), 0)
+  assert(await p.isDisabled('#previewRun'))
+  await p.waitForFunction(() =>
+    document.querySelector('#countMessage')?.textContent.includes('No eligible'),
+  )
+  assert(await p.isDisabled('#previewRun'))
   await p.fill('[name=topics]', '')
   const targets = [
     ['', 'All eligible years'],
@@ -89,18 +180,24 @@ async function readOnly(browser, width) {
   ]
   const menu = (id) =>
     p.locator(id + ' option').evaluateAll((os) => os.map((o) => [o.value, o.textContent]))
+  await p.click('#typeScope summary')
   assert.deepEqual(await menu('#runForm [name=gap]'), targets)
   assert.equal(await p.locator('#roleSearch,[name=archiveRole],[name=family]').count(), 0)
   await p.selectOption('[name=band]', 'priority')
   await p.selectOption('#runForm [name=gap]', 'planning')
   await p.reload()
-  await p.waitForSelector('#cityList input:checked')
+  await p.waitForSelector('#cityList input:checked', { state: 'attached' })
   assert.equal(await p.inputValue('#runForm [name=gap]'), 'planning')
   await p.click(cmd('priorities'))
   assert.equal(await p.inputValue('[name=band]'), 'all')
   assert.equal(await p.inputValue('[name=maxPages]'), '')
+  assert.equal(await p.innerText('#typeLabel'), 'Planning instructions')
+  await p.click('#typeScope summary')
   await p.selectOption('#runForm [name=gap]', '')
-  await p.fill('[name=maxPages]', '8')
+  await p.click('#limits summary')
+  await p.uncheck('#allPages')
+  assert.equal(await p.inputValue('[name=maxPages]'), '8')
+  await p.click('#moreScope summary')
   await p.selectOption('[name=band]', 'priority')
   const available = p.waitForResponse((r) => r.url().endsWith('/api/batch-models'), { timeout: 25000 })
   await p.selectOption('[name=mode]', 'full')
@@ -110,6 +207,7 @@ async function readOnly(browser, width) {
   const review = ids.find((m) => m !== 'gpt-6-luna' && models[m].efforts.includes('high')) || ids[0]
   const resolve = ids.find((m) => m !== review && models[m].efforts.includes('low')) || ids[0]
   const level = (model, want) => (models[model].efforts.includes(want) ? want : models[model].efforts[0])
+  await p.click('#modelSection summary')
   await p.waitForSelector('#effort-review option', { state: 'attached' })
   const translationLevel = level(await p.inputValue('[data-model=translation]'), 'medium')
   const reviewLevel = level(review, 'high'),
@@ -119,18 +217,20 @@ async function readOnly(browser, width) {
   await p.selectOption('[data-model=adjudication]', resolve)
   await p.selectOption('#effort-adjudication', resolveLevel)
   await p.selectOption('#effort-translation', translationLevel)
+  await p.click('#savedTools summary')
   await p.click(cmd('save'))
   await p.fill('#configPrompt input', 'Two short PDFs')
   await p.click('#configPrompt button[type=submit]')
   await p.waitForSelector('#configPrompt', { state: 'detached' })
   await p.reload()
-  await p.waitForSelector('#cityList input:checked')
+  await p.waitForSelector('#cityList input:checked', { state: 'attached' })
   assert.equal(await p.inputValue('#effort-translation'), translationLevel)
   await p.waitForFunction(() =>
     document.querySelector('#discovery')?.textContent.includes('available models'),
   )
   assert.equal(await p.inputValue('#effort-translation'), translationLevel)
   assert.equal(await p.inputValue('[data-model=review]'), review)
+  await p.click('#modelSection summary')
   await p.selectOption('[name=service]', 'responses')
   assert.equal(await p.locator('[data-provider=responses]').count(), 2)
   assert.equal(await p.locator('[data-provider=codex]').count(), 2)
@@ -139,26 +239,29 @@ async function readOnly(browser, width) {
   await p.click('#previewRun')
   await p.waitForSelector('#startBatch:enabled')
   assert(
-    (await p.innerText('#scopePreview')).includes('Independent review · ' + review + ' · ' + reviewLevel),
+    (await p.innerText('#batchDialog')).includes('Independent review · ' + review + ' · ' + reviewLevel),
   )
-  assert((await p.innerText('#scopePreview')).includes('Adjudication · ' + resolve + ' · ' + resolveLevel))
+  assert((await p.innerText('#batchDialog')).includes('Adjudication · ' + resolve + ' · ' + resolveLevel))
+  await p.click('#batchDialog ' + cmd('dismiss'))
   await p.selectOption('[name=mode]', 'draft')
   await p.fill('#budget', '1.25')
   await p.click('#previewRun')
   await p.waitForSelector('#startBatch:enabled')
   await p.fill('#apiKey', 'sensitive-test-string')
   await p.click('#startBatch')
-  await p.waitForSelector('#batchError:visible')
-  assert.match(await p.innerText('#batchError'), /Confirm/)
+  await p.waitForSelector('#batchModalError:visible')
+  assert.match(await p.innerText('#batchModalError'), /Confirm/)
   await p.check('#modelsOK')
   await p.click('#startBatch')
-  assert.match(await p.innerText('#batchError'), /charges/)
+  assert.match(await p.innerText('#batchModalError'), /charges/)
   assert(
     !(await p.evaluate(() =>
       JSON.stringify([localStorage, sessionStorage]).includes('sensitive-test-string'),
     )),
   )
   await fit(p)
+  await p.click('#batchDialog ' + cmd('dismiss'))
+  await p.click('#savedTools summary')
   await p.click(cmd('reset'))
   await p.selectOption('#configs', 'Two short PDFs')
   assert.equal(await p.inputValue('[data-model=review]'), review)
@@ -168,10 +271,13 @@ async function readOnly(browser, width) {
   assert.deepEqual(await menu('#filters #gap'), targets)
   await fit(p)
   await p.click('nav [data-view=process]')
-  await p.waitForSelector('#cityList input:checked')
+  await p.waitForSelector('#cityList input:checked', { state: 'attached' })
   await fit(p)
   await p.close()
-  console.log(width + 'px · scope, preview, saved models, limits, consent, tab switching passed')
+  console.log(
+    width +
+      'px · work, results, review, setup, preview, saved models, limits, consent and tab switching passed',
+  )
 }
 
 async function localBatch(browser) {
@@ -181,12 +287,18 @@ async function localBatch(browser) {
     await p.locator(selector).first().click()
     assert((await done).ok())
   }
+  await p.click('#showWork')
+  await p.click('#workSettings summary')
   const changed = p.waitForResponse((r) => r.url().endsWith('/api/batch-control'))
   await p.selectOption('#workers', '1')
   assert((await changed).ok())
+  await p.click('#showSetup')
   await p.fill('#citySearch', 'ramat')
   await p.click('#selectAll')
+  await p.click('#limits summary')
+  await p.click('#moreScope summary')
   await p.selectOption('[name=format]', 'pdf')
+  await p.click('#moreScope summary')
   await p.fill('[name=limit]', '8')
   await p.click('#previewRun')
   await p.waitForSelector('#startBatch:enabled')
@@ -195,52 +307,68 @@ async function localBatch(browser) {
   await p.click('#startBatch')
   const id = (await (await started).json()).batch
   assert(id)
-  await p.waitForSelector('#activeBatches article')
+  await p.waitForSelector('#batchTabs')
   await control('#pauseAll')
-  await p.waitForFunction(() => document.querySelector('#workerStatus')?.innerText.includes('2 paused'))
-  await p.click('#activeBatches ' + cmd('cities'))
-  assert.equal(await p.locator('#batchDialog ' + cmd('resume')).count(), 2)
-  await control('#batchDialog ' + cmd('resume'))
-  await p.waitForFunction(() => document.querySelectorAll('#batchDialog [data-cmd=resume]').length === 1)
-  await p.click('#batchDialog ' + cmd('dismiss'))
-  await control('#activeBatches ' + cmd('resume'))
-  await p.waitForSelector('#activeBatches article', { state: 'detached', timeout: 30000 })
+  await p.waitForFunction(() => document.querySelector('#connection')?.textContent.includes('2 paused'))
+  await p.click('#showWork')
+  await p.waitForSelector('#batchList [data-cmd=resume]')
+  await p.click('#batchList summary')
+  await p.click('#batchList ' + cmd('cities'))
+  await p.waitForSelector('#resultFeed ' + cmd('resume'))
+  assert.equal(await p.locator('#resultFeed ' + cmd('resume')).count(), 2)
+  await control('#resultFeed ' + cmd('resume'))
+  await p.waitForFunction(() => document.querySelectorAll('#resultFeed [data-cmd=resume]').length === 1)
+  await control('#batchSummary ' + cmd('resume'))
+  await p.waitForFunction(
+    () => document.querySelector('#batchSummary')?.textContent.includes('16 of 16 finished'),
+    null,
+    { timeout: 30000 },
+  )
+  await p.click('#showResults')
   await p.fill('#batchSearch', '#' + id)
   const row = '#historyList article:first-child '
-  assert.match(await p.innerText(row), /16 finished/)
-  await p.click(row + cmd('results'))
-  await p.waitForSelector('#batchDialog ' + cmd('text'))
-  assert.equal(await p.locator('#batchDialog ' + cmd('text')).count(), 16)
-  const docId = (await p.locator('#batchDialog article small').first().innerText()).split(' · ')[0]
+  await p.selectOption('#historyBatch', String(id))
+  await p.selectOption('#batchStatus', 'finished')
+  assert.equal(await p.locator('#historyList article').count(), 2)
+  assert.match(await p.innerText(row), /8 of 8 finished/)
+  await p.fill('#batchSearch', 'Hasharon')
+  assert.equal(await p.locator('#historyList article').count(), 1)
+  await p.click(cmd('clearHistory'))
+  await p.click(row + cmd('openBatch'))
+  await p.waitForSelector('#resultFeed ' + cmd('text'))
+  assert.equal(await p.locator('#resultFeed ' + cmd('text')).count(), 16)
+  const docId = (await p.locator('#resultFeed article').first().locator('small[title]').innerText()).split(
+    ' · ',
+  )[0]
   await p.fill('#resultSearch', docId)
   await p.selectOption('#resultFilter', 'done')
-  await p.click('#findResult button')
-  await p.waitForFunction(() => document.querySelectorAll('#batchDialog article').length === 1)
+  await p.waitForFunction(() => document.querySelectorAll('#resultFeed article').length === 1)
   await p.setViewportSize({ width: 390, height: 820 })
   await fit(p)
-  assert(await p.evaluate(() => document.querySelector('#batchDialog').scrollWidth <= innerWidth))
   await p
-    .locator('#batchDialog ' + cmd('text'))
+    .locator('#resultFeed ' + cmd('text'))
     .first()
     .click()
   await p.waitForSelector('#batchDialog pre')
-  await p.click('#batchDialog ' + cmd('backResults'))
-  await p.waitForSelector('#batchDialog article')
-  assert.equal(await p.inputValue('#resultSearch'), docId)
-  await p.setViewportSize({ width: 1350, height: 900 })
+  assert(await p.evaluate(() => document.querySelector('#batchDialog').scrollWidth <= innerWidth))
   await p
-    .locator('#batchDialog ' + cmd('source'))
+    .locator('#batchDialog ' + cmd('dismiss'))
+    .first()
+    .click()
+  assert.equal(await p.inputValue('#resultSearch'), docId)
+  await p
+    .locator('#resultFeed ' + cmd('source'))
     .first()
     .click()
   await p.waitForSelector('#drawer[open]')
   await p.click('#dismiss')
-  await p.click('#batchDialog ' + cmd('dismiss'))
-  await p.click(row + cmd('activity'))
-  await p.waitForSelector('#batchDialog .runHistory')
-  assert.equal(await p.locator('#batchDialog article').count(), 16)
-  await p.click('#batchDialog ' + cmd('dismiss'))
+  await p.click('#batchTabs ' + cmd('activity'))
+  await p.waitForFunction(() => document.querySelectorAll('#resultFeed article').length === 16)
+  await p.click('#showResults')
+  await p.click(row + 'summary')
   await p.click(row + cmd('use'))
   assert.equal(await p.inputValue('[name=limit]'), '8')
+  await p.setViewportSize({ width: 1350, height: 900 })
   const active = (await (await p.request.get(base.href + 'api/batches')).json()).batches.find(
     (b) => b.id === id,
   )
@@ -253,11 +381,117 @@ async function localBatch(browser) {
   )
 }
 
+// Replay existing register entries through a simulated in-progress batch.
+// Intercept the start in the browser. Never submit this batch to the real service.
+async function incomingResults(browser) {
+  const p = await setup(browser, 1380)
+  const docs = (await (await p.request.get(base.href + 'api/list?view=decisions')).json()).rows
+  const first = docs[0],
+    next = docs.find((r) => r.city !== first.city)
+  assert(first && next)
+  const records = docs.filter((r) => r.key === first.key)
+  let more = false,
+    start = null
+  await p.route('**/api/batch-start', async (r) => {
+    start = r.request().postDataJSON()
+    await r.fulfill({ json: { batch: 2000, documents: 4 } })
+  })
+  const visible = () => (more ? [next, ...records] : records)
+  const run = (r, id, done) => ({
+    id,
+    city: r.city,
+    state: 'running',
+    done,
+    total: 2,
+    outcomes: visible().filter((x) => x.city === r.city).length,
+  })
+  await p.route('**/api/batches?*', async (r) => {
+    if (!start) return r.continue()
+    const batch = {
+      id: 2000,
+      started: 1700000000,
+      spec: start.spec,
+      runs: [run(first, 1, 1), run(next, 2, Number(more))],
+    }
+    await r.fulfill({ json: { workers: 2, checked: 1700000000, batches: [batch] } })
+  })
+  await p.route('**/api/batch-results?*', async (r) => {
+    const q = new URL(r.request().url()).searchParams
+    const rows =
+      q.get('tab') === 'decisions'
+        ? visible().filter((x) => !q.get('run') || x.city === (q.get('run') === '1' ? first : next).city)
+        : []
+    await r.fulfill({ json: { rows, total: rows.length, offset: 0 } })
+  })
+  await p.check('[data-city="' + first.city + '"]')
+  await p.check('[data-city="' + next.city + '"]')
+  await p.click('#limits summary')
+  await p.fill('[name=limit]', '2')
+  await p.selectOption('[name=mode]', 'full')
+  await p.click('#previewRun', { timeout: 25000 })
+  await p.check('#modelsOK')
+  await p.click('#startBatch')
+  await p.waitForSelector('#batchTabs [data-cmd=decisions][aria-pressed=true]')
+  assert(start.confirmed && start.authorizeModels && !start.authorizeAPI && start.fingerprint)
+  assert.equal(start.spec.service, 'codex')
+  assert(start.spec.roles.review.model && start.spec.roles.adjudication.model)
+  const results = p.locator('#resultFeed .decisionRow')
+  await results.first().waitFor()
+  assert.equal(await results.count(), records.length)
+  await results.first().click()
+  await p.waitForSelector('#drawer .entry.focus')
+  assert.equal(await p.locator('#drawer .entry.focus').getAttribute('id'), 'decisions-' + first.id)
+  more = true
+  await p.click('#dismiss')
+  await p.waitForFunction(
+    (id) => document.querySelector('#resultFeed .decisionRow')?.dataset.record === id,
+    next.id,
+  )
+  assert.equal(await results.count(), records.length + 1)
+  assert.match(await p.innerText('#batchSummary'), /Running/)
+  await p.setViewportSize({ width: 390, height: 844 })
+  await fit(p)
+  await p.click('#showWork')
+  await p.waitForSelector('#batchList [data-cmd=pause]')
+  await fit(p)
+  await p.click('#showResults')
+  await p.selectOption('#historyBatch', '2000')
+  assert.equal(await p.innerText('#reuseMatches'), 'Use settings for 2 municipalities')
+  await p.selectOption('#batchStatus', 'running')
+  assert.equal(await p.locator('#historyList article').count(), 2)
+  await fit(p)
+  await p.locator('#historyList [data-cmd=decisions]').first().click()
+  await results.first().waitFor()
+  assert.equal(await results.count(), records.length)
+  await p.click('#resultActions ' + cmd('resultsPane'))
+  assert.equal(await p.inputValue('#batchStatus'), 'running')
+  await p.locator('#historyList [data-cmd=openBatch]').first().click()
+  await fit(p)
+  await p.click('#batchTabs ' + cmd('cities'))
+  await p
+    .locator('#resultFeed ' + cmd('openBatch'))
+    .first()
+    .click()
+  await results.first().waitFor()
+  assert.equal(await results.count(), records.length)
+  await p.click('#batchSummary ' + cmd('cities'))
+  assert.equal(await p.locator('#resultFeed article').count(), 2)
+  await p.click('#showResults')
+  await p.click('#reuseMatches')
+  assert.equal(await p.locator('#cityList input:checked').count(), 2)
+  assert.equal(await p.inputValue('[name=mode]'), 'full')
+  await p.close()
+  console.log('Simulated live batch · new decisions, evidence, and city drill-down passed')
+}
+
 ;(async () => {
   const browser = await chromium.launch()
   try {
-    for (const width of [1380, 390]) await readOnly(browser, width)
     if (scratch) await localBatch(browser)
+    else {
+      for (const width of [1380, 390]) await readOnly(browser, width)
+      await incomingResults(browser)
+    }
     assert.deepEqual(errors, [])
   } finally {
     await browser.close()

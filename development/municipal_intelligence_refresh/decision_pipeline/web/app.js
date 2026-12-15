@@ -23,6 +23,10 @@ const icons = {
   file: 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5',
   right: 'M9 6l6 6-6 6',
   close: 'M6 6l12 12M18 6 6 18',
+  tune: 'M3 7h5m5 0h8M3 17h9m5 0h4M8 4v6h5V4zM12 14v6h5v-6z',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
+  down: 'M6 9l6 6 6-6',
+  save: 'M5 3h14v18l-7-5-7 5z',
   add: 'M5 12h14M12 5v14',
   copy: 'M9 9h11v12H9zM5 15H3V3h11v2',
   open: 'M14 3h7v7m0-7L10 14m0-9H4v15h15v-6',
@@ -144,7 +148,7 @@ function redraw() {
       num(info.decisions - info.fresh) +
       ' from prior research',
     issues: num(cnt) + ' open issues · Source uncertainties and research leads',
-    process:'Select municipalities, preview shared settings and control the batch or individual runs.',
+    process: '',
   }[view]
   $('#stamp').textContent = 'Last sync ' + stamp(info.last_sync.at)
   $('#stamp').title =
