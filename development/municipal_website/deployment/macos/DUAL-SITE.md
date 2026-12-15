@@ -1,10 +1,10 @@
 # Deploy the original website and Municipal Reader
 
-The two hostnames select their own HTML, styles, and scripts. All resident data, catalogue, citation, search, map, and answer requests use the same loopback gateway and resident server. Reader previews get their input from the same hash-checked source archive. The public gateway rejects Reader previews on the original hostname and rejects unregistered sources on either hostname.
+In Reader-only mode the two hostnames serve the same Reader HTML, styles and scripts. All resident data, catalogue, citation, search, map, and answer requests use the same loopback gateway and resident server. Reader previews get their input from the same hash-checked source archive. The gateway allows approved Reader previews on both hosts in Reader-only mode and rejects unregistered sources on either host.
 
 ## Prepare the release
 
-Bring the two selected interface commits into a deployment checkout based on the Mac deployment branch. Preserve both histories. Record the original, Reader, and integrated deployment commits. Keep interface patches in their corresponding directories. For an interface-only update, keep the other interface's commit and verify that the shared data fingerprint and the other interface's assets match the previous release.
+Build from the verified `origin/main` commit in a clean release checkout. For the integrated Reader release, pass that full commit as `--commit`, `--original-commit` and `--reader-commit` and use the [Reader-only production flags](RELEASE.md#reader-only-production). The original interface is used privately for compatibility checks. Both public hostnames serve Reader. Keep interface patches in their corresponding directories. For an interface-only update, keep the other interface's commit and verify that the shared data fingerprint and the other interface's assets match the previous release.
 
 Follow the [Katzrin release guide](RELEASE.md) for the data. The publication reference is the reviewed site on port 8769. Compare its underlying decision IDs against the SQLite registry and compare the Reader responses on port 8890. Capture one snapshot for a data release and keep the raw exports, SQLite files, source approvals, and provenance private. Recheck the reviewed content and scoped database rows after capture. Verify new evidence before adding it. Record missing evidence and hold the release if a required approval is unresolved.
 

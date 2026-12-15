@@ -6,7 +6,7 @@ Open [the reader](http://127.0.0.1:8890/) or run [start.command](start.command).
 
 1. Publish reviewed changes to the local municipal website using the existing data process. Reload an open reader page to request the new version. There is no reader export, file copy, periodic job or Git pull.
 2. Restart the shared service when a change requires it, such as a change to Python code already loaded by that service. Both sites use the same service. A reader restart is needed for changes to its own Python launcher, HTTP adapter or preview code.
-3. Keep reader presentation changes on the reader branch. Its layout, menus, question panels, navigation and source preview tools have their own code. A change to the original site's visual controls needs a separate reader design decision. New API routes and shared files are forwarded by default.
+3. Commit routine Reader presentation changes to `main` in `development/municipal_reader/`. Its layout, menus, question panels, navigation and source preview tools have their own code. A change to the original site's visual controls needs a separate reader design decision. New API routes and shared files are forwarded by default.
 
 [reader_http.py](reader_http.py) keeps requests on the reader's browser origin. It adds the reader styles and scripts only to the dashboard. Maps, reviewed records, timelines, questions, research, searches, answers and source downloads go to port 8769. Reader image previews reuse the source registration checks and attached archive from the same checkout. The original site can run without the reader.
 
