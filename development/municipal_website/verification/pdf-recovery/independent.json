@@ -1,0 +1,440 @@
+{
+  "doc-09f26e0a489cf22c000e/1": {
+    "heading": "היתר בנייה מספר 5980",
+    "number": "5980",
+    "lot": "166",
+    "block": "201054",
+    "parcel": "146",
+    "street": "שניר",
+    "neighborhood": "רובע נחלים",
+    "condition": "היתר הבנייה מהווה אישור תכנוני לבניה ואינו מהווה אישור לתחילת עבודות הבניה",
+    "scope": "בקשה לעבודות עפר חפירה ביסוס ויציקת רצפה ראשונה למתחם מגורים 17 מבנים דו קומתיים",
+    "buildings": 17,
+    "storeys": 2,
+    "planning": true,
+    "start": false,
+    "completion": null,
+    "handover": null,
+    "evidence": "Physical page 1, heading and banner just below, address and land identifiers above first mask, work description below gray authorization bar.",
+    "reason": "The banner explicitly grants planning approval and excludes permission to begin work. The work description specifies the building count and height.",
+    "uncertainty": "No completion or handover evidence on the visible page. Masked areas excluded."
+  },
+  "doc-593617551bd168a75a49/1": {
+    "approved": true,
+    "actual": false,
+    "year": 2026,
+    "update": null,
+    "heading": "אישור תקציב מ.מ קצרין לשנת 2026",
+    "date": "07.07.2026",
+    "total": 108407000,
+    "unit": "שקלים חדשים",
+    "issuer": "משרד הפנים, מחוז צפון",
+    "government_estimate": true,
+    "reason": "The ministry explicitly approves the annual budget and refers to the attached summary. Its footnote describes government participation as estimated only.",
+    "evidence": "Physical page 1, upper left masthead and date, underlined subject, approval paragraph and underlined total, lower date and annex A note.",
+    "uncertainty": "No numbered update on this letter. Actual receipts and spending are not established."
+  },
+  "doc-593617551bd168a75a49/2": {
+    "approved": true,
+    "actual": false,
+    "year": 2026,
+    "update": null,
+    "unit": "שקלים חדשים",
+    "heading": "צד ההכנסות",
+    "rows": [
+      [
+        "ארנונה כללית",
+        23280000
+      ],
+      [
+        "מפעל מים",
+        0
+      ],
+      [
+        "עצמיות חינוך",
+        2516000
+      ],
+      [
+        "עצמיות רווחה",
+        268000
+      ],
+      [
+        "עצמיות אחר",
+        8165000
+      ],
+      [
+        "סה\"כ עצמיות",
+        34229000
+      ],
+      [
+        "תקבולים ממשרד החינוך",
+        16978000
+      ],
+      [
+        "תקבולים ממשרד הרווחה",
+        9295000
+      ],
+      [
+        "תקבולים ממשלתיים אחרים",
+        17634000
+      ],
+      [
+        "מענק כללי לאיזון",
+        11663000
+      ],
+      [
+        "מענקים אחרים ממשרד הפנים",
+        8871000
+      ],
+      [
+        "סה\"כ תקבולי ממשלה",
+        64441000
+      ],
+      [
+        "תקבולים אחרים",
+        0
+      ],
+      [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        4089000
+      ],
+      [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        102759000
+      ],
+      [
+        "הנחות בארנונה",
+        5648000
+      ],
+      [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      [
+        "סה\"כ הכנסות ללא מותנה",
+        108407000
+      ],
+      [
+        "הכנסה מותנה",
+        0
+      ],
+      [
+        "סה\"כ הכנסות כולל מותנה",
+        108407000
+      ]
+    ],
+    "reason": "The approval paragraph identifies the approved 2026 budget. Revenue names at right pair with the shekel column at left.",
+    "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+    "evidence": "Physical page 2, title, approval paragraph, two column headers and printed rows 1–20 from top to bottom. See page 1 annex note."
+  },
+  "doc-593617551bd168a75a49/3": {
+    "approved": true,
+    "actual": false,
+    "year": 2026,
+    "update": null,
+    "unit": "שקלים חדשים",
+    "heading": "צד ההוצאות",
+    "rows": [
+      [
+        "שכר כללי",
+        11702000
+      ],
+      [
+        "פעולות כלליות",
+        25141000
+      ],
+      [
+        "מפעל המים",
+        0
+      ],
+      [
+        "סה\"כ כלליות",
+        36843000
+      ],
+      [
+        "שכר עובדי חינוך",
+        15839000
+      ],
+      [
+        "פעולות חינוך",
+        33566000
+      ],
+      [
+        "סה\"כ חינוך",
+        49405000
+      ],
+      [
+        "שכר עובדי רווחה",
+        3628000
+      ],
+      [
+        "פעולות רווחה",
+        10144000
+      ],
+      [
+        "סה\"כ רווחה",
+        13772000
+      ],
+      [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      [
+        "פרעון-מלוות אחר",
+        2500000
+      ],
+      [
+        "סה\"כ פרעון-מלוות",
+        2500000
+      ],
+      [
+        "הוצאות מימון",
+        380000
+      ],
+      [
+        "הוצאות בחירות",
+        0
+      ],
+      [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        109000
+      ],
+      [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        103009000
+      ],
+      [
+        "הנחות בארנונה",
+        5398000
+      ],
+      [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      [
+        "סה\"כ הוצאות ללא מותנה",
+        108407000
+      ],
+      [
+        "הוצאה מותנה",
+        0
+      ],
+      [
+        "סה\"כ הוצאות כולל מותנה",
+        108407000
+      ]
+    ],
+    "reason": "This signed spending table continues the 2026 approved budget. Read the paired columns in printed order.",
+    "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+    "evidence": "Physical page 3, column headers, printed expenditure rows 1–22 from top to bottom and 07.07.2026 signature area. See pages 1–2 approval text."
+  },
+  "doc-37e09b26bb1e0f0da6c8/1": {
+    "approved": true,
+    "actual": false,
+    "year": 2025,
+    "update": 1,
+    "heading": "אישור תקציב מ.מ קצרין לשנת 2025 עדכון מס' 1",
+    "date": "07.07.2026",
+    "total": 115114000,
+    "unit": "שקלים חדשים",
+    "issuer": "משרד הפנים, מחוז צפון",
+    "government_estimate": true,
+    "reason": "The subject specifies update 1. The approval paragraph explicitly names fiscal 2025 despite the 2026 signing date. The annex note identifies government participation as estimates only.",
+    "evidence": "Physical page 1, upper left masthead and date, two underlined subject lines, approval paragraph and total, lower date and annex A note.",
+    "uncertainty": "Actual receipts and spending are not established."
+  },
+  "doc-37e09b26bb1e0f0da6c8/2": {
+    "approved": true,
+    "actual": false,
+    "year": 2025,
+    "update": 1,
+    "unit": "שקלים חדשים",
+    "heading": "צד ההכנסות",
+    "rows": [
+      [
+        "ארנונה כללית",
+        21190000
+      ],
+      [
+        "מפעל מים",
+        0
+      ],
+      [
+        "עצמיות חינוך",
+        2496000
+      ],
+      [
+        "עצמיות רווחה",
+        278000
+      ],
+      [
+        "עצמיות אחר",
+        8508000
+      ],
+      [
+        "סה\"כ עצמיות",
+        32472000
+      ],
+      [
+        "תקבולים ממשרד החינוך",
+        22969000
+      ],
+      [
+        "תקבולים ממשרד הרווחה",
+        9363000
+      ],
+      [
+        "תקבולים ממשלתיים אחרים",
+        17204000
+      ],
+      [
+        "מענק כללי לאיזון",
+        14200000
+      ],
+      [
+        "מענקים אחרים ממשרד הפנים",
+        10293000
+      ],
+      [
+        "סה\"כ תקבולי ממשלה",
+        74029000
+      ],
+      [
+        "תקבולים אחרים",
+        3451000
+      ],
+      [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        0
+      ],
+      [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        109952000
+      ],
+      [
+        "הנחות בארנונה",
+        5162000
+      ],
+      [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      [
+        "סה\"כ הכנסות ללא מותנה",
+        115114000
+      ],
+      [
+        "הכנסה מותנה",
+        0
+      ],
+      [
+        "סה\"כ הכנסות כולל מותנה",
+        115114000
+      ]
+    ],
+    "reason": "Title identifies update 1 to the 2025 budget. The approval text precedes the revenue table, whose left column gives new shekel amounts.",
+    "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+    "evidence": "Physical page 2, underlined title and approval text, revenue and unit headers, printed rows 1–20 top to bottom. See page 1 annex note."
+  },
+  "doc-37e09b26bb1e0f0da6c8/3": {
+    "approved": true,
+    "actual": false,
+    "year": 2025,
+    "update": 1,
+    "unit": "שקלים חדשים",
+    "heading": "צד ההוצאות",
+    "rows": [
+      [
+        "שכר כללי",
+        11949000
+      ],
+      [
+        "פעולות כלליות",
+        27363000
+      ],
+      [
+        "מפעל המים",
+        0
+      ],
+      [
+        "סה\"כ כלליות",
+        39312000
+      ],
+      [
+        "שכר עובדי חינוך",
+        14731000
+      ],
+      [
+        "פעולות חינוך",
+        39422000
+      ],
+      [
+        "סה\"כ חינוך",
+        54153000
+      ],
+      [
+        "שכר עובדי רווחה",
+        3352000
+      ],
+      [
+        "פעולות רווחה",
+        10381000
+      ],
+      [
+        "סה\"כ רווחה",
+        13733000
+      ],
+      [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      [
+        "פרעון-מלוות אחר",
+        2525000
+      ],
+      [
+        "סה\"כ פרעון-מלוות",
+        2525000
+      ],
+      [
+        "הוצאות מימון",
+        354000
+      ],
+      [
+        "הוצאות בחירות",
+        0
+      ],
+      [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        104000
+      ],
+      [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        110181000
+      ],
+      [
+        "הנחות בארנונה",
+        4933000
+      ],
+      [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      [
+        "סה\"כ הוצאות ללא מותנה",
+        115114000
+      ],
+      [
+        "הוצאה מותנה",
+        0
+      ],
+      [
+        "סה\"כ הוצאות כולל מותנה",
+        115114000
+      ]
+    ],
+    "reason": "The signed expenditure table continues the 2025 budget update approved on pages 1–2. The date beneath the table is the signature date.",
+    "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+    "evidence": "Physical page 3, expenditure and unit headers, printed rows 1–22 top to bottom, signature and 07.07.2026 date. See pages 1–2 approval text."
+  }
+}

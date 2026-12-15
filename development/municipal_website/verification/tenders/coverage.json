@@ -1,0 +1,665 @@
+{
+  "archive": {
+    "captures": 529,
+    "layouts": {
+      "detail": 520,
+      "listing": 4,
+      "landing": 2,
+      "notice": 2,
+      "order": 1
+    },
+    "title_mentions": {
+      "detail": 449,
+      "listing": 4,
+      "landing": 2,
+      "notice": 2,
+      "order": 1
+    },
+    "board_destinations": 530,
+    "listing_only": 11,
+    "listing_conflicts": 0,
+    "full_number_year_keys": 396,
+    "reviewed_pages": 51,
+    "reviewed_numbers": 48,
+    "pending_detail": 469,
+    "reviewed_fields": {
+      "title": 51,
+      "number": 51,
+      "published": 51,
+      "closing": 51,
+      "price": 39,
+      "extension": 10,
+      "clarification": 14,
+      "contact": 9,
+      "meeting": 16,
+      "price_terms": 4,
+      "submission": 11,
+      "amendment": 1,
+      "cancellation": 2,
+      "completed_meeting": 1
+    },
+    "adjudicated": 9
+  },
+  "reviewed_access": {
+    "direct": 44,
+    "sources_only": 7
+  },
+  "eligible_fields": {
+    "title": 42,
+    "published": 39,
+    "closing": 38,
+    "price": 35,
+    "extension": 6,
+    "clarification": 12,
+    "contact": 8,
+    "published_time": 29,
+    "closing_time": 36,
+    "meeting": 14,
+    "submission": 8,
+    "venue": 9,
+    "meeting_time": 14,
+    "clarification_time": 4,
+    "amendment": 1,
+    "cancellation": 2,
+    "completed_meeting": 1
+  },
+  "records": {
+    "doc-0462faa01716c2cc5f66": {
+      "number": "40/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "extension",
+        "clarification",
+        "contact",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-06b250c4d5da7567f559": {
+      "number": "85/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "clarification",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-0a57430800ed9b9b7230": {
+      "number": "30/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "submission",
+        "venue",
+        "published_time",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-0d195445a76b0ccada7c": {
+      "number": "25/2021",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "meeting",
+        "price",
+        "contact",
+        "venue",
+        "meeting_time"
+      ]
+    },
+    "doc-0e3d337375382c806fb5": {
+      "number": "51/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "clarification",
+        "published_time",
+        "closing_time",
+        "meeting_time",
+        "clarification_time"
+      ]
+    },
+    "doc-0e4ed9d750e2b4d8cbd9": {
+      "number": "45/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-15795478585a5d020c55": {
+      "number": "75/2025",
+      "mode": "sources_only",
+      "reason": "Multiple publications or identities"
+    },
+    "doc-163bbf9589073f25b4bb": {
+      "number": "9/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "contact",
+        "submission",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-2ef39dd2bed4dd85941c": {
+      "number": "14/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "contact",
+        "clarification",
+        "venue",
+        "published_time",
+        "closing_time",
+        "meeting_time",
+        "clarification_time"
+      ]
+    },
+    "doc-32cd2adccfc0786b3783": {
+      "number": "63/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "extension",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-3302309652e7cc30868e": {
+      "number": "98/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-35c42510ea44ac178718": {
+      "number": "68/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-376b9ecaa41e4ed6e922": {
+      "number": "5/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "clarification",
+        "amendment",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-43a7a3aa8f871f9ed804": {
+      "number": "75/2025",
+      "mode": "sources_only",
+      "reason": "Multiple publications or identities"
+    },
+    "doc-442c0ad56b058adf0864": {
+      "number": "64/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-4a8c1f6f55af396c1885": {
+      "number": "79/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-567330fe50441168867b": {
+      "number": "38/2023",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "closing_time"
+      ]
+    },
+    "doc-5828bccbd81ab6bc65dc": {
+      "number": "81/2025",
+      "mode": "direct",
+      "fields": [
+        "cancellation"
+      ]
+    },
+    "doc-5c1065539761608ad3fc": {
+      "number": "56/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "submission",
+        "venue",
+        "published_time",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-5dab7d25fc6dbf880473": {
+      "number": "44/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-5e28ad6183171a70ab90": {
+      "number": "30/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-641792ae6d8cad98b5cf": {
+      "number": "53/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "closing",
+        "price",
+        "contact",
+        "submission",
+        "closing_time"
+      ]
+    },
+    "doc-663d063cce0c8c97f5f8": {
+      "number": "31/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published"
+      ]
+    },
+    "doc-7c0ce7e69838ebfcca68": {
+      "number": "3/2023",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "closing",
+        "extension"
+      ]
+    },
+    "doc-7ed0fee536ca1fc9f7dd": {
+      "number": "107/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-7f813570dabba8811acc": {
+      "number": "86/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "completed_meeting",
+        "published_time",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-8243730e0777fdcb5266": {
+      "number": "7/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-83b65ce0ea73b4951953": {
+      "number": "10/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "clarification",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-8a68a4dbd004d16d0013": {
+      "number": "44/2026",
+      "mode": "sources_only",
+      "reason": "Multiple publications or identities"
+    },
+    "doc-93c3bc5960bd88d94ddb": {
+      "number": "90/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-97679556b6a9917abaaa": {
+      "number": "17/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "meeting",
+        "contact",
+        "venue",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-983ab25dd8246e9d7b20": {
+      "number": "42/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "clarification",
+        "published_time",
+        "closing_time",
+        "meeting_time",
+        "clarification_time"
+      ]
+    },
+    "doc-9dca68aaff3e9d2ad218": {
+      "number": "106/2026",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-a327cb3516d0450d3606": {
+      "number": "7/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-b1a234ec59a9a38f43fc": {
+      "number": "41/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "submission",
+        "published_time",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-b4616bdfcfc26363afe5": {
+      "number": "22/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "submission",
+        "venue",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-b4ec0a66412286d41e60": {
+      "number": "3/2026",
+      "mode": "sources_only",
+      "reason": "Multiple publications or identities"
+    },
+    "doc-bb96076ca57dc7e9f12a": {
+      "number": "38/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "extension",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-c819ff0c383e67b88685": {
+      "number": "52/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "published_time",
+        "closing_time"
+      ]
+    },
+    "doc-c822fa2081a53ebd3eff": {
+      "number": "18/2024",
+      "mode": "sources_only",
+      "reason": "Multiple publications or identities"
+    },
+    "doc-c8d8b124cf5728ce39e6": {
+      "number": "47/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "clarification",
+        "contact",
+        "closing_time"
+      ]
+    },
+    "doc-ca4dc63f407844e889f6": {
+      "number": "45/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "extension",
+        "meeting",
+        "contact",
+        "price",
+        "submission",
+        "venue",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-d5ff4e6400c8c6401a0a": {
+      "number": "33/2021",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing"
+      ]
+    },
+    "doc-dac9bfaa5b247639fa2d": {
+      "number": "35/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "clarification",
+        "venue",
+        "published_time",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-e12ecbb87cb0e4e03c56": {
+      "number": "39/2023",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "closing",
+        "price",
+        "meeting",
+        "submission",
+        "venue",
+        "published_time",
+        "closing_time",
+        "meeting_time"
+      ]
+    },
+    "doc-e32c5cb76f513d8b0005": {
+      "number": "58/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "closing",
+        "clarification",
+        "closing_time"
+      ]
+    },
+    "doc-e6b44cf3f3a3c718beb0": {
+      "number": "44/2026",
+      "mode": "sources_only",
+      "reason": "Multiple publications or identities"
+    },
+    "doc-eb3fac448f96a33a973a": {
+      "number": "12/2026",
+      "mode": "direct",
+      "fields": [
+        "cancellation"
+      ]
+    },
+    "doc-ee6ca72005aadb7644a3": {
+      "number": "91/2025",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "extension",
+        "price",
+        "clarification",
+        "published_time",
+        "clarification_time"
+      ]
+    },
+    "doc-fcdd8037a3245534cdaf": {
+      "number": "75/2025",
+      "mode": "sources_only",
+      "reason": "Multiple publications or identities"
+    },
+    "doc-ff44512bfc50f343c7bd": {
+      "number": "29/2024",
+      "mode": "direct",
+      "fields": [
+        "title",
+        "published",
+        "price",
+        "clarification"
+      ]
+    }
+  }
+}

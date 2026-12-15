@@ -1,0 +1,202 @@
+{
+  "doc-049c54a8914ed012c950/1": {
+    "mode": "direct",
+    "topic": "Arnona invoices by email",
+    "meaning": "The council directs residents to Milgam’s registeremail page both to sign up for emailed municipal property tax invoices and to opt out.",
+    "reason": "The text specifies both actions and the same host and path.",
+    "uncertainty": "The signup link is HTTPS and removal is printed as HTTP. Neither availability nor a completed change was verified.",
+    "evidence": "לנוחיותכם, ניתן להירשם לקבלת חשבונית ארנונה במייל - לחץ על לינק זה (https://forms.milgam.co.il/katsrin/registeremail/) להסרה מתוכן זה, ניתן להיכנס לאותו הלינק - לחץ על לינק זה (http://forms.milgam.co.il/katsrin/registeremail/)"
+  },
+  "doc-17330cd84d0d8802b9f9/1": {
+    "mode": "direct",
+    "topic": "Residence certificates",
+    "meaning": "The page directs residents online and says certificates will not be issued at the office. Use the income tax route (municode=4) for income tax and the other route (municode=44) for all other purposes.",
+    "reason": "Separate links and the office restriction are explicit.",
+    "uncertainty": "Portal operation, documents, eligibility and issuance are unverified.",
+    "evidence": "תושבים יקרים, להוצאת אישור תושב יש להיכנס ללינק המצורף - לא תתקיים הוצאת אישורי תושב בלשכה. להוצאת אישור תושב לצרכי מס הכנסה לחץ כאן (https://toshav.metropolinet.co.il/app/?municode=4) להוצאת אישור תושב לא לצרכי מס הכנסה לחץ כאן (https://toshav.metropolinet.co.il/app/?municode=44)"
+  },
+  "doc-c111be102297692ff0bb/1": {
+    "mode": "direct",
+    "topic": "Business licence filing confirmation",
+    "meaning": "The form alone is no proof of filing. Confirmation follows payment of the required fee and delivery of the form to the licensing clerk. Filing does not bind the authority to approve or issue a licence.",
+    "reason": "The first three numbered notes distinguish confirmation of filing from approval.",
+    "uncertainty": "No case status, fee amount or complete list of licensing conditions.",
+    "evidence": "הערות רשות הרישוי 1. טופס זה אינו מהווה אישור על הגשת הבקשה לרשיון עסק 2. אישור על הגשת הבקשה יינתן לאחר תשלום האגרה כנדרש בטופס זה ועם מסירתו לפקיד הרישוי 3. אין בהגשת הבקשה משום התחייבות של רשות הרישוי למתן רישיון או אישור הבקשה"
+  },
+  "doc-c111be102297692ff0bb/2": {
+    "mode": "direct",
+    "topic": "Business licence fee refund",
+    "meaning": "The business licence application form says fees are not refunded for applications that were not approved.",
+    "reason": "The licensing authority states that precise condition in note 4.",
+    "uncertainty": "No general refund rule for other services or separate treatment of withdrawal is stated.",
+    "evidence": "אין החזרי אגרה לבקשות שלא אושרו"
+  },
+  "doc-28c1ab2f82c2c350bc92/1": {
+    "mode": "direct",
+    "topic": "Starting a self-build home permit application",
+    "meaning": "Consult a planner (practical engineer, architect or engineer) to check building rights, define the project within those rights and obtain a licensed survey. The planner requests permit information via Rishui Zamin with survey, proof of ownership, signed affidavits, project description and information payment receipt. After receiving the information, the planner applies with everything it requires and an advance of 20% of building fees.",
+    "reason": "Steps 1–5 describe the sequence up to application, with attachments.",
+    "uncertainty": "The guide concerns a self-build plot. It gives no individual rights, approval or authorization to start work.",
+    "evidence": "אני רוצה לבנות. מה אני עושה? 1. פונים ל\"מתכנן\" (הנדסאי, אדריכל או מהנדס) ובודקים אם יש זכויות בנייה. 2. כותבים \"פרוגרמה\": מה רוצים לבנות, בהתאם לזכויות בנייה 3. מזמינים מדידה של המגרש ממודד מוסמך 4. \"מתכנן\"(הנדסאי, אדריכל או מהנדס) מזמין מידע להיתר במערכת רישוי זמין בצירוף מדידת השטח, הוכחת בעלות, תצהירים חתומים וציון פרוגרמה וקבלה (תשלום עבור המידע) 5. לאחר קבלת המידע להיתר יגיש המתכנן (הנדסאי, אדריכל או מהנדס) בקשה להיתר בצירוף מקדמה של 20% מאגרות הבנייה וכל הנדרש במידע להיתר"
+  },
+  "doc-28c1ab2f82c2c350bc92/2": {
+    "mode": "direct",
+    "topic": "Building permit application advance",
+    "meaning": "After permit information is received, the planner (practical engineer, architect or engineer) submits the application with all items required by that information and a 20% advance on building fees.",
+    "reason": "Step 5 identifies the stage, responsible professional, fee basis and other requirements.",
+    "uncertainty": "The self-build guide gives no amount in shekels or approval decision.",
+    "evidence": "לאחר קבלת המידע להיתר יגיש המתכנן (הנדסאי, אדריכל או מהנדס) בקשה להיתר בצירוף מקדמה של 20% מאגרות הבנייה וכל הנדרש במידע להיתר"
+  },
+  "doc-28c1ab2f82c2c350bc92/3": {
+    "mode": "direct",
+    "topic": "Work commencement and completion",
+    "meaning": "The self-build guide says to request work commencement approval after receiving the building permit, before starting construction, and to request a completion certificate when construction ends.",
+    "reason": "Steps 6–7 give the trigger for each request.",
+    "uncertainty": "No evidence of permission for a particular project or that requesting alone suffices to start work.",
+    "evidence": "לאחר קבלת היתר בנייה מבקשים אישור תחילת העבודה ומתחילים בבניה המיוחלת! 7. בסיום הבנייה מבקשים תעודת גמר"
+  },
+  "doc-aa0689c520f2692f09e7/1": {
+    "mode": "direct",
+    "topic": "Young Adults Center employment support",
+    "meaning": "The center describes vocational courses, enrichment workshops, help preparing CVs and connecting employers with job seekers.",
+    "reason": "The passage lists these four services.",
+    "uncertainty": "The page addresses young adults from age 18. Individual course criteria, openings and job placement are unverified.",
+    "evidence": "פתיחת קורסים מקצועיים וסדנאות העשרה במגוון תחומים, עזרה בבניית קורות חיים ותיווך בין מעסיקים לדורשי עבודה."
+  },
+  "doc-aa0689c520f2692f09e7/2": {
+    "mode": "direct",
+    "topic": "Young Adults Center audience",
+    "meaning": "The center describes itself as a place for young adults from age 18.",
+    "reason": "The starting age is stated explicitly.",
+    "uncertainty": "No upper age or guarantee of eligibility for every program.",
+    "evidence": "המרכז הוא מקום לצעירים מגיל 18 - להיות, לחלום, להגשים ולצמוח."
+  },
+  "doc-aa0689c520f2692f09e7/3": {
+    "mode": "direct",
+    "topic": "Young families moving to Katzrin",
+    "meaning": "The center describes housing search support for incoming young families, information for prospective movers, a welcome after arrival, volunteer support for new families and help joining the community.",
+    "reason": "The text specifies audiences and support before and after moving.",
+    "uncertainty": "It promises no particular housing, subsidy or placement.",
+    "evidence": "מערך תמיכה וקליטה למשפחות צעירות המגיעות לקצרין ומציאת פתרונות דיור ברחבי העיר. מתן מידע למתעניינים במעבר לקצרין, קבלת פנים לאחר המעבר, סיוע בקליטה ובחיבור לקהילה תוך ליווי של המשפחות החדשות ע\"י מתנדבות.ים מצוות הקליטה."
+  },
+  "doc-56840a8318bac9a0bf24/1": {
+    "mode": "direct",
+    "topic": "Immigrant integration department",
+    "meaning": "The department offers information to anyone considering settling in Katzrin. For new immigrants it coordinates integration, accompanies arrivals, helps with translation when dealing with institutions, CVs and access to consular services, and develops tailored projects.",
+    "reason": "The department distinguishes general inquiries from help targeted at new immigrants.",
+    "uncertainty": "Assistance does not establish entitlement to a service or consular outcome.",
+    "evidence": "המחלקה מטפלת בעולים חדשים, עוזרת בהשתלבותם בקצרין ובחברה הישראלית, כמו כן עוזרת בקבלת מידע לכל מי שמעוניין להיקלט בקצרין. תחומי אחריות 1. תאום בין הגורמים העוסקים בקליטת העלייה בקצרין 2. ליווי עולים חדשים עם הגעתם לארץ 3. סיוע בתרגום מול מוסדות שונים ועזרה בכתיבת קורות חיים 4. סיוע בקבלת שירותים קונסולאריים 5. פיתוח פרויקטים מיוחדים המותאמים לצרכי העולים"
+  },
+  "doc-3cf7b53bbac6b961a902/1": {
+    "mode": "direct",
+    "topic": "Council jobs and personnel tenders",
+    "meaning": "Complete the attached application form before applying, use the online form to submit a CV electronically and attach all relevant documents by the closing date in the specific posting. Applications and CVs without the required proof of minimum qualifications will not be accepted.",
+    "reason": "The instructions expressly condition acceptance on supporting documents and refer to the posting for the deadline.",
+    "uncertainty": "No specific vacancy, date, complete document checklist or successful submission is established.",
+    "evidence": "לפני הגשת המועמדות יש למלא את הטופס המצורף : טופס הגשת מועמדות . יש להקפיד לצרף את כל המסמכים הרלוונטיים להגשת המועמדות, עד מועד סגירת המכרז /משרה כפי שמצויין בגוף המכרז /משרה הנחיות לצירוף מסמכים בהצלחה *לא יתקבלו פניות וקורות חיים ללא צירוף המסמכים הנדרשים לעמידה בתנאי הסף* להגשת קורות חיים בדרך מקוונת יש למלא את הטופס המצורף:"
+  },
+  "doc-84ea014b5c60a1e7b294/1": {
+    "mode": "source",
+    "topic": "Kindergarten and elementary school registration",
+    "meaning": "The page points to the Metropolinet registration portal for kindergarten and primary school (muniCode=4100, appId=1).",
+    "reason": "The only content is a registration label and destination.",
+    "uncertainty": "No registration window, procedure, eligibility, current availability or enrollment outcome.",
+    "evidence": "רישום לגני הילדים ובתי ספר יסודיים בקליק https://education.metropolinet.co.il/#/home?muniCode=4100&appId=1"
+  },
+  "doc-ee5c42ccb661a577f0ec/1": {
+    "mode": "direct",
+    "topic": "Kinds of kindergarten in Katzrin",
+    "meaning": "The early childhood page lists 18 kindergartens, comprising six state, seven state religious and five special education kindergartens, including one communication kindergarten among the five.",
+    "reason": "The passage specifies all counts and identifies the communication kindergarten as a subset.",
+    "uncertainty": "Undated inventory. It does not establish current vacancies, admission or placement.",
+    "evidence": "בקצרין פועלים שמונה עשר גנים- שישה ממלכתיים, שבעה ממלכתיים דתיים וחמישה גני חינוך מיוחד מתוכם גן תקשורת."
+  },
+  "doc-b2ed641372e157681041/1": {
+    "mode": "direct",
+    "topic": "Student personal accident insurance portal",
+    "meaning": "Parents are directed to a portal for student personal accident insurance information and help understanding policy rights. The service carries no extra fee beyond the insurance premium paid through parental payments.",
+    "reason": "The page states the purpose, audience and premium exception.",
+    "uncertainty": "No individual coverage, claim outcome, premium amount or portal operation is established.",
+    "evidence": "הורים יקרים, אנו שמחים לעדכנכם על פורטל חדש שנבנה עבורכם בו תוכלו למצוא את כל המידע הנדרש על ביטוח תאונות אישיות לתלמידים. מטרתנו לסייע לכם למצות את זכויותיכם בפוליסה. השירות אינו כרוך בתשלום כלשהו מעבר לפרמיית הביטוח המשולמת במסגרת תשלומי הורים. למעבר לפורטל (https://insuranceagency.mashcal.co.il/authorities/katsrin/)"
+  },
+  "doc-c2b7402e59f4176c957a/1": {
+    "mode": "direct",
+    "topic": "Information request processing and production fees",
+    "meaning": "For information requests excluding building rights, the form lists ₪30 per processing hour, ₪0.20 per photocopied page and ₪2.50 per CD. Requests for information about oneself are exempt from processing fees for up to four hours.",
+    "reason": "The rates and scope of the exemption appear together.",
+    "uncertainty": "The exemption concerns processing alone. No total, current tariff or application fee can be inferred from this passage.",
+    "evidence": "אגרה בגין שעת טיפול – 30 ש\"ח. אגרת הפקה – עמוד צילום 0.2 ש\"ח, תקליטור 2.5 ש\"ח. (מידע שאדם מבקש אודות עצמו פטור מאגרת טיפול של עד 4 שעות)."
+  },
+  "doc-c2b7402e59f4176c957a/2": {
+    "mode": "direct",
+    "topic": "Information request payment and consent",
+    "meaning": "For requests excluding building rights, processing requires a signed undertaking and payment of the application fee. If the official advises of higher processing costs, separate consent is required to continue. Release requires full payment as calculated by the authority under the regulations.",
+    "reason": "The undertaking separates initiation, higher costs and release conditions.",
+    "uncertainty": "No specific cost threshold, entitlement to release or actual payment is established.",
+    "evidence": "במידה שהממונה יודיע לי כי עלות הטיפול בבקשתי גבוהה יותר, תידרש הסכמה נפרדת ממני להמשך הטיפול. • ידוע לי חתימתי על כתב התחייבות זה ותשלום אגרת בקשה מהווים תנאי להתחלת הטיפול בבקשה. • ידוע לי כי בכל מקרה המידע יימסר לי רק לאחר שישולם על ידי הסכום המלא כפי שחושב על ידי הרשות בהתאם לתקנות החוק."
+  },
+  "doc-47437e4ae24ecfbd352d/1": {
+    "mode": "source",
+    "topic": "Engineering forms for construction",
+    "meaning": "The directory links separately to work commencement approval and the work completion certificate.",
+    "reason": "Two named engineering form links are supplied without instructions.",
+    "uncertainty": "A separate municipal clearance for completion appears outside the span. No required sequence, functioning link or approval is established here.",
+    "evidence": "אישור תחילת עבודה (https://forms.milgam.co.il/katsrin/אישור-תחילת-עבודה/) תעודת גמר עבודה (https://forms.milgam.co.il/katsrin/אישור-תעודת-גמר/)"
+  },
+  "doc-47437e4ae24ecfbd352d/2": {
+    "mode": "source",
+    "topic": "Camp registration",
+    "meaning": "The forms directory links to camp registration via Metropolinet (muniCode=4100, appId=3).",
+    "reason": "Only a registration label and URL are present.",
+    "uncertainty": "No dates, age range, fees, registration status or portal operation.",
+    "evidence": "רישום לקיטנות (https://education.metropolinet.co.il/#/home?muniCode=4100&appId=3)"
+  },
+  "doc-47437e4ae24ecfbd352d/3": {
+    "mode": "source",
+    "topic": "Stall or food truck payment",
+    "meaning": "The directory lists a payment link for setting up a stall or food truck.",
+    "reason": "The linked label specifies payment only.",
+    "uncertainty": "No amount, event coverage, general licensing procedure, permission, functioning payment channel or completed payment is established.",
+    "evidence": "תשלום עבור הקמת דוכן / פודטראק (https://katsrin.com/טופס-תשלום-לפודטראק-מופע/)"
+  },
+  "doc-47437e4ae24ecfbd352d/4": {
+    "mode": "source",
+    "topic": "Equipment in a business courtyard",
+    "meaning": "The directory points to an application form for placing equipment in the yard of a business.",
+    "reason": "The link names the request without providing requirements.",
+    "uncertainty": "No operation of the link, eligibility, fee or authorization is established.",
+    "evidence": "טופס בקשה להצבת ציוד בחצר בית עסק (https://forms.milgam.co.il/katsrin/בקשה-להצבת-ציוד-בחצר-בית-העסק/)"
+  },
+  "doc-f5ac25caa847c5de4cdd/1": {
+    "mode": "source",
+    "topic": "Digital resident file",
+    "meaning": "The page provides a Metropolinet link to enter the digital resident file.",
+    "reason": "The instruction consists solely of following the supplied link.",
+    "uncertainty": "No authentication steps, list of services, working access or personal account status.",
+    "evidence": "לכניסה לתיק התושב הדיגיטאלי יש ללחוץ על הלינק המצורף: https://katzrin.metropolinet.co.il/he-il/%d7%aa%d7%99%d7%a7-%d7%aa%d7%95%d7%a9%d7%91/"
+  },
+  "doc-60e61283e346d18c3cee/1": {
+    "mode": "direct",
+    "topic": "Parking and municipal enforcement fines",
+    "meaning": "For appeals, inquiries and payment the page lists Milgam in Petah Tikva, parking@milgam.co.il, phone 03-9112253, fax 03-9112207 and mail to Milgam Parking, 49 Hasivim St, Petah Tikva, PO Box 9590, postal code 4919402. It also describes payment through the Katzrin council website.",
+    "reason": "The passage gives purpose-specific contacts and an additional payment channel.",
+    "uncertainty": "It does not assign each action to every communication channel, identify an appeal deadline, establish website appeals or verify payment availability.",
+    "evidence": "ערעור/ בירור ותשלום דוחות חניה ופיקוח –( מילגם פתח תקוה) - parking@milgam.co.il טלפון: 03-9112253 ,פקס: ,03-9112207 ,כתובת מייל: משלוח דואר: מילגם (תחום החניה) רחוב הסיבים 49, פתח תקווה, ת.ד 9590 מיקוד 4919402. ניתן לשלם דוחות גם דרך אתר מועצה מקומית קצרין"
+  },
+  "doc-7a0677e928566d630533/1": {
+    "mode": "direct",
+    "topic": "Contacting municipal hotline 106",
+    "meaning": "The page lists 04-6962536 or 106 for telephone contact and identifies an online request option.",
+    "reason": "Both telephone numbers and the online submission heading are explicit. The original page contains the form.",
+    "uncertainty": "No hours, response time, working submission or individual case status is established.",
+    "evidence": "פרטי קשר טלפון: 04 - 6962536 או 106 הגשת פנייה מקוונת"
+  },
+  "doc-b35d6f19617f83db1253/1": {
+    "mode": "source",
+    "topic": "Katzrin community center",
+    "meaning": "The page points to the community center website and links to documents labeled board members and association registration certificate.",
+    "reason": "The entry consists of document labels and a site link.",
+    "uncertainty": "No board names, activities, hours or enrollment terms are in the span. The HTTP site and linked documents were not tested.",
+    "evidence": "חברי הנהלת המתנ\"ס תעודה לרישומה של העמותה לכניסה לאתר של מתנ\"ס קצרין לחץ כאן (http://www.matnaskazrin.co.il/index.php)"
+  }
+}

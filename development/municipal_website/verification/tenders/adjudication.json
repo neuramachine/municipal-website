@@ -1,0 +1,119 @@
+{
+  "doc-0462faa01716c2cc5f66": {
+    "spans": [
+      "price",
+      "extension",
+      "clarification",
+      "contact"
+    ],
+    "blocked": [],
+    "reason": "The standalone email line identifies a named municipal environmental contact. It supports a generic contact field.",
+    "evidence": "349–410: למייל: סרגיי קרפמן - איכות הסביבה קצרין followed by the email address.",
+    "uncertainty": "The notice does not specify what to send to this address. Do not present it as a filing channel."
+  },
+  "doc-0d195445a76b0ccada7c": {
+    "spans": [
+      "meeting",
+      "price",
+      "contact",
+      "submission"
+    ],
+    "blocked": [
+      "closing"
+    ],
+    "reason": "The sole quoted fee is the tender price. The following treasury contact explicitly covers purchases. The two closing dates conflict.",
+    "evidence": "509–597: עלות מכרז : -.500₪. followed by לפרטים נוספים ורכישת מכרז. Table at 205: 30/08/2021. Filing deadline at 489: 30.09.21 בשעה 12:00.",
+    "uncertainty": "No explicit correction settles which date applies."
+  },
+  "doc-32cd2adccfc0786b3783": {
+    "spans": [
+      "price",
+      "meeting",
+      "submission",
+      "extension"
+    ],
+    "blocked": [
+      "meeting",
+      "submission"
+    ],
+    "reason": "The filing sentence contains a superseded date. The tour weekday contradicts the calendar date.",
+    "evidence": "299–395: ביום שני 01/12/2024 was Sunday. 396–533: 08/12 at noon. 534–585: ניתנת ארכה להגשת המכרז עד לתאריך 12.12.24 שעה 12:00.",
+    "uncertainty": "The intended tour day is unclear. The extension agrees with the table."
+  },
+  "doc-663d063cce0c8c97f5f8": {
+    "spans": [
+      "extension"
+    ],
+    "blocked": [
+      "closing",
+      "extension"
+    ],
+    "reason": "The explicit extension gives a different day from the table. Neither excerpt can safely establish a final deadline.",
+    "evidence": "166: 20/08/2024. 197–214: המכרז הוארך ל13.8.",
+    "uncertainty": "The extension omits the year and there is no dated revision history."
+  },
+  "doc-7ed0fee536ca1fc9f7dd": {
+    "spans": [
+      "price"
+    ],
+    "blocked": [
+      "price"
+    ],
+    "reason": "The purchase panel explicitly lists a price, but the hiring notice gives no basis for presenting the charge to job applicants.",
+    "evidence": "59: כ\"א פנימי וחיצוני. 212–236: עלות רכישת המכרז: 2000 ₪. The vacancy text gives a 50% post and immediate start.",
+    "uncertainty": "Whether the purchase panel applies to recruitment is unclear."
+  },
+  "doc-83b65ce0ea73b4951953": {
+    "spans": [
+      "price",
+      "meeting",
+      "clarification",
+      "contact"
+    ],
+    "blocked": [
+      "contact"
+    ],
+    "reason": "The question instructions refer to multiple email addresses. Showing only the first omits both its purpose and the second recipient.",
+    "evidence": "284–332: שאלות הבהרה יש לשלוח למיילים. 333–372 names איברהים שומשום. At 373 איריס יהודה is listed with another address.",
+    "uncertainty": "The source does not say that sending to one address alone suffices."
+  },
+  "doc-97679556b6a9917abaaa": {
+    "spans": [
+      "price",
+      "meeting",
+      "contact"
+    ],
+    "blocked": [
+      "price"
+    ],
+    "reason": "The price excerpt omits the explicit before-VAT condition.",
+    "evidence": "165–189: עלות רכישת המכרז: 1000 ₪. The narrative says עלות מסמכי המכרז 1,000 ₪ לפני מע\"מ, with the qualifier at 422.",
+    "uncertainty": "The total including VAT is unstated."
+  },
+  "doc-ca4dc63f407844e889f6": {
+    "spans": [
+      "extension",
+      "meeting",
+      "contact",
+      "price",
+      "submission"
+    ],
+    "blocked": [],
+    "reason": "This is the sole price sentence and explicitly states the purchase amount with VAT extra. Its overlap with the office contact does not make it an additional charge.",
+    "evidence": "459–527: כל משתתף במכרז ישלם סך של 2,000 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז.",
+    "uncertainty": "The amount including VAT is unstated."
+  },
+  "doc-ff44512bfc50f343c7bd": {
+    "spans": [
+      "price",
+      "clarification",
+      "submission"
+    ],
+    "blocked": [
+      "closing"
+    ],
+    "reason": "The question paragraph sets a deadline. The filing paragraph explicitly separates noon delivery from the 16:00 box opening. The table time is unsafe as a filing deadline.",
+    "evidence": "905–1237: שאלות בקשר עם המכרז ניתן להעביר עד ליום 18.6.24. 1383–1736: 27.6.24 בשעה 12:00 בצהריים followed by פתיחת תיבת המכרזים at 16:00, matching the table time at 179.",
+    "uncertainty": "The notice gives precedence to the separate tender documents. Only the notice is adjudicated."
+  }
+}

@@ -39,14 +39,24 @@ class ResearchIndex:
         self.links = defaultdict(list)
         self.rows = []
         self.documents = defaultdict(list)
+        self.places, self.reports = {}, []
         with closing(sqlite3.connect(self.uri, uri=True)) as db:
             self.settings = json.loads(db.execute('SELECT data FROM settings').fetchone()[0])
             if self.settings['signature'] != signature(root, city):
                 raise ValueError('Stale research index')
             self.enrichment = None
+            self.directory = None
             if sidecar := os.getenv('MUNICIPAL_REVIEWED_ENRICHMENT'):
                 from reviewed_search import ReviewedSearch
                 self.enrichment = ReviewedSearch(sidecar,db,self.settings)
+                from municipal_directory import Directory
+                self.directory = Directory(root,city,catalog)
+                from municipal_tenders import Tenders
+                self.tenders = Tenders(city,catalog,self.directory.municipality)
+                from municipal_services import Services
+                self.services = Services(city,catalog,self.directory.municipality)
+                from reviewed_pdfs import ReviewedPDFs
+                self.pdfs = ReviewedPDFs(city,self.directory.municipality)
             for kind, details in db.execute('SELECT kind, details FROM items ORDER BY rowid'):
                 i = len(self.rows)
                 data = json.loads(details)
@@ -61,7 +71,16 @@ class ResearchIndex:
                 else:
                     self.links[i] = data['links']
                     self.rows.append(None)
+                    # These are routing keys only. Never use an event summary as evidence.
+                    meta = data.get('metadata', {})
+                    if kind == 'issue' and meta.get('place'):
+                        self.places[meta['id']] = meta['place']
+                    elif kind == 'event' and meta.get('date_role') in (
+                            'document_date', 'report_signed', 'publication_date'):
+                        self.reports.append((meta, data['links']))
             self.split = len(self.links)
+            self.versions = {doc: json.loads(meta).get('source_version') or {}
+                             for doc, meta in db.execute('SELECT id,metadata FROM documents')}
             self.numbers = evidence_selection.number_index(db)
             chunks = db.execute('SELECT vectors FROM embeddings ORDER BY start')
             self.matrix = np.frombuffer(b''.join(v for v, in chunks), dtype='<f2').reshape(len(self.rows), -1).astype('f')
@@ -118,9 +137,34 @@ class ResearchIndex:
     def query(self, query, scope_words, select_sources=None):
         if self.enrichment is not None:
             from official_pages import lookup
-            verified = lookup(self.enrichment.pointers,query,scope_words,self.catalog)
+            directory = getattr(self, 'directory', None)
+            # Keep the full approved Hebrew name together, even for multi-word towns.
+            names = {directory.municipality} if directory and directory.municipality else set()
+            verified = lookup(self.enrichment.pointers,query,set(scope_words) | names,self.catalog)
             if verified is not None:
                 return verified
+            tenders = getattr(self, 'tenders', None)
+            if tenders:
+                result = tenders.lookup(query,self.catalog,lambda: self.ranked_pages(query,scope_words,None))
+                if result is not None:
+                    return result
+            pdfs = getattr(self, 'pdfs', None)
+            if pdfs:
+                recovered = pdfs.lookup(query,self.catalog)
+                if recovered is not None:
+                    return recovered
+            services = getattr(self, 'services', None)
+            if services:
+                result = services.lookup(query,self.catalog)
+                if result is not None:
+                    return result
+            if directory:
+                contact = directory.lookup(query,self.catalog)
+                if contact is not None:
+                    return contact
+        return self.ranked_pages(query, scope_words, select_sources)
+
+    def ranked_pages(self, query, scope_words, select_sources):
         with closing(sqlite3.connect(self.uri, uri=True)) as db:
             ranked = self.scores(db, query, scope_words)
             with answer_timing.span('evidence_selection'):

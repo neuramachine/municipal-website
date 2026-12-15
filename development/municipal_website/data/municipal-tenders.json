@@ -1,0 +1,4820 @@
+{
+  "city": "municipality-katzrin",
+  "records": [
+    {
+      "doc": "doc-00076a26a5046bcaeda4",
+      "sha": "00076a26a5046bcaeda463b652ff44f5f3526c23360113844ae26ddad9d2584c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/407/",
+      "title": "תומכ/ת חינוך בגן/בכיתה לחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-009379991a075c75e4c1",
+      "sha": "009379991a075c75e4c150bf357addab2d5ba6386449255e3c755314589ae7e3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/419/",
+      "title": "מ\"מ בודק/ת בקשות להיתרי בנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-00947bfc0b9bf52a35f8",
+      "sha": "00947bfc0b9bf52a35f85d31284d23c87c634dd7ff5cb5398077fac2788b34d5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/27/",
+      "title": "מכרז כ\"א מספר 04/2017 - מנהל הרשות היישובית למלחמה בסמים ובאלכוהול מנהל/ת עיר ללא אלימות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-01c38f99854e2a90e456",
+      "sha": "01c38f99854e2a90e456d0603bebff3fbee6cb2a52802dacea3f8074dd66a12c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/458/",
+      "title": "מלווה בהסעות לתלמידים בחינוך המיוחד (משרה מותנית*)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-023604cc2f51993eaec6",
+      "sha": "023604cc2f51993eaec620346fa8a2fcdf9967347cfb1cfe5ce58e5c040790e1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/238/",
+      "title": "מכרז פומבי מס' 6/2023 למתן שירותי בדיקה וטיפול בבקשות להיתרי בנייה במועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-028269839225109996a8",
+      "sha": "028269839225109996a8af38e350f37f6e15c6efdfaed81e78d78ae76b0e5f2c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/159/",
+      "title": "מכרז 18/2021 - להפעלת שירותים ציבוריים מרכז איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-029aa7c1c217321bea0c",
+      "sha": "029aa7c1c217321bea0c0eef23dd56b89e9301ab46115b1e4e45d98655311d7d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/374/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 22/2025 מנהל/ת יחידת החינוך הקדם יסודי (לידה עד שש)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0345c01a970c40f3264e",
+      "sha": "0345c01a970c40f3264e6d993bcd684897037e0391e4be87b35bf9601dd291f1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/532/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 78/2026 מזכיר/ה ליחידה לפיתוח כלכלי ומיצוי משאבים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-03d06d6dde2dd835dbaa",
+      "sha": "03d06d6dde2dd835dbaa8d2154484da9e62e9cee51b50ec7a43696ecfcb90e2e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/294/",
+      "title": "קול קורא – סדרנים לקלפיות ביום הבחירות – 27 בפברואר 2024 (המשרה מיועדת לגברים ולנשים כאחד)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0433c722c37fa495f222",
+      "sha": "0433c722c37fa495f22241f29162710400bed8cdae63f890bc0e5734bfe0184e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/332/",
+      "title": "מכרז מס' 49/2024 – שיפוץ ושדרוג מרכז ספורט קהילתי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0462faa01716c2cc5f66",
+      "sha": "0462faa01716c2cc5f6626d0a0d9878566b0fe5f602e7fd1c830b079cd21ce29",
+      "page": 1,
+      "url": "https://katsrin.com/bids/346/",
+      "title": "מכרז 40/2024 - קבלת שירותים לטיפול בפסולת אריזות תכולת כלי אצירה כתומים",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 40/2024 - קבלת שירותים לטיפול בפסולת אריזות תכולת כלי אצירה כתומים",
+        "number": "40/2024",
+        "published": "21/08/2024 08:00",
+        "closing": "24/11/2024 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪",
+        "extension": "ארכה מכרז מס' 40/2024",
+        "clarification": "שאלות הבהרה: יש לשלוח עד תאריך 17.11.24",
+        "contact": "למייל: סרגיי קרפמן - איכות הסביבה קצרין Sviva@qatzrin.muni.il"
+      },
+      "blocked": [],
+      "review": "corrected"
+    },
+    {
+      "doc": "doc-048537ef7fedea246a13",
+      "sha": "048537ef7fedea246a1338dca2d7c7bc03eed49236887d0be0e6df3a8feb551f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/392/",
+      "title": "מכרז פנימי/פומבי כ\"א מס' 49/2025 עובד אחזקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-04e6b19515cb18ae0eec",
+      "sha": "04e6b19515cb18ae0eecc208ee06faa6c410fabccf15406e6b348ff2844a0e77",
+      "page": 1,
+      "url": "https://katsrin.com/bids/546/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 96/2026 יו\"ר ועדה לתכנון טיפול והערכה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-054cd5bc331e75ad8682",
+      "sha": "054cd5bc331e75ad86821753245d2bd25c2791f524520158cf88924b9950d525",
+      "page": 1,
+      "url": "https://katsrin.com/bids/178/",
+      "title": "מכרז כ\"א פומבי מס' 27/2021 דרוש/ה עו\"ס מועדוניות ועו\"ס לחוק נוער",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-066c1f55ece0064d43b0",
+      "sha": "066c1f55ece0064d43b04fcfbc8145f28cdc859cb87b731ac94736e743cab1e8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/65/",
+      "title": "18/2018 - מכרז 18/2018 - 1. בי\"ס נופי גולן - השלמת גוונים שלב א'. 2.מרכז פסג\"ה - עבודות שיפוץ ושידרוג",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-066c6e96a99f56b05a59",
+      "sha": "066c6e96a99f56b05a59f61904f014141e531458175f2ed954fc29a28c486159",
+      "page": 1,
+      "url": "https://katsrin.com/bids/386/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 47/2025 עו\"ס מניעה וטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-06790f1d6c7c2475b819",
+      "sha": "06790f1d6c7c2475b819f41d69ffb50f0cf6ac3baf8910548473d730135d84c0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/237/",
+      "title": "מכרז 07/2023 להשכרת שטחים בקריית הממשלה בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-06873c8cf5bb91dff48c",
+      "sha": "06873c8cf5bb91dff48cbaf0fc08e306494d608d853e4fc13336c4130600d638",
+      "page": 1,
+      "url": "https://katsrin.com/bids/539/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 91/2026 אב בית/איש תחזוקה בבית ספר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-06b250c4d5da7567f559",
+      "sha": "06b250c4d5da7567f559777d9c52bc981062593cf334308c82d71de85a8e8886",
+      "page": 1,
+      "url": "https://katsrin.com/bids/450/",
+      "title": "מכרז פומבי מס' 85/2025 אספקת שירותי IT, תמיכה טכנולוגית ושירותי אבטחת מידע (סייבר) למועצה מקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס' 85/2025 אספקת שירותי IT, תמיכה טכנולוגית ושירותי אבטחת מידע (סייבר) למועצה מקומית קצרין",
+        "number": "85/2025",
+        "published": "10/12/2025 12:00",
+        "closing": "21/01/2026 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪",
+        "clarification": "הגשת שאלות הבהרה תתאפשר עד יום ראשון, 11.1.2026"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-0721b4e93467e15bf329",
+      "sha": "0721b4e93467e15bf32964bd314fa95e128da4045c490556ef4abacaa1e882fa",
+      "page": 1,
+      "url": "https://katsrin.com/bids/217/",
+      "title": "מוקדן/ית למוקד רואה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-07232f7882d641ca368a",
+      "sha": "07232f7882d641ca368a16c8d7aabad8b6d5284a7b78e956709acd5dea0c0ae8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/531/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 76/2026 מנהל/ת מחלקת הנוער היישובי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0772230cef37d8a85e2c",
+      "sha": "0772230cef37d8a85e2cd90c8e7dec6b8bc9a40179b1965e41a44c9d385a647c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/547/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 89/2026 מנהל/ת מחלקת הנוער היישובי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-089f0731ca5deb61daf8",
+      "sha": "089f0731ca5deb61daf837494a48308228baa494bbe0592c9c1d7bcc0772ff40",
+      "page": 1,
+      "url": "https://katsrin.com/bids/522/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 68/2026 עו\"ס מלווה צעירים – יתד (18+)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0934884b3c6fef99a7a9",
+      "sha": "0934884b3c6fef99a7a9a1039e02e8a163948771ddd8638748951e72daf94051",
+      "page": 1,
+      "url": "https://katsrin.com/bids/521/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 70/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס משפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0a57430800ed9b9b7230",
+      "sha": "0a57430800ed9b9b7230c7ca050dc1ff8935174c2b769d9ce4de5db9fee1d339",
+      "page": 1,
+      "url": "https://katsrin.com/bids/378/",
+      "title": "מכרז 30/2025 שיפוץ ככר תרבות, קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 30/2025 שיפוץ ככר תרבות, קצרין",
+        "number": "30/2025",
+        "published": "04/05/2025 12:00",
+        "closing": "28/05/2025 12:00",
+        "price": "עלות רכישת המכרז: 4000 ₪",
+        "meeting": "סיור קבלנים ביום שני 12/05/2025 בשעה 12:00 במשרד החברה לפיתוח קצרין, רח' ברנע, אזור תעשייה קצרין לפני תחנת פז.",
+        "price_terms": "כל משתתף במכרז ישלם סך של 4,000 ₪ כולל מע\"מ עבור רכישת מסמכי המכרז",
+        "submission": "הגשת מסמכי המכרז, לא יאוחר מיום רביעי 28/05/2025 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין."
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-0ac475aa0778fd5770c4",
+      "sha": "0ac475aa0778fd5770c46f095e247d99638f3baab8466ce98db0eeeb047b483a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/549/",
+      "title": "פסיכולוג חינוכי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0b16ea11a56f0c5604c0",
+      "sha": "0b16ea11a56f0c5604c0b3562768a190e607bbf0bd5df838ed08e7efbb0a8140",
+      "page": 1,
+      "url": "https://katsrin.com/bids/101/",
+      "title": "43586 - מכרז פומבי 5/2019 - שרותי רו\"ח, הנה\"ח ושכר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0bc86262fdbf34ecc574",
+      "sha": "0bc86262fdbf34ecc574be4bf6212d2c43265119e12e119cd60efafd6d50630a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/129/",
+      "title": "דרוש/ה מדריכ/ת מוגנות במרחב הציבורי לחופשת הקיץ (המשרה מותנית)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0ca148e2e10ad2cf0079",
+      "sha": "0ca148e2e10ad2cf00798aa9f0ef84184dcce4a55b60dddac27b9d9964869c7e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/483/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 31/2026 ממלא/ת מקום רכז/ת ביטחון צבאי שוטף (רבש\"צ)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0d195445a76b0ccada7c",
+      "sha": "0d195445a76b0ccada7ce8d7f032c34228abd9f9b819dd908808209ee83cc5df",
+      "page": 1,
+      "url": "https://katsrin.com/bids/182/",
+      "title": "מכרז פומבי מס' 25/2021 לביצוע עבודות פריסה וניהול של עמדות טעינה איטיות (AC) ומהירות (DC) לרכבים חשמליים בשטחים ציבוריים בתחום שיפוט המועצה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס' 25/2021 לביצוע עבודות פריסה וניהול של עמדות טעינה איטיות (AC) ומהירות (DC) לרכבים חשמליים בשטחים ציבוריים בתחום שיפוט המועצה",
+        "number": "25/2021",
+        "published": "17/08/2021",
+        "closing": "30/08/2021",
+        "meeting": "סיור קבלנים יתקיים בתאריך 12.09.21 בשעה 12:00. יציאה ממשרדי המועצה, מחלקת גזברות – סיור חובה",
+        "price": "עלות מכרז : -.500₪.",
+        "contact": "לפרטים נוספים ורכישת מכרז ניתן לפנות אל מחלקת גזברות בטל: 04-6969630",
+        "submission": "הגשת המכרז במועד הנקוב במשרדה של מנכ\"לית המועצה מקומית, הגב' לילך גבע."
+      },
+      "blocked": [
+        "closing"
+      ],
+      "review": "corrected"
+    },
+    {
+      "doc": "doc-0db2cffd02f28e6691f0",
+      "sha": "0db2cffd02f28e6691f0e8eb7f3e68384f2a6e94b026cb579564f1a1d9aab1a4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/460/",
+      "title": "מכרז __6/2026__ניהול והפעלה של מטווח נשק בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0db4d6ceca3dd46b6a9c",
+      "sha": "0db4d6ceca3dd46b6a9c823dd51a3bab900508d8d31ec3d76db61c3ea5d99f23",
+      "page": 1,
+      "url": "https://katsrin.com/bids/421/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 66/2025 למחלקה לשירותים חברתיים דרוש/ה עו\"ס משפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0e3d337375382c806fb5",
+      "sha": "0e3d337375382c806fb5aa2e5749bab0807dbf8b77d1f5f62380a7918fa32934",
+      "page": 1,
+      "url": "https://katsrin.com/bids/426/",
+      "title": "מכרז פומבי מכרז פומבי מס' 51/2025 לבחירת גורם לעבודות שיפוצים ברחבי קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מכרז פומבי מס' 51/2025 לבחירת גורם לעבודות שיפוצים ברחבי קצרין",
+        "number": "51/2025",
+        "published": "30/09/2025 12:00",
+        "closing": "28/10/2025 12:00",
+        "price": "עלות רכישת המכרז: 1000 ₪",
+        "meeting": "כנס מציעים – 16/10/2025 בשעה 11:00 (אין חובת השתתפות)",
+        "clarification": "שאלות הבהרה עד לתאריך – 20/10/2025 בשעה 12:00"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-0e4ed9d750e2b4d8cbd9",
+      "sha": "0e4ed9d750e2b4d8cbd91dd851ba3e71da10a3f19b6bca40484e7d6fd40352bb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/497/",
+      "title": "מכרז פומבי מס 45/2026 למתן שירותי שמאות עבור המועצה מקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס 45/2026 למתן שירותי שמאות עבור המועצה מקומית קצרין",
+        "number": "45/2026",
+        "published": "18/05/2026 10:02",
+        "closing": "11/06/2026 12:00",
+        "price": "עלות רכישת המכרז: 1500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-0e622b0d0dfcb04ea9cc",
+      "sha": "0e622b0d0dfcb04ea9cc0ba6fa099bfdd42c0adb103f8c271831f79c8073ac00",
+      "page": 1,
+      "url": "https://katsrin.com/bids/256/",
+      "title": "מכרז כ\"א 18/2023 - מזכיר/ה במחלקה לשירותים החברתיים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0e6eceda0abe76ac474c",
+      "sha": "0e6eceda0abe76ac474ccd3c69928ac2eb54ef34480158ff8e2129c25c163a73",
+      "page": 1,
+      "url": "https://katsrin.com/bids/187/",
+      "title": "מכרז כ\"א פומבי מס' 4/2022 דרוש/ה מנהל יחידת תיירות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0f47381be68edc255150",
+      "sha": "0f47381be68edc255150cbb68569fd22723ea7f33b6505000494743e965b01b2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/234/",
+      "title": "מכרז כ\"א מס' 59/2022 - מזכירת משאבי אנוש ושכר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0f96c3a92645f308928b",
+      "sha": "0f96c3a92645f308928bead6dcd8f7e638127fe58e088a90372c812ddcd8d9fb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/102/",
+      "title": "43617 - מכרז פומבי מס' 06/2019 לאספקה, התקנה ותחזוקה של מערכות מידע לניהול המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-0ff4097af17d56e0c0a3",
+      "sha": "0ff4097af17d56e0c0a37b8b32f7802f0ecb2b211bc246d3d10eeedae3a6448e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/381/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 34/2025 מנהל/ת מחלקת צעירים (מרכז צעירים) קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-102f2a814d0f6fd75e78",
+      "sha": "102f2a814d0f6fd75e78595e4932589f096295827e1dbd9283f882bd7d0dc19c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/402/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 56/2025 קצין ביקור סדיר (קב\"ס)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1043577b0f41a719303f",
+      "sha": "1043577b0f41a719303f36f58d3368dbf509bc4cf6a46f0bad22b72655018047",
+      "page": 1,
+      "url": "https://katsrin.com/bids/146/",
+      "title": "מכרז כ\"א פומבי מס' 42/2020 - רכז חינוך - טיפול ביחידה לקידום נוער",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1086fd037d8fab86097a",
+      "sha": "1086fd037d8fab86097ab6050b4cdf5cb22d3c1734cddc59f3bf646dea70407b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/488/",
+      "title": "קול קורא לתחזוקה של בתי כנסת ברחבי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-11769d83430be6da167a",
+      "sha": "11769d83430be6da167a70807d5b5680582d31e8e2a0da72442fa3c5c22e291c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/525/",
+      "title": "מכרז למתן שירותי ייעוץ תקשורת, דוברות, אסטרטגיה וניו-מדיה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-11870b6116e9755670db",
+      "sha": "11870b6116e9755670db7a82d30565b6cfe85b6c1e2c11c2d74d78a5f86eba00",
+      "page": 1,
+      "url": "https://katsrin.com/bids/312/",
+      "title": "מכרז כ\"א פומבי מס' 28/2024 דרושים מגשר חינוכי לשפה הרוסית (משרה מותנית) תחילת העסקה: מיידי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-11a058acf732e2a240d7",
+      "sha": "11a058acf732e2a240d7ca48252a1493d2c3d98d984e784748b372d6ee3b4124",
+      "page": 1,
+      "url": "https://katsrin.com/bids/280/",
+      "title": "קול קורא להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח השיפוט של המועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1254f3eb2dafbbad83bd",
+      "sha": "1254f3eb2dafbbad83bd229f7e9bd56066308a8c36b1e7c2b13db17a211b9155",
+      "page": 1,
+      "url": "https://katsrin.com/bids/112/",
+      "title": "מכרז חוזר מס' 06/2020 השכרה של תא מספר 3 מתחת לטריבונות מגרשי הטניס בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1260873ce26d8f620c85",
+      "sha": "1260873ce26d8f620c8596118d7d3ff8d17b8be0cfdb65a3f09cece431092091",
+      "page": 1,
+      "url": "https://katsrin.com/bids/453/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 92/2025 עו\"ס מניעה וטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-128f01f17428b78286c6",
+      "sha": "128f01f17428b78286c6298418ce077c020a6ba9fdcbeaf35b69af2dd6db37a1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/512/",
+      "title": "מרכז להשכרת תאים 1+2 ברחוב האמנים בקצרין מכרז מס' 59/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-12e844bd293dd2350923",
+      "sha": "12e844bd293dd235092349ece835e1313806f074a7ea82ca6c667ad5900f3bc3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/569/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 115/2026 רכז/ת משאבי אנוש (אחראי/ת תומכות חינוך)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-13486438949b329b6ade",
+      "sha": "13486438949b329b6ade12ad5f05923473a656dde6bd8dc6c5bbcd9041c2f024",
+      "page": 1,
+      "url": "https://katsrin.com/bids/226/",
+      "title": "מכרז פומבי 52/2022 למינוי תובע עירוני (חיצוני) למועצה המקומית קצרין ולוועדה המקומית לתכנון ובניה קצרין בתחומים של תכנון ובניה, רישוי עסקים ואכיפה פלילית של חוקי עזר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-14981bea49bf496108ed",
+      "sha": "14981bea49bf496108ed76ba2cee0a61416117d2151ea65f5ee2524965f22c0d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/125/",
+      "title": "מכרז פומבי כ\"א 15/2020 - אם בית מועדונית משפחתית (היקף 71%)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-14bf9f7d2ee041b200cf",
+      "sha": "14bf9f7d2ee041b200cfd54acf48375f41fe93eac2bdd218012bb9e0be1f1bda",
+      "page": 1,
+      "url": "https://katsrin.com/bids/197/",
+      "title": "מכרז כ\"א פומבי מס' 17/2022 דרוש/ה קניין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-14ef649a293b034533cb",
+      "sha": "14ef649a293b034533cb62257964b6e0869491a104723d1d79159825f37f1488",
+      "page": 1,
+      "url": "https://katsrin.com/bids/165/",
+      "title": "מכרז 15/2021 הזמנה לקבלת הצעות לקבלת שירותים משפטיים קבועים (חיצוניים) עבור מועצה מקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-15795478585a5d020c55",
+      "sha": "15795478585a5d020c55129ba4995803437d2462948591c4a9bc885696d4ff5c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/445/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות",
+        "number": "75/2025",
+        "published": "28/10/2025 12:00",
+        "closing": "01/01/2026 23:00",
+        "extension": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-15c025eaeac82cfa53b6",
+      "sha": "15c025eaeac82cfa53b6d9432702598611d783000ab24351b9bc56d43ab38912",
+      "page": 1,
+      "url": "https://katsrin.com/bids/40/",
+      "title": "- תמיכות 2018",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-15fa53d8f53408c63757",
+      "sha": "15fa53d8f53408c637570c2b14fab49eb405657454c7917398cb39f2bc177513",
+      "page": 1,
+      "url": "https://katsrin.com/bids/258/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 24/2025 עו\"ס מדריך-ראש צוות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-163bbf9589073f25b4bb",
+      "sha": "163bbf9589073f25b4bbc957b13fb5e07e04d888d9aa22024f223c3afcf27c4f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/296/",
+      "title": "מכרז מס' 9/2024 מכרז הסעת ילדי הגנים הטיפוליים לבריכה הטיפולית במעלה גמלא בשנה\"ל תשפ\"ד",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז מס' 9/2024 מכרז הסעת ילדי הגנים הטיפוליים לבריכה הטיפולית במעלה גמלא בשנה\"ל תשפ\"ד",
+        "number": "9/2024",
+        "published": "06/02/2024 08:39",
+        "closing": "22/02/2024 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪",
+        "contact": "לביצוע התשלום ניתן לפנות לירין כהן בגזברות המועצה 04-6969630",
+        "submission": "הגשת ההצעות: בתיבת המכרזים במשרדה של מנהלת הרכש"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-163dde6a1acd9e0b5252",
+      "sha": "163dde6a1acd9e0b5252fae259da5485797e6cf133040e9f380ed9c0b35ae382",
+      "page": 1,
+      "url": "https://katsrin.com/bids/152/",
+      "title": "מכרז כ\"א פומבי מס' 5/2021 - פסיכולוג/ית חינוכי/ת",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-16b378b031fce4e4ed6b",
+      "sha": "16b378b031fce4e4ed6b91fbb5dc479f6ed520ca3be7861fbdef094f6ae2b344",
+      "page": 1,
+      "url": "https://katsrin.com/bids/559/",
+      "title": "לכפר קצרין ומוזיאון עתיקות הגולן דרוש/ה מדריך ואחראי קבלה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-17da50052d3973d61213",
+      "sha": "17da50052d3973d612133b0c479070707589e1df6ccd6a33fe39050ebcb5fe93",
+      "page": 1,
+      "url": "https://katsrin.com/bids/359/",
+      "title": "מכרז פומבי - 70-2024- עו׳׳ס קהילתי וצח׳׳ש.",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-182f821071b7ab2d3936",
+      "sha": "182f821071b7ab2d3936c725ad5600f875890abc1e7321705ed6d8efa4374581",
+      "page": 1,
+      "url": "https://katsrin.com/bids/326/",
+      "title": "מכרז כ\"א מס' 44/2024 - עו\"ס מניעה וטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1b27746ffc38b7599cbb",
+      "sha": "1b27746ffc38b7599cbb75f0e9a50a148313271bd202b8869fccbb81f5396381",
+      "page": 1,
+      "url": "https://katsrin.com/bids/161/",
+      "title": "מכרז 22-2021 - עוס קהילתי צחש",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1b39749bb208ff737509",
+      "sha": "1b39749bb208ff737509d8670b8faf6025455ea4039459721d4907bd320c5ddb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/350/",
+      "title": "מכרז פומבי כ\"א מס' 61/24 - רכז מתנדבים במחלקה לשירותים החברתיים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1b68cc1209bbd6cc4d14",
+      "sha": "1b68cc1209bbd6cc4d147e0a1e194b7139096bbe469d73e8b9992d0c76b1752f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/373/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 18/2025 מנהל/ת יחידת הגיל הרך (לידה עד שלוש)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1cc0b8ad31d639e9a943",
+      "sha": "1cc0b8ad31d639e9a94386267d172cb906f926af835475a274bb85103061b340",
+      "page": 1,
+      "url": "https://katsrin.com/bids/304/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 19/2024 דרושים מגשר חינוכי לשפה הרוסית (משרה מותנית)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1d7b2fed99a38d07e85c",
+      "sha": "1d7b2fed99a38d07e85c04d2f12cb4bc80f6fd1a0367c9223e71e5024d7d4f1f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/552/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 102/2026 מזכיר/ה מחלקה היקף משרה: 100%",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1e5f4ab1984ba50f5a0f",
+      "sha": "1e5f4ab1984ba50f5a0f62da5a127ea9720c176f965e298d05e7d3e92fd8f85c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/235/",
+      "title": "מכרז 2-2023 - השכרה של תא בגודל 51 מר במרכז המסחרי איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1e876b45db7e7342c1a7",
+      "sha": "1e876b45db7e7342c1a76f386e3c7e72878d2634468f996107fd338e198806fe",
+      "page": 1,
+      "url": "https://katsrin.com/bids/227/",
+      "title": "מכרז 54/2022 - קצרין רובע חן הקמת שני בתי כנסת נפרדים בשתי קומות ובניית מרתף",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-1f461860c0e21824875a",
+      "sha": "1f461860c0e21824875adaf28ebe8a6e84c3f0c0e036ff5de04e24de120140f3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/303/",
+      "title": "מכרז פומבי כ\"א מס' 15/2024 מזכיר/ה למחלקה לשירותים החברתיים (רווחה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-204892e360901141f07b",
+      "sha": "204892e360901141f07b4c0e0737033b300f1bee097561979df47b0ca4061c29",
+      "page": 1,
+      "url": "https://katsrin.com/bids/422/",
+      "title": "מכרז פנימי/פומבי כ\"א מס' 67/2025 מנהל/ת מחלקת שיפור פני העיר (שפ\"ע)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-207cd428210eb8ec5fc5",
+      "sha": "207cd428210eb8ec5fc5a2c7cd909518a284434a18d77b6143d8df96eaf75172",
+      "page": 1,
+      "url": "https://katsrin.com/bids/329/",
+      "title": "דרושים - עו\"ס מניעה וטיפול באלימות במשפחה מילוי מקום בתקופת חופשת לידה - (היקף משרה: 75%)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-20b1542675f193d55aa0",
+      "sha": "20b1542675f193d55aa04ba67746561cd7e1acceed9a0ae6d707faf529ae8dae",
+      "page": 1,
+      "url": "https://katsrin.com/bids/205/",
+      "title": "מכרז 27/2022 - עבודות איטום במוסדות חינוך וציבור",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-20fe747101480491ea33",
+      "sha": "20fe747101480491ea33a8eac9b255007bcba2f01a566c45932321c5dc9333be",
+      "page": 1,
+      "url": "https://katsrin.com/bids/516/",
+      "title": "לפארק קצרין העתיקה דרוש/ה מנהל/ת משק ותפעול אתר הקמפינג",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-217c16dfa230ae67dfb3",
+      "sha": "217c16dfa230ae67dfb30073db4ceb533a84311cb81497364f283b9eeb817a30",
+      "page": 1,
+      "url": "https://katsrin.com/bids/397/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 40/2025 תומכ/ת חינוך בגן/בכיתה לחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-23074084d0c3237398ea",
+      "sha": "23074084d0c3237398eacc0429fda2c39cd91bd362a9169b3262f71d89fe73ed",
+      "page": 1,
+      "url": "https://katsrin.com/bids/156/",
+      "title": "מכרז פומבי 07/2021 - לבחירת גורם לניהול והפעלת נופי גולן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2345fe1a8cbddb60f634",
+      "sha": "2345fe1a8cbddb60f634b678c0c87b85a8a15c24e08c6b1de2c0e0eccf8ca9ab",
+      "page": 1,
+      "url": "https://katsrin.com/bids/469/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 21/2026 עו\"ס לטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-23671aecf3f96020c519",
+      "sha": "23671aecf3f96020c519a84c92232be2cc1de96ae32ab12d54d282efcc678e9d",
+      "page": 1,
+      "url": "https://www.katsrin.com/bids/298/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 12/2024 דרוש אב בית/איש תחזוקה לביה\"ס דרכי נעם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-239f4c0ba5556c3e3846",
+      "sha": "239f4c0ba5556c3e38469443ff8036d7a8d424fd4628d14a7d50cdbfb54d3b02",
+      "page": 1,
+      "url": "https://katsrin.com/bids/188/",
+      "title": "מכרז כ\"א פומבי מס' 8/2022 דרוש/ה מנהל/ת לשכת ראש המועצה ומנכ\"לית המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-24c34ebf1e4325593473",
+      "sha": "24c34ebf1e4325593473552393f5894634a5263da58158a5d1eae56800a81ee2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/246/",
+      "title": "מכרז כ\"T פומבי מס' 67/2022 - עו\"ס לטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2549cd25ea58aa416b7c",
+      "sha": "2549cd25ea58aa416b7c7dc63cadb1b2dddaf87cebcc107093c5c17fdbde90d5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/50/",
+      "title": "חוזר פ\"ק מס' 3/2017 - השכרת קומת משרדים בגודל של כ -222 מ\"ר במרכז מסחרי איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-270de5d06abb94268ec8",
+      "sha": "270de5d06abb94268ec8cd86200cfab0b7c89271681ea5d7002e42a84146c693",
+      "page": 1,
+      "url": "https://katsrin.com/bids/523/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 68/2026 עו\"ס מלווה צעירים – יתד (18+)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-27b25ba3ed89d9042e58",
+      "sha": "27b25ba3ed89d9042e58446cf46547129706493c8862a5d1b7f0b4589ea904d7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/394/",
+      "title": "מכרז מס' 43/2025 פארק קצרין – תשתיות תקשורת",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-27c097a7499ff294c0ac",
+      "sha": "27c097a7499ff294c0ac6268d5fea278a22ec0d3bcef4350d3bcd79842417e83",
+      "page": 1,
+      "url": "https://katsrin.com/bids/220/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 10/2025 מפקח (חוקר) לתכנון ובנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-27f888748e71c56c6ae5",
+      "sha": "27f888748e71c56c6ae5b8ca5b8aa7eb1758b1646382f9b376b02b5adb98d265",
+      "page": 1,
+      "url": "https://katsrin.com/bids/455/",
+      "title": "מכרז פנימי/פומבי כ\"א מס' 95/2025 פקח עירוני/פקח סביבתי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-27fe13ac221add3bbb02",
+      "sha": "27fe13ac221add3bbb0244589f37dfe4125bc68e77221603c9d74e5d6765dca7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/263/",
+      "title": "דרוש/ה מוקדן/נית למוקד רואה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-285ce0826e402435115d",
+      "sha": "285ce0826e402435115d7c1d441bf7069aeaf46b5e1245327423f61e6e6232f8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/233/",
+      "title": "מכרז מס' 61-2022 -הפעלת פינת חי בתחום המועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-294e2adfc8818e1218a2",
+      "sha": "294e2adfc8818e1218a258f6d7f904d797b29e5fbec659dcccc6d29f5bfcc98c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/573/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 117/2026 מנהל/ת מוקד עירוני",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-29d9e1ba700bd7bd3b4f",
+      "sha": "29d9e1ba700bd7bd3b4f2ca885dd31bd8a71cfa37c4ea1c2cd2478a1880d94fc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/179/",
+      "title": "מכרז כ\"א פומבי מס' 30/2021 - דרוש/ות סייע/ות לגני ילדים (מספר משרות)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2b5ac731e3d63b4a3b26",
+      "sha": "2b5ac731e3d63b4a3b26763709043c947a9299ef788eb40d10b143fb6457f4a4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/409/",
+      "title": "הודעת מועצה מקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2b6f9ab9b2946c5bfdac",
+      "sha": "2b6f9ab9b2946c5bfdacbf6eef365b2e3cc0c398b59806d26e399435188addc2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/201/",
+      "title": "מרכז צעירים מחפש רכז/ת לקידום תעסוקה ופיתוח קריירה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2bb9cb00057d45331916",
+      "sha": "2bb9cb00057d453319165636650c4e306aee63d8dfbb992698f0b91c146840a4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/169/",
+      "title": "מכרז כ\"א חיצוני מס' 22/2021 דרוש/ה עו\"ס קהילתי צח\"ש (צוות חירום/חוסן יישובי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2bff86aa0c169bfcf7df",
+      "sha": "2bff86aa0c169bfcf7df80a02394d9951b022727d6e2fe4fc71488dc4715bfa9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/315/",
+      "title": "מכרז פנימי /פומבי כ\"א מס' 33-2024 דרוש/ה קצין ביקור סדיר (קב\"ס) מילוי מקום זמני עם אופציה להמשך. תחילת העסקה: מיידי. היקף משרה 100%",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2c4e5410ccafaa1e90ed",
+      "sha": "2c4e5410ccafaa1e90ed67a3a4584e6d2b63629bd9f9fc2863e4158dcd27ef57",
+      "page": 1,
+      "url": "https://katsrin.com/bids/398/",
+      "title": "מכרז מס' 52.25- לאספקת שואב פסולת עירוני",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2cc77059980c2a327f83",
+      "sha": "2cc77059980c2a327f83dc2022efce7c666be984dc1834051d70725f034f5a47",
+      "page": 1,
+      "url": "https://katsrin.com/bids/288/",
+      "title": "מכרז לבדיקת סליקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2e6a23571f2921275966",
+      "sha": "2e6a23571f29212759660663e66526f5bd4c547647187748c01c9914017a1120",
+      "page": 1,
+      "url": "https://katsrin.com/bids/67/",
+      "title": "17/2018 - מכרז מס' 17/2018",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2ef39dd2bed4dd85941c",
+      "sha": "2ef39dd2bed4dd85941c03dd0ef5da997e6b371fa1cebbecd118dc2b77ea8f75",
+      "page": 1,
+      "url": "https://katsrin.com/bids/369/",
+      "title": "מכרז מסגרת מס' 14/2025 לעבודות אחזקה, תיקונים ושיפוצים ברחבי קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז מסגרת מס' 14/2025 לעבודות אחזקה, תיקונים ושיפוצים ברחבי קצרין",
+        "number": "14/2025",
+        "published": "06/03/2025 08:00",
+        "closing": "27/03/2025 12:00",
+        "price": "עלות רכישת המכרז: 1000 ₪",
+        "meeting": "כנס מציעים יתקיים ביום שני 17/03/2025 בשעה 10:00 במחלקה מוניציפאלית, קומה 0, מועצה מקומית קצרין",
+        "contact": "לפרטים נוספים ורכישת מכרז ניתן לפנות אל המחלקה המוניציפאלית בטל: 04-6969650. לוחות הזמנים של המכרז:",
+        "clarification": "מועד אחרון לשאלות הבהרה - 20/03/2025 בשעה 15:00"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-2f63aacf0357844320e6",
+      "sha": "2f63aacf0357844320e66abaa2668391515021d4265c899b986ca1e96ee5d7cc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/78/",
+      "title": "- פרוטוקול מכרז 11/2018 – בית ספר גמלא החדש אולם התכנסות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-2f6905c9e8bf1bb19528",
+      "sha": "2f6905c9e8bf1bb19528da44c7ea1449a1f59f9a2ff46471c53817f564d40e54",
+      "page": 1,
+      "url": "https://katsrin.com/bids/491/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 38/2026 יו\"ר ועדה לתכנון טיפול והערכה (הארכה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-3038b07abebe77c1e9fb",
+      "sha": "3038b07abebe77c1e9fbc3bd4b81fd0bed03f08b9a54415ea9da2ae0bd1a84df",
+      "page": 1,
+      "url": "https://katsrin.com/bids/194/",
+      "title": "מכרז פומבי מספר 20/2022 למתן שירותי אחזקה שוטפת של מערכות גילוי וכיבוי אש, אינטרקומים, מצלמות אבטחה ומערכות כריזה, וכן קבלת אישורי בטיחות שנתיים עבור מוסדות וגורמים שונים של המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-307d4d86207433126736",
+      "sha": "307d4d862074331267369019d0aa3e4d470e71f8931498e44e4af2135b10d37c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/228/",
+      "title": "מכרז פומבי כ\"א מס' 56/2022 סייע/ת צמודה לתלמיד/ה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-31757356b05afca3186a",
+      "sha": "31757356b05afca3186a512bedce4806c0224300b94310f31ebd7323368527e0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/33/",
+      "title": "מכרז 13-2017 - הפקת מיצג חוויות מוקרן במסגרת שדרוג מוזיאון עתיקות קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-31d60bd8798ee67a6d33",
+      "sha": "31d60bd8798ee67a6d334aa24a358c9561bedba561cefdffef1e1dbc9629faeb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/353/",
+      "title": "עו\"ס אזרחים ותיקים עולים מילוי מקום לשנה בחל\"ת",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-323bcc5e140292e0b943",
+      "sha": "323bcc5e140292e0b94371695d35e8109cff9c9aaaf45f86f4cc284bd4b71848",
+      "page": 1,
+      "url": "https://katsrin.com/bids/412/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 62/2025 ממצה משאבים ופיתוח כלכלי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-32581f62c306b9968ff8",
+      "sha": "32581f62c306b9968ff812a84432cf4d15e0f4b1eb940fd761bc58087d028286",
+      "page": 1,
+      "url": "https://katsrin.com/bids/361/",
+      "title": "מכרז פומבי מס' 2025\\23 לניהול מאגר עבור כלבים שבעליהם הם תושבי המועצה ולערוך בדיקות התאמה על בסיס זיהוי DNA של צואת כלבים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-32cd2adccfc0786b3783",
+      "sha": "32cd2adccfc0786b3783daf25955086415f636f39b3b68d9261ebc8dbfa0a8ec",
+      "page": 1,
+      "url": "https://katsrin.com/bids/351/",
+      "title": "מכרז 63/2024 - שיפוץ והתאמת משרדים לועדה המיוחדת גולן במבנה קריית הממשלה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 63/2024 - שיפוץ והתאמת משרדים לועדה המיוחדת גולן במבנה קריית הממשלה",
+        "number": "63/2024",
+        "published": "24/11/2024 08:00",
+        "closing": "12/12/2024 12:00",
+        "price": "עלות רכישת המכרז: 1000 ₪",
+        "meeting": "סיור קבלנים ביום שני 01/12/2024 בשעה 12:00 (סיור חובה) מקום מפגש: מועצה מקומית קצרין מחלקת הנדסה",
+        "submission": "הגשת מסמכי המכרז, לא יאוחר מיום ראשון, 08/12 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין.",
+        "extension": "ניתנת ארכה להגשת המכרז עד לתאריך 12.12.24 שעה 12:00"
+      },
+      "blocked": [
+        "meeting",
+        "submission"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-3302309652e7cc30868e",
+      "sha": "3302309652e7cc30868e393be7d211f301a9f941154396d4ae4bf1aa80ec3cf6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/560/",
+      "title": "מכרז פומבי מס' 98/2026 מתן שירותי הסעות תלמידים (חינוך רגיל וחינוך מיוחד) לשנת הלימודים תשפ\"ז",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס' 98/2026 מתן שירותי הסעות תלמידים (חינוך רגיל וחינוך מיוחד) לשנת הלימודים תשפ\"ז",
+        "number": "98/2026",
+        "published": "06/10/2026 16:00",
+        "closing": "25/10/2026 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-33241a0ef92742a94d79",
+      "sha": "33241a0ef92742a94d7994efd3525749a1c129fc1fe28fb52fede873a5672347",
+      "page": 1,
+      "url": "https://katsrin.com/bids/24/",
+      "title": "מכרז מספר 01/2017 - בי\"ס גמלא, שיפוץ והתאמה למרכז צעירים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-33e494509cfb87ab6924",
+      "sha": "33e494509cfb87ab69249517fa57d903e75e47a5311bb8f5af9f44f96d601724",
+      "page": 1,
+      "url": "https://katsrin.com/bids/134/",
+      "title": "מכרז פומבי - 27/2020 0- מזכירה לבית הספר דרכי נועם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-341a42086988f6c0d06b",
+      "sha": "341a42086988f6c0d06b6feb33bc174f1b685f604fbb7e5d1d7006e57129e07f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/507/",
+      "title": "מכרז פומבי לביצוע עבודות גמר-מתחם עבודה משותף - מכרז מס' 56/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-35c42510ea44ac178718",
+      "sha": "35c42510ea44ac17871892fbedd9ca4fab80c06c5506ed6499c9eb726f37bec3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/358/",
+      "title": "מכרז פומבי מס' 68/2024 לבחירת גורם לניהול והפעלת אולפנת קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס' 68/2024 לבחירת גורם לניהול והפעלת אולפנת קצרין",
+        "number": "68/2024",
+        "published": "22/12/2024 12:00",
+        "closing": "02/02/2025 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-36be19515c770c5d5093",
+      "sha": "36be19515c770c5d50934cef473ebe6e749f6b2c352eb3816ffb35858d8dce50",
+      "page": 1,
+      "url": "https://katsrin.com/bids/459/",
+      "title": "פועל/ת ניקיון במשרדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-37311841e981f2bdcdd9",
+      "sha": "37311841e981f2bdcdd9d5ed7b1b88b8e9a3729c1762df885387b6fb05a6baf7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/424/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 68/2025 רכז/ת רישוי עסקים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-376b9ecaa41e4ed6e922",
+      "sha": "376b9ecaa41e4ed6e92286476848309088a64162afc7475bdb990ccba7a0737a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/425/",
+      "title": "מכרז 5/2026 - רפואה דחופה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 5/2026 - רפואה דחופה",
+        "number": "5/2026",
+        "published": "30/09/2025 12:00",
+        "closing": "26/04/2026 12:00",
+        "price": "עלות רכישת המכרז: 2500 ₪",
+        "clarification": "הגשת שאלות הבהרה תתאפשר עד יום ראשון, 12.4.2026",
+        "amendment": "קובץ המכרז הראשי עודכן ביום 23.2.2026, והוא הנוסח הקובע והמחייב "
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-38fe1ebd4889fbc55df6",
+      "sha": "38fe1ebd4889fbc55df63653a3721fa3c51358c279799cb7e32e3f1ad3876dc9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/515/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 60/2026 רכז/ת משאבי אנוש (אחראי/ת תומכות חינוך)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-391f4f2e046dd4db36cc",
+      "sha": "391f4f2e046dd4db36ccd5385527b61b6f4c91d18a60eea5a289c3e292b54c6d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/56/",
+      "title": "43191 - ביטוחי רכוש וחבויות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-3aeaa978f0ded62facaa",
+      "sha": "3aeaa978f0ded62facaaa84d319ae46ba0f3fe562e6b9a99f3fa0937e1017dc4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/408/",
+      "title": "אב בית/איש תחזוקה בבית ספר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-3dbfd228f996b01d7c8e",
+      "sha": "3dbfd228f996b01d7c8ef0c7a8497319d419555c843a2259c749bbebb5720634",
+      "page": 1,
+      "url": "https://katsrin.com/bids/504/",
+      "title": "קול קורא 52/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-3e0b01c4660c733c4438",
+      "sha": "3e0b01c4660c733c44385fdab1c524e0307e301be1144e43bd63a6d65be974ba",
+      "page": 1,
+      "url": "https://katsrin.com/bids/216/",
+      "title": "מדריך/ת מוגנות לבתי הספר בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-3e600f955beb671b3192",
+      "sha": "3e600f955beb671b319255abc8b9eea80055f133d49f4f3d214219d88bdf58c0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/114/",
+      "title": "מכרז כ\"א חיצוני מס' 3/2020 – ספרן/ית בספריה העירונית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-3fbe776e3c27716bfe1d",
+      "sha": "3fbe776e3c27716bfe1d9d9426e970bd6859051dc56598cca5c7386a93df461b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/168/",
+      "title": "דרושים דרוש/ה מדריך מוגנות לבתי הספר ולמרחב הציבורי בקצרין (המשרה מותנית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-41ebb97a57ebd8cce84a",
+      "sha": "41ebb97a57ebd8cce84ad72736480b43b4ad360133fcd62942953740d3a0ab75",
+      "page": 1,
+      "url": "https://katsrin.com/bids/563/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 108/2026 מפקח רישוי עסקים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-421546675d39a0641f65",
+      "sha": "421546675d39a0641f65f42bb359720d432ba34335c12b8da06e6aff41285541",
+      "page": 1,
+      "url": "https://katsrin.com/bids/265/",
+      "title": "מכרז 24/2023 שיפוץ מלתחות בקאנטרי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-424fdeb02096bbd89c70",
+      "sha": "424fdeb02096bbd89c707122ea1cba7a70e55b0e701c3ba2a7024610d79bdaca",
+      "page": 1,
+      "url": "https://katsrin.com/bids/32/",
+      "title": "מכרז 14-2017 - תכנון וביצוע תפאורה תצוגות ובינוי במסגרת שדרוג מוזיאון העתיקות בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-42626d8ef491bab9dddb",
+      "sha": "42626d8ef491bab9dddb9e5a832eede88f0daa45b1a4aa6d9dca8a000d1e810d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/442/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 84/2025 (הארכה) עובד/ת משאבי אנוש (מחלקת חינוך)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-42ad9468b401fd6aaa6b",
+      "sha": "42ad9468b401fd6aaa6beff59138516b919cadae5bf195b1b5065e3ee9a58b46",
+      "page": 1,
+      "url": "https://katsrin.com/bids/413/",
+      "title": "מכרז כ\"א פומבי מס' 63/2025 עו\"ס אזרחים ותיקים עולים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-42de119a7137baea719a",
+      "sha": "42de119a7137baea719ad152464bb40c19b536264f414cb772c0a20615332e83",
+      "page": 1,
+      "url": "https://katsrin.com/bids/206/",
+      "title": "מכרז 29/2022 - פארק תלמודי עבודות פיתוח ומבנים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-42dfb786860baaf54a94",
+      "sha": "42dfb786860baaf54a948d3243ed8a701333d4b81238a80671e1c558a1038219",
+      "page": 1,
+      "url": "https://katsrin.com/bids/254/",
+      "title": "מכרז פומבי כ\"א מס' 17/2023 - מזכיר/ה במחלקה לשירותים החברתיי ם מ.מ לתקופת חל\"ד (חופשת לידה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-43a33d65566ea91f3dbe",
+      "sha": "43a33d65566ea91f3dbecaf759bac19c2312b341d1b35e1a5fd58aec75bdc5b5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/418/",
+      "title": "מכרז כ\"א פומבי מס' 15/2025 (הארכה) עו\"ס קהילה, חרום וצח\"ש (צוות חוסן שכונתי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-43a7a3aa8f871f9ed804",
+      "sha": "43a7a3aa8f871f9ed8042ff25e9b59f40463ca15a48c1765672421c2aa2ba1b1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/440/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות",
+        "number": "75/2025",
+        "published": "28/10/2025 12:00",
+        "closing": "04/12/2025 23:00",
+        "extension": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-43e603c9fd62053b8c70",
+      "sha": "43e603c9fd62053b8c7000ba52b9a6cc86c59af1af099632472445810c9e484f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/75/",
+      "title": "- פרוטוקול מכרז 02/2018 – הנגשת משרדים בגודל 127 מ\"ר, מרכז איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-442c0ad56b058adf0864",
+      "sha": "442c0ad56b058adf0864fa213e5f99974c7b9c778f2c9789561bbe746aae1d29",
+      "page": 1,
+      "url": "https://katsrin.com/bids/517/",
+      "title": "מכרז 64/2026 - למתן שירותי מדידה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 64/2026 - למתן שירותי מדידה",
+        "number": "64/2026",
+        "published": "15/06/2026 10:00",
+        "closing": "07/07/2026 12:00",
+        "price": "עלות רכישת המכרז: 300 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-45ae2db174f1fd1be3d5",
+      "sha": "45ae2db174f1fd1be3d5dd93791733a544dfcef148eca952883b0df733e7f041",
+      "page": 1,
+      "url": "https://katsrin.com/bids/363/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 4/2025 קצין ביטחון מוסדות חינוך (קב\"ט מוס\"ח)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-45dc6d454d031067debc",
+      "sha": "45dc6d454d031067debc599ee39cd2aa0aaabd472c70536af5501587610265f7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/166/",
+      "title": "מכרז פומבי כ\"א מס' 24/2021 למחלקה לשירותים עירוניים דרוש/ה מנהל/ת איכות הסביבה ופסולת",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-45f7512d03f9c11843d0",
+      "sha": "45f7512d03f9c11843d095324d0c81052b51ce394d8f431b639eea4feb501dda",
+      "page": 1,
+      "url": "https://katsrin.com/bids/83/",
+      "title": "24/2018 - מכרז 24-2018 - מרכז צעירים קצרין, עבודות ריהוט קבוע",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-469e271f4a6c3a76644c",
+      "sha": "469e271f4a6c3a76644c09756f5d8e613e007585487f4228d5bdd73e12ae82a5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/318/",
+      "title": "מכרז מס' 18/2024 חוזר – שיפוץ בריכה פנימית בקאנטרי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-482bc47d27178e85d8f5",
+      "sha": "482bc47d27178e85d8f5c6e91f02beba3c9d8918c7515c9d9d57d3da4d1c3121",
+      "page": 1,
+      "url": "https://katsrin.com/bids/213/",
+      "title": "מכרז 43/2022 להפעלת בית קפה בקריית הממשלה בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4862174b339db59bc89f",
+      "sha": "4862174b339db59bc89fd1c197034ce2da539ea747157a1838ebffdd2de6d006",
+      "page": 1,
+      "url": "https://katsrin.com/bids/203/",
+      "title": "מכרז 26/2022 למתן שירותי ייעוץ ארגוני עבור המועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4892ce4e8d77420c853f",
+      "sha": "4892ce4e8d77420c853fde4fa76bf07640adfab5855c4750283c76d5b8158ba4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/105/",
+      "title": "21/2019 - פרסום פומבי - מכרז 21-2019 - מנהלת יישובי של הרשות הלאומית לביטחון קהילתי ברשות המקומית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-495bf3fbf911843a5c0f",
+      "sha": "495bf3fbf911843a5c0f5049e31152778cdd8d0a79715a47953dccb3de0d5588",
+      "page": 1,
+      "url": "https://katsrin.com/bids/302/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 14-2024 דרוש/ה דרוש/ה מנהל/ת יישובי של הרשות הלאומית לביטחון קהילתי ברשות המקומית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-49631cb66408f5fa9001",
+      "sha": "49631cb66408f5fa9001ddb1a68ad75bb7d126ee48a59b8ebcd1a31399afc709",
+      "page": 1,
+      "url": "https://katsrin.com/bids/291/",
+      "title": "מכרז 37/2023 -מכרז - חוזר פארק קצרין העתיקה שיפוץ מבני העתיקות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-49a3e383852be7b72201",
+      "sha": "49a3e383852be7b7220181bd7c14fd151a2b5d9dda363f82dfef4a5bdf385cb7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/242/",
+      "title": "מכרז כ\"א פומבי מס' 10/2023 - עו\"ס קהילתי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-49bc31c42e932a0842d9",
+      "sha": "49bc31c42e932a0842d910d5ebfb62d635b9756639da481602ea81c59796ed9d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/147/",
+      "title": "מכרז 46/2020 - שיפוץ מבנה ציבור לאולפנה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-49cd5151b367f1239d9a",
+      "sha": "49cd5151b367f1239d9aae9aad983018b4dd81ce9d806595f73fc6a4f531d357",
+      "page": 1,
+      "url": "https://katsrin.com/bids/181/",
+      "title": "מכרז 28/2021 - אספקה והתקנת מערכות מיגון ובקרה במבנה קריית הממשלה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-49df17a02bb8bec68c49",
+      "sha": "49df17a02bb8bec68c49a7d6c7bae95f45e8238b950a261bdff1d0d440a66b28",
+      "page": 1,
+      "url": "https://katsrin.com/bids/219/",
+      "title": "מכרז 44/2022 - מנהל/ת משאבי אנוש",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4a8c1f6f55af396c1885",
+      "sha": "4a8c1f6f55af396c1885345d54b83817609d2582012f3314198ccd562610a805",
+      "page": 1,
+      "url": "https://katsrin.com/bids/555/",
+      "title": "מכרז פומבי מס 79/2026 - יועץ למחלקת החינוך",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס 79/2026 - יועץ למחלקת החינוך",
+        "number": "79/2026",
+        "published": "01/09/2026 12:00",
+        "closing": "07/10/2026 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-4b1410e0d1f8723076f5",
+      "sha": "4b1410e0d1f8723076f50345573bbc5a1f355819ab9c9e69ab8e4beaa8d32e4b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/252/",
+      "title": "מכרז כ\"א פומבי מס' 16/2023 עובד אחזקה ברשות המקומית.",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4d405725f6d57c9c85bd",
+      "sha": "4d405725f6d57c9c85bd8b93ec0b2f8c8736ef724967618de435d3f30102d5a3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/325/",
+      "title": "מכרז כ\"א מס' 46-2024 - קצין ביקור סדיר (קב\"ס)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4d4756112a7cd7f0ccf0",
+      "sha": "4d4756112a7cd7f0ccf0b6d798f397912bd60dfb65bf587ecc4ae07601f1ee1a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/185/",
+      "title": "48/2021 - מתן שירותי דוברות ויחסי ציבור",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4e7b5f91f918280112c2",
+      "sha": "4e7b5f91f918280112c27ae9e98cda71fba36f4f7c1e976105d276b943b7b607",
+      "page": 1,
+      "url": "https://katsrin.com/bids/230/",
+      "title": "מכרז 55/2022 - עבודות פיתוח 2022 - אזור תעשיה קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4e8c29553090464f276e",
+      "sha": "4e8c29553090464f276eea920b4188b0f005c3cf141cf4d3d8e8ac0797bb2a9e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/564/",
+      "title": "מכרז פנימי/פומבי כ\"א מס' 111/2026 עובד אחזקה- מפעיל צמ\"ה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4eaa130f4f41b194d362",
+      "sha": "4eaa130f4f41b194d3625e73be251796b8f29d75bd7f64d43aa6b5d52b2b3e2f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/35/",
+      "title": "מכרז פומבי מס' 19/2017 - מכרז פומבי לביצוע עבודות להפעלה ותחזוקה של פינת החי \"קצריחי\"",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4f21e37aac00f76e6253",
+      "sha": "4f21e37aac00f76e6253f437c5229d37492bf0e90033d5c9c4762552a9e6fd3d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/39/",
+      "title": "דרושים/ות - סייע/ת רפואי/ת לבית ספר גמלא",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4fc571f7144ed8130bef",
+      "sha": "4fc571f7144ed8130befcb1f795bd867a4397f484082953b16f41e6b9474f3b9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/299/",
+      "title": "מכרז כ\"א פנימי מס' 11/2024 דרוש/ה מזכיר/ה לביה\"ס גמלא",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-4fc57ccc23aae77049ef",
+      "sha": "4fc57ccc23aae77049efbdbcd23b274ff1349ac870db4126abb2e009c4914e1c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/30/",
+      "title": "מכרז כ\"א מס' 7/2017 - דרוש/ות סייע/ות לגני ילדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-508851442f5a5938c42c",
+      "sha": "508851442f5a5938c42c33cedf75bb6e1d4355d8924592341ee4a7c17ece8045",
+      "page": 1,
+      "url": "https://katsrin.com/bids/144/",
+      "title": "מכרז כ\"א פומבי מס' 43/2020 - מנהל/ת מרכז השכלה-היל\"ה ביחידה לקידום נוער",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-516dc85fde32781672e2",
+      "sha": "516dc85fde32781672e2647458451e6e663d1a176e6d20a829185dee2988b7e6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/384/",
+      "title": "מ\"מ מנהל/ת מתחם 'פארק קצרין העתיקה' (מוזיאון עתיקות הגולן)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5191945833e0a0793058",
+      "sha": "5191945833e0a0793058a90e3c5d267a210be162a6a3fb2aca3d57747d9429b3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/224/",
+      "title": "מכרז כ\"א פומבי מס' 51/2022 - מזכיר/ה לביה\"ס \"דרכי נעם\"",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-51dd128a7e32ae10bef4",
+      "sha": "51dd128a7e32ae10bef4b6e07b45360923cb4c3b90512c2b0368b80451adeb50",
+      "page": 1,
+      "url": "https://katsrin.com/bids/430/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 71/2025 מדריך מוגנות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-51e3bf02cbe7898a201d",
+      "sha": "51e3bf02cbe7898a201dda7fa7ab1dc36c5e1d7c93132785669d201d536ff440",
+      "page": 1,
+      "url": "https://katsrin.com/bids/132/",
+      "title": "מכרז פומבי 15-2020 - אם בית מועדונית משפחתית (היקף משרה 71%)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-53643f97de15f329771c",
+      "sha": "53643f97de15f329771c5db850c2975e4b5f45b08412ab16f16ac9ff5407471a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/211/",
+      "title": "מכרז 37/2022 - שיפוץ קומה שלישית בבנין המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5480faa9ee7f830ede15",
+      "sha": "5480faa9ee7f830ede15ebe774de1702955abfc70c384bf7b11e8dca9acbadca",
+      "page": 1,
+      "url": "https://katsrin.com/bids/463/",
+      "title": "מוקפא - המועצה המקומית קצרין מכרז פומבי מס' 10/2026 לביצוע עבודות אחזקה, תיקונים ושיפוצים ברחבי קצרין - מוקפא",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-553a66b0928fcb7e986a",
+      "sha": "553a66b0928fcb7e986aef8a2445481c127c6a6a77ef44ec7bd4422eddc4414c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/508/",
+      "title": "מכרז פומבי לשיפוץ אולם ספורט והיכל התרבות בקצרין 57/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-558e576c2c33eb9bb74b",
+      "sha": "558e576c2c33eb9bb74bb4fed3851d5a8d00b28c9df053bd3d3b0fac6162547a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/59/",
+      "title": "מכרז 09/2018 - עבודות פיתוח באזור התעשייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-55a01dce58bbeb0c61bb",
+      "sha": "55a01dce58bbeb0c61bb7384a2efc1ff4d924cbfaa7c6fd50c0cbd61608877a0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/218/",
+      "title": "מדריכ/ת מוגנות במרחב הציבורי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-561995aebcfaf789ffda",
+      "sha": "561995aebcfaf789ffdaea30eee7ccb568f9290e7f5e31f724223229b9078716",
+      "page": 1,
+      "url": "https://katsrin.com/bids/149/",
+      "title": "מכרז כ\"א חיצוני מס' 3/2021 - רכז/ת נתיבים להורות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-567330fe50441168867b",
+      "sha": "567330fe50441168867b42c22570550aedaeee3f03d07b7da7d84282a7fd9f0a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/287/",
+      "title": "מכרז 38/2023 - הקמת משרדים ללשכת האוכלוסין במבנה קריית הממשלה קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 38/2023 - הקמת משרדים ללשכת האוכלוסין במבנה קריית הממשלה קצרין",
+        "number": "38/2023",
+        "published": "27/11/2023",
+        "closing": "11/12/2023 12:00",
+        "price": "עלות רכישת המכרז: 1000 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-56813d48118962db7959",
+      "sha": "56813d48118962db79597ccebb693afeff84ac51362fa10a13269981171f23d3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/341/",
+      "title": "מכרז כ\"א פנימי/ פומבי מס 54/2024 - מנהל/ת משאבי אנוש",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-57dc379863738b32877a",
+      "sha": "57dc379863738b32877a882010a983b9ffa1e9659f3570e9700203f64a0e1771",
+      "page": 1,
+      "url": "https://katsrin.com/bids/63/",
+      "title": "16/2018 - מכרז תוספת ממ\"מים במרכז המסחרי ובגני ילדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-57e3206226c2a39a907f",
+      "sha": "57e3206226c2a39a907f217804aa829001a85701e587145398f3203808bdaeb2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/567/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 109/2026 בודק בקשות להיתרי בנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-57f9a4521cfcd9687762",
+      "sha": "57f9a4521cfcd96877626d7c37afc8aa3e85dd0d1dcd851853a517e7cea2b4e6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/45/",
+      "title": "מכרז מס' 25/2017 - בקשה לקבלת מידע (RFI) - בדיקות גנטיות לצואת כלבים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5828bccbd81ab6bc65dc",
+      "sha": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/451/",
+      "title": "מבוטל - מכרז פומבי מס' 81/2025 למתן שירותי שמאות עבור המועצה המקומית קצרין - בוטל המכרז",
+      "layout": "detail",
+      "fields": {
+        "title": "מבוטל - מכרז פומבי מס' 81/2025 למתן שירותי שמאות עבור המועצה המקומית קצרין - בוטל המכרז",
+        "number": "81/2025",
+        "published": "10/12/2025 12:00",
+        "closing": "07/01/2026 12:00",
+        "cancellation": "מבוטל - מכרז פומבי מס' 81/2025 למתן שירותי שמאות עבור המועצה המקומית קצרין - בוטל המכרז"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-5844ed4e5b9525a4137e",
+      "sha": "5844ed4e5b9525a4137e04e19e2dd29ad520d869b9d9ae78d62e806bb7f6f920",
+      "page": 1,
+      "url": "https://katsrin.com/bids/554/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 99/2026 מדריכ/ה במועדונית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5a31411847ca3838ca08",
+      "sha": "5a31411847ca3838ca08c1f51d830ddde08cb07686821882be08a29eaa399519",
+      "page": 1,
+      "url": "https://katsrin.com/bids/520/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 65/2026 מנהל/ת מחלקת חינוך",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5a72c8f709771cb69454",
+      "sha": "5a72c8f709771cb69454ecd49e278b36af83111819fbeab7d783ae4e7f69c249",
+      "page": 1,
+      "url": "https://katsrin.com/bids/464/",
+      "title": "הארכה מועצה מקומית קצרין בקשה לקבלת מידע - RFI מס' 13/2026 להקמה, מימון, הפעלה ותחזוקה של מתקן דאטה סנטר )Data Center( בתחומי המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5a839df5e74e30ba9a2d",
+      "sha": "5a839df5e74e30ba9a2d75f4800b52cbc997745d36013a2c6dfc2c65f7860c88",
+      "page": 1,
+      "url": "https://katsrin.com/bids/155/",
+      "title": "קול קורא - למתן זכות שימוש במקומות חניה עירוניים לצורך השכרה קצרת מועד של כלי רכב לרווחת תושבי העיר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5acbbb8644fcb252d5d3",
+      "sha": "5acbbb8644fcb252d5d385be053a4b041429cfb82195421fd8b0322be6ae557e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/86/",
+      "title": "מכרז כ\"T מס 28/2018 - מכרז כ\"א - 28/2018 - מזכיר/ה לביה\"ס דרכי נעם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5b70a9e55ea7f1bbf104",
+      "sha": "5b70a9e55ea7f1bbf10409b28077a847f0117fed26d1cf76e36e931723f2a2a7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/264/",
+      "title": "מכרז 20/2023 השכרת חנות בגודל כ-153 מ\"ר במרכז איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5bbd6ef54f7ab46ccf1e",
+      "sha": "5bbd6ef54f7ab46ccf1e5d4986cd733e648b9771cf6c7d9781b3997161a149aa",
+      "page": 1,
+      "url": "https://katsrin.com/bids/390/",
+      "title": "מכרז 39/2025 לאיתור דירה בשכירות עבור מועדונית \"אופק\"",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5c1065539761608ad3fc",
+      "sha": "5c1065539761608ad3fc73a17a2104c0f1a4f6e9e5e6c68272ec5be776200084",
+      "page": 1,
+      "url": "https://katsrin.com/bids/347/",
+      "title": "מכרז 56/2024 - הקמת טיילת סער, קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 56/2024 - הקמת טיילת סער, קצרין",
+        "number": "56/2024",
+        "published": "13/10/2024 08:00",
+        "closing": "21/11/2024 12:00",
+        "price": "עלות רכישת המכרז: 2000 ₪",
+        "meeting": "סיור קבלנים ביום שני 04/11/2024 בשעה 12:00 במשרד החברה לפיתוח קצרין, רח' ברנע, אזור תעשייה קצרין לפני תחנת פז.",
+        "price_terms": "כל משתתף במכרז ישלם סך של 2,000 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז",
+        "submission": "הגשת מסמכי המכרז, לא יאוחר מיום חמישי 21/11/2024 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין."
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-5c3a8ff6c9bec2dd84da",
+      "sha": "5c3a8ff6c9bec2dd84dab19760e3d429a12e52fc8e4f717bffdcc5d75f5a92e9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/344/",
+      "title": "מכרז כ\"א פנימי/ פומבי מס' 34-2024 מנהל/ת יחידת נוער יישובי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5c75e2546b2bc2bbe9c9",
+      "sha": "5c75e2546b2bc2bbe9c90f344d96207243e95b7682a3387d068928be838f34e2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/437/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 84/2025 עובד/ת משאבי אנוש (מחלקת חינוך)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5cb71bf108a358f499da",
+      "sha": "5cb71bf108a358f499da5e8111f14f587747830056a61cace68693bd882d3c4c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/481/",
+      "title": "מכרז לקבלת שירותי ייעוץ וניהול משפטי חיצוני ל הליך בחירת מבצע לפרויקט פארק מוטו-קרוס ב מודל BOT באזור התעשייה בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5d1ad2ce668e57146010",
+      "sha": "5d1ad2ce668e571460100d81cfdaa2448fe606bf0249af0bc7414f4c4bafd68a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/74/",
+      "title": "- פרוטוקול מכרז 17/2018 – השלמת גידור בגן עגור וביה\"ס דרכי נעם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5d54f161176c2533443f",
+      "sha": "5d54f161176c2533443ff08b9319ee4a7b52b07a30d21dc8a06b97110908dc00",
+      "page": 1,
+      "url": "https://katsrin.com/bids/466/",
+      "title": "מועצה מקומית קצרין מכרז פומבי מס' 2026\\17 למתן שירותים לטיפול בפסולת אלקטרונית ובסוללות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5d731893cbfc0fbc5911",
+      "sha": "5d731893cbfc0fbc591175966e1d53f92758517ea167e4b868eab09da2e06fcd",
+      "page": 1,
+      "url": "https://katsrin.com/bids/446/",
+      "title": "מכרז פומבי מס' 83/2025 לביצוע עבודות אחזקת מערכות תאורת חוץ ומתקני חשמל במוסדות ציבור וחינוך ברחבי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5dab7d25fc6dbf880473",
+      "sha": "5dab7d25fc6dbf880473f2a0134a055fcc60349ca7c61d36d17140c170f38ab8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/379/",
+      "title": "מכרז פומבי מס' 44/2025 מכרז לאספקת שרותי ביטוח רכוש, תאונות וחבויות",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס' 44/2025 מכרז לאספקת שרותי ביטוח רכוש, תאונות וחבויות",
+        "number": "44/2025",
+        "published": "05/06/2025 08:00",
+        "closing": "19/06/2025 12:00",
+        "price": "עלות רכישת המכרז: 1500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-5e28ad6183171a70ab90",
+      "sha": "5e28ad6183171a70ab907684cfc6a85459e173bf03a8290cd16ebb37b890f98c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/478/",
+      "title": "מכרז 30/2026 מכירת רכבי מועצה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 30/2026 מכירת רכבי מועצה",
+        "number": "30/2026",
+        "published": "05/03/2026 12:17",
+        "closing": "03/05/2026 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-5eb4e14f52925061b5d3",
+      "sha": "5eb4e14f52925061b5d32f3312df064201a4bd0f5e5f47f61d937a88b8e200d9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/66/",
+      "title": "23/2018 - מכרז 23/2018",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5ecb64a8d22112947aba",
+      "sha": "5ecb64a8d22112947aba4e2be6b45f8e1c807f58767ab50e20d4d98246d2500f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/534/",
+      "title": "דרושים מוקדן/נציג שירות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5f37f818fee3a6bcc395",
+      "sha": "5f37f818fee3a6bcc39555e71a7990381b0347a2ad4279dd29bec9105e9051c4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/435/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 77/2025 עו\"ס לסדרי דין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5f5e9ab9feedcb6046f2",
+      "sha": "5f5e9ab9feedcb6046f23d1a0dbc7140501268512e1576056639b677b872aa0b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/241/",
+      "title": "מכרז פומבי מספר 09/2023 למתן שירותי יועץ ביטוח עבור המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-5ff8394459c40361102c",
+      "sha": "5ff8394459c40361102cd2697f12270e2774b26f7d61a14bc56a26d731d3f0b2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/183/",
+      "title": "מכרז פומבי מס' 2021\\41 לניהול והפעלת מרכז לשירותי רפואה דחופה בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6096769a1fcbf5c68635",
+      "sha": "6096769a1fcbf5c686356db837aacd79acb2990d00b8a5308c1e8daea1af25a7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/298/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 12/2024 דרוש אב בית/איש תחזוקה לביה\"ס דרכי נעם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-616fe9578414a8e97acb",
+      "sha": "616fe9578414a8e97acb6a5cf20d2beead453ea439eafcaffb87c893dfdbf1b5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/496/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 43/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס קהילתי (הארכה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-63c90a07d2ab42268238",
+      "sha": "63c90a07d2ab42268238857711eeb831eea240e6927635bc237e534b68ae80a6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/385/",
+      "title": "עו\"ס משפחות עולים מ\"מ בתקופת חל\"ד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-63f74d8661facae4ed77",
+      "sha": "63f74d8661facae4ed775885802ccacec35cadea20d8c7b94cd7b06195f41db2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/215/",
+      "title": "מכרז פומבי (מותנה) מספר 2022/45 למתן שירותי הסעדה בתוכנית אודם בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-641792ae6d8cad98b5cf",
+      "sha": "641792ae6d8cad98b5cf602cb7f3774605f7be34a73f87580de9d33304209221",
+      "page": 1,
+      "url": "https://katsrin.com/bids/340/",
+      "title": "מכרז 53/2024 - הצעות לרכישת רכב אבטחה לשימוש המועצה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 53/2024 - הצעות לרכישת רכב אבטחה לשימוש המועצה",
+        "number": "53/2024",
+        "published": "13/12/1901 23:06",
+        "closing": "17/09/2024 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪",
+        "contact": "לפרטים נוספים ורכישת המכרז ניתן לפנות למנהלת הרכש בטלפון 04-6969615",
+        "submission": "הגשת המכרז במועד הנקוב בתיבת המכרזים במח' הרכש."
+      },
+      "blocked": [
+        "published"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-649497153a2746c3e8ed",
+      "sha": "649497153a2746c3e8ed5189b0386c1dd8b9c5e6d9a2f49e8919ff2c72c3e28d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/456/",
+      "title": "מכרז פנימי/פומבי כ\"א מס' 94/2025 עובד אחזקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-65538553967f02f2cc63",
+      "sha": "65538553967f02f2cc63ea340cdaa08aac7f8a7b3b19609cb9a6fcfb752a4666",
+      "page": 1,
+      "url": "https://katsrin.com/bids/550/",
+      "title": "דרושים פועלי/ות ניקיון במשרדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-65e613b30c90e1d23f58",
+      "sha": "65e613b30c90e1d23f58686e8ab82b3808b0c33c1dd1f09ffd961fa4e77c7f3f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/207/",
+      "title": "מכרז 33/2022 - השכרה של תא מס' 5 מתחת לטריבונות מגרשי הטניס בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-660ad748d9e12f6ed47c",
+      "sha": "660ad748d9e12f6ed47c7a41d323e15d1b28306194690501fbc8defe5ee9dbf6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/527/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 69/2026 רכז/ת נתיבים להורות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-660c5ec18048fb13b38a",
+      "sha": "660c5ec18048fb13b38a6174115c92866c09e03e5caa2334d962376dd783cc83",
+      "page": 1,
+      "url": "https://katsrin.com/bids/243/",
+      "title": "מכרז פומבי כ\"א מס' 11/2023 - עו\"ס מדריך - ראש צוות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-663502967d3ef2a7aaa9",
+      "sha": "663502967d3ef2a7aaa9b5b4c3ecf1c3def442c456430e579cc7e928f908f4dc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/48/",
+      "title": "מכרז מס' 11/2017 - אשכול גני איה עבודות שיפוץ שלב א'",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-663d063cce0c8c97f5f8",
+      "sha": "663d063cce0c8c97f5f88068fd553dd7d02f0b4c629c01d1424079673faadf0c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/316/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 31-2024 דרוש/ה מנהל/ת יישובי של הרשות הלאומית לביטחון קהילתי ברשות המקומית",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז כ\"א פנימי/חיצוני מס' 31-2024 דרוש/ה מנהל/ת יישובי של הרשות הלאומית לביטחון קהילתי ברשות המקומית",
+        "number": "31/2024",
+        "published": "23/07/2024",
+        "closing": "20/08/2024",
+        "extension": "המכרז הוארך ל13.8"
+      },
+      "blocked": [
+        "closing",
+        "extension"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-6768be41391e7889d582",
+      "sha": "6768be41391e7889d5823b25a08c2af5eeb1ec8a831a5baeb7a137bcc5e5b4ca",
+      "page": 1,
+      "url": "https://katsrin.com/bids/44/",
+      "title": "מכרז כ\"א מס' 24/2017 - דרושים/ות פסיכולוגים/ות חינוכיים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-67b23e06a1ec66e82951",
+      "sha": "67b23e06a1ec66e82951f5dea4124772725bb88a36e50664b066219f4c1d8344",
+      "page": 1,
+      "url": "https://katsrin.com/bids/225/",
+      "title": "מכרז כ\"א פומבי מס' 50/2022 - סייע/ת כיתתית בחינוך המיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-67fb0648ea2e14ec679a",
+      "sha": "67fb0648ea2e14ec679a1ddd5e1b283390483ae44d5b28a799e1c73b5f330a86",
+      "page": 1,
+      "url": "https://katsrin.com/bids/452/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 93/2025 עו\"ס מלווה צעירים – יתד (18+)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-680b3199c5f43a4d4867",
+      "sha": "680b3199c5f43a4d4867faf7605a5805fcd8592f9a07f527bab2ab47fbb46049",
+      "page": 1,
+      "url": "https://katsrin.com/bids/143/",
+      "title": "מכרז כ\"א פומבי 35/2020 - עובד/ת סוציאלי/ת נערות וצעירות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-682030bc018e37728ce8",
+      "sha": "682030bc018e37728ce89bb3f6fcbbc11fb584302778566347d66eb93ce0a3da",
+      "page": 1,
+      "url": "https://katsrin.com/bids/568/",
+      "title": "ממלא/ת מקום מגשר/ת חינוכי/ת לדוברי השפה האנגלית (לתקופה של 3 חודשים עם אפשרות להארכה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-684fbc78ae8fea3cc227",
+      "sha": "684fbc78ae8fea3cc22780b78076e7d02ddc734adafe6a9ec75d338b34ea93f4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/107/",
+      "title": "31/2019 - 31/2019 - למתן שירותי הנהלת חשבונות, ניהול ובקרה תקציבית, חשבות שכר ושירותי ראיית חשבון עבור מועצה מקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6855776d04b0286f7fec",
+      "sha": "6855776d04b0286f7fec7b8e3ce6a926c4ad22f103e20ef5f6ebbfb6f71df611",
+      "page": 1,
+      "url": "https://katsrin.com/bids/429/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 72/2025 קצין ביקור סדיר (קב\"ס)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-68c73d417fb3b9f11ec9",
+      "sha": "68c73d417fb3b9f11ec96caf19ed32e80a556c3c8525f09edec1338f7dda470c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/214/",
+      "title": "מכרז פומבי (מותנה) מספר 42/2022 למתן שירותי הסעדה בבית הספר הפנימייתי אודם בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6919a42225560f75c279",
+      "sha": "6919a42225560f75c279024728757ed0afbedd2afe7b38a74e11e7bffd55b41c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/395/",
+      "title": "מכרז מס' 2/2025 – השכרת שטח בפארק קצרין לעגלת קפה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-691e31cbb59cacca0df0",
+      "sha": "691e31cbb59cacca0df06416f522b5e1e2ae30d1319b1c2ece580e53e0e74ddb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/210/",
+      "title": "מכרז חוזר מס' 33/2022 - השכרה של תא מס' 5 מתחת לטריבונות מגרשי הטניס בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6982e30aec73959168af",
+      "sha": "6982e30aec73959168af99b6373babe8398b1fb23e242a8018ac5025180ce2ca",
+      "page": 1,
+      "url": "https://katsrin.com/bids/380/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 33/2025 מנהל/ת יישובי למאבק באלימות סמים ואלכוהול (ביטחון קהילתי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6aed090b46ef1016bf6d",
+      "sha": "6aed090b46ef1016bf6dc6240159ea1add5fd0856c31b60664885eaddf003987",
+      "page": 1,
+      "url": "https://katsrin.com/bids/108/",
+      "title": "29/2019 - מכרז 29-2019 - עבודות פיתוח ברחבי המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6af44151de68418c7132",
+      "sha": "6af44151de68418c7132a39fb78c49ac90cae4d72b7c57a8a7fac4e4511b57a4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/189/",
+      "title": "מכרז כ\"א פומבי מס' 9/2022 דרוש/ה מזכירה למחלקה לשירותים העירוניים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6b6a44ebf556a06d933a",
+      "sha": "6b6a44ebf556a06d933a50dfb8c171b4777bb2b0f6cf8d0f758b51400603d2c4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/506/",
+      "title": "מכרז פומבי להקמת מבנה קריית ממשלה 2 בקצרין 53/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6b8d805ac2fab02dd6f5",
+      "sha": "6b8d805ac2fab02dd6f54090c92b1d122690eeb5174394deaf2775ad6d83e1e0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/438/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 78/2025 (הארכה) יו\"ר ועדה לתכנון טיפול והערכה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6c395a4c1e8572e6f24e",
+      "sha": "6c395a4c1e8572e6f24ec9953a3d0ec6c3b06c54eb7c545e782ad0b9380fbb4a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/28/",
+      "title": "מכרז כ\"א מס' 06/2017 - דרוש/ה מפקח/ת תכנון ובניה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6c50fef97a24a20d402a",
+      "sha": "6c50fef97a24a20d402ae3fb20530a8f543e6ab9221af0fd09ed1f54db0ddee0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/431/",
+      "title": "מכרז 2025\\70 למתן שירותים לטיפול בפסולת אלקטרונית ובסוללות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6d579a07863f7c473484",
+      "sha": "6d579a07863f7c47348474020337298385641772d599314a3fbf26fb6eefb61f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/443/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 88/2025 מזכיר/ה למחלקה לשיפור פני העיר (שפ\"ע)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6d79f2e9af86203872b6",
+      "sha": "6d79f2e9af86203872b6c7f64c665eb504e88b4b78f78ade7a52cb1f23fe5ab2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/367/",
+      "title": "מכרז כ\"א מס' 44/2024 - עו\"ס מניעה וטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6ea234168ac31dc79b75",
+      "sha": "6ea234168ac31dc79b751fd91890fd5a0fdbbc2454489f07eb0a863cd2f07bbd",
+      "page": 1,
+      "url": "https://katsrin.com/bids/330/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 28/2025 רכז/ת ביטחון צבאי שוטף (רבש׳׳צ)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6ed85493ed6aef43d956",
+      "sha": "6ed85493ed6aef43d956b66fad391dabb0c1c95c68e63763523f501295cfa727",
+      "page": 1,
+      "url": "https://katsrin.com/bids/553/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 101/2026 פסיכולוג/ית חינוכי/ית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-6f4419020423a8905537",
+      "sha": "6f4419020423a8905537d91dc5fa5f26b8294c84ddf16a7c80f537e1f48af526",
+      "page": 1,
+      "url": "https://katsrin.com/bids/275/",
+      "title": "קול קורא לגיוס מזכירי קלפיות בחירות ברשויות המקומיות 2023",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7053431a80cca7d42647",
+      "sha": "7053431a80cca7d42647df09731a51385d65d67fbe5e1f61c568c1efc4b364ba",
+      "page": 1,
+      "url": "https://katsrin.com/bids/542/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 94/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס משפחה בתחום מוגבלויות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-70ff78e4e103995d68fe",
+      "sha": "70ff78e4e103995d68fe8e3ea4673a01413d1f9da9b1512ec7a63b8ed3392a7c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/524/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 63/2026 דובר/ת הרשות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-71115a7fb97b54e57ea9",
+      "sha": "71115a7fb97b54e57ea997a5ab13464cde1f8731db451638aecd4d96c1d32296",
+      "page": 1,
+      "url": "https://katsrin.com/bids/127/",
+      "title": "מכרז פומבי כ\"א 17/2020 - בודק/ת תוכניות ומידען/ית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-71d3c1542bcf18033e24",
+      "sha": "71d3c1542bcf18033e249d51a448158955adfd22a79010d42e019f53869cce5d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/514/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 62/2026 מנהל/ת מחלקת הנוער היישובי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-723f0507bec7b7bec5f4",
+      "sha": "723f0507bec7b7bec5f435512c1ed02b308c1ecc7c222ed36adee9c393a12f4b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/276/",
+      "title": "מכרז כ\"א מס' 34/2023 - מזכיר\\ה לביה\"ס \"דרכי נועם\"",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-724014ff7572d21054be",
+      "sha": "724014ff7572d21054bec9d2222c9887ebb00637d05dc6b07f43dad5b4946a28",
+      "page": 1,
+      "url": "https://katsrin.com/bids/320/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 39/2024 דובר/ת הרשות המקומית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-72940cad14763f3ccd28",
+      "sha": "72940cad14763f3ccd28c3a5ab936eaa04f223dcd90c8c6d6da01976f1239406",
+      "page": 1,
+      "url": "https://katsrin.com/bids/259/",
+      "title": "מכרז כ\"א מס' 10/2023 - עו\"ס קהילתי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-72df7c84934ea95b2935",
+      "sha": "72df7c84934ea95b2935e3d68a120ac7e0b17ef45909569088d3513a0caeb996",
+      "page": 1,
+      "url": "https://katsrin.com/bids/393/",
+      "title": "מכרז מס' 50/2025 – שיפוץ כיכר התרבות, קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-735ace3f2eb7177fc381",
+      "sha": "735ace3f2eb7177fc3812eca3caa8cc2d7fe52b87aa308c581a6cb80875663e6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/54/",
+      "title": "פ\"ק מס' 2/2018 - השכרה של משרדים בגודל כ- 127 מ\"ר במרכז מסחרי איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-73bcbeea055da1d03056",
+      "sha": "73bcbeea055da1d0305629e113f81751bcf7d554ad1e5ce1648176a1e6ee9df8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/566/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 112/2026 קצין ביטחון מוסדות חינוך (קב\"ט מוס\"ח)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-73c98a598205c00b2f7f",
+      "sha": "73c98a598205c00b2f7f5e4fc8d1e3e2b83121766810d59a227ebb6138efba1a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/164/",
+      "title": "מרכז 21/2021 - סייע/ת צמוד/ה לתמיד/ה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-74eed4a9bbb693ba5ce0",
+      "sha": "74eed4a9bbb693ba5ce0f65e89bcc10abe7b54c1cef9894598c814d4a699db49",
+      "page": 1,
+      "url": "https://katsrin.com/bids/29/",
+      "title": "מכרז מס' 09/2017 - מעון יום 3 כיתות – עבודות ריהוט נייד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-74f60cf0c8170076ad1e",
+      "sha": "74f60cf0c8170076ad1e436eb56339981b9091908f141fa615ae3ac251be4be1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/317/",
+      "title": "מכרז כ\"א פנימי/ פומבי מס' 35-2024 דרוש/ה פקח/ית עירוני/ת",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-755f80757904134f176c",
+      "sha": "755f80757904134f176c06f01817cb314b4e91a3cb5c79d85d1c9dec58592e4a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/391/",
+      "title": "מכרז מס' 31/2025 – הקמת מחסן מל\"ח, קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-757a8641fefc4a7e3696",
+      "sha": "757a8641fefc4a7e3696ae35e207a8587afbf6a43d31c7d2bf661706132fa2a6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/104/",
+      "title": "26/2019 - מכרז פומבי כ\"א מס' 26/2019 - קצין ביקור סדיר (קב\"ס)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7599f0e30b295e3bf1d6",
+      "sha": "7599f0e30b295e3bf1d62e71047de8b81aac664b24504b7d4b6fd00b5b8defbf",
+      "page": 1,
+      "url": "https://katsrin.com/bids/319/",
+      "title": "מכרז כ\"א פנימי פומבי מס' 37-2024 דרוש/ה חשב/ת שכר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-75e7237ccd02a0d6d540",
+      "sha": "75e7237ccd02a0d6d5405eacaee9ae74f0339eb27b678ae70dfe6a9c2b718c00",
+      "page": 1,
+      "url": "https://katsrin.com/bids/349/",
+      "title": "מכרז פומבי כ\"א מס' 66/2024 מהנדס/ת המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-75e793ff1e8703c33b8e",
+      "sha": "75e793ff1e8703c33b8e577292ec9879058c1cd74bb7c4d527c7d8371277f319",
+      "page": 1,
+      "url": "https://katsrin.com/bids/31/",
+      "title": "מכרז כ\"א מס' 8/2017 - קצין ביקור סדיר (קב\"ס)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-77461497b446893ee957",
+      "sha": "77461497b446893ee957052bd486109a844b41751195717b68b7c23a10e38a2a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/410/",
+      "title": "מכרז כ\"א פומבי מס' 15/2025 (הארכה) עו\"ס קהילה, חרום וצח\"ש (צוות חוסן שכונתי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-77ac0b614bfaa73d5e73",
+      "sha": "77ac0b614bfaa73d5e73a36c4ac605ef0d5b19a7ba90b6e61e6ca7c8b4b87e2c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/334/",
+      "title": "דרוש/ה מ\"מ מזכיר/ ת משאבי אנוש ושכר (לצורך החלפה בחל\"ד)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-77bed3c742fdc01f30c8",
+      "sha": "77bed3c742fdc01f30c8280937f170622d6477f3744fff0bd2d7e44e3f91dca1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/20/",
+      "title": "31/2016 - מתן שירותים משפטיים לגביית חובות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7887ca44e481284c7d96",
+      "sha": "7887ca44e481284c7d9670af8c892274159ffee101c36d43f99184e71d973267",
+      "page": 1,
+      "url": "https://katsrin.com/bids/118/",
+      "title": "מכרז פומבי כ\"א 7/2020 - מנהל\\ת איכות הסביבה ופסולת",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7a01061a080522d014ab",
+      "sha": "7a01061a080522d014ab9578470a3b3163edb1e351701879a916cbc881ff37d3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/292/",
+      "title": "מכרזי שכרות נכסים במרכז מסחרי איתן 1/24 - 2/24 - 3/24 - 4/24 - 5/24 - 6/24",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7b4f028309c225da1051",
+      "sha": "7b4f028309c225da1051177874b18792ee563c70438fd4bf1d0e631f11165fe2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/389/",
+      "title": "מכרז מס' 45/2025 – השכרת תא מס' 5 ברחוב האומנים, קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7bb989b1c855f0183642",
+      "sha": "7bb989b1c855f0183642c68a61ff05e6f8eebaff8383296c8620990c3023a8aa",
+      "page": 1,
+      "url": "https://katsrin.com/bids/327/",
+      "title": "מכרז כ\"א מס' 42/2024 - תחשיבנ/ית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7c0ce7e69838ebfcca68",
+      "sha": "7c0ce7e69838ebfcca68f1c57bb6956d0cbf378164eb0a646d5b9cd8a4524246",
+      "page": 1,
+      "url": "https://katsrin.com/bids/236/",
+      "title": "מכרז 3-2023 - השכרה של קומת משרדים בגודל כ- 222 מר במרכז המסחרי אית ן",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 3-2023 - השכרה של קומת משרדים בגודל כ- 222 מר במרכז המסחרי אית ן",
+        "number": "3/2023",
+        "published": "13/12/1901 23:06",
+        "closing": "16/02/2023",
+        "extension": "הארכת מועד אחרון להגשת מכרז 03/2023 עד לתאריך 16.2.2023"
+      },
+      "blocked": [
+        "published"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-7c570f46241b03919e61",
+      "sha": "7c570f46241b03919e61bfee953019c4afd7a3795cb67442346b8bf06efd6760",
+      "page": 1,
+      "url": "https://katsrin.com/bids/284/",
+      "title": "מכרז כ\"א פומבי מס' 41/2023 - דרוש/ה מלווה בהסעות לתלמידים בחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7cb922b87cc47b4a4e4e",
+      "sha": "7cb922b87cc47b4a4e4eaecd366ed3a425999f4b118d18cf3494b331239e798d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/495/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 40/2026 עובד/ת סוציאלי/ת נערות (הארכה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7cdb9b0957c82c626a19",
+      "sha": "7cdb9b0957c82c626a19ebda4a6a8b8948b62221c9d2b99bf520ffaa6dbc62e3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/290/",
+      "title": "מכרז 44/2023 - הקמת תחנות טרנספורמציה טרומיות ברחבי אזור התעשייה קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7d48da0df52d36f08db5",
+      "sha": "7d48da0df52d36f08db592d5608b3f6eb0ab15e37b8882c96c5f22caaeed712a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/360/",
+      "title": "מכרז כ\"א חיצוני מס' 01/2025 מזכיר/ה ביה\"ס גמלא",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7e6a0be745a5448695b0",
+      "sha": "7e6a0be745a5448695b013a7b570ada82520f5b869dd1264492ed968903fe618",
+      "page": 1,
+      "url": "https://katsrin.com/bids/414/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 24/2025 (הארכה) עו\"ס מדריך-ראש צוות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7ed0fee536ca1fc9f7dd",
+      "sha": "7ed0fee536ca1fc9f7dd5d2313e9cd6dd0c01a87cda009a7b9b4e82881295c8c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/562/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 107/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס לפי חוק הנוער (טיפול והשגחה)",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז כ\"א פנימי וחיצוני מס' 107/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס לפי חוק הנוער (טיפול והשגחה)",
+        "number": "107/2026",
+        "published": "15/10/2026 16:00",
+        "closing": "19/11/2026 12:00",
+        "price": "עלות רכישת המכרז: 2000 ₪"
+      },
+      "blocked": [
+        "price"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-7edbec625e5a020465f6",
+      "sha": "7edbec625e5a020465f61e2a5f855f46ddd8786012f3b34bb3c6f3c9b5c4a35b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/502/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 49/2026 מפקח בכיר (חוקר) לתכנון ובנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7f41fe65db8bc4a9f46f",
+      "sha": "7f41fe65db8bc4a9f46fde4f0e0eb19bdfe885fb660bb35189bf78386a059b22",
+      "page": 1,
+      "url": "https://katsrin.com/bids/300/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 16/2024 עו\"ס קהילתי וצח\"ש (צוות חוסן שכונתי) (משרה מותנית)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-7f813570dabba8811acc",
+      "sha": "7f813570dabba8811acc08d0406b678032029bb417dfee8485bebd210d22ae2c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/449/",
+      "title": "המועצה המקומית קצרין מכרז פומבי 86/2025 להקמת מתקני פרסום, תחזוקתם ומתן זכויות פרסום במועצה המקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "המועצה המקומית קצרין מכרז פומבי 86/2025 להקמת מתקני פרסום, תחזוקתם ומתן זכויות פרסום במועצה המקומית קצרין",
+        "number": "86/2025",
+        "published": "10/12/2025 12:00",
+        "closing": "11/01/2026 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪",
+        "meeting": "סיור מציעים יתקיים ב-04/01/26 (רשות). יום ראשון בשעה 11:00.",
+        "completed_meeting": "ביום ראשון 04/01/2026 התקיים סיור מציעים (רשות)"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-7fe03ee682fa72d93338",
+      "sha": "7fe03ee682fa72d933386dd5593ac390fb39ed214aa0e5b4425ad9e6b4417ec5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/25/",
+      "title": "מכרז כ\"א מס' 02/2017 - מזכיר/ה למנכ\"לית המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8002f155b62e1a222e60",
+      "sha": "8002f155b62e1a222e60af13167dea70d84aa5c2dc94852ce0eacd9a48b1faa5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/253/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 24/2025 (הארכה) עו\"ס מדריך-ראש צוות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-80ca82d9830f908710bb",
+      "sha": "80ca82d9830f908710bb428cb08bf34ff823a2dc3d02ef843fb344e4d5985613",
+      "page": 1,
+      "url": "https://katsrin.com/bids/268/",
+      "title": "מכרז 31/2023 - בי\"ס דרכי נעם - עבודות שידרוג",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-80e59659cb3ab0c0286b",
+      "sha": "80e59659cb3ab0c0286b12e10de2f3f2c21f117a91cc5dfdf9e6bd80c43fa2f9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/343/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 57-2024 מנהל/ת יישובי למאבק באלימות סמים ואלכוהול (ביטחון קהילתי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8122b3b338f5399f5418",
+      "sha": "8122b3b338f5399f5418c91f5e8be55a1fa43d3f988d673e13efb00056f5eae4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/119/",
+      "title": "מכרז כ\"א 4/2020 - מהנדס/ת המועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-812ba930d808bbc84c10",
+      "sha": "812ba930d808bbc84c103546658df8d9acab4df037bac07109241d336f9a5cfc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/55/",
+      "title": "פ\"ק מס' 3/2018 - מבנה להשכרה בגודל כ- 153 מ\"ר במרכז איתן, לשימוש רשת מזון / קפה שבבעלותה מינימום סניפים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8243730e0777fdcb5266",
+      "sha": "8243730e0777fdcb526622010629c78f18c02e7456ab584e42cb1bab60002562",
+      "page": 1,
+      "url": "https://katsrin.com/bids/295/",
+      "title": "מכרז 07/2024 - השכרת 400 מ\"ר בבניין לטכנולוגיות מתקדמות בקצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 07/2024 - השכרת 400 מ\"ר בבניין לטכנולוגיות מתקדמות בקצרין",
+        "number": "7/2024",
+        "published": "04/02/2024 14:58",
+        "closing": "15/02/2024 15:00",
+        "price": "עלות רכישת המכרז: 500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-82a35948f2fe8ceddfde",
+      "sha": "82a35948f2fe8ceddfdedc244426ed9bd2cab4f4c1e4c798b3cfaaaa12eb36af",
+      "page": 1,
+      "url": "https://katsrin.com/bids/551/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 100/2026 אחראי תחום מקלטים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-82fd081715d1962acdbc",
+      "sha": "82fd081715d1962acdbc28d726ef9248a594fec5526efd73e951b0a7795ada6d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/432/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 78/2025 יו\"ר ועדה לתכנון טיפול והערכה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8383492628c0b62dcc6a",
+      "sha": "8383492628c0b62dcc6a2249cd777289190ff805ff52349c7920b72721c20b0d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/154/",
+      "title": "מכרז כ\"א פומבי מס' 9/2021 - דרוש/ה מפקח תכנון ובנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8390828b68d20da54a11",
+      "sha": "8390828b68d20da54a11597c1a617f3f9c3f3fbe8377ba4c6b7bdf1c77c89856",
+      "page": 1,
+      "url": "https://katsrin.com/bids/382/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 36/2025 עובד/ת משאבי אנוש (מחלקת חינוך)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-83b65ce0ea73b4951953",
+      "sha": "83b65ce0ea73b49519538127b153ec75b63f8ca9f94658708de8fc57786fff72",
+      "page": 1,
+      "url": "https://katsrin.com/bids/306/",
+      "title": "מכרז 10/2024 - בניית מבנה חדש לבית ותיקי קצרין והגולן",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 10/2024 - בניית מבנה חדש לבית ותיקי קצרין והגולן",
+        "number": "10/2024",
+        "published": "30/04/2024",
+        "closing": "02/06/2024 12:00",
+        "price": "עלות רכישת המכרז: 2500 ₪",
+        "meeting": "סיור קבלנים חובה יתקיים ביום חמישי 9.5.24 בשעה 11:00",
+        "clarification": "שאלות הבהרה יש לשלוח למיילים, עד לתאריך 22.05.24",
+        "contact": "איברהים שומשום - r.ibrahem.sh@gmail.com"
+      },
+      "blocked": [
+        "contact"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-8513260f857b8311e7ed",
+      "sha": "8513260f857b8311e7ed9efe451be3dde799d974f370f0ca1fb528c9581e7fda",
+      "page": 1,
+      "url": "https://katsrin.com/bids/62/",
+      "title": "15/2018 - מכרז תוספת ממ\"מים בגני ילדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8525fd49ad6d87b5eea7",
+      "sha": "8525fd49ad6d87b5eea71a03d4866ce12c181b670530ac819b12af41b6a9c726",
+      "page": 1,
+      "url": "https://katsrin.com/bids/76/",
+      "title": "- פרוטוקול מכרז 18/2018 – נופי גולן גוונים שלב א' ומרכז פסגה שיפוץ ושדרוג",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8574868ceb2c10a83b79",
+      "sha": "8574868ceb2c10a83b7949f11ddca68e09e230c9dadd3caa8d917b28a6dc83f0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/162/",
+      "title": "מכרז 20/2021 - בודק בקשות להיתרי בנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-85c07f0f884ebde8890b",
+      "sha": "85c07f0f884ebde8890bcdddcadfd7545ff7c0480514564a5f6598d298eea618",
+      "page": 1,
+      "url": "https://katsrin.com/bids/111/",
+      "title": "מאגר יועצים 2020 – הזמנה להרשמה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-85c3997b1124f00cd71a",
+      "sha": "85c3997b1124f00cd71a03b07ab0b345c0fb2cde20eb8d868549dcf0ed6ab3c4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/388/",
+      "title": "מכרז כ\"א פנימי/חיצוני - מ\"מ סמנכ\"ל פיתוח ואסטרטגיה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8691a829ba2b3963749d",
+      "sha": "8691a829ba2b3963749d9581c4b86b255a87e082c59ddc3616cc918f91464fce",
+      "page": 1,
+      "url": "https://katsrin.com/bids/195/",
+      "title": "מכרז כ\"א פומבי מס' 19/2022 דרוש/ה מפקח (חוקר) תכנון ובנייה ובודק בקשות להיתרי בנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-869b70c66a8fbbca02e5",
+      "sha": "869b70c66a8fbbca02e5973234bd2863527cf229fa7b593c7c9ff885a34ba81b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/416/",
+      "title": "מכרז כ\"א פומבי מס' 63/2025 (הארכה) עו\"ס אזרחים ותיקים עולים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-86b19c0363d14f61e5c6",
+      "sha": "86b19c0363d14f61e5c6c1246f7ecb9a824c12101fe61935ddec24409a94295f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/272/",
+      "title": "מכרז 30/2023 - פארק קצרין - עבודות פיתוח, גינון",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-86e965c5925bab587e32",
+      "sha": "86e965c5925bab587e32bd3a9ffa37224a37060196321d1557216eec01ac691b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/80/",
+      "title": "- פרוטוקול מכרז 14/2018 - נקיון רחובות, טיאוט ומנוף ברחבי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-871cadc8bb05a2b32e09",
+      "sha": "871cadc8bb05a2b32e0987add0b9c5bef052ad6e5077ff919ebdaff13708654c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/135/",
+      "title": "מכרז חיצוני - 29/2020 - מזכירה לבית הספר גמלא",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8728245b669521a88dc2",
+      "sha": "8728245b669521a88dc2d9bc94dd22e32a84876b8a29653eeeca96176df08110",
+      "page": 1,
+      "url": "https://katsrin.com/bids/423/",
+      "title": "מכרז פומבי כ\"א מס' /2025 מנהל/ת אגף שירות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8731ceee5334d282128b",
+      "sha": "8731ceee5334d282128b89c694125da42917d118fbac8efea3636be70612a6ae",
+      "page": 1,
+      "url": "https://katsrin.com/bids/260/",
+      "title": "מכרז כ\"א פומבי מס' 19/2023 - בודק/ת בקשות להיתרי בניה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-881666216c62b1d612bf",
+      "sha": "881666216c62b1d612bfcef571abb2332fd68aa98e3ae3e96eed5ddd461e1e6d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/239/",
+      "title": "מכרז כ\"א פומבי מס' 60/2022 רכז/ת שי\"ל (שירותי לתושב) ופרויקטור/ית לטיפול בעולים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-88583524f878df1aaa24",
+      "sha": "88583524f878df1aaa247406df0f52720ca61f9f0c9efe9f79f424b78c29116e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/158/",
+      "title": "מכרז 16/2021 - השכרה של תא מס' 3 תחת לטריבונות מגרשי הטניס בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-88e049ea7831aec5f962",
+      "sha": "88e049ea7831aec5f9625d52adc8213784c126bb19580e3b72cb159912b0b352",
+      "page": 1,
+      "url": "https://katsrin.com/bids/490/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 42/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס משפחה בתחום מוגבלויות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-89e50cda1aefb243ffbf",
+      "sha": "89e50cda1aefb243ffbf53a3cab447bcd8384a7f533cc46652c14bd4fa5d037e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/84/",
+      "title": "מכרז פק 31/2018 - מכרז פק 312018 – מבנה להשכרה בגודל כ-154 מ\"ר במרכז מסחרי איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8a5de7fd9a88c87d73f2",
+      "sha": "8a5de7fd9a88c87d73f269dd4184507ed5b38b87def0e4b02c06693cc8d210ff",
+      "page": 1,
+      "url": "https://katsrin.com/bids/308/",
+      "title": "מנהל/ת מחלקת חינוך",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8a68a4dbd004d16d0013",
+      "sha": "8a68a4dbd004d16d0013b39bf43d0c2889b79b5757687fbece00d9e4237f35e6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/571/",
+      "title": "מכרז 44/2026 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח השיפוט של המועצה המקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 44/2026 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח השיפוט של המועצה המקומית קצרין",
+        "number": "44/2026",
+        "published": "09/11/2026 12:00",
+        "closing": "13/12/2026 23:00",
+        "clarification": "שאלות הבהרה עד 30.11"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-8aa3a32b289c596d5cad",
+      "sha": "8aa3a32b289c596d5cadf0ca5c8bdc51a9fdb7c604730eb7ab88dd4445e3faca",
+      "page": 1,
+      "url": "https://katsrin.com/bids/538/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 90/2026 אם/אב בית מועדונית משפחתית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8aedfb4ee447e3de06c7",
+      "sha": "8aedfb4ee447e3de06c71db0b7ed5a6b631717e737eb74d77a3cdff301f33342",
+      "page": 1,
+      "url": "https://katsrin.com/bids/245/",
+      "title": "מוקדן/ית למוקד רוא\"ה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8b3f8a5776d9df3a55f9",
+      "sha": "8b3f8a5776d9df3a55f9eb19dfe8d2cacf184fbe43db15dc2ba414b997731655",
+      "page": 1,
+      "url": "https://katsrin.com/bids/485/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 33/2026 מכרז כ\"א פומבי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8bb510002ea7569132e9",
+      "sha": "8bb510002ea7569132e90e01b22ecf5aafe7f52da0164d7adf96d1b24bbb8b45",
+      "page": 1,
+      "url": "https://katsrin.com/bids/261/",
+      "title": "מכרז כ\"א פומבי מס' 22/2023 דרוש/ה דרוש/ות סייע/ות לגני ילדים ובתי ספר (מספר משרות)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8d0b548b4d2dbf678087",
+      "sha": "8d0b548b4d2dbf6780874984c58f255d4a2816f2f64e7915ee91f2b9ba24684f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/163/",
+      "title": "מכרז 19-2021 - מנהל מדור גנים והגיל הרך",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8d2b44828f865e11aa31",
+      "sha": "8d2b44828f865e11aa3161097b84e89415c5006b538ccc9c5840660d222d18bc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/528/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 70/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס משפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8d627516ab8ec2c355d7",
+      "sha": "8d627516ab8ec2c355d7ebe755c4ac8b5ad2c9555b1eafda45ffd73d10dd58b1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/120/",
+      "title": "מכרז פומבי כ\"א 9/2020 - דרוש/ה פרויקטור/ית קליטה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8e0c900225143a9d6f3c",
+      "sha": "8e0c900225143a9d6f3cc36bcf91d7a951e65f7d8d2fa838f4fed344c1dea3e5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/262/",
+      "title": "מכרז כ\"א פומבי מס' 23/2023 דרוש/ה מלווה בהסעות לתלמידים בחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8e4703e76a6de9c88f1a",
+      "sha": "8e4703e76a6de9c88f1a00fc7755a341d54461f0384145e64002ed304d25ca51",
+      "page": 1,
+      "url": "https://katsrin.com/bids/371/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 20/2025 מנהל/ת היחידה לפיתוח כלכלי וקשרי חוץ",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8e6ed1134ef4e9b5f52f",
+      "sha": "8e6ed1134ef4e9b5f52f6513c217ee38854c438e9e2457d193f806295a71d213",
+      "page": 1,
+      "url": "https://katsrin.com/bids/251/",
+      "title": "מכרז כ\"א פומבי מס' 13/2023 - מנהל/ת מדור גנים וגיל הרך",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8ec81a907f14e3444463",
+      "sha": "8ec81a907f14e34444632395574d76e40f2efc865d0ca79f862164710167a773",
+      "page": 1,
+      "url": "https://katsrin.com/bids/541/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 93/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס משפחה - הארכה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8f1776145ef27bb5fd72",
+      "sha": "8f1776145ef27bb5fd72d6e806b11f990458bb1a299fd578cf70736c51e89800",
+      "page": 1,
+      "url": "https://katsrin.com/bids/472/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 09/2026 תומכ/ת חינוך בגן/בכיתה לחינוך מיוחד משרה מותנית*",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-8f9fd8207daca450a17c",
+      "sha": "8f9fd8207daca450a17ca112dcaa36fc78ed3610e4b4a18cf57700ac56bb7f49",
+      "page": 1,
+      "url": "https://katsrin.com/bids/500/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 47/2026 מזכיר/ה מחלקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-90880d81633a87fefed6",
+      "sha": "90880d81633a87fefed65f41ffaa7d7331bcc15e786ddc31950dfc4dae32e1ed",
+      "page": 1,
+      "url": "https://katsrin.com/bids/43/",
+      "title": "מכרז כ\"א מס' 21/2017 - דרוש/ה מלווה בהסעות לתלמידים בחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9090da6667e65a15a4ab",
+      "sha": "9090da6667e65a15a4ab2acdf5e3e548dcbeabb25f972f9f43bd540059b7000a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/277/",
+      "title": "דרושים - מדריכי מוגנות לבתי הספר בקצרין (משרה מותנית)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-916dd8ae5936c9e63d4f",
+      "sha": "916dd8ae5936c9e63d4ff52fe402bd450022b8344f02cb6a5061ff4b2124be43",
+      "page": 1,
+      "url": "https://katsrin.com/bids/58/",
+      "title": "43221 - שירותי ניקיון טיאוט ומנוף ברחובות קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9274f4e42b0ac8170464",
+      "sha": "9274f4e42b0ac817046457d6ffd25b60833bb9d9cb3f38e3e9688f2b9a7b7f7a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/428/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 73/2025 אב בית/איש תחזוקה (בחווה החקלאית)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9328efeec3edc18a2421",
+      "sha": "9328efeec3edc18a24218b2746d658da94b4a695537063a80426c895b700c84d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/533/",
+      "title": "מכרז פומבי מס' 04/2026 לביצוע עבודות ניקיון ואחזקה בפארק קצרין העתיקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-93c1cec9b49b8e66ef55",
+      "sha": "93c1cec9b49b8e66ef5585e55d2c349dc3cad339c6f845601667aa1af70be72b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/473/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 03/2026 מנהל/ת יחידת פיקוח על הבניה בוועדה מקומית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-93c3bc5960bd88d94ddb",
+      "sha": "93c3bc5960bd88d94ddb2061a27786f93b9eb7f16f17b09a0ac4b45c2735bfbc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/454/",
+      "title": "\"מכרז פומבי מס'90/2025 למתן שירותי החכרת רכב בשיטה ליסינג תפעולי",
+      "layout": "detail",
+      "fields": {
+        "title": "\"מכרז פומבי מס'90/2025 למתן שירותי החכרת רכב בשיטה ליסינג תפעולי",
+        "number": "90/2025",
+        "published": "28/10/2025 12:00",
+        "closing": "06/01/2026 23:00",
+        "price": "עלות רכישת המכרז: 1500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-93ddec158d6d4099ba40",
+      "sha": "93ddec158d6d4099ba40b2e35c4ef09d1653c843b7ca39bd1ee8d1b6088d2902",
+      "page": 1,
+      "url": "https://katsrin.com/bids/116/",
+      "title": "מכרז כ\"א פומבי מס' 5/2020 – בודק/ת תוכניות ומידען/ית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-95d7da1a19a8894e7cad",
+      "sha": "95d7da1a19a8894e7cadb8505fe409544a779714b18a99e6524b4a8c7c8981c8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/530/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 77/2026 רכז/ת משאבי אנוש (אחראי/ת תומכות חינוך)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-96078da2bd2a8640ac50",
+      "sha": "96078da2bd2a8640ac50098e780b71b47f8840a7522f3d68c7fa69e92647d7fd",
+      "page": 1,
+      "url": "https://katsrin.com/bids/136/",
+      "title": "מכרז 31/20 לביצוע עבודות אחזקת מערכות תאורת חוץ ומתקני חשמל במוסדות ציבור וחינוך ברחבי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-96ec954e4d877d24f8b6",
+      "sha": "96ec954e4d877d24f8b6451a055682e31de0ccf35c742c8057cc52abeae1aea1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/420/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 65/2025 גורם מתכלל אזרחים ותיקים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-97087bd5a33f33e5e4f8",
+      "sha": "97087bd5a33f33e5e4f857994758ab6bd09f35100edb11cc89ddca22cb7a47df",
+      "page": 1,
+      "url": "https://katsrin.com/bids/274/",
+      "title": "מכרז מס' 33/2023 - הסעות תלמידים לשנה\"ל תשפ\"ד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-971b871a58c5ebc44bae",
+      "sha": "971b871a58c5ebc44bae3c212ab5a18541ce21ac42512441b86f65608dfadb36",
+      "page": 1,
+      "url": "https://katsrin.com/bids/123/",
+      "title": "מרכז פומבי 13/20 למתן שירותים לפינוי ואחזקת כלי אצירה לפסולת אריזות קרטון ופסולת נייר ברחבי המועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-973d6cc777c2b2b29b05",
+      "sha": "973d6cc777c2b2b29b05c5eb556b9ca19431022d333adaf439819f9a87ca7729",
+      "page": 1,
+      "url": "https://katsrin.com/bids/518/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 66/2026 מדריכ/ת במועדונית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-97679556b6a9917abaaa",
+      "sha": "97679556b6a9917abaaa02c701e7539d2e4414ee470c0d0d60317af79f75e550",
+      "page": 1,
+      "url": "https://katsrin.com/bids/301/",
+      "title": "מכרז חדש מס' 17/2024 השכרת חנות בגודל 31.70 מ\"ר במרכז מסחרי",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז חדש מס' 17/2024 השכרת חנות בגודל 31.70 מ\"ר במרכז מסחרי",
+        "number": "17/2024",
+        "published": "27/03/2024",
+        "closing": "18/04/2024 10:00",
+        "price": "עלות רכישת המכרז: 1000 ₪",
+        "meeting": "סיור מציעים חובה יתקיים בכניסה למרכז איתן בקצרין, יתקיים ביום חמישי 11.4.24 בשעה 10:00 .",
+        "contact": "לשאלות הבהרה ניתן לפנות למנהלת הרכש במייל mrehesh@qatzrin.muni.il"
+      },
+      "blocked": [
+        "price"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-97ba6f7533a4234e1b56",
+      "sha": "97ba6f7533a4234e1b5615d8e765f78871d53b16de79073b6aeb29e93999a4f6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/64/",
+      "title": "43405 - מכרז 11/2018 - בי\"הס \"גמלא\" אולם התכנסות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-97c26562d46c26b97337",
+      "sha": "97c26562d46c26b97337d6012a62f4435487c83fa6a3fac1b12ca1779948d0a2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/175/",
+      "title": "פרסום פומבי - מכרז 27-2021 - עוס מועדוניות וחוק נוער",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-98309be690bdaa0c25b9",
+      "sha": "98309be690bdaa0c25b99076f04d823a97b276fac83613feef47bd82ac3d4e53",
+      "page": 1,
+      "url": "https://katsrin.com/bids/137/",
+      "title": "מכרז 32/2020 - שיפוץ אולם התעמלות להקמת משחקיה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-983ab25dd8246e9d7b20",
+      "sha": "983ab25dd8246e9d7b20606bb7610b37bbf35171bf5a7bb85fef91e224b4daf4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/441/",
+      "title": "מכרז 42/2025 שילוט עירוני ותיירותי ברובע 11 והשלמת שילוט ברחבי קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 42/2025 שילוט עירוני ותיירותי ברובע 11 והשלמת שילוט ברחבי קצרין",
+        "number": "42/2025",
+        "published": "28/10/2025 12:00",
+        "closing": "18/12/2025 12:00",
+        "price": "עלות רכישת המכרז: 1000 ₪",
+        "meeting": "כנס מציעים – חובה 9/12/2025 בשעה 12:00",
+        "clarification": "מועד אחרון לשאלות הבהרה- 11/12/2025 בשעה 12:00"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-98945f1eca2e5616b8bb",
+      "sha": "98945f1eca2e5616b8bbb99543830f27cbaa20d4f3509c7a2eed29fcc2e90133",
+      "page": 1,
+      "url": "https://katsrin.com/bids/148/",
+      "title": "מכרז 0112021 - סלילת כבישים אזור התעשיה קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-98e5954dfc92ed12e219",
+      "sha": "98e5954dfc92ed12e219d69fe024923d3fca8a90fcabda1041355d6c0db4eb6e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/198/",
+      "title": "עוזר/ת גזבר המועצה מילוי מקום בתקופת חופשת לידה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-98eb6594a141d783d351",
+      "sha": "98eb6594a141d783d3516c4df6408e49d4c92a76a81ae4717426f6f217d578bb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/69/",
+      "title": "- פרוטוקול מכרז 10/2018 – שרותי הסעות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-990744ccc69679edf5b4",
+      "sha": "990744ccc69679edf5b45237cfe98e8238a6a6b555c26c9b589eb3b732106009",
+      "page": 1,
+      "url": "https://katsrin.com/bids/94/",
+      "title": "מכרז 34/2018 - כתב כמויות - מכרז 34/2018 - מקצרין מתנ\"ס מרכז ספורט - מיכלי איזון",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-993b7938c06d1785ae17",
+      "sha": "993b7938c06d1785ae175b7df66424c6feb196b3f551c702cf68f1352b12a914",
+      "page": 1,
+      "url": "https://katsrin.com/bids/415/",
+      "title": "הודעה בדבר קביעת מועד ומקום לבחירת רב עיר בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9b34de077304c7287e8a",
+      "sha": "9b34de077304c7287e8ae0fa33c6c5d29f756c0836cc830519de0a0db2e6585d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/565/",
+      "title": "מכרז פנימי/פומבי כ\"א מס' 110/2026 עובד אחזקה-חשמלאי ראשי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9cba97cefe75158ce555",
+      "sha": "9cba97cefe75158ce5557ee2938a2ef20636a2fe95235159e3967819be3f00bf",
+      "page": 1,
+      "url": "https://katsrin.com/bids/405/",
+      "title": "מכרז 59/2025 - בי\"ס גמלא - תכנון וביצוע 2 כיתות לימוד ו-2 ממ\"מים יבילים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9dba89a8131978ea835b",
+      "sha": "9dba89a8131978ea835b09dfd8f2db387f42ac8fe9cfae53b4633f0d992cb372",
+      "page": 1,
+      "url": "https://katsrin.com/bids/57/",
+      "title": "43374 - מכרז שירותי הסעות תלמידים ו/או עובדי הוראה למוסדות חינוך רגיל ומיוחד ולהסעות אקראיות ומיוחדות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9dca68aaff3e9d2ad218",
+      "sha": "9dca68aaff3e9d2ad21848c5da3dcdd7cdc028003c74ec51c0c2018d8959967c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/561/",
+      "title": "מכרז פומבי מס׳ 106/2026 אספקה, התקנה ותחזוקה של מערכת מידע גיאוגרפי למועצה ולוועדה המקומית לתכנון ובניה.",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס׳ 106/2026 אספקה, התקנה ותחזוקה של מערכת מידע גיאוגרפי למועצה ולוועדה המקומית לתכנון ובניה.",
+        "number": "106/2026",
+        "published": "15/10/2026 16:00",
+        "closing": "08/11/2026 12:00",
+        "price": "עלות רכישת המכרז: 2000 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-9e7e7c913c36fbe9a949",
+      "sha": "9e7e7c913c36fbe9a949347e7709635c0537b77d46344f0e2845283851bc0e99",
+      "page": 1,
+      "url": "https://katsrin.com/bids/314/",
+      "title": "מכרז כ\"א פנימי / פומבי מס' 32-2024 דרוש/ה בודק/ת בקשות להיתרי בנייה היקף משרה: 100% משרה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9ef4c667f9a04ad1371e",
+      "sha": "9ef4c667f9a04ad1371ece2cd903d6ddf34f8dfcf8565f7f536a728f9598929e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/282/",
+      "title": "מכרז 37/2023 - פארק קצרין העתיקה - שיפוץ מבני העתיקות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-9fbe37adf9cb3d6613c0",
+      "sha": "9fbe37adf9cb3d6613c0f6db348e233718bde780c129f916e4b5337bed2700fa",
+      "page": 1,
+      "url": "https://katsrin.com/bids/110/",
+      "title": "- מכרז 33-2019 - סייעת חינוך מיוחד באולפנה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a0dbfa41bd971e72a9b9",
+      "sha": "a0dbfa41bd971e72a9b9dfb0841e2388209a6b8d3c72d99cc3b3bece358f468e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/574/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 119/2026 מנהל/ת מחלקת צעירים קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a14dc0c148a61c86f31a",
+      "sha": "a14dc0c148a61c86f31a84c4a5434eabadb536152050559504a77f51b15d4cf0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/387/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 46/2025 עו\"ס טיפול בנפגעי ההתמכרויות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a1dfc3595b3dfed76461",
+      "sha": "a1dfc3595b3dfed764615a69975956676ff0064926b67b40ca47583e03ed920f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/131/",
+      "title": "מכרז כ\"א פומבי מס' 21/2020 - מנהל/ת בית ספר תיכון",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a289fcb2dce3e9d2aa06",
+      "sha": "a289fcb2dce3e9d2aa06b908a8c79c42d6a13d1e9f97c122c256c96f5171a430",
+      "page": 1,
+      "url": "https://katsrin.com/bids/73/",
+      "title": "- פרוטוקול מכרז 15/2018 – ביצוע מממים בגני ילדים בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a327cb3516d0450d3606",
+      "sha": "a327cb3516d0450d36061906acff18db903a07940eb9ac16b314a49f929c2285",
+      "page": 1,
+      "url": "https://katsrin.com/bids/307/",
+      "title": "קול קורא מכרז07/2025 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח שיפוט של המועצה המקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "קול קורא מכרז07/2025 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח שיפוט של המועצה המקומית קצרין",
+        "number": "7/2025",
+        "published": "11/02/2025 12:00",
+        "closing": "15/05/2025 12:00"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-a3fab81073a82f3ce554",
+      "sha": "a3fab81073a82f3ce554c5f8c5fb97acd465a30ee83d002987688bdbf8566ac7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/122/",
+      "title": "מכרז פומבי כ\"א 12/2020 - דרוש/ה פקח/ית עירוני/ת",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a403149e12027c1005e5",
+      "sha": "a403149e12027c1005e5a1547b74bb613f7317c29f2445317f634f149820c6ca",
+      "page": 1,
+      "url": "https://katsrin.com/bids/53/",
+      "title": "- דרוש/ה מנהל/ת מרכז צעירים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a4043a2ff667f5f5f2ea",
+      "sha": "a4043a2ff667f5f5f2ea644da629256898cdb008bf6e7ea27bc2a72bdc45308c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/208/",
+      "title": "מכרז 34/2022 - עבודות שיפוץ במבנים מועדון הצופים ובני עקיבא",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a43b2fc17409d2bed4e0",
+      "sha": "a43b2fc17409d2bed4e0e110fce7cffbccc4f9c2851a22ed7e523fcfacc886d2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/519/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 67/2026 תומכ/ת חינוך בגן/בכיתה לחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a4ea7e8f2e7d60d86a36",
+      "sha": "a4ea7e8f2e7d60d86a36e0f624dbb89d461a1e8a0814373205c078a9b8e85a34",
+      "page": 1,
+      "url": "https://katsrin.com/bids/212/",
+      "title": "מכרז פומבי מס' 41/2022 - לבחירת גורם לניהול והפעלת בית ספר ופנימיה (מותנה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a5cad61d1a06ce0ac35e",
+      "sha": "a5cad61d1a06ce0ac35eb708793c1fd030d412cde1c67441ea33bd5146fde8a1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/493/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 39/2026 (הארכה) רכז/ת נתיבים להורות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a8062e03f3a276f52895",
+      "sha": "a8062e03f3a276f52895a3c70225e9ae84d5e197f85ac1e6b7fff481c7fba947",
+      "page": 1,
+      "url": "https://katsrin.com/bids/536/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 84/2026 תומכ/ת חינוך בגן/בכיתה לחינוך מיוחד משרה מותנית*",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a86dd527eb0a10e203e7",
+      "sha": "a86dd527eb0a10e203e74028f87a6cf11882c71db3119b0def1f0f18602b3c03",
+      "page": 1,
+      "url": "https://katsrin.com/bids/196/",
+      "title": "מכרז כ\"א פומבי מס' 16/2022 דרוש/ה מזכיר/ה ללשכת ראש המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-a9a1f8f5a3f9b3c51509",
+      "sha": "a9a1f8f5a3f9b3c515096b5c5b4932a42b47b2361199a1c73090d9f38df5bf15",
+      "page": 1,
+      "url": "https://katsrin.com/bids/184/",
+      "title": "מכרז מס' 45/2021 מכרז הסעות לתלמידים לשנה\"ל תשפ\"ב",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-aa10e99a84929167c09c",
+      "sha": "aa10e99a84929167c09ce54ad32bdf0a388b4c9b0c1b14aceb0dbccba91062ff",
+      "page": 1,
+      "url": "https://katsrin.com/bids/190/",
+      "title": "מכרז כ\"א פומבי מס' 11/2022 דרוש/ה מנהל פרויקטים ותשתיות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-aa5749c4f4101e64c699",
+      "sha": "aa5749c4f4101e64c69923bf268ba9544893e849352891f79190ad306cf0e9d8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/311/",
+      "title": "מכרז כ\"א פומבי מס' 27/2024 - עו\"ס קהילתי וצח\"ש (צוות חוסן שכונתי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-aa58ee683586cb0989df",
+      "sha": "aa58ee683586cb0989df4bb57404c6760402dfd68749f0e1e7077c520499cc33",
+      "page": 1,
+      "url": "https://katsrin.com/bids/191/",
+      "title": "מכרז פומבי מספר 202213 למתן שירותי שמאות עבור המועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-aa85cf50369c818a59d1",
+      "sha": "aa85cf50369c818a59d13f86e7ce42a244a807243bcc1e3c9f3042ae45a71acb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/471/",
+      "title": "מכרז כ\"א פומבי מס' 18/2026 עו\"ס אזרחים ותיקים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-aadca6e2bd1c94693820",
+      "sha": "aadca6e2bd1c94693820724d7985cde4916693966a8aebb5f9facf000b0cb38e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/321/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 17/2025 מנהל/ת יחידת נוער יישובי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-aae166cd42f1d3176933",
+      "sha": "aae166cd42f1d3176933ee9b8125006a54b811dfd5348262ff1be6b9b522de2e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/151/",
+      "title": "מכרז כ\"א פומבי מס' 6/2021 - עו\"ס לסדרי דין ועו\"ס לחוק נוער",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ab6868117240087ef8a3",
+      "sha": "ab6868117240087ef8a3716021ce7f357b07dddc361ba31774e667a02be1a6ff",
+      "page": 1,
+      "url": "https://katsrin.com/bids/248/",
+      "title": "מכרז 14/2023 השכרת קומת משרדים בגודל של כ-222 מ\"ר במרכז איתן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ac073e7a61f25fae3784",
+      "sha": "ac073e7a61f25fae3784dd1170ec75bc7e492dd7e201389cbade7e220232fbbf",
+      "page": 1,
+      "url": "https://katsrin.com/bids/115/",
+      "title": "מכרז כ\"א מס' 4/2020 – מהנדס/ת המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ad9b1f3451fa9cf40fa0",
+      "sha": "ad9b1f3451fa9cf40fa0a275f5a7de8c178f750b4df8deb85716ac50bc2874ea",
+      "page": 1,
+      "url": "https://katsrin.com/bids/570/",
+      "title": "מכרז פומבי מס' 116/2026 לאספקה, התקנה, הפעלה, הדרכה, אחריות עבור המרכז לרפואה דחופה )DR( ושירות למערכת רנטגן דיגיטלית בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b047251c937c6b6a2468",
+      "sha": "b047251c937c6b6a2468344f158f0180e9de5c67509f96bb42c974d5ca374289",
+      "page": 1,
+      "url": "https://katsrin.com/bids/511/",
+      "title": "מודעה תכנון וביצוע מגרשי ספורט מכרז מס' 58/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b0ec3e38c3818a7f08b0",
+      "sha": "b0ec3e38c3818a7f08b0586f6a977368a913b097930af4a6d697af2668c5f850",
+      "page": 1,
+      "url": "https://katsrin.com/bids/71/",
+      "title": "- פרוטוקול מכרז 9/2018 – עבודות פיתוח איזור התעשייה (תשתית)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b1a234ec59a9a38f43fc",
+      "sha": "b1a234ec59a9a38f43fcd92df4f936d3528ce2bb7574ac87a1c516d0eedd687f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/352/",
+      "title": "מכרז פומבי מס' 41/2024 לקבלת שירותים לטיפול בפסולת אריזות קרטון ופסולת נייר",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס' 41/2024 לקבלת שירותים לטיפול בפסולת אריזות קרטון ופסולת נייר",
+        "number": "41/2024",
+        "published": "28/11/2024 08:00",
+        "closing": "29/12/2024 12:00",
+        "price": "עלות רכישת המכרז: 1000 ₪",
+        "meeting": "סיור קבלנים ביום ראשון 08/12/2024 בשעה 12:00",
+        "submission": "הגשת מסמכי המכרז, לא יאוחר מיום ראשון, 29/12 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין."
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-b2248bd02586e1d69754",
+      "sha": "b2248bd02586e1d69754d7f96c3462078bd34e937165c2f8646ed74571debf79",
+      "page": 1,
+      "url": "https://katsrin.com/bids/289/",
+      "title": "מכרז כ\"א פומבי מס' 43/2023 דרושים תומכי/ות חינוך לבתי ספר (מספר משרות)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b2fd018801f87653baac",
+      "sha": "b2fd018801f87653baac88e7441cab29ec6d4810e70e5a4441b16cec30e34cab",
+      "page": 1,
+      "url": "https://katsrin.com/bids/51/",
+      "title": "פ\"ק מס' 5/2017 - השכרת תא 5 מתחת לטריבונות של מגרשי הטניס",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b34c94565da63f8c6ec5",
+      "sha": "b34c94565da63f8c6ec52e8e66b5b19954d8310e4ba8a0f592a9d8caa9719bdb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/400/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 55/2025 מזכיר/ה לביה\"ס (לחינוך מיוחד)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b386954c4c382bfc13f4",
+      "sha": "b386954c4c382bfc13f44aeb0cc422ac31b2fadf04cfcc342aad4abf89f80596",
+      "page": 1,
+      "url": "https://katsrin.com/bids/52/",
+      "title": "פ\"ק מס' 6/2017 - הפעלת שלטי פרסום",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b3c63c052ada99d630cf",
+      "sha": "b3c63c052ada99d630cf4cdd1470afb6222481c60617aa577a3c19db28b7b7fc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/153/",
+      "title": "מכרז כ\"א פומבי מס' 8/2021 - דרוש/ה בודק/ת בקשות להיתרי בנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b3e29f68c859c0586b46",
+      "sha": "b3e29f68c859c0586b462db54cc86ca5db8f046460a5721b46ceb4f43ad704de",
+      "page": 1,
+      "url": "https://katsrin.com/bids/492/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 37/2026 עו\"ס מלווה צעירים – יתד (18+)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b4616bdfcfc26363afe5",
+      "sha": "b4616bdfcfc26363afe5ba9ec4a468da95748bf39b40e7ee10dfb297112d1c68",
+      "page": 1,
+      "url": "https://katsrin.com/bids/310/",
+      "title": "מכרז 22/2024 – השכרה של תא 4 ברחוב האומנים, מתחת לטריבונות מגרשי הטניס של קאנטרי קלאב קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 22/2024 – השכרה של תא 4 ברחוב האומנים, מתחת לטריבונות מגרשי הטניס של קאנטרי קלאב קצרין",
+        "number": "22/2024",
+        "published": "26/05/2024",
+        "closing": "06/06/2024 15:00",
+        "price": "עלות רכישת המכרז: 200 ₪",
+        "meeting": "סיור מציעים ביום שני 3/6/2024 בשעה 10:00 נקודת המפגש הינה ליד תא מספר 4 מתחת לטריבונות מגרשי הטניס של קאנטרי קלאב קצרין.",
+        "price_terms": "רכישת מסמכי מכרז סך של 200 ₪ + מע\"מ",
+        "submission": "הגשת מסמכי מכרז, לא יאוחר מיום חמישי 6/6/2024 עד השעה 15:00 בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין."
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-b4ec0a66412286d41e60",
+      "sha": "b4ec0a66412286d41e60e7706cb2d6abd6aff6b3f763e66d6d91a259355b72f2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/479/",
+      "title": "מכרז פומבי מס' 3/2026 לביצוע עבודות גינון בפארק קצרין העתיקה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מס' 3/2026 לביצוע עבודות גינון בפארק קצרין העתיקה",
+        "number": "3/2026",
+        "published": "05/03/2026 12:17",
+        "closing": "30/04/2026 12:00",
+        "price": "עלות רכישת המכרז: 1000 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-b4eeb6366680e1f6b892",
+      "sha": "b4eeb6366680e1f6b8924088d9c60aaa10d7260c5fb7db7987d08844458d488d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/72/",
+      "title": "- פרוטוקול מכרז 16/2018 – ביצוע מממים במרכז מסחרי ובגני הילדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b5320ce10cdc808ba57b",
+      "sha": "b5320ce10cdc808ba57b7a6736bb07e909787da84ad1ed931c387e9ef9db5fc3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/444/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 78/2025 (הארכה) יו\"ר ועדה לתכנון טיפול והערכה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b54575b5ec6ada7761bb",
+      "sha": "b54575b5ec6ada7761bbb1962b14a1cdbfbf0c2d8ad26d90f05d87ed437f4871",
+      "page": 1,
+      "url": "https://katsrin.com/bids/221/",
+      "title": "מכרז כ\"א פומבי מס' 49/2022 - עו\"ס קהילתי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b55db894642bf365075b",
+      "sha": "b55db894642bf365075b46c751df4b4713bc9a06a4a4511dbd5eac5a83edc674",
+      "page": 1,
+      "url": "https://katsrin.com/bids/121/",
+      "title": "מכרז פומבי כ\"א 8/2020 - דרוש/ה מגשר/ת חינוכי/ת תלמידים דוברי אנגלית ומשפחותיהם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b65ee3c7636f8cf99929",
+      "sha": "b65ee3c7636f8cf99929f5b496545a3f21f10cb5ec7a2256abc229ee161482c5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/468/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 22/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס משפחה בתחום מוגבלויות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b6a521e119a689f6e5ed",
+      "sha": "b6a521e119a689f6e5ed49760d3015f7333167d92015367ab91df5e9e89c5abe",
+      "page": 1,
+      "url": "https://katsrin.com/bids/417/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 62/2025 (הארכה) ממצה משאבים ופיתוח כלכלי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b7dae9d7f751f65f0269",
+      "sha": "b7dae9d7f751f65f0269fdb05074875dfd5395fa1b51b3efd2d1509a26f09ca5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/399/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 53/2025 תומכ/ת חינוך בגן/בכיתה לחינוך רגיל/לחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b80f7c50299ffc3d92a6",
+      "sha": "b80f7c50299ffc3d92a622161a2929c347dac709123ff18c608c14620e7d620f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/513/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 61/2026 מדריך מוגנות במרחב הציבורי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b8288f301a12e278d482",
+      "sha": "b8288f301a12e278d48234fe49835dcbf112cfb99572692e4f4304de47022a0a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/362/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 3/2025 רכז/ת קהילות והתנדבות רשותי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b876580b2febdf6de39e",
+      "sha": "b876580b2febdf6de39e0cf07566ec7ab316fea89d2b13549f4b79c608ff0481",
+      "page": 1,
+      "url": "https://katsrin.com/bids/232/",
+      "title": "מכרז פומבי מספר 57/2022 למתן שירותי הדברה בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b974ea7724cd01688465",
+      "sha": "b974ea7724cd01688465e12a1f8e2725e579733d94718df47fa43d2d28f8b3e0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/366/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 12/2025 עו\"ס תכנית נושמים \"הדר\"",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b97660921e20954e979a",
+      "sha": "b97660921e20954e979a9690f84c3a9f449344c751af47ce9d46a3809f64c290",
+      "page": 1,
+      "url": "https://katsrin.com/bids/172/",
+      "title": "מכרז 27/2021 עו\"ס מועדניות ועו\"ס לחוק הנוער",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b9e077c1db30107479fd",
+      "sha": "b9e077c1db30107479fde87a12704bf0c1dd1378dcae01b9cc6d368ec9180f61",
+      "page": 1,
+      "url": "https://katsrin.com/bids/545/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 92/2026 מפקח בכיר (חוקר) לתכנון ובנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-b9ea8ea17708967046c5",
+      "sha": "b9ea8ea17708967046c5a465bc681d099d23ae9ee1dfeab8aa0d7215737deb29",
+      "page": 1,
+      "url": "https://katsrin.com/bids/36/",
+      "title": "מכרז כ\"א מס' 15/2017 - דרושים/ות פסיכולוגים חינוכיים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ba0a18cd9cc777ef715d",
+      "sha": "ba0a18cd9cc777ef715d774e50261d85ecb09b282cde43b0acddb7cdd6493a50",
+      "page": 1,
+      "url": "https://katsrin.com/bids/396/",
+      "title": "מכרז מס' 37/2025 – הקמת בית כנסת ברובע יהודייה, קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bb63e22ebb712134a42f",
+      "sha": "bb63e22ebb712134a42f8812693fc612fe43c6436df5d29e1e47cad8a15b5375",
+      "page": 1,
+      "url": "https://katsrin.com/bids/457/",
+      "title": "מכרז חשמל \"לביצוע עבודות אחזקת מערכות תאורת חוץ ומתקני חשמל במוסדות ציבור וחינוך ברחבי קצרין 02/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bb96076ca57dc7e9f12a",
+      "sha": "bb96076ca57dc7e9f12a46cc5fb10208be8ccf6cca7fd199ced8c6109733d3a5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/427/",
+      "title": "מכרז מס' 38/2025 למתן שירותי החכרת רכב בשיטת ליסינג תפעולי ושירותי השכרת רכב עבור המועצה המקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז מס' 38/2025 למתן שירותי החכרת רכב בשיטת ליסינג תפעולי ושירותי השכרת רכב עבור המועצה המקומית קצרין",
+        "number": "38/2025",
+        "published": "22/10/2025 12:00",
+        "closing": "09/11/2025 12:00",
+        "price": "עלות רכישת המכרז: 1500 ₪",
+        "extension": "המכרז הוארך עד לתאריך 09/11"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-bbc3bed1637b6bdcc6b1",
+      "sha": "bbc3bed1637b6bdcc6b17cd2d063fc8e1e7b0f1d4458c3a9d3e245c269a1e239",
+      "page": 1,
+      "url": "https://katsrin.com/bids/434/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 76/2025 עו\"ס מניעה וטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bc18a458aceebf9e5abe",
+      "sha": "bc18a458aceebf9e5abe1c2950324d076641f1fcb223d19c896a56651451389b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/342/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 9/2025 פסיכולוג/ית חינוכי/ית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bcc5027450019bfa31b3",
+      "sha": "bcc5027450019bfa31b3c102e0e71d51e87d24cd8aca68f3fe304d0f51d07aab",
+      "page": 1,
+      "url": "https://katsrin.com/bids/167/",
+      "title": "דרושים/ות סייעות מחליפות לגני ילדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bccfe602f93b8e647c35",
+      "sha": "bccfe602f93b8e647c3533db1e6ce73af2c4f329e2e6fc328f7350ba7a825446",
+      "page": 1,
+      "url": "https://katsrin.com/bids/270/",
+      "title": "מכרז מס' 27/2023 - קצין ביקור סדיר (קב\"ס)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bda368520069e5a330a0",
+      "sha": "bda368520069e5a330a072cd20b11d1f1a94d72e166e0b10574b0b4b20676422",
+      "page": 1,
+      "url": "https://katsrin.com/bids/46/",
+      "title": "מכרז מס' 29/2017 - החלפת שילוט עירוני ותיירותי בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bdb45cac1a64c5de4db1",
+      "sha": "bdb45cac1a64c5de4db10836c11356b1aece652606759e969c3a8c17af41da2c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/128/",
+      "title": "מכרז פומבי 16/2020 - ביצוע עבודות אחזקת מערכות תאורת חוץ ומתקני חשמל במוסדות ציבור וחינוך ברחבי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bdd620b7a925a71016fb",
+      "sha": "bdd620b7a925a71016fb3618a0629f715131c114ee092ec5d06c4bc3fb1f68b6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/336/",
+      "title": "דרושים תומכ/ת חינוך",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-be30e0646c40ec46dffd",
+      "sha": "be30e0646c40ec46dffde9f577b834fa9c9826075d030a9f80aaa581216e78b7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/279/",
+      "title": "מכרז מס' 36/2023 השכרה של חנות למטרת משרד שירותים או מסחר בגודל של כ- 20 מ\"ר במרכז המסחרי איתן (לשכת התעסוקה לשעבר)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-be9f9009dcea94036f1d",
+      "sha": "be9f9009dcea94036f1d7ed06fb3932294f7c65d7e88e1bd5e894019e1227ab9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/354/",
+      "title": "דרושים - קצין ביקור סדיר (קב\"ס) מילוי מקום זמני עם אופציה להמשך (היקף משרה 100%)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bf93245038afeb81dbda",
+      "sha": "bf93245038afeb81dbda56f55811199a7b5ec25376434763c57b8a75d9d312b9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/436/",
+      "title": "מכרז פומבי כ\"א מס' 82/2025 מנכ\"ל החברה לפיתוח קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-bfaa4ea179c1dfd6134d",
+      "sha": "bfaa4ea179c1dfd6134d5e66cc3bf561b725adfe3766eff2a95652e9055b8060",
+      "page": 1,
+      "url": "https://katsrin.com/bids/448/",
+      "title": "פרסום הצעות מדף ורשימת נכסים להנגשת תשתיות סלולריות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c0d61fcf2aa6d9a0c54f",
+      "sha": "c0d61fcf2aa6d9a0c54f40025a03ea90d2369f3beb7cb2f78c0333610bf11608",
+      "page": 1,
+      "url": "https://katsrin.com/0-1685519394-%D7%9E%D7%9B%D7%A8%D7%96-24-2023-%D7%A9%D7%99%D7%A4%D7%95%D7%A5-%D7%9E%D7%9C%D7%AA%D7%97%D7%95%D7%AA-%D7%91%D7%A7%D7%90%D7%A0%D7%98%D7%A8%D7%99-%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/",
+      "title": "מכרז 24/2023 שיפוץ מלתחות בקאנטרי קצרין",
+      "layout": "notice"
+    },
+    {
+      "doc": "doc-c12be0444a1a1c532284",
+      "sha": "c12be0444a1a1c532284bf40f1b67f3fe7e46655e834b6bee6efbb9d0be86bd7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/126/",
+      "title": "מכרז מס' 20/2020 - הסעות לתלמידים תשפ\"א",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c1a26d10e162c97c80aa",
+      "sha": "c1a26d10e162c97c80aadf436ef42b1c43dae287f2bb942c66201892bbf86931",
+      "page": 1,
+      "url": "https://katsrin.com/bids/68/",
+      "title": "- פרוטוקול מכרז 5/2018 – שירותי נקיון, טיאוט ומנוף ברחבי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c2d0e9eb2efc11727164",
+      "sha": "c2d0e9eb2efc117271643bf387244865d69db782909187952f6b075a74c8d4f5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/249/",
+      "title": "מכרז פומבי מס' 15/2023 מתן שירותי דוברות ויחסי ציבור",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c31da93f1993f9a32981",
+      "sha": "c31da93f1993f9a32981bca6fc9ee8f9b8e79c1cdbc10129556fed0ca11a1005",
+      "page": 1,
+      "url": "https://katsrin.com/bids/42/",
+      "title": "מכרז כ\"א מס' 17/2017 - מזכיר/ה לחווה החקלאית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c39292acac2a787f6ea0",
+      "sha": "c39292acac2a787f6ea07df6451f6b9fc7ddb7df659fc85a952bd31e325c3955",
+      "page": 1,
+      "url": "https://katsrin.com/bids/79/",
+      "title": "- פרוטוקול מכרז 23/2018 - בית ספר נופי גולן השלמת גוונים שלב ב' חלק ראשון",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c3eb936efb8f5b94ed9b",
+      "sha": "c3eb936efb8f5b94ed9b934f5ec78115985945c50a94e460fa6829d531c312d7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/556/",
+      "title": "מכרז למתן שירותי ייעוץ תקשורת, דוברות, אסטרטגיה וניו-מדיה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c4a018720870daf5a75f",
+      "sha": "c4a018720870daf5a75f73cce9dbf739842c47f9dc9931a33fabcccd557bd090",
+      "page": 1,
+      "url": "https://katsrin.com/bids/323/",
+      "title": "מכרז כ\"א פומבי מס' 15/2025 דרושים עו\"ס קהילה, חרום וצח\"ש (צוות חוסן שכונתי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c4a118640930d3f4edc8",
+      "sha": "c4a118640930d3f4edc82fc60a7b65a36d318a3103da655a7d002dd502b8de83",
+      "page": 1,
+      "url": "https://katsrin.com/bids/82/",
+      "title": "26/2018 - מכרז 26/2018 - עבודות קרצוף וריבוד כבישים ברחבי היישוב",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c500383074086deff283",
+      "sha": "c500383074086deff28362e681ef1cfd7f01367499cc5994ed576fe3c243a3bd",
+      "page": 1,
+      "url": "https://katsrin.com/bids/543/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 95/2026 עו\"ס לטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c568aaf5f24c2fc63b54",
+      "sha": "c568aaf5f24c2fc63b5472039a36472a8a6fd3ac1c38e6bf8dfdbe4eb867bdb2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/77/",
+      "title": "- פרוטוקול מכרז ביטוח רכוש וחבויות 4/2018",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c685a5b53f556e1312e3",
+      "sha": "c685a5b53f556e1312e3bb5a16786794b74ea017a029e14b9b59cf25058616e4",
+      "page": 1,
+      "url": "https://katsrin.com/bids/401/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 54/2025 אב בית/איש תחזוקה בבית ספר (לחינוך מיוחד)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c6c30697ee289dd87c96",
+      "sha": "c6c30697ee289dd87c96219cb4d66b0dc4e52e5c0b54bf7176a849e90b9e2488",
+      "page": 1,
+      "url": "https://katsrin.com/bids/278/",
+      "title": "מכרז 26/2023 - עבודות שיפוץ במקלטים ציבוריים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c6ec0b43c862250893af",
+      "sha": "c6ec0b43c862250893afc6b02b3bc84a519eeadfc6a1205a456ded9ce2d1ee69",
+      "page": 1,
+      "url": "https://katsrin.com/bids/124/",
+      "title": "מכרז פומבי כ\"א 14/2020 - רכז/ת מועדונית משפחתית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c7bc7342854b36ef3137",
+      "sha": "c7bc7342854b36ef3137f123665fee3261193b3fe3bde72c113412ce91a18895",
+      "page": 1,
+      "url": "https://katsrin.com/bids/283/",
+      "title": "מכרז כ\"א פומבי מס' 40/2023 - דרוש/ה דרוש/ות סייע/ות לגני ילדי ם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c819ff0c383e67b88685",
+      "sha": "c819ff0c383e67b88685d6597319c4d7c9502cd5e4451e36fc4d02771507c25a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/356/",
+      "title": "מס' מכרז פומבי 52/2024 - קצרין בית ספר גמלא - אספקה והתקנת מעלית.",
+      "layout": "detail",
+      "fields": {
+        "title": "מס' מכרז פומבי 52/2024 - קצרין בית ספר גמלא - אספקה והתקנת מעלית.",
+        "number": "52/2024",
+        "published": "18/12/2024 08:00",
+        "closing": "18/01/2025 12:00",
+        "price": "עלות רכישת המכרז: 500 ₪"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-c822fa2081a53ebd3eff",
+      "sha": "c822fa2081a53ebd3eff6f5a5d7f188ac445fcac208e4aeffeb00b384ade10f1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/305/",
+      "title": "מכרז מס' 18/2024 - שיפוץ ושדרוג מרכז ספורט קהילתי קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז מס' 18/2024 - שיפוץ ושדרוג מרכז ספורט קהילתי קצרין",
+        "number": "18/2024",
+        "published": "10/04/2024",
+        "closing": "01/05/2024 15:00",
+        "price": "עלות רכישת המכרז: 750 ₪",
+        "meeting": "סיור קבלנים יתקיים ביום ראשון 21.4.2024 בשעה 14:00"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-c889dbe7a03a9dc1a8a0",
+      "sha": "c889dbe7a03a9dc1a8a0bccaf50016f16e1bc4fa9832fb00ac382839b70b431c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/209/",
+      "title": "מכרז מס' 35/2022 - מתן שירותי ניקיון, טיאוט ומנוף ברחובות קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c8d8b124cf5728ce39e6",
+      "sha": "c8d8b124cf5728ce39e6bfa1d60d9e7c672a5e8d7428cfc8b8c1a8856360866c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/333/",
+      "title": "מכרז 47/2024 - שיפוץ בי\"ס גוונים (בי\"ס גמלא הישן)",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 47/2024 - שיפוץ בי\"ס גוונים (בי\"ס גמלא הישן)",
+        "number": "47/2024",
+        "published": "30/07/2024",
+        "closing": "13/08/2024 12:00",
+        "price": "עלות רכישת המכרז: 2000 ₪",
+        "clarification": "שאלות הבהרה: יש לשלוח עד תאריך 08.08.24",
+        "contact": "שאלות הבהרה: יש לשלוח עד תאריך 08.08.24 למיילים: גל אריה lionwave@gmail.com ולאיריס יהודה iris-y@qatzrin.muni.il"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-c9273e795397de110bb2",
+      "sha": "c9273e795397de110bb2293e03850d5e27426c98bf80fc8d8b7193bab5eeb1c3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/93/",
+      "title": "מכרז חוזר פק 33/2018 - מכרז חוזר מס' פק 33/2018 - השכרה של תא מס' 5 מתחת לטריבונות מגרשי הטניס בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c9907282b1b2e0868ff9",
+      "sha": "c9907282b1b2e0868ff95c5d68ea444e1ba7dbb023a700068796c33b0fcf58d6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/494/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 41/2026 עו\"ס לטיפול באלימות במשפחה (הארכה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c9dfb5304017c6f47007",
+      "sha": "c9dfb5304017c6f47007898df3cf9353981ae3bcb7a61d895da2e9b924b38693",
+      "page": 1,
+      "url": "https://katsrin.com/bids/368/",
+      "title": "דוגמא ירדן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-c9ed595011e0461b046e",
+      "sha": "c9ed595011e0461b046eafb506b9f265486f05485f4d3626412571d8e7b59d6d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/193/",
+      "title": "מרכז צעירים קצרין מחפש רכז.ת מעורבות חברתית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ca4dc63f407844e889f6",
+      "sha": "ca4dc63f407844e889f63a3f5f0635ab28d52d83e4c3d5d83d34463305239d49",
+      "page": 1,
+      "url": "https://katsrin.com/bids/331/",
+      "title": "מכרז מס': 45/2024-הקמת מבנה לטכנולוגיות מתקדמות, באזור תעשייה קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז מס': 45/2024-הקמת מבנה לטכנולוגיות מתקדמות, באזור תעשייה קצרין",
+        "number": "45/2024",
+        "published": "25/07/2024",
+        "closing": "12/09/2024 12:00",
+        "extension": "הארכת מועד הגשת טפסי המכרז",
+        "meeting": "סיור מציעים ביום רביעי 14/8/24 בשעה 12:00 ברחוב ברנע, אזור תעשיה קצרין, לפני תחנת פז, במשרד החברה לפיתוח קצרין.",
+        "contact": "מכירת מסמכי המכרז, במשרד החברה לפיתוח קצרין 04-6850208 בימים א'-ה' בין השעות: 08:00-16:00. כל משתתף במכרז ישלם סך של 2,000 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז.",
+        "price": "כל משתתף במכרז ישלם סך של 2,000 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז",
+        "submission": "הגשת מסמכי המכרז, לא יאוחר מיום *חמישי ה- 12/9/2024* עד השעה 12:00, בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה עליונה, בבניין המועצה המקומית קצרין."
+      },
+      "blocked": [],
+      "review": "corrected"
+    },
+    {
+      "doc": "doc-cab98572951a6aac32ec",
+      "sha": "cab98572951a6aac32ec3cd0f298f29ba652dacfb1695856442c7a579db6d949",
+      "page": 1,
+      "url": "https://katsrin.com/bids/174/",
+      "title": "פרסום פומבי- מכרז 26-2021 - בודקת בקשות להיתרי בנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-cb49e6e353f8452c6bb7",
+      "sha": "cb49e6e353f8452c6bb79c74d97ccdec1f8481aaa52be9922cf9eb4c4f4f4888",
+      "page": 1,
+      "url": "https://katsrin.com/bids/70/",
+      "title": "- פרוטוקול מכרז 13/2018 – קאנטרי קצרין ומתנס קצרין מערכת ספרינקלרים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-cc63b662c11e874f4524",
+      "sha": "cc63b662c11e874f452426364a882269f77eed5acee7eb8fd44aa77aeb0e409a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/223/",
+      "title": "מכרז כ\"א פומבי מס' 46/2022 - עו\"ס מדריך - ראש צוות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-cc99e1beac32432e9808",
+      "sha": "cc99e1beac32432e98082ca057f6bf965e7031d35bf589c2f35ba550501c8a15",
+      "page": 1,
+      "url": "https://katsrin.com/bids/109/",
+      "title": "מכרז 34/2019 - התאמת נגישות במרחב הציבורי - דרכים - מכרז 34/2019 - התאמת נגישות במרחב הציבורי - דרכים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-cd8f954294c9b832188b",
+      "sha": "cd8f954294c9b832188bd8289be84e384c2d265bdd8753c5b149023a240e74f8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/535/",
+      "title": "דרושים תומכ/ת חינוך בגן/בכיתה לחינוך רגיל/לחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-cec4b513ee9f5c607dde",
+      "sha": "cec4b513ee9f5c607dded7ac999cedd5e38b341c2edede833c6f316a13e9e1f1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/81/",
+      "title": "25/2018 - מכרז 25 - 2018 - מתנ\"ס מרכז ספורט אספקה והתקנת מעלון",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-cf6faac1c749c5176404",
+      "sha": "cf6faac1c749c5176404d0e972054de2dac1b1268a22fb4f9677bb0ff8fbd274",
+      "page": 1,
+      "url": "https://katsrin.com/bids/250/",
+      "title": "מוקדן/ית למוקד רוא\"ה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-cfabfb45fa91c319c290",
+      "sha": "cfabfb45fa91c319c2902799c92e50317f14cccaf3b852a93fe0f61a41dd9a51",
+      "page": 1,
+      "url": "https://katsrin.com/bids/157/",
+      "title": "מכרז 11/2021 - מתנ\"ס מרכז ספורט - אספקה והתקנת מעלון אנכי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d07ffbdd126128aa0cf2",
+      "sha": "d07ffbdd126128aa0cf2edab2852a31b44535bcbb72dd8c7a0cf36f6870c4846",
+      "page": 1,
+      "url": "https://katsrin.com/bids/49/",
+      "title": "פק מס' 4/2017 - ניהול הפעלה ואחזקה של מרכז ספורט בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d0bda213fda0c73f635b",
+      "sha": "d0bda213fda0c73f635b8b3066f43a3b377e851a0b4cb0f92cbe47b96555bb45",
+      "page": 1,
+      "url": "https://katsrin.com/bids/47/",
+      "title": "מכרז מס' 10 - גוונים שלב ד' ביה\"ס נופי גולן",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d0fbe56dde0cbf078a52",
+      "sha": "d0fbe56dde0cbf078a523f382ad2754b9c7425e39845f6af2a55472674f23411",
+      "page": 1,
+      "url": "https://katsrin.com/bids/540/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 88/2026 מנהל/ת מחלקת חינוך",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d290d32e0d85b8b7419f",
+      "sha": "d290d32e0d85b8b7419f140fc9588c2afc0b66daf489c2c05f0b81729592b406",
+      "page": 1,
+      "url": "https://katsrin.com/bids/26/",
+      "title": "מכרז כ\"א מס' 03/2017 - מנהל פרויקטים ותשתיות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d2e62256018ac6bf734b",
+      "sha": "d2e62256018ac6bf734b4ca77b06644e43af1eeaba87bd29e135cbcca25a55aa",
+      "page": 1,
+      "url": "https://katsrin.com/bids/501/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 48/2026 ממלא/ת מקום* חשב/ת שכר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d3702cf2feddf4ac68a4",
+      "sha": "d3702cf2feddf4ac68a41cdf36edacc20ea44703f1512d355af91c5fd50b7280",
+      "page": 1,
+      "url": "https://katsrin.com/bids/103/",
+      "title": "22/2019 - מכרז פומבי מס' 22/2019 אספקת ותחזוקת מערכות שכר, כוח אדם ונוכחות למועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d4b1c8c35b4d16c0fd68",
+      "sha": "d4b1c8c35b4d16c0fd68c9eda2bcd7886d506b8a129b8ab56129776f4a792a11",
+      "page": 1,
+      "url": "https://katsrin.com/bids/271/",
+      "title": "מוקדן/נית למוקד רואה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d4dac2902aab60e9448a",
+      "sha": "d4dac2902aab60e9448af68ac1bed6482c6f0a91ee29439e0dbb147813056d79",
+      "page": 1,
+      "url": "https://katsrin.com/bids/328/",
+      "title": "מכרז כ\"א פנימי/פומבי מס' 42/2024 למחלקה לשירותים חברתיים דרוש/ה עובד/ת מנהל וזכאות – תחשיבנ/ית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d51606a5e80c3f92c4b6",
+      "sha": "d51606a5e80c3f92c4b63c72032b62616289e5dbe16623c8be83c5d1c6bdd4be",
+      "page": 1,
+      "url": "https://katsrin.com/bids/85/",
+      "title": "מכרז כ\"א 30/2018 - מכרז כ\"א מס' 30/2018 - גזבר/ית מועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d5ff4e6400c8c6401a0a",
+      "sha": "d5ff4e6400c8c6401a0a7ddda12de063a9632c8cee7f6699b33200d06973a601",
+      "page": 1,
+      "url": "https://katsrin.com/bids/180/",
+      "title": "מכרז כ\"א פומבי מס' 33/2021 - עובד/ת סוציאלי/ת טיפול בנפגעי התמכרויות מבוגרים",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז כ\"א פומבי מס' 33/2021 - עובד/ת סוציאלי/ת טיפול בנפגעי התמכרויות מבוגרים",
+        "number": "33/2021",
+        "published": "04/08/2021",
+        "closing": "15/08/2021"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-d6d2843af60cc7955de2",
+      "sha": "d6d2843af60cc7955de26058461d9430507ec88bce6d5be78fb047b6ead03475",
+      "page": 1,
+      "url": "https://katsrin.com/bids/133/",
+      "title": "מכרז פומבי כ\"א - 30/2020 - מזכיר/ה במחלקה לשירותים חברתיים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d6d85f3fb16f19c4995c",
+      "sha": "d6d85f3fb16f19c4995c08c0f3379dc788fc2acb14125b3a489f22ebc39c3c6c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/61/",
+      "title": "14/2018 - מכרז ניקיון טיאוט מנוף",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d73557987a2b07d390aa",
+      "sha": "d73557987a2b07d390aa728223aa622e74a2bf09131cd3ae9040d16fcfb7ede0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/335/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 27/2025 מזכיר/ה (משנה) לביה\"ס 'דרכי נועם'",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d766cd18a3d19a4d1cbf",
+      "sha": "d766cd18a3d19a4d1cbf974cbc3b7a7c9e5bc769fe417f9731c0714fe991b2ab",
+      "page": 1,
+      "url": "https://katsrin.com/bids/222/",
+      "title": "מכרז כ\"א פומבי מס' 47/2022 - עו\"ס מלווה צעירים -יתד (18+)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d76a9b369144dd766635",
+      "sha": "d76a9b369144dd766635a9f09bed5174740026cefdd1272a59c6c2ac5c12c5c9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/377/",
+      "title": "מכרז פנימי פומבי 29-2025 רכז.ת צרכים מיוחדים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d7e486ad8444a4cd6e02",
+      "sha": "d7e486ad8444a4cd6e02bd9cfa54908c548dd2a73c1a06f0a426b859f5a5dafe",
+      "page": 1,
+      "url": "https://katsrin.com/bids/357/",
+      "title": "מכרז פומבי כ\"א מס' 67/2024 מנכ\"ל החברה לפיתוח קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d90c274c0c11936188e2",
+      "sha": "d90c274c0c11936188e204a94a1838986fba81c8c06b40d4001e7c7cd4f23b6f",
+      "page": 1,
+      "url": "https://katsrin.com/bids/60/",
+      "title": "13/2018 - מרכז הספורט התקנת מערכת ספינקלרים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-d92d8441a8e566432d41",
+      "sha": "d92d8441a8e566432d4159aaa8f58866ae1b6a1af81bfd1c8e7a1c5971a16dbf",
+      "page": 1,
+      "url": "https://katsrin.com/bids/439/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 77/2025 (הארכה) עו\"ס לסדרי דין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-da0623058cc26de6f25d",
+      "sha": "da0623058cc26de6f25df575af8c2fc0cb3cfe438d23d53c1a865c345dc6e97e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/273/",
+      "title": "מכרז-09/2023 - הקמת מבנה לטכנולוגיות מתקדמות, באזור תעשייה קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-da2ea1a82135a8aaf70c",
+      "sha": "da2ea1a82135a8aaf70c627a839f1978f0f7ca430709c9f5db11966bc9ef368a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/171/",
+      "title": "דרוש/ה מוקדן/נית למוקד 106 ומוקד רואה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-dac9bfaa5b247639fa2d",
+      "sha": "dac9bfaa5b247639fa2d7e2a7e5d90b959d0333c4b4db10cbe0de69151f8b69d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/383/",
+      "title": "מכרז פומבי מספר 35/2025 למתן שירותי ניקיון, טיאוט ומנוף ברחובות קצרין.",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פומבי מספר 35/2025 למתן שירותי ניקיון, טיאוט ומנוף ברחובות קצרין.",
+        "number": "35/2025",
+        "published": "28/05/2025 12:00",
+        "closing": "10/07/2025 15:00",
+        "price": "עלות רכישת המכרז: 1000 ₪",
+        "meeting": "סיור קבלנים יתקיים ב-17/06/25 בשעה 12:00 במשרדי המועצה סיור מתקיים כרגיל פרונטלי במחלקה המונציפלית בקצרין.",
+        "clarification": "שאלות הבהרה: עד 23/06"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-dadc741410bbe006c012",
+      "sha": "dadc741410bbe006c01225eb196bf0b36eeb0a0b2f17f7e09d260e742bdbf342",
+      "page": 1,
+      "url": "https://katsrin.com/bids/486/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 34/2026 מדריך מוגנות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-daf148caa89b24511e65",
+      "sha": "daf148caa89b24511e65e3eeab39e793bff911006e65fe9661c003582c57cfc0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/37/",
+      "title": "מכרז כ\"א מס' 18/2017 - מזכיר/ה למרכז פסג\"ה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-dbf167c72d7cd80f9c76",
+      "sha": "dbf167c72d7cd80f9c76d928f8850fabd9f83c36cbb3f8ea80d3411975d81ccd",
+      "page": 1,
+      "url": "https://katsrin.com/bids/113/",
+      "title": "מכרז כ\"א פומבי מס' 2/2020 – דרוש/ה מזכיר/ה למרכז פסג\"ה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-dc063aeee5ec3bbb49d9",
+      "sha": "dc063aeee5ec3bbb49d995dcb6643f61c9ea2ab77475c153020889942a395047",
+      "page": 1,
+      "url": "https://katsrin.com/bids/365/",
+      "title": "מכרז פומבי 01/2025 - מוזיאון עתיקות הגולן לאספקת פרטי ריהוט",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-dc520f698ec5e41c3d21",
+      "sha": "dc520f698ec5e41c3d21aab04736b3a77e0ea9f5aca146fc1c4e7d27e1ccf476",
+      "page": 1,
+      "url": "https://katsrin.com/bids/406/",
+      "title": "תומכ/ת חינוך בגן/בכיתה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-dcd615faa22306bd5f72",
+      "sha": "dcd615faa22306bd5f7248f6cfe37ee8c8e8f321f82868d4e7d61169a0a13a56",
+      "page": 1,
+      "url": "https://katsrin.com/bids/244/",
+      "title": "עו\"ס טיפול בנפגעי ההתמכרויות מילוי מקום בתקופת חופשת לידה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-dd1ccb28787f96acfd77",
+      "sha": "dd1ccb28787f96acfd77c62fdcd2561c56df7253b241605a4d44787f70df1b3d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/247/",
+      "title": "מכרז 08/2023 - פארק קצרין - עבודות פיתוח שלב א'",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ddfc107360dd05d2d006",
+      "sha": "ddfc107360dd05d2d006dab55a119d7483de002c9288fba474392695001239cf",
+      "page": 1,
+      "url": "https://katsrin.com/bids/106/",
+      "title": "27/2019 - מכרז כ\"א מס' 27/2019 - ספרן/ית בספריה העירונית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-de4ce6d7f026f72bbbb0",
+      "sha": "de4ce6d7f026f72bbbb0bec8ced1f1967c9456a8ef87cd3f636cf3f7f968f846",
+      "page": 1,
+      "url": "https://katsrin.com/bids/403/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 57/2025 מוקדן/נציג שירות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-de503171cba341ec234e",
+      "sha": "de503171cba341ec234e2f2155c970474a543cc5285530438bd0a0d29c065451",
+      "page": 1,
+      "url": "https://katsrin.com/bids/499/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 51/2026 רכז/ת קולות קוראים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-deac596f1a1aff15af04",
+      "sha": "deac596f1a1aff15af041352799d680512e96472863a47528d0d7ba23f06378d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/177/",
+      "title": "דרוש/ה מדריך מוגנות לבתי הספר ולמרחב הציבורי בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-defeb2a66f09b2eb8737",
+      "sha": "defeb2a66f09b2eb8737c51ce1665cf3fc312a924d71a5846bddade35ec50825",
+      "page": 1,
+      "url": "https://katsrin.com/bids/200/",
+      "title": "מכרז כ\"א פומבי מס' 22/2022 דרושים עו\"ס קהילתי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-df0f55da21cc4c47d1ce",
+      "sha": "df0f55da21cc4c47d1ce940d186f8142120d177b0509bee3ac08e1e0e1ed70d2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/503/",
+      "title": "מכרז פנימי חיצוני כ\"א מס' 50/2026 מנהל (מדור) קידום ורישוי עסקים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-df91cfc33202b9fe8132",
+      "sha": "df91cfc33202b9fe8132ed99ce29b9136d1880f9f2361bca4f3c94b234ebf1d0",
+      "page": 1,
+      "url": "https://katsrin.com/bids/322/",
+      "title": "מכרז 252024 - פארק קצרין העתיקה- פארק אקולוגי, אמפי וקמפינג שלב ב'",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-df96d2020ebec9c9d7e1",
+      "sha": "df96d2020ebec9c9d7e18be455252086f7633aeb40195b4133c5b9cdf77ca557",
+      "page": 1,
+      "url": "https://katsrin.com/bids/23/",
+      "title": "מכרז מספר 49/2016 - הכשרת משרדי הפנים והקליטה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e12ecbb87cb0e4e03c56",
+      "sha": "e12ecbb87cb0e4e03c56733711031a8e9c77e26dc06083b3f52e4b03a0b56ce8",
+      "page": 1,
+      "url": "https://katsrin.com/bids/297/",
+      "title": "מכרז מס' 39/2023 - שיקום תשתיות והקמת שביל אופניים ברחוב דליות קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז מס' 39/2023 - שיקום תשתיות והקמת שביל אופניים ברחוב דליות קצרין",
+        "number": "39/2023",
+        "published": "14/02/2024 11:32",
+        "closing": "14/03/2024 15:00",
+        "price": "עלות רכישת המכרז: 7500 ₪",
+        "meeting": "סיור מציעים ביום חמישי 29/2/24 בשעה 12:00 יצא מהכניסה למועצה מקומית קצרין.",
+        "price_terms": "כל משתתף במכרז ישלם סך של 7,500 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז",
+        "submission": "הגשת מסמכי המכרז, לא יאוחר מיום חמישי ה- 14.03.2024 עד השעה 15:00, בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין."
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-e1cdcfbe49670bfd4cf7",
+      "sha": "e1cdcfbe49670bfd4cf7e0511708a7e7309343f39bbe30acb81e94ee859216b1",
+      "page": 1,
+      "url": "https://katsrin.com/bids/269/",
+      "title": "מכרז 29/2023 - פארק קצרין עבודות פיתוח ומבנים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e2413afbc5caad473a3f",
+      "sha": "e2413afbc5caad473a3fc3d9bab3a7f284d56d1d50afb26e8f9c0474ca323269",
+      "page": 1,
+      "url": "https://katsrin.com/bids/372/",
+      "title": "מכרז כ\"א פנימי/ חצוני מס' 18/2025 מנהל/ת יחידת הגיל הרך (לידה עד שלוש)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e25a8f489a8d60d3c6a6",
+      "sha": "e25a8f489a8d60d3c6a61ac1cf9b13a1b5bf509ab582ee3f28140ef2e9c17585",
+      "page": 1,
+      "url": "https://katsrin.com/bids/462/",
+      "title": "המועצה המקומית קצרין מכרז פומבי מס' 10/2026 לביצוע עבודות אחזקה, תיקונים ושיפוצים ברחבי קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e2860e63483bb971a421",
+      "sha": "e2860e63483bb971a421032e8b010f9103fbf9da896f18ddf02db7fb68eb36be",
+      "page": 1,
+      "url": "https://katsrin.com/bids/186/",
+      "title": "מכרז כ\"א פומבי מס' 5/2022 דרוש/ה מנהל יחידת רכש ואספקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e29a5a9f34c2580e5cb2",
+      "sha": "e29a5a9f34c2580e5cb299863c651446dd62ddc25f55107e07550f5241180f2d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/150/",
+      "title": "מכרז כ\"א חיצוני מס' 4/2021 - עו\"ס קהילתי צח\"ש (צוות חירום/חוסן יישובי) משרה מותנית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e2f718e4787c553ee002",
+      "sha": "e2f718e4787c553ee002ff99e2d97bdd2f3419582639dc87adb5c2e144f597fc",
+      "page": 1,
+      "url": "https://katsrin.com/bids/257/",
+      "title": "מכרז כ\"א 67/2022 - עו\"ס לטיפול באלימות במשפחה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e314cbb4c0bcd6879b95",
+      "sha": "e314cbb4c0bcd6879b9568dcb05cef4de2802a94ec90ce8827ff10f1a6fa0427",
+      "page": 1,
+      "url": "https://katsrin.com/bids/160/",
+      "title": "קול קורא מס' 01-2021 - להשתתפות נציגי ציבור בוועדות בחינה למכרזי כוח אדם",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e32c5cb76f513d8b0005",
+      "sha": "e32c5cb76f513d8b000529480a95929a932526cd495e925cbc71617b679c681d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/404/",
+      "title": "מכרז מס' 58/2025 לאחזקה שוטפת ורכישה אופציונלית של ציוד כיבוי אש, מערכות גילוי אש ועשן, מערכות כיבוי אש במים (ספרינקלרים), אינטרקום, מצלמות אבטחה ומערכות כריזה ,מז\"חים וכן אישורי בטיחות שנתיים עבור מוסדות חינוך וגורמים שונים של המועצה",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז מס' 58/2025 לאחזקה שוטפת ורכישה אופציונלית של ציוד כיבוי אש, מערכות גילוי אש ועשן, מערכות כיבוי אש במים (ספרינקלרים), אינטרקום, מצלמות אבטחה ומערכות כריזה ,מז\"חים וכן אישורי בטיחות שנתיים עבור מוסדות חינוך וגורמים שונים של המועצה",
+        "number": "58/2025",
+        "published": "28/07/2025 12:00",
+        "closing": "02/09/2025 12:00",
+        "clarification": "מועד הגשת שאלות הבהרה 17/08/2025"
+      },
+      "blocked": [
+        "published"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-e386ce6c8c0dfe9cb6a9",
+      "sha": "e386ce6c8c0dfe9cb6a9d6afa87a079dbc88deba4a6d2fa452b6742c92c16cd9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/470/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 19/2026 עו\"ס מלווה צעירים – יתד (18+)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e3f11df054f5153d155e",
+      "sha": "e3f11df054f5153d155e7ab9a662de6e0b4b8e3ba46aeee419d480f2e55985d5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/41/",
+      "title": "מכרז כ\"א מס' 22/2017 - ממונה על בטיחות וגיהות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e4954f4533b6840c16c9",
+      "sha": "e4954f4533b6840c16c9cdb536d1999d550394c4ed66ac7dcc1769d83bd25859",
+      "page": 1,
+      "url": "https://katsrin.com/bids/255/",
+      "title": "מכרז מס' 04/2023 - השכרת משרדים בגודל כ-127 מ\"ר במרכז איתן, קצרין,",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e64897f998af1aed6ec3",
+      "sha": "e64897f998af1aed6ec38ecaf406d3a94e4dff48cac67483fbc2642b884e88bd",
+      "page": 1,
+      "url": "https://katsrin.com/bids/482/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 35/2026 ממלא/ת מקום מפקח רישוי בנייה (מפקח תכנון ובנייה)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e66467e8913aa4fe96d8",
+      "sha": "e66467e8913aa4fe96d8da25e6060217479cdc610b85f1d3337b1ac34527befd",
+      "page": 1,
+      "url": "https://katsrin.com/bids/192/",
+      "title": "מכרז פומבי מספר 12/2022 למתן שירותי אחזקה שוטפת של מערכות גילוי וכיבוי אש, אינטרקומים, מצלמות אבטחה ומערכות כריזה, וכן קבלת אישורי בטיחות שנתיים עבור מוסדות וגורמים שונים של המועצה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e6b44cf3f3a3c718beb0",
+      "sha": "e6b44cf3f3a3c718beb0032bf62c81bade60fee9d0805bd5b02e0156a863ea8c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/505/",
+      "title": "מכרז 44/2026 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח השיפוט של המועצה המקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז 44/2026 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח השיפוט של המועצה המקומית קצרין",
+        "number": "44/2026",
+        "published": "30/04/2026 10:02",
+        "closing": "11/06/2026 12:00"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-e7a94a062c53a1105a52",
+      "sha": "e7a94a062c53a1105a52c8177727b92f8fd5c8da880865bd9e608a02f3dbf5ec",
+      "page": 1,
+      "url": "https://katsrin.com/bids/117/",
+      "title": "מ\"מ מזכיר/ה במחלקה לשירותים החברתיים בחופשת לידה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e7bbd8c421333823f819",
+      "sha": "e7bbd8c421333823f819f0c5e2d1445633ed5e6c3e1019069030145299378f11",
+      "page": 1,
+      "url": "https://katsrin.com/bids/145/",
+      "title": "מכרז כ\"א פומבי מס' 41/2020 - מנהל היחידה לקידום נוער",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e7d607b821202011450d",
+      "sha": "e7d607b821202011450d3fd464fae4f6612bca3d3a45129765e2f509e19c7ceb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/38/",
+      "title": "מכרז כ\"א מס' 20/2017 - דרוש/ות סייע/ות לגני ילדים לצהרונים ולימי שישי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e83b31df2fb37184a39a",
+      "sha": "e83b31df2fb37184a39a9aee97ec496b1bfbdcfbfd806a4e5cf010189ba69749",
+      "page": 1,
+      "url": "https://katsrin.com/bids/204/",
+      "title": "מכרז 25/2022 - HUB קליקה -קצרין שיפוץ מבנה מרכז צעירים והתאמתו לHUB קליקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e8519bc05619c0bef4e9",
+      "sha": "e8519bc05619c0bef4e9a712b4c1261206eb11f0a8131146974b75b154ba2eac",
+      "page": 1,
+      "url": "https://katsrin.com/bids/509/",
+      "title": "מכרז פומבי לביצוע עבודות לשיפוץ מוסדות חינוך בקצרין מכרז מס' 55/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e9380e0f13aecffcb43c",
+      "sha": "e9380e0f13aecffcb43c91e018bab638612d740ee041f592b897e25e8e4d7316",
+      "page": 1,
+      "url": "https://katsrin.com/bids/529/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2026 מדריך מוגנות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e95dfc47bc93554da343",
+      "sha": "e95dfc47bc93554da343bd0be1af5dc81656113f3f20b3368852dec908f3f409",
+      "page": 1,
+      "url": "https://katsrin.com/bids/544/",
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 97/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס קהילתי",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-e9cf601e747556621b17",
+      "sha": "e9cf601e747556621b17c79876849c9e9b6eaad51f270eb6f42f0fc6ae97d7da",
+      "page": 1,
+      "url": "https://katsrin.com/bids/176/",
+      "title": "מכרז 22-2021 - עוס קהילתי צחש",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-eb3fac448f96a33a973a",
+      "sha": "eb3fac448f96a33a973a8fd0fded3a1272e48f66fbdff47955b6dc16f374bf18",
+      "page": 1,
+      "url": "https://katsrin.com/bids/477/",
+      "title": "מבוטל הארכת מכרז 12/2026 אספקה, התקנת ותחזוקת מערכת ממ\"ג לניהול כללי וניהול ועדה",
+      "layout": "detail",
+      "fields": {
+        "title": "מבוטל הארכת מכרז 12/2026 אספקה, התקנת ותחזוקת מערכת ממ\"ג לניהול כללי וניהול ועדה",
+        "number": "12/2026",
+        "published": "03/03/2026 12:17",
+        "closing": "16/04/2026 12:00",
+        "cancellation": "מבוטל הארכת מכרז 12/2026 אספקה, התקנת ותחזוקת מערכת ממ\"ג לניהול כללי וניהול ועדה",
+        "extension": "מבוטל הארכת מכרז 12/2026 אספקה, התקנת ותחזוקת מערכת ממ\"ג לניהול כללי וניהול ועדה",
+        "clarification": "שאלות הבהרה עד תאריך 26.03.26 שעה 12:00"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-eb6f0a09b67a59dad798",
+      "sha": "eb6f0a09b67a59dad7986fc9b97604b276bae4f759cf565edb0203bb8644f2ca",
+      "page": 1,
+      "url": "https://katsrin.com/bids/510/",
+      "title": "מכרז פומבי לביצוע עבודות להקמת מקווה ומעון יום ברובע 11 מכרז מס' 54/2026",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-eb6faf1c80ca80805fef",
+      "sha": "eb6faf1c80ca80805fefed30dbfe05284387251684cba8c7d4b7c864e2b78918",
+      "page": 1,
+      "url": "https://katsrin.com/%D7%9E%D7%9B%D7%A8%D7%96-%D7%9E%D7%A1-08-2023-%D7%9E%D7%AA%D7%9F-%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99-%D7%99%D7%95%D7%A2%D7%A5-%D7%91%D7%99%D7%98%D7%95%D7%97%D7%99/",
+      "title": "מכרז מס' 08/2023 - מתן שירותי יועץ ביטוחי",
+      "layout": "notice"
+    },
+    {
+      "doc": "doc-eb908d2cca47d53d4fc9",
+      "sha": "eb908d2cca47d53d4fc9f19bc2ece659fad0aec38c82d8326ce81585d74c5590",
+      "page": 1,
+      "url": "https://katsrin.com/bids/231/",
+      "title": "מכרז פומבי 58/2022 למינוי תובע עירוני (חיצוני) למועצה המקומית קצרין ולועדה המקומית לתכנון ובניה קצרין בתחומים של תכנון ובניה, רישוי עסקים ואכיפה פלילית של חוקי עזר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ece52773813aaf4f78cc",
+      "sha": "ece52773813aaf4f78cca467ee22cac4a6de2939c1ded014f27570bb42f35c7e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/355/",
+      "title": "מכרז פומבי כ\"א מס' 69/2024 עובד אחזקה ברשות המקומית.",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ee213b44ea21326d4bf3",
+      "sha": "ee213b44ea21326d4bf35472aa4302eb33e4015e4c3820d30ac015b18a399f98",
+      "page": 1,
+      "url": "https://katsrin.com/bids/34/",
+      "title": "מכרז פומבי מס' 12/2017 - קבלת שירותי תחזוקה ותיקון מחשבים במשרדי המועצה ומוסדותיה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ee6ca72005aadb7644a3",
+      "sha": "ee6ca72005aadb7644a30283352dc466f719c850ab19acffc68b50ab59c503cf",
+      "page": 1,
+      "url": "https://katsrin.com/bids/475/",
+      "title": "הארכת מכרז מסגרת מס 91/2025 לרכישת שירותי מכוני בקרה עבור המועצה המקומית קצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "הארכת מכרז מסגרת מס 91/2025 לרכישת שירותי מכוני בקרה עבור המועצה המקומית קצרין",
+        "number": "91/2025",
+        "published": "01/03/2026 12:17",
+        "closing": "28/05/2026 23:00",
+        "extension": "הארכת מכרז מסגרת מס 91/2025 לרכישת שירותי מכוני בקרה עבור המועצה המקומית קצרין",
+        "price": "עלות רכישת המכרז: 500 ₪",
+        "clarification": "שאלות הבהרה עד תאריך 10.05.26 שעה 12:00"
+      },
+      "blocked": [
+        "closing"
+      ],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-efd8f8a57608f96f886b",
+      "sha": "efd8f8a57608f96f886bd54f43f094438d85a3878bf3e02d4274de6587c8d808",
+      "page": 1,
+      "url": "https://katsrin.com/bids/199/",
+      "title": "מכרז כ\"א פומבי מס' 21/2022 דרושים עו\"ס מתנדבים וצח\"ש (צוות חוסן שכונתי)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f04158c86831edd18058",
+      "sha": "f04158c86831edd18058c0a8d076876e49cb6ef2539ca78d5024fcfcbdae6f8a",
+      "page": 1,
+      "url": "https://katsrin.com/bids/266/",
+      "title": "מכרז מס' 25/2023 - מכרז הסעות תלמידים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f042a3277ce3e315c5fd",
+      "sha": "f042a3277ce3e315c5fd6085eaf95c5c55179a3839e7c40b986e3d36651ceac2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/142/",
+      "title": "מכרז פומבי - 37/2020 - עובדת סוציאלית במועדיניות",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f04882afc90a87588f3d",
+      "sha": "f04882afc90a87588f3da97e503b102e36eb919a71fa037d76f2549a1e057d06",
+      "page": 1,
+      "url": "https://katsrin.com/bids/548/",
+      "title": "קול קורא בתחום לכידת בעלי חיים",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f0534b00b7b3d48bf53a",
+      "sha": "f0534b00b7b3d48bf53a16d470b6b9a8650de042cbf86a14519a5645f605be1e",
+      "page": 1,
+      "url": "https://katsrin.com/bids/447/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 89/2025 רכז/ת משאבי אנוש (אחראי/ת תומכות חינוך)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f1258164f0fb36bb7cf9",
+      "sha": "f1258164f0fb36bb7cf960521c33ba6bbaf15e6362720fccc6d58787df579090",
+      "page": 1,
+      "url": "https://katsrin.com/bids/465/",
+      "title": "מכרז מס' 14/2026 – השכרת תא מס' 5 ברחוב האומנים, קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f18c3541dd3bce22d787",
+      "sha": "f18c3541dd3bce22d7872fe7e3ea7e5f21beaeb31cc7c58168dbf189c8442a68",
+      "page": 1,
+      "url": "https://katsrin.com/bids/375/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 25/2025 רכז/ת שייכות חברתית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f1d03c35ef2089b0a25c",
+      "sha": "f1d03c35ef2089b0a25c6cbf2c4f2fee94a4268bcb4a3de916c039958e0710b5",
+      "page": 1,
+      "url": "https://katsrin.com/bids/370/",
+      "title": "מכרז מס' 16/2025 – הקמת מבנה לטכנולוגיות מתקדמות, באזור תעשייה קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f1f9c868c9133d459833",
+      "sha": "f1f9c868c9133d4598337723aabfb071d7a627042ee30363eec09a13731b3c6c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/267/",
+      "title": "מכרז כ\"א פומבי מס' 28/2023 - מזכיר\\ה לביה\"ס גמלא",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f28e7d22db743e263402",
+      "sha": "f28e7d22db743e2634026b67809cc0627aa9d8858b117d0e0119df503d96ca4b",
+      "page": 1,
+      "url": "https://katsrin.com/bids/498/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 37/2026 (הארכה) עו\"ס מלווה צעירים – יתד (18+)",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f294e59cda196e078e76",
+      "sha": "f294e59cda196e078e76362c0612b9343fc64385be688cb734aaf66afc929654",
+      "page": 1,
+      "url": "https://katsrin.com/bids/364/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 8/2025 מנהל/ת יחידת צעירים (מרכז צעירים) קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f4337d043c9bf48b60b7",
+      "sha": "f4337d043c9bf48b60b70284ccddd611c2a5565a7c5a52144e9ea71a19f8b686",
+      "page": 1,
+      "url": "https://katsrin.com/bids/170/",
+      "title": "מכרז כ\"א פומבי מס' 19/2021 דרוש/ה מנהל/ת מדור גנים והגיל הרך",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f46a79cd8e68b884ae00",
+      "sha": "f46a79cd8e68b884ae009934e1b7cebdcaadcc9e786a8e68ab8b3e01f60cdc41",
+      "page": 1,
+      "url": "https://katsrin.com/bids/487/",
+      "title": "מכרז __6/2026___ ניהול והפעלה של מטווח נשק בקצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f54a7f66c11639ea54c6",
+      "sha": "f54a7f66c11639ea54c6e4b8327956cf7360d746ba2bcb7ef0518e88813881fb",
+      "page": 1,
+      "url": "https://katsrin.com/bids/202/",
+      "title": "מכרז מס' 24/2022 לרכישת שטחי פרסום בעיתונות מקומית על ידי המועצה המקומית קצרין",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f63b9fb8f43b28aad18c",
+      "sha": "f63b9fb8f43b28aad18c0cafb895ba601d1d4c1fedbbe6c3b2e44eac614816ff",
+      "page": 1,
+      "url": "https://katsrin.com/bids/558/",
+      "title": "מכרז 4/2026 לפארק קצרין - מתחם הגלמפינג",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f73f602c877f3a42d148",
+      "sha": "f73f602c877f3a42d1481824b9d3fa33ebd63308c5bc762b5c746efcac5d31d7",
+      "page": 1,
+      "url": "https://katsrin.com/bids/138/",
+      "title": "מכרז פומבי 36/2020 - סייעת צמודה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f78ea67c33a5a895607f",
+      "sha": "f78ea67c33a5a895607fde5f9562fe5c2051a7418dfc921f02b41a8ac3325cd9",
+      "page": 1,
+      "url": "https://katsrin.com/bids/229/",
+      "title": "דרוש\\ה - מ\"מ בודק/ת בקשות להיתרי בנייה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f7ebfe492a1267638aca",
+      "sha": "f7ebfe492a1267638acae08a3f4578453195f905869362320edf3ae0748dcf4d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/484/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 32/2026 מזכיר/ה בחווה החקלאית",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f85be014de15a434d7ca",
+      "sha": "f85be014de15a434d7ca3764174cf907ca9bdca5cac13e6a230891c13841d974",
+      "page": 1,
+      "url": "https://katsrin.com/bids/572/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 118/2026 אב בית בית ספר/עובד אחזקה",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f8b9b051dabacc8c811c",
+      "sha": "f8b9b051dabacc8c811cb2ba344084c14c13fd2921583c1ca9238c71ef8f8d98",
+      "page": 1,
+      "url": "https://katsrin.com/bids/537/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 84/2026 תומכ/ת חינוך בגן/בכיתה לחינוך מיוחד משרה מותנית*",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f8c74a8fbdaf896f9803",
+      "sha": "f8c74a8fbdaf896f98034477ab4e9e258850748c7719cd5f0d490a5561ba84df",
+      "page": 1,
+      "url": "https://katsrin.com/bids/489/",
+      "title": "מכרז מס' / הקמת מבנה קריית ממשלה 2",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-f8f3c821dcb5af336fa7",
+      "sha": "f8f3c821dcb5af336fa7845806a56266fe79041466afb152544e01df5544fd8c",
+      "page": 1,
+      "url": "https://katsrin.com/bids/130/",
+      "title": "מכרז 19/2020 - נופי גולן גוונים שלב ז'-ח'",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-fa2d16bc2c7b57a6cf89",
+      "sha": "fa2d16bc2c7b57a6cf89a9d676bf6a1e6c180c6a4c493ec95b8d6bf4ea7d69e3",
+      "page": 1,
+      "url": "https://katsrin.com/bids/411/",
+      "title": "מכרז כ\"א פנימי חיצוני מס' 64/2025 מזכיר/ה הון אנושי ושכר",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-fcdd8037a3245534cdaf",
+      "sha": "fcdd8037a3245534cdaf88f2452b95fbba1362a7bcf21ad563073484ac13bae6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/433/",
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 עו\"ס טיפול בנפגעי התמכרויות",
+      "layout": "detail",
+      "fields": {
+        "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 עו\"ס טיפול בנפגעי התמכרויות",
+        "number": "75/2025",
+        "published": "28/10/2025 12:00",
+        "closing": "24/11/2025"
+      },
+      "blocked": [],
+      "review": "confirmed"
+    },
+    {
+      "doc": "doc-fd8accb25f9ea552e967",
+      "sha": "fd8accb25f9ea552e967a230e9a1e7c0cecce4184d2c40e5c873a3303d6cc0f6",
+      "page": 1,
+      "url": "https://katsrin.com/bids/461/",
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 09/2026 תומכ/ת חינוך בגן/בכיתה לחינוך מיוחד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-ff44512bfc50f343c7bd",
+      "sha": "ff44512bfc50f343c7bd3497defaaa6465b332aabe62b130066ae6ab19f9a15d",
+      "page": 1,
+      "url": "https://katsrin.com/bids/313/",
+      "title": "המועצה המקומית קצרין מכרז פומבי (מותנה) מספר 29/2024 למתן שירותי הסעדה בבית הספר הפנימייתי אודם בקצרין",
+      "layout": "detail",
+      "fields": {
+        "title": "המועצה המקומית קצרין מכרז פומבי (מותנה) מספר 29/2024 למתן שירותי הסעדה בבית הספר הפנימייתי אודם בקצרין",
+        "number": "29/2024",
+        "published": "06/06/2024",
+        "closing": "27/06/2024 16:00",
+        "price": "עלות רכישת המכרז: 2500 ₪",
+        "clarification": "שאלות בקשר עם המכרז ניתן להעביר עד ליום 18.6.24 באמצעות דוא\"ל s.gizbarut@qatzrin.muni.il ; השאלות יועברו במבנה של טבלה בפורמט word בלבד. מענה יעלה לאתר האינטרנט של המועצה בכתובת https://katsrin.com / (https://katsrin.com/) ; מציע לא יוכל להסתמך על תשובות המועצה אלא אם עלו לאתר כאמור כאשר באחריות המציעים לוודא כי פורסם מענה לשאלות.",
+        "submission": "את ההצעות יש להפקיד ידנית בתיבת המכרזים שבמשרדי המועצה המקומית קצרין במרכז איתן, ת.ד. 28, קצרין, במעטפות סגורה ללא סימני זיהוי עליה ייכתב \"מכרז פומבי 29/2024\", בהתאם לתנאי המכרז, עד לא יאוחר מיום 27.6.24 בשעה 12:00 בצהריים . פתיחת תיבת המכרזים תתקיים ביום 27.6.24 בשעה 16:00, כל המעוניין רשאי להשתתף (ככל שיהיה שינוי תעלה הודעה לאתר האינטרנט של המועצה)."
+      },
+      "blocked": [
+        "closing"
+      ],
+      "review": "corrected"
+    },
+    {
+      "doc": "doc-ff8b0534e90a2c501647",
+      "sha": "ff8b0534e90a2c5016477870e334ff5c02223162632f428540203142d81a0592",
+      "page": 1,
+      "url": "https://katsrin.com/bids/348/",
+      "title": "מזכיר/ה במחלקה לשירותים החברתיים - מילוי מקום בתקופת חל\"ד",
+      "layout": "detail"
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "13/2019 - פק' 13/2019– השכרה של תא מספר 4 מתחת לטריבונות מגרשי הטניס בקצרין",
+      "layout": "listing",
+      "row": 438
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "43800 - מכרז 12/2019– השכרה של תא מספר 5 מתחת לטריבונות מגרשי הטניס בקצרין.",
+      "layout": "listing",
+      "row": 439
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "43497 - מכרז 2-2019 - למתן שירותים לטיפול בפסולת אריזות (\"פחים כתומים\")",
+      "layout": "listing",
+      "row": 440
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "43770 - מכרז 11/2019 - עבודות תשתית קרצוף וריבוד כבישים ברחבי המועצה",
+      "layout": "listing",
+      "row": 441
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "מכרז כ\"א 1/2019 - מכרז כ\"א מס' 1/2019 - מ\"מ מהנדס/ת המועצה",
+      "layout": "listing",
+      "row": 442
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "מכרז הסעות 32/2018 פרוטוקול - פרוטוקול מכרז 32/18 - מכרז הסעות ילדים",
+      "layout": "listing",
+      "row": 445
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "מרכז כ\"א 29/2018 - מכרז כ\"א פומבי מס' 29/2018",
+      "layout": "listing",
+      "row": 446
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "- קול קורא - יו\"ר ועדת ערר לענייני ארנונה כללית",
+      "layout": "listing",
+      "row": 447
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "מכרז פק 33/2018 - מכרז פק 33/2018 - השכרה של תא מס' 5 מתחת לטריבונות מגרשי הטניס בקצרין",
+      "layout": "listing",
+      "row": 448
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "מכרז הסעות 32/2018 - מכרז מס' 32/2018 - הסעות תלמידים",
+      "layout": "listing",
+      "row": 449
+    },
+    {
+      "doc": "doc-49a3501b0453d79170a7",
+      "sha": "49a3501b0453d79170a77e16ad1f64dd121638264bcbebe800c8b1b224104ef2",
+      "page": 1,
+      "url": "https://katsrin.com/bids/?archive=1",
+      "title": "מכרז פומבי כא 27/2018 - מכרז פומבי כ\"א 27/2018",
+      "layout": "listing",
+      "row": 450
+    }
+  ],
+  "digest": "805bf95e4695712597fb9d8c31e7a1a7f0f4cea8c0fc06bc1ac5c9bef2034680"
+}

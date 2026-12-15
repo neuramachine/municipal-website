@@ -1,0 +1,179 @@
+{
+  "doc-84ea014b5c60a1e7b294/1": {
+    "location": {
+      "member": "doc-84ea014b5c60a1e7b294.html",
+      "sha": "84ea014b5c60a1e7b29407f703116b77eb755f7eb1eab70d8705f8e416f77805",
+      "title": "רישום לגני הילדים ובתי ספר יסודיים",
+      "start": 0,
+      "end": 106
+    },
+    "first": {
+      "heading": "רישום לגנים ולבתי ספר יסודיים",
+      "mode": "direct",
+      "quote": "רישום לגני הילדים ובתי ספר יסודיים בקליק https://education.metropolinet.co.il/#/home?muniCode=4100&appId=1",
+      "focus": "רישום לגני הילדים ובתי ספר יסודיים בקליק https://education.metropolinet.co.il/#/home?muniCode=4100&appId=1",
+      "reason": "Published portal only. No dates, openings or guaranteed placement.",
+      "reuse": []
+    },
+    "second": {
+      "mode": "source",
+      "topic": "Kindergarten and elementary school registration",
+      "meaning": "The page points to the Metropolinet registration portal for kindergarten and primary school (muniCode=4100, appId=1).",
+      "reason": "The only content is a registration label and destination.",
+      "uncertainty": "No registration window, procedure, eligibility, current availability or enrollment outcome.",
+      "evidence": "רישום לגני הילדים ובתי ספר יסודיים בקליק https://education.metropolinet.co.il/#/home?muniCode=4100&appId=1"
+    }
+  },
+  "doc-47437e4ae24ecfbd352d/1": {
+    "location": {
+      "member": "doc-47437e4ae24ecfbd352d.html",
+      "sha": "47437e4ae24ecfbd352d26145924f3e24dbd68de83f704dc0d116efee68d9ea2",
+      "title": "טפסים דיגיטאליים",
+      "start": 189,
+      "end": 332
+    },
+    "first": {
+      "heading": "טפסים · תחילת עבודה וגמר",
+      "mode": "direct",
+      "quote": "אישור תחילת עבודה (https://forms.milgam.co.il/katsrin/אישור-תחילת-עבודה/) תעודת גמר עבודה (https://forms.milgam.co.il/katsrin/אישור-תעודת-גמר/)",
+      "focus": "אישור תחילת עבודה (https://forms.milgam.co.il/katsrin/אישור-תחילת-עבודה/) תעודת גמר עבודה (https://forms.milgam.co.il/katsrin/אישור-תעודת-גמר/)",
+      "reason": "Explicit instruction or statement in the named section, limited to this publication.",
+      "reuse": []
+    },
+    "second": {
+      "mode": "source",
+      "topic": "Engineering forms for construction",
+      "meaning": "The directory links separately to work commencement approval and the work completion certificate.",
+      "reason": "Two named engineering form links are supplied without instructions.",
+      "uncertainty": "A separate municipal clearance for completion appears outside the span. No required sequence, functioning link or approval is established here.",
+      "evidence": "אישור תחילת עבודה (https://forms.milgam.co.il/katsrin/אישור-תחילת-עבודה/) תעודת גמר עבודה (https://forms.milgam.co.il/katsrin/אישור-תעודת-גמר/)"
+    }
+  },
+  "doc-47437e4ae24ecfbd352d/2": {
+    "location": {
+      "member": "doc-47437e4ae24ecfbd352d.html",
+      "sha": "47437e4ae24ecfbd352d26145924f3e24dbd68de83f704dc0d116efee68d9ea2",
+      "title": "טפסים דיגיטאליים",
+      "start": 861,
+      "end": 942
+    },
+    "first": {
+      "heading": "רישום לקייטנות",
+      "mode": "direct",
+      "quote": "רישום לקיטנות (https://education.metropolinet.co.il/#/home?muniCode=4100&appId=3)",
+      "focus": "רישום לקיטנות (https://education.metropolinet.co.il/#/home?muniCode=4100&appId=3)",
+      "reason": "Explicit instruction or statement in the named section, limited to this publication.",
+      "reuse": []
+    },
+    "second": {
+      "mode": "source",
+      "topic": "Camp registration",
+      "meaning": "The forms directory links to camp registration via Metropolinet (muniCode=4100, appId=3).",
+      "reason": "Only a registration label and URL are present.",
+      "uncertainty": "No dates, age range, fees, registration status or portal operation.",
+      "evidence": "רישום לקיטנות (https://education.metropolinet.co.il/#/home?muniCode=4100&appId=3)"
+    }
+  },
+  "doc-47437e4ae24ecfbd352d/3": {
+    "location": {
+      "member": "doc-47437e4ae24ecfbd352d.html",
+      "sha": "47437e4ae24ecfbd352d26145924f3e24dbd68de83f704dc0d116efee68d9ea2",
+      "title": "טפסים דיגיטאליים",
+      "start": 955,
+      "end": 1033
+    },
+    "first": {
+      "heading": "תשלום עבור דוכן או פודטראק",
+      "mode": "direct",
+      "quote": "תשלום עבור הקמת דוכן / פודטראק (https://katsrin.com/טופס-תשלום-לפודטראק-מופע/)",
+      "focus": "תשלום עבור הקמת דוכן / פודטראק (https://katsrin.com/טופס-תשלום-לפודטראק-מופע/)",
+      "reason": "Explicit instruction or statement in the named section, limited to this publication.",
+      "reuse": []
+    },
+    "second": {
+      "mode": "source",
+      "topic": "Stall or food truck payment",
+      "meaning": "The directory lists a payment link for setting up a stall or food truck.",
+      "reason": "The linked label specifies payment only.",
+      "uncertainty": "No amount, event coverage, general licensing procedure, permission, functioning payment channel or completed payment is established.",
+      "evidence": "תשלום עבור הקמת דוכן / פודטראק (https://katsrin.com/טופס-תשלום-לפודטראק-מופע/)"
+    }
+  },
+  "doc-47437e4ae24ecfbd352d/4": {
+    "location": {
+      "member": "doc-47437e4ae24ecfbd352d.html",
+      "sha": "47437e4ae24ecfbd352d26145924f3e24dbd68de83f704dc0d116efee68d9ea2",
+      "title": "טפסים דיגיטאליים",
+      "start": 1034,
+      "end": 1135
+    },
+    "first": {
+      "heading": "הצבת ציוד בחצר עסק",
+      "mode": "direct",
+      "quote": "טופס בקשה להצבת ציוד בחצר בית עסק (https://forms.milgam.co.il/katsrin/בקשה-להצבת-ציוד-בחצר-בית-העסק/)",
+      "focus": "טופס בקשה להצבת ציוד בחצר בית עסק (https://forms.milgam.co.il/katsrin/בקשה-להצבת-ציוד-בחצר-בית-העסק/)",
+      "reason": "Explicit instruction or statement in the named section, limited to this publication.",
+      "reuse": []
+    },
+    "second": {
+      "mode": "source",
+      "topic": "Equipment in a business courtyard",
+      "meaning": "The directory points to an application form for placing equipment in the yard of a business.",
+      "reason": "The link names the request without providing requirements.",
+      "uncertainty": "No operation of the link, eligibility, fee or authorization is established.",
+      "evidence": "טופס בקשה להצבת ציוד בחצר בית עסק (https://forms.milgam.co.il/katsrin/בקשה-להצבת-ציוד-בחצר-בית-העסק/)"
+    }
+  },
+  "doc-f5ac25caa847c5de4cdd/1": {
+    "location": {
+      "member": "doc-f5ac25caa847c5de4cdd.html",
+      "sha": "f5ac25caa847c5de4cddff1a84bda34df3d3ca78bb127b7aa1a982d2f77e5d81",
+      "title": "תיק תושב דיגטאלי",
+      "start": 0,
+      "end": 139
+    },
+    "first": {
+      "heading": "תיק תושב דיגיטלי",
+      "mode": "direct",
+      "quote": "לכניסה לתיק התושב הדיגיטאלי יש ללחוץ על הלינק המצורף: https://katzrin.metropolinet.co.il/he-il/%d7%aa%d7%99%d7%a7-%d7%aa%d7%95%d7%a9%d7%91/",
+      "focus": "לכניסה לתיק התושב הדיגיטאלי יש ללחוץ על הלינק המצורף: https://katzrin.metropolinet.co.il/he-il/%d7%aa%d7%99%d7%a7-%d7%aa%d7%95%d7%a9%d7%91/",
+      "reason": "Explicit instruction or statement in the named section, limited to this publication.",
+      "reuse": []
+    },
+    "second": {
+      "mode": "source",
+      "topic": "Digital resident file",
+      "meaning": "The page provides a Metropolinet link to enter the digital resident file.",
+      "reason": "The instruction consists solely of following the supplied link.",
+      "uncertainty": "No authentication steps, list of services, working access or personal account status.",
+      "evidence": "לכניסה לתיק התושב הדיגיטאלי יש ללחוץ על הלינק המצורף: https://katzrin.metropolinet.co.il/he-il/%d7%aa%d7%99%d7%a7-%d7%aa%d7%95%d7%a9%d7%91/"
+    }
+  },
+  "doc-7a0677e928566d630533/1": {
+    "location": {
+      "member": "doc-7a0677e928566d630533.html",
+      "sha": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+      "title": "פניה למוקד 106",
+      "start": 0,
+      "end": 53
+    },
+    "first": {
+      "heading": "פנייה למוקד",
+      "mode": "source",
+      "quote": "פרטי קשר טלפון: 04 - 6962536 או 106 הגשת פנייה מקוונת",
+      "focus": "",
+      "reason": "Intake only. No individual repair timing.",
+      "reuse": [
+        "R04"
+      ]
+    },
+    "second": {
+      "mode": "direct",
+      "topic": "Contacting municipal hotline 106",
+      "meaning": "The page lists 04-6962536 or 106 for telephone contact and identifies an online request option.",
+      "reason": "Both telephone numbers and the online submission heading are explicit. The original page contains the form.",
+      "uncertainty": "No hours, response time, working submission or individual case status is established.",
+      "evidence": "פרטי קשר טלפון: 04 - 6962536 או 106 הגשת פנייה מקוונת"
+    }
+  }
+}

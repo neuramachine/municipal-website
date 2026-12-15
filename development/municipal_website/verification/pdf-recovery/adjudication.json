@@ -1,0 +1,14 @@
+{
+  "doc-593617551bd168a75a49/2": {
+    "heading": "צד ההכנסות",
+    "reason": "The bold underlined heading above ארנונה כללית shows two distinct ה letters before כ in the second word.",
+    "evidence": "/Users/igor/.codex/worktrees/katzrin-dual/release-dec14/stable/site/resident/official-sources.zip member doc-593617551bd168a75a49.pdf, SHA-256 verified 593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f, physical page 2, upper right, approximate bounds [449, 169, 511, 183] in points from top left. Visually inspected at 5×.",
+    "uncertainty": "None apparent in the printed heading."
+  },
+  "doc-37e09b26bb1e0f0da6c8/2": {
+    "heading": "צד ההכנסות",
+    "reason": "The bold underlined heading above ארנונה כללית shows two distinct ה letters before כ in the second word.",
+    "evidence": "/Users/igor/.codex/worktrees/katzrin-dual/release-dec14/stable/site/resident/official-sources.zip member doc-37e09b26bb1e0f0da6c8.pdf, SHA-256 verified 37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01, physical page 2, upper right, approximate bounds [449, 187, 511, 200] in points from top left. Visually inspected at 5×.",
+    "uncertainty": "None apparent in the printed heading."
+  }
+}

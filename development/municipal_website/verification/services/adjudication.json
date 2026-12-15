@@ -1,0 +1,51 @@
+{
+  "doc-84ea014b5c60a1e7b294/1": {
+    "mode": "direct",
+    "scope": "Which link does the municipality publish for kindergarten and elementary school registration?",
+    "reason": "The page names both school levels and prints the registration URL. The anchor confirms municipality 4100 and appId=1.",
+    "evidence": "רישום לגני הילדים ובתי ספר יסודיים בקליק https://education.metropolinet.co.il/#/home?muniCode=4100&appId=1",
+    "uncertainty": "No registration window, eligibility, working access, enrollment or placement is established."
+  },
+  "doc-47437e4ae24ecfbd352d/1": {
+    "mode": "direct",
+    "scope": "Where are the published forms for work commencement approval and the work completion certificate?",
+    "reason": "Each named form has its own complete URL in the span. The following municipal clearance entry is a separate form outside this span.",
+    "evidence": "אישור תחילת עבודה (https://forms.milgam.co.il/katsrin/אישור-תחילת-עבודה/) תעודת גמר עבודה (https://forms.milgam.co.il/katsrin/אישור-תעודת-גמר/)",
+    "uncertainty": "No sequence, prerequisites, functioning links, permission to begin work or issued certificate is established."
+  },
+  "doc-47437e4ae24ecfbd352d/2": {
+    "mode": "direct",
+    "scope": "Which link is listed for camp registration?",
+    "reason": "The camp label points specifically to municipality 4100 and appId=3. The preceding school entry has a different destination.",
+    "evidence": "רישום לקיטנות (https://education.metropolinet.co.il/#/home?muniCode=4100&appId=3)",
+    "uncertainty": "No dates, age limits, fees, working access, open places or confirmed registration are established."
+  },
+  "doc-47437e4ae24ecfbd352d/3": {
+    "mode": "direct",
+    "scope": "Which payment link does the directory list for setting up a stall or food truck?",
+    "reason": "The label names payment for both types of setup and the anchor provides the destination. The directory heading alone cannot establish licensing steps.",
+    "evidence": "תשלום עבור הקמת דוכן / פודטראק (https://katsrin.com/טופס-תשלום-לפודטראק-מופע/)",
+    "uncertainty": "No event coverage, amount, operating payment service, payment receipt or permission is established."
+  },
+  "doc-47437e4ae24ecfbd352d/4": {
+    "mode": "direct",
+    "scope": "Which published form is for requesting placement of equipment in a business courtyard?",
+    "reason": "The link identifies an application for this specific location and action, with its complete destination.",
+    "evidence": "טופס בקשה להצבת ציוד בחצר בית עסק (https://forms.milgam.co.il/katsrin/בקשה-להצבת-ציוד-בחצר-בית-העסק/)",
+    "uncertainty": "No eligibility, fee, working form, submission or authorization is established."
+  },
+  "doc-f5ac25caa847c5de4cdd/1": {
+    "mode": "direct",
+    "scope": "What link does the municipality instruct residents to use to enter the digital resident file?",
+    "reason": "The text explicitly instructs readers to click the displayed URL and the anchor matches it.",
+    "evidence": "לכניסה לתיק התושב הדיגיטאלי יש ללחוץ על הלינק המצורף: https://katzrin.metropolinet.co.il/he-il/%d7%aa%d7%99%d7%a7-%d7%aa%d7%95%d7%a9%d7%91/",
+    "uncertainty": "No authentication steps, current access, account contents or personal status is established."
+  },
+  "doc-7a0677e928566d630533/1": {
+    "mode": "direct",
+    "scope": "What phone numbers are listed for the municipal hotline, and does the page offer an online request option?",
+    "reason": "The passage lists 04-6962536 or 106 and names online submission. The following form confirms that heading. For a repair timeline or individual case this is only a contact source.",
+    "evidence": "פרטי קשר טלפון: 04 - 6962536 או 106 הגשת פנייה מקוונת",
+    "uncertainty": "No hours, live availability, successful submission, case status, repair date or completion is established."
+  }
+}

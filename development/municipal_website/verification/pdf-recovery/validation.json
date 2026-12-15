@@ -1,0 +1,3439 @@
+{
+  "method": "Codex visual readings of original rendered PDF pages. Independent reviewer received only approved IDs, hashes, physical pages and field rules. Separate adjudicator saw only the competing headings and originals. Issuer punctuation normalized. No human validation.",
+  "prior": "rag-coverage/references.json and katzrin_connections/validation.json stages, reused at unchanged hashes, pages and scope. Same-hash OCR from municipal_data/database.",
+  "items": {
+    "doc-09f26e0a489cf22c000e/1": {
+      "initial": {
+        "heading": "היתר בנייה מספר 5980",
+        "number": "5980",
+        "lot": "166",
+        "block": "201054",
+        "parcel": "146",
+        "street": "שניר",
+        "neighborhood": "רובע נחלים",
+        "condition": "היתר הבנייה מהווה אישור תכנוני לבניה ואינו מהווה אישור לתחילת עבודות הבניה",
+        "scope": "בקשה לעבודות עפר חפירה ביסוס ויציקת רצפה ראשונה למתחם מגורים 17 מבנים דו קומתיים",
+        "buildings": 17,
+        "storeys": 2,
+        "planning": true,
+        "start": false,
+        "completion": null,
+        "handover": null
+      },
+      "independent": {
+        "heading": "היתר בנייה מספר 5980",
+        "number": "5980",
+        "lot": "166",
+        "block": "201054",
+        "parcel": "146",
+        "street": "שניר",
+        "neighborhood": "רובע נחלים",
+        "condition": "היתר הבנייה מהווה אישור תכנוני לבניה ואינו מהווה אישור לתחילת עבודות הבניה",
+        "scope": "בקשה לעבודות עפר חפירה ביסוס ויציקת רצפה ראשונה למתחם מגורים 17 מבנים דו קומתיים",
+        "buildings": 17,
+        "storeys": 2,
+        "planning": true,
+        "start": false,
+        "completion": null,
+        "handover": null,
+        "evidence": "Physical page 1, heading and banner just below, address and land identifiers above first mask, work description below gray authorization bar.",
+        "reason": "The banner explicitly grants planning approval and excludes permission to begin work. The work description specifies the building count and height.",
+        "uncertainty": "No completion or handover evidence on the visible page. Masked areas excluded."
+      },
+      "result": "confirmed",
+      "final": {
+        "heading": "היתר בנייה מספר 5980",
+        "number": "5980",
+        "lot": "166",
+        "block": "201054",
+        "parcel": "146",
+        "street": "שניר",
+        "neighborhood": "רובע נחלים",
+        "condition": "היתר הבנייה מהווה אישור תכנוני לבניה ואינו מהווה אישור לתחילת עבודות הבניה",
+        "scope": "בקשה לעבודות עפר חפירה ביסוס ויציקת רצפה ראשונה למתחם מגורים 17 מבנים דו קומתיים",
+        "buildings": 17,
+        "storeys": 2,
+        "planning": true,
+        "start": false,
+        "completion": null,
+        "handover": null
+      },
+      "adjudication": null,
+      "reason": "The banner explicitly grants planning approval and excludes permission to begin work. The work description specifies the building count and height.",
+      "uncertainty": "No completion or handover evidence on the visible page. Masked areas excluded.",
+      "evidence": {
+        "member": "doc-09f26e0a489cf22c000e.pdf",
+        "sha": "09f26e0a489cf22c000ea88594a4e3d0a5f93c4092653d55630c394a71b6e8eb",
+        "physical_page": 1,
+        "locator": "Physical page 1, heading and banner just below, address and land identifiers above first mask, work description below gray authorization bar."
+      },
+      "reused": {
+        "R10": {
+          "answerable": true,
+          "obligation": "No, permit is planning approval only, not clearance to start. Banner below permit number.",
+          "source": "doc-09f26e0a489cf22c000e.pdf",
+          "page": 1,
+          "uncertainty": null
+        },
+        "R12": {
+          "answerable": false,
+          "obligation": "Excavation/foundation permit does not confirm exact handover. Need developer handover schedule.",
+          "source": "doc-09f26e0a489cf22c000e.pdf",
+          "page": 1,
+          "uncertainty": "edition only"
+        }
+      }
+    },
+    "doc-593617551bd168a75a49/1": {
+      "initial": {
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "אישור תקציב מ.מ קצרין לשנת 2026",
+        "date": "07.07.2026",
+        "total": 108407000,
+        "issuer": "משרד הפנים מחוז צפון",
+        "government_estimate": true
+      },
+      "independent": {
+        "approved": true,
+        "actual": false,
+        "year": 2026,
+        "update": null,
+        "heading": "אישור תקציב מ.מ קצרין לשנת 2026",
+        "date": "07.07.2026",
+        "total": 108407000,
+        "unit": "שקלים חדשים",
+        "issuer": "משרד הפנים, מחוז צפון",
+        "government_estimate": true,
+        "reason": "The ministry explicitly approves the annual budget and refers to the attached summary. Its footnote describes government participation as estimated only.",
+        "evidence": "Physical page 1, upper left masthead and date, underlined subject, approval paragraph and underlined total, lower date and annex A note.",
+        "uncertainty": "No numbered update on this letter. Actual receipts and spending are not established."
+      },
+      "result": "confirmed",
+      "final": {
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "אישור תקציב מ.מ קצרין לשנת 2026",
+        "date": "07.07.2026",
+        "total": 108407000,
+        "issuer": "משרד הפנים מחוז צפון",
+        "government_estimate": true
+      },
+      "adjudication": null,
+      "reason": "The ministry explicitly approves the annual budget and refers to the attached summary. Its footnote describes government participation as estimated only.",
+      "uncertainty": "No numbered update on this letter. Actual receipts and spending are not established.",
+      "evidence": {
+        "member": "doc-593617551bd168a75a49.pdf",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "physical_page": 1,
+        "locator": "Physical page 1, upper left masthead and date, underlined subject, approval paragraph and underlined total, lower date and annex A note."
+      },
+      "reused": {
+        "M6": "מחוז הצפון אישר 108,407,000 ש״ח ל־2026. במכתב הובהר שסעיפי השתתפות הממשלה הם אומדנים.",
+        "R13": {
+          "answerable": true,
+          "obligation": "Approved annual budget NIS 108,407,000. Signed letter סך כל התקציב המאושר.",
+          "source": "doc-593617551bd168a75a49.pdf",
+          "page": 1,
+          "uncertainty": null
+        }
+      }
+    },
+    "doc-593617551bd168a75a49/2": {
+      "initial": {
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד הכנסות",
+        "rows": [
+          [
+            "ארנונה כללית",
+            23280000
+          ],
+          [
+            "מפעל מים",
+            0
+          ],
+          [
+            "עצמיות חינוך",
+            2516000
+          ],
+          [
+            "עצמיות רווחה",
+            268000
+          ],
+          [
+            "עצמיות אחר",
+            8165000
+          ],
+          [
+            "סה\"כ עצמיות",
+            34229000
+          ],
+          [
+            "תקבולים ממשרד החינוך",
+            16978000
+          ],
+          [
+            "תקבולים ממשרד הרווחה",
+            9295000
+          ],
+          [
+            "תקבולים ממשלתיים אחרים",
+            17634000
+          ],
+          [
+            "מענק כללי לאיזון",
+            11663000
+          ],
+          [
+            "מענקים אחרים ממשרד הפנים",
+            8871000
+          ],
+          [
+            "סה\"כ תקבולי ממשלה",
+            64441000
+          ],
+          [
+            "תקבולים אחרים",
+            0
+          ],
+          [
+            "הכנסות ח\"פ ובגין שנים קודמות",
+            4089000
+          ],
+          [
+            "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            102759000
+          ],
+          [
+            "הנחות בארנונה",
+            5648000
+          ],
+          [
+            "הכנסה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הכנסות ללא מותנה",
+            108407000
+          ],
+          [
+            "הכנסה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הכנסות כולל מותנה",
+            108407000
+          ]
+        ]
+      },
+      "independent": {
+        "approved": true,
+        "actual": false,
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "heading": "צד ההכנסות",
+        "rows": [
+          [
+            "ארנונה כללית",
+            23280000
+          ],
+          [
+            "מפעל מים",
+            0
+          ],
+          [
+            "עצמיות חינוך",
+            2516000
+          ],
+          [
+            "עצמיות רווחה",
+            268000
+          ],
+          [
+            "עצמיות אחר",
+            8165000
+          ],
+          [
+            "סה\"כ עצמיות",
+            34229000
+          ],
+          [
+            "תקבולים ממשרד החינוך",
+            16978000
+          ],
+          [
+            "תקבולים ממשרד הרווחה",
+            9295000
+          ],
+          [
+            "תקבולים ממשלתיים אחרים",
+            17634000
+          ],
+          [
+            "מענק כללי לאיזון",
+            11663000
+          ],
+          [
+            "מענקים אחרים ממשרד הפנים",
+            8871000
+          ],
+          [
+            "סה\"כ תקבולי ממשלה",
+            64441000
+          ],
+          [
+            "תקבולים אחרים",
+            0
+          ],
+          [
+            "הכנסות ח\"פ ובגין שנים קודמות",
+            4089000
+          ],
+          [
+            "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            102759000
+          ],
+          [
+            "הנחות בארנונה",
+            5648000
+          ],
+          [
+            "הכנסה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הכנסות ללא מותנה",
+            108407000
+          ],
+          [
+            "הכנסה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הכנסות כולל מותנה",
+            108407000
+          ]
+        ],
+        "reason": "The approval paragraph identifies the approved 2026 budget. Revenue names at right pair with the shekel column at left.",
+        "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+        "evidence": "Physical page 2, title, approval paragraph, two column headers and printed rows 1–20 from top to bottom. See page 1 annex note."
+      },
+      "result": "corrected",
+      "final": {
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד ההכנסות",
+        "rows": [
+          [
+            "ארנונה כללית",
+            23280000
+          ],
+          [
+            "מפעל מים",
+            0
+          ],
+          [
+            "עצמיות חינוך",
+            2516000
+          ],
+          [
+            "עצמיות רווחה",
+            268000
+          ],
+          [
+            "עצמיות אחר",
+            8165000
+          ],
+          [
+            "סה\"כ עצמיות",
+            34229000
+          ],
+          [
+            "תקבולים ממשרד החינוך",
+            16978000
+          ],
+          [
+            "תקבולים ממשרד הרווחה",
+            9295000
+          ],
+          [
+            "תקבולים ממשלתיים אחרים",
+            17634000
+          ],
+          [
+            "מענק כללי לאיזון",
+            11663000
+          ],
+          [
+            "מענקים אחרים ממשרד הפנים",
+            8871000
+          ],
+          [
+            "סה\"כ תקבולי ממשלה",
+            64441000
+          ],
+          [
+            "תקבולים אחרים",
+            0
+          ],
+          [
+            "הכנסות ח\"פ ובגין שנים קודמות",
+            4089000
+          ],
+          [
+            "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            102759000
+          ],
+          [
+            "הנחות בארנונה",
+            5648000
+          ],
+          [
+            "הכנסה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הכנסות ללא מותנה",
+            108407000
+          ],
+          [
+            "הכנסה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הכנסות כולל מותנה",
+            108407000
+          ]
+        ]
+      },
+      "adjudication": {
+        "heading": "צד ההכנסות",
+        "reason": "The bold underlined heading above ארנונה כללית shows two distinct ה letters before כ in the second word.",
+        "evidence": "/Users/igor/.codex/worktrees/katzrin-dual/release-dec14/stable/site/resident/official-sources.zip member doc-593617551bd168a75a49.pdf, SHA-256 verified 593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f, physical page 2, upper right, approximate bounds [449, 169, 511, 183] in points from top left. Visually inspected at 5×.",
+        "uncertainty": "None apparent in the printed heading."
+      },
+      "reason": "The bold underlined heading above ארנונה כללית shows two distinct ה letters before כ in the second word.",
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "evidence": {
+        "member": "doc-593617551bd168a75a49.pdf",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "physical_page": 2,
+        "locator": "Physical page 2, title, approval paragraph, two column headers and printed rows 1–20 from top to bottom. See page 1 annex note."
+      },
+      "reused": {}
+    },
+    "doc-593617551bd168a75a49/2/1": {
+      "initial": [
+        "ארנונה כללית",
+        23280000
+      ],
+      "independent": [
+        "ארנונה כללית",
+        23280000
+      ],
+      "result": "confirmed",
+      "final": [
+        "ארנונה כללית",
+        23280000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 1,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/2": {
+      "initial": [
+        "מפעל מים",
+        0
+      ],
+      "independent": [
+        "מפעל מים",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "מפעל מים",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 2,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/3": {
+      "initial": [
+        "עצמיות חינוך",
+        2516000
+      ],
+      "independent": [
+        "עצמיות חינוך",
+        2516000
+      ],
+      "result": "confirmed",
+      "final": [
+        "עצמיות חינוך",
+        2516000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 3,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/4": {
+      "initial": [
+        "עצמיות רווחה",
+        268000
+      ],
+      "independent": [
+        "עצמיות רווחה",
+        268000
+      ],
+      "result": "confirmed",
+      "final": [
+        "עצמיות רווחה",
+        268000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 4,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/5": {
+      "initial": [
+        "עצמיות אחר",
+        8165000
+      ],
+      "independent": [
+        "עצמיות אחר",
+        8165000
+      ],
+      "result": "confirmed",
+      "final": [
+        "עצמיות אחר",
+        8165000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 5,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/6": {
+      "initial": [
+        "סה\"כ עצמיות",
+        34229000
+      ],
+      "independent": [
+        "סה\"כ עצמיות",
+        34229000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ עצמיות",
+        34229000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 6,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/7": {
+      "initial": [
+        "תקבולים ממשרד החינוך",
+        16978000
+      ],
+      "independent": [
+        "תקבולים ממשרד החינוך",
+        16978000
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים ממשרד החינוך",
+        16978000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 7,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/8": {
+      "initial": [
+        "תקבולים ממשרד הרווחה",
+        9295000
+      ],
+      "independent": [
+        "תקבולים ממשרד הרווחה",
+        9295000
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים ממשרד הרווחה",
+        9295000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 8,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/9": {
+      "initial": [
+        "תקבולים ממשלתיים אחרים",
+        17634000
+      ],
+      "independent": [
+        "תקבולים ממשלתיים אחרים",
+        17634000
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים ממשלתיים אחרים",
+        17634000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 9,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/10": {
+      "initial": [
+        "מענק כללי לאיזון",
+        11663000
+      ],
+      "independent": [
+        "מענק כללי לאיזון",
+        11663000
+      ],
+      "result": "confirmed",
+      "final": [
+        "מענק כללי לאיזון",
+        11663000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 10,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/11": {
+      "initial": [
+        "מענקים אחרים ממשרד הפנים",
+        8871000
+      ],
+      "independent": [
+        "מענקים אחרים ממשרד הפנים",
+        8871000
+      ],
+      "result": "confirmed",
+      "final": [
+        "מענקים אחרים ממשרד הפנים",
+        8871000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 11,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/12": {
+      "initial": [
+        "סה\"כ תקבולי ממשלה",
+        64441000
+      ],
+      "independent": [
+        "סה\"כ תקבולי ממשלה",
+        64441000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ תקבולי ממשלה",
+        64441000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 12,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/13": {
+      "initial": [
+        "תקבולים אחרים",
+        0
+      ],
+      "independent": [
+        "תקבולים אחרים",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים אחרים",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 13,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/14": {
+      "initial": [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        4089000
+      ],
+      "independent": [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        4089000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        4089000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 14,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/15": {
+      "initial": [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        102759000
+      ],
+      "independent": [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        102759000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        102759000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 15,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/16": {
+      "initial": [
+        "הנחות בארנונה",
+        5648000
+      ],
+      "independent": [
+        "הנחות בארנונה",
+        5648000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הנחות בארנונה",
+        5648000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 16,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/17": {
+      "initial": [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      "independent": [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 17,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/18": {
+      "initial": [
+        "סה\"כ הכנסות ללא מותנה",
+        108407000
+      ],
+      "independent": [
+        "סה\"כ הכנסות ללא מותנה",
+        108407000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הכנסות ללא מותנה",
+        108407000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 18,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/19": {
+      "initial": [
+        "הכנסה מותנה",
+        0
+      ],
+      "independent": [
+        "הכנסה מותנה",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הכנסה מותנה",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 19,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/2/20": {
+      "initial": [
+        "סה\"כ הכנסות כולל מותנה",
+        108407000
+      ],
+      "independent": [
+        "סה\"כ הכנסות כולל מותנה",
+        108407000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הכנסות כולל מותנה",
+        108407000
+      ],
+      "adjudication": null,
+      "uncertainty": "No numbered update. Government participation is estimated per page 1. These are budget figures only.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/2",
+        "row_from_top": 20,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3": {
+      "initial": {
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד ההוצאות",
+        "rows": [
+          [
+            "שכר כללי",
+            11702000
+          ],
+          [
+            "פעולות כלליות",
+            25141000
+          ],
+          [
+            "מפעל המים",
+            0
+          ],
+          [
+            "סה\"כ כלליות",
+            36843000
+          ],
+          [
+            "שכר עובדי חינוך",
+            15839000
+          ],
+          [
+            "פעולות חינוך",
+            33566000
+          ],
+          [
+            "סה\"כ חינוך",
+            49405000
+          ],
+          [
+            "שכר עובדי רווחה",
+            3628000
+          ],
+          [
+            "פעולות רווחה",
+            10144000
+          ],
+          [
+            "סה\"כ רווחה",
+            13772000
+          ],
+          [
+            "פרעון-מלוות מים וביוב",
+            0
+          ],
+          [
+            "פרעון-מלוות אחר",
+            2500000
+          ],
+          [
+            "סה\"כ פרעון-מלוות",
+            2500000
+          ],
+          [
+            "הוצאות מימון",
+            380000
+          ],
+          [
+            "הוצאות בחירות",
+            0
+          ],
+          [
+            "הוצאות ח\"פ ובגין שנים קודמות",
+            109000
+          ],
+          [
+            "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            103009000
+          ],
+          [
+            "הנחות בארנונה",
+            5398000
+          ],
+          [
+            "הוצאה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הוצאות ללא מותנה",
+            108407000
+          ],
+          [
+            "הוצאה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הוצאות כולל מותנה",
+            108407000
+          ]
+        ]
+      },
+      "independent": {
+        "approved": true,
+        "actual": false,
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "heading": "צד ההוצאות",
+        "rows": [
+          [
+            "שכר כללי",
+            11702000
+          ],
+          [
+            "פעולות כלליות",
+            25141000
+          ],
+          [
+            "מפעל המים",
+            0
+          ],
+          [
+            "סה\"כ כלליות",
+            36843000
+          ],
+          [
+            "שכר עובדי חינוך",
+            15839000
+          ],
+          [
+            "פעולות חינוך",
+            33566000
+          ],
+          [
+            "סה\"כ חינוך",
+            49405000
+          ],
+          [
+            "שכר עובדי רווחה",
+            3628000
+          ],
+          [
+            "פעולות רווחה",
+            10144000
+          ],
+          [
+            "סה\"כ רווחה",
+            13772000
+          ],
+          [
+            "פרעון-מלוות מים וביוב",
+            0
+          ],
+          [
+            "פרעון-מלוות אחר",
+            2500000
+          ],
+          [
+            "סה\"כ פרעון-מלוות",
+            2500000
+          ],
+          [
+            "הוצאות מימון",
+            380000
+          ],
+          [
+            "הוצאות בחירות",
+            0
+          ],
+          [
+            "הוצאות ח\"פ ובגין שנים קודמות",
+            109000
+          ],
+          [
+            "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            103009000
+          ],
+          [
+            "הנחות בארנונה",
+            5398000
+          ],
+          [
+            "הוצאה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הוצאות ללא מותנה",
+            108407000
+          ],
+          [
+            "הוצאה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הוצאות כולל מותנה",
+            108407000
+          ]
+        ],
+        "reason": "This signed spending table continues the 2026 approved budget. Read the paired columns in printed order.",
+        "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+        "evidence": "Physical page 3, column headers, printed expenditure rows 1–22 from top to bottom and 07.07.2026 signature area. See pages 1–2 approval text."
+      },
+      "result": "confirmed",
+      "final": {
+        "year": 2026,
+        "update": null,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד ההוצאות",
+        "rows": [
+          [
+            "שכר כללי",
+            11702000
+          ],
+          [
+            "פעולות כלליות",
+            25141000
+          ],
+          [
+            "מפעל המים",
+            0
+          ],
+          [
+            "סה\"כ כלליות",
+            36843000
+          ],
+          [
+            "שכר עובדי חינוך",
+            15839000
+          ],
+          [
+            "פעולות חינוך",
+            33566000
+          ],
+          [
+            "סה\"כ חינוך",
+            49405000
+          ],
+          [
+            "שכר עובדי רווחה",
+            3628000
+          ],
+          [
+            "פעולות רווחה",
+            10144000
+          ],
+          [
+            "סה\"כ רווחה",
+            13772000
+          ],
+          [
+            "פרעון-מלוות מים וביוב",
+            0
+          ],
+          [
+            "פרעון-מלוות אחר",
+            2500000
+          ],
+          [
+            "סה\"כ פרעון-מלוות",
+            2500000
+          ],
+          [
+            "הוצאות מימון",
+            380000
+          ],
+          [
+            "הוצאות בחירות",
+            0
+          ],
+          [
+            "הוצאות ח\"פ ובגין שנים קודמות",
+            109000
+          ],
+          [
+            "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            103009000
+          ],
+          [
+            "הנחות בארנונה",
+            5398000
+          ],
+          [
+            "הוצאה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הוצאות ללא מותנה",
+            108407000
+          ],
+          [
+            "הוצאה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הוצאות כולל מותנה",
+            108407000
+          ]
+        ]
+      },
+      "adjudication": null,
+      "reason": "This signed spending table continues the 2026 approved budget. Read the paired columns in printed order.",
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "evidence": {
+        "member": "doc-593617551bd168a75a49.pdf",
+        "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+        "physical_page": 3,
+        "locator": "Physical page 3, column headers, printed expenditure rows 1–22 from top to bottom and 07.07.2026 signature area. See pages 1–2 approval text."
+      },
+      "reused": {
+        "E6": "בנספח החתום לתקציב 2026 מופיעים 49,405,000 ש״ח לחינוך ו־13,772,000 ש״ח לרווחה.",
+        "R14": {
+          "answerable": true,
+          "obligation": "NIS 49,405,000 total education allocation, not actual expenditure. סה\"כ חינוך.",
+          "source": "doc-593617551bd168a75a49.pdf",
+          "page": 3,
+          "uncertainty": null
+        }
+      }
+    },
+    "doc-593617551bd168a75a49/3/1": {
+      "initial": [
+        "שכר כללי",
+        11702000
+      ],
+      "independent": [
+        "שכר כללי",
+        11702000
+      ],
+      "result": "confirmed",
+      "final": [
+        "שכר כללי",
+        11702000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 1,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/2": {
+      "initial": [
+        "פעולות כלליות",
+        25141000
+      ],
+      "independent": [
+        "פעולות כלליות",
+        25141000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פעולות כלליות",
+        25141000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 2,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/3": {
+      "initial": [
+        "מפעל המים",
+        0
+      ],
+      "independent": [
+        "מפעל המים",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "מפעל המים",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 3,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/4": {
+      "initial": [
+        "סה\"כ כלליות",
+        36843000
+      ],
+      "independent": [
+        "סה\"כ כלליות",
+        36843000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ כלליות",
+        36843000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 4,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/5": {
+      "initial": [
+        "שכר עובדי חינוך",
+        15839000
+      ],
+      "independent": [
+        "שכר עובדי חינוך",
+        15839000
+      ],
+      "result": "confirmed",
+      "final": [
+        "שכר עובדי חינוך",
+        15839000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 5,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/6": {
+      "initial": [
+        "פעולות חינוך",
+        33566000
+      ],
+      "independent": [
+        "פעולות חינוך",
+        33566000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פעולות חינוך",
+        33566000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 6,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/7": {
+      "initial": [
+        "סה\"כ חינוך",
+        49405000
+      ],
+      "independent": [
+        "סה\"כ חינוך",
+        49405000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ חינוך",
+        49405000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 7,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/8": {
+      "initial": [
+        "שכר עובדי רווחה",
+        3628000
+      ],
+      "independent": [
+        "שכר עובדי רווחה",
+        3628000
+      ],
+      "result": "confirmed",
+      "final": [
+        "שכר עובדי רווחה",
+        3628000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 8,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/9": {
+      "initial": [
+        "פעולות רווחה",
+        10144000
+      ],
+      "independent": [
+        "פעולות רווחה",
+        10144000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פעולות רווחה",
+        10144000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 9,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/10": {
+      "initial": [
+        "סה\"כ רווחה",
+        13772000
+      ],
+      "independent": [
+        "סה\"כ רווחה",
+        13772000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ רווחה",
+        13772000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 10,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/11": {
+      "initial": [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      "independent": [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 11,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/12": {
+      "initial": [
+        "פרעון-מלוות אחר",
+        2500000
+      ],
+      "independent": [
+        "פרעון-מלוות אחר",
+        2500000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פרעון-מלוות אחר",
+        2500000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 12,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/13": {
+      "initial": [
+        "סה\"כ פרעון-מלוות",
+        2500000
+      ],
+      "independent": [
+        "סה\"כ פרעון-מלוות",
+        2500000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ פרעון-מלוות",
+        2500000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 13,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/14": {
+      "initial": [
+        "הוצאות מימון",
+        380000
+      ],
+      "independent": [
+        "הוצאות מימון",
+        380000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאות מימון",
+        380000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 14,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/15": {
+      "initial": [
+        "הוצאות בחירות",
+        0
+      ],
+      "independent": [
+        "הוצאות בחירות",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאות בחירות",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 15,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/16": {
+      "initial": [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        109000
+      ],
+      "independent": [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        109000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        109000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 16,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/17": {
+      "initial": [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        103009000
+      ],
+      "independent": [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        103009000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        103009000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 17,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/18": {
+      "initial": [
+        "הנחות בארנונה",
+        5398000
+      ],
+      "independent": [
+        "הנחות בארנונה",
+        5398000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הנחות בארנונה",
+        5398000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 18,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/19": {
+      "initial": [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      "independent": [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 19,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/20": {
+      "initial": [
+        "סה\"כ הוצאות ללא מותנה",
+        108407000
+      ],
+      "independent": [
+        "סה\"כ הוצאות ללא מותנה",
+        108407000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הוצאות ללא מותנה",
+        108407000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 20,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/21": {
+      "initial": [
+        "הוצאה מותנה",
+        0
+      ],
+      "independent": [
+        "הוצאה מותנה",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאה מותנה",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 21,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-593617551bd168a75a49/3/22": {
+      "initial": [
+        "סה\"כ הוצאות כולל מותנה",
+        108407000
+      ],
+      "independent": [
+        "סה\"כ הוצאות כולל מותנה",
+        108407000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הוצאות כולל מותנה",
+        108407000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and approval from pages 1–2. No update number or actual spending reported.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-593617551bd168a75a49/3",
+        "row_from_top": 22,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/1": {
+      "initial": {
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "אישור תקציב מ.מ קצרין לשנת 2025 עדכון מס' 1",
+        "date": "07.07.2026",
+        "total": 115114000,
+        "issuer": "משרד הפנים מחוז צפון",
+        "government_estimate": true
+      },
+      "independent": {
+        "approved": true,
+        "actual": false,
+        "year": 2025,
+        "update": 1,
+        "heading": "אישור תקציב מ.מ קצרין לשנת 2025 עדכון מס' 1",
+        "date": "07.07.2026",
+        "total": 115114000,
+        "unit": "שקלים חדשים",
+        "issuer": "משרד הפנים, מחוז צפון",
+        "government_estimate": true,
+        "reason": "The subject specifies update 1. The approval paragraph explicitly names fiscal 2025 despite the 2026 signing date. The annex note identifies government participation as estimates only.",
+        "evidence": "Physical page 1, upper left masthead and date, two underlined subject lines, approval paragraph and total, lower date and annex A note.",
+        "uncertainty": "Actual receipts and spending are not established."
+      },
+      "result": "confirmed",
+      "final": {
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "אישור תקציב מ.מ קצרין לשנת 2025 עדכון מס' 1",
+        "date": "07.07.2026",
+        "total": 115114000,
+        "issuer": "משרד הפנים מחוז צפון",
+        "government_estimate": true
+      },
+      "adjudication": null,
+      "reason": "The subject specifies update 1. The approval paragraph explicitly names fiscal 2025 despite the 2026 signing date. The annex note identifies government participation as estimates only.",
+      "uncertainty": "Actual receipts and spending are not established.",
+      "evidence": {
+        "member": "doc-37e09b26bb1e0f0da6c8.pdf",
+        "sha": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+        "physical_page": 1,
+        "locator": "Physical page 1, upper left masthead and date, two underlined subject lines, approval paragraph and total, lower date and annex A note."
+      },
+      "reused": {
+        "M5": "מכתב האישור החתום של מחוז הצפון קובע תקציב רגיל מעודכן של 115,114,000 ש״ח ל־2025.",
+        "R15": {
+          "answerable": true,
+          "obligation": "NIS 115,114,000 approved updated 2025 budget, not the original or a 2026 budget. Letter subject and total.",
+          "source": "doc-37e09b26bb1e0f0da6c8.pdf",
+          "page": 1,
+          "uncertainty": null
+        }
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2": {
+      "initial": {
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד הכנסות",
+        "rows": [
+          [
+            "ארנונה כללית",
+            21190000
+          ],
+          [
+            "מפעל מים",
+            0
+          ],
+          [
+            "עצמיות חינוך",
+            2496000
+          ],
+          [
+            "עצמיות רווחה",
+            278000
+          ],
+          [
+            "עצמיות אחר",
+            8508000
+          ],
+          [
+            "סה\"כ עצמיות",
+            32472000
+          ],
+          [
+            "תקבולים ממשרד החינוך",
+            22969000
+          ],
+          [
+            "תקבולים ממשרד הרווחה",
+            9363000
+          ],
+          [
+            "תקבולים ממשלתיים אחרים",
+            17204000
+          ],
+          [
+            "מענק כללי לאיזון",
+            14200000
+          ],
+          [
+            "מענקים אחרים ממשרד הפנים",
+            10293000
+          ],
+          [
+            "סה\"כ תקבולי ממשלה",
+            74029000
+          ],
+          [
+            "תקבולים אחרים",
+            3451000
+          ],
+          [
+            "הכנסות ח\"פ ובגין שנים קודמות",
+            0
+          ],
+          [
+            "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            109952000
+          ],
+          [
+            "הנחות בארנונה",
+            5162000
+          ],
+          [
+            "הכנסה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הכנסות ללא מותנה",
+            115114000
+          ],
+          [
+            "הכנסה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הכנסות כולל מותנה",
+            115114000
+          ]
+        ]
+      },
+      "independent": {
+        "approved": true,
+        "actual": false,
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "heading": "צד ההכנסות",
+        "rows": [
+          [
+            "ארנונה כללית",
+            21190000
+          ],
+          [
+            "מפעל מים",
+            0
+          ],
+          [
+            "עצמיות חינוך",
+            2496000
+          ],
+          [
+            "עצמיות רווחה",
+            278000
+          ],
+          [
+            "עצמיות אחר",
+            8508000
+          ],
+          [
+            "סה\"כ עצמיות",
+            32472000
+          ],
+          [
+            "תקבולים ממשרד החינוך",
+            22969000
+          ],
+          [
+            "תקבולים ממשרד הרווחה",
+            9363000
+          ],
+          [
+            "תקבולים ממשלתיים אחרים",
+            17204000
+          ],
+          [
+            "מענק כללי לאיזון",
+            14200000
+          ],
+          [
+            "מענקים אחרים ממשרד הפנים",
+            10293000
+          ],
+          [
+            "סה\"כ תקבולי ממשלה",
+            74029000
+          ],
+          [
+            "תקבולים אחרים",
+            3451000
+          ],
+          [
+            "הכנסות ח\"פ ובגין שנים קודמות",
+            0
+          ],
+          [
+            "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            109952000
+          ],
+          [
+            "הנחות בארנונה",
+            5162000
+          ],
+          [
+            "הכנסה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הכנסות ללא מותנה",
+            115114000
+          ],
+          [
+            "הכנסה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הכנסות כולל מותנה",
+            115114000
+          ]
+        ],
+        "reason": "Title identifies update 1 to the 2025 budget. The approval text precedes the revenue table, whose left column gives new shekel amounts.",
+        "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+        "evidence": "Physical page 2, underlined title and approval text, revenue and unit headers, printed rows 1–20 top to bottom. See page 1 annex note."
+      },
+      "result": "corrected",
+      "final": {
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד ההכנסות",
+        "rows": [
+          [
+            "ארנונה כללית",
+            21190000
+          ],
+          [
+            "מפעל מים",
+            0
+          ],
+          [
+            "עצמיות חינוך",
+            2496000
+          ],
+          [
+            "עצמיות רווחה",
+            278000
+          ],
+          [
+            "עצמיות אחר",
+            8508000
+          ],
+          [
+            "סה\"כ עצמיות",
+            32472000
+          ],
+          [
+            "תקבולים ממשרד החינוך",
+            22969000
+          ],
+          [
+            "תקבולים ממשרד הרווחה",
+            9363000
+          ],
+          [
+            "תקבולים ממשלתיים אחרים",
+            17204000
+          ],
+          [
+            "מענק כללי לאיזון",
+            14200000
+          ],
+          [
+            "מענקים אחרים ממשרד הפנים",
+            10293000
+          ],
+          [
+            "סה\"כ תקבולי ממשלה",
+            74029000
+          ],
+          [
+            "תקבולים אחרים",
+            3451000
+          ],
+          [
+            "הכנסות ח\"פ ובגין שנים קודמות",
+            0
+          ],
+          [
+            "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            109952000
+          ],
+          [
+            "הנחות בארנונה",
+            5162000
+          ],
+          [
+            "הכנסה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הכנסות ללא מותנה",
+            115114000
+          ],
+          [
+            "הכנסה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הכנסות כולל מותנה",
+            115114000
+          ]
+        ]
+      },
+      "adjudication": {
+        "heading": "צד ההכנסות",
+        "reason": "The bold underlined heading above ארנונה כללית shows two distinct ה letters before כ in the second word.",
+        "evidence": "/Users/igor/.codex/worktrees/katzrin-dual/release-dec14/stable/site/resident/official-sources.zip member doc-37e09b26bb1e0f0da6c8.pdf, SHA-256 verified 37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01, physical page 2, upper right, approximate bounds [449, 187, 511, 200] in points from top left. Visually inspected at 5×.",
+        "uncertainty": "None apparent in the printed heading."
+      },
+      "reason": "The bold underlined heading above ארנונה כללית shows two distinct ה letters before כ in the second word.",
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "evidence": {
+        "member": "doc-37e09b26bb1e0f0da6c8.pdf",
+        "sha": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+        "physical_page": 2,
+        "locator": "Physical page 2, underlined title and approval text, revenue and unit headers, printed rows 1–20 top to bottom. See page 1 annex note."
+      },
+      "reused": {}
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/1": {
+      "initial": [
+        "ארנונה כללית",
+        21190000
+      ],
+      "independent": [
+        "ארנונה כללית",
+        21190000
+      ],
+      "result": "confirmed",
+      "final": [
+        "ארנונה כללית",
+        21190000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 1,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/2": {
+      "initial": [
+        "מפעל מים",
+        0
+      ],
+      "independent": [
+        "מפעל מים",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "מפעל מים",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 2,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/3": {
+      "initial": [
+        "עצמיות חינוך",
+        2496000
+      ],
+      "independent": [
+        "עצמיות חינוך",
+        2496000
+      ],
+      "result": "confirmed",
+      "final": [
+        "עצמיות חינוך",
+        2496000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 3,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/4": {
+      "initial": [
+        "עצמיות רווחה",
+        278000
+      ],
+      "independent": [
+        "עצמיות רווחה",
+        278000
+      ],
+      "result": "confirmed",
+      "final": [
+        "עצמיות רווחה",
+        278000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 4,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/5": {
+      "initial": [
+        "עצמיות אחר",
+        8508000
+      ],
+      "independent": [
+        "עצמיות אחר",
+        8508000
+      ],
+      "result": "confirmed",
+      "final": [
+        "עצמיות אחר",
+        8508000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 5,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/6": {
+      "initial": [
+        "סה\"כ עצמיות",
+        32472000
+      ],
+      "independent": [
+        "סה\"כ עצמיות",
+        32472000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ עצמיות",
+        32472000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 6,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/7": {
+      "initial": [
+        "תקבולים ממשרד החינוך",
+        22969000
+      ],
+      "independent": [
+        "תקבולים ממשרד החינוך",
+        22969000
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים ממשרד החינוך",
+        22969000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 7,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/8": {
+      "initial": [
+        "תקבולים ממשרד הרווחה",
+        9363000
+      ],
+      "independent": [
+        "תקבולים ממשרד הרווחה",
+        9363000
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים ממשרד הרווחה",
+        9363000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 8,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/9": {
+      "initial": [
+        "תקבולים ממשלתיים אחרים",
+        17204000
+      ],
+      "independent": [
+        "תקבולים ממשלתיים אחרים",
+        17204000
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים ממשלתיים אחרים",
+        17204000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 9,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/10": {
+      "initial": [
+        "מענק כללי לאיזון",
+        14200000
+      ],
+      "independent": [
+        "מענק כללי לאיזון",
+        14200000
+      ],
+      "result": "confirmed",
+      "final": [
+        "מענק כללי לאיזון",
+        14200000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 10,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/11": {
+      "initial": [
+        "מענקים אחרים ממשרד הפנים",
+        10293000
+      ],
+      "independent": [
+        "מענקים אחרים ממשרד הפנים",
+        10293000
+      ],
+      "result": "confirmed",
+      "final": [
+        "מענקים אחרים ממשרד הפנים",
+        10293000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 11,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/12": {
+      "initial": [
+        "סה\"כ תקבולי ממשלה",
+        74029000
+      ],
+      "independent": [
+        "סה\"כ תקבולי ממשלה",
+        74029000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ תקבולי ממשלה",
+        74029000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 12,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/13": {
+      "initial": [
+        "תקבולים אחרים",
+        3451000
+      ],
+      "independent": [
+        "תקבולים אחרים",
+        3451000
+      ],
+      "result": "confirmed",
+      "final": [
+        "תקבולים אחרים",
+        3451000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 13,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/14": {
+      "initial": [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        0
+      ],
+      "independent": [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הכנסות ח\"פ ובגין שנים קודמות",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 14,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/15": {
+      "initial": [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        109952000
+      ],
+      "independent": [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        109952000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הכנסות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        109952000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 15,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/16": {
+      "initial": [
+        "הנחות בארנונה",
+        5162000
+      ],
+      "independent": [
+        "הנחות בארנונה",
+        5162000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הנחות בארנונה",
+        5162000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 16,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/17": {
+      "initial": [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      "independent": [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הכנסה לכיסוי גרעון נצבר",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 17,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/18": {
+      "initial": [
+        "סה\"כ הכנסות ללא מותנה",
+        115114000
+      ],
+      "independent": [
+        "סה\"כ הכנסות ללא מותנה",
+        115114000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הכנסות ללא מותנה",
+        115114000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 18,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/19": {
+      "initial": [
+        "הכנסה מותנה",
+        0
+      ],
+      "independent": [
+        "הכנסה מותנה",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הכנסה מותנה",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 19,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/2/20": {
+      "initial": [
+        "סה\"כ הכנסות כולל מותנה",
+        115114000
+      ],
+      "independent": [
+        "סה\"כ הכנסות כולל מותנה",
+        115114000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הכנסות כולל מותנה",
+        115114000
+      ],
+      "adjudication": null,
+      "uncertainty": "Government participation is estimated per page 1. No actual receipts are shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/2",
+        "row_from_top": 20,
+        "side": "צד ההכנסות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3": {
+      "initial": {
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד ההוצאות",
+        "rows": [
+          [
+            "שכר כללי",
+            11949000
+          ],
+          [
+            "פעולות כלליות",
+            27363000
+          ],
+          [
+            "מפעל המים",
+            0
+          ],
+          [
+            "סה\"כ כלליות",
+            39312000
+          ],
+          [
+            "שכר עובדי חינוך",
+            14731000
+          ],
+          [
+            "פעולות חינוך",
+            39422000
+          ],
+          [
+            "סה\"כ חינוך",
+            54153000
+          ],
+          [
+            "שכר עובדי רווחה",
+            3352000
+          ],
+          [
+            "פעולות רווחה",
+            10381000
+          ],
+          [
+            "סה\"כ רווחה",
+            13733000
+          ],
+          [
+            "פרעון-מלוות מים וביוב",
+            0
+          ],
+          [
+            "פרעון-מלוות אחר",
+            2525000
+          ],
+          [
+            "סה\"כ פרעון-מלוות",
+            2525000
+          ],
+          [
+            "הוצאות מימון",
+            354000
+          ],
+          [
+            "הוצאות בחירות",
+            0
+          ],
+          [
+            "הוצאות ח\"פ ובגין שנים קודמות",
+            104000
+          ],
+          [
+            "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            110181000
+          ],
+          [
+            "הנחות בארנונה",
+            4933000
+          ],
+          [
+            "הוצאה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הוצאות ללא מותנה",
+            115114000
+          ],
+          [
+            "הוצאה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הוצאות כולל מותנה",
+            115114000
+          ]
+        ]
+      },
+      "independent": {
+        "approved": true,
+        "actual": false,
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "heading": "צד ההוצאות",
+        "rows": [
+          [
+            "שכר כללי",
+            11949000
+          ],
+          [
+            "פעולות כלליות",
+            27363000
+          ],
+          [
+            "מפעל המים",
+            0
+          ],
+          [
+            "סה\"כ כלליות",
+            39312000
+          ],
+          [
+            "שכר עובדי חינוך",
+            14731000
+          ],
+          [
+            "פעולות חינוך",
+            39422000
+          ],
+          [
+            "סה\"כ חינוך",
+            54153000
+          ],
+          [
+            "שכר עובדי רווחה",
+            3352000
+          ],
+          [
+            "פעולות רווחה",
+            10381000
+          ],
+          [
+            "סה\"כ רווחה",
+            13733000
+          ],
+          [
+            "פרעון-מלוות מים וביוב",
+            0
+          ],
+          [
+            "פרעון-מלוות אחר",
+            2525000
+          ],
+          [
+            "סה\"כ פרעון-מלוות",
+            2525000
+          ],
+          [
+            "הוצאות מימון",
+            354000
+          ],
+          [
+            "הוצאות בחירות",
+            0
+          ],
+          [
+            "הוצאות ח\"פ ובגין שנים קודמות",
+            104000
+          ],
+          [
+            "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            110181000
+          ],
+          [
+            "הנחות בארנונה",
+            4933000
+          ],
+          [
+            "הוצאה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הוצאות ללא מותנה",
+            115114000
+          ],
+          [
+            "הוצאה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הוצאות כולל מותנה",
+            115114000
+          ]
+        ],
+        "reason": "The signed expenditure table continues the 2025 budget update approved on pages 1–2. The date beneath the table is the signature date.",
+        "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+        "evidence": "Physical page 3, expenditure and unit headers, printed rows 1–22 top to bottom, signature and 07.07.2026 date. See pages 1–2 approval text."
+      },
+      "result": "confirmed",
+      "final": {
+        "year": 2025,
+        "update": 1,
+        "unit": "שקלים חדשים",
+        "approved": true,
+        "actual": false,
+        "heading": "צד ההוצאות",
+        "rows": [
+          [
+            "שכר כללי",
+            11949000
+          ],
+          [
+            "פעולות כלליות",
+            27363000
+          ],
+          [
+            "מפעל המים",
+            0
+          ],
+          [
+            "סה\"כ כלליות",
+            39312000
+          ],
+          [
+            "שכר עובדי חינוך",
+            14731000
+          ],
+          [
+            "פעולות חינוך",
+            39422000
+          ],
+          [
+            "סה\"כ חינוך",
+            54153000
+          ],
+          [
+            "שכר עובדי רווחה",
+            3352000
+          ],
+          [
+            "פעולות רווחה",
+            10381000
+          ],
+          [
+            "סה\"כ רווחה",
+            13733000
+          ],
+          [
+            "פרעון-מלוות מים וביוב",
+            0
+          ],
+          [
+            "פרעון-מלוות אחר",
+            2525000
+          ],
+          [
+            "סה\"כ פרעון-מלוות",
+            2525000
+          ],
+          [
+            "הוצאות מימון",
+            354000
+          ],
+          [
+            "הוצאות בחירות",
+            0
+          ],
+          [
+            "הוצאות ח\"פ ובגין שנים קודמות",
+            104000
+          ],
+          [
+            "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+            110181000
+          ],
+          [
+            "הנחות בארנונה",
+            4933000
+          ],
+          [
+            "הוצאה לכיסוי גרעון נצבר",
+            0
+          ],
+          [
+            "סה\"כ הוצאות ללא מותנה",
+            115114000
+          ],
+          [
+            "הוצאה מותנה",
+            0
+          ],
+          [
+            "סה\"כ הוצאות כולל מותנה",
+            115114000
+          ]
+        ]
+      },
+      "adjudication": null,
+      "reason": "The signed expenditure table continues the 2025 budget update approved on pages 1–2. The date beneath the table is the signature date.",
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "evidence": {
+        "member": "doc-37e09b26bb1e0f0da6c8.pdf",
+        "sha": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+        "physical_page": 3,
+        "locator": "Physical page 3, expenditure and unit headers, printed rows 1–22 top to bottom, signature and 07.07.2026 date. See pages 1–2 approval text."
+      },
+      "reused": {
+        "E5": "בנספח החתום לעדכון תקציב 2025 מופיעים 54,153,000 ש״ח לחינוך ו־13,733,000 ש״ח לרווחה."
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/1": {
+      "initial": [
+        "שכר כללי",
+        11949000
+      ],
+      "independent": [
+        "שכר כללי",
+        11949000
+      ],
+      "result": "confirmed",
+      "final": [
+        "שכר כללי",
+        11949000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 1,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/2": {
+      "initial": [
+        "פעולות כלליות",
+        27363000
+      ],
+      "independent": [
+        "פעולות כלליות",
+        27363000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פעולות כלליות",
+        27363000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 2,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/3": {
+      "initial": [
+        "מפעל המים",
+        0
+      ],
+      "independent": [
+        "מפעל המים",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "מפעל המים",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 3,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/4": {
+      "initial": [
+        "סה\"כ כלליות",
+        39312000
+      ],
+      "independent": [
+        "סה\"כ כלליות",
+        39312000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ כלליות",
+        39312000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 4,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/5": {
+      "initial": [
+        "שכר עובדי חינוך",
+        14731000
+      ],
+      "independent": [
+        "שכר עובדי חינוך",
+        14731000
+      ],
+      "result": "confirmed",
+      "final": [
+        "שכר עובדי חינוך",
+        14731000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 5,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/6": {
+      "initial": [
+        "פעולות חינוך",
+        39422000
+      ],
+      "independent": [
+        "פעולות חינוך",
+        39422000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פעולות חינוך",
+        39422000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 6,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/7": {
+      "initial": [
+        "סה\"כ חינוך",
+        54153000
+      ],
+      "independent": [
+        "סה\"כ חינוך",
+        54153000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ חינוך",
+        54153000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 7,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/8": {
+      "initial": [
+        "שכר עובדי רווחה",
+        3352000
+      ],
+      "independent": [
+        "שכר עובדי רווחה",
+        3352000
+      ],
+      "result": "confirmed",
+      "final": [
+        "שכר עובדי רווחה",
+        3352000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 8,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/9": {
+      "initial": [
+        "פעולות רווחה",
+        10381000
+      ],
+      "independent": [
+        "פעולות רווחה",
+        10381000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פעולות רווחה",
+        10381000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 9,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/10": {
+      "initial": [
+        "סה\"כ רווחה",
+        13733000
+      ],
+      "independent": [
+        "סה\"כ רווחה",
+        13733000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ רווחה",
+        13733000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 10,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/11": {
+      "initial": [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      "independent": [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "פרעון-מלוות מים וביוב",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 11,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/12": {
+      "initial": [
+        "פרעון-מלוות אחר",
+        2525000
+      ],
+      "independent": [
+        "פרעון-מלוות אחר",
+        2525000
+      ],
+      "result": "confirmed",
+      "final": [
+        "פרעון-מלוות אחר",
+        2525000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 12,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/13": {
+      "initial": [
+        "סה\"כ פרעון-מלוות",
+        2525000
+      ],
+      "independent": [
+        "סה\"כ פרעון-מלוות",
+        2525000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ פרעון-מלוות",
+        2525000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 13,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/14": {
+      "initial": [
+        "הוצאות מימון",
+        354000
+      ],
+      "independent": [
+        "הוצאות מימון",
+        354000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאות מימון",
+        354000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 14,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/15": {
+      "initial": [
+        "הוצאות בחירות",
+        0
+      ],
+      "independent": [
+        "הוצאות בחירות",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאות בחירות",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 15,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/16": {
+      "initial": [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        104000
+      ],
+      "independent": [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        104000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאות ח\"פ ובגין שנים קודמות",
+        104000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 16,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/17": {
+      "initial": [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        110181000
+      ],
+      "independent": [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        110181000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הוצאות לפני הנחות בארנונה וכיסוי גרעון נצבר",
+        110181000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 17,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/18": {
+      "initial": [
+        "הנחות בארנונה",
+        4933000
+      ],
+      "independent": [
+        "הנחות בארנונה",
+        4933000
+      ],
+      "result": "confirmed",
+      "final": [
+        "הנחות בארנונה",
+        4933000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 18,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/19": {
+      "initial": [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      "independent": [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאה לכיסוי גרעון נצבר",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 19,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/20": {
+      "initial": [
+        "סה\"כ הוצאות ללא מותנה",
+        115114000
+      ],
+      "independent": [
+        "סה\"כ הוצאות ללא מותנה",
+        115114000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הוצאות ללא מותנה",
+        115114000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 20,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/21": {
+      "initial": [
+        "הוצאה מותנה",
+        0
+      ],
+      "independent": [
+        "הוצאה מותנה",
+        0
+      ],
+      "result": "confirmed",
+      "final": [
+        "הוצאה מותנה",
+        0
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 21,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    },
+    "doc-37e09b26bb1e0f0da6c8/3/22": {
+      "initial": [
+        "סה\"כ הוצאות כולל מותנה",
+        115114000
+      ],
+      "independent": [
+        "סה\"כ הוצאות כולל מותנה",
+        115114000
+      ],
+      "result": "confirmed",
+      "final": [
+        "סה\"כ הוצאות כולל מותנה",
+        115114000
+      ],
+      "adjudication": null,
+      "uncertainty": "Fiscal year and update taken from preceding pages in the same approval. Actual spending is not shown.",
+      "reason": "Both visual readings agree on the printed row and aligned amount.",
+      "evidence": {
+        "page_key": "doc-37e09b26bb1e0f0da6c8/3",
+        "row_from_top": 22,
+        "side": "צד ההוצאות",
+        "unit": "שקלים חדשים"
+      }
+    }
+  }
+}

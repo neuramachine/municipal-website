@@ -1,0 +1,126 @@
+{
+  "doc-13685e6f63bc575e080b": {
+    "fields": {
+      "authority": "רשות רישוי קצרין"
+    },
+    "reason": "The work-start declaration names the Katzrin licensing authority. The engineer’s title does not supply the proposed full committee name.",
+    "evidence": "Physical p. 1, אישור תחילת עבודות, declaration under הצהרה, line 2 reads בדיקת רשות רישוי קצרין.",
+    "uncertainty": "The declaration identifies the authority through its review of the work-start request. There is no separate issuer heading."
+  },
+  "doc-1d5af19bf5115e097147": {
+    "fields": {
+      "buildings": null
+    },
+    "reason": "Five counts kindergarten classrooms. The single level is a floor count. Singular nonresidential wording does not qualify.",
+    "evidence": "Physical p. 1, מהות בקשה says הקמת מבנה גן ילדים הכולל 5 כיתות גן במפלס אחד and lists a guard booth.",
+    "uncertainty": "No explicit number of main buildings."
+  },
+  "doc-28402d16095876658a50": {
+    "fields": {
+      "authority": "רשות רישוי קצרין"
+    },
+    "reason": "The work-start declaration names the Katzrin licensing authority. The engineer’s title does not supply the proposed full committee name.",
+    "evidence": "Physical p. 1, אישור תחילת עבודות, declaration under הצהרה, line 2 reads בדיקת רשות רישוי קצרין.",
+    "uncertainty": "The declaration identifies the authority through its review of the work-start request. There is no separate issuer heading."
+  },
+  "doc-39cafcd01b2b8bb47c2b": {
+    "fields": {
+      "scope": "עבודות עפר וביסוס כולל רצפה ראשונה עבור בניין במגרש 501"
+    },
+    "reason": "The listed works cover earthworks, foundations and the first slab. Excavation is not separately specified.",
+    "evidence": "Physical p. 1, מהות בקשה reads בקשה להיתר לעבודות עפר וביסוס כולל רצפה ראשונה עבור בניין במגרש 501.",
+    "uncertainty": ""
+  },
+  "doc-4efd5ccb3c51813a03b8": {
+    "fields": {
+      "scope": "עבודות עפר חפירה וביסוס ויציקת רצפה ראשונה עבור מגורים משולב מסחר 3 בנייני מגורים בני 5 קומות"
+    },
+    "reason": "The second line completes the five-floor description. The work is limited to the listed preparatory works and first slab.",
+    "evidence": "Physical p. 1, מהות בקשה, lines 1–2 read לעבודות עפר חפירה וביסוס ויציקת רצפה ראשונה עבור מגורים משולב מסחר 3 בנייני מגורים בני 5 קומות.",
+    "uncertainty": ""
+  },
+  "doc-e1eac46e9bb34acdb369": {
+    "fields": {
+      "authority": "רשות רישוי קצרין"
+    },
+    "reason": "The work-start declaration names the Katzrin licensing authority. The engineer’s title does not supply the proposed full committee name.",
+    "evidence": "Physical p. 1, אישור תחילת עבודות, declaration under הצהרה, line 2 reads בדיקת רשות רישוי קצרין.",
+    "uncertainty": "The declaration identifies the authority through its review of the work-start request. There is no separate issuer heading."
+  },
+  "doc-fa0532a9f0104f5633af": {
+    "fields": {
+      "authority": "רשות רישוי קצרין"
+    },
+    "reason": "The work-start declaration names the Katzrin licensing authority. The engineer’s title does not supply the proposed full committee name.",
+    "evidence": "Physical p. 1, אישור תחילת עבודות, declaration under הצהרה, line 2 reads בדיקת רשות רישוי קצרין.",
+    "uncertainty": "The declaration identifies the authority through its review of the work-start request. There is no separate issuer heading."
+  },
+  "doc-39a26aa73001ba2c23d8": {
+    "fields": {
+      "address": "רח מס 2, בית 72, אזור תעשיה",
+      "scope": "אישור להספקת חשמל/מים/טלפון להרצת מערכות בלבד וללא אכלוס"
+    },
+    "reason": "The street entry after רחוב reads רח מס 2. The industrial construction description identifies the property. Form 4 limits utility authorization to testing systems.",
+    "evidence": "Physical p. 1, Underlined address רחוב רח מס 2, מס׳ בית 72, שכונה אזור תעשיה. Form 4 heading אישור להספקת חשמל/מים/טלפון and bold restriction אישור זה להרצת מערכות בלבד וללא אכלוס.",
+    "uncertainty": ""
+  },
+  "doc-3a087c0e0dbb6a67ddff": {
+    "fields": {
+      "units": 0
+    },
+    "reason": "The dwelling field explicitly displays 0 for the electrical room.",
+    "evidence": "Physical p. 1, Middle-right form, section 4, בניה חדשה row מספר יחידות דיור (במידה והבניה מיועדת למגורים) shows 0 above the floor count of 1.",
+    "uncertainty": ""
+  },
+  "doc-63da298c31b0946ff4ff": {
+    "fields": {
+      "permit": "5758"
+    },
+    "reason": "The third digit is 5.",
+    "evidence": "Physical p. 1, Bold centered heading היתר בנייה מספר 5758.",
+    "uncertainty": ""
+  },
+  "doc-8c789c3d00a9d4cc00f8": {
+    "fields": {
+      "scope": "בקשה להיתר לעבודות עפר וביסוס כולל רצפה ראשונה עבור בניין במגרש 501"
+    },
+    "reason": "The authorization line reproduces the request wording. Excavation is not listed separately.",
+    "evidence": "Physical p. 1, Below the 09/24 meeting banner, בקשה להיתר לעבודות עפר וביסוס כולל רצפה ראשונה עבור בניין במגרש 501.",
+    "uncertainty": ""
+  },
+  "doc-b22a3754b878e2c07fe2": {
+    "fields": {
+      "address": "זויתן, רובע נחלים"
+    },
+    "reason": "The printed street name contains one vav.",
+    "evidence": "Physical p. 1, כתובת row, רח׳ זויתן, שכונה רובע נחלים.",
+    "uncertainty": ""
+  },
+  "doc-c47aba8496a0c6dcaac0": {
+    "fields": {
+      "units": 0,
+      "condition": null
+    },
+    "reason": "The form explicitly gives zero dwellings. The visible stamp ends at the meeting date, leaving the proposed condition unsupported.",
+    "evidence": "Physical p. 1, Middle-right section 4, בניה חדשה, מספר יחידות דיור (במידה והבניה מיועדת למגורים) displays 0. Middle-left permit 5627 stamp shows מס׳ 18/23 מיום 19/11/2023 above a gray block.",
+    "uncertainty": "The lower stamp is obscured. Neither a specific condition nor the absence of conditions can be established."
+  },
+  "doc-cbf2eea41419b3fb1880": {
+    "fields": {
+      "date": "11/04/2022",
+      "role": "meeting",
+      "address": "דרך השמן 4, אזור תעשיה"
+    },
+    "reason": "The dated licensing meeting takes precedence. The footer labels 16/02/2023 as the issuance date. The street cell reads השמן.",
+    "evidence": "Physical p. 1, Upper table רחוב: דרך השמן 4 and שכונה: אזור תעשיה. Approval line בישיבת רשות רישוי מס׳ 07/22 מתאריך 11/04/2022. Footer תאריך נתינה 16/02/2023.",
+    "uncertainty": ""
+  },
+  "doc-ff0e6e86dc774827d964": {
+    "fields": {
+      "date": "16/06/2024"
+    },
+    "reason": "The meeting year clearly ends in 24.",
+    "evidence": "Physical p. 1, Gray resolution banner for permit 5918, בישיבתה מספר 05/24 מיום 16/06/2024.",
+    "uncertainty": ""
+  }
+}

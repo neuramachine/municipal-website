@@ -1,0 +1,1741 @@
+{
+  "doc-31378c96a546a11a65d6/1": {
+    "city": "municipality-katzrin",
+    "department": "גזברות",
+    "page": 1,
+    "sha": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+    "doc": "doc-31378c96a546a11a65d6",
+    "kind": "card",
+    "start": 13,
+    "end": 81,
+    "quote": "מאור אוחנה גזבר מועצה 04-6969632 04-6961338 gizbarut@qatzrin.muni.il",
+    "fields": {
+      "name": "מאור אוחנה",
+      "job": "גזבר מועצה",
+      "phone": "04-6969632",
+      "fax": "04-6961338",
+      "email": "gizbarut@qatzrin.muni.il"
+    },
+    "reused": [
+      "מאור אוחנה גזבר מועצה"
+    ],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-31378c96a546a11a65d6/2": {
+    "city": "municipality-katzrin",
+    "department": "גזברות",
+    "page": 1,
+    "sha": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+    "doc": "doc-31378c96a546a11a65d6",
+    "kind": "card",
+    "start": 82,
+    "end": 139,
+    "quote": "ירין כהן עוזרת גזבר 04-6969630 s.gizbarut@qatzrin.muni.il",
+    "fields": {
+      "name": "ירין כהן",
+      "job": "עוזרת גזבר",
+      "phone": "04-6969630",
+      "email": "s.gizbarut@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-31378c96a546a11a65d6/3": {
+    "city": "municipality-katzrin",
+    "department": "גזברות",
+    "page": 1,
+    "sha": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+    "doc": "doc-31378c96a546a11a65d6",
+    "kind": "card",
+    "start": 140,
+    "end": 203,
+    "quote": "לירז מזומן מ\"מ עוזרת גזבר 04-6969630 s.gizbarut@qatzrin.muni.il",
+    "fields": {
+      "name": "לירז מזומן",
+      "job": "מ\"מ עוזרת גזבר",
+      "phone": "04-6969630",
+      "email": "s.gizbarut@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-31378c96a546a11a65d6/4": {
+    "city": "municipality-katzrin",
+    "department": "גזברות",
+    "page": 1,
+    "sha": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+    "doc": "doc-31378c96a546a11a65d6",
+    "kind": "card",
+    "start": 204,
+    "end": 283,
+    "quote": "שוורצמן ורוניקה ממונה תקציבים ומיצוי משאבים 04-6972832 veronica@qatzrin.muni.il",
+    "fields": {
+      "name": "שוורצמן ורוניקה",
+      "job": "ממונה תקציבים ומיצוי משאבים",
+      "phone": "04-6972832",
+      "email": "veronica@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-31378c96a546a11a65d6/5": {
+    "city": "municipality-katzrin",
+    "department": "גזברות",
+    "page": 1,
+    "sha": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+    "doc": "doc-31378c96a546a11a65d6",
+    "kind": "card",
+    "start": 284,
+    "end": 351,
+    "quote": "אינס גלושקו פיתוח כלכלי וקשרי חוץ 046969656 ksharim@qatzrin.muni.il",
+    "fields": {
+      "name": "אינס גלושקו",
+      "job": "פיתוח כלכלי וקשרי חוץ",
+      "phone": "046969656",
+      "email": "ksharim@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-31378c96a546a11a65d6/6": {
+    "city": "municipality-katzrin",
+    "department": "גזברות",
+    "page": 1,
+    "sha": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+    "doc": "doc-31378c96a546a11a65d6",
+    "kind": "card",
+    "start": 352,
+    "end": 412,
+    "quote": "סיגלית טלקר הנה\"ח ראשית 04-6969636 heshbonot@qatzrin.muni.il",
+    "fields": {
+      "name": "סיגלית טלקר",
+      "job": "הנה\"ח ראשית",
+      "phone": "04-6969636",
+      "email": "heshbonot@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-4242f05574c61ce1d2c7/1": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 60,
+    "end": 134,
+    "quote": "רחל מועטי מנהלת המחלקה לשירותים חברתיים 04-6969646 revahaq@qatzrin.muni.il",
+    "fields": {
+      "name": "רחל מועטי",
+      "job": "מנהלת המחלקה לשירותים חברתיים",
+      "phone": "04-6969646",
+      "email": "revahaq@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/2": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 135,
+    "end": 209,
+    "quote": "הדר מלמד מזכירת המחלקה לשירותים חברתיים 04-6969646 revahaq@qatzrin.muni.il",
+    "fields": {
+      "name": "הדר מלמד",
+      "job": "מזכירת המחלקה לשירותים חברתיים",
+      "phone": "04-6969646",
+      "email": "revahaq@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/3": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 210,
+    "end": 272,
+    "quote": "ברנו סימקין עובדת מנהל וזכאות 04-6969647 Barno@qatzrin.muni.il",
+    "fields": {
+      "name": "ברנו סימקין",
+      "job": "עובדת מנהל וזכאות",
+      "phone": "04-6969647",
+      "email": "Barno@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/4": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 273,
+    "end": 348,
+    "quote": "רזיה צרפתי עו\"ס מועדונית | עו\"ס לחוק הנוער 04-6969685 razia@qatzrin.muni.il",
+    "fields": {
+      "name": "רזיה צרפתי",
+      "job": "עו\"ס מועדונית | עו\"ס לחוק הנוער",
+      "phone": "04-6969685",
+      "email": "razia@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/5": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 349,
+    "end": 415,
+    "quote": "מירה גולוביצקי עובדת שכונתית עולים 04-6969686 mira@qatzrin.muni.il",
+    "fields": {
+      "name": "מירה גולוביצקי",
+      "job": "עובדת שכונתית עולים",
+      "phone": "04-6969686",
+      "email": "mira@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/6": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 416,
+    "end": 490,
+    "quote": "הדר מלמד מזכירת המחלקה לשירותים חברתיים 04-6969646 revahaq@qatzrin.muni.il",
+    "fields": {
+      "name": "הדר מלמד",
+      "job": "מזכירת המחלקה לשירותים חברתיים",
+      "phone": "04-6969646",
+      "email": "revahaq@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/7": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 491,
+    "end": 554,
+    "quote": "עידית היקס עו\"ס משפחות וקשישים 04-6969984 idith@qatzrin.muni.il",
+    "fields": {
+      "name": "עידית היקס",
+      "job": "עו\"ס משפחות וקשישים",
+      "phone": "04-6969984",
+      "email": "idith@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/8": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 555,
+    "end": 628,
+    "quote": "אהובה אייזנברג עו\"ס מרכזת תחום מוגבלויות 04-6969642 ahuvah@qtzrin.muni.il",
+    "fields": {
+      "name": "אהובה אייזנברג",
+      "job": "עו\"ס מרכזת תחום מוגבלויות",
+      "phone": "04-6969642",
+      "email": "ahuvah@qtzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/9": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 629,
+    "end": 703,
+    "quote": "אביטל גולן עו\"ס קהילה | מנהלת מרכז חוסן 04-6969622 avitalg@qatzrin.muni.il",
+    "fields": {
+      "name": "אביטל גולן",
+      "job": "עו\"ס קהילה | מנהלת מרכז חוסן",
+      "phone": "04-6969622",
+      "email": "avitalg@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/10": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 704,
+    "end": 758,
+    "quote": "גולן מזרחי עו\"ס נוער 04-6969682 golanm@qatzrin.muni.il",
+    "fields": {
+      "name": "גולן מזרחי",
+      "job": "עו\"ס נוער",
+      "phone": "04-6969682",
+      "email": "golanm@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/11": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 759,
+    "end": 846,
+    "quote": "עופרה זולטי עו\"ס מומחה | יו\"ר וועדת תכנון טיפול והערכה 04-6969688 ofraz@qatzrin.muni.il",
+    "fields": {
+      "name": "עופרה זולטי",
+      "job": "עו\"ס מומחה | יו\"ר וועדת תכנון טיפול והערכה",
+      "phone": "04-6969688",
+      "email": "ofraz@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/12": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 847,
+    "end": 907,
+    "quote": "נועם לוי עו״ס אזרחים ותיקים 046969682 golanm@qatzrin.muni.il",
+    "fields": {
+      "name": "נועם לוי",
+      "job": "עו״ס אזרחים ותיקים",
+      "phone": "046969682",
+      "email": "golanm@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/13": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 908,
+    "end": 940,
+    "quote": "דרור נגר עו״ התמכרויות 046969682",
+    "fields": {
+      "name": "דרור נגר",
+      "job": "עו״ התמכרויות",
+      "phone": "046969682"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/14": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 941,
+    "end": 1008,
+    "quote": "שולמית גרדי רן עו״ס תוכנית נושמים 046969622 noshmim@qatzrin.muni.il",
+    "fields": {
+      "name": "שולמית גרדי רן",
+      "job": "עו״ס תוכנית נושמים",
+      "phone": "046969622",
+      "email": "noshmim@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/15": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 1009,
+    "end": 1095,
+    "quote": "קרן אליעזר עו״ס לעניין חוק החוסים & עו״ס משפחות עולים 046969643 kerene@Qatzrin.muni.il",
+    "fields": {
+      "name": "קרן אליעזר",
+      "job": "עו״ס לעניין חוק החוסים & עו״ס משפחות עולים",
+      "phone": "046969643",
+      "email": "kerene@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/16": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 1096,
+    "end": 1171,
+    "quote": "מיטל הלוי עו״ לעניין סדרי הדין & עו״ס משפחות 046969644 Sdin@Qatzrin.muni.il",
+    "fields": {
+      "name": "מיטל הלוי",
+      "job": "עו״ לעניין סדרי הדין & עו״ס משפחות",
+      "phone": "046969644",
+      "email": "Sdin@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-4242f05574c61ce1d2c7/17": {
+    "city": "municipality-katzrin",
+    "department": "שירותים חברתיים",
+    "page": 1,
+    "sha": "4242f05574c61ce1d2c7fa695f254b5c285bc221b6ab1057afa37641988334c5",
+    "doc": "doc-4242f05574c61ce1d2c7",
+    "kind": "row",
+    "start": 1172,
+    "end": 1228,
+    "quote": "מעין סמואל עו״ס משפחות 046969941 Maayans@Qatzrin.muni.il",
+    "fields": {
+      "name": "מעין סמואל",
+      "job": "עו״ס משפחות",
+      "phone": "046969941",
+      "email": "Maayans@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-449ae13bd3f17163948d/1": {
+    "city": "municipality-katzrin",
+    "department": "רכש ותכנון אסטרטגי",
+    "page": 1,
+    "sha": "449ae13bd3f17163948d4ceade9c06b28f811c2f7bc2bba0b52501c99acf3ddd",
+    "doc": "doc-449ae13bd3f17163948d",
+    "kind": "card",
+    "start": 13,
+    "end": 73,
+    "quote": "שמעון אברהם פיתוח כלכלי 04-6969656 project_m@qatzrin.muni.il",
+    "fields": {
+      "name": "שמעון אברהם",
+      "job": "פיתוח כלכלי",
+      "phone": "04-6969656",
+      "email": "project_m@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-449ae13bd3f17163948d/2": {
+    "city": "municipality-katzrin",
+    "department": "רכש ותכנון אסטרטגי",
+    "page": 1,
+    "sha": "449ae13bd3f17163948d4ceade9c06b28f811c2f7bc2bba0b52501c99acf3ddd",
+    "doc": "doc-449ae13bd3f17163948d",
+    "kind": "card",
+    "start": 74,
+    "end": 139,
+    "quote": "תהל אלטיט מנהלת רכש והתקשרויות 04-6969615 mrehesh@qatzrin.muni.il",
+    "fields": {
+      "name": "תהל אלטיט",
+      "job": "מנהלת רכש והתקשרויות",
+      "phone": "04-6969615",
+      "email": "mrehesh@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-4b41be39ff0ec9a48cb3/1": {
+    "city": "municipality-katzrin",
+    "department": "נגישות",
+    "page": 1,
+    "sha": "4b41be39ff0ec9a48cb3ec68af7ea9ea4623b3cf2998c2e070b4785332739a83",
+    "doc": "doc-4b41be39ff0ec9a48cb3",
+    "kind": "card",
+    "start": 0,
+    "end": 70,
+    "quote": "רכז נגישות המועצה גולן דהן מפקח בניה 04-9999883 pbniya@Qatzrin.muni.il",
+    "fields": {
+      "name": "גולן דהן",
+      "job": "מפקח בניה",
+      "phone": "04-9999883",
+      "email": "pbniya@Qatzrin.muni.il",
+      "heading": "רכז נגישות המועצה"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-4b41be39ff0ec9a48cb3/2": {
+    "city": "municipality-katzrin",
+    "department": "נגישות",
+    "page": 1,
+    "sha": "4b41be39ff0ec9a48cb3ec68af7ea9ea4623b3cf2998c2e070b4785332739a83",
+    "doc": "doc-4b41be39ff0ec9a48cb3",
+    "kind": "card",
+    "start": 105,
+    "end": 158,
+    "quote": "שירן צרויה ממונה על תעסוקת אנשים עם מוגבלות 046969610",
+    "fields": {
+      "name": "שירן צרויה",
+      "job": "ממונה על תעסוקת אנשים עם מוגבלות",
+      "phone": "046969610"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-54fb4e54075fbe09ee64/1": {
+    "city": "municipality-katzrin",
+    "department": "דוברות",
+    "page": 1,
+    "sha": "54fb4e54075fbe09ee6477ea7f3ac057dbba819f796c816d764c208d04f19874",
+    "doc": "doc-54fb4e54075fbe09ee64",
+    "kind": "card",
+    "start": 13,
+    "end": 90,
+    "quote": "נועם ברדא דובר המועצה 04-6969606 050-912-9111 04-969609 dover@qatzrin.muni.il",
+    "fields": {
+      "name": "נועם ברדא",
+      "job": "דובר המועצה",
+      "phone": "04-6969606",
+      "mobile": "050-912-9111",
+      "fax": "04-969609",
+      "email": "dover@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-5674f0b491a42c5299a2/1": {
+    "city": "municipality-katzrin",
+    "department": "הצהרת נגישות",
+    "page": 1,
+    "sha": "5674f0b491a42c5299a2735509d63586cc0a2c464ab577cbda181c3235b50958",
+    "doc": "doc-5674f0b491a42c5299a2",
+    "kind": "span",
+    "start": 1350,
+    "end": 1482,
+    "quote": "אם במהלך הגלישה באתר נתקלת בבעיה בנושא נגישות נשמח לקבל ממך הערות ובקשות, זאת באמצעות פנייה לאתר המועצה במייל: hilas@qatzrin.muni.il",
+    "fields": {
+      "job": "נגישות",
+      "email": "hilas@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-56840a8318bac9a0bf24/1": {
+    "city": "municipality-katzrin",
+    "department": "קליטה",
+    "page": 1,
+    "sha": "56840a8318bac9a0bf24c8586384b58bdcaeae8478a0b88ffe20304da1bdd035",
+    "doc": "doc-56840a8318bac9a0bf24",
+    "kind": "card",
+    "start": 13,
+    "end": 48,
+    "quote": "אלונה קוסנוב מחלקת קליטה 04-6815406",
+    "fields": {
+      "name": "אלונה קוסנוב",
+      "job": "מחלקת קליטה",
+      "phone": "04-6815406"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-56840a8318bac9a0bf24/2": {
+    "city": "municipality-katzrin",
+    "department": "קליטה",
+    "page": 1,
+    "sha": "56840a8318bac9a0bf24c8586384b58bdcaeae8478a0b88ffe20304da1bdd035",
+    "doc": "doc-56840a8318bac9a0bf24",
+    "kind": "card",
+    "start": 49,
+    "end": 72,
+    "quote": "אלכס לויבסקי 04-6850416",
+    "fields": {
+      "name": "אלכס לויבסקי",
+      "phone": "04-6850416"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/1": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 13,
+    "end": 46,
+    "quote": "מוקד עירוני 046962536 050-4054051",
+    "fields": {
+      "name": "מוקד עירוני",
+      "phone": "046962536",
+      "mobile": "050-4054051"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/2": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 47,
+    "end": 111,
+    "quote": "תומר ביטון מנהל אגף שירות לתושב 04-8401067 tomer@qatzrin.muni.il",
+    "fields": {
+      "name": "תומר ביטון",
+      "job": "מנהל אגף שירות לתושב",
+      "phone": "04-8401067",
+      "email": "tomer@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/3": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 112,
+    "end": 173,
+    "quote": "חדוה סרוסי מנהלת מחלקת שפ״ע 04-6969655 Hedvas@Qatzrin.muni.il",
+    "fields": {
+      "name": "חדוה סרוסי",
+      "job": "מנהלת מחלקת שפ״ע",
+      "phone": "04-6969655",
+      "email": "Hedvas@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/4": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 174,
+    "end": 269,
+    "quote": "מור אלמליח מזכירת המחלקה לשרותים עירוניים וחזות העיר 04-6969650 04-6969683 more@qatzrin.muni.il",
+    "fields": {
+      "name": "מור אלמליח",
+      "job": "מזכירת המחלקה לשרותים עירוניים וחזות העיר",
+      "phone": "04-6969650",
+      "fax": "04-6969683",
+      "email": "more@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/5": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 270,
+    "end": 328,
+    "quote": "מירה גולוביצקי תרבות הדיור 04-6969686 mira@Qatzrin.muni.il",
+    "fields": {
+      "name": "מירה גולוביצקי",
+      "job": "תרבות הדיור",
+      "phone": "04-6969686",
+      "email": "mira@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/6": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 329,
+    "end": 387,
+    "quote": "דוד יפה גבאי פיקוח עירוני 04-6969613 pakah@qatzrin.muni.il",
+    "fields": {
+      "name": "דוד יפה גבאי",
+      "job": "פיקוח עירוני",
+      "phone": "04-6969613",
+      "email": "pakah@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/7": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 388,
+    "end": 445,
+    "quote": "סרגיי קרפמן איכות הסביבה 04-6969666 Sviva@qatzrin.muni.il",
+    "fields": {
+      "name": "סרגיי קרפמן",
+      "job": "איכות הסביבה",
+      "phone": "04-6969666",
+      "email": "Sviva@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/8": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "card",
+    "start": 446,
+    "end": 497,
+    "quote": "לי פורת רישוי עסקים 04-6972835 leep@qatzrin.muni.il",
+    "fields": {
+      "name": "לי פורת",
+      "job": "רישוי עסקים",
+      "phone": "04-6972835",
+      "email": "leep@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-60e61283e346d18c3cee/9": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "span",
+    "start": 1017,
+    "end": 1043,
+    "quote": "שירות וטרינרי איזורי 8451*",
+    "fields": {
+      "job": "שירות וטרינרי איזורי",
+      "phone": "8451*"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-60e61283e346d18c3cee/10": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "span",
+    "start": 1044,
+    "end": 1096,
+    "quote": "תאגיד מי התנור- תקלות בנושא מים וביוב: 1-800-200-744",
+    "fields": {
+      "job": "תאגיד מי התנור",
+      "phone": "1-800-200-744"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-60e61283e346d18c3cee/11": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "span",
+    "start": 1097,
+    "end": 1129,
+    "quote": "מילגם- בנושא ארנונה - 04-6961402",
+    "fields": {
+      "job": "מילגם- בנושא ארנונה",
+      "phone": "04-6961402"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-60e61283e346d18c3cee/12": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "span",
+    "start": 1148,
+    "end": 1188,
+    "quote": "מועצה אזורית גולן / תחבורה ציבורית 3254*",
+    "fields": {
+      "job": "מועצה אזורית גולן / תחבורה ציבורית",
+      "phone": "3254*"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-60e61283e346d18c3cee/13": {
+    "city": "municipality-katzrin",
+    "department": "שירותים עירוניים",
+    "page": 1,
+    "sha": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "doc": "doc-60e61283e346d18c3cee",
+    "kind": "span",
+    "start": 1279,
+    "end": 1489,
+    "quote": "ערעור/ בירור ותשלום דוחות חניה ופיקוח –( מילגם פתח תקוה) - parking@milgam.co.il טלפון: 03-9112253 ,פקס: ,03-9112207 ,כתובת מייל: משלוח דואר: מילגם (תחום החניה) רחוב הסיבים 49, פתח תקווה, ת.ד 9590 מיקוד 4919402.",
+    "fields": {
+      "job": "ערעור/ בירור ותשלום דוחות חניה ופיקוח",
+      "phone": "03-9112253",
+      "fax": "03-9112207",
+      "email": "parking@milgam.co.il",
+      "postal": "מילגם (תחום החניה) רחוב הסיבים 49, פתח תקווה, ת.ד 9590 מיקוד 4919402."
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-744b9ad88be3d28834df/1": {
+    "city": "municipality-katzrin",
+    "department": "מחלקת גבייה",
+    "page": 1,
+    "sha": "744b9ad88be3d28834df51619951ceaf4faf7c20c60003714c4adb5aaab5d0ab",
+    "doc": "doc-744b9ad88be3d28834df",
+    "kind": "card",
+    "start": 0,
+    "end": 61,
+    "quote": "מרים ברסלב מנהלת מחלקת גבייה 04-6961402 kazerin1@milgam.co.il",
+    "fields": {
+      "name": "מרים ברסלב",
+      "job": "מנהלת מחלקת גבייה",
+      "phone": "04-6961402",
+      "email": "kazerin1@milgam.co.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-744b9ad88be3d28834df/2": {
+    "city": "municipality-katzrin",
+    "department": "מחלקת גבייה",
+    "page": 1,
+    "sha": "744b9ad88be3d28834df51619951ceaf4faf7c20c60003714c4adb5aaab5d0ab",
+    "doc": "doc-744b9ad88be3d28834df",
+    "kind": "card",
+    "start": 62,
+    "end": 118,
+    "quote": "מרינה סודמן פקידת גבייה 04-6961402 Kazerin4@milgam.co.il",
+    "fields": {
+      "name": "מרינה סודמן",
+      "job": "פקידת גבייה",
+      "phone": "04-6961402",
+      "email": "Kazerin4@milgam.co.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-744b9ad88be3d28834df/3": {
+    "city": "municipality-katzrin",
+    "department": "מחלקת גבייה",
+    "page": 1,
+    "sha": "744b9ad88be3d28834df51619951ceaf4faf7c20c60003714c4adb5aaab5d0ab",
+    "doc": "doc-744b9ad88be3d28834df",
+    "kind": "span",
+    "start": 119,
+    "end": 257,
+    "quote": "שעות קבלת קהל: ימי א - 8:30-13:00, 16:00 - 18:00 ימי ג - 8:30 - 15:00 ימי ב' + ה' - 8:30 - 15:00 ימי ד + ו - אין קבלת קהל טל' - 04-6961402",
+    "fields": {
+      "hours": "שעות קבלת קהל: ימי א - 8:30-13:00, 16:00 - 18:00 ימי ג - 8:30 - 15:00 ימי ב' + ה' - 8:30 - 15:00 ימי ד + ו - אין קבלת קהל",
+      "phone": "04-6961402"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-744b9ad88be3d28834df/4": {
+    "city": "municipality-katzrin",
+    "department": "מחלקת גבייה",
+    "page": 1,
+    "sha": "744b9ad88be3d28834df51619951ceaf4faf7c20c60003714c4adb5aaab5d0ab",
+    "doc": "doc-744b9ad88be3d28834df",
+    "kind": "span",
+    "start": 258,
+    "end": 284,
+    "quote": "מוקד בירורים - 072-2147306",
+    "fields": {
+      "job": "מוקד בירורים",
+      "phone": "072-2147306"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-76e40a282c759aa35408/1": {
+    "city": "municipality-katzrin",
+    "department": "ביטחון",
+    "page": 1,
+    "sha": "76e40a282c759aa354080fcf0e1b950ddd17abe4c6d407e99a6fc375b82890e9",
+    "doc": "doc-76e40a282c759aa35408",
+    "kind": "card",
+    "start": 553,
+    "end": 615,
+    "quote": "אבי לוגאסי קב\"ט 04-6969695 050-2006660 bitahon@qatzrin.muni.il",
+    "fields": {
+      "name": "אבי לוגאסי",
+      "job": "קב\"ט",
+      "phone": "04-6969695",
+      "mobile": "050-2006660",
+      "email": "bitahon@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-76e40a282c759aa35408/2": {
+    "city": "municipality-katzrin",
+    "department": "ביטחון",
+    "page": 1,
+    "sha": "76e40a282c759aa354080fcf0e1b950ddd17abe4c6d407e99a6fc375b82890e9",
+    "doc": "doc-76e40a282c759aa35408",
+    "kind": "card",
+    "start": 616,
+    "end": 681,
+    "quote": "אבישי כהן קב\"ט מוסדות חינוך 04-6969687 bitahonmos@qatzrin.muni.il",
+    "fields": {
+      "name": "אבישי כהן",
+      "job": "קב\"ט מוסדות חינוך",
+      "phone": "04-6969687",
+      "email": "bitahonmos@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-7a0677e928566d630533/1": {
+    "city": "municipality-katzrin",
+    "department": "פניה למוקד 106",
+    "page": 1,
+    "sha": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+    "doc": "doc-7a0677e928566d630533",
+    "kind": "span",
+    "start": 0,
+    "end": 35,
+    "quote": "פרטי קשר טלפון: 04 - 6962536 או 106",
+    "fields": {
+      "phone": "04 - 6962536 או 106"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-7a3dd20b284d4160a9c8/1": {
+    "city": "municipality-katzrin",
+    "department": "הון אנושי",
+    "page": 1,
+    "sha": "7a3dd20b284d4160a9c8b1a7d08fddacb61fa61d4557b026ec63bb093fa100fe",
+    "doc": "doc-7a3dd20b284d4160a9c8",
+    "kind": "card",
+    "start": 13,
+    "end": 62,
+    "quote": "ורד פרץ רכזת הון אנושי ושכר vered@qatzrin.muni.il",
+    "fields": {
+      "name": "ורד פרץ",
+      "job": "רכזת הון אנושי ושכר",
+      "email": "vered@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-7a3dd20b284d4160a9c8/2": {
+    "city": "municipality-katzrin",
+    "department": "הון אנושי",
+    "page": 1,
+    "sha": "7a3dd20b284d4160a9c8b1a7d08fddacb61fa61d4557b026ec63bb093fa100fe",
+    "doc": "doc-7a3dd20b284d4160a9c8",
+    "kind": "card",
+    "start": 63,
+    "end": 120,
+    "quote": "דני ספיר מנהל הון אנושי 04-6969629 mashab@qatzrin.muni.il",
+    "fields": {
+      "name": "דני ספיר",
+      "job": "מנהל הון אנושי",
+      "phone": "04-6969629",
+      "email": "mashab@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-940128f09cdc1876a5aa/1": {
+    "city": "municipality-katzrin",
+    "department": "לשכת ראש המועצה ומנכ\"ל המועצה",
+    "page": 1,
+    "sha": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+    "doc": "doc-940128f09cdc1876a5aa",
+    "kind": "card",
+    "start": 13,
+    "end": 85,
+    "quote": "ז'אנה סוקולונקו מזכירת לשכה 04-6969610 04-6969609 lishka@qatzrin.muni.il",
+    "fields": {
+      "name": "ז'אנה סוקולונקו",
+      "job": "מזכירת לשכה",
+      "phone": "04-6969610",
+      "fax": "04-6969609",
+      "email": "lishka@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-940128f09cdc1876a5aa/2": {
+    "city": "municipality-katzrin",
+    "department": "לשכת ראש המועצה ומנכ\"ל המועצה",
+    "page": 1,
+    "sha": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+    "doc": "doc-940128f09cdc1876a5aa",
+    "kind": "card",
+    "start": 86,
+    "end": 156,
+    "quote": "ישי ליבשטיין מנכ\"ל המועצה 04-6969610 04-6969609 mazkir@qatzrin.muni.il",
+    "fields": {
+      "name": "ישי ליבשטיין",
+      "job": "מנכ\"ל המועצה",
+      "phone": "04-6969610",
+      "fax": "04-6969609",
+      "email": "mazkir@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-940128f09cdc1876a5aa/3": {
+    "city": "municipality-katzrin",
+    "department": "לשכת ראש המועצה ומנכ\"ל המועצה",
+    "page": 1,
+    "sha": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+    "doc": "doc-940128f09cdc1876a5aa",
+    "kind": "card",
+    "start": 157,
+    "end": 237,
+    "quote": "שירן צרויה מנהלת שירותים דיגיטליים 04-6969610 04-6969609 digital@qatzrin.muni.il",
+    "fields": {
+      "name": "שירן צרויה",
+      "job": "מנהלת שירותים דיגיטליים",
+      "phone": "04-6969610",
+      "fax": "04-6969609",
+      "email": "digital@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-940128f09cdc1876a5aa/4": {
+    "city": "municipality-katzrin",
+    "department": "לשכת ראש המועצה ומנכ\"ל המועצה",
+    "page": 1,
+    "sha": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+    "doc": "doc-940128f09cdc1876a5aa",
+    "kind": "card",
+    "start": 238,
+    "end": 303,
+    "quote": "נופר ביטון מנהלת לשכה 04-6969610 04-6969609 ramat@qatzrin.muni.il",
+    "fields": {
+      "name": "נופר ביטון",
+      "job": "מנהלת לשכה",
+      "phone": "04-6969610",
+      "fax": "04-6969609",
+      "email": "ramat@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-940128f09cdc1876a5aa/5": {
+    "city": "municipality-katzrin",
+    "department": "לשכת ראש המועצה ומנכ\"ל המועצה",
+    "page": 1,
+    "sha": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+    "doc": "doc-940128f09cdc1876a5aa",
+    "kind": "card",
+    "start": 304,
+    "end": 385,
+    "quote": "יהודה דואה ראש המועצה 04-6969610 052-5441847 04-6969609 yehudadua@qatzrin.muni.il",
+    "fields": {
+      "name": "יהודה דואה",
+      "job": "ראש המועצה",
+      "phone": "04-6969610",
+      "mobile": "052-5441847",
+      "fax": "04-6969609",
+      "email": "yehudadua@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-aa0689c520f2692f09e7/1": {
+    "city": "municipality-katzrin",
+    "department": "מרכז צעירים",
+    "page": 1,
+    "sha": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e",
+    "doc": "doc-aa0689c520f2692f09e7",
+    "kind": "span",
+    "start": 383,
+    "end": 425,
+    "quote": "מנהלת מרכז צעירים: אנה שמילביץ 052-8788684",
+    "fields": {
+      "job": "מנהלת מרכז צעירים",
+      "name": "אנה שמילביץ",
+      "mobile": "052-8788684"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-aa0689c520f2692f09e7/2": {
+    "city": "municipality-katzrin",
+    "department": "מרכז צעירים",
+    "page": 1,
+    "sha": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e",
+    "doc": "doc-aa0689c520f2692f09e7",
+    "kind": "span",
+    "start": 426,
+    "end": 473,
+    "quote": "רכזת צמחיה דמוגרפית: סופיה בורינדין 050-2273179",
+    "fields": {
+      "job": "רכזת צמחיה דמוגרפית",
+      "name": "סופיה בורינדין",
+      "mobile": "050-2273179"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-aa0689c520f2692f09e7/3": {
+    "city": "municipality-katzrin",
+    "department": "מרכז צעירים",
+    "page": 1,
+    "sha": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e",
+    "doc": "doc-aa0689c520f2692f09e7",
+    "kind": "span",
+    "start": 474,
+    "end": 509,
+    "quote": "רכזת חברתית: עינת טאובר 054-7186054",
+    "fields": {
+      "job": "רכזת חברתית",
+      "name": "עינת טאובר",
+      "mobile": "054-7186054"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-aaccc94e1a99490a2f33/1": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "row",
+    "start": 60,
+    "end": 117,
+    "quote": "יעל שרביט מהנדסת מועצה 04-6969601 handasa@qatzrin.muni.il",
+    "fields": {
+      "name": "יעל שרביט",
+      "job": "מהנדסת מועצה",
+      "phone": "04-6969601",
+      "email": "handasa@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-aaccc94e1a99490a2f33/2": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "row",
+    "start": 118,
+    "end": 170,
+    "quote": "נדים דאהר מפקח בניה 046969689 PBniya@qatzrin.muni.il",
+    "fields": {
+      "name": "נדים דאהר",
+      "job": "מפקח בניה",
+      "phone": "046969689",
+      "email": "PBniya@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-aaccc94e1a99490a2f33/3": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "row",
+    "start": 171,
+    "end": 228,
+    "quote": "איריס יהודה מנהלת הועדה 04-6969664 iris-y@qatzrin.muni.il",
+    "fields": {
+      "name": "איריס יהודה",
+      "job": "מנהלת הועדה",
+      "phone": "04-6969664",
+      "email": "iris-y@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-aaccc94e1a99490a2f33/4": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "row",
+    "start": 229,
+    "end": 281,
+    "quote": "גולן דהן מפקח בניה 04-9999883 pbniya@Qatzrin.muni.il",
+    "fields": {
+      "name": "גולן דהן",
+      "job": "מפקח בניה",
+      "phone": "04-9999883",
+      "email": "pbniya@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-aaccc94e1a99490a2f33/5": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "row",
+    "start": 282,
+    "end": 338,
+    "quote": "עוידאת כינאן בודק היתרים 046969677 heter@qatzrin.muni.il",
+    "fields": {
+      "name": "עוידאת כינאן",
+      "job": "בודק היתרים",
+      "phone": "046969677",
+      "email": "heter@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-aaccc94e1a99490a2f33/6": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "row",
+    "start": 339,
+    "end": 388,
+    "quote": "איגור קרסר מידען 04-9999884 igork@Qatzrin.muni.il",
+    "fields": {
+      "name": "איגור קרסר",
+      "job": "מידען",
+      "phone": "04-9999884",
+      "email": "igork@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-aaccc94e1a99490a2f33/7": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "row",
+    "start": 389,
+    "end": 444,
+    "quote": "עמית מזוז בודק היתרים 04-6969662 heter1@qatzrin.muni.il",
+    "fields": {
+      "name": "עמית מזוז",
+      "job": "בודק היתרים",
+      "phone": "04-6969662",
+      "email": "heter1@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-aaccc94e1a99490a2f33/8": {
+    "city": "municipality-katzrin",
+    "department": "הנדסה",
+    "page": 1,
+    "sha": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "doc": "doc-aaccc94e1a99490a2f33",
+    "kind": "span",
+    "start": 736,
+    "end": 933,
+    "quote": "ביום ראשון: אין קבלת קהל ביום שני: 09:00 - 12:00 ביום שלישי: 14:00 - 16:00 (מחלקת פיקוח) ביום רביעי: 09:00 - 12:00 ביום חמישי: 10:00 - 12:00 (מענה טלפוני בלבד) *לתיאום פגישות iris-y@qatzrin.muni.il",
+    "fields": {
+      "hours": "ביום ראשון: אין קבלת קהל ביום שני: 09:00 - 12:00 ביום שלישי: 14:00 - 16:00 (מחלקת פיקוח) ביום רביעי: 09:00 - 12:00 ביום חמישי: 10:00 - 12:00 (מענה טלפוני בלבד)",
+      "email": "iris-y@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-b0c9dc4b8ad9666ad01e/1": {
+    "city": "municipality-katzrin",
+    "department": "חופש המידע",
+    "page": 1,
+    "sha": "b0c9dc4b8ad9666ad01ebd3b3ffa7b11ab9afe3315c650457392fc7873286e32",
+    "doc": "doc-b0c9dc4b8ad9666ad01e",
+    "kind": "card",
+    "start": 0,
+    "end": 70,
+    "quote": "ישי ליבשטיין מנכ\"ל המועצה 04-6969610 04-6969609 mazkir@qatzrin.muni.il",
+    "fields": {
+      "name": "ישי ליבשטיין",
+      "job": "מנכ\"ל המועצה",
+      "phone": "04-6969610",
+      "fax": "04-6969609",
+      "email": "mazkir@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-b0c9dc4b8ad9666ad01e/2": {
+    "city": "municipality-katzrin",
+    "department": "חופש המידע",
+    "page": 1,
+    "sha": "b0c9dc4b8ad9666ad01ebd3b3ffa7b11ab9afe3315c650457392fc7873286e32",
+    "doc": "doc-b0c9dc4b8ad9666ad01e",
+    "kind": "span",
+    "start": 71,
+    "end": 154,
+    "quote": "בקשות חוק חופש המידע ניתן להעביר גם לכתובת המייל המצורפת >> digital@qatzrin.muni.il",
+    "fields": {
+      "job": "בקשות חוק חופש המידע",
+      "email": "digital@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Explicit named service, contact or department block, boundaries reviewed in source."
+  },
+  "doc-b447c31adae3cbaf8075/1": {
+    "city": "municipality-katzrin",
+    "department": "דוחות חופש המידע",
+    "page": 1,
+    "sha": "b447c31adae3cbaf8075b2562645c40c0fcfc67e591b75786afb664b958045fd",
+    "doc": "doc-b447c31adae3cbaf8075",
+    "kind": "card",
+    "start": 0,
+    "end": 68,
+    "quote": "קרן אהרן ביתאן הממונה על חופש המידע 04-6969606 dover@qatzrin.muni.il",
+    "fields": {
+      "name": "קרן אהרן ביתאן",
+      "job": "הממונה על חופש המידע",
+      "phone": "04-6969606",
+      "email": "dover@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-bb674c3a0f3f12c73065/1": {
+    "city": "municipality-katzrin",
+    "department": "ביטחון",
+    "page": 1,
+    "sha": "bb674c3a0f3f12c73065232e10d28a70da094d6e59245f1887f6fbef8ff8b55e",
+    "doc": "doc-bb674c3a0f3f12c73065",
+    "kind": "card",
+    "start": 553,
+    "end": 615,
+    "quote": "אבי לוגאסי קב\"ט 04-6969695 050-2006660 bitahon@qatzrin.muni.il",
+    "fields": {
+      "name": "אבי לוגאסי",
+      "job": "קב\"ט",
+      "phone": "04-6969695",
+      "mobile": "050-2006660",
+      "email": "bitahon@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-bb674c3a0f3f12c73065/2": {
+    "city": "municipality-katzrin",
+    "department": "ביטחון",
+    "page": 1,
+    "sha": "bb674c3a0f3f12c73065232e10d28a70da094d6e59245f1887f6fbef8ff8b55e",
+    "doc": "doc-bb674c3a0f3f12c73065",
+    "kind": "card",
+    "start": 616,
+    "end": 681,
+    "quote": "אבישי כהן קב\"ט מוסדות חינוך 04-6969687 bitahonmos@qatzrin.muni.il",
+    "fields": {
+      "name": "אבישי כהן",
+      "job": "קב\"ט מוסדות חינוך",
+      "phone": "04-6969687",
+      "email": "bitahonmos@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/1": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 0,
+    "end": 81,
+    "quote": "יהודה דואה ראש המועצה 04-6969610 052-5441847 04-6969609 yehudadua@qatzrin.muni.il",
+    "fields": {
+      "name": "יהודה דואה",
+      "job": "ראש המועצה",
+      "phone": "04-6969610",
+      "mobile": "052-5441847",
+      "fax": "04-6969609",
+      "email": "yehudadua@qatzrin.muni.il"
+    },
+    "reused": [
+      "יהודה דואה ראש המועצה"
+    ],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/2": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 82,
+    "end": 133,
+    "quote": "אביחי יעקב חבר מועצה 0509700203 avihay510@gmail.com",
+    "fields": {
+      "name": "אביחי יעקב",
+      "job": "חבר מועצה",
+      "mobile": "0509700203",
+      "email": "avihay510@gmail.com"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/3": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 134,
+    "end": 196,
+    "quote": "ויקטוריה קוגן חברת מועצה 0506912500 kogan.victoria.o@gmail.com",
+    "fields": {
+      "name": "ויקטוריה קוגן",
+      "job": "חברת מועצה",
+      "mobile": "0506912500",
+      "email": "kogan.victoria.o@gmail.com"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/4": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 197,
+    "end": 255,
+    "quote": "יוגב סוויסה חבר מועצה 0527088886 yogevswisa321@walla.co.il",
+    "fields": {
+      "name": "יוגב סוויסה",
+      "job": "חבר מועצה",
+      "mobile": "0527088886",
+      "email": "yogevswisa321@walla.co.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/5": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 256,
+    "end": 306,
+    "quote": "יעל אוזן חברת מועצה 050-3452984 Yaelzu23@gmail.com",
+    "fields": {
+      "name": "יעל אוזן",
+      "job": "חברת מועצה",
+      "mobile": "050-3452984",
+      "email": "Yaelzu23@gmail.com"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/6": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 307,
+    "end": 369,
+    "quote": "לילך טובי תורג'מן חברת מועצה 052-7733526 L0527733526@gmail.com",
+    "fields": {
+      "name": "לילך טובי תורג'מן",
+      "job": "חברת מועצה",
+      "mobile": "052-7733526",
+      "email": "L0527733526@gmail.com"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/7": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 370,
+    "end": 427,
+    "quote": "שי בטלמן חבר מועצה 054-9990755 shai.betelman777@gmail.com",
+    "fields": {
+      "name": "שי בטלמן",
+      "job": "חבר מועצה",
+      "mobile": "054-9990755",
+      "email": "shai.betelman777@gmail.com"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/8": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 428,
+    "end": 481,
+    "quote": "ניסים עזרן חבר מועצה 054-4777567 nisimazran@gmail.com",
+    "fields": {
+      "name": "ניסים עזרן",
+      "job": "חבר מועצה",
+      "mobile": "054-4777567",
+      "email": "nisimazran@gmail.com"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-c1eeffff98db7070e930/9": {
+    "city": "municipality-katzrin",
+    "department": "חברי המועצה",
+    "page": 1,
+    "sha": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "doc": "doc-c1eeffff98db7070e930",
+    "kind": "card",
+    "start": 482,
+    "end": 534,
+    "quote": "חיים הומינר חבר מועצה 054-2022728 chaim031@gmail.com",
+    "fields": {
+      "name": "חיים הומינר",
+      "job": "חבר מועצה",
+      "mobile": "054-2022728",
+      "email": "chaim031@gmail.com"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-d49ac58bbba6113c0573/1": {
+    "city": "municipality-katzrin",
+    "department": "מתנדבים",
+    "page": 1,
+    "sha": "d49ac58bbba6113c0573e5acb5f7b1f21e85fcba8cdf480e1d5ffadd5bf40ab6",
+    "doc": "doc-d49ac58bbba6113c0573",
+    "kind": "card",
+    "start": 13,
+    "end": 58,
+    "quote": "חיים אלטיט רכז מתנדבים 04-6964111 050-8567495",
+    "fields": {
+      "name": "חיים אלטיט",
+      "job": "רכז מתנדבים",
+      "phone": "04-6964111",
+      "mobile": "050-8567495"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  },
+  "doc-e0f30783b38367cf7675/1": {
+    "city": "municipality-katzrin",
+    "department": "חינוך",
+    "page": 1,
+    "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+    "doc": "doc-e0f30783b38367cf7675",
+    "kind": "row",
+    "start": 60,
+    "end": 120,
+    "quote": "מרסל לב מנהלת מחלקת חינוך 04-6969602 Chinuch@Qatzrin.muni.il",
+    "fields": {
+      "name": "מרסל לב",
+      "job": "מנהלת מחלקת חינוך",
+      "phone": "04-6969602",
+      "email": "Chinuch@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-e0f30783b38367cf7675/2": {
+    "city": "municipality-katzrin",
+    "department": "חינוך",
+    "page": 1,
+    "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+    "doc": "doc-e0f30783b38367cf7675",
+    "kind": "row",
+    "start": 121,
+    "end": 183,
+    "quote": "רחל שוהם מזכירת מחלקת חינוך 04-6969640 Chinuch@Qatzrin.muni.il",
+    "fields": {
+      "name": "רחל שוהם",
+      "job": "מזכירת מחלקת חינוך",
+      "phone": "04-6969640",
+      "email": "Chinuch@Qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-e0f30783b38367cf7675/3": {
+    "city": "municipality-katzrin",
+    "department": "חינוך",
+    "page": 1,
+    "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+    "doc": "doc-e0f30783b38367cf7675",
+    "kind": "row",
+    "start": 184,
+    "end": 248,
+    "quote": "שילת סלמן קב\"ס מגזר ממלכתי ודתי 052-6665203 kbas@qatzrin.muni.il",
+    "fields": {
+      "name": "שילת סלמן",
+      "job": "קב\"ס מגזר ממלכתי ודתי",
+      "phone": "052-6665203",
+      "email": "kbas@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-e0f30783b38367cf7675/4": {
+    "city": "municipality-katzrin",
+    "department": "חינוך",
+    "page": 1,
+    "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+    "doc": "doc-e0f30783b38367cf7675",
+    "kind": "row",
+    "start": 249,
+    "end": 314,
+    "quote": "אבישי כהן קב\"ט מוסדות חינוך 04-6969687 bitahonmos@qatzrin.muni.il",
+    "fields": {
+      "name": "אבישי כהן",
+      "job": "קב\"ט מוסדות חינוך",
+      "phone": "04-6969687",
+      "email": "bitahonmos@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-e0f30783b38367cf7675/5": {
+    "city": "municipality-katzrin",
+    "department": "חינוך",
+    "page": 1,
+    "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+    "doc": "doc-e0f30783b38367cf7675",
+    "kind": "row",
+    "start": 315,
+    "end": 377,
+    "quote": "יעל אגימן מנהלנית מחלקת חינוך 04-6969663 yaela@qatzrin.muni.il",
+    "fields": {
+      "name": "יעל אגימן",
+      "job": "מנהלנית מחלקת חינוך",
+      "phone": "04-6969663",
+      "email": "yaela@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-e0f30783b38367cf7675/6": {
+    "city": "municipality-katzrin",
+    "department": "חינוך",
+    "page": 1,
+    "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+    "doc": "doc-e0f30783b38367cf7675",
+    "kind": "row",
+    "start": 378,
+    "end": 445,
+    "quote": "עדי אבנעים מנהלת מדור גנים וגיל רך 04-6969638 GANIM@qatzrin.muni.il",
+    "fields": {
+      "name": "עדי אבנעים",
+      "job": "מנהלת מדור גנים וגיל רך",
+      "phone": "04-6969638",
+      "email": "GANIM@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-e0f30783b38367cf7675/7": {
+    "city": "municipality-katzrin",
+    "department": "חינוך",
+    "page": 1,
+    "sha": "e0f30783b38367cf7675ed46b1dff814b0267bbddc7bf61770b67e54b6c11417",
+    "doc": "doc-e0f30783b38367cf7675",
+    "kind": "row",
+    "start": 446,
+    "end": 520,
+    "quote": "אביבה אטד מנהלת לידה עד-3 ורכזת כוח אדם 053-7585634 avivaa@qatzrin.muni.il",
+    "fields": {
+      "name": "אביבה אטד",
+      "job": "מנהלת לידה עד-3 ורכזת כוח אדם",
+      "phone": "053-7585634",
+      "email": "avivaa@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single phonebook row under column headers."
+  },
+  "doc-f1102bee06847ae5b678/1": {
+    "city": "municipality-katzrin",
+    "department": "פניות ותלונות הציבור",
+    "page": 1,
+    "sha": "f1102bee06847ae5b678b269b0d4b49f29c20d5f47d15d12f92dfb6edd3c49df",
+    "doc": "doc-f1102bee06847ae5b678",
+    "kind": "card",
+    "start": 0,
+    "end": 71,
+    "quote": "ז'אנה סוקולנקו מזכירת לשכה 04-6969610 04-6969609 lishka@qatzrin.muni.il",
+    "fields": {
+      "name": "ז'אנה סוקולנקו",
+      "job": "מזכירת לשכה",
+      "phone": "04-6969610",
+      "fax": "04-6969609",
+      "email": "lishka@qatzrin.muni.il"
+    },
+    "reused": [],
+    "reason": "Single contact card, icon-labelled fields and own heading if present."
+  }
+}

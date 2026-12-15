@@ -1,0 +1,74 @@
+{
+  "inventory": {
+    "missing_before": 336,
+    "linked_before": 153,
+    "approved_pages": 86,
+    "titles": {
+      "היתר": 50,
+      "אישור": 36
+    },
+    "remaining": 250
+  },
+  "prior_linked": 85,
+  "review": {
+    "confirmed": 73,
+    "corrected": 13
+  },
+  "documents": {
+    "permit": 49,
+    "start": 36,
+    "utility": 1
+  },
+  "date_roles": {
+    "meeting": 47,
+    "printed": 37,
+    "permit": 2
+  },
+  "fields": {
+    "permit": 86,
+    "application": 62,
+    "online": 49,
+    "lot": 67,
+    "block": 65,
+    "parcel": 65,
+    "address": 52,
+    "date": 86,
+    "authority": 86,
+    "scope": 86,
+    "units": 26,
+    "buildings": 42,
+    "condition": 85
+  },
+  "pairs": [
+    "5740",
+    "5759",
+    "5758",
+    "5795",
+    "5713",
+    "5850",
+    "5842",
+    "5742",
+    "5844",
+    "5714",
+    "5796",
+    "5710",
+    "5814"
+  ],
+  "unjoined": [
+    "5675",
+    "5525"
+  ],
+  "contrasting_lots": [
+    "5688",
+    "5687",
+    "5686"
+  ],
+  "withheld": {
+    "doc-1d5af19bf5115e097147": [
+      "buildings"
+    ],
+    "doc-c47aba8496a0c6dcaac0": [
+      "condition"
+    ]
+  }
+}

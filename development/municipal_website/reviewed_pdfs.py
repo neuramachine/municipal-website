@@ -1,0 +1,176 @@
+"""Lookup of visually reviewed PDF sections within the active resident catalog."""
+from hashlib import file_digest
+import json
+from pathlib import Path
+import re
+
+from construction import Construction
+from enrichment import check, digest
+from municipal_directory import variants, words
+
+
+# Strip only complete scope phrases. A place, year, version or extra subject
+# that does not match must not silently change the identity of a record.
+def scoped(query, municipality):
+    text = ' '.join(words(query))
+    name = ' '.join(words(municipality))
+    return ' '.join(re.sub(r'(?<!\S)[בל]?'+re.escape(name)+r'(?!\S)', ' ', text).split())
+
+
+def matches(asked, label):
+    expected = words(label)
+    return len(asked)==len(expected) and all(b in variants(a) or a==b for a,b in zip(asked,expected))
+
+
+def evidence(catalog, record, page, quote, answer=''):
+    doc = record['doc']
+    src = catalog.rows.get(doc,{})
+    if (src.get('sha256')!=record['sha'] or src.get('media_type')!='application/pdf'
+            or src.get('retrieval_status')!=record['status'] or src.get('title')!=record['title']
+            or page not in record['pages']):
+        return []
+    path, kind, current = catalog.source(doc)
+    with path.open('rb') as stream:
+        check(kind=='application/pdf' and file_digest(stream,'sha256').hexdigest()==current==record['sha'],
+              'Changed PDF source')
+    return [dict(ident=doc,title=src['title'],page=page,pages=[page],score=1.0,body=quote,
+                 unit='official_pdf' if answer else 'pdf_result', **({'focus':answer} if answer else {}))]
+
+
+# Amounts are never inferred by arithmetic. Match a printed heading and one
+# complete row, retaining the distinction between receipts and expenditure.
+AMOUNT = set("""מה מהו כמה כסף גובה סכום סך כל הכול הכל סהכ היה הוא של את על עבור ב ל
+תקציב לתקציב הרגיל רגיל השנתי שנתי מועצה מקומית לשנה שנה שנת בשנת לשנת
+אישר אושר שאושר שאישר אישור מאושר הוקצה שהוקצה הקציבו הקצתה הקצאה הוקצב הוקצו
+שקלים שח לפי במסגרת מתוך""".split())
+UPDATE = re.compile(r'\b(?:(?:אחרי|לאחר|בעקבות) )?[בהל]?עדכון(?: (?:מספר|מס))? (\d+|הראשון|ראשון)\b')
+
+
+def row_match(terms, table):
+    for row in table['rows']:
+        label = row[0]
+        if matches(terms,label) or (label.startswith('סה"כ ') and matches(terms,label[5:])):
+            yield row
+
+
+def financial(catalog, record, text, explicit):
+    letter = record['letter']
+    year, update = letter['year'], letter['update']
+    version = f' לשנת {year}' + (f', עדכון מס׳ {update}' if update else '')
+    total = f'סך כל התקציב המאושר: {letter["total"]:,} {letter["unit"]}.'
+    quote = f'{letter["issuer"]} · {letter["heading"]} · {total} {letter["date"]}'
+    def source():
+        if not explicit:
+            return None
+        return evidence(catalog,record,letter['page'],quote)
+
+    version_terms = UPDATE.findall(text)
+    if update and version_terms in (['ראשון'],['הראשון']):
+        version_terms = ['1']
+    if version_terms != ([str(update)] if update else []):
+        return source()
+    text = UPDATE.sub(' ',text)
+    if re.findall(r'\d+',text)!=[str(year)]:
+        return source()
+    text = re.sub(r'\bמשרד הפנים\b',' ',text) if re.search(r'\b(?:אישר|שאישר|אישור)\b',text) else text
+    remaining = [t for t in text.split() if t!=str(year) and not AMOUNT.intersection(variants(t))]
+    if not remaining:
+        if not explicit:
+            return None
+        return evidence(catalog,record,letter['page'],quote,
+                        f'התקציב המאושר{version} לפי {letter["issuer"]} הוא {letter["total"]:,} ש״ח.')
+    found = []
+    for table in record['tables']:
+        side = table['heading'].split()[-1]
+        # Both sides contain similarly named rows. Never select between them by amount.
+        content = remaining
+        if remaining[0] in ('צד','בצד'):
+            content = remaining[1:]
+        rows = list(row_match(content,table))
+        if not rows and content and set(variants(side)) & set(variants(content[0])):
+            rows = row_match(content[1:],table)
+        for row in rows:
+            found.append((table,row))
+    if len(found)!=1:
+        return source()
+    table, (label, amount) = found[0]
+    body = f'{letter["heading"]} · {table["heading"]} · {table["unit"]} | {label} | {amount:,}'
+    answer = f'בתקציב המאושר{version} · {table["heading"]} · {label} — {amount:,} ש״ח.'
+    if table['heading'].endswith('הכנסות') and letter['government_estimate']:
+        answer += ' השתתפות הממשלה בתקציב היא אומדן.'
+    return evidence(catalog,record,table['page'],body,answer)
+
+
+IDENTITY = re.compile(r'\b[בל]?ה?(היתר|מגרש|גוש|חלקה)(?: ה?בניי?ה)?(?: מס(?:פר)?)? (\d+)\b')
+FIELDS = {'היתר':'number','מגרש':'lot','גוש':'block','חלקה':'parcel'}
+START = set('להתחיל תחילת להתחלת תחילה'.split())
+PERMISSION = set('האם אפשר מאפשר מתיר מותר מותרת כבר ניתן יש מהווה אישור מאשר נותן מספיק כדי לפי מכוח מכוחו את של על הוא גם לעבוד עבודה עבודות בנייה בניה להתחיל תחילת להתחלת תחילה'.split())
+
+
+LOCATION = set('מה מהי הכתובת כתובת איפה היכן נמצא מיקום רחוב באיזה של שכונה לפי'.split())
+SCOPE = set('מה אילו איזה כמה סוג עבודות עבודה מבנים קומות יש כולל כלולות מתוכננים מתוכננות לפי בבקשה בקשה של עבור מתואר היקף'.split())
+
+
+def permit(catalog,record,text):
+    p=record['permit']
+    title=f'{p["heading"]} · מגרש {p["lot"]}'
+    location=f'רח׳ {p["street"]}, שכונה {p["neighborhood"]} · גוש {p["block"]} חלקה {p["parcel"]} מגרש {p["lot"]}'
+    quote=f'{p["heading"]} · {p["condition"]} · {location} · {p["scope"]}'
+    terms=IDENTITY.sub(' ',text).split()
+    answer=''
+    def only(allowed):
+        return all(allowed.intersection(variants(t)) for t in terms)
+
+    if START.intersection(terms) and only(PERMISSION):
+        answer=f'{title} — {p["condition"]}.'
+    elif set(terms) & {'רחוב','ברחוב','כתובת','הכתובת','שכונה','איפה','היכן','מיקום'} and only(LOCATION):
+        answer=f'{title} — {location}.'
+    elif terms and only(SCOPE):
+        answer=f'{title} — {p["scope"]}. {p["condition"]}.'
+    return evidence(catalog,record,p['page'],quote,answer)
+
+
+class ReviewedPDFs:
+    def __init__(self,city,municipality):
+        self.records=[]
+        self.municipality=municipality
+        self.construction=Construction(city if municipality else None)
+        path=Path(__file__).with_name('data')/'reviewed-pdfs.json'
+        if not municipality or not path.exists():
+            return
+        data=json.loads(path.read_bytes())
+        receipt=data.pop('digest')
+        check(receipt==digest(data),'Changed PDF review receipt')
+        if city==data['city']:
+            for r in data['records']:
+                check(r['review'] in ('confirmed','corrected') and r['pages']
+                      and r['status'] in ('metadata_only','image_only_needs_text','index_failed'),
+                      'Unreviewed PDF')
+                self.records.append(r)
+
+    def lookup(self,query,catalog):
+        text=scoped(query,self.municipality)
+        known={r['permit']['number'] for r in self.records if 'permit' in r}
+        if not any(k=='היתר' and v in known for k,v in IDENTITY.findall(text)):
+            recovered=self.construction.lookup(query,lambda q: scoped(q,self.municipality),catalog,evidence)
+            if recovered is not None:
+                return recovered
+        if not self.records:
+            return None
+        ids=IDENTITY.findall(text)
+        if ids and ('היתר' in text or re.search('מפתחות|מסירה|אכלוס|התחל|תחילת|עבודות|הושל|הסתיי',text)):
+            candidates=[r for r in self.records if 'permit' in r]
+            hits=[r for r in candidates if all(r['permit'][FIELDS[k]]==v for k,v in ids)]
+            if len(hits)==1:
+                return permit(catalog,hits[0],text)
+            if any(r['permit'][FIELDS[k]]==v for k,v in ids for r in candidates):
+                return []
+        explicit = bool(re.search(r'\b[בלה]?ה?תקציב\b',text))
+        if explicit or re.search(r'\b(?:הוקצה|הוקצו|הוקצב|הקציבו)\b',text):
+            years = re.findall(r'\b(?:19|20)\d{2}\b',text)
+            hits=[r for r in self.records if 'letter' in r and str(r['letter']['year']) in years]
+            if len(hits)==1:
+                return financial(catalog,hits[0],text,explicit)
+            if hits and explicit:
+                return []
+        return None

@@ -1,0 +1,84 @@
+{
+  "doc-09f26e0a489cf22c000e/1": {
+    "member": "doc-09f26e0a489cf22c000e.pdf",
+    "sha": "09f26e0a489cf22c000ea88594a4e3d0a5f93c4092653d55630c394a71b6e8eb",
+    "page": 1,
+    "total": 1,
+    "reviewed": [],
+    "native": "",
+    "images": 1,
+    "needs_visual_check": true
+  },
+  "doc-593617551bd168a75a49/1": {
+    "member": "doc-593617551bd168a75a49.pdf",
+    "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "page": 1,
+    "total": 36,
+    "reviewed": [
+      "אישור תקציב מ.מ קצרין לשנת 2026\nסך כל התקציב המאושר: 108,407,000 שקלים חדשים.\n07.07.2026"
+    ],
+    "native": "",
+    "images": 1,
+    "needs_visual_check": true
+  },
+  "doc-593617551bd168a75a49/2": {
+    "member": "doc-593617551bd168a75a49.pdf",
+    "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "page": 2,
+    "total": 36,
+    "reviewed": [
+      "תמצית תקציב המועצה המקומית קצרין 2026\nסה\"כ הכנסות כולל מותנה"
+    ],
+    "native": "",
+    "images": 1,
+    "needs_visual_check": true
+  },
+  "doc-593617551bd168a75a49/3": {
+    "member": "doc-593617551bd168a75a49.pdf",
+    "sha": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "page": 3,
+    "total": 36,
+    "reviewed": [
+      "סה\"כ הוצאות כולל מותנה"
+    ],
+    "native": "",
+    "images": 1,
+    "needs_visual_check": true
+  },
+  "doc-37e09b26bb1e0f0da6c8/1": {
+    "member": "doc-37e09b26bb1e0f0da6c8.pdf",
+    "sha": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+    "page": 1,
+    "total": 25,
+    "reviewed": [
+      "אישור תקציב מ.מ קצרין לשנת 2025\nעדכון מס' 1\nסך כל התקציב המאושר: 115,114,000 שקלים חדשים.\n07.07.2026"
+    ],
+    "native": "",
+    "images": 1,
+    "needs_visual_check": true
+  },
+  "doc-37e09b26bb1e0f0da6c8/2": {
+    "member": "doc-37e09b26bb1e0f0da6c8.pdf",
+    "sha": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+    "page": 2,
+    "total": 25,
+    "reviewed": [
+      "תמצית תקציב המועצה המקומית קצרין 2025\nסה\"כ הכנסות כולל מותנה"
+    ],
+    "native": "",
+    "images": 1,
+    "needs_visual_check": true
+  },
+  "doc-37e09b26bb1e0f0da6c8/3": {
+    "member": "doc-37e09b26bb1e0f0da6c8.pdf",
+    "sha": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+    "page": 3,
+    "total": 25,
+    "reviewed": [
+      "סה\"כ הוצאות כולל מותנה"
+    ],
+    "native": "",
+    "images": 1,
+    "needs_visual_check": true
+  }
+}

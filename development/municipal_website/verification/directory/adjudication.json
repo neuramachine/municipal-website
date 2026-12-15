@@ -1,0 +1,82 @@
+{
+  "doc-5674f0b491a42c5299a2/1": {
+    "fields": {
+      "job": "בעיה בנושא נגישות",
+      "email": "hilas@qatzrin.muni.il"
+    },
+    "reason": "The paragraph invites email about an accessibility problem encountered while browsing the website. The shorter topic would lose the stated purpose.",
+    "evidence": "doc-5674f0b491a42c5299a2.html main.text('')[1350:1482] אם במהלך הגלישה באתר נתקלת בבעיה בנושא נגישות נשמח לקבל ממך הערות ובקשות, זאת באמצעות פנייה לאתר המועצה במייל: hilas@qatzrin.muni.il",
+    "uncertainty": "The paragraph concerns website use. It does not identify an officer."
+  },
+  "doc-60e61283e346d18c3cee/10": {
+    "fields": {
+      "job": "תאגיד מי התנור- תקלות בנושא מים וביוב",
+      "phone": "1-800-200-744"
+    },
+    "reason": "The text before the colon names the provider and restricts the service to water and sewer faults.",
+    "evidence": "doc-60e61283e346d18c3cee.html main.text('')[1044:1096] תאגיד מי התנור- תקלות בנושא מים וביוב: 1-800-200-744",
+    "uncertainty": ""
+  },
+  "doc-60e61283e346d18c3cee/13": {
+    "fields": {
+      "job": "ערעור/ בירור ותשלום דוחות חניה ופיקוח –( מילגם פתח תקוה)",
+      "email": "parking@milgam.co.il",
+      "phone": "03-9112253",
+      "fax": "03-9112207",
+      "postal": "מילגם (תחום החניה) רחוב הסיבים 49, פתח תקווה, ת.ד 9590 מיקוד 4919402."
+    },
+    "reason": "The service heading identifies the Milgam office handling these appeals, inquiries and payments. The phone, fax and mailing address are separately marked in the same entry.",
+    "evidence": "doc-60e61283e346d18c3cee.html main.text('')[1279:1489] ערעור/ בירור ותשלום דוחות חניה ופיקוח –( מילגם פתח תקוה) - parking@milgam.co.il טלפון: 03-9112253 ,פקס: ,03-9112207 ,כתובת מייל: משלוח דואר: מילגם (תחום החניה) רחוב הסיבים 49, פתח תקווה, ת.ד 9590 מיקוד 4919402.",
+    "uncertainty": "The email precedes the phone despite a displaced email caption. It is the sole address in this entry."
+  },
+  "doc-744b9ad88be3d28834df/3": {
+    "fields": {
+      "job": "קבלת קהל",
+      "hours": "ימי א - 8:30-13:00, 16:00 - 18:00 ימי ג - 8:30 - 15:00 ימי ב' + ה' - 8:30 - 15:00 ימי ד + ו - אין קבלת קהל",
+      "phone": "04-6961402"
+    },
+    "reason": "The heading identifies public reception as the service. Four subsequent paragraphs supply the schedule, including both Sunday intervals and the two closed days. The general telephone follows.",
+    "evidence": "doc-744b9ad88be3d28834df.html main.text('')[119:257] שעות קבלת קהל: ימי א - 8:30-13:00, 16:00 - 18:00 ימי ג - 8:30 - 15:00 ימי ב' + ה' - 8:30 - 15:00 ימי ד + ו - אין קבלת קהל טל' - 04-6961402",
+    "uncertainty": "The line gives a telephone number without specifying telephone answering hours."
+  },
+  "doc-aa0689c520f2692f09e7/1": {
+    "fields": {
+      "job": "מנהלת מרכז צעירים",
+      "name": "אנה שמילביץ",
+      "phone": "052-8788684"
+    },
+    "reason": "The manager’s paragraph prints the role, name and one unqualified telephone number. The prefix alone does not establish an explicit mobile label.",
+    "evidence": "doc-aa0689c520f2692f09e7.html main.text('')[383:425] מנהלת מרכז צעירים: אנה שמילביץ 052-8788684",
+    "uncertainty": "No telephone subtype is printed."
+  },
+  "doc-aa0689c520f2692f09e7/2": {
+    "fields": {
+      "job": "רכזת צמחיה דמוגרפית",
+      "name": "סופיה בורינדין",
+      "phone": "050-2273179"
+    },
+    "reason": "The paragraph joins the printed role, name and number. Preserve the source spelling and use the general telephone field because there is no mobile label.",
+    "evidence": "doc-aa0689c520f2692f09e7.html main.text('')[426:473] רכזת צמחיה דמוגרפית: סופיה בורינדין 050-2273179",
+    "uncertainty": "No telephone subtype is printed."
+  },
+  "doc-aa0689c520f2692f09e7/3": {
+    "fields": {
+      "job": "רכזת חברתית",
+      "name": "עינת טאובר",
+      "phone": "054-7186054"
+    },
+    "reason": "The social coordinator’s paragraph places one unqualified telephone number after the name. The source supplies no mobile label.",
+    "evidence": "doc-aa0689c520f2692f09e7.html main.text('')[474:509] רכזת חברתית: עינת טאובר 054-7186054",
+    "uncertainty": "No telephone subtype is printed."
+  },
+  "doc-aaccc94e1a99490a2f33/8": {
+    "fields": {
+      "job": "לתיאום פגישות",
+      "hours": "ביום ראשון: אין קבלת קהל ביום שני: 09:00 - 12:00 ביום שלישי: 14:00 - 16:00 (מחלקת פיקוח) ביום רביעי: 09:00 - 12:00 ביום חמישי: 10:00 - 12:00 (מענה טלפוני בלבד)",
+      "email": "iris-y@qatzrin.muni.il"
+    },
+    "reason": "The final paragraph explicitly assigns the email to arranging appointments. The preceding schedule preserves Sunday closure, Tuesday inspection department and Thursday telephone-only service.",
+    "evidence": "doc-aaccc94e1a99490a2f33.html main.text('')[736:933] ביום ראשון: אין קבלת קהל ביום שני: 09:00 - 12:00 ביום שלישי: 14:00 - 16:00 (מחלקת פיקוח) ביום רביעי: 09:00 - 12:00 ביום חמישי: 10:00 - 12:00 (מענה טלפוני בלבד) *לתיאום פגישות iris-y@qatzrin.muni.il",
+    "uncertainty": "The appointment phrase describes the email purpose. It does not say that every visit requires an appointment."
+  }
+}

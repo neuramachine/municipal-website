@@ -34,8 +34,13 @@ def canonical(text,scope=()):
     # punctuation, whitespace and explicit municipality scope to differ.
     text = unicodedata.normalize('NFKC',text).casefold().strip(' \t\n?!.؟')
     words = text.split()
-    if words and (words[-1] in scope or (words[-1].startswith('ב') and words[-1][1:] in scope)):
-        words.pop()
+    for name in sorted(scope,key=len,reverse=True):
+        parts = name.casefold().split()
+        if not parts or len(parts) >= len(words):
+            continue
+        if words[-len(parts):] in (parts, ['ב'+parts[0], *parts[1:]]):
+            del words[-len(parts):]
+            break
     return ' '.join(words)
 
 

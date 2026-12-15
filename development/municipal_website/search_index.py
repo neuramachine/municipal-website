@@ -454,12 +454,13 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
         for position, item in enumerate(index.query(query, scope_words, select_sources=select_sources)):
             key = item['ident'], item['page']
             href = original(*key)
-            if getattr(research, 'render_answer', None) and item['unit']=='directory':
+            if getattr(research, 'render_answer', None) and item['unit'] in ('directory','directory_result','tender_result','service_result','pdf_result'):
                 key += (item['body'],)
             scores[key] += 1 / (12 + position)
             hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],
                 matched='', href=href, source=href, status='page_text', kind='document', page=item['page'],
-                pages=item['pages'], unit=item['unit'], score=item['score']))
+                pages=item['pages'], unit=item['unit'], score=item['score'],
+                **({'focus':item['focus']} if 'focus' in item else {})))
     return [hits[key] for key in sorted(hits, key=lambda key: -scores[key])[:18]]
 
 

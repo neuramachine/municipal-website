@@ -1,0 +1,773 @@
+{
+  "doc-0462faa01716c2cc5f66": {
+    "fields": {
+      "title": "מכרז 40/2024 - קבלת שירותים לטיפול בפסולת אריזות תכולת כלי אצירה כתומים",
+      "number": "40/2024",
+      "published": "21/08/2024 08:00",
+      "closing": "24/11/2024 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪",
+      "clarification": "שאלות הבהרה: יש לשלוח עד תאריך 17.11.24",
+      "contact": "למייל: סרגיי קרפמן - איכות הסביבה קצרין Sviva@qatzrin.muni.il",
+      "extension": "ארכה מכרז מס' 40/2024"
+    },
+    "spans": [
+      "price",
+      "extension",
+      "clarification",
+      "contact"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-06b250c4d5da7567f559": {
+    "fields": {
+      "title": "מכרז פומבי מס' 85/2025 אספקת שירותי IT, תמיכה טכנולוגית ושירותי אבטחת מידע (סייבר) למועצה מקומית קצרין",
+      "number": "85/2025",
+      "published": "10/12/2025 12:00",
+      "closing": "21/01/2026 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪",
+      "clarification": "הגשת שאלות הבהרה תתאפשר עד יום ראשון, 11.1.2026"
+    },
+    "spans": [
+      "price",
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-0a57430800ed9b9b7230": {
+    "fields": {
+      "title": "מכרז 30/2025 שיפוץ ככר תרבות, קצרין",
+      "number": "30/2025",
+      "published": "04/05/2025 12:00",
+      "closing": "28/05/2025 12:00",
+      "price": "עלות רכישת המכרז: 4000 ₪",
+      "meeting": "סיור קבלנים ביום שני 12/05/2025 בשעה 12:00 במשרד החברה לפיתוח קצרין, רח' ברנע, אזור תעשייה קצרין לפני תחנת פז.",
+      "submission": "הגשת מסמכי המכרז, לא יאוחר מיום רביעי 28/05/2025 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין.",
+      "price_terms": "כל משתתף במכרז ישלם סך של 4,000 ₪ כולל מע\"מ עבור רכישת מסמכי המכרז"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "price_terms",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-0d195445a76b0ccada7c": {
+    "fields": {
+      "title": "מכרז פומבי מס' 25/2021 לביצוע עבודות פריסה וניהול של עמדות טעינה איטיות (AC) ומהירות (DC) לרכבים חשמליים בשטחים ציבוריים בתחום שיפוט המועצה",
+      "number": "25/2021",
+      "published": "17/08/2021",
+      "closing": "30/08/2021",
+      "meeting": "סיור קבלנים יתקיים בתאריך 12.09.21 בשעה 12:00. יציאה ממשרדי המועצה, מחלקת גזברות – סיור חובה",
+      "contact": "לפרטים נוספים ורכישת מכרז ניתן לפנות אל מחלקת גזברות בטל: 04-6969630",
+      "submission": "הגשת המכרז במועד הנקוב במשרדה של מנכ\"לית המועצה מקומית, הגב' לילך גבע.",
+      "price_terms": "עלות מכרז : -.500₪."
+    },
+    "spans": [
+      "meeting",
+      "price_terms",
+      "contact",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-0e3d337375382c806fb5": {
+    "fields": {
+      "title": "מכרז פומבי מכרז פומבי מס' 51/2025 לבחירת גורם לעבודות שיפוצים ברחבי קצרין",
+      "number": "51/2025",
+      "published": "30/09/2025 12:00",
+      "closing": "28/10/2025 12:00",
+      "price": "עלות רכישת המכרז: 1000 ₪",
+      "clarification": "שאלות הבהרה עד לתאריך – 20/10/2025 בשעה 12:00",
+      "meeting": "כנס מציעים – 16/10/2025 בשעה 11:00 (אין חובת השתתפות)"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-0e4ed9d750e2b4d8cbd9": {
+    "fields": {
+      "title": "מכרז פומבי מס 45/2026 למתן שירותי שמאות עבור המועצה מקומית קצרין",
+      "number": "45/2026",
+      "published": "18/05/2026 10:02",
+      "closing": "11/06/2026 12:00",
+      "price": "עלות רכישת המכרז: 1500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-15795478585a5d020c55": {
+    "fields": {
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות",
+      "number": "75/2025",
+      "published": "28/10/2025 12:00",
+      "closing": "01/01/2026 23:00",
+      "extension": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות"
+    },
+    "spans": [
+      "extension"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-163bbf9589073f25b4bb": {
+    "fields": {
+      "title": "מכרז מס' 9/2024 מכרז הסעת ילדי הגנים הטיפוליים לבריכה הטיפולית במעלה גמלא בשנה\"ל תשפ\"ד",
+      "number": "9/2024",
+      "published": "06/02/2024 08:39",
+      "closing": "22/02/2024 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪",
+      "contact": "לביצוע התשלום ניתן לפנות לירין כהן בגזברות המועצה 04-6969630",
+      "submission": "הגשת ההצעות: בתיבת המכרזים במשרדה של מנהלת הרכש"
+    },
+    "spans": [
+      "price",
+      "contact",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-2ef39dd2bed4dd85941c": {
+    "fields": {
+      "title": "מכרז מסגרת מס' 14/2025 לעבודות אחזקה, תיקונים ושיפוצים ברחבי קצרין",
+      "number": "14/2025",
+      "published": "06/03/2025 08:00",
+      "closing": "27/03/2025 12:00",
+      "price": "עלות רכישת המכרז: 1000 ₪",
+      "contact": "לפרטים נוספים ורכישת מכרז ניתן לפנות אל המחלקה המוניציפאלית בטל: 04-6969650. לוחות הזמנים של המכרז:",
+      "meeting": "כנס מציעים יתקיים ביום שני 17/03/2025 בשעה 10:00 במחלקה מוניציפאלית, קומה 0, מועצה מקומית קצרין",
+      "clarification": "מועד אחרון לשאלות הבהרה - 20/03/2025 בשעה 15:00"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "contact",
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-32cd2adccfc0786b3783": {
+    "fields": {
+      "title": "מכרז 63/2024 - שיפוץ והתאמת משרדים לועדה המיוחדת גולן במבנה קריית הממשלה",
+      "number": "63/2024",
+      "published": "24/11/2024 08:00",
+      "closing": "12/12/2024 12:00",
+      "price": "עלות רכישת המכרז: 1000 ₪",
+      "meeting": "סיור קבלנים ביום שני 01/12/2024 בשעה 12:00 (סיור חובה) מקום מפגש: מועצה מקומית קצרין מחלקת הנדסה",
+      "submission": "הגשת מסמכי המכרז, לא יאוחר מיום ראשון, 08/12 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין.",
+      "extension": "ניתנת ארכה להגשת המכרז עד לתאריך 12.12.24 שעה 12:00"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "submission",
+      "extension"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-3302309652e7cc30868e": {
+    "fields": {
+      "title": "מכרז פומבי מס' 98/2026 מתן שירותי הסעות תלמידים (חינוך רגיל וחינוך מיוחד) לשנת הלימודים תשפ\"ז",
+      "number": "98/2026",
+      "published": "06/10/2026 16:00",
+      "closing": "25/10/2026 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-35c42510ea44ac178718": {
+    "fields": {
+      "title": "מכרז פומבי מס' 68/2024 לבחירת גורם לניהול והפעלת אולפנת קצרין",
+      "number": "68/2024",
+      "published": "22/12/2024 12:00",
+      "closing": "02/02/2025 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-376b9ecaa41e4ed6e922": {
+    "fields": {
+      "title": "מכרז 5/2026 - רפואה דחופה",
+      "number": "5/2026",
+      "published": "30/09/2025 12:00",
+      "closing": "26/04/2026 12:00",
+      "price": "עלות רכישת המכרז: 2500 ₪",
+      "clarification": "הגשת שאלות הבהרה תתאפשר עד יום ראשון, 12.4.2026",
+      "amendment": "קובץ המכרז הראשי עודכן ביום 23.2.2026, והוא הנוסח הקובע והמחייב "
+    },
+    "spans": [
+      "price",
+      "clarification",
+      "amendment"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-43a7a3aa8f871f9ed804": {
+    "fields": {
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות",
+      "number": "75/2025",
+      "published": "28/10/2025 12:00",
+      "closing": "04/12/2025 23:00",
+      "extension": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 (הארכה) עו\"ס טיפול בנפגעי התמכרויות"
+    },
+    "spans": [
+      "extension"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-442c0ad56b058adf0864": {
+    "fields": {
+      "title": "מכרז 64/2026 - למתן שירותי מדידה",
+      "number": "64/2026",
+      "published": "15/06/2026 10:00",
+      "closing": "07/07/2026 12:00",
+      "price": "עלות רכישת המכרז: 300 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-4a8c1f6f55af396c1885": {
+    "fields": {
+      "title": "מכרז פומבי מס 79/2026 - יועץ למחלקת החינוך",
+      "number": "79/2026",
+      "published": "01/09/2026 12:00",
+      "closing": "07/10/2026 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-567330fe50441168867b": {
+    "fields": {
+      "title": "מכרז 38/2023 - הקמת משרדים ללשכת האוכלוסין במבנה קריית הממשלה קצרין",
+      "number": "38/2023",
+      "published": "27/11/2023",
+      "closing": "11/12/2023 12:00",
+      "price": "עלות רכישת המכרז: 1000 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-5828bccbd81ab6bc65dc": {
+    "fields": {
+      "title": "מבוטל - מכרז פומבי מס' 81/2025 למתן שירותי שמאות עבור המועצה המקומית קצרין - בוטל המכרז",
+      "number": "81/2025",
+      "published": "10/12/2025 12:00",
+      "closing": "07/01/2026 12:00",
+      "cancellation": "מבוטל - מכרז פומבי מס' 81/2025 למתן שירותי שמאות עבור המועצה המקומית קצרין - בוטל המכרז"
+    },
+    "spans": [
+      "cancellation"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-5c1065539761608ad3fc": {
+    "fields": {
+      "title": "מכרז 56/2024 - הקמת טיילת סער, קצרין",
+      "number": "56/2024",
+      "published": "13/10/2024 08:00",
+      "closing": "21/11/2024 12:00",
+      "price": "עלות רכישת המכרז: 2000 ₪",
+      "meeting": "סיור קבלנים ביום שני 04/11/2024 בשעה 12:00 במשרד החברה לפיתוח קצרין, רח' ברנע, אזור תעשייה קצרין לפני תחנת פז.",
+      "submission": "הגשת מסמכי המכרז, לא יאוחר מיום חמישי 21/11/2024 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין.",
+      "price_terms": "כל משתתף במכרז ישלם סך של 2,000 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "price_terms",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-5dab7d25fc6dbf880473": {
+    "fields": {
+      "title": "מכרז פומבי מס' 44/2025 מכרז לאספקת שרותי ביטוח רכוש, תאונות וחבויות",
+      "number": "44/2025",
+      "published": "05/06/2025 08:00",
+      "closing": "19/06/2025 12:00",
+      "price": "עלות רכישת המכרז: 1500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-5e28ad6183171a70ab90": {
+    "fields": {
+      "title": "מכרז 30/2026 מכירת רכבי מועצה",
+      "number": "30/2026",
+      "published": "05/03/2026 12:17",
+      "closing": "03/05/2026 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-641792ae6d8cad98b5cf": {
+    "fields": {
+      "title": "מכרז 53/2024 - הצעות לרכישת רכב אבטחה לשימוש המועצה",
+      "number": "53/2024",
+      "published": "13/12/1901 23:06",
+      "closing": "17/09/2024 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪",
+      "contact": "לפרטים נוספים ורכישת המכרז ניתן לפנות למנהלת הרכש בטלפון 04-6969615",
+      "submission": "הגשת המכרז במועד הנקוב בתיבת המכרזים במח' הרכש."
+    },
+    "spans": [
+      "price",
+      "contact",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-663d063cce0c8c97f5f8": {
+    "fields": {
+      "title": "מכרז כ\"א פנימי/חיצוני מס' 31-2024 דרוש/ה מנהל/ת יישובי של הרשות הלאומית לביטחון קהילתי ברשות המקומית",
+      "number": "31/2024",
+      "published": "23/07/2024",
+      "closing": "20/08/2024",
+      "extension": "המכרז הוארך ל13.8"
+    },
+    "spans": [
+      "extension"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-7c0ce7e69838ebfcca68": {
+    "fields": {
+      "title": "מכרז 3-2023 - השכרה של קומת משרדים בגודל כ- 222 מר במרכז המסחרי אית ן",
+      "number": "3/2023",
+      "published": "13/12/1901 23:06",
+      "closing": "16/02/2023",
+      "extension": "הארכת מועד אחרון להגשת מכרז 03/2023 עד לתאריך 16.2.2023"
+    },
+    "spans": [
+      "extension"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-7ed0fee536ca1fc9f7dd": {
+    "fields": {
+      "title": "מכרז כ\"א פנימי וחיצוני מס' 107/2026 למחלקה לשירותים חברתיים דרוש/ה עו\"ס לפי חוק הנוער (טיפול והשגחה)",
+      "number": "107/2026",
+      "published": "15/10/2026 16:00",
+      "closing": "19/11/2026 12:00",
+      "price": "עלות רכישת המכרז: 2000 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-7f813570dabba8811acc": {
+    "fields": {
+      "title": "המועצה המקומית קצרין מכרז פומבי 86/2025 להקמת מתקני פרסום, תחזוקתם ומתן זכויות פרסום במועצה המקומית קצרין",
+      "number": "86/2025",
+      "published": "10/12/2025 12:00",
+      "closing": "11/01/2026 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪",
+      "meeting": "סיור מציעים יתקיים ב-04/01/26 (רשות). יום ראשון בשעה 11:00.",
+      "completed_meeting": "ביום ראשון 04/01/2026 התקיים סיור מציעים (רשות)"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "completed_meeting"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-8243730e0777fdcb5266": {
+    "fields": {
+      "title": "מכרז 07/2024 - השכרת 400 מ\"ר בבניין לטכנולוגיות מתקדמות בקצרין",
+      "number": "7/2024",
+      "published": "04/02/2024 14:58",
+      "closing": "15/02/2024 15:00",
+      "price": "עלות רכישת המכרז: 500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-83b65ce0ea73b4951953": {
+    "fields": {
+      "title": "מכרז 10/2024 - בניית מבנה חדש לבית ותיקי קצרין והגולן",
+      "number": "10/2024",
+      "published": "30/04/2024",
+      "closing": "02/06/2024 12:00",
+      "price": "עלות רכישת המכרז: 2500 ₪",
+      "meeting": "סיור קבלנים חובה יתקיים ביום חמישי 9.5.24 בשעה 11:00",
+      "clarification": "שאלות הבהרה יש לשלוח למיילים, עד לתאריך 22.05.24",
+      "contact": "איברהים שומשום - r.ibrahem.sh@gmail.com"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "clarification",
+      "contact"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-8a68a4dbd004d16d0013": {
+    "fields": {
+      "title": "מכרז 44/2026 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח השיפוט של המועצה המקומית קצרין",
+      "number": "44/2026",
+      "published": "09/11/2026 12:00",
+      "closing": "13/12/2026 23:00",
+      "clarification": "שאלות הבהרה עד 30.11"
+    },
+    "spans": [
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-93c3bc5960bd88d94ddb": {
+    "fields": {
+      "title": "\"מכרז פומבי מס'90/2025 למתן שירותי החכרת רכב בשיטה ליסינג תפעולי",
+      "number": "90/2025",
+      "published": "28/10/2025 12:00",
+      "closing": "06/01/2026 23:00",
+      "price": "עלות רכישת המכרז: 1500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-97679556b6a9917abaaa": {
+    "fields": {
+      "title": "מכרז חדש מס' 17/2024 השכרת חנות בגודל 31.70 מ\"ר במרכז מסחרי",
+      "number": "17/2024",
+      "published": "27/03/2024",
+      "closing": "18/04/2024 10:00",
+      "price": "עלות רכישת המכרז: 1000 ₪",
+      "meeting": "סיור מציעים חובה יתקיים בכניסה למרכז איתן בקצרין, יתקיים ביום חמישי 11.4.24 בשעה 10:00 .",
+      "contact": "לשאלות הבהרה ניתן לפנות למנהלת הרכש במייל mrehesh@qatzrin.muni.il"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "contact"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-983ab25dd8246e9d7b20": {
+    "fields": {
+      "title": "מכרז 42/2025 שילוט עירוני ותיירותי ברובע 11 והשלמת שילוט ברחבי קצרין",
+      "number": "42/2025",
+      "published": "28/10/2025 12:00",
+      "closing": "18/12/2025 12:00",
+      "price": "עלות רכישת המכרז: 1000 ₪",
+      "clarification": "מועד אחרון לשאלות הבהרה- 11/12/2025 בשעה 12:00",
+      "meeting": "כנס מציעים – חובה 9/12/2025 בשעה 12:00"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-9dca68aaff3e9d2ad218": {
+    "fields": {
+      "title": "מכרז פומבי מס׳ 106/2026 אספקה, התקנה ותחזוקה של מערכת מידע גיאוגרפי למועצה ולוועדה המקומית לתכנון ובניה.",
+      "number": "106/2026",
+      "published": "15/10/2026 16:00",
+      "closing": "08/11/2026 12:00",
+      "price": "עלות רכישת המכרז: 2000 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-a327cb3516d0450d3606": {
+    "fields": {
+      "title": "קול קורא מכרז07/2025 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח שיפוט של המועצה המקומית קצרין",
+      "number": "7/2025",
+      "published": "11/02/2025 12:00",
+      "closing": "15/05/2025 12:00"
+    },
+    "spans": [],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-b1a234ec59a9a38f43fc": {
+    "fields": {
+      "title": "מכרז פומבי מס' 41/2024 לקבלת שירותים לטיפול בפסולת אריזות קרטון ופסולת נייר",
+      "number": "41/2024",
+      "published": "28/11/2024 08:00",
+      "closing": "29/12/2024 12:00",
+      "price": "עלות רכישת המכרז: 1000 ₪",
+      "meeting": "סיור קבלנים ביום ראשון 08/12/2024 בשעה 12:00",
+      "submission": "הגשת מסמכי המכרז, לא יאוחר מיום ראשון, 29/12 עד השעה 12:00 , בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין."
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-b4616bdfcfc26363afe5": {
+    "fields": {
+      "title": "מכרז 22/2024 – השכרה של תא 4 ברחוב האומנים, מתחת לטריבונות מגרשי הטניס של קאנטרי קלאב קצרין",
+      "number": "22/2024",
+      "published": "26/05/2024",
+      "closing": "06/06/2024 15:00",
+      "price": "עלות רכישת המכרז: 200 ₪",
+      "meeting": "סיור מציעים ביום שני 3/6/2024 בשעה 10:00 נקודת המפגש הינה ליד תא מספר 4 מתחת לטריבונות מגרשי הטניס של קאנטרי קלאב קצרין.",
+      "submission": "הגשת מסמכי מכרז, לא יאוחר מיום חמישי 6/6/2024 עד השעה 15:00 בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין.",
+      "price_terms": "רכישת מסמכי מכרז סך של 200 ₪ + מע\"מ"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "price_terms",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-b4ec0a66412286d41e60": {
+    "fields": {
+      "title": "מכרז פומבי מס' 3/2026 לביצוע עבודות גינון בפארק קצרין העתיקה",
+      "number": "3/2026",
+      "published": "05/03/2026 12:17",
+      "closing": "30/04/2026 12:00",
+      "price": "עלות רכישת המכרז: 1000 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-bb96076ca57dc7e9f12a": {
+    "fields": {
+      "title": "מכרז מס' 38/2025 למתן שירותי החכרת רכב בשיטת ליסינג תפעולי ושירותי השכרת רכב עבור המועצה המקומית קצרין",
+      "number": "38/2025",
+      "published": "22/10/2025 12:00",
+      "closing": "09/11/2025 12:00",
+      "price": "עלות רכישת המכרז: 1500 ₪",
+      "extension": "המכרז הוארך עד לתאריך 09/11"
+    },
+    "spans": [
+      "price",
+      "extension"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-c819ff0c383e67b88685": {
+    "fields": {
+      "title": "מס' מכרז פומבי 52/2024 - קצרין בית ספר גמלא - אספקה והתקנת מעלית.",
+      "number": "52/2024",
+      "published": "18/12/2024 08:00",
+      "closing": "18/01/2025 12:00",
+      "price": "עלות רכישת המכרז: 500 ₪"
+    },
+    "spans": [
+      "price"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-c822fa2081a53ebd3eff": {
+    "fields": {
+      "title": "מכרז מס' 18/2024 - שיפוץ ושדרוג מרכז ספורט קהילתי קצרין",
+      "number": "18/2024",
+      "published": "10/04/2024",
+      "closing": "01/05/2024 15:00",
+      "price": "עלות רכישת המכרז: 750 ₪",
+      "meeting": "סיור קבלנים יתקיים ביום ראשון 21.4.2024 בשעה 14:00"
+    },
+    "spans": [
+      "price",
+      "meeting"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-c8d8b124cf5728ce39e6": {
+    "fields": {
+      "title": "מכרז 47/2024 - שיפוץ בי\"ס גוונים (בי\"ס גמלא הישן)",
+      "number": "47/2024",
+      "published": "30/07/2024",
+      "closing": "13/08/2024 12:00",
+      "price": "עלות רכישת המכרז: 2000 ₪",
+      "clarification": "שאלות הבהרה: יש לשלוח עד תאריך 08.08.24",
+      "contact": "שאלות הבהרה: יש לשלוח עד תאריך 08.08.24 למיילים: גל אריה lionwave@gmail.com ולאיריס יהודה iris-y@qatzrin.muni.il"
+    },
+    "spans": [
+      "price",
+      "clarification",
+      "contact"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-ca4dc63f407844e889f6": {
+    "fields": {
+      "title": "מכרז מס': 45/2024-הקמת מבנה לטכנולוגיות מתקדמות, באזור תעשייה קצרין",
+      "number": "45/2024",
+      "published": "25/07/2024",
+      "closing": "12/09/2024 12:00",
+      "meeting": "סיור מציעים ביום רביעי 14/8/24 בשעה 12:00 ברחוב ברנע, אזור תעשיה קצרין, לפני תחנת פז, במשרד החברה לפיתוח קצרין.",
+      "contact": "מכירת מסמכי המכרז, במשרד החברה לפיתוח קצרין 04-6850208 בימים א'-ה' בין השעות: 08:00-16:00. כל משתתף במכרז ישלם סך של 2,000 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז.",
+      "submission": "הגשת מסמכי המכרז, לא יאוחר מיום *חמישי ה- 12/9/2024* עד השעה 12:00, בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה עליונה, בבניין המועצה המקומית קצרין.",
+      "extension": "הארכת מועד הגשת טפסי המכרז",
+      "price_terms": "כל משתתף במכרז ישלם סך של 2,000 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז"
+    },
+    "spans": [
+      "extension",
+      "meeting",
+      "contact",
+      "price_terms",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-d5ff4e6400c8c6401a0a": {
+    "fields": {
+      "title": "מכרז כ\"א פומבי מס' 33/2021 - עובד/ת סוציאלי/ת טיפול בנפגעי התמכרויות מבוגרים",
+      "number": "33/2021",
+      "published": "04/08/2021",
+      "closing": "15/08/2021"
+    },
+    "spans": [],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-dac9bfaa5b247639fa2d": {
+    "fields": {
+      "title": "מכרז פומבי מספר 35/2025 למתן שירותי ניקיון, טיאוט ומנוף ברחובות קצרין.",
+      "number": "35/2025",
+      "published": "28/05/2025 12:00",
+      "closing": "10/07/2025 15:00",
+      "price": "עלות רכישת המכרז: 1000 ₪",
+      "clarification": "שאלות הבהרה: עד 23/06",
+      "meeting": "סיור קבלנים יתקיים ב-17/06/25 בשעה 12:00 במשרדי המועצה סיור מתקיים כרגיל פרונטלי במחלקה המונציפלית בקצרין."
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-e12ecbb87cb0e4e03c56": {
+    "fields": {
+      "title": "מכרז מס' 39/2023 - שיקום תשתיות והקמת שביל אופניים ברחוב דליות קצרין",
+      "number": "39/2023",
+      "published": "14/02/2024 11:32",
+      "closing": "14/03/2024 15:00",
+      "price": "עלות רכישת המכרז: 7500 ₪",
+      "meeting": "סיור מציעים ביום חמישי 29/2/24 בשעה 12:00 יצא מהכניסה למועצה מקומית קצרין.",
+      "submission": "הגשת מסמכי המכרז, לא יאוחר מיום חמישי ה- 14.03.2024 עד השעה 15:00, בתיבת המכרזים אצל מנהלת הרכש-תהל אלטיט, בקומה 3 בבניין המועצה המקומית קצרין.",
+      "price_terms": "כל משתתף במכרז ישלם סך של 7,500 ₪ בתוספת מע\"מ עבור רכישת מסמכי המכרז"
+    },
+    "spans": [
+      "price",
+      "meeting",
+      "price_terms",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-e32c5cb76f513d8b0005": {
+    "fields": {
+      "title": "מכרז מס' 58/2025 לאחזקה שוטפת ורכישה אופציונלית של ציוד כיבוי אש, מערכות גילוי אש ועשן, מערכות כיבוי אש במים (ספרינקלרים), אינטרקום, מצלמות אבטחה ומערכות כריזה ,מז\"חים וכן אישורי בטיחות שנתיים עבור מוסדות חינוך וגורמים שונים של המועצה",
+      "number": "58/2025",
+      "published": "28/07/2025 12:00",
+      "closing": "02/09/2025 12:00",
+      "clarification": "מועד הגשת שאלות הבהרה 17/08/2025"
+    },
+    "spans": [
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-e6b44cf3f3a3c718beb0": {
+    "fields": {
+      "title": "מכרז 44/2026 להפעלת משאיות מזון \"Food Trucks\" ומשאיות חנות בשטח השיפוט של המועצה המקומית קצרין",
+      "number": "44/2026",
+      "published": "30/04/2026 10:02",
+      "closing": "11/06/2026 12:00"
+    },
+    "spans": [],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-eb3fac448f96a33a973a": {
+    "fields": {
+      "title": "מבוטל הארכת מכרז 12/2026 אספקה, התקנת ותחזוקת מערכת ממ\"ג לניהול כללי וניהול ועדה",
+      "number": "12/2026",
+      "published": "03/03/2026 12:17",
+      "closing": "16/04/2026 12:00",
+      "cancellation": "מבוטל הארכת מכרז 12/2026 אספקה, התקנת ותחזוקת מערכת ממ\"ג לניהול כללי וניהול ועדה",
+      "extension": "מבוטל הארכת מכרז 12/2026 אספקה, התקנת ותחזוקת מערכת ממ\"ג לניהול כללי וניהול ועדה",
+      "clarification": "שאלות הבהרה עד תאריך 26.03.26 שעה 12:00"
+    },
+    "spans": [
+      "cancellation",
+      "extension",
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-ee6ca72005aadb7644a3": {
+    "fields": {
+      "title": "הארכת מכרז מסגרת מס 91/2025 לרכישת שירותי מכוני בקרה עבור המועצה המקומית קצרין",
+      "number": "91/2025",
+      "published": "01/03/2026 12:17",
+      "closing": "28/05/2026 23:00",
+      "extension": "הארכת מכרז מסגרת מס 91/2025 לרכישת שירותי מכוני בקרה עבור המועצה המקומית קצרין",
+      "price": "עלות רכישת המכרז: 500 ₪",
+      "clarification": "שאלות הבהרה עד תאריך 10.05.26 שעה 12:00"
+    },
+    "spans": [
+      "extension",
+      "price",
+      "clarification"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-fcdd8037a3245534cdaf": {
+    "fields": {
+      "title": "מכרז פנימי/חיצוני כ\"א מס' 75/2025 עו\"ס טיפול בנפגעי התמכרויות",
+      "number": "75/2025",
+      "published": "28/10/2025 12:00",
+      "closing": "24/11/2025"
+    },
+    "spans": [],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  },
+  "doc-ff44512bfc50f343c7bd": {
+    "fields": {
+      "title": "המועצה המקומית קצרין מכרז פומבי (מותנה) מספר 29/2024 למתן שירותי הסעדה בבית הספר הפנימייתי אודם בקצרין",
+      "number": "29/2024",
+      "published": "06/06/2024",
+      "closing": "27/06/2024 16:00",
+      "price": "עלות רכישת המכרז: 2500 ₪",
+      "contact": "שאלות בקשר עם המכרז ניתן להעביר עד ליום 18.6.24 באמצעות דוא\"ל s.gizbarut@qatzrin.muni.il ; השאלות יועברו במבנה של טבלה בפורמט word בלבד. מענה יעלה לאתר האינטרנט של המועצה בכתובת https://katsrin.com / (https://katsrin.com/) ; מציע לא יוכל להסתמך על תשובות המועצה אלא אם עלו לאתר כאמור כאשר באחריות המציעים לוודא כי פורסם מענה לשאלות.",
+      "submission": "את ההצעות יש להפקיד ידנית בתיבת המכרזים שבמשרדי המועצה המקומית קצרין במרכז איתן, ת.ד. 28, קצרין, במעטפות סגורה ללא סימני זיהוי עליה ייכתב \"מכרז פומבי 29/2024\", בהתאם לתנאי המכרז, עד לא יאוחר מיום 27.6.24 בשעה 12:00 בצהריים . פתיחת תיבת המכרזים תתקיים ביום 27.6.24 בשעה 16:00, כל המעוניין רשאי להשתתף (ככל שיהיה שינוי תעלה הודעה לאתר האינטרנט של המועצה)."
+    },
+    "spans": [
+      "price",
+      "contact",
+      "submission"
+    ],
+    "reason": "Single labeled table row and literal, topic-bound source spans. A table closing is a listing only. Independent validation required before serving."
+  }
+}

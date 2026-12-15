@@ -36,9 +36,8 @@ def digest(path):
         return file_digest(stream, 'sha256').hexdigest()
 
 
-def reopen(origin=None):
-    """Reissue an expired first-run link from this Mac, never from a web request."""
-    origin = origin or admin_origin
+def existing_preview(origin):
+    """Only recognize another local preview sharing this account store."""
     if not (state/'accounts/accounts.sqlite3').is_file():
         return False
     try:
@@ -49,6 +48,15 @@ def reopen(origin=None):
     local = Accounts(state/'accounts', desk)
     if not compare_digest(marker, local.launcher_id()):
         raise RuntimeError('Another preview is using the administration port.')
+    return local
+
+
+def reopen(origin=None):
+    """Reissue an expired first-run link from this Mac, never from a web request."""
+    origin = origin or admin_origin
+    local = existing_preview(origin)
+    if not local:
+        return False
     webbrowser.open(local.setup_link(origin))
     return True
 
@@ -91,7 +99,9 @@ def main(*, admin=False, open_browser=False):
         citations = {k:v['sha256'] for k,v in app.publications.items()}
         ports = [(first,False),(first+1,True)]
         # The Decision Desk always has a single stable address for its authenticated tab.
-        if not admin:
+        # A separately launched admin preview already serves the Desk on
+        # this port. Leave it running when refreshing the resident website.
+        if not admin and not existing_preview(admin_origin):
             ports.append((admin_port,False))
         sites = [stack.enter_context(gateway.Gateway((host,port),backend.server_port,
                  {'anonymous':True},citations,resources,app.aliases,local_reader=reader))

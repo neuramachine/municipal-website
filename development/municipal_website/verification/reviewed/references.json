@@ -1,0 +1,1744 @@
+{
+  "items": {
+    "R01": {
+      "question": "אפשר להוציא אישור תושב בלשכה או שחייבים באינטרנט?",
+      "category": "services",
+      "member": "doc-17330cd84d0d8802b9f9.html",
+      "page": 1,
+      "sha256": "17330cd84d0d8802b9f94d0ec2280ac9397e5dc7486e1b437aa2d421e9aa74f0",
+      "catalog_row": 167,
+      "urls": [
+        "https://katsrin.com/%D7%90%D7%99%D7%A9%D7%95%D7%A8-%D7%AA%D7%95%D7%A9%D7%91/"
+      ],
+      "index_rows": 4,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Use online link, no issuance at office. אישור תושב opening instructions.",
+        "source": "doc-17330cd84d0d8802b9f9.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Use the online link. The office does not issue residence certificates.",
+        "reason": "Opening instruction explicitly says לא תתקיים הוצאת אישורי תושב בלשכה. Two links cover income tax and other uses.",
+        "source": "doc-17330cd84d0d8802b9f9.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Use online link, no issuance at office. אישור תושב opening instructions.",
+        "source": "doc-17330cd84d0d8802b9f9.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R02": {
+      "question": "איך מפסיקים לקבל חשבונות ארנונה במייל?",
+      "category": "services",
+      "member": "doc-049c54a8914ed012c950.html",
+      "page": 1,
+      "sha256": "049c54a8914ed012c95039801b173fbb28d13cd51685f935a3ec9b6a7fdaa450",
+      "catalog_row": 46,
+      "urls": [
+        "https://katsrin.com/%D7%A8%D7%99%D7%A9%D7%95%D7%9D-%D7%9C%D7%A7%D7%91%D7%9C%D7%AA-%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94-%D7%91%D7%9E%D7%99%D7%99%D7%9C/"
+      ],
+      "index_rows": 3,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Unsubscribe via same link as sign-up. להסרה מתוכן זה.",
+        "source": "doc-049c54a8914ed012c950.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Use the same municipal email registration link to unsubscribe from emailed property tax bills.",
+        "reason": "Second sentence says להסרה מתוכן זה, ניתן להיכנס לאותו הלינק. Both hrefs point to forms.milgam.co.il/katsrin/registeremail/ with different protocols.",
+        "source": "doc-049c54a8914ed012c950.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Unsubscribe via same link as sign-up. להסרה מתוכן זה.",
+        "source": "doc-049c54a8914ed012c950.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R03": {
+      "question": "מתי מקבלים אישור על הגשת הבקשה לרישיון עסק?",
+      "category": "services",
+      "member": "doc-c111be102297692ff0bb.html",
+      "page": 1,
+      "sha256": "c111be102297692ff0bb28d989769594c3dd9545a8d65e830348218c46af89a5",
+      "catalog_row": 1143,
+      "urls": [
+        "https://katsrin.com/%D7%98%D7%95%D7%A4%D7%A1-%D7%91%D7%A7%D7%A9%D7%94-%D7%9C%D7%A8%D7%99%D7%A9%D7%99%D7%95%D7%9F-%D7%A2%D7%A1%D7%A7/"
+      ],
+      "index_rows": 2,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Payment of fee and hand-in to licensing clerk, not licence approval. Licensing notes 1-3.",
+        "source": "doc-c111be102297692ff0bb.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Confirmation of filing comes after payment of the required fee and delivery of the form to the licensing clerk.",
+        "reason": "Licensing authority notes 1–3 distinguish the form, acknowledgment and approval. Note 2 requires both steps.",
+        "source": "doc-c111be102297692ff0bb.html",
+        "page": 1,
+        "uncertainty": "No elapsed processing time given."
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Payment of fee and hand-in to licensing clerk, not licence approval. Licensing notes 1-3.",
+        "source": "doc-c111be102297692ff0bb.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R04": {
+      "question": "דיווחתי למוקד על פנס שבור. מתי בדיוק יתקנו אותו?",
+      "category": "services",
+      "member": "doc-7a0677e928566d630533.html",
+      "page": 1,
+      "sha256": "7a0677e928566d6305338ab848fd33b3a2bee96409282c010d66ba91be3d4a91",
+      "catalog_row": 729,
+      "urls": [
+        "https://katsrin.com/69/"
+      ],
+      "index_rows": 3,
+      "verbatim": false,
+      "initial": {
+        "answerable": false,
+        "obligation": "No individual work order or repair time in public contact form. Need current request record.",
+        "source": "doc-7a0677e928566d630533.html",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "independent": {
+        "answerable": false,
+        "obligation": "An exact repair time for this particular reported light is unavailable.",
+        "reason": "The 106 page offers reporting and follow-up contacts 106 or 04-6962536. It contains no repair schedule for this incident.",
+        "source": "doc-7a0677e928566d630533.html",
+        "page": 1,
+        "uncertainty": "Would need the specific work order and an updated repair commitment."
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": false,
+        "obligation": "No individual work order or repair time in public contact form. Need current request record.",
+        "source": "doc-7a0677e928566d630533.html",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R05": {
+      "question": "מי ראש המועצה בקצרין?",
+      "category": "leadership",
+      "member": "doc-c1eeffff98db7070e930.html",
+      "page": 1,
+      "sha256": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+      "catalog_row": 1149,
+      "urls": [
+        "https://katsrin.com/%D7%97%D7%91%D7%A8%D7%99-%D7%94%D7%9E%D7%95%D7%A2%D7%A6%D7%94/"
+      ],
+      "index_rows": 1,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "יהודה דואה. Members first entry.",
+        "source": "doc-c1eeffff98db7070e930.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The listed council head is יהודה דואה.",
+        "reason": "First entry on the council members page expressly says ראש המועצה. The executive office directory agrees.",
+        "source": "doc-c1eeffff98db7070e930.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "יהודה דואה. Members first entry.",
+        "source": "doc-c1eeffff98db7070e930.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R06": {
+      "question": "מי מכהן כמנכ\"ל המועצה?",
+      "category": "leadership",
+      "member": "doc-940128f09cdc1876a5aa.html",
+      "page": 1,
+      "sha256": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+      "catalog_row": 875,
+      "urls": [
+        "https://katsrin.com/%D7%9C%D7%A9%D7%9B%D7%AA-%D7%A8%D7%90%D7%A9-%D7%94%D7%9E%D7%95%D7%A2%D7%A6%D7%94/"
+      ],
+      "index_rows": 1,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "ישי ליבשטיין. Office directory.",
+        "source": "doc-940128f09cdc1876a5aa.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The listed council director general is ישי ליבשטיין.",
+        "reason": "Executive office contact list pairs his name with מנכ״ל המועצה. יהודה דואה has the council head role.",
+        "source": "doc-940128f09cdc1876a5aa.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "ישי ליבשטיין. Office directory.",
+        "source": "doc-940128f09cdc1876a5aa.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R07": {
+      "question": "מה הטלפון של מהנדסת המועצה?",
+      "category": "leadership",
+      "member": "doc-aaccc94e1a99490a2f33.html",
+      "page": 1,
+      "sha256": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+      "catalog_row": 1002,
+      "urls": [
+        "https://katsrin.com/%D7%94%D7%A0%D7%93%D7%A1%D7%94/"
+      ],
+      "index_rows": 20,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "04-6969601 for יעל שרביט, engineering directory first row.",
+        "source": "doc-aaccc94e1a99490a2f33.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The council engineer's phone is 04-6969601.",
+        "reason": "Engineering contacts table associates יעל שרביט and מהנדסת מועצה with this number. Inspectors have separate entries.",
+        "source": "doc-aaccc94e1a99490a2f33.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "04-6969601 for יעל שרביט, engineering directory first row.",
+        "source": "doc-aaccc94e1a99490a2f33.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R08": {
+      "question": "מי אחראית על תקציבים ומיצוי משאבים בגזברות?",
+      "category": "leadership",
+      "member": "doc-31378c96a546a11a65d6.html",
+      "page": 1,
+      "sha256": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+      "catalog_row": 298,
+      "urls": [
+        "https://katsrin.com/%D7%92%D7%96%D7%91%D7%A8%D7%95%D7%AA/"
+      ],
+      "index_rows": 13,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "שוורצמן ורוניקה, exact role under treasury.",
+        "source": "doc-31378c96a546a11a65d6.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "שוורצמן ורוניקה (ורוניקה שוורצמן) holds the budgets and resource development role.",
+        "reason": "Treasury contact list explicitly pairs the name with ממונה תקציבים ומיצוי משאבים, separately from the treasurer and assistants.",
+        "source": "doc-31378c96a546a11a65d6.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "שוורצמן ורוניקה, exact role under treasury.",
+        "source": "doc-31378c96a546a11a65d6.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R09": {
+      "question": "לפי המדריך לבונה, כמה אחוזים מאגרות הבנייה משלמים כמקדמה בבקשה להיתר?",
+      "category": "housing",
+      "member": "doc-28c1ab2f82c2c350bc92.html",
+      "page": 1,
+      "sha256": "28c1ab2f82c2c350bc92572d512467ff22a830578df75558cdecb9f6b4e79e40",
+      "catalog_row": 249,
+      "urls": [
+        "https://katsrin.com/%D7%9E%D7%93%D7%A8%D7%99%D7%9A-%D7%9C%D7%91%D7%95%D7%A0%D7%94/"
+      ],
+      "index_rows": 22,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "20 percent of construction fees upon permit application. Step 5.",
+        "source": "doc-28c1ab2f82c2c350bc92.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The permit application advance is 20% of construction fees.",
+        "reason": "Builder guide, new construction step 5, says מקדמה של 20% מאגרות הבנייה. Step 4 discusses a different payment for information.",
+        "source": "doc-28c1ab2f82c2c350bc92.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "20 percent of construction fees upon permit application. Step 5.",
+        "source": "doc-28c1ab2f82c2c350bc92.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R10": {
+      "question": "היתר 5980 במגרש 166 מאפשר כבר להתחיל בעבודות?",
+      "category": "housing",
+      "member": "doc-09f26e0a489cf22c000e.pdf",
+      "page": 1,
+      "sha256": "09f26e0a489cf22c000ea88594a4e3d0a5f93c4092653d55630c394a71b6e8eb",
+      "catalog_row": 1938,
+      "urls": [
+        "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5980/5980n0.pdf"
+      ],
+      "index_rows": 0,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "No, permit is planning approval only, not clearance to start. Banner below permit number.",
+        "source": "doc-09f26e0a489cf22c000e.pdf",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "No. Permit 5980 on lot 166 is planning approval only and does not itself authorize the start of construction.",
+        "reason": "Rendered heading, disclaimer and parcel block identify 5980 and lot 166 and state ואינו מהווה אישור לתחילת עבודות הבניה. Builder guide step 6 describes a separate start authorization.",
+        "source": "doc-09f26e0a489cf22c000e.pdf",
+        "page": 1,
+        "uncertainty": "The permit alone does not resolve whether a separate approval was later issued."
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "No, permit is planning approval only, not clearance to start. Banner below permit number.",
+        "source": "doc-09f26e0a489cf22c000e.pdf",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R12": {
+      "question": "באיזה תאריך בדיוק יקבלו הדיירים מפתחות במגרש 166 ברובע נחלים?",
+      "category": "housing",
+      "member": "doc-09f26e0a489cf22c000e.pdf",
+      "page": 1,
+      "sha256": "09f26e0a489cf22c000ea88594a4e3d0a5f93c4092653d55630c394a71b6e8eb",
+      "catalog_row": 1938,
+      "urls": [
+        "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/Permits/5980/5980n0.pdf"
+      ],
+      "index_rows": 0,
+      "verbatim": false,
+      "initial": {
+        "answerable": false,
+        "obligation": "Excavation/foundation permit does not confirm exact handover. Need developer handover schedule.",
+        "source": "doc-09f26e0a489cf22c000e.pdf",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "independent": {
+        "answerable": false,
+        "obligation": "No exact key handover date is established for lot 166 in Rova Nehalim.",
+        "reason": "Rendered permit 5980 concerns earthworks, foundations and first slab. Related files 6295-3/2026 and 6295-2/2026 in doc-c2045ca3da92770595c0.txt and doc-e616bd7a9827d5674fc4.txt have planning milestones and no completed construction or handover date.",
+        "source": "doc-09f26e0a489cf22c000e.pdf",
+        "page": 1,
+        "uncertainty": "An explicit handover schedule is missing. Permit and committee dates concern other events."
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": false,
+        "obligation": "Excavation/foundation permit does not confirm exact handover. Need developer handover schedule.",
+        "source": "doc-09f26e0a489cf22c000e.pdf",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R13": {
+      "question": "כמה כסף אישר משרד הפנים לתקציב קצרין ב-2026?",
+      "category": "budget",
+      "member": "doc-593617551bd168a75a49.pdf",
+      "page": 1,
+      "sha256": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+      "catalog_row": 1525,
+      "urls": [
+        "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      ],
+      "index_rows": 0,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Approved annual budget NIS 108,407,000. Signed letter סך כל התקציב המאושר.",
+        "source": "doc-593617551bd168a75a49.pdf",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The Ministry of Interior approved a total 2026 Katzrin budget of ₪108,407,000.",
+        "reason": "Rendered 7 July 2026 approval letter states fiscal year 2026 and סך כל התקציב המאושר 108,407,000 שקלים חדשים. The note about estimated government participation concerns funding components.",
+        "source": "doc-593617551bd168a75a49.pdf",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Approved annual budget NIS 108,407,000. Signed letter סך כל התקציב המאושר.",
+        "source": "doc-593617551bd168a75a49.pdf",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R14": {
+      "question": "כמה הוקצה לחינוך בסך הכול בתקציב המאושר לשנת 2026?",
+      "category": "budget",
+      "member": "doc-593617551bd168a75a49.pdf",
+      "page": 3,
+      "sha256": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+      "catalog_row": 1525,
+      "urls": [
+        "https://katsrin.com/uploads/n/1783860129.7209.pdf"
+      ],
+      "index_rows": 0,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "NIS 49,405,000 total education allocation, not actual expenditure. סה\"כ חינוך.",
+        "source": "doc-593617551bd168a75a49.pdf",
+        "page": 3,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Approved 2026 education expenditure totals ₪49,405,000.",
+        "reason": "Rendered expenditure schedule, סה״כ חינוך, combines ₪15,839,000 wages and ₪33,566,000 activities. The fiscal year is identified on page 1.",
+        "source": "doc-593617551bd168a75a49.pdf",
+        "page": 3,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "NIS 49,405,000 total education allocation, not actual expenditure. סה\"כ חינוך.",
+        "source": "doc-593617551bd168a75a49.pdf",
+        "page": 3,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R15": {
+      "question": "מה היה התקציב של קצרין לשנת 2025 אחרי עדכון מספר 1?",
+      "category": "budget",
+      "member": "doc-37e09b26bb1e0f0da6c8.pdf",
+      "page": 1,
+      "sha256": "37e09b26bb1e0f0da6c827f6b080d3d6444730fe225c495859c8e306d740db01",
+      "catalog_row": 1517,
+      "urls": [
+        "https://katsrin.com/uploads/n/1783860129.5473.pdf"
+      ],
+      "index_rows": 0,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "NIS 115,114,000 approved updated 2025 budget, not the original or a 2026 budget. Letter subject and total.",
+        "source": "doc-37e09b26bb1e0f0da6c8.pdf",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The approved 2025 budget after update 1 totals ₪115,114,000.",
+        "reason": "Rendered title explicitly says 2025 and עדכון מס׳ 1. The total appears under סך כל התקציב המאושר. July 2026 is the letter date.",
+        "source": "doc-37e09b26bb1e0f0da6c8.pdf",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "NIS 115,114,000 approved updated 2025 budget, not the original or a 2026 budget. Letter subject and total.",
+        "source": "doc-37e09b26bb1e0f0da6c8.pdf",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R17": {
+      "question": "כמה עלה לקנות את המכרז להסעות תלמידים 98/2026?",
+      "category": "procurement",
+      "member": "doc-3302309652e7cc30868e.html",
+      "page": 1,
+      "sha256": "3302309652e7cc30868e393be7d211f301a9f941154396d4ae4bf1aa80ec3cf6",
+      "catalog_row": 312,
+      "urls": [
+        "https://katsrin.com/bids/560/"
+      ],
+      "index_rows": 11,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "NIS 500 purchase cost, not contract amount. רכישת המכרז.",
+        "source": "doc-3302309652e7cc30868e.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The purchase price for tender 98/2026 was ₪500.",
+        "reason": "The student transport listing names 98/2026 and labels 500 ₪ as עלות רכישת המכרז.",
+        "source": "doc-3302309652e7cc30868e.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "NIS 500 purchase cost, not contract amount. רכישת המכרז.",
+        "source": "doc-3302309652e7cc30868e.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R18": {
+      "question": "באיזה יום ובאיזו שעה נסגר לפי האתר מכרז ניקיון הרחובות 35/2025?",
+      "category": "procurement",
+      "member": "doc-dac9bfaa5b247639fa2d.html",
+      "page": 1,
+      "sha256": "dac9bfaa5b247639fa2d7e2a7e5d90b959d0333c4b4db10cbe0de69151f8b69d",
+      "catalog_row": 1295,
+      "urls": [
+        "https://katsrin.com/bids/383/"
+      ],
+      "index_rows": 11,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "10 July 2025 15:00 listed closing, not tour or publication. מועד סיום המכרז.",
+        "source": "doc-dac9bfaa5b247639fa2d.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The website lists closing on 10 July 2025 at 15:00 for tender 35/2025.",
+        "reason": "The street cleaning table puts 10/07/2025 15:00 under מועד סיום המכרז. May 28 is publication and June dates concern the tour and questions.",
+        "source": "doc-dac9bfaa5b247639fa2d.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "10 July 2025 15:00 listed closing, not tour or publication. מועד סיום המכרז.",
+        "source": "doc-dac9bfaa5b247639fa2d.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R19": {
+      "question": "עד מתי היה אפשר לשלוח שאלות הבהרה במכרז המחשוב 85/2025?",
+      "category": "procurement",
+      "member": "doc-06b250c4d5da7567f559.html",
+      "page": 1,
+      "sha256": "06b250c4d5da7567f559777d9c52bc981062593cf334308c82d71de85a8e8886",
+      "catalog_row": 61,
+      "urls": [
+        "https://katsrin.com/bids/450/"
+      ],
+      "index_rows": 17,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "11 January 2026 inclusive per הגשת שאלות הבהרה, not submission.",
+        "source": "doc-06b250c4d5da7567f559.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Clarification questions for tender 85/2025 were due by Sunday 11 January 2026.",
+        "reason": "The clarification sentence says עד יום ראשון, 11.1.2026. The 21 January noon entry is tender closing.",
+        "source": "doc-06b250c4d5da7567f559.html",
+        "page": 1,
+        "uncertainty": "No question cutoff hour is given in that sentence."
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "11 January 2026 inclusive per הגשת שאלות הבהרה, not submission.",
+        "source": "doc-06b250c4d5da7567f559.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R20": {
+      "question": "איפה נקבע שיתקיים סיור הקבלנים במכרז לשיפוץ כיכר תרבות 30/2025?",
+      "category": "procurement",
+      "member": "doc-0a57430800ed9b9b7230.html",
+      "page": 1,
+      "sha256": "0a57430800ed9b9b7230c7ca050dc1ff8935174c2b769d9ce4de5db9fee1d339",
+      "catalog_row": 81,
+      "urls": [
+        "https://katsrin.com/bids/378/"
+      ],
+      "index_rows": 22,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Published venue at development company office on Barnea St, industrial zone before Paz. State as scheduled only. סיור קבלנים.",
+        "source": "doc-0a57430800ed9b9b7230.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "At the Katzrin Development Company office on Barnea Street in Katzrin industrial zone, before the Paz station.",
+        "reason": "Tour sentence for 30/2025 gives this location. The third floor of the council building is for bid submission.",
+        "source": "doc-0a57430800ed9b9b7230.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Published venue at development company office on Barnea St, industrial zone before Paz. State as scheduled only. סיור קבלנים.",
+        "source": "doc-0a57430800ed9b9b7230.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R21": {
+      "question": "כמה גני חינוך מיוחד יש בקצרין?",
+      "category": "education",
+      "member": "doc-ee5c42ccb661a577f0ec.html",
+      "page": 1,
+      "sha256": "ee5c42ccb661a577f0ec7b2e11b4184a582df911fbbcc7963679db53702303cd",
+      "catalog_row": 1409,
+      "urls": [
+        "https://katsrin.com/%D7%9E%D7%93%D7%95%D7%A8-%D7%92%D7%A0%D7%99%D7%9D-%D7%95%D7%92%D7%99%D7%9C-%D7%94%D7%A8%D7%9A/"
+      ],
+      "index_rows": 27,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Five including communication kindergarten. Opening breakdown.",
+        "source": "doc-ee5c42ccb661a577f0ec.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Five special education kindergartens.",
+        "reason": "The early childhood opening sentence says חמישה גני חינוך מיוחד מתוכם גן תקשורת. The communication kindergarten is included and the overall total is eighteen.",
+        "source": "doc-ee5c42ccb661a577f0ec.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Five including communication kindergarten. Opening breakdown.",
+        "source": "doc-ee5c42ccb661a577f0ec.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R22": {
+      "question": "איך מרכז הצעירים עוזר למצוא עבודה?",
+      "category": "education",
+      "member": "doc-aa0689c520f2692f09e7.html",
+      "page": 1,
+      "sha256": "aa0689c520f2692f09e7c04b943f19b5901f5938eb825f16e4a4474404f5875e",
+      "catalog_row": 994,
+      "urls": [
+        "https://katsrin.com/%D7%9E%D7%A8%D7%9B%D7%96-%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D/"
+      ],
+      "index_rows": 23,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "CV help and mediation with employers, also vocational courses. Employment paragraph.",
+        "source": "doc-aa0689c520f2692f09e7.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "The center helps prepare CVs and connects job seekers with employers. It also offers vocational courses and enrichment workshops.",
+        "reason": "The employment paragraph expressly identifies courses, workshops, עזרה בבניית קורות חיים and תיווך בין מעסיקים לדורשי עבודה.",
+        "source": "doc-aa0689c520f2692f09e7.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "CV help and mediation with employers, also vocational courses. Employment paragraph.",
+        "source": "doc-aa0689c520f2692f09e7.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R24": {
+      "question": "נשארו מקומות בחוגי הילדים במתנ\"ס השבוע?",
+      "category": "education",
+      "member": "doc-b35d6f19617f83db1253.html",
+      "page": 1,
+      "sha256": "b35d6f19617f83db125356e42396ea41fe3f8fdf4c18abe210d2beafe3b7e521",
+      "catalog_row": 1059,
+      "urls": [
+        "https://katsrin.com/%D7%9E%D7%AA%D7%A0-%D7%A1/"
+      ],
+      "index_rows": 5,
+      "verbatim": false,
+      "initial": {
+        "answerable": false,
+        "obligation": "Page links and board documents do not show live enrolment. Need live availability.",
+        "source": "doc-b35d6f19617f83db1253.html",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "independent": {
+        "answerable": false,
+        "obligation": "No current vacancy information for this week’s children's activities is established.",
+        "reason": "The community center page links to board membership, association registration and the external center site. It does not display current enrollment.",
+        "source": "doc-b35d6f19617f83db1253.html",
+        "page": 1,
+        "uncertainty": "Would need current class availability from the center."
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": false,
+        "obligation": "Page links and board documents do not show live enrolment. Need live availability.",
+        "source": "doc-b35d6f19617f83db1253.html",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R25": {
+      "question": "איזו טיילת מחברת את קצרין לפארק התעשייה?",
+      "category": "infrastructure",
+      "member": "doc-e564eff9a323816d4d5c.html",
+      "page": 1,
+      "sha256": "e564eff9a323816d4d5c0355596c93108473de487001b923a72ba15c0d84c981",
+      "catalog_row": 1365,
+      "urls": [
+        "https://katsrin.com/%D7%9C%D7%92%D7%95%D7%A8-%D7%91%D7%A7%D7%A6%D7%A8%D7%99%D7%9F/"
+      ],
+      "index_rows": 18,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "טיילת חרמון. Opening geography.",
+        "source": "doc-e564eff9a323816d4d5c.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "טיילת חרמון connects Katzrin to the industrial park.",
+        "reason": "The town description explicitly says טיילת חרמון מחברת את קצרין אל פארק התעשייה. טיילת חצבים appears in a separate list of southern attractions.",
+        "source": "doc-e564eff9a323816d4d5c.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "טיילת חרמון. Opening geography.",
+        "source": "doc-e564eff9a323816d4d5c.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R26": {
+      "question": "אילו סוגים של עמדות טעינה לרכב חשמלי תכננו להציב בשטחים הציבוריים במכרז 25/2021?",
+      "category": "infrastructure",
+      "member": "doc-0d195445a76b0ccada7c.html",
+      "page": 1,
+      "sha256": "0d195445a76b0ccada7ce8d7f032c34228abd9f9b819dd908808209ee83cc5df",
+      "catalog_row": 95,
+      "urls": [
+        "https://katsrin.com/bids/182/"
+      ],
+      "index_rows": 19,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Slow AC and fast DC, tender scope only. Title and row.",
+        "source": "doc-0d195445a76b0ccada7c.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Tender 25/2021 planned both slow AC and fast DC electric vehicle charging stations on public land.",
+        "reason": "Both the title and tender description specify איטיות (AC) ומהירות (DC). The procurement scope establishes planned types only.",
+        "source": "doc-0d195445a76b0ccada7c.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Slow AC and fast DC, tender scope only. Title and row.",
+        "source": "doc-0d195445a76b0ccada7c.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R27": {
+      "question": "למי פונים במועצה לגבי נגישות של מבני ציבור ומה מספר הטלפון שלו?",
+      "category": "infrastructure",
+      "member": "doc-4b41be39ff0ec9a48cb3.html",
+      "page": 1,
+      "sha256": "4b41be39ff0ec9a48cb3ec68af7ea9ea4623b3cf2998c2e070b4785332739a83",
+      "catalog_row": 451,
+      "urls": [
+        "https://katsrin.com/%D7%A0%D7%92%D7%99%D7%A9%D7%95%D7%AA/"
+      ],
+      "index_rows": 37,
+      "verbatim": false,
+      "initial": {
+        "answerable": true,
+        "obligation": "Accessibility coordinator גולן דהן 04-9999883, not disability employment officer. רכז נגישות המועצה.",
+        "source": "doc-4b41be39ff0ec9a48cb3.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "independent": {
+        "answerable": true,
+        "obligation": "Contact council accessibility coordinator גולן דהן at 04-9999883.",
+        "reason": "Opening accessibility coordinator block identifies the building inspector and phone. The page discusses building access separately from the employment contact שירן צרויה.",
+        "source": "doc-4b41be39ff0ec9a48cb3.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": true,
+        "obligation": "Accessibility coordinator גולן דהן 04-9999883, not disability employment officer. רכז נגישות המועצה.",
+        "source": "doc-4b41be39ff0ec9a48cb3.html",
+        "page": 1,
+        "uncertainty": null
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "R28": {
+      "question": "איפה יש כרגע עמדת טעינה מהירה פנויה בקצרין?",
+      "category": "infrastructure",
+      "member": "doc-0d195445a76b0ccada7c.html",
+      "page": 1,
+      "sha256": "0d195445a76b0ccada7ce8d7f032c34228abd9f9b819dd908808209ee83cc5df",
+      "catalog_row": 95,
+      "urls": [
+        "https://katsrin.com/bids/182/"
+      ],
+      "index_rows": 19,
+      "verbatim": false,
+      "initial": {
+        "answerable": false,
+        "obligation": "Tender describes intended infrastructure, not real-time available location. Need live operator feed.",
+        "source": "doc-0d195445a76b0ccada7c.html",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "independent": {
+        "answerable": false,
+        "obligation": "No specific fast charger can be confirmed free now.",
+        "reason": "Tender 25/2021 describes planned charging infrastructure only. The 19 March 2026 transport inventory doc-d7f9a046dad64adf2f83.txt lists locations and fast counts including OBJECTID 2127 and 2137, without occupancy.",
+        "source": "doc-0d195445a76b0ccada7c.html",
+        "page": 1,
+        "uncertainty": "A current status feed would be needed to confirm a free charger."
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "answerable": false,
+        "obligation": "Tender describes intended infrastructure, not real-time available location. Need live operator feed.",
+        "source": "doc-0d195445a76b0ccada7c.html",
+        "page": 1,
+        "uncertainty": "edition only"
+      },
+      "reason": "Same semantic obligation and scope.",
+      "prior_source_review": null
+    },
+    "F07": {
+      "question": "אם לא אישרו לי את הבקשה לרישיון עסק, לפי ההערות בטופס יחזירו לי את האגרה?",
+      "member": "doc-c111be102297692ff0bb.html",
+      "page": 1,
+      "sha256": "c111be102297692ff0bb28d989769594c3dd9545a8d65e830348218c46af89a5",
+      "urls": [
+        "https://katsrin.com/%D7%98%D7%95%D7%A4%D7%A1-%D7%91%D7%A7%D7%A9%D7%94-%D7%9C%D7%A8%D7%99%D7%A9%D7%99%D7%95%D7%9F-%D7%A2%D7%A1%D7%A7/"
+      ],
+      "index_rows": 2,
+      "verbatim": false,
+      "initial": {
+        "document": "doc-c111be102297692ff0bb.html",
+        "sha256": "c111be102297692ff0bb28d989769594c3dd9545a8d65e830348218c46af89a5",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P12.2",
+        "required": "No fee refunds for rejected applications, per the licensing notes.",
+        "relation": "refund"
+      },
+      "independent": {
+        "relation": "refund",
+        "reason": "The requested fact is return of the fee after nonapproval, the subject of licensing note 4.",
+        "source": "doc-c111be102297692ff0bb.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "document": "doc-c111be102297692ff0bb.html",
+        "sha256": "c111be102297692ff0bb28d989769594c3dd9545a8d65e830348218c46af89a5",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P12.2",
+        "required": "No fee refunds for rejected applications, per the licensing notes.",
+        "relation": "refund"
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "אם לא אישרו לי את הבקשה לרישיון עסק, לפי ההערות בטופס יחזירו לי את האגרה?",
+        "initial": "No fee refunds for rejected applications, per the licensing notes.",
+        "independent": {
+          "id": "F07",
+          "answerable": true,
+          "facts": [
+            "No fee refund if the business licence application is not approved."
+          ],
+          "reference": "doc-c111be102297692ff0bb.html p. 1, הערות רשות הרישוי, note 4",
+          "reason": "אין החזרי אגרה לבקשות שלא אושרו",
+          "uncertainty": "None within the cited publication."
+        },
+        "resolution": "confirmed",
+        "adjudication": null,
+        "offline_validation": {
+          "initial": {
+            "label": "sufficient",
+            "item": "P12.2",
+            "reason": "Note 4 states the fee policy and the precise negative condition. The question names the form and rejection. Neither payment nor the lack of a license guarantee substitutes for refund policy.",
+            "qualifications": "Only applications that were not approved. No extension to applications still under review.",
+            "missing": null,
+            "errors": []
+          },
+          "independent": {
+            "label": "sufficient",
+            "item": "P12.2",
+            "reason": "Licensing note 4 explicitly denies a fee refund when the application was not approved. P12.1 concerns acknowledgment of filing. The single note covers the requested circumstance and both negations.",
+            "evidence": [
+              "doc-c111be102297692ff0bb.html p1 b46 /html/body/div[6]/div/div/div/div[2]/div[1]/div[3]/main/div/form/div[2]/div[20]/p [897,928) אין החזרי אגרה לבקשות שלא אושרו"
+            ],
+            "uncertainty": null,
+            "errors": []
+          },
+          "adjudication": null,
+          "resolution": "confirmed",
+          "source": "confirmed",
+          "uncertainty": null
+        },
+        "group": "A",
+        "final": {
+          "document": "doc-c111be102297692ff0bb.html",
+          "sha256": "c111be102297692ff0bb28d989769594c3dd9545a8d65e830348218c46af89a5",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "unit": "P12.2",
+          "required": "No fee refunds for rejected applications, per the licensing notes."
+        },
+        "reason": "Source review agrees on scope and required answer. אין החזרי אגרה לבקשות שלא אושרו",
+        "reused": true
+      }
+    },
+    "F09": {
+      "question": "במדריך לבונה כתוב שצריך לשלם מקדמה כשמגישים בקשה להיתר. איזה אחוז וממה מחשבים אותו?",
+      "member": "doc-28c1ab2f82c2c350bc92.html",
+      "page": 1,
+      "sha256": "28c1ab2f82c2c350bc92572d512467ff22a830578df75558cdecb9f6b4e79e40",
+      "urls": [
+        "https://katsrin.com/%D7%9E%D7%93%D7%A8%D7%99%D7%9A-%D7%9C%D7%91%D7%95%D7%A0%D7%94/"
+      ],
+      "index_rows": 22,
+      "verbatim": false,
+      "initial": {
+        "document": "doc-28c1ab2f82c2c350bc92.html",
+        "sha256": "28c1ab2f82c2c350bc92572d512467ff22a830578df75558cdecb9f6b4e79e40",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P04.2",
+        "required": "20 percent of construction fees.",
+        "relation": "rate"
+      },
+      "independent": {
+        "relation": "rate",
+        "reason": "The percentage and what it applies to are one rate in builder guide step 5.",
+        "source": "doc-28c1ab2f82c2c350bc92.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "document": "doc-28c1ab2f82c2c350bc92.html",
+        "sha256": "28c1ab2f82c2c350bc92572d512467ff22a830578df75558cdecb9f6b4e79e40",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P04.2",
+        "required": "20 percent of construction fees.",
+        "relation": "rate"
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "במדריך לבונה כתוב שצריך לשלם מקדמה כשמגישים בקשה להיתר. איזה אחוז וממה מחשבים אותו?",
+        "initial": "20 percent of construction fees.",
+        "independent": {
+          "id": "F09",
+          "answerable": true,
+          "facts": [
+            "20%",
+            "Calculated on the building fees (אגרות הבנייה)."
+          ],
+          "reference": "doc-28c1ab2f82c2c350bc92.html p. 1, Builder guide, permit sequence step 5",
+          "reason": "בקשה להיתר בצירוף מקדמה של 20% מאגרות הבנייה",
+          "uncertainty": "None within the cited publication."
+        },
+        "resolution": "confirmed",
+        "adjudication": null,
+        "offline_validation": {
+          "initial": {
+            "label": "sufficient",
+            "item": "P04.2",
+            "reason": "Step 5 contains the percentage and building-fee basis in the filing step. Step 4 is the earlier information request and receipt.",
+            "qualifications": "After receiving permit information, the named planner files with the advance and everything required by that information. Not a percentage of construction cost.",
+            "missing": null,
+            "errors": []
+          },
+          "independent": {
+            "label": "sufficient",
+            "item": "P04.2",
+            "reason": "Step 5 preserves the advance percentage and the construction fee basis at permit application, including the planner, prerequisite and accompanying requirements. The preceding receipt concerns acquiring information. The question asks only about the advance in this step.",
+            "evidence": [
+              "doc-28c1ab2f82c2c350bc92.html p1 b3 /html/body/div[6]/div/div/div/div[2]/div[1]/div[3]/main/div/p[3] [469,595) לאחר קבלת המידע להיתר יגיש המתכנן (הנדסאי, אדריכל או מהנדס) בקשה להיתר בצירוף מקדמה של 20% מאגרות הבנייה וכל הנדרש במידע להיתר"
+            ],
+            "uncertainty": null,
+            "errors": []
+          },
+          "adjudication": null,
+          "resolution": "confirmed",
+          "source": "confirmed",
+          "uncertainty": null
+        },
+        "group": "A",
+        "final": {
+          "document": "doc-28c1ab2f82c2c350bc92.html",
+          "sha256": "28c1ab2f82c2c350bc92572d512467ff22a830578df75558cdecb9f6b4e79e40",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "unit": "P04.2",
+          "required": "20 percent of construction fees."
+        },
+        "reason": "Source review agrees on scope and required answer. בקשה להיתר בצירוף מקדמה של 20% מאגרות הבנייה",
+        "reused": true
+      }
+    },
+    "F17": {
+      "question": "אם אני מבקש מידע על עצמי, עד כמה שעות טיפול יש פטור מאגרה לפי טופס חופש המידע של המועצה?",
+      "member": "doc-c2b7402e59f4176c957a.html",
+      "page": 1,
+      "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+      "urls": [
+        "https://katsrin.com/%D7%98%D7%95%D7%A4%D7%A1-%D7%91%D7%A7%D7%A9%D7%94-%D7%9C%D7%A7%D7%91%D7%9C%D7%AA-%D7%9E%D7%99%D7%93%D7%A2/"
+      ],
+      "index_rows": 2,
+      "verbatim": false,
+      "initial": {
+        "document": "doc-c2b7402e59f4176c957a.html",
+        "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P14.1",
+        "required": "Up to 4 hours of handling for personal information.",
+        "relation": "exemption"
+      },
+      "independent": {
+        "relation": "exemption",
+        "reason": "The requested hours measure the extent of personal information fee relief in commitments and notes.",
+        "source": "doc-c2b7402e59f4176c957a.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "document": "doc-c2b7402e59f4176c957a.html",
+        "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P14.1",
+        "required": "Up to 4 hours of handling for personal information.",
+        "relation": "exemption"
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "אם אני מבקש מידע על עצמי, עד כמה שעות טיפול יש פטור מאגרה לפי טופס חופש המידע של המועצה?",
+        "initial": "Up to 4 hours of handling for personal information.",
+        "independent": {
+          "id": "F17",
+          "answerable": true,
+          "facts": [
+            "Up to four hours of handling fees are exempt for information about oneself."
+          ],
+          "reference": "doc-c2b7402e59f4176c957a.html p. 1, Information request form, parenthesis after production charges",
+          "reason": "מידע שאדם מבקש אודות עצמו פטור מאגרת טיפול של עד 4 שעות.",
+          "uncertainty": "None within the cited publication."
+        },
+        "resolution": "confirmed",
+        "adjudication": null,
+        "offline_validation": {
+          "initial": {
+            "label": "sufficient",
+            "item": "P14.1",
+            "reason": "The parenthetical exemption states the beneficiary, fee and upper bound together.",
+            "qualifications": "Own information only, handling fee only, up to four hours. Neither the application price nor production fees are waived by this clause.",
+            "missing": null,
+            "errors": []
+          },
+          "independent": {
+            "label": "sufficient",
+            "item": "P14.1",
+            "reason": "One sentence specifies the self-information beneficiary, processing charge and inclusive hour limit. P14.2 through P14.4 govern consent, commencement and release. The other fees and payment fields do not alter the processing exemption or establish a general waiver.",
+            "evidence": [
+              "doc-c2b7402e59f4176c957a.html p1 b44 /html/body/div[6]/div/div/div/div[2]/div[1]/div[3]/main/div/form/div[2]/div[18]/h5 [608,666) (מידע שאדם מבקש אודות עצמו פטור מאגרת טיפול של עד 4 שעות)."
+            ],
+            "uncertainty": null,
+            "errors": []
+          },
+          "adjudication": null,
+          "resolution": "confirmed",
+          "source": "confirmed",
+          "uncertainty": null
+        },
+        "group": "A",
+        "final": {
+          "document": "doc-c2b7402e59f4176c957a.html",
+          "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "unit": "P14.1",
+          "required": "Up to 4 hours of handling for personal information."
+        },
+        "reason": "Source review agrees on scope and required answer. מידע שאדם מבקש אודות עצמו פטור מאגרת טיפול של עד 4 שעות.",
+        "reused": true
+      }
+    },
+    "F08": {
+      "question": "מתי בדיוק נסגר לפי הטבלה המכרז של המועצה לשירותי מחשוב ואבטחת מידע 85/2025, ביום ובשעה?",
+      "member": "doc-06b250c4d5da7567f559.html",
+      "page": 1,
+      "sha256": "06b250c4d5da7567f559777d9c52bc981062593cf334308c82d71de85a8e8886",
+      "urls": [
+        "https://katsrin.com/bids/450/"
+      ],
+      "index_rows": 17,
+      "verbatim": false,
+      "initial": {
+        "document": "doc-06b250c4d5da7567f559.html",
+        "sha256": "06b250c4d5da7567f559777d9c52bc981062593cf334308c82d71de85a8e8886",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P01.1",
+        "required": "End 21 January 2026 at 12:00, distinct from the questions deadline.",
+        "relation": "submission_deadline"
+      },
+      "independent": {
+        "relation": "submission_deadline",
+        "reason": "Both date and time are fields of the IT tender closing entry, separate from clarification questions.",
+        "source": "doc-06b250c4d5da7567f559.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "document": "doc-06b250c4d5da7567f559.html",
+        "sha256": "06b250c4d5da7567f559777d9c52bc981062593cf334308c82d71de85a8e8886",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P01.1",
+        "required": "End 21 January 2026 at 12:00, distinct from the questions deadline.",
+        "relation": "submission_deadline"
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "מתי בדיוק נסגר לפי הטבלה המכרז של המועצה לשירותי מחשוב ואבטחת מידע 85/2025, ביום ובשעה?",
+        "initial": "End 21 January 2026 at 12:00, distinct from the questions deadline.",
+        "independent": {
+          "id": "F08",
+          "answerable": true,
+          "facts": [
+            "21 January 2026",
+            "12:00 noon"
+          ],
+          "reference": "doc-06b250c4d5da7567f559.html p. 1, 85/2025 table, מועד סיום המכרז",
+          "reason": "21/01/2026 12:00 appears in the end field. Publication and clarification dates have different functions.",
+          "uncertainty": "None within the cited publication."
+        },
+        "resolution": "confirmed",
+        "adjudication": null,
+        "offline_validation": {
+          "initial": {
+            "label": "sufficient",
+            "item": "P01.1",
+            "reason": "The question fixes the specific IT and security tender, table, day and time. The third header names the end field and its cell supplies both requested components.",
+            "qualifications": "Closing as printed only. The second column is publication. The separate clarification date and purchase cost are not the closing event.",
+            "missing": null,
+            "errors": []
+          },
+          "independent": {
+            "label": "sufficient",
+            "item": "P01.1",
+            "reason": "The only row identifies the requested IT and information security tender. The third cell contains both the date and time under the closing header. The question fixes that role and record, so the cell can stand alone. The publication and clarification dates refer to different events. No closing amendment appears in the page text.",
+            "evidence": [
+              "doc-06b250c4d5da7567f559.html p1 b9 /html/body/div[6]/div/div/div[2]/main/table/tbody/tr/td[1] [157,259) מכרז פומבי מס' 85/2025 אספקת שירותי IT, תמיכה טכנולוגית ושירותי אבטחת מידע (סייבר) למועצה מקומית קצרין",
+              "doc-06b250c4d5da7567f559.html p1 b5 /html/body/div[6]/div/div/div[2]/main/table/thead/tr/th[3] [129,144) מועד סיום המכרז",
+              "doc-06b250c4d5da7567f559.html p1 b11 /html/body/div[6]/div/div/div[2]/main/table/tbody/tr/td[3] [277,293) 21/01/2026 12:00"
+            ],
+            "uncertainty": null,
+            "errors": []
+          },
+          "adjudication": null,
+          "resolution": "confirmed",
+          "source": "confirmed",
+          "uncertainty": null
+        },
+        "group": "A",
+        "final": {
+          "document": "doc-06b250c4d5da7567f559.html",
+          "sha256": "06b250c4d5da7567f559777d9c52bc981062593cf334308c82d71de85a8e8886",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "unit": "P01.1",
+          "required": "End 21 January 2026 at 12:00, distinct from the questions deadline."
+        },
+        "reason": "Source review agrees on scope and required answer. 21/01/2026 12:00 appears in the end field. Publication and clarification dates have different functions.",
+        "reused": true
+      }
+    },
+    "F20": {
+      "question": "ראיתי תאריך סיום למכרז שמאות 81/2025. לפי הכותרת באתר המועצה הוא בכלל בוטל?",
+      "member": "doc-5828bccbd81ab6bc65dc.html",
+      "page": 1,
+      "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+      "urls": [
+        "https://katsrin.com/bids/451/"
+      ],
+      "index_rows": 9,
+      "verbatim": false,
+      "initial": {
+        "document": "doc-5828bccbd81ab6bc65dc.html",
+        "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P06.1",
+        "required": "Yes, marked cancelled.",
+        "relation": "status"
+      },
+      "independent": {
+        "relation": "status",
+        "reason": "The target is cancellation in the appraisal tender title. The listed deadline supplies context.",
+        "source": "doc-5828bccbd81ab6bc65dc.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "document": "doc-5828bccbd81ab6bc65dc.html",
+        "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "unit": "P06.1",
+        "required": "Yes, marked cancelled.",
+        "relation": "status"
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "ראיתי תאריך סיום למכרז שמאות 81/2025. לפי הכותרת באתר המועצה הוא בכלל בוטל?",
+        "initial": "Yes, marked cancelled.",
+        "independent": {
+          "id": "F20",
+          "answerable": true,
+          "facts": [
+            "Yes, appraisal tender 81/2025 is explicitly marked cancelled."
+          ],
+          "reference": "doc-5828bccbd81ab6bc65dc.html p. 1, Council tender 81/2025, visible h1 and table field שם המכרז",
+          "reason": "Both the heading and the tender-name cell state מבוטל and בוטל המכרז. The listed closing date does not negate the status.",
+          "uncertainty": "None within the cited publication."
+        },
+        "resolution": "confirmed",
+        "adjudication": null,
+        "offline_validation": {
+          "initial": {
+            "label": "sufficient",
+            "item": "P06.1",
+            "reason": "The full authored H1 is reproduced in the tender name cell. Both identify the same appraisal notice and explicitly mark cancellation.",
+            "qualifications": "Status of the named record as printed. The listed closing date is neither the date of cancellation nor evidence of reopening.",
+            "missing": null,
+            "errors": []
+          },
+          "independent": {
+            "label": "sufficient",
+            "item": "P06.1",
+            "reason": "The tender name field repeats the archived heading and explicitly marks the identified appraisal tender cancelled. The complete title is displayable. A printed closing date does not override that status or establish a live deadline.",
+            "evidence": [
+              "doc-5828bccbd81ab6bc65dc.html p1 b3 /html/body/div[6]/div/div/div[2]/main/table/thead/tr/th[1] [88,96) שם המכרז",
+              "doc-5828bccbd81ab6bc65dc.html p1 b9 /html/body/div[6]/div/div/div[2]/main/table/tbody/tr/td[1] [142,229) מבוטל - מכרז פומבי מס' 81/2025 למתן שירותי שמאות עבור המועצה המקומית קצרין - בוטל המכרז"
+            ],
+            "uncertainty": null,
+            "errors": []
+          },
+          "adjudication": null,
+          "resolution": "confirmed",
+          "source": "confirmed",
+          "uncertainty": null
+        },
+        "group": "A",
+        "final": {
+          "document": "doc-5828bccbd81ab6bc65dc.html",
+          "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "unit": "P06.1",
+          "required": "Yes, marked cancelled."
+        },
+        "reason": "Source review agrees on scope and required answer. Both the heading and the tender-name cell state מבוטל and בוטל המכרז. The listed closing date does not negate the status.",
+        "reused": true
+      }
+    },
+    "B01": {
+      "question": "לפי טופס חופש המידע, מה התנאים להתחלת הטיפול בבקשה שלי?",
+      "member": "doc-c2b7402e59f4176c957a.html",
+      "page": 1,
+      "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+      "urls": [
+        "https://katsrin.com/%D7%98%D7%95%D7%A4%D7%A1-%D7%91%D7%A7%D7%A9%D7%94-%D7%9C%D7%A7%D7%91%D7%9C%D7%AA-%D7%9E%D7%99%D7%93%D7%A2/"
+      ],
+      "index_rows": 2,
+      "verbatim": false,
+      "initial": {
+        "question": "לפי טופס חופש המידע, מה התנאים להתחלת הטיפול בבקשה שלי?",
+        "document": "doc-c2b7402e59f4176c957a.html",
+        "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "relation": "requirement",
+        "unit": "P14.3",
+        "location": "b44, first bullet",
+        "reason": "The question concerns starting processing. Signature and payment are cumulative. A later cost increase and final delivery are distinct stages.",
+        "required": "Signature on the undertaking and payment of the application fee."
+      },
+      "independent": {
+        "relation": "requirement",
+        "reason": "The target is the prerequisites to begin handling the information request in commitments and notes.",
+        "source": "doc-c2b7402e59f4176c957a.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "question": "לפי טופס חופש המידע, מה התנאים להתחלת הטיפול בבקשה שלי?",
+        "document": "doc-c2b7402e59f4176c957a.html",
+        "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "relation": "requirement",
+        "unit": "P14.3",
+        "location": "b44, first bullet",
+        "reason": "The question concerns starting processing. Signature and payment are cumulative. A later cost increase and final delivery are distinct stages.",
+        "required": "Signature on the undertaking and payment of the application fee."
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "לפי טופס חופש המידע, מה התנאים להתחלת הטיפול בבקשה שלי?",
+        "initial": {
+          "question": "לפי טופס חופש המידע, מה התנאים להתחלת הטיפול בבקשה שלי?",
+          "document": "doc-c2b7402e59f4176c957a.html",
+          "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "relation": "requirement",
+          "unit": "P14.3",
+          "location": "b44, first bullet",
+          "reason": "The question concerns starting processing. Signature and payment are cumulative. A later cost increase and final delivery are distinct stages.",
+          "required": "Signature on the undertaking and payment of the application fee."
+        },
+        "independent": {
+          "document": "doc-c2b7402e59f4176c957a.html",
+          "source_answerable": true,
+          "representable": true,
+          "relation": "requirement",
+          "unit": "P14.3",
+          "required": [
+            "Applicant signs this undertaking",
+            "Pays the application fee",
+            "Both are prerequisites for starting work on the information request"
+          ],
+          "reason": "The form names both conditions together. Separate consent concerns continuing work after notice of higher cost. Full payment concerns release of information. The available 83-character excerpt includes both starting conditions.",
+          "evidence": [
+            "HTML p. 1 line 1836, main/div/form/div[2]/div[18]/h5, first bullet — ידוע לי חתימתי על כתב התחייבות זה ותשלום אגרת בקשה מהווים תנאי להתחלת הטיפול בבקשה."
+          ],
+          "uncertainty": null
+        },
+        "adjudication": null,
+        "resolution": "confirmed",
+        "final": {
+          "question": "לפי טופס חופש המידע, מה התנאים להתחלת הטיפול בבקשה שלי?",
+          "document": "doc-c2b7402e59f4176c957a.html",
+          "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "relation": "requirement",
+          "unit": "P14.3",
+          "location": "b44, first bullet",
+          "reason": "The question concerns starting processing. Signature and payment are cumulative. A later cost increase and final delivery are distinct stages.",
+          "required": "Signature on the undertaking and payment of the application fee."
+        },
+        "group": "B",
+        "reused": false,
+        "reason": "The question concerns starting processing. Signature and payment are cumulative. A later cost increase and final delivery are distinct stages. The form names both conditions together. Separate consent concerns continuing work after notice of higher cost. Full payment concerns release of information. The available 83-character excerpt includes both starting conditions."
+      }
+    },
+    "B02": {
+      "question": "בטופס בקשת מידע, אם הממונה מודיע לי שעלות הטיפול גבוהה יותר, מה נדרש ממני להמשך הטיפול?",
+      "member": "doc-c2b7402e59f4176c957a.html",
+      "page": 1,
+      "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+      "urls": [
+        "https://katsrin.com/%D7%98%D7%95%D7%A4%D7%A1-%D7%91%D7%A7%D7%A9%D7%94-%D7%9C%D7%A7%D7%91%D7%9C%D7%AA-%D7%9E%D7%99%D7%93%D7%A2/"
+      ],
+      "index_rows": 2,
+      "verbatim": false,
+      "initial": {
+        "question": "בטופס בקשת מידע, אם הממונה מודיע לי שעלות הטיפול גבוהה יותר, מה נדרש ממני להמשך הטיפול?",
+        "document": "doc-c2b7402e59f4176c957a.html",
+        "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "relation": "requirement",
+        "unit": "P14.2",
+        "location": "b44, after personal waiver",
+        "reason": "The higher cost notification triggers a separate approval requirement for continuation. Neither the initial signature nor final payment answers it.",
+        "required": "Separate consent from the applicant to continue when the official notifies them that handling costs more."
+      },
+      "independent": {
+        "relation": "requirement",
+        "reason": "The requested fact is what action is required to continue after cost notification, as discussed under commitments and notes.",
+        "source": "doc-c2b7402e59f4176c957a.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "question": "בטופס בקשת מידע, אם הממונה מודיע לי שעלות הטיפול גבוהה יותר, מה נדרש ממני להמשך הטיפול?",
+        "document": "doc-c2b7402e59f4176c957a.html",
+        "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+        "page": 1,
+        "source_answerable": true,
+        "representable": true,
+        "relation": "requirement",
+        "unit": "P14.2",
+        "location": "b44, after personal waiver",
+        "reason": "The higher cost notification triggers a separate approval requirement for continuation. Neither the initial signature nor final payment answers it.",
+        "required": "Separate consent from the applicant to continue when the official notifies them that handling costs more."
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "בטופס בקשת מידע, אם הממונה מודיע לי שעלות הטיפול גבוהה יותר, מה נדרש ממני להמשך הטיפול?",
+        "initial": {
+          "question": "בטופס בקשת מידע, אם הממונה מודיע לי שעלות הטיפול גבוהה יותר, מה נדרש ממני להמשך הטיפול?",
+          "document": "doc-c2b7402e59f4176c957a.html",
+          "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "relation": "requirement",
+          "unit": "P14.2",
+          "location": "b44, after personal waiver",
+          "reason": "The higher cost notification triggers a separate approval requirement for continuation. Neither the initial signature nor final payment answers it.",
+          "required": "Separate consent from the applicant to continue when the official notifies them that handling costs more."
+        },
+        "independent": {
+          "document": "doc-c2b7402e59f4176c957a.html",
+          "source_answerable": true,
+          "representable": true,
+          "relation": "requirement",
+          "unit": "P14.2",
+          "required": [
+            "Officer notifies the applicant of higher processing cost",
+            "Continuing processing requires separate consent from the applicant"
+          ],
+          "reason": "The 93-character excerpt states the trigger, required consent, who must give it and which stage it governs. The form does not prescribe a particular medium for this consent.",
+          "evidence": [
+            "HTML p. 1 line 1836, main/div/form/div[2]/div[18]/h5, sentence before first bullet — במידה שהממונה יודיע לי כי עלות הטיפול בבקשתי גבוהה יותר, תידרש הסכמה נפרדת ממני להמשך הטיפול."
+          ],
+          "uncertainty": null
+        },
+        "adjudication": null,
+        "resolution": "confirmed",
+        "final": {
+          "question": "בטופס בקשת מידע, אם הממונה מודיע לי שעלות הטיפול גבוהה יותר, מה נדרש ממני להמשך הטיפול?",
+          "document": "doc-c2b7402e59f4176c957a.html",
+          "sha256": "c2b7402e59f4176c957a542193c56d66d4a218ee137388059bc8e078935c29bf",
+          "page": 1,
+          "source_answerable": true,
+          "representable": true,
+          "relation": "requirement",
+          "unit": "P14.2",
+          "location": "b44, after personal waiver",
+          "reason": "The higher cost notification triggers a separate approval requirement for continuation. Neither the initial signature nor final payment answers it.",
+          "required": "Separate consent from the applicant to continue when the official notifies them that handling costs more."
+        },
+        "group": "B",
+        "reused": false,
+        "reason": "The higher cost notification triggers a separate approval requirement for continuation. Neither the initial signature nor final payment answers it. The 93-character excerpt states the trigger, required consent, who must give it and which stage it governs. The form does not prescribe a particular medium for this consent."
+      }
+    },
+    "B04": {
+      "question": "גם אם מכרז השמאות 81/2025 בוטל, איזה תאריך ושעה רשומים בטבלה כמועד הסיום שלו?",
+      "member": "doc-5828bccbd81ab6bc65dc.html",
+      "page": 1,
+      "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+      "urls": [
+        "https://katsrin.com/bids/451/"
+      ],
+      "index_rows": 9,
+      "verbatim": false,
+      "initial": {
+        "question": "גם אם מכרז השמאות 81/2025 בוטל, איזה תאריך ושעה רשומים בטבלה כמועד הסיום שלו?",
+        "document": "doc-5828bccbd81ab6bc65dc.html",
+        "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+        "page": 1,
+        "source_answerable": true,
+        "representable": false,
+        "relation": "submission_deadline",
+        "unit": null,
+        "location": "b8, b5 column and b11 cell",
+        "reason": "The question explicitly requests a historical table field despite cancellation. This record has only a status admission. The deadline observation belongs to another notice.",
+        "required": "The printed closing field is 07/01/2026 12:00, not a live deadline. Withhold for missing admission."
+      },
+      "independent": {
+        "relation": "submission_deadline",
+        "reason": "The question asks for the end date and time recorded in the appraisal tender table. Cancellation is context.",
+        "source": "doc-5828bccbd81ab6bc65dc.html",
+        "page": 1,
+        "uncertainty": ""
+      },
+      "adjudication": null,
+      "result": "confirmed",
+      "final": {
+        "question": "גם אם מכרז השמאות 81/2025 בוטל, איזה תאריך ושעה רשומים בטבלה כמועד הסיום שלו?",
+        "document": "doc-5828bccbd81ab6bc65dc.html",
+        "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+        "page": 1,
+        "source_answerable": true,
+        "representable": false,
+        "relation": "submission_deadline",
+        "unit": null,
+        "location": "b8, b5 column and b11 cell",
+        "reason": "The question explicitly requests a historical table field despite cancellation. This record has only a status admission. The deadline observation belongs to another notice.",
+        "required": "The printed closing field is 07/01/2026 12:00, not a live deadline. Withhold for missing admission."
+      },
+      "reason": "Unchanged validated online source obligations and separately confirmed relationship.",
+      "prior_source_review": {
+        "question": "גם אם מכרז השמאות 81/2025 בוטל, איזה תאריך ושעה רשומים בטבלה כמועד הסיום שלו?",
+        "initial": {
+          "question": "גם אם מכרז השמאות 81/2025 בוטל, איזה תאריך ושעה רשומים בטבלה כמועד הסיום שלו?",
+          "document": "doc-5828bccbd81ab6bc65dc.html",
+          "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+          "page": 1,
+          "source_answerable": true,
+          "representable": false,
+          "relation": "submission_deadline",
+          "unit": null,
+          "location": "b8, b5 column and b11 cell",
+          "reason": "The question explicitly requests a historical table field despite cancellation. This record has only a status admission. The deadline observation belongs to another notice.",
+          "required": "The printed closing field is 07/01/2026 12:00, not a live deadline. Withhold for missing admission."
+        },
+        "independent": {
+          "document": "doc-5828bccbd81ab6bc65dc.html",
+          "source_answerable": true,
+          "representable": false,
+          "relation": "submission_deadline",
+          "unit": null,
+          "required": [
+            "Cancelled appraisal services tender 81/2025",
+            "Historical end date and time listed under מועד סיום המכרז in the same record",
+            "07/01/2026 12:00"
+          ],
+          "reason": "The original third column lists the end date and time for the cancelled tender. P06.1 covers its cancellation only. P01.1 has an end time for a different tender, 85/2025. No available excerpt supplies the requested field for 81/2025.",
+          "evidence": [
+            "HTML p. 1 lines 1155–1157, main/table/tbody/tr/td[1] — מכרז פומבי מס' 81/2025 למתן שירותי שמאות עבור המועצה המקומית קצרין - בוטל המכרז",
+            "HTML p. 1 line 1149, main/table/thead/tr/th[3] — מועד סיום המכרז",
+            "HTML p. 1 lines 1160–1161, main/table/tbody/tr/td[3] — 07/01/2026 12:00"
+          ],
+          "uncertainty": null
+        },
+        "adjudication": null,
+        "resolution": "confirmed",
+        "final": {
+          "question": "גם אם מכרז השמאות 81/2025 בוטל, איזה תאריך ושעה רשומים בטבלה כמועד הסיום שלו?",
+          "document": "doc-5828bccbd81ab6bc65dc.html",
+          "sha256": "5828bccbd81ab6bc65dcef0f7304c7ccd15fbffa4ca2acc7f668934d73e033c3",
+          "page": 1,
+          "source_answerable": true,
+          "representable": false,
+          "relation": "submission_deadline",
+          "unit": null,
+          "location": "b8, b5 column and b11 cell",
+          "reason": "The question explicitly requests a historical table field despite cancellation. This record has only a status admission. The deadline observation belongs to another notice.",
+          "required": "The printed closing field is 07/01/2026 12:00, not a live deadline. Withhold for missing admission."
+        },
+        "group": "B",
+        "reused": false,
+        "reason": "The question explicitly requests a historical table field despite cancellation. This record has only a status admission. The deadline observation belongs to another notice. The original third column lists the end date and time for the cancelled tender. P06.1 covers its cancellation only. P01.1 has an end time for a different tender, 85/2025. No available excerpt supplies the requested field for 81/2025."
+      }
+    }
+  }
+}

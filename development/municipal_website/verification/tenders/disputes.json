@@ -1,0 +1,420 @@
+{
+  "doc-0462faa01716c2cc5f66": {
+    "source": {
+      "member": "doc-0462faa01716c2cc5f66.html",
+      "sha": "0462faa01716c2cc5f6626d0a0d9878566b0fe5f602e7fd1c830b079cd21ce29",
+      "spans": [
+        [
+          184,
+          207
+        ],
+        [
+          220,
+          241
+        ],
+        [
+          242,
+          281
+        ],
+        [
+          349,
+          410
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "price",
+          "extension",
+          "clarification",
+          "contact"
+        ],
+        "blocked": [
+          "contact"
+        ],
+        "reason": {
+          "contact": "The purpose of this contact is not explicit."
+        }
+      },
+      {
+        "spans": [
+          "price",
+          "extension",
+          "clarification",
+          "contact"
+        ],
+        "blocked": [],
+        "reason": "The extension sets 24 November for bids and the 17th for questions. The environmental contact follows. The tour link alone does not establish a meeting date."
+      }
+    ]
+  },
+  "doc-0d195445a76b0ccada7c": {
+    "source": {
+      "member": "doc-0d195445a76b0ccada7c.html",
+      "sha": "0d195445a76b0ccada7ce8d7f032c34228abd9f9b819dd908808209ee83cc5df",
+      "spans": [
+        [
+          365,
+          457
+        ],
+        [
+          509,
+          528
+        ],
+        [
+          529,
+          597
+        ],
+        [
+          598,
+          668
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "meeting",
+          "price_terms",
+          "contact",
+          "submission"
+        ],
+        "blocked": [
+          "closing"
+        ],
+        "reason": {
+          "closing": "30/08 table vs 30.09 submission in paragraph."
+        }
+      },
+      {
+        "spans": [
+          "meeting",
+          "price",
+          "contact",
+          "submission"
+        ],
+        "blocked": [
+          "closing"
+        ],
+        "reason": "Mandatory 12 September tour, 500 fee, treasury contact and CEO office filing. Narrative closing 30.09.21 12:00 conflicts with 30/08/2021. No explicit extension resolves the discrepancy."
+      }
+    ]
+  },
+  "doc-32cd2adccfc0786b3783": {
+    "source": {
+      "member": "doc-32cd2adccfc0786b3783.html",
+      "sha": "32cd2adccfc0786b3783daf25955086415f636f39b3b68d9261ebc8dbfa0a8ec",
+      "spans": [
+        [
+          185,
+          209
+        ],
+        [
+          299,
+          395
+        ],
+        [
+          396,
+          533
+        ],
+        [
+          534,
+          585
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "price",
+          "meeting",
+          "submission",
+          "extension"
+        ],
+        "blocked": [
+          "meeting",
+          "submission"
+        ],
+        "reason": {
+          "meeting": "Monday disagrees with the printed calendar date.",
+          "submission": "Superseded by explicit extension."
+        }
+      },
+      {
+        "spans": [
+          "price",
+          "meeting",
+          "submission",
+          "extension"
+        ],
+        "blocked": [
+          "meeting"
+        ],
+        "reason": "The extension to 12 December at noon supersedes 8 December in the bid-box instruction. The mandatory tour is called Monday but 1 December 2024 was Sunday."
+      }
+    ]
+  },
+  "doc-663d063cce0c8c97f5f8": {
+    "source": {
+      "member": "doc-663d063cce0c8c97f5f8.html",
+      "sha": "663d063cce0c8c97f5f88068fd553dd7d02f0b4c629c01d1424079673faadf0c",
+      "spans": [
+        [
+          197,
+          214
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "extension"
+        ],
+        "blocked": [
+          "closing",
+          "extension"
+        ],
+        "reason": {
+          "closing": "20/08 table vs extension to 13.8.",
+          "extension": "Extension differs from listing."
+        }
+      },
+      {
+        "spans": [
+          "extension"
+        ],
+        "blocked": [
+          "closing"
+        ],
+        "reason": "An extension to 13.8 is printed, but the personnel table closes on 20 August. The year in the extension is omitted and no sequence reconciles the dates."
+      }
+    ]
+  },
+  "doc-7ed0fee536ca1fc9f7dd": {
+    "source": {
+      "member": "doc-7ed0fee536ca1fc9f7dd.html",
+      "sha": "7ed0fee536ca1fc9f7dd5d2313e9cd6dd0c01a87cda009a7b9b4e82881295c8c",
+      "spans": [
+        [
+          212,
+          236
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "price"
+        ],
+        "blocked": [
+          "price"
+        ],
+        "reason": {
+          "price": "A checkout widget on a staff vacancy cannot establish a fee applicants must pay."
+        }
+      },
+      {
+        "spans": [
+          "price"
+        ],
+        "blocked": [],
+        "reason": "The page explicitly prices the youth social work recruitment tender at 2,000. Unusual fee for recruitment. Extension appears only in a filename."
+      }
+    ]
+  },
+  "doc-83b65ce0ea73b4951953": {
+    "source": {
+      "member": "doc-83b65ce0ea73b4951953.html",
+      "sha": "83b65ce0ea73b49519538127b153ec75b63f8ca9f94658708de8fc57786fff72",
+      "spans": [
+        [
+          159,
+          183
+        ],
+        [
+          196,
+          248
+        ],
+        [
+          284,
+          332
+        ],
+        [
+          333,
+          372
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "price",
+          "meeting",
+          "clarification",
+          "contact"
+        ],
+        "blocked": [
+          "contact"
+        ],
+        "reason": {
+          "contact": "One of two mailboxes without its purpose in the excerpt."
+        }
+      },
+      {
+        "spans": [
+          "price",
+          "meeting",
+          "clarification",
+          "contact"
+        ],
+        "blocked": [],
+        "reason": "The mandatory tour is scheduled for 9 May. Questions by 22 May go to the listed emails. The selected contact is one of two. The meeting point follows the span."
+      }
+    ]
+  },
+  "doc-97679556b6a9917abaaa": {
+    "source": {
+      "member": "doc-97679556b6a9917abaaa.html",
+      "sha": "97679556b6a9917abaaa02c701e7539d2e4414ee470c0d0d60317af79f75e550",
+      "spans": [
+        [
+          165,
+          189
+        ],
+        [
+          229,
+          317
+        ],
+        [
+          433,
+          498
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "price",
+          "meeting",
+          "contact"
+        ],
+        "blocked": [
+          "price"
+        ],
+        "reason": {
+          "price": "Explicit pre-VAT condition absent from the short price span."
+        }
+      },
+      {
+        "spans": [
+          "price",
+          "meeting",
+          "contact"
+        ],
+        "blocked": [],
+        "reason": "The mandatory tour is on 11 April at the center entrance. Email is for clarification. The narrative states 1,000 before VAT. The VAT condition is outside the price span. The amount cannot be presented as a total."
+      }
+    ]
+  },
+  "doc-ca4dc63f407844e889f6": {
+    "source": {
+      "member": "doc-ca4dc63f407844e889f6.html",
+      "sha": "ca4dc63f407844e889f63a3f5f0635ab28d52d83e4c3d5d83d34463305239d49",
+      "spans": [
+        [
+          229,
+          255
+        ],
+        [
+          256,
+          367
+        ],
+        [
+          368,
+          528
+        ],
+        [
+          459,
+          527
+        ],
+        [
+          529,
+          679
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "extension",
+          "meeting",
+          "contact",
+          "price_terms",
+          "submission"
+        ],
+        "blocked": [],
+        "reason": {}
+      },
+      {
+        "spans": [
+          "extension",
+          "meeting",
+          "contact",
+          "price",
+          "submission"
+        ],
+        "blocked": [],
+        "reason": "The extension notice sets filing in the upper-floor box on 12 September. The scheduled 14 August tour and purchase office phone precede the sole 2,000 plus VAT fee. The contact span includes the entire fee sentence. The floor number is unspecified."
+      }
+    ]
+  },
+  "doc-ff44512bfc50f343c7bd": {
+    "source": {
+      "member": "doc-ff44512bfc50f343c7bd.html",
+      "sha": "ff44512bfc50f343c7bd3497defaaa6465b332aabe62b130066ae6ab19f9a15d",
+      "spans": [
+        [
+          208,
+          232
+        ],
+        [
+          905,
+          1237
+        ],
+        [
+          1383,
+          1736
+        ]
+      ]
+    },
+    "interpretations": [
+      {
+        "spans": [
+          "price",
+          "contact",
+          "submission"
+        ],
+        "blocked": [
+          "closing",
+          "submission"
+        ],
+        "reason": {
+          "closing": "Opening at 16:00 is distinct from noon submission.",
+          "submission": "Two times in conflict across table and text."
+        }
+      },
+      {
+        "spans": [
+          "price",
+          "clarification",
+          "submission"
+        ],
+        "blocked": [
+          "closing"
+        ],
+        "reason": "This conditional catering tender distinguishes the 2,500 purchase fee from the 30,000 guarantee. Questions are due 18 June. Manual bids are due at noon on 27 June. The table time 16:00 is the box opening. The notice gives priority to separate tender documents. Do not use the table time for submission."
+      }
+    ]
+  }
+}
