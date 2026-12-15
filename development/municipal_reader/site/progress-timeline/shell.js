@@ -7,7 +7,7 @@ const headerMenuAliases = {renters:'resident-questions', neighborhoods:'resident
 const defaultCity = 'municipality-katzrin';
 const defaultRecord = 'intake-kz-daliyot-head-acceptance';
 let home=document.getElementById('reader-home');
-let requested, moduleReady, pendingSearch, resumeHome;
+let requested, moduleReady, pendingSearch, resumeHome, pendingPlace;
 async function readCatalogue(){
   // Retry only this read-only request. A failed attempt must never replay
   // navigation, an account action or an AI submission.
@@ -272,6 +272,12 @@ async function attach() {
   dashboard.navigatePreviousItem = query => navigate(query, detailFragment('selected-view', query.get('record')), true);
   surface = components.mountTimeline(doc, data, {
     detail: readDetail,
+    takePlaceLayers(city,question,place){
+      if(pendingPlace?.city!==city||pendingPlace.question!==question||pendingPlace.place!==place)return;
+      const {layers}=pendingPlace;
+      pendingPlace=null;
+      return layers;
+    },
     detailParents,
     closeNestedDetail,
     open: writeDetail,
@@ -290,12 +296,25 @@ async function attach() {
   doc.addEventListener('click', event => {
     if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest?.('a[href]');
-    if (!link || link.hasAttribute('download') || (link.target && !['_self', '_top'].includes(link.target))) return;
+    if (!link || link.hasAttribute('download')) return;
     const url = new URL(link.href);
     // The homepage belongs to this outer page. Sending its URL to the
     // embedded dashboard instead would select a default decision.
     if (url.origin !== location.origin || url.pathname !== location.pathname || isHome(url)) return;
+    // The map's generic source popup opens publications in a separate tab.
+    // Follow Reader marker links in this view so a related map can retain
+    // the reader's choices. Modified clicks still open the original URL.
+    const marker=link.closest('#protocol-map-object');
+    const detail=new URLSearchParams(url.hash.slice(1));
+    if(marker&&detail.has('map-question')&&detail.has('place')){
+      event.preventDefault();
+      marker.close();
+      writeDetail('map-question',detail.get('map-question'),false,false,false,null,detail.get('place'));
+      return;
+    }
+    if(link.target&&!['_self','_top'].includes(link.target)&&!(marker&&url.searchParams.has('record')))return;
     if (!navigate(url.searchParams, url.hash)) return;
+    marker?.close();
     event.preventDefault();
     const record = url.searchParams.get('record');
     if (record && !url.searchParams.has('answer') && (!url.hash || new URLSearchParams(url.hash.slice(1)).has('selected-view'))) {
@@ -458,6 +477,7 @@ async function startHome(){
       (trigger.isConnected?trigger:search).focus({preventScroll:true});
     };
     pendingSearch=query;
+    pendingPlace=trigger.placeLayers?.();
     history.replaceState({feed:{tab,filter,pageSize,top}},'');
     const detail=new URL(url).hash;
     history.pushState(detail?{backOnClose:true}:null,'',url);
@@ -961,7 +981,9 @@ async function startHome(){
       sourceLink.href=window.MunicipalMapFocus.pointURL(selection.pin,ids);
       sourceLink.textContent='הצגת הנקודה והשכבות שנבחרו ב־GovMap ('+ids.length+')';
     }
+    let nationalEdited=false;
     const nationalMenu=window.MunicipalMapFocus.nationalMenu(national,()=>{
+      nationalEdited=true;
       drawArea?.layersChanged();
       updateSource();
       // A fast first click can run before the menu has its final height.
@@ -1181,7 +1203,14 @@ async function startHome(){
           if(matches?.length){
             const related=node('details','','rh-place-questions');
             related.append(node('summary','שאלות שמציגות את המקום במפה ('+matches.length+')'));
-            for(const q of matches)related.append(questionView({...q,place:item.feature},true));
+            for(const q of matches){
+              const a=questionView({...q,place:item.feature},true);
+              // Transfer only on the explicit question link for this feature,
+              // never on a decision found by the distance search.
+              a.placeLayers=()=>({city:current,question:q.id,place:item.feature,
+                layers:nationalEdited?national.filter(row=>row.checked).map(row=>row.number):null});
+              related.append(a);
+            }
             row.append(related);
           }
           if(item.bus){

@@ -7,6 +7,52 @@ import {entityPlaces} from './entity-places.js?v=1';
 import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,followLabel,followNotice,projectUpdates,projectEvidence,laterDocument,dateLabel,namedProject} from './question-header.js?v=19';
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
+
+// Each row starts with the two comparison layers to enable. In a mixed
+// view, prefer the most specific pair over generic plans and street context.
+// The ordering is independent of the order in which shapes were drawn.
+const nationalProfiles={
+  tender:[362,363,11],parcel:[203,15,21,11,14],
+  preschool:[18,20],school:[17,20],clinic:[96,20],sport:[400,20],
+  boundary:[125,202,203,14,303,216477],landUse:[14,303,203,216477,53,142],
+  neighborhood:[22,13,20],plan:[203,14,125,202,303,216477],transport:[20,210506,239488]
+};
+function sourceLayer(href){
+  if(!href)return;
+  let url;
+  try{url=new URL(href);}catch{return;}
+  if(url.hostname==='apps.land.gov.il'&&url.pathname.startsWith('/MichrazimSite/'))return 'tender';
+  if(url.hostname==='ags.iplan.gov.il'&&url.pathname.endsWith('/Xplan/MapServer/4/query'))return 'landUse';
+  if(url.hostname==='open.govmap.gov.il'){
+    const type=url.searchParams.get('typeNames');
+    if(type==='regional_authorities')return 'boundary';
+    if(type==='parcel_all')return 'parcel';
+  }
+}
+function suggestNationalLayers(sites){
+  const profiles=new Set();
+  for(const {kind,symbol,parcel,urls,comparisons} of sites){
+    const sources=urls.map(sourceLayer);
+    if(sources.includes('tender'))profiles.add('tender');
+    if(parcel||kind==='parcel'||kind==='lots'||symbol==='parcel'||sources.includes('parcel'))profiles.add('parcel');
+    else if(symbol==='park'||sources.includes('landUse'))profiles.add('landUse');
+    else if(sources.includes('boundary'))profiles.add('boundary');
+    else if(kind==='plan'||symbol==='plan'){
+      if(comparisons.includes('boundary'))profiles.add('boundary');
+      else if(comparisons.includes('landUse'))profiles.add('landUse');
+      else profiles.add('plan');
+    }
+    if(kind==='neighborhood'||symbol==='neighborhood')profiles.add('neighborhood');
+    if(kind==='preschools'||symbol==='preschool')profiles.add('preschool');
+    else if(kind==='schools'||kind==='school_buildings'||symbol==='school')profiles.add('school');
+    if(kind==='clinics'||symbol==='health')profiles.add('clinic');
+    if(kind==='sports'||symbol==='sport')profiles.add('sport');
+    if(kind==='stops'||kind==='street'||symbol==='street')profiles.add('transport');
+  }
+  const ids=Object.keys(nationalProfiles).filter(key=>profiles.has(key)).flatMap(key=>nationalProfiles[key]);
+  return [...new Set(ids)].map(String);
+}
+
 // This module is mounted exclusively by the separate page, in its own copy
 // of the municipal dashboard. The dashboard still owns record and map selection.
 export function mountTimeline(doc, data, nav) {
@@ -1134,10 +1180,73 @@ export function mountTimeline(doc, data, nav) {
     for(const q of rows)fold.append(detailLink(q.title,q.kind,q.id,'pt-question',false,id));
     return fold;
   };
+  function nationalContext(view,map,markers,selected){
+    const {city,focus}=view, records=new Set(view.record_ids);
+    const sites=[], matches=new Set(), features=new Set();
+    const question=Boolean(focus.question_layer_mode);
+    const place=selected&&nav.detail().get('place');
+    // A history is narrower than a subject. Two votes about the same
+    // neighborhood can have different, independently documented histories.
+    const stages=!question&&state.issue?chronology(state.issue).stages:[];
+    const timeline=records.size&&[...records].every(id=>stages.some(s=>s.record===id))?
+      JSON.stringify([state.issue.id,stages.map(s=>s.id).sort()]):null;
+    const add=(place,shape,record,feature)=>{
+      const urls=[place.source_url,indexedPack.sources?.[place.source]?.url,
+        ...(place.role_links||[]).map(link=>link.href)];
+      // A plan outline alone does not identify the comparison. Use the
+      // current question, or maps explicitly citing this vote at this marker.
+      const linked=map?[map]:(maps.byFeature.get(feature)||[]).filter(q=>q.markers.get(feature)?.includes(record));
+      const comparisons=linked.flatMap(q=>q.sourceIds.map(id=>sourceLayer(indexedPack.sources?.[id]?.url)));
+      sites.push({kind:place.kind,symbol:shape.symbol,parcel:shape.reference.parcelOutline,urls,comparisons});
+    };
+    for(const {shape,related,linked} of markers){
+      if(focus.town_only||focus.context_owner||shape.background||selected&&shape!==selected)continue;
+      if(map){
+        // Part of an answer's linked map can be for orientation only.
+        if(focus.question_layer_mode==='evidence'&&!linked.size)continue;
+        for(const id of related.features){
+          // Several institutions can share a drawing at one coordinate.
+          if(!map.features.includes(id)||place&&id!==place)continue;
+          features.add(id);
+          add(indexedPack.features[id],shape);
+          for(const rid of map.markers.get(id)||[])if(linked.has(rid))matches.add(JSON.stringify([rid,id]));
+        }
+      }else{
+        // byObject already excludes fallback locations, orientation markers
+        // and places supplied only for context.
+        for(const {id,place,feature} of maps.byObject.get(shape.style_key)||[]){
+          if(!records.has(id)||!shape.site_ids.includes(place.site_id))continue;
+          add(place,shape,id,feature);
+          matches.add(JSON.stringify([id,place.object,place.site_id]));
+          if(feature&&related.features.has(feature)){
+            features.add(feature);
+            matches.add(JSON.stringify([id,feature]));
+          }
+        }
+        if(question&&!records.size){
+          const interest=indexedPack.decision_places?.interest?.[nav.detail().get('question')];
+          for(const p of interest?.places||[])if(p.object===shape.style_key&&!p.fallback&&!p.context_for&&!p.orientation_only)add(p,shape);
+        }
+      }
+    }
+    const initial=place&&features.has(place)?nav.takePlaceLayers?.(city,map.id,place):null;
+    const suggestions=suggestNationalLayers(sites);
+    return {city,timeline,question,matches,features,place,suggestions,
+      defaults:new Set(suggestions.slice(0,2)),manual:initial?new Set(initial):null,
+      continues(previous){
+        if(previous?.city!==city)return false;
+        if(timeline&&timeline===previous.timeline)return true;
+        if(!question&&!previous.question)return false;
+        // Match an answer's cited vote and marker, or an explicit place link.
+        // A place link alone never adds a decision to the question's sources.
+        return [...matches].some(key=>previous.matches.has(key))||
+          Boolean(place&&previous.features.has(place)||previous.place&&features.has(previous.place));
+      }};
+  }
   // Extend only this Reader's copy of the clickable shapes. Keep provider
   // geometry, selection, sources and the original map controller untouched.
   root.readerMapLinks=view=>{
-    if(!view?.focus?.shapes?.length || view.city!==state?.city)return view;
+    if(!view?.focus?.shapes || view.city!==state?.city)return view;
     const index=mapIndex();
     if(!index)return view;
     const detail=nav.detail();
@@ -1156,14 +1265,18 @@ export function mountTimeline(doc, data, nav) {
     }
     const route=new URLSearchParams({municipality:state.city,view:'records'});
     const place=detail.get('place');
+    const markers=[];
     let selected;
     const shapes=view.focus.shapes.map(shape=>{
       if(!shape.reference?.evidence)return shape;
       const links=[];
       const related=index.forShape(shape,current||answerMap,Boolean(answerMap));
+      const linked=new Set();
+      markers.push({shape,related,linked});
       for(const id of related.records){
         if(answerMap&&(!cited.has(id)||!answer.records.includes(id)))continue;
         if(nativeRecords.get(id)?.municipality_id!==state.city)continue;
+        linked.add(id);
         links.push({label:'החלטה עם אותו סימון · '+nativeName(id),href:recordLink(id,true).href});
       }
       for(const [q,key] of related.maps){
@@ -1174,7 +1287,8 @@ export function mountTimeline(doc, data, nav) {
       return {...shape,reference:{...shape.reference,links:[...(shape.reference.links||[]),...links]}};
     });
     const focus={...view.focus,shapes};
-    if(!selected)return {...view,focus};
+    const national=nationalContext(view,current||answerMap,markers,selected);
+    if(!selected)return {...view,focus,national};
     // GovMap draws the original geometry. Keep the other sites visible
     // for comparison, with a distinct color and a camera on the chosen site.
     const feature=indexedPack.features[place], bounds=feature.geometry.bounds;
@@ -1192,7 +1306,7 @@ export function mountTimeline(doc, data, nav) {
       const pad=Math.max(65,Math.max(u-x,v-y)*0.3);
       focus.timeline_bounds=[x-pad,y-pad,u+pad,v+pad];
     }
-    return {...view,key,focus};
+    return {...view,key,focus,national};
   };
   root.entityPlaces = recordId => {
     const pack = geography.placePack();

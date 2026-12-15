@@ -868,9 +868,14 @@ async function check(browserType,mobile){
       await find(mobile?'.r-mobile-map':'.r-open-map').click();
       await find('#narrative-map[data-map-render=rendered]').waitFor({state:'attached'});
       const map=find('#layout-govmap'),menu=find('.protocolLayerMenu');
-      const original=await state(map);
+      const original=await confirmed(map,['mehoziot_app_taba','mehoziot_app_yk']);
       await menu.locator(':scope > summary').click();
       const search=menu.locator('.rm-filter-input');
+      // Start the manual preset checks from the base map after verifying
+      // the plan's automatic backgrounds.
+      await menu.locator('.nationalLayers > summary').click();
+      await menu.locator('.nationalActions button').last().click();
+      await confirmed(map,[]);
       await search.fill('גוש וחלקה');
       await menu.locator('.nationalActions button').first().click();
       await menu.locator('[data-national="15"][data-status="enabled"]').waitFor();

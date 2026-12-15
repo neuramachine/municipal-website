@@ -303,7 +303,7 @@
     return link;
   }
   const serviceLabel=id=>id==='200555'?'תחנות טיפת חלב':'בתי חולים';
-  function nationalMenu(rows,change){
+  function nationalMenu(rows,change,guidance){
     const box=document.createElement('details'),title=document.createElement('summary');
     box.className='nationalLayers';
     const note=document.createElement('p');
@@ -334,6 +334,11 @@
     clear.textContent='ניקוי שכבות ארציות';
     tools.append(clear);box.append(title,note,tools,choices);
     const entries=[];
+    const shortcuts=document.createElement('div');
+    shortcuts.className='nationalSuggestions';
+    const heading=document.createElement('b');
+    heading.textContent='הצעות לפי המקומות המסומנים';
+    shortcuts.append(heading);
     for(const [name] of nationalGroups){
       const group=document.createElement('div'),heading=document.createElement('b');
       heading.textContent=name;group.append(heading);choices.append(group);
@@ -355,6 +360,27 @@
         group.append(help);
       }
     }
+    // Shortcuts and the catalogue share the same selection and provider status.
+    for(const id of guidance?.suggestions||[]){
+      const entry=entries.find(item=>item.layer.number===id);
+      if(!entry)continue;
+      const button=document.createElement('button'),badge=document.createElement('span');
+      button.type='button';button.dataset.suggestLayer=id;
+      button.append(entry.layer.label_he,badge);
+      button.onclick=entry.button.onclick;
+      shortcuts.append(button);
+      entry.shortcut={button,badge};
+    }
+    const countSuggested=shortcuts.childElementCount-1;
+    const restore=document.createElement('button');
+    if(countSuggested){
+      restore.type='button';restore.dataset.restoreNational='';
+      restore.textContent='חזרה לבחירה אוטומטית';
+      restore.onclick=()=>change(true);
+      shortcuts.append(restore);
+      note.textContent='להשוואה בלבד. בחירת שכבה אינה מעידה על קשר להחלטה. המידע עשוי להיות מאוחר ממנה והכיסוי תלוי באזור ובזום.';
+      tools.before(shortcuts);
+    }
     clear.onclick=()=>{for(const row of rows)row.checked=false;change();};
     const normal=s=>s.replace(/['"״׳]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     box.filterLayers=raw=>{
@@ -374,23 +400,37 @@
       }
       box.hidden=!!text&&!count;
       box.open=!!text&&!!count;
+      shortcuts.hidden=!!text;
       note.hidden=!!text;tools.hidden=!!text&&!bundle.size;
       return count;
     };
     box.sync=report=>{
       const status=new Map(report.map(r=>[r.alias.toLowerCase(),r.status]));
       let count=0,failed=0,pending=0;
-      for(const {layer,button,badge} of entries){
+      for(const entry of entries){
+        const {layer,shortcut}=entry;
         const current=layer.checked?(status.get(layer.aliases[0].toLowerCase())||'loading'):'off';
         const label={off:'',loading:'טוען…',enabled:'פעילה',unavailable:'לא זמינה',unconfirmed:'לא אושרה'}[current];
         if(layer.checked)count++;
         if(current==='loading')pending++;
         if(current==='unavailable'||current==='unconfirmed')failed++;
         const pressed=String(!!layer.checked);
-        if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
-        if(button.dataset.status!==current){button.dataset.status=current;badge.textContent=label;}
+        for(const {button,badge} of shortcut?[entry,shortcut]:[entry]){
+          if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+          if(button.dataset.status!==current){button.dataset.status=current;badge.textContent=label;}
+        }
       }
-      const summary='שכבות ארציות · GovMap'+(count?' ('+count+')':'')+
+      const automatic=countSuggested&&guidance.manual===null;
+      if(countSuggested){
+        const mode=automatic?'auto':'manual';
+        if(box.dataset.selection!==mode){
+          box.dataset.selection=mode;
+          heading.textContent=automatic?'בחירה אוטומטית לפי המקום':'בחירה ידנית · הצעות לפי המקום';
+          restore.hidden=Boolean(automatic);
+        }
+      }
+      const summary='שכבות ארציות · GovMap'+(count?' ('+count+')':countSuggested?' · '+countSuggested+' הצעות':'')+
+        (automatic?' · אוטומטי':'')+
         (failed?' · '+failed+' לא אושרו':pending?' · טוען…':'');
       if(title.textContent!==summary)title.textContent=summary;
       clear.disabled=!count;

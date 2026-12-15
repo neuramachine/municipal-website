@@ -653,6 +653,11 @@ body.reader #narrative-map .protocolMapActions .protocolMapPopover{border:1px so
 body.reader #narrative-map .protocolMapActions .protocolMapPopover label{font-size:14px!important;font-weight:510!important;min-height:36px!important;color:var(--text)!important}
 body.reader #narrative-map .protocolMapActions .protocolMapPopover :is(button,small){font-size:13px!important}
 body.reader #narrative-map .protocolMapActions .protocolMapPopover input{accent-color:var(--brand)}
+body.reader #narrative-map .nationalSuggestions{display:flex;flex-wrap:wrap;gap:6px;padding:10px;margin-bottom:10px;background:#f1f6f7;border-radius:10px}
+body.reader #narrative-map .nationalSuggestions b{width:100%;color:#235c59}
+body.reader #narrative-map .nationalSuggestions button{min-height:42px;max-width:100%;border-color:#bfd5d3}
+body.reader #narrative-map .nationalSuggestions button[aria-pressed=true]{color:#07504a;background:#d7eeeb;border-color:#39827a}
+body.reader #narrative-map .nationalSuggestions span:not(:empty){margin-inline-start:6px}
 body.reader #narrative-map .layoutGovMapFrame{position:static!important;display:block!important;inset:auto!important;width:100%!important;background:#e9efe6;box-shadow:none;border:none!important;margin:0;min-height:0!important}
 body.reader #narrative-map .pt-decision-map{display:flex!important;align-items:center!important;justify-content:space-between!important;align-self:stretch!important;
   justify-self:stretch!important;flex:none!important;gap:8px!important;flex-wrap:nowrap!important;padding:0 15px!important;

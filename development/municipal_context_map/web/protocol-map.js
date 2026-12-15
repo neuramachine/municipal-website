@@ -370,13 +370,22 @@
       Math.max(box[2]-box[0],box[3]-box[1])<=600&&selected.shapes.some(s=>s.type==='polygon');
     currentLayers=sorted.map(x=>({...x,checked:x.background?(backgroundChoice??Boolean(compactPlan)):
       layerIntent==='question'?recommended.has(x.id):layerIntent==='custom'&&Boolean(previous.get(x.id))}));
+    // A cleared set is a manual choice too. Only an untouched view follows
+    // automatic defaults. Local layers always follow their own source records.
+    const guidance=geographyQuestion?.city===data.municipality_id?geographyQuestion.national:null;
+    const chosen=guidance?.manual??guidance?.defaults;
     const national=MunicipalMapFocus.nationalLayers.map(layer=>({...layer,
-      checked:layerIntent==='custom'&&Boolean(previous.get(layer.id))}));
+      checked:chosen?chosen.has(layer.number):layerIntent==='custom'&&Boolean(previous.get(layer.id))}));
     currentLayers.push(...national);
     layerBody.replaceChildren();
-    nationalMenu=MunicipalMapFocus.nationalMenu(national,()=>{
-      layerIntent='custom';draw();
-    });
+    nationalMenu=MunicipalMapFocus.nationalMenu(national,(automatic=false)=>{
+      if(guidance&&automatic){
+        guidance.manual=null;
+        for(const row of national)row.checked=guidance.defaults.has(row.number);
+      }else if(guidance)guidance.manual=new Set(national.filter(row=>row.checked).map(row=>row.number));
+      else layerIntent='custom';
+      draw();
+    },guidance);
     layerBody.append(nationalMenu);
     const directory=MunicipalMapFocus.placeDirectory(local?.atlas,entry=>{
       pickedPoint=entry;
@@ -453,6 +462,9 @@
           unmapped?.key===unmappedQuestion?.key && unmapped?.city===unmappedQuestion?.city)return;
         const priorQuestion=geographyQuestion;
         const priorUnmapped=unmappedQuestion;
+        if(priorQuestion?.national?.manual&&question?.national?.continues(priorQuestion.national)){
+          question.national.manual=new Set(priorQuestion.national.manual);
+        }
         storyPolicy=story;geographyQuestion=question;unmappedQuestion=unmapped;
         if(!contextData)return;
         if(question||unmapped||priorQuestion||priorUnmapped||!['custom','search','focus'].includes(layerIntent)){
@@ -464,6 +476,7 @@
     window.dispatchEvent(new Event('resident-geography-map-ready'));
   }
   function usePlaceBackground(){
+    if(geographyQuestion?.national)geographyQuestion.national.manual=new Set();
     layerIntent='focus';currentLayers.forEach(layer=>layer.checked=false);syncLayers();
   }
   const placesOnlyButton=button('חזרה למפת הבסיס',()=>{backgroundChoice=false;usePlaceBackground();draw();});
@@ -576,7 +589,9 @@
     const layerLabel='שכבות גאוגרפיות'+(contextData?.local_map?' מקומיות וארציות':contextData?.decision_map?' לכל המפה':'')+
       (hasCatalogue?' · '+available+' זמינות':'')+(count?' · '+count+' נבחרו':'');
     layerTitle.setAttribute('aria-label',layerLabel);layerTitle.title=layerLabel;layerBox.dataset.selectionSource=layerIntent;
-    const origin=layerIntent==='custom'?'נבחרו ידנית':geographyQuestion?.focus.decision_mode?'לפי ההחלטות במפה':geographyQuestion?'לפי השאלה':storyPolicy?'לפי ציר ההתקדמות':contextData?.citizen_question||contextData?.question?'לפי השאלה':'לפי העניין';
+    const origin=active.some(x=>x.national)?(geographyQuestion?.national?.manual===null?
+      'שכבות במפה (הארציות נבחרו אוטומטית)':'שכבות במפה (הארציות נבחרו ידנית)'):
+      layerIntent==='custom'?'נבחרו ידנית':geographyQuestion?.focus.decision_mode?'לפי ההחלטות במפה':geographyQuestion?'לפי השאלה':storyPolicy?'לפי ציר ההתקדמות':contextData?.citizen_question||contextData?.question?'לפי השאלה':'לפי העניין';
     const failed=active.filter(layer=>layer.objects&&['unavailable','fallback'].includes(panel.dataset.mapRender)||layer.aliases.some(alias=>['unavailable','unconfirmed'].includes(layerReport.find(x=>x.alias===alias)?.status)));
     const pending=active.some(layer=>layer.objects&&panel.dataset.mapRender!=='rendered'||layer.aliases.some(alias=>!layerReport.find(x=>x.alias===alias)||layerReport.find(x=>x.alias===alias).status==='loading'));
     layerStatus.textContent=count?(failed.length?'לא אושרה הפעלה: '+failed.map(x=>x.label_he).join(' · '):pending?'מפעיל שכבות ב-GovMap…':
@@ -587,7 +602,11 @@
     layerStatus.dataset.active=String(count>0&&!pending&&!failed.length);
 
   }
-  function useDefaultMap(redraw=true){if(geographyQuestion)window.dispatchEvent(new Event('resident-geography-map-exit'));layerIntent='search';currentLayers.forEach(x=>x.checked=false);syncLayers();if(redraw)draw();}
+  function useDefaultMap(redraw=true){
+    if(geographyQuestion?.national)geographyQuestion.national.manual=new Set();
+    if(geographyQuestion)window.dispatchEvent(new Event('resident-geography-map-exit'));
+    layerIntent='search';currentLayers.forEach(x=>x.checked=false);syncLayers();if(redraw)draw();
+  }
   function hideOptions(){if(sharedSearch)return;options.hidden=true;input.setAttribute('aria-expanded','false');activeIndex=-1;input.removeAttribute('aria-activedescendant');}
   function mapURL(){
     const national=currentLayers.filter(layer=>layer.checked&&layer.national).map(layer=>layer.number);

@@ -433,8 +433,8 @@ export function readerMaps(pack,city){
     for(const p of list){
       const geometry=places.objects?.[p.object]?.geometry;
       if(!p.object||p.fallback||p.orientation_only||p.context_for||!geometry?.wkts?.length)continue;
-      add(byObject,p.object,{id,place:p});
       const feature=matchingFeature(p.site_id,geometry);
+      add(byObject,p.object,{id,place:p,feature});
       if(feature)add(recordsByFeature,feature,id);
     }
   }
@@ -456,6 +456,7 @@ export function readerMaps(pack,city){
       }
       const row={kind:'map-question',city,id:choice?q.id+'~'+choice.area:q.id,
         title:choice?choice.name+' · '+q.title:q.title,records,features,markers,audience:'resident',mapId:q.id,
+        sourceIds:choice?.sources||q.sources||[],
         locations:features.map(id=>({id,text:normalize(pack.features[id].name_he)}))};
       byId.set(row.id,row);
       if(choice===q.choices?.[0])byId.set(q.id,row);
@@ -496,7 +497,9 @@ export function readerMaps(pack,city){
     const maps=new Map(), records=new Set(), features=new Set();
     if(!shape.background)for(const id of shape.site_ids||[]){
       const key=matchingFeature(id,{...shape,crs:pack.geometry_crs});
-      if(!key)continue;
+      // Successive stages can repeat the exact same marker. Only distinct
+      // features on a shared drawing make the destination ambiguous.
+      if(!key||features.has(key))continue;
       features.add(key);
       for(const row of byFeature.get(key)||[])if(includeCurrent||row!==current)
         maps.set(row,maps.has(row)?null:key);
