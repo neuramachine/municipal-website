@@ -4,7 +4,12 @@
   'use strict';
   const $ = (s, node=document) => node.querySelector(s);
   const root=$('#rag-dashboard');
-  if(!root) return;
+  if(!root){
+    // The opening page loads this script only when the map is requested.
+    const home=$('#reader-home');
+    if(home)home.openAreaMap=openAreaMap;
+    return;
+  }
   document.body.classList.add('reader');
   const icons={
     close:'m6 6 12 12M18 6 6 18',external:'M14 4h6v6m0-6L9 15M10 5H4v15h15v-6',
@@ -55,7 +60,7 @@
   // These are straight-line measurements from the provider's pin to a
   // published geometry in Israeli Transverse Mercator metres, never a claim
   // that an address is affected or that a service is accessible by road.
-  function measure({x,y},object){
+  function measure({x,y},object,geometry){
     const g=object?.geometry;
     if(g?.crs!==2039)return;
     if(g.type==='point'){
@@ -66,7 +71,7 @@
     const paths=object.rings||g.wkts?.map(w=>[...w.matchAll(/\(([^()]+)\)/g)]
       .map(m=>m[1].split(',').map(pair=>pair.trim().split(/\s+/).map(Number))));
     if(!paths?.length||(!polygon&&g.type!=='line'))return;
-    if(polygon&&window.MunicipalMapFocus.insideRings(x,y,paths))return {distance:0,inside:true};
+    if(polygon&&geometry.insideRings(x,y,paths))return {distance:0,inside:true};
     let distance=Infinity;
     for(const line of paths.flat()){
       for(let i=1;i<line.length;i++){
@@ -77,13 +82,16 @@
     }
     return {distance};
   }
-  function nearbyResults(pack,pin,radius){
-    const places=pack.decision_places, cache=new Map(), decisions=[], facilities=[];
+  function nearbyResults(pack,pin,radius,geometry=window.MunicipalMapFocus){
+    const places=pack.decision_places, cache=new Map(), decisions=[], features=[];
     for(const [id,list] of Object.entries(places?.records||{})){
       let best;
-      for(const p of list){
+      for(const mention of list){
+        // A plan supplied as context for a point must not outrank the
+        // point or personalise recommendations for the whole plan.
+        const p=mention.context_for?{...mention,orientation_only:true}:mention;
         if(p.fallback||!p.object)continue;
-        if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object]));
+        if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object],geometry));
         const hit=cache.get(p.object);
         if(!hit||!(hit.distance<=radius))continue;
         // Prefer a documented connection over a landmark for orientation.
@@ -94,12 +102,200 @@
       if(best?.title)decisions.push(best);
     }
     for(const f of Object.values(pack.features||{})){
-      const hit=measure(pin,f);
+      const hit=measure(pin,f,geometry);
       if(hit?.distance<=radius&&f.name_he)
-        facilities.push({...hit,title:f.name_he,source:pack.sources?.[f.source]});
+        features.push({...hit,feature:f.id,title:f.name_he,limit:f.limit_he,source:pack.sources?.[f.source]});
     }
     const nearest=(a,b)=>a.distance-b.distance||a.title.localeCompare(b.title,'he');
-    return [decisions.sort(nearest),facilities.sort(nearest)];
+    return [decisions.sort(nearest),features.sort(nearest)];
+  }
+  // GovMap's click event can disappear with as little as 2 px of motion.
+  // Read gestures in the same-origin host using the provider's live ITM
+  // extent. All drawing, including the radius and pin, stays in GovMap.
+  function bindAreaInput(frame,signal,select,navigate){
+    const win=frame.contentWindow, state=win.municipalMapState;
+    const pad=win.document.createElement('div');
+    // Leave the native zoom, location, imagery and attribution controls
+    // interactive in their corners. Clicks there still use GovMap events.
+    Object.assign(pad.style,{position:'absolute',inset:'0',cursor:'crosshair',touchAction:'none',
+      clipPath:`polygon(84px 0,100% 0,100% calc(100% - 44px),
+        calc(100% - 140px) calc(100% - 44px),calc(100% - 140px) 100%,84px 100%,
+        84px max(112px,100% - 144px),0 max(112px,100% - 144px),0 112px,84px 112px)`});
+    win.document.body.append(pad);
+    const pointers=new Map();
+    let start,dragging,tap,animation,wheelAt=-Infinity;
+    function cancelTap(){
+      clearTimeout(tap);
+      tap=null;
+    }
+    signal.addEventListener('abort',()=>{
+      cancelTap();cancelAnimationFrame(animation);pad.remove();
+    },{once:true});
+    const position=e=>({x:e.clientX-win.innerWidth/2,y:e.clientY-win.innerHeight/2});
+    function fingers(){
+      const [a,b]=pointers.values();
+      return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.hypot(a.x-b.x,a.y-b.y)}:a;
+    }
+    function anchor(p){
+      const {extent:e,level}=state;
+      const sx=(e.xmax-e.xmin)/win.innerWidth,sy=(e.ymax-e.ymin)/win.innerHeight;
+      return {p,level,sx,sy,x:(e.xmin+e.xmax)/2+p.x*sx,y:(e.ymin+e.ymax)/2-p.y*sy};
+    }
+    // Keep the map location under the cursor or pinch midpoint stationary.
+    function move(a,p,steps){
+      const level=Math.max(0,Math.min(17,a.level+steps)),scale=2**(a.level-level);
+      navigate({x:a.x-p.x*a.sx*scale,y:a.y+p.y*a.sy*scale,level,marker:false});
+    }
+    pad.onpointerdown=e=>{
+      if(e.button!==0||!state.extent)return;
+      pad.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId,position(e));
+      dragging=pointers.size>1;
+      if(dragging)cancelTap();
+      start=anchor(fingers());
+    };
+    pad.onpointermove=e=>{
+      if(!pointers.has(e.pointerId))return;
+      pointers.set(e.pointerId,position(e));
+      const p=fingers();
+      if(!dragging&&Math.hypot(p.x-start.p.x,p.y-start.p.y)<(e.pointerType==='mouse'?6:10))return;
+      dragging=true;cancelTap();
+      pad.style.cursor='grabbing';
+      const a=start,steps=p.span&&a.p.span?Math.round(Math.log2(p.span/a.p.span)):0;
+      cancelAnimationFrame(animation);
+      animation=requestAnimationFrame(()=>move(a,p,steps));
+    };
+    function finish(e){
+      if(!pointers.delete(e.pointerId))return;
+      if(pointers.size){start=anchor(fingers());return;}
+      pad.style.cursor='crosshair';
+      if(dragging||e.type!=='pointerup')return;
+      const a=start;
+      // Coalesce a quick pair before moving the camera under the second tap.
+      if(tap){
+        cancelTap();
+        select(a,Math.min(17,a.level+1));
+      }else tap=setTimeout(()=>{tap=null;select(a,a.level);},210);
+    }
+    pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=finish;
+    pad.onwheel=e=>{
+      if(!state.extent||!e.deltaY||pointers.size)return;
+      e.preventDefault();
+      if(e.timeStamp-wheelAt<140)return;
+      wheelAt=e.timeStamp;
+      const p=position(e);
+      move(anchor(p),p,-Math.sign(e.deltaY));
+    };
+    return cancelTap;
+  }
+  // Reuse the existing same-origin GovMap host and its geometry renderer.
+  // Listen for free clicks only in this picker. Evidence maps retain their
+  // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick}){
+    const boundary=pack.local_map?.municipality_area?.geometry;
+    if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
+      failed();return;
+    }
+    const [x0,y0,x1,y1]=boundary.bounds;
+    let revision=0,delivered=0,cancelTap,pendingView;
+    // Moving the camera while GovMap is confirming the pin can make it
+    // wait for the old zoom until timeout. Keep only the latest gesture.
+    function navigate(view){
+      if(revision!==delivered)pendingView=view;
+      else frame.contentWindow.govmap.zoomToXY(view,'map');
+    }
+    const timeout=()=>setTimeout(failed,30000);
+    let timer=timeout();
+    signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+    function draw(level=0){
+      if(signal.aborted)return;
+      pendingView=null;
+      cancelTap?.();
+      const {pin,radius}=selection;
+      const center=pin||{x:(x0+x1)/2,y:(y0+y1)/2};
+      const focus={kind:'neighborhood',local_only:true,level:7,radius_m:0,
+        center:{...center,crs:2039},fit_radius_m:pin?radius:Math.max(x1-x0,y1-y0)/2,
+        shapes:[],note_he:'מיקום משוער בלבד'};
+      if(pin){
+        focus.orientation_ring={...pin,radius_m:radius};
+        focus.shapes.push({type:'point',place_kind:'address',symbol:'address',color:'#553cb5',
+          label_he:selection.label||'הנקודה שבחרתם',wkts:['POINT('+pin.x+' '+pin.y+')']});
+      }else if(boundary.wkts?.length){
+        focus.bounds=boundary.bounds;
+        focus.shapes.push({type:'polygon',wkts:boundary.wkts,background:true,
+          color:'#6854ac',label_he:pack.name});
+      }
+      clearTimeout(timer);timer=timeout();
+      loading();
+      // Zoom in to show the search radius, but don't undo a user's closer
+      // street view when they refine the pin. Radius changes still refit it.
+      if(pin&&level){
+        const {MunicipalMapFocus}=frame.contentWindow;
+        if(level>MunicipalMapFocus.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true)){
+          focus.level=level;
+          focus.fit_radius_m=0;
+        }
+      }
+      frame.contentWindow.postMessage({type:'municipal-map-focus',requestId:++revision,
+        focus,layers:[],public_url:'https://www.govmap.gov.il/'},location.origin);
+    }
+    function select({x,y},level){
+      if(signal.aborted||!Number.isFinite(x)||!Number.isFinite(y))return;
+      selection.pin={x,y};
+      selection.label='';
+      onPick();
+      draw(level);
+    }
+    function pick({mapPoint},double=false){
+      if(signal.aborted||mapPoint?.spatialReference?.wkid!==2039)return;
+      const state=frame.contentWindow.municipalMapState;
+      if(!double)return select(mapPoint,state.level);
+      // Double taps also start a native zoom. A simultaneous zoomToXY can
+      // leave the host waiting for the wrong level until its camera timeout.
+      // Wait for that new view, bounded in case we're already at max zoom.
+      const extent=state.extent, pending=revision, until=performance.now()+300;
+      function afterZoom(){
+        if(signal.aborted||revision!==pending)return;
+        if(state.extent!==extent||performance.now()>=until)select(mapPoint,state.level);
+        else requestAnimationFrame(afterZoom);
+      }
+      requestAnimationFrame(afterZoom);
+    }
+    window.addEventListener('message',event=>{
+      if(event.origin!==location.origin||event.source!==frame.contentWindow||
+        event.data?.type!=='municipal-map-status')return;
+      const {status,requestId}=event.data;
+      if(status==='ready'){draw();return;}
+      if(requestId!==revision)return;
+      if(status==='fallback'){failed();return;}
+      // A resize of the same view (including returning from a decision)
+      // must not rebuild the result list, lose focus or scroll again.
+      if(status!=='rendered'||delivered===revision)return;
+      clearTimeout(timer);
+      delivered=revision;
+      const {govmap,MunicipalMapFocus}=frame.contentWindow;
+      if(!cancelTap){
+        try{
+          // Only the evidence viewer needs the transparent details buttons.
+          // Let a small correction over the existing pin reach the native map.
+          frame.contentDocument.getElementById('map-point-targets').hidden=true;
+          govmap.onEvent(govmap.events.CLICK,'map').progress(event=>pick(event));
+          // GovMap combines two quick taps into one event at the last point.
+          govmap.onEvent(govmap.events.DOUBLE_CLICK,'map').progress(event=>pick(event,true));
+          cancelTap=bindAreaInput(frame,signal,select,navigate);
+          frame.style.visibility='';
+        }
+        catch{failed();return;}
+      }
+      const {pin,radius}=selection;
+      ready(...(pin?nearbyResults(pack,pin,radius,MunicipalMapFocus):[[],[]]));
+      if(pendingView){navigate(pendingView);pendingView=null;}
+    },{signal});
+    // Do not present an interactive-looking map before its first extent
+    // and the pointer handlers are ready.
+    frame.style.visibility='hidden';
+    frame.src='/govmap-focus.html?layout=inline';
+    return draw;
   }
   function start(){
     const header=$('.SearchHeader'), workspace=$('.mainCivicWorkspace'), nav=$('.layoutSectionNav');
@@ -193,7 +389,7 @@
       if(pack?.city!==city.value||pack.geometry_crs!==2039){
         results.textContent='אין כרגע מידע מקומי זמין להשוואה.';return;
       }
-      const [decisions,facilities]=nearbyResults(pack,pin,Number(radius.value));
+      const [decisions,features]=nearbyResults(pack,pin,Number(radius.value));
       results.replaceChildren(el('p','rm-caution',(focus.reference_kind==='address'?'':'המיקום משוער. ')+
         'מרחק אווירי מהסיכה. קרבה אינה מעידה על השפעה על הכתובת או על זמינות שירות.'));
       function group(title,items){
@@ -214,6 +410,14 @@
             if(p.limit)row.append(el('p','',p.limit));
           }else{
             row.append(el('strong','',item.title),el('small','',distance));
+            if(item.limit)row.append(el('p','',item.limit));
+            const questions=root.readerPlaceQuestions?.(item.feature);
+            if(questions){
+              questions.addEventListener('click',e=>{
+                if(e.target.closest('a')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)displayMap(false,false);
+              });
+              row.append(questions);
+            }
             const src=item.source;
             if(src?.url&&/^https?:\/\//i.test(src.url)){
               const a=el('a','rm-facility-source',[src.title,src.as_of].filter(Boolean).join(' · '));
@@ -230,7 +434,7 @@
       const landmarks=decisions.filter(d=>d.place.orientation_only);
       group('החלטות ומקומות בסביבה',local);
       if(areas.length)group('תכניות ותחומים שכוללים את הסיכה',areas);
-      group('שירותים ומוסדות בסביבה',facilities);
+      group('מקומות ושטחים בסביבה',features);
       if(landmarks.length)group('מקומות להתמצאות בלבד',landmarks);
     }
     radius.onchange=around;
@@ -406,7 +610,7 @@
             }
           }
         }
-        return update(story,view,unmapped);
+        return update(story,root.readerMapLinks?.(view)||view,unmapped);
       };
     }
     let connectedMap;
@@ -507,11 +711,16 @@
       }
     }
     const announce=el('div','r-toast');announce.setAttribute('role','status');root.append(announce);
+    root.readerNotice=(text,duration=4000)=>{
+      clearTimeout(timer);
+      announce.textContent=text;
+      timer=setTimeout(()=>announce.textContent='',duration);
+    };
     root.readerShare=async()=>{
       const url=window.parent.location.href;
       try {
         await navigator.clipboard.writeText(url);
-        announce.textContent='הקישור הועתק';clearTimeout(timer);timer=setTimeout(()=>announce.textContent='',2400);
+        root.readerNotice('הקישור הועתק',2400);
       } catch {window.prompt('קישור להעתקה',url);}
     };
     function openSide(which) {
@@ -564,7 +773,9 @@
           if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
           event.preventDefault(); link.click();
         });
-        (index<4?related:extra).append(item);
+        const target=index<4?related:extra;
+        target.append(item);
+        if(link.dataset.context)target.append(el('small','rq-via',link.dataset.context));
       }
       if(links.length>4)related.append(extra);
     }
@@ -667,7 +878,7 @@
       decorateCards();
       decorate('.r-share','copy');decorate('.r-show-source','file');decorate('.r-date','calendar');
       decorate('.pt-selected-mode','file');decorate('.r-progress','clock');decorate('.r-related','copy');
-      decorate('.pt-mode-link','book');decorate('.r-questions','questions');
+      decorate('.r-questions','questions');
       decorate('.pt-decision-context > .r-affected h3','users');
       decorate('.pt-decision-context > .r-gap h3','help');
       if(!root.dataset.readerReady && (document.querySelector('.pt-installed')||!city.value)) {

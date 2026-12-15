@@ -264,8 +264,9 @@
     previousShortcut.disabled = root.dataset.loaded !== 'true' || !previousItem();
   }
   header.after(sectionNav);
-  const sectionSizes = new ResizeObserver(updateSectionShortcut);
-  for (const {section} of shortcuts) if (section !== drawer) sectionSizes.observe(section);
+  // The shortcut depends on the header and scroll position, not on the
+  // height of cards loading below the top edge of the timeline.
+  new ResizeObserver(updateSectionShortcut).observe(header);
   window.addEventListener('scroll', updateSectionShortcut, {passive: true});
   const itemObserver = new MutationObserver(syncDecisionSource);
   itemObserver.observe(reader, {attributes:true, attributeFilter:['data-episode-id','data-municipality-id','hidden']});
@@ -367,6 +368,8 @@
   const feedback = searchNode('div', '', 'searchFeedback');
   feedback.setAttribute('role', 'status');
   const answerBox = searchNode('div', '', 'municipalSearchAnswer');
+  const projectBox = searchNode('div', '', 'searchProject');
+  projectBox.id='municipal-search-project';
   const resultList = searchNode('div', '', 'municipalSearchLinks');
   resultList.id = 'municipal-search-links';
   resultList.setAttribute('role', 'listbox');
@@ -376,7 +379,7 @@
   const askButton = searchNode('button', 'קבלת תשובה', 'searchAskButton');
   askButton.type = 'submit';
   askButton.hidden = true;
-  dropdown.append(feedback, askButton, answerBox, mapResults, resultList);
+  dropdown.append(projectBox, feedback, askButton, answerBox, mapResults, resultList);
   searchForm.append(dropdown);
   searchInput.setAttribute('role', 'combobox');
   searchInput.setAttribute('aria-autocomplete', 'list');
@@ -455,6 +458,7 @@
     feedback.classList.toggle('isProcessing', busy);
   }
   function clearLocalResults() {
+    projectBox.replaceChildren();
     localHits = [];
     localDecisionSearch = false;
     localBox?.replaceChildren();
@@ -479,7 +483,7 @@
     }
     const shown = localBox.childElementCount;
     moreLocal.hidden = shown >= localHits.length;
-    localCount.textContent = moreLocal.hidden ? `${shown} תוצאות ברשות` :
+    localCount.textContent = moreLocal.hidden ? (shown===1?'תוצאה אחת ברשות':`${shown} תוצאות ברשות`) :
       `${shown} מתוך ${localHits.length} תוצאות ברשות`;
     return localBox.children[from];
   }
@@ -705,6 +709,12 @@
     }
     return a;
   }
+  function passageText(value){
+    // Strip the index's page prefix and the archived-copy header only.
+    // The linked original stays byte-for-byte intact.
+    return String(value||'').replace(/^\[(?:טבלה, )?עמוד(?:ים)? [\d, –-]+\]\s*/u,'')
+      .replace(/^.{0,360}?מובאה מתוך העותק השמור\s*·\s*[a-f0-9]{64}\s*/isu,'').trim();
+  }
   function renderHits(rows) {
     resultList.replaceChildren();
     for (const r of rows) {
@@ -719,7 +729,7 @@
       // Index rows can contain serialized field lists and internal ids.
       // Retain full source passages. Never turn an index field into a quote.
       const fields=['graph_field','catalog'].includes(r.status);
-      const excerpt = fields&&(r.status==='graph_field'||/\b[a-z][\w -]*\s*=/i.test(raw))?'':raw;
+      const excerpt = fields&&(r.status==='graph_field'||/\b[a-z][\w -]*\s*=/i.test(raw))?'':passageText(raw);
       if (r.source_only && !fields && excerpt) {
         const quote = searchNode('blockquote', excerpt);
         quote.dir = 'auto';
@@ -731,16 +741,40 @@
   }
   function renderAnswer(data) {
     answerBox.replaceChildren();
+    const sources=new Map();
     for (const claim of data.statements || []) {
       const row = data.results[claim.reference - 1];
       if (!row) continue;
-      const p = searchNode('p', claim.text);
-      p.dir = 'auto';
+      if(!sources.has(row))sources.set(row,{texts:new Set(),quotes:new Set()});
+      const {texts,quotes}=sources.get(row);
+      const text=passageText(claim.text),quote=passageText(claim.quote);
+      const original=String(claim.quote||'').trim();
+      const header=quote&&original.endsWith(quote)?original.slice(0,-quote.length):'';
+      if(text&&text!==row.title&&!header.includes(text))texts.add(text);
+      if(quote)quotes.add(quote);
+    }
+    let target=answerBox;
+    if(projectBox.childElementCount&&sources.size){
+      target=searchNode('details','','searchExcerpts');
+      target.append(searchNode('summary','קטעים נוספים מהמסמכים'));
+      answerBox.append(target);
+    }
+    for(const [row,{texts,quotes}] of sources){
+      const group=searchNode('article','','searchPassage');
+      for(const text of texts){
+        const p=searchNode('p',text);
+        p.dir='auto';
+        group.append(p);
+      }
       const details = searchNode('details', '', 'searchCitation');
-      const summary = searchNode('summary', 'מקור ' + claim.reference + ' · ' + row.title);
-      const quote = searchNode('blockquote',claim.quote);
-      quote.dir = 'auto';
-      details.append(summary, quote, linkTo(row, 'פתיחת ' + (kinds[row.kind] || 'הפריט')));
+      details.append(searchNode('summary',[row.title,row.page&&'עמוד '+row.page].filter(Boolean).join(' · ')||'פרטי המקור'));
+      for(const quote of quotes){
+        if(texts.has(quote))continue;
+        const block=searchNode('blockquote',quote);
+        block.dir='auto';
+        details.append(block);
+      }
+      if(row.href)details.append(linkTo(row, 'פתיחת ' + (kinds[row.kind] || 'הפריט')));
       if (row.sources?.length) {
         for (const source of row.sources) {
           const link = linkTo({source:source.href}, source.page ? 'עמוד ' + source.page : 'המקור', true);
@@ -748,8 +782,10 @@
           details.append(link);
         }
       } else if (row.source && row.source !== row.href) details.append(linkTo(row, 'פתיחת המקור', true));
-      answerBox.append(p, details);
+      group.append(details);
+      target.append(group);
     }
+    return sources;
   }
   function fetchSearch(endpoint, signal) {
     const params = new URL(location.href).searchParams;
@@ -841,15 +877,15 @@
       }
       if (!['answered','insufficient_evidence'].includes(data.status)) return retry('error');
       document.dispatchEvent(new Event('municipal-search-completed'));
-      renderHits(data.results);
-      renderAnswer(data);
+      const cited=renderAnswer(data);
+      renderHits(data.results.filter(row=>!cited.has(row)));
       const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);
       if (sourcesOnly) answerBox.after(resultList);
       stage = 'done';
       showMatch(answerLabel(data));
       searchStatus(data.status, sourcesOnly
         ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
-        : data.status === 'answered' ? 'תשובת המודל המקומי' : 'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.');
+        : cited.size ? (projectBox.childElementCount?'':'קטעים שנבחרו אוטומטית מהמקורות') : 'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.');
       if (data.warnings?.includes('pages_unavailable')) feedback.append(' חיפוש בעמודי המסמכים הושלם חלקית.');
       dropdown.scrollTop = 0;
     } catch {
@@ -869,9 +905,21 @@
     const request = controller;
     const address = numberedAddress(queryNow());
     if (localSearch) {
-      const {hits, decisionOnly, browse} = localSearch(queryNow(), searchCity());
+      const {hits, decisionOnly, browse, overview} = localSearch(queryNow(), searchCity());
       localHits = hits;
       localDecisionSearch = decisionOnly;
+      // Lead with the reviewed project. Enter keeps it in view. A broader
+      // document search remains an explicit, separate action.
+      moreSearch.textContent=overview?'חיפוש נוסף במסמכים':'חיפוש נוסף במסמכים ובמפה';
+      if(overview){
+        projectBox.append(overview);
+        if(localHits.length)appendLocalPage();
+        stage='project';
+        moreSearch.hidden=false;
+        searchStatus(stage,'');
+        searchInput.setAttribute('aria-controls',projectBox.id+' '+localBox.id+' '+resultList.id);
+        return;
+      }
       if (localHits.length || decisionOnly) {
         appendLocalPage();
         searchInput.setAttribute('aria-controls', localBox.id + ' ' + resultList.id);
@@ -901,7 +949,8 @@
     if (key !== currentKey() || !stage || stage === 'selected') schedule();
     showSearchDropdown(true);
     // The search stage already accounts for numbered decision matches.
-    if (stage === 'address') submitAddress(controller);
+    if (stage === 'project') dropdown.scrollTop=0;
+    else if (stage === 'address') submitAddress(controller);
     else if (stage === 'map-results' || stage === 'map-retry') {
       if (numberedAddress(queryNow())) submitAddress(controller);
       else showMap(controller);
@@ -1250,9 +1299,14 @@
     document.getElementById('timeline-title').textContent = heading + ((label || fallback) ? ' · ' + (label || fallback) : '');
   }
   const observer = new MutationObserver(scheduleTimeline);
-  const observeTimeline = () => observer.observe(area, {
-    childList: true, subtree: true, attributes: true, attributeFilter: ['class']
-  });
+  const observeTimeline = () => {
+    // Pages have a fixed capacity. Recompute when records or modes change,
+    // never in response to the height of the cards we just rendered.
+    observer.observe(area, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['class','data-scope']
+    });
+    observer.observe(panel, {attributes:true, attributeFilter:['class']});
+  };
 
   function layoutTimeline() {
     scheduled = false;
@@ -1343,7 +1397,6 @@
     });
   }
   observeTimeline();
-  new ResizeObserver(scheduleTimeline).observe(strip);
   scheduleTimeline();
 
   // Phone layouts stack the secondary panels below the primary workspace.

@@ -10,40 +10,9 @@
 <body>
   <p id="timeline-launch"><a href="http://127.0.0.1:8890/">פתיחת אתר הקריאה המקומי</a></p>
   <a class="skip-link" href="#page-content">דילוג לתוכן העמוד</a>
-  <section id="reader-home" hidden aria-label="דף הבית">
-    <header class="rh-head">
-      <a href="/progress-timeline/" class="rh-brand"><img width="35" height="35" src="/mark.svg" alt="">הרשות שלי</a>
-      <select aria-label="בחירת רשות" id="rh-city"></select>
-      <button id="rh-saved" type="button" data-tab="saved">♡ המעקב שלי</button>
-    </header>
-    <div class="rh-inner">
-      <div class="rh-hero">
-        <svg class="rh-town" viewBox="0 0 370 140" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
-          <circle cx="100" cy="56" r="39" fill="#f9d89e" stroke="none"/>
-          <path d="M0 80Q60 35 118 79T246 67T370 78V140H0Z" fill="#d9d5fb" stroke="none"/>
-          <path d="M12 121H357M37 121V78L71 51L105 78V121M48 83H61V98H48ZM78 83H90V121H78ZM104 121V65H138V121M139 121V48H227V121M130 48L183 19L236 48ZM158 57V110M174 57V110M192 57V110M208 57V110M147 111H220M229 121V81L257 60L287 81V121M240 90H252V106H240ZM264 90H276V106H264ZM318 121V73M304 86Q283 86 307 46Q320 13 333 48Q355 87 332 87Z"/>
-          <path d="M8 130H105M123 130H277M291 130H348" opacity=".42"/>
-        </svg>
-        <p id="rh-eyebrow">החלטות הרשות והמקורות שלהן</p>
-        <h1 id="rh-title">מה קורה ברשות שלי?</h1>
-        <form id="rh-form" role="search">
-          <input id="rh-query" maxlength="500" type="search" autocomplete="off" placeholder="חיפוש שאלה, כתובת או החלטה" aria-label="חיפוש שאלה, כתובת או החלטה">
-          <button type="submit">חיפוש</button>
-        </form>
-      </div>
-      <div class="rh-tabs" aria-label="אפשרויות עיון">
-        <button data-tab="recent">מה התחדש</button>
-        <button data-tab="area">בסביבה שלי</button>
-        <button data-tab="topics">שאלות לפי נושא</button>
-        <button data-tab="projects">מעקב פרויקטים</button>
-      </div>
-      <div id="rh-feedback" role="status"></div>
-      <div id="rh-content"></div>
-    </div>
-  </section>
   <main id="page-content" tabindex="-1">
     <div id="reader-welcome" role="status"><img src="/mark.svg" alt="" width="50" height="50"><strong>הרשות שלי</strong><span>טוענים את ההחלטות והמקורות…</span><progress></progress><a href="/progress-timeline/">לדף הבית</a></div>
-    <iframe title="הרשות שלי · החלטות, מקורות ומפה"></iframe>
+    <iframe aria-label="הרשות שלי · החלטות, מקורות ומפה"></iframe>
     <noscript>להצגת המפה וציר ההתקדמות יש להפעיל JavaScript.</noscript>
   </main>
   <script>
@@ -64,7 +33,7 @@
       style.rel = 'stylesheet';
       style.href = '/layout.css';
       document.head.append(style);
-      import('./shell.js?v=98');
+      import('./shell.js?v=106');
     })();
   </script>
 </body>

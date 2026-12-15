@@ -132,14 +132,16 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       list.append(row);
     }
     const rows = [...list.children].map((row, i) => ({
-      row, title: normalize(questions[i].title), year: questions[i].relevance_year ?? null,
+      row, item:questions[i], title: normalize(questions[i].title), year: questions[i].relevance_year ?? null,
       heading: row.querySelector('.pt-question-year'),
     }));
-    function filter(query) {
+    function filter(query,subset) {
       const words = normalize(query).split(' ').filter(Boolean);
       let count = 0, previousYear;
-      for (const {row, title, year, heading} of rows) {
-        row.hidden = !words.every(word => title.includes(word));
+      const numbers=query.match(/\d+/g)||[];
+      for (const {row, item, title, year, heading} of rows) {
+        row.hidden = (subset && !subset.has(item)) || !hasNumbers(title,numbers) ||
+          !words.every(word => title.includes(word));
         if (row.hidden) continue;
         if (heading) heading.hidden = year === previousYear;
         previousYear = year;
@@ -152,7 +154,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   }
 
   // Topic and decision menus use the same Hebrew matching and filtering.
-  function addFilter(tools, {list,filter}, count, placeholder, label) {
+  function addFilter(tools, {list,filter}, count, placeholder, label, groups=[]) {
     if (count <= 10) return;
     const input = node('input','pt-subject-filter');
     input.type = 'search';
@@ -161,16 +163,35 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     const status = node('p','pt-subject-status');
     status.setAttribute('role','status');
     status.hidden = true;
-    tools.append(input, status);
+    // Keep one searchable list. A long mixed list can be narrowed to
+    // questions that connect this decision with other topics.
+    let selected;
+    const toggles=new Map();
+    if(groups.length){
+      const row=node('div','rq-question-filters');
+      input.placeholder='חיפוש בשאלות';
+      row.append(input);
+      for(const [subset,cls,text] of groups){
+        const toggle=node('button',cls,text+' ('+subset.size+')');
+        toggle.type='button';
+        toggle.setAttribute('aria-pressed','false');
+        toggle.onclick=()=>{selected=selected===subset?null:subset;applyFilter();};
+        toggles.set(subset,toggle);
+        row.append(toggle);
+      }
+      tools.append(row,status);
+    }else tools.append(input,status);
     function applyFilter() {
-      const found = filter(input.value);
+      for(const [set,toggle] of toggles)toggle.setAttribute('aria-pressed',String(selected===set));
+      const found = filter(input.value,selected);
       list.scrollTop = 0;
       status.hidden = !input.value.trim();
-      status.textContent = found ? found + ' מתוך ' + count : 'לא נמצאו שאלות מתאימות';
+      status.textContent = found ? found + ' מתוך ' + (selected?.size||count) : 'לא נמצאו שאלות מתאימות';
     }
     input.addEventListener('input', applyFilter);
     return () => {
-      if (!input.value) return;
+      if (!input.value && !selected) return;
+      selected=null;
       input.value = '';
       applyFilter();
     };
@@ -250,7 +271,8 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       matches.replaceChildren();
       if (!query) return;
       const words=query.split(' ');
-      const hits=questions.filter(q=>words.every(w=>normalize(q.title).includes(w)));
+      const numbers=query.match(/\d+/g)||[];
+      const hits=questions.filter(q=>hasNumbers(q.title,numbers)&&words.every(w=>normalize(q.title).includes(w)));
       matches.append(node('p','',hits.length ? hits.length+' שאלות' : 'לא נמצאו שאלות מתאימות'));
       if(hits.length)matches.append(questionList(hits,audience,byImpact,makeLink).list);
     };
@@ -262,10 +284,13 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   }
   return {
     close: closeMenu,
-    recordList(container,questions,makeLink) {
+    recordList(container,questions,makeLink,broader) {
       const group=questionList(questions,'resident',false,makeLink);
       const label='חיפוש בשאלות על ההחלטה';
-      const reset=addFilter(container,group,questions.length,label,label);
+      const maps=new Set(questions.filter(q=>q.kind==='map-question'));
+      const groups=[[broader,'rq-broader-questions','בהקשר רחב'],[maps,'rq-map-questions','מפות']]
+        .filter(([set])=>set.size && set.size<questions.length);
+      const reset=addFilter(container,group,questions.length,label,label,groups);
       container.append(group.list);
       return reset;
     },
@@ -309,15 +334,151 @@ export function questionTopics(collection,city,data) {
   }
   const issueByQuestion=new Map((data?.questions||[]).filter(q=>q.city===city).map(q=>[q.id,q.issue]));
   const related=q=>[...new Set((q.records||[]).flatMap(k=>byRecord.get(k)||[]))];
-  function subjects(q){
+  function direct(q){
     const current=collection.question_subjects?.[city]?.[q.kind]?.[q.id];
-    if(current?.[0]===q.title&&labels.has(current[1]))return [current[1]];
+    if(current?.[0]===q.title&&labels.has(current[1]))return current[1];
+  }
+  function subjects(q){
+    const subject=direct(q);
+    if(subject)return [subject];
     const ids=related(q);
     return ids.length?ids:['independent'];
   }
   const titles=new Map((data?.issues||[]).filter(i=>i.city===city).map(i=>[i.id,i.title]));
   const context=q=>titles.get(issueByQuestion.get(q.id))||(q.kind==='map-question'?'שאלה על המפה':'');
-  return {labels,byRecord,related,subjects,issueByQuestion,context};
+  return {labels,byRecord,related,subjects,direct,issueByQuestion,context};
+}
+
+// Require complete numbers even when the shared search also matches prefixes.
+export function hasNumbers(text,numbers){
+  if(!numbers.length)return true;
+  const found=text.match(/\d+/g)||[];
+  return numbers.every(n=>found.includes(n));
+}
+
+// Keep the two published relationships separate. A map can compare many
+// places and cite many votes. That does not tie each vote to every place.
+export function readerMaps(pack,city){
+  if(!pack || pack.city!==city)return null;
+  const byRecord=new Map(), byFeature=new Map(), byObject=new Map(), byId=new Map(), names=[];
+  const add=(index,key,row)=>{
+    if(!index.has(key))index.set(key,[]);
+    index.get(key).push(row);
+  };
+  const places=pack.decision_places, drawings=new Map(), recordsByFeature=new Map();
+  const drawing=id=>pack.local_map?.drawing_groups?.[id]||id;
+  for(const [id,f] of Object.entries(pack.features||{})){
+    if(f.id===id&&f.geometry?.wkts?.length)add(drawings,drawing(id),id);
+  }
+  // The atlas groups co-located symbols, including different schools at
+  // one point. Require identical geometry and an exact or unambiguous id.
+  function matchingFeature(site,geometry){
+    if(!site||!geometry?.wkts?.length)return;
+    const matches=(drawings.get(drawing(site))||[]).filter(key=>{
+      const g=pack.features[key].geometry;
+      return g.type===geometry.type&&g.crs===geometry.crs&&g.wkts.length===geometry.wkts.length&&
+        g.wkts.every((wkt,i)=>wkt===geometry.wkts[i]);
+    });
+    if(pack.features[site])return matches.includes(site)?site:undefined;
+    if(matches.length===1)return matches[0];
+  }
+  for(const [id,list] of Object.entries(places?.records||[])){
+    for(const p of list){
+      const geometry=places.objects?.[p.object]?.geometry;
+      if(!p.object||p.fallback||p.orientation_only||p.context_for||!geometry?.wkts?.length)continue;
+      add(byObject,p.object,{id,place:p});
+      const feature=matchingFeature(p.site_id,geometry);
+      if(feature)add(recordsByFeature,feature,id);
+    }
+  }
+  for(const q of pack.questions||[]){
+    if(!q.id||!q.title||q.awaiting_source_review||q.outside_local_map)continue;
+    const records=[...new Set((q.decisions||[]).map(d=>typeof d==='string'?d:d.id))];
+    for(const choice of q.choices?.length?q.choices:[null]){
+      if(choice && (!choice.area||choice.outside_local_map))continue;
+      const features=[...new Set(choice?.features||q.features||[])].filter(id=>{
+        const f=pack.features?.[id];
+        return f?.id===id && f.geometry?.wkts?.length;
+      });
+      if(!features.length)continue;
+      // Restrict each marker to the decisions actually listed on THIS map.
+      const markers=new Map();
+      for(const key of features){
+        const ids=records.filter(id=>recordsByFeature.get(key)?.includes(id));
+        if(ids.length)markers.set(key,ids);
+      }
+      const row={kind:'map-question',city,id:choice?q.id+'~'+choice.area:q.id,
+        title:choice?choice.name+' · '+q.title:q.title,records,features,markers,audience:'resident',mapId:q.id};
+      byId.set(row.id,row);
+      if(choice===q.choices?.[0])byId.set(q.id,row);
+      names.push({title:row.title,row});
+      for(const id of records)add(byRecord,id,row);
+      for(const id of features)add(byFeature,id,row);
+    }
+  }
+  for(const [id,maps] of byFeature){
+    const title=pack.features[id].name_he;
+    if(title)names.push({title,maps});
+  }
+  // Search individual names. A block number from one parcel cannot complete
+  // a query about a different parcel on the same map.
+  let find;
+  function search(query){
+    find??=citySearch(names);
+    const numbers=query.match(/\d+/g)||[], found=new Map();
+    for(const {row:entry,exact} of find(query).hits){
+      if(!hasNumbers(entry.title,numbers))continue;
+      for(const row of entry.maps||[entry.row]){
+        if(!found.has(row.id))found.set(row.id,{row,exact,numberRank:numbers.length,
+          feature:entry.maps?entry.title:''});
+      }
+    }
+    return [...found.values()];
+  }
+  // Object ids in the decision catalogue and feature ids in the map
+  // catalogue are different namespaces. Check the actual drawing as well
+  // as the site id before following a marker into a question's map.
+  function forShape(shape,current,includeCurrent=false){
+    const maps=new Set(), records=new Set();
+    if(!shape.background)for(const id of shape.site_ids||[]){
+      const key=matchingFeature(id,{...shape,crs:pack.geometry_crs});
+      if(!key)continue;
+      for(const row of byFeature.get(key)||[])if(includeCurrent||row!==current)maps.add(row);
+      for(const record of current?.markers.get(key)||[])records.add(record);
+    }
+    return {maps,records};
+  }
+  return {byRecord,byFeature,byObject,byId,search,forShape};
+}
+
+// A place can name many individual decisions. Offer the overview only
+// when the catalogue has one project named for that place in this city.
+export function namedProject(issues,raw,events,evidence){
+  const query=normalize(raw);
+  if(!query)return;
+  const terms=query.split(' ');
+  const matches=issues.filter(issue=>{
+    const title=normalize(issue.title);
+    if(title===query)return true;
+    return (issue.place||'').split('·').some(place=>{
+      const name=normalize(place), words=name.split(' ');
+      if(words.length<2||!title.startsWith(name+' ')||!hasNumbers(title,query.match(/\d+/g)||[]))return false;
+      const start=terms.findIndex((token,i)=>(token===words[0]||token.replace(/^[ובכלמ]/,'')===words[0])&&
+        words.every((word,j)=>!j||terms[i+j]===word));
+      if(start<0)return false;
+      // A different, specific question about the same place should keep
+      // its own results. Compare the words outside the name to the overview.
+      const topic=terms.filter((word,i)=>word.length>=4&&(i<start||i>=start+words.length));
+      if(!topic.length)return true;
+      const latest=events[issue.latest];
+      const update=laterDocument(evidence.get(issue.id)||[],latest)||latest;
+      const tokens=normalize([title,issue.status,update?.heading,update?.body].join(' ')).split(' ');
+      const forms=word=>[word,word.replace(/^[הבכלמוש]/,'')];
+      const summary=new Set(tokens.flatMap(forms));
+      return topic.some(word=>forms(word).some(form=>summary.has(form)));
+    });
+  });
+  return matches.length===1?matches[0]:undefined;
 }
 
 // Preserve exact matches, dates and house numbers. For longer questions,
@@ -326,7 +487,7 @@ export function questionTopics(collection,city,data) {
 export function readerSearch(rows){
   const exactSearch=citySearch(rows);
   const common=new Set(normalize('מה מי האם של את יש על או עם אני איך כמה אילו איזה איפה אפשר לי שלי את זה וגם כבר מתי למה').split(' '));
-  const words=s=>new Set(normalize(s).split(' ').filter(w=>w.length>=2&&!common.has(w)));
+  const words=s=>new Set(normalize(s).split(' ').filter(w=>(w.length>=2||/^\d$/.test(w))&&!common.has(w)));
   const same=(w,t)=>w===t||[w,t].some((v,i)=>v.length>3&&/^[ובכלמהש]/.test(v)&&v.slice(1)===(i?w:t));
   const docs=rows.filter(r=>r.kind==='record'||r.audience).map(row=>({row,tokens:words(row.title)}));
   const freq=new Map();
@@ -334,23 +495,42 @@ export function readerSearch(rows){
   return raw=>{
     const result=exactSearch(raw);
     const query=[...words(raw)];
+    const numbers=raw.match(/\d+/g)||[];
+    if(numbers.length)result.hits=result.hits.filter(({row,exact})=>exact||hasNumbers(
+      [row.title,...(row.aliases||[]),row.terms,row.summary].join(' '),numbers));
     const natural=/[?？]|^(?:האם|מתי|מה|איך|כמה|איפה|למה|מדוע|היכן|מי)\s/.test(raw);
-    if(result.decisionOnly||result.hits[0]?.exact||query.length<2||query.some(w=>/\d/.test(w)))return result;
-    if(!natural&&result.hits.length)return result;
+    if(result.decisionOnly||result.hits[0]?.exact||query.length<2)return result;
+    if(!natural&&(numbers.length||result.hits.length))return result;
+    const titleMatches=tokens=>query.filter(q=>[...tokens].some(t=>same(t,q)));
     const ranked=[];
     const seen=new Set(result.hits.map(h=>h.row));
     for(const {row,tokens} of docs){
-      if(seen.has(row)||row.detail?.awaiting_source_review)continue;
-      const matched=query.filter(q=>[...tokens].some(t=>same(t,q)));
-      if(matched.length<Math.max(2,Math.ceil(query.length*.55)))continue;
+      if(seen.has(row)||row.detail?.awaiting_source_review||!hasNumbers(row.title,numbers))continue;
+      const matched=titleMatches(tokens);
+      if(matched.length<Math.max(2,Math.ceil(query.length*.55))||!matched.some(t=>/\p{L}/u.test(t)))continue;
       const score=matched.reduce((n,t)=>n+Math.log((docs.length+1)/(1+(freq.get(t)||0))),0);
       ranked.push({row,score,similar:true});
     }
     ranked.sort((a,b)=>b.score-a.score||a.row.rank-b.row.rank);
     const all=[...result.hits,...ranked.slice(0,8)];
-    if(natural)all.sort((a,b)=>Number(!!b.row.audience)-Number(!!a.row.audience));
+    if(natural){
+      // A title about the question is more useful than an incidental match
+      // deep in another answer. Keep the reviewed order for equal coverage.
+      for(const hit of all)hit.coverage=titleMatches(words(hit.row.title)).length;
+      all.sort((a,b)=>Number(!!b.row.audience)-Number(!!a.row.audience)||
+        b.coverage-a.coverage||(a.row.audience&&b.row.audience?a.row.rank-b.row.rank:0));
+    }
     return {...result,hits:all};
   };
+}
+
+// A project follows the entire topic even when added from a single vote.
+export function followLabel(active,area=false){
+  return active?'במעקב ✓':area?'+ מעקב אחר האזור':'+ מעקב אחר הנושא';
+}
+export function followNotice(active,area=false){
+  const name=area?'האזור':'הנושא';
+  return active?name+' נשמר בדפדפן הזה. עדכונים יופיעו בדף הבית תחת ״המעקב שלי״.':name+' הוסר מהמעקב.';
 }
 
 // Store only selected public identifiers and the versions seen on this
@@ -386,6 +566,36 @@ export function projectUpdates(data,issue){
 export const projectFilters=new Map([
   ['budget','תקציב ומימון'],['procurement','מכרזים והתקשרויות'],['reports','דיווח וביקורת']
 ]);
+// Preserve what the date refers to. In particular a registry check does
+// not establish when the work happened.
+const documentDates=new Map(Object.entries({
+  document_date:'תאריך המסמך', publication_date:'מועד הפרסום', permit_date:'תאריך ההיתר',
+  report_signed:'חתימת הדוח', reporting_date:'מועד הדיווח', recorded_event:'אירוע מתועד',
+  registry_event:'אירוע במרשם', registry_event_date:'אירוע במרשם', decision_date:'מועד ההחלטה',
+  signature_date:'מועד החתימה', approval_date:'מועד האישור'
+}));
+export function dateLabel(role){
+  if(role==='retrieval_only')return 'מועד בדיקת המקור';
+  if(role==='resource_modified')return 'עדכון הקובץ';
+  if(role==='reporting_period_end')return 'סוף תקופת הדיווח';
+  return documentDates.get(role)||(/[א-ת]/.test(role)?role:'');
+}
+
+// Only compare dated, published evidence. A file check, resource edit or
+// undated entry cannot establish new progress on the project.
+export function laterDocument(docs,featured){
+  const fullDate=/^\d{4}-\d{2}-\d{2}$/;
+  if(!fullDate.test(featured?.observed))return;
+  let newer;
+  for(const {event} of docs){
+    if(event.record||!['document','report'].includes(event.kind)||!event.source?.sha||
+      !fullDate.test(event.observed)||event.observed<=(newer||featured).observed)continue;
+    if(!documentDates.has(event.date_role))continue;
+    newer=event;
+  }
+  return newer;
+}
+
 export function projectEvidence(data){
   const subjects=new Map(data.records.map(row=>[row.id,row.decision_subject?.code||'']));
   const byIssue=new Map();
@@ -399,4 +609,75 @@ export function projectEvidence(data){
     byIssue.get(event.issue).push({event,sections});
   }
   return byIssue;
+}
+
+// This is a browsing order, not a claim about real-world impact. Only use
+// published event roles. A retrieval or a file edit is not a project step.
+function isDatedStep(event,latest){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(event.observed)||!event.heading)return false;
+  if(['retrieval_only','retrieval_date','resource_modified','resource_updated'].includes(event.date_role))return false;
+  if(event.record&&['vote','deferred','procedure'].includes(event.kind))return true;
+  if(!event.source?.sha)return false;
+  // Older editions supply a display label instead of a date code for
+  // reports and the selected source. Preserve that exact label on the card.
+  return documentDates.has(event.date_role) || (/[א-ת]/.test(event.date_role) &&
+    (event.kind==='report'||(event===latest&&['document','tender','award'].includes(event.kind))));
+}
+export function projectMilestone(docs,latest){
+  let newest;
+  for(const {event} of docs){
+    if(!isDatedStep(event,latest))continue;
+    if(!newest || event.observed>newest.observed)newest=event;
+  }
+  return newest;
+}
+
+// Use existing project decisions and the breadth of linked resident
+// questions. Don't count source files, expenses or page views as impact.
+export function featuredProjects(issues,records,questions,index,evidence,events){
+  const subject=new Map(records.map(r=>[r.id,r.decision_subject?.code]));
+  const byIssue=new Map();
+  for(const q of questions){
+    if(q.audience!=='resident'||q.kind!=='question'||q.detail?.cross_topic_story)continue;
+    const issue=index.issueByQuestion.get(q.id);
+    if(!issue)continue;
+    if(!byIssue.has(issue))byIssue.set(issue,[]);
+    byIssue.get(issue).push(q);
+  }
+  const candidates=[];
+  for(const issue of issues){
+    const docs=evidence.get(issue.id)||[], residents=byIssue.get(issue.id)||[];
+    const codes=docs.map(({event})=>subject.get(event.record)).filter(Boolean);
+    // Use the published decision taxonomy. Individual permits and
+    // appointments remain accessible in search and the complete catalogue.
+    const investment=codes.some(code=>/^(capital_budget(?:_|$)|project_authorization$|planning_budget$)/.test(code));
+    const plan=codes.some(code=>/^plan_(deposit|publication|recommendation)$/.test(code));
+    if(!(investment||plan)||!residents.length||!issue.status)continue;
+    const milestone=projectMilestone(docs,events[issue.latest]);
+    if(!milestone)continue;
+    const related=new Map(), topics=new Map();
+    for(const q of residents){
+      for(const id of new Set(q.records||[]))if(subject.has(id))related.set(id,(related.get(id)||0)+1);
+      const topic=index.direct(q);
+      if(topic)topics.set(topic,(topics.get(topic)||0)+1);
+    }
+    const topic=[...topics].sort((a,b)=>b[1]-a[1])[0]?.[0];
+    const sourceTypes=new Set(docs.filter(({event})=>isDatedStep(event,events[issue.latest])).map(({event})=>event.kind));
+    const breadth=Math.min(6,related.size);
+    candidates.push({issue,topic,related,milestone,breadth,investment,continuity:sourceTypes.size>1});
+  }
+  // Prioritise multi-decision coverage, public investment, evidence of
+  // different stages, and recent developments. Rotate topics before repeats.
+  const year=Math.max(...candidates.map(c=>Number(c.milestone.observed.slice(0,4))));
+  for(const c of candidates){
+    const age=year-Number(c.milestone.observed.slice(0,4));
+    c.score=c.breadth+Number(c.investment)+Number(c.continuity)+Math.max(0,2-age);
+  }
+  candidates.sort((a,b)=>b.score-a.score||b.milestone.observed.localeCompare(a.milestone.observed));
+  const seen=new Set(),primary=[],rest=[];
+  for(const c of candidates){
+    if(c.topic&&!seen.has(c.topic)){primary.push(c);seen.add(c.topic);}
+    else rest.push(c);
+  }
+  return [...primary,...rest].slice(0,6);
 }
