@@ -349,5 +349,8 @@ def answer(chat,question,keep,hits,passages,catalog):
             display='לפי הפרסום מ־'+'.'.join(reversed(dates['published'].split('-')))+' — '+display
         if not display or len(display)>750:
             return abstain
-        out.append(dict(reference=ref,text=display,quote=text))
+        # Two official pages can reproduce the same paragraph. Keep the first
+        # citation only when both the original quote and dated display agree.
+        if not any(row['quote']==text and row['text']==display for row in out):
+            out.append(dict(reference=ref,text=display,quote=text))
     return dict(out[0],additional=out[1:],address_lookup=False)

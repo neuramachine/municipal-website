@@ -225,6 +225,9 @@ class Lifecycle(TestCase):
         self.assertEqual(result['additional'],[dict(reference=2,text=rule,quote=rule)])
         self.assertEqual(result,select([other,article],[2,4]))
         self.assertEqual(select([other,[rule]],[2])['quote'],rule)
+        same=select([[rule],[rule]],[1,2])
+        self.assertEqual((same['reference'],same['additional']),(1,[]))
+        self.assertEqual(len(select([[rule],[rule+' Exceptions apply.']],[1,2])['additional']),1)
         self.assertEqual(select([article],[2,3])['reference'],0)
         self.assertFalse(web.definition_links([definition,'GuestsOnly'])[1])
 
