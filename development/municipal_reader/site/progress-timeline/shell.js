@@ -1,4 +1,4 @@
-import {questionTopics, readerSearch, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone} from './question-header.js?v=18';
+import {questionTopics, readerSearch, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone} from './question-header.js?v=19';
 import {normalize} from './menu-search.js?v=5';
 
 const frame = document.querySelector('iframe');
@@ -69,7 +69,7 @@ function openDashboard() {
   }
   frame.parentElement.hidden=false;
   welcome.hidden=false;
-  moduleReady=import('./timeline.js?v=100').catch(()=>null);
+  moduleReady=import('./timeline.js?v=101').catch(()=>null);
   catalogue();
   setTimeout(()=>{if(!welcome.hidden)retry();},25000);
   const p = params();
@@ -84,12 +84,13 @@ function openDashboard() {
   attached = surface = null;
   frame.contentWindow.location.replace(dashboardPath + '?' + p);
 }
-function detailFragment(kind, id, centered) {
+function detailFragment(kind, id, centered, place) {
   if (!kind) return '';
   const preview = kind === 'stage-preview';
   const params = new URLSearchParams([[preview ? 'stage' : kind,id]]);
   if (preview) params.set('preview','1');
   if (centered) params.set('answer-layout','center');
+  if (kind==='map-question'&&place) params.set('place',place);
   return params.toString();
 }
 function detailParents() {
@@ -110,9 +111,9 @@ function closeNestedDetail() {
   }
   return true;
 }
-function writeDetail(kind, id, replace = false, fromQuestionMenu = false, centered = false, parentView) {
+function writeDetail(kind, id, replace = false, fromQuestionMenu = false, centered = false, parentView, place) {
   const url = new URL(location.href);
-  url.hash = detailFragment(kind,id,centered);
+  url.hash = detailFragment(kind,id,centered,place);
   const previousMenuAnswer = Boolean(history.state?.questionMenuAnswer);
   const fragment = location.hash.slice(1);
   let parents = detailParents();
@@ -206,12 +207,12 @@ async function attach() {
     closeNestedDetail,
     open: writeDetail,
     fromQuestionMenu: () => Boolean(history.state?.questionMenuAnswer),
-    href: (query, kind, id, centered = false) => {
+    href: (query, kind, id, centered = false, place) => {
       const url = new URL(location.pathname, location.origin);
       const publicQuery = new URLSearchParams(query);
       publicQuery.delete('progress_preview');
       url.search = publicQuery.toString();
-      if (kind) url.hash = detailFragment(kind,id,centered);
+      if (kind) url.hash = detailFragment(kind,id,centered,place);
       return url.href;
     }
   });
@@ -354,12 +355,12 @@ async function startHome(){
   function button(text,fn,cls='rh-chip'){
     const b=node('button',text,cls);b.type='button';b.onclick=fn;return b;
   }
-  function route(record,kind,id){
+  function route(record,kind,id,place){
     const url=new URL(location.pathname,location.origin);
     const p=new URLSearchParams({municipality:current,view:'records'});
     if(record)for(const [k,v] of Object.entries({record,scope:'record:'+record,event:'record-'+record}))p.set(k,v);
     url.search=p;
-    if(kind)url.hash=new URLSearchParams([[kind,id]]);
+    if(kind)url.hash=detailFragment(kind,id,false,place);
     return url.href;
   }
   function navigate(url,query,trigger=search){
@@ -431,7 +432,7 @@ async function startHome(){
   function questionView(q,compact=false){
     const record=q.kind==='map-question'&&q.records?.length!==1?null:
       (q.records||[]).find(id=>rows.some(r=>r.id===id));
-    const a=link(q.title,route(record,q.kind,q.id),'rh-question');
+    const a=link(q.title,route(record,q.kind,q.id,q.place),'rh-question');
     if(compact)return a;
     const direct=index.direct(q);
     const context=index.context(q);
@@ -694,7 +695,7 @@ async function startHome(){
         date:r.date||'',type:r.decision_type?.label_he,isDecision:true,year:r.date?.slice(0,4),sortDate:r.date||''}))
       .sort((a,b)=>b.date.localeCompare(a.date));
     index=questionTopics(collection,current,data);
-    questions=(data?.menu_questions||[]).filter(q=>q.city===current&&!q.detail?.awaiting_source_review);
+    questions=index.distinct((data?.menu_questions||[]).filter(q=>q.city===current&&!q.detail?.awaiting_source_review));
     issues=(data?.issues||[]).filter(i=>i.city===current);
     const dates=new Map(issues.map(i=>[i.id,projectMilestone(evidence.get(i.id)||[],data.events[i.latest])?.observed||'']));
     issues.sort((a,b)=>dates.get(b.id).localeCompare(dates.get(a.id)));
@@ -802,7 +803,7 @@ async function startHome(){
     const places=node('div','','rh-places');
     for(const [k,z] of [...options].sort(([,a],[,b])=>a.label.localeCompare(b.label,'he'))){
       const area=button(z.label,()=>{
-        if(selection.pin){selection.pin=null;selection.label='';drawArea?.();}
+        if(selection.pin){selection.pin=null;selection.label='';selection.radius=selection.preset??500;drawArea?.();}
         choose('area',k);
       },'rh-chip');
       const kind={point:'נקודת ציון',line:'תוואי',polygon:'אזור'}[z.type]||'מקום';
@@ -815,10 +816,21 @@ async function startHome(){
     status.setAttribute('role','status');
     const radius=node('select');
     radius.setAttribute('aria-label','מרחק מהנקודה שסומנה');
-    for(const n of [100,250,500,1000,2000])radius.add(new Option('עד '+n+' מ׳',n,false,selection.radius===n));
+    const presets=[100,250,500,1000,2000];
+    function updateRadius(){
+      const current=selection.radius;
+      // Offer the actual zoom distance alongside the manual choices.
+      const values=presets.includes(current)?presets:[...presets,current].sort((a,b)=>a-b);
+      radius.replaceChildren(...values.map(n=>{
+        const metres=Number(n.toFixed(2));
+        return new Option((n===metres?'עד ':'כ־')+metres+' מ׳',n,false,n===current);
+      }));
+    }
+    updateRadius();
     const reset=button('ניקוי הסימון',()=>{
       clearLocationText();
       selection.pin=null;selection.label='';
+      selection.radius=selection.preset??500;
       drawArea();
       home.scrollTop=0;
       search.focus({preventScroll:true});
@@ -828,8 +840,79 @@ async function startHome(){
     const map=node('iframe','','rh-map');
     map.title='מפת היישוב לבחירת נקודה';
     const results=node('div','','rh-nearby');
+    const details=node('aside','','rh-place-card');
+    details.hidden=true;
+    details.id='rh-place-card';
+    details.setAttribute('aria-labelledby','rh-place-name');
+    const distance=item=>item.inside?'בתוך השטח המסומן':'כ־'+Math.round(item.distance)+' מ׳';
+    const cards=new Map();
+    let hovered, selected;
+    function hover(item){
+      const row=cards.get(item)?.row;
+      if(hovered===row)return;
+      hovered?.classList.remove('rh-map-hover');
+      hovered=row;
+      hovered?.classList.add('rh-map-hover');
+    }
+    function closePlace(restore=false){
+      if(!selected)return;
+      selected.button.setAttribute('aria-expanded','false');
+      selected.row.classList.remove('rh-inspected');
+      details.hidden=true;
+      details.replaceChildren();
+      if(restore){
+        // Removing the panel should not move the pin under the pointer.
+        home.scrollTop=selected.returnTop;
+        selected.button.focus({preventScroll:true});
+      }
+      selected=null;
+    }
+    function inspect(item){
+      const card=cards.get(item);
+      if(!card)return;
+      closePlace();
+      selected=card;
+      card.returnTop=home.scrollTop;
+      card.row.classList.add('rh-inspected');
+      card.button.setAttribute('aria-expanded','true');
+      // Use the exact saved place shown in the row, including its scope
+      // and source. A reverse lookup here could find a neighbouring site.
+      const place=item.place;
+      const close=button('סגירה',()=>closePlace(true),'rh-close-place');
+      const name=node('h3',place.name);
+      name.id='rh-place-name';
+      const head=node('div','','rh-place-head');
+      head.append(name,close);
+      const meta=node('div','','rh-place-meta');
+      meta.append(node('span',distance(item)));
+      if(/^https?:\/\//i.test(place.source_url||'')){
+        const source=node('a',place.provider||'מקור המיקום');
+        source.href=place.source_url;
+        source.target='_blank';source.rel='noopener noreferrer';
+        meta.append(source);
+      }else if(place.provider)meta.append(node('span',place.provider));
+      details.append(head,meta);
+      if(place.limit)details.append(node('p',place.limit));
+      details.append(link(item.title,route(item.id)));
+      const others=card.entries.filter(other=>other!==item);
+      if(others.length){
+        const fold=node('details');
+        fold.append(node('summary','עוד '+others.length+' באותו מקום'));
+        for(const other of others){
+          fold.append(link(other.title,route(other.id)));
+          if(other.place.limit)fold.append(node('p',other.place.limit));
+        }
+        details.append(fold);
+      }
+      details.hidden=false;
+      home.scrollTop+=region.getBoundingClientRect().top-home.getBoundingClientRect().top;
+      close.focus({preventScroll:true});
+    }
+    region.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&selected){e.preventDefault();closePlace(true);}
+    });
     tools.append(map);
-    region.append(tools,results);
+    region.append(tools,details,results);
     areaPanel.append(region,fallback);
     const failed=()=>{
       if(controller.signal.aborted)return;
@@ -843,6 +926,7 @@ async function startHome(){
       fallback.open=true;
     };
     const loading=()=>{
+      hover(null);closePlace();cards.clear();
       title.textContent=selection.label||'בסביבה שלי';
       region.classList.toggle('rh-picked',!!selection.pin);
       status.textContent='המפה מתעדכנת…';
@@ -852,83 +936,91 @@ async function startHome(){
       else results.setAttribute('aria-busy','true');
     };
     const ready=(decisions,features)=>{
+      updateRadius();
       results.removeAttribute('aria-busy');
       if(!selection.pin){
         status.textContent='בחרו נקודה במפה או הקלידו כתובת בשדה החיפוש למעלה.';
         return;
       }
-      status.textContent='לחיצה במפה תזיז את הסיכה.';
+      status.textContent='לחצו על סימון לפרטים או על מקום אחר להזזת הסיכה.';
       const linked=decisions.filter(d=>!d.place.orientation_only);
       nearRecords=new Set(linked.map(d=>d.id));
-      results.replaceChildren(node('p','המרחקים בקו אווירי מהנקודה שסימנתם. קרבה אינה מעידה על השפעה על כתובת או על זמינות שירות.','rh-note'));
-      const group=(title,items,collapsed=false)=>{
-        const part=node(collapsed?'details':'section');
-        part.append(node(collapsed?'summary':'h3',title+' ('+items.length+')'));
-        results.append(part);
-        const extra=node('details');
-        // Keep one visible decision per published geometry. Two similar
-        // names don't establish that the decisions share a location.
-        const byPlace=new Map();
-        for(const item of items){
-          const key=item.place?.object||item;
-          if(!byPlace.has(key))byPlace.set(key,[]);
-          byPlace.get(key).push(item);
+      results.replaceChildren();
+      if(!linked.length)results.append(node('p','לא נמצאו החלטות מקושרות בטווח הזה. אפשר להגדיל את המרחק או לבחור נקודה אחרת.'));
+      else{
+        // Lead with the numbered places. Fill remaining slots with other
+        // decisions, even when several of them refer to the same site.
+        const sites=new Map();
+        for(const item of linked){
+          const key=item.place.object;
+          if(!sites.has(key))sites.set(key,[]);
+          sites.get(key).push(item);
         }
-        let visible=0;
-        for(const entries of byPlace.values()){
-          const [item,...rest]=entries;
+        const groups=[...sites.values()].sort(([a],[b])=>Number(!!b.number)-Number(!!a.number));
+        const ordered=groups.map(group=>group[0]).concat(groups.flatMap(group=>group.slice(1)));
+        const list=node('section','','rh-circle-list');
+        list.append(node('h3','החלטות בעיגול ('+linked.length+')'));
+        const more=node('details');
+        for(const [i,item] of ordered.entries()){
           const row=node('article');
-          const dist=item.inside?'בתוך השטח המסומן':'כ־'+Math.round(item.distance)+' מ׳';
-          if(item.place){
-            row.append(link(item.title,route(item.id)),node('small',dist+' · '+item.place.name));
-            if(item.place.limit)row.append(node('p',item.place.limit));
-            if(rest.length){
-              const others=node('details');
-              others.append(node('summary','עוד '+rest.length+' באותו מקום'));
-              for(const other of rest){
-                others.append(link(other.title,route(other.id)));
-                if(other.place.limit)others.append(node('p',other.place.limit));
-              }
-              row.append(others);
-            }
-          }else{
-            row.append(node('strong',item.title),node('small',dist));
-            if(item.limit)row.append(node('p',item.limit));
-            const matches=maps.byFeature.get(item.feature);
-            if(matches?.length){
-              const related=node('details','','rh-place-questions');
-              related.append(node('summary','שאלות שמציגות את המקום במפה ('+matches.length+')'));
-              for(const q of matches)related.append(questionView(q,true));
-              row.append(related);
-            }
-            if(/^https?:\/\//i.test(item.source?.url||'')){
-              const source=node('a',item.source.title||'למקור');
-              source.href=item.source.url;source.target='_blank';source.rel='noopener noreferrer';
-              row.append(source);
-            }
+          if(item.number){
+            const badge=node('span',String(item.number),'rh-map-number');
+            badge.setAttribute('aria-label','מספר '+item.number+' במפה');
+            row.append(badge);
           }
-          (visible++<4?part:extra).append(row);
+          const title=link(item.title,route(item.id));
+          title.title=item.title;
+          const meta=node('small',distance(item)+' · '+item.place.name);
+          const info=button('פרטים',()=>selected?.row===row?closePlace(true):inspect(item),'rh-place-info');
+          info.setAttribute('aria-controls',details.id);
+          info.setAttribute('aria-expanded','false');
+          info.setAttribute('aria-label','פרטים על '+item.place.name);
+          cards.set(item,{row,button:info,entries:sites.get(item.place.object)});
+          row.append(title,meta,info);
+          (i<3?list:more).append(row);
+        }
+        if(ordered.length>3){
+          more.prepend(node('summary','עוד '+(ordered.length-3)+' החלטות'));
+          list.append(more);
+        }
+        results.append(list);
+      }
+      if(features.length){
+        const places=node('details');
+        const extra=node('details');
+        places.append(node('summary','מקומות ושטחים בסביבה ('+features.length+')'));
+        results.append(places);
+        for(const [i,item] of features.entries()){
+          const row=node('article');
+          row.append(node('strong',item.title),node('small',distance(item)));
+          if(item.limit)row.append(node('p',item.limit));
+          const matches=maps.byFeature.get(item.feature);
+          if(matches?.length){
+            const related=node('details','','rh-place-questions');
+            related.append(node('summary','שאלות שמציגות את המקום במפה ('+matches.length+')'));
+            for(const q of matches)related.append(questionView({...q,place:item.feature},true));
+            row.append(related);
+          }
+          if(/^https?:\/\//i.test(item.source?.url||'')){
+            const source=node('a',item.source.title||'למקור');
+            source.href=item.source.url;source.target='_blank';source.rel='noopener noreferrer';
+            row.append(source);
+          }
+          (i<4?places:extra).append(row);
         }
         if(extra.childElementCount){
           extra.prepend(node('summary','עוד '+extra.childElementCount));
-          part.append(extra);
+          places.append(extra);
         }
-      };
-      if(!linked.length)results.append(node('p','לא נמצאו החלטות מקושרות בטווח הזה. אפשר להגדיל את המרחק או לבחור נקודה אחרת.'));
-      const local=linked.filter(d=>!d.inside), inside=linked.filter(d=>d.inside);
-      if(local.length)group('החלטות בסביבה',local);
-      if(inside.length)group('החלטות על שטחים שכוללים את הנקודה',inside);
-      if(features.length)group('מקומות ושטחים בסביבה',features,true);
-      const refs=decisions.filter(d=>d.place.orientation_only);
-      if(refs.length)group('נקודות להתמצאות בלבד',refs,true);
+      }
       if(!home.hidden&&!areaPanel.inert&&!lookup){
         const top=home.scrollTop+region.getBoundingClientRect().top-home.getBoundingClientRect().top;
         home.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       }
     };
     try{
-      drawArea=home.openAreaMap(map,geo,selection,controller.signal,{loading,ready,failed,onPick:clearLocationText});
-      radius.onchange=()=>{selection.radius=Number(radius.value);drawArea();};
+      drawArea=home.openAreaMap(map,geo,selection,controller.signal,{loading,ready,failed,hover,inspect,onPick:clearLocationText});
+      radius.onchange=()=>{selection.preset=selection.radius=Number(radius.value);drawArea();};
     }catch{failed();}
   }
   const revision=items=>JSON.stringify(items.map(r=>[r.id,r.date]));
@@ -1133,8 +1225,7 @@ async function startHome(){
         feed.append(section);
         geography().then(()=>{
           if(ticket!==sequence||!maps)return;
-          const included=new Set(results.filter(h=>h.row.kind==='map-question').map(h=>h.row.id));
-          const extra=maps.search(term).filter(h=>!included.has(h.row.id));
+          const extra=index.extraMaps(results.map(h=>h.row),maps.search(term));
           if(!extra.length)return;
           const total=count+extra.length;
           caption.querySelector('p').textContent=total===1?'תוצאה אחת':total+' תוצאות';
@@ -1257,6 +1348,7 @@ async function startHome(){
           !window.MunicipalMapFocus.insideRings(pin.x,pin.y,geo.local_map.itm_bounds))throw Error('Outside local map');
         cancelLookup();
         selection.pin={x:pin.x,y:pin.y};
+        selection.radius=selection.preset??500;
         selection.label=place.label+(place.type==='street'?' · רחוב בלבד':'');
         search.value=place.label;
         search.blur();

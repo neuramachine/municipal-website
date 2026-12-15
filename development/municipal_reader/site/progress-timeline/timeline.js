@@ -4,7 +4,7 @@ import '/map-focus.js?v=27';
 import {indexDecisionHistory} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
-import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,followLabel,followNotice,projectUpdates,projectEvidence,laterDocument,dateLabel,namedProject} from './question-header.js?v=18';
+import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,followLabel,followNotice,projectUpdates,projectEvidence,laterDocument,dateLabel,namedProject} from './question-header.js?v=19';
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
 // This module is mounted exclusively by the separate page, in its own copy
@@ -360,9 +360,9 @@ export function mountTimeline(doc, data, nav) {
     group.append(el('h3', title), ...nodes);
     return group;
   }
-  function detailLink(text, kind, id, cls, centered = false) {
+  function detailLink(text, kind, id, cls, centered = false, place) {
     const routeKind = kind === 'stage' ? 'stage-preview' : kind;
-    const node = link(text, nav.href(new URLSearchParams(win.location.search),routeKind,id,centered), cls);
+    const node = link(text, nav.href(new URLSearchParams(win.location.search),routeKind,id,centered,place), cls);
     node.target = '_top';
     node.setAttribute('aria-haspopup','dialog');
     node.setAttribute('aria-controls',modal.id);
@@ -381,7 +381,9 @@ export function mountTimeline(doc, data, nav) {
       } : modal.open && modal.contains(node) ? {
         link:node.href, scroll:modal.scrollTop, contentScroll:answerContent.scrollTop
       } : null;
-      nav.open(routeKind,id,false,menuQuestionLinks.has(node),centered,parent);
+      // The record filter can narrow an existing map link to one site.
+      const site=kind==='map-question'&&new URLSearchParams(node.hash.slice(1)).get('place');
+      nav.open(routeKind,id,false,menuQuestionLinks.has(node),centered,parent,site);
     });
     return node;
   }
@@ -733,30 +735,8 @@ export function mountTimeline(doc, data, nav) {
     if(lead)lead.after(jump);
     else if(blocks.length)blocks[0].after(jump);
   }
-  // A cross-topic answer has its own evidence set. The ordinary timeline
-  // follows the selected vote and may contain very different decisions.
-  function answerConnections(q,cited,broad){
-    const maps=new Map();
-    for(const {map_question:m} of q.parts)if(m?.id&&m.title)maps.set(m.id,m.title);
-    if(!broad&&maps.size<2)return;
-    const ids=[...new Set(q.records)].filter(id=>cited.has(id)&&records.get(id)?.original_live&&
-      nativeRecords.get(id)?.municipality_id===q.city);
-    if(!maps.size&&ids.length<2)return;
-    const fold=el('details','','rq-overview rq-answer-connections');
-    const labels=[];
-    if(maps.size)labels.push('מפות ('+maps.size+')');
-    if(ids.length)labels.push('החלטות שמצוטטות בתשובה ('+ids.length+')');
-    fold.append(el('summary',labels.join(' · ')));
-    for(const [id,title] of maps)fold.append(detailLink(title,'map-question',id,'pt-question'));
-    for(const id of ids){
-      const record=records.get(id), stage=events[record.milestone];
-      const row=el('div');
-      if(stage?.display_date)row.append(el('small',stage.display_date));
-      row.append(recordLink(id,true));
-      fold.append(row);
-    }
-    return fold;
-  }
+  // Use each passage's own decision and map links. The section jump
+  // menu already provides navigation through longer answers.
   function answer(q) {
     const body = [];
     const decisions = new Set(q.records.filter(id => records.get(id)?.is_decision));
@@ -772,8 +752,6 @@ export function mountTimeline(doc, data, nav) {
         topics:new Set(citedEvents.map(event => event.issue)), related:[]};
     });
     const citedDecisions = new Set(parts.flatMap(({cited}) => cited));
-    const connections=answerConnections(q,citedDecisions,broad);
-    if(connections)body.push(connections);
     const unplaced = [];
     for (const id of decisions) {
       if (citedDecisions.has(id)) continue;
@@ -891,13 +869,13 @@ export function mountTimeline(doc, data, nav) {
     return body;
   }
   function questionLink(q, selectedRecord, {kind='question', cls='pt-question', centered=false} = {}) {
-    const a = detailLink(q.title,kind,q.id,cls,centered);
+    const a = detailLink(q.title,kind,q.id,cls,centered,q.place);
     const first = records.get(q.records.includes(selectedRecord) ? selectedRecord :
       kind==='map-question'&&q.records.length!==1?null:q.records[0]);
     if (first?.original_live && first.is_decision) {
       const route = routeFor(first.id,issues.get(first.issue).city);
       route.set('search_label',q.title);
-      a.href = nav.href(route,kind,q.id,centered);
+      a.href = nav.href(route,kind,q.id,centered,q.place);
     }
     // Match the resident menu: one click also selects the first linked
     // decision when it already exists in the shared decision dashboard.
@@ -931,7 +909,7 @@ export function mountTimeline(doc, data, nav) {
   function cityStories(city) {
     return [...broadById.values()].filter(row=>row.city===city);
   }
-  let menuKey='', nativeControls=new Map(), findItems, searchRegistered=false;
+  let menuKey='', nativeControls=new Map(), findItems, searchTopics, searchRegistered=false;
   function menuLink(row,fromMenu=false) {
     let a;
     if(row.kind==='dashboard-question'){
@@ -993,7 +971,8 @@ export function mountTimeline(doc, data, nav) {
     entries.sort((a,b)=>a.rank-b.rank || a.title.localeCompare(b.title,'he') || a.id.localeCompare(b.id));
     const topics = questionTopics(collection, city, data);
     const citySubjects = questionSubjects[city] || {};
-    const classified = entries.map(row => {
+    searchTopics=topics;
+    const classified = topics.distinct(entries).map(row => {
       const binding = citySubjects[row.kind]?.[row.id];
       // A stable id can be reused for edited wording. Keep that question
       // accessible while its new subject is awaiting review.
@@ -1066,8 +1045,7 @@ export function mountTimeline(doc, data, nav) {
       if(issue.gap)overview.append(el('p','עדיין פתוח · '+issue.gap,'rq-search-gap'));
     }
     if(!decisionOnly){
-      const included=new Set(hits.filter(h=>h.row.kind==='map-question').map(h=>h.row.id));
-      const maps=(mapIndex()?.search(query)||[]).filter(hit=>!included.has(hit.row.id));
+      const maps=searchTopics.extraMaps(hits.map(h=>h.row),mapIndex()?.search(query)||[]);
       // Preserve direct title hits. Show the strongest map match on the
       // first page even when the catalogue contains many text matches.
       if(maps.length){
@@ -1153,7 +1131,7 @@ export function mountTimeline(doc, data, nav) {
     if(!rows?.length)return;
     const fold=el('details','','rq-place-questions');
     fold.append(el('summary','שאלות שמציגות את המקום במפה ('+rows.length+')'));
-    for(const q of rows)fold.append(detailLink(q.title,q.kind,q.id,'pt-question'));
+    for(const q of rows)fold.append(detailLink(q.title,q.kind,q.id,'pt-question',false,id));
     return fold;
   };
   // Extend only this Reader's copy of the clickable shapes. Keep provider
@@ -1177,6 +1155,8 @@ export function mountTimeline(doc, data, nav) {
       }
     }
     const route=new URLSearchParams({municipality:state.city,view:'records'});
+    const place=detail.get('place');
+    let selected;
     const shapes=view.focus.shapes.map(shape=>{
       if(!shape.reference?.evidence)return shape;
       const links=[];
@@ -1186,13 +1166,33 @@ export function mountTimeline(doc, data, nav) {
         if(nativeRecords.get(id)?.municipality_id!==state.city)continue;
         links.push({label:'החלטה עם אותו סימון · '+nativeName(id),href:recordLink(id,true).href});
       }
-      for(const q of related.maps){
-        links.push({label:'מפה לשאלה · '+q.title,href:nav.href(route,q.kind,q.id)});
+      for(const [q,key] of related.maps){
+        links.push({label:'מפה לשאלה · '+q.title,href:nav.href(route,q.kind,q.id,false,key)});
       }
+      if(current?.features.includes(place)&&related.features.has(place))selected=shape;
       if(!links.length)return shape;
       return {...shape,reference:{...shape.reference,links:[...(shape.reference.links||[]),...links]}};
     });
-    return {...view,focus:{...view.focus,shapes}};
+    const focus={...view.focus,shapes};
+    if(!selected)return {...view,focus};
+    // GovMap draws the original geometry. Keep the other sites visible
+    // for comparison, with a distinct color and a camera on the chosen site.
+    const feature=indexedPack.features[place], bounds=feature.geometry.bounds;
+    const slot=view.focus.shapes.indexOf(selected);
+    const label='נבחר במפה · '+feature.name_he;
+    const key=view.key+'/place/'+encodeURIComponent(place);
+    focus.shapes=shapes.map((s,i)=>s.background?s:i===slot?
+      {...s,comparison_color:'#006958',label_he:label}:
+      {...s,secondary:true,...(s.comparison_color?{comparison_color:'#77869a'}:{})});
+    focus.shapes.unshift(...focus.shapes.splice(slot,1));
+    focus.camera_key=key;
+    focus.map_notices=[label,...(focus.map_notices||[])];
+    if(bounds?.length===4&&bounds.every(Number.isFinite)){
+      const [x,y,u,v]=bounds;
+      const pad=Math.max(65,Math.max(u-x,v-y)*0.3);
+      focus.timeline_bounds=[x-pad,y-pad,u+pad,v+pad];
+    }
+    return {...view,key,focus};
   };
   root.entityPlaces = recordId => {
     const pack = geography.placePack();
@@ -1351,16 +1351,32 @@ export function mountTimeline(doc, data, nav) {
       if(story)broader.add(item);
     }
     for(const q of rows.sort((a,b)=>Number(cites(b))-Number(cites(a))))add(q,'question');
+    const index=active&&mapIndex();
     if(active){
       for(const q of byCity.get(state.city)||[]){
         if((kinds.has(q.kind)||q.detail?.cross_topic_story)&&q.records?.includes(record))add(q,q.kind);
       }
-      for(const q of mapIndex()?.byRecord.get(record)||[])add(q,q.kind);
+      for(const q of index?.byRecord.get(record)||[])add(q,q.kind);
     }
-    const qs=[...unique.values()];
+    // A published answer may include a map under the very same title.
+    // Keep both routes in one row only with an explicit link between them.
+    const items=[...unique.values()], paired=new Set();
+    for(const item of items){
+      if(item.kind!=='map-question')continue;
+      const map=index?.byId.get(item.id);
+      if(map){
+        item.locations=map.locations;
+        const sites=[...map.markers].filter(([,ids])=>ids.includes(record));
+        if(sites.length===1)item.place=sites[0][0];
+      }
+      const answer=items.find(q=>q.kind==='question'&&!q.mapAction&&q.title===item.title&&
+        q.parts?.some(p=>p.map_question?.id===item.id));
+      if(answer){answer.mapAction=item;paired.add(item);}
+    }
+    const qs=items.filter(item=>!paired.has(item));
     // Loading the city's map can refresh the same decision while a resident
     // is choosing a question. Keep that menu and its focused link in place.
-    const menuKey=JSON.stringify([state.city,record,[...unique.keys()]]);
+    const menuKey=JSON.stringify([state.city,record,Boolean(index),[...unique.keys()]]);
     if(recordMenuKey===menuKey)return;
     if(active&&nativeGuidance.open&&nativeGuidance.dataset.record===record){
       pendingGuidance=true;
@@ -1840,57 +1856,49 @@ export function mountTimeline(doc, data, nav) {
     if (decision.type) meta.append(el('span',decision.type.label_he,'nDecisionType'));
     return {title:decision.title,body:[meta,decisionCardBody(decision,true)],decisionCard:true};
   }
-  function decisionConnections(details,id){
-    const index=mapIndex(), places=geography.placePack()?.decision_places;
-    const existing=details.querySelector('.rq-connections');
-    const links=relatedLinks(id,state.city).filter(l=>l.reason_he);
-    const sameShape=new Map(), linked=new Set([id,...links.map(l=>l.other)]);
-    details.toggleAttribute('data-places-ready',Boolean(index));
-    // An exact shared footprint is useful for browsing, even when there
-    // is no published relationship. Keep it out of the decision history.
-    if(index)for(const p of places?.records?.[id]||[]){
-      const mentions=index.byObject.get(p.object);
-      if(!mentions?.some(m=>m.id===id&&m.place===p))continue;
-      for(const other of mentions){
-        if(linked.has(other.id)||nativeRecords.get(other.id)?.municipality_id!==state.city)continue;
-        if(!sameShape.has(other.id))sameShape.set(other.id,new Set());
-        sameShape.get(other.id).add(p.name);
-      }
+  // Location overlap is a way to browse the map, never a step in a
+  // decision's history. Keep the published connections in their own tab.
+  function samePlaceLinks(id,object){
+    const mentions=mapIndex()?.byObject.get(object);
+    if(!mentions?.some(m=>m.id===id))return;
+    const excluded=new Set([id,...relatedLinks(id,state.city).map(l=>l.other)]);
+    const others=[...new Set(mentions.map(m=>m.id))].filter(other=>
+      !excluded.has(other)&&nativeRecords.get(other)?.municipality_id===state.city);
+    if(!others.length)return;
+    const date=key=>nativeRecords.get(key).date||'';
+    const fold=el('details','','rq-shared-places');
+    fold.append(el('summary','עוד החלטות באותו סימון במפה ('+others.length+')'),
+      el('p','החלטות אלו חולקות מיקום. ייתכן שמדובר בפרויקטים שונים.'));
+    for(const key of others.sort((a,b)=>date(b).localeCompare(date(a)))){
+      const a=recordLink(key,true);
+      a.prepend(el('small',date(key).split('-').reverse().join('.')));
+      fold.append(a);
     }
-    if(!links.length&&!sameShape.size)return;
-    const fold=existing||el('details','','rq-connections');
-    if(!existing){
-      fold.append(el('summary',links.length?'איך ההחלטות קשורות?':'החלטות נוספות באותו סימון במפה ('+sameShape.size+')'));
-      for(const item of links){
-        const row=el('article');
-        row.append(el('small',item.relation_label_he||item.theme_he),recordLink(item.other,true),
-          el('p',item.reason_he));
-        if(item.limit_he)row.append(el('p',item.limit_he,'rq-note'));
-        fold.append(row);
-      }
-      details.querySelector('.pt-decision-protocol').before(fold);
-    }
-    if(sameShape.size){
-      const group=el('div','','rq-shared-places');
-      const names=new Set([...sameShape.values()].flatMap(set=>[...set]));
-      group.append(el('strong',names.size===1?[...names][0]:'סימונים משותפים במפה'),
-        el('p','ייתכן שמדובר בפרויקטים שונים או בחלקים שונים של אותו שטח.'));
-      const date=id=>nativeRecords.get(id).date||'';
-      for(const [other,shared] of [...sameShape].sort(([a],[b])=>date(b).localeCompare(date(a)))){
-        const row=el('article');
-        const label=[date(other).split('-').reverse().join('.'),...(names.size>1?shared:[])].filter(Boolean);
-        row.append(el('small',label.join(' · ')),recordLink(other,true));
-        group.append(row);
-      }
-      fold.append(group);
-    }
+    return fold;
   }
+  // The existing map sources dialog is also available without GovMap.
+  // Use saved object ids, never displayed names or a list position.
+  doc.addEventListener('click',event=>{
+    if(!event.target.closest('.pt-decision-map[data-mode=selected] .pt-map-why'))return;
+    const dialog=doc.querySelector('.pt-map-sources[open]');
+    const id=state.current, pack=geography.placePack()?.decision_places;
+    if(!dialog||!pack)return;
+    const seen=new Set();
+    for(const place of pack.records[id]||[]){
+      if(!place.object||seen.has(place.object)||place.orientation_only||place.context_for||place.fallback)continue;
+      seen.add(place.object);
+      const fold=samePlaceLinks(id,place.object);
+      if(fold){
+        const group=el('section','','rq-place-group');
+        group.append(el('strong',place.name),fold);
+        dialog.append(group);
+      }
+    }
+  });
   function renderSelectedDecision(card) {
     const previous = native.querySelector('.pt-selected-decision');
     if (previous && previous.previousElementSibling === card) {
-      // Geography can arrive after the decision. Append only the new
-      // place group so an open disclosure and its focus are preserved.
-      if(!previous.hasAttribute('data-places-ready')&&mapIndex())decisionConnections(previous,card.dataset.episodeId);
+      previous.toggleAttribute('data-places-ready',Boolean(mapIndex()));
       return;
     }
     previous?.previousElementSibling?.removeAttribute('data-selected-decision-card');
@@ -1901,7 +1909,7 @@ export function mountTimeline(doc, data, nav) {
     if (!decision) return;
 
     const details = decisionCardBody(decision,false);
-    decisionConnections(details,decision.recordId);
+    details.toggleAttribute('data-places-ready',Boolean(mapIndex()));
     details.toggleAttribute('data-repeated-summary',decision.repeatsSummaryInEvidence);
     card.setAttribute('data-selected-decision-card','');
     card.after(details);
@@ -2060,26 +2068,43 @@ export function mountTimeline(doc, data, nav) {
     const spatial=geography.detail(kind,id);
     if(spatial&&kind==='map-question'){
       const index=mapIndex(), selected=index?.byId.get(id);
+      const place=nav.detail().get('place');
+      const chosen=selected?.features.includes(place)&&indexedPack.features[place];
+      if(chosen){
+        const focus=el('p','נבחר במפה · '+chosen.name_he,'rq-place-focus');
+        if(selected.features.length>1)focus.append(detailLink('כל המקומות במפה',kind,id,'rq-all-places'));
+        spatial.body.unshift(focus);
+      }
       // Mirror the clickable marker associations in text, including when
       // the map provider isn't available or a reader uses a keyboard.
       if(selected?.markers.size)for(const section of spatial.body){
         for(const a of section.querySelectorAll('a[data-decision-target]')){
           const names=[...selected.markers].filter(([,ids])=>ids.includes(a.dataset.decisionTarget))
             .map(([key])=>indexedPack.features[key].name_he);
-          if(names.length)a.after(el('small','סימון משותף במפות · '+names.join(' / '),'rq-marker'));
+          if(names.length){
+            const marker=el('small','סימון משותף במפות · '+names.join(' / '),'rq-marker');
+            if(selected.markers.get(place)?.includes(a.dataset.decisionTarget))marker.classList.add('rq-place-focus');
+            a.after(marker);
+          }
         }
       }
       const related=indexedPack?.questions?.find(q=>q.id===selected?.mapId)?.related||[];
       const seen=new Set(related.map(id=>index?.byId.get(id)?.id||id));
       const fold=el('details','','rq-overview rq-place-questions');
-      for(const key of selected?.features||[]){
-        for(const map of index.byFeature.get(key)){
-          if(map.mapId===selected.mapId||seen.has(map.id))continue;
-          seen.add(map.id);
-          const a=detailLink(map.title,map.kind,map.id,'pt-question');
-          a.prepend(el('small',indexedPack.features[key].name_he,'rq-via'));
-          fold.append(a);
-        }
+      // Show questions about the chosen site first, then those with
+      // greater overlap. These are navigation links, not new evidence.
+      const candidates=new Map();
+      for(const key of selected?.features||[])for(const map of index.byFeature.get(key)){
+        if(map.mapId===selected.mapId||seen.has(map.id))continue;
+        if(!candidates.has(map))candidates.set(map,[]);
+        candidates.get(map).push(key);
+      }
+      const rank=([map,keys])=>Number(keys.includes(place))+keys.length/map.features.length;
+      for(const [map,keys] of [...candidates].sort((a,b)=>rank(b)-rank(a))){
+        const key=keys.includes(place)?place:keys.length===1?keys[0]:null;
+        const a=detailLink(map.title,map.kind,map.id,'pt-question',false,key);
+        a.prepend(el('small',key?indexedPack.features[key].name_he:keys.length+' מקומות משותפים','rq-via'));
+        fold.append(a);
       }
       if(fold.childElementCount){
         fold.prepend(el('summary','עוד שאלות על מקומות במפה ('+fold.childElementCount+')'));
@@ -2342,7 +2367,7 @@ export function mountTimeline(doc, data, nav) {
     const docked=!centered && (kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind));
     showLocation.hidden=!(docked&&questionKinds.has(kind)&&geography.hasAnswerMap());
     const needsMapLink = !detail.label && !questionKinds.has(kind) && geography.ready();
-    const signature = [state.city,kind,id,needsMapLink,['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer,centered].join('|');
+    const signature = [state.city,kind,id,route.get('place'),needsMapLink,['summary','timeline-details'].includes(kind) ? state.current : '',menuAnswer,centered].join('|');
     if (opened === signature && modal.open) return;
     if(nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer'))nativeAnswer.close();
     if (doc.querySelector('dialog[open]:not(#pt-dialog)')) return;

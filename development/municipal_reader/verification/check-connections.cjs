@@ -84,9 +84,11 @@ async function check(engine,mobile){
         JSON.stringify(geo.decision_places.objects[m.object].geometry.wkts)===JSON.stringify(geo.features[site].geometry.wkts))));
     assert.equal(expected.filter(ids=>ids.length).length,2);
     await go(route+'#question='+encodeURIComponent(parking));
-    const dialog=find('#pt-dialog[open]'), fold=dialog.locator('.rq-answer-connections');
-    await fold.locator('summary').click();
-    assert.deepEqual(await readIds(fold.locator('a[data-decision-target]')),story.records);
+    const dialog=find('#pt-dialog[open]');
+    const parkingLink=dialog.locator('a[href*="map-question='+carparks+'"]');
+    await parkingLink.waitFor();
+    assert.equal(await dialog.locator('.rq-answer-connections').count(),0);
+    assert.deepEqual([...new Set(await readIds(dialog.locator('a[data-decision-target]')))],story.records);
     assert.equal(await dialog.locator('.pt-details-button').isVisible(),false);
     await find('.pt-selected-decision[data-places-ready]').waitFor({state:'attached'});
     if(!mobile)await checkIndex(p,geo);
@@ -102,12 +104,12 @@ async function check(engine,mobile){
       return view.focus.shapes.map(s=>s.reference.links.map(l=>new URL(l.href).searchParams.get('record')).filter(Boolean));
     },{city,source,parking,automatic});
     assert.deepEqual(await markers(true),expected);
-    await fold.locator('a.pt-question').click();
+    await parkingLink.click();
     await find('#pt-dialog[data-view=map-question][open]').waitFor();
     assert.deepEqual(await markers(false),expected);
     assert.deepEqual(await dialog.locator('.rq-marker').evaluateAll(ns=>ns.map(n=>n.previousElementSibling.dataset.decisionTarget)),source.decisions);
     await dialog.locator('.qaClose').click();
-    await fold.locator('a:focus').waitFor();
+    await dialog.locator('a[href*="map-question='+carparks+'"]:focus').waitFor();
     console.log(engine.name(),story.title,source.features,expected);
 
     await go(start);
@@ -122,6 +124,8 @@ async function check(engine,mobile){
     const ids=links=>links.evaluateAll(ns=>ns.map(a=>new URLSearchParams(a.hash.slice(1)).get('map-question')).sort());
     assert.deepEqual(await ids(results.locator('a')),maps);
     await results.locator('a[href*="kz-714-shed"]').click();
+    await dialog.locator('.rq-place-focus').first().waitFor();
+    assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('place'),parcel);
     await dialog.locator('.rq-place-questions summary').click();
     assert.deepEqual(await ids(dialog.locator('.rq-place-questions a')),maps.filter(k=>k!=='kz-714-shed'));
     assert.deepEqual(await readIds(dialog.locator('a[data-decision-target]')),question('kz-714-shed').decisions);
@@ -145,17 +149,71 @@ async function check(engine,mobile){
     await go(decision(record));
     const ready=find('.pt-selected-decision[data-places-ready]');
     await ready.waitFor();
-    const connections=ready.locator('.rq-connections');
-    await connections.locator('summary').click();
-    const direct=await readIds(connections.locator(':scope > article a'));
-    assert.deepEqual(direct,['intake-kz-noam-tbr-621']);
-    const shared=await readIds(connections.locator('.rq-shared-places a'));
-    assert.ok(shared.length&&!shared.includes(record)&&!shared.some(id=>direct.includes(id)));
+    assert.equal(await ready.locator('.rq-connections,.rq-shared-places').count(),0);
+    const presentation=await get(home+'api/presentation?research=1&progress_preview=1');
+    const direct=presentation.resident_decision_context[record].links;
+    const tab=find('button.r-related');
+    assert.equal(Number(await tab.getAttribute('data-related-count')),direct.length);
+    await tab.click();
+    const context=find('.pt-bar summary[aria-label="הקשר בין ההחלטות ומסמכי מקור"]');
+    await context.click();
+    const text=await context.locator('..').innerText();
+    for(const link of direct)assert.ok(text.includes(link.reason_he)&&text.includes(link.limit_he));
+    await go(decision(record));
+    await ready.waitFor();
+    await find('.r-mobile-map:visible,.r-open-map:visible').click();
+    await find('.pt-decision-map[data-mode=selected] .pt-map-why').click();
+    const places=find('.pt-map-sources[open] .rq-shared-places');
+    await places.locator('summary').click();
+    const shared=await readIds(places.locator('a'));
+    const valid=m=>m.object&&!m.orientation_only&&!m.context_for&&!m.fallback;
+    const obj=geo.decision_places.records[record].find(valid).object;
+    const others=Object.keys(geo.decision_places.records).filter(id=>id!==record&&
+      !direct.some(edge=>edge.other===id)&&geo.decision_places.records[id].some(m=>valid(m)&&m.object===obj));
+    assert.deepEqual([...shared].sort(),others.sort());
+    await places.locator('a').first().click();
+    await find('#narrative-timeline-detail[data-episode-id="'+shared[0]+'"]').waitFor({state:'attached'});
+    assert.equal(await frame.locator('body.map-expanded,.pt-map-sources[open]').count(),0);
+    await go(decision(record));
+    await ready.waitFor();
     const menu=find('#pt-record-guidance');
     await menu.locator('summary').click();
     await menu.locator('a[data-menu-kind=comparison-question]').click();
     await find('#pt-dialog[data-view=comparison-question][open]').waitFor();
-    console.log(engine.name(),record,'linked',direct,'separate shared places',shared.length);
+    console.log(engine.name(),record,'linked',direct.map(l=>l.other),'separate shared places',shared.length);
+
+    const lot='intake-kz-planning-5744-3-2023',feature='kz-district12-lot-504';
+    await go(decision(lot));
+    await ready.waitFor();
+    await menu.locator('summary').click();
+    const questions=data.questions.filter(q=>q.records.includes(lot));
+    const lotMaps=geo.questions.filter(q=>q.decisions?.some(d=>(d.id||d)===lot)&&q.features.includes(feature));
+    const paired=lotMaps.filter(m=>questions.some(q=>q.title===m.title&&q.parts.some(a=>a.map_question?.id===m.id)));
+    assert.ok(paired.length);
+    assert.equal(await menu.locator('.rq-menu-count').innerText(),String(questions.length+lotMaps.length-paired.length));
+    for(const m of paired){
+      const row=menu.locator('li:has(a[data-menu-id="'+m.id+'"])');
+      assert.equal(await row.locator('[data-menu-kind=question]').innerText(),m.title);
+      assert.equal(await row.locator('.rq-map-action').innerText(),'מפה');
+    }
+    await menu.locator('.rq-map-questions').click();
+    await menu.locator('input').fill('50');
+    assert.equal(await menu.locator('a:visible').count(),0);
+    await menu.locator('input').fill('504');
+    const matches=menu.locator('a[data-menu-kind=map-question]:visible');
+    assert.deepEqual(await ids(matches),lotMaps.map(q=>q.id).sort());
+    assert.ok(await matches.evaluateAll((ns,key)=>ns.every(a=>new URLSearchParams(a.hash.slice(1)).get('place')===key),feature));
+    await menu.locator('a[data-menu-id="'+paired[0].id+'"]').click();
+    await dialog.locator('.rq-place-focus').first().waitFor();
+    assert.ok((await dialog.innerText()).includes(geo.features[feature].name_he));
+    await dialog.locator('.rq-all-places').click();
+    await dialog.locator('.rq-place-focus').first().waitFor({state:'detached'});
+    assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('place'),null);
+    await dialog.locator('.qaClose').click();
+    await dialog.locator('.rq-all-places:focus').waitFor();
+    await dialog.locator('.qaClose').click();
+    await menu.locator('summary:focus').waitFor();
+    console.log(engine.name(),lot,'504',lotMaps.length,'maps, shared question rows',paired.length);
 
     // A late geography response must not steal keyboard focus or clear
     // typed text. Refresh the set of questions after this menu closes.

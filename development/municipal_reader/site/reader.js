@@ -57,20 +57,37 @@
     const node=$(selector);
     if(node && !node.querySelector(':scope > .r-icon'))node.prepend(icon(name));
   }
+  function objectPaths(object){
+    return object.rings||object.geometry.wkts?.map(w=>[...w.matchAll(/\(([^()]+)\)/g)]
+      .map(m=>m[1].split(',').map(pair=>pair.trim().split(/\s+/).map(Number))));
+  }
   // These are straight-line measurements from the provider's pin to a
   // published geometry in Israeli Transverse Mercator metres, never a claim
   // that an address is affected or that a service is accessible by road.
-  function measure({x,y},object,geometry){
+  function measure({x,y},object,radius,geometry){
     const g=object?.geometry;
     if(g?.crs!==2039)return;
     if(g.type==='point'){
       const [a,b]=g.bounds||[];
-      return {distance:Math.hypot(x-a,y-b)};
+      const distance=Math.hypot(x-a,y-b);
+      if(distance<=radius)return {distance};
+      return;
     }
     const polygon=g.type==='polygon';
-    const paths=object.rings||g.wkts?.map(w=>[...w.matchAll(/\(([^()]+)\)/g)]
-      .map(m=>m[1].split(',').map(pair=>pair.trim().split(/\s+/).map(Number))));
+    // The bounds can rule out a site, but a corner of the bounds need
+    // not belong to the actual footprint. Test the vertices themselves.
+    const [west,south,east,north]=g.bounds||[];
+    if(west<x-radius||east>x+radius||south<y-radius||north>y+radius)return;
+    const paths=objectPaths(object);
     if(!paths?.length||(!polygon&&g.type!=='line'))return;
+    // A disk is convex. If every vertex of every part is inside, every
+    // segment between them is too, even when the pin is inside a polygon.
+    for(const part of paths){
+      if(!part.length)return;
+      for(const line of part){
+        if(line.length<2||!line.every(([a,b])=>Math.hypot(x-a,y-b)<=radius))return;
+      }
+    }
     if(polygon&&geometry.insideRings(x,y,paths))return {distance:0,inside:true};
     let distance=Infinity;
     for(const line of paths.flat()){
@@ -91,9 +108,9 @@
         // point or personalise recommendations for the whole plan.
         const p=mention.context_for?{...mention,orientation_only:true}:mention;
         if(p.fallback||!p.object)continue;
-        if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object],geometry));
+        if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object],radius,geometry));
         const hit=cache.get(p.object);
-        if(!hit||!(hit.distance<=radius))continue;
+        if(!hit)continue;
         // Prefer a documented connection over a landmark for orientation.
         if(!best||Number(p.orientation_only||0)<Number(best.place.orientation_only||0)||
           (!!p.orientation_only===!!best.place.orientation_only&&hit.distance<best.distance))
@@ -102,17 +119,83 @@
       if(best?.title)decisions.push(best);
     }
     for(const f of Object.values(pack.features||{})){
-      const hit=measure(pin,f,geometry);
-      if(hit?.distance<=radius&&f.name_he)
+      const hit=measure(pin,f,radius,geometry);
+      if(hit&&f.name_he)
         features.push({...hit,feature:f.id,title:f.name_he,limit:f.limit_he,source:pack.sources?.[f.source]});
     }
     const nearest=(a,b)=>a.distance-b.distance||a.title.localeCompare(b.title,'he');
     return [decisions.sort(nearest),features.sort(nearest)];
   }
+  // Give a few distinct, documented sites a number shared with the list.
+  // Suppress crowded labels without removing their decisions from results.
+  function highlightSites(focus,decisions,objects,geometry){
+    const {x,y,radius_m:radius}=focus.orientation_ring;
+    const unit=geometry.metersPerPixel(focus.level);
+    const size=Math.max(18,Math.min(28,22+2*(focus.level-8)));
+    const marks=[], seen=new Set();
+    const clear=([a,b])=>{
+      const distance=Math.hypot(a-x,b-y)/unit;
+      return distance>size/2+17 && distance+size/2+3<radius/unit &&
+        marks.every(m=>Math.hypot(a-m.x,b-m.y)>unit*(size+5));
+    };
+    for(const item of decisions){
+      const key=item.place.object;
+      if(item.place.orientation_only||seen.has(key))continue;
+      seen.add(key);
+      const obj=objects[key], {type,wkts,bounds}=obj.geometry;
+      if(!bounds||!wkts?.length)continue;
+      const [a,b,c,d]=bounds, center=[(a+c)/2,(b+d)/2];
+      // Never move a point to make room. On an irregular area or a line
+      // use a real vertex when its centre is unsuitable for a label.
+      let anchor;
+      if(type==='point')anchor=center;
+      else if(type==='polygon'&&obj.rings&&geometry.insideRings(...center,obj.rings)&&clear(center))anchor=center;
+      else{
+        const vertices=objectPaths(obj).flatMap(part=>part[0]);
+        anchor=vertices.find(clear);
+      }
+      if(!anchor||!clear(anchor))continue;
+      if(type!=='point')focus.shapes.push({type,wkts,style_key:'nearby',color:'#006c66',label_he:item.place.name});
+      marks.push({x:anchor[0],y:anchor[1],size,item});
+      if(marks.length===3)break;
+    }
+    return marks;
+  }
+  // Use native GovMap point symbols for numbers, so the labels pan with
+  // the saved sites. A late provider response cannot label a different pin.
+  async function showNumbers(govmap,marks,version,current){
+    const names=[];
+    // The SDK resolves one drawing at a time. Never let an optional
+    // symbol hold up the results when its acknowledgement is missing.
+    for(const [i,{x,y,size,item}] of marks.entries()){
+      if(!current())break;
+      const n=i+1, name='nearby-'+version+'-'+n;
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 28 28">'+
+        '<circle cx="14" cy="14" r="12.5" fill="#006c66" stroke="white" stroke-width="2.5"/>'+
+        '<text x="14" y="19" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="15" fill="white">'+n+'</text></svg>';
+      let timer;
+      try{
+        const request=govmap.displayGeometries({wkts:['POINT('+x+' '+y+')'],names:[name],
+          geometryType:govmap.geometryType.POINT,clearExisting:false,showBubble:false,
+          defaultSymbol:{url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),width:size,height:size},
+          data:{tooltips:[item.place.name]}},'map');
+        const reply=await Promise.race([request,new Promise(resolve=>{timer=setTimeout(resolve,1100);})]);
+        if(current()&&reply?.data?.length===1){
+          names.push(name);
+          item.number=n;
+          continue;
+        }
+      }catch{ /* The decision list remains usable without optional labels. */ }
+      finally{clearTimeout(timer);}
+      govmap.clearGeometriesByName([name],'map');
+      break;
+    }
+    return names;
+  }
   // GovMap's click event can disappear with as little as 2 px of motion.
   // Read gestures in the same-origin host using the provider's live ITM
   // extent. All drawing, including the radius and pin, stays in GovMap.
-  function bindAreaInput(frame,signal,select,navigate){
+  function bindAreaInput(frame,signal,select,navigate,hitTest,hover){
     const win=frame.contentWindow, state=win.municipalMapState;
     const pad=win.document.createElement('div');
     // Leave the native zoom, location, imagery and attribution controls
@@ -146,8 +229,14 @@
       const level=Math.max(0,Math.min(17,a.level+steps)),scale=2**(a.level-level);
       navigate({x:a.x-p.x*a.sx*scale,y:a.y+p.y*a.sy*scale,level,marker:false});
     }
+    function pointHover(item){
+      pad.style.cursor=item?'pointer':'crosshair';
+      hover(item);
+    }
+    pad.onpointerleave=()=>pointHover(null);
     pad.onpointerdown=e=>{
       if(e.button!==0||!state.extent)return;
+      pointHover(null);
       pad.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,position(e));
       dragging=pointers.size>1;
@@ -155,6 +244,10 @@
       start=anchor(fingers());
     };
     pad.onpointermove=e=>{
+      if(!pointers.size&&e.pointerType!=='touch'&&state.extent){
+        pointHover(hitTest(anchor(position(e))));
+        return;
+      }
       if(!pointers.has(e.pointerId))return;
       pointers.set(e.pointerId,position(e));
       const p=fingers();
@@ -170,17 +263,18 @@
       if(pointers.size){start=anchor(fingers());return;}
       pad.style.cursor='crosshair';
       if(dragging||e.type!=='pointerup')return;
-      const a=start;
+      const a=start, touch=e.pointerType==='touch';
       // Coalesce a quick pair before moving the camera under the second tap.
       if(tap){
         cancelTap();
-        select(a,Math.min(17,a.level+1));
-      }else tap=setTimeout(()=>{tap=null;select(a,a.level);},210);
+        select(a,Math.min(17,a.level+1),true);
+      }else tap=setTimeout(()=>{tap=null;select(a,a.level,false,touch);},210);
     }
     pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=finish;
     pad.onwheel=e=>{
       if(!state.extent||!e.deltaY||pointers.size)return;
       e.preventDefault();
+      pointHover(null);
       if(e.timeStamp-wheelAt<140)return;
       wheelAt=e.timeStamp;
       const p=position(e);
@@ -191,13 +285,14 @@
   // Reuse the existing same-origin GovMap host and its geometry renderer.
   // Listen for free clicks only in this picker. Evidence maps retain their
   // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
-  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick}){
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick,hover,inspect}){
     const boundary=pack.local_map?.municipality_area?.geometry;
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
     }
     const [x0,y0,x1,y1]=boundary.bounds;
     let revision=0,delivered=0,cancelTap,pendingView;
+    let ringLevel, cameraKey, matches, marks, names=[], zoomTimer;
     // Moving the camera while GovMap is confirming the pin can make it
     // wait for the old zoom until timeout. Keep only the latest gesture.
     function navigate(view){
@@ -206,41 +301,98 @@
     }
     const timeout=()=>setTimeout(failed,30000);
     let timer=timeout();
-    signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
-    function draw(level=0){
+    signal.addEventListener('abort',()=>{clearTimeout(timer);clearInterval(zoomTimer);},{once:true});
+    // Wheel, pinch and the native controls all report the final GovMap
+    // level. Panning at the same scale must leave the list and pin alone.
+    function syncZoom(){
+      if(signal.aborted||!selection.pin||revision!==delivered||document.hidden||frame.closest('[hidden],[inert]'))return;
+      const level=frame.contentWindow.municipalMapState.level;
+      if(Number.isFinite(level)&&level!==ringLevel)draw(level,true);
+    }
+    function draw(level,zoomOnly=false){
       if(signal.aborted)return;
+      clearInterval(zoomTimer);
       pendingView=null;
-      cancelTap?.();
-      const {pin,radius}=selection;
+      if(!zoomOnly)cancelTap?.();
+      const {pin}=selection;
+      const {MunicipalMapFocus:geometry,govmap}=frame.contentWindow;
+      if(names.length){govmap.clearGeometriesByName(names,'map');names=[];}
+      clearTimeout(timer);timer=timeout();
+      // The picked map uses a shorter viewport. Measure after that change.
+      loading();
+      // A search can resolve before the map iframe has loaded its helpers.
+      // Its ready message will draw the latest pin.
+      if(!geometry)return;
       const center=pin||{x:(x0+x1)/2,y:(y0+y1)/2};
       const focus={kind:'neighborhood',local_only:true,level:7,radius_m:0,
-        center:{...center,crs:2039},fit_radius_m:pin?radius:Math.max(x1-x0,y1-y0)/2,
+        center:{...center,crs:2039},fit_radius_m:pin?selection.radius:Math.max(x1-x0,y1-y0)/2,
         shapes:[],note_he:'מיקום משוער בלבד'};
+      matches=[[],[]];marks=[];
       if(pin){
-        focus.orientation_ring={...pin,radius_m:radius};
+        // A manual distance or a new address fits a fresh circle. Subsequent
+        // zooms preserve its screen radius, even below the preset distances.
+        if(ringLevel==null||level==null){
+          ringLevel=geometry.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true);
+          level=Math.max(level??0,ringLevel);
+        }
+        selection.radius*=geometry.metersPerPixel(level)/geometry.metersPerPixel(ringLevel);
+        ringLevel=level;
+        // Reuse the camera on a zoom so an off-centre gesture is respected.
+        if(!zoomOnly)cameraKey='pin-'+(revision+1);
+        focus.camera_key=cameraKey;
+        focus.level=level;
+        focus.fit_radius_m=0;
+        focus.orientation_ring={...pin,radius_m:selection.radius};
         focus.shapes.push({type:'point',place_kind:'address',symbol:'address',color:'#553cb5',
           label_he:selection.label||'הנקודה שבחרתם',wkts:['POINT('+pin.x+' '+pin.y+')']});
-      }else if(boundary.wkts?.length){
-        focus.bounds=boundary.bounds;
-        focus.shapes.push({type:'polygon',wkts:boundary.wkts,background:true,
-          color:'#6854ac',label_he:pack.name});
-      }
-      clearTimeout(timer);timer=timeout();
-      loading();
-      // Zoom in to show the search radius, but don't undo a user's closer
-      // street view when they refine the pin. Radius changes still refit it.
-      if(pin&&level){
-        const {MunicipalMapFocus}=frame.contentWindow;
-        if(level>MunicipalMapFocus.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true)){
-          focus.level=level;
-          focus.fit_radius_m=0;
+        matches=nearbyResults(pack,pin,selection.radius,geometry);
+        marks=highlightSites(focus,matches[0],pack.decision_places?.objects,geometry);
+      }else{
+        ringLevel=undefined;
+        if(boundary.wkts?.length){
+          focus.bounds=boundary.bounds;
+          focus.shapes.push({type:'polygon',wkts:boundary.wkts,background:true,
+            color:'#6854ac',label_he:pack.name});
         }
       }
       frame.contentWindow.postMessage({type:'municipal-map-focus',requestId:++revision,
         focus,layers:[],public_url:'https://www.govmap.gov.il/'},location.origin);
     }
-    function select({x,y},level){
+    // Resolve only the sites actually drawn for this circle. Always use
+    // the live extent so a pan never leaves a target at its old position.
+    function hitTest({x,y},touch=false){
+      if(!selection.pin||revision!==delivered)return;
+      const win=frame.contentWindow, {extent,level}=win.municipalMapState;
+      if(!extent||level!==ringLevel)return;
+      const sx=(extent.xmax-extent.xmin)/win.innerWidth;
+      const sy=(extent.ymax-extent.ymin)/win.innerHeight;
+      // A numbered point inside a drawn area must win over that area.
+      let closest, distance=Infinity;
+      for(const mark of marks){
+        if(!mark.item.number)continue;
+        const pixels=Math.hypot((x-mark.x)/sx,(y-mark.y)/sy);
+        if(pixels<distance&&pixels<=mark.size/2+(touch?6:1)){
+          closest=mark.item;
+          distance=pixels;
+        }
+      }
+      if(closest)return closest;
+      const pin=selection.pin;
+      if(Math.hypot(x-pin.x,y-pin.y)>selection.radius)return;
+      // Leave the visible pin itself available for small corrections.
+      if(Math.abs(x-pin.x)<10*sx&&y>=pin.y&&y-pin.y<27*sy)return;
+      for(const {item} of [...marks].reverse()){
+        const obj=pack.decision_places.objects[item.place.object];
+        if(obj.geometry.type==='point')continue;
+        const hit=measure({x,y},obj,Infinity,win.MunicipalMapFocus);
+        if(hit?.inside||hit?.distance<=(touch?5:2)*sx)return item;
+      }
+    }
+    function select(point,level,double=false,touch=false){
+      const {x,y}=point;
       if(signal.aborted||!Number.isFinite(x)||!Number.isFinite(y))return;
+      const item=!double&&hitTest(point,touch);
+      if(item){inspect(item);return;}
       selection.pin={x,y};
       selection.label='';
       onPick();
@@ -256,12 +408,12 @@
       const extent=state.extent, pending=revision, until=performance.now()+300;
       function afterZoom(){
         if(signal.aborted||revision!==pending)return;
-        if(state.extent!==extent||performance.now()>=until)select(mapPoint,state.level);
+        if(state.extent!==extent||performance.now()>=until)select(mapPoint,state.level,true);
         else requestAnimationFrame(afterZoom);
       }
       requestAnimationFrame(afterZoom);
     }
-    window.addEventListener('message',event=>{
+    window.addEventListener('message',async event=>{
       if(event.origin!==location.origin||event.source!==frame.contentWindow||
         event.data?.type!=='municipal-map-status')return;
       const {status,requestId}=event.data;
@@ -271,9 +423,7 @@
       // A resize of the same view (including returning from a decision)
       // must not rebuild the result list, lose focus or scroll again.
       if(status!=='rendered'||delivered===revision)return;
-      clearTimeout(timer);
-      delivered=revision;
-      const {govmap,MunicipalMapFocus}=frame.contentWindow;
+      const {govmap}=frame.contentWindow;
       if(!cancelTap){
         try{
           // Only the evidence viewer needs the transparent details buttons.
@@ -282,14 +432,26 @@
           govmap.onEvent(govmap.events.CLICK,'map').progress(event=>pick(event));
           // GovMap combines two quick taps into one event at the last point.
           govmap.onEvent(govmap.events.DOUBLE_CLICK,'map').progress(event=>pick(event,true));
-          cancelTap=bindAreaInput(frame,signal,select,navigate);
+          cancelTap=bindAreaInput(frame,signal,select,navigate,hitTest,hover);
           frame.style.visibility='';
         }
         catch{failed();return;}
       }
-      const {pin,radius}=selection;
-      ready(...(pin?nearbyResults(pack,pin,radius,MunicipalMapFocus):[[],[]]));
+      const current=()=>requestId===revision&&!signal.aborted;
+      const drawn=await showNumbers(govmap,marks,revision,current);
+      if(!current()){
+        if(drawn.length&&!signal.aborted)govmap.clearGeometriesByName(drawn,'map');
+        return;
+      }
+      names=drawn;
+      clearTimeout(timer);
+      delivered=revision;
+      ready(...matches);
+      // Another EXTENT_CHANGE subscription replaces the provider host's
+      // listener. Read its confirmed level only while a pin is active.
+      if(selection.pin)zoomTimer=setInterval(syncZoom,100);
       if(pendingView){navigate(pendingView);pendingView=null;}
+      else syncZoom();
     },{signal});
     // Do not present an interactive-looking map before its first extent
     // and the pointer handlers are ready.
@@ -533,6 +695,9 @@
     },true);
     document.addEventListener('click',event=>{
       if(!mapOpen || event.target.closest('#pt-question-details .qaClose'))return;
+      if(event.target.closest('.rq-shared-places a')&&!event.button&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+        displayMap(false,false);
+      }
       if(event.target.closest('.r-questions,.r-mobile-questions,[data-section=discovery],.nStoryChoice,.pt-protocol-decisions a,#municipal-menu-matches [data-kind=decision],.qaClose')){
         displayMap(false,false);
       }

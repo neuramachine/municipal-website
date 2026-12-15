@@ -104,7 +104,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     return item;
   }
 
-  function questionList(questions, audience, byImpact, makeLink) {
+  function questionList(questions, audience, byImpact, makeLink, mapGroup) {
     const list = node('ul', 'layoutQuestionList');
     list.classList.toggle('pt-impact-order', audience === 'decision' && byImpact);
     for (const q of questions) {
@@ -122,6 +122,12 @@ export function questionHeader(doc,nav,resident,cityPicker) {
         }
       }
       row.append(link);
+      if(q.mapAction){
+        const map=makeLink(q.mapAction);
+        map.className='rq-map-action';
+        map.setAttribute('aria-label','מפה · '+q.title);
+        row.append(map);
+      }
       if (q.related?.length) row.append(node('small','rq-via','לפי החלטה קשורה'));
       else if(q.context)row.append(node('small','rq-via',q.context));
       if (audience === 'decision' && byImpact && year !== null) {
@@ -131,18 +137,37 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       }
       list.append(row);
     }
-    const rows = [...list.children].map((row, i) => ({
-      row, item:questions[i], title: normalize(questions[i].title), year: questions[i].relevance_year ?? null,
-      heading: row.querySelector('.pt-question-year'),
-    }));
+    const rows = [...list.children].map((row, i) => {
+      const item=questions[i];
+      const map=item.mapAction||(item.kind==='map-question'?item:null);
+      return {row,item,title:normalize(item.title),year:item.relevance_year??null,
+        heading:row.querySelector('.pt-question-year'),map,
+        action:map&&(row.querySelector('.rq-map-action')||row.firstElementChild)};
+    });
     function filter(query,subset) {
       const words = normalize(query).split(' ').filter(Boolean);
       let count = 0, previousYear;
       const numbers=query.match(/\d+/g)||[];
-      for (const {row, item, title, year, heading} of rows) {
-        row.hidden = (subset && !subset.has(item)) || !hasNumbers(title,numbers) ||
-          !words.every(word => title.includes(word));
+      const matches=text=>hasNumbers(text,numbers)&&words.every(word=>text.includes(word));
+      if(mapGroup)list.classList.toggle('rq-maps-only',subset===mapGroup);
+      for (const {row,item,title,year,heading,map,action} of rows) {
+        const titleMatch=matches(title);
+        // Check each published name separately. Never join numbers from
+        // two lots or pick an arbitrary site for an ambiguous search.
+        const sites=words.length?map?.locations?.filter(site=>matches(site.text)):[];
+        row.hidden = (subset && !subset.has(item)) || (!titleMatch&&!sites?.length);
         if (row.hidden) continue;
+        if(action&&mapGroup){
+          const site=sites?.length===1?sites[0].id:words.length?null:map.place;
+          const params=new URLSearchParams(action.hash.slice(1));
+          if(site)params.set('place',site);else params.delete('place');
+          action.hash=params.toString();
+          if(item.mapAction){
+            const mapOnly=subset===mapGroup||!titleMatch;
+            row.classList.toggle('rq-map-only',mapOnly);
+            action.textContent=mapOnly?item.title:'מפה';
+          }
+        }
         if (heading) heading.hidden = year === previousYear;
         previousYear = year;
         count++;
@@ -285,9 +310,9 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   return {
     close: closeMenu,
     recordList(container,questions,makeLink,broader) {
-      const group=questionList(questions,'resident',false,makeLink);
+      const maps=new Set(questions.filter(q=>q.kind==='map-question'||q.mapAction));
+      const group=questionList(questions,'resident',false,makeLink,maps);
       const label='חיפוש בשאלות על ההחלטה';
-      const maps=new Set(questions.filter(q=>q.kind==='map-question'));
       const groups=[[broader,'rq-broader-questions','בהקשר רחב'],[maps,'rq-map-questions','מפות']]
         .filter(([set])=>set.size && set.size<questions.length);
       const reset=addFilter(container,group,questions.length,label,label,groups);
@@ -332,7 +357,29 @@ export function questionTopics(collection,city,data) {
     }
     byRecord.set(a.episode_id,[...ids]);
   }
-  const issueByQuestion=new Map((data?.questions||[]).filter(q=>q.city===city).map(q=>[q.id,q.issue]));
+  const answers=(data?.questions||[]).filter(q=>q.city===city);
+  const issueByQuestion=new Map(answers.map(q=>[q.id,q.issue]));
+  // A map reached through an identically titled answer already has a
+  // route in that answer. Never merge two unrelated titles or audiences.
+  const mapIds=new Map(answers.map(q=>[q.id,(q.parts||[]).map(p=>p.map_question)
+    .filter(m=>m?.id&&m.title===q.title).map(m=>m.id)]));
+  function extraMaps(rows,hits){
+    const direct=new Set(rows.filter(q=>q.kind==='map-question').map(q=>q.id));
+    const linked=new Set(rows.filter(q=>q.kind==='question').flatMap(q=>mapIds.get(q.id)||[]));
+    // A site-specific deep link is still useful beside a general answer.
+    return hits.filter(({row,place})=>!direct.has(row.id)&&(place||!linked.has(row.id)));
+  }
+  function distinct(rows){
+    const parents=new Map();
+    for(const q of rows)if(q.kind==='question'&&!q.detail?.awaiting_source_review){
+      for(const id of mapIds.get(q.id)||[])parents.set(id,q);
+    }
+    return rows.filter(q=>{
+      const parent=q.kind==='map-question'&&parents.get(q.id);
+      return !parent||q.title!==parent.title||q.audience!==parent.audience||
+        subjects(q).join('|')!==subjects(parent).join('|');
+    });
+  }
   const related=q=>[...new Set((q.records||[]).flatMap(k=>byRecord.get(k)||[]))];
   function direct(q){
     const current=collection.question_subjects?.[city]?.[q.kind]?.[q.id];
@@ -346,7 +393,7 @@ export function questionTopics(collection,city,data) {
   }
   const titles=new Map((data?.issues||[]).filter(i=>i.city===city).map(i=>[i.id,i.title]));
   const context=q=>titles.get(issueByQuestion.get(q.id))||(q.kind==='map-question'?'שאלה על המפה':'');
-  return {labels,byRecord,related,subjects,direct,issueByQuestion,context};
+  return {labels,byRecord,related,subjects,direct,issueByQuestion,context,distinct,extraMaps};
 }
 
 // Require complete numbers even when the shared search also matches prefixes.
@@ -408,7 +455,8 @@ export function readerMaps(pack,city){
         if(ids.length)markers.set(key,ids);
       }
       const row={kind:'map-question',city,id:choice?q.id+'~'+choice.area:q.id,
-        title:choice?choice.name+' · '+q.title:q.title,records,features,markers,audience:'resident',mapId:q.id};
+        title:choice?choice.name+' · '+q.title:q.title,records,features,markers,audience:'resident',mapId:q.id,
+        locations:features.map(id=>({id,text:normalize(pack.features[id].name_he)}))};
       byId.set(row.id,row);
       if(choice===q.choices?.[0])byId.set(q.id,row);
       names.push({title:row.title,row});
@@ -418,7 +466,9 @@ export function readerMaps(pack,city){
   }
   for(const [id,maps] of byFeature){
     const title=pack.features[id].name_he;
-    if(title)names.push({title,maps});
+    if(title)names.push({title,maps,id});
+    // Prefer maps specific to this site over broad area surveys.
+    maps.sort((a,b)=>a.features.length-b.features.length);
   }
   // Search individual names. A block number from one parcel cannot complete
   // a query about a different parcel on the same map.
@@ -429,24 +479,30 @@ export function readerMaps(pack,city){
     for(const {row:entry,exact} of find(query).hits){
       if(!hasNumbers(entry.title,numbers))continue;
       for(const row of entry.maps||[entry.row]){
-        if(!found.has(row.id))found.set(row.id,{row,exact,numberRank:numbers.length,
-          feature:entry.maps?entry.title:''});
+        if(!found.has(row.id))found.set(row.id,{row,exact,numberRank:numbers.length});
+        const hit=found.get(row.id);
+        if(entry.id){
+          if(hit.place===undefined){hit.place=entry.id;hit.feature=entry.title;}
+          else if(hit.place!==entry.id){hit.place=null;hit.feature='';}
+        }
       }
     }
-    return [...found.values()];
+    return [...found.values()].map(hit=>hit.place?{...hit,row:{...hit.row,place:hit.place}}:hit);
   }
   // Object ids in the decision catalogue and feature ids in the map
   // catalogue are different namespaces. Check the actual drawing as well
   // as the site id before following a marker into a question's map.
   function forShape(shape,current,includeCurrent=false){
-    const maps=new Set(), records=new Set();
+    const maps=new Map(), records=new Set(), features=new Set();
     if(!shape.background)for(const id of shape.site_ids||[]){
       const key=matchingFeature(id,{...shape,crs:pack.geometry_crs});
       if(!key)continue;
-      for(const row of byFeature.get(key)||[])if(includeCurrent||row!==current)maps.add(row);
+      features.add(key);
+      for(const row of byFeature.get(key)||[])if(includeCurrent||row!==current)
+        maps.set(row,maps.has(row)?null:key);
       for(const record of current?.markers.get(key)||[])records.add(record);
     }
-    return {maps,records};
+    return {maps,records,features};
   }
   return {byRecord,byFeature,byObject,byId,search,forShape};
 }

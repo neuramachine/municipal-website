@@ -9,6 +9,42 @@ const resident=process.env.MUNICIPAL_RESIDENT_DIR;
 const query='האם שביל האופניים בדליות כבר פתוח?';
 const address='דליות 6';
 const find=(p,s)=>p.frameLocator('main > iframe').locator(s).first();
+// Independently check the rendered links against coordinates in the published
+// WKT, including disconnected parts and holes. Avoid the UI's rings and bounds.
+async function checkCircle(page,map,pack){
+  const view=await map.evaluate(n=>{
+    const w=n.contentWindow,{level,extent,focus}=w.municipalMapState;
+    const {x,y,radius_m:r}=focus.orientation_ring;
+    return {level,x,y,r,pixels:r*w.innerWidth/(extent.xmax-extent.xmin),
+      shapes:focus.shapes.filter(s=>s.type!=='point').map(s=>s.wkts)};
+  });
+  const {x,y,r}=view;
+  assert.equal(Number(await page.locator('.rh-map-tools select').inputValue()),r);
+  const fits=g=>g.crs===2039&&g.wkts.length&&g.wkts.every(w=>{
+    const vertices=[...w.matchAll(/[(,]\s*([-\d.]+)\s+([-\d.]+)/g)];
+    return vertices.length&&vertices.every(([,a,b])=>(x-a)**2+(y-b)**2<=r*r);
+  });
+  const panel=page.locator('.rh-nearby');
+  const badges=await panel.locator('.rh-map-number').evaluateAll(ns=>ns.map(n=>({
+    number:Number(n.textContent),id:new URL(n.nextElementSibling.href).searchParams.get('record')
+  })));
+  assert.ok(badges.length<=3);
+  assert.deepEqual(badges.map(b=>b.number),badges.map((_,i)=>i+1));
+  if(pack){
+    const {records,objects}=pack.decision_places;
+    const included=new Set(Object.keys(objects).filter(key=>fits(objects[key].geometry)));
+    const valid=p=>!p.orientation_only&&!p.context_for&&!p.fallback&&included.has(p.object);
+    const expected=Object.keys(records).filter(id=>records[id].some(valid));
+    const ids=await panel.locator('article a.rh-link').evaluateAll(ns=>ns.map(a=>new URL(a.href).searchParams.get('record')));
+    assert.deepEqual(ids.sort(),expected.sort());
+    const places=Object.values(pack.features).filter(f=>f.name_he&&fits(f.geometry)).map(f=>f.name_he);
+    assert.deepEqual((await panel.locator('article>strong').allTextContents()).sort(),places.sort());
+    for(const shape of view.shapes)assert.ok(badges.some(({id})=>records[id].some(p=>valid(p)&&
+      JSON.stringify(objects[p.object].geometry.wkts)===JSON.stringify(shape))));
+  }
+  console.log('Circle',r,'m',view.pixels.toFixed(1),'px',badges.length,'markers');
+  return {...view,count:badges.length};
+}
 async function check(engine,mobile){
   const browser=await engine.launch();
   try{
@@ -83,6 +119,7 @@ async function check(engine,mobile){
     await registration.waitFor();
     await tab('area');
     const map=p.locator('.rh-map');
+    const completed=p.locator('.rh-picked .rh-nearby:not([aria-busy])');
     const point=()=>map.evaluate(n=>n.contentWindow.municipalMapState.focus.center);
     const waitForPin=async()=>{
       await p.waitForFunction(()=>{
@@ -98,7 +135,7 @@ async function check(engine,mobile){
     const pick=async fraction=>{
       const box=await map.boundingBox();
       await pressMap(box.x+fraction*box.width,box.y+box.height/2);
-      await p.locator('.rh-nearby .rh-note').waitFor();
+      await completed.waitFor();
     };
     // Use the visible map before the click as the reference. A pin merely
     // changing coordinates is insufficient if it lands at the first tap.
@@ -127,28 +164,95 @@ async function check(engine,mobile){
       assert.ok(quickPair?level>view.level:level>=view.level);
     };
     await p.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor({timeout:35000});
+    // Capture the actual GovMap marker positions. Exercise the same pixels
+    // that a reader clicks instead of invoking a selection function.
+    await map.evaluate(n=>{
+      const sdk=n.contentWindow.govmap, display=sdk.displayGeometries;
+      n.markers=[];
+      sdk.displayGeometries=function(options,...args){
+        if(options.names?.[0].startsWith('nearby-')){
+          const [x,y]=options.wkts[0].match(/[\d.]+/g).map(Number);
+          n.markers.push({x,y,name:options.data.tooltips[0]});
+        }
+        return display.call(this,options,...args);
+      };
+    });
     assert.ok(!await p.locator('.rh-places').isVisible());
     assert.equal(await p.locator('.rh-nearby article').count(),0);
     const initialLevel=await map.evaluate(n=>n.contentWindow.municipalMapState.level);
     await pick(.46);
     await waitForPin();
     assert.ok(await map.evaluate(n=>n.contentWindow.municipalMapState.level)>initialLevel);
+    const rows=p.locator('.rh-circle-list>article');
+    assert.equal(await rows.count(),3);
+    assert.ok(await rows.evaluateAll(ns=>ns.every(n=>{
+      const r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;
+    })));
+    const pinBeforeDetails=await point();
+    const targets=await map.evaluate(n=>{
+      const w=n.contentWindow, e=w.municipalMapState.extent, box=n.getBoundingClientRect();
+      return n.markers.map(({x,y,name})=>({name,
+        x:box.left+n.clientLeft+(x-e.xmin)*w.innerWidth/(e.xmax-e.xmin),
+        y:box.top+n.clientTop+(e.ymax-y)*w.innerHeight/(e.ymax-e.ymin)}));
+    });
+    const detail=p.locator('.rh-place-card');
+    assert.ok(targets.length>0&&targets.length<=3);
+    for(const [i,target] of targets.entries()){
+      const row=rows.nth(i);
+      if(!mobile){
+        await p.mouse.move(target.x,target.y);
+        await p.locator('.rh-circle-list .rh-map-hover').waitFor({timeout:2500});
+        assert.ok(await row.evaluate(n=>n.classList.contains('rh-map-hover')));
+      }
+      await pressMap(target.x,target.y);
+      await detail.locator('h3').filter({hasText:target.name}).waitFor({timeout:3000});
+      assert.equal(await detail.locator('h3').innerText(),target.name);
+      assert.equal(await detail.locator(':scope > .rh-link').getAttribute('href'),await row.locator('a').getAttribute('href'));
+      assert.deepEqual(await point(),pinBeforeDetails);
+    }
+    await detail.locator('.rh-close-place').click();
+    await detail.waitFor({state:'hidden'});
+    await rows.first().locator('button').press('Enter');
+    await detail.waitFor();
+    await p.keyboard.press('Escape');
+    await detail.waitFor({state:'hidden'});
+    console.log(engine.name(),'three rows fit, map targets opened their correct details and preserved pin');
+    // With compact rows, expand the rest to exercise the sticky map.
+    await p.locator('.rh-circle-list>details>summary').click();
     const beforeScroll=await map.boundingBox();
     await p.locator('#reader-home').evaluate(n=>n.scrollTop+=320);
     assert.ok(Math.abs((await map.boundingBox()).y-beforeScroll.y)<3);
     assert.ok(await p.locator('.rh-map-region').evaluate(n=>n.getBoundingClientRect().top<-300));
     await p.locator('#reader-home').evaluate(n=>n.scrollTop-=320);
     const radius=p.locator('.rh-map-tools select');
+    const pack=resident&&JSON.parse(fs.readFileSync(path.join(resident,'geography.json')));
+    const firstCircle=await checkCircle(p,map,pack);
+    assert.ok(firstCircle.count>0);
     assert.equal(await radius.inputValue(),'500');
     const firstPoint=await point();
     await pick(.61);
+    if(mobile){
+      // On the phone the same relative position falls in the highlighted
+      // campus, away from its number. Only a tap beyond its edge moves the pin.
+      await detail.waitFor({timeout:3000});
+      const areas=await map.evaluate(n=>n.contentWindow.municipalMapState.focus.shapes
+        .filter(s=>s.type==='polygon').map(s=>s.label_he));
+      assert.ok(areas.includes(await detail.locator('h3').innerText()));
+      assert.deepEqual(await point(),firstPoint);
+      await adjustPin(40,-38);
+      assert.ok(Math.hypot((await point()).x-firstPoint.x,(await point()).y-firstPoint.y)<firstCircle.r);
+      assert.ok(await detail.isHidden());
+    }
     await p.waitForFunction(x=>document.querySelector('.rh-map').contentWindow.municipalMapState.focus.center.x!==x,firstPoint.x);
     await adjustPin(20,4,true);
+    const closer=await checkCircle(p,map,pack);
+    assert.equal(closer.r,firstCircle.r/2);
+    assert.ok(Math.abs(closer.pixels-firstCircle.pixels)<2);
     // A small correction directly on the pin used to hit an invisible button.
     await adjustPin(6,-10);
     const newPoint=await point();
     await radius.selectOption('250');
-    await p.locator('.rh-nearby .rh-note').waitFor();
+    await completed.waitFor();
     assert.deepEqual(await point(),newPoint);
     assert.equal(await map.evaluate(n=>n.contentWindow.municipalMapState.focus.orientation_ring.radius_m),250);
     assert.ok(!decodeURI(p.url()).includes(String(newPoint.x)));
@@ -183,10 +287,11 @@ async function check(engine,mobile){
       assert.deepEqual(await point(),precise);
     }
     await radius.selectOption('100');
-    await p.locator('.rh-nearby .rh-note').waitFor();
+    await completed.waitFor();
     assert.deepEqual(await point(),precise);
     assert.equal(await map.evaluate(n=>n.contentWindow.municipalMapState.focus.orientation_ring.radius_m),100);
     await adjustPin(-16,-4,false,4);
+    const small=await checkCircle(p,map,pack);
     for(const distance of await p.locator('.rh-nearby article>small').allTextContents()){
       const metres=distance.match(/^כ־(\d+)/);
       if(metres)assert.ok(Number(metres[1])<=100);
@@ -207,8 +312,24 @@ async function check(engine,mobile){
         const s=document.querySelector('.rh-map').contentWindow.municipalMapState;
         return !document.querySelector('.rh-nearby[aria-busy]')&&s.focus.center.x!==x&&s.level>level;
       },initial,{timeout:3000});
+      await p.waitForFunction(()=>document.querySelector('.rh-map-tools select').value==='50'&&
+        !document.querySelector('.rh-nearby[aria-busy]'),null,{timeout:3500});
+      const zoomed=await checkCircle(p,map,pack);
+      assert.ok(Math.abs(zoomed.pixels-small.pixels)<2);
+      const anchor=await point();
+      await p.mouse.wheel(0,120);
+      await p.waitForFunction(()=>document.querySelector('.rh-map-tools select').value==='100'&&
+        !document.querySelector('.rh-nearby[aria-busy]'),null,{timeout:3500});
+      assert.deepEqual(await point(),anchor);
+      const restored=await checkCircle(p,map,pack);
+      assert.ok(Math.abs(restored.pixels-small.pixels)<2);
     }
-    console.log(engine.name(),'pin adjustment and 100 metre radius passed');
+    const finalPoint=await point();
+    await adjustPin(145,0);
+    const moved=await checkCircle(p,map,pack);
+    assert.ok(Math.hypot(moved.x-finalPoint.x,moved.y-finalPoint.y)>small.r);
+    assert.equal(moved.r,small.r);
+    console.log(engine.name(),'pin adjustment, outside click and 100 metre radius passed');
     await p.locator('.rh-reset').click();
     await p.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor();
     assert.equal(await p.locator('.rh-nearby article').count(),0);
@@ -593,10 +714,14 @@ async function check(engine,mobile){
         await menu.locator('summary:focus').waitFor();
         await menu.locator('a[data-menu-kind=map-question]').first().waitFor({state:'attached'});
         await menu.locator('summary').click();
-        assert.deepEqual((await visible.allTextContents()).sort(),titles(all));
+        // A matching question and its explicitly cited map share one row.
+        const separate=maps.filter(m=>!linked.some(q=>q.title===m.title&&q.parts.some(p=>p.map_question?.id===m.id)));
+        assert.deepEqual((await visible.allTextContents()).sort(),titles(linked.concat(other,separate)));
+        assert.deepEqual((await menu.locator('a[data-menu-kind=map-question]').evaluateAll(nodes=>
+          nodes.map(a=>a.dataset.menuId))).sort(),maps.map(m=>m.id).sort());
         if(all.length>10){
           await menu.locator('.rq-map-questions').click();
-          assert.deepEqual((await visible.allTextContents()).sort(),titles(maps));
+          assert.deepEqual((await menu.locator('a[data-menu-kind]:visible').allTextContents()).sort(),titles(maps));
           await wide.click();
           assert.deepEqual((await visible.allTextContents()).sort(),titles(broader));
         }
@@ -663,6 +788,7 @@ async function check(engine,mobile){
       await radius.selectOption('250');
       await nearby.waitFor();
       assert.notEqual(await contents(),initial);
+      await checkCircle(p,map,pack);
       assert.ok(!await p.locator('main>iframe').isVisible());
       assert.ok(!decodeURI(p.url()).includes(address));
       assert.ok(!await p.evaluate(a=>JSON.stringify(localStorage).includes(a),address));
@@ -683,7 +809,15 @@ async function check(engine,mobile){
       if(mobile)await tab('area');
       else await p.locator('#rh-query').press('Enter');
       await p.locator('.rh-map-tools h2').filter({hasText:'יהודייה 4'}).waitFor();
-      await waitForPin();
+      // At this address even the nearby commercial lot extends past 250 m.
+      // Wait for the completed pin, then test the actual empty state.
+      await completed.waitFor();
+      const empty=await checkCircle(p,map,pack);
+      if(pack){
+        assert.equal(empty.count,0);
+        assert.equal(await nearby.count(),0);
+        assert.match(await contents(),/לא נמצאו החלטות מקושרות/);
+      }
       assert.notDeepEqual(await point(),previousPin);
       assert.equal(await radius.inputValue(),'250');
       console.log(engine.name(),'address, radius, privacy, nearby record and return to the map passed');
