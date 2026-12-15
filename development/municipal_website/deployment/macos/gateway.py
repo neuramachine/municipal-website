@@ -96,6 +96,9 @@ class Gateway(ThreadingHTTPServer):
                 raise ValueError('The Reader hostname must be a subdomain of the primary site')
             self.hosts[reader_host] = 'https://' + reader_host
             self.reader_origins.add(self.hosts[reader_host])
+        if settings.get('reader_only') is True:
+            # Select the view only after constructing the exact host allowlist.
+            self.reader_origins.update(self.hosts.values())
         anonymous = settings.get('anonymous', False)
         if type(anonymous) is not bool:
             raise ValueError('Gateway anonymous mode must be a boolean')

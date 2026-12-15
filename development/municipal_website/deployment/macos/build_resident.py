@@ -18,7 +18,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
 from macos.resident_catalog import SOURCE_EXTENSIONS
-from macos.manage import snapshot_id
+from macos.manage import LOOKUPS, check_lookups, snapshot_id
 from municipal_intelligence_refresh.resident_geography.local_maps import read_edition
 import packing_parity
 from readiness import question_coverage
@@ -508,7 +508,7 @@ def stage_code(checkout, site, commit, *, reader=False):
                 selected.append(name)
             continue
         if not (path.suffix == '.py' and path.parts[0] in ('development','municipal_data')
-                or path.is_relative_to(MACOS)
+                or path in LOOKUPS or path.is_relative_to(MACOS)
                 or path.is_relative_to(WEB / 'site') and path.suffix in {'.js','.css','.html','.woff2'}
                 or name in (str(WEB / 'requirements.txt'), str(EVENT_MAP))
                 or name in {'development/municipal_context_map/web/protocol-map.js',
@@ -765,7 +765,11 @@ def main():
     parser.add_argument('--email-accounts', action='store_true', help='Enable resident email accounts and AI quotas')
     parser.add_argument('--google-accounts', action='store_true',
                         help='Add Google sign-in to a dual-site email release')
+    parser.add_argument('--reader-only', action='store_true',
+                        help='Use Reader for every public hostname, keeping the shared backend')
     args = parser.parse_args()
+    if args.reader_only and not (args.original_commit and args.reader_commit):
+        parser.error('--reader-only requires the shared backend and Reader revisions')
     if args.google_accounts and not (args.email_accounts and args.original_commit and args.reader_commit):
         parser.error('--google-accounts requires --email-accounts and both interface commits')
     if args.reviewed_web and not args.research_index:
@@ -871,6 +875,7 @@ def main():
         subprocess.run([sys.executable, '-I', '-B', resident.parent / MACOS / 'prepare_search.py'], check=True)
     if args.research_index:
         attach_research_index(args.research_index, resident, args.reviewed_web)
+    check_lookups(resident.parent, citations, CITY)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
     manifest = {'release':args.release, 'commit':args.commit, 'snapshot':snapshot_id(files),
@@ -878,6 +883,8 @@ def main():
          'citations': citations}
     if args.email_accounts:
         manifest['email_accounts'] = True
+    if args.reader_only:
+        manifest['reader_only'] = True
     if args.google_accounts:
         manifest['google_accounts'] = True
     if dual:

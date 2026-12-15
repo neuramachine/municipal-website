@@ -76,6 +76,19 @@ class MacPreflightTests(unittest.TestCase):
         (self.site.parent / 'release.json').write_text(json.dumps({'citations': citations}))
         self.write('publishers.json', {ident: {'sha256': digest} for ident,digest in citations.items()})
 
+    def test_search_tables_are_pinned_to_the_approved_edition(self):
+        path = manage.LOOKUPS[0]
+        (self.site / path).parent.mkdir(parents=True)
+        for name in manage.LOOKUPS:
+            (self.site / name).write_text(json.dumps({'city': 'town', 'records': [
+                {'doc': 'source', 'sha': 'approved'}]}))
+        manage.check_lookups(self.site, {'source': 'approved'}, 'town')
+        with self.assertRaises(ValueError):
+            manage.check_lookups(self.site, {'source': 'other'}, 'town')
+        with self.assertRaises(ValueError):
+            manage.check_lookups(self.site, {'source': 'approved'}, 'other')
+        self.assertNotEqual(manage.snapshot_id({str(path): 'before'}), manage.snapshot_id({str(path): 'after'}))
+
     def test_staged_catalogue_missing_a_reviewed_source_is_rejected(self):
         self.write_catalogue({})
         with self.assertRaisesRegex(RuntimeError, "missing=.*doc-original"):

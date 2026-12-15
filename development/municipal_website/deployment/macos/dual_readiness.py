@@ -56,7 +56,7 @@ def open_timeline(page, origin, route):
     return frame
 
 
-def check_reader_browser(original, reader, *, test_recovery=False):
+def check_reader_browser(original, reader, *, test_recovery=False, reader_only=False):
     from playwright.sync_api import sync_playwright
 
     route = '/progress-timeline/?' + urlencode({
@@ -67,17 +67,25 @@ def check_reader_browser(original, reader, *, test_recovery=False):
     readings = {}
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel='chrome', timeout=15_000) as browser:
-            for origin, label in ((original, 'original'), (reader, 'reader')):
+            for origin, label in ((original, 'primary' if reader_only else 'original'), (reader, 'reader')):
+                is_reader = label != 'original'
                 readings[label] = []
                 for width, height in ((1280, 900), (390, 844)):
                     page = browser.new_page(viewport={'width': width, 'height': height})
                     page.set_default_timeout(12_000)
                     try:
+                        if reader_only:
+                            response = page.goto(origin + '/', wait_until='domcontentloaded', timeout=60_000)
+                            require(response and response.ok, 'Reader home did not load')
+                            page.locator('#reader-home #rh-query').wait_for(timeout=30_000)
+                            page.locator('#rh-content .rh-row').first.wait_for(timeout=60_000)
+                            require(page.locator('#rh-city option').evaluate_all('a => a.map(o => o.value)') == [CITY],
+                                    'Reader home must show only the approved municipality')
                         print(f'Checking {label} Clalit and search at width {width}', file=sys.stderr, flush=True)
                         frame = open_timeline(page, origin, route)
                         record = frame.locator(f'#narrative-timeline-detail[data-episode-id="{CLALIT}"]')
                         record.wait_for(state='attached')
-                        if label == 'reader':
+                        if is_reader:
                             title = frame.locator('.r-title')
                             title.wait_for()
                             require('כללית' in title.inner_text(), 'Reader displayed a different Clalit decision')
@@ -110,10 +118,12 @@ def check_reader_browser(original, reader, *, test_recovery=False):
                                                 'same_document': True})
                         explicit_search(page, origin, route)
                         readings[label][-1]['explicit_submitted_answer'] = 'passed'
+                        if reader_only:
+                            readings[label][-1]['reader_home'] = 'passed'
                         print(f'Checking {label} GovMap at width {width}', file=sys.stderr, flush=True)
                         # Use an isolated context so a cached response from the
                         # previous decision cannot satisfy the catalogue check.
-                        check_map_start(browser, origin, label == 'reader', width, height)
+                        check_map_start(browser, origin, is_reader, width, height)
                         readings[label][-1]['govmap_catalogue'] = 'passed'
                         if test_recovery and label == 'reader':
                             check_map_start(browser, origin, True, width, height, interrupt=True)
@@ -297,18 +307,30 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False):
                         '/__resident_reader/progress-timeline/', '/context-api/intelligence'):
             reject(origin, private)
 
-    for path in ('/reader.js', '/context-api/reader-source/' + SOURCE):
-        reject(original, path)
+    reader_only = manifest.get('reader_only') is True
+    if reader_only:
+        for origin in (original, reader):
+            for asset in ('reader.js', 'progress-timeline/shell.js'):
+                _, script = fetch(origin, '/' + asset, expected)
+                require(sha256(script).hexdigest() == manifest['files']['development/municipal_reader/site/' + asset],
+                        'Wrong Reader code at ' + origin)
+            reject(origin, '/context-api/reader-source/doc-00000000000000000000')
+    else:
+        for path in ('/reader.js', '/context-api/reader-source/' + SOURCE):
+            reject(original, path)
     reject(reader, '/context-api/reader-source/doc-00000000000000000000')
     preview = '/context-api/reader-source/' + SOURCE
     kind, metadata = fetch(reader, preview, expected)
     require(kind == 'application/json' and json.loads(metadata)['kind'] == 'pdf', 'Reader preview metadata failed')
     kind, image = fetch(reader, preview + '?page=35', expected)
     require(kind == 'image/png' and image.startswith(b'\x89PNG\r\n\x1a\n'), 'Reader PDF preview failed')
+    if reader_only:
+        require(fetch(original, preview + '?page=35', expected) == (kind, image),
+                'Reader preview differs on the primary hostname')
     report = {'snapshot': expected, 'data_sha256': hashes, 'shared_suggestions': 'passed',
               'approved_citation': 'passed', 'restricted_routes': 'passed', 'reader_preview': 'passed'}
     if browser:
-        report['browser'] = check_reader_browser(original, reader, test_recovery=test_recovery)
+        report['browser'] = check_reader_browser(original, reader, test_recovery=test_recovery, reader_only=reader_only)
     return report
 
 

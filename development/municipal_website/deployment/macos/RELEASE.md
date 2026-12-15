@@ -1,5 +1,11 @@
 # Release Katzrin to municipalityguide.org
 
+## Reader-only production
+
+Keep `--reader-only --email-accounts --google-accounts` on the build command for both initial and subsequent Reader-only releases. Pin the original shared backend and Reader revisions as in [DUAL-SITE.md](DUAL-SITE.md). The original revision supports private compatibility tests. Both public hostnames must show the Reader home and use the same approved preview routes. The previous release remains available for rollback. Keep both existing Google callback addresses.
+
+The builder includes five reviewed lookup tables from the committed website data directory. It checks the city and cited source hashes against the resident catalogue. A change to these files changes the snapshot even if database reuse is valid. Verify the new source bindings before approval. Run the full staged and public checks with the new manifest. Confirm `reader_only` in the Ready receipt and `reader_home` for both hosts.
+
 The main website and Municipal Reader can run on the same restricted origin, catalogue and model service. See the [dual-interface deployment instructions](DUAL-SITE.md) for Git pins, staging, hostname configuration and rollback.
 
 | Request | What to do |

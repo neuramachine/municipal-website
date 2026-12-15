@@ -189,6 +189,11 @@ def run(root, verification=False, *, candidate=None):
         raise RuntimeError('The resident-only data release has not been approved')
     commit = data['commit']
     interfaces = data.get('interfaces')
+    reader_only = data.get('reader_only') is True
+    if reader_only:
+        if not interfaces:
+            raise RuntimeError('Reader-only deployment is missing its Reader revision')
+        settings = dict(settings, reader_only=True)
     snapshot = data.get('snapshot')
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise RuntimeError('Invalid release commit')
@@ -334,7 +339,11 @@ def run(root, verification=False, *, candidate=None):
             if interfaces:
                 from dual_readiness import verify
                 reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True, accounts=test_accounts)
-                release_checks['interfaces'] = verify(original, reader, data, test_recovery=verification)
+                # The compatibility checks above run entirely on a temporary
+                # loopback port. Verify the effective public views separately.
+                primary = check_gateway(checks, resources, source_map, aliases, snapshot,
+                                        reader=True, accounts=test_accounts) if reader_only else original
+                release_checks['interfaces'] = verify(primary, reader, data, test_recovery=verification)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)
         preview.require_models()
@@ -347,7 +356,7 @@ def run(root, verification=False, *, candidate=None):
         if index in data['files']:
             receipt['research_index_sha256'] = data['files'][index]
         if interfaces:
-            receipt.update(interfaces=interfaces, snapshot=snapshot)
+            receipt.update(interfaces=interfaces, snapshot=snapshot, reader_only=reader_only)
         if candidate is not None:
             return receipt
         # Only the public gateway records traffic. Candidate, parity and smoke

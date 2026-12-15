@@ -76,10 +76,28 @@ def filehash(path):
         return digest.hexdigest()
 
 
+# Only public lookup tables whose entries can be bound to an approved source.
+LOOKUPS = tuple(SUPPORT.parents[1] / 'data' / name for name in (
+    'municipal-directory.json', 'municipal-services.json', 'municipal-tenders.json',
+    'construction-pages.json', 'reviewed-pdfs.json'))
+
+
+def check_lookups(site, citations, city):
+    for path in LOOKUPS:
+        table = json.loads((site / path).read_bytes())
+        if table['city'] != city or not table['records']:
+            raise ValueError(f'Wrong or empty lookup edition: {path}')
+        for row in table['records']:
+            if (row.get('city', city) != city or not row.get('sha')
+                    or citations.get(row['doc']) != row['sha']
+                    or ('review' in row and row['review'] not in ('confirmed', 'corrected'))):
+                raise ValueError(f'Unapproved lookup source in {path}: {row["doc"]}')
+
+
 def snapshot_id(files):
     """Fingerprint the shared resident data independently of the page layouts."""
     data = {name: digest for name, digest in files.items()
-            if (name.startswith('resident/') and name != 'resident/dashboard.html')
+            if Path(name) in LOOKUPS or (name.startswith('resident/') and name != 'resident/dashboard.html')
             or (name.startswith('development/municipal_intelligence_refresh/resident_geography/')
                 and Path(name).suffix in {'.json', '.geojson'})}
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
@@ -123,6 +141,9 @@ def source_package(folder):
     index = data['files']
     if 'snapshot' in data and data['snapshot'] != snapshot_id(index):
         raise RuntimeError('The shared resident snapshot fingerprint differs from the manifest')
+    if data.get('reader_only'):
+        if not data.get('interfaces') or any(str(path) not in index for path in LOOKUPS):
+            raise RuntimeError('Reader-only package lacks the interface or reviewed search tables')
     if 'interfaces' in data:
         interfaces = data['interfaces']
         if (not isinstance(interfaces, dict) or set(interfaces) != {'original', 'reader'}

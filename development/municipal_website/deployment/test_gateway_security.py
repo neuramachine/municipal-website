@@ -82,6 +82,27 @@ class GatewaySecurityTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_reader_only_serves_both_hosts_without_opening_private_routes(self):
+        primary = self.public['Host']
+        settings = {'anonymous': True, 'hostname': primary, 'reader_hostname': 'new.' + primary,
+                    'reader_only': True}
+        origin = ThreadingHTTPServer((LOCAL, 0), Handler)
+        origin.edition = SimpleNamespace(pages={PAGE: (b'old', ''), READER_INTERNAL + PAGE: (b'reader', '')})
+        with serving(origin), serving(Gateway((LOCAL, 0), origin.server_port, settings, {}, {})) as gateway:
+            gateway.ready = True
+            for host in (primary, 'new.' + primary):
+                for path, status in ((PAGE, 200), (READER_INTERNAL + PAGE, 404), ('/admin', 404)):
+                    with self.subTest(host=host, path=path):
+                        conn = HTTPConnection(LOCAL, gateway.server_port, timeout=3)
+                        try:
+                            conn.request('GET', path, headers={**self.public, 'Host': host})
+                            response = conn.getresponse()
+                            self.assertEqual(response.status, status)
+                            if status == 200:
+                                self.assertEqual(response.read(), b'reader')
+                        finally:
+                            conn.close()
+
     def test_reader_uses_a_host_specific_view_with_shared_scope_and_data(self):
         resident = {'/api/presentation': b'{"episodes":[]}'}
         primary = self.public['Host']
