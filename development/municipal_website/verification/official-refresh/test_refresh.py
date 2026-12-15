@@ -133,6 +133,75 @@ class Lifecycle(TestCase):
         self.assertFalse(self.update())
         self.assertFalse(self.gateway)
 
+    def test_weekly_discovery_and_refresh(self):
+        d=self.d
+        d.args.limit=10
+        d.args.index_hours=d.args.page_hours=168
+        d.routes={f'https://example.test/section/{i}/':
+                  dict(origin='desk',kind='page',due=0,last='previous' if i<12 else None)
+                  for i in range(50)}
+        checked={u for u,r in d.routes.items() if r['last']}
+        refreshed=set()
+        discovered=set()
+        for week in range(6):
+            tick=1700000000+week*604800
+            with patch('refresh_official.time.time',return_value=tick):
+                batch=d.schedule()
+                self.assertEqual(batch,d.schedule())
+            self.assertEqual(len(batch),10)
+            self.assertEqual(len(set(batch)),10)
+            fresh=set(batch)-checked
+            self.assertEqual(len(fresh),5)
+            discovered.update(fresh)
+            refreshed.update(checked.intersection(batch))
+            checked.update(fresh)
+            for u in batch:
+                d.routes[u].update(last=str(tick),due=tick+604800)
+        self.assertEqual(len(discovered),30)
+        self.assertTrue(refreshed & discovered)  # New pages rejoin the refresh pool.
+
+    def test_spare_slots_and_priority(self):
+        d=self.d
+        for old,new,limit,want_old in [(1,12,10,1),(12,1,10,9),(0,11,10,0),
+                                        (11,0,10,10),(8,8,5,3),(2,1,10,2),(5,5,2,1)]:
+            with self.subTest(old=old,new=new,limit=limit):
+                d.args.limit=limit
+                d.routes={f'https://example.test/items/{i}/':
+                          dict(origin='desk',kind='page',due=0,last='previous' if i<old else None)
+                          for i in range(old+new)}
+                batch=d.schedule()
+                self.assertEqual(len(set(batch)),min(old+new,limit))
+                self.assertEqual(sum(bool(d.routes[u]['last']) for u in batch),want_old)
+        home='https://example.test/'
+        sitemap=home+'site.xml'
+        d.routes[home]=dict(origin='authority',kind='register',last='previous',due=1)
+        d.routes[sitemap]=dict(origin='frontier',kind='sitemap',due=1)
+        d.routes[URL]=dict(origin='desk',kind='page',last='previous',due=1)
+        d.args.intervals={URL:2}
+        d.args.limit=4
+        self.assertTrue({home,sitemap,URL}.issubset(d.schedule()))
+        d.args.limit=1
+        self.assertIn(d.schedule()[0],(home,sitemap))
+
+    def test_schedule_respects_gates_and_frozen_urls(self):
+        d=self.d
+        d.args.limit=3
+        d.routes[URL]['last']='previous'
+        d.routes[ALT]=dict(origin='desk',kind='page',due=0,saved=True)
+        for suffix in ('blocked','held','future','login'):
+            u='https://example.test/'+suffix+'/'
+            d.routes[u]=dict(origin='desk',kind='page',due=9999999999 if suffix=='future' else 0)
+            if suffix=='blocked':
+                d.routes[u]['blocked']='restricted'
+            if suffix=='held':
+                d.held.add(u)
+        d.routes['https://outside.test/']=dict(origin='desk',kind='page',due=0)
+        self.assertEqual(d.schedule(),[URL,ALT])
+        d.args.url=[ALT]
+        self.assertEqual(d.schedule(),[ALT])
+        d.args.url=[URL]
+        self.assertEqual(d.schedule(),[URL])
+
     def test_discovery_and_host_boundary(self):
         self.d.routes[URL]['kind']='sitemap'
         raw=b'<urlset><url><loc>/also/</loc></url><url><loc>https://wrong.test/</loc></url><url><loc>/form.pdf</loc></url></urlset>'

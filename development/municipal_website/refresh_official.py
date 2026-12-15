@@ -151,6 +151,7 @@ class Desk:
         return ''
 
     def schedule(self):
+        automatic = not self.args.url and not self.args.saved
         for url,seed in self.seeds.items():
             self.routes.setdefault(url,dict(**seed,due=0))
         todo=[]
@@ -166,7 +167,12 @@ class Desk:
                 continue
             if self.args.url and url not in self.args.url:
                 continue
-            priority=0 if r['kind']=='sitemap' or r['origin']=='authority' else 1 if r.get('last') else 2 if self.alias(url) not in self.aliases else 3
+            if r['kind']=='sitemap' or r['origin']=='authority':
+                priority=0
+            elif automatic and self.args.intervals.get(url,self.args.page_hours)<self.args.page_hours:
+                priority=1  # Explicit shorter refresh interval for a time-sensitive source.
+            else:
+                priority=2 if r.get('last') else 3 if self.alias(url) not in self.aliases else 4
             todo.append((priority,r['due'],url))
         # Interleave public sections so thousands of rows in one directory
         # cannot consume the batch before a new public notice or index.
@@ -177,7 +183,23 @@ class Desk:
             group=(parts.hostname,parts.path.split('/')[1])
             ordered.append((priority,seen[group],due,url))
             seen[group]+=1
-        return [r[-1] for r in sorted(ordered)[:self.args.limit]]
+        ranked=[row[-1] for row in sorted(ordered)]
+        limit=self.args.limit
+        if not automatic or limit<2 or len(ranked)<=limit:
+            return ranked[:limit]
+
+        # Reserve half for each group. Spare and odd slots follow the original
+        # ranking. Only a successful live check sets last, including a 304.
+        reserved=set()
+        counts=Counter()
+        for url in ranked:
+            checked=bool(self.routes[url].get('last'))
+            if counts[checked]<limit//2:
+                reserved.add(url)
+                counts[checked]+=1
+        spare=[url for url in ranked if url not in reserved]
+        reserved.update(spare[:limit-len(reserved)])
+        return [url for url in ranked if url in reserved]
 
     def store(self,url,raw,receipt):
         import intake
