@@ -4,6 +4,8 @@ import argparse
 import fcntl
 import json
 import mimetypes
+import re
+import secrets
 import shlex
 import sqlite3
 import subprocess
@@ -302,6 +304,53 @@ def change(db, action, q):
         }
 
 
+class DesktopLink:
+    """Pair a browser once. Never put a key or a Keychain reference in a URL."""
+
+    def __init__(self):
+        self.lock = Lock()
+        self.pending = None
+
+    def issue(self):
+        # security without -g/-w returns metadata only. Always retrieve the
+        # password through Collection Desk's own helper by exact account.
+        result = subprocess.run(
+            [
+                "/usr/bin/security",
+                "find-generic-password",
+                "-s",
+                decision_models.mac_key._SERVICE.decode(),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+        )
+        match = re.search(rb'"acct"<blob>="(mac-[A-Za-z0-9_-]{43})"', result.stdout)
+        require(result.returncode == 0 and match, "No Collection Desk key found in Mac Keychain.")
+        code = secrets.token_urlsafe(32)
+        with self.lock:
+            self.pending = (code, time.monotonic() + 90, match[1].decode())
+        return code
+
+    def redeem(self, code):
+        with self.lock:
+            require(
+                self.pending
+                and time.monotonic() < self.pending[1]
+                and isinstance(code, str)
+                and code.isascii()
+                and secrets.compare_digest(self.pending[0], code),
+                "Link invalid or expired. Reopen from the desktop launcher.",
+            )
+            ref = self.pending[2]
+            self.pending = None
+        return {"tabRef": ref}
+
+
+desktop_link = DesktopLink()
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -340,6 +389,11 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers["Content-Length"])
             require(0 < size < 100000 and u.path.startswith("/api/"), "Invalid request")
             q = json.loads(self.rfile.read(size))
+            if u.path == "/api/link-key":
+                grant = desktop_link.redeem(q["code"])
+                self.send(grant)
+                print("Browser received the Collection Desk Keychain reference.", flush=True)
+                return
             with connect() as db:
                 return self.send(change(db, u.path[5:], q))
         if u.path in ("/", "/app.js", "/style.css", "/mark.svg", "/batches.js", "/batches.css"):
@@ -408,6 +462,11 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--open", action="store_true")
+    p.add_argument(
+        "--link-collection-key",
+        action="store_true",
+        help="Open this browser with the existing Collection Desk Keychain reference",
+    )
     p.add_argument("--port", type=int, default=8786)
     args = p.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
@@ -422,7 +481,15 @@ if __name__ == "__main__":
         url = f"http://127.0.0.1:{server.server_port}/"
         print(url, flush=True)
         Thread(target=watch_catalogue, daemon=True).start()
-        if args.open:
+        if args.link_collection_key:
+            try:
+                code = desktop_link.issue()
+            except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+                print("Keychain link unavailable.", exc, flush=True)
+                webbrowser.open(url + "#process")
+            else:
+                webbrowser.open(url + "#link-key=" + code)
+        elif args.open:
             webbrowser.open(url + "#process")
         try:
             server.serve_forever()

@@ -321,6 +321,34 @@ def selection(db, s):
     }
 
 
+def pending_api(db, run):
+    # After extraction only Codex review and adjudication can follow. Resuming
+    # those stages must not ask for another project's key or spending consent.
+    return bool(
+        db.execute(
+            """select 1 from batch_files where run=? and state='queued'
+           and stage not in ('check_extract','resolve_extract') limit 1""",
+            (run,),
+        ).fetchone()
+    )
+
+
+def next_reservation(db, run, spec):
+    """Match the scheduler's first pending file. A local or Codex step costs no API credit."""
+    row = db.execute(
+        "select stage from batch_files where run=? and state='queued' order by id limit 1", (run,)
+    ).fetchone()
+    role = spec["roles"].get(models.ROLES.get(row[0])) if row else None
+    return models.reserve(role["model"]) if role and role["provider"] == "responses" else 0
+
+
+# Only count unresolved agenda items adjudicated in this file's own batch.
+# Joining by source alone would attribute a later ruling to an earlier draft.
+UNRESOLVED = """(select count(*) from verdicts v where v.key=f.key and v.phase='item'
+    and v.result='unable_to_judge' and exists(
+        select 1 from batch_steps s where s.file=f.id and s.token=v.token))"""
+
+
 def snapshot(db, scope=None):
     selector = " where b.id=?" if scope else ""
     args = [scope] if scope else []
@@ -339,7 +367,8 @@ def snapshot(db, scope=None):
     }
     runs = {}
     for r in db.execute(
-        """select r.*,count(*) total,sum(f.state='done') done,sum(f.state='attention') attention,
+        f"""select r.*,count(*) total,sum(f.state='done') done,sum(f.state='attention') attention,
+            sum({UNRESOLVED}) unresolved, sum(f.state='done' and f.stage='context') supporting,
             sum(f.state='failed') failed,sum(f.state='stopped') stopped,sum(f.outcomes) outcomes,
             max(case when f.state='running' then d.title end) current,
             max(case when f.state='running' then f.stage end) task
@@ -349,6 +378,9 @@ def snapshot(db, scope=None):
         args,
     ):
         row = dict(r)
+        if r["state"] == "paused":
+            row["nextReserve"] = next_reservation(db, r["id"], batches[r["batch"]]["spec"])
+            row["pendingApi"] = pending_api(db, r["id"])
         runs[r["id"]] = row
         batches[r["batch"]]["runs"].append(row)
     for r in db.execute(
@@ -399,10 +431,16 @@ def details(db, q):
         cols = "s.id,s.stage,s.started,s.ended,s.provider,s.model,s.effort,s.state,s.note,s.input,s.output,s.charge,s.receipt"
         order = "s.id desc"
     else:
-        cols = """f.id,f.state,f.note,f.outcomes,f.initial,f.stage,d.stage current,d.path,d.format,d.physical,d.indexed,
+        cols = f"""f.id,f.state,f.note,f.outcomes,f.initial,f.stage,d.stage current,d.path,d.format,d.physical,d.indexed,
+        {UNRESOLVED} unresolved,
         (select count(*) from issues where key=d.key and closed is null) gaps,
         d.manifest is not null prepared,
-        exists(select 1 from batch_steps s where s.file=f.id and s.token is not null and s.ended is not null) passes"""
+        exists(select 1 from batch_steps s where s.file=f.id and s.token is not null and s.ended is not null) passes,
+        (select i.note from issues i where i.key=d.key and i.closed is null and i.blocking
+         order by i.id desc limit 1) blocker,
+        f.state='failed' and r.state in ('failed','paused') and exists(
+            select 1 from batch_steps s join jobs j using(token)
+            where s.file=f.id and s.state='failed' and j.state='open') recheck"""
         order = "case when f.state in ('done','failed','attention') then 0 when f.state='running' then 1 else 2 end, f.updated desc,f.id"
         if q.get("filter") == "outcomes":
             terms += " and f.outcomes>0"
@@ -431,6 +469,17 @@ def details(db, q):
         "total": db.execute("select count(*)" + base, params).fetchone()[0],
         "offset": offset,
     }
+
+
+def parse_saved(db, d, packet, raw):
+    stage = packet["task"]
+    return models.parse_answer(
+        raw,
+        packet["token"],
+        0 if stage == "extract" else d["physical"],
+        english=pipeline.english(db, d) if stage in ("extract", "check_extract") else None,
+        disputes=packet.get("disagreements"),
+    )
 
 
 def readings(db, file, work=WORK):
@@ -591,8 +640,8 @@ class Manager:
         if s["service"] != "local":
             require(body.get("authorizeModels") is True, "Authorize the selected model calls.")
         if s["service"] == "responses":
-            models.check_key(body.get("key"))
             require(body.get("authorizeAPI") is True, "Authorize API usage for this batch.")
+            key = models.project_key(body)
             require(
                 s["budget"]
                 >= max(
@@ -626,7 +675,7 @@ class Manager:
                     [(run, d["key"], d["stage"], d["stage"], d["cursor"], time.time()) for d in rows],
                 )
             if s["service"] == "responses":
-                self.keys[bid] = body["key"]
+                self.keys[bid] = key
         self.wake.set()
         return {"batch": bid, "documents": preview["total"]}
 
@@ -655,18 +704,30 @@ class Manager:
                     require(action in {"pause", "resume", "stop", "pause_all"}, "Unknown batch action.")
                     if action == "stop":
                         require(body.get("confirmed") is True, "Confirm stop first.")
-                    replace_key = (
-                        action == "resume" and spec["service"] == "responses" and bid not in self.keys
-                    )
-                    if replace_key:
-                        models.check_key(body.get("key"))
-                        require(body.get("authorizeAPI") is True, "Confirm the API key for this batch.")
                     rows = db.execute(
                         "select * from batch_runs"
                         if action == "pause_all"
                         else "select * from batch_runs where batch=? and (? is null or id=?)",
                         () if action == "pause_all" else (bid, run, run),
                     ).fetchall()
+                    replace_key = False
+                    if action == "resume" and spec["service"] == "responses":
+                        replace_key = bid not in self.keys and any(
+                            r["state"] == "paused" and pending_api(db, r["id"]) for r in rows
+                        )
+                        costs = [
+                            next_reservation(db, r["id"], spec) for r in rows if r["state"] == "paused"
+                        ]
+                        if costs and min(costs) > 0:
+                            minimum = charged(db, bid) + min(costs)
+                            require(
+                                b["budget"] >= minimum,
+                                f"Insufficient remaining budget. The next call requires a batch limit"
+                                f" of at least ${(minimum + 9999) // 10000 / 100:.2f} at current usage.",
+                            )
+                    if replace_key:
+                        require(body.get("authorizeAPI") is True, "Confirm the API key for this batch.")
+                        key = models.project_key(body)
                     changed = 0
                     for r in rows:
                         state = r["state"]
@@ -691,7 +752,7 @@ class Manager:
                         changed += 1
                     require(changed, "No matching runs can take this action. Refresh the batch.")
                     if replace_key:
-                        self.keys[bid] = body["key"]
+                        self.keys[bid] = key
                 if bid:
                     self.forget_if_closed(db, bid)
         self.wake.set()
@@ -752,7 +813,9 @@ class Manager:
                             db,
                             run,
                             "paused",
-                            "Check the batch API key or raise the budget before resuming.",
+                            "Confirm API access to resume."
+                            if bid not in self.keys
+                            else f"Insufficient budget. The next call reserves ${cost / 1e6:.6f}.",
                         )
                         continue
                 step = db.execute(
@@ -844,12 +907,21 @@ class Manager:
                 )
                 received = True
                 (packet_path.parent / "provider.txt").write_text(raw)
-                reply = models.parse_answer(raw, task["token"], len(data[2]))
+                reply = parse_saved(db, d, packet, raw)
                 (packet_path.parent / "reply.json").write_text(reply)
                 pipeline.submit(db, task["token"], reply, self.work)
             d = get(db, key, False)
             state, note = settle(d, spec)
             message = note or "Next · " + STAGES[d["stage"]]
+        except pipeline.BlankConversion as exc:
+            state, status = "attention", "supervised"
+            message = note = str(exc)
+        except models.InvalidRequest as exc:
+            # A definite input rejection has no outstanding call. Leave ambiguous
+            # failures (e.g. a dropped connection) reserved for reconciliation.
+            called = False
+            state = status = "failed"
+            message = note = str(exc)
         except (AssignmentChanged, models.ManualReview) as e:
             state, status = (
                 "attention",
@@ -944,10 +1016,50 @@ class Manager:
         finally:
             self.wake.set()
 
+    def recheck(self, db, file):
+        """Retry local parsing only. Keep the original failure and its usage intact."""
+        with self.lock:
+            row = db.execute(
+                """select j.token,j.key,j.packet,f.run,b.spec from batch_files f
+                   join batch_runs r on r.id=f.run join batches b on b.id=r.batch
+                   join batch_steps s on s.file=f.id join jobs j using(token)
+                   where f.id=? and f.state='failed' and s.state='failed' and j.state='open'
+                   and j.key=f.key and j.stage=f.stage and r.state in ('failed','paused')""",
+                (file,),
+            ).fetchone()
+            require(row, "This file has no failed open assignment to recheck.")
+            d = get(db, row["key"])
+            folder = self.work / "packets" / row["token"]
+            require((folder / "provider.txt").is_file(), "No saved provider reply for this step.")
+            raw = (folder / "provider.txt").read_text()
+            reply = parse_saved(db, d, json.loads(row["packet"]), raw)
+
+            def reconcile(doc):
+                state, note = settle(doc, json.loads(row["spec"]))
+                note = "Saved reply accepted. " + (note or "Next step · " + STAGES[doc["stage"]])
+                run = row["run"]
+                current = db.execute("select state from batch_runs where id=?", (run,)).fetchone()
+                require(current[0] in ("failed", "paused"), "Run changed. Refresh before rechecking.")
+                db.execute(
+                    """update batch_files set state=?,stage=?,cursor=?,updated=?,note=?,
+                       outcomes=(select count(*) from records where key=?) where id=?""",
+                    (state, doc["stage"], doc["cursor"], time.time(), note, doc["key"], file),
+                )
+                if db.execute(
+                    "select 1 from batch_files where run=? and state='queued'", (run,)
+                ).fetchone():
+                    adjust(db, run, "paused", "Saved reply accepted. Resume to continue.")
+                else:
+                    finish_run(db, run, note)
+
+            return pipeline.submit(db, row["token"], reply, self.work, on_accept=reconcile)
+
     def post(self, db, action, body):
+        if action == "batch-recheck":
+            return self.recheck(db, integer(body["file"], 1, 2**63 - 1))
         if action == "batch-models":
             if body.get("service") == "responses":
-                return {"models": models.api_models(body["key"])}
+                return {"models": models.api_models(models.project_key(body))}
             catalog = models.codex_models()
             for v in catalog.values():
                 v["efforts"] = [e for e in v["efforts"] if e not in ("persistent", "ultra")]

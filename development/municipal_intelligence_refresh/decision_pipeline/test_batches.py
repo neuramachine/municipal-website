@@ -253,6 +253,10 @@ def test_api_authorization_budget_and_resume(desk):
     for _ in range(3):
         assert tick(f)
     assert not tick(f) and summary(f)["runs"][0]["state"] == "paused"
+    assert summary(f)["runs"][0]["nextReserve"] == dm.reserve("gpt-5.4-mini")
+    with pytest.raises(ValueError, match=r"limit of at least \$0\.26"):
+        f.manager.control(f.db, dict(action="resume", batch=b))
+    assert not tick(f) and f.count("jobs") == 1
     f.manager.control(f.db, dict(action="budget", batch=b, budget=2 * s["budget"]))
     f.manager.control(f.db, dict(action="resume", batch=b))
     assert tick(f) and not tick(f)
@@ -315,7 +319,12 @@ def test_limited_responses_request(desk, monkeypatch):
     used = []
     page = desk.work / "page.png"
     page.write_bytes(b"test")
-    dm.from_api("gpt-5.4-mini", "high", KEY, ("rules", "data", [page]), lambda *x: used.append(x))
+    packet = dump({"reply": {"data": {"kind": "..."}}})
+    dm.from_api("gpt-5.4-mini", "high", KEY, ("rules", packet, [page]), lambda *x: used.append(x))
+    assert sent[0]["text"]["format"] == dm.translation_format(True)
+    dm.from_api("gpt-5.4-mini", "low", KEY, ("rules", "data", []), lambda *x: used.append(x))
+    assert "JSON" in sent[1]["input"][0]["content"][0]["text"]
+    assert sent[1]["text"]["format"] == dm.extraction_format()
     assert used[0][:2] == (7, 5)
     assert (
         sent[0]["store"] is False and sent[0]["reasoning"]["effort"] == "high" and KEY not in dump(sent)
@@ -384,7 +393,8 @@ def test_codex_turn_transport_with_fake_stdio(desk, monkeypatch):
                 assert body["model"] == "fake" and body["ephemeral"] and body["sandbox"] == "read-only"
                 return {"thread": {"id": "one"}, "model": "fake"}
             assert name == "turn/start" and body["effort"] == "medium"
-            assert body["input"][-1]["type"] == "localImage" and body["input"][0]["text"] == "payload"
+            assert body["input"][-1]["type"] == "localImage"
+            assert body["outputSchema"] == dm.translation_format(True)["schema"]
             return {"turn": {"id": "t"}}
 
     @contextmanager
@@ -393,8 +403,9 @@ def test_codex_turn_transport_with_fake_stdio(desk, monkeypatch):
 
     monkeypatch.setattr(dm.codex_plan, "session", session)
     receipts = []
+    packet = dump(dict(task="check_read", reply={"data": {"kind": "..."}}))
     result = dm.from_codex(
-        "fake", "medium", ("rules", "payload", [desk.pdf]), lambda *x: receipts.append(x)
+        "fake", "medium", ("rules", packet, [desk.pdf]), lambda *x: receipts.append(x)
     )
     assert result == answer(READ) and receipts[0][:2] == (60, 20)
 
@@ -754,3 +765,406 @@ def test_historical_coverage_bindings(tmp_path):
     fields["held_meeting_date_iso"] = "2025-12-05"
     proof.write_text("{}")
     assert "council" not in read(meta)
+
+
+def test_page_attestation_and_provisional_english():
+    raw = json.loads(answer(READ))
+    data = raw["data"]
+    data["pages"][0]["reason"] = ""
+    data["page_checks"] = raw.pop("page_checks")
+    parsed = json.loads(dm.parse_answer(dump(raw), "bound", 1))
+    assert parsed["data"]["pages"][0]["reason"] == parsed["page_checks"][0]["observation"]
+    data["pages"][0]["blocked"] = True
+    blocked = json.loads(dm.parse_answer(dump(raw), "bound", 1))
+    with pytest.raises(ValueError, match="english reason"):
+        batches.pipeline.rules.read_check(blocked["data"], [1], True)
+    data["kind"] = "uncertain"
+    uncertain = json.loads(dm.parse_answer(dump(raw), "bound", 1))["data"]
+    assert not uncertain["pages"] and uncertain["provisional_pages"] == data["pages"]
+    assert "source" in batches.pipeline.differences(READ, uncertain, "read")
+
+
+def test_keychain_ref_round_trip_and_reconnect(desk, monkeypatch):
+    import server
+
+    ref = "mac-" + "a" * 43
+
+    class Result:
+        returncode = 0
+        stdout = ('"acct"<blob>="' + ref + '"').encode()
+
+    def metadata(command, **kwargs):
+        assert "-w" not in command and "-g" not in command
+        return Result()
+
+    monkeypatch.setattr(server.subprocess, "run", metadata)
+    link = server.DesktopLink()
+    code = link.issue()
+    with pytest.raises(ValueError):
+        link.redeem("")
+    assert link.redeem(code) == {"tabRef": ref}
+    with pytest.raises(ValueError):
+        link.redeem(code)
+    code = link.issue()
+    with monkeypatch.context() as patch:
+        patch.setattr(server.time, "monotonic", lambda: float("inf"))
+        with pytest.raises(ValueError):
+            link.redeem(code)
+
+    monkeypatch.setattr(dm.mac_key, "lookup", lambda value: KEY if value == ref else None)
+    monkeypatch.setattr(dm, "api_models", lambda key: ["ok"] if key == KEY else [])
+    f = desk
+    assert f.manager.post(f.db, "batch-models", dict(service="responses", tabRef=ref)) == {
+        "models": ["ok"]
+    }
+    body = request(f, spec("responses"))
+    body.pop("key")
+    with pytest.raises(ValueError, match="Saved key"):
+        f.manager.start(f.db, dict(body, tabRef="missing"))
+    with pytest.raises(ValueError, match="Authorize API"):
+        f.manager.start(f.db, dict(body, tabRef=ref, authorizeAPI=False))
+    bid = f.manager.start(f.db, dict(body, tabRef=ref))["batch"]
+    assert f.manager.keys[bid] == KEY
+    new = batches.Manager(f.work)
+    new.recover(f.db)
+    with pytest.raises(ValueError, match="Confirm"):
+        new.control(f.db, dict(action="resume", batch=bid, tabRef=ref))
+    new.control(f.db, dict(action="resume", batch=bid, tabRef=ref, authorizeAPI=True))
+    assert new.keys[bid] == KEY
+    assert not any(secret in dump(summary(f)) for secret in (KEY, ref))
+
+
+def test_rejected_input_preserves_failure_without_false_reservation(desk, monkeypatch):
+    class Connection:
+        status = 400
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def request(self, *args, **kwargs):
+            pass
+
+        def getresponse(self):
+            return self
+
+        def read(self, size):
+            return dump(
+                {"error": {"type": "invalid_request_error", "param": "input", "message": KEY}}
+            ).encode()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(dm, "HTTPSConnection", Connection)
+    start(desk, spec("responses"))
+    tick(desk)
+    tick(desk)
+    result = summary(desk)
+    assert result["runs"][0]["state"] == "failed"
+    assert "HTTP 400" in result["runs"][0]["note"] and KEY not in dump(result)
+    assert not result["reserved"] and not result["used"] and not desk.manager.keys
+    assert not desk.db.execute("select 1 from jobs where state='open'").fetchone()
+
+
+def test_archived_publisher_link_requires_bound_captures(desk, monkeypatch):
+    import publisher
+    import sqlite3
+    from contextlib import closing
+    from store import sha
+
+    f = desk
+    monkeypatch.setattr(publisher, "ROOT", f.work)
+    folder = f.work / "municipal_data"
+    folder.mkdir()
+    doc = dict(get(f.db, f.key), url="https://city.example/files/a.pdf")
+    result = dict(http_status=200, request_url=doc["url"], final_url=doc["url"], sha256=doc["sha"])
+    receipt = folder / "capture"
+    receipt.write_text(dump({"at": "2026", "result": result}))
+    post = dict(
+        id=3,
+        link="https://city.example/minutes/",
+        content={"rendered": '<a href="/files/a.pdf">Minutes <b>June</b></a>'},
+    )
+    catalog = folder / "posts"
+    catalog.write_text(dump([post]))
+    meta = dict(
+        download_capture_receipt=str(receipt),
+        download_capture_receipt_sha256=sha(receipt.read_bytes()),
+        source_catalog_path=str(catalog),
+        source_catalog_sha256=sha(catalog.read_bytes()),
+        source_record_index=0,
+        publisher_record_id=3,
+    )
+    with closing(sqlite3.connect(f.src)) as src, src:
+        src.execute("update documents set metadata_json=? where id=?", (dump(meta), doc["doc"]))
+    assert publisher.evidence(f.db, doc)["link_text"] == "Minutes June"
+    assert publisher.evidence(f.db, dict(doc, url="https://other.example/files/a.pdf")) is None
+    catalog.write_text("[]")
+    assert publisher.evidence(f.db, doc) is None
+
+
+def test_draft_quote_links_only_with_unique_exact_text_on_same_page():
+    data = deepcopy(AGENDA)
+    item = data["items"][0]
+    item["proof"] = [{"page": 1, "quote": "Meeting"}]
+    fact = item["facts"][0]
+    fact.update(component=None, unit=None)
+    raw = answer(data, False)
+    page = "Meeting\n\nApproved request 0410.\n\nSigned"
+    parsed = json.loads(dm.parse_answer(raw, "bound", 0, english={1: page}))["data"]
+    batches.pipeline.rules.verify_semantics(parsed, {1: page})
+    output = parsed["items"][0]
+    assert output["proof"][1] == dict(page=1, quote="Approved request 0410.")
+    assert output["facts"] == [dict(AGENDA["items"][0]["facts"][0], proof=1)]
+    assert output["type"] == "approved" and fact["proof"] == 0
+    for other in ("Meeting", "Meeting 0410 or 0410", "Meeting 10410"):
+        result = json.loads(dm.parse_answer(raw, "bound", 0, english={1: other, 2: page}))["data"]
+        with pytest.raises(ValueError, match="verbatim"):
+            batches.pipeline.rules.verify_semantics(result, {1: other})
+
+
+def test_dangling_group_cannot_be_admitted_by_agreement():
+    data = deepcopy(AGENDA)
+    item = data["items"][0]
+    item["facts"][0]["component"] = "missing child"
+    page = item["proof"][0]["quote"]
+    raw = answer(data, False)
+    value = json.loads(dm.parse_answer(raw, "bound", 0, english={1: page}))["data"]
+    batches.pipeline.rules.verify_semantics(value, {1: page})
+    result = value["items"][0]
+    assert result["type"] == "unresolved" and "missing child" in result["gaps"][0]
+    assert "1" in batches.pipeline.differences(value, value, "extract")
+    assert json.loads(raw)["data"]["items"][0] == item
+    with pytest.raises(ValueError, match="Unknown component"):
+        batches.pipeline.rules.verify_semantics(data, {1: page})
+
+
+def test_trailing_brace_only_and_independent_citation_repair():
+    data = deepcopy(AGENDA)
+    item = data["items"][0]
+    item["proof"] = [{"page": 1, "quote": "Meeting"}]
+    item["facts"].append(dict(kind="project", value="Subject", proof=0, role="Purpose"))
+    raw = answer(data)
+    page = "Meeting\n\nSubject 0410\n\nSubject 0411"
+    parsed = json.loads(dm.parse_answer(raw + "}\n", "bound", 1, english={1: page}))["data"]
+    batches.pipeline.rules.verify_semantics(parsed, {1: page})
+    assert [f["proof"] for f in parsed["items"][0]["facts"]] == [1, 1]
+    assert parsed["items"][0]["proof"][1]["quote"] == "Subject 0410"
+    for invalid in (raw + "}}", raw + raw, raw[:-1], raw + " text"):
+        with pytest.raises(ValueError):
+            dm.parse_answer(invalid, "bound", 1)
+
+
+def test_detached_correction_requires_one_matching_follow_up_question():
+    first = deepcopy(AGENDA["items"][0])
+    second = dict(first, type="discussed", question="Another question?")
+    corrected = dict(first, summary="Adjudicated")
+    del corrected["question"]
+    response = answer(dict(agenda=[corrected], resolutions={"1": dict(choose="corrected")}))
+
+    def parse(disputes):
+        out = json.loads(dm.parse_answer(response, "token", 1, disputes=disputes))
+        return out["data"]["resolutions"]["1"].get("value")
+
+    assert parse({"1": [first, second]}) == dict(corrected, question=first["question"])
+    assert "question" not in parse({"1": [first, dict(first, question="Other?")]})
+    assert not parse({"1": [first, second], "2": [first, second]})
+
+
+def test_late_corrected_submission_updates_only_own_batch(desk):
+    def invoke(role, key, data, usage):
+        step = json.loads(data[1])["task"]
+        usage(120, 30, {"id": "test"})
+        if step.endswith("read"):
+            return answer(READ)
+        if step == "extract":
+            return answer(AGENDA, False)
+        if step == "check_extract":
+            return answer(
+                dict(AGENDA, coverage="Complete", items=[dict(AGENDA["items"][0], title="Other")])
+            )
+        return answer({"resolutions": {}})
+
+    desk.manager.invoke = invoke
+    bid = start(desk, spec("responses", mode="full", budget=1000000))
+    while tick(desk):
+        pass
+    assert summary(desk)["runs"][0]["state"] == "failed"
+    token = desk.db.execute(
+        "select token from jobs where stage='resolve_extract' and state='open'"
+    ).fetchone()[0]
+    correction = json.loads(
+        answer(dict(resolutions={"1": dict(choose="first", reason="p1", uncertainty="")}))
+    )
+    correction["token"] = token
+    batches.pipeline.submit(desk.db, token, dump(correction), desk.work)
+    assert summary(desk)["runs"][0]["state"] == "finished"
+    assert batches.details(desk.db, dict(batch=bid, tab="decisions"))["total"] == 1
+    assert batches.details(desk.db, dict(batch=bid, tab="activity"))["rows"][0]["state"] == "failed"
+    assert not tick(desk)
+
+
+def test_separate_inspection_fields_cannot_add_or_replace_a_judgment():
+    document = dump({"data": READ})
+    checks = dict(inspected=True, page_checks=[dict(page=1, observation="Read the full page")])
+    suffix = "," + dump(checks)[1:] + "}"
+    parsed = json.loads(dm.parse_answer(document + suffix, "bound", 1))
+    assert parsed["data"] == READ and parsed["inspected"]
+    for malformed in (
+        document + suffix + "}",
+        document + "," + dump(dict(checks, data=READ))[1:],
+        document + "," + dump(dict(checks, inspected=False))[1:],
+        dump(dict(data=READ, inspected=False)) + suffix,
+        document + "," + dump(dict(inspected=True))[1:],
+        document + "," + dump(dict(checks, page_checks=[]))[1:],
+    ):
+        with pytest.raises(ValueError):
+            dm.parse_answer(malformed, "bound", 1)
+
+
+def test_recheck_uses_disk_once_and_keeps_queue_paused_after_restart(desk, monkeypatch):
+    f = desk
+    raw = answer(READ)
+
+    def provider(role, key, data, usage):
+        usage(70, 80, {"id": "receipt"})
+        return raw
+
+    f.manager.invoke = provider
+    bid = start(f, spec("responses", mode="full"))
+    tick(f)
+    with monkeypatch.context() as m:
+
+        def old_parser(*args, **kwargs):
+            raise ValueError("Old parser")
+
+        m.setattr(dm, "parse_answer", old_parser)
+        tick(f)
+    first = summary(f)
+    row = batches.details(f.db, dict(batch=bid))["rows"][0]
+    assert row["state"] == "failed" and row["recheck"]
+    manager = batches.Manager(f.work, invoke=lambda *a: pytest.fail("Must stay offline"))
+    manager.recover(f.db)
+    body = {"file": row["id"]}
+    assert manager.post(f.db, "batch-recheck", body)["next"] == "check_read"
+    current = summary(f)
+    assert current["runs"][0]["state"] == "paused"
+    assert not manager.next_step(f.db) and not manager.keys
+    assert (current["calls"], current["used"]) == (first["calls"], first["used"])
+    assert batches.details(f.db, dict(batch=bid, tab="activity"))["rows"][0]["state"] == "failed"
+    assert not batches.details(f.db, dict(batch=bid))["rows"][0]["recheck"]
+    with pytest.raises(ValueError, match="no failed open"):
+        manager.post(f.db, "batch-recheck", body)
+    assert next((f.work / "packets").glob("*/provider.txt")).read_text() == raw
+
+
+def test_recovery_of_complete_resolutions_preserves_each_judgment():
+    disputes = dict(agenda=[], meeting=[])
+    pick = dict(choose="corrected", reason="Page 1", uncertainty="")
+    resolutions = dict(
+        meeting=dict(pick, value=[AGENDA["meeting"]]),
+        agenda=dict(pick, value=AGENDA["items"]),
+    )
+    raw = answer(dict(resolutions=resolutions))
+    parsed = json.loads(dm.parse_answer(raw[:-1], "bound", 1, disputes=disputes))
+    picks = parsed["data"]["resolutions"]
+    assert picks["meeting"]["value"] == AGENDA["meeting"]
+    assert picks["agenda"] == resolutions["agenda"]
+    for bad in (raw[:-2], raw[:70], answer(dict(resolutions=dict(agenda=resolutions["agenda"])))[:-1]):
+        with pytest.raises(ValueError):
+            dm.parse_answer(bad, "bound", 1, disputes=disputes)
+
+
+def test_independent_formats_only_specify_structure():
+    disputes = {"1": ["hidden judgment"], "2": [], "meeting": []}
+    schema = dm.codex_schema(dict(task="resolve_extract", disagreements=disputes))
+    assert "hidden judgment" not in dump(schema)
+    expected = schema["properties"]["data"]["properties"]["resolutions"]
+    assert set(expected["required"]) == set(disputes)
+    assert set(schema["$defs"]) == {"meeting", "item"}
+    assert "page_checks" in dm.codex_schema(dict(task="check_extract"))["required"]
+    assert "page_checks" not in dm.codex_schema(dict(task="extract"))["required"]
+    check = dm.codex_schema(dict(task="check_read", reply=dict(data={"pages": []})))
+    assert check == dm.translation_format(False)["schema"]
+
+
+def test_unresolved_items_shown_in_run_and_document_without_admission(desk):
+    agenda = deepcopy(AGENDA)
+    agenda["items"][0].update(type="unresolved", gaps=["No disposition"])
+
+    def provider(role, key, data, usage):
+        step = json.loads(data[1])["task"]
+        usage(120, 30, {})
+        if step.endswith("read"):
+            return answer(READ)
+        if step == "resolve_extract":
+            return answer(
+                dict(
+                    resolutions={
+                        "1": dict(choose="unable_to_judge", reason="Page 1", uncertainty="No vote")
+                    }
+                )
+            )
+        return answer(agenda, step != "extract")
+
+    desk.manager.invoke = provider
+    bid = start(desk, spec("responses", mode="full"))
+    while tick(desk):
+        pass
+    run = summary(desk)["runs"][0]
+    assert run["state"] == "finished" and run["unresolved"] == 1 and run["outcomes"] == 0
+    assert batches.details(desk.db, dict(batch=bid))["rows"][0]["unresolved"] == 1
+    assert not batches.details(desk.db, dict(batch=bid, tab="decisions"))["rows"]
+
+
+def test_new_and_cached_blank_conversion_is_not_ready(desk):
+    f = desk
+    page = f.pdf.with_suffix(".html")
+    page.write_text("<style>@media print {body {display:none}}</style><p>Archived minutes</p>")
+    f.add("b", path=page)
+    f.sync()
+    start(f, spec(topics="b", format="web"))
+    assert tick(f)
+    assert summary(f)["runs"][0]["state"] == "review"
+    assert summary(f)["calls"] == 0
+    assert get(f.db, "b")["stage"] == "hold"
+    assert "blank pages" in summary(f)["runs"][0]["note"]
+    # Simulate retrying preparation with the existing cached printout.
+    with pytest.raises(ValueError, match="blank pages"):
+        batches.pipeline.prepare(f.db, "b", f.work)
+
+
+def test_do_not_reject_a_scan_or_single_blank_page(tmp_path):
+    import render
+
+    folder = tmp_path / "pages" / "converted"
+    folder.mkdir(parents=True)
+    with pymupdf.open() as pdf:
+        pdf.new_page().get_pixmap().save(folder / "page-1.png")
+        pg = pdf.new_page()
+        pg.draw_rect((12, 12, 25, 28), fill=(0, 0, 0))
+        pg.get_pixmap().save(folder / "page-2.png")
+    doc = dict(sha="converted", method="print", pages=[dict(page=1, chars=0), dict(page=2, chars=0)])
+    render.check_conversion(doc, tmp_path)
+    render.check_conversion(dict(doc, method="original", pages=doc["pages"][:1]), tmp_path)
+
+
+def test_resuming_final_checks_does_not_request_an_api_key(desk):
+    def provider(role, key, data, usage):
+        step = json.loads(data[1])["task"]
+        usage(10, 10, {})
+        return answer(READ) if step.endswith("read") else answer(AGENDA, False)
+
+    desk.manager.invoke = provider
+    bid = start(desk, spec("responses"))
+    for _ in range(4):
+        assert tick(desk)
+    assert get(desk.db, desk.key)["stage"] == "check_extract"
+    desk.manager.control(desk.db, dict(action="pause", batch=bid))
+    restarted = batches.Manager(desk.work)
+    restarted.recover(desk.db)
+    row = summary(desk)["runs"][0]
+    assert row["nextReserve"] == 0 and not row["pendingApi"]
+    restarted.control(desk.db, dict(action="resume", batch=bid))
+    assert not restarted.keys
+    assert restarted.next_step(desk.db)["role"]["provider"] == "codex"

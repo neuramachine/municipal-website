@@ -36,6 +36,7 @@ window.processDesk = (() => {
     stopping: 'Stopping',
     finished: 'Finished',
     review: 'Needs review',
+    hold: 'On hold',
     stopped: 'Stopped',
     failed: 'Failed',
   }
@@ -52,7 +53,7 @@ window.processDesk = (() => {
         ? 'ok'
         : ['running', 'queued'].includes(s)
           ? 'blue'
-          : ['paused', 'review', 'attention', 'failed'].includes(s)
+          : ['paused', 'review', 'attention', 'failed', 'hold'].includes(s)
             ? 'warn'
             : '',
     )
@@ -476,7 +477,10 @@ window.processDesk = (() => {
             .map((r) => optionsData.api[r.model].reserve),
         )
         if (s.service === 'responses' && s.budget < cost) {
-          msg.textContent = 'Increase the API limit to at least ' + money(cost) + ' for one call.'
+          msg.textContent =
+            'Increase the API limit to at least ' +
+            money(Math.ceil(cost / 10000) * 10000) +
+            ' for one call.'
           return
         }
         preview = { p, s }
@@ -488,6 +492,41 @@ window.processDesk = (() => {
         retry.hidden = false
       }
     }, 320)
+  }
+  // Same Keychain entry as Collection Desk. The two loopback ports have
+  // separate browser storage, so the desktop launcher pairs this origin once.
+  const refKey = 'desk-mac-key-v1'
+  let pairing = location.hash.match(/^#link-key=([A-Za-z0-9_-]{43})$/)?.[1]
+  if (pairing) history.replaceState(null, '', '#process')
+  let displayedRef
+  function keyField(id) {
+    return `<div class="projectKey">
+      <label>Project API key<input type="password" autocomplete="off" id="${id}"></label>
+      <small class="keyStatus"></small>${button('unlinkKey', 'Disconnect this browser', 'hidden')}
+    </div>`
+  }
+  function showKeys() {
+    const ref = localStorage.getItem(refKey)
+    displayedRef = ref
+    for (const el of $$('.projectKey')) {
+      const input = el.querySelector('input')
+      input.disabled = !!ref
+      input.value = ''
+      input.placeholder = ref ? 'Collection Desk · Mac Keychain' : 'sk-…'
+      el.querySelector('small').textContent = ref
+        ? 'Uses the shared key. Disconnecting leaves it in Keychain.'
+        : 'Use a key once or link the saved Collection Desk key with the desktop launcher.'
+      el.querySelector('button').hidden = !ref
+    }
+  }
+  function credential(id) {
+    const field = $(id)
+    const ref = localStorage.getItem(refKey)
+    if (field.disabled !== !!ref || ref !== displayedRef) {
+      showKeys()
+      throw Error('Saved key changed. Check the key and confirm again.')
+    }
+    return ref ? { tabRef: ref } : { key: field.value.trim() }
   }
   function reviewBatch() {
     if (!preview || JSON.stringify(spec()) !== JSON.stringify(preview.s)) return refreshPreview()
@@ -532,8 +571,8 @@ window.processDesk = (() => {
       }
       ${
         paid
-          ? `<div><label>Project API key<input type="password" autocomplete="off" id="apiKey"></label>
-        <small>Held in memory for this batch. The ${money(s.budget)} limit covers all selected municipalities. Reservations are estimates. A file can require multiple calls.</small></div>
+          ? `<div>${keyField('apiKey')}
+        <small>The ${money(s.budget)} limit covers all selected municipalities. Reservations are estimates. A file can require multiple calls.</small></div>
         <label class="check"><input type="checkbox" id="chargeOK">I authorize API charges for this batch.</label>`
           : ''
       }
@@ -542,6 +581,7 @@ window.processDesk = (() => {
     </div>`,
       'review',
     )
+    if (paid) showKeys()
   }
   function targetLabel(s) {
     return s.gap
@@ -594,9 +634,10 @@ window.processDesk = (() => {
     if (service === 'responses')
       html += `<label>Batch limit (USD)<input id="budget" type="number" min="0.01" max="100000" step="0.01" required value="${budget / 1000000}"></label>
     <small>Shared across all selected municipalities. The desk reserves an allowance per request and replaces it with reported usage. Estimates cannot enforce the provider’s invoice.</small>
-    <details><summary>Check API access</summary><label>Project API key<input type="password" id="lookupKey" autocomplete="off" placeholder="Used only to list available models"></label>
-    ${button('lookup', 'Check API models')}<small>${checkedApi ? 'Available · ' + esc(checkedApi.join(', ')) : 'Optional. Enter the batch key in the preview to start.'}</small></details>`
+    <details><summary>Check API access</summary>${keyField('lookupKey')}
+    ${button('lookup', 'Check API models')}<small>${checkedApi ? 'Available · ' + esc(checkedApi.join(', ')) : 'Optional. You can also confirm API access in the batch preview.'}</small></details>`
     $('#modelFields').innerHTML = html
+    if (service === 'responses') showKeys()
     for (const el of $$('[data-model]')) {
       const provider = el.dataset.provider,
         k = el.dataset.model
@@ -681,6 +722,7 @@ window.processDesk = (() => {
   function place(b) {
     return b.runs.length === 1 ? name(b.runs[0].city) : cityTotal(b.runs.length)
   }
+  const unresolvedLabel = (n) => quantity(n, 'unresolved agenda item')
   function progress(b) {
     const total = count(b, 'total'),
       done = count(b, 'done')
@@ -688,6 +730,8 @@ window.processDesk = (() => {
     const notes = ['attention', 'failed', 'stopped']
       .filter((k) => count(b, k))
       .map((k) => num(count(b, k)) + ' ' + (k === 'attention' ? 'need review' : k))
+    if (count(b, 'unresolved')) notes.push(unresolvedLabel(count(b, 'unresolved')))
+    if (count(b, 'supporting')) notes.push(quantity(count(b, 'supporting'), 'supporting document'))
     return `<div class="progressText"><b>${num(done)} of ${num(total)} finished</b>${notes.length ? ' · ' + notes.join(' · ') : ''}</div>
       <progress aria-label="Files processed or closed" max="${total}" value="${closed}"></progress>`
   }
@@ -816,6 +860,8 @@ window.processDesk = (() => {
             r.attention && num(r.attention) + ' need review',
             r.failed && num(r.failed) + ' failed',
             r.stopped && num(r.stopped) + ' stopped',
+            r.unresolved && unresolvedLabel(r.unresolved),
+            r.supporting && quantity(r.supporting, 'supporting document'),
           ].filter(Boolean)
           return `<article class="runCard">
         <div><h3>${esc(name(r.city))}</h3>${button('openBatch', esc(optionsData.modes[b.spec.mode]), `data-id="${b.id}" title="View entire batch"`)}
@@ -981,7 +1027,13 @@ window.processDesk = (() => {
     const r = run && b.runs.find((x) => x.id === run)
     const records = r ? [r] : b.runs
     const active = records.filter((x) => x.current)
-    const notes = [...new Set(records.filter((x) => x.note && open.includes(x.state)).map((x) => x.note))]
+    const notes = [
+      ...new Set(
+        records
+          .filter((x) => x.note && (open.includes(x.state) || ['failed', 'review'].includes(x.state)))
+          .map((x) => x.note),
+      ),
+    ]
     const paid = b.spec.service === 'responses'
     const service = serviceNames[b.spec.service]
     const modelList = Object.entries(b.spec.roles)
@@ -1080,15 +1132,18 @@ window.processDesk = (() => {
       <small>${esc(name(r.city))} · ${esc(r.model || 'Local preparation')} ${esc(r.effort)}${r.input !== null ? ' · ' + num(r.input) + ' input · ' + num(r.output) + ' output tokens' : ''}${r.charge ? ' · ' + money(r.charge) + (r.input === null ? ' reserved' : ' estimated') : ''}</small>
       ${button('source', esc(r.title), attrs + ' dir="auto"')}<p>${esc(r.note)}</p></article>`
     const pages = r.physical || r.indexed
+    const held = r.blocker || r.current === 'hold'
     return `<article class="runHistory">
-      <div class="spread"><small>${esc(name(r.city))} · ${esc(r.format.toUpperCase())} ${pages ? ' · ' + quantity(pages, 'page') : ''}</small>${dot(r.state)}</div>
+      <div class="spread"><small>${esc(name(r.city))} · ${esc(r.format.toUpperCase())} ${pages ? ' · ' + quantity(pages, 'page') : ''}</small>${dot(held ? 'hold' : r.state)}</div>
       <button class="sourceLink" type="button" data-cmd="source" ${attrs} dir="auto">${esc(r.title)}</button>
-      <small title="${esc(r.path)}">${esc(r.doc)} · ${esc(info.stages_map[r.stage])}</small>
-      ${r.note ? `<p>${esc(r.note)}</p>` : ''}
+      <small title="${esc(r.path)}">${esc(r.doc)} · ${esc(info.stages_map[held ? 'hold' : r.stage])}</small>
+      ${r.blocker ? `<p class="notice">On hold · ${esc(r.blocker)}</p>` : r.note ? `<p>${esc(r.note)}</p>` : ''}
+      ${r.unresolved ? `<p class="notice">${unresolvedLabel(r.unresolved)} · See Readings and Issues.</p>` : ''}
       <div class="runButtons">
         ${r.outcomes ? button('outcomes', 'Decisions (' + r.outcomes + ')', attrs) : ''}
         ${r.prepared ? button('text', 'Text', attrs) : ''}
         ${r.passes ? button('passes', 'Readings', 'data-file="' + r.id + '"') : ''}
+        ${r.recheck ? button('recheck', 'Recheck saved reply', 'data-file="' + r.id + '" title="Run local checks only. No new model call."') : ''}
         ${r.gaps ? button('gaps', 'Issues (' + r.gaps + ')', attrs) : ''}
       </div></article>`
   }
@@ -1119,9 +1174,20 @@ window.processDesk = (() => {
     target.offset = offset
     const logs = section === 'activity',
       decisions = section === 'decisions'
+    const runs = (state.batches.find((b) => b.id === id)?.runs || []).filter((r) => !run || r.id === run)
+    const pending = count({ runs }, 'unresolved')
+    const message = runs.some((r) => open.includes(r.state))
+      ? 'Reviewed decisions appear here as each document clears review.'
+      : runs.some((r) => r.failed || r.attention)
+        ? 'No reviewed decisions were saved. Check Documents and Activity for the reason.'
+        : pending
+          ? `${unresolvedLabel(pending)}. Open Documents to see the evidence gaps and readings.`
+          : runs.length && runs.every((r) => r.supporting === r.total)
+            ? 'Supporting material only. No meeting decisions were admitted.'
+            : 'This run produced no reviewed decisions.'
     const empty =
       decisions && !criteria.search
-        ? `<p>Reviewed decisions appear here as each document clears review.</p>${button('results', 'See document progress', 'data-id="' + id + '" data-run="' + (run || '') + '"')}`
+        ? `<p>${message}</p>${button('results', 'See document progress', 'data-id="' + id + '" data-run="' + (run || '') + '"')}`
         : `<p>${logs && !criteria.search ? 'Waiting for the first step.' : 'No matching results.'}</p>`
     paint(
       feed,
@@ -1352,6 +1418,12 @@ window.processDesk = (() => {
       return
     }
     if (cmd === 'text') return readText(key, 1)
+    if (cmd === 'recheck') {
+      const result = await api('batch-recheck', { file: Number(el.dataset.file) }, true)
+      await refresh()
+      tell('Saved reply accepted · ' + info.stages_map[result.next] + ' · No new model call')
+      return
+    }
     if (cmd === 'passes') return passes(el.dataset.file)
     if (cmd === 'readPage') return readText(textSource, Number(el.dataset.n))
     if (cmd === 'all' || cmd === 'clear') {
@@ -1370,11 +1442,17 @@ window.processDesk = (() => {
       return
     }
     if (cmd === 'discover') return discover()
+    if (cmd === 'unlinkKey') {
+      localStorage.removeItem(refKey)
+      checkedApi = null
+      showKeys()
+      return
+    }
     if (cmd === 'lookup') {
-      const key = $('#lookupKey').value
+      const auth = credential('#lookupKey')
       $('#lookupKey').value = ''
       const s = spec(),
-        result = await api('batch-models', { service: 'responses', key }, true)
+        result = await api('batch-models', { service: 'responses', ...auth }, true)
       if (!result.models.length) throw Error('No compatible API models found for this project.')
       checkedApi = result.models
       renderModelFields(s.roles, s.budget)
@@ -1436,9 +1514,9 @@ window.processDesk = (() => {
       const { p, s } = preview
       const auth = !!$('#modelsOK')?.checked,
         paid = !!$('#chargeOK')?.checked,
-        key = $('#apiKey')?.value
+        project = s.service === 'responses' ? credential('#apiKey') : {}
       if (s.service !== 'local' && !auth) throw Error('Confirm the selected model calls.')
-      if (s.service === 'responses' && (!paid || !key))
+      if (s.service === 'responses' && (!paid || !(project.key || project.tabRef)))
         throw Error('Enter a project key and authorize API charges.')
       const closeButtons = $$('#batchDialog [data-cmd=dismiss]')
       closeButtons.forEach((x) => (x.disabled = true))
@@ -1454,7 +1532,7 @@ window.processDesk = (() => {
             confirmed: true,
             authorizeModels: auth,
             authorizeAPI: paid,
-            key,
+            ...project,
           },
           true,
         )
@@ -1478,10 +1556,21 @@ window.processDesk = (() => {
       await refresh(out.batch)
       return
     }
-    if (cmd === 'budget') {
+    // Check the next pending step before asking for credentials. A city can
+    // resume independently when another city needs a larger reservation.
+    const pausedCosts = b?.runs
+      .filter((r) => r.state === 'paused' && (!run || r.id === run))
+      .map((r) => r.nextReserve || 0)
+    const reserve = pausedCosts?.length ? Math.min(...pausedCosts) : 0
+    const minimum = reserve && Math.ceil((b.used + b.reserved + reserve) / 10000) / 100
+    const short = reserve && b.used + b.reserved + reserve > b.budget
+    if (cmd === 'budget' || (cmd === 'resume' && short)) {
+      const guidance = short
+        ? `<p>The next call reserves ${money(reserve)}. At current usage the batch limit must be at least <b>$${minimum.toFixed(2)}</b> to resume.${b.reserved ? ' Outstanding reservations may change as calls finish.' : ''}</p>`
+        : ''
       promptForm(
         'Batch #' + id + ' · API budget',
-        `<label>New batch limit (USD)<input name="amount" value="${b.budget / 1000000}" type="number" min="0.01" step="0.01" max="100000" required></label><p>${money(b.used + b.reserved)} already spent or reserved. Paused runs still need Resume.</p>`,
+        `${guidance}<label>New batch limit (USD)<input name="amount" value="${b.budget / 1000000}" type="number" min="${cmd === 'resume' ? minimum : 0.01}" step="0.01" max="100000" required></label><p>${money(b.used + b.reserved)} already spent or reserved. Paused runs still need Resume.</p>`,
         'Save limit',
         async (data) =>
           control({
@@ -1492,14 +1581,19 @@ window.processDesk = (() => {
       )
       return
     }
-    if (cmd === 'resume' && b.needsKey) {
+    if (
+      cmd === 'resume' &&
+      b.needsKey &&
+      b.runs.some((r) => r.state === 'paused' && (!run || r.id === run) && r.pendingApi !== false)
+    ) {
       promptForm(
         'Resume batch #' + id,
-        `<label>Project API key<input type="password" name="key" required autocomplete="off"></label><p>Remaining batch allowance · ${money(b.budget - b.used - b.reserved)}</p><label class="check"><input type="checkbox" required>Authorize API use for the remaining work.</label>`,
+        `${keyField('resumeKey')}<p>Remaining batch allowance · ${money(b.budget - b.used - b.reserved)}</p><label class="check"><input type="checkbox" required>Authorize API use for the remaining work.</label>`,
         'Resume',
-        async (data) =>
-          control({ action: 'resume', batch: id, run, key: data.get('key'), authorizeAPI: true }),
+        async () =>
+          control({ action: 'resume', batch: id, run, ...credential('#resumeKey'), authorizeAPI: true }),
       )
+      showKeys()
       return
     }
     if (['pause', 'stop', 'resume', 'pause_all'].includes(cmd)) {
@@ -1634,6 +1728,18 @@ window.processDesk = (() => {
     }
     visible = true
     try {
+      if (pairing) {
+        const code = pairing
+        pairing = null
+        try {
+          const { tabRef } = await api('link-key', { code }, true)
+          if (!/^mac-[A-Za-z0-9_-]{43}$/.test(tabRef)) throw Error('Invalid Keychain reference.')
+          localStorage.setItem(refKey, tabRef)
+          tell('Collection Desk key linked through Mac Keychain.')
+        } catch (e) {
+          fail(e)
+        }
+      }
       optionsData = await api('batch-options')
       lastSync = info.last_sync.at
       if (!visible) return

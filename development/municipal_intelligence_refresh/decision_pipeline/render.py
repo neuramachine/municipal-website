@@ -111,6 +111,27 @@ def build(folder, path, fmt, expected):
         (tmp / "manifest.json").replace(folder / "manifest.json")
 
 
+class BlankConversion(ValueError):
+    """A conversion produced no visible page content."""
+
+
+def check_conversion(data, work=WORK):
+    # Preserve image-only evidence and individual blank pages. A printout
+    # entirely made of solid-colour pages cannot stand in for an original.
+    if data["method"] == "original" or any(p["chars"] for p in data["pages"]):
+        return
+    import pymupdf
+
+    folder = work / "pages" / data["sha"]
+    for p in data["pages"]:
+        if not pymupdf.Pixmap(str(folder / f"page-{p['page']}.png")).is_unicolor:
+            return
+    raise BlankConversion(
+        "The conversion produced only blank pages. Check the original and obtain a readable copy "
+        "before translation."
+    )
+
+
 def manifest(doc, work=WORK, verify=False):
     folder = work / "pages" / doc["sha"]
     path = folder / "manifest.json"

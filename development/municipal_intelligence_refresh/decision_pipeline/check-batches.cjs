@@ -11,7 +11,7 @@ if (scratch) assert.notEqual(base.port, '8786')
 const errors = []
 const cmd = (x) => '[data-cmd="' + x + '"]'
 
-async function setup(browser, width) {
+async function setup(browser, width, link = false) {
   const p = await browser.newPage({ viewport: { width, height: 900 } })
   p.setDefaultTimeout(10000)
   p.on('pageerror', (e) => errors.push(String(e)))
@@ -45,7 +45,13 @@ async function setup(browser, width) {
     }
     return r.continue()
   })
-  await p.goto(base.href + '#process')
+  if (link) {
+    await p.route('**/api/link-key', async (route) => {
+      assert.deepEqual(route.request().postDataJSON(), { code: 'b'.repeat(43) })
+      await route.fulfill({ json: { tabRef: 'mac-' + 'a'.repeat(43) } })
+    })
+  }
+  await p.goto(base.href + (link ? '#link-key=' + 'b'.repeat(43) : '#process'))
   await p.waitForSelector('#cityList [data-city]', { state: 'attached' })
   await p.waitForSelector('#showSetup[aria-pressed]')
   if (!(await p.isVisible('#runForm'))) await p.click('#showSetup')
@@ -280,6 +286,69 @@ async function readOnly(browser, width) {
   )
 }
 
+async function linkedBrowser(browser) {
+  const p = await setup(browser, 390, true)
+  assert.equal(new URL(p.url()).hash, '#process')
+  await p.reload()
+  await p.waitForSelector('#showSetup[aria-pressed]')
+  if (!(await p.isVisible('#runForm'))) await p.click('#showSetup')
+  await p.selectOption('[name=mode]', 'full')
+  await p.click('#modelSection summary')
+  await p.selectOption('[name=service]', 'responses')
+  await p.waitForFunction(() =>
+    document.querySelector('#discovery')?.textContent.includes('available models'),
+  )
+  await p.getByText('Check API access', { exact: true }).click()
+  assert(await p.isDisabled('#lookupKey'))
+  assert.equal(await p.inputValue('#lookupKey'), '')
+  assert.match(await p.getAttribute('#lookupKey', 'placeholder'), /Keychain/)
+  await fit(p)
+  await p.click(cmd('unlinkKey'))
+  assert(await p.isEnabled('#lookupKey'))
+  assert.equal(await p.evaluate(() => localStorage.getItem('desk-mac-key-v1')), null)
+  await p.close()
+  console.log('Browser linking, persistence, and disconnect passed using a simulated reference')
+}
+
+async function resumeBudget(browser) {
+  const p = await setup(browser, 390)
+  const row = {
+    id: 2401,
+    batch: 2400,
+    city: 'municipality-holon',
+    state: 'paused',
+    total: 1,
+    done: 0,
+    nextReserve: 253728,
+    pendingApi: true,
+  }
+  const batch = {
+    id: 2400,
+    started: 1700000000,
+    runs: [row],
+    needsKey: true,
+    used: 5667,
+    reserved: 0,
+    budget: 250000,
+    spec: { service: 'responses', mode: 'full', roles: {}, cities: [row.city] },
+  }
+  await p.route('**/api/batches?*', (r) =>
+    r.fulfill({ json: { workers: 1, checked: 1700000000, batches: [batch] } }),
+  )
+  await p.reload()
+  await p.waitForSelector('#showWork[aria-pressed]')
+  await p.click('#showWork')
+  await p.click('#batchList ' + cmd('resume'))
+  await p.waitForSelector('#configPrompt [name=amount]')
+  assert.match(await p.innerText('#configPrompt'), /at least \$0\.26/)
+  assert.equal(await p.locator('#resumeKey').count(), 0)
+  assert.equal(await p.getAttribute('#configPrompt [name=amount]', 'min'), '0.26')
+  assert.equal(await p.inputValue('#configPrompt [name=amount]'), '0.25')
+  await fit(p)
+  await p.close()
+  console.log('Insufficient budget prompts for a limit before credentials or work')
+}
+
 async function localBatch(browser) {
   const p = await setup(browser, 1350)
   const control = async (selector) => {
@@ -490,6 +559,8 @@ async function incomingResults(browser) {
     if (scratch) await localBatch(browser)
     else {
       for (const width of [1380, 390]) await readOnly(browser, width)
+      await linkedBrowser(browser)
+      await resumeBudget(browser)
       await incomingResults(browser)
     }
     assert.deepEqual(errors, [])
