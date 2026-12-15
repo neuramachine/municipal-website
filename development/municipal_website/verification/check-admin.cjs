@@ -30,7 +30,7 @@ from types import SimpleNamespace
 from datetime import timedelta
 from unittest.mock import patch
 # Reach both daily limits within the real gateway's six-requests-per-minute cap.
-membership.LIMITS['ai_search'].update(free=1,paid=2)
+membership.LIMITS['ai_search'].update(guest=3,free=1,paid=2)
 os.environ.update(MUNICIPAL_GOOGLE_CLIENT_ID='test-client', MUNICIPAL_GOOGLE_CLIENT_SECRET='fixture')
 accounts.google_request = lambda host,path,**kw: ({'access_token':'example'} if path=='/token'
     else dict(email_verified=True,email='google@example.test',sub='123'))

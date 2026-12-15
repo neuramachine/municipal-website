@@ -7,8 +7,8 @@ from time import time
 from zoneinfo import ZoneInfo
 
 # A zero allowance makes a feature unavailable to that tier. None means no
-# membership quota. The gateway's capacity limit still applies to everyone.
-LIMITS = {'ai_search': {'guest': 3, 'free': 10, 'paid': 100, 'admin': None}}
+# membership quota. Only a verified local admin also skips the minute limit.
+LIMITS = {'ai_search': {'guest': 10, 'free': 20, 'paid': 100, 'admin': None}}
 LOCAL_TIME = ZoneInfo('Asia/Jerusalem')
 TRIAL = 30 * 86400
 SCHEMA = """
@@ -72,7 +72,8 @@ def subject_for(user, key):
 
 class Reservation:
     """Reserve before inference, then release errors and address-only lookups."""
-    def __init__(self, connect, row=None, denial=None):
+    def __init__(self, connect, row=None, denial=None, *, admin=False):
+        self.admin = admin
         self.connect = connect
         self.row = row
         self.denial = denial
@@ -102,7 +103,7 @@ def reserve(connect, feature, ticket, local):
         subject = subject_for(user,key)
         quota = allowance(db, feature, level, subject, now)
         if quota['limit'] is None:
-            return Reservation(connect)
+            return Reservation(connect, admin=level == 'admin')
         if not quota['remaining']:
             return Reservation(connect, denial={'guest':(401,'sign_in'), 'free':(403,'upgrade'),
                                                 'paid':(429,'daily_limit')}[level])

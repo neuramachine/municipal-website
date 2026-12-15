@@ -295,7 +295,7 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False):
             require(session['tier'] == 'guest' and not session['admin'] and not session['links']
                     and session['google'] is bool(manifest.get('google_accounts') and origin.startswith('https://'))
                     and session['email'] is None
-                    and session['limits'] == {'guest': 3, 'free': 10, 'paid': 100, 'admin': None},
+                    and session['limits'] == {'guest': 10, 'free': 20, 'paid': 100, 'admin': None},
                     'Incorrect public account options')
             _, homepage = fetch(origin, '/progress-timeline/', expected)
             for route in ('/privacy', '/terms'):

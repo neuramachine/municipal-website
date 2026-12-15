@@ -349,7 +349,7 @@ class Proxy(BaseHTTPRequestHandler):
                         outcome = reason
                         return self.reply(status, json.dumps({'access': reason}).encode(),
                                           [('Content-Type','application/json; charset=utf-8')])
-                if not server.allow_answer():
+                if not (reservation and reservation.admin) and not server.allow_answer():
                     outcome = 'busy'
                     return self.reply(429, headers=[('Retry-After', '60')])
             outcome = self.proxy(target, body, headers, path, approved_source, approved_preview)

@@ -131,8 +131,8 @@ class AccountTests(unittest.TestCase):
         cookie = self.session('register',dict(self.credentials, admin=True, role='admin'))
         status = self.request('session', cookie=cookie)[2]
         self.assertEqual(status, dict(email='test@example.org', admin=False, links=[], google=False,
-                              tier='free', requested=False, search=dict(limit=10,remaining=10),
-                              limits=dict(guest=3,free=10,paid=100,admin=None)))
+                              tier='free', requested=False, search=dict(limit=20,remaining=20),
+                              limits=dict(guest=10,free=20,paid=100,admin=None)))
         self.assertEqual(self.request('desk/status', cookie=cookie)[0],403)
         self.assertEqual(self.request('desk/submit',{'paid':True},cookie)[0],403)
         self.desk.action.assert_not_called()
@@ -180,8 +180,8 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(self.request('desk/status',cookie=cookie,public=True)[0],404)
         self.assertEqual(self.request('desk/activate',{},cookie,public=True)[0],404)
 
-    def cookies(self, route, data=None, prior=''):
-        code, headers, _ = self.request(route,data,prior)
+    def cookies(self, route, data=None, prior='', *, public=False):
+        code, headers, _ = self.request(route,data,prior,public=public)
         self.assertEqual(code,200)
         return '; '.join(row.split(';')[0] for row in headers.get_all('Set-Cookie'))
 
@@ -237,9 +237,12 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(self.request('/context-api/search-suggestions',question,guest)[0],200)
         with patch.object(self.site,'allow_answer',return_value=False):
             self.assertEqual(self.request(path,question,guest)[0],429)
-        self.assertEqual(self.request('session',cookie=guest)[2]['search']['remaining'],3)
+        self.assertEqual(self.request('session',cookie=guest)[2]['search']['remaining'],10)
         self.site._answers.clear()
-        for _ in range(3):
+        for i in range(10):
+            if i == 6:  # Simulate the next minute without resetting the browser quota.
+                self.assertEqual(self.request(path,question,guest)[0],429)
+                self.site._answers.clear()
             self.assertEqual(self.request(path,question,guest)[0],200)
         # A refresh must preserve the count. A denied search never reaches the model.
         guest = self.cookies('session',prior=guest)
@@ -251,6 +254,27 @@ class AccountTests(unittest.TestCase):
         self.assertNotIn(question['query'].encode(), self.accounts.path.read_bytes())
         self.assertEqual(self.request('/context-api/search-suggestions',question,guest)[0],200)
 
+    @patch('gateway.HTTPConnection')
+    def test_only_local_admin_skips_minute_and_account_limits(self, origin):
+        setup = self.accounts.setup_link(self.origin).split('#setup=')[1]
+        admin = self.cookies('register',dict(self.credentials,setup=setup))
+        public = self.cookies('login',self.credentials,public=True)
+        self.assertEqual(self.request('session',cookie=admin)[2]['search'],dict(limit=None,remaining=None))
+        upstream = origin.return_value.getresponse.return_value
+        upstream.status = 200
+        upstream.read.return_value = b'{"results":[],"status":"insufficient_evidence"}'
+        path, question = '/context-api/ask', dict(query='Budget?')
+        self.site._answers.clear()
+        self.addCleanup(self.site._answers.clear)
+        for _ in range(6):
+            self.assertTrue(self.site.allow_answer())
+        for _ in range(21):
+            self.assertEqual(self.request(path,question,admin)[0],200)
+        self.assertEqual(self.request(path,question,public,public=True)[0],429)
+        self.assertEqual(self.request('session',cookie=public,public=True)[2]['search']['remaining'],20)
+        self.assertEqual(self.request('logout',{},admin)[0],200)
+        self.assertEqual(self.request(path,question,admin)[0],401)
+
     def test_account_limits_concurrency_logout_and_new_day(self):
         from concurrent.futures import ThreadPoolExecutor
         from datetime import datetime
@@ -258,7 +282,7 @@ class AccountTests(unittest.TestCase):
         second = self.cookies('login',self.credentials)
         reserve = lambda cookie: self.accounts.reserve('ai_search',{'Cookie':cookie},self.origin)
         # Two browsers share the final slot. A failed request gives it back.
-        for _ in range(9):
+        for _ in range(19):
             reserve(user).finish(True)
         with ThreadPoolExecutor(max_workers=2) as pool:
             active = list(pool.map(reserve, (user,second)))
@@ -269,8 +293,8 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(reserve(user).denial,(403,'upgrade'))
         with closing(self.accounts.db()) as db, db:
             db.execute("INSERT INTO memberships VALUES (1,'paid')")
-        self.assertEqual(self.request('session',cookie=second)[2]['search']['remaining'],90)
-        with patch.dict(membership.LIMITS, ai_search=dict(membership.LIMITS['ai_search'],paid=10)):
+        self.assertEqual(self.request('session',cookie=second)[2]['search']['remaining'],80)
+        with patch.dict(membership.LIMITS, ai_search=dict(membership.LIMITS['ai_search'],paid=20)):
             self.assertEqual(reserve(second).denial,(429,'daily_limit'))
         with closing(self.accounts.db()) as db, db:
             db.execute('DELETE FROM memberships')
@@ -400,7 +424,7 @@ class AccountTests(unittest.TestCase):
                 self.assertEqual(self.request(ask,question,guest)[2]['status'],'answered')
         with patch.object(self.site,'allow_answer',return_value=False):
             self.assertEqual(self.request(ask,question,guest)[0],429)
-        self.assertEqual(self.request('session',cookie=guest)[2]['search']['remaining'],1)
+        self.assertEqual(self.request('session',cookie=guest)[2]['search']['remaining'],8)
         report = self.request('analytics/summary',dict(days=1,site='all'),admin)[2]
         self.assertEqual(report['totals'],dict(busy=2,timed_out=1,failed=1,answered=1,
                                               insufficient_evidence=1,requests=6))

@@ -62,14 +62,16 @@
     $('account-info').textContent = info
     dialog.scrollTop = 0
   }
+  function balance() {
+    return `חיפושי AI שנותרו${user.email ? ' היום' : ''}: ${user.search.remaining}`
+  }
   function form() {
-    const title = setup ? 'הגדרת חשבון מנהל' : register ? 'יצירת חשבון בחינם'
+    const title = setup ? 'הגדרת חשבון מנהל' : register ? 'יצירת חשבון'
       : mode === 'sign_in' ? 'כדי להמשיך, יש להיכנס לחשבון' : 'כניסה לחשבון'
     const info = setup ? 'קישור חד־פעמי. אפשר להירשם או להיכנס לחשבון קיים כדי להגדיר אותו כמנהל.'
       : mode === 'desk' ? 'יש להיכנס עם חשבון מנהל כדי לגשת לכלי ההעשרה.'
-      : register ? 'פתיחת חשבון באתר היא בחינם. ההצטרפות לעמותה נעשית בנפרד.'
-      : mode === 'sign_in' ? `בחשבון חינמי אפשר לבצע עד ${user.limits.free} חיפושי AI ביום. השאלה שלך נשמרה כאן.`
-      : `עד ${user.limits.free} חיפושי AI ביום בחינם, עם תשובות מתוך מסמכי הרשות.`
+      : mode === 'sign_in' ? balance() + ' · השאלה שלך נשמרה כאן.'
+      : balance()
     show('guest',title,info)
     $('account-google').hidden = !user.google
     $('password').autocomplete = register ? 'new-password' : 'current-password'
@@ -77,7 +79,7 @@
     $('hint').hidden = !register
     $('submit').textContent = register ? 'יצירת חשבון' : 'כניסה'
     $('mode-label').textContent = register ? 'כבר יש לך חשבון?' : 'עדיין אין לך חשבון?'
-    $('mode').textContent = register ? 'כניסה לחשבון' : 'הרשמה בחינם'
+    $('mode').textContent = register ? 'כניסה לחשבון' : 'הרשמה'
   }
   function profile() {
     show('member', user.admin ? 'כלי ניהול' : 'החשבון שלי', user.email)
@@ -95,10 +97,10 @@
     $('account-plan').hidden = user.admin
     $('account-upgrade').hidden = user.tier !== 'free'
     if (user.admin) return
-    $('account-tier').textContent = user.tier === 'paid' ? 'חברות בעמותה' : 'חשבון חינמי'
+    $('account-tier').textContent = user.tier === 'paid' ? 'חברות בעמותה' : 'חשבון רגיל'
     $('account-upgrade').textContent = user.requested ? 'מצב בקשת ההצטרפות' : 'מידע על חברות בעמותה'
     const {limit, remaining} = user.search
-    $('account-balance').textContent = `נותרו ${remaining} מתוך ${limit} חיפושי AI`
+    $('account-balance').textContent = balance()
     $('account-meter').max = limit
     $('account-meter').value = remaining
   }
@@ -106,12 +108,11 @@
     const paid = user.tier === 'paid'
     const title = user.requested ? 'הבקשה התקבלה' : paid ? 'מכסת החיפוש היומית הסתיימה' : 'הצטרפות לעמותה'
     const info = user.requested ? 'בקשת ההצטרפות לעמותה ממתינה לבדיקה.'
-      : user.search.remaining === 0 ? `ניצלת את כל ${user.search.limit} חיפושי ה־AI להיום. המכסה תתחדש בחצות לפי שעון ישראל.`
-      : `החשבון החינמי כולל ${user.limits.free} חיפושי AI ביום.`
+      : balance() + (user.search.remaining === 0 ? ' · המכסה תתחדש בחצות לפי שעון ישראל.' : '')
     show('account-offer', title, info)
     $('account-benefit').textContent = `לחברי העמותה עד ${user.limits.paid} חיפושי AI ביום`
     $('account-terms').textContent = paid ? '' : user.requested ? 'אפשר לעקוב אחר הבקשה בחשבון שלך. דמי החבר אינם נגבים באתר.'
-      : 'החברות בעמותה כרוכה בדמי חבר. שליחת הבקשה היא בחינם ודמי החבר אינם נגבים באתר.'
+      : 'החברות בעמותה כרוכה בדמי חבר. דמי החבר אינם נגבים באתר.'
     $('request-upgrade').hidden = user.requested || paid
   }
   function listMembers() {
@@ -126,7 +127,7 @@
       email.dir = 'ltr'
       email.textContent = member.email
       const detail = document.createElement('small')
-      const state = {free:'חשבון חינמי',requested:'בקשת הצטרפות לעמותה',paid:'חברות בעמותה'}[member.state]
+      const state = {free:'חשבון רגיל',requested:'בקשת הצטרפות לעמותה',paid:'חברות בעמותה'}[member.state]
       const method = member.google ? 'Google' : 'דוא״ל וסיסמה'
       detail.textContent = state + ' · ' + method + ' · #' + member.id
       row.append(email,detail)
@@ -142,7 +143,7 @@
         row.append(button)
       }
       if (member.state !== 'paid') action('paid','מתן גישה לחברי העמותה')
-      if (member.state !== 'free') action('free',member.state === 'requested' ? 'דחיית הבקשה' : 'החזרה לחשבון חינמי')
+      if (member.state !== 'free') action('free',member.state === 'requested' ? 'דחיית הבקשה' : 'החזרה לחשבון רגיל')
       list.append(row)
     }
     if (!list.childElementCount) list.textContent = 'לא נמצאו חשבונות.'
@@ -155,10 +156,7 @@
   async function refresh() {
     user = await request('session')
     const label = user.admin ? 'ניהול' : user.tier === 'paid' ? 'החברות שלי בעמותה' : user.email ? 'החשבון שלי' : 'כניסה'
-    const {remaining, limit} = user.search
-    counter.textContent = user.admin ? '' : remaining === 0
-      ? (user.email ? 'המכסה היומית הסתיימה' : 'כניסה להמשך החיפוש')
-      : `חיפושי AI שנותרו${user.email ? ' היום' : ' לאורחים'}: ${remaining} מתוך ${limit}`
+    counter.textContent = user.admin ? '' : balance()
     entry.classList.toggle('signed-in', Boolean(user.email))
     entry.title = user.email ? label+' · '+user.email : label
     entry.setAttribute('aria-label',label)
