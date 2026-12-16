@@ -126,3 +126,5 @@ The staged service checks both interfaces on desktop and mobile. It requires a s
 ## Record the release
 
 Save the commit, release name, reviewed origin, package and data checksums, and results of the staged and live checks. Record the changed IDs or the comparisons supporting reuse. Keep the paths to the approved package, private snapshot, raw exports, source inventory, and approval and replacement files in the private release record so the next operator can reuse them. Record the original capture time for reused data and the time of the latest comparison.
+
+When Reader adds transport stops to the archive, pass `--reviewed-reader-origin http://127.0.0.1:31982` to the builder. It verifies every stop against the local Reader and saves only the additional fingerprints. The original archive and served Reader are checked separately.

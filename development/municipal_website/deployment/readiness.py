@@ -419,7 +419,8 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
         parity = json.loads(parity_bytes)
         if resident_dir is not None and parity.get('approved_citation_versions'):
             versions = packing_parity.approved_versions(parity, resident_dir, manifest['citations'])
-        packing_parity.content_check(parity['content'],
+        reviewed = packing_parity.served_reference(parity['content'], resident_dir)
+        packing_parity.content_check(reviewed,
                                      packing_parity.served_content(origin, data, resident=resident_dir is not None,
                                                                   source_versions=versions))
         packing_parity.verify_map_behavior(origin, parity['map_behavior'])

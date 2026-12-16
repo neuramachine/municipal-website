@@ -294,6 +294,36 @@ def content_differences(reference, actual):
     return differences(reference, observed)
 
 
+TRANSPORT_REFERENCE = 'reader-transport.json'
+
+
+def transport_reference(reference, reviewed, packaged):
+    """Only extend the archive with stops independently served by the local Reader."""
+    inventory = reviewed['transport_inventory']
+    ids = inventory['ids']
+    if not ids or len(ids) != len(set(ids)) or inventory != packaged['transport_inventory']:
+        raise RuntimeError('Reader transport inventory mismatch')
+    rows = {key: reviewed['objects'][key] for key in ids}
+    if any(row['layer'] != 'transport' or row != packaged['objects'][key] for key, row in rows.items()):
+        raise RuntimeError('Reader transport evidence mismatch')
+    objects = {key: fields(row, 'name layer geometry symbol') for key, row in reviewed['objects'].items()}
+    hashes = fingerprints({'map_objects': objects})['map_objects']
+    base = reference['map_objects']
+    if hashes.keys() != base.keys() | set(ids) or any(hashes[key] != value for key, value in base.items()):
+        raise RuntimeError('Reader map differs from reviewed archive beyond transport additions')
+    return {key: hashes[key] for key in ids if key not in base}
+
+
+def served_reference(reference, resident):
+    # Keep the original archive comparison intact for exports and preflight.
+    if resident is None or not (resident / TRANSPORT_REFERENCE).exists():
+        return reference
+    additions = json.loads((resident / TRANSPORT_REFERENCE).read_bytes())
+    if reference['map_objects'].keys() & additions.keys():
+        raise RuntimeError('Transport additions cannot replace archive objects')
+    return dict(reference, map_objects={**reference['map_objects'], **additions})
+
+
 def content_check(reference, actual):
     changes = content_differences(reference, actual)
     if changes:

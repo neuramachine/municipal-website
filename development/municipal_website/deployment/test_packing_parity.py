@@ -45,6 +45,31 @@ def reviewed_data():
 
 
 class PackingParityTests(unittest.TestCase):
+    def test_reader_stops_extend_but_never_replace_the_archive(self):
+        old = {'name': 'one', 'layer': 'transport'}
+        new = {'name': 'two', 'layer': 'transport'}
+        base = parity.fingerprints({'map_objects': {'a': old}})
+        atlas = {'objects': {'a': old, 'b': new}, 'transport_inventory': {'ids': ['a', 'b']}}
+        delta = parity.transport_reference(base, atlas, deepcopy(atlas))
+        self.assertEqual(set(delta), {'b'})
+        with TemporaryDirectory() as root:
+            path = Path(root) / parity.TRANSPORT_REFERENCE
+            path.write_text(json.dumps(delta))
+            expected = parity.served_reference(base, Path(root))
+            parity.content_check(expected, {'map_objects': atlas['objects']})
+            for bad in ({'a': old}, {'a': old, 'b': old}, {**atlas['objects'], 'c': new}):
+                with self.assertRaises(RuntimeError):
+                    parity.content_check(expected, {'map_objects': bad})
+            path.write_text(json.dumps(base['map_objects']))
+            with self.assertRaises(RuntimeError):
+                parity.served_reference(base, Path(root))
+        changed = deepcopy(atlas)
+        changed['objects']['a']['name'] = 'other'
+        with self.assertRaises(RuntimeError):
+            parity.transport_reference(base, changed, changed)
+        with self.assertRaises(RuntimeError):
+            parity.transport_reference(base, atlas, changed)
+
     def test_page_render_requires_original_publisher_digest_and_preserves_pages(self):
         from macos.build_resident import evidence_documents
         data = reviewed_data()

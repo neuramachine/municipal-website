@@ -795,6 +795,7 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--release', required=True)
     parser.add_argument('--commit', required=True)
+    parser.add_argument('--reviewed-reader-origin', help='Local Reader with the reviewed transport inventory')
     parser.add_argument('--original-commit', help='pinned original interface revision')
     parser.add_argument('--reader-commit', help='pinned Reader interface revision')
     parser.add_argument('--allow-source', nargs='*', default=[], metavar='DOC-ID:SHA256',
@@ -911,6 +912,11 @@ def main():
     local_map_payload = portable(edition)
     local_map_payload['atlas'] = portable_event_atlas(edition['atlas'])
     dump(resident / 'local-map.json', local_map_payload)
+    if args.reviewed_reader_origin:
+        origin = packing_parity.reviewed_origin(args.reviewed_reader_origin)
+        reviewed = packing_parity.lookup('/context-api/resident-geography', origin)['local_map']
+        additions = packing_parity.transport_reference(parity['content'], reviewed, local_map_payload['atlas'])
+        dump(resident / packing_parity.TRANSPORT_REFERENCE, additions)
     dump(resident / 'map-base.json', portable({key:map_sample[key] for key in
                                              ('municipality_overview','decision_map','section')}))
     html_path = args.raw_exports / 'dashboard.html'
