@@ -21,6 +21,20 @@ def gaps(meta):
     return [k for k,v in [('role',role),('date',known_date),('title',meta.get('publisher_title') or meta.get('catalog_title')),
                           ('topics',meta.get('source_topics'))] if not v or str(v).strip().lower() in ('unknown','unclassified','')]
 
+def document_year(meta):
+    """Only use the catalogue date or an unambiguous reviewed source date."""
+    value=meta.get('catalog_date')
+    if not value:
+        dates=meta.get('verified_source_dates') or meta.get('reviewed_source_dates')
+        if isinstance(dates,dict):
+            basis=meta.get('catalogue_year_basis')
+            value=dates.get(basis) if isinstance(basis,str) else None
+            if not value and len(dates)==1:
+                value=next(iter(dates.values()))
+    match=re.fullmatch(r'(\d{4})(?:-\d{2}(?:-\d{2})?)?',str(value))
+    return int(match[1]) if match else None
+
+
 def layout(item,row,width):
     if not row['text_pages']:
         width=SCAN_WIDTH

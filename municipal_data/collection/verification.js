@@ -43,6 +43,7 @@ function pausedReview(job){
 function reviewProgress(job){
  if(!job)return ''
  if(pausedReview(job))return 'Paused · '+(job.saved?fmt(job.saved)+' saved '+(job.saved===1?'reply':'replies'):'No saved reply')+' · Run #'+job.run
+ if(job.status==='outside')return job.message
  if(job.status==='working')return stageText(job.message)
  if(['queued','interrupted','needs review','held'].includes(job.status))return human(job.status)+' · '+(job.message==='unable_to_judge'?'Unable to confirm':job.message)
  return ''

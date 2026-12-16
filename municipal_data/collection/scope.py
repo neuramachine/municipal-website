@@ -2,6 +2,7 @@
 from contextlib import closing, nullcontext
 from datetime import date
 import sections
+import archive_review
 import codex_review
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ GAPS = {'council':['protocols'],'signed_audit':['finance','audit'],'budget_book'
         'adoption':['protocols','finance'],'ministry':['finance'],'planning':['planning'],'programme':['work_plans']}
 FAMILIES = {'protocols','finance','planning','audit','procurement','work_plans','other'}
 LANES = ('process','classify','register','file','store')
-DEFAULT = dict(reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
+DEFAULT = dict(finishSaved=False,reviewBeforeMerge=False,completeArchive=False,history="",sectional=False,classModel='',classEffort='',workflow='advanced',documents=10,interval=60,budgetCents=0,investigator='',excerpt=False,
                economy=False,families=[],types=[],topics=[],exclude=[],lanes=['process','register','file'],
                start=2023,end=date.today().year,undated=False,gap='',mode='due',seed='',
                limit=10,passes=1,minutes=1440,provider='',grantUntil='',model='',effort='',articles=False,broad=False,fresh=False,onlySeed=False)
@@ -29,6 +30,10 @@ def validate(db, args):
               'classify' in s['lanes'] or 'store' in s['lanes']),'Select classification or pending imports for review.')
     L.require(type(s['completeArchive']) is bool and isinstance(s['history'],str),'Invalid archive options')
     L.require(not s['completeArchive'] or (s['sectional'] and 'classify' in s['lanes']),'Enable classification first.')
+    # Older saved runs never gain permission to spend on the local backlog.
+    L.require(type(s['finishSaved']) is bool and (not s['finishSaved'] or
+              s['completeArchive'] and 'file' in s['lanes'] and not (s['onlySeed'] or s['fresh'])
+              and s['mode']!='untried'),'Use full collection to finish matching saved documents.')
     if s['history']:
         L.require(s['completeArchive'] and set(s['lanes'])=={'classify','process','store'}
                   and s['workflow'] in ('complete','quick') and not s['seed'] and not s['model'] and not s['provider'],
@@ -131,45 +136,105 @@ def eligible(row,s,ys,plan,lane,ignore_topics=False):
     return (ignore_topics or (lane=='register' and s['broad']) or not s['topics'] or
             any(phrase(k) in text for k in s['topics']+plan.get('aliases',[])))
 
-def candidates(db,s,plan,seen,planning=False):
+def file_decision(db,arc,r,s,ys,plan,now):
+    """One reason per link, shared by previews, dispatch and Results."""
+    if r['kind']=='article' and not s['articles']:
+        return 'articles'
+    if not json.loads(r['years']) and not s['undated']:
+        return 'undated'
+    if not eligible(r,s,ys,plan,'file'):
+        dates={int(y) for y in json.loads(r['years']) if str(y).isdigit()}
+        return 'year' if dates and not dates & ys else 'filters'
+    if s['mode']=='untried' and r['last'] is not None:
+        return 'tried'
+    # Never bypass publisher backoff or shorten an actual HTTP check interval.
+    if r['due']>now and r['attempts']:
+        return 'retry'
+    if s['mode']=='refresh' or r['due']<=now:
+        return 'fetch'
+    if r['last'] is not None or r['origin']!='register':
+        return 'scheduled'
+    # A new register link can have a 14-day delay solely because its URL
+    # was seen before. Reuse captured bytes, or fetch a missing original to
+    # verify its hash before filling gaps. A URL is never evidence of identity.
+    local=db.execute("""SELECT i.id,i.city,i.step FROM items i JOIN links l ON l.item=i.id
+        WHERE l.city=? AND l.url=? ORDER BY i.id DESC LIMIT 1""",(s['city'],r['url'])).fetchone()
+    if local and (local['city']!=s['city'] or local['step'] not in ('done','recover','process','initial','text_check')):
+        return 'review'
+    row=arc.execute("""SELECT d.municipality,d.retrieval_status,d.metadata_json,d.text_pages,d.sha256
+        FROM source_urls u JOIN documents d ON d.id=u.document_id WHERE u.url=?""",(r['url'],)).fetchone()
+    if row:
+        if row['municipality']!=s['city'] or row['retrieval_status']=='sealed_not_opened':
+            return 'protected'
+        meta=json.loads(row['metadata_json'] or '{}')
+        year=archive_review.document_year(meta)
+        if s.get('finishSaved') and year and year not in ys:
+            return 'archiveYear'
+        if row['text_pages'] and not archive_review.gaps(meta):
+            return 'complete'
+    if not s.get('finishSaved'):
+        return 'deferred'
+    if local or (row and db.execute("SELECT 1 FROM items WHERE sha=?",(row['sha256'],)).fetchone()):
+        return 'local'
+    return 'fetch'
+
+
+def candidates(db,s,plan,seen,planning=False,*,dispatch=False):
     """Rotate stages after each unit so new register links and originals enter this pass."""
     ys = years(db,s)
     selected=set(s['_items']) if s.get('history') else None
-    city = s['city']
     if not ys:
         return
     now = time.time()
     if {'register','file'}.intersection(s['lanes']):
-        for found in db.execute("""SELECT id,kind,title,url,hints,years,last,due,attempts FROM sources
-            WHERE city=? AND status='ready' ORDER BY priority,due,id""",(city,)):
-            r = dict(found)
-            lane = 'file' if r['kind'] in ('file','article') else 'register'
-            if lane=='register' and s['onlySeed']:
-                continue  # The one explicit index is scheduled separately by seed_row.
-            if lane not in s['lanes'] or (lane,r['id']) in seen:
-                continue
-            if lane=='file' and s['fresh'] and (not L.run_id.get() or not db.execute(
-                    "SELECT 1 FROM sources WHERE id=? AND json_extract(proof,'$.run')=?",
-                    (r['id'],L.run_id.get())).fetchone()):
-                continue
-            if r['kind']=='article' and not s['articles']:
-                continue
-            if s['mode']=='untried' and r['last'] is not None:
-                continue
-            if r['due']>now and (s['mode']!='refresh' or r['attempts']):
-                continue
-            if eligible(r,s,ys,plan,lane):
-                yield lane,r
-            elif planning and lane=='register' and eligible(r,s,ys,plan,lane,True):
-                yield lane,r
+        with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            yield from source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch)
     if planning:
         return
+    yield from saved_candidates(db,s,ys,plan,seen,selected,now,dispatch)
+
+
+def source_candidates(db,arc,s,ys,plan,seen,planning,now,dispatch):
+    # The scheduler needs one candidate per lane, except ranked registers.
+    # Avoid reopening archive metadata for every link after finding a file.
+    found_file=False
+    city=s['city']
+    for found in db.execute("""SELECT id,kind,title,url,hints,years,last,due,attempts,origin FROM sources
+        WHERE city=? AND status='ready' ORDER BY priority,due,id""",(city,)):
+        r = dict(found)
+        lane = 'file' if r['kind'] in ('file','article') else 'register'
+        if lane=='register' and s['onlySeed']:
+            continue  # The one explicit index is scheduled separately by seed_row.
+        if lane not in s['lanes'] or (lane,r['id']) in seen:
+            continue
+        if lane=='file' and (found_file or (r['due']>now and s['mode']!='refresh' and not s.get('finishSaved'))):
+            continue
+        if lane=='file' and s['fresh'] and (not L.run_id.get() or not db.execute(
+                "SELECT 1 FROM sources WHERE id=? AND json_extract(proof,'$.run')=?",
+                (r['id'],L.run_id.get())).fetchone()):
+            continue
+        if lane=='file':
+            if file_decision(db,arc,r,s,ys,plan,now)=='fetch':
+                found_file=dispatch
+                yield lane,r
+            continue
+        if s['mode']=='untried' and r['last'] is not None:
+            continue
+        if r['due']>now and (s['mode']!='refresh' or r['attempts']):
+            continue
+        if eligible(r,s,ys,plan,lane):
+            yield lane,r
+        elif planning and lane=='register' and eligible(r,s,ys,plan,lane,True):
+            yield lane,r
+
+
+def saved_candidates(db,s,ys,plan,seen,selected,now,dispatch):
+    city=s['city']
     for lane in ('process','classify','store'):
         if lane not in s['lanes']:
             continue
-        if 'classify' in s['lanes'] and 'file' in s['lanes'] and lane in ('classify','process'):
-            # The scheduler follows this run's new downloads directly. Do not
-            # spend its classification budget on unrelated older material.
+        if not s.get('finishSaved') and 'classify' in s['lanes'] and 'file' in s['lanes'] and lane in ('classify','process'):
+            # Download-only scope follows its own deliveries in pipeline_next.
             continue
         step='initial' if lane=='classify' else lane
         backfill=lane=='classify' and s.get('sectional')
@@ -199,9 +264,17 @@ def candidates(db,s,plan,seen,planning=False):
                     r.update(title=label['title'],reviewed_topics=' '.join(label['topics']),
                              years=L.encode([label['dates'][label['year_field']][:4]]))
                 if eligible(r,s,ys,plan,lane):
-                    if r['step'] in ('done','recover') and not sections.missing(arc,r,s.get('completeArchive')):
-                        continue
+                    if r['step'] in ('done','recover'):
+                        record=sections.missing(arc,r,s.get('completeArchive'))
+                        if not record:
+                            continue
+                        if s.get('finishSaved'):
+                            year=archive_review.document_year(json.loads(record['metadata_json'] or '{}'))
+                            if year and year not in ys:
+                                continue
                     yield lane,r
+                    if dispatch:
+                        break
 
 def seed_row(db,s,seen):
     if not s['seed'] or not years(db,s):

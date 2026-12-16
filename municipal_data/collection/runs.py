@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS steps(
  id INTEGER PRIMARY KEY,run INTEGER,pass INTEGER,at REAL,lane TEXT,ref INTEGER,
  label TEXT,status TEXT,detail TEXT);
 CREATE INDEX IF NOT EXISTS by_run ON steps(run,pass);
+CREATE TABLE IF NOT EXISTS link_outcomes(run INTEGER PRIMARY KEY,summary TEXT,reasons TEXT);
 """
 
 def database():
@@ -470,12 +471,46 @@ def file_preview(ledger,control,selection,restoring=False):
     signature=L.sha(L.encode([run,ident,item['revision'],item['sha'],item['doc'],snapshot,fields,units]).encode())
     return dict(run=run,id=ident,revision=item['revision'],city=item['city'],fields=fields,units=units,signature=signature)
 
+def link_outcomes(db,ledger,job,at):
+    """Reconcile each discovered file link once. Register pages are not documents."""
+    s=job['spec']
+    ys=scope.years(ledger,s)
+    attempted={r['ref']:r['status'] for r in db.execute(
+        "SELECT ref,status FROM steps WHERE run=? AND lane='file' ORDER BY id",(job['id'],))}
+    touched=history_ids(db,job['id'])
+    reasons={}
+    counts={}
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        for row in ledger.execute("""SELECT id,title,url,years,hints,status,kind,origin,due,last,attempts FROM sources
+                WHERE city=? AND kind IN ('file','article') AND json_extract(proof,'$.run')=?""",
+                (s['city'],job['id'])):
+            if row['id'] in attempted:
+                reason='checked' if attempted[row['id']]=='ok' else 'failed'
+            elif 'file' not in s['lanes']:
+                reason='discovery'
+            elif row['status']!='ready':
+                reason='blocked'
+            else:
+                reason=scope.file_decision(ledger,arc,dict(row),s,ys,job.get('plan') or {},at)
+                if reason in ('review','local','complete','deferred') and touched and any(
+                        r[0] in touched for r in ledger.execute('SELECT item FROM links WHERE city=? AND url=?',
+                                                               (s['city'],row['url']))):
+                    reason='reused'
+            reasons[str(row['id'])]=reason
+            counts[reason]=counts.get(reason,0)+1
+    unresolved=sum(counts.get(key,0) for key in ('blocked','failed','retry','fetch','local','deferred','review','protected'))
+    return dict(counts=counts,unresolved=unresolved),reasons
+
+
 def completion(db,job):
     ids=history_ids(db,job['id'])
     pending=waiting=rejected=0
+    outside={r[0] for r in db.execute('''SELECT ref FROM steps WHERE run=? AND lane='classify'
+              AND json_extract(detail,'$.stage')='outside' ''',(job['id'],))}
+    job['outside']=len(outside)
     if ids:
         with closing(L.ledger('ro')) as ledger,closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            for ident in ids:
+            for ident in ids-outside:
                 item=ledger.execute("SELECT doc,sha,step,stage FROM items WHERE id=? AND city=?",
                                     (ident,job['city'])).fetchone()
                 if item and item['step']=='merge':
@@ -495,7 +530,22 @@ def completion(db,job):
     job['localFiles']=len(ids)
     job['incomplete']=pending
     if job['status']=='finished':
-        job['completion']='Awaiting review' if waiting else 'Finished with gaps' if pending or rejected or job['failures'] else 'Fully classified' if ids else 'Finished'
+        report=db.execute('SELECT summary FROM link_outcomes WHERE run=?',(job['id'],)).fetchone()
+        if report:
+            job['linksReport']=json.loads(report[0])
+        elif not ids and job['results']['links'] and 'file' in job['spec']['lanes']:
+            # Earlier versions did not record per-link decisions. Do not
+            # manufacture deliveries or modify those historical receipts.
+            with closing(L.ledger('ro')) as ledger:
+                summary,_=link_outcomes(db,ledger,job,job['updated'])
+            job['linksReport']=dict(summary,reconstructed=True)
+        # Preserve the full error count in Activity. A later successful retry
+        # of the same operation should not turn a pending approval into a gap.
+        unresolved=job['failures'] and db.execute('''SELECT 1 FROM steps e WHERE e.run=? AND e.status='error'
+            AND NOT EXISTS (SELECT 1 FROM steps ok WHERE ok.run=e.run AND ok.lane=e.lane
+                AND ok.ref IS e.ref AND ok.id>e.id AND ok.status='ok') LIMIT 1''',(job['id'],)).fetchone()
+        gaps=pending or rejected or unresolved or job.get('linksReport',{}).get('unresolved')
+        job['completion']='Finished with gaps' if gaps else 'Awaiting review' if waiting else 'Fully classified' if ids-outside else 'Finished'
         if job['spec'].get('reviewFile',{}).get('reclassify') and db.execute(
                 "SELECT 1 FROM verification_jobs WHERE run=? AND status='held'",(job['id'],)).fetchone():
             job['completion']='Previous result kept'
@@ -1236,6 +1286,13 @@ class Manager:
         try:
             with closing(L.ledger()) as ledger:
                 status,reason,due = self.unit(db,ledger,job)
+                if status=='finished' and 'file' in job['spec']['lanes']:
+                    summary,reasons=link_outcomes(db,ledger,job,time.time())
+                    with db:
+                        db.execute('INSERT OR REPLACE INTO link_outcomes VALUES(?,?,?)',
+                                   (ident,L.encode(summary),L.encode(reasons)))
+                    if summary['unresolved']:
+                        reason=f"{summary['unresolved']} links need attention. See Discovered links for reasons."
         except (Exception,SystemExit) as exc:
             reason = str(exc)[:400] or 'Operation failed'
         finally:
@@ -1436,11 +1493,11 @@ class Manager:
                 order = lanes[offset:]+lanes[:offset]
                 best = {}
                 rank = job['plan'].get('routes',[])
-                if s.get('classModel') and 'file' not in s['lanes']:
+                if s.get('classModel') and ('file' not in s['lanes'] or s.get('finishSaved')):
                     # Only the explicit recovery path may revisit a paid attempt.
                     seen.update(('classify',x[0]) for x in db.execute(
                         'SELECT item FROM verification_jobs WHERE run=?',(job['id'],)))
-                for k,r in scope.candidates(ledger,s,job['plan'],seen):
+                for k,r in scope.candidates(ledger,s,job['plan'],seen,dispatch=not limited):
                     if limited and (k in ('file','register') or r['id'] not in picked):
                         continue
                     if k not in best or (k=='register' and r['id'] in rank and

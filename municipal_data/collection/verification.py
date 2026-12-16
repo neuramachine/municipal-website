@@ -286,6 +286,10 @@ def run_file(db,control,job,key,until):
         retry=control.execute('SELECT plan FROM archive_retries WHERE job=?',(job['id'],)).fetchone()
         if retry:
             spec=dict(completeArchive=True,reviewFile=json.loads(retry[0]))
+    # Discovery year clues only choose candidates. A verified document date
+    # controls both the automatic import and the staged proposal.
+    if spec.get('completeArchive') and 'file' in spec.get('lanes',[]):
+        job['yearRange']=(spec['start'],spec['end'])
     targeted=spec.get('_sectionJob')==job['id']
     hold=(targeted or spec.get('reviewBeforeMerge',False)) if job['run'] else bool(job['hold'])
     recovering='pendingSteps' in job.keys()
@@ -512,8 +516,17 @@ def classify_original(db,control,job,ask,spec,hold,until):
                 else:
                     response,receipt=ask(step,body)
                     answer=model.submission(packet,response,doc,receipt)
-            checkpoint=dict(run=job['run'],job=job['id']) if hold else None
-            result=collect.submit_review(db,agent,answer,checkpoint=checkpoint)
+            outside=False
+            if step=='proof' and job.get('yearRange'):
+                history=review.record(db,ident)
+                label=history[review.winner(history)]['body']
+                year=int(label['dates'][label['year_field']][:4])
+                first,last=job['yearRange']
+                outside=not first<=year<=last
+            checkpoint=dict(run=job['run'],job=job['id']) if hold and not outside else None
+            result=collect.submit_review(db,agent,answer,auto_store=not outside,checkpoint=checkpoint)
+            if outside and result['stage']=='verified':
+                return 'outside',f'Confirmed year {year} outside selected range. Kept locally.'
         finally:
             with db:
                 db.execute('UPDATE items SET owner=NULL,expires=NULL WHERE id=? AND owner=? AND revision=?',

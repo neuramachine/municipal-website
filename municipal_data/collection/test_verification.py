@@ -1106,6 +1106,115 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(job['results']['imports'],1)
         self.assertEqual(self.f.arc.execute('SELECT count(*) FROM documents').fetchone()[0],1)
 
+    def full_collection(self,**options):
+        spec=dict(city=fixture.CITY,workflow='complete',lanes=['register','file','process','classify'],
+                  undated=True,classModel='gpt-5.4-mini',classEffort='medium',finishSaved=True,
+                  sectional=True,completeArchive=True,reviewBeforeMerge=True,
+                  grantUntil='2099-01-01',budgetCents=240)
+        spec.update(options)
+        args=dict(self.args,action='start',spec=spec,allowStore=not spec['reviewBeforeMerge'])
+        ident=self.manager.command(self.db,args)['id']
+        with closing(runs.database()) as control:
+            for _ in range(8):
+                self.manager.tick(control)
+                job=runs.activity(control,ident=ident)['runs'][0]
+                if job['status']!='queued':
+                    break
+            self.assertEqual(job['status'],'finished',job)
+            return job
+
+    def test_full_register_explanation_and_saved_retry(self):
+        # Replay an older run that deferred a URL known only to the ledger.
+        with self.db:
+            self.db.execute('DELETE FROM sources')
+            self.db.execute("UPDATE items SET years=?", (L.encode(['2025']),))
+        self.f.route('register','https://example.test/index')
+        data=b'<a href="/files/a.pdf">Meeting 2025</a><a href="/old.pdf">2021</a><a href="/x.pdf">Minutes</a>'
+        def register(row,hosts):
+            self.assertEqual(row['kind'],'register')
+            return data,dict(final_url=row['url'],request_url=row['url'],http_status=200,
+                             media='text/html',authentication='none')
+        with patch('intake.fetch',side_effect=register):
+            prior=self.full_collection(finishSaved=False,undated=False)
+            self.assertEqual(prior['localFiles'],0)
+            self.assertEqual(prior['completion'],'Finished with gaps')
+            self.assertEqual(prior['linksReport']['counts'],dict(deferred=1,year=1,undated=1))
+            job=self.full_collection(undated=False)
+        self.assertEqual(job['localFiles'],1)
+        self.assertEqual(job['waitingMerge'],1)
+        self.assertEqual(job['results']['deliveries'],0)
+        with closing(runs.database()) as control:
+            links=dashboard.history_files(self.db,control,dict(run=prior['id']))
+            self.assertEqual(links['linksReport'],prior['linksReport'])
+            self.assertCountEqual([link['reason'] for link in links['links']],['year','undated','deferred'])
+        self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_full_saved_first_and_quick_cap(self):
+        other=self.f.poll(self.f.route('file',fixture.URL+'?other'),fixture.fixture()+b'\n')['item']
+        with patch('intake.fetch',side_effect=AssertionError('Unexpected fetch')):
+            job=self.full_collection(workflow='quick',documents=1)
+        self.assertEqual(job['localFiles'],1)
+        self.assertEqual(job['waitingMerge'],1)
+        self.assertEqual(job['results']['deliveries'],0)
+        self.assertEqual(job['counts'],dict(process=1,classify=1))
+        self.assertEqual(L.get(self.db,'items',other)['step'],'merge')
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'initial')
+        self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_full_date_gate(self):
+        job=self.full_collection(end=2024,reviewBeforeMerge=False)
+        self.assertEqual(job['outside'],1,job)
+        self.assertFalse(job['incomplete'])
+        self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'store')
+
+    def test_full_scan_date_gate(self):
+        old=self.archived_scan()
+        # Without a link year the classifier must find the date on the scan.
+        with self.db:
+            self.db.execute("UPDATE items SET years='[]' WHERE id=?",(self.ident,))
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            job=self.full_collection(end=2024)
+        self.assertEqual(job['outside'],1,job)
+        self.assertEqual(self.metadata(),old)
+        self.assertEqual(job['waitingMerge'],0)
+
+    def test_full_resumes_discovered_archive_gap(self):
+        # Original already in the archive, no Collection Desk delivery for
+        # this URL. Only the archive's missing fields warrant a new fetch.
+        self.finish('stored')
+        original=L.get(self.db,'items',self.ident)
+        raw=Path(original['path']).read_bytes()
+        with self.db:
+            for table in ('reviews','links','items','sources'):
+                self.db.execute('DELETE FROM '+table)
+        ref=self.f.route('file',fixture.URL)
+        with self.db:
+            self.db.execute("UPDATE sources SET origin='register',due=9999999999 WHERE id=?",(ref,))
+        spec=dict(scope.DEFAULT,city=fixture.CITY,finishSaved=True,completeArchive=True,sectional=True,
+                  undated=True,lanes=['file','process','classify'])
+        self.assertEqual(scope.preview(self.db,spec)['counts']['file'],0)
+        meta=self.metadata()
+        del meta['source_topics']
+        with self.f.arc:
+            self.f.arc.execute('UPDATE documents SET metadata_json=?',(L.encode(meta),))
+        self.assertEqual(scope.preview(self.db,spec)['counts']['file'],1)
+        self.assertEqual(scope.preview(self.db,dict(spec,finishSaved=False))['counts']['file'],0)
+        with self.db:
+            self.db.execute('UPDATE sources SET attempts=1')
+        self.assertEqual(scope.preview(self.db,spec)['counts']['file'],0)
+        with self.db:
+            self.db.execute('UPDATE sources SET attempts=0')
+        receipt=dict(final_url=fixture.URL,request_url=fixture.URL,http_status=200,
+                     media='application/pdf',authentication='none')
+        with patch('intake.fetch',return_value=(raw,receipt)) as fetch,patch.object(
+                review_model,'call',side_effect=self.archive_answer):
+            job=self.full_collection()
+        self.assertEqual(fetch.call_count,1)
+        self.assertEqual(job['waitingMerge'],1,job)
+        self.assertEqual(job['results']['deliveries'],1)
+        self.assertEqual(self.metadata(),meta)
+
     def test_download_to_classification_with_pause_and_budget(self):
         # An earlier unclassified file is outside a new full cycle.
         url='https://example.test/files/new.pdf'

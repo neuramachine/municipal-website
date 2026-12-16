@@ -19,6 +19,9 @@ with closing(ledger.ledger('ro')) as src:
         # The empty Review test needs an empty queue regardless of live proposals.
         with dest:
             dest.execute("UPDATE items SET step='done' WHERE step='merge'")
+            # Exercise pause/resume at a due index even after real crawls
+            # scheduled every source for a later date. Only the fixture changes.
+            dest.execute("UPDATE sources SET due=0 WHERE kind='register' AND city IN ('Katzrin','Jerusalem') AND status='ready'")
 ledger.STOPS=(ledger.STATE/'PAUSE',)
 ledger.STOPS[0].touch()
 fake_keys={}
@@ -49,7 +52,7 @@ def fake_plan(spec,packet,key,record_usage):
     return dict(routes=[],aliases=[],tokens=42,provider='responses')
 api_plan.plan=fake_plan
 api_plan.project_models=lambda key:['gpt-5.4-nano','gpt-5.4-mini']
-review_model.call=review.store=process.process=codex_plan.plan=blocked
+runs.codex_review.call=review_model.call=review.store=process.process=codex_plan.plan=blocked
 codex_plan.models=lambda: [dict(name='fixture',efforts=['low'])]
 with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as s:
     s.manager=runs.Manager()
@@ -405,6 +408,8 @@ async function run(){
    assert.equal(await page.isVisible('#runForm'),false)
    await click('#showSetup');await wait('#runForm')
    assert.equal(await page.inputValue('[name=workflow]'),'complete')
+   assert.ok(await page.isChecked('[name=undated]'))
+   assert.ok(await page.isChecked('[name=finishSaved]'))
    assert.ok(!await page.isVisible('#apiBudget'))
    assert.ok(!await page.isVisible('[name=workflow]'))
    await click('#moreSettings > summary')

@@ -431,7 +431,7 @@ def classification_job(control,item,run=0):
 
 def history_files(db,control,q):
     ident=int(q['run'])
-    job=control.execute('SELECT city FROM runs WHERE id=?',(ident,)).fetchone()
+    job=control.execute('SELECT city,spec,plan,updated,status FROM runs WHERE id=?',(ident,)).fetchone()
     L.require(job,'Unknown run')
     city=job[0]
     offset=max(0,int(q.get('offset',0)))
@@ -465,7 +465,18 @@ def history_files(db,control,q):
     args=(city,ident)
     count=db.execute('SELECT count(*) '+where,args).fetchone()[0]
     links=rows(db,'SELECT id,title,url,status '+where+' ORDER BY id DESC LIMIT 20 OFFSET ?',(*args,offset))
-    return dict(files=files,links=links,localTotal=len(refs),linkTotal=count)
+    report=None
+    if links and job['status']=='finished':
+        saved=control.execute('SELECT summary,reasons FROM link_outcomes WHERE run=?',(ident,)).fetchone()
+        if saved:
+            report,reasons=map(json.loads,saved)
+        else:
+            original=dict(id=ident,spec=json.loads(job['spec']),plan=json.loads(job['plan'] or '{}'))
+            report,reasons=runs.link_outcomes(control,db,original,job['updated'])
+            report['reconstructed']=True
+        for link in links:
+            link['reason']=reasons.get(str(link['id']))
+    return dict(files=files,links=links,localTotal=len(refs),linkTotal=count,linksReport=report)
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,fmt,*args):

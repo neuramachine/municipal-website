@@ -318,6 +318,11 @@ def enrich(db,arc,item,job,ask,complete=False,hold=False,reclassify=False):
                     'verified_source_dates','reviewed_source_dates','publisher_title','catalog_title',
                     'source_topics','collection_topic_review'):
             meta.pop(key,None)
+    if job.get('yearRange'):
+        year=archive.document_year(meta)
+        first,last=job['yearRange']
+        if year and not first<=year<=last:
+            return 'outside',f'Archive date {year} outside selected range. No change.'
     fields=archive.gaps(meta) if complete else []
     adaptive=job.get('adaptive') if isinstance(job,dict) else False
     L.require(not adaptive or (topic_only(row) and fields==['topics'] and not reclassify),
@@ -397,6 +402,13 @@ def finish(db,item,job,row,meta,fields,results,total,complete,hold,reclassify,ad
             actual=dict.fromkeys(name for part in results for name in part['models'].values())
             job=dict(job,model=' + '.join(actual))
         archive.complete(meta,fields,results,labels,job,item)
+        if job.get('yearRange'):
+            year=archive.document_year(meta)
+            first,last=job['yearRange']
+            if year and not first<=year<=last:
+                return 'outside',f'Confirmed year {year} outside selected range. No change.'
+            if not year:
+                hold=True  # An ambiguous source date always needs operator review.
         if reclassify:
             meta['collection_archive_review']['reclassified']=True
             meta['catalog_year_strings']=[meta['catalog_date'][:4]]

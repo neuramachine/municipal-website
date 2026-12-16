@@ -327,6 +327,9 @@ function previewResult(r,s){
  <p>${s.spec.start}–${s.spec.end} · <b>${esc(modeLabel(s.spec))}</b></p>
  <p dir="auto">${esc(types.join(' · ')||'All document types')} · ${esc(s.spec.topics.join(', ')||'All topics')}</p>
  <p>${esc(workKind(s.spec).steps)}</p>
+ ${s.spec.finishSaved?'<p class="destination"><b>'+fmt((r.counts.process||0)+(r.counts.classify||0))+' saved files eligible</b> · '+fmt(r.counts.file)+' download candidates. Matching saved documents also use the selected classifier. New links may add work.</p>':''}
+ ${s.spec.classModel&&s.spec.lanes.includes('file')?'<small>'+(s.spec.undated?'Undated links included.':'Links without a year are excluded.')+' Confirmed dates outside this range stay out of the database.</small>':''}
+ ${s.spec.finishSaved?'<button type="button" class="link" id="toggleUndated">'+(s.spec.undated?'Exclude undated links':'Include undated links')+' and preview again</button>':''}
  <p>Search · ${esc(s.spec.model||'Local only')}${s.spec.investigator?' · Investigation · '+esc(s.spec.investigator):''}</p>
  <details><summary>Current counts by step</summary><div class="estimateList">
  ${Object.keys(stages).filter(k=>Object.hasOwn(r.counts,k)).map(k=>'<div class="row estimate"><span>'+stages[k]+'</span><b>'+fmt(r.counts[k])+'</b></div>').join('')}
@@ -343,6 +346,12 @@ function previewResult(r,s){
   formState()
   window.scrollTo(0,0)
   $('#runCity').focus({preventScroll:true})
+ }
+ if($('#toggleUndated'))$('#toggleUndated').onclick=()=>{
+  const form=$('#runForm')
+  form.elements.undated.checked=!s.spec.undated
+  formState()
+  form.requestSubmit()
  }
  if($('#grantKey'))attachCredit(previewKey,r.reserve)
  rememberScope(true)
@@ -370,12 +379,13 @@ function runForm(d){
     <small>Types and topics match titles or URLs. Use the publisher’s language and separate phrases with commas. Leave categories and types blank for all documents.</small>
    </details>
    <details id="advancedScope"><summary>Sources, dates and exclusions<span id="filterCount"></span></summary>
-    <label class="choice"><input type="checkbox" name="undated"> Include documents without year clues</label>
+    <label class="choice"><input type="checkbox" name="undated" checked> Include undated links and check dates during classification</label>
     <label>Exclude phrases<input name="exclude" dir="auto" placeholder="Comma-separated phrases" maxlength="800"></label>
     <label>Source checks<select name="mode"><option value="due">Due and untried</option><option value="untried">Untried only</option><option value="refresh">Recheck even if recently checked</option></select></label>
     <label class="choice"><input type="checkbox" name="broad"> Check general indexes for topic-specific documents</label>
     <small>General indexes may skip the topic and custom type match. Document filters still apply.</small>
     <label class="choice"><input type="checkbox" name="fresh"> Only download and process links discovered in this run</label>
+    <label class="choice" id="finishSavedOption"><input type="checkbox" name="finishSaved" checked> Finish matching saved files and incomplete archive records</label>
     <label class="choice"><input type="checkbox" name="articles"> Include approved text articles</label>
     <label class="choice"><input id="eachHome" type="checkbox"> Start at each municipal homepage</label>
     <label id="customIndex">Starting index on an approved host<input name="seed" type="url" placeholder="Optional official register URL" maxlength="2200"></label>
@@ -479,6 +489,7 @@ function runSpec(){
  for(const k of ['seed','gap','mode'])s[k]=(fields.get(k)||'').trim()
  if(s.lanes.includes('classify')||s.lanes.includes('store'))s.reviewBeforeMerge=$('#reviewBeforeMerge').checked
  if(s.lanes.includes('classify')){
+  s.finishSaved=fields.has('finishSaved')&&s.lanes.includes('file')&&!s.onlySeed&&!s.fresh&&s.mode!=='untried'
   Object.assign(s,{sectional:true,completeArchive:true,economy:$('#economy').checked,classModel:$('#classModel').value,classEffort:$('#classEffort').value,
    budgetCents:Math.round($('#apiBudget').valueAsNumber*100),grantUntil:$('#grantUntil').value})
  }
@@ -522,7 +533,8 @@ function formState(save=true){
  $('#stageSummary').textContent=lanes.length?lanes.map(k=>shortSteps[k]).join(' → '):'Choose stages'
  const categories=f.elements.gap.value?[kinds[f.elements.gap.value]]:fields.getAll('families').map(k=>families[k])
  $('#categorySummary').textContent=[...categories,...runText(f.elements.types.value)].join(' · ')||'All document types'
- const filters=$('#advancedScope').querySelectorAll('input:checked,input:not([type=checkbox]):not(:placeholder-shown)').length+Number(f.elements.mode.value!=='due')
+ $('#finishSavedOption').hidden=!lanes.includes('classify')||!lanes.includes('file')||fields.has('fresh')||fields.has('onlySeed')||fields.get('mode')==='untried'
+ const filters=Array.from($('#advancedScope').querySelectorAll('input')).filter(el=>el.type==='checkbox'?el.checked!==el.defaultChecked:el.value).length+Number(f.elements.mode.value!=='due')
  $('#filterCount').textContent=filters?' ('+filters+')':''
  const mode=f.elements.workflow.value
  $('#modeHelp').textContent=helpModes[mode]
@@ -568,6 +580,7 @@ function formState(save=true){
 function useSettings(spec,homepages=false){
  const f=$('#runForm')
  f.reset()
+ if(spec.lanes&&!Object.hasOwn(spec,'finishSaved'))f.elements.finishSaved.checked=false
  for(const el of f.elements){
   if(!el.name||!(el.name in spec))continue
   const val=spec[el.name]
@@ -603,7 +616,7 @@ function useSettings(spec,homepages=false){
   $('#apiEffort').value=spec.effort
  }
  paintCities()
- $('#advancedScope').open=!!(homepages||spec.seed||spec.fresh||spec.broad||spec.exclude?.length||spec.mode&&spec.mode!=='due'||spec.articles||spec.undated)
+ $('#advancedScope').open=!!(homepages||spec.seed||spec.fresh||spec.broad||spec.exclude?.length||spec.mode&&spec.mode!=='due'||spec.articles||spec.undated===false||spec.finishSaved===false)
  formState()
  if($('#planner').value==='codex')loadModels(spec.model,spec.effort)
 }
@@ -881,15 +894,30 @@ function documentName(x){
  }catch{} // A malformed URL must not prevent the rest of the list from opening.
  return 'Document #'+x.id
 }
+const linkReasons={
+ checked:'Publisher checked',failed:'Download failed or interrupted',articles:'Articles excluded',undated:'No year clue · excluded',
+ year:'Outside selected years',filters:'Outside selected filters',archiveYear:'Archive date outside selected years',
+ deferred:'Known URL · postponed despite missing work',scheduled:'Next check scheduled',retry:'Waiting for publisher retry',
+ local:'Saved file · still incomplete',review:'Saved file needs separate review',protected:'Protected or different municipality',
+ complete:'Already complete',reused:'Handled through a saved file',fetch:'Eligible but not reached',tried:'Previously checked',
+ blocked:'Source on hold',discovery:'Discovery only'
+}
+function linkBreakdown(report){
+ if(!report||!Object.keys(report.counts).length)return ''
+ return '<section class="destination"><b>Link breakdown</b>'+
+  Object.entries(report.counts).sort((a,b)=>b[1]-a[1]).map(([kind,n])=>line(linkReasons[kind]||kind,fmt(n))).join('')+
+  (report.reconstructed?'<small>Reconstructed from the saved settings and current source records.</small>':'')+'</section>'
+}
 async function runFiles(j,kind='files',offset=0,anchor=null,previous=''){
  const d=await api('run-files',{run:j.id,offset})
  if(anchor&&(!anchor.isConnected||!drawer.open))return
+ if(!d.localTotal&&d.linkTotal&&kind==='files')kind='links'
  const total=kind==='files'?d.localTotal:d.linkTotal
  const rows=d[kind].map(x=>{
   const progress=reviewProgress(x.classificationJob)
   const local=x.path?'<a class="filePath" target="_blank" rel="noopener noreferrer" href="/api/original?run='+j.id+'&amp;item='+x.id+'">'+esc(x.path)+'</a>':''
   return '<section class="docRow" data-run="'+j.id+'" data-file-id="'+esc(x.id)+'"><bdi>'+esc(documentName(x))+'</bdi><small>#'+esc(x.id)+' · '+
-   esc(x.stages?x.stages.map(t=>({file:'Downloaded',duplicate:'Duplicate',process:'Processed',classify:'Classification',store:'Stored'})[t]).join(' · ')||'Saved file':'Publisher link · '+x.status)+
+   esc(x.stages?x.stages.map(t=>({file:'Downloaded',duplicate:'Duplicate',process:'Processed',classify:'Classification',store:'Stored'})[t]).join(' · ')||'Saved file':'Publisher link · '+(linkReasons[x.reason]||x.status))+
    (x.doc?' · Archived':'')+(progress?' · '+esc(progress):x.reviewFields?.length?' · Missing '+esc(fieldNames(x.reviewFields)):
     x.step==='merge'||x.step==='rejected'?' · '+esc(labels[x.step]):'')+
    (x.classificationJob?.automatic?' · Automatic reviewer used':x.classificationJob?.checks?' · Reviewer history available':'')+'</small>'+(x.stages?documentLinks(x,j.id):'')+
@@ -900,9 +928,10 @@ async function runFiles(j,kind='files',offset=0,anchor=null,previous=''){
  }).join('')
  const heading='Run #'+j.id+' · '+j.city
  const html='<h2>Run documents</h2><div class="flex">'+
-  '<button id="localDocs" class="'+(kind==='files'?'primary':'secondary')+'">Local files ('+d.localTotal+')</button>'+
+  '<button id="localDocs" '+(!d.localTotal&&d.linkTotal?'disabled ':'')+'class="'+(kind==='files'?'primary':'secondary')+'">Local files ('+d.localTotal+')</button>'+
   '<button id="sourceDocs" class="'+(kind==='links'?'primary':'secondary')+'">Discovered links ('+d.linkTotal+')</button></div>'+
   '<p>'+(kind==='files'?'Choose Classify and review to preview one file for free.':'These links were discovered during this run. Some may fall outside the collection filters.')+'</p>'+
+  (kind==='links'?linkBreakdown(d.linksReport):'')+
   (rows||'<p>No documents in this section yet.</p>')+
   '<div class="flex"><button class="secondary" id="docPrev" '+(offset?'':'disabled')+'>Previous</button>'+
   '<span>'+Math.min(total,offset+1)+'–'+Math.min(total,offset+20)+' of '+total+'</span>'+
@@ -944,7 +973,7 @@ function historyMatches(){
  if(status==='deleted')return (runsData.deletedResults||[]).filter(j=>(!batch||j.batch===batch)&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
  return runsData.runs.filter(j=>(!batch||j.batch===batch)&&
-  (!status||(status==='followup'?!!j.spec.history:status==='unfinished'?j.incomplete&&!currentFollowup(j):status==='attention'?j.waitingMerge||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
+  (!status||(status==='followup'?!!j.spec.history:status==='unfinished'?j.incomplete&&!currentFollowup(j):status==='attention'?j.linksReport?.unresolved||j.waitingMerge||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
 }
 function renderHistory(){
@@ -1001,8 +1030,10 @@ function renderHistory(){
    <small>#${j.id}${j.batch&&j.batch!==j.id?' · Batch #'+j.batch:''} · ${j.status==='waiting'?'Next '+date(j.due):date(j.updated)}</small>
   </div>
   <div class="runOutcome">
-   <div class="flex">${pill(j.completion||human(j.status),j.status==='failed'?'fail':j.status==='paused'||j.incomplete||j.failures?'warn':activeRuns.includes(j.status)?'blue':'neutral')}
+   <div class="flex">${pill(j.completion||human(j.status),j.status==='failed'?'fail':j.status==='paused'||j.incomplete||j.failures||j.linksReport?.unresolved?'warn':activeRuns.includes(j.status)?'blue':'neutral')}
    <span class="runTotals">${j.localFiles!=null?fmt(j.localFiles)+(origin?(j.localFiles===1?' file in this run':' files in this run'):' saved'):fmt(j.counts.process)+' processed'}${j.incomplete?' · '+fmt(j.incomplete)+' incomplete':''}${j.waitingMerge?' · '+fmt(j.waitingMerge)+' awaiting review':''}</span></div>
+   ${j.linksReport?.unresolved?'<small>'+fmt(j.linksReport.unresolved)+' discovered links need attention · See Documents</small>':''}
+   ${j.outside?'<small>'+fmt(j.outside)+' outside selected years after date checks</small>':''}
    <details data-run="${j.id}" ${expanded.has(String(j.id))?'open':''}>
     <summary>Details</summary>
    <span class="runTotals">${origin?'Saved files only':fmt(j.results.links)+' links · '+fmt(j.results.deliveries)+' deliveries'} · ${fmt(j.counts.process)} processed · ${(j.spec.classModel||j.spec.lanes.includes('store'))?fmt(j.results.imports)+' imported'+(j.results.enriched?' · '+fmt(j.results.enriched)+' updated':''):'Archive writes off'}</span>
@@ -1024,6 +1055,7 @@ function renderHistory(){
    </details>
   </div>
   <div class="flex resultActions">${ctl('files','Documents')}
+   ${j.linksReport?.counts?.deferred&&j.spec.completeArchive&&!j.spec.fresh&&!j.spec.onlySeed&&j.spec.mode==='due'?ctl('catchUp','Preview remaining work…'):''}
    ${j.waitingMerge?ctl('mergeQueue','Review results ('+j.waitingMerge+')'):''}
    ${openJob(j)?'':ctl('deleteResults','Delete')}
 
@@ -1182,7 +1214,7 @@ function confirmContinue(body){
   jobs.length===1&&jobs[0].message?.startsWith('Response limit reached for #')?jobs[0].message+' Continuing resumes the run. This document stays in Review → Held.':
   selected?'Only document #'+jobs[0].classificationRecovery.item+' will continue. The run will pause after this document.':
   spec.reviewFile?'Only document #'+spec.reviewFile.id+' will continue.':
-  kind.collect?(kind.classify?'New downloads include classification.':'Classification is off for this collection.'):
+  kind.collect?(kind.classify?(spec.finishSaved?'Matching saved files and new downloads include classification.':'New downloads include classification.'):'Classification is off for this collection.'):
   spec.history&&recoveries.length?'Processing will continue through the remaining eligible files in this job. No new downloads.':
   'Uses saved files only. No new downloads.'
  const unaffected=runsData.runs.filter(j=>openJob(j)&&j.spec.history&&jobs.some(t=>t.city===j.city&&isSourceOf(t,j.spec.history)))
@@ -1468,7 +1500,11 @@ async function renderRuns(n){
    if(f.isConnected){$('#runError').textContent=e.message;$('#runError').scrollIntoView({block:'nearest'})}
   }finally{if(f.isConnected)paintCities()}
  }
- if(draft&&draft.city===state.city){useSettings(draft);draft=null}
+ if(draft&&draft.city===state.city){
+  const preview=draft.previewRemaining
+  useSettings(draft);draft=null
+  if(preview)queueMicrotask(()=>{if(f.isConnected)f.requestSubmit()})
+ }
  else if(!state.city){
   const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null')
   if(saved?.spec?.classModel&&!saved.classifierVersion){
@@ -1716,6 +1752,11 @@ async function commandRun(action,id,batch){
       (t.ref?'<button class="link" data-detail="'+(['register','file'].includes(t.lane)?'source':'item')+'" data-id="'+t.ref+'">Open #'+t.ref+'</button>':'')+
       '<pre>'+esc(JSON.stringify(JSON.parse(t.detail),null,2))+'</pre></details>').join('')+
       '<div class="flex"><button class="secondary" data-view="issues" data-city="'+esc(j.city)+'">Issues</button><button class="secondary" data-view="documents" data-city="'+esc(j.city)+'">Documents</button></div>')
+   return
+  }
+  if(action==='catchUp'){
+   draft={...job.spec,finishSaved:true,previewRemaining:true}
+   go('runs','',job.city)
    return
   }
   if(action==='copy'){
