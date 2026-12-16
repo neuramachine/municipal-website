@@ -1,0 +1,162 @@
+{
+  "edition": "7a7e6a7cf1334be0cfca4d43daeb8797c3544820f04e46b01900b9a00980e188",
+  "city": "municipality-katzrin",
+  "review": {
+    "contract": "Codex source judgments only. Reuse the reviewed claim and action only on matching original evidence. Unknown semantic variants require source review.",
+    "audit": {
+      "audit.json": "61263df391bf229b4c7766e87f3e38455b5a225cca47f015d9b129ddcbe83a18",
+      "references.json": "0be728146b40e8f5c085c6d9fc4fe3b692b170717373c98632478f22337fd982",
+      "validation.json": "098d40a92d6e845028fb979bed45e326e20504f70f5f26f71b101af5b10ae7da",
+      "weekly.jsonl": "41e3d352bc3a39fc38c81719a80df4dd2472e55e80602bd9d94eef316359a4ed",
+      "review-input.json": "4b9d07d379cad87cd6979d73cdcde0f53440ae817173f620f3611c28f058e020"
+    },
+    "controls": {
+      "Q-service": {
+        "id": "Q-service",
+        "rules": "Judge responsiveness only. Does the published answer text directly address the selected menu question? supported = addresses all requested points or appropriately explains the missing evidence. partial = omits a material point. unsupported = unrelated or contradictory. unable_to_judge = insufficient source evidence. Do not judge whether the underlying municipal assertions are true or current.",
+        "initial": "supported",
+        "independent": "supported",
+        "result": "confirmed",
+        "final": "supported",
+        "evidence": "/Users/igor/.codex/worktrees/katzrin-dual/reader-dec16/candidate/site/resident/timeline.json at $.menu_questions[853].title and $.questions[239].answer, paragraphs 1 and 2, both with ID katzrin/street-cleaning:hotline.",
+        "reason": "The resident asks when a street litter report should be handled. The answer specifies a four-hour handling window for reports forwarded to the contractor by 15:30 on a working day. It distinguishes the 24-hour reporting deadline, explains how urgent calls are handled after the cutoff, and tells the resident which timestamps to request to check their own case.",
+        "uncertainty": "The text does not establish the actual timing of this individual report. The question asks for the expected timing. Municipal accuracy and current applicability are outside this review.",
+        "adjudication": null,
+        "method": "A blinded Codex reviewer saw the rule, ID, original question, answer and original timeline. It did not see the initial decision or the target outcome. Matched independently. No human ground truth."
+      }
+    },
+    "decisions": {
+      "P": {
+        "label": "supported",
+        "reason": "The Katzrin council form provides spaces for the applicant, the parking ticket, the grounds for appeal and a signature."
+      },
+      "F": {
+        "label": "supported",
+        "reason": "The captured 106 reporting form includes contact details, issue location, description and a submit button."
+      },
+      "M": {
+        "label": "partial",
+        "reason": "Page 35 gives ₪50,000 for the museum renovation and calls for a vote. Its recorded approval concerns a camping project. The museum approval is on the next page."
+      },
+      "H": {
+        "label": "unsupported",
+        "reason": "The selection opens a different question about the map and land bidding. Although it names the same 600-unit tender, the panel never addresses the sole requested point, whether a buyer can see an apartment purchase price."
+      }
+    },
+    "weekly": {
+      "W05": {
+        "section": "items/W05-recheck",
+        "review": "250b9ff797f467e4474d910e95b3b70f5d1129ccacc574c728654e1b0df370d7"
+      },
+      "R17": {
+        "section": "controls/R17",
+        "review": "d527b5d779f41a83988c1cf5af76036f6cd3da867eafd561c4f715de2fe0794c"
+      },
+      "R12": {
+        "section": "controls/R12",
+        "review": "d527b5d779f41a83988c1cf5af76036f6cd3da867eafd561c4f715de2fe0794c"
+      }
+    }
+  },
+  "search": {
+    "query": "לאן שולחים ערעור על דוח חניה בקצרין?",
+    "text": "קבלת דו\"ח ואת/ה מעוניין/ת לערער? לחץ כאן מלאו את הטופס המצורף ושלחו לכתובת המייל: parking@milgam.co.il או בדואר לכתובת: מלגם, רח' הסיבים 49 פתח תקווה ת.ד 9590 מיקוד 4919402 אנו ממליצים לשמור למעקב את טופס הערעור עד שתתקבל תשובה",
+    "digest": "c7f9788c45ea4dac2aa09150ebdca3bfb26dd6190962c055c6969cda5a74f6ba",
+    "original": "5f2e9595258c7d47c04b6e73e004cf77fe7b7c342af5eb232ae7a95cf626b34f",
+    "action": "https://katsrin.com/uploads/n/1575460812.9678.pdf",
+    "action_digest": "65d0dac3bba87e14e874407e2b60ac86496d97db65041dcc19c9a68ed6df7dd4"
+  },
+  "menu": {
+    "id": "housing-price",
+    "kind": "map-question",
+    "query": "מחיר שאוכל לקנות בו דירה",
+    "title": "האם במכרז ל־600 דירות ברובע 13 כבר מופיע מחיר שאוכל לקנות בו דירה?",
+    "rejected": "בבדיקה ב־12 בדצמבר 2026 דף רמ״י הציג מכרז ל־600 יחידות דיור, ללא חוברת ועם הודעה שהגשת הצעות טרם נפתחה. ההודעה מפנה זכאים לפרסום הגרלות של משרד הבינוי והשיכון.",
+    "accepted": [
+      "ההודעה מזמינה יזמים וקבלנים להציע הצעה לחכירת הקרקע. במכרז יש מסלול ״מחיר מטרה״ ליחידות לזכאים. ההודעה אינה מחירון דירות לתושב או פתיחת הרשמה לרוכשים.",
+      "לבדיקת מחיר, זכאות וזמינות נחוצים פרסום לרוכשים ומסמכי הפרויקט. גבול התכנית מציג את הרובע, ולא את הדירה או את כל מגרשי המכרז."
+    ]
+  },
+  "service": {
+    "id": "katzrin/street-cleaning:hotline",
+    "kind": "question",
+    "query": "דיווחתי על לכלוך ברחוב. מתי אמורים לטפל בפנייה?",
+    "title": "דיווחתי על לכלוך ברחוב. מתי אמורים לטפל בפנייה?",
+    "accepted": [
+      "תוכנית העבודה קובעת טיפול בתוך ארבע שעות בקריאה שהועברה לקבלן מהמוקד עד 15:30 ביום העבודה. לקבלן מוקצות עד 24 שעות לדווח למוקד כיצד טיפל. לאחר 15:30 מופעל כונן לקריאות דחופות לפי שיקול מנהל הרשות.",
+      "אפשר לחייג ל־106 או ל־04-6962536, או לפתוח פנייה בטופס העירוני עם רחוב, מספר בית ותיאור. אפשר לצרף תמונה. כדי לבדוק את זמן הטיפול במקרה שלך בקשו את שעת העברת הקריאה לקבלן ואת שעת סגירתה."
+    ],
+    "action": "https://katsrin.com/69/",
+    "action_digest": "56301c09a880e20e4cd93871916cfdd1755f3ca46832cbe5600296dc3f28ec95"
+  },
+  "claims": [
+    {
+      "name": "span",
+      "query": "כמה כסף אישרה מועצת קצרין בישיבה 312 לשיפוץ מוזיאון קצרין?",
+      "text": "50,000 ₪",
+      "digest": "db4876c9a4338c2cdb74c4e5e4cb294b672f5be72e5d548bfb4a6d7cd0d20cc2",
+      "pages": [
+        35,
+        36
+      ],
+      "control": false
+    },
+    {
+      "name": "single",
+      "query": "כמה עלה לקנות את המכרז להסעות תלמידים 98/2026?",
+      "text": "מכרז 98/2026 · עלות רכישת המכרז: 500 ₪",
+      "digest": "3302309652e7cc30868e393be7d211f301a9f941154396d4ae4bf1aa80ec3cf6",
+      "pages": [
+        1
+      ],
+      "control": true
+    },
+    {
+      "name": "abstention",
+      "query": "באיזה תאריך בדיוק יקבלו הדיירים מפתחות במגרש 166 ברובע נחלים?",
+      "abstain": true,
+      "control": true
+    }
+  ],
+  "previews": [
+    {
+      "id": "katzrin/trade:supply",
+      "kind": "question",
+      "query": "אם אני ספק מזון מקומי, איך אפשר למצוא יצרנים בקצרין לפנות אליהם?",
+      "title": "אם אני ספק מזון מקומי, איך אפשר למצוא יצרנים בקצרין לפנות אליהם?",
+      "control": false,
+      "name": "supply"
+    },
+    {
+      "id": "katzrin/trade:trade-register",
+      "kind": "question",
+      "query": "איך מוצאים בעל מקצוע בקצרין בלי לספור את אותו העסק כמה פעמים?",
+      "title": "איך מוצאים בעל מקצוע בקצרין בלי לספור את אותו העסק כמה פעמים?",
+      "control": false,
+      "name": "register"
+    },
+    {
+      "id": "katzrin/trade:directory-size",
+      "kind": "question",
+      "query": "האם 378 רשומות באלפון אומרות שיש בקצרין 378 עסקים פעילים?",
+      "title": "האם 378 רשומות באלפון אומרות שיש בקצרין 378 עסקים פעילים?",
+      "control": false,
+      "name": "directory"
+    },
+    {
+      "id": "katzrin/trade:workspace",
+      "kind": "question",
+      "query": "אני עצמאי. מה ההבדל בין עמדה בקליקה לשכירת משרד במרכז איתן?",
+      "title": "אני עצמאי. מה ההבדל בין עמדה בקליקה לשכירת משרד במרכז איתן?",
+      "control": true,
+      "name": "pdf-control"
+    }
+  ],
+  "original_topics": [
+    "development",
+    "governance",
+    "health",
+    "housing",
+    "public_space"
+  ]
+}
