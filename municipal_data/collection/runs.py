@@ -510,7 +510,12 @@ def completion(db,job):
     job['outside']=len(outside)
     if ids:
         with closing(L.ledger('ro')) as ledger,closing(L.connect(L.ARCHIVE,'ro')) as arc:
+            held={r['item'] for r in merge_queue.held_rows(ledger,db,arc,job['city'],ids)}
+            held_reviews=len(held)
             for ident in ids-outside:
+                if ident in held:
+                    pending+=1
+                    continue
                 item=ledger.execute("SELECT doc,sha,step,stage FROM items WHERE id=? AND city=?",
                                     (ident,job['city'])).fetchone()
                 if item and item['step']=='merge':
@@ -519,12 +524,6 @@ def completion(db,job):
                 if item and item['step']=='rejected':
                     rejected+=1
                     continue
-                # Finished source judgments need explicit reclassification.
-                # A bulk saved-file pass cannot pick them up again.
-                if (item and item['step']=='closed' and item['stage']=='held'
-                        and ledger.execute("SELECT 1 FROM reviews WHERE item=? AND step='independent'",(ident,)).fetchone()
-                        and reader.visible(arc,dict(item,stage='processed'))):
-                    held_reviews+=1
                 if item and (item['step']!='done' or item['stage']!='stored'):
                     item=None
                 row=item and arc.execute("""SELECT metadata_json FROM documents WHERE id=? AND sha256=?
@@ -606,6 +605,12 @@ def activity(db,city='',ident=0):
             FROM steps WHERE run=? AND status='ok'""",(r['id'],)).fetchone())
         if job['status'] in ('finished','stopped','paused','failed'):
             completion(db,job)
+        elif db.execute("SELECT 1 FROM verification_jobs WHERE run=? AND status='held' LIMIT 1",
+                        (job['id'],)).fetchone():
+            # A live run can already have unresolved originals. Keep the
+            # full archive completeness check off the polling path.
+            with closing(L.ledger('ro')) as ledger:
+                job['heldReviews']=len(merge_queue.queue(ledger,job['id'],control=db,status='held'))
         candidate=restorable(job)
         issue,recovered=resume_check(db,r['id'],job['spec'],job['plan']) if r['status']=='paused' or candidate else ('',None)
         job['restorable']=candidate and not issue
@@ -887,7 +892,11 @@ class Manager:
                 checked=scope.validate(ledger,params)
                 if checked['history']:
                     L.require(city in members,'Municipality outside selected history.')
-                    checked['_items']=sorted(members[city])
+                    # A saved-file catch-up must not silently pay to repeat a
+                    # completed hold. Reclassification is an explicit selection.
+                    with closing(database()) as control,closing(L.connect(L.ARCHIVE,'ro')) as arc:
+                        held=merge_queue.held_rows(ledger,control,arc,city,members[city])
+                    checked['_items']=sorted(members[city]-{r['item'] for r in held})
                     # Pin distinct originals before dispatch. A failed step or a
                     # restart must never grow the paid selection beyond the cap.
                     if checked['workflow']=='quick':
@@ -1605,12 +1614,13 @@ class Manager:
                     outcome['needs_text']=L.get(ledger,'items',ref)['step']=='text_check'
                 with db:
                     db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(outcome),step))
-                if (lane=='classify' and s.get('autoReview') and outcome.get('stage')=='held'
-                        and outcome.get('detail') not in ('exclude',review.TEXT_HOLD)):
-                    return 'paused',f"Reviewer could not resolve #{ref}. {outcome['detail'].rstrip('.')}. Kept out of import. Continue to move on.",0
+                # A completed review, including an abstention, ends this file's
+                # chain. Only an explicit stop or an execution failure pauses work.
                 if lane=='classify' and s.get('_pauseAfterReview'):
                     result='Waiting in Review.' if outcome.get('stage')=='staged' else str(outcome['detail'])
                     return 'paused',f'Paused after #{ref} as requested. {result} Continue for the next document.',0
+                if lane=='classify' and outcome['stage']=='held':
+                    return 'queued',f'#{ref} held for review. Checking the next eligible document.',0
             except verification.ReviewPause as exc:
                 with db:
                     db.execute("UPDATE steps SET status='interrupted',detail=? WHERE id=?",(L.encode(dict(reason=str(exc))),step))

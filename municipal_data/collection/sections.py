@@ -275,9 +275,8 @@ def topics(original,pages,ask,fields=(),blocks=None,*,visual_recheck=False,recov
         if (adaptive or automatic or recovery) and answer['certain'] is False:
             answers[step]=answer
             continue
-        if fields and answer['certain'] is False:
+        if not answer['certain']:
             raise archive.Unresolved('Uncertain source evidence on pages '+span)
-        L.require(answer['certain'] is True,'Uncertain topic evidence: '+span)
         answers[step]=answer
         if step=='independent':
             if (answers['initial']['certain'] and archive.key(answers['initial'])==archive.key(answer)
@@ -413,7 +412,8 @@ def finish(db,item,job,row,meta,fields,results,total,complete,hold,reclassify,ad
             meta['collection_archive_review']['reclassified']=True
             meta['catalog_year_strings']=[meta['catalog_date'][:4]]
     else:
-        L.require(labels,'No supported topics. Original archive unchanged.')
+        if not labels:
+            raise archive.Unresolved('No supported topics. Original archive unchanged.')
         meta.update(source_topics=sorted(labels.values()),collection_topic_review=dict(
             job=job['id'],model=job['model'],effort=job['effort'],sha256=item['sha'],sections=results))
     encoded=L.encode(meta)
@@ -496,10 +496,7 @@ publisher, title and document-level dates based on the cover. Omit coverage clai
 established for the whole document. Abstain if the section conflicts with that identity.
 For proof with no excerpts, inspect all images and return empty observations."""
         def validate(response,receipt):
-            part=M.validated(local,response,subset,receipt,item)
-            if step in ('initial','independent'):
-                L.require(part['decision']=='retain','Section not confirmed. No import.')
-            return part
+            return M.validated(local,response,subset,receipt,item)
         part=ask(f'{step} {pages[0]}-{pages[-1]}',body,validate=validate)
         answers.append(part)
     merged=dict(answers[0],sections=answers)
@@ -508,12 +505,27 @@ For proof with no excerpts, inspect all images and return empty observations."""
     for field in ('reason','evidence'):
         merged[field]='\n'.join(f"pp. {p[0]}–{p[-1]} {a[field]}" for p,a in zip(parts,answers))
     if step in ('initial','independent'):
-        keys=[review.label_key(a) for a in answers]
+        # Only retained readings have catalogue keys. A valid refusal
+        # has a decision but no topics to merge.
+        keys=[review.label_key(a) for a in answers if a['decision']=='retain']
         for k in keys:
             del k['topics']
-        L.require(all(k==keys[0] for k in keys),'Conflicting document identity, dates or coverage across sections.')
+        # Keep every section receipt and give the blind reader its own pass.
+        # A partial or inconsistent reading cannot become a positive label.
+        if len(keys)!=len(answers):
+            reason='One or more sections could not be retained.'
+        elif not all(k==keys[0] for k in keys):
+            reason='Conflicting document identity, dates or coverage across sections.'
+        elif not any(a['topics'] for a in answers):
+            reason='No confirmed document topics.'
+        else:
+            reason=''
+        if reason:
+            decision='exclude' if all(a['decision']=='exclude' for a in answers) else 'unable_to_judge'
+            return dict(merged,decision=decision,uncertainty=reason,reason=reason+' '+merged['reason'],
+                        municipality='',publisher='',title='',role='',dates={},year_field='',topics=[],
+                        coverage={},relationship='',excerpts={})
         merged['topics']=sorted({t for a in answers for t in a['topics']})
-        L.require(merged['topics'],'No confirmed document topics.')
         if step=='initial':
             merged['excerpts']={k:v for a in answers for k,v in a['excerpts'].items()}
     elif step=='proof':

@@ -40,7 +40,13 @@ class DisputedPDF(unittest.TestCase):
                   grantUntil='2099-01-01',budgetCents=480,reviewBeforeMerge=True)
         self.runid=t.manager.command(t.db,dict(action='start',spec=spec,allowAPI=True,shareOriginals=True,
                autoReview=True,diagnoseSections=auto,allowStore=False,availableCents=480,apiKey=t.args['apiKey']))['id']
-        return self.tick()
+        job=self.tick()
+        if not auto:
+            # Targeted diagnosis is available when the operator pauses.
+            self.assertEqual((job['status'],job['heldReviews']),('queued',1))
+            t.manager.command(t.db,dict(action='pause',batch=self.runid))
+            return runs.activity(self.c,ident=self.runid)['runs'][0]
+        return job
 
     def tick(self):
         self.t.manager.tick(self.c)
@@ -143,8 +149,10 @@ class DisputedPDF(unittest.TestCase):
     def test_source_defect_no_retry(self):
         self.cause='damaged_source'
         job=self.start()
-        self.assertEqual(job['status'],'paused')
-        self.assertIn('damaged original',job['message'])
+        self.assertEqual((job['status'],job['heldReviews']),('queued',1))
+        self.assertIn('damaged original',runs.merge_queue.queue(
+            self.t.db,self.runid,control=self.c,status='held')[0]['detail'])
+        self.assertEqual(self.tick()['completion'],'Finished with gaps')
         self.assertEqual(self.calls[5:],[('diagnosis',2,True)])
         self.assertIsNone(self.target())
         self.assertFalse(runs.merge_queue.queue(self.t.db,self.runid,control=self.c,status='pending'))
@@ -178,7 +186,10 @@ class DisputedPDF(unittest.TestCase):
     def test_unresolved_after_one_retry_stays_held(self):
         self.second_conflict=True
         job=self.start()
-        self.assertIn('Stronger review unresolved',job['message'])
+        self.assertEqual((job['status'],job['heldReviews']),('queued',1))
+        self.assertIn('Stronger review unresolved',runs.merge_queue.queue(
+            self.t.db,self.runid,control=self.c,status='held')[0]['detail'])
+        self.assertEqual(self.tick()['completion'],'Finished with gaps')
         self.assertEqual(len(self.calls),9)
         self.assertIsNone(self.target())
         self.assertIsNone(runs.recovery(self.c,self.runid))

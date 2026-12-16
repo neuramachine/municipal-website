@@ -308,6 +308,11 @@ def run_file(db,control,job,key,until):
     legacy_catalogue=bool(signed and recovering and control.execute(
         """SELECT 1 FROM section_reviews WHERE job=?
            AND json_extract(receipt,'$.catalogueRules') IS NULL LIMIT 1""",(job['id'],)).fetchone())
+    # Keep older jobs on the instructions their receipts were signed against,
+    # including an automatic replacement bound to the same request digest.
+    scoped=not recovering or bool(control.execute(
+        "SELECT 1 FROM section_reviews WHERE job=? AND json_extract(receipt,'$.scopedReview')=1",
+        (job['id'],)).fetchone())
     def send(step,body,pages,source=None):
         nonlocal window
         L.running()
@@ -399,6 +404,8 @@ def run_file(db,control,job,key,until):
         else:
             response,receipt=model.call(body,key,usage)
         receipt=dict(receipt,sourceContract=version,attribution=evidence)
+        if scoped:
+            receipt['scopedReview']=True
         if signed and not legacy_catalogue:
             receipt['catalogueRules']=2
         if special:
@@ -417,6 +424,8 @@ def run_file(db,control,job,key,until):
     def ask(step,body,*,pages=None,validate=None,visual=None,source=None):
         if signed and not source and 'topics' in body['text']['format']['schema']['properties']:
             body=codex_review.topic_rules(body,legacy_catalogue)
+        if scoped and {'initial','independent','adjudicate'}.intersection(step.split()):
+            body=dict(body,instructions=body['instructions']+model.CATALOGUE_SCOPE)
         body=attribution.attach(body,step,evidence,pinned.get('focus'))
         if source:
             L.require(signed,'Unexpected document tool.')
@@ -668,8 +677,8 @@ class Verifier:
                                 job=dict(job,automatic=True)
                             stage,msg=run_file(db,control,job,key,until)
                         set_status(control,job['id'],stage,msg)
-                        if automatic and stage=='held' and msg not in ('exclude',review.TEXT_HOLD):
-                            break
+                        # Held is a completed decision for this original. Keep
+                        # the rest of the authorized selection moving.
                     except Exception as exc:
                         cancelled=self.cancel.is_set() or L.paused()
                         set_status(control,job['id'],'interrupted' if cancelled else 'needs review',str(exc) or 'Review failed')

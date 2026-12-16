@@ -62,8 +62,8 @@ class Agents(unittest.TestCase):
                         send('item/tool/call',tool='read_source',arguments=args)
                         replies[-1]['id']=len(replies)
                 n=self.topic_pages.pop(0)
-                answer=dict(certain=True,reason='Check original',topics=[
-                    dict(label='culture',page=n,quote='library')])
+                answer=dict(certain=n is not None,reason='Check original' if n else 'The meeting dates conflict.',
+                            topics=[dict(label='culture',page=n or 1,quote='library')])
             else:
                 self.assertEqual(sum(x['type']=='image' for x in inputs),2)
                 keys=p['outputSchema']['properties']
@@ -183,6 +183,35 @@ class Agents(unittest.TestCase):
         self.assertEqual(proposal['evidence'][0]['selected'],'adjudicate')
         t.http.request.assert_not_called()
 
+    def test_archive_disagreement_does_not_pause_or_repeat(self):
+        t=self.t
+        old=t.legacy()
+        other,_,_=t.file_selection()
+        self.topic_pages=[1,2,None]  # two proposed readings and an abstention
+        job=t.full_collection(classModel='codex:fixture',classEffort='medium',
+                              budgetCents=0,grantUntil='',autoReview=True,allowCodex=True)
+        self.assertEqual((job['completion'],job['heldReviews'],job['waitingMerge'],job['failures']),
+                         ('Finished with gaps',1,1,0))
+        self.assertEqual(len(self.turns),6)
+        self.assertIn('unrequested detail',self.instructions[0])
+        self.assertNotIn('competing',L.encode(self.turns[1]))
+        self.assertEqual(t.metadata(),old)
+        self.assertEqual(L.get(t.db,'items',other)['step'],'merge')
+        self.assertEqual(L.get(t.db,'items',t.ident)['step'],'done')
+        held=runs.merge_queue.queue(t.db,job['id'],status='held')
+        self.assertEqual([(r['item'],r['detail']) for r in held],[(t.ident,'The meeting dates conflict.')])
+        self.assertEqual([r['item'] for r in runs.merge_queue.queue(t.db,job['id'])],[other])
+        with closing(runs.database()) as control:
+            self.assertIsNone(runs.recovery(control,job['id']))
+            self.assertEqual(control.execute('SELECT count(*) FROM verification_jobs WHERE run=? AND item=?',
+                                             (job['id'],t.ident)).fetchone()[0],1)
+        # A different, unfinished file on the original run must not pull
+        # the dispute into an unrelated saved-file follow-up.
+        spec=dict(city=fixture.CITY,history='run:88',workflow='complete',lanes=['classify','process','store'],
+                  sectional=True,completeArchive=True,undated=True,classModel='codex:fixture',classEffort='medium')
+        self.assertEqual(t.manager.specs(t.db,dict(spec=spec))[0]['_items'],[other])
+        t.http.request.assert_not_called()
+
     def test_uninspected_page(self):
         t=self.t
         old=t.legacy()
@@ -202,13 +231,21 @@ class Agents(unittest.TestCase):
     def test_resume_pre_catalogue_change(self):
         self.check_resume(True)
 
-    def check_resume(self,legacy):
+    def test_resume_pre_scope_change(self):
+        self.check_resume(False,pre_scope=True)
+
+    def check_resume(self,legacy,pre_scope=False):
         t=self.t
         self.interrupt_once=True
         t.legacy()
         run=t.manager.command(t.db,self.signed(t.file_selection()[2]))['id']
         with closing(runs.database()) as db:
-            if legacy:
+            if pre_scope:
+                with patch.object(verification.model,'CATALOGUE_SCOPE',''):
+                    t.manager.tick(db)
+                with db:
+                    db.execute("UPDATE section_reviews SET receipt=json_remove(receipt,'$.scopedReview')")
+            elif legacy:
                 with patch.object(codex_review,'RULES',codex_review.LEGACY_RULES):
                     t.manager.tick(db)
                 with db:
@@ -224,6 +261,7 @@ class Agents(unittest.TestCase):
             self.assertEqual(row['completion'],'Awaiting review',row)
             self.assertEqual(len(self.turns),2)
             self.assertEqual(self.instructions[0],self.instructions[-1])
+            self.assertEqual('unrequested detail' in self.instructions[-1],not pre_scope)
             self.assertEqual('catalogue date is the meeting date' in self.instructions[-1],not legacy)
             self.assertEqual(len(self.source_calls),4)
             self.assertEqual(runs.class_usage(db,run=run),(0,0,0,0))

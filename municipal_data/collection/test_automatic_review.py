@@ -402,7 +402,9 @@ class AutomaticReview(unittest.TestCase):
             # Construct the archived pre-index journal with its version marker.
             # The original request digests, responses and token counts remain as recorded.
             with patch.object(citations,'passages',return_value={}):
-                self.assertEqual(self.tick(run)['status'],'paused')
+                self.assertEqual(self.tick(run)['status'],'queued')
+            # Older desks paused here. Recreate that state for recovery.
+            t.manager.command(t.db,dict(action='pause',batch=run))
             with self.c:
                 self.c.execute("""UPDATE section_reviews SET receipt=json_set(receipt,'$.sourceContract',4)
                     WHERE job IN (SELECT id FROM verification_jobs WHERE run=?)""",(run,))
@@ -413,8 +415,9 @@ class AutomaticReview(unittest.TestCase):
                 t.manager.command(t.db,args)
             t.manager.command(t.db,dict(args,confirmCitations=[pending['id']]))
             job=self.tick(run)
-            self.assertEqual(job['status'],'paused',job['message'])
+            self.assertEqual(job['status'],'queued',job['message'])
             self.assertIsNone(runs.recovery(self.c,run))
+            self.assertEqual(self.tick(run)['completion'],'Finished with gaps')
             self.assertEqual(calls.call_count,6)
             self.assertEqual([r['item'] for r in runs.merge_queue.queue(t.db,run,control=self.c,status='held')],[t.ident])
             self.assertFalse(runs.merge_queue.queue(t.db,run,control=self.c,status='pending'))

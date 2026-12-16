@@ -140,6 +140,15 @@ municipal_council_minutes for actual plenary minutes or statutory_plan_instructi
 Distinguish committees, summaries, agendas, votes, approvals and execution. Give short supported topics. Use named dates YYYY or YYYY-MM-DD, separate event, publication and reporting year.
 Choose a supported year_field. Claim only coverage supported by the listed rules, with separate date field and evidence.
 Use an empty uncertainty string for retain. Abstain on any unresolved uncertainty. Return empty unsupported fields for excluded or unresolved material."""
+CATALOGUE_SCOPE="""
+Apply uncertainty to the requested catalogue claims and their evidence. For each conflict
+identify the affected field and the conflicting page references in your reason. If it affects
+identity, authority, date basis, substantial topic coverage, transcription or another required
+claim, abstain. Never omit a required claim to pass. If a discrepancy concerns only an
+unrequested detail, report it separately in the reason without asserting either disputed
+value as a fact. Do not reject independently supported catalogue fields for that alone.
+For example, a reporting period and an approval date are separate facts. A disagreement
+on one does not change the other. Never substitute one for the other."""
 TASKS={
  'initial':"""Classify the original independently of candidate text. Select one meaningful exact contiguous
 range of numbered candidate lines per usable section. One-based inclusive lines. Prefer the entire section if faithful.

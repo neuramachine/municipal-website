@@ -91,6 +91,16 @@ try:
         t.manager.command(t.db,dict(action='start',spec=spec,allowAPI=True,shareOriginals=True,
                              autoReview=True,diagnoseSections=sys.argv[1]=='archive-source',
                              allowStore=False,availableCents=240,apiKey=t.args['apiKey']))
+    if sys.argv[1]=='archive-diagnose':
+        # A user can still pause a run to target a specific held section.
+        work=t.manager.unit
+        def pause_after_hold(db,ledger,job):
+            outcome=work(db,ledger,job)
+            if t.http.request.call_count==3:
+                assert outcome[0]=='queued'
+                t.manager.command(ledger,dict(action='pause',id=job['id'],city=job['city']))
+            return outcome
+        t.manager.unit=pause_after_hold
     with dashboard.ThreadingHTTPServer(('127.0.0.1',0),dashboard.Handler) as server:
         server.manager=t.manager
         t.manager.start()
@@ -154,10 +164,18 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
     await click('#showWork')
     proc.stdin.write('4\n')
    }
-   if(fault!=='archive-ok')await wait('.workSteps:has-text("Reviewer could not resolve")')
-   await click('#mergeQueue')
+   if(fault==='archive-diagnose'){
+    await wait('.workCard:has-text("Paused") [data-control=heldReviews]')
+    await click('#mergeQueue')
+   }else if(fault==='archive-ok'){
+    await click('#mergeQueue')
+   }else{
+    await click('#showResults')
+    await wait('#runList .runCard:has-text("Finished with gaps")')
+    assert.equal(await page.locator('#runList [data-control=reprocess]').count(),0)
+    await click('#runList [data-control=heldReviews]:has-text("View held (1)")')
+   }
    if(fault==='archive-source'){
-    await click('[data-review-state=held]')
     await click('[data-result="1"]')
     await wait('.diagnosisSummary:has-text("Unreadable or damaged original"):has-text("No retry")')
     assert.equal(await page.locator('.diagnosisSummary a').getAttribute('href'),'/api/reading-original?item=1#page=2')
@@ -192,7 +210,6 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
     await wait('#detail:has-text("#1 merged")')
     assert.deepEqual(await check(),{calls:6,topics:['Hours','Library vote']})
    }else if(fault==='archive-hold'){
-    await click('[data-review-state=held]')
     await click('[data-result="1"]')
     await wait('.heldEvidence:has-text("The closing hour is unclear.")')
     await click('.heldEvidence summary')

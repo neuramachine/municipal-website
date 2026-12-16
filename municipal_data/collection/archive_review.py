@@ -106,14 +106,20 @@ using its absolute page number as a string. Inspect every page. Give reason and 
     def validate(result,receipt):
         M.checked_pages(result,receipt,pages,len(pages))
         observations=M.indexed(result['observations'],'section',lambda x:x['observation'])
-        L.require(result['accept'] is True and
+        L.require(type(result['accept']) is bool and
                   set(observations)=={str(t['page']) for t in text if t['text'].strip()} and
-                  all(review.nonempty(v) for v in observations.values()),'Scan transcription failed source proof. No import.')
-        return result['evidence']
+                  all(review.nonempty(v) for v in observations.values()),'Incomplete scan text observations. No import.')
+        return result
     step='topics '+span+' recovery proof' if recovery else 'scan proof '+span
-    return ask(step,request,pages=pages,validate=validate)
+    # A complete refusal is different from a missing or invalid proof.
+    checked=ask(step,request,pages=pages,validate=validate)
+    if not checked['accept']:
+        raise Unresolved(f"Scan text disputed on pages {span}. "+checked['reason'])
+    return checked['evidence']
 
 def complete(meta,fields,results,labels,job,item):
+    if 'text' in fields and not any(c.isalnum() for part in results for t in part['transcriptions'] for c in t['text']):
+        raise Unresolved('No substantial text or tables recovered. Original archive unchanged.')
     provenance=dict(job=job['id'],model=job['model'],effort=job['effort'],sha256=item['sha'],
                     sections=[{k:v for k,v in part.items() if k!='transcriptions'} for part in results])
     if 'topics' in fields:

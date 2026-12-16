@@ -64,6 +64,7 @@ def history(db,item):
         json_extract(s.answer,'$.choose') choice,json_extract(s.answer,'$.certain') certain,
         json_extract(s.answer,'$.accept') accepted,json_extract(s.answer,'$.decision') decision,
         CASE WHEN json_extract(s.answer,'$.choose')='unable_to_judge'
+            OR (j.status='held' AND json_extract(s.answer,'$.certain')=0)
             THEN s.answer END abstention,
         CASE WHEN s.step LIKE 'topics % diagnosis' THEN s.answer END diagnosis,
         substr(json_extract(s.answer,'$.reason'),1,500) reason,
@@ -165,7 +166,7 @@ def check(db,job,send,step,body,pages,validate,visual,*,document=False):
 
     # Record a real refusal separately from a malformed reply. A replacement
     # may repair a bad response but cannot overrule a substantiated rejection.
-    proof=body['text']['format']['name']=='review_proof'
+    proof=body['text']['format']['name'] in ('review_proof','archive_proof')
     refused=None
     if not entry:
         try:

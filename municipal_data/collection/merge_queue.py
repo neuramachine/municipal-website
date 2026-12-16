@@ -37,6 +37,41 @@ def stage(db,item,run,job=None,update=None):
     L.change(db,item['id'],item['stage'],'merge',WAIT)
     return dict(id=item['id'],step='merge',stage='staged',detail=WAIT,classified=True)
 
+def held_rows(db,control,arc,city='',members=()):
+    """One definition for the review queue, run counts and saved-file selection."""
+    import sections
+    selected=L.encode(list(members))
+    # Only completed classification holds, never quarantined downloads.
+    rows=db.execute("""SELECT i.id item,i.title,i.city,i.revision,i.detail,i.sha,i.step,i.stage
+        FROM items i WHERE i.stage='held' AND i.step='closed'
+        AND EXISTS(SELECT 1 FROM reviews WHERE item=i.id AND step='independent')
+        AND (?='' OR (i.city=? AND i.id IN (SELECT value FROM json_each(?))))
+        ORDER BY i.updated DESC""",(city,city,selected))
+    held=[dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
+          for r in rows if reader.visible(arc,dict(r,stage='processed'))]
+    # A failed enrichment must leave an existing document in the
+    # archive. Its hold therefore lives in the review journal only.
+    for job in control.execute("""SELECT j.item,j.city,j.run,j.message,j.revision
+        FROM verification_jobs j
+        WHERE (j.status='held' OR (j.status='needs review' AND j.run IS NOT NULL))
+        AND j.comparison IS NULL AND (?='' OR (j.city=? AND j.item IN (SELECT value FROM json_each(?))))
+        AND NOT EXISTS(SELECT 1 FROM verification_jobs newer
+                       WHERE newer.item=j.item AND newer.comparison IS NULL AND newer.id>j.id)
+        ORDER BY j.updated DESC""",(city,city,selected)):
+        item=db.execute("SELECT * FROM items WHERE id=? AND city=? AND revision=? AND stage='stored'",
+                        (job['item'],job['city'],job['revision'])).fetchone()
+        if not item or item['step'] not in ('done','recover'):
+            continue
+        # A declined reclassification can leave a complete, searchable
+        # original. Show the hold without reopening a pending proposal.
+        record=sections.missing(arc,dict(item),True,True)
+        if record:
+            meta=json.loads(record['metadata_json'] or '{}')
+            held.append(dict(item=job['item'],run=job['run'],city=job['city'],revision=job['revision'],
+                             title=meta.get('publisher_title') or meta.get('catalog_title') or item['title'],
+                             detail=job['message']))
+    return held
+
 def queue(db,run=0,rejected=False,control=None,status=''):
     status=status or ('rejected' if rejected else 'pending')
     L.require(status in ('pending','held','rejected','approved'),'Unknown review status.')
@@ -57,35 +92,8 @@ def queue(db,run=0,rejected=False,control=None,status=''):
             return []
         city=source[0]
     if status=='held':
-        # Only completed classification holds, never quarantined downloads.
-        rows=db.execute("""SELECT i.id item,i.title,i.city,i.revision,i.detail,i.sha,i.step,i.stage
-            FROM items i WHERE i.stage='held' AND i.step='closed'
-            AND EXISTS(SELECT 1 FROM reviews WHERE item=i.id AND step='independent')
-            AND (?=0 OR (i.city=? AND i.id IN (SELECT value FROM json_each(?))))
-            ORDER BY i.updated DESC""",(run,city,L.encode(members)))
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
-            held=[dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])
-                  for r in rows if reader.visible(arc,dict(r,stage='processed'))]
-            # A failed enrichment must leave an existing document in the
-            # archive. Its hold therefore lives in the review journal only.
-            for job in control.execute("""SELECT j.item,j.city,j.run,j.message,j.revision
-                FROM verification_jobs j JOIN (
-                    SELECT item,max(id) last FROM verification_jobs WHERE comparison IS NULL GROUP BY item
-                ) latest ON j.id=latest.last
-                WHERE j.status IN ('held','needs review') AND j.run IS NOT NULL
-                AND (?=0 OR (j.city=? AND j.item IN (SELECT value FROM json_each(?))))
-                ORDER BY j.updated DESC""",(run,city,L.encode(members))):
-                item=db.execute("SELECT * FROM items WHERE id=? AND city=? AND revision=? AND stage='stored'",
-                                (job['item'],job['city'],job['revision'])).fetchone()
-                if not item:
-                    continue
-                record=runs.verification.sections.missing(arc,dict(item),True)
-                if record:
-                    meta=json.loads(record['metadata_json'] or '{}')
-                    held.append(dict(item=job['item'],run=job['run'],city=job['city'],revision=job['revision'],
-                                     title=meta.get('publisher_title') or meta.get('catalog_title') or item['title'],
-                                     detail=job['message']))
-            return held
+            return held_rows(db,control,arc,city,members)
     if status=='approved':
         # Archive matches and automatic imports do not establish operator approval.
         rows=db.execute("""SELECT p.item,p.run,p.title,p.role,i.city,i.revision,i.sha,i.step,i.stage,i.doc

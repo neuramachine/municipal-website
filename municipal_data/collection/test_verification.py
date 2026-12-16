@@ -177,11 +177,47 @@ class AdvancedReview(unittest.TestCase):
             return answer,receipt
         with patch.object(review_model,'call',side_effect=deny):
             job=self.sectional_run(completeArchive=True)
-        self.assertEqual(job['status'],'paused',job)
+        self.assertEqual((job['status'],job['completion'],job['heldReviews']),('finished','Finished with gaps',1))
+        self.assertIn('Scan text disputed',runs.merge_queue.queue(self.db,job['id'],status='held')[0]['detail'])
         self.assertEqual(old,self.metadata())
         self.assertEqual(self.f.arc.execute('SELECT count(*) FROM pages').fetchone()[0],0)
         self.assertEqual(self.f.arc.execute('SELECT count(*) FROM page_search').fetchone()[0],0)
         self.assertEqual(L.get(self.db,'items',self.ident)['step'],'recover')
+
+    def test_automatic_recheck_does_not_override_a_valid_scan_refusal(self):
+        old=self.archived_scan()
+        proofs=[]
+        def conflicting_proof(*args):
+            answer,receipt=self.archive_answer(*args)
+            if 'accept' in answer:
+                answer['accept']=bool(proofs)
+                answer['reason']='Looks correct' if proofs else 'Missing row in table'
+                proofs.append(answer['accept'])
+            return answer,receipt
+        with patch.object(review_model,'call',side_effect=conflicting_proof):
+            job=self.full_collection(autoReview=True)
+        self.assertEqual(proofs,[False,True])
+        self.assertEqual((job['heldReviews'],job['waitingMerge'],job['failures']),(1,0,0))
+        self.assertIn('Missing row in table',runs.merge_queue.queue(self.db,job['id'],status='held')[0]['detail'])
+        self.assertEqual(self.metadata(),old)
+        self.assertFalse(self.f.arc.execute('SELECT * FROM pages').fetchone())
+
+    def test_blank_scan_holds_before_any_merge(self):
+        old=self.archived_scan()
+        def blank(*args):
+            answer,receipt=self.archive_answer(*args)
+            if 'accept' in answer:
+                answer['observations']=[]
+            else:
+                for page in answer['transcriptions']:
+                    page['text']=''
+            return answer,receipt
+        with patch.object(review_model,'call',side_effect=blank):
+            job=self.sectional_run(completeArchive=True,reviewBeforeMerge=True)
+        self.assertEqual((job['completion'],job['heldReviews']),('Finished with gaps',1))
+        self.assertIn('No substantial text',runs.merge_queue.queue(self.db,job['id'],status='held')[0]['detail'])
+        self.assertFalse(runs.merge_queue.queue(self.db,job['id']))
+        self.assertEqual(self.metadata(),old)
 
     def test_history_selection(self):
         with closing(runs.database()) as control,control:
@@ -316,6 +352,26 @@ class AdvancedReview(unittest.TestCase):
             self.manager.command(self.db,first)
         self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
 
+    def test_documents_selection_continues_after_valid_abstention(self):
+        other,_,_=self.file_selection()
+        entries=self.args['items']+[dict(id=other,revision=L.get(self.db,'items',other)['revision'])]
+        def decline_first(size):
+            self.overrides={k:dict(decision='unable_to_judge',uncertainty='Conflicting dates')
+                            for k in ('initial','independent')} if self.http.request.call_count<=2 else {}
+            return self.answer(size)
+        self.response.read.side_effect=decline_first
+        args=dict(self.args,items=entries,autoReview=True,limitCents=480,availableCents=480,
+                  reviewBeforeMerge=True,allowStore=False)
+        self.manager.command(self.db,args)
+        self.manager.verifier.thread.join(20)
+        self.assertFalse(self.manager.verifier.busy())
+        with closing(runs.database()) as c:
+            self.assertEqual([(j['item'],j['status'],j['calls']) for j in verification.status(c)['jobs']],
+                             [(self.ident,'held',2),(other,'staged',3)])
+        self.assertEqual([x['item'] for x in runs.merge_queue.queue(self.db,status='held')],[self.ident])
+        self.assertEqual([x['item'] for x in runs.merge_queue.queue(self.db)],[other])
+        self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+
     def test_documents_archive_retry(self):
         self.finish('stored')
         old=self.metadata()
@@ -341,6 +397,20 @@ class AdvancedReview(unittest.TestCase):
         self.assertTrue(runs.merge_queue.detail(self.db,self.ident)['previous'])
         self.manager.command(self.db,self.pending())
         self.assertEqual(self.metadata()['document_type'],'municipal_council_minutes')
+
+    def test_held_retry_of_complete_record_keeps_original_and_surfaces_reason(self):
+        self.finish('stored')
+        old=self.metadata()
+        def uncertain(*args):
+            answer,receipt=self.archive_answer(*args)
+            return dict(answer,certain=False,reason='Conflicting dates'),receipt
+        with patch.object(review_model,'call',side_effect=uncertain):
+            row=self.retry_one(self.retry_args())
+        self.assertEqual((row['completion'],row['heldReviews']),('Previous result kept',1))
+        self.assertEqual([r['item'] for r in runs.merge_queue.queue(self.db,row['id'],status='held')],[self.ident])
+        self.assertEqual(runs.merge_queue.queue(self.db),[])
+        self.assertEqual(self.metadata(),old)
+        self.assertEqual(L.get(self.db,'items',self.ident)['step'],'done')
 
     def test_retry_archived(self):
         self.finish('stored')
@@ -1039,7 +1109,13 @@ class AdvancedReview(unittest.TestCase):
     def test_later_section_refusal_blocks_whole_document(self):
         self.check_new_sections(False,refusal=True)
 
-    def check_new_sections(self,manual,refusal=False):
+    def test_conflicting_dates_across_sections_hold_only_that_pdf(self):
+        self.check_new_sections(False,conflict=True)
+
+    def test_section_abstention_keeps_the_original_out_of_import(self):
+        self.check_new_sections(False,decline=True)
+
+    def check_new_sections(self,manual,refusal=False,conflict=False,decline=False):
         import pymupdf
         with pymupdf.open(stream=fixture.fixture(),filetype='pdf') as pdf:
             for _ in range(23):
@@ -1056,6 +1132,11 @@ class AdvancedReview(unittest.TestCase):
             result=json.loads(self.answer(0))
             answer=json.loads(result['output'][0]['content'][0]['text'])
             answer['page_checks']=[dict(page=n,observation='Library') for n in range(1,count+1)]
+            if 'dates' in answer and 'pages 13 through 24' in body['instructions']:
+                if conflict:
+                    answer['dates'][0]['value']='2025-06-13'
+                if decline:
+                    answer.update(decision='unable_to_judge',uncertainty='Missing date',topics=[],dates=[])
             if 'candidate' in data:
                 answer['excerpts'][0]['section']=min(data['candidate'],key=int)
             if 'excerpts' in data:
@@ -1081,7 +1162,18 @@ class AdvancedReview(unittest.TestCase):
             else:
                 job=self.sectional_run()
                 self.assertEqual(job['status'],'finished',job)
-            self.assertEqual(api.call_count,9)
+            self.assertEqual(api.call_count,6 if conflict or decline else 9)
+        if conflict or decline:
+            self.assertEqual((job['heldReviews'],job['completion']),(1,'Finished with gaps'))
+            history=review.record(self.db,item)
+            self.assertEqual(set(history),{'initial','independent'})
+            for entry in history.values():
+                self.assertEqual(entry['body']['decision'],'unable_to_judge')
+                self.assertEqual(len(entry['body']['sections']),3)
+                self.assertIn('could not be retained' if decline else 'Conflicting document identity',entry['body']['reason'])
+                self.assertFalse(entry['body']['topics'])
+            self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
+            return
         if refusal:
             self.assertEqual(L.get(self.db,'items',item)['stage'],'held')
             self.assertFalse(review.record(self.db,item)['proof']['body']['accept'])

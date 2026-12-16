@@ -56,9 +56,9 @@ function heldEvidence(job,rows,itemId){
  // Only the last decision on this job can explain its current hold.
  // Older disagreements may have been resolved by a later source check.
  const last=rows?.filter(r=>r.job===job.id).sort((a,b)=>b.callId-a.callId)[0]
- if(last?.result!=='Unresolved'||!last.reason)return ''
+ if(!['Unresolved','Unconfirmed'].includes(last?.result)||!last.reason)return ''
  const notes=last.pageNotes||[]
- return '<div class="heldEvidence"><b>Why the reviewer stopped</b>'+
+ return '<div class="heldEvidence"><b>Why this file is held</b>'+
   '<p dir="auto">'+esc(last.reason)+'</p><small>No changes were imported from this review.</small>'+
   (job.diagnoseTarget?'<button class="primary" data-diagnose="'+job.id+'" data-run="'+job.run+
    '" data-document="'+Number(itemId)+'">Diagnose pages '+esc(job.diagnoseTarget.span)+'…</button>':'')+
@@ -162,9 +162,10 @@ async function showClassification(button,anchor=null,previous=''){
  const topics=rec?.topics||x?.topics
  let html='<h2>'+esc(item.city)+' · '+esc(id)+'</h2>'
  if(!archived&&reviewProgress(last)){
-  html+='<div role="status" class="reviewProgress"><b>'+esc(reviewProgress(last))+'</b>'+
+  const held=heldEvidence(last,item.reviewHistory,id)
+  html+='<div role="status" class="reviewProgress"><b>'+esc(held?'Held for review':reviewProgress(last))+'</b>'+
    (last.model?'<small>'+esc(last.model)+' · '+esc(last.effort)+'</small>':'')+
-   heldEvidence(last,item.reviewHistory,id)+
+   held+
    (paused?'<p>'+esc(last.message)+'<br>Continue to check saved replies and finish the remaining steps.</p>'+
     (state.view==='runs'?resumeReview(last):'<button class="link" data-view="runs">Open collection work</button>'):'')+'</div>'
  }
@@ -665,7 +666,7 @@ async function openMergeList(run=0,status='pending',query='',notice='',resultFil
   (run?'<p>Run #'+run+' · <button class="link" id="allProposals">All runs</button></p>':'')+
   '<p role="status">'+esc(notice)+'</p><div class="deskViews" id="reviewStates" style="flex-wrap:wrap" role="group" aria-label="Review status">'+
   Object.entries(names).map(([key,label])=>'<button data-review-state="'+key+'" aria-pressed="'+(key===status)+'">'+label+'</button>').join('')+'</div>'+
-  '<p><small>'+({pending:'Passing classifications waiting for your approval.',held:'Unresolved classifications. Open a file to see why or reclassify it.',rejected:'Proposals you rejected. Open one to reconsider it.',approved:'Files you approved and merged into the archive.'})[status]+'</small></p>'+
+  '<p><small>'+({pending:'Passing classifications waiting for your approval.',held:'These reviews did not change the archive. Collection can continue. Open a file for the evidence or to reclassify it.',rejected:'Proposals you rejected. Open one to reconsider it.',approved:'Files you approved and merged into the archive.'})[status]+'</small></p>'+
   '<label class="proposalSearch">Find a result<input type="search" id="proposalQuery" dir="auto" placeholder="Municipality, run, ID, type or title"></label>'+
   (pending?'<label>Reviewer results<select id="compareFilter"><option value="">All results</option><option value="flags">Differences or uncertain</option><option value="agreement">Agreement</option><option value="none">Not compared</option></select></label><div class="flex reviewTools"><button class="primary" id="comparePicked" disabled>Review with model</button><button class="link" id="pickAll">Select all</button><button class="link" id="pickUnreviewed"></button><button class="link" id="removePicked" disabled>Remove selected</button><button class="link" id="stopCompare" hidden>Stop review</button></div>':'')+
   '<small id="proposalCount"></small><div id="proposalRows"></div>')

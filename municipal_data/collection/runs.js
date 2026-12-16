@@ -744,8 +744,12 @@ function workCard(jobs,group,expanded){
  const activity=current.slice(0,3).map(x=>x.city+' · '+stageText(x.message)).join(' / ')
  const completed=group?.progress?.completed??Object.values(j.counts).reduce((sum,n)=>sum+n,0)
  const pending=paused.find(x=>x.classificationRecovery)?.classificationRecovery
+ // Explain a hold from a previous desk version without resuming a paused job.
+ const legacyHold=!batch&&j.status==='paused'&&j.heldReviews&&!j.failures&&!pending&&
+  j.message?.startsWith('Reviewer could not resolve #')&&j.message.endsWith('Continue to move on.')
  const deferred=jobs.reduce((n,x)=>n+(x.budgetDeferred||0),0)
  const progress=current.length?[activity,completed&&!activity.includes('Section ')?fmt(completed)+' steps done':''].filter(Boolean).join(' · '):
+  legacyHold?'The disputed file is in Review → Held. Continue to move on to other documents.':
   pending?.cutoff?'#'+pending.item+' · Response limit reached on pages '+pending.cutoff.span+'. Confirm one retry.':
   pending?.citation?'#'+pending.item+' · Pages '+pending.citation+' need a new check against the original PDF':
   pending?.savedReviewer?'#'+pending.item+' · Reviewer reply saved · Continue to validate '+stageText(pending.savedReviewer):
@@ -974,7 +978,7 @@ function historyMatches(){
  if(status==='deleted')return (runsData.deletedResults||[]).filter(j=>(!batch||j.batch===batch)&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
  return runsData.runs.filter(j=>(!batch||j.batch===batch)&&
-  (!status||(status==='followup'?!!j.spec.history:status==='unfinished'?unfinishedFiles(j)&&!currentFollowup(j):status==='attention'?j.linksReport?.unresolved||j.waitingMerge||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
+  (!status||(status==='followup'?!!j.spec.history:status==='unfinished'?unfinishedFiles(j)&&!currentFollowup(j):status==='attention'?j.linksReport?.unresolved||j.waitingMerge||j.heldReviews||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
 }
 function renderHistory(){
