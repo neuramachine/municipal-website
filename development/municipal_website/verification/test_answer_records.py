@@ -245,3 +245,80 @@ class AnswerRecordsTests(TestCase):
             ar.AnswerRecords(path,ar.fingerprint(path),self.index)
         with self.assertRaisesRegex(ValueError,'Changed'):
             ar.AnswerRecords(path,'00'*32,self.index)
+
+    def test_verified_first_after_budget_only(self):
+        hits = ar.bind(self.index,self.card)
+        verifier = Mock(return_value=True)
+        model = Mock(return_value=dict(refs=[1,2],support='partial'))
+        selection = ar.Selection('q',[(self.card,hits),(dict(self.card,id='b'),hits)],model,verifier)
+        self.assertIsNone(selection.select([[1,'title','x'*4400]]))
+        verifier.assert_not_called()
+        self.assertEqual(selection.select([[1,'title','more']]),[1])
+        verifier.assert_called_once_with(self.card,hits)
+        self.assertEqual(selection.state['selected'],['a'])
+        self.assertEqual(len(model.call_args.args[1]['evidence']),2)
+
+    def test_verified_is_partial_and_preserves_safeguards(self):
+        hits = ar.bind(self.index,self.card)
+        chat = Mock(return_value=dict(refs=[1],support='direct',business_request=False,
+                                      requested_amount='total',supported_amount='increase'))
+        s = ar.Selection('q',[(self.card,hits)],chat,Mock(return_value=True))
+        s.select()
+        self.assertEqual(s.hits,hits)
+        self.assertFalse(s.direct)
+        chat.assert_not_called()
+        for card in (dict(self.card,scope='business'),dict(self.card,amount_role='total')):
+            s = ar.Selection('q',[(card,hits)],chat,Mock(return_value=True))
+            s.select()
+            self.assertFalse(s.hits)
+
+    def test_unavailable_or_declined_returns_to_unboosted_search(self):
+        import answer_verifier as av
+        index = ResearchIndex.__new__(ResearchIndex)
+        index.uri = ':memory:'
+        index.embed = Mock(return_value=np.ones(3))
+        index.scores = Mock(side_effect=['boosted','regular']*2)
+        index.answers = Mock()
+        index.answers.lookup.return_value=[(self.card,ar.bind(self.index,self.card))]
+        for verifier in (av.Verifier('http://127.0.0.1:1/api/', 'q'), Mock(return_value=False)):
+            def select(*args):
+                raise AssertionError('unexpected call')
+            select.verifier = verifier
+            select.answer_selection = Mock()
+            with patch.object(ar.es,'select', return_value=['original']) as ordinary:
+                self.assertEqual(index.ranked_pages(self.card['questions'][0],set(),select),['original'])
+                self.assertEqual(ordinary.call_args.args[-2],'regular')
+                self.assertIsNone(ordinary.call_args.args[0].answers)
+                self.assertIsNotNone(index.answers)
+                self.assertTrue(select.ordinary_only)
+                self.assertFalse(hasattr(select,'enriched'))
+                select.answer_selection.assert_not_called()
+        self.assertEqual(index.embed.call_count,2)
+
+    def test_verifier_contract_and_no_retries(self):
+        import answer_verifier as av
+        from io import BytesIO
+        hits = ar.bind(self.index,self.card)
+        def wire(r):
+            return BytesIO(json.dumps(r).encode())
+        for reply,ok in [({'supported':True},True),({'supported':False},False),
+                         ({'supported':1},False),({'supported':True,'other':1},False)]:
+            tag = wire(dict(models=[dict(name=av.MODEL,digest=av.DIGEST)]))
+            result = wire(dict(model=av.MODEL,done=True,done_reason='stop',
+                               message=dict(content=json.dumps(reply))))
+            check = av.Verifier('http://127.0.0.1:1/api/', 'q')
+            with patch.object(av,'urlopen',side_effect=[tag,result]) as call:
+                self.assertIs(check(self.card,hits),ok)
+                self.assertFalse(check(self.card,hits))
+                self.assertEqual(call.call_count,2)
+                packet=json.loads(call.call_args.args[0].data)
+                self.assertEqual(packet['format'],av.FORMAT)
+                self.assertEqual(packet['options'],av.OPTIONS)
+                self.assertFalse(packet['think'])
+        for scenario in (TimeoutError(),wire(dict(models=[dict(name=av.MODEL,digest='wrong')]))):
+            with patch.object(av,'urlopen',side_effect=[scenario]) as call:
+                self.assertFalse(av.Verifier('http://127.0.0.1:1/api/', 'q')(self.card,hits))
+                self.assertEqual(call.call_count,1)
+        with av._slot, patch.object(av,'urlopen') as call:
+            self.assertFalse(av.Verifier('http://127.0.0.1:1/api/', 'q')(self.card,hits))
+            call.assert_not_called()

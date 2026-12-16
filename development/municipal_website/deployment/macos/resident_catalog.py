@@ -30,6 +30,7 @@ def visible_page(page):
     operations = page.get_bboxlog()
     if any(kind == 'ignore-text' for kind, _ in operations):
         return False
+    highlights = []
     for shape in page.get_drawings():
         color, box = shape['fill'], shape['rect']
         if not color or box.width < 5 or box.height < 4:
@@ -43,8 +44,18 @@ def visible_page(page):
                     break
                 if kind == 'fill-text':
                     text = pymupdf.Rect(bounds)
-                    if (box & text).get_area() > .55 * min(box.get_area(),text.get_area()):
+                    overlap = (box & text).get_area()
+                    if overlap <= .55 * min(box.get_area(),text.get_area()):
+                        continue
+                    # A small translucent highlight can lie almost entirely
+                    # inside a long text run. Do not mistake it for an opaque
+                    # cover. Fail closed on dark, stacked or extensive fills.
+                    if (shape.get('fill_opacity',1) > .51 or max(color)<.75
+                            or overlap > .05*text.get_area()
+                            or any(box.intersects(other) for other in highlights)):
                         return False
+            if shape.get('fill_opacity',1)<=.51:
+                highlights.append(box)
     return True
 
 

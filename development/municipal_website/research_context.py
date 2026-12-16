@@ -199,6 +199,46 @@ class Context:
                                          heading=event['heading'],event=event['id']))
         return sorted(pointers,key=lambda p:p['when'],reverse=True)[:2]
 
+    def place_reference(self,index,info,verify):
+        """Bind a report's alternate project name to an explicit printed alias.
+
+        Related questions only nominate originals. Never use their summaries
+        or the older publication's predictions as present-day evidence.
+        """
+        names = [n.strip() for n in info['place'].split('·')]
+        if len(names)!=2:
+            return
+        printed = [n for n in names if es.phrase(n,info['heading'])]
+        if len(printed)!=1:
+            return
+        alias = next(n for n in names if n not in printed)
+        docs = dict.fromkeys(doc for i,(_,_,meta) in enumerate(self.entities)
+                             if meta.get('issue')==info['issue'] for doc,_ in index.links[i])
+        for doc in docs:
+            version = index.versions.get(doc,{})
+            if version.get('kind')!='publisher_text_excerpt' or not sp.eligible(index.catalog,doc,[1]):
+                continue
+            path,mime = verify(doc)
+            if mime!='text/plain':
+                continue
+            _,body = es.clean_excerpt(path,sp.compact(path.read_text(encoding='utf-8')),version)
+            # Require the literal parenthesized alias immediately after the
+            # printed place (optionally followed by the municipality).
+            for match in re.finditer(r'\(([^()]{1,70})\)',body):
+                if sp.tokens(match[1])!=sp.tokens(alias):
+                    continue
+                before = body[:match.start()].split()
+                for size in (len(sp.tokens(printed[0])),len(sp.tokens(printed[0]+' '+self.municipality))):
+                    name = ' '.join(before[-size:])
+                    if not es.phrase(printed[0],name):
+                        continue
+                    if size>len(sp.tokens(printed[0])) and not es.phrase(self.municipality,name):
+                        continue
+                    quote = name+' '+match[0]
+                    if quote in body:
+                        return self.hit(index,doc,1,quote,dict(role='place name',subject=info['place'],
+                                        text='זיהוי המקום במקור: '+quote))
+
     def collect(self, index, db, query, scores, years, months, verify):
         parsed = subject(query,self.municipality)
         if not parsed:
@@ -206,20 +246,27 @@ class Context:
         intent, terms = parsed
         today = date.today().isoformat()
         if intent=='progress':
-            reports = []
             for _,doc,page,body,info in es.dated_pages(index,db,query,years,months,verify):
                 if info['date']>today or not any(covers(terms,n) for n in info['place'].split('·')):
                     continue
                 for kind,clause in info['fields']:
                     if kind!='clause' or not re.search('בביצוע|בתכנון|הושלמ|בוצע|התחיל|בהקמה',clause):
                         continue
-                    when = '.'.join(reversed(info['date'].split('-')))
-                    text = f"לפי {info['issuer']} ({when}), {info['place']} — {clause}. זהו מצב מדווח למועד הדוח."
+                    place = self.place_reference(index,info,verify)
+                    label = info['place'] if place else info['heading']
+                    # The document date orders editions. It does not establish
+                    # a site inspection date or the state of work today.
+                    text = f"לפי הדוח על {label} — {clause}. המצב כיום לא אומת."
+                    # Keep any forecast with its own page heading and caption.
+                    periods = [value for kind,value in info['fields'] if kind=='period']
+                    if len(periods)==1:
+                        from factual_answers import display
+                        period = display(dict(info,source=periods[0],kind='period'))
+                        text += ' '+period.split(' — ',1)[-1]+'.'
                     focus = dict(role='dated report',date=info['date'],subject=info['place'],text=text,
-                                 limit='Report date only. Forecasts are not completion.')
-                    reports.append(self.hit(index,doc,page,body,focus))
-            if reports:
-                return reports[:1]
+                                 limit='Reported progress only. Forecasts are not completion.')
+                    report = self.hit(index,doc,page,body,focus)
+                    return [report,place] if place else [report]
 
         recent = bool(RECENT.intersection(words(query)))
         meeting_year = bool(years and re.search(r'\bבשנת\s+\d{4}\b',query))
@@ -309,7 +356,11 @@ def synthesize(chat, question, keep, hits, passages):
             raise ValueError('Changed research evidence')
         units.append(dict(ref=ref,source=hit['ident'],page=hit['page'],quote=p['text'],**hit['focus']))
     selected = [1]
-    if len(units)==2 and units[1]['role']=='discussion':
+    if len(units)==2 and units[1]['role']=='place name':
+        if units[0]['role']!='dated report' or units[0]['subject']!=units[1]['subject']:
+            raise ValueError('Unrelated place citation')
+        selected = [1,2]
+    elif len(units)==2 and units[1]['role']=='discussion':
         if units[0]['record']!=units[1]['record'] or units[0]['source']!=units[1]['source']:
             raise ValueError('Mismatched discussion and decision')
         selected = [1,2]

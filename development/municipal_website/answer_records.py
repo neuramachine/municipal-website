@@ -197,9 +197,14 @@ def choose(chat, query, candidates, *, ordinary=(), state=None):
     return selected
 
 
+class OrdinarySearch(Exception):
+    """Resume without answer ranking, selection or supplementation."""
+
+
 class Selection:
     """One request, one set of opaque choices. Only approved units can skip construction."""
-    def __init__(self, query, options, chat):
+    def __init__(self, query, options, chat, verifier=None):
+        self.verifier = verifier
         self.query, self.options, self.chat = query, options, chat
         self.state, self.hits = {}, []
 
@@ -217,11 +222,31 @@ class Selection:
                 return None
         if not included:
             return None
-        self.hits = choose(self.chat,self.query,included,ordinary=ordinary,state=self.state)
         log = es.trace.get()
         if log is not None:
             log['answer_options'] = [c['id'] for c,_ in included]
             log['answer_selection'] = self.state
+        if self.verifier is None:
+            self.hits = choose(self.chat,self.query,included,ordinary=ordinary,state=self.state)
+        else:
+            # Verify only the first whole option that survived the original budget.
+            card, hits = included[0]
+            if not self.verifier(card, hits):
+                raise OrdinarySearch
+            from factual_answers import MONEY
+            sensitive = (card['scope']=='business' or card.get('amount_role')
+                         or any(MONEY.search(h['focus']) for h in hits))
+            if ordinary or sensitive:
+                # Keep existing checks on amounts, business obligations, conflicts
+                # and complementary passages. Never offer a second unverified card.
+                self.hits = choose(self.chat,self.query,included[:1],ordinary=ordinary,state=self.state)
+            if not sensitive and not self.hits and self.state.get('support') not in (
+                    'private_live','conflict','wrong_scope'):
+                # Relevance establishes one point only. Keep it as a checked
+                # alternate when ordinary synthesis has no supported statement.
+                self.hits = hits
+                self.state.update(selected=[card['id']], support='partial')
+                self.state.setdefault('ordinary', [])
         return self.state['ordinary']
 
     @property

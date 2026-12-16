@@ -536,6 +536,35 @@ def sections(chat,request,keep,hits):
     return dict(out[0],additional=out[1:],address_lookup=False)
 
 
+def prose_identification(question, hits):
+    """Use the direct-span check for single prose identifications only."""
+    tokens = sp.tokens(question)
+    if (not tokens or tokens[0] not in {'מי','מהו','מהי','איזה','איזו'}
+            or any(h['unit']!='html' for h in hits)
+            or '?' in question.rstrip('?') or any(t.startswith('ו') or t.isdigit() for t in tokens[1:])):
+        return False
+    words = es.terms(question)
+    return len(words)>=2 and any(
+        words<=es.overlap(words,block.partition(',')[0]) and not re.search(r'[\d@₪]|https?://',block)
+        for h in hits for block in h.get('focus',{}).get('blocks',[])
+        if ',' in block)
+
+
+def identity_span(question, text):
+    """Leave conditions intact. Trim only a trailing coordinated description
+    when the complete requested relation and its name precede it.
+    """
+    from decision_synthesis import CONDITION
+    head,sep,tail = text.partition(', ')
+    words = es.terms(question)
+    if (sep and tail.startswith('ו') and not CONDITION.search(tail)
+            and not re.search(r'\bו?(?:רק|אם|למעט|אולם|אבל|בתנאי|ללא|לא|אלא|בלבד|בכפוף)\b',tail)
+            and not re.search(r'[\d@₪]|https?://',text)
+            and words<=es.overlap(words,head) and es.terms(head)-es.overlap(es.terms(head),question)):
+        return head
+    return text
+
+
 def answer(chat, request, keep, hits, catalog):
     """Use one answer-model call. The model cannot emit a structured value."""
     passages = request['passages']
@@ -553,8 +582,9 @@ def answer(chat, request, keep, hits, catalog):
     # Raw text and PDF windows stay on the existing direct-claim path.
     # A sentence boundary alone does not establish a responsive answer.
     ordinary = {'html','table','official_candidate'}
+    identification = bool(hits) and prose_identification(request['question'],hits)
     if hits and not es.identifiers(request['question']) and (
-            all(h['unit'] in ordinary for h in hits) or
+            (all(h['unit'] in ordinary for h in hits) and not identification) or
             all(h['unit']=='decision' and h.get('focus',{}).get('blocks')
                 and not list(amounts(h['body'])) for h in hits)):
         return sections(chat,request,keep,hits)
@@ -731,8 +761,12 @@ def answer(chat, request, keep, hits, catalog):
             if span is None:
                 return refuse('explanation changed or split source facts')
             a,b = span
+            if identification and direct:
+                b = a+len(identity_span(request['question'],text[a:b]))
             spans.append(dict(reference=ref,kind='clause',start=a,end=b,source=text[a:b]))
         selected = ' '.join(f['source'] for f in spans)
+        if identification and not relevant(request['question'],hits[ref-1]['title'],selected):
+            return refuse('identification lost scope')
         words = es.terms(request['question'])
         # Lexical overlap cannot be required across languages.
         hebrew = {word for word in words if re.fullmatch('[א-ת]+',word)}

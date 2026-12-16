@@ -280,30 +280,46 @@ class ResearchIndex:
                 ranked = self.scores(db, query, scope_words, vector=vector)
                 with answer_timing.span('answer_records'):
                     options = records.lookup(self, query, scope_words, vector, select, ranked)
+                verifier = getattr(select_sources, 'verifier', None)
                 if options:
-                    from answer_records import Selection
-                    selection = select_sources.enriched = Selection(query,options,select)
-                    # Exact, reviewed formulations still require a semantic
-                    # choice. Partial or declined matches continue to retrieval.
-                    from official_pages import canonical
-                    if any(canonical(query)==canonical(q) for q in options[0][0]['questions']):
-                        selection.select()
-                        if selection.direct:
-                            return selection.hits
-                        if selection.state.get('blocked'):
-                            return []
+                    from answer_records import Selection, OrdinarySearch
+                    selection = select_sources.enriched = Selection(query, options, select, verifier)
+                    try:
+                        return self._select_pages(db, query, scope_words, ranked, select_sources, selection)
+                    except OrdinarySearch:
+                        del select_sources.enriched
+                if verifier is not None:
+                    # Request-local view only. Undo the optional ranking boost and
+                    # duplicate-page policy without copying or mutating shared data.
+                    from copy import copy
+                    ordinary = copy(self)
+                    ordinary.answers = None
+                    select_sources.ordinary_only = True
+                    ranked = ordinary.scores(db, query, scope_words, vector=vector)
+                    return ordinary._select_pages(db, query, scope_words, ranked, select_sources, None)
             else:
                 ranked = self.scores(db, query, scope_words)
-            with answer_timing.span('evidence_selection'):
-                hits = evidence_selection.select(self, db, query, scope_words, ranked, select_sources)
-            if selection:
-                # Structured units and decision synthesis bypass the ordinary
-                # selector. Preserve them and keep a checked alternate for a miss.
-                if not selection.state:
-                    selection.select()
+            return self._select_pages(db, query, scope_words, ranked, select_sources, None)
+
+    def _select_pages(self, db, query, scope_words, ranked, select_sources, selection):
+        if selection:
+            from official_pages import canonical
+            if any(canonical(query)==canonical(q) for q in selection.options[0][0]['questions']):
+                selection.select()
+                if selection.direct:
+                    return selection.hits
                 if selection.state.get('blocked'):
                     return []
-                if selection.hits and (not hits or selection.direct and
-                        not any(h['unit'] in ('synthesis','reviewed_context','report','record') for h in hits)):
-                    return selection.hits
-            return hits
+        with answer_timing.span('evidence_selection'):
+            hits = evidence_selection.select(self, db, query, scope_words, ranked, select_sources)
+        if selection:
+            # Structured units and decision synthesis bypass the ordinary
+            # selector. Preserve them and keep a checked alternate for a miss.
+            if not selection.state:
+                selection.select()
+            if selection.state.get('blocked'):
+                return []
+            if selection.hits and (not hits or selection.direct and
+                    not any(h['unit'] in ('synthesis','reviewed_context','report','record') for h in hits)):
+                return selection.hits
+        return hits

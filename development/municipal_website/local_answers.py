@@ -300,6 +300,9 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 def select_answers(instruction, data, schema, maximum):
                     return passage_chat(instruction, data, schema, maximum, keep, timeout=8)
                 select_sources.answer_selection = select_answers
+                if api := os.getenv('MUNICIPAL_ANSWER_VERIFIER_API'):
+                    from answer_verifier import Verifier
+                    select_sources.verifier = Verifier(api, query)
             recovery = None
             if os.getenv('MUNICIPAL_ANSWER_RECOVERY')=='1' and not record:
                 from answer_recovery import Recovery
@@ -321,7 +324,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                     experimental = callable(getattr(type(research), 'render_answer', None))
                     if experimental:
                         # Only a loaded, verified index can supply complementary parts.
-                        if getattr(research, 'answers', None):
+                        if getattr(research, 'answers', None) and not getattr(select_sources,'ordinary_only',False):
                             request['answer_records_enabled'] = True
                         answer = research.render_answer(passage_chat, request, keep, hits, research.catalog)
                     else:
@@ -347,7 +350,8 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                     recovered = recovery.attempt(passage_chat,keep,hits,suspect)
                     if recovered:
                         hits, statements = bind_recovery(recovered,city,city_label)
-            if strict and statements and getattr(research, 'answers', None):
+            if (strict and statements and getattr(research, 'answers', None)
+                    and not getattr(select_sources,'ordinary_only',False)):
                 from answer_records import UNSAFE
                 if any(UNSAFE.search(s['text']+' '+s['quote']) for s in statements):
                     statements = []

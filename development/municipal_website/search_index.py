@@ -460,6 +460,7 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
             href = original(*key)
             distinct = (item['unit'] in ('decision','record','answer_record','report','directory','directory_result','tender_result','service_result','pdf_result')
                         or getattr(research,'answers',None) and item['unit']=='refreshed_web'
+                        and not getattr(select_sources,'ordinary_only',False)
                         or getattr(research,'synthesis',False) and item['unit'] in ('synthesis','reviewed_context'))
             if getattr(research, 'render_answer', None) and distinct:
                 key += (item['body'],)

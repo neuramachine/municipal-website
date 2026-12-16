@@ -376,8 +376,40 @@ def dated_pages(index, db, query, years, months, verify, projects=()):
             if 1<=page<=len(pdf):
                 focus = report_blocks(pdf[page-1], names, body)
                 if focus:
-                    focus.update(date=date,issuer=event['issuer'],place=place)
+                    focus.update(date=date,issuer=event['issuer'],place=place,issue=event.get('issue'))
                     yield i, doc, page, body, focus
+
+
+def competing_answer(best, choices, words):
+    """A bounded motion is precise about the vote, not every subject it mentions."""
+    if best['unit']!='decision':
+        return False
+    matched = overlap(words,best['body'])
+    return any(len(overlap(words,c['body']))>len(matched)
+               for c in choices if c['unit']!='decision')
+
+
+def prefer_instructions(valid, choices, words):
+    """Resolve a cross-family tie only for the same published contact channel."""
+    if not valid:
+        return valid
+    first = choices[valid[0]-1]
+    if first['unit'] not in ('html','official_candidate'):
+        return valid
+    def addresses(text):
+        return contacts(text) | set(re.findall(r'[\w.+-]+@[\w.-]+\.[a-z]+',text.casefold()))
+    common = addresses(first['body'])
+    if not common:
+        return valid
+    for number in valid[1:]:
+        other = choices[number-1]
+        if (other['unit']=='refreshed_web' and not other['focus']['history']
+                and len(overlap(words,other['title']))>len(overlap(words,first['title']))
+                and any('(https://' in block and common & addresses(block)
+                        for block in other['focus']['blocks'])):
+            # A URL is only a ranking cue. Only the gateway can authorize an action.
+            return [number, *[i for i in valid if i!=number]]
+    return valid
 
 
 def select(index, db, query, scope, ranked, select_sources):
@@ -747,7 +779,8 @@ def select(index, db, query, scope, ranked, select_sources):
         # the same document. Never ask a second model to rewrite the contact.
         report['outcome']='directory choices'
         result=choices
-    elif strong and all(u['body']==best['body'] or u['score']<best['score']-.04 for u,_,_ in ordered):
+    elif (strong and not (select_sources and not exact and competing_answer(best,choices,words))
+          and all(u['body']==best['body'] or u['score']<best['score']-.04 for u,_,_ in ordered)):
         report['outcome']='structured unit'
         for item in choices[1:]:
             reject(item['ident'],'lower ranked than a structured match')
@@ -758,6 +791,7 @@ def select(index, db, query, scope, ranked, select_sources):
         chosen=select_sources(query,candidates)
         report['raw_selector_output']=chosen
         valid = [i for i in chosen if type(i) is int and 1<=i<=len(choices)] if isinstance(chosen,list) else []
+        valid = prefer_instructions(valid,choices,words)
         if valid and choices[valid[0]-1]['unit']=='report':
             # Keep the sibling scopes together for field selection. Each keeps
             # its own physical page and quote, even within a single document.
