@@ -321,7 +321,8 @@ def run_file(db,control,job,key,until):
         old=control.execute("""SELECT coalesce(json_extract(receipt,'$.sourceContract'),1),
                 json_extract(receipt,'$.outputLimit')
                 FROM section_reviews WHERE job=? AND step=?""",(job['id'],step)).fetchone() if recovering else None
-        version=old[0] if old else (9 if automatic else 2)
+        scan='transcriptions' in body['text']['format']['schema']['properties']
+        version=old[0] if old else (10 if scan else 9 if automatic else 2)
         special=diagnosis.STEPS.fullmatch(step)
         if version>=8 and special:
             # Reasoning and the final structured answer share this allowance.
@@ -444,7 +445,9 @@ def run_file(db,control,job,key,until):
                                 (' · Checking this section again' if result['retry'] else ' · Kept out of import'))
             return result
         if not automatic:
-            result=send(step,body,[])
+            # Older manual scan requests used version 2 without page_contract.
+            scan='transcriptions' in body['text']['format']['schema']['properties']
+            result=send(step,body,pages if scan else [])
             return validate(*result) if validate else result
         if pages is None:
             images=sum(c['type']=='input_image' for c in body['input'][0]['content'])
@@ -481,7 +484,7 @@ def classify_original(db,control,job,ask,spec,hold,until):
             try:
                 return sections.enrich(db,arc,item,job,ask,spec.get('completeArchive',False),hold,
                                        spec.get('reviewFile',{}).get('reclassify',False))
-            except sections.archive.Unresolved as exc:
+            except (sections.archive.Unresolved,auto.UnusableEvidence) as exc:
                 with L.worker_write(db):
                     L.problem(db,item['city'],'item',ident,'Classification',str(exc))
                 return 'held',str(exc)
@@ -536,6 +539,18 @@ def classify_original(db,control,job,ask,spec,hold,until):
             result=collect.submit_review(db,agent,answer,auto_store=not outside,checkpoint=checkpoint)
             if outside and result['stage']=='verified':
                 return 'outside',f'Confirmed year {year} outside selected range. Kept locally.'
+        except auto.UnusableEvidence as exc:
+            # No synthetic judgment. Freeze the failed attempt separately from
+            # a valid abstention and from protected or quarantined downloads.
+            with L.worker_write(db):
+                db.execute('BEGIN IMMEDIATE')
+                current=L.get(db,'items',ident)
+                L.require(current['owner']==agent and current['expires']>=time.time()
+                          and current['revision']==revision and current['sha']==item['sha'],
+                          'Original or review claim changed. Check the saved review.')
+                L.change(db,ident,'held','review_failed',str(exc))
+                L.problem(db,item['city'],'item',ident,'Classification',str(exc))
+            return 'held',str(exc)
         finally:
             with db:
                 db.execute('UPDATE items SET owner=NULL,expires=NULL WHERE id=? AND owner=? AND revision=?',

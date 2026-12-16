@@ -19,8 +19,11 @@ def eligible(db,arc,item):
                    (item['id'],)).fetchone()):
         return False
     if item['stage']=='held':
-        # Only a completed source judgment can be reconsidered. A quarantine,
-        # failed download, unverified source or sealed original stays closed.
+        # A review failure can precede the first valid judgment. Only this
+        # distinct state can be retried without completed source judgments.
+        if item['step']=='review_failed':
+            return bool(not item['doc'] and item['extraction'] and reader.visible(arc,dict(item,stage='processed')))
+        # A quarantine, failed download or sealed original stays closed.
         if item['step']!='closed' or item['doc'] or not item['extraction']:
             return False
         history=review.record(db,item['id'])
@@ -75,6 +78,8 @@ def previous(db,item,old):
                        or meta.get('original_document_role') or meta.get('document_type'),
                   dates=meta.get('verified_source_dates') or meta.get('reviewed_source_dates') or meta.get('catalog_date'),
                   topics=meta.get('source_topics'))
+    elif item['step']=='review_failed':
+        data=dict(reason=item['detail'])
     else:
         history=review.record(db,item['id'])
         body=history.get(review.winner(history),history['initial'])['body']
@@ -136,6 +141,7 @@ def run(db,item,job,pinned,classify):
         status,message=classify(trial)
         if status!='staged':
             history=review.record(trial,item['id'])
-            reason=list(history.values())[-1]['body']['reason'] if history else message
+            reason=(list(history.values())[-1]['body']['reason']
+                    if history and L.get(trial,'items',item['id'])['step']!='review_failed' else message)
             return status,'Previous result kept. '+reason
         return stage(db,item,job,pinned,trial)

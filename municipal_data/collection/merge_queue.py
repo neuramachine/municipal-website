@@ -43,8 +43,9 @@ def held_rows(db,control,arc,city='',members=()):
     selected=L.encode(list(members))
     # Only completed classification holds, never quarantined downloads.
     rows=db.execute("""SELECT i.id item,i.title,i.city,i.revision,i.detail,i.sha,i.step,i.stage
-        FROM items i WHERE i.stage='held' AND i.step='closed'
-        AND EXISTS(SELECT 1 FROM reviews WHERE item=i.id AND step='independent')
+        FROM items i WHERE i.stage='held' AND (
+            (i.step='closed' AND EXISTS(SELECT 1 FROM reviews WHERE item=i.id AND step='independent'))
+            OR (i.step='review_failed' AND i.extraction IS NOT NULL AND i.doc IS NULL))
         AND (?='' OR (i.city=? AND i.id IN (SELECT value FROM json_each(?))))
         ORDER BY i.updated DESC""",(city,city,selected))
     held=[dict(item=r['item'],title=r['title'],city=r['city'],revision=r['revision'],detail=r['detail'])

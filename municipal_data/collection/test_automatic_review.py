@@ -202,9 +202,11 @@ class AutomaticReview(unittest.TestCase):
         run=self.single()
         t.overrides['proof']=dict(accept=False,observations=[])
         job=self.tick(run)
-        self.assertEqual((job['status'],t.http.request.call_count),('paused',4))
-        self.assertIn('Incomplete text observations',job['message'])
-        self.assertEqual(L.get(t.db,'items',t.ident)['step'],'proof')
+        self.assertEqual((job['status'],job['heldReviews'],t.http.request.call_count),('queued',1,4))
+        held=runs.merge_queue.queue(t.db,run,status='held')
+        self.assertIn('Incomplete text observations',held[0]['detail'])
+        self.assertEqual(L.get(t.db,'items',t.ident)['step'],'review_failed')
+        self.assertEqual(self.tick(run)['completion'],'Finished with gaps')
         self.assertFalse(runs.merge_queue.queue(t.db,run))
 
     def test_invalid_document_fields_get_one_review(self):
@@ -212,11 +214,29 @@ class AutomaticReview(unittest.TestCase):
         run=self.single()
         t.overrides['initial']=dict(municipality='Wrong municipality')
         job=self.tick(run)
-        self.assertEqual((job['status'],t.http.request.call_count),('paused',2))
-        self.assertIn('wrong municipality',job['message'])
-        self.assertEqual(L.get(t.db,'items',t.ident)['step'],'initial')
+        self.assertEqual((job['status'],job['heldReviews'],t.http.request.call_count),('queued',1,2))
+        self.assertIn('wrong municipality',runs.merge_queue.queue(t.db,run,status='held')[0]['detail'])
+        self.assertEqual(L.get(t.db,'items',t.ident)['step'],'review_failed')
+        self.assertEqual(self.tick(run)['completion'],'Finished with gaps')
         self.assertFalse(t.f.arc.execute('SELECT 1 FROM documents').fetchone())
         self.assertEqual(automatic_review.history(self.c,t.ident)[-1]['result'],'Failed')
+
+        self.assertFalse(runs.review.record(t.db,t.ident))
+        self.assertTrue(dashboard.detail(t.db,'item',t.ident)['reclassifiable'])
+        t.overrides.clear()
+        self.assertEqual(t.retry_one(t.retry_args(run))['waitingMerge'],1)
+        self.assertFalse(runs.merge_queue.queue(t.db,run,status='held'))
+        self.assertFalse(t.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_service_failure_after_replacement_still_pauses(self):
+        t=self.t
+        run=self.single()
+        t.response.status=503
+        job=self.tick(run)
+        self.assertEqual((job['status'],t.http.request.call_count),('paused',2))
+        self.assertIn('503',job['message'])
+        self.assertFalse(runs.merge_queue.queue(t.db,run,status='held'))
+        self.assertEqual(L.get(t.db,'items',t.ident)['step'],'initial')
 
     def test_insufficient_budget_blocks_reviewer(self):
         t=self.t
@@ -258,6 +278,27 @@ class AutomaticReview(unittest.TestCase):
         with self.assertRaisesRegex(sections.archive.Unresolved,'pages 14-14'):
             sections.topics(dict(images=['fixture']),[14],ask)
         self.assertEqual(len(calls),3)
+
+    def test_scan_contract_matches_physical_pages_and_preserves_old_replies(self):
+        fields,_=sections.archive.contract(['text'],'Example')
+        fmt=dict(name='topics_initial',schema=review_model.obj(**review_model.COMMON,**fields))
+        body=dict(instructions='Read the original.',text={'format':fmt})
+        pages=[13,14]
+        old=review_model.page_contract(body,pages,9)
+        new=review_model.page_contract(body,pages,10)
+        self.assertEqual(old['text']['format']['schema']['properties']['transcriptions']['type'],'array')
+        self.assertEqual(new['text']['format']['schema']['properties']['transcriptions']['required'],
+                         ['page_13','page_14'])
+        text={'page_14':'','page_13':'Table A'}
+        answer=dict(reason='Original',evidence='p13',all_pages_inspected=True,transcriptions=text,
+                    page_checks=dict(page_13='Table',page_14='Blank'))
+        receipt=dict(rendered_pages=2,sourceContract=10)
+        self.assertEqual(review_model.checked_pages(answer,receipt,pages,2)['transcriptions'],
+                         [dict(page=13,text='Table A'),dict(page=14,text='')])
+        self.assertIs(answer['transcriptions'],text)
+        for bad in ([],{'page_13':'A'},dict(text,page_1='A'),dict(text,page_14=None)):
+            with self.subTest(bad=bad),self.assertRaisesRegex(ValueError,'transcription'):
+                review_model.checked_pages(dict(answer,transcriptions=bad),receipt,pages,2)
 
     def test_page_evidence_contract(self):
         for checks in ([dict(page=1,observation='a')]*2,

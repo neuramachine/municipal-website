@@ -34,6 +34,17 @@ For a blank or unreadable page describe that condition honestly. Do not borrow o
 from other pages. Distinguish a continuation from a new subject. Check the last page too."""
     # Recreate paid request bodies exactly on resume, including the old
     # instructions and schema. Only change new reviews.
+    if version>=10 and 'transcriptions' in props:
+        # An unconstrained array permits an empty list even on a readable scan.
+        # Bind the text to physical pages just as we do the inspection notes.
+        schema['properties']['transcriptions']=obj(**{'page_'+str(n):STR for n in pages})
+        instructions=instructions.replace('If transcriptions are requested, transcribe','Transcribe')
+        instructions+="""
+This is a scan. Transcription is REQUIRED for every supplied page in addition to page_checks.
+Fill each transcriptions.page_N with the complete readable original text for that physical page,
+including titles, contents and tables in their original language. A summary or page observation
+cannot replace the text. Use an empty string only for a page without meaningful text or tables.
+If a page with text cannot be read faithfully, set certain to false and explain the gap."""
     if version>=9 and fmt['name']=='section_diagnosis':
         instructions+="""
 For each reading you flag, give just the strongest demonstrable error. Inspect the
@@ -103,6 +114,14 @@ def checked_pages(answer,receipt,pages,images):
     L.require(receipt.get('rendered_pages')==images,'Rendered page count does not match the request')
     L.require(review.nonempty(answer.get('reason')) and review.nonempty(answer.get('evidence')),
               'Missing reason or source evidence')
+    if receipt.get('sourceContract',0)>=10 and 'transcriptions' in answer:
+        # Normalize only after exact validation. Keep the signed raw reply unchanged.
+        text=answer['transcriptions']
+        keys=['page_'+str(n) for n in pages]
+        L.require(isinstance(text,dict) and set(text)==set(keys)
+                  and all(isinstance(text[k],str) for k in keys),
+                  'Expected a separate transcription for each physical page: '+', '.join(map(str,pages)))
+        answer=dict(answer,transcriptions=[dict(page=n,text=text[k]) for n,k in zip(pages,keys)])
     checks=answer['page_checks']
     if isinstance(checks,dict):
         return dict(answer,page_checks=[dict(page=n,observation=checks['page_'+str(n)]) for n in pages])

@@ -149,6 +149,11 @@ class AdvancedReview(unittest.TestCase):
                 title=dict(value='Ordinary council minutes',page=1,quote='Ordinary council minutes'),
                 transcriptions=[dict(page=1,text='Council voted to open the library. Adopted 7 to 1.'),
                                 dict(page=2,text='Library hours')])
+            shape=body['text']['format']['schema']['properties'].get('transcriptions')
+            if not shape:
+                del answer['transcriptions']
+            elif shape['type']=='object':
+                answer['transcriptions']={'page_'+str(t['page']):t['text'] for t in answer['transcriptions']}
         usage(50,10)
         return answer,dict(rendered_pages=2)
 
@@ -209,8 +214,7 @@ class AdvancedReview(unittest.TestCase):
             if 'accept' in answer:
                 answer['observations']=[]
             else:
-                for page in answer['transcriptions']:
-                    page['text']=''
+                answer['transcriptions']=dict.fromkeys(answer['transcriptions'],'')
             return answer,receipt
         with patch.object(review_model,'call',side_effect=blank):
             job=self.sectional_run(completeArchive=True,reviewBeforeMerge=True)

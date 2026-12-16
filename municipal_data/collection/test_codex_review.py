@@ -53,7 +53,7 @@ class Agents(unittest.TestCase):
                 raise TimeoutError('Codex unavailable')
             self.turns.append(p)
             inputs=p['input']
-            payload=json.loads(inputs[0]['text'])
+            payload=json.loads(inputs[0]['text']) if inputs[0]['text'].startswith('{') else {}
             def send(name,**params):
                 replies.append(dict(method=name,params=dict(threadId='isolated',turnId='turn',**params)))
             if 'index_digest' in payload:
@@ -69,7 +69,10 @@ class Agents(unittest.TestCase):
                 keys=p['outputSchema']['properties']
                 answer=dict(reason='Printed notice',evidence='p1 Library',all_pages_inspected=True,
                             page_checks={'page_1':'Council vote','page_2':'Library hours'})
-                if 'observations' in keys:
+                if 'transcriptions' in keys:
+                    self.assertEqual(keys['transcriptions']['required'],['page_1','page_2'])
+                    answer.update(certain=True,topics=[],transcriptions=[])
+                elif 'observations' in keys:
                     answer.update(accept=True,observations=[dict(section='1',observation='Council vote')])
                     if self.proof_denials:
                         self.proof_denials-=1
@@ -181,6 +184,30 @@ class Agents(unittest.TestCase):
         proposal=runs.merge_queue.detail(t.db,t.ident)['proposal']
         self.assertEqual(proposal['topics'],['culture'])
         self.assertEqual(proposal['evidence'][0]['selected'],'adjudicate')
+        t.http.request.assert_not_called()
+
+    def test_failed_scan_evidence_moves_to_next_file_without_rebilling(self):
+        t=self.t
+        old=t.archived_scan()
+        other,_,_=t.file_selection()
+        job=t.full_collection(classModel='codex:fixture',classEffort='medium',
+                              budgetCents=0,grantUntil='',autoReview=True,allowCodex=True)
+        self.assertEqual((job['completion'],job['heldReviews'],job['waitingMerge'],job['failures']),
+                         ('Finished with gaps',1,1,0))
+        self.assertEqual(len(self.turns),5)  # two failed scan answers, three good readings
+        self.assertTrue(all('Transcription is REQUIRED' in x for x in self.instructions[:2]))
+        self.assertEqual(t.metadata(),old)
+        self.assertFalse(t.f.arc.execute('SELECT * FROM pages').fetchone())
+        held=runs.merge_queue.queue(t.db,job['id'],status='held')
+        self.assertEqual([r['item'] for r in held],[t.ident])
+        self.assertIn('separate transcription',held[0]['detail'])
+        self.assertEqual([r['item'] for r in runs.merge_queue.queue(t.db,job['id'])],[other])
+        with closing(runs.database()) as control:
+            self.assertIsNone(runs.recovery(control,job['id']))
+            journal=verification.auto.history(control,t.ident)
+            # The setup archived this item in an earlier three-call review.
+            self.assertEqual(len([r for r in journal if r['run']!=job['id']]),3)
+            self.assertEqual([r['result'] for r in journal if r['run']==job['id']],['Sent for review','Failed'])
         t.http.request.assert_not_called()
 
     def test_archive_disagreement_does_not_pause_or_repeat(self):

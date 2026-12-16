@@ -325,9 +325,10 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
     await click('#confirmContinue')
    }
    if(fault==='failure'){
-    await wait('[data-work="89"] .workSteps:has-text("Reviewer could not resolve")')
-    assert.deepEqual(await check(),{calls:3,proposals:[],archive:0})
     await click('#showResults')
+    await wait(rows+'[data-control=heldReviews]:has-text("View held (1)")')
+    await wait('#runList:has-text("Finished with gaps")')
+    assert.deepEqual(await check(),{calls:6,proposals:[2],archive:0})
     await click(rows+'[data-control=files]')
     await wait('[data-file-id="1"]:has-text("Automatic reviewer used")')
     await click('[data-classification="1"]')
@@ -336,10 +337,11 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
     await wait('.reviewerHistory:has-text("Failed")')
     await fits()
     await close()
-    await click('#showWork')
-    await click('[data-work="89"] [data-control=resume]')
-    await wait('#detail:has-text("Continue to move on")')
-    await click('#confirmContinue')
+    await click(rows+'[data-control=heldReviews]')
+    await click('[data-result="1"]')
+    await wait('#liveClassification [data-reclassify]')
+    assert.equal(await page.locator('#approveProposal').count(),0)
+    await close()
    }
    await click('#mergeQueue')
    await wait('[data-proposal="2"]')

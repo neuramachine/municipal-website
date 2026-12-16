@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS review_interventions(
 class Failed(ValueError):
     """A replacement failed its checks. Never send it to another reviewer."""
 
+class UnusableEvidence(Failed):
+    """The reviewer returned a saved answer but its document evidence failed validation."""
+
 class Ineligible(Exception):
     """Page coverage passed but a proposed topic set cannot be used."""
 
@@ -63,6 +66,8 @@ def history(db,item):
         coalesce(m.model,j.model) model,c.inputs,c.outputs,s.step saved,e.span extended,
         json_extract(s.answer,'$.choose') choice,json_extract(s.answer,'$.certain') certain,
         json_extract(s.answer,'$.accept') accepted,json_extract(s.answer,'$.decision') decision,
+        json_type(s.answer,'$.transcriptions')='array' AND
+            json_array_length(s.answer,'$.transcriptions')=0 empty_transcript,
         CASE WHEN json_extract(s.answer,'$.choose')='unable_to_judge'
             OR (j.status='held' AND json_extract(s.answer,'$.certain')=0)
             THEN s.answer END abstention,
@@ -138,6 +143,7 @@ def history(db,item):
         effort=diagnosis.effort(row) if not row['saved'] and diagnosis.STEPS.fullmatch(base) else row['effort']
         result.append(dict(job=row['id'],callId=row['call_id'],run=row['run'],step=base,phase=phase,model=row['model'],effort=effort,
                            automatic=replacement,at=row['at'],result=outcome,reason=reason,evidence=evidence,pageNotes=notes,
+                           emptyTranscript=bool(row['empty_transcript']),
                            extended=bool(row['extended']),outputs=row['outputs'],
                            diagnosis=finding,cause=row['cause'] if replacement else None))
     return result
@@ -162,7 +168,12 @@ def check(db,job,send,step,body,pages,validate,visual,*,document=False):
                 answer=model.checked_pages(answer,receipt,pages,images)
             return validate(answer,receipt) if validate else (answer,receipt)
         except (ValueError,KeyError,IndexError,TypeError,AttributeError) as exc:
-            raise Failed(str(exc) or 'Invalid source evidence') from exc
+            # Only a returned, source-bound answer can end in a file hold.
+            # Transport, billing, replay and original access errors still stop work.
+            inspected=(receipt.get('provider')=='codex' and 1 in (receipt.get('opened') or [])
+                       if document else receipt.get('rendered_pages')==images)
+            error=UnusableEvidence if inspected and isinstance(answer,dict) else Failed
+            raise error(str(exc) or 'Invalid source evidence') from exc
 
     # Record a real refusal separately from a malformed reply. A replacement
     # may repair a bad response but cannot overrule a substantiated rejection.
@@ -214,6 +225,10 @@ citations and table values against the original. If unsupported, abstain.""")
     except Ineligible as exc:
         finish('ineligible',str(exc),'Automatic review · proposal excluded')
         raise
+    except UnusableEvidence as exc:
+        message=f'Incomplete evidence after automatic review at {step}. {exc}'
+        finish('failed',message,'Document held after automatic review')
+        raise UnusableEvidence(message) from exc
     except (Failed,model.ServiceUnavailable,model.InvalidResponse) as exc:
         message=f'Automatic reviewer failed at {step}. {exc}'
         finish('failed',message,'Automatic review failed')

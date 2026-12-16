@@ -52,14 +52,18 @@ function resumeReview(job){
  return '<button class="link classLink" data-resume-review="'+job.run+'">Continue processing #'+job.run+'…</button>'
 }
 function heldEvidence(job,rows,itemId){
- if(job?.status!=='held')return ''
+ if(!['held','needs review'].includes(job?.status))return ''
  // Only the last decision on this job can explain its current hold.
  // Older disagreements may have been resolved by a later source check.
  const last=rows?.filter(r=>r.job===job.id).sort((a,b)=>b.callId-a.callId)[0]
- if(!['Unresolved','Unconfirmed'].includes(last?.result)||!last.reason)return ''
+ // Earlier versions paused on an empty scan transcript. The original
+ // receipt still describes the failure even after the run moves on.
+ const empty=last?.result==='Failed'&&last.emptyTranscript
+ if(!empty&&(job.status!=='held'||!['Unresolved','Unconfirmed','Failed'].includes(last?.result)||!last.reason))return ''
+ const reason=empty?'The reviewer returned no page transcriptions. Use Reclassify to retry this scan.':last.reason
  const notes=last.pageNotes||[]
  return '<div class="heldEvidence"><b>Why this file is held</b>'+
-  '<p dir="auto">'+esc(last.reason)+'</p><small>No changes were imported from this review.</small>'+
+  '<p dir="auto">'+esc(reason)+'</p><small>No changes were imported from this review.</small>'+
   (job.diagnoseTarget?'<button class="primary" data-diagnose="'+job.id+'" data-run="'+job.run+
    '" data-document="'+Number(itemId)+'">Diagnose pages '+esc(job.diagnoseTarget.span)+'…</button>':'')+
   (notes.length?'<details><summary>Reviewer observations · '+fmt(notes.length)+' pages</summary>'+
@@ -161,8 +165,8 @@ async function showClassification(button,anchor=null,previous=''){
  const x=item.reviewed||rec
  const topics=rec?.topics||x?.topics
  let html='<h2>'+esc(item.city)+' · '+esc(id)+'</h2>'
+ const held=heldEvidence(last,item.reviewHistory,id)
  if(!archived&&reviewProgress(last)){
-  const held=heldEvidence(last,item.reviewHistory,id)
   html+='<div role="status" class="reviewProgress"><b>'+esc(held?'Held for review':reviewProgress(last))+'</b>'+
    (last.model?'<small>'+esc(last.model)+' · '+esc(last.effort)+'</small>':'')+
    held+
@@ -192,13 +196,13 @@ async function showClassification(button,anchor=null,previous=''){
    if(rec.roleEvidence)html+=sub('Recorded source evidence',rec.roleEvidence)
   }
   if(!archived&&rec&&(!rec.topics?.length||!rec.role||!rec.text_pages||!rec.catalogDate)){
-   if(!single&&!paused&&!busy&&last?.status!=='held'&&!last?.outputLimit)html+='<p>In Results, open this run’s Details and choose Start processing saved files.</p>'
+   if(!single&&!paused&&!busy&&!held&&last?.status!=='held'&&!last?.outputLimit)html+='<p>In Results, open this run’s Details and choose Start processing saved files.</p>'
   }
   if(!archived)html+=textLinks(item)
   else if(rec.text_pages)html+=readingLink(id,'archive',true)
  }else{
   if(item.title)html+='<h3 dir="auto">'+esc(item.title)+'</h3>'
-  if(!busy)html+=line(paused?'Pending step':'Status',item.step==='process'?'Waiting for text extraction':human(labels[item.step]||item.stage||'Unavailable'))+
+  if(!busy&&item.step!=='review_failed')html+=line(paused?'Pending step':'Status',item.step==='process'?'Waiting for text extraction':human(labels[item.step]||item.stage||'Unavailable'))+
    '<p>'+esc(item.holdReasons?.proof||item.holdReasons?.adjudicate||item.holdReasons?.initial||item.detail||'No confirmed classification available.')+'</p>'
   if(item.step==='process'&&!busy)html+='<p>Classification needs text first. Choose Start processing saved files in Results to extract and classify these documents.</p>'
   if(!single&&item.verifiable&&!busy&&!paused)html+='<p>Collect and classify documents includes classification after each download. For an earlier extraction, you can run classification here.</p>'+verifyButton(item)
