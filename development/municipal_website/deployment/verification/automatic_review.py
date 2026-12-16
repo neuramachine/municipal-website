@@ -57,6 +57,7 @@ def contrast(folder, target):
 class LayoutFailure(ValueError):
     def __init__(self, overflow, log, measured):
         super().__init__('Responsive overflow '+str(overflow)+' in '+str(log))
+        self.overflow=overflow
         self.mobile={}
         for engine in ('chromium','webkit'):
             actual=[(r['engine'],r['width'],r['scale']) for r in measured if r['engine']==engine]
@@ -96,13 +97,17 @@ def browser(profile_rows, close, zoom, log, pin, snapshot, targets):
         visible=zoom[0][target['sel']]
         require(visible[0] and visible[1] and visible[2].strip(),'Unreachable enlarged control')
     require(len(ratios)>=26,'Contrast sample count')
+    layouts(log)
+    print('PASS saved Chromium and WebKit, focus, ARIA, 5 layouts, 26 contrast samples, minimum',round(min(ratios),3))
+
+
+def layouts(log):
     sizes=[json.loads(x) for x in log.read_text().splitlines() if x.startswith('{"engine"')]
     overflow=[(x['engine'],x['width'],x['scale'],x['details']['overflow']) for x in sizes if x['details']['overflow']]
     if overflow:
         raise LayoutFailure(overflow,log,sizes)
     require(len(sizes)==5 and {(r['engine'],r['width'],r['scale']) for r in sizes}==LAYOUTS
             and all(not r['details']['overflow'] for r in sizes),'Responsive layouts')
-    print('PASS saved Chromium and WebKit, focus, ARIA, 5 layouts, 26 contrast samples, minimum',round(min(ratios),3))
 
 def keyboard(rows, pin):
     tests=[r for r in rows if r['id'] in ('G5.keyboard','G5.zoom','G5.reflow')]
@@ -456,18 +461,43 @@ def switch(root,folders,items,out,python,env):
     transitions(load(out/'receipts.log'),items)
 
 
-def followup(root,items):
+def followup(root,items,folders,out,python,evidence):
     # A later scored attempt outranks the earlier positive record. Reconcile
     # it even when the same package is offered in a different role.
     entry=load(HERE/'qa_inputs.json')['followup']
     folder=root/entry['directory']
     paths={str(p.relative_to(root)):digest(p) for p in folder.rglob('*') if p.is_file()}
     require(g1.digest(g1.canonical(paths))==entry['sha256'],'Changed follow-up evidence')
-    for item in items.values():
-        if item['inventory']==load(root/'reader-rollback-acceptance/identity.json')['candidate']['inventory']:
-            print('Checking subsequent scored observations',folder)
-            network(root,folder,item)
+    for role,item in items.items():
+        if item['inventory']!=load(root/'reader-rollback-acceptance/identity.json')['candidate']['inventory']:
+            continue
+        print('Checking subsequent scored observations',folder)
+        network(root,folder,item)
+        try:
             evaluate_browser(folder,item)
+        except LayoutFailure as original:
+            # Only this immutable probe measured mid-zoom. Never catch a
+            # failure from a current run or substitute an earlier passing log.
+            if (original.overflow!=[('webkit',390,2,['HTML'])] or
+                    load(folder/'browser/run.json')['failures']!=['check-reader-reflow.cjs']):
+                raise
+            evidence['reflow']=dict(original_failure=str(original),probe_sha256=entry['sha256'],
+                                    investigation_sha256=locked(root,'reflow'),role=role)
+            if 'archive' in evidence:
+                env=private_environment(root)
+                log=out/'reflow.log'
+                launch(log,[python,'-IB',HERE/'browser_lab.py','--reflow-only','--candidate',folders[role],
+                       '--runtime',env['RUNTIME'],'--output',out/'reflow','--sha256',item['pin'],
+                       '--workspace',root,'--reader',READER],env)
+                run=load(out/'reflow/run.json')
+                require(run['cleanup'] and not run['failures'] and not run['identity']['development']
+                        and run['identity']['manifest_sha256']==item['pin'],'Incomplete reflow check')
+            else:
+                # fresh() already required the complete current browser run.
+                log=out/role/'run.log'
+            layouts(log)
+            evidence['reflow']['scored_log']=str(log)
+            print('PASS five corrected reflow profiles. Preserved original failure:',original)
 
 
 def qualify(args):
@@ -513,7 +543,7 @@ def qualify(args):
             switch(root,folders,items,out,python,env)
         status.update(release_qa='PASS',recovery='PASS',rollback='PASS')
         if any(item['inventory']==baseline['candidate']['inventory'] for item in items.values()):
-            followup(root,items)
+            followup(root,items,folders,out,python,evidence)
         status.update(mobile_chromium='PASS',mobile_webkit='PASS',automated_accessibility='PASS')
         for role in ROLES:
             require(package(folders[role],items[role])==items[role],'Package changed during qualification')

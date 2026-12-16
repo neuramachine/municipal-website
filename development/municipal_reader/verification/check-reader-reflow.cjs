@@ -28,7 +28,7 @@ async function check(engine, width, height, scale) {
     await page.keyboard.press('Enter');
     const frame = page.frameLocator('main>iframe');
     await frame.locator('#pt-dialog[open]').waitFor();
-    const details = await page.evaluate(() => {
+    const measure = state => {
       const f = document.querySelector('main>iframe'), doc = f.contentDocument;
       const viewport = f.getBoundingClientRect(), root = doc.documentElement;
       const controls = ['#narrative-municipality','#ask-question','.layoutMobileSearchSubmit'].map(selector => {
@@ -38,8 +38,25 @@ async function check(engine, width, height, scale) {
       });
       const overflow = [root, doc.body, doc.querySelector('#pt-dialog'), ...doc.querySelectorAll('#pt-dialog p')]
         .filter(el => el.clientWidth && el.scrollWidth > el.clientWidth+1).map(el => el.id || el.tagName);
-      return {overflow, controls, inner:root.clientWidth, outer:viewport.width, bottom:viewport.bottom};
-    });
+      const sample = {overflow, controls, inner:root.clientWidth, outer:viewport.width, bottom:viewport.bottom};
+      if (!state) return sample;
+
+      // WebKit can retain the old zoom in DOMRects for several frames after
+      // fitDashboard compensates the iframe. Check coordinate consistency,
+      // never whether the layout passes. Stable overflow must be reported.
+      const ready = Number(getComputedStyle(f).zoom) * state.scale === 1 &&
+        doc.readyState === 'complete' && doc.fonts.status === 'loaded' &&
+        controls.every(c => Math.abs(c.width - doc.querySelector(c.selector).offsetWidth) <= 0.5);
+      const key = JSON.stringify(sample);
+      const stable = ready && state.doc === doc && state.previous === key;
+      state.doc = doc;
+      state.previous = ready ? key : null;
+      return stable && sample;
+    };
+    const details = engine === webkit && scale > 1
+      ? await (await page.waitForFunction(measure, await page.evaluateHandle(scale => ({scale}), scale),
+          {polling:'raf'})).jsonValue()
+      : await page.evaluate(measure);
     console.log(JSON.stringify({engine:engine.name(),width,height,scale,details}));
     assert.deepEqual(details.overflow, []);
     assert(Math.abs(details.inner * scale - details.outer) <= 2);

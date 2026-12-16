@@ -35,6 +35,8 @@ def run(args):
             tasks=[qa/'p1/access.cjs',b/'reader-recheck/instrument/accessible.cjs',follow/'manual.cjs',
                    follow/'keys.cjs',args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
                    nav/'witness.cjs',nav/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
+            if args.reflow_only:
+                tasks=[args.reader/'check-reader-reflow.cjs']
             if args.full:
                 tasks.extend([final/'docs.cjs',final/'map.cjs',final/'nearby.cjs'])
             for task in tasks:
@@ -56,5 +58,7 @@ if __name__=='__main__':
     for key in ('workspace','output','candidate','runtime','reader'):
         parser.add_argument('--'+key,type=Path,required=True)
     parser.add_argument('--sha256',required=True)
-    parser.add_argument('--full',action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--full',action='store_true')
+    mode.add_argument('--reflow-only',action='store_true')
     run(parser.parse_args())

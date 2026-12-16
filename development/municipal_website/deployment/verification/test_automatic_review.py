@@ -1,4 +1,5 @@
 """Offline qualification and handoff controls. No approval, signing or installation."""
+import json
 from unittest.mock import patch
 from types import SimpleNamespace
 from pathlib import Path
@@ -121,6 +122,24 @@ class Qualification(unittest.TestCase):
         rows=[dict(engine=e,width=w,scale=s) for e,w,s in qa.LAYOUTS if e=='chromium' or w==390]
         failure=qa.LayoutFailure([('webkit',390,2,['HTML'])],self.root/'log',rows)
         self.assertEqual(failure.mobile,dict(mobile_webkit='FAIL',mobile_chromium='PASS'))
+
+    def test_reflow_requires_current_complete_matrix(self):
+        log=self.root/'reflow.log'
+        rows=[dict(engine=e,width=w,scale=s,details=dict(overflow=[])) for e,w,s in qa.LAYOUTS]
+        def write(entries):
+            log.write_bytes(b''.join(json.dumps(x).encode()+b'\n' for x in entries))
+        write(rows)
+        qa.layouts(log)
+        for partial in (rows[:-1],rows[:-1]+rows[:1]):
+            write(partial)
+            with self.assertRaisesRegex(ValueError,'Responsive layouts'):
+                qa.layouts(log)
+        for row in rows:
+            if row['engine']=='webkit' and row['width']==390:
+                row['details']['overflow']=['HTML']
+        write(rows)
+        with self.assertRaises(qa.LayoutFailure):
+            qa.layouts(log)
 
     def test_incomplete_browser(self):
         with self.assertRaisesRegex(ValueError,'Keyboard matrix'):

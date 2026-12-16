@@ -67,5 +67,36 @@
   "followup": {
     "directory": "reader-auto-integration/probe",
     "sha256": "082708e439ec8bb865a81db383350038d8091c0508c48efcac822e3760ca454c"
+  },
+  "reflow": {
+    "paths": [
+      "reader-webkit-resolution/1-settled.png",
+      "reader-webkit-resolution/1-tap.png",
+      "reader-webkit-resolution/1-transition.png",
+      "reader-webkit-resolution/1.jsonl",
+      "reader-webkit-resolution/2-settled.png",
+      "reader-webkit-resolution/2-tap.png",
+      "reader-webkit-resolution/2-transition.png",
+      "reader-webkit-resolution/2.jsonl",
+      "reader-webkit-resolution/3-settled.png",
+      "reader-webkit-resolution/3-tap.png",
+      "reader-webkit-resolution/3-transition.png",
+      "reader-webkit-resolution/3.jsonl",
+      "reader-webkit-resolution/4-normal.png",
+      "reader-webkit-resolution/4-settled.png",
+      "reader-webkit-resolution/4-tap.png",
+      "reader-webkit-resolution/4-transition.png",
+      "reader-webkit-resolution/4.jsonl",
+      "reader-webkit-resolution/5-overflow.png",
+      "reader-webkit-resolution/batch.log",
+      "reader-webkit-resolution/comparison.log",
+      "reader-webkit-resolution/comparison.py",
+      "reader-webkit-resolution/control.cjs",
+      "reader-webkit-resolution/control.log",
+      "reader-webkit-resolution/lab.log",
+      "reader-webkit-resolution/lab.py",
+      "reader-webkit-resolution/observe.cjs"
+    ],
+    "sha256": "e79398799c9092e655171ebb47ca6cb212c5607c9347735914f978e4634bb02d"
   }
 }
