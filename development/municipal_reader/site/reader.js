@@ -99,7 +99,7 @@
     }
     return {distance};
   }
-  function nearbyResults(pack,pin,radius,geometry=window.MunicipalMapFocus){
+  function nearbyResults(pack,pin,radius,geometry=window.MunicipalMapFocus,allSites=false){
     const places=pack.decision_places, cache=new Map(), decisions=[], features=[];
     for(const [id,list] of Object.entries(places?.records||{})){
       let best;
@@ -111,6 +111,13 @@
         if(!cache.has(p.object))cache.set(p.object,measure(pin,places.objects[p.object],radius,geometry));
         const hit=cache.get(p.object);
         if(!hit)continue;
+        // A decision can cover several distinct places. The homepage needs
+        // each direct association. Other views still use one nearest result.
+        if(allSites){
+          const title=places.record_info[id]?.title;
+          if(title&&!p.orientation_only)decisions.push({...hit,place:p,id,title});
+          continue;
+        }
         // Prefer a documented connection over a landmark for orientation.
         if(!best||Number(p.orientation_only||0)<Number(best.place.orientation_only||0)||
           (!!p.orientation_only===!!best.place.orientation_only&&hit.distance<best.distance))
@@ -146,40 +153,101 @@
     const nearest=(a,b)=>a.distance-b.distance||a.title.localeCompare(b.title,'he');
     return [decisions.sort(nearest),features.sort(nearest)];
   }
-  // Give a few distinct, documented sites a number shared with the list.
-  // Suppress crowded labels without removing their decisions from results.
-  function highlightSites(focus,decisions,objects,geometry){
-    const {x,y,radius_m:radius}=focus.orientation_ring;
-    const unit=geometry.metersPerPixel(focus.level);
-    const size=Math.max(18,Math.min(28,22+2*(focus.level-8)));
-    const marks=[], seen=new Set();
-    const clear=([a,b])=>{
-      const distance=Math.hypot(a-x,b-y)/unit;
-      return distance>size/2+17 && distance+size/2+3<radius/unit &&
-        marks.every(m=>Math.hypot(a-m.x,b-m.y)>unit*(size+5));
-    };
+  function decisionSites(decisions,objects,geometry){
+    const sites=new Map();
     for(const item of decisions){
       const key=item.place.object;
-      if(item.place.orientation_only||seen.has(key))continue;
-      seen.add(key);
-      const obj=objects[key], {type,wkts,bounds}=obj.geometry;
-      if(!bounds||!wkts?.length)continue;
-      const [a,b,c,d]=bounds, center=[(a+c)/2,(b+d)/2];
-      // Never move a point to make room. On an irregular area or a line
-      // use a real vertex when its centre is unsuitable for a label.
-      let anchor;
-      if(type==='point')anchor=center;
-      else if(type==='polygon'&&obj.rings&&geometry.insideRings(...center,obj.rings)&&clear(center))anchor=center;
-      else{
-        const vertices=objectPaths(obj).flatMap(part=>part[0]);
-        anchor=vertices.find(clear);
+      if(!sites.has(key)){
+        const obj=objects[key], {type,bounds}=obj.geometry;
+        const [a,b,c,d]=bounds;
+        let x=(a+c)/2,y=(b+d)/2;
+        // A line or concave area can miss the centre of its bounds. Keep
+        // the label on a real vertex, including for disconnected footprints.
+        if(type!=='point'&&!(type==='polygon'&&geometry.insideRings(x,y,objectPaths(obj)))){
+          const vertices=objectPaths(obj).flatMap(part=>part[0]);
+          const dist=([u,v])=>(u-x)**2+(v-y)**2;
+          [x,y]=vertices.reduce((p,q)=>dist(p)<=dist(q)?p:q);
+        }
+        sites.set(key,{x,y,key,items:[]});
       }
-      if(!anchor||!clear(anchor))continue;
-      if(type!=='point')focus.shapes.push({type,wkts,style_key:'nearby',color:'#006c66',label_he:item.place.name});
-      marks.push({x:anchor[0],y:anchor[1],size,item});
-      if(marks.length===3)break;
+      const {items}=sites.get(key);
+      if(!items.some(d=>d.id===item.id))items.push(item);
     }
-    return marks;
+    return [...sites.values()];
+  }
+  // When a site extends beyond the viewport, label its visible part.
+  // A point has no alternative anchor. Never move it to the screen edge.
+  function visibleSite(site,object,view,geometry){
+    const {xmin,xmax,ymin,ymax}=view;
+    if(site.x>=xmin&&site.x<=xmax&&site.y>=ymin&&site.y<=ymax)return site;
+    const {type,bounds:[a,b,c,d]}=object.geometry;
+    if(type==='point'||a>xmax||b>ymax||c<xmin||d<ymin)return;
+    const paths=objectPaths(object);
+    const x=(Math.max(a,xmin)+Math.min(c,xmax))/2,y=(Math.max(b,ymin)+Math.min(d,ymax))/2;
+    if(type==='polygon'&&geometry.insideRings(x,y,paths))return {...site,x,y};
+    // For a line or irregular area, clip each segment to the view and
+    // use the midpoint of the longest visible piece of the real boundary.
+    let best,length=0;
+    for(const part of paths)for(const line of part)for(let i=1;i<line.length;i++){
+      const [u,v]=line[i-1],dx=line[i][0]-u,dy=line[i][1]-v;
+      let start=0,end=1;
+      for(const [origin,delta,lo,hi] of [[u,dx,xmin,xmax],[v,dy,ymin,ymax]]){
+        if(!delta){
+          if(origin<lo||origin>hi)end=-1;
+          continue;
+        }
+        const p=(lo-origin)/delta,q=(hi-origin)/delta;
+        start=Math.max(start,Math.min(p,q));
+        end=Math.min(end,Math.max(p,q));
+      }
+      const span=(end-start)*Math.hypot(dx,dy);
+      if(span>length){
+        const t=(start+end)/2;
+        best={...site,x:u+t*dx,y:v+t*dy};
+        length=span;
+      }
+    }
+    return best;
+  }
+  function highlightSites(focus,sites,objects,geometry,limit,closeUp){
+    if(!sites.length)return [];
+    const pin=focus.orientation_ring, unit=geometry.metersPerPixel(focus.level);
+    const size=Math.max(22,Math.min(28,24+2*(focus.level-8)));
+    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    // Pick well separated real places, starting near the pin. Each remaining
+    // place belongs to its closest marker, even when the display is full.
+    const seeds=[sites.find(site=>distance(site,pin)>unit*30)||sites[0]];
+    const nearest=site=>seeds.reduce((a,b)=>distance(site,a)<=distance(site,b)?a:b);
+    while(seeds.length<limit){
+      let best, gap=unit*44;
+      for(const site of sites){
+        const d=distance(site,nearest(site));
+        if(d>gap){
+          best=site;gap=d;
+          // At close range give the places around the view centre the
+          // first numbers. At overview scale spread them across the circle.
+          if(closeUp)break;
+        }
+      }
+      if(!best)break;
+      seeds.push(best);
+    }
+    const groups=new Map(seeds.map(seed=>[seed,[seed]]));
+    for(const site of sites)if(!groups.has(site))groups.get(nearest(site)).push(site);
+    return seeds.map(seed=>{
+      const members=groups.get(seed);
+      const item={...seed.items[0],sites:members};
+      const count=new Set(members.flatMap(site=>site.items.map(d=>d.id))).size;
+      item.count=count===1?'החלטה אחת':count+' החלטות';
+      item.label=members.length>1?members.length+' מקומות · '+item.count:item.place.name;
+      const {type,wkts}=objects[seed.key].geometry;
+      if(members.length===1&&type!=='point')
+        focus.shapes.push({type,wkts,style_key:'nearby',color:'#006c66',label_he:item.place.name});
+      // Keep the pin usable even when it is itself the selected site.
+      // Offset only the badge in the native symbol, never its coordinates.
+      const offset=distance(seed,pin)<unit*26?(seed.x>=pin.x?size:-size):0;
+      return {x:seed.x,y:seed.y,size,offset,item};
+    });
   }
   // Use native GovMap point symbols for numbers, so the labels pan with
   // the saved sites. A late provider response cannot label a different pin.
@@ -187,18 +255,22 @@
     const names=[];
     // The SDK resolves one drawing at a time. Never let an optional
     // symbol hold up the results when its acknowledgement is missing.
-    for(const [i,{x,y,size,item}] of marks.entries()){
+    for(const [i,{x,y,size,offset,item}] of marks.entries()){
       if(!current())break;
       const n=i+1, name='nearby-'+version+'-'+n;
-      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 28 28">'+
-        '<circle cx="14" cy="14" r="12.5" fill="#006c66" stroke="white" stroke-width="2.5"/>'+
+      const width=offset?3*size:size, shift=28*Math.sign(offset);
+      const viewBox=offset?(-28-shift)+' 0 84 28':'0 0 28 28';
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+size+'" viewBox="'+viewBox+'">'+
+        (offset?'<path d="M14 14h'+(-shift)+'" stroke="#006c66" stroke-width="2"/>':'')+
+        (item.sites.length>1?'<circle cx="14" cy="14" r="13" fill="white" stroke="#006c66" stroke-width="2"/>':'')+
+        '<circle cx="14" cy="14" r="'+(item.sites.length>1?11:12.5)+'" fill="#006c66" stroke="white" stroke-width="2"/>'+
         '<text x="14" y="19" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="15" fill="white">'+n+'</text></svg>';
       let timer;
       try{
         const request=govmap.displayGeometries({wkts:['POINT('+x+' '+y+')'],names:[name],
           geometryType:govmap.geometryType.POINT,clearExisting:false,showBubble:false,
-          defaultSymbol:{url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),width:size,height:size},
-          data:{tooltips:[item.place.name]}},'map');
+          defaultSymbol:{url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),width,height:size},
+          data:{tooltips:[item.label]}},'map');
         const reply=await Promise.race([request,new Promise(resolve=>{timer=setTimeout(resolve,1100);})]);
         if(current()&&reply?.data?.length===1){
           names.push(name);
@@ -215,7 +287,7 @@
   // GovMap's click event can disappear with as little as 2 px of motion.
   // Read gestures in the same-origin host using the provider's live ITM
   // extent. All drawing, including the radius and pin, stays in GovMap.
-  function bindAreaInput(frame,signal,select,navigate,hitTest,hover){
+  function bindAreaInput(frame,signal,select,navigate,hitTest,hover,zoomGroup){
     const win=frame.contentWindow, state=win.municipalMapState;
     const pad=win.document.createElement('div');
     // Leave the native zoom, location, imagery and attribution controls
@@ -226,7 +298,7 @@
         84px max(112px,100% - 144px),0 max(112px,100% - 144px),0 112px,84px 112px)`});
     win.document.body.append(pad);
     const pointers=new Map();
-    let start,dragging,tap,animation,wheelAt=-Infinity;
+    let start,dragging,tap,lastTap,animation,wheelStep,wheelAt=-Infinity;
     function cancelTap(){
       clearTimeout(tap);
       tap=null;
@@ -247,7 +319,14 @@
     // Keep the map location under the cursor or pinch midpoint stationary.
     function move(a,p,steps){
       const level=Math.max(0,Math.min(17,a.level+steps)),scale=2**(a.level-level);
-      navigate({x:a.x-p.x*a.sx*scale,y:a.y+p.y*a.sy*scale,level,marker:false});
+      const view={x:a.x-p.x*a.sx*scale,y:a.y+p.y*a.sy*scale,level,marker:false};
+      // The group changes which sites split, never the gesture's focal point.
+      // Only the explicit group action should fit the whole group to the map.
+      if(level>a.level&&!a.openedGroup&&zoomGroup(hitTest(a,true),view)){
+        a.openedGroup=true;
+        return;
+      }
+      navigate(view);
     }
     function pointHover(item){
       pad.style.cursor=item?'pointer':'crosshair';
@@ -287,18 +366,25 @@
       // Coalesce a quick pair before moving the camera under the second tap.
       if(tap){
         cancelTap();
-        select(a,Math.min(17,a.level+1),true);
-      }else tap=setTimeout(()=>{tap=null;select(a,a.level,false,touch);},210);
+        if(state.focus?.orientation_ring&&Math.hypot(a.p.x-lastTap.x,a.p.y-lastTap.y)<(touch?10:6))
+          move(a,a.p,1);
+        else select(a,Math.min(17,a.level+1),true);
+      }else{
+        lastTap=a.p;
+        tap=setTimeout(()=>{tap=null;select(a,a.level,false,touch);},210);
+      }
     }
     pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=finish;
     pad.onwheel=e=>{
       if(!state.extent||!e.deltaY||pointers.size)return;
       e.preventDefault();
       pointHover(null);
-      if(e.timeStamp-wheelAt<140)return;
+      const step=-Math.sign(e.deltaY);
+      if(step===wheelStep&&e.timeStamp-wheelAt<140)return;
       wheelAt=e.timeStamp;
+      wheelStep=step;
       const p=position(e);
-      move(anchor(p),p,-Math.sign(e.deltaY));
+      move(anchor(p),p,step);
     };
     return cancelTap;
   }
@@ -341,7 +427,37 @@
       canopyResult=notify;
       sendLayers();
     };
-    let ringLevel, cameraKey, matches, marks, names=[], zoomTimer;
+    let ringLevel, overviewLevel, cameraKey, matches, marks, names=[], zoomTimer, limit;
+    let allSites, viewExtent, visibleKeys, movingExtent;
+    const markerLimit=()=>matchMedia('(max-width:740px)').matches?3:5;
+    // Opening a group changes only the view. Keep the original search
+    // circle and a path back through the exact parents, even on a pinch.
+    const path=[];
+    function groupView(item){
+      if(item.sites.length<2||ringLevel>=17)return;
+      const sites=allSites.filter(site=>item.sites.some(member=>member.key===site.key));
+      const xs=sites.map(s=>s.x),ys=sites.map(s=>s.y);
+      const left=Math.min(...xs),right=Math.max(...xs),bottom=Math.min(...ys),top=Math.max(...ys);
+      const span=Math.max(right-left,top-bottom);
+      const {metersPerPixel}=frame.contentWindow.MunicipalMapFocus;
+      // At identical coordinates the details still list every separate site.
+      if(span<44*metersPerPixel(17))return;
+      let level=ringLevel+1;
+      const resolution=Math.max((right-left)/(frame.clientWidth-80),(top-bottom)/(frame.clientHeight-80));
+      while(level<17&&metersPerPixel(level+1)>=resolution)level++;
+      return {center:{x:(left+right)/2,y:(bottom+top)/2},level,sites};
+    }
+    draw.zoomGroup=(item,view)=>{
+      if(!item?.view||revision!==delivered||!marks.some(m=>m.item===item))return false;
+      const group=view?{center:{x:view.x,y:view.y},level:view.level,sites:item.view.sites}:item.view;
+      path.push(group);
+      draw(group.level,true,true);
+      return true;
+    };
+    draw.overview=()=>{
+      path.length=0;
+      draw(overviewLevel,true,true);
+    };
     // Moving the camera while GovMap is confirming the pin can make it
     // wait for the old zoom until timeout. Keep only the latest gesture.
     function navigate(view){
@@ -351,19 +467,38 @@
     const timeout=()=>setTimeout(failed,30000);
     let timer=timeout();
     signal.addEventListener('abort',()=>{clearTimeout(timer);clearInterval(zoomTimer);},{once:true});
-    // Wheel, pinch and the native controls all report the final GovMap
-    // level. Panning at the same scale must leave the list and pin alone.
+    // Keep off-screen decisions in the circle list while assigning the
+    // limited numbers to sites the reader can actually see.
+    function inView(sites,e){
+      const geometry=frame.contentWindow.MunicipalMapFocus;
+      const x=(e.xmin+e.xmax)/2,y=(e.ymin+e.ymax)/2;
+      const distance=s=>(s.x-x)**2+(s.y-y)**2;
+      const visible=sites.map(s=>visibleSite(s,pack.decision_places.objects[s.key],e,geometry)).filter(Boolean);
+      return visible.length>limit?visible.sort((a,b)=>distance(a)-distance(b)):visible;
+    }
+    const anchors=sites=>sites.map(s=>[s.key,s.x,s.y]).join();
     function syncZoom(){
       if(signal.aborted||!selection.pin||revision!==delivered||document.hidden||frame.closest('[hidden],[inert]'))return;
-      const level=frame.contentWindow.municipalMapState.level;
-      if(Number.isFinite(level)&&level!==ringLevel)draw(level,true);
+      const {level,extent}=frame.contentWindow.municipalMapState;
+      if(!Number.isFinite(level))return;
+      if(level!==ringLevel||limit!==markerLimit())draw(level,true);
+      else if(level>overviewLevel&&extent&&extent!==viewExtent){
+        // Wait for a pan to settle before repositioning clipped labels.
+        if(movingExtent!==extent){movingExtent=extent;return;}
+        viewExtent=extent;
+        if(anchors(inView(path.at(-1)?.sites||allSites,extent))!==visibleKeys)draw(level,true);
+      }
     }
-    function draw(level,zoomOnly=false){
+    function draw(level,zoomOnly=false,recenter=false){
       if(signal.aborted)return;
       canopyResult=null;
       clearInterval(zoomTimer);
       pendingView=null;
-      if(!zoomOnly)cancelTap?.();
+      if(!zoomOnly||recenter)cancelTap?.();
+      if(!zoomOnly)path.length=0;
+      // Leaving a group restores its parent membership. Preserve the
+      // provider's actual zoom level and the location under the pointer.
+      while(path.length&&level<path.at(-1).level)path.pop();
       const pin=selection.pin&&{x:selection.pin.x,y:selection.pin.y};
       const {MunicipalMapFocus:geometry,govmap}=frame.contentWindow;
       if(names.length){govmap.clearGeometriesByName(names,'map');names=[];}
@@ -373,22 +508,24 @@
       // A search can resolve before the map iframe has loaded its helpers.
       // Its ready message will draw the latest pin.
       if(!geometry)return;
-      const center=pin||{x:(x0+x1)/2,y:(y0+y1)/2};
+      const branch=path.at(-1);
+      const center=branch?.center||pin||{x:(x0+x1)/2,y:(y0+y1)/2};
       const focus={kind:'neighborhood',local_only:true,level:7,radius_m:0,
         center:{...center,crs:2039},fit_radius_m:pin?selection.radius:Math.max(x1-x0,y1-y0)/2,
         shapes:[],note_he:'מיקום משוער בלבד'};
-      matches=[[],[]];marks=[];
+      if(!zoomOnly)matches=[[],[]];
+      const previous=zoomOnly?marks:[];
+      marks=[];
       if(pin){
-        // A manual distance or a new address fits a fresh circle. Subsequent
-        // zooms preserve its screen radius, even below the preset distances.
-        if(ringLevel==null||level==null){
-          ringLevel=geometry.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true);
-          level=Math.max(level??0,ringLevel);
+        // The radius is a search filter in metres. Zoom changes only the
+        // camera and marker spacing, even when a footprint crosses the view.
+        if(!zoomOnly){
+          overviewLevel=geometry.fittedLevel(focus,frame.clientWidth,frame.clientHeight,true);
+          if(ringLevel==null||level==null)level=Math.max(level??0,overviewLevel);
         }
-        selection.radius*=geometry.metersPerPixel(level)/geometry.metersPerPixel(ringLevel);
         ringLevel=level;
         // Reuse the camera on a zoom so an off-centre gesture is respected.
-        if(!zoomOnly)cameraKey='pin-'+(revision+1);
+        if(!zoomOnly||recenter)cameraKey='pin-'+(revision+1);
         focus.camera_key=cameraKey;
         focus.level=level;
         focus.fit_radius_m=0;
@@ -400,8 +537,32 @@
         focus.shapes.push({type:'point',place_kind:symbol==='bus'?'stop':symbol||'address',symbol:symbol||'address',
           color:symbol?geometry.mapSymbol(symbol).color:'#553cb5',
           label_he:selection.label||'הנקודה שבחרתם',wkts:['POINT('+pin.x+' '+pin.y+')']});
-        matches=nearbyResults(pack,pin,selection.radius,geometry);
-        marks=highlightSites(focus,matches[0],pack.decision_places?.objects,geometry);
+        const objects=pack.decision_places?.objects;
+        if(!zoomOnly){
+          matches=nearbyResults(pack,pin,selection.radius,geometry,true);
+          allSites=decisionSites(matches[0],objects,geometry);
+        }
+        const closeUp=level>overviewLevel;
+        const candidates=branch?.sites||allSites;
+        viewExtent=frame.contentWindow.municipalMapState.extent;
+        if(closeUp&&(recenter||!zoomOnly)){
+          // GovMap still reports the old camera during an explicit move.
+          // Use the target until the provider confirms its actual extent.
+          const unit=geometry.metersPerPixel(level);
+          const w=frame.clientWidth*unit/2,h=frame.clientHeight*unit/2;
+          viewExtent={xmin:center.x-w,xmax:center.x+w,ymin:center.y-h,ymax:center.y+h};
+        }
+        limit=markerLimit();
+        const sites=closeUp&&viewExtent?inView(candidates,viewExtent):candidates;
+        visibleKeys=anchors(sites);
+        marks=highlightSites(focus,sites,objects,geometry,limit,closeUp&&!branch&&sites.length>limit);
+        // Clipping a lot can move its label. If the same places still
+        // lead the rows, keep their original numbers through the zoom.
+        const order=previous.map(m=>m.item.place.object);
+        if(order.length===marks.length&&marks.every(m=>order.includes(m.item.place.object)))
+          marks.sort((a,b)=>order.indexOf(a.item.place.object)-order.indexOf(b.item.place.object));
+        for(const {item} of marks)item.view=groupView(item);
+        matches=[matches[0],matches[1],marks.map(m=>m.item),branch?'group':closeUp?'view':'',zoomOnly];
       }else{
         ringLevel=undefined;
         if(boundary.wkts?.length){
@@ -426,7 +587,7 @@
       let closest, distance=Infinity;
       for(const mark of marks){
         if(!mark.item.number)continue;
-        const pixels=Math.hypot((x-mark.x)/sx,(y-mark.y)/sy);
+        const pixels=Math.hypot((x-mark.x)/sx-mark.offset,(y-mark.y)/sy);
         if(pixels<distance&&pixels<=mark.size/2+(touch?6:1)){
           closest=mark.item;
           distance=pixels;
@@ -438,6 +599,7 @@
       // Leave the visible pin itself available for small corrections.
       if(Math.abs(x-pin.x)<10*sx&&y>=pin.y&&y-pin.y<27*sy)return;
       for(const {item} of [...marks].reverse()){
+        if(item.sites.length>1)continue;
         const obj=pack.decision_places.objects[item.place.object];
         if(obj.geometry.type==='point')continue;
         const hit=measure({x,y},obj,Infinity,win.MunicipalMapFocus);
@@ -447,8 +609,9 @@
     function select(point,level,double=false,touch=false){
       const {x,y}=point;
       if(signal.aborted||!Number.isFinite(x)||!Number.isFinite(y))return;
-      const item=!double&&hitTest(point,touch);
-      if(item){inspect(item);return;}
+      const item=hitTest(point,touch);
+      if(double&&draw.zoomGroup(item))return;
+      if(!double&&item){inspect(item);return;}
       selection.pin={x,y};
       selection.label='';
       onPick();
@@ -496,7 +659,7 @@
           govmap.onEvent(govmap.events.CLICK,'map').progress(event=>pick(event));
           // GovMap combines two quick taps into one event at the last point.
           govmap.onEvent(govmap.events.DOUBLE_CLICK,'map').progress(event=>pick(event,true));
-          cancelTap=bindAreaInput(frame,signal,select,navigate,hitTest,hover);
+          cancelTap=bindAreaInput(frame,signal,select,navigate,hitTest,hover,draw.zoomGroup);
           frame.style.visibility='';
         }
         catch{failed();return;}

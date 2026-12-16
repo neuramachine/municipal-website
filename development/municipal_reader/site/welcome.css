@@ -277,7 +277,16 @@
 #reader-home .rh-place-meta a{text-decoration:underline;text-underline-offset:3px}
 #reader-home .rh-place-card p{font-size:16px;margin:6px 0}
 #reader-home .rh-place-card .rh-link{display:block;color:#504297;font-size:17px;padding-block:5px}
-#reader-home .rh-place-card summary{cursor:pointer;color:#514387;font-weight:650;padding-top:6px}
+#reader-home .rh-group-site:is(section,[open]){padding-block:6px}
+#reader-home .rh-group-site+.rh-group-site{border-top:1px solid #e0e9e8}
+#reader-home .rh-group-site summary{padding:10px 0;min-height:44px;color:#005953;font-weight:650;cursor:pointer}
+#reader-home .rh-group-site summary small{display:inline;color:#52627b;font-size:15px;font-weight:500}
+#reader-home :is(.rh-zoom-group,.rh-overview){min-height:42px;font-size:15px;color:#00645e;padding:6px 12px}
+#reader-home .rh-zoom-group{margin-block:6px;background:#e7f6f3;border-color:#afd9d1}
+#reader-home .rh-circle-list .rh-overview{margin:4px 0}
+@media(min-width:741px){
+ #reader-home .rh-circle-list>article{padding-block:6px}
+}
 @media(max-width:740px){
  #reader-home .rh-map{height:clamp(235px,38vh,385px)}
  #reader-home .rh-picked .rh-map{height:clamp(180px,34svh,290px)}

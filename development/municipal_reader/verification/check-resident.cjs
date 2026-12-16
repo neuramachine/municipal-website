@@ -28,7 +28,8 @@ async function checkCircle(page,map,pack){
   const badges=await panel.locator('.rh-map-number').evaluateAll(ns=>ns.map(n=>({
     number:Number(n.textContent),id:new URL(n.nextElementSibling.href).searchParams.get('record')
   })));
-  assert.ok(badges.length<=3);
+  assert.ok(badges.length<=(page.viewportSize().width<=740?3:5));
+  assert.equal(badges.length,await panel.locator('.rh-circle-list>article').count());
   assert.deepEqual(badges.map(b=>b.number),badges.map((_,i)=>i+1));
   if(pack){
     const {records,objects}=pack.decision_places;
@@ -36,7 +37,13 @@ async function checkCircle(page,map,pack){
     const valid=p=>!p.orientation_only&&!p.context_for&&!p.fallback&&included.has(p.object);
     const expected=Object.keys(records).filter(id=>records[id].some(valid));
     const ids=await panel.locator('article a.rh-link').evaluateAll(ns=>ns.map(a=>new URL(a.href).searchParams.get('record')));
-    assert.deepEqual(ids.sort(),expected.sort());
+    // Separate map objects can lead to the same decision.
+    assert.deepEqual([...new Set(ids)].sort(),expected.sort());
+    view.links=new Map();
+    for(const id of expected)for(const {object} of records[id].filter(valid)){
+      if(!view.links.has(object))view.links.set(object,new Set());
+      view.links.get(object).add(id);
+    }
     // Verify the union independently of the Reader's feature identifiers.
     // The legacy points were rounded to millimetres.
     const atlas=pack.local_map;
@@ -188,7 +195,10 @@ async function check(engine,mobile){
       sdk.displayGeometries=function(options,...args){
         if(options.names?.[0].startsWith('nearby-')){
           const [x,y]=options.wkts[0].match(/[\d.]+/g).map(Number);
-          n.markers.push({x,y,name:options.data.tooltips[0]});
+          const {url,width,height}=options.defaultSymbol;
+          const left=Number(decodeURIComponent(url).match(/viewBox="(-?\d+)/)[1]);
+          const offset=width===height?0:left<0?height:-height;
+          n.markers.push({x,y,offset,name:options.data.tooltips[0]});
         }
         return display.call(this,options,...args);
       };
@@ -200,19 +210,19 @@ async function check(engine,mobile){
     await waitForPin();
     assert.ok(await map.evaluate(n=>n.contentWindow.municipalMapState.level)>initialLevel);
     const rows=p.locator('.rh-circle-list>article');
-    assert.equal(await rows.count(),3);
+    assert.equal(await rows.count(),mobile?3:5);
     assert.ok(await rows.evaluateAll(ns=>ns.every(n=>{
       const r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;
     })));
     const pinBeforeDetails=await point();
     const targets=await map.evaluate(n=>{
       const w=n.contentWindow, e=w.municipalMapState.extent, box=n.getBoundingClientRect();
-      return n.markers.map(({x,y,name})=>({name,
-        x:box.left+n.clientLeft+(x-e.xmin)*w.innerWidth/(e.xmax-e.xmin),
+      return n.markers.map(({x,y,offset,name})=>({name,
+        x:box.left+n.clientLeft+offset+(x-e.xmin)*w.innerWidth/(e.xmax-e.xmin),
         y:box.top+n.clientTop+(e.ymax-y)*w.innerHeight/(e.ymax-e.ymin)}));
     });
     const detail=p.locator('.rh-place-card');
-    assert.ok(targets.length>0&&targets.length<=3);
+    assert.equal(targets.length,await rows.count());
     for(const [i,target] of targets.entries()){
       const row=rows.nth(i);
       if(!mobile){
@@ -223,7 +233,10 @@ async function check(engine,mobile){
       await pressMap(target.x,target.y);
       await detail.locator('h3').filter({hasText:target.name}).waitFor({timeout:3000});
       assert.equal(await detail.locator('h3').innerText(),target.name);
-      assert.equal(await detail.locator(':scope > .rh-link').getAttribute('href'),await row.locator('a').getAttribute('href'));
+      const place=detail.locator('.rh-group-site').first();
+      if(await place.locator(':scope > summary').count())await place.locator(':scope > summary').click();
+      assert.ok(await place.locator('.rh-link').first().isVisible());
+      assert.equal(await place.locator('.rh-link').first().getAttribute('href'),await row.locator('a').getAttribute('href'));
       assert.deepEqual(await point(),pinBeforeDetails);
     }
     await detail.locator('.rh-close-place').click();
@@ -232,7 +245,7 @@ async function check(engine,mobile){
     await detail.waitFor();
     await p.keyboard.press('Escape');
     await detail.waitFor({state:'hidden'});
-    console.log(engine.name(),'three rows fit, map targets opened their correct details and preserved pin');
+    console.log(engine.name(),targets.length,'rows fit, map targets opened their correct details and preserved pin');
     // With compact rows, expand the rest to exercise the sticky map.
     await p.locator('.rh-circle-list>details>summary').click();
     const beforeScroll=await map.boundingBox();
@@ -246,24 +259,44 @@ async function check(engine,mobile){
     assert.ok(firstCircle.count>0);
     assert.equal(await radius.inputValue(),'500');
     const firstPoint=await point();
-    await pick(.61);
     if(mobile){
-      // On the phone the same relative position falls in the highlighted
-      // campus, away from its number. Only a tap beyond its edge moves the pin.
-      await detail.waitFor({timeout:3000});
-      const areas=await map.evaluate(n=>n.contentWindow.municipalMapState.focus.shapes
+      // The campus now shares a marker at overview scale. Follow its
+      // group to the actual footprint and tap inside it, away from labels.
+      const campus='קריית החינוך · תא 400';
+      for(let level=0;level<3;level++){
+        if(await map.evaluate((n,name)=>n.contentWindow.municipalMapState.focus.shapes
+          .some(s=>s.type==='polygon'&&s.label_he===name),campus))break;
+        for(const row of await rows.all()){
+          await row.locator('.rh-place-info').click();
+          if((await detail.locator('.rh-group-site summary span').allTextContents()).includes(campus)){
+            await detail.locator('.rh-zoom-group').click();
+            await completed.waitFor();
+            break;
+          }
+          await detail.locator('.rh-close-place').click();
+        }
+      }
+      const area=await map.evaluate(n=>n.contentWindow.municipalMapState.focus.shapes
         .filter(s=>s.type==='polygon').map(s=>s.label_he));
-      assert.ok(areas.includes(await detail.locator('h3').innerText()));
+      assert.ok(area.includes(campus));
+      await pick(.61);
+      await detail.waitFor({timeout:3000});
+      assert.equal(await detail.locator('h3').innerText(),campus);
+      const circle=await map.evaluate(n=>n.contentWindow.municipalMapState.focus.orientation_ring);
+      assert.deepEqual([circle.x,circle.y,circle.radius_m],[firstPoint.x,firstPoint.y,firstCircle.r]);
+      await detail.locator('.rh-close-place').click();
+      await p.locator('.rh-overview').click();
+      await completed.waitFor();
       assert.deepEqual(await point(),firstPoint);
       await adjustPin(40,-38);
       assert.ok(Math.hypot((await point()).x-firstPoint.x,(await point()).y-firstPoint.y)<firstCircle.r);
       assert.ok(await detail.isHidden());
-    }
+    }else await pick(.61);
     await p.waitForFunction(x=>document.querySelector('.rh-map').contentWindow.municipalMapState.focus.center.x!==x,firstPoint.x);
     await adjustPin(20,4,true);
     const closer=await checkCircle(p,map,pack);
-    assert.equal(closer.r,firstCircle.r/2);
-    assert.ok(Math.abs(closer.pixels-firstCircle.pixels)<2);
+    assert.equal(closer.r,firstCircle.r);
+    assert.ok(Math.abs(closer.pixels-2*firstCircle.pixels)<3);
     // A small correction directly on the pin used to hit an invisible button.
     await adjustPin(6,-10);
     const newPoint=await point();
@@ -328,14 +361,15 @@ async function check(engine,mobile){
         const s=document.querySelector('.rh-map').contentWindow.municipalMapState;
         return !document.querySelector('.rh-nearby[aria-busy]')&&s.focus.center.x!==x&&s.level>level;
       },initial,{timeout:3000});
-      await p.waitForFunction(()=>document.querySelector('.rh-map-tools select').value==='50'&&
-        !document.querySelector('.rh-nearby[aria-busy]'),null,{timeout:3500});
       const zoomed=await checkCircle(p,map,pack);
-      assert.ok(Math.abs(zoomed.pixels-small.pixels)<2);
+      assert.equal(zoomed.r,small.r);
+      assert.ok(Math.abs(zoomed.pixels-2*small.pixels)<3);
       const anchor=await point();
       await p.mouse.wheel(0,120);
-      await p.waitForFunction(()=>document.querySelector('.rh-map-tools select').value==='100'&&
-        !document.querySelector('.rh-nearby[aria-busy]'),null,{timeout:3500});
+      await p.waitForFunction(level=>{
+        const s=document.querySelector('.rh-map').contentWindow.municipalMapState;
+        return s.level===level&&s.focus.level===level&&!document.querySelector('.rh-nearby[aria-busy]');
+      },initial.level,{timeout:3500});
       assert.deepEqual(await point(),anchor);
       const restored=await checkCircle(p,map,pack);
       assert.ok(Math.abs(restored.pixels-small.pixels)<2);

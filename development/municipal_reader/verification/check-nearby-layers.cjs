@@ -10,7 +10,7 @@ const city='municipality-katzrin',start=home+'progress-timeline/?municipality='+
 
 async function check(engine,mobile){
   const browser=await engine.launch(),errors=[],cancellations=[];
-  let page,map,menu,pack;
+  let page,map,menu,pack,circle;
   const log=(...args)=>console.log(engine.name(),...args);
   async function reset(){
     await page?.context().close();
@@ -38,7 +38,10 @@ async function check(engine,mobile){
       n.markers=new Map();
       sdk.displayGeometries=function(options,...args){
         for(const [i,name] of options.names.entries()){
-          if(name.startsWith('nearby-'))n.markers.set(name,options.data.tooltips[i]);
+          if(name.startsWith('nearby-')){
+            const [x,y]=options.wkts[i].match(/[\d.]+/g).map(Number);
+            n.markers.set(name,{x,y,title:options.data.tooltips[i],number:Number(name.split('-').at(-1))});
+          }
         }
         return display.call(this,options,...args);
       };
@@ -60,7 +63,7 @@ async function check(engine,mobile){
     log(mode,ids.join(','),aliases.join(','));
   }
   async function drop(id,center=false){
-    const [x,y]=pack.area_pins[id]||pack.features[id].geometry.bounds;
+    const [x,y]=Array.isArray(id)?id:pack.area_pins[id]||pack.features[id].geometry.bounds;
     // Only position the camera with the SDK. Drive the actual mouse or touch
     // handler and compare the pin to the published coordinates.
     await map.scrollIntoViewIfNeeded();
@@ -85,7 +88,7 @@ async function check(engine,mobile){
       return pin&&Math.hypot(pin.x-x,pin.y-y)<10&&state.status==='rendered'&&
         document.querySelector('.rh-picked .rh-nearby:not([aria-busy])');
     },{x,y});
-    await checkCircle(page,map,pack);
+    circle=await checkCircle(page,map,pack);
     // Finish the automatic scroll to the pin before clicking the menu above it.
     await page.waitForFunction(()=>Math.abs(document.querySelector('.rh-map-region').getBoundingClientRect().top)<2);
   }
@@ -99,7 +102,7 @@ async function check(engine,mobile){
     },mode);
     assert.equal(await button.getAttribute('aria-pressed'),'true');
   }
-  async function decisionSites(expected){
+  async function decisionSites(expected,subset){
     await verify('none',[],[]);
     const drawn=await map.evaluate(n=>{
       const s=n.contentWindow.municipalMapState;
@@ -107,29 +110,172 @@ async function check(engine,mobile){
     });
     assert.deepEqual(drawn.points,[]);
     assert.deepEqual(drawn.layers,[]);
-    const ids=await page.locator('.rh-circle-list .rh-map-number').evaluateAll(ns=>
-      ns.map(n=>new URL(n.nextElementSibling.href).searchParams.get('record')));
-    assert.equal(drawn.sites.length,ids.length);
-    assert.ok(ids.length<=3);
-    if(expected!=null)assert.equal(ids.length,expected);
-    const objects=ids.map((id,i)=>{
-      const place=pack.decision_places.records[id].find(p=>p.name===drawn.sites[i]&&
-        p.object&&!p.context_for&&!p.orientation_only&&!p.fallback);
-      assert.ok(place,'Number must identify a place directly linked to '+id);
-      return place.object;
-    });
-    assert.equal(new Set(objects).size,ids.length);
-    log('numbered decision sites',drawn.sites);
+    const rows=page.locator('.rh-circle-list>article'),card=page.locator('.rh-place-card');
+    assert.equal(drawn.sites.length,await rows.count());
+    assert.ok(drawn.sites.length<=(page.viewportSize().width<=740?3:5));
+    if(expected!=null)assert.equal(drawn.sites.length,expected);
+    const groups=[];
+    for(const [i,marker] of drawn.sites.entries()){
+      const row=rows.nth(i);
+      assert.equal(marker.number,Number(await row.locator('.rh-map-number').textContent()));
+      await row.locator('.rh-place-info').click();
+      assert.equal(await card.locator('h3').innerText(),marker.title);
+      assert.equal(await card.locator('.rh-link').first().getAttribute('href'),await row.locator('a').getAttribute('href'));
+      const sites=await card.locator('.rh-group-site').evaluateAll(ns=>ns.map(n=>({
+        key:n.dataset.object,ids:[...n.querySelectorAll('.rh-link')].map(a=>new URL(a.href).searchParams.get('record'))
+      })));
+      for(const site of sites){
+        assert.deepEqual(site.ids.sort(),[...circle.links.get(site.key)].sort());
+      }
+      const anchor=pack.decision_places.objects[sites[0].key].geometry;
+      const [x,y,east,north]=anchor.bounds;
+      assert.ok(marker.x>=x&&marker.x<=east&&marker.y>=y&&marker.y<=north);
+      const ids=new Set(sites.flatMap(site=>site.ids));
+      if(sites.length>1){
+        assert.equal(marker.title,sites.length+' מקומות · '+(ids.size===1?'החלטה אחת':ids.size+' החלטות'));
+        assert.ok((await row.locator('small').innerText()).startsWith(marker.title));
+      }
+      groups.push(sites.map(s=>s.key));
+      await card.locator('.rh-close-place').click();
+    }
+    // Every qualifying object occurs exactly once, including places that
+    // share a record or coordinates. Check the published WKT independently.
+    assert.deepEqual(groups.flat().sort(),[...(subset||circle.links.keys())].sort());
+    log('places per marker',groups.map(g=>g.length));
+    return groups;
+  }
+  // Project the same screen pixel through the real provider extents on
+  // both sides of a wheel event. The pin itself can move across the screen.
+  async function wheelAt(pos,step=1){
+    const project=()=>map.evaluate((n,p)=>{
+      const b=n.getBoundingClientRect(),{extent:e,level,focus}=n.contentWindow.municipalMapState;
+      const sx=(e.xmax-e.xmin)/n.clientWidth,sy=(e.ymax-e.ymin)/n.clientHeight;
+      return {level,sx,sy,pin:focus.orientation_ring,
+        x:e.xmin+(p.x-b.left-n.clientLeft)*sx,y:e.ymax-(p.y-b.top-n.clientTop)*sy};
+    },pos);
+    await page.mouse.move(pos.x,pos.y);
+    const before=await project();
+    await page.mouse.wheel(0,-120*step);
+    await page.waitForFunction(level=>{
+      const s=document.querySelector('.rh-map').contentWindow.municipalMapState;
+      return s.status==='rendered'&&s.level===level&&s.focus.level===level&&
+        !document.querySelector('.rh-nearby[aria-busy]');
+    },before.level+step,{timeout:5000});
+    // Let the provider finish the gesture and the homepage settle.
+    await page.waitForTimeout(200);
+    const after=await project();
+    const drift=Math.hypot((before.x-after.x)/after.sx,(before.y-after.y)/after.sy);
+    log('wheel',before.level,after.level,'anchor drift',drift.toFixed(2),'px');
+    assert.ok(drift<2,'The same ground point must stay under the cursor');
+    assert.deepEqual(after.pin,before.pin);
+    return checkCircle(page,map,pack);
+  }
+  async function checkZoomLocations(){
+    // Dan Street and the field school in the reported Katzrin views.
+    const preset=page.locator('.rh-map-tools select');
+    const choose=async value=>{
+      await preset.selectOption(String(value));
+      await page.locator('.rh-picked .rh-nearby:not([aria-busy])').waitFor();
+      circle=await checkCircle(page,map,pack);
+      assert.equal(circle.r,value);
+    };
+    await drop([264561,765987],true);
+    const box=await map.boundingBox();
+    const center={x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)};
+    await wheelAt(center);
+    await wheelAt(center);
+    const close=await wheelAt(center);
+    assert.ok(close.count>=3);
+    await choose(125);
+    assert.equal(circle.count,3);
+    assert.equal(new Set([...circle.links.values()].flatMap(ids=>[...ids])).size,4);
+    const original=await decisionSites(3);
+    const closer=await wheelAt(center);
+    assert.deepEqual(closer.links,circle.links);
+    assert.deepEqual(await decisionSites(3),original);
+    assert.equal(closer.shapes.length,3);
+    // Zoom again until the original lot centres leave the map. The visible
+    // parts of those three lots must retain clickable numbers and decisions.
+    const clipped=await wheelAt(center);
+    assert.deepEqual(clipped.links,circle.links);
+    assert.equal(clipped.shapes.length,3);
+    assert.deepEqual(await decisionSites(3),original);
+    assert.ok(await map.evaluate(n=>{
+      const e=n.contentWindow.municipalMapState.extent;
+      return [...n.markers.values()].every(m=>m.x>=e.xmin&&m.x<=e.xmax&&m.y>=e.ymin&&m.y<=e.ymax);
+    }));
+    await wheelAt(center,-1);
+    await wheelAt(center,-1);
+    await page.locator('.rh-reset').click();
+    await verify('none',[],[]);
+    await drop([264985,765937],true);
+    await choose(250);
+    assert.equal(circle.count,2);
+    const west={x:center.x-68,y:center.y-31};
+    const school=await wheelAt(west);
+    assert.deepEqual(school.links,circle.links);
+    await decisionSites(2);
+    await wheelAt(west,-1);
+    await choose(500);
+    await page.locator('.rh-reset').click();
+    await verify('none',[],[]);
+  }
+  async function splitAndMerge(){
+    const original=circle;
+    const groups=await decisionSites(mobile?3:5);
+    assert.ok(groups[0].length>1);
+    if(mobile){
+      await page.locator('.rh-place-info').first().tap();
+      await page.locator('.rh-zoom-group').tap();
+    }else{
+      const pos=await map.evaluate(n=>{
+        const marker=[...n.markers.values()][0],e=n.contentWindow.municipalMapState.extent,b=n.getBoundingClientRect();
+        return {x:b.left+n.clientLeft+(marker.x-e.xmin)*n.clientWidth/(e.xmax-e.xmin),
+          y:b.top+n.clientTop+(e.ymax-marker.y)*n.clientHeight/(e.ymax-e.ymin)};
+      });
+      await wheelAt(pos);
+    }
+    await page.locator('.rh-nearby:not([aria-busy]) .rh-overview').waitFor({timeout:7000});
+    const zoomed=await checkCircle(page,map,pack);
+    assert.ok(zoomed.level>original.level);
+    assert.deepEqual([zoomed.x,zoomed.y,zoomed.r],[original.x,original.y,original.r]);
+    const children=await decisionSites(null,groups[0]);
+    assert.ok(children.length>1);
+    if(mobile)await page.locator('.rh-overview').tap();
+    else{
+      const b=await map.boundingBox();
+      await wheelAt({x:b.x+b.width/2,y:b.y+b.height/2},-1);
+    }
+    await page.locator('.rh-overview').waitFor({state:'detached',timeout:7000});
+    const restored=await checkCircle(page,map,pack);
+    assert.deepEqual([restored.x,restored.y,restored.r,restored.level],
+      [original.x,original.y,original.r,original.level]);
+    assert.deepEqual(await decisionSites(),groups);
+    if(!mobile){
+      const viewport=page.viewportSize();
+      // Crossing the breakpoint must regroup the same places without a new pin.
+      for(const width of [680,viewport.width]){
+        await page.setViewportSize({...viewport,width});
+        const expected=width<=740?3:5;
+        await page.waitForFunction(count=>document.querySelectorAll(
+          '.rh-nearby:not([aria-busy]) .rh-circle-list>article').length===count,expected,{timeout:6000});
+        const resized=await checkCircle(page,map,pack);
+        assert.deepEqual([resized.x,resized.y,resized.r],[original.x,original.y,original.r]);
+        const resizedGroups=await decisionSites(expected);
+        if(width===viewport.width)assert.deepEqual(resizedGroups,groups);
+      }
+    }
   }
   async function workflow(){
     await visit();await verify('none',[],[]);
+    if(!mobile)await checkZoomLocations();
     await drop('schools-213389',true);
-    await decisionSites(3);
+    await splitAndMerge();
     await drop('stop-20323');
-    await decisionSites(3);
+    await decisionSites(mobile?3:5);
     await page.locator('.rh-map-tools select').selectOption('250');
     await page.locator('.rh-picked .rh-nearby:not([aria-busy])').waitFor();
-    await checkCircle(page,map,pack);await decisionSites();
+    circle=await checkCircle(page,map,pack);await decisionSites();
     await page.locator('.rh-reset').click();
     await verify('none',[],[]);
     await drop('yovel-rmi-112-lot-378',true);

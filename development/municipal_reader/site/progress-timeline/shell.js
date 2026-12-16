@@ -950,10 +950,10 @@ async function startHome(){
     status.setAttribute('role','status');
     const radius=node('select');
     radius.setAttribute('aria-label','מרחק מהנקודה שסומנה');
-    const presets=[100,250,500,1000,2000];
+    const presets=[100,125,250,500,1000,2000];
     function updateRadius(){
       const current=selection.radius;
-      // Offer the actual zoom distance alongside the manual choices.
+      // Preserve the selected search distance when the map scale changes.
       const values=presets.includes(current)?presets:[...presets,current].sort((a,b)=>a-b);
       radius.replaceChildren(...values.map(n=>{
         const metres=Number(n.toFixed(2));
@@ -1082,34 +1082,47 @@ async function startHome(){
       card.returnTop=home.scrollTop;
       card.row.classList.add('rh-inspected');
       card.button.setAttribute('aria-expanded','true');
-      // Use the exact saved place shown in the row, including its scope
-      // and source. A reverse lookup here could find a neighbouring site.
-      const place=item.place;
       const close=button('סגירה',()=>closePlace(true),'rh-close-place');
-      const name=node('h3',place.name);
+      const name=node('h3',item.label);
       name.id='rh-place-name';
       const head=node('div','','rh-place-head');
       head.append(name,close);
-      const meta=node('div','','rh-place-meta');
-      meta.append(node('span',distance(item)));
-      if(/^https?:\/\//i.test(place.source_url||'')){
-        const source=node('a',place.provider||'מקור המיקום');
-        source.href=place.source_url;
-        source.target='_blank';source.rel='noopener noreferrer';
-        meta.append(source);
-      }else if(place.provider)meta.append(node('span',place.provider));
-      details.append(head,meta);
-      if(place.limit)details.append(node('p',place.limit));
-      details.append(link(item.title,route(item.id)));
-      const others=card.entries.filter(other=>other!==item);
-      if(others.length){
-        const fold=node('details');
-        fold.append(node('summary','עוד '+others.length+' באותו מקום'));
-        for(const other of others){
-          fold.append(link(other.title,route(other.id)));
-          if(other.place.limit)fold.append(node('p',other.place.limit));
+      details.append(head);
+      if(item.view)details.append(button('התקרבות למקומות במפה',()=>drawArea.zoomGroup(item),'rh-zoom-group'));
+      // Keep the source and limitation with their own decision, even when
+      // several places in a group have the same name or coordinates.
+      const grouped=item.sites.length>1;
+      for(const site of item.sites){
+        const block=node(grouped?'details':'section','','rh-group-site');
+        block.dataset.object=site.key;
+        const first=site.items[0];
+        if(grouped){
+          const summary=node('summary');
+          summary.append(node('span',first.place.name),node('small',' · '+(site.items.length===1?'החלטה אחת':site.items.length+' החלטות')));
+          block.append(summary);
         }
-        details.append(fold);
+        const extra=node('details');
+        if(!grouped&&site.items.length>1)
+          extra.append(node('summary',site.items.length===2?'עוד החלטה באותו מקום':'עוד '+(site.items.length-1)+' החלטות באותו מקום'));
+        for(const entry of site.items){
+          const part=grouped||entry===first?block:extra;
+          const place=entry.place;
+          if(entry===first||place.source_url!==first.place.source_url||place.provider!==first.place.provider){
+            const meta=node('div','','rh-place-meta');
+            if(entry===first)meta.append(node('span',distance(first)));
+            if(/^https?:\/\//i.test(place.source_url||'')){
+              const source=node('a',place.provider||'מקור המיקום');
+              source.href=place.source_url;
+              source.target='_blank';source.rel='noopener noreferrer';
+              meta.append(source);
+            }else if(place.provider)meta.append(node('span',place.provider));
+            part.append(meta);
+          }
+          part.append(link(entry.title,route(entry.id)));
+          if(place.limit)part.append(node('p',place.limit));
+        }
+        if(extra.childElementCount)block.append(extra);
+        details.append(block);
       }
       details.hidden=false;
       home.scrollTop+=region.getBoundingClientRect().top-home.getBoundingClientRect().top;
@@ -1145,18 +1158,19 @@ async function startHome(){
       if(!selection.pin)results.replaceChildren();
       else results.setAttribute('aria-busy','true');
     };
-    const ready=(decisions,features)=>{
+    const ready=(decisions,features,groups=[],focused=false,zoomOnly=false)=>{
       updateRadius();
       results.removeAttribute('aria-busy');
       if(!selection.pin){
         status.textContent='בחרו נקודה במפה או הקלידו כתובת בשדה החיפוש למעלה.';
         return;
       }
-      const numbered=decisions.some(item=>item.number);
-      status.textContent=numbered?'עד 3 מקומות הקשורים להחלטות מסומנים במפה. לחצו על מספר לפרטים.':
-        'לחצו על מקום אחר במפה להזזת הסיכה.';
-      const linked=decisions.filter(d=>!d.place.orientation_only);
-      nearRecords=new Set(linked.map(d=>d.id));
+      status.textContent=groups.some(g=>g.number&&g.view)?
+        'לחצו על מספר לפרטים. התקרבו לקבוצה כדי לראות את המקומות בנפרד.':
+        groups.some(g=>g.number)?'לחצו על מספר לפרטים.':'לחצו על מקום אחר במפה להזזת הסיכה.';
+      const records=new Map();
+      for(const item of decisions)if(!records.has(item.id))records.set(item.id,item);
+      nearRecords=new Set(records.keys());
       results.replaceChildren();
       const area=selection.pin.area;
       const scope=coverage(selection.pin);
@@ -1181,22 +1195,18 @@ async function startHome(){
       }
       if(selection.pin.comparisons?.length)
         results.append(window.MunicipalMapFocus.comparisonDetails(selection.pin.comparisons));
-      if(!linked.length)results.append(node('p','לא נמצאו החלטות מקושרות בטווח הזה. אפשר להגדיל את המרחק או לבחור נקודה אחרת.'));
+      if(!records.size)results.append(node('p','לא נמצאו החלטות מקושרות בטווח הזה. אפשר להגדיל את המרחק או לבחור נקודה אחרת.'));
       else{
-        // Lead with the numbered places. Fill remaining slots with other
-        // decisions, even when several of them refer to the same site.
-        const sites=new Map();
-        for(const item of linked){
-          const key=item.place.object;
-          if(!sites.has(key))sites.set(key,[]);
-          sites.get(key).push(item);
-        }
-        const groups=[...sites.values()].sort(([a],[b])=>Number(!!b.number)-Number(!!a.number));
-        const ordered=groups.map(group=>group[0]).concat(groups.flatMap(group=>group.slice(1)));
         const list=node('section','','rh-circle-list');
-        list.append(node('h3','החלטות בעיגול ('+linked.length+')'));
-        const more=node('details');
-        for(const [i,item] of ordered.entries()){
+        const head=node('div','','rh-place-head');
+        const count=new Set(groups.flatMap(g=>g.sites.flatMap(s=>s.items.map(d=>d.id)))).size;
+        const heading=focused==='group'?'החלטות בקבוצה':focused==='view'?'החלטות בתצוגה':'החלטות בעיגול';
+        head.append(node('h3',groups.length?heading+' ('+count+')':'אין סימונים בחלק הזה של המפה'));
+        if(focused)head.append(button('חזרה לכל העיגול',drawArea.overview,'rh-overview'));
+        list.append(head);
+        const other=new Map(records);
+        for(const item of groups){
+          other.delete(item.id);
           const row=node('article');
           if(item.number){
             const badge=node('span',String(item.number),'rh-map-number');
@@ -1205,17 +1215,27 @@ async function startHome(){
           }
           const title=link(item.title,route(item.id));
           title.title=item.title;
-          const meta=node('small',distance(item)+' · '+item.place.name);
+          const grouped=item.sites.length>1;
+          const meta=node('small',grouped?item.label+' · '+item.place.name:
+            distance(item)+' · '+item.place.name+(item.sites[0].items.length>1?' · '+item.count:''));
           const info=button('פרטים',()=>selected?.row===row?closePlace(true):inspect(item),'rh-place-info');
           info.setAttribute('aria-controls',details.id);
           info.setAttribute('aria-expanded','false');
-          info.setAttribute('aria-label','פרטים על '+item.place.name);
-          cards.set(item,{row,button:info,entries:sites.get(item.place.object)});
+          info.setAttribute('aria-label','פרטים על '+item.label+(item.number?' · מספר '+item.number:''));
+          cards.set(item,{row,button:info});
           row.append(title,meta,info);
-          (i<3?list:more).append(row);
+          list.append(row);
         }
-        if(ordered.length>3){
-          more.prepend(node('summary','עוד '+(ordered.length-3)+' החלטות'));
+        // Keep a direct link to each remaining decision in the circle,
+        // including those outside a group the reader has zoomed into.
+        if(other.size){
+          const more=node('details');
+          more.append(node('summary',other.size===1?'עוד החלטה בעיגול':'עוד '+other.size+' החלטות בעיגול'));
+          for(const item of other.values()){
+            const row=node('article');
+            row.append(link(item.title,route(item.id)),node('small',distance(item)+' · '+item.place.name));
+            more.append(row);
+          }
           list.append(more);
         }
         results.append(list);
@@ -1276,7 +1296,7 @@ async function startHome(){
           places.append(extra);
         }
       }
-      if(!home.hidden&&!areaPanel.inert&&!lookup){
+      if(!zoomOnly&&!home.hidden&&!areaPanel.inert&&!lookup){
         const top=home.scrollTop+region.getBoundingClientRect().top-home.getBoundingClientRect().top;
         home.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       }
