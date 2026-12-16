@@ -270,9 +270,9 @@ class Accounts:
     def local_admin_enabled(self, origin):
         return self.desk is not None and origin.startswith('http://127.0.0.1:')
 
-    def reserve(self, feature, headers, origin):
+    def reserve(self, feature, headers, origin, previous=None):
         ticket = read_cookie(headers, self.session_name(origin)+'_meter')
-        return membership.reserve(self.db, feature, ticket, self.local_admin_enabled(origin))
+        return membership.reserve(self.db, feature, ticket, self.local_admin_enabled(origin), previous)
 
     @staticmethod
     def member_action(db, path, data, user, admin, post):
@@ -341,7 +341,7 @@ class Accounts:
             headers = [cookie(name+'_meter', ticket, life, secure, '/context-api/')]
             if not signed_in:
                 headers.append(cookie(name+'_trial', token, life, secure))
-            return ticket, headers
+            return ticket, headers, expires
 
         def asset(file):
             return request.reply(200, file.read_bytes(), [('Content-Type', TYPES[file.suffix]+'; charset=utf-8'),
@@ -407,10 +407,22 @@ class Accounts:
                 if path == 'session' and not post:
                     with db:
                         token = old if user else read_cookie(request.headers, name+'_trial')
-                        ticket, headers = access_headers(db, token, bool(user))
+                        ticket, headers, expires = access_headers(db, token, bool(user))
                         level = membership.tier(user, local)
                         subject = membership.subject_for(user, digest(ticket))
-                        quota = membership.allowance(db, 'ai_search', level, subject, time())
+                        now = time()
+                        quota = membership.allowance(db, 'ai_search', level, subject, now)
+                        if user:
+                            expires = min(expires, membership.midnight_after(now))
+                        # A tab may have navigated away or lost the connection
+                        # while another search still holds a provisional credit.
+                        if db.execute('SELECT 1 FROM usage WHERE subject=? AND feature=? '
+                                      'AND expires>? AND pending_until>? LIMIT 1',
+                                      (subject, 'ai_search', now, now)).fetchone():
+                            expires = min(expires, now + 1)
+                    # Preserve the account JSON contract. The browser needs
+                    # only the relative delay, independent of its local clock.
+                    headers.append(('X-Account-Refresh-After', str(max(1, int(expires-now)+1))))
                     return send(dict(email=user['email'] if user else None, admin=admin,
                                      links=LINKS if admin else [], google=self.google_enabled(origin),
                                      tier=level, requested=bool(user and user['state']=='requested'),
@@ -440,7 +452,7 @@ class Accounts:
                     identity = self.password(db, path, data)
                     token = self.issue(db, identity, old, invite, path == 'register')
                     with db:
-                        _, headers = access_headers(db, token, True)
+                        _, headers, _ = access_headers(db, token, True)
                     return send(dict(ok=True), headers=[cookie(name, token, LIFETIME, secure), *headers])
                 if parsed.path == CALLBACK and request.command == 'GET':
                     headers = [cookie(name+'_oauth', '', 0, secure)]
@@ -453,7 +465,7 @@ class Accounts:
                         identity, invite = self.finish_google(origin, params, row)
                         token = self.issue(db, identity, old, invite)
                         with db:
-                            _, scoped = access_headers(db, token, True)
+                            _, scoped, _ = access_headers(db, token, True)
                         headers.extend([*scoped, cookie(name, token, LIFETIME, secure), ('Location', target+'#signed-in')])
                     except (Rejected, KeyError, TypeError, OSError, HTTPException, ValueError):
                         headers.append(('Location', target+'#google_failed'))

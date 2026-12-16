@@ -31,12 +31,24 @@
   let {setup = '', mode = ''} = intent
   let register = Boolean(setup), user, members = [], busy = false
 
-  async function request(action, data) {
+  // Session reads issue scoped meter cookies. Order them with identity
+  // changes, including when two Reader tabs open at the same time.
+  let requests = Promise.resolve()
+  function request(action, data) {
+    const send = () => accountRequest(action, data)
+    const next = requests.then(() => navigator.locks
+      ? navigator.locks.request('municipal-account', send) : send())
+    requests = next.catch(() => {})
+    return next
+  }
+  async function accountRequest(action, data) {
     const response = await fetch('/_account/'+action, data ? {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
-    } : {})
+    } : {cache:'no-store', signal:AbortSignal.timeout(10000)})
     const result = await response.json()
     if (!response.ok) throw Error(result.error)
+    if (action === 'session') result.refreshAfter = Number(response.headers.get('X-Account-Refresh-After'))
+    if (['register','login','logout','request-upgrade'].includes(action)) notifyTabs()
     return result
   }
   function error(code) {
@@ -153,8 +165,23 @@
     show('account-management', 'ניהול חברי העמותה', 'לפני מתן גישה יש לוודא שהחברות בעמותה אושרה ושהחשבון נכון. דמי החבר מנוהלים בנפרד.')
     listMembers()
   }
+  // Share an invalidation only. Each tab reads its own account from the
+  // server, without exposing credentials or trusting another tab's count.
+  const channel = window.BroadcastChannel && new BroadcastChannel('municipal-account')
+  function notifyTabs() { channel?.postMessage('refresh') }
+  let renewal, retryRead
   async function refresh() {
-    user = await request('session')
+    try {
+      user = await request('session')
+    } catch (err) {
+      counter.textContent = ''
+      if (!retryRead) retryRead = setTimeout(sync, 1500)
+      throw err
+    }
+    clearTimeout(retryRead)
+    retryRead = null
+    clearTimeout(renewal)
+    if (user.refreshAfter > 0) renewal = setTimeout(sync, Math.min(2147483647, user.refreshAfter*1000))
     const label = user.admin ? 'ניהול' : user.tier === 'paid' ? 'החברות שלי בעמותה' : user.email ? 'החשבון שלי' : 'כניסה'
     counter.textContent = user.admin ? '' : balance()
     entry.classList.toggle('signed-in', Boolean(user.email))
@@ -246,14 +273,26 @@
   $('account-manage').onclick = () => perform(manage)
   $('member-search').oninput = listMembers
   $('account-back').onclick = profile
-  document.addEventListener('municipal-search-completed', () => refresh().catch(()=>{}))
+  async function sync() {
+    const previous = user
+    try { await refresh() } catch { return }
+    if (!dialog.open || busy) return
+    if (!user.email || (setup && !user.admin)) form()
+    else if (previous?.email !== user.email || previous?.tier !== user.tier || !$('member').hidden) profile()
+    else if (!$('account-offer').hidden) offer()
+  }
+  if (channel) channel.onmessage = sync
+  // The original site reports completion. Reader reports all outcomes,
+  // including a minute throttle, a dropped response and a failed retry.
+  for (const name of ['municipal-search-completed','municipal-search-settled']) {
+    document.addEventListener(name, () => { notifyTabs(); sync() })
+  }
   document.addEventListener('municipal-access', event => open(event.detail))
-  window.addEventListener('pageshow', e => { if (e.persisted) location.reload() })
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden || busy) return
-    if (dialog.open && $('guest').hidden) open(mode)
-    else refresh().catch(()=>{})
-  })
+  window.addEventListener('online', sync)
+  window.addEventListener('pageshow', e => { if (e.persisted) sync() })
+  window.addEventListener('focus', () => { if (!document.hidden && !busy) sync() })
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync() })
+  if (mode === 'signed-in') notifyTabs()
   if (['account','desk','google_failed'].includes(mode)) open(mode)
   else refresh().catch(()=>{})
 

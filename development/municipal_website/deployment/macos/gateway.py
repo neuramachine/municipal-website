@@ -134,7 +134,44 @@ class Gateway(ThreadingHTTPServer):
         self.ready = False
         self._lock = Lock()
         self._answers = deque()
+        self._attempt_lock = Lock()
+        self._attempts = {}
         self.slots = BoundedSemaphore(16)
+
+    def reserve_search(self, headers, origin, body):
+        # Retries have the same random request ID. Never share answers across
+        # meter tickets, hosts, records or questions, even for identical IDs.
+        request_id = headers.get('X-Reader-Search', '')
+        if not re.fullmatch('[a-f0-9-]{36}', request_id):
+            return self.accounts.reserve('ai_search', headers, origin), None
+        attempt = None
+
+        def previous(ticket_hash):
+            nonlocal attempt
+            attempt = (ticket_hash, origin, request_id, sha256(body).digest())
+            return self._attempts.get(attempt, (0, None))[1]
+
+        # Serialize admission only. A duplicate in flight gets a retryable
+        # busy response without taking another quota or model slot.
+        with self._attempt_lock:
+            now = monotonic()
+            self._attempts = {k: v for k, v in self._attempts.items() if v[0] > now}
+            res = self.accounts.reserve('ai_search', headers, origin, previous)
+            if res.denial or res.replay is not None or res.admin:
+                return res, None
+            self._attempts[attempt] = (now+180, b'')
+            return res, attempt
+
+    def settle_search(self, reservation, attempt, payload=None):
+        reservation.finish(payload is not None)
+        if attempt is None:
+            return
+        with self._attempt_lock:
+            self._attempts.pop(attempt, None)
+            if payload is not None:
+                # A short, memory-only receipt covers a lost browser response.
+                # Keep at most one minute of successful rate-limited searches.
+                self._attempts[attempt] = (monotonic()+60, payload)
 
     def allow_answer(self):
         now = monotonic()
@@ -357,22 +394,25 @@ class Proxy(BaseHTTPRequestHandler):
                         not 1 <= len(data.get('query', '').strip()) <= 500):
                     return self.reply(400)
                 data['municipality'] = CITY
-                body = json.dumps(data).encode()
+                body = json.dumps(data, sort_keys=True).encode()
             except (ValueError, TypeError, AttributeError):
                 return self.reply(400)
             headers.update({'Origin': internal_origin, 'Content-Type': 'application/json'})
         elif self.headers.get('Content-Length', '0') != '0':
             return self.reply(400)
-        reservation = None
+        reservation = attempt = None
         outcome = None
+        json_headers = [('Content-Type', 'application/json; charset=utf-8')]
         started = monotonic()
         try:
             if path == '/context-api/ask':
                 if server.accounts is not None:
                     try:
-                        reservation = server.accounts.reserve('ai_search', self.headers, public_origin)
+                        reservation, attempt = server.reserve_search(self.headers, public_origin, body)
                     except sqlite3.Error:
                         return self.reply(503)
+                    if reservation.replay is not None:
+                        return self.reply(200, reservation.replay or b'{"status":"busy","results":[]}', json_headers)
                     if reservation.denial:
                         status, reason = reservation.denial
                         outcome = reason
@@ -380,17 +420,26 @@ class Proxy(BaseHTTPRequestHandler):
                                           [('Content-Type','application/json; charset=utf-8')])
                 if not (reservation and reservation.admin) and not server.allow_answer():
                     outcome = 'busy'
-                    return self.reply(429, headers=[('Retry-After', '60')])
-            outcome = self.proxy(target, body, headers, path, approved_source, approved_preview)
+                    if reservation:
+                        server.settle_search(reservation, attempt)
+                    return self.reply(429, b'{"status":"rate_limited"}', [*json_headers, ('Retry-After', '60')])
+            result = self.proxy(target, body, headers, path, approved_source, approved_preview)
+            if path == '/context-api/ask':
+                status, payload, outcome = result
+                if reservation:
+                    completed = outcome in ('answered', 'insufficient_evidence')
+                    server.settle_search(reservation, attempt, payload if completed else None)
+                return self.reply(status, payload, json_headers if payload else [])
         except (OSError, HTTPException, ValueError):
             self.close_connection = True
         finally:
             activity = self.public_activity
-            if reservation:
-                reservation.finish(outcome in ('answered', 'insufficient_evidence'))
-                # Unlimited administrators have neither a reservation row nor a denial.
-                if reservation.row is not None or reservation.denial:
-                    activity = activity or server.accounts.activity
+            if reservation and reservation.row is not None:
+                server.settle_search(reservation, attempt)
+            if reservation and reservation.replay is not None:
+                activity = None
+            elif reservation and not reservation.admin:
+                activity = activity or server.accounts.activity
             if activity and path == '/context-api/ask' and outcome != 'address':
                 if outcome not in ('answered', 'insufficient_evidence', 'busy', 'timed_out',
                                    'sign_in', 'upgrade', 'daily_limit'):
@@ -402,6 +451,10 @@ class Proxy(BaseHTTPRequestHandler):
                     pass  # Counter contention must never affect the answer or its quota.
 
     def proxy(self, target, body, headers, path, source, preview=None):
+        # Defer search replies until the charge or refund has committed.
+        def failure(status):
+            return (status, b'', 'failed') if path == '/context-api/ask' else self.reply(status)
+
         upstream = HTTPConnection(LOCAL, self.server.origin_port, timeout=135)
         try:
             # A few app routes have static-only HEAD handlers. Use the same
@@ -410,10 +463,10 @@ class Proxy(BaseHTTPRequestHandler):
             response = upstream.getresponse()
         except (OSError, HTTPException):
             upstream.close()
-            return self.reply(503)
+            return failure(503)
         try:
             if not 200 <= response.status < 300:
-                return self.reply(response.status if response.status in (400, 403, 404, 429, 503) else 502)
+                return failure(response.status if response.status in (400, 403, 404, 429, 503) else 502)
             mime = response.headers.get_content_type()
             if source and (mime not in SOURCE_RESPONSE_TYPES or
                            response.getheader('ETag') != '"' + source + '"'):
@@ -424,12 +477,15 @@ class Proxy(BaseHTTPRequestHandler):
             if path in POST:
                 raw = response.read(4_000_001)
                 if len(raw) > 4_000_000:
-                    return self.reply(502)
+                    return failure(502)
                 value = json.loads(raw)
                 result = self.approved_results(value, path)
+                if path == '/context-api/ask':
+                    outcome = 'address' if result.get('map_lookup') else result.get('status')
+                    return 200, json.dumps(result).encode(), outcome
                 self.reply(200, json.dumps(result).encode(),
                            [('Content-Type', 'application/json; charset=utf-8')])
-                return 'address' if result.get('map_lookup') else result.get('status')
+                return
             reader = self.request_origin() in self.server.reader_origins
             if (reader and self.server.authorization_sha256 is None and response.status == 200
                     and self.command in ('GET', 'HEAD') and path in ASSETS | READER_ASSETS

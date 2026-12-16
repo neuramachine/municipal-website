@@ -56,6 +56,11 @@ def key_for(db, token, signed_in, now):
     return token, ticket, expires
 
 
+def midnight_after(now):
+    tomorrow = datetime.fromtimestamp(now, LOCAL_TIME).date() + timedelta(days=1)
+    return int(datetime.combine(tomorrow, datetime.min.time(), LOCAL_TIME).timestamp())
+
+
 def allowance(db, feature, level, subject, now):
     limit = LIMITS[feature][level]
     if limit is None:
@@ -72,7 +77,8 @@ def subject_for(user, key):
 
 class Reservation:
     """Reserve before inference, then release errors and address-only lookups."""
-    def __init__(self, connect, row=None, denial=None, *, admin=False):
+    def __init__(self, connect, row=None, denial=None, *, admin=False, replay=None):
+        self.replay = replay
         self.admin = admin
         self.connect = connect
         self.row = row
@@ -83,9 +89,10 @@ class Reservation:
             with closing(self.connect()) as db, db:
                 db.execute('UPDATE usage SET pending_until=NULL WHERE id=?' if completed else
                            'DELETE FROM usage WHERE id=?', (self.row,))
+            self.row = None
 
 
-def reserve(connect, feature, ticket, local):
+def reserve(connect, feature, ticket, local, previous=None):
     now = int(time())
     key = digest(ticket)
     with closing(connect()) as db, db:
@@ -99,6 +106,10 @@ def reserve(connect, feature, ticket, local):
             user = db.execute(USER, (access['session'],now)).fetchone()
             if not user:  # Revoked or expired session cannot spend another person's quota.
                 return Reservation(connect, denial=(401, 'sign_in'))
+        # Check retries only after validating the exact session. A completed
+        # last-credit request can be replayed even when no more credit remains.
+        if previous is not None and (prior := previous(key)) is not None:
+            return Reservation(connect, replay=prior)
         level = tier(user, local)
         subject = subject_for(user,key)
         quota = allowance(db, feature, level, subject, now)
@@ -108,9 +119,7 @@ def reserve(connect, feature, ticket, local):
             return Reservation(connect, denial={'guest':(401,'sign_in'), 'free':(403,'upgrade'),
                                                 'paid':(429,'daily_limit')}[level])
         # Signed-in usage follows the account across devices and plan changes.
-        tomorrow = datetime.fromtimestamp(now, LOCAL_TIME).date() + timedelta(days=1)
-        midnight = datetime.combine(tomorrow, datetime.min.time(), LOCAL_TIME)
-        expires = int(midnight.timestamp()) if user else access['expires']
+        expires = midnight_after(now) if user else access['expires']
         db.execute('DELETE FROM usage WHERE expires<=? OR pending_until<=?', (now,now))
         db.execute('DELETE FROM search_keys WHERE expires<=?', (now,))
         row = db.execute('INSERT INTO usage(subject,feature,expires,pending_until) VALUES (?,?,?,?)',

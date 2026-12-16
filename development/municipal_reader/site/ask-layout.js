@@ -896,10 +896,18 @@
     }
     return sources;
   }
+  // One ID per submitted search, retained for a deliberate retry after
+  // a timeout. Editing the question replaces its controller and identity.
+  const searchIds = new WeakMap();
   function fetchSearch(endpoint, signal) {
     const params = new URL(location.href).searchParams;
+    const headers={'Content-Type':'application/json'};
+    if(endpoint==='ask' && crypto.randomUUID){
+      if(!searchIds.has(controller))searchIds.set(controller,crypto.randomUUID());
+      headers['X-Reader-Search']=searchIds.get(controller);
+    }
     return fetch('/context-api/' + endpoint, {
-      method:'POST', headers:{'Content-Type':'application/json'}, signal,
+      method:'POST', headers, signal,
       body:JSON.stringify({query:queryNow(), municipality:searchCity(),
         record:fromHome?'':params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
     }).then(response => {
@@ -910,6 +918,10 @@
       if (endpoint === 'ask' && [408,504].includes(response.status)) return {status:'timed_out'};
       if (!response.ok) throw Error('Search unavailable');
       return response.json();
+    }).finally(()=>{
+      // Includes denials, retryable failures and stale results from a previous
+      // selection. The account module reads the balance from the server.
+      if(endpoint==='ask')document.dispatchEvent(new Event('municipal-search-settled'));
     });
   }
   async function preview(request) {
@@ -979,7 +991,6 @@
         return retry(data.status);
       }
       if (!['answered','insufficient_evidence'].includes(data.status)) return retry('error');
-      document.dispatchEvent(new Event('municipal-search-completed'));
       const cited=renderAnswer(data);
       renderHits(data.results.filter(row=>!cited.has(row)));
       const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);

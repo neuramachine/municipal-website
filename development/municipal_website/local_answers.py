@@ -4,7 +4,6 @@ import json
 import logging
 import os
 import re
-import threading
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 
@@ -27,7 +26,7 @@ IDLE_SECONDS = 30
 MAX_CONCURRENT = int(os.environ.get('MUNICIPAL_AI_MAX_CONCURRENT', '1'))
 if MAX_CONCURRENT < 1:
     raise ValueError('MUNICIPAL_AI_MAX_CONCURRENT must be positive')
-_slot = threading.BoundedSemaphore(MAX_CONCURRENT)
+_slot = answer_deadline.AnswerQueue(MAX_CONCURRENT)
 _log = logging.getLogger(__name__)
 KINDS = ('decision','question','address','topic','person','document','story','connection','entity','municipality')
 
@@ -168,7 +167,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
     hits, warnings = [], []
     statements, map_lookup = [], False
     status = 'busy'
-    if _slot.acquire(blocking=False):
+    if _slot.acquire():
         try:
             # Exact reviewed webpage excerpts need no model service, even for a lease.
             keep = None if os.getenv('MUNICIPAL_REVIEWED_ENRICHMENT') else lease()
@@ -299,7 +298,7 @@ def _ask(query, city, record):
     selected_title = selected[1] if selected and city and selected[0] == city else None
     if city and re.search('[א-ת]',query):
         return ask_from_passages(query, city, cities[city], record, selected_title)
-    owned = _slot.acquire(blocking=False)
+    owned = _slot.acquire()
     status = 'busy'
     expansions, kinds, anchor = [], [], ''
     map_lookup = False
