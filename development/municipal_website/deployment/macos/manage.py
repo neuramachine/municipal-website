@@ -27,7 +27,7 @@ LAUNCHCTL = '/bin/launchctl'
 PYTHON = '/opt/homebrew/bin/python3.14'
 SUPPORT = Path('development/municipal_website/deployment/macos')
 OLLAMA = Path('/Applications/Ollama.app')
-PORTS = range(29067, 29073)
+PORTS = (*range(29067, 29073), *range(29087, 29092))
 
 
 def run(*args, **options):
@@ -477,7 +477,8 @@ def wait_ready(release):
     while time.monotonic() < end:
         try:
             receipt = json.loads(ready.read_text())
-            if receipt.get('ready') and receipt.get('commit') == commit and listener(29070):
+            if (receipt.get('ready') and receipt.get('commit') == commit and listener(29070)
+                    and receipt.get('manifest_sha256') == filehash(release / 'release.json')):
                 print(f'Ready on http://127.0.0.1:29070/ (commit {commit})')
                 return
         except (FileNotFoundError, ValueError):
@@ -487,41 +488,73 @@ def wait_ready(release):
 
 
 def switch(dest, *, anonymous_local=False):
+    """Commit only after the live supervisor has prepared the exact target."""
     old = current()
-    gid = grp.getgrnam(ACCOUNT).gr_gid
-    gateway = ROOT / 'config/gateway.json'
-    previous_config = None
-    if anonymous_local:
-        raw = gateway.read_bytes()
-        settings = json.loads(raw)
-        if settings.get('hostname'):
-            raise RuntimeError('Use configure-tunnel to change access for a named hostname')
-        if settings.get('anonymous') is not True:
-            previous_config = raw
-            settings['anonymous'] = True
-    if dest == old and previous_config is None:
-        start()
+    if dest == old:
         wait_ready(dest)
         return
-    stop(disable=False)
-    (ROOT / 'run/ready.json').unlink(missing_ok=True)
-    try:
-        if previous_config is not None:
-            atomic(gateway, json.dumps(settings).encode(), gid)
-        set_link('current', dest)
-        start()
-        wait_ready(dest)
-    except (OSError, RuntimeError, subprocess.CalledProcessError, KeyboardInterrupt):
-        stop(disable=False)
-        if previous_config is not None:
-            atomic(gateway, previous_config, gid)
-        (ROOT / 'run/ready.json').unlink(missing_ok=True)
+    if anonymous_local and not json.loads((ROOT/'config/gateway.json').read_bytes()).get('anonymous'):
+        raise RuntimeError('Access policy changes require separate maintenance')
+    address = ROOT/'run/switch.sock'
+    if not address.is_socket():
+        raise RuntimeError('Stable supervisor required. No stop/start fallback.')
+    request_switch(dest, installed_pin(dest))
+
+
+def installed_pin(dest):
+    folder, data = source_package(dest)
+    if (folder != dest or dest.parent != ROOT/'releases' or dest.name != data['release']
+            or not data.get('reader_only') or str(SUPPORT/'handoff.py') not in data['files']):
+        raise RuntimeError('Expected a handoff-capable installed Reader')
+    site = folder/'site'
+    seen = set()
+    for path in site.rglob('*'):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise RuntimeError('Unexpected object in installed site')
+        if path.is_file():
+            seen.add(str(path.relative_to(site)))
+    if seen != set(data['files']):
+        raise RuntimeError('Installed inventory differs from manifest')
+    return filehash(dest/'release.json')
+
+
+def request_switch(dest, pin):
+    old = current()
+    address = ROOT/'run/switch.sock'
+    prior = current('previous')
+    with socket.socket(socket.AF_UNIX) as control:
+        control.settimeout(1100)
+        control.connect(str(address))
+        control.sendall(f'{dest.name} {pin}\n'.encode())
+        with control.makefile('rb') as replies:
+            if replies.readline(40) != b'prepared\n':
+                raise RuntimeError('Readiness rejected')
+            if current() != old or filehash(dest/'release.json') != pin:
+                raise RuntimeError('Release changed during preparation')
+            # The durable commit point is the current link. A disconnect after
+            # this rename also authorizes the supervisor to finish the handoff.
+            try:
+                set_link('previous', old)
+                set_link('current', dest)
+                control.sendall(b'C')
+                if replies.readline(40) == b'active\n':
+                    return
+            except (OSError, KeyboardInterrupt):
+                if current() != dest:
+                    if prior:
+                        set_link('previous', prior)
+                    else:
+                        (ROOT/'previous').unlink(missing_ok=True)
+                    raise
+                control.close()
+    ready = json.loads((ROOT/'run/ready.json').read_bytes())
+    if ready.get('manifest_sha256') != pin:
         set_link('current', old)
-        start()
-        print('The earlier release was restored. Check status for its readiness.', flush=True)
-        raise
-    if dest != old:
-        set_link('previous', old)
+        if prior:
+            set_link('previous', prior)
+        else:
+            (ROOT/'previous').unlink(missing_ok=True)
+        raise RuntimeError('Activation rejected')
 
 
 def configure_tunnel(args):
@@ -608,6 +641,8 @@ def main():
         return
     if os.geteuid() != 0:
         parser.exit(1, 'Run this command with sudo from your Mac Terminal.\n')
+    if args.command == 'update' and not (ROOT/'run/switch.sock').is_socket():
+        raise RuntimeError('Migrate to the stable supervisor before updating')
     if args.command in ('setup', 'update'):
         folder, data = source_package(args.package)
         if args.command == 'setup':

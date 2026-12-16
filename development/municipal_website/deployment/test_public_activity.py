@@ -87,13 +87,14 @@ class ProductionTests(unittest.TestCase):
         a,b,c = [self.root/'releases'/name for name in ('one','two','three')]
         for folder in (a,b,c):
             folder.mkdir(parents=True)
+            (folder/"release.json").write_text("{}")
         (self.root/'current').symlink_to(a)
         (self.root/'run').mkdir()
-        def start():
+        from test_handoff import local_supervisor
+        def prepare(dest):
             self.site.public_activity = public.PublicActivity(self.root)
-        self.enterContext(patch.multiple(manage,ROOT=self.root,start=start,stop=lambda **kw:None,
-            allow_service_link=lambda *args:None,wait_ready=lambda dest:None))
-        self.enterContext(patch.object(manage.grp,'getgrnam',return_value=SimpleNamespace(gr_gid=os.getgid())))
+        supervisor,_ = local_supervisor(self,self.root,prepare)
+        supervisor.activate(a,manage.filehash(a/"release.json"))
         self.site.public_activity.count('classic','visit')
         self.site.public_activity.edition = {('record','old'):('Former decision',['Education']),
                                              ('source','old-doc'):('Former minutes',[])}
