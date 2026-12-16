@@ -1,0 +1,44 @@
+{
+  "city": "municipality-katzrin",
+  "queries": {
+    "R17": {
+      "query": "כמה עלה לקנות את המכרז להסעות תלמידים 98/2026?",
+      "answers": [
+        "מכרז 98/2026 · עלות רכישת המכרז: 500 ₪"
+      ],
+      "doc": "doc-3302309652e7cc30868e",
+      "page": 1,
+      "digest": "3302309652e7cc30868e393be7d211f301a9f941154396d4ae4bf1aa80ec3cf6",
+      "review": "controls/R17",
+      "review_sha256": "d527b5d779f41a83988c1cf5af76036f6cd3da867eafd561c4f715de2fe0794c"
+    },
+    "W05": {
+      "query": "לאן שולחים ערעור על דוח חניה בקצרין?",
+      "answers": [
+        "קבלת דו\"ח ואת/ה מעוניין/ת לערער? לחץ כאן מלאו את הטופס המצורף ושלחו לכתובת המייל: parking@milgam.co.il או בדואר לכתובת: מלגם, רח' הסיבים 49 פתח תקווה ת.ד 9590 מיקוד 4919402 אנו ממליצים לשמור למעקב את טופס הערעור עד שתתקבל תשובה"
+      ],
+      "doc": "doc-c7f9788c45ea4dac2aa0",
+      "page": 1,
+      "digest": "c7f9788c45ea4dac2aa09150ebdca3bfb26dd6190962c055c6969cda5a74f6ba",
+      "review": "items/W05-recheck",
+      "review_sha256": "250b9ff797f467e4474d910e95b3b70f5d1129ccacc574c728654e1b0df370d7"
+    },
+    "R25": {
+      "query": "איזו טיילת מחברת את קצרין לפארק התעשייה?",
+      "answers": [
+        "טיילת חרמון מחברת את קצרין אל פארק התעשייה"
+      ],
+      "doc": "doc-e564eff9a323816d4d5c",
+      "page": 1,
+      "digest": "e564eff9a323816d4d5c0355596c93108473de487001b923a72ba15c0d84c981",
+      "review": "controls/R25",
+      "review_sha256": "d527b5d779f41a83988c1cf5af76036f6cd3da867eafd561c4f715de2fe0794c"
+    }
+  },
+  "limits": {
+    "guest": 10,
+    "free": 20,
+    "paid": 100
+  },
+  "record": "intake-kz-clalit-clinic-lease"
+}

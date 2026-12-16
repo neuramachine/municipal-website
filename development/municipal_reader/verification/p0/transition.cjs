@@ -1,0 +1,67 @@
+// Keep one signed-in resident tab open throughout the three controller calls.
+// Host-specific integrity and sessions are also checked by the HTTP probes.
+const fs=require('node:fs'),crypto=require('node:crypto');
+const [dir,port,output]=process.argv.slice(2);
+const {chromium}=require('playwright');
+const base='http://127.0.0.1:'+Number(port);
+if(!fs.existsSync(dir+'/clock')||Number(port)<31000||Number(port)>64000)throw Error('Not a private workspace');
+const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function signal(file){
+  const deadline=Date.now()+320000;
+  while(!fs.existsSync(dir+'/'+file)){
+    if(Date.now()>deadline)throw Error('Transition signal timeout');
+    await sleep(50);
+  }
+}
+async function run(){
+  const browser=await chromium.launch();
+  try{
+    const ctx=await browser.newContext({locale:'he-IL'});
+    const page=await ctx.newPage();
+    page.setDefaultTimeout(6000);
+    await ctx.route(u=>u.origin!==base,r=>r.abort());
+    const email='switch-browser@example.invalid';
+    const registration=await ctx.request.post(base+'/_account/register',{
+      headers:{Origin:base},data:{email,password:crypto.randomBytes(24).toString('hex')}});
+    if(!registration.ok())throw Error('Isolated account unavailable');
+    const frame=page.frameLocator('main>iframe');
+    let errors=[],network=[];
+    page.on('pageerror',e=>errors.push(e.name));
+    page.on('requestfailed',r=>{if(new URL(r.url()).origin===base)network.push([new URL(r.url()).pathname,r.failure()?.errorText])});
+    const visit=async(expected,stage)=>{
+      const start=Date.now(),v={stage};
+      try{
+        const r=await page.goto(base+'/progress-timeline/?view=records',{waitUntil:'domcontentloaded',timeout:7000});
+        v.http=r.status();v.edition=r.headers()['x-municipal-edition'];
+        if(r.ok()){
+          const account=frame.locator('#site-account.signed-in');
+          await account.click();
+          await frame.locator('#logout').waitFor();
+          v.sameUser=(await frame.locator('#account-info').innerText())===email;
+          v.ok=v.sameUser&&expected.includes(v.edition);
+        }else v.ok=false;
+      }catch(e){
+        v.ok=false;v.error=e.message.split('\n')[0].slice(0,145);
+      }
+      v.ms=Date.now()-start;
+      return v;
+    };
+    for(const key of ['promote','rollback','failed-start']){
+      await signal(key+'.plan');
+      const plan=JSON.parse(fs.readFileSync(dir+'/'+key+'.plan'));
+      const prior=await visit([plan.before],'before');
+      fs.writeFileSync(dir+'/'+key+'.ready','');
+      await signal(key+'.start');
+      await sleep(300);
+      const during=await visit([plan.before,plan.after],'during');
+      if(!during.ok)await page.screenshot({path:output+'/G3.'+key+'.png',timeout:2500}).catch(()=>{});
+      await signal(key+'.end');
+      const after=await visit([plan.after],'recovery');
+      const row={prior,during,after,errors,network};
+      fs.writeFileSync(dir+'/'+key+'.tmp',JSON.stringify(row));
+      fs.renameSync(dir+'/'+key+'.tmp',dir+'/'+key+'.result');
+      errors=[];network=[];
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e.name);process.exitCode=1});
