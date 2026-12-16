@@ -403,6 +403,8 @@ def page_hits(catalog, name, city_names, queries):
                 row = catalog.rows.get(ident)
                 if not row or digest != row['sha256'] or (ident, page) in out:
                     continue
+                if not source_passages.eligible(catalog,ident,[page]):
+                    continue
                 raw = db.execute('SELECT raw_text FROM pages WHERE document_id=? AND page=?',(ident,page)).fetchone()
                 if not raw or not raw[0].strip():
                     continue
@@ -426,7 +428,7 @@ def city_page_rows(catalog, name, city):
                 WHERE d.municipality=? AND d.retrieval_status NOT LIKE 'sealed%'
                 AND d.retrieval_status NOT LIKE 'excluded%' AND p.raw_text<>''""", (name,)):
             doc = catalog.rows.get(row['id'])
-            if not doc or doc['municipality'] != name or doc['sha256'] != row['sha256']:
+            if not source_passages.eligible(catalog,row['id'],[row['page']]) or not doc or doc['municipality'] != name or doc['sha256'] != row['sha256']:
                 continue
             href = original(row['id'], row['page'])
             channel = 'publisher_page' if row['capture_type'] == 'official_web_page' and not doc['years'] else ''
@@ -452,9 +454,11 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
     hits, scores = {}, Counter()
     for query in queries:
         for position, item in enumerate(index.query(query, scope_words, select_sources=select_sources)):
+            if not source_passages.eligible(catalog,item['ident'],item['pages']):
+                continue
             key = item['ident'], item['page']
             href = original(*key)
-            distinct = (item['unit'] in ('decision','directory','directory_result','tender_result','service_result','pdf_result')
+            distinct = (item['unit'] in ('decision','record','report','directory','directory_result','tender_result','service_result','pdf_result')
                         or getattr(research,'synthesis',False) and item['unit'] in ('synthesis','reviewed_context'))
             if getattr(research, 'render_answer', None) and distinct:
                 key += (item['body'],)

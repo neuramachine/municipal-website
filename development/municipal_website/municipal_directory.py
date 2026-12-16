@@ -64,7 +64,10 @@ def field_request(tokens):
             rest.append(word)
     if rest[:1]==['לי'] and ('אפשר' in tokens or 'לקבל' in tokens):
         rest=rest[1:]
+    if len(rest)>1 and rest[-1] in ('המקומית','מקומית') and set(variants(rest[-2])) & AUTHORITY:
+        rest.pop()
     if 'email' in requested:
+        rest=[w for w in rest if w not in ('לפניות','פניות')]
         requested.discard('location')
     if 'mobile' in requested and 'ונייד' not in tokens:
         requested.discard('phone')
@@ -270,6 +273,10 @@ class Directory:
         for row, keys, valid in self.entries:
             dept = words(row['department'])
             department = same_terms(terms,dept) or same_terms(terms,('מחלקת',)+dept)
+            # A joint office heading may name several functions.
+            for i,w in enumerate(dept):
+                if i>=2 and w.startswith('ו') and same_terms(terms,dept[:i]):
+                    department=True
             if valid and department and (contact or tokens==terms):
                 departments.append(row)
             # A scheduling mailbox is not necessarily the department mailbox.
@@ -318,5 +325,23 @@ class Directory:
                 return [dict(checked(rows[0],catalog),unit='official_contact',focus=answers[0])]
         else:
             rows = distinct_matches(departments)
+            # A shared office channel is supported by the office entries themselves.
+            # Never select a colleague, a private field or a scheduling mailbox.
+            if len(requested)==1 and requested <= {'email','fax','phone'}:
+                field, = requested
+                def office_channel(row):
+                    if row['fields'].get('hours'):
+                        return False
+                    job=words(row['fields'].get('job',''))
+                    return field=='fax' or (job and ROLE.get(job[0],job[0]) in ('מנהל','מזכיר')
+                                            and same_terms(terms,job[1:]))
+                office = [r for r in rows if office_channel(r)]
+                values={r['fields'].get(field,'').casefold() for r in office}
+                if len({r['fields'].get('job') for r in office})>=2 and len(values)==1 and '' not in values and all(
+                        field not in r.get('restricted',[]) for r in office):
+                    hits=[checked(r,catalog) for r in office]
+                    label={'email':'דוא״ל','fax':'פקס','phone':'טלפון'}[field]
+                    return [dict(hits[0],unit='official_contact',
+                                 focus=office[0]['department']+' · '+label+' '+office[0]['fields'][field])]
         # Never let a model select between coworkers or supply missing fields.
         return [dict(checked(row,catalog),unit='directory_result') for row in rows[:4]]

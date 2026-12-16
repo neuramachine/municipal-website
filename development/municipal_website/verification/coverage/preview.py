@@ -43,6 +43,12 @@ os.environ.update(MUNICIPAL_SEARCH_STATE=str(runtime/'state'),
     MUNICIPAL_AI_SHARE_REQUESTS='0')
 support = web/'deployment/macos'
 sys.path[:0] = [str(support),str(support.parent)]
+# Pin the code on disk before imports, including the source and gateway
+# modules used by this development checkout. Keep release receipts separate.
+names = [*prior['code'],'answer_recovery.py','municipal_directory.py','source_passages.py',
+         'deployment/macos/resident_catalog.py','deployment/macos/gateway.py',
+         'deployment/macos/reader_sources.py','deployment/macos/resident_server.py']
+expected = {name:digest(web/name) for name in names}
 import gateway
 import resident_server as rs
 from manage import web_sources
@@ -68,7 +74,7 @@ def traced_ask(query,city,record):
         info=dict(query=query,units=units,chat=calls.count('ollama_chat'),
                   embeddings=calls.count('ollama_embedding'),recovery=calls.count('recovery'),
                   timing=timing['spans'],evidence={k:log[k] for k in
-                  ('coverage','selector_input','raw_selector_output','construction','synthesis','final','outcome')
+                  ('coverage','specialist','shortlist','rejections','units','model_steps','selector_input','raw_selector_output','construction','synthesis','final','outcome')
                   if k in log})
         with (runtime/'trace.jsonl').open('a') as stream:
             stream.write(json.dumps(info,ensure_ascii=False,default=str)+'\n')
@@ -83,23 +89,25 @@ index = edition.catalog.research
 if not index.synthesis or not hasattr(decision_synthesis,'bounded_money'):
     raise ValueError('Guarded synthesis missing')
 loaded = {}
-changes={'answer_recovery.py','local_answers.py','research_index.py','evidence_selection.py','decision_synthesis.py'}
-for name, expected in {**prior['code'],'answer_recovery.py':None}.items():
+for name, fingerprint in expected.items():
     source = Path(sys.modules[Path(name).stem].__file__).resolve()
     loaded[name] = digest(source)
-    if source!=web/name or (name not in changes and loaded[name]!=expected):
+    if source!=web/name or loaded[name]!=fingerprint:
         raise ValueError('Unexpected module '+name)
+for name in ('reviewed_search.py','answer_prompt.py'):
+    if loaded[name]!=prior['code'][name]:
+        raise ValueError('Unexpected stable dependency '+name)
 register = {**manifest['citations'],**web_sources(site,manifest)}
 resources = {route:(resident/name).read_bytes() for route,name in gateway.RESIDENT_RESOURCES.items()}
 with ThreadingHTTPServer((rs.LOCAL,32273),rs.Handler) as origin, gateway.Gateway(
         (rs.LOCAL,32274),32273,dict(anonymous=True,reader_only=True),register,resources,
-        json.loads((resident/'evidence-aliases.json').read_bytes()),local_reader=True,
+        json.loads((resident/'evidence-aliases.json').read_bytes()),local_reader=True,resident=resident,
         snapshot=manifest['snapshot']) as reader:
     origin.edition = edition
     Thread(target=origin.serve_forever,daemon=True).start()
     reader.ready = True
     info = dict(pid=os.getpid(),url='http://127.0.0.1:32274/progress-timeline/',
-                checkout=str(web),resident=str(resident),snapshot=manifest['snapshot'],
+                checkout=str(web),resident=str(resident),data_commit=manifest['commit'],snapshot=manifest['snapshot'],
                 synthesis=index.synthesis,reviewed_decisions=len(index.context.decisions),
                 recovery=True,api=api,models=models,answer_model=local_answers.MODEL,modules=loaded)
     (runtime/'ready.json').write_text(json.dumps(info,indent=2)+'\n')

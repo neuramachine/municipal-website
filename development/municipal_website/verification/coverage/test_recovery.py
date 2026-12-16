@@ -8,13 +8,15 @@ import local_answers
 
 
 class RecoveryTests(TestCase):
-    def test_rewrite_constraints(self):
-        original='פרויקט 31/2031 לפני שלב 4 בסך 2.75% לא בוצע'
-        for token in ['31/2031','לפני','4','2.75%','לא']:
-            self.assertFalse(recovery.safe_query(original,original.replace(token,'')))
-        self.assertTrue(recovery.safe_query(original,original+'?'))
-        self.assertFalse(recovery.safe_query(original,original+' 90'))
-        self.assertFalse(recovery.safe_query('אולם פתוח','חשבון סגור'))
+    def test_no_rewrite_or_speculative_search(self):
+        q='פרויקט 31/2031 לפני שלב 4 בסך 2.75% לא בוצע'
+        index=Mock(synthesis=True)
+        r=recovery.Recovery(q)
+        r.observe(index,[],None)
+        chat=Mock()
+        self.assertEqual(r.attempt(chat,None,[]),[])
+        chat.assert_not_called()
+        index.ranked_pages.assert_not_called()
 
     def test_protected(self):
         r=recovery.Recovery('x')
@@ -48,10 +50,9 @@ class RecoveryTests(TestCase):
             r=recovery.Recovery(q)
             r.observe(index,[],None)
             hit=dict(ident='one',body='abc',title='original',unit='official_service',focus='answer')
-            chat=Mock(side_effect=[dict(search=q,public=True,multiple=False),
-                                   dict(refs=refs,gap='none',conflict=conflict)])
+            chat=Mock(return_value=dict(refs=refs,gap='none',conflict=conflict))
             with patch.object(recovery,'services',return_value=[hit]):
                 self.assertEqual(bool(r.attempt(chat,None,[])),answer)
                 self.assertEqual(r.attempt(chat,None,[]),[])
-            self.assertEqual(chat.call_count,2)
+            self.assertEqual(chat.call_count,1)
             self.assertEqual(chat.call_args.args[1]['question'],q)

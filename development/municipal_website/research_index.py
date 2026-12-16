@@ -115,6 +115,9 @@ class ResearchIndex:
             self.versions = {doc: json.loads(meta).get('source_version') or {}
                              for doc, meta in db.execute('SELECT id,metadata FROM documents')}
             self.numbers = evidence_selection.number_index(db)
+            # Include source titles even when the original export is a table of
+            # opaque identifiers. Titles guide ranking only.
+            self.headings={doc:sp.vocabulary(catalog.rows[doc]['title']) for doc in self.documents}
             chunks = db.execute('SELECT vectors FROM embeddings ORDER BY start')
             self.matrix = np.frombuffer(b''.join(v for v, in chunks), dtype='<f2').reshape(len(self.rows), -1).astype('f')
             if not np.isfinite(self.matrix).all() or not self.split or not self.documents:
@@ -165,6 +168,11 @@ class ResearchIndex:
                     boosts[j] = max(boosts[j], strength * max(0, affinity-.3))
         if self.enrichment is not None:
             self.enrichment.boost(query, scope_words, boosts)
+        forms=[(sp.forms(t),w) for t,w in terms.items()]
+        for doc,vocab in self.headings.items():
+            matched=sum(w for variants,w in forms if not variants.isdisjoint(vocab))
+            if matched:
+                boosts[self.documents[doc]]+=.19*matched/(total or 1)
         return dense, lexical, scores + boosts, terms
 
     def query(self, query, scope_words, select_sources=None):
@@ -187,6 +195,9 @@ class ResearchIndex:
                 return []
         result = self.structured(query,scope_words)
         recovery = getattr(select_sources,'recovery',None)
+        if evidence_selection.trace.get() is not None:
+            evidence_selection.trace.get()['specialist']=dict(route=resolution(result).name,
+                    units=[r['unit'] for r in result or []])
         if recovery is not None:
             recovery.observe(self,scope_words,result)
         # An absent tender key may already have been resolved to one matching
@@ -195,18 +206,12 @@ class ResearchIndex:
             return result
         if resolution(result) is not Resolution.SEARCH:
             return result
-        if web and result:
-            # A topic-only service listing is navigation. A single more
-            # specific, reviewed original may answer an ordinary procedure.
-            candidates=list(web.candidates(query,scope_words))
-            words=evidence_selection.terms(query,scope_words)
-            if len(candidates)==1 and len(evidence_selection.overlap(
-                    words,candidates[0]['title'].split(' · ')[0]))>=2:
-                return candidates
         return self.ranked_pages(query, scope_words, select_sources) or result or []
 
     def structured(self, query, scope_words):
         result=self._structured(query,scope_words)
+        if result and any('ident' in r and not sp.eligible(self.catalog,r['ident'],r.get('pages',[1])) for r in result):
+            return []
         if getattr(self,'web',None) and result and any(r['ident'] in self.web.hidden for r in result):
             return [] if resolution(result) is Resolution.ABSTAIN else None
         return result

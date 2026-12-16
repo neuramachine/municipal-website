@@ -25,7 +25,8 @@ def private_outcome(query):
             and not tokens & {'ומתי','והאם','וכמה'} and '?' not in query.rstrip('?')):
         return False
     decisions = (STATUS - {'שלי','לי','היום','עכשיו','כרגע','השבוע','כבר','עדיין','פתוח','זמין'}) | DECISIONS
-    return bool(owned and tokens & (decisions | {'נדחתה','אישרתם','שולם','ישולם','יועבר','הועבר'})
+    return bool(owned and tokens & {'כבר','עדיין'} and not tokens & {'איך','כיצד'}
+                or owned and tokens & (decisions | {'נדחתה','אישרתם','שולם','ישולם','יועבר','הועבר'})
                 or tokens & {'אקבל','נקבל','קיבלתי','קיבלנו'} and
                 tokens & {'מתי','ומתי','האם','למה','כמה','מדוע','כבר'})
 
@@ -221,6 +222,8 @@ def assemble(index, db, query, scores, shortlist, years, months, verify, ordered
     for score, i in ranked:
         m,doc,pages,excerpt = ctx.decisions[i]
         key = m['id']
+        if not sp.eligible(index.catalog,doc,pages):
+            continue
         trace['decisions'].append(dict(id=key,subject=m['subject'],score=score,doc=doc,pages=pages,excerpt=excerpt))
         issues = ctx.issues.get(key,())
         scope = m['subject']+' '+excerpt
@@ -274,7 +277,7 @@ def assemble(index, db, query, scores, shortlist, years, months, verify, ordered
     for item, via, strong in [*ordered,*reports]:
         doc = item['ident']
         focus = item.get('focus',{})
-        body = item['body'].partition('] ')[2] or item['body']
+        body = item['body']
         if doc in hidden or (item['unit']!='report' and not applies(terms,numbers,body)):
             rejected.append([doc,'ordinary passage lacks subject or identifier',item['page']])
             continue
@@ -304,7 +307,9 @@ def assemble(index, db, query, scores, shortlist, years, months, verify, ordered
                             subject=item['title'])
         if 'score' in item:
             applicable.append((item,via,strong))
-    ordered[:] = applicable
+    # No viable synthesis should suppress a more specific ordinary answer.
+    if candidates and applicable:
+        ordered[:] = applicable
 
     seen, result = set(), []
     for _, hit in sorted(candidates,key=lambda pair:(pair[0],pair[1]['focus']['date']),reverse=True):

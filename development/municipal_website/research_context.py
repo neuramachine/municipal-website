@@ -9,6 +9,7 @@ import pymupdf
 
 import answer_deadline
 import evidence_selection as es
+import source_passages as sp
 from municipal_directory import variants, words
 
 
@@ -242,7 +243,7 @@ class Context:
             matches.sort(reverse=True)
         for direct,when,score,i in matches[:8]:
             m,doc,pages,quote = self.decisions[i]
-            if (doc,tuple(pages)) in seen:
+            if not sp.eligible(index.catalog,doc,pages) or (doc,tuple(pages)) in seen:
                 continue
             path,mime = verify(doc)
             aligned = aligned_quote(path,pages,quote)

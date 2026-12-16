@@ -168,19 +168,34 @@ def number_index(db):
     return numbers
 
 
-def compact_unit(body, words):
-    """Prefer a complete numbered paragraph or sentence over a character cut."""
-    if len(body) <= 1440:
-        return body
-    parts = re.split(r'(?<=\.)\s+(?=\d+\.\d+\s)|(?<=[.!?])\s+(?=[^\d])',body)
-    if len(parts)==1:
-        return ''
-    # The trailing fragment of an overlapping window can be incomplete.
-    complete = parts[:-1]
-    pivot = max(range(len(complete)),key=lambda i:len(overlap(words,complete[i])))
-    if not overlap(words,complete[pivot]):
-        return ''
-    return complete[pivot]
+def complete_blocks(body, original):
+    """Extract whole sentences that intersect this window, including its edges."""
+    text, window = sp.compact(original), sp.compact(body)
+    start = text.find(window)
+    if start < 0 or not window or text.find(window,start+1)>=0:
+        return []
+    end = start + len(window)
+    # Keep decimals, dates and numbered headings intact. A source boundary
+    # also completes a sentence, including a page without final punctuation.
+    edges = [0, *(m.end() for m in re.finditer(r'(?<!\b\w)[.!?]\s+(?!\d+[.)])',text)), len(text)]
+    return [text[a:b].strip() for a,b in zip(edges,edges[1:])
+            if a<end and b>start and text[a:b].strip()]
+
+
+def original_blocks(catalog, hit):
+    """Recheck the two edges of a retrieved window against its own physical pages."""
+    path, mime, _ = catalog.source(hit['ident'])
+    if mime=='application/pdf':
+        with pymupdf.open(path) as pdf:
+            text=' '.join(pdf[n-1].get_text() for n in hit['pages'])
+    elif mime=='text/html':
+        parsed=sp.source_html.read(path.read_text(errors='replace'))
+        text=parsed['text'] if parsed else ''
+    elif mime=='text/plain':
+        text=path.read_text(encoding='utf-8-sig')
+    else:
+        return []
+    return complete_blocks(hit['body'],text)
 
 
 HASH = re.compile(r'(?i)\b[0-9a-f]{64}\b')
@@ -216,6 +231,82 @@ def clean_excerpt(path, body, version):
         if text in content and text in body:
             return publisher, text
     return '', ''
+
+
+def record_key(name):
+    # Schema labels only. A count or date containing a number cannot be a key.
+    return bool(re.search(r'(?:^|[_-])(?:id|code|key|number|no)$|(?:Id|ID|Code|Number)$|מזהה|מספר', name))
+
+
+def records(path, version, exact, words, limit=4):
+    """Read complete publisher rows, never the receipt or a fragment of JSON."""
+    raw=path.read_text(encoding='utf-8-sig')
+    key=version.get('publisher_sha256','')
+    if not HASH.fullmatch(key) or raw.count(key)!=1:
+        return
+    header, data=raw.split(key)
+    if not header.strip() or not data.startswith(('\n','\r')) or HASH.search(data):
+        return
+    try:
+        obj=json.loads(data)
+    except ValueError:
+        return
+    if isinstance(obj,dict):
+        arrays=[v for v in obj.values() if isinstance(v,list)]
+        if len(arrays)>1:
+            return
+        obj=arrays[0] if arrays else [obj]
+    if not isinstance(obj,list):
+        return
+    found=[]
+    keyed=0
+    for row in obj:
+        if not isinstance(row,dict):
+            continue
+        row=row.get('properties',row)
+        if not isinstance(row,dict):
+            continue
+        if exact and not exact <= {normalize(str(v)) for k,v in row.items()
+                                   if record_key(k) and type(v) in (str,int)}:
+            continue
+        keyed+=1
+        fields=[json.dumps({k:v},ensure_ascii=False)[1:-1] for k,v in row.items()
+                if not isinstance(v,(dict,list)) and v is not None and v!='']
+        text=', '.join(fields)
+        if not text or len(text)>sp.PASSAGE_CHARS or not exact<=identifiers(text):
+            continue
+        if not all(f in data for f in fields):
+            continue
+        found.append((len(overlap(words,text)),text,fields))
+    if exact and keyed!=1:
+        return
+    for _,text,fields in sorted(found,key=lambda r:-r[0])[:limit]:
+        yield text,fields
+
+
+def vote_sections(path,pages,words):
+    """Bound a vote by the next speaker, agenda item or separate appropriation."""
+    from decision_synthesis import MONEY
+    with pymupdf.open(path) as pdf:
+        for number in pages:
+            page=pdf[number-1]
+            blocks=[sp.compact(b[4]) for b in page.get_text('blocks',sort=True)]
+            for i,line in enumerate(blocks):
+                if not DECISION.match(line.lstrip('. ')):
+                    continue
+                parts=[line]
+                for part in blocks[i+1:]:
+                    if not part:
+                        continue
+                    if (DECISION.match(part) or re.match(r'^(?:[:\[]|.{1,35}:\s|נוצר על ידי|מ שם תפקיד|עמוד\s*\d)',part)
+                            or re.match(r'^\d+\s+[^\d]+(?:מועצה|בעד|נגד)',part)):
+                        break
+                    parts.append(part)
+                body=' '.join(parts)
+                # Keep non-financial resolutions and the roll call together.
+                # Monetary evidence must use minutes() and its motion guards.
+                if 32<=len(body)<=700 and not MONEY.search(body) and len(overlap(words,body))>=2:
+                    yield number,body
 
 
 def report_blocks(page, names, body):
@@ -276,7 +367,7 @@ def dated_pages(index, db, query, years, months, verify, projects=()):
         row = index.rows[i]
         doc, page = row['doc'], row['pages'][0]
         body, = db.execute('SELECT body FROM items WHERE rowid=?',(i+1,)).fetchone()
-        if len(body)>1470 or not QUARTER.search(body) or not any(phrase(n,body[:120]) for n in names):
+        if not sp.eligible(index.catalog,doc,[page]) or len(body)>sp.PASSAGE_CHARS or not QUARTER.search(body) or not any(phrase(n,body[:120]) for n in names):
             continue
         path,mime = verify(doc)
         if mime != 'application/pdf':
@@ -335,7 +426,7 @@ def select(index, db, query, scope, ranked, select_sources):
             ids = [j for j in index.documents.get(doc,()) if not pages or set(pages)&set(index.rows[j]['pages'])]
             if not ids:
                 continue
-            if kind in ('decision','event') and pages and (rank<3 or exact & identifiers(title+' '+body)):
+            if kind in ('decision','event') and pages and (rank<3 or strength>=3 or exact & identifiers(title+' '+body)):
                 anchors.append((doc,pages,date,key))
                 anchored.update((doc,p) for p in pages)
             for j in sorted(ids,key=lambda i:-scores[i])[:24]:
@@ -364,12 +455,15 @@ def select(index, db, query, scope, ranked, select_sources):
     web_index=getattr(index,'web',None)
     units = {}
     def add(doc,pages,body,unit,score,via,structured=False,*,title='',focus=None):
+        if not sp.eligible(index.catalog,doc,pages) or HASH.search(body):
+            reject(via,'source or page ineligible')
+            return
         if web_index and doc in web_index.hidden:
             reject(via,'superseded or withdrawn web evidence')
             return
         title = title or index.catalog.rows[doc]['title'][:90]
-        text = ' '.join(('[עמודים '+', '.join(map(str,pages))+'] '+body).split())
-        if not body or len(text)>1500:
+        text = ' '.join(body.split())
+        if not text or len(text)>sp.PASSAGE_CHARS:
             reject(via,'unit exceeds answer budget')
             return
         key = (doc,tuple(pages),text)
@@ -389,7 +483,7 @@ def select(index, db, query, scope, ranked, select_sources):
     if web_index:
         for hit in web_index.candidates(query,scope):
             add(hit['ident'],hit['pages'],hit['body'],hit['unit'],hit['score'],
-                'approved refresh',True,title=hit['title'],focus=hit['focus'])
+                'approved refresh',False,title=hit['title'],focus=hit['focus'])
 
     # Optional offline indexes can nominate local originals, never free-form
     # answers or external URLs. Reuse the edition, ranking and citation gates.
@@ -403,7 +497,7 @@ def select(index, db, query, scope, ranked, select_sources):
                 row = index.catalog.rows.get(doc,{})
                 if row.get('sha256')!=sha or row.get('retrieval_status','').startswith(('sealed','excluded')):
                     continue
-                add(doc,[page],quote,'official_candidate',1.65,'reviewed web listing')
+                add(doc,[page],quote,'official_candidate',.64+.38*len(overlap(words,quote))/max(1,len(words)),'reviewed web listing')
 
     # Reuse the regular selector and its byte verification. Research links can
     # improve rank, but the candidate contains only the reviewed page text.
@@ -431,7 +525,7 @@ def select(index, db, query, scope, ranked, select_sources):
     # Only look one page back for a preceding turn in the same document.
     for i in list(pool)[:16]:
         row = index.rows[i]
-        if row['unit'] != 'text' or (matching is not None and i not in matching):
+        if row['unit'] != 'text' or not sp.eligible(index.catalog,row['doc'],row['pages']) or (matching is not None and i not in matching):
             continue
         body, = db.execute('SELECT body FROM items WHERE rowid=?',(i+1,)).fetchone()
         if not re.search(r'(?i)(?:^|\s):?(?:החלטה|decision)\b',body):
@@ -448,11 +542,32 @@ def select(index, db, query, scope, ranked, select_sources):
         if len(pages)>8 or (years and date and date[:4].isdigit() and int(date[:4]) not in years):
             reject(key,'outside date or page scope')
             continue
+        if not sp.eligible(index.catalog,doc,[1,*pages]):
+            reject(key,'ineligible cover or vote page')
+            continue
         path,mime = verify(doc)
         if path.suffix.lower()=='.pdf' or mime=='application/pdf':
+            if not exact:
+                for page,section in vote_sections(path,pages,words):
+                    # Date constraints require the meeting date, not a year
+                    # mentioned in the motion or a neighboring decision.
+                    cited=[page]
+                    if months or years:
+                        with pymupdf.open(path) as pdf:
+                            stamp=sp.query_months(sp.compact(pdf[page-1].get_text()[:180]))
+                            if not stamp and page!=1:
+                                stamp=sp.query_months(sp.compact(pdf[0].get_text()[:180]))
+                                cited.append(1)
+                    else:
+                        stamp=set()
+                    if months and not months & stamp or years and not years & {y for y,m in stamp}:
+                        continue
+                    add(doc,cited,section,'decision',1+.12*min(4,len(overlap(words,section))),key,
+                        focus=dict(blocks=[section]))
             for used,body in minutes(path,pages,words,exact,months,years,index.catalog.rows[doc]['title']):
                 add(doc,used,body,'decision',2+len(overlap(words,body))/max(1,len(words)),key,True)
 
+    processed=set()
     for i in pool:
         row = index.rows[i]
         doc = row['doc']
@@ -461,9 +576,27 @@ def select(index, db, query, scope, ranked, select_sources):
         if matching is not None and i not in matching:
             reject(i+1,'missing exact identifier')
             continue
+        if not sp.eligible(index.catalog,doc,row['pages']):
+            reject(i+1,'source or page ineligible')
+            continue
         title,body = db.execute('SELECT title,body FROM items WHERE rowid=?',(i+1,)).fetchone()
         version = getattr(index,'versions',{}).get(doc,{})
         publisher = ''
+        if version.get('kind')=='publisher_structured_data':
+            if doc in processed:
+                continue
+            processed.add(doc)
+            path,_=verify(doc)
+            for text,fields in records(path,version,exact,words):
+                context_text=title+' '+text
+                if (years and not years<={int(y) for y in YEAR.findall(context_text)}
+                        or months and not months<=sp.date_context(context_text)):
+                    continue
+                count=len(overlap(words,context_text))
+                if exact or count>=2 and (overlap(words,text) or count>=len(words)*.65):
+                    add(doc,[1],text,'record',scores[i]+.09*min(4,count)+.2*bool(exact),i+1,
+                        focus=dict(blocks=fields))
+            continue
         if version.get('kind') in ('publisher_text_excerpt','publisher_text_view'):
             path,_ = verify(doc)
             if path.suffix.lower()=='.txt':
@@ -477,9 +610,10 @@ def select(index, db, query, scope, ranked, select_sources):
             reject(i+1,'requested date absent')
             continue
         web = row['web'] and row['unit']=='html'
+        heading=overlap(words,title)
         boost = max((.14/(1+rank) for rank,*_ in linked[i]),default=0)
         contact = False
-        if web and not years and not exact:
+        if web and not years and not exact and not getattr(index,'directory',None):
             for line in original_lines(body):
                 phones = contacts(line)
                 if not phones:
@@ -513,9 +647,9 @@ def select(index, db, query, scope, ranked, select_sources):
         if exact and not exact <= identifiers(body):
             reject(i+1,'identifier in metadata only')
             continue
-        matched = overlap(words,body)
+        matched = overlap(words,body) | heading
         coverage = len(matched)/max(1,len(words))
-        if not exact and (len(matched)<min(2,len(words)) or coverage<.35):
+        if not exact and (len(matched)<min(2,len(words)) or coverage<.35 and len(matched)<3):
             reject(i+1,'insufficient subject coverage')
             continue
         if not exact and not years and not web and service:
@@ -535,33 +669,38 @@ def select(index, db, query, scope, ranked, select_sources):
             body = max(lines,key=lambda l:len(overlap(words,l)))
         if row['unit']=='original' and '], [' in body:
             # Register exports may include many adjacent records in one window.
-            records = re.findall(r'\[[^\[\]]+\]',body)
-            rows = [r for r in records if exact and exact <= identifiers(r)]
+            register_rows = re.findall(r'\[[^\[\]]+\]',body)
+            rows = [r for r in register_rows if exact and exact <= identifiers(r)]
             if len(rows)!=1:
                 reject(i+1,'ambiguous or fragmented register rows')
                 continue
             body = rows[0]
             structured = False
-        if row['unit']=='text' and re.search(r'(?i)(?:^|\s):?(?:החלטה|decision)\b',body):
+        if row['unit'] in ('text','original') and re.search(r'(?i)(?:^|\s):?(?:החלטה|decision)\b',body):
             reject(i+1,'unbounded decision')
             continue
         if row['unit']=='text':
-            body = compact_unit(body, words)
+            if len(row['pages'])>1 and any(b!=a+1 for a,b in zip(row['pages'],row['pages'][1:])):
+                reject(i+1,'unverified page gap')
+                continue
         if not body or not exact <= identifiers(body):
             reject(i+1,'no intact evidence unit')
             continue
         if not exact and len(words)>=3:
             distinctive = sorted(words,key=lambda w:(-weights.get(w,7),w))[:2]
-            if not overlap(distinctive,body) and coverage < .6:
+            if not overlap(distinctive,title+' '+body) and coverage < .6:
                 reject(i+1,'distinctive subject absent')
                 continue
-        if not exact and len(overlap(words,body))<min(2,len(words)):
+        if not exact and len(overlap(words,body)|heading)<min(2,len(words)):
             reject(i+1,'subject lost at unit boundary')
             continue
         if publisher and phrase(publisher,query):
-            boost += 1
-        add(doc,row['pages'],body,row['unit'],scores[i]+boost+.1*coverage,i+1,structured,
-            title=publisher)
+            boost += .1
+        boost += .075*min(3,len(heading))
+        if row['unit']=='html' and '\n' in body:
+            boost += .04
+        add(doc,row['pages'],body,row['unit'],scores[i]+boost+.16*coverage,i+1,structured,
+            title=publisher or title,focus=dict(blocks=body.splitlines()) if row['unit']=='html' else None)
 
     ordered = sorted(units.values(),key=lambda u:-u[0]['score'])
     report['units'] = [dict(doc=u['ident'],via=via,unit=u['unit'],score=u['score'],structured=strong)
@@ -585,11 +724,11 @@ def select(index, db, query, scope, ranked, select_sources):
         if best['unit']=='directory' and item['unit']!='directory':
             reject(origin,'not a directory row')
             continue
-        if ((item['ident'] in seen and item['unit'] not in ('directory','report'))
+        if ((item['ident'] in seen and item['unit'] not in ('directory','report','record'))
                 or item['body'] in {c['body'] for c in choices}):
             reject(origin,'duplicate or less specific unit')
             continue
-        if len(choices)>=4 or (choices and sum(len(c['body']) for c in choices)+len(item['body'])>3100):
+        if len(choices)>=4 or (choices and sum(len(c['body']) for c in choices)+len(item['body'])>3950):
             reject(origin,'selector budget')
             continue
         verify(item['ident'])
@@ -606,7 +745,7 @@ def select(index, db, query, scope, ranked, select_sources):
             reject(item['ident'],'lower ranked than a structured match')
         result = [best]
     elif select_sources:
-        candidates = [[i,c['title'],c.get('focus',c['body'])] for i,c in enumerate(choices,1)]
+        candidates = [[i,c['title'],c['focus'] if c['unit']=='report' else c['body']] for i,c in enumerate(choices,1)]
         report['selector_input']=candidates
         chosen=select_sources(query,candidates)
         report['raw_selector_output']=chosen
@@ -617,7 +756,13 @@ def select(index, db, query, scope, ranked, select_sources):
             doc = choices[valid[0]-1]['ident']
             valid = [i for i,c in enumerate(choices,1) if c['unit']=='report' and c['ident']==doc]
         else:
-            valid = [i for i in valid if choices[i-1]['unit']!='report']
+            # Never send a specialist unit through a generic path. Preserve
+            # every selected row in the winning family, even on one page.
+            ordinary = {'html','text','original','table','official_candidate'}
+            if valid:
+                first=choices[valid[0]-1]['unit']
+                family=ordinary if first in ordinary else {first}
+                valid=[i for i in valid if choices[i-1]['unit'] in family]
         for i in range(1,len(choices)+1):
             if i not in valid:
                 reject(i,'not selected by model')
@@ -626,5 +771,18 @@ def select(index, db, query, scope, ranked, select_sources):
     else:
         report['outcome']='ranked sources'
         result=choices
+    if select_sources and not exact:
+        for h in result:
+            if h['unit'] not in ('original','text'):
+                continue
+            blocks=original_blocks(index.catalog,h)
+            # Retain the exact blocks on both sides, provided they fit the
+            # passage budget. Do not reattach receipts or unbounded votes.
+            blocks=[b for b in blocks if not HASH.search(b) and not DECISION.match(b)]
+            if sum(len(b)+1 for b in blocks)>sp.PASSAGE_CHARS+1:
+                blocks=[b for b in blocks if b in sp.compact(h['body']) or overlap(words,b)]
+            h['focus']=dict(blocks=blocks)
+            if blocks and len(' '.join(blocks))<=sp.PASSAGE_CHARS:
+                h['body']=' '.join(blocks)
     report['final']=result
     return result

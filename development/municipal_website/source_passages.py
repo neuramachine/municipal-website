@@ -126,19 +126,30 @@ def span_page_numbers(boundaries, start, end):
     return [page for a, b, page in boundaries if max(start, a) < min(end, b)]
 
 
+def eligible(catalog, doc, pages):
+    check = getattr(type(catalog), 'eligible', None)
+    return check is None or check(catalog, doc, pages)
+
+
 def chunks(text, size=PASSAGE_CHARS, step=650):
     """Overlapping source spans, including across physical-page boundaries."""
     start = 0
     while start < len(text):
         end = min(len(text), start + size)
         if end < len(text):
-            end = text.rfind(' ', start, end) or end
+            # Prefer a sentence or row boundary. A missing separator returns -1.
+            boundary = max(text.rfind(sep,start,end) for sep in ('. ', '? ', '! ', '\n'))
+            space = text.rfind(' ',start,end)
+            if boundary > start+step:
+                end = boundary+1
+            elif space > start:
+                end = space
         yield start, end, text[start:end]
         if end == len(text):
             break
-        start = text.find(' ', start + step) + 1
-        if not start:
-            break
+        # A very long token or a short final row must not swallow the tail.
+        space = text.find(' ', start + step, end)
+        start = space+1 if space>=0 else end
 
 
 def table_rows(page):
@@ -182,7 +193,7 @@ def document_text(catalog, ident, indexed):
                 if mime == 'application/pdf' and any(page['tables'] for page in pages):
                     with pymupdf.open(path) as pdf:
                         for page in pages:
-                            if page['tables']:
+                            if page['tables'] and eligible(catalog,ident,[page['page']]):
                                 page['tables'] = table_rows(pdf[page['page'] - 1])
                 for page in pages:
                     page['tables_version'] = 2
@@ -195,6 +206,9 @@ def document_text(catalog, ident, indexed):
     if mime == 'application/pdf':
         with pymupdf.open(path) as pdf:
             for number, page in enumerate(pdf, 1):
+                if not eligible(catalog,ident,[number]):
+                    pages.append(dict(page=number,text='',tables=[],tables_version=2))
+                    continue
                 native = page.get_text()
                 # A scanned page can have only a page number in its text layer.
                 # For reviewed excerpts use exactly the approved page text.
@@ -254,14 +268,15 @@ class SourceIndex:
                 ORDER BY d.id,p.page""", (name,)).fetchall()
         for record in records:
             doc = catalog.rows.get(record['id'])
-            if doc and doc['municipality'] == name and doc['sha256'] == record['sha256']:
+            if doc and eligible(catalog,record['id'],[record['page']]) and doc['municipality'] == name and doc['sha256'] == record['sha256']:
                 documents[record['id']][record['page']] = record['raw_text']
                 captures[record['id']] = record['capture_type']
         self.errors = []
         for ident, indexed in documents.items():
             doc = catalog.rows[ident]
             try:
-                pages = document_text(catalog, ident, indexed)
+                pages = [p if eligible(catalog,ident,[p['page']]) else
+                         dict(page=p['page'],text='',tables=[]) for p in document_text(catalog,ident,indexed)]
             except (OSError, ValueError, KeyError, RuntimeError) as error:
                 self.errors.append(dict(document=ident, error=type(error).__name__))
                 continue
@@ -288,16 +303,15 @@ class SourceIndex:
                     # they are not data rows. Keep them in ordinary page text.
                     if len(fields) < max(2, math.ceil(.6 * len(table['cells']))):
                         continue
-                    # Bound long descriptions within their cell, preserving
-                    # every labeled value column and its connection to the row.
-                    body = ' | '.join(field if len(field) <= 300 else field[:300].rsplit(' ', 1)[0] + ' …'
-                                      for field in fields)
-                    for start, end, body in chunks(body):
+                    # A row is indivisible. Never split it across unrelated columns.
+                    body = ' | '.join(fields)
+                    if len(body)<=PASSAGE_CHARS:
+                        start,end=0,len(body)
                         self.add(dict(base, page=page['page'], pages=[page['page']], body=body,
                                       start=start, end=end, unit='table', cells=table['cells']))
             for start, end, body in ([] if any(page.get('units') for page in pages) else chunks(full)):
                 span_pages = span_page_numbers(boundaries, start, end)
-                if span_pages:
+                if span_pages and max(span_pages)-min(span_pages)+1==len(span_pages):
                     self.add(dict(base, page=span_pages[0], pages=span_pages, body=body,
                                   start=start, end=end, unit='text'))
             self.full_text[ident], self.boundaries[ident] = full, boundaries

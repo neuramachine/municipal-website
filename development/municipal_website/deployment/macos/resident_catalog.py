@@ -20,6 +20,34 @@ SOURCE_EXTENSIONS = {'application/pdf': 'pdf', 'text/html': 'html', 'application
 SOURCE_RESPONSE_TYPES = frozenset({'application/pdf', 'text/plain', 'image/jpeg', 'image/png', WORKBOOK_MIME})
 
 
+def visible_page(page):
+    """Fail closed on redactions, masking bars, invisible text and overpainting.
+    Inspect paint geometry only. Never extract text to diagnose a mask.
+    """
+    import pymupdf
+    if any(a.type[0] == pymupdf.PDF_ANNOT_REDACT for a in page.annots()):
+        return False
+    operations = page.get_bboxlog()
+    if any(kind == 'ignore-text' for kind, _ in operations):
+        return False
+    for shape in page.get_drawings():
+        color, box = shape['fill'], shape['rect']
+        if not color or box.width < 5 or box.height < 4:
+            continue
+        if max(color) < .25 and box.width >= box.height * 1.5:
+            return False
+        # A later opaque rectangle can also be white.
+        if any(i[0]=='re' for i in shape['items']):
+            for seq,(kind,bounds) in enumerate(operations):
+                if seq>=shape['seqno']:
+                    break
+                if kind == 'fill-text':
+                    text = pymupdf.Rect(bounds)
+                    if (box & text).get_area() > .55 * min(box.get_area(),text.get_area()):
+                        return False
+    return True
+
+
 class ResidentCatalog:
     def __init__(self, root, cache, city_name):
         self.city_name = city_name
@@ -30,6 +58,9 @@ class ResidentCatalog:
         self.cache.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.lock = Lock()
         self.rows = {}
+        self.page_lock = Lock()
+        self.visibility = {}
+        self.verified = {}
         with closing(sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True)) as db:
             self.text_pages = db.execute("SELECT count(*) FROM pages WHERE raw_text<>''").fetchone()[0]
             self.images_only = db.execute("SELECT count(*) FROM documents WHERE retrieval_status='image_only_needs_text'").fetchone()[0]
@@ -44,6 +75,34 @@ class ResidentCatalog:
                             description=meta.get('publisher_context', ''))
                 self.rows[item['id']] = item
 
+    def eligible(self, doc, pages):
+        row = self.rows.get(doc)
+        if (not row or not pages or row['retrieval_status'].startswith(('sealed','excluded'))
+                or self.web and doc in self.web.hidden):
+            return False
+        if any(type(p) is not int or p<1 for p in pages):
+            return False
+        if row['media_type'] != 'application/pdf':
+            return all(p == 1 for p in pages)
+        import pymupdf
+        try:
+            path, _, sha = self.source(doc)
+            stat = path.stat()
+            key = (sha, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+            if self.verified.get(doc) != key:
+                with path.open('rb') as f:
+                    if file_digest(f,'sha256').hexdigest() != sha:
+                        return False
+                self.verified[doc] = key
+            missing = [p for p in pages if (key,p) not in self.visibility]
+            if missing:
+                with self.page_lock, pymupdf.open(path) as pdf:
+                    for p in missing:
+                        self.visibility[key,p] = 1 <= p <= len(pdf) and visible_page(pdf[p-1])
+            return all(self.visibility[key,p] for p in pages)
+        except (ValueError, OSError, RuntimeError, IndexError, KeyError):
+            return False
+
     def browse(self, params):
         page = int(params.get('page','1'))
         query = params.get('q','').strip()
@@ -54,7 +113,9 @@ class ResidentCatalog:
             raise ValueError('Invalid resident catalog filter')
         with closing(sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True)) as db:
             db.row_factory = sqlite3.Row
-            filters, args = [], []
+            db.create_function('eligible',2,lambda doc,p: int(self.eligible(doc,[p])))
+            db.create_function('published',1,lambda doc: int(not self.web or doc not in self.web.hidden))
+            filters, args = ["published(d.id)","d.retrieval_status NOT LIKE 'sealed%'", "d.retrieval_status NOT LIKE 'excluded%'"], []
             for date, op in ((start,'>='),(end,'<=')):
                 if date:
                     filters.append(f"json_extract(d.metadata_json,'$.catalog_date'){op}?")
@@ -62,7 +123,7 @@ class ResidentCatalog:
             if query:
                 filters.append("""(instr(lower(json_extract(d.metadata_json,'$.catalog_title')),lower(?))>0
                         OR EXISTS (SELECT 1 FROM pages p WHERE p.document_id=d.id
-                                   AND instr(lower(p.raw_text),lower(?))>0))""")
+                                   AND instr(lower(p.raw_text),lower(?))>0 AND eligible(d.id,p.page)))""")
                 args += [query,query]
             sql = 'WHERE ' + ' AND '.join(filters) if filters else ''
             total = db.execute(f'SELECT count(*) FROM documents d {sql}',args).fetchone()[0]
@@ -78,7 +139,7 @@ class ResidentCatalog:
                            'format':SOURCE_EXTENSIONS[item['media_type']].upper()}
                 if query:
                     hit = db.execute("""SELECT page,raw_text FROM pages WHERE document_id=?
-                                        AND instr(lower(raw_text),lower(?))>0 ORDER BY page LIMIT 1""",
+                                        AND instr(lower(raw_text),lower(?))>0 AND eligible(document_id,page) ORDER BY page LIMIT 1""",
                                      (row['id'],query)).fetchone()
                     if hit:
                         result['match_page'] = hit['page']
@@ -88,9 +149,13 @@ class ResidentCatalog:
         return {'total':total,'pages':max(1,(total+19)//20),'page':page,'results':results}
 
     def source(self, identifier):
+        if self.web and identifier in self.web.hidden:
+            raise KeyError(identifier)
         if self.web and identifier in self.web.paths:
             return self.web.source(identifier)
         row = self.rows[identifier]
+        if row['retrieval_status'].startswith(('sealed','excluded')):
+            raise KeyError(identifier)
         member = row['source_path']
         if member != identifier + '.' + SOURCE_EXTENSIONS[row['media_type']]:
             raise ValueError('Unexpected source archive member')

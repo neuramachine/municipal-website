@@ -124,14 +124,14 @@ def passage_evidence(hits):
     for ref, row in enumerate(hits[:4], 1):
         if row['status'] == 'open_question':
             continue
-        if remaining < 200:
-            break
         # A source passage stays together so adjacent lines such as a name
         # and a job title can be quoted as one piece of evidence.
         text = row['body']
         if row['status'] != 'page_text':
             text += '\n' + row.get('matched', '')
-        text = ' '.join(text.split())[:remaining]
+        text = ' '.join(text.split())
+        if len(text)>remaining:
+            return []
         if text:
             evidence.append(dict(reference=ref, title=row['title'][:140], basis=row['status'], text=text))
             remaining -= len(text)
@@ -141,12 +141,16 @@ def passage_evidence(hits):
 def quoted_statements(answer, evidence, *, limit=2):
     texts = {row['reference']: row['text'] for row in evidence}
     statements = []
-    for statement in [answer, *answer.get('additional', [])[:limit-1]]:
+    rows = [answer, *answer.get('additional', [])]
+    if len(rows)>limit:
+        return []
+    for statement in rows:
         ref = statement['reference']
         quote = ' '.join(statement['quote'].split())
         text = statement['text'].strip()
-        if type(ref) is int and quote and text and quote in texts.get(ref, ''):
-            statements.append(dict(text=text[:750], reference=ref, quote=quote))
+        if type(ref) is not int or not quote or not 0<len(text)<=750 or quote not in texts.get(ref, ''):
+            return []
+        statements.append(dict(text=text, reference=ref, quote=quote))
     return statements
 
 
@@ -163,6 +167,54 @@ def bind_recovery(recovered, city, label):
     return hits,statements
 
 
+def evidence_chat(instruction, content, shape, max_tokens, keep, *, timeout):
+    """Only opaque choices cross the model boundary. Internal references stay one-based."""
+    props = shape['properties']
+    name = next(k for k in ('sources','field','fields','reference','refs','references','blocks','units')
+                if k in props)
+    many = props[name]['type']=='array'
+    ids = {}
+
+    def label(i):
+        if type(i) is not int or i < 1 or i in ids:
+            raise ValueError('Invalid evidence key')
+        # Source numbers, dates and counts cannot collide with a choice.
+        ids[i] = f'E{i}'
+        return ids[i]
+
+    def tagged(rows):
+        return [[label(i),*values] for i,*values in rows]
+
+    payload = dict(content)
+    if name in ('units','blocks'):
+        payload['sources'] = [{**s,name:tagged(s[name])} for s in content['sources']]
+    elif name in ('refs','references'):
+        key, field = ('choices','id') if 'choices' in content else ('evidence','ref')
+        payload[key] = [{**row,field:label(row[field])} for row in content[key]]
+    else:
+        key = {'sources':'candidates','reference':'sources'}.get(name,'fields')
+        payload[key] = tagged(content[key])
+    mapping = {v:k for k,v in ids.items()}
+    option = dict(type='string',enum=[*mapping,'none'])
+    if many:
+        option = dict(type='array',items=option,maxItems=min(len(ids),props[name]['maxItems']))
+    schema = dict(shape,properties={**props,name:option},additionalProperties=False)
+    instruction += (' Use only the E-prefixed choice labels shown, never a value or source number. '
+                    'Use "none" instead of 0 when unsupported. For lists an empty array also means no answer.')
+    reply = chat(instruction,payload,schema,max_tokens,keep,timeout=timeout)
+    from evidence_selection import trace
+    if trace.get() is not None:
+        trace.get().setdefault('model_steps',[]).append(reply)
+    raw = reply.get(name)
+    if many:
+        valid = (isinstance(raw,list) and len(raw)<=option['maxItems']
+                 and all(isinstance(i,str) and i in mapping for i in raw))
+        value = [mapping[i] for i in raw] if valid else []
+    else:
+        value = mapping.get(raw,0) if isinstance(raw,str) else 0
+    return {**reply,name:value}
+
+
 def ask_from_passages(query, city, city_label, record, selected_title):
     hits, warnings = [], []
     statements, map_lookup = [], False
@@ -174,7 +226,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
             def passage_chat(instruction, content, shape, max_tokens, keep, *, timeout):
                 def generate():
                     lifetime = lease() if keep is None else keep
-                    return chat(instruction, content, shape, max_tokens, lifetime, timeout=timeout)
+                    return evidence_chat(instruction, content, shape, max_tokens, lifetime, timeout=timeout)
                 if not SHARE_REQUESTS:
                     return generate()
                 # Reuse only a generation over the same freshly retrieved text,
@@ -194,8 +246,9 @@ def ask_from_passages(query, city, city_label, record, selected_title):
             def select_sources(question, candidates):
                 with answer_timing.span('source_selection'):
                     result = passage_chat(
-                        'Select the smallest set of source passages that directly supports a complete answer, at most four. '
-                        'Each item has an integer identifier, a source title and actual source text. '
+                        'Select passages that directly answer the question or an independent part. For lists include every matching record up to four. '
+                        'Each item has a choice label, a source title and actual source text. '
+                        'Reject the wrong population or scope, partial topic matches and personal or live status. '
                         'Prefer complete, specific evidence for the requested relationship over general topic matches. '
                         'Use dated, directly scoped reports before incidental mentions or undated news. '
                         'Respect a named publication or historical period. Distinguish forecasts, actual events '
@@ -222,6 +275,8 @@ def ask_from_passages(query, city, city_label, record, selected_title):
             strict = getattr(research, 'strict_selection', False)
             if hits or not strict:
                 evidence = passage_evidence(hits)[:4]
+                if strict and len(evidence)!=len(hits):
+                    raise ValueError('Incomplete source packet')
                 with answer_timing.span('final_answer'):
                     request = dict(question=query, municipality=city_label,
                                    selected_record_title=(None if getattr(research,'strict_selection',False)
@@ -235,7 +290,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 answer_deadline.remaining()
                 map_lookup = answer['address_lookup'] is True
                 if not map_lookup:
-                    composed = experimental and hits and all(h['unit']=='synthesis' for h in hits)
+                    composed = experimental and hits and all(h['unit'] in ('synthesis','record') for h in hits)
                     statements = quoted_statements(answer, evidence, limit=4 if composed else 2)
 
             if strict and recovery and not map_lookup and not warnings:

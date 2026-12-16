@@ -20,8 +20,9 @@ import pymupdf
 SITE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(SITE), str(SITE.parent)]
 from municipal_intelligence_refresh import corpus_api
-from resident_catalog import ResidentCatalog
+from resident_catalog import ResidentCatalog, visible_page
 import research_index
+import evidence_selection
 import source_passages as sp
 
 
@@ -129,7 +130,7 @@ def extra_pages(path, mime, pages):
     if mime == 'application/pdf':
         with pymupdf.open(path) as pdf:
             for page in sorted(pages or range(1, len(pdf)+1)):
-                if 1 <= page <= len(pdf):
+                if 1 <= page <= len(pdf) and visible_page(pdf[page-1]):
                     yield page, sp.compact(pdf[page-1].get_text())
     elif mime == 'text/html':
         parsed = sp.source_html.read(path.read_text(errors='replace'))
@@ -223,7 +224,7 @@ def build(root, output):
 
             def passage(doc, pages, unit, body, web, offset):
                 row = catalog.rows[doc]
-                if row['retrieval_status'].startswith(('excluded','sealed')) or not body.strip():
+                if not catalog.eligible(doc,pages) or not body.strip():
                     return
                 if metadata[doc].get('source_version',{}).get('kind') == 'reviewed_public_summary':
                     return
@@ -245,6 +246,13 @@ def build(root, output):
                 if row['retrieval_status'] != 'metadata_only':
                     continue
                 path, mime, digest = catalog.source(doc)
+                version=metadata[doc].get('source_version') or {}
+                if version.get('kind')=='publisher_structured_data':
+                    # Do not embed archive receipts. Keep independent rows from
+                    # the admitted publisher body under the same source identity.
+                    for offset,(text,_) in enumerate(evidence_selection.records(path,version,set(),set(),limit=None)):
+                        passage(doc,[1],'original',text,False,offset)
+                    continue
                 for page, text in extra_pages(path, mime, pages):
                     for start, _, body in sp.chunks(text):
                         passage(doc,[page],'original',body,mime=='text/html',start)
