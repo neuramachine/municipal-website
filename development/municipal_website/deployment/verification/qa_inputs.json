@@ -1,0 +1,71 @@
+{
+  "archive": {
+    "paths": [
+      "reader-rollback-acceptance/candidate.checks.json",
+      "reader-rollback-acceptance/identity.json",
+      "reader-rollback-acceptance/rollback.acceptance.json",
+      "reader-rollback-acceptance/rollback.checks.json",
+      "reader-step3-final/acceptance.json",
+      "reader-step3-final/browser/access.jsonl",
+      "reader-step3-final/browser/accessible.jsonl",
+      "reader-step3-final/run.log",
+      "reader-step3/accounts/events.jsonl",
+      "reader-step3/browser/access.jsonl",
+      "reader-step3/browser/focused.jsonl",
+      "reader-step3/browser/search.jsonl",
+      "reader-step3/browser/timing.jsonl",
+      "reader-step3/browser/witness.jsonl",
+      "reader-step3/facts.json",
+      "reader-step3/regression/results.json",
+      "reader-step3/remaining/timing.jsonl",
+      "reader-step3/results.json",
+      "reader-step4b/candidate/manual.jsonl",
+      "reader-step4b/forward/manual.jsonl",
+      "reader-step4b/keys/manual.jsonl"
+    ],
+    "sha256": "3f8fd779e57ec488631d778b376c9ee161c3a00acd233f338b343c70dc2bcd29"
+  },
+  "fixtures": {
+    "paths": [
+      "reader-navigation/axe.min.js",
+      "reader-navigation/search-delivery.cjs",
+      "reader-navigation/witness.cjs",
+      "reader-phase3b/navigation/routes.jsonl",
+      "reader-recheck/instrument/accessible.cjs",
+      "reader-recheck/instrument/observe.cjs",
+      "reader-rollback-acceptance/qa/keys.cjs",
+      "reader-rollback-acceptance/qa/manual.cjs",
+      "reader-rollback-acceptance/qa/net.py",
+      "reader-step3-final/qa/docs.cjs",
+      "reader-step3-final/qa/docs.data",
+      "reader-step3-final/qa/layers.cjs",
+      "reader-step3-final/qa/map.cjs",
+      "reader-step3-final/qa/nearby.cjs",
+      "reader-step3/qa/monitor/fixture.py",
+      "reader-step3/qa/monitor/stable.py",
+      "reader-step3/qa/monitor/switches.py",
+      "reader-step3/qa/monitor/transition.cjs",
+      "reader-step3/qa/receipts.py",
+      "reader-step3/qa/rehearse.py",
+      "reader-step3/qa/watch.cjs",
+      "municipal-website/development/municipal_website/deployment/verification/account_copy.py"
+    ],
+    "sha256": "3166eb518fcc53cc845da1bd92dc57438f4502ef7f1d324b9286eb1bd5b872c7"
+  },
+  "references": {
+    "paths": [
+      "../reader-rc/safeguards/recovery.json",
+      "factual-repair/results.json",
+      "factual-repair/validation.json",
+      "factual-repair/weekly/claims.jsonl",
+      "reader-rollback-acceptance/identity.json",
+      "reader-step3/qa/cases-step3.json",
+      "reader-step3/references.json"
+    ],
+    "sha256": "6d6a909405aa4e350b8f4958c48cb64236c012edc4a73c7d012c9c02e185b78a"
+  },
+  "followup": {
+    "directory": "reader-auto-integration/probe",
+    "sha256": "082708e439ec8bb865a81db383350038d8091c0508c48efcac822e3760ca454c"
+  }
+}

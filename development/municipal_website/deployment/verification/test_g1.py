@@ -34,6 +34,125 @@ def openssl(*args):
     subprocess.run([g1.OPENSSL,*args], check=True, capture_output=True, timeout=15)
 
 
+def qa_fixture(directory, raw):
+    partner = g1.canonical(dict(json.loads(raw), release='rollback-fixture',snapshot='d'*64))
+    pair = dict(candidate=g1.digest(raw),rollback=g1.digest(partner))
+    for data in (raw,partner):
+        pin = g1.digest(data)
+        pending = data.replace(
+            b'"resident_scope_approved":true', b'"resident_scope_approved":false').replace(
+            b'"resident_scope_approved": true', b'"resident_scope_approved": false')
+        record = dict(application='GO', production_authorized=False, commit=json.loads(raw)['commit'],
+                      manifest_sha256=g1.digest(pending), historical_evidence_sha256={'result':'a'*64})
+        checks = dict(decision='GO', errors=[], status=dict.fromkeys(g1.REQUIRED_QA, 'PASS'),
+                      policy=g1.QA_POLICY, pair=pair, qualification_sha256='c'*64,
+                      acceptance_sha256=g1.digest(g1.canonical(record)), manifest_sha256=g1.digest(pending))
+        put(directory/(pin+'.pending.json'), pending)
+        put(directory/(pin+'.acceptance.json'), g1.canonical(record))
+        put(directory/(pin+'.checks.json'), g1.canonical(checks))
+    return pair['candidate']
+
+
+class MandatoryTests(unittest.TestCase):
+    """No signing, installation, personal keys or network."""
+    def setUp(self):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.multiple(g1, TRUST=self.folder, TRUST_UID=os.getuid()))
+        self.raw = g1.canonical(dict(commit='a'*40, resident_scope_approved=True, reader_only=True,
+                                     snapshot='b'*64, files={'app.js':'c'*64}))
+        self.pin = qa_fixture(self.folder, self.raw)
+        self.pending, self.record, self.checks = [
+            self.folder/(self.pin+'.'+name+'.json') for name in ('pending','acceptance','checks')]
+
+    def test_complete_still_requires_signature(self):
+        g1.mandatory_qa(self.pin)
+        with self.assertRaises(FileNotFoundError):
+            g1.permit(self.pin, b'')
+        put(self.folder/'igor.pem', b'invalid fixture')
+        with self.assertRaisesRegex(ValueError,'Signature'):
+            g1.permit(self.pin,b'invalid')
+
+    def test_missing_or_untrusted(self):
+        for path in (self.record, self.pending, self.checks):
+            raw = path.read_bytes()
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                g1.permit(self.pin, b'')
+            put(path,raw)
+            path.chmod(0o666)
+            with self.assertRaisesRegex(ValueError,'Untrusted'):
+                g1.mandatory_qa(self.pin)
+            path.chmod(0o600)
+
+    def test_incomplete_or_failed(self):
+        original = json.loads(self.checks.read_bytes())
+        for name in g1.REQUIRED_QA:
+            for status in (None,'FAIL','BLOCKED','REVIEW','SKIP',True):
+                checks = dict(original, status=dict(original['status']))
+                if status is None:
+                    del checks['status'][name]
+                else:
+                    checks['status'][name] = status
+                put(self.checks,g1.canonical(checks))
+                with self.subTest(name=name,status=status), self.assertRaisesRegex(ValueError,'incomplete'):
+                    g1.permit(self.pin,b'')
+        for update in (dict(errors=['unresolved']), dict(tests={'ignored':'FAIL'}), dict(decision='NO-GO'), dict(manifest_sha256='f'*64),
+                       dict(acceptance_sha256='0'*64), dict(status=dict(original['status'],extra='FAIL'))):
+            put(self.checks,g1.canonical(dict(original,**update)))
+            with self.assertRaises(ValueError):
+                g1.mandatory_qa(self.pin)
+
+    def test_missing_or_unrelated_rollback(self):
+        peer = json.loads(self.checks.read_bytes())['pair']['rollback']
+        path = self.folder/(peer+'.checks.json')
+        original = json.loads(path.read_bytes())
+        for update in (dict(policy='legacy'),dict(qualification_sha256='0'*64),
+                       dict(status=dict(original['status'],rollback='FAIL')),
+                       dict(pair=dict(original['pair'],candidate='0'*64))):
+            put(path,g1.canonical(dict(original,**update)))
+            with self.assertRaises(ValueError):
+                g1.mandatory_qa(self.pin)
+        path.unlink()
+        with self.assertRaises(FileNotFoundError):
+            g1.mandatory_qa(self.pin)
+
+    def test_wrong_application(self):
+        record = json.loads(self.record.read_bytes())
+        for update in (dict(application='NO-GO'), dict(production_authorized=True),
+                       dict(commit='1'*40), dict(manifest_sha256='2'*64), dict(historical_evidence_sha256={})):
+            with self.assertRaises(ValueError):
+                g1.acceptance(self.pending.read_bytes(),g1.canonical(dict(record,**update)))
+        with self.assertRaisesRegex(ValueError,'Duplicate'):
+            g1.acceptance(self.pending.read_bytes(),b'{"application":"GO",'+self.record.read_bytes()[1:])
+
+    def test_only_approval_metadata(self):
+        self.assertEqual(g1.projected_manifest(self.pending.read_bytes()), self.raw)
+        with self.assertRaises(ValueError):
+            g1.projected_manifest(self.raw)
+        for changed in (self.raw+b' ', self.raw.replace(b'c'*64,b'd'*64),
+                        self.raw.replace(b'b'*64,b'e'*64), self.raw.replace(b'a'*40,b'1'*40)):
+            foreign = g1.digest(changed)
+            for path in (self.pending,self.record,self.checks):
+                put(self.folder/path.name.replace(self.pin,foreign),path.read_bytes())
+            with self.assertRaisesRegex(ValueError,'beyond approval'):
+                g1.mandatory_qa(foreign)
+
+    def test_blocks_before_key_or_installer(self):
+        self.checks.unlink()
+        with (patch.object(g1,'check_package',return_value=(self.raw,dict(
+                 json.loads(self.raw),release='fixture'),'x')), patch.object(g1.pwd,'getpwuid') as user,
+              redirect_stdout(io.StringIO()),self.assertRaises(FileNotFoundError)):
+            g1.review(self.folder,approve=True)
+        user.assert_not_called()
+        put(self.folder/'release.json',self.raw)
+        put(self.folder/'igor.sig',b'invalid')
+        def inspector(action, pin, signature):
+            self.assertEqual(action,'permit')
+            g1.permit(pin,signature)
+        with patch.object(manage,'independent_check',inspector),self.assertRaises(FileNotFoundError):
+            manage.approved_bytes(self.folder,json.loads(self.raw))
+
+
 class ProofTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -98,7 +217,7 @@ class ProofTests(unittest.TestCase):
                     resident_scope_approved=True,reader_only=True)
         self.manifest = folder/'release.json'
         self.manifest.write_bytes(g1.canonical(data))
-        type(self).pin = g1.digest(self.manifest.read_bytes())
+        type(self).pin = qa_fixture(self.trust, self.manifest.read_bytes())
         self.signature = folder/'igor.sig'
         self.signature.write_bytes(g1.sign(self.trust/'igor.key',g1.statement(self.pin)))
         (root/'current').symlink_to(folder)
@@ -154,7 +273,7 @@ class ProofTests(unittest.TestCase):
         put(self.site/requirements,b'example==1.0.0\n')
         data['files'][str(requirements)] = g1.digest((self.site/requirements).read_bytes())
         raw = json.dumps(data,indent=4).encode()
-        pin = g1.digest(raw)
+        pin = qa_fixture(self.trust,raw)
         self.manifest.write_bytes(raw)
         self.signature.write_bytes(g1.sign(self.trust/'igor.key',g1.statement(pin)))
         target = self.root/'install'

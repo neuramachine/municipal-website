@@ -120,6 +120,16 @@ def model_inventory(store):
     return dict(MODELS)
 
 
+def projected_manifest(raw):
+    """Derive the only permitted byte change without writing an approval."""
+    data = load(raw)
+    require(data['resident_scope_approved'] is False, 'Expected a pending manifest')
+    proposed, count = re.subn(rb'("resident_scope_approved"\s*:\s*)false', rb'\g<1>true', raw)
+    require(count == 1 and load(proposed) == dict(data, resident_scope_approved=True),
+            'Ambiguous approval metadata')
+    return proposed
+
+
 def check_package(folder, *, proposal=False):
     raw = read(folder/'release.json')
     data = load(raw)
@@ -130,8 +140,8 @@ def check_package(folder, *, proposal=False):
             data.get('reader_only') is True, 'Requires a non-preview Reader package')
     require(type(data['resident_scope_approved']) is bool, 'Invalid approval flag')
     if proposal and not data['resident_scope_approved']:
-        data['resident_scope_approved'] = True
-        raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()+b'\n'
+        raw = projected_manifest(raw)
+        data = load(raw)
     require(data['resident_scope_approved'] is True, 'Unapproved scope')
     observed = inventory(folder/'site')
     require(observed == data['files'], 'Installed inventory differs from manifest')
@@ -181,7 +191,67 @@ def verify(public, payload, signature):
     require(result.returncode == 0, 'Signature does not match the trusted key and exact release')
 
 
+# Independent QA closes the pre-install checks only. Personal authorization,
+# staged readiness and post-install attestation remain separate.
+QA_POLICY = 'reader-automated-v2'
+REQUIRED_QA = frozenset(('release_qa', 'automated_accessibility', 'mobile_webkit',
+                         'mobile_chromium', 'oauth_integration', 'recovery', 'rollback'))
+
+
+def acceptance(pending, record):
+    data, qa = load(pending), load(record)
+    require(data.get('reader_only') is True and data.get('preview_only', False) is False
+            and 'development_overlay' not in data, 'Invalid QA package')
+    require(qa['manifest_sha256'] == digest(pending) and qa['commit'] == data['commit'],
+            'QA belongs to another release')
+    require(qa['application'] == 'GO' and qa['production_authorized'] is False,
+            'Missing independent application acceptance')
+    evidence = qa['historical_evidence_sha256']
+    require(isinstance(evidence, dict) and evidence and all(
+        path and re.fullmatch(HEX, sha) for path, sha in evidence.items()), 'Missing QA evidence')
+    return digest(projected_manifest(pending))
+
+
+def qa_record(pin, fetch):
+    require(re.fullmatch(HEX, pin), 'Invalid manifest hash')
+    # Never follow paths from a build or a QA report as root. Use only the
+    # independently provisioned copies, including the exact pre-signing bytes.
+    pending = fetch(pin+'.pending.json')
+    record = fetch(pin+'.acceptance.json')
+    require(acceptance(pending, record) == pin, 'Changes beyond approval metadata')
+    checks = load(fetch(pin+'.checks.json'))
+    require(set(checks) == {'manifest_sha256','acceptance_sha256','decision','status','errors',
+                            'policy','pair','qualification_sha256'},
+            'Unexpected or incomplete pre-install QA summary')
+    require(checks['manifest_sha256'] == digest(pending) and
+            checks['acceptance_sha256'] == digest(record), 'Wrong QA results or acceptance')
+    require(checks['policy'] == QA_POLICY and re.fullmatch(HEX, checks['qualification_sha256']),
+            'Wrong qualification policy or missing evidence digest')
+    pair = checks['pair']
+    require(isinstance(pair, dict) and set(pair) == {'candidate','rollback'} and
+            all(re.fullmatch(HEX, value) for value in pair.values()) and
+            len(set(pair.values())) == 2 and pin in pair.values(), 'Invalid release pair')
+    status = checks['status']
+    require(checks['decision'] == 'GO' and checks['errors'] == [] and isinstance(status, dict)
+            and REQUIRED_QA == status.keys() and all(v == 'PASS' for v in status.values()),
+            'Mandatory pre-install QA failed or incomplete')
+    return pair, checks['qualification_sha256']
+
+
+def check_pair(pin, fetch):
+    # Both roles must be qualified together. Do not recursively trust a
+    # release's own account of its partner or mix two different rehearsals.
+    pair, proof = qa_record(pin, fetch)
+    other = next(value for value in pair.values() if value != pin)
+    require(qa_record(other, fetch) == (pair, proof), 'Unmatched rollback qualification')
+
+
+def mandatory_qa(pin):
+    check_pair(pin, lambda name: read(trusted(name)))
+
+
 def permit(pin, signature):
+    mandatory_qa(pin)
     verify(trusted('igor.pem'), statement(pin), signature)
 
 
@@ -193,8 +263,11 @@ def review(folder, approve=False):
           hosts=HOSTS, approver=OWNER, action='proposed resident publication'), indent=2))
     if not approve:
         return
+    mandatory_qa(pin)
     person = pwd.getpwuid(os.getuid())
     require(person.pw_name == OWNER and sys.stdin.isatty(), 'Igor must approve in his own Terminal')
+    require(read(folder/'release.json') == read(trusted(pin+'.pending.json')),
+            'Personal approval requires the original reviewed manifest')
     key = Path(person.pw_dir)/'.municipal-approval/igor.key'
     require(regular(key).st_uid == os.getuid() and not key.stat().st_mode & 0o077 and
             b'ENCRYPTED' in read(key, 16384)[:180], 'Expected a private encrypted owner key')
@@ -309,7 +382,7 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
-    for action in ('review','approve'):
+    for action in ('review','approve','qa'):
         commands.add_parser(action).add_argument('package', type=Path)
     for action in ('permit','installed','attest'):
         sub = commands.add_parser(action)
@@ -319,6 +392,10 @@ def main():
     args = parser.parse_args()
     if args.action in ('review','approve'):
         review(args.package.resolve(strict=True), args.action == 'approve')
+    elif args.action == 'qa':
+        raw, _, _ = check_package(args.package.resolve(strict=True), proposal=True)
+        mandatory_qa(digest(raw))
+        print('Pre-install QA complete for '+digest(raw)+'. No signature or installation checked.')
     elif args.action == 'permit':
         permit(args.pin, sys.stdin.buffer.read(1025))
     else:
