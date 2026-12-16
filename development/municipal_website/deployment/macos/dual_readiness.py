@@ -302,7 +302,7 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False):
                 mime, page = fetch(origin, route, expected)
                 require(mime == 'text/html', 'Wrong disclosure MIME type at ' + origin + route)
                 require(b'<h1>' in page, 'Missing disclosure heading at ' + origin + route)
-                require(b'mailto:neuramachine@gmail.com' in page,
+                require(b'mailto:neuramachine99@gmail.com' in page,
                         'Missing support link at ' + origin + route)
                 require(f'href="{route}"'.encode() in homepage, 'Missing homepage link to ' + origin + route)
             if session['google']:
