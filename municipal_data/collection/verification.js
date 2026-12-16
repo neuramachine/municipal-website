@@ -131,7 +131,7 @@ function sourceNotice(proof){
 }
 function replacementDiff(before,after){
  if(!before)return ''
- const print=v=>Array.isArray(v)?v.join(', '):v&&typeof v==='object'?JSON.stringify(v):v||'—'
+ const print=v=>Array.isArray(v)?v.map(x=>x&&typeof x==='object'?JSON.stringify(x):x).join(', '):v&&typeof v==='object'?JSON.stringify(v):v||'—'
  const fields=['title','role','dates','topics','publisher','relationship','model','effort','reason']
  return '<section><h3>Reclassification</h3><small>Previous result · '+esc(before.status)+'</small>'+
   '<div class="diffGrid"><b>Previous</b><b>Proposed</b>'+fields.filter(k=>print(before[k])!==print(after[k])).map(k=>
@@ -233,7 +233,7 @@ function verifyButton(x){
 }
 const documentSelection=new Set()
 let documentScope=''
-function setupReview({items,groups,eligible},selectDocuments=false){
+function setupReview({items,groups,eligible,archived=[]},selectDocuments=false){
  // Selection belongs to one filter set, independent of the current page.
  const scope=JSON.stringify([state.city,state.cities,state.filter,state.family,state.year,state.q,state.docType])
  if(scope!==documentScope)documentSelection.clear()
@@ -271,7 +271,7 @@ function setupReview({items,groups,eligible},selectDocuments=false){
  tools.className='flex docTools'
  tools.innerHTML='<label><input type="checkbox" id="selectPage"> Select page ('+items.length+')</label>'+
   '<button class="link" id="reviewAll"></button><button class="link" id="clearDocuments">Clear selection</button>'+
-  '<span id="selectionCount" role="status"></span><button class="primary" id="reviewSelected" disabled>Classify selected</button>'
+  '<span id="selectionCount" role="status"></span><button class="primary" id="reviewSelected" disabled>Classify selected</button><button class="primary" id="retrySelected" hidden>Reclassify selected</button>'
  $('#results .listHead').after(tools)
  const pageBox=tools.querySelector('#selectPage')
  const picked=documentSelection
@@ -292,6 +292,7 @@ function setupReview({items,groups,eligible},selectDocuments=false){
   cell.prepend(box)
  }
  const summary=$('#docSummary')
+ const retries=()=>archived.filter(x=>picked.has(x.id))
  const ready=()=>eligible.filter(x=>picked.has(x.id))
  function drill(key,value){
   state[key]=value
@@ -351,6 +352,12 @@ function setupReview({items,groups,eligible},selectDocuments=false){
   pageBox.indeterminate=!!onPage&&onPage<boxes.length
   const n=ready().length
   $('#selectionCount').textContent=picked.size?fmt(picked.size)+' selected · '+fmt(n)+' ready for classification':'Select rows or choose Classify on a ready document.'
+  const repeat=retries().length
+  const retry=$('#retrySelected')
+  retry.hidden=!repeat
+  retry.textContent=repeat>500?'Reclassify first 500 of '+fmt(repeat):'Reclassify selected ('+fmt(repeat)+')'
+  $('#reviewSelected').hidden=!!repeat&&!n
+  if(repeat)$('#selectionCount').textContent=fmt(picked.size)+' selected · '+fmt(repeat)+' archived'+(n?' · '+fmt(n)+' ready for first classification':'')+(picked.size>repeat+n?' · '+fmt(picked.size-repeat-n)+' need another step':'')
   $('#reviewSelected').disabled=!n
   $('#reviewSelected').textContent=n>25?'Classify first 25 of '+fmt(n):'Classify selected ('+fmt(n)+')'
   $('#reviewAll').disabled=picked.size===ids.size
@@ -368,6 +375,17 @@ function setupReview({items,groups,eligible},selectDocuments=false){
  $('#reviewAll').onclick=()=>{for(const id of ids)picked.add(id);update()}
  $('#clearDocuments').onclick=()=>{picked.clear();update()}
  // Keep the existing per-request consent, cost preview and revision checks.
+ $('#retrySelected').onclick=async e=>{
+  const button=e.currentTarget
+  button.disabled=true
+  button.textContent='Checking originals…'
+  try{
+   const preview=await postRun({action:'archivePreview',items:retries().slice(0,500)})
+   if(!button.isConnected)return
+   if(!preview.items.length){openDialog('Reclassification','<h2>No available originals</h2>'+skippedArchive(preview));return}
+   await previewVerification(preview.items,false,0,'',null,preview)
+  }catch(error){report(error)}finally{button.disabled=false;if(button.isConnected)update()}
+ }
  $('#reviewSelected').onclick=()=>previewVerification(ready().slice(0,25)).catch(report)
  update()
  const active=j=>['queued','working'].includes(j.status)
@@ -396,7 +414,7 @@ function setupReview({items,groups,eligible},selectDocuments=false){
     },0)
     const models=[...new Set(list.flatMap(j=>j.models||[j.model]))].join(' + ')
     const current=list.find(j=>j.status==='working')
-    const head=(list[0].comparison?'Independent review #'+id:list[0].run?'Classification · Run #'+list[0].run:'Classification #'+id)+' · '+esc(models)+' · '+esc(list[0].effort)+' · '+(list[0].comparison?list.filter(j=>['agreement','differences','uncertain'].includes(j.status)).length+'/'+list.length+' compared · ':list.filter(j=>['stored','enriched'].includes(j.status)).length+'/'+list.length+' merged · '+list.filter(j=>j.status==='staged').length+' awaiting review · ')+
+    const head=(list[0].retry?'Reclassification #'+id:list[0].comparison?'Independent review #'+id:list[0].run?'Classification · Run #'+list[0].run:'Classification #'+id)+' · '+esc(models)+' · '+esc(list[0].effort)+' · '+(list[0].comparison?list.filter(j=>['agreement','differences','uncertain'].includes(j.status)).length+'/'+list.length+' compared · ':list.filter(j=>['stored','enriched'].includes(j.status)).length+'/'+list.length+' merged · '+list.filter(j=>j.status==='staged').length+' awaiting review · ')+
      fmt(sum('inputs')+sum('outputs'))+' tokens · '+(codexClass(list[0].model)?'Codex allowance':'~$'+cost.toFixed(4))+(sum('pending')?' · '+sum('pending')+' calls without usage':'')
     return '<details data-batch="'+id+'"'+(expanded.has(String(id))?' open':'')+'><summary>'+head+'</summary>'+list.map(j=>'<p><button class="link" data-detail="item" data-id="'+j.item+'">'+esc(j.city)+' #'+j.item+'</button> · '+esc(j.status)+' · '+esc(j.message)+'</p>').join('')+'</details>'+
      (list.some(active)?'<div class="row">'+(current?'Checking '+esc(current.city)+' #'+current.item+' · '+esc(current.message):'Queued')+(list[0].run?'<small>Pause or stop from Collect</small>':'<button class="link" id="stopReview">Stop classification</button>')+'</div>':'')
@@ -412,10 +430,15 @@ function setupReview({items,groups,eligible},selectDocuments=false){
  const timer=setInterval(()=>{if(!panel.isConnected)clearInterval(timer);else refresh()},3000)
  verifyTimer=timer
 }
-async function previewVerification(items,compare=false,run=0,query='',file=null){
+function skippedArchive(preview){
+ return preview.skipped.length?'<details><summary>'+preview.skipped.length+' excluded · Show reasons</summary>'+
+  preview.skipped.map(x=>'<p>#'+x.id+' · '+esc(x.reason)+'</p>').join('')+'</details>':''
+}
+async function previewVerification(items,compare=false,run=0,query='',file=null,retry=null){
  const manual=!file&&!compare
  const selection=manual?items.map(({id,revision})=>({id,revision})):null
- const setup=await api('verification',manual?{selection:JSON.stringify(selection)}:{})
+ const setup=await api('verification',manual&&!retry?{selection:JSON.stringify(selection)}:{})
+ if(retry)setup.reviewUnits=retry.reviewUnits
  const units=manual?setup.reviewUnits.reduce((n,count)=>n+count,0):0
  const calls=file?file.units*4:compare?(await postRun({action:'comparisonPreview',items})).calls:units*4
  const pref=compare?'desk.second.':'desk.review.'
@@ -435,8 +458,9 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   (file?'<h2>'+(file.reclassify?'Reclassify':'Classify and review')+'</h2><p dir="auto">'+esc(file.name)+'</p>'+
     (file.reclassify?(sourceNotice(file.attribution)||'<p>Municipal source unconfirmed. The file must establish the municipality.</p>')+'<label>Focus for the first reading (optional)<textarea id="reviewFocus" maxlength="600" dir="auto"></textarea></label><small>The independent reader won’t see your note or previous results.</small>':line('Missing',fieldNames(file.fields)))+
     '<p class="destination">Only this file. Passing results wait in Review for your approval. The original collection stays unchanged.</p>':
-    '<h2>'+(compare?'Review ':'Classify ')+count+' document'+(count===1?'':'s')+'</h2>')+
-  (manual?'<p id="manualScope">Document IDs · '+items.map(x=>'#'+x.id).join(', ')+
+    '<h2>'+(retry?'Reclassify ':compare?'Review ':'Classify ')+count+' document'+(count===1?'':'s')+'</h2>')+
+  (retry?'<p class="destination">Existing classifications stay in the archive. Compare each proposal in Review → Pending and approve it to replace the original classification.</p>'+skippedArchive(retry):'')+
+  (manual?'<p id="manualScope">'+(retry&&count>10?'<details><summary>Show '+count+' document IDs</summary>'+items.map(x=>'#'+x.id).join(', ')+'</details>':'Document IDs · '+items.map(x=>'#'+x.id).join(', '))+
    (units>count?'<br><b>'+units+' review sections</b> · Long PDFs are checked in sections before merging.':'')+'</p>':'')+
   '<div class="runGrid"><label>'+(compare?'Reviewer':'Classification')+' model<select id="reviewModel">'+classifierOptions(setup.options,model)+'</select></label>'+
   '<label>Reasoning<select id="reviewEffort">'+options(Object.fromEntries(setup.efforts.map(k=>[k,human(k)])),effort)+'</select></label></div>'+
@@ -457,12 +481,12 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   '</div><label class="choice"><input type="checkbox" id="manualHold" '+(localStorage.getItem('desk.merge.hold')!=='0'?'checked':'')+'> Review before merge</label>'+
   '<small id="manualMode"></small>'+
   '<label><input type="checkbox" id="reviewConsent" required> <span id="reviewTerms">I checked the balance and authorize this paid request.</span></label>'+
-  '<p id="verifyError" role="alert"></p><button class="primary">'+(file?'Start for this file':compare?'Start independent review':'Start classification')+'</button></form>'+
+  '<p id="verifyError" role="alert"></p><button class="primary">'+(file?'Start for this file':compare?'Start independent review':retry?'Start reclassification':'Start classification')+'</button></form>'+
   (file?'<p><button class="secondary" id="cancelFileReview">'+(file.run?'Back to run documents':'Cancel')+'</button></p>':compare?'<button class="link" id="cancelCompare">Back to review queue</button>':''))
  if(file)$('#cancelFileReview').onclick=back
  if(compare)$('#cancelCompare').onclick=()=>openMergeList(run,false,query).catch(report)
  const hold=$('#manualHold')
- if(compare||file){hold.checked=true;hold.closest('label').style.display='none'}
+ if(compare||file||retry){hold.checked=true;hold.closest('label').style.display='none'}
  function mode(){
   $('#reviewConsent').checked=false
   $('#manualMode').textContent=file?'':compare?'Compare only. No merge.':hold.checked?'Passing results go to Review. You approve them before they enter the archive.':'Passing results enter the archive automatically.'
@@ -509,7 +533,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   const args=file?{...access,action:'start',allowStore:false,spec:{
    reviewFile:{id:file.id,run:file.run,revision:file.revision,signature:file.signature,...(file.reclassify?{reclassify:true,focus:$('#reviewFocus').value}:{})},
    classModel:picker.value,classEffort:reasoning.value,budgetCents:cents,grantUntil,reviewBeforeMerge:true}}:
-   {...access,action:'verify',compare,items:compare?items:selection,...(manual?{reviewUnits:setup.reviewUnits}:{}),allowStore:!hold.checked,
+   {...access,action:'verify',compare,...(retry?{archiveSignature:retry.archiveSignature}:{}),items:compare?items:selection,...(manual?{reviewUnits:setup.reviewUnits}:{}),allowStore:!hold.checked,
     reviewBeforeMerge:hold.checked,model:picker.value,effort:reasoning.value,limitCents:cents,grantUntil}
   $('#reviewKey').value=''
   picker.disabled=reasoning.disabled=button.disabled=true

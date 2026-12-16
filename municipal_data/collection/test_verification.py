@@ -316,6 +316,32 @@ class AdvancedReview(unittest.TestCase):
             self.manager.command(self.db,first)
         self.assertFalse(self.f.arc.execute('SELECT * FROM documents').fetchone())
 
+    def test_documents_archive_retry(self):
+        self.finish('stored')
+        old=self.metadata()
+        other=self.f.poll(self.f.route('file',fixture.URL+'?second'),fixture.fixture()+b'\n')['item']
+        process.process(self.db,L.get(self.db,'items',other))
+        self.args['items']=[dict(id=other,revision=L.get(self.db,'items',other)['revision'])]
+        self.finish('stored')
+        items=[dict(id=i,revision=L.get(self.db,'items',i)['revision']) for i in (self.ident,other)]
+        preview=self.manager.command(self.db,dict(action='archivePreview',items=items))
+        self.assertEqual(preview['items'],items,preview)
+        args=dict(self.args,**preview,reviewBeforeMerge=True,allowStore=False,limitCents=480,availableCents=480)
+        for invalid in (dict(reviewBeforeMerge=False,allowStore=True),dict(archiveSignature='stale'),
+                        dict(items=items*2),dict(reviewUnits=[0])):
+            with self.assertRaises(ValueError):
+                self.manager.command(self.db,dict(args,**invalid))
+        with patch.object(review_model,'call',side_effect=self.archive_answer):
+            self.manager.command(self.db,args)
+            self.manager.verifier.thread.join(20)
+        with closing(runs.database()) as control:
+            jobs=[j for j in verification.status(control)['jobs'] if j['retry']]
+            self.assertEqual([j['status'] for j in jobs],['staged','staged'],jobs)
+        self.assertEqual(self.metadata(),old)
+        self.assertTrue(runs.merge_queue.detail(self.db,self.ident)['previous'])
+        self.manager.command(self.db,self.pending())
+        self.assertEqual(self.metadata()['document_type'],'municipal_council_minutes')
+
     def test_retry_archived(self):
         self.finish('stored')
         old=self.metadata()

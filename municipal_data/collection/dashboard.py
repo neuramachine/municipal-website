@@ -124,6 +124,7 @@ def document_groups(db,suffix,args,sort,role_filter):
     """Count each matching ledger item once. Never promote discovery hints to types."""
     groups={}
     eligible=[]
+    archived=[]
     roles={}
     proposals={}
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='merge_proposals'").fetchone():
@@ -167,8 +168,10 @@ def document_groups(db,suffix,args,sort,role_filter):
             groups.setdefault((row['city'],role),[]).append(ident)
             if verifiable(row) and reader.visible(arc,row):
                 eligible.append(dict(id=ident,revision=row['revision']))
+            elif row['doc'] and row['stage']=='stored' and row['step'] in ('done','recover'):
+                archived.append(dict(id=ident,revision=row['revision']))
     return dict(groups=[dict(city=c,role=r,ids=ids) for (c,r),ids in groups.items()],
-                eligible=eligible),roles
+                eligible=eligible,archived=archived),roles
 
 
 def listing(db,q):

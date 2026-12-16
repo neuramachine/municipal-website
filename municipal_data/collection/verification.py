@@ -10,6 +10,7 @@ import codex_review
 import attribution
 import automatic_review as auto
 import reclassify
+import merge_queue
 import collect
 import ledger as L
 import process
@@ -22,6 +23,7 @@ import sections
 import second_read
 
 SCHEMA=auto.SCHEMA+"""
+CREATE TABLE IF NOT EXISTS archive_retries(job INTEGER PRIMARY KEY,plan TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS section_reviews(
  job INTEGER,step TEXT,digest TEXT,answer TEXT,receipt TEXT,PRIMARY KEY(job,step));
 CREATE TABLE IF NOT EXISTS verification_jobs(
@@ -71,7 +73,7 @@ def reserve_call(control,job,step,attempt,name,extended=False):
                         (job['id'],attempt,diagnosis.STEPS.fullmatch(step)[1],diagnosis.EXTRA_CENTS))
 
 def status(db):
-    jobs=[dict(r) for r in db.execute("""SELECT j.id,j.batch,j.item,j.revision,j.city,j.status,j.message,j.updated,j.model,j.effort,j.run,j.comparison,count(c.step) calls,coalesce(sum(inputs),0) inputs,
+    jobs=[dict(r) for r in db.execute("""SELECT j.id,j.batch,j.item,j.revision,j.city,j.status,j.message,j.updated,j.model,j.effort,j.run,j.comparison,EXISTS(SELECT 1 FROM archive_retries WHERE job=j.id) AS retry,count(c.step) calls,coalesce(sum(inputs),0) inputs,
         coalesce(sum(outputs),0) outputs,count(c.step)-count(inputs) pending FROM verification_jobs j
         LEFT JOIN verification_calls c ON j.id=c.job WHERE batch IN
         (SELECT DISTINCT batch FROM verification_jobs ORDER BY batch DESC LIMIT 5)
@@ -250,11 +252,40 @@ def selection_units(db,items):
     return counts
 
 
+def archive_preview(db,control,items,blocker,*,starting=False):
+    """Bind approval to exact originals and archive snapshots across filtered pages."""
+    L.require(isinstance(items,list) and 1<=len(items)<=500 and all(
+        isinstance(x,dict) and type(x.get('id')) is int and type(x.get('revision')) is int for x in items)
+        and len({x['id'] for x in items})==len(items),'Choose 1–500 distinct archive records.')
+    plans=[]
+    skipped=[]
+    for entry in items:
+        item=L.get(db,'items',entry['id'])
+        try:
+            L.require(item['revision']==entry['revision'] and item['doc'] and item['step'] in ('done','recover'),
+                      'Archive record changed. Refresh Documents.')
+            reason=blocker(control,item)
+            L.require(not reason,reason)
+            plans.append(reclassify.plan(db,item,dict(run=None)))
+        except (OSError,ValueError,KeyError) as exc:
+            if starting:
+                raise ValueError(f"Document #{item['id']} unavailable. Preview again. {exc}") from exc
+            skipped.append(dict(id=item['id'],reason=str(exc)))
+    if starting:
+        return plans
+    return dict(items=[dict(id=p['id'],revision=p['revision']) for p in plans],
+                reviewUnits=[p['units'] for p in plans],archiveSignature=merge_queue.digest(plans),skipped=skipped)
+
+
 def run_file(db,control,job,key,until):
     ident=job['item']
     window=control.execute('SELECT topics FROM review_windows WHERE job=?',(job['id'],)).fetchone()
     job=dict(job,adaptive=bool(window and window['topics']))
     spec=json.loads(control.execute('SELECT spec FROM runs WHERE id=?',(job['run'],)).fetchone()[0]) if job['run'] else {}
+    if not job['run']:
+        retry=control.execute('SELECT plan FROM archive_retries WHERE job=?',(job['id'],)).fetchone()
+        if retry:
+            spec=dict(completeArchive=True,reviewFile=json.loads(retry[0]))
     targeted=spec.get('_sectionJob')==job['id']
     hold=(targeted or spec.get('reviewBeforeMerge',False)) if job['run'] else bool(job['hold'])
     recovering='pendingSteps' in job.keys()
@@ -433,7 +464,7 @@ def classify_original(db,control,job,ask,spec,hold,until):
     ident=job['item']
     with closing(L.connect(L.ARCHIVE,'ro')) as arc:
         item=L.get(db,'items',ident)
-        if item['doc'] and job['run']:
+        if item['doc'] and (job['run'] or spec.get('reviewFile',{}).get('reclassify')):
             try:
                 return sections.enrich(db,arc,item,job,ask,spec.get('completeArchive',False),hold,
                                        spec.get('reviewFile',{}).get('reclassify',False))
@@ -550,13 +581,15 @@ class Verifier:
     def busy(self):
         return self.thread and self.thread.is_alive()
 
-    def start(self,db,control,body,pending):
+    def start(self,db,control,body,pending,blocker=None):
         L.running()
         L.require(not self.busy(),'Wait for the current verification batch to finish.')
         items=body.get('items')
-        L.require(isinstance(items,list) and 1<=len(items)<=25 and all(
+        retry='archiveSignature' in body
+        limit=500 if retry else 25
+        L.require(isinstance(items,list) and 1<=len(items)<=limit and all(
             isinstance(x,dict) and type(x.get('id')) is int and type(x.get('revision')) is int for x in items)
-            and len({x['id'] for x in items})==len(items),'Choose 1–25 distinct unclaimed documents.')
+            and len({x['id'] for x in items})==len(items),f'Choose 1–{limit} distinct unclaimed documents.')
         compare=body.get('compare',False)
         L.require(type(compare) is bool,'Invalid comparison mode.')
         hold=body.get('reviewBeforeMerge',False)
@@ -566,7 +599,13 @@ class Verifier:
                   'Confirm the model, sharing public originals and importing verified records.')
         until=body.get('grantUntil')
         units=second_read.cost(db,items) if compare else [1]*len(items)
-        if not compare and 'reviewUnits' in body:
+        if retry:
+            L.require(hold and not compare and blocker,'Archive replacements require approval.')
+            plans=archive_preview(db,control,items,blocker,starting=True)
+            units=[p['units'] for p in plans]
+            L.require(body['archiveSignature']==merge_queue.digest(plans) and body.get('reviewUnits')==units,
+                      'Archive selection changed. Preview again.')
+        elif not compare and 'reviewUnits' in body:
             # Legacy clients approved one unit each. Never expand a request silently.
             units=selection_units(db,items)
             L.require(body['reviewUnits']==units,'Section count changed. Preview again.')
@@ -582,13 +621,15 @@ class Verifier:
             key=api_plan.authorize(body,pending+amount)
         batch=None
         with closing(L.connect(L.ARCHIVE,'ro')) as arc, control:
-            for entry,count in zip(items,units,strict=True):
-                item=L.get(db,'items',entry['id']) if compare else check_item(db,arc,entry['id'],entry['revision'],body)
+            for index,(entry,count) in enumerate(zip(items,units,strict=True)):
+                item=L.get(db,'items',entry['id']) if compare or retry else check_item(db,arc,entry['id'],entry['revision'],body)
                 j=control.execute("""INSERT INTO verification_jobs(batch,item,revision,city,status,message,updated,model,effort)
                       VALUES(?,?,?,?,'queued','Waiting for source review',?,?,?)""",
                       (batch,item['id'],item['revision'],item['city'],time.time(),body['model'],body['effort'])).lastrowid
                 control.execute('UPDATE verification_jobs SET hold=?,comparison=?,units=? WHERE id=?',
                                 (int(hold),entry['signature'] if compare else None,count,j))
+                if retry:
+                    control.execute('INSERT INTO archive_retries VALUES(?,?)',(j,L.encode(plans[index])))
                 if batch is None:
                     batch=j
                     control.execute('UPDATE verification_jobs SET batch=? WHERE id=?',(batch,j))

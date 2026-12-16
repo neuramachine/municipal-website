@@ -374,7 +374,8 @@ input[data-select-review]{margin:0 9px 0 0;vertical-align:middle;width:17px;heig
 #selectPage{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--main)}
 #results td .reviewOne{display:block;white-space:normal;padding:5px 0;margin:3px 0 0;text-decoration:underline;text-underline-offset:3px}
 #results tr[data-detail=item]{scroll-margin-top:105px}
-.docTools #reviewSelected{margin-left:auto}
+.docTools [hidden]{display:none!important}
+.docTools #reviewSelected,.docTools #reviewSelected[hidden]+#retrySelected{margin-left:auto}
 .docTools #selectionCount{color:var(--muted);font-size:13px}
 #docSummary summary,.recordedType{color:var(--main);font-weight:600}
 #typeScope .link{white-space:normal;text-align:left;margin-top:10px;overflow-wrap:anywhere}

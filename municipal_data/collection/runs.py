@@ -1053,6 +1053,9 @@ class Manager:
                 preview=file_preview(ledger,control,body.get('file'))
                 preview['blocked']=file_blocker(control,preview)
                 return preview
+        if action=='archivePreview':
+            with closing(database()) as control:
+                return verification.archive_preview(ledger,control,body.get('items'),file_blocker)
         if action=='comparisonPreview':
             items=body.get('items')
             L.require(isinstance(items,list) and 1<=len(items)<=25,'Select 1–25 proposals.')
@@ -1140,7 +1143,7 @@ class Manager:
                     for entry in body['items']:
                         if isinstance(entry,dict):
                             ensure_no_reclassification(db,entry.get('id'))
-                return self.verifier.start(ledger,db,body,self.pending(db))
+                return self.verifier.start(ledger,db,body,self.pending(db),file_blocker)
             elif action=='stopVerification':
                 self.verifier.cancel.set()
             elif action=='workers':
