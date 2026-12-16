@@ -1,0 +1,336 @@
+"""Independent Mac inspector. Install separately from Reader and its service account.
+
+No imports from the inspected checkout or virtual environment. Only an interactive
+owner can sign an approval. The installation key can sign observations only.
+"""
+import argparse
+import base64
+import hashlib
+import http.client
+from http.client import HTTPSConnection
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path('/Library/Application Support/Katzrin')
+TRUST = ROOT.with_name('KatzrinQA')
+HOSTS = ('municipalityguide.org', 'new.municipalityguide.org')
+TRUST_UID = 0
+OWNER = 'igor'
+SERVICE = '_katzrin'
+MODELS = {
+    'qwen3-vl:8b-instruct-q4_K_M': '0533d74300e4f9bc367d675d4e64ffd073d50ff16a2b4096cc2e8a1cf8c96319',
+    'bge-m3:latest': '7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab',
+}
+HEX = r'[0-9a-f]{64}'
+OPENSSL = '/usr/bin/openssl'
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+
+
+def unique(items):
+    result = dict(items)
+    require(len(result) == len(items), 'Duplicate JSON member')
+    return result
+
+
+def load(raw):
+    return json.loads(raw, object_pairs_hook=unique)
+
+
+def regular(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and path.resolve(strict=True) == path,
+            'Unexpected file type or link: ' + path.name)
+    return info
+
+
+def read(path, limit=16_000_000):
+    info = regular(path)
+    require(info.st_size <= limit, 'Oversized file')
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), 'rb') as stream:
+        raw = stream.read(limit+1)
+        require(os.path.samestat(info, os.fstat(stream.fileno())) and len(raw) == info.st_size,
+                'File changed during inspection')
+    return raw
+
+
+def inventory(folder):
+    """Enumerate the disk itself, including unlisted files. Propagate traversal failures."""
+    require(folder.resolve(strict=True) == folder and folder.is_dir(), 'Invalid inventory root')
+    result = {}
+    def walk(directory):
+        for item in directory.iterdir():
+            require(not item.is_symlink(), 'Link in inventory')
+            if item.is_dir():
+                walk(item)
+                continue
+            info = regular(item)
+            checksum = hashlib.sha256()
+            with item.open('rb') as source:
+                for chunk in iter(lambda: source.read(1024*1024), b''):
+                    checksum.update(chunk)
+            after = item.stat()
+            require(os.path.samestat(info, after) and info.st_ctime_ns == after.st_ctime_ns,
+                    'File changed during hashing')
+            result[item.relative_to(folder).as_posix()] = checksum.hexdigest()
+    walk(folder)
+    return result
+
+
+def model_inventory(store):
+    markers = store/'manifests'
+    expected = {'registry.ollama.ai/library/'+tag.replace(':','/'):sha for tag,sha in MODELS.items()}
+    require(inventory(markers) == expected, 'Unexpected installed model manifests')
+    blobs = {}
+    for name, sha in expected.items():
+        raw = read(markers/name)
+        require(digest(raw) == sha, 'Changed model manifest')
+        manifest = load(raw)
+        for part in [manifest['config'], *manifest['layers']]:
+            require(re.fullmatch('sha256:'+HEX, part['digest']), 'Invalid model reference')
+            blob = part['digest'].replace(':','-')
+            require((store/'blobs'/blob).stat().st_size == part['size'], 'Wrong model size')
+            blobs[blob] = part['digest'][7:]
+    # Ollama can also retain a byte-for-byte copy of a pinned tag in blobs.
+    # Accept only the content-addressed copy. Never ignore unknown files.
+    observed = inventory(store/'blobs')
+    for sha in MODELS.values():
+        if 'sha256-'+sha in observed:
+            blobs['sha256-'+sha] = sha
+    require(observed == blobs, 'Installed model blobs differ')
+    return dict(MODELS)
+
+
+def check_package(folder, *, proposal=False):
+    raw = read(folder/'release.json')
+    data = load(raw)
+    require(re.fullmatch('[a-z0-9][a-z0-9-]{0,39}', data['release']) and
+            re.fullmatch('[a-f0-9]{40}', data['commit']) and re.fullmatch(HEX, data['snapshot']),
+            'Invalid release identity')
+    require(data.get('preview_only', False) is False and 'development_overlay' not in data and
+            data.get('reader_only') is True, 'Requires a non-preview Reader package')
+    require(type(data['resident_scope_approved']) is bool, 'Invalid approval flag')
+    if proposal and not data['resident_scope_approved']:
+        data['resident_scope_approved'] = True
+        raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()+b'\n'
+    require(data['resident_scope_approved'] is True, 'Unapproved scope')
+    observed = inventory(folder/'site')
+    require(observed == data['files'], 'Installed inventory differs from manifest')
+    required = {'resident/'+name for name in ('presentation.json','timeline.json','corpus.sqlite3',
+                                               'official-sources.zip','source-text-cache.zip')}
+    require(required <= observed.keys(), 'Missing resident databases or sources')
+    # Reconstruct the edition independently of the installer.
+    lookups = {'development/municipal_website/data/'+n+'.json' for n in
+               ('municipal-directory','municipal-services','municipal-tenders','construction-pages','reviewed-pdfs')}
+    resident = {k:v for k,v in observed.items() if k in lookups or
+                (k.startswith('resident/') and k != 'resident/dashboard.html') or
+                (k.startswith('development/municipal_intelligence_refresh/resident_geography/')
+                 and Path(k).suffix in ('.json','.geojson'))}
+    require(digest(canonical(resident)) == data['snapshot'], 'Incorrect resident snapshot')
+    return raw, data, digest(canonical(observed))
+
+
+def statement(pin):
+    require(re.fullmatch(HEX, pin), 'Invalid manifest hash')
+    return canonical(dict(action='approve-reader-resident-release-v1', approver=OWNER,
+                          manifest_sha256=pin, hosts=HOSTS, models=MODELS))
+
+
+def trusted(filename, private=False):
+    path = TRUST/filename
+    info = regular(path)
+    for item in (TRUST.stat(), info):
+        require(item.st_uid == TRUST_UID and not item.st_mode & 0o022, 'Untrusted QA ownership or permissions')
+    if private:
+        require(not info.st_mode & 0o077, 'Inspector private key must be root-only')
+    return path
+
+
+def sign(key, payload):
+    with tempfile.TemporaryDirectory() as temp:
+        message = Path(temp)/'payload'
+        message.write_bytes(payload)
+        return subprocess.check_output([OPENSSL,'dgst','-sha256','-sign',str(key),str(message)],timeout=120)
+
+
+def verify(public, payload, signature):
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp)/'signature'
+        path.write_bytes(signature)
+        result = subprocess.run([OPENSSL,'dgst','-sha256','-verify',str(public),'-signature',str(path)],
+                                input=payload, capture_output=True, timeout=10)
+    require(result.returncode == 0, 'Signature does not match the trusted key and exact release')
+
+
+def permit(pin, signature):
+    verify(trusted('igor.pem'), statement(pin), signature)
+
+
+def review(folder, approve=False):
+    raw, data, inventory_pin = check_package(folder, proposal=True)
+    pin = digest(raw)
+    print(json.dumps(dict(release=data['release'], commit=data['commit'], snapshot=data['snapshot'],
+          manifest_sha256=pin, inventory_sha256=inventory_pin, files=len(data['files']),
+          hosts=HOSTS, approver=OWNER, action='proposed resident publication'), indent=2))
+    if not approve:
+        return
+    person = pwd.getpwuid(os.getuid())
+    require(person.pw_name == OWNER and sys.stdin.isatty(), 'Igor must approve in his own Terminal')
+    key = Path(person.pw_dir)/'.municipal-approval/igor.key'
+    require(regular(key).st_uid == os.getuid() and not key.stat().st_mode & 0o077 and
+            b'ENCRYPTED' in read(key, 16384)[:180], 'Expected a private encrypted owner key')
+    require(input('To approve these exact bytes enter APPROVE '+pin[:12]+': ') == 'APPROVE '+pin[:12],
+            'Approval cancelled')
+    signature = sign(key, statement(pin))
+    permit(pin, signature)
+    require(check_package(folder, proposal=True)[0] == raw, 'Package changed during approval')
+    # Never overwrite an existing approval. A partial operation always fails closed.
+    with (folder/'igor.sig').open('xb') as output:
+        output.write(signature)
+    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+        tmp.write(raw)
+    Path(tmp.name).replace(folder/'release.json')
+
+
+def protected_tree(folder):
+    # The web account can write its own readiness file, never the installed
+    # code, data, model layers, approval or any of their enclosing folders.
+    def check(path):
+        info = path.lstat()
+        require((stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)) and
+                info.st_uid == TRUST_UID and not info.st_mode & 0o022,
+                'Untrusted installed file or directory: '+path.name)
+
+    def tree(directory):
+        check(directory)
+        for path in directory.iterdir():
+            if stat.S_ISDIR(path.lstat().st_mode):
+                tree(path)
+            else:
+                check(path)
+
+    for path in (ROOT, ROOT/'releases', folder, folder/'release.json', folder/'igor.sig', ROOT/'models'):
+        check(path)
+    for path in (folder/'site',ROOT/'models/manifests',ROOT/'models/blobs'):
+        tree(path)
+
+
+def installed(name, pin):
+    require(re.fullmatch('[a-z0-9][a-z0-9-]{0,39}', name), 'Invalid installed name')
+    folder = ROOT/'releases'/name
+    protected_tree(folder)
+    signature = read(folder/'igor.sig', 1024)
+    permit(pin, signature)
+    raw, data, files = check_package(folder)
+    require(data['release'] == name and digest(raw) == pin, 'Installed release differs from approval')
+    models = model_inventory(ROOT/'models')
+    require(read(folder/'release.json') == raw, 'Manifest changed during inspection')
+    return dict(commit=data['commit'], snapshot=data['snapshot'], models=models, manifest_sha256=pin,
+                inventory_sha256=files, approval_sha256=digest(signature)), data
+
+
+def observe(host, identity, data):
+    for route, filename in (('/progress-timeline/',None),('/api/presentation','presentation.json'),
+                            ('/progress-timeline/reviewed.json','timeline.json')):
+        connection = HTTPSConnection(host, timeout=15)
+        try:
+            connection.request('GET', route, headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
+            with connection.getresponse() as response:
+                edition = response.getheader('X-Municipal-Edition')
+                require(response.status == 200 and edition == identity['snapshot'] and
+                        response.getheader('X-Reader-Release') == identity['manifest_sha256'],
+                        'Wrong serving identity on '+host+route)
+                if filename:
+                    checksum = hashlib.sha256()
+                    for chunk in iter(lambda: response.read(1024*1024), b''):
+                        checksum.update(chunk)
+                    require(checksum.hexdigest() == data['files']['resident/'+filename],
+                            'Wrong served data on '+host+route)
+                else:
+                    require(b'reader-welcome' in response.read(4_000_000), 'Missing Reader home')
+        finally:
+            connection.close()
+    return edition
+
+
+def attest(pin):
+    link = ROOT/'current'
+    folder = link.resolve(strict=True)
+    require(link.is_symlink() and folder.parent == ROOT/'releases', 'Invalid current link')
+    identity, data = installed(folder.name, pin)
+    path = ROOT/'run/ready.json'
+    before = regular(path)
+    raw = read(path)
+    ready = load(raw)
+    require(ready['ready'] is True and ready['verification_only'] is False and ready['reader_only'] is True
+            and ready['release'] == folder.name and ready['backend'] == 'Metal'
+            and ready['service_uid'] == before.st_uid == pwd.getpwnam(SERVICE).pw_uid
+            and ready['release_checks']['awaiting_source_review'] == 0, 'Untrusted service receipt')
+    receipt = {k:ready[k] for k in ('commit','snapshot','models','manifest_sha256')}
+    require(all(identity[k] == v for k,v in receipt.items()), 'Service differs from installed release')
+    hosts = {h:observe(h, identity, data) for h in HOSTS}
+    now = int(time.time())
+    require(0 <= now-int(before.st_mtime) <= 900, 'Stale or future service receipt')
+    require(link.resolve(strict=True) == folder and read(path) == raw and
+            os.path.samestat(before, regular(path)) and digest(read(folder/'release.json')) == pin,
+            'Installation changed during host checks')
+    message = canonical(dict(identity, receipt=receipt, hosts=hosts, scope_approved=True, preview_only=False,
+                             ready=True, receipt_time=int(before.st_mtime), issued=now, approver=OWNER))
+    public = trusted('inspector.pem')
+    def public_der(path):
+        return subprocess.check_output([OPENSSL, 'rsa', '-pubin', '-in', str(path),
+                                        '-outform', 'DER', '-pubout'], timeout=10, stderr=subprocess.PIPE)
+    require(public_der(public) != public_der(trusted('igor.pem')), 'Separate signing keys required')
+    signature = sign(trusted('inspector.key', private=True), message)
+    verify(public, message, signature)
+    return dict(payload=base64.b64encode(message).decode(), signature=base64.b64encode(signature).decode())
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='action', required=True)
+    for action in ('review','approve'):
+        commands.add_parser(action).add_argument('package', type=Path)
+    for action in ('permit','installed','attest'):
+        sub = commands.add_parser(action)
+        if action == 'installed':
+            sub.add_argument('release')
+        sub.add_argument('pin')
+    args = parser.parse_args()
+    if args.action in ('review','approve'):
+        review(args.package.resolve(strict=True), args.action == 'approve')
+    elif args.action == 'permit':
+        permit(args.pin, sys.stdin.buffer.read(1025))
+    else:
+        require(os.geteuid() == 0, 'Run the separately installed inspector as administrator')
+        if args.action == 'installed':
+            installed(args.release, args.pin)
+        else:
+            print(json.dumps(attest(args.pin)))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, http.client.HTTPException) as e:
+        sys.exit('G1 blocked: '+str(e))

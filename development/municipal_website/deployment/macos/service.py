@@ -164,6 +164,11 @@ def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=Fal
         (LOCAL, 0), WEBSITE, {'anonymous': True}, source_map, resources, aliases,
         local_reader=reader, snapshot=snapshot, resident=resident))
     gateway.accounts = accounts
+    if reader and resident is not None:
+        # Run the browser and exact unversioned byte checks with the same
+        # asset protection that dispatched clients receive.
+        from release_assets import pin_gateway
+        pin_gateway(gateway, resident)
     gateway.ready = True
     worker = Thread(target=gateway.serve_forever, daemon=True)
     worker.start()
@@ -172,14 +177,15 @@ def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=Fal
     return f'http://{LOCAL}:{gateway.server_port}'
 
 
-def run(root, verification=False, *, candidate=None):
+def run(root, verification=False, *, candidate=None, slot=None, channel=None):
     if os.geteuid() == 0 or platform.machine() != 'arm64':
         raise RuntimeError('Use an unprivileged native ARM64 process')
     if not verification and os.geteuid() != (root / 'home').stat().st_uid:
         raise RuntimeError('Run through the dedicated service account')
     if candidate is not None and not verification:
         raise RuntimeError('A separate candidate can only be used for verification')
-    release = candidate or (root / 'current').resolve(strict=True)
+    release = candidate or (Path(__file__).resolve().parents[5] if channel else
+                            (root / 'current').resolve(strict=True))
     if candidate is None and release.parent != root / 'releases':
         raise RuntimeError('Invalid current release')
     site = release / 'site'
@@ -243,11 +249,8 @@ def run(root, verification=False, *, candidate=None):
                                              reader_hostname.read_text().strip())
         # The primary tunnel configuration remains the rollback baseline.
         tunnel_config = root / 'run/cloudflared-active.json'
-        temporary = tunnel_config.with_suffix('.tmp')
-        temporary.write_text(json.dumps(combined))
-        temporary.replace(tunnel_config)
-    ports = [WEBSITE, GATEWAY, OLLAMA]
-    if tunnel:
+    ports = [WEBSITE, OLLAMA] if channel else [WEBSITE, GATEWAY, OLLAMA]
+    if tunnel and not channel:
         ports.append(TUNNEL_METRICS)
     for port in ports:
         with socket.socket() as sock:
@@ -256,11 +259,14 @@ def run(root, verification=False, *, candidate=None):
                 sock.bind((LOCAL, port))
             except OSError as error:
                 raise RuntimeError(f'Deployment port {port} is occupied') from error
-    ready = root / 'run/ready.json'
+    ready = root / 'run' / (f'worker-{slot}.json' if channel else 'ready.json')
     pending = ready.with_suffix('.tmp')
     ready.unlink(missing_ok=True)
     pending.unlink(missing_ok=True)
     state = root / 'state' / release.name
+    if channel:
+        # Never allow two releases or an interrupted install to share derived indexes.
+        state = root / 'state' / sha256((release/'release.json').read_bytes()).hexdigest()
     state.mkdir(mode=0o700, exist_ok=True)
     env = {
         'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', 'HOME': str(root / 'home'),
@@ -273,6 +279,17 @@ def run(root, verification=False, *, candidate=None):
         'OLLAMA_NUM_PARALLEL': '1', 'OLLAMA_MAX_LOADED_MODELS': '2',
         'OLLAMA_NOPRUNE': '1', 'OLLAMA_NO_CLOUD': '1',
     }
+    if channel:
+        # Share immutable blobs only. Ollama may write its own metadata.
+        models = state/'models'
+        models.mkdir(exist_ok=True)
+        for name in ('blobs', 'manifests'):
+            link = models/name
+            if not link.exists():
+                link.symlink_to(root/'models'/name)
+            if link.resolve(strict=True) != (root/'models'/name).resolve(strict=True):
+                raise RuntimeError('Unexpected model store')
+        env['OLLAMA_MODELS'] = str(models)
     if 'resident/official-web.json' in data['files']:
         env['MUNICIPAL_WEB_DIGEST'] = data['files']['resident/official-web.json']
     index = 'resident/research.sqlite3'
@@ -284,7 +301,12 @@ def run(root, verification=False, *, candidate=None):
             env['MUNICIPAL_REVIEWED_ENRICHMENT'] = str(site / companion)
     with ExitStack() as stack:
         gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources,
-                                              aliases, snapshot=snapshot, resident=site/'resident'))
+                                              aliases, snapshot=snapshot, resident=site/'resident',
+                                              dispatched=channel is not None))
+        if channel:
+            from release_assets import pin_gateway
+            pin_gateway(gateway, site/'resident')
+            gateway.throttle = root/'state/answer-rate.sqlite3'
         # Accounts survive edition changes. The public service never receives a Decision Desk.
         if data.get('email_accounts') or (root / 'config/enable-accounts').is_file():
             from accounts import Accounts
@@ -295,19 +317,21 @@ def run(root, verification=False, *, candidate=None):
                 raise RuntimeError('Google requires resident accounts')
             origins = {url for url in gateway.hosts.values() if url.startswith('https://')}
             gateway.accounts.configure_public_google(root / 'config/google.json', origins)
-        Thread(target=gateway.serve_forever, daemon=True).start()
-        stack.callback(gateway.shutdown)
+        if not channel:
+            Thread(target=gateway.serve_forever, daemon=True).start()
+            stack.callback(gateway.shutdown)
         stack.callback(ready.unlink, missing_ok=True)
         if answer_model != preview.MODEL or answer_model not in preview.DIGESTS:
             raise RuntimeError(f'Configured answer model {answer_model} does not match the pinned deployment model')
         check_models(preview, root, support)
-        log = root / 'logs/ollama.log'
+        model_log = f'ollama-{slot}' if channel else 'ollama'
+        log = root / 'logs' / (model_log+'.log')
         if log.exists():
             log.replace(log.with_suffix('.log.1'))
         logging.info('Starting pinned ARM64 Ollama and preparing Katzrin search')
         workers = [start_worker(stack, ['/usr/bin/arch', '-arm64', str(root / OLLAMA_EXE), 'serve'],
-                                'ollama', root, env, site, verification)]
-        if tunnel:
+                                model_log, root, env, site, verification)]
+        if tunnel and not channel:
             workers.append(start_worker(
                 stack, [str(root / 'bin/cloudflared'), 'tunnel', '--no-autoupdate',
                         '--config', str(tunnel_config), 'run'], 'cloudflared',
@@ -358,7 +382,7 @@ def run(root, verification=False, *, candidate=None):
                 # loopback port. Verify the effective public views separately.
                 primary = check_gateway(checks, resources, source_map, aliases, snapshot,
                                         reader=True, accounts=test_accounts, resident=site/'resident') if reader_only else original
-                release_checks['interfaces'] = verify(primary, reader, data, test_recovery=verification)
+                release_checks['interfaces'] = verify(primary, reader, data, test_recovery=verification or channel is not None)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)
         preview.require_models()
@@ -372,7 +396,9 @@ def run(root, verification=False, *, candidate=None):
             receipt['research_index_sha256'] = data['files'][index]
         if interfaces:
             receipt.update(interfaces=interfaces, snapshot=snapshot, reader_only=reader_only)
-        if candidate is not None:
+        receipt.update(manifest_sha256=sha256((release/'release.json').read_bytes()).hexdigest(),
+                       pid=os.getpid(), release=release.name)
+        if candidate is not None and not channel:
             return receipt
         # Only the public gateway records traffic. Candidate, parity and smoke
         # checks use independent gateways and never touch production counters.
@@ -380,25 +406,36 @@ def run(root, verification=False, *, candidate=None):
             from production_activity import PublicActivity, serve
             gateway.public_activity = PublicActivity(root)
             try:
-                stack.enter_context(serve(gateway,site/'resident'))
+                stack.enter_context(serve(gateway,site/'resident', **(
+                    {'address': root/'run'/f'analytics-{slot}.sock'} if channel else {})))
             except OSError:
+                if channel:
+                    raise
                 logging.exception('Local analytics connection unavailable. Collection continues.')
             receipt['public_analytics'] = True
+        gateway.ready = True
         pending.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
         pending.replace(ready)
-        gateway.ready = True
         logging.info('Ready: pinned Metal models, approved cited answer, and map record')
         next_backup_check = 0
+        def healthy():
+            return all(proc.poll() is None for proc in workers)
+        def maintain():
+            nonlocal next_backup_check
+            if gateway.public_activity and monotonic() >= next_backup_check:
+                next_backup_check = monotonic()+60
+                try:
+                    gateway.public_activity.maintain()
+                except (OSError, sqlite3.Error):
+                    logging.exception('Daily analytics backup failed')
+                    next_backup_check = monotonic()+3600
         try:
-            while all(proc.poll() is None for proc in workers):
+            if channel:
+                from handoff import receive
+                return receive(channel, gateway, healthy, maintain)
+            while healthy():
                 sleep(1)
-                if gateway.public_activity and monotonic() >= next_backup_check:
-                    next_backup_check = monotonic()+60
-                    try:
-                        gateway.public_activity.maintain()
-                    except (OSError, sqlite3.Error):
-                        logging.exception('Daily analytics backup failed')
-                        next_backup_check = monotonic()+3600
+                maintain()
             raise RuntimeError('A deployment worker exited')
         finally:
             gateway.ready = False
@@ -411,6 +448,8 @@ def preflight(root, release, reviewed_origin):
     release = release.resolve(strict=True)
     if release.parent != root / 'releases':
         raise RuntimeError('Preflight requires a staged Katzrin release')
+    from handoff import capacity
+    capacity()
     from preflight import compare_package
     import packing_parity
 
@@ -453,13 +492,28 @@ if __name__ == '__main__':
             logging.basicConfig(level=logging.INFO, format='%(levelname)s %(message)s')
             preflight(Path(sys.argv[1]).resolve(), Path(sys.argv[3]), sys.argv[4])
             sys.exit(0)
+        if len(sys.argv) == 5 and sys.argv[2] == '--worker':
+            import handoff
+            slot = int(sys.argv[3])
+            if slot not in handoff.SLOTS:
+                raise ValueError('Invalid slot')
+            BASELINE, RESEARCH, WEBSITE, _, OLLAMA = range(slot, slot+5)
+            logging.basicConfig(level=logging.INFO, handlers=[RotatingFileHandler(
+                Path(sys.argv[1])/'logs'/f'service-{slot}.log',maxBytes=100_000,backupCount=1)])
+            with socket.socket(fileno=int(sys.argv[4])) as channel:
+                run(Path(sys.argv[1]).resolve(), slot=slot, channel=channel)
+            sys.exit(0)
         if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != '--verification'):
             raise RuntimeError('Pass the deployment root')
         root = Path(sys.argv[1]).resolve()
         logging.basicConfig(level=logging.INFO, format='%(levelname)s %(message)s',
                             handlers=[RotatingFileHandler(root / 'logs/service.log', maxBytes=100_000,
                                                           backupCount=1), logging.StreamHandler()])
-        run(root, len(sys.argv) == 3)
+        if len(sys.argv) == 3:
+            run(root, True)
+        else:
+            import handoff
+            handoff.run(root, GATEWAY)
     except Exception as error:
         message = f'Katzrin startup or runtime check failed: {type(error).__name__}: {error}'
         logging.error('%s', message)

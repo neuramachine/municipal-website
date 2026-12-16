@@ -82,8 +82,13 @@ class Gateway(ThreadingHTTPServer):
     request_queue_size = 128
 
     def __init__(self, address, origin_port, settings, citations, resources, evidence=None, *,
-                 local_reader=False, snapshot=None, resident=None):
-        super().__init__(address, Proxy)
+                 local_reader=False, snapshot=None, resident=None, dispatched=False):
+        super().__init__(address, Proxy, bind_and_activate=not dispatched)
+        if dispatched:
+            self.server_port = address[1]
+        self.release_pin = None
+        self.pinned_assets = {}
+        self.throttle = None
         self.origin_port = origin_port
         local_host = f'{LOCAL}:{self.server_port}'
         self.hosts = {local_host: 'http://' + local_host}
@@ -182,6 +187,18 @@ class Gateway(ThreadingHTTPServer):
 
     def allow_answer(self):
         now = monotonic()
+        if self.throttle:
+            # The six-per-minute ceiling belongs to the service, not each slot.
+            from contextlib import closing
+            with closing(sqlite3.connect(self.throttle)) as db, db:
+                db.execute('BEGIN IMMEDIATE')
+                now = monotonic()
+                db.execute('CREATE TABLE IF NOT EXISTS requests(at REAL)')
+                db.execute('DELETE FROM requests WHERE at <= ? OR at > ?', (now - 60, now))
+                if db.execute('SELECT COUNT(*) FROM requests').fetchone()[0] >= 6:
+                    return False
+                db.execute('INSERT INTO requests VALUES (?)', (now,))
+                return True
         with self._lock:
             while self._answers and now - self._answers[0] >= 60:
                 self._answers.popleft()
@@ -244,6 +261,8 @@ class Proxy(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
         self.send_header('X-Frame-Options', 'SAMEORIGIN')
+        if self.server.release_pin:
+            self.send_header('X-Reader-Release', self.server.release_pin)
         if self.server.ready and self.server.snapshot:
             self.send_header('X-Municipal-Edition', self.server.snapshot)
         # The tunnel supplies the visitor protocol. Local HTTP stays available.
@@ -268,6 +287,7 @@ class Proxy(BaseHTTPRequestHandler):
 
     def forward(self):
         self.static_asset = False
+        self.versioned = False
         server = self.server
         public_origin = self.request_origin()
         if not public_origin:
@@ -290,6 +310,17 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(401, headers=[('WWW-Authenticate', 'Basic realm="Katzrin preview"')])
 
         path = urlsplit(self.path).path
+        if server.release_pin:
+            from release_assets import TAG
+            supplied = self.headers.get_all('X-Reader-Release', [])
+            tag = TAG.search(self.path.encode())
+            if tag and path.endswith(('.js', '.css')):
+                self.versioned = True
+                supplied.append(tag[2].decode())
+                self.path = self.path[:tag.start()]
+            if any(value != server.release_pin for value in supplied):
+                # Reject stale data and writes before account or quota operations.
+                return self.reply(409)
         # Public disclosures need no session, quota cookie or analytics request.
         if path in POLICY_FILES and server.accounts is not None:
             if self.command not in ('GET', 'HEAD') or self.path != path:
@@ -375,6 +406,11 @@ class Proxy(BaseHTTPRequestHandler):
                 payload = server.compressed[path]
                 headers.append(('Content-Encoding', 'gzip'))
             return self.reply(200, payload, headers)
+        if reader and path in server.pinned_assets:
+            if self.headers.get('Content-Length', '0') != '0':
+                return self.reply(400)
+            mime, raw, versioned = server.pinned_assets[path]
+            return self.reply(200, versioned if self.versioned else raw, [('Content-Type', mime)])
         if approved_preview and (query.get('live', ['0']) != ['0'] or
                                  not re.fullmatch(r'[0-9]{1,5}', query.get('page', ['0'])[0])):
             return self.reply(404)
@@ -539,7 +575,7 @@ class Proxy(BaseHTTPRequestHandler):
                     ('Content-Type','text/html; charset=utf-8'), ('Vary','Accept'),
                     ('Content-Security-Policy',TEXT_POLICY)])
             pages = self.server.reader_pages if reader else None
-            if path == PAGE and (self.server.accounts or pages):
+            if (path == PAGE or (reader and path == PAGE+'index.html')) and (self.server.accounts or pages):
                 # The shell's single flexible grid row leaves room for a natural-height footer.
                 body = response.read()
                 policy = response.getheader('Content-Security-Policy')
@@ -549,6 +585,9 @@ class Proxy(BaseHTTPRequestHandler):
                     body = pages.render(body, parse_qs(urlsplit(target).query, keep_blank_values=True))
                 if self.server.accounts:
                     body = body.replace(b'</body>', POLICY_FOOTER + b'</body>')
+                if self.server.release_pin:
+                    from release_assets import page
+                    body, policy = page(body, policy, self.server.release_pin)
                 return self.reply(200, body, [
                     ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
             if path == '/municipalities/ask' and (self.server.accounts or self.public_activity):
@@ -561,6 +600,9 @@ class Proxy(BaseHTTPRequestHandler):
                     body = self.server.accounts.dashboard(body)
                 if self.public_activity:
                     body = body.replace(b'</head>', b'<script defer src="/_account/activity.js"></script></head>', 1)
+                if self.server.release_pin:
+                    from release_assets import page
+                    body, policy = page(body, policy, self.server.release_pin)
                 return self.reply(200, body, [
                     ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
             self.send_response_only(response.status)

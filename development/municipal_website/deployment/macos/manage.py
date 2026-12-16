@@ -27,7 +27,7 @@ LAUNCHCTL = '/bin/launchctl'
 PYTHON = '/opt/homebrew/bin/python3.14'
 SUPPORT = Path('development/municipal_website/deployment/macos')
 OLLAMA = Path('/Applications/Ollama.app')
-PORTS = range(29067, 29073)
+PORTS = (*range(29067, 29073), *range(29087, 29092))
 
 
 def run(*args, **options):
@@ -280,11 +280,40 @@ def allow_service_link(path, gid):
     run('/bin/chmod', '-h', '750', str(path))
 
 
+def independent_check(*args, signature=None):
+    # Only the separately provisioned inspector is trusted. A candidate cannot
+    # supply its own approver key, verifier, interpreter or Python modules.
+    inspector = ROOT.with_name('KatzrinQA') / 'g1.py'
+    for path in (inspector.parent, inspector):
+        info = path.lstat()
+        if (path.resolve(strict=True) != path or info.st_uid != 0 or info.st_mode & 0o022
+                or (path == inspector and not stat.S_ISREG(info.st_mode))):
+            raise RuntimeError('Unsafe G1 inspector')
+    run('/usr/bin/python3', '-I', '-B', str(inspector), *args, input=signature,
+        cwd='/', env={'PATH':'/usr/bin:/bin'}, timeout=300)
+
+
+def approved_bytes(folder, data):
+    raw = (folder/'release.json').read_bytes()
+    if json.loads(raw) != data:
+        raise RuntimeError('Release changed since package verification')
+    path = folder/'igor.sig'
+    if not stat.S_ISREG(path.lstat().st_mode) or path.stat().st_size > 1024:
+        raise RuntimeError('Invalid release signature')
+    signature = path.read_bytes()
+    independent_check('permit', hashlib.sha256(raw).hexdigest(), signature=signature)
+    return raw, signature
+
+
 def install_release(folder, data, gid):
+    raw, signature = approved_bytes(folder, data)
     dest = ROOT / 'releases' / data['release']
     if dest.exists():
-        if json.loads((dest / 'release.json').read_text()) != data:
+        if (dest.resolve(strict=True) != dest or (dest/'release.json').read_bytes() != raw
+                or (dest/'igor.sig').read_bytes() != signature):
             raise RuntimeError('This release name already identifies different content')
+        # A resumed installation must be checked before running any staged code.
+        installed_pin(dest)
         return dest
     with tempfile.TemporaryDirectory(dir=dest.parent) as work:
         stage = Path(work) / dest.name
@@ -296,7 +325,9 @@ def install_release(folder, data, gid):
             shutil.copyfile(folder / 'site' / name, target)
             if filehash(target) != digest:
                 raise RuntimeError(f'Release file changed while copying {name}')
-        (stage / 'release.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        # QA pins the byte digest. Reformatting JSON here invalidates the signature.
+        (stage/'release.json').write_bytes(raw)
+        (stage/'igor.sig').write_bytes(signature)
         # Keep the installation recipe fixed to binary packages and the
         # versioned requirements shipped in this reviewed release.
         requirements = site / SUPPORT.parents[1] / 'requirements.txt'
@@ -414,6 +445,7 @@ def setup(settings, folder, data):
         if existing and existing != release:
             raise RuntimeError('Use update to switch from the installed release')
         import_models(settings.models, release / 'site', gid)
+        installed_pin(release)
         app = ROOT / 'Ollama.app'
         if not app.exists():
             run('/usr/bin/ditto', str(OLLAMA), str(app))
@@ -477,7 +509,8 @@ def wait_ready(release):
     while time.monotonic() < end:
         try:
             receipt = json.loads(ready.read_text())
-            if receipt.get('ready') and receipt.get('commit') == commit and listener(29070):
+            if (receipt.get('ready') and receipt.get('commit') == commit and listener(29070)
+                    and receipt.get('manifest_sha256') == filehash(release / 'release.json')):
                 print(f'Ready on http://127.0.0.1:29070/ (commit {commit})')
                 return
         except (FileNotFoundError, ValueError):
@@ -487,41 +520,75 @@ def wait_ready(release):
 
 
 def switch(dest, *, anonymous_local=False):
+    """Commit only after the live supervisor has prepared the exact target."""
     old = current()
-    gid = grp.getgrnam(ACCOUNT).gr_gid
-    gateway = ROOT / 'config/gateway.json'
-    previous_config = None
-    if anonymous_local:
-        raw = gateway.read_bytes()
-        settings = json.loads(raw)
-        if settings.get('hostname'):
-            raise RuntimeError('Use configure-tunnel to change access for a named hostname')
-        if settings.get('anonymous') is not True:
-            previous_config = raw
-            settings['anonymous'] = True
-    if dest == old and previous_config is None:
-        start()
+    if dest == old:
         wait_ready(dest)
         return
-    stop(disable=False)
-    (ROOT / 'run/ready.json').unlink(missing_ok=True)
-    try:
-        if previous_config is not None:
-            atomic(gateway, json.dumps(settings).encode(), gid)
-        set_link('current', dest)
-        start()
-        wait_ready(dest)
-    except (OSError, RuntimeError, subprocess.CalledProcessError, KeyboardInterrupt):
-        stop(disable=False)
-        if previous_config is not None:
-            atomic(gateway, previous_config, gid)
-        (ROOT / 'run/ready.json').unlink(missing_ok=True)
+    if anonymous_local and not json.loads((ROOT/'config/gateway.json').read_bytes()).get('anonymous'):
+        raise RuntimeError('Access policy changes require separate maintenance')
+    address = ROOT/'run/switch.sock'
+    if not address.is_socket():
+        raise RuntimeError('Stable supervisor required. No stop/start fallback.')
+    request_switch(dest, installed_pin(dest))
+
+
+def installed_pin(dest):
+    folder, data = source_package(dest)
+    if (folder != dest or dest.parent != ROOT/'releases' or dest.name != data['release']
+            or not data.get('reader_only') or str(SUPPORT/'handoff.py') not in data['files']):
+        raise RuntimeError('Expected a handoff-capable installed Reader')
+    site = folder/'site'
+    seen = set()
+    for path in site.rglob('*'):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise RuntimeError('Unexpected object in installed site')
+        if path.is_file():
+            seen.add(str(path.relative_to(site)))
+    if seen != set(data['files']):
+        raise RuntimeError('Installed inventory differs from manifest')
+    pin = filehash(dest/'release.json')
+    independent_check('installed', dest.name, pin)
+    return pin
+
+
+def request_switch(dest, pin):
+    old = current()
+    address = ROOT/'run/switch.sock'
+    prior = current('previous')
+    with socket.socket(socket.AF_UNIX) as control:
+        control.settimeout(1100)
+        control.connect(str(address))
+        control.sendall(f'{dest.name} {pin}\n'.encode())
+        with control.makefile('rb') as replies:
+            if replies.readline(40) != b'prepared\n':
+                raise RuntimeError('Readiness rejected')
+            if current() != old or filehash(dest/'release.json') != pin:
+                raise RuntimeError('Release changed during preparation')
+            # The durable commit point is the current link. A disconnect after
+            # this rename also authorizes the supervisor to finish the handoff.
+            try:
+                set_link('previous', old)
+                set_link('current', dest)
+                control.sendall(b'C')
+                if replies.readline(40) == b'active\n':
+                    return
+            except (OSError, KeyboardInterrupt):
+                if current() != dest:
+                    if prior:
+                        set_link('previous', prior)
+                    else:
+                        (ROOT/'previous').unlink(missing_ok=True)
+                    raise
+                control.close()
+    ready = json.loads((ROOT/'run/ready.json').read_bytes())
+    if ready.get('manifest_sha256') != pin:
         set_link('current', old)
-        start()
-        print('The earlier release was restored. Check status for its readiness.', flush=True)
-        raise
-    if dest != old:
-        set_link('previous', old)
+        if prior:
+            set_link('previous', prior)
+        else:
+            (ROOT/'previous').unlink(missing_ok=True)
+        raise RuntimeError('Activation rejected')
 
 
 def configure_tunnel(args):
@@ -608,9 +675,13 @@ def main():
         return
     if os.geteuid() != 0:
         parser.exit(1, 'Run this command with sudo from your Mac Terminal.\n')
+    if args.command == 'update' and not (ROOT/'run/switch.sock').is_socket():
+        raise RuntimeError('Migrate to the stable supervisor before updating')
     if args.command in ('setup', 'update'):
         folder, data = source_package(args.package)
+        # Block before setup can touch the service account or launchd.
         if args.command == 'setup':
+            approved_bytes(folder, data)
             setup(args, folder, data)
             return
     if not PLIST.is_file():
