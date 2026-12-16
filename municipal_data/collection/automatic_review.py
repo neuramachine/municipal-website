@@ -124,7 +124,7 @@ def history(db,item):
             if issue.startswith(base+' · '):
                 outcome,reason='Incomplete',issue.split(' · ',1)[1]
         if row['cause'] and not replacement:
-            outcome,reason='Sent for review',row['cause']
+            outcome,reason='Sent for review',reason if row['accepted']==0 and reason else row['cause']
         if replacement:
             if row['outcome'] in ('failed','ineligible'):
                 outcome,reason=('Failed' if row['outcome']=='failed' else 'Proposal excluded'),row['detail']
@@ -163,9 +163,17 @@ def check(db,job,send,step,body,pages,validate,visual,*,document=False):
         except (ValueError,KeyError,IndexError,TypeError,AttributeError) as exc:
             raise Failed(str(exc) or 'Invalid source evidence') from exc
 
+    # Record a real refusal separately from a malformed reply. A replacement
+    # may repair a bad response but cannot overrule a substantiated rejection.
+    proof=body['text']['format']['name']=='review_proof'
+    refused=None
     if not entry:
         try:
-            return read(step,body)
+            first=read(step,body)
+            if not proof or first['accept']:
+                return first
+            refused=first
+            raise Failed('Text evidence disputed. No import.')
         except (Failed,model.ServiceUnavailable,model.InvalidResponse) as exc:
             L.running()
             cause=str(exc)[:350]
@@ -177,7 +185,15 @@ def check(db,job,send,step,body,pages,validate,visual,*,document=False):
     elif not entry['lost']:
         # Rebuild the failed request too. A modified receipt or changed source
         # must reject the entire replay before any further API spending.
-        send(step,body,pages)
+        if proof:
+            try:
+                first=read(step,body)
+                if not first['accept']:
+                    refused=first
+            except Failed:
+                pass  # The response was malformed. Its replacement still has to pass.
+        else:
+            send(step,body,pages)
     L.running()
     # The new reader receives no failed answer, hints about missing labels, or
     # previous model conclusions. Adjudication still sees the two frozen proposals.
@@ -201,5 +217,9 @@ citations and table values against the original. If unsupported, abstain.""")
         message=f'Automatic reviewer failed at {step}. {exc}'
         finish('failed',message,'Automatic review failed')
         raise Failed(message) from exc
+    if proof and (refused or not result['accept']):
+        denial=refused if result['accept'] else result
+        finish('checked',denial['reason'],'Text held after automatic review')
+        return denial
     finish('checked','','Automatic review checks passed')
     return result

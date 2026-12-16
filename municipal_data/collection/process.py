@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import time
+import unicodedata
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
@@ -29,6 +30,66 @@ def capture(db, item):
               'Public receipt, URL or original differs from the saved pointer')
     return receipt
 
+def rtl_lines(blocks,default,*,prose=False):
+    """Read glyphs in physical order, preserving left-to-right numbers and dates."""
+    lines={}
+    for block in blocks:
+        for line in block.get('lines',[]):
+            if line['dir'][0]<.99 or line.get('wmode'):
+                return default
+            for span in line['spans']:
+                for ch in span['chars']:
+                    if not ch['c'].isspace():
+                        lines.setdefault(round(ch['origin'][1]),[]).append((ch['bbox'],ch['c'],span['size']))
+    output=[]
+    for _,chars in sorted(lines.items()):
+        words=[]
+        edge=None
+        for box,char,size in sorted(chars,key=lambda t:t[0][0],reverse=True):
+            # Wide gaps may separate columns. Never join them into prose.
+            if prose and edge is not None and edge-box[2]>size*2:
+                return default
+            if edge is not None and edge-box[2]>size*.13:
+                words.append(' ')
+            words.append(char)
+            edge=box[0]
+        text=''.join(words)
+        output.append(re.sub(r'[A-Za-z0-9٠-٩۰-۹]+(?:[.,:/-][A-Za-z0-9٠-٩۰-۹]+)*',lambda m:m[0][::-1],text))
+    # Never introduce or discard a non-space character.
+    result='\n'.join(output)
+    letters=lambda s:sorted(c for c in s if not c.isspace())
+    if prose:
+        # A missed space must not join two separate quantities or change
+        # a date, time or decimal. A hyphen may separate a pair of times.
+        numbers=lambda s:sorted(re.findall(r'\d+(?:[.,:/]\d+)*',s))
+        if numbers(result)!=numbers(default):
+            return default
+    return result if letters(result)==letters(default) else default
+
+def pdf_text(page,text):
+    """Some PDFs put punctuation in a different stream order than its printed position.
+    Work within each publisher block. This is still only a candidate for visual proof.
+    """
+    import pymupdf
+    if len(text)>100000 or not any(unicodedata.bidirectional(c) in ('R','AL') for c in text):
+        return text
+    raw=page.get_text('rawdict',flags=pymupdf.TEXTFLAGS_TEXT)
+    original=[]
+    result=[]
+    for block in raw['blocks']:
+        lines=[''.join(c['c'] for s in line['spans'] for c in s['chars']) for line in block['lines']]
+        source=''.join(line+'\n' for line in lines)
+        original.append(source)
+        # Mixed scripts, combining marks and bidirectional controls require
+        # more than a geometric sort. Keep their native reading unchanged.
+        directions={unicodedata.bidirectional(c) for c in source}
+        if directions & {'R','AL'} and not directions & {'L','NSM','LRE','RLE','LRO','RLO','LRI','RLI','FSI','PDI','PDF'}:
+            rebuilt=rtl_lines([block],source,prose=True)
+            if rebuilt!=source:
+                source=rebuilt+'\n'
+        result.append(source)
+    return ''.join(result) if ''.join(original)==text else text
+
 def pdf_pages(path, ocr):
     import pymupdf
     pages = []
@@ -49,6 +110,8 @@ def pdf_pages(path, ocr):
                     input=pix.tobytes('png'),capture_output=True,timeout=60,check=True,
                     env=dict(os.environ,OMP_THREAD_LIMIT='1'))
                 text = out.stdout.decode()
+            else:
+                text=pdf_text(p,text)
             pages.append((i,text))
     return pages,ocr
 
@@ -135,6 +198,20 @@ def process(db,item,ocr=()):
     L.require(len(pages)<=12,'Choose up to twelve source-checked scan pages per file')
     if ocr=='auto':
         pages='auto'
+    saved,doc=extract_candidate(item,path,pages)
+    pages=doc['ocr']
+    nonempty = len(doc['sections'])-len(doc['empty'])
+    detail = f'{nonempty} of {len(doc["sections"])} sections have candidate text. Original review required.'
+    with L.worker_write(db):
+        L.change(db,item['id'],'processed','initial' if nonempty else 'text_check',detail,
+                 extraction=str(saved),media=doc['media'])
+        L.event(db,'item',item['id'],'extracted',dict(receipt=receipt,packet=str(saved),ocr=pages))
+        if not nonempty:
+            L.problem(db,item['city'],'item',item['id'],'Text check',
+                      'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')
+    return {'id':item['id'],'result':detail,'candidate':str(saved)}
+
+def extract_candidate(item,path,pages):
     # An individual corrupt file or slow renderer must not take down the queue.
     command = [sys.executable,str(Path(__file__).resolve()),str(path),item['media'],L.encode(pages)]
     deadline = time.monotonic()+120+65*(1500 if pages=='auto' else len(pages))
@@ -156,18 +233,7 @@ def process(db,item,ocr=()):
         L.require(not child.returncode,'Extraction failed: '+stderr.decode(errors='replace')[-520:])
     doc = json.loads(stdout)
     L.require(doc['sha256']==item['sha'],'Original changed during reading')
-    saved = L.save_bytes(L.encode(doc).encode(),'.json')
-    pages=doc['ocr']
-    nonempty = len(doc['sections'])-len(doc['empty'])
-    detail = f'{nonempty} of {len(doc["sections"])} sections have candidate text. Original review required.'
-    with L.worker_write(db):
-        L.change(db,item['id'],'processed','initial' if nonempty else 'text_check',detail,
-                 extraction=str(saved),media=doc['media'])
-        L.event(db,'item',item['id'],'extracted',dict(receipt=receipt,packet=str(saved),ocr=pages))
-        if not nonempty:
-            L.problem(db,item['city'],'item',item['id'],'Text check',
-                      'Inspect the original. OCR only genuine scanned text or table pages. Hold visual-only material.')
-    return {'id':item['id'],'result':detail,'candidate':str(saved)}
+    return L.save_bytes(L.encode(doc).encode(),'.json'),doc
 
 if __name__=='__main__':
     sys.stdout.buffer.write(L.encode(extract(Path(sys.argv[1]),sys.argv[2],json.loads(sys.argv[3]))).encode())

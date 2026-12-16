@@ -17,6 +17,7 @@ COVERAGE = {
     'ministry':'Direct Ministry approval of that annual budget. A submission is insufficient.',
     'planning':'Actual statutory instructions for this municipality and edition. Exclude notices and map-only files.',
     'programme':'Municipal annual work programme. Exclude a sector schedule or proposed road programme.'}
+TEXT_HOLD = 'Extracted text did not match the original. No import.'
 STEPS = ('initial','independent','adjudicate','proof')
 
 def record(db, ident):
@@ -188,7 +189,7 @@ def submit(db,agent,b,checkpoint=None):
                           'Every retained section requires an original observation')
                 status,nxt,detail = 'verified','store','Source judgments and searchable excerpts verified'
             else:
-                status,nxt,detail = 'held','closed','Text evidence disputed. No import.'
+                status,nxt,detail = 'held','closed',TEXT_HOLD
         db.execute('INSERT INTO reviews VALUES(?,?,?,?,?)',(i,step,agent,time.time(),L.encode(b)))
         L.change(db,i,status,nxt,detail)
         if status=='verified' and checkpoint is not None:

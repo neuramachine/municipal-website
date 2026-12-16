@@ -25,10 +25,13 @@ try:
         with closing(runs.database()) as control,control:
             control.execute('INSERT INTO batches VALUES(88,88)')
             control.execute("UPDATE runs SET created=1,updated=1,due=0,message='Paused' WHERE id=88")
-    retry=sys.argv[1]=='retry'
+    retry=sys.argv[1] in ('retry','text-hold')
     if retry:
         t.overrides={k:dict(decision='unable_to_judge',reason='No printed city') for k in ('initial','independent')}
         t.args.update(model='gpt-5.4-mini',effort='medium',limitCents=72)
+        if sys.argv[1]=='text-hold':
+            t.overrides={'proof':dict(accept=False,reason='Word split by punctuation')}
+            t.args['autoReview']=True
         t.finish('held')
         t.overrides={}
     fault=sys.argv[1] in ('repair','failure','pause-reviewer','service')
@@ -37,7 +40,7 @@ try:
             t.response.status=503 if t.http.request.call_count==2 else 200
             return t.response
         t.http.getresponse.side_effect=service
-    gates={k:threading.Event() for k in ((3,) if retry or fault or archive else (1,4))}
+    gates={k:threading.Event() for k in ((5,) if sys.argv[1]=='text-hold' else (3,) if retry or fault or archive else (1,4))}
     if sys.argv[1]=='archive-source':
         gates[4]=threading.Event()
     def delayed(size):
@@ -238,6 +241,12 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
    await click('#runList [data-control=files]')
    if(retry){
     await click('[data-classification="1"]')
+    if(fault==='text-hold'){
+     await wait('#liveClassification:has-text("Word split by punctuation"):has-text("extract the text again")')
+     await click('#liveClassification summary:has-text("Text discrepancies")')
+     await wait('#liveClassification:has-text("Vote and quorum on p1")')
+     assert.equal(await page.locator('#approveProposal').count(),0)
+    }
     await click('#liveClassification [data-reclassify]')
     await wait('#detail:has-text("Verified municipal source")')
     await page.selectOption('#reviewModel','gpt-5.4')
@@ -254,7 +263,7 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
    await page.check('#reviewConsent')
    await click('#verifyForm button')
   }
-  if(fault){
+  if(fault&&fault!=='text-hold'){
    const check=async()=>{proc.stdin.write('check\n');return JSON.parse((await lines.next()).value)}
    await wait('[data-work="89"] .workSteps:has-text("Automatic reviewer")')
    assert.deepEqual(await check(),{calls:3,proposals:[],archive:0})
@@ -378,11 +387,11 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
    await click('[data-classification="1"]')
    if(!pause){
     await wait('#liveClassification:has-text("Classifying")')
-    proc.stdin.write(retry?'3\n':'1\n')
+    proc.stdin.write(fault==='text-hold'?'5\n':retry?'3\n':'1\n')
    }
    await wait('#detail:has-text("Awaiting your approval")')
    if(retry){
-    await wait('.diffGrid:has-text("No printed city")')
+    await wait(fault==='text-hold'?'.diffGrid:has-text("Word split by punctuation")':'.diffGrid:has-text("No printed city")')
     await wait('#detail [data-reclassify]')
     assert.match(await page.innerText('#detail'),/high/)
    }
@@ -400,7 +409,7 @@ async function scenario(browser,width,batch,pause,retry=false,fault=''){
   }
   proc.stdin.write('check\n')
   const result=JSON.parse((await lines.next()).value)
-  assert.deepEqual(result,{calls:retry?5:batch?6:3,proposals:batch?[1,2]:[1],archive:0})
+  assert.deepEqual(result,{calls:fault==='text-hold'?7:retry?5:batch?6:3,proposals:batch?[1,2]:[1],archive:0})
   assert.deepEqual(errors,[])
   console.log(width,retry?'reclassify':batch?'batch':'single',pause?'pause and continue':'uninterrupted',result)
  }catch(e){
@@ -425,6 +434,7 @@ async function run(){
     for(const fault of ['pause-reviewer','service','repair','failure'])await scenario(browser,width,true,false,false,fault)
     if(process.argv.includes('--automatic'))continue
    }
+   await scenario(browser,width,false,false,true,'text-hold')
    await scenario(browser,width,false,false,true)
    await scenario(browser,width,false,true,true)
    if(process.argv.includes('--reclassify'))continue

@@ -20,6 +20,7 @@ class Agents(unittest.TestCase):
         t.setUp()
         self.addCleanup(t.doCleanups)
         self.turns=[]
+        self.proof_denials=0
         self.instructions=[]
         self.account='chatgpt'
         self.interrupt_once=False
@@ -70,6 +71,9 @@ class Agents(unittest.TestCase):
                             page_checks={'page_1':'Council vote','page_2':'Library hours'})
                 if 'observations' in keys:
                     answer.update(accept=True,observations=[dict(section='1',observation='Council vote')])
+                    if self.proof_denials:
+                        self.proof_denials-=1
+                        answer.update(accept=False,reason='Period inside a word on page 1')
                 else:
                     answer.update(decision='retain',uncertainty='',municipality=fixture.CITY,
                         publisher=fixture.CITY,relationship='municipal',title=fixture.TITLE,role='minutes',
@@ -115,6 +119,44 @@ class Agents(unittest.TestCase):
             "SELECT body FROM reviews WHERE step='initial'").fetchone()[0]))
         self.assertEqual(review.record(t.db,t.ident)['initial']['body']['receipt']['provider'],'codex')
         self.assertFalse(t.f.arc.execute('SELECT 1 FROM documents').fetchone())
+        t.http.request.assert_not_called()
+
+    def test_proof_hold_does_not_block_next_document_or_reuse_bad_extraction(self):
+        t=self.t
+        other,_,_=t.file_selection()
+        # Simulate an earlier extractor misplacing a period in a word.
+        bad=verification.process.candidate(t.item)
+        bad['sections']['1']=bad['sections']['1'].replace('library','lib.rary')
+        previous=str(L.save_bytes(L.encode(bad).encode(),'.json'))
+        with t.db:
+            t.db.execute('UPDATE items SET extraction=? WHERE id=?',(previous,t.ident))
+        self.proof_denials=2
+        job=t.full_collection(classModel='codex:fixture',classEffort='medium',
+                              budgetCents=0,grantUntil='',autoReview=True,allowCodex=True)
+        self.assertEqual((job['incomplete'],job['heldReviews'],job['waitingMerge'],len(self.turns)),(1,1,1,7))
+        self.assertEqual(L.get(t.db,'items',other)['step'],'merge')
+        item=L.get(t.db,'items',t.ident)
+        self.assertEqual((item['stage'],item['step'],item['extraction']),('held','closed',previous))
+        proof=review.record(t.db,t.ident)['proof']['body']
+        self.assertFalse(proof['accept'])
+        self.assertTrue(proof['receipt']['automaticReviewer'])
+        self.assertTrue(test_verification.dashboard.detail(t.db,'item',t.ident)['textRecheck'])
+        self.assertEqual([x['item'] for x in runs.merge_queue.queue(t.db,job['id'],status='held')],[t.ident])
+        with self.assertRaises(ValueError):
+            runs.merge_queue.detail(t.db,t.ident)
+        self.assertIn('lib.rary',L.encode(self.turns[0]))
+        row=t.retry_one(dict(self.signed(t.retry_args(job['id'])),autoReview=True))
+        self.assertEqual(row['completion'],'Awaiting review')
+        self.assertNotIn('lib.rary',L.encode(self.turns[-3]))
+        self.assertIn('library',L.encode(self.turns[-3]))
+        self.assertEqual(runs.merge_queue.detail(t.db,t.ident)['previous']['reason'],proof['reason'])
+        self.assertEqual(json.loads(t.db.execute('SELECT prior_item FROM review_versions WHERE item=?',
+                                                  (t.ident,)).fetchone()[0])['extraction'],previous)
+        self.assertFalse(t.f.arc.execute('SELECT 1 FROM documents').fetchone())
+        t.manager.command(t.db,t.pending())
+        text=t.f.arc.execute('SELECT raw_text FROM pages WHERE page=1').fetchone()[0]
+        self.assertIn('library',text)
+        self.assertNotIn('lib.rary',text)
         t.http.request.assert_not_called()
 
     def test_archive_adjudication(self):

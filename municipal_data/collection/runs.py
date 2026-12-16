@@ -504,7 +504,7 @@ def link_outcomes(db,ledger,job,at):
 
 def completion(db,job):
     ids=history_ids(db,job['id'])
-    pending=waiting=rejected=0
+    pending=waiting=rejected=held_reviews=0
     outside={r[0] for r in db.execute('''SELECT ref FROM steps WHERE run=? AND lane='classify'
               AND json_extract(detail,'$.stage')='outside' ''',(job['id'],))}
     job['outside']=len(outside)
@@ -519,6 +519,12 @@ def completion(db,job):
                 if item and item['step']=='rejected':
                     rejected+=1
                     continue
+                # Finished source judgments need explicit reclassification.
+                # A bulk saved-file pass cannot pick them up again.
+                if (item and item['step']=='closed' and item['stage']=='held'
+                        and ledger.execute("SELECT 1 FROM reviews WHERE item=? AND step='independent'",(ident,)).fetchone()
+                        and reader.visible(arc,dict(item,stage='processed'))):
+                    held_reviews+=1
                 if item and (item['step']!='done' or item['stage']!='stored'):
                     item=None
                 row=item and arc.execute("""SELECT metadata_json FROM documents WHERE id=? AND sha256=?
@@ -526,7 +532,7 @@ def completion(db,job):
                         (item['doc'],item['sha'],job['city'])).fetchone()
                 if not row or archive_review.gaps(json.loads(row[0] or '{}')):
                     pending+=1
-    job.update(waitingMerge=waiting,rejected=rejected)
+    job.update(waitingMerge=waiting,rejected=rejected,heldReviews=held_reviews)
     job['localFiles']=len(ids)
     job['incomplete']=pending
     if job['status']=='finished':
@@ -1600,7 +1606,7 @@ class Manager:
                 with db:
                     db.execute("UPDATE steps SET status='ok',detail=? WHERE id=?",(L.encode(outcome),step))
                 if (lane=='classify' and s.get('autoReview') and outcome.get('stage')=='held'
-                        and outcome.get('detail')!='exclude'):
+                        and outcome.get('detail') not in ('exclude',review.TEXT_HOLD)):
                     return 'paused',f"Reviewer could not resolve #{ref}. {outcome['detail'].rstrip('.')}. Kept out of import. Continue to move on.",0
                 if lane=='classify' and s.get('_pauseAfterReview'):
                     result='Waiting in Review.' if outcome.get('stage')=='staged' else str(outcome['detail'])

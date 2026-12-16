@@ -1036,7 +1036,10 @@ class AdvancedReview(unittest.TestCase):
     def test_documents_section_preview_and_start(self):
         self.check_new_sections(manual=True)
 
-    def check_new_sections(self,manual):
+    def test_later_section_refusal_blocks_whole_document(self):
+        self.check_new_sections(False,refusal=True)
+
+    def check_new_sections(self,manual,refusal=False):
         import pymupdf
         with pymupdf.open(stream=fixture.fixture(),filetype='pdf') as pdf:
             for _ in range(23):
@@ -1057,6 +1060,8 @@ class AdvancedReview(unittest.TestCase):
                 answer['excerpts'][0]['section']=min(data['candidate'],key=int)
             if 'excerpts' in data:
                 answer['observations'][0]['section']=next(iter(data['excerpts']))
+                if refusal and '13' in data['excerpts']:
+                    answer['accept']=False
             usage(50,10)
             return answer,dict(rendered_pages=count,response_id='fixture',model=body['model'],effort='medium')
         with patch.object(review_model,'call',side_effect=send) as api:
@@ -1077,6 +1082,11 @@ class AdvancedReview(unittest.TestCase):
                 job=self.sectional_run()
                 self.assertEqual(job['status'],'finished',job)
             self.assertEqual(api.call_count,9)
+        if refusal:
+            self.assertEqual(L.get(self.db,'items',item)['stage'],'held')
+            self.assertFalse(review.record(self.db,item)['proof']['body']['accept'])
+            self.assertFalse(self.f.arc.execute('SELECT 1 FROM documents').fetchone())
+            return
         self.assertEqual(self.metadata()['source_topics'],['library'])
         proof=review.record(self.db,item)['proof']['body']
         self.assertEqual(set(proof['observations']),{'1','13','25'})
@@ -1106,13 +1116,14 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(job['results']['imports'],1)
         self.assertEqual(self.f.arc.execute('SELECT count(*) FROM documents').fetchone()[0],1)
 
-    def full_collection(self,**options):
+    def full_collection(self,autoReview=False,allowCodex=False,**options):
         spec=dict(city=fixture.CITY,workflow='complete',lanes=['register','file','process','classify'],
                   undated=True,classModel='gpt-5.4-mini',classEffort='medium',finishSaved=True,
                   sectional=True,completeArchive=True,reviewBeforeMerge=True,
                   grantUntil='2099-01-01',budgetCents=240)
         spec.update(options)
-        args=dict(self.args,action='start',spec=spec,allowStore=not spec['reviewBeforeMerge'])
+        args=dict(self.args,action='start',spec=spec,allowStore=not spec['reviewBeforeMerge'],
+                  autoReview=autoReview,allowCodex=allowCodex)
         ident=self.manager.command(self.db,args)['id']
         with closing(runs.database()) as control:
             for _ in range(8):
@@ -1402,6 +1413,21 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(reader.rtl_cell(page,rect,'1,234 בא'),'אב 1,234')
         self.assertEqual(reader.rtl_cell(page,rect,'12.8'),'12.8')
         self.assertEqual(reader.rtl_cell(page,rect,'1,234 גבא'),'1,234 גבא')
+
+    def test_rtl_prose_uses_physical_positions_only_within_a_block(self):
+        from unittest.mock import Mock
+        page=Mock()
+        # Period is leftmost on paper. Date digits run left to right.
+        def block(chars,positions):
+            glyphs=[dict(c=c,origin=(x,2),bbox=(x,0,x+1,2)) for c,x in zip(chars,positions,strict=True)]
+            return dict(lines=[dict(dir=(1,0),spans=[dict(chars=glyphs,size=2)])])
+        prose=block('אב.ג 27.3',[8,7,0,6,5,1,2,3,4])
+        columns=block('אב.ג',[18,17,0,16])
+        mixed=block('ABC אב',[0,1,2,3,4,5])
+        page.get_text.return_value=dict(blocks=[prose,columns,mixed])
+        original='אב.ג 27.3\nאב.ג\nABC אב\n'
+        self.assertEqual(process.pdf_text(page,original),'אבג 27.3.\nאב.ג\nABC אב\n')
+        self.assertEqual(process.pdf_text(page,original+'ד'),original+'ד')
 
     def test_workbook_cache(self):
         path=self.f.root/'book.xlsx'

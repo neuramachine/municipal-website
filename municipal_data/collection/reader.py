@@ -8,7 +8,6 @@ import subprocess
 import sys
 import threading
 import unicodedata
-import re
 
 import ledger as L
 import process
@@ -92,30 +91,8 @@ def rtl_cell(page,rect,default):
     position for display only. Keep embedded numbers and Latin runs left-to-right."""
     if not rect or not default or not any(unicodedata.bidirectional(c) in ('R','AL') for c in default):
         return default
-    lines={}
-    for block in page.get_text('rawdict',clip=rect,flags=0)['blocks']:
-        for line in block.get('lines',[]):
-            if line['dir'][0]<.99:
-                return default
-            for span in line['spans']:
-                for ch in span['chars']:
-                    if not ch['c'].isspace():
-                        lines.setdefault(round(ch['origin'][1]),[]).append((ch['bbox'],ch['c'],span['size']))
-    output=[]
-    for _,chars in sorted(lines.items()):
-        words=[]
-        edge=None
-        for box,char,size in sorted(chars,key=lambda t:t[0][0],reverse=True):
-            if edge is not None and edge-box[2]>size*.13:
-                words.append(' ')
-            words.append(char)
-            edge=box[0]
-        text=''.join(words)
-        output.append(re.sub(r'[A-Za-z0-9٠-٩۰-۹]+(?:[.,:/-][A-Za-z0-9٠-٩۰-۹]+)*',lambda m:m[0][::-1],text))
-    # If geometry lost or introduced a character keep the unmodified grid.
-    result='\n'.join(output)
-    letters=lambda s:sorted(c for c in s if not c.isspace())
-    return result if letters(result)==letters(default) else default
+    blocks=page.get_text('rawdict',clip=rect,flags=0)['blocks']
+    return process.rtl_lines(blocks,default)
 
 def table_grid(page,table):
     return [[rtl_cell(page,rect,value) for rect,value in zip(row.cells,values,strict=True)]

@@ -294,7 +294,11 @@ def detail(db,entity,ident):
         with closing(L.connect(L.ARCHIVE,'ro')) as arc:
             x['reclassifiable']=runs.reclassify.eligible(db,arc,x)
         if x['reclassifiable'] and x['stage']=='held':
-            x['holdReasons']={s:h['body']['reason'] for s,h in review.record(db,ident).items()}
+            history=review.record(db,ident)
+            x['holdReasons']={s:h['body']['reason'] for s,h in history.items()}
+            x['textRecheck']=runs.reclassify.reextract(x,history)
+            if x['textRecheck']:
+                x['textEvidence']=history['proof']['body'].get('observations',{})
         x['reading']=reader.availability(x)
         x['locations'] = rows(db,'SELECT city,url FROM links WHERE item=?',(ident,))
         x['reviews'] = rows(db,'SELECT step,agent,at FROM reviews WHERE item=?',(ident,))

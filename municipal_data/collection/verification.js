@@ -198,11 +198,12 @@ async function showClassification(button,anchor=null,previous=''){
  }else{
   if(item.title)html+='<h3 dir="auto">'+esc(item.title)+'</h3>'
   if(!busy)html+=line(paused?'Pending step':'Status',item.step==='process'?'Waiting for text extraction':human(labels[item.step]||item.stage||'Unavailable'))+
-   '<p>'+esc(item.holdReasons?.adjudicate||item.holdReasons?.proof||item.holdReasons?.initial||item.detail||'No confirmed classification available.')+'</p>'
+   '<p>'+esc(item.holdReasons?.proof||item.holdReasons?.adjudicate||item.holdReasons?.initial||item.detail||'No confirmed classification available.')+'</p>'
   if(item.step==='process'&&!busy)html+='<p>Classification needs text first. Choose Start processing saved files in Results to extract and classify these documents.</p>'
   if(!single&&item.verifiable&&!busy&&!paused)html+='<p>Collect and classify documents includes classification after each download. For an earlier extraction, you can run classification here.</p>'+verifyButton(item)
   if(item.reading)html+=textLinks(item)
  }
+ if(item.textRecheck)html+=sub('Text discrepancies by section',item.textEvidence)+'<p>Reclassify will extract the text again from the saved PDF and check it against the original. A passing result waits for approval.</p>'
  if(item.holdReasons)html+=sub('Why the original was held',item.holdReasons)
  if(item.reclassifiable&&!paused&&!busy)html+='<p>'+retryClassification(item.reviewItem||item.id,item.revision,back?.dataset.run)+'</p>'
  else if(single&&(item.revision==null||Number(single.dataset.revision)===item.revision))html+='<p>'+single.outerHTML+'</p>'

@@ -678,8 +678,9 @@ function currentFollowup(job){
   (other.status==='paused'||activeRuns.includes(other.status))&&
   (other.id===job.id||isSourceOf(job,other.spec.history)))
 }
+const unfinishedFiles=j=>Math.max(0,(j.incomplete||0)-(j.heldReviews||0))
 function followupTargets(jobs){
- return jobs.filter(j=>j.incomplete&&!currentFollowup(j))
+ return jobs.filter(j=>unfinishedFiles(j)&&!currentFollowup(j))
 }
 function workKind(s){
  const lanes=s.lanes
@@ -752,7 +753,7 @@ function workCard(jobs,group,expanded){
   paused.find(x=>/^(Reviewer could not resolve|Paused after #|Section checked for #|Response limit reached for #)/.test(x.message))?.message||
   (
   !batch&&j.topicPlan?(spec.economy?'':'Economy available · ')+planText(j.topicPlan):
-  !batch&&paused.length&&j.message?.startsWith('Insufficient remaining')?j.message:
+  !batch&&paused.length&&!pending?j.message:
   pending?(pending.unavailable?'Review service unavailable (HTTP 503) · ':'Paused on ')+'#'+pending.item+' · '+(pending.retry?'A paid retry needs confirmation':pending.saved?fmt(pending.saved)+' saved '+(pending.saved===1?'reply':'replies'):'Preparing original'):'')
  const stop=jobs.some(openJob)?button('stop',batch?'Stop this group':'Stop permanently'):''
  return `<article class="runCard workCard" data-work="${id}">
@@ -762,7 +763,7 @@ function workCard(jobs,group,expanded){
    </div>
    <div class="workSteps">${esc(kind.steps)}${state?'<small>'+esc(state)+'</small>':progress?'<small>'+esc(progress)+'</small>':''}
     ${deferred?'<small>'+fmt(deferred)+' deferred for budget</small>':''}</div>
-   <div class="workPrimary">${main}</div>
+   <div class="workPrimary">${main}${!batch&&j.heldReviews?button('heldReviews','View held ('+fmt(j.heldReviews)+')'):''}</div>
   </div>
   <details class="workDetails" ${expanded.has(String(id))?'open':''}><summary>Details</summary>
    <small>${esc(metadata.join(' · '))}</small>
@@ -973,7 +974,7 @@ function historyMatches(){
  if(status==='deleted')return (runsData.deletedResults||[]).filter(j=>(!batch||j.batch===batch)&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
  return runsData.runs.filter(j=>(!batch||j.batch===batch)&&
-  (!status||(status==='followup'?!!j.spec.history:status==='unfinished'?j.incomplete&&!currentFollowup(j):status==='attention'?j.linksReport?.unresolved||j.waitingMerge||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
+  (!status||(status==='followup'?!!j.spec.history:status==='unfinished'?unfinishedFiles(j)&&!currentFollowup(j):status==='attention'?j.linksReport?.unresolved||j.waitingMerge||j.rejected||j.incomplete||j.resumeBlocked||j.status==='failed'||j.failures:status==='blocked'?j.resumeBlocked:status==='merge'?j.waitingMerge:status==='gaps'?j.completion==='Finished with gaps':status==='classified'?j.completion==='Fully classified':j.status===status))&&
   [j.city,catalog[j.city]?.he||'',j.status,'#'+j.id,'batch #'+j.batch].some(v=>v.toLowerCase().includes(text)))
 }
 function renderHistory(){
@@ -1051,11 +1052,12 @@ function renderHistory(){
     ${ignored?'<small>'+ignored+' suggestions ignored because they did not match the supplied source list.</small>':''}
     ${warn||activeRuns.includes(j.status)?'':'<small dir="auto">'+esc(j.message)+'</small>'}
     <div class="flex">${action+ctl('detail','Activity')+ctl('console','Terminal')+(origin?'':ctl('copy','Use settings'))}
-    ${j.incomplete&&!linked?ctl('reprocess','Start processing saved files…'):''}</div>
+    ${unfinishedFiles(j)&&!linked?ctl('reprocess','Start processing saved files…'):''}</div>
    </details>
   </div>
   <div class="flex resultActions">${ctl('files','Documents')}
    ${j.linksReport?.counts?.deferred&&j.spec.completeArchive&&!j.spec.fresh&&!j.spec.onlySeed&&j.spec.mode==='due'?ctl('catchUp','Preview remaining work…'):''}
+   ${j.heldReviews?ctl('heldReviews','View held ('+fmt(j.heldReviews)+')'):''}
    ${j.waitingMerge?ctl('mergeQueue','Review results ('+j.waitingMerge+')'):''}
    ${openJob(j)?'':ctl('deleteResults','Delete')}
 
@@ -1575,7 +1577,7 @@ async function checkFollowup(){
   const {counts,rows}=r
   const available=counts.process+counts.classify+counts.store
   const ready=rows.filter(x=>!x.skip)
-  const incomplete=request.jobs.filter(j=>ready.some(x=>x.city===j.city)).reduce((sum,j)=>sum+j.incomplete,0)
+  const incomplete=request.jobs.filter(j=>ready.some(x=>x.city===j.city)).reduce((sum,j)=>sum+unfinishedFiles(j),0)
   const largest=Math.max(0,...ready.map(x=>x.largest||0))
   const topicCount=ready.reduce((n,row)=>n+(row.topicCount||0),0)
   const topicEstimate=ready.reduce((n,row)=>n+(row.topicEstimate||0),0)
@@ -1616,7 +1618,7 @@ function reprocess(jobs,origin,defaults={}){
   if(linked)return commandRun('focusFollowup',linked.id)
   return report(Error('No incomplete files in this selection. Check Results.'))
  }
- const existing=jobs.filter(j=>j.incomplete&&!targets.includes(j))
+ const existing=jobs.filter(j=>unfinishedFiles(j)&&!targets.includes(j))
  const previous=targets[0].spec
  const hold=$('#reviewBeforeMerge').checked||defaults.reviewBeforeMerge||targets.some(j=>j.spec.reviewBeforeMerge)
  // Drop any previous authorization screen. The ordinary setup and its tab draft stay intact.
@@ -1630,7 +1632,7 @@ function reprocess(jobs,origin,defaults={}){
  <fieldset><legend>${targets.length===1?esc(targets[0].city):'Municipalities in this batch'}</legend>
  <p>Uses incomplete files already on disk. The original collection stays unchanged.</p>
  ${targets.length>1?'<details id="finishSelection"><summary id="finishCount"></summary><div class="previewRows">':''}
- ${targets.map(j=>`<label class="choice" ${targets.length===1?'hidden':''}><input type="checkbox" name="target" value="${esc(j.city)}" checked>${esc(j.city)} · ${fmt(j.incomplete)} incomplete</label>`).join('')}
+ ${targets.map(j=>`<label class="choice" ${targets.length===1?'hidden':''}><input type="checkbox" name="target" value="${esc(j.city)}" checked>${esc(j.city)} · ${fmt(unfinishedFiles(j))} incomplete</label>`).join('')}
  ${targets.length>1?'</div></details>':''}
  ${existing.length?'<small>Already assigned to saved-file processing · '+existing.map(j=>esc(j.city)+' #'+currentFollowup(j).id).join(', ')+'</small>':''}
  <div id="finishEstimate" role="status"></div>
@@ -1721,6 +1723,7 @@ async function commandRun(action,id,batch){
    window.scrollTo(0,0)
    return
   }
+  if(action==='heldReviews')return await openMergeList(id,'held')
   if(action==='mergeQueue')return await openMergeList(id||0)
   if(action==='reprocess')return reprocess(batch?batchRows(batch):[job],batch?'batch:'+batch:'run:'+id)
   if(action==='budget')return editBudget(batch)

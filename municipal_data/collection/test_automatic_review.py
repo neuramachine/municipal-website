@@ -175,6 +175,38 @@ class AutomaticReview(unittest.TestCase):
         self.assertEqual((job['status'],t.http.request.call_count),('finished',4),job['message'])
         self.assertEqual(L.get(t.db,'items',t.ident)['step'],'merge')
 
+    def test_proof_disagreement_after_resume_never_imports(self):
+        t=self.t
+        run=self.single()
+        def delayed(size):
+            if t.http.request.call_count==3:
+                t.overrides['proof']=dict(accept=False,reason='Vote total corrupted')
+            else:
+                t.overrides.clear()
+            data=t.answer(size)
+            if t.http.request.call_count==4:
+                t.manager.command(t.db,dict(action='pause',batch=run))
+            return data
+        t.response.read.side_effect=delayed
+        self.assertEqual(self.tick(run)['status'],'paused')
+        t.manager.command(t.db,dict(action='resume',batch=run,autoReview=True))
+        self.tick(run)
+        self.assertEqual(self.tick(run)['completion'],'Finished with gaps')
+        self.assertEqual(t.http.request.call_count,4)
+        self.assertEqual(dashboard.detail(t.db,'item',t.ident)['holdReasons']['proof'],'Vote total corrupted')
+        self.assertFalse(runs.merge_queue.queue(t.db,run))
+        self.assertFalse(t.f.arc.execute('SELECT 1 FROM documents').fetchone())
+
+    def test_incomplete_refusal_is_a_review_failure(self):
+        t=self.t
+        run=self.single()
+        t.overrides['proof']=dict(accept=False,observations=[])
+        job=self.tick(run)
+        self.assertEqual((job['status'],t.http.request.call_count),('paused',4))
+        self.assertIn('Incomplete text observations',job['message'])
+        self.assertEqual(L.get(t.db,'items',t.ident)['step'],'proof')
+        self.assertFalse(runs.merge_queue.queue(t.db,run))
+
     def test_invalid_document_fields_get_one_review(self):
         t=self.t
         run=self.single()

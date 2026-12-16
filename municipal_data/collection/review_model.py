@@ -227,8 +227,10 @@ def validated(packet,answer,doc,receipt,item):
             L.require(result['excerpts'] and any(any(c.isalnum() for c in value) for value in result['excerpts'].values()),
                       'No usable excerpts selected.')
     elif step=='proof':
-        L.require(result['accept'] is True and result['observations'].keys()==packet['excerpts'].keys()
-                  and all(map(review.nonempty,result['observations'].values())),'Text evidence disputed. No import.')
+        # An evidence-backed refusal is a valid decision. It can only lead
+        # to a hold. Malformed or incomplete checks still fail validation.
+        L.require(type(result['accept']) is bool and result['observations'].keys()==packet['excerpts'].keys()
+                  and all(map(review.nonempty,result['observations'].values())),'Incomplete text observations. No import.')
     else:
         L.require(result['choose'] in ('initial','independent','unable_to_judge'),'Invalid adjudication.')
     return result

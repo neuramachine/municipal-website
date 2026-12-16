@@ -33,6 +33,11 @@ def eligible(db,arc,item):
                 and item['extraction'] and reader.visible(arc,item))
 
 
+def reextract(item,history):
+    return (item['stage']=='held' and (item['media'] or '').startswith('application/pdf')
+            and history.get('proof',{}).get('body',{}).get('accept') is False)
+
+
 def plan(db,item,selection):
     ident=item['id']
     focus=selection.get('focus','')
@@ -76,7 +81,7 @@ def previous(db,item,old):
         data=summary(body)
         data.update(summary(body.get('receipt',{})))
         if item['stage']=='held':
-            data['reason']=history.get('adjudicate',history.get('proof',history['initial']))['body']['reason']
+            data['reason']=history.get('proof',history.get('adjudicate',history['initial']))['body']['reason']
     return dict(data,status=item['detail'])
 
 
@@ -84,7 +89,7 @@ def stage(db,item,job,pinned,trial):
     """Keep both versions. Only the active proposal can be explicitly merged."""
     ident=item['id']
     _,_,data=merge_queue.load(trial,ident)
-    del data['item']
+    candidate=data.pop('item')['extraction']
     history=review.record(trial,ident)
     with L.worker_write(db):
         db.execute('BEGIN IMMEDIATE')
@@ -102,7 +107,9 @@ def stage(db,item,job,pinned,trial):
         if old:
             db.execute('DELETE FROM merge_proposals WHERE item=?',(ident,))
         if item['stage']=='held':
-            L.change(db,ident,'verified','store','Replacement passed source checks.')
+            # Only promote the new extraction along with its validated proposal.
+            # The previous pointer and frozen judgments remain available.
+            L.change(db,ident,'verified','store','Replacement passed source checks.',extraction=candidate)
         merge_queue.stage(db,L.get(db,'items',ident),job['run'],job['id'],data)
         L.event(db,'item',ident,'reclassified',dict(job=job['id'],previousRevision=item['revision']))
         L.running()
@@ -120,6 +127,12 @@ def run(db,item,job,pinned,classify):
             trial.executemany('INSERT INTO links VALUES(?,?,?,?)',db.execute('SELECT * FROM links WHERE item=?',(item['id'],)))
             if not item['doc']:
                 trial.execute("UPDATE items SET stage='processed',step='initial',owner=NULL,expires=NULL")
+                if reextract(item,review.record(db,item['id'])):
+                    old=process.candidate(item)
+                    saved,doc=process.extract_candidate(item,L.original(item),old['ocr'])
+                    L.require(doc['extension']=='.pdf' and doc['sections'].keys()==old['sections'].keys(),
+                              'The PDF page set changed. Check the original.')
+                    trial.execute("UPDATE items SET extraction=? WHERE id=?",(str(saved),item['id']))
         status,message=classify(trial)
         if status!='staged':
             history=review.record(trial,item['id'])

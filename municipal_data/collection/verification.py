@@ -668,7 +668,7 @@ class Verifier:
                                 job=dict(job,automatic=True)
                             stage,msg=run_file(db,control,job,key,until)
                         set_status(control,job['id'],stage,msg)
-                        if automatic and stage=='held' and msg!='exclude':
+                        if automatic and stage=='held' and msg not in ('exclude',review.TEXT_HOLD):
                             break
                     except Exception as exc:
                         cancelled=self.cancel.is_set() or L.paused()

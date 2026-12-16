@@ -517,6 +517,8 @@ For proof with no excerpts, inspect all images and return empty observations."""
         if step=='initial':
             merged['excerpts']={k:v for a in answers for k,v in a['excerpts'].items()}
     elif step=='proof':
+        # Every section must pass, including sections after the first.
+        merged['accept']=all(a['accept'] is True for a in answers)
         merged['observations']={k:v for a in answers for k,v in a['observations'].items()}
     elif len({a['choose'] for a in answers})>1:
         merged['choose']='unable_to_judge'
