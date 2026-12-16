@@ -280,11 +280,40 @@ def allow_service_link(path, gid):
     run('/bin/chmod', '-h', '750', str(path))
 
 
+def independent_check(*args, signature=None):
+    # Only the separately provisioned inspector is trusted. A candidate cannot
+    # supply its own approver key, verifier, interpreter or Python modules.
+    inspector = ROOT.with_name('KatzrinQA') / 'g1.py'
+    for path in (inspector.parent, inspector):
+        info = path.lstat()
+        if (path.resolve(strict=True) != path or info.st_uid != 0 or info.st_mode & 0o022
+                or (path == inspector and not stat.S_ISREG(info.st_mode))):
+            raise RuntimeError('Unsafe G1 inspector')
+    run('/usr/bin/python3', '-I', '-B', str(inspector), *args, input=signature,
+        cwd='/', env={'PATH':'/usr/bin:/bin'}, timeout=300)
+
+
+def approved_bytes(folder, data):
+    raw = (folder/'release.json').read_bytes()
+    if json.loads(raw) != data:
+        raise RuntimeError('Release changed since package verification')
+    path = folder/'igor.sig'
+    if not stat.S_ISREG(path.lstat().st_mode) or path.stat().st_size > 1024:
+        raise RuntimeError('Invalid release signature')
+    signature = path.read_bytes()
+    independent_check('permit', hashlib.sha256(raw).hexdigest(), signature=signature)
+    return raw, signature
+
+
 def install_release(folder, data, gid):
+    raw, signature = approved_bytes(folder, data)
     dest = ROOT / 'releases' / data['release']
     if dest.exists():
-        if json.loads((dest / 'release.json').read_text()) != data:
+        if (dest.resolve(strict=True) != dest or (dest/'release.json').read_bytes() != raw
+                or (dest/'igor.sig').read_bytes() != signature):
             raise RuntimeError('This release name already identifies different content')
+        # A resumed installation must be checked before running any staged code.
+        installed_pin(dest)
         return dest
     with tempfile.TemporaryDirectory(dir=dest.parent) as work:
         stage = Path(work) / dest.name
@@ -296,7 +325,9 @@ def install_release(folder, data, gid):
             shutil.copyfile(folder / 'site' / name, target)
             if filehash(target) != digest:
                 raise RuntimeError(f'Release file changed while copying {name}')
-        (stage / 'release.json').write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        # QA pins the byte digest. Reformatting JSON here invalidates the signature.
+        (stage/'release.json').write_bytes(raw)
+        (stage/'igor.sig').write_bytes(signature)
         # Keep the installation recipe fixed to binary packages and the
         # versioned requirements shipped in this reviewed release.
         requirements = site / SUPPORT.parents[1] / 'requirements.txt'
@@ -414,6 +445,7 @@ def setup(settings, folder, data):
         if existing and existing != release:
             raise RuntimeError('Use update to switch from the installed release')
         import_models(settings.models, release / 'site', gid)
+        installed_pin(release)
         app = ROOT / 'Ollama.app'
         if not app.exists():
             run('/usr/bin/ditto', str(OLLAMA), str(app))
@@ -515,7 +547,9 @@ def installed_pin(dest):
             seen.add(str(path.relative_to(site)))
     if seen != set(data['files']):
         raise RuntimeError('Installed inventory differs from manifest')
-    return filehash(dest/'release.json')
+    pin = filehash(dest/'release.json')
+    independent_check('installed', dest.name, pin)
+    return pin
 
 
 def request_switch(dest, pin):
@@ -645,7 +679,9 @@ def main():
         raise RuntimeError('Migrate to the stable supervisor before updating')
     if args.command in ('setup', 'update'):
         folder, data = source_package(args.package)
+        # Block before setup can touch the service account or launchd.
         if args.command == 'setup':
+            approved_bytes(folder, data)
             setup(args, folder, data)
             return
     if not PLIST.is_file():
