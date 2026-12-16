@@ -194,7 +194,7 @@ def run(first, edition, index, cities, admin, open_browser):
         if admin or not existing_preview(admin_origin):
             ports.extend((admin_port, admin_port+1))
         sites = [stack.enter_context(gateway.Gateway((host,port),backend.server_port,
-                 {'anonymous':True},citations,resources,app.aliases,local_reader=True))
+                 {'anonymous':True},citations,resources,app.aliases,local_reader=True,resident=edition))
                  for port in ports]
         tools = None
         if selected == str(reviewed):

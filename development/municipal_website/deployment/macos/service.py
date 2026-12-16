@@ -134,10 +134,20 @@ def verify_citation(preview, source_map, model):
     digest = source_map.get(match[1]) if match and not url.netloc and not url.scheme else None
     if not digest or match[1] != WARMUP_SOURCE:
         raise RuntimeError('The warm-up cited a source outside the approved register')
+    # This readiness fixture was reviewed against the physical PDF. The
+    # amount and the approving resolution are on different pages.
+    links = evidence.get('sources', [])
+    required = {35, 36}
+    base = url._replace(fragment='').geturl()
+    if (evidence.get('resolution_stage')!='approved' or not required <= {
+            item['page'] for item in links if type(item.get('page')) is int and
+            item.get('href') == base + '#page=' + str(item['page'])}
+            or not AMOUNT.search(statement.get('quote',''))):
+        raise RuntimeError('Incomplete warm-up amount and approval evidence')
     with urlopen(preview.SITE + source, timeout=25) as response:
         if response.headers.get_content_type() != 'application/pdf' or file_digest(response, 'sha256').hexdigest() != digest:
             raise RuntimeError('The cited PDF bytes did not match the approved source')
-    return {'query': QUESTION, 'answer': statement['text'], 'citation': source, 'sha256': digest}
+    return {'query': QUESTION, 'answer': statement['text'], 'citation': source, 'pages':sorted(required), 'sha256': digest}
 
 
 def verify_map(preview, site):
@@ -149,10 +159,10 @@ def verify_map(preview, site):
     return ids
 
 
-def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=False, accounts=None):
+def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=False, accounts=None, resident=None):
     gateway = stack.enter_context(Gateway(
         (LOCAL, 0), WEBSITE, {'anonymous': True}, source_map, resources, aliases,
-        local_reader=reader, snapshot=snapshot))
+        local_reader=reader, snapshot=snapshot, resident=resident))
     gateway.accounts = accounts
     gateway.ready = True
     worker = Thread(target=gateway.serve_forever, daemon=True)
@@ -274,7 +284,7 @@ def run(root, verification=False, *, candidate=None):
             env['MUNICIPAL_REVIEWED_ENRICHMENT'] = str(site / companion)
     with ExitStack() as stack:
         gateway = stack.enter_context(Gateway((LOCAL, GATEWAY), WEBSITE, settings, source_map, resources,
-                                              aliases, snapshot=snapshot))
+                                              aliases, snapshot=snapshot, resident=site/'resident'))
         # Accounts survive edition changes. The public service never receives a Decision Desk.
         if data.get('email_accounts') or (root / 'config/enable-accounts').is_file():
             from accounts import Accounts
@@ -343,11 +353,11 @@ def run(root, verification=False, *, candidate=None):
             citation = verify_citation(preview, source_map, answer_model)
             if interfaces:
                 from dual_readiness import verify
-                reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True, accounts=test_accounts)
+                reader = check_gateway(checks, resources, source_map, aliases, snapshot, reader=True, accounts=test_accounts, resident=site/'resident')
                 # The compatibility checks above run entirely on a temporary
                 # loopback port. Verify the effective public views separately.
                 primary = check_gateway(checks, resources, source_map, aliases, snapshot,
-                                        reader=True, accounts=test_accounts) if reader_only else original
+                                        reader=True, accounts=test_accounts, resident=site/'resident') if reader_only else original
                 release_checks['interfaces'] = verify(primary, reader, data, test_recovery=verification)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)

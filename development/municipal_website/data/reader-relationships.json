@@ -1,0 +1,102 @@
+{
+  "topics": [
+    {
+      "id": "public_space",
+      "parent_id": null,
+      "kind": "category",
+      "label": "Public spaces and amenities",
+      "label_he": "מרחב ומתקני ציבור",
+      "definition": "Shared spaces, parks, public amenities and their infrastructure",
+      "aliases": [],
+      "municipality_id": null,
+      "review_status": "independently_reviewed_codex"
+    },
+    {
+      "id": "development",
+      "parent_id": null,
+      "kind": "category",
+      "label": "Local development and promotion",
+      "label_he": "פיתוח היישוב ושיווקו",
+      "definition": "Local growth, promotion and municipal marketing",
+      "aliases": [],
+      "municipality_id": null,
+      "review_status": "independently_reviewed_codex"
+    },
+    {
+      "id": "housing",
+      "parent_id": "planning",
+      "kind": "topic",
+      "label": "Housing",
+      "label_he": "דיור ומגורים",
+      "definition": "Housing and residential facilities",
+      "aliases": [],
+      "municipality_id": null,
+      "review_status": "independently_reviewed_codex"
+    },
+    {
+      "id": "health",
+      "parent_id": "community",
+      "kind": "topic",
+      "label": "Health services",
+      "label_he": "שירותי בריאות ומרפאות",
+      "definition": "Health services and clinics",
+      "aliases": [],
+      "municipality_id": null,
+      "review_status": "independently_reviewed_codex"
+    },
+    {
+      "id": "governance",
+      "parent_id": "administration",
+      "kind": "topic",
+      "label": "Local governance",
+      "label_he": "ממשל מקומי ושיתוף הציבור",
+      "definition": "Local government, participation and council processes",
+      "aliases": [],
+      "municipality_id": null,
+      "review_status": "independently_reviewed_codex"
+    }
+  ],
+  "map_answers": [
+    {
+      "city": "municipality-katzrin",
+      "id": "housing-price",
+      "previous": "3401be519dbc13046b375924c8e6a921beed22565d224808fca47402af616cd6",
+      "content": {
+        "title": "האם במכרז ל־600 דירות ברובע 13 כבר מופיע מחיר שאוכל לקנות בו דירה?",
+        "answer": "ההודעה מזמינה יזמים וקבלנים להציע הצעה לחכירת הקרקע. במכרז יש מסלול ״מחיר מטרה״ ליחידות לזכאים. ההודעה אינה מחירון דירות לתושב או פתיחת הרשמה לרוכשים.",
+        "limit": "לבדיקת מחיר, זכאות וזמינות נחוצים פרסום לרוכשים ומסמכי הפרויקט. גבול התכנית מציג את הרובע, ולא את הדירה או את כל מגרשי המכרז.",
+        "sources": [
+          "tender",
+          "תמל/ 1035",
+          "followup:r270"
+        ]
+      },
+      "bindings": {
+        "tender": {
+          "title": "רשות מקרקעי ישראל ומשרד הבינוי והשיכון · הודעה על מכרז 270/2026",
+          "url": "https://apps.land.gov.il/MichrazimSite/api/MichrazDetailsApi/GetFileContent?fileName=%D7%A4%D7%A8%D7%A1%D7%95%D7%9D+%D7%A8%D7%90%D7%A9%D7%95%D7%9F.pdf&fileType=application%2Fpdf&michrazId=20260270&rowId=139105&size=&teur=%D7%A4%D7%A8%D7%A1%D7%95%D7%9D+%D7%A8%D7%90%D7%A9%D7%95%D7%9F&typePirsum=3#page=1",
+          "origin": "מסמך המכרז · עמ׳ 1"
+        },
+        "תמל/ 1035": {
+          "title": "קצרין - רובע 13 תמ\"ל/1035 · תמל/ 1035",
+          "url": "https://mavat.iplan.gov.il/SV4/1/2000349895/310",
+          "origin": "מינהל התכנון · פרסום אישור",
+          "as_of": "2026-12-06"
+        },
+        "followup:r270": {
+          "title": "רמ״י · מצב מכרז 270/2026",
+          "url": "https://apps.land.gov.il/MichrazimSite/#/michraz/20260270",
+          "origin": "רשות מקרקעי ישראל ומשרד הבינוי והשיכון"
+        }
+      },
+      "citations": {
+        "tender": {
+          "sha": "a90994d6128f6304988a190be840ece2d9ad8de82088e67ba9de1a1cf1cce88f",
+          "pages": [
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

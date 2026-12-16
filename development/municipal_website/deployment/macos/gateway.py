@@ -5,6 +5,7 @@ from hashlib import sha256
 from hmac import compare_digest
 from resident_catalog import SOURCE_RESPONSE_TYPES
 from reader_public import ReaderPages
+from reader_sources import ReaderSources, POLICY as TEXT_POLICY
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import gzip
@@ -79,7 +80,7 @@ class Gateway(ThreadingHTTPServer):
     request_queue_size = 32
 
     def __init__(self, address, origin_port, settings, citations, resources, evidence=None, *,
-                 local_reader=False, snapshot=None):
+                 local_reader=False, snapshot=None, resident=None):
         super().__init__(address, Proxy)
         self.origin_port = origin_port
         local_host = f'{LOCAL}:{self.server_port}'
@@ -109,6 +110,7 @@ class Gateway(ThreadingHTTPServer):
             raise ValueError('Invalid gateway authorization digest')
         self.citations = citations
         self.evidence = evidence or {}
+        self.reader_sources = ReaderSources(resident, citations)
         self.resources = resources
         # Only the local development launcher supplies a companion archive.
         self.archive_cities = {}
@@ -443,6 +445,16 @@ class Proxy(BaseHTTPRequestHandler):
                     self.send_header('ETag', etag)
                     return self.end_headers()
                 return self.reply(200, content, [('ETag', etag), ('Content-Type', response.getheader('Content-Type'))])
+            # Only full Reader document navigation requests a readable copy.
+            # Fetches, hash checks and explicit downloads retain the exact bytes.
+            if (reader and source and mime == 'text/plain' and 'text/html' in self.headers.get('Accept','')
+                    and parse_qs(urlsplit(target).query).get('raw') != ['1']):
+                raw = response.read()
+                if sha256(raw).hexdigest() != source:
+                    return self.reply(404)
+                return self.reply(200,self.server.reader_sources.document(path,source,raw),[
+                    ('Content-Type','text/html; charset=utf-8'), ('Vary','Accept'),
+                    ('Content-Security-Policy',TEXT_POLICY)])
             pages = self.server.reader_pages if reader else None
             if path == PAGE and (self.server.accounts or pages):
                 # The shell's single flexible grid row leaves room for a natural-height footer.
@@ -494,11 +506,21 @@ class Proxy(BaseHTTPRequestHandler):
             match = CORPUS_SOURCE.fullmatch(url.path)
             if match and not url.netloc and not url.scheme and match[1] in self.server.citations:
                 link = url.path + ('#' + url.fragment if re.fullmatch(r'page=[0-9]+', url.fragment) else '')
-                remapped[index] = len(results) + 1
                 result = {key: row[key] for key in
                           ('city', 'kind', 'title', 'body', 'matched', 'status', 'page', 'ident') if key in row}
                 if path == '/context-api/ask' and row.get('source_only') is True:
                     result['source_only'] = True
+                pages = row.get('pages')
+                if pages:
+                    if (not isinstance(pages,list) or not all(type(n) is int and n>0 for n in pages)
+                            or pages[0]!=row.get('page') or url.fragment!=f'page={pages[0]}'):
+                        continue
+                    if len(pages)>1:
+                        # Reconstruct links from the admitted document alone.
+                        # Ignore upstream hrefs, including model-generated ones.
+                        result['sources'] = [dict(page=n,href=f'{url.path}#page={n}')
+                                             for n in dict.fromkeys(pages)]
+                remapped[index] = len(results) + 1
                 results.append({**result, 'href': link, 'source': link})
             elif (path in ('/context-api/search-suggestions','/context-api/ask') and row.get('kind') == 'decision'
                   and row.get('city') == CITY and row.get('ident') in self.server.records):
@@ -511,6 +533,13 @@ class Proxy(BaseHTTPRequestHandler):
         if 'statements' in value:
             value['statements'] = [{**claim, 'reference': remapped[claim['reference']]}
                                    for claim in value['statements'] if claim['reference'] in remapped]
+            for claim in value['statements']:
+                claim.pop('actions', None)
+                row = results[claim['reference'] - 1]
+                doc = CORPUS_SOURCE.fullmatch(urlsplit(row['source']).path)[1]
+                sources = getattr(self.server, 'reader_sources', None)
+                if sources and (links := sources.for_quote(self.server.citations[doc],claim.get('quote',''))):
+                    claim['actions'] = links
             if value.get('status') == 'answered' and not value['statements']:
                 value['status'] = 'insufficient_evidence'
         return value

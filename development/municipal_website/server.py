@@ -313,6 +313,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_context(file.read_bytes(), mime)
             except (KeyError, OSError, ValueError):
                 return self.send_error(404, 'Reviewed research answer evidence unavailable')
+        if path == '/question-source-format':
+            try:
+                return self.send_context(dict(kind=question_answers.archived_format(
+                    progress_preview.PILOT,query.get('sha',''))))
+            except (ValueError,sqlite3.Error):
+                return self.send_error(404)
         if path == '/question-source-page':
             try:
                 image = question_answers.archived_page(progress_preview.PILOT, query.get('sha', ''), query.get('page', ''))
@@ -443,6 +449,19 @@ class Handler(SimpleHTTPRequestHandler):
             if path.startswith('/context-api/corpus-source/') and self.research_request(q):
                 file, mime, fingerprint = corpus_api.source(unquote(path.rsplit('/',1)[-1]),
                     live=q.get('live')=='1', municipality=q.get('municipality',''))
+                if (mime.split(';')[0]=='text/plain' and q.get('raw')!='1' and
+                        'text/html' in self.headers.get('Accept','')):
+                    from deployment.macos.reader_sources import ReaderSources, POLICY
+                    params = {k:q[k] for k in ('live','municipality','research') if k in q}
+                    body = ReaderSources(None,{}).document(path+'?'+urlencode(params),fingerprint,file.read_bytes())
+                    self.send_response(200)
+                    self.send_header('Content-Type','text/html; charset=utf-8')
+                    self.send_header('Content-Security-Policy',POLICY)
+                    self.send_header('Content-Length',str(len(body)))
+                    self.send_header('Cache-Control','no-store')
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
                 # Saved web pages are source text, never executable site HTML.
                 if mime == 'text/html':mime = 'text/plain; charset=utf-8'
                 self.send_response(200);self.send_header('Content-Type',mime)

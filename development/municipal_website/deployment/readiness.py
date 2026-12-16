@@ -429,6 +429,11 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
                     'The reviewed GovMap archive circle reference is incomplete')
 
     if resident_dir is not None:
+        from reader_relationships import check_questions, check_topics
+        presentation = json.loads((resident_dir/'presentation.json').read_bytes())
+        geography = json.loads((resident_dir/'geography.json').read_bytes())
+        check_topics(presentation['topic_graph'], {r['id']:r['municipality_id'] for r in presentation['episodes']})
+        check_questions(data, geography, presentation)
         source = resident_dir / 'question-coverage.json'
         require(source.is_file(), 'The resident release is missing the independent question coverage reference')
         reference_bytes = source.read_bytes()

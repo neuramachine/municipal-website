@@ -1803,3 +1803,9 @@ body.reader #rag-dashboard#rag-dashboard[data-city-results] #municipal-search-dr
 body.reader #rag-dashboard#rag-dashboard[data-city-results] #municipal-search-dropdown .r-broader{
   background:#f1eeff;border:1px solid #d6cdfb;cursor:pointer
 }
+
+.reader .searchPassage a.reader-action,.reader .pt-question-preview a{
+  display:block;max-width:100%;padding:.65rem .75rem;margin:.3rem 0;background:#f0edff;
+  color:#412c91;text-decoration:underline;overflow-wrap:anywhere;line-height:1.55;border-radius:8px;
+}
+.reader .searchPassage a.reader-action:focus-visible,.reader .pt-question-preview a:focus-visible{outline:3px solid #1264be}

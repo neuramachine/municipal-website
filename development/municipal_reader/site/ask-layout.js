@@ -730,6 +730,43 @@
       searchInput.focus({preventScroll:true});
     }
   };
+  dropdown.addEventListener('click',event=>{
+    const trigger=event.target.closest('a,button[data-kind]');
+    if(!trigger || trigger.target==='_blank' || event.button || event.ctrlKey || event.metaKey ||
+       event.shiftKey || event.altKey || stage!=='done' || !root.rememberReaderResults)return;
+    const query=queryNow(), value=searchInput.value, city=searchCity(), home=fromHome;
+    const decisionSearch=localDecisionSearch;
+    const nodes=[answerBox,resultList,localBox,projectBox].filter(Boolean).map(box=>[box,[...box.childNodes]]);
+    const top=dropdown.scrollTop, hits=localHits, count=localCount?.textContent, status=dropdown.dataset.searchState;
+    const message=feedback.textContent, hidden=broader.hidden, expanded=broader.getAttribute('aria-expanded')==='true';
+    const sourcesOnly=dropdown.classList.contains('r-source-results'), controls=searchInput.getAttribute('aria-controls');
+    root.rememberReaderResults(()=>{
+      if(searchCity()!==city)return false;
+      fromHome=home;
+      searchInput.value=query;
+      resetSearch();
+      showMatch(value);
+      stage='done';
+      cityResults(home);
+      for(const [box,children] of nodes)box.replaceChildren(...children);
+      localHits=hits;
+      localDecisionSearch=decisionSearch;
+      if(localCount){
+        localCount.textContent=count;
+        moreLocal.hidden=localBox.childElementCount>=hits.length;
+      }
+      searchInput.setAttribute('aria-controls',controls);
+      if(sourcesOnly)answerBox.after(resultList);
+      dropdown.classList.toggle('r-source-results',sourcesOnly);
+      broader.hidden=hidden;
+      if(!hidden)expandMatches(expanded);
+      searchStatus(status,message);
+      showSearchDropdown(true);
+      dropdown.scrollTop=top;
+      (trigger.isConnected?trigger:searchInput).focus({preventScroll:true});
+      return true;
+    });
+  },true);
   function bindMatchLink(link, label) {
     const url = new URL(link.href);
     // Question routes already identify their wording. Other destinations can
@@ -737,6 +774,9 @@
     const questionRoute = url.searchParams.has('answer') || url.searchParams.has('citizen_question');
     const inDashboard = url.origin === location.origin && url.pathname === location.pathname;
     const inTimeline = url.origin === location.origin && url.pathname === '/progress-timeline/';
+    // Opening evidence (including a document returned as the primary hit)
+    // is not a new selection. Only Reader routes own the search label.
+    if (!inDashboard && !inTimeline) return;
     if (inDashboard && !questionRoute) {
       url.searchParams.set('search_label', label);
       link.href = url.pathname + url.search + url.hash;
@@ -761,7 +801,8 @@
     const a = searchNode('a', label);
     a.href = source ? row.source : row.href;
     if (!source) bindMatchLink(a, row.title);
-    if (source || !new URL(a.href).pathname.endsWith('/ask') || new URL(a.href).origin !== location.origin) {
+    const url = new URL(a.href);
+    if (source || url.origin !== location.origin || ![location.pathname,'/progress-timeline/'].includes(url.pathname)) {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
     }
@@ -804,12 +845,12 @@
     for (const claim of data.statements || []) {
       const row = data.results[claim.reference - 1];
       if (!row) continue;
-      if(!sources.has(row))sources.set(row,{texts:new Set(),quotes:new Set()});
+      if(!sources.has(row))sources.set(row,{texts:new Map(),quotes:new Set()});
       const {texts,quotes}=sources.get(row);
       const text=passageText(claim.text),quote=passageText(claim.quote);
       const original=String(claim.quote||'').trim();
       const header=quote&&original.endsWith(quote)?original.slice(0,-quote.length):'';
-      if(text&&text!==row.title&&!header.includes(text))texts.add(text);
+      if(text&&text!==row.title&&!header.includes(text))texts.set(text,claim.actions||[]);
       if(quote)quotes.add(quote);
     }
     let target=answerBox;
@@ -820,21 +861,29 @@
     }
     for(const [row,{texts,quotes}] of sources){
       const group=searchNode('article','','searchPassage');
-      for(const text of texts){
+      for(const [text,actions] of texts){
         const p=searchNode('p',text);
         p.dir='auto';
         group.append(p);
+        for(const action of actions){
+          if(!action.label || !/^(?:https:\/\/|mailto:|tel:)/i.test(action.href))continue;
+          const link=linkTo({source:action.href},action.label,true);
+          link.className='reader-action';
+          group.append(link);
+        }
       }
       const details = searchNode('details', '', 'searchCitation');
       const sourceDate = /^\d{4}-\d{2}-\d{2}$/.test(row.date) ? row.date.split('-').reverse().join('.') : '';
-      details.append(searchNode('summary',[row.title,sourceDate,row.page&&'עמוד '+row.page].filter(Boolean).join(' · ')||'פרטי המקור'));
+      const pages=row.sources?.map(s=>s.page).filter(Boolean)||[];
+      const pageLabel=pages.length>1?'עמודים '+pages.join(', '):row.page&&'עמוד '+row.page;
+      details.append(searchNode('summary',[row.title,sourceDate,pageLabel].filter(Boolean).join(' · ')||'פרטי המקור'));
       for(const quote of quotes){
         if(texts.has(quote))continue;
         const block=searchNode('blockquote',quote);
         block.dir='auto';
         details.append(block);
       }
-      if(row.href)details.append(linkTo(row, 'פתיחת ' + (kinds[row.kind] || 'הפריט')));
+      if(row.href&&(!row.sources?.length||row.source!==row.href))details.append(linkTo(row, 'פתיחת ' + (kinds[row.kind] || 'הפריט')));
       if (row.sources?.length) {
         for (const source of row.sources) {
           const link = linkTo({source:source.href}, source.page ? 'עמוד ' + source.page : 'המקור', true);
@@ -872,14 +921,6 @@
     } catch {
       // Suggestions are optional. The full search owns the final status.
     }
-  }
-  function answerLabel(data) {
-    const query = queryNow();
-    const cited = (data.statements || []).map(claim => data.results[claim.reference - 1]);
-    const question = cited.find(row => row?.kind === 'question');
-    if (question) return question.title;
-    const title = cited[0]?.title;
-    return title && title.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ? title : query;
   }
   async function answer(request) {
     if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
@@ -950,7 +991,7 @@
         ? resultList.querySelector('a:not([data-source-only])') : resultList.childElementCount);
       if (!broader.hidden) expandMatches(false);
       stage = 'done';
-      showMatch(fromHome ? queryNow() : answerLabel(data));
+      showMatch(queryNow());
       searchStatus(data.status, sourcesOnly
         ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
         : cited.size ? (projectBox.childElementCount?'':'קטעים שנבחרו אוטומטית מהמקורות') : 'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.');
@@ -1040,7 +1081,7 @@
     }
   });
   searchInput.addEventListener('click', () => {
-    if (!fromHome && completedQuery !== null) clearSearch();
+    if (!fromHome && completedQuery !== null && stage!=='done') clearSearch();
     else if (queryNow() && dropdown.hidden && stage === 'pending') schedule();
     else if (queryNow()) showSearchDropdown(true);
   });
@@ -1068,11 +1109,17 @@
     }
   });
   dropdown.addEventListener('click', e => {
-    if (e.target.closest('a, .protocolPlaceOptions button')) showSearchDropdown(false);
+    const link=e.target.closest('a');
+    if(link && (link.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)){
+      if(link.target==='_blank')link.focus({preventScroll:true});
+      return;
+    }
+    if(link || e.target.closest('.protocolPlaceOptions button'))showSearchDropdown(false);
   });
   for (const type of ['pointerdown','focusin']) document.addEventListener(type, event => {
     // WebKit can focus the header when pressing a result, before its click.
     if (type === 'focusin' && event.target === header) return;
+    if (event.target.closest('dialog[open]') && stage==='done')return;
     if (!searchForm.contains(event.target) && !previousShortcut.contains(event.target)) showSearchDropdown(false);
   });
   function clearSearch() { fromHome=false; forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }

@@ -403,3 +403,5 @@
   #reader-welcome:has(.r-initial)>:is(span,progress),#timeline-launch{display:none}
   #reader-welcome noscript{max-width:90vw;text-align:center}
 }
+
+#reader-home #rh-query:focus-visible{outline:3px solid #5033a5;outline-offset:1px;border-radius:8px}

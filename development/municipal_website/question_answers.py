@@ -34,6 +34,18 @@ def source_file(identifier, page=None):
     return original, source['mime'] if source['mime'] in safe_types else 'text/plain; charset=utf-8'
 
 
+def archived_format(database, sha):
+    if not re.fullmatch(r'[0-9a-f]{64}', sha):
+        raise ValueError('Invalid source')
+    with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True)) as db:
+        for table in ('sources','menu_source_files'):
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (table,)).fetchone():
+                row = db.execute(f'SELECT format FROM {table} WHERE sha=?', (sha,)).fetchone()
+                if row:
+                    return row[0]
+    return 'other'
+
+
 @lru_cache(maxsize=24)
 def archived_page(database, sha, page):
     """Rasterize a page of a hash-verified PDF from the reviewed source registry."""

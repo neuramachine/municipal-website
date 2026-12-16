@@ -28,7 +28,7 @@
   const get = sel=>dialog.querySelector(sel);
   const view=get('.av-scroll'), status=get('[role=status]'), pages=get('.av-pages');
   const file=get('.av-file'), original=get('.av-original'), close=get('.av-close');
-  const labels={pdf:'מסמך PDF',image:'תמונה',capture:'צילום מאתר המקור',archive:'תצוגת עמוד שמור · ייתכן שחסרות תמונות',other:'מסמך'};
+  const labels={text:'מסמך טקסט',pdf:'מסמך PDF',image:'תמונה',capture:'צילום מאתר המקור',archive:'תצוגת עמוד שמור · ייתכן שחסרות תמונות',other:'מסמך'};
   let active, image=get('img'), zoom=100;
   function controls(){
     const {page,count}=active;
@@ -76,7 +76,16 @@
       controls();
     };
     next.onerror=()=>{
-      if(active===owner && owner.pending===next)message('לא ניתן להציג תמונה של המקור הזה.');
+      if(active!==owner || owner.pending!==next)return;
+      if(['capture','archive'].includes(owner.kind)){
+        const raw=new URL(owner.link.href);
+        raw.searchParams.set('raw','1');
+        file.href=raw;
+        file.download='';
+        file.textContent='הורדת העותק המקורי';
+        file.hidden=false;
+      }
+      message('לא ניתן להציג תמונה של המקור הזה. אפשר לפתוח את המסמך המקורי.');
     };
     owner.pending=next;
     const url=new URL(owner.url);
@@ -100,7 +109,9 @@
     original.hidden=true;
     original.removeAttribute('href');
     // The file link is independent of preview metadata and page rendering.
+    file.removeAttribute('download');
     file.hidden=link.type!=='application/pdf';
+    file.textContent='פתיחת המסמך המקורי ↗';
     file.href=link.href;
     message('טוען את המקור…');
     dialog.showModal();
@@ -118,7 +129,10 @@
         original.hidden=false;
       }
       file.hidden=['capture','archive'].includes(info.kind);
-      if(info.kind==='other')message('לתצוגה יש לפתוח את המסמך המקורי.');
+      if(info.kind==='text'){
+        file.textContent='קריאת הטקסט המלא ↗';
+        message('הטקסט ייפתח בלשונית נפרדת לקריאה.');
+      }else if(info.kind==='other')message('לתצוגה יש לפתוח את המסמך המקורי.');
       else display(Math.min(owner.count,Math.max(1,page)));
     }catch{
       if(active===owner){

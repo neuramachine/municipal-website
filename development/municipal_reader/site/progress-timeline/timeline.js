@@ -6,7 +6,7 @@ import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
 import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,followLabel,followNotice,projectUpdates,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails} from './question-header.js?v=23';
 import {timelineSearchRows} from './menu-search.js?v=5';
-import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
+import {markCitedPages,questionPagePreviews} from './question-previews.js?v=3';
 
 const {sourceLayer,suggestNationalLayers}=window.MunicipalMapFocus;
 
@@ -197,7 +197,7 @@ export function mountTimeline(doc, data, nav) {
       groups.push(group);
     }
     const wasHidden = sourcePane.hidden;
-    const previews = questionPagePreviews(groups,{doc,root,el,verifiedCopy});
+    const previews = questionPagePreviews(groups,{doc,root,el,verifiedCopy,formats:data.source_formats});
     if (previews) groups.push(previews);
     sourceGroups.replaceChildren(...(groups.length ? groups : [el('p',
       dialog.dataset.answerState === 'loading' ? 'טוען מקורות…' : 'אין פרטי מקורות להצגה לשאלה זו.')]));

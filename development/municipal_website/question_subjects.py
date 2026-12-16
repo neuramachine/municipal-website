@@ -37,5 +37,10 @@ def apply_subjects(collection):
         previous = assignment['topic_ids']
         kept = [topic for topic in previous if topic not in change['remove']]
         assignment['topic_ids'] = list(dict.fromkeys([change['subject'], *kept]))
+    if __package__:
+        from .reader_relationships import complete_topics
+    else:
+        from reader_relationships import complete_topics
+    complete_topics(graph)
     collection['question_subjects'] = edition['questions']
     return collection

@@ -20,6 +20,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
 from macos.resident_catalog import SOURCE_EXTENSIONS
 from macos.manage import LOOKUPS, check_lookups, snapshot_id
 from municipal_intelligence_refresh.resident_geography.local_maps import read_edition
+from municipal_website import reader_relationships as relationships
 import packing_parity
 from readiness import question_coverage
 
@@ -271,6 +272,7 @@ def presentation(raw, sources, versions=None, question_ids=()):
                          'document_sha256': sources[aliases[ident]]['sha256']}
                         for ident in sorted(seen)]
     graph = raw['topic_graph']
+    relationships.complete_topics(graph)
     stories = []
     for row in graph['scenarios']:
         if row['municipality_id'] != CITY:
@@ -291,9 +293,8 @@ def presentation(raw, sources, versions=None, question_ids=()):
     nodes = by_id(graph['nodes'])
     parents = list(topics)
     for ident in parents:
-        # Reviewed assignments also use topic aliases without a separate
-        # display node. Keep the assignment and its original fallback label.
-        parent = nodes.get(ident, {}).get('parent_id')
+        # Preserve the whole path to the category, not just the leaf.
+        parent = nodes[ident].get('parent_id')
         if parent and parent not in topics:
             topics.add(parent)
             parents.append(parent)
@@ -313,8 +314,8 @@ def presentation(raw, sources, versions=None, question_ids=()):
                                    for row in raw['municipalities'] if row['id'] == CITY],
                 'meetings': [row for row in raw['meetings'] if row['id'] in {r['meeting_id'] for r in records}],
                 'episodes': records, 'evidence': visible_evidence, 'claims': claims, 'uncertainties': [],
-                'topic_graph': {'nodes': [{k:n[k] for k in ('id','kind','label','label_he','parent_id','aliases')
-                                           if k in n} for n in graph['nodes'] if n['id'] in topics],
+                'topic_graph': {'nodes': [{k:n[k] for k in ('id','kind','label','label_he','parent_id','aliases','municipality_id')
+                                           if k in n and (k != 'municipality_id' or n[k])} for n in graph['nodes'] if n['id'] in topics],
                                 'assignments': assignment_rows,
                                 'scenarios': stories},
                 'item_source_passages': {'views': keys(raw['item_source_passages']['views'],
@@ -509,7 +510,7 @@ def stage_code(checkout, site, commit, *, reader=False):
                 selected.append(name)
             continue
         if not (path.suffix == '.py' and path.parts[0] in ('development','municipal_data')
-                or path in LOOKUPS or path.is_relative_to(MACOS)
+                or path in LOOKUPS or path == WEB / 'data/reader-relationships.json' or path.is_relative_to(MACOS)
                 or path.is_relative_to(WEB / 'site') and path.suffix in {'.js','.css','.html','.woff2'}
                 or name in (str(WEB / 'requirements.txt'), str(EVENT_MAP))
                 or name in {'development/municipal_context_map/web/protocol-map.js',
@@ -861,7 +862,7 @@ def main():
     collection, aliases, docs = presentation(reviewed_presentation, sources, versions, question_ids)
     ids = set(by_id(collection['episodes']))
     stories = set(by_id(collection['topic_graph']['scenarios']))
-    dump(resident / 'presentation.json', collection)
+    relationships.check_topics(collection['topic_graph'], {r['id']:r['municipality_id'] for r in collection['episodes']})
     dump(resident / 'question-coverage.json', question_coverage(reviewed_timeline))
     archive_docs = {row['sha256']: ident for ident, row in sources.items()}
     replacements = load(args.citation_replacements) if args.citation_replacements else {}
@@ -871,10 +872,17 @@ def main():
         replacements[original] = {'new_sha256': version['sha256'], 'publisher_url': version['publisher_url']}
     timeline_input = recite_timeline(reviewed_timeline, replacements, sources) if replacements else reviewed_timeline
     packed = timeline(timeline_input, ids, archive_docs)
+    # Use the same admitted byte versions as the source route, including
+    # approved replacements. A physical page field alone says nothing about MIME.
+    packed['source_formats'] = {doc: sources[doc]['mime'] for doc in sorted(set(packed['source_copies'].values()))}
     answers_present = set(by_id(packed['questions']))
     if any(not story['events'] and story['reviewed_question_id'] not in answers_present
            for story in collection['topic_graph']['scenarios']):
         raise ValueError('An answer-only story lost its supporting question')
+    titles = {q['id']:q['title'] for q in packed['menu_questions'] if q['kind']=='map-question'}
+    relationships.project_geography(geo, titles)
+    relationships.check_questions(packed, geo, collection, prepare=True)
+    dump(resident / 'presentation.json', collection)
     dump(resident / 'timeline.json', packed)
     dump(resident / packing_parity.REFERENCE_FILE, parity)
     dump(resident / 'guidance.json', guidance(raw('guidance'), ids, stories))

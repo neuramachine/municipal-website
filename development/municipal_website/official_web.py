@@ -348,8 +348,8 @@ def answer(chat,question,keep,hits,passages,catalog):
         text=' '.join(block.split())
         if text not in passages[ref-1]['text'] or not es.identifiers(question)<=es.identifiers(text):
             return abstain
-        # Associated links remain in the cited capture. The answer itself never
-        # issues an external link or exposes a source URL as a model instruction.
+        # Keep the unmodified quotation as the binding to reviewed actions.
+        # Only the gateway may convert that exact block into clickable targets.
         display=re.sub(r'\s*\(https?://[^ )]+\)|https?://\S+', '',text).strip()
         dates=hit['focus']['dates']
         if dates['published']:

@@ -68,7 +68,7 @@ function catalogue(){
 }
 // Keep the home controls and their handlers in the same versioned module.
 // A running Reader can still have an earlier entry page cached in memory.
-const isHome=(url=location)=>!url.hash&&[...new URLSearchParams(url.search).keys()].every(k=>['municipality','research'].includes(k));
+const isHome=(url=location)=>(!url.hash||['#rh-query','#page-content'].includes(url.hash))&&[...new URLSearchParams(url.search).keys()].every(k=>['municipality','research'].includes(k));
 let attached, surface, expected = '';
 const main=frame.parentElement;
 let preparedCity, pendingRoute, readyTimer, geographySettled, styled;
@@ -132,9 +132,23 @@ function dashboardReady(){
 }
 window.addEventListener('reader-ready',dashboardReady);
 document.querySelector('.skip-link').addEventListener('click',event=>{
-  if(main.inert)return;
-  const action=frame.contentDocument?.querySelector('.narrativeSkip');
-  if(action){event.preventDefault(); action.click();}
+  // A focus destination isn't a detail route, including during preload.
+  event.preventDefault();
+  if(home && !home.hidden){
+    const query=document.getElementById('rh-query');
+    if(query && !query.disabled)query.focus();
+    else {home.tabIndex=-1;home.focus();}
+    return;
+  }
+  const doc=frame.contentDocument;
+  const search=doc?.querySelector('#ask-question');
+  if(search && (hasCityResults() || doc.querySelector('#municipal-search-dropdown:not([hidden])'))){
+    search.focus();
+    doc.getElementById('rag-dashboard').layoutSearch.resumeReaderQuery();
+    return;
+  }
+  const action=doc?.querySelector('.narrativeSkip');
+  if(action)action.click();else main.focus();
 });
 let returningTo;
 const waiting = new WeakSet();
@@ -210,7 +224,7 @@ function loadDashboard(p){
     welcome.querySelector('span').textContent='טוענים את ההחלטות והמקורות…';
   }
   geographySettled=styled=false;
-  moduleReady=import('./timeline.js?v=107').catch(()=>null);
+  moduleReady=import('./timeline.js?v=108').catch(()=>null);
   catalogue();
   readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
@@ -364,6 +378,16 @@ async function attach() {
   const styles=doc.querySelector('link[href^="/reader.css"]');
   doc.head.insertBefore(css,styles||null);
   const dashboard = doc.getElementById('rag-dashboard');
+  // Keep live answer nodes in this frame only. A history entry carries
+  // an opaque key, never the query, passages or a request to submit again.
+  const searches=new Map();
+  dashboard.rememberReaderResults=restore=>{
+    const id=crypto.randomUUID();
+    searches.set(id,restore);
+    if(searches.size>6)searches.delete(searches.keys().next().value);
+    history.replaceState({...history.state,readerSearch:id},'');
+  };
+  dashboard.restoreReaderResults=id=>searches.get(id)?.();
   function navigate(query, hash = '', fromSearch = false) {
     if (!dashboard.applySearchRoute || dashboard.dataset.loaded !== 'true') return false;
     const next = new URL(location.href);
@@ -477,6 +501,19 @@ function resetResultsEntry(){
   history.replaceState(null,'','?'+new URLSearchParams({municipality}));
 }
 window.addEventListener('popstate', () => {
+  const saved=history.state?.readerSearch;
+  const board=frame.contentDocument?.getElementById('rag-dashboard');
+  if(saved && board?.restoreReaderResults && surface){
+    const query=params();
+    if(key(attached.location.search)!==key(query)) {
+      board.applySearchRoute(query);
+      surface.syncRoute();
+    }
+    showDashboard();
+    dismiss();
+    surface.restore();
+    if(board.restoreReaderResults(saved))return;
+  }
   if(history.state?.readerResults){
     // Forward can reuse the mounted results. After a record selection or a
     // reload the in-memory answer is gone, so return to the search form.
@@ -511,7 +548,7 @@ window.addEventListener('popstate', () => {
   }
   surface?.restore(parentView);
 });
-window.addEventListener('hashchange', () => surface?.restore());
+window.addEventListener('hashchange', () => { if(!main.inert && !isHome())surface?.restore(); });
 // Start with the header menus closed, including when the URL was copied
 // while a menu was open. Answer and evidence links still open their detail.
 const [initialDetail] = new URLSearchParams(location.hash.slice(1)).keys();

@@ -72,6 +72,8 @@ def original_lines(text):
 def minutes(path, pages, words, exact, months, years, title=""):
     """Pair a subject-bearing numeric turn and its own vote, never the next motion."""
     turns, date, last = [], '', None
+    heading_text = ''
+    date_page = None
     with pymupdf.open(path) as pdf:
         # Some minutes date only the cover. Cite it when it supplies the date.
         cover = sp.compact(pdf[0].get_text()[:180])
@@ -85,14 +87,16 @@ def minutes(path, pages, words, exact, months, years, title=""):
                 continue
             if last is not None and page != last+1:
                 turns.clear()
+                heading_text, date, date_page = '', '', None
             last = page
+            heading_text = ''  # A heading quoted with a turn must be on its physical page.
             blocks = pdf[page-1].get_text('blocks', sort=True)
             for pos,block in enumerate(blocks):
                 text = sp.compact(block[4])
                 if not text or not re.search(r'[a-zA-Zא-ת]', text):
                     continue
                 if block[1] < pdf[page-1].rect.height * .18 and sp.date_context(text):
-                    date = text
+                    date, date_page = text, page
                     continue
                 if DECISION.match(text):
                     # A trailing short final line may be a separate PDF block.
@@ -104,8 +108,16 @@ def minutes(path, pages, words, exact, months, years, title=""):
                     # the amount must share the topic, in this order, on linked pages.
                     subject = overlap(words,text)
                     options = []
-                    for number,turn in turns:
+                    for number,turn,topic in turns:
+                        # A numbered motion heading disambiguates otherwise
+                        # identical subjects. Never transfer its value to a
+                        # different numbered resolution on the same subject.
+                        keys = identifiers(topic)
+                        if keys and not keys <= identifiers(text):
+                            continue
                         common = overlap(subject,turn)
+                        if topic:
+                            turn = topic+' '+turn
                         if len(common) >= 2 and re.search(r'\d',turn):
                             options.append((len(common), number, turn))
                     context = sp.date_context(date) or cover_months
@@ -117,8 +129,18 @@ def minutes(path, pages, words, exact, months, years, title=""):
                         used = {page}
                         if document_ids or (not date and header):
                             used.add(1)
+                        elif date_page:
+                            used.add(date_page)
                         if options:
-                            _,number,turn = max(options,key=lambda x:x[0])
+                            # Equally strong turns with different figures need
+                            # review, not a tie broken by position in the file.
+                            strongest = max(n for n,_,_ in options)
+                            candidates = [(p,t) for n,p,t in options if n==strongest]
+                            if len({tuple(NUMBER.findall(t)) for _,t in candidates})>1:
+                                turns.clear()
+                                heading_text = ''
+                                continue
+                            number,turn = candidates[0]
                             used.add(number)
                             # Open the amount page first. Preserve the vote and
                             # original cover as supporting physical pages.
@@ -127,10 +149,15 @@ def minutes(path, pages, words, exact, months, years, title=""):
                             # The resolution can state the amount itself.
                             yield sorted(used), ' '.join((header,text)).strip()
                     turns.clear()
+                    heading_text = ''
                 elif re.match(r'^\s*:|^[^:]{1,45}:',text):
-                    turns.append((page,text))
+                    turns.append((page,text,heading_text))
+                elif (identifiers(text) and len(overlap(words,text))>=2
+                      and len(text)<140 and re.search(r'\d\s*[-–—]',text)):
+                    heading_text = text
+                    turns.clear()
                 elif turns and turns[-1][0]==page:
-                    turns[-1]=(page,turns[-1][1]+' '+text)
+                    turns[-1]=(page,turns[-1][1]+' '+text,turns[-1][2])
 
 
 def number_index(db):

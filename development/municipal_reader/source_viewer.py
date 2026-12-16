@@ -56,7 +56,7 @@ def serve_preview(handler, corpus, path):
         pdf = mime == 'application/pdf'
         picture = mime in ('image/png','image/jpeg','image/webp','image/gif')
         kind = ('pdf' if pdf else 'image' if picture else 'capture' if fingerprint in CAPTURES
-                else 'archive' if mime.split(';')[0]=='text/html' else 'other')
+                else 'archive' if mime.split(';')[0]=='text/html' else 'text' if mime.split(';')[0]=='text/plain' else 'other')
         page = int(q.get('page','0'))
         if page == 0:
             info = dict(kind=kind, pages=1, original=publisher(corpus,identifier,fingerprint))

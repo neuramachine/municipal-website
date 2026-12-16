@@ -46,11 +46,13 @@ class ReaderPreviews:
 
     def get(self, ident, page):
         file, kind, digest = self.catalog.source(ident)
-        publication = self.publications[ident]
-        if publication['sha256'] != digest:
+        publication = self.publications.get(ident)
+        if not publication and self.catalog.web and ident in self.catalog.web.paths:
+            publication = dict(sha256=self.catalog.web.paths[ident][1], urls=[])
+        if not publication or publication['sha256'] != digest:
             raise ValueError('Reader citation differs from the resident register')
         preview_kind = {
-            'application/pdf': 'pdf', 'text/html': 'archive',
+            'application/pdf': 'pdf', 'text/html': 'archive', 'text/plain': 'text',
         }.get(kind, 'image' if kind in IMAGE_TYPES else 'other')
         if digest in self.captures and preview_kind == 'archive':
             preview_kind = 'capture'
@@ -102,13 +104,26 @@ def render_html():
         with playwright.chromium.launch(channel='chrome', timeout=8000) as browser:
             context = browser.new_context(java_script_enabled=False, service_workers='block', offline=True,
                                           viewport={'width': 960, 'height': 760}, locale='he-IL')
-            context.route('**/*', lambda route: route.abort())
+            # Navigate to one synthetic document with CSP in the response.
+            # set_content relies on a page lifecycle signal that may never fire
+            # with publisher scripting disabled. Nothing can leave the browser.
+            origin = 'https://archive.invalid/'
+            def serve(route):
+                if (route.request.url == origin and route.request.is_navigation_request()
+                        and route.request.frame == page.main_frame and page.url == 'about:blank'):
+                    route.fulfill(body=html, content_type='text/html; charset=utf-8',
+                                  headers={'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; "
+                                           "img-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'"})
+                else:
+                    route.abort()
+            context.route('**/*', serve)
             page = context.new_page()
-            policy = b"""<meta http-equiv="Content-Security-Policy" content="default-src 'none';
-                         style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">"""
-            page.set_content((policy + html).decode('utf-8', errors='replace'), timeout=6000,
-                             wait_until='domcontentloaded')
-            page.add_style_tag(content="""
+            page.goto(origin, timeout=6000)
+            page.evaluate("""css => {
+                const style = document.createElement('style');
+                style.textContent = css;
+                document.head.append(style);
+            }""", """
                 body { font:20px/1.65 Arial,sans-serif; color:#26374b; margin:32px; overflow-wrap:anywhere }
                 img,table { max-width:100% }
                 img:not([src^="data:"]),iframe,video,nav,dialog,form { display:none!important }

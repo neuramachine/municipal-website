@@ -1,0 +1,102 @@
+{
+  "https://katsrin.com/uploads/n/1575459504.4403.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "1e8a9fea245b9b2c0d7c6fe9adc55ddf1ccd3972f28b0b1c5ea6dfb5be0e97fd",
+    "title": ""
+  },
+  "https://katsrin.com/uploads/n/1575459507.5884.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "b444755fb4610984916bedeedf86ed129720240000385e2b3ae40bf910cdc919",
+    "title": ""
+  },
+  "https://katsrin.com/uploads/n/1575460812.9678.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "65d0dac3bba87e14e874407e2b60ac86496d97db65041dcc19c9a68ed6df7dd4",
+    "title": ""
+  },
+  "https://katsrin.com/uploads/n/1592898224.6740.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "fd056a69a660031148fb6c4c96ba733c02e2b1db7c6ae7528b89b6bc7302902d",
+    "title": ""
+  },
+  "https://katsrin.com/uploads/n/1603891394.4969.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "93e83d9dfc623ec70daf4af0b10f6e4f32a5b2456c0ff91c9aa47ea016f59fc6",
+    "title": ""
+  },
+  "https://katsrin.com/uploads/n/1611042234.6287.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "93e83d9dfc623ec70daf4af0b10f6e4f32a5b2456c0ff91c9aa47ea016f59fc6",
+    "title": ""
+  },
+  "https://katsrin.com/uploads/n/1637823487.1087.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "aefc01816294a4611a7243673aad554742ae3dcdebf09d9690de3f65b175f035",
+    "title": ""
+  },
+  "https://www.misgav.org.il/uploads/n/1562837317.7168.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "1b44a6f18962300778b1837855bb56bc31a652ee5ac095926ba9557d0de8daff",
+    "title": ""
+  },
+  "https://www.misgav.org.il/uploads/n/1562837320.5106.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "df0d70b39e997ff6d34aff4baf84cfb127c34c3525229c971b8a57de251774f5",
+    "title": ""
+  },
+  "https://www.misgav.org.il/uploads/n/1562837354.1925.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "df61a26f099e00b7ab22b5a28cb32213b1a435a22aa27eac59c71d584f6ca7ee",
+    "title": ""
+  },
+  "https://www.misgav.org.il/uploads/n/1562837356.6752.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "47dd6e97b2f3163a46c785ee2e69380af4ad0b21566c6621dfe21a75a1998c0a",
+    "title": ""
+  },
+  "https://www.misgav.org.il/uploads/n/1562837422.5094.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "d7e0f3e6e57731d77cd8da37897645a7ad46301bcf36d6dd118a0b71b97cd462",
+    "title": ""
+  },
+  "https://www.misgav.org.il/uploads/n/1585748340.6107.pdf": {
+    "mime": "application/pdf",
+    "redirects": [],
+    "sha256": "9b73ab3566f66c5025685f532fcd2fe1f43d5f75db65996220fb7d4cd50da4df",
+    "title": ""
+  },
+  "https://www.nevo.co.il/law_html/Law01/500_849.htm": {
+    "mime": "text/html",
+    "redirects": [
+      "https://www.nevo.co.il/law_html/law00/121269.htm"
+    ],
+    "sha256": "94e209d40e3ec2aa257f0a6d5185e06dd10716b8a31d800bba9408a1cf8272c0",
+    "title": "צו רישוי עסקים (עסקים טעוני רישוי), תשע\"ג-2013"
+  },
+  "https://www.nevo.co.il/law_html/law01/251_012.htm": {
+    "mime": "text/html",
+    "redirects": [],
+    "sha256": "81e90c4abf6acf4dd711a3786e3af099b510d28f972587a78d516d8c8773461c",
+    "title": "תקנות למניעת מפגעים (רעש בלתי סביר), תש\"ן-1990"
+  },
+  "https://www.nevo.co.il/law_html/law01/p212m1_001.htm": {
+    "mime": "text/html",
+    "redirects": [
+      "https://www.nevo.co.il/law_html/law00/74267.htm"
+    ],
+    "sha256": "213cd6bf3de350043f4e9ffe3b6e137c7a43b547ff71f0330e2252a1e2d35fde",
+    "title": "חוק רישוי עסקים, תשכ\"ח-1968"
+  }
+}

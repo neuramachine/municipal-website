@@ -22,6 +22,9 @@ def city_pack(db, city):
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='menu_questions'").fetchone():
         titles = dict(db.execute("SELECT id,title FROM menu_questions WHERE city=? AND kind='renter-question'", (city,)))
         pack["renters"] = [dict(q, title=titles[q["id"]]) for q in pack["renters"] if q["id"] in titles]
+        from municipal_website.reader_relationships import project_geography
+        map_titles = dict(db.execute("SELECT id,title FROM menu_questions WHERE city=? AND kind='map-question'", (city,)))
+        project_geography(pack, map_titles)
     from municipal_intelligence_refresh.resident_geography.evidence_places import evidence_places
     from municipal_intelligence_refresh.resident_geography.local_maps import read_edition, project_questions
     edition=read_edition(db,city)
