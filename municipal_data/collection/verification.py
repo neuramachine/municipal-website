@@ -230,6 +230,26 @@ def check_item(db,arc,ident,revision,settings):
                   f"Document #{ident} needs its original reviewer settings: {prior.get('model','manual')} {prior.get('effort','')}.")
     return item
 
+def selection_units(db,items):
+    """Preview manual classification against pinned extractions, without calling a model."""
+    L.require(isinstance(items,list) and 1<=len(items)<=25 and all(
+        isinstance(x,dict) and type(x.get('id')) is int and type(x.get('revision')) is int for x in items)
+        and len({x['id'] for x in items})==len(items),'Choose 1–25 distinct documents.')
+    counts=[]
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        for entry in items:
+            item=L.get(db,'items',entry['id'])
+            L.require(item['revision']==entry['revision'] and not item['doc'] and item['extraction']
+                      and item['step'] in review.STEPS and reader.visible(arc,item)
+                      and (not item['owner'] or (item['expires'] or 0)<time.time()),
+                      f"Document #{item['id']} changed or is unavailable. Refresh Documents.")
+            try:
+                counts.append(sections.units(item))
+            except (OSError,ValueError) as exc:
+                raise ValueError(f"Document #{item['id']} needs a new extraction. Deselect it to continue.") from exc
+    return counts
+
+
 def run_file(db,control,job,key,until):
     ident=job['item']
     window=control.execute('SELECT topics FROM review_windows WHERE job=?',(job['id'],)).fetchone()
@@ -424,7 +444,7 @@ def classify_original(db,control,job,ask,spec,hold,until):
         item=check_item(db,arc,ident,job['revision'],job)
     process.capture(db,item)
     doc=process.candidate(item)
-    parts=sections.split(doc) if job['run'] and job['units']>1 else []
+    parts=sections.split(doc) if job['units']>1 else []
     L.require(len(parts)<=job['units'],'Source size changed. Preview again.')
     original=None if parts else review_source.prepare(item,doc)
     ask.settings=job
@@ -546,6 +566,10 @@ class Verifier:
                   'Confirm the model, sharing public originals and importing verified records.')
         until=body.get('grantUntil')
         units=second_read.cost(db,items) if compare else [1]*len(items)
+        if not compare and 'reviewUnits' in body:
+            # Legacy clients approved one unit each. Never expand a request silently.
+            units=selection_units(db,items)
+            L.require(body['reviewUnits']==units,'Section count changed. Preview again.')
         if codex_review.agent(body['model']):
             body=dict(body,model=codex_review.resolve(body['model'],body['effort'],body.get('allowCodex')))
             amount,key=0,None

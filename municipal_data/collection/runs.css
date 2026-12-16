@@ -366,3 +366,49 @@ input[data-select-review]{margin:0 9px 0 0;vertical-align:middle;width:17px;heig
 .comparison h3{margin:0}
 .diffGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;overflow-wrap:anywhere;font-size:14px}
 .diffGrid strong{grid-column:1/-1;color:#994518;border-top:1px solid #d7dfe3;padding-top:8px}
+
+/* Document totals cover every matching page. */
+#results:has(.docTools){overflow:clip}
+.docTools{position:sticky;top:0;z-index:2;background:#f6faf8;flex-wrap:wrap;gap:10px 18px;padding:12px 18px;border-block:1px solid var(--line)}
+.docTools label{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+#selectPage{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--main)}
+#results td .reviewOne{display:block;white-space:normal;padding:5px 0;margin:3px 0 0;text-decoration:underline;text-underline-offset:3px}
+#results tr[data-detail=item]{scroll-margin-top:105px}
+.docTools #reviewSelected{margin-left:auto}
+.docTools #selectionCount{color:var(--muted);font-size:13px}
+#docSummary summary,.recordedType{color:var(--main);font-weight:600}
+#typeScope .link{white-space:normal;text-align:left;margin-top:10px;overflow-wrap:anywhere}
+#docSummary p{margin:8px 0 12px;font-size:13px}
+.docTotals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.docTotals input{width:100%;margin:8px 0}
+.docCounts{max-height:255px;overflow:auto}
+.docCounts button{display:flex;justify-content:space-between;gap:14px;width:100%;text-align:left;padding:9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.docCounts button:hover{background:var(--wash)}
+.docCounts b{color:var(--main)}
+#results tr:has([data-select-review]:checked){background:#edf7f3}
+@media(max-width:790px){
+ .docTotals{grid-template-columns:minmax(0,1fr)}
+ .docCounts{max-height:180px}
+ .docTools{padding:10px 14px;gap:8px 12px;font-size:13px}
+ .docTools #reviewSelected{margin-left:0}
+ .docTools #selectionCount{flex-basis:100%}
+ #results td .reviewOne{margin-left:auto;text-align:right}
+ #results tr[data-detail=item]{scroll-margin-top:180px}
+}
+
+/* Documents has its own multi-select. Other views keep their single-city picker. */
+#docCities{position:relative;margin:0;min-width:0;width:274px}
+#docCities summary{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;background:white;border:1px solid #d6e0dd;color:var(--main)}
+#docCities summary::-webkit-details-marker{display:none}
+#docCities summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#docCities .panel{position:absolute;top:calc(100% + 6px);right:0;z-index:10;width:min(364px,93vw);padding:14px;box-shadow:0 10px 32px #123a3226}
+#docCities .row{margin-top:10px}
+#docCities input[type=search]{width:100%}
+#docOptions{max-height:min(35vh,310px);overflow:auto;margin-top:10px;border-block:1px solid var(--line);overscroll-behavior:contain}
+#docOptions label{display:flex;align-items:center;gap:9px;padding:9px 4px;cursor:pointer}
+#docOptions label:hover,#docOptions label:has(:checked){background:#edf7f3}
+#docOptions input,#selectCityDocs{flex:none;width:17px;height:17px;min-height:0;margin:0;accent-color:var(--main)}
+#docCities .applyDocuments{display:flex;align-items:center;gap:9px;padding:12px 4px 2px;cursor:pointer;font-size:13px}
+#docCities .panel{max-height:85dvh;overflow:auto}
+#manualMode:not(:empty){margin:-5px 0 16px 25px}
+@media(max-width:790px){#docCities{flex:1}#docCities .panel{left:0;right:auto}}

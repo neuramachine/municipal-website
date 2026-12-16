@@ -115,6 +115,62 @@ def verifiable(item):
     return bool(item['extraction'] and not item['doc'] and item['step'] in ('initial','independent','adjudicate','proof')
                 and (not item['owner'] or (item['expires'] or 0)<time.time()))
 
+# Archive metadata is large. Retain only roles, invalidating on archive or WAL changes.
+_role_cache={}
+_role_lock=threading.Lock()
+
+
+def document_groups(db,suffix,args,sort,role_filter):
+    """Count each matching ledger item once. Never promote discovery hints to types."""
+    groups={}
+    eligible=[]
+    roles={}
+    proposals={}
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='merge_proposals'").fetchone():
+        proposals=dict(db.execute('SELECT item,role FROM merge_proposals'))
+    query="""SELECT id,city,doc,sha,step,stage,revision,owner,expires,
+             length(extraction)>0 AS extraction"""+suffix+' ORDER BY '+sort
+    with closing(L.connect(L.ARCHIVE,'ro')) as arc:
+        wal=L.ARCHIVE.with_name(L.ARCHIVE.name+'-wal')
+        try:
+            version=(L.ARCHIVE,L.ARCHIVE.stat().st_mtime_ns,wal.stat().st_mtime_ns if wal.exists() else None)
+        except FileNotFoundError:
+            version=object()
+        with _role_lock:
+            if version not in _role_cache:
+                _role_cache.clear()
+                _role_cache[version]={}
+            cache=_role_cache[version]
+        arc.execute('BEGIN')
+        for row in db.execute(query,args):
+            ident=row['id']
+            role=None
+            if row['doc']:
+                key=(row['doc'],row['sha'])
+                if key not in cache:
+                    record=arc.execute("""SELECT coalesce(json_extract(metadata_json,'$.verified_document_type.role'),
+                        json_extract(metadata_json,'$.original_document_role'),json_extract(metadata_json,'$.document_type'))
+                        FROM documents WHERE id=? AND sha256=? AND retrieval_status!='sealed_not_opened'""",key).fetchone()
+                    cache[key]=record[0] if record else None
+                role=cache[key]
+            if row['step']=='merge' and proposals.get(ident) and reader.visible(arc,row):
+                role='Pending · '+proposals[ident]
+            elif row['step']=='store' and row['stage']=='verified' and reader.visible(arc,row):
+                history=review.record(db,ident)
+                if history.get('proof',{}).get('body',{}).get('accept'):
+                    role=history[review.winner(history)]['body']['role']
+            if not isinstance(role,str) or role.strip().lower() in ('','unknown','unreviewed','unclassified'):
+                role='Unclassified'
+            if role_filter and role_filter!=role:
+                continue
+            roles[ident]=role
+            groups.setdefault((row['city'],role),[]).append(ident)
+            if verifiable(row) and reader.visible(arc,row):
+                eligible.append(dict(id=ident,revision=row['revision']))
+    return dict(groups=[dict(city=c,role=r,ids=ids) for (c,r),ids in groups.items()],
+                eligible=eligible),roles
+
+
 def listing(db,q):
     view = q['view']
     if view=='archive':
@@ -165,6 +221,13 @@ def listing(db,q):
     if city:
         conditions.append('city=?')
         args.append(city)
+    if view=='documents' and q.get('cities'):
+        cities=json.loads(q['cities'])
+        L.require(isinstance(cities,list) and all(isinstance(c,str) and c for c in cities),
+                  'Choose municipalities from the list.')
+        if cities:
+            conditions.append('city IN (SELECT value FROM json_each(?))')
+            args.append(json.dumps(cities))
     if view in ('documents','sources'):
         for key,field in (('year','years'),('family','hints')):
             if val:=q.get(key):
@@ -174,19 +237,30 @@ def listing(db,q):
         conditions.append('('+' OR '.join(f'instr(lower(coalesce({field},"")),lower(?))>0' for field in search)+')')
         args.extend([q['q'].strip()]*len(search))
     suffix = ' FROM '+table+' WHERE '+' AND '.join(conditions)
-    total = db.execute('SELECT count(*)'+suffix,args).fetchone()[0]
-    offset = max(0,int(q.get('offset',0)))
+    extra={}
+    if view=='documents' and q.get('breakdown'):
+        if not db.in_transaction:
+            db.execute('BEGIN')
+        extra,roles=document_groups(db,suffix,args,sort,q.get('docType'))
+        if q.get('docType'):
+            suffix+=' AND id IN (SELECT value FROM json_each(?))'
+            args.append(json.dumps(list(roles)))
+    total = len(roles) if extra else db.execute('SELECT count(*)'+suffix,args).fetchone()[0]
+    offset = min(max(0,int(q.get('offset',0))),max(0,(total-1)//25*25))
     items = rows(db,'SELECT '+fields+suffix+' ORDER BY '+sort+' LIMIT 25 OFFSET ?',(*args,offset))
     if view=='documents':
+        ready={x['id'] for x in extra['eligible']} if extra else set()
         for x in items:
+            if extra:
+                x['documentType']=roles[x['id']]
             x['reading']=reader.availability(x)
-            x['verifiable']=verifiable(x)
+            x['verifiable']=x['id'] in ready if extra else verifiable(x)
             x.pop('extraction')
     if view in ('gaps','missing'):
         for x in items:
             x['baseline'] = json.loads(db.execute('SELECT baseline FROM authorities WHERE code=?',(x['id'],)).fetchone()[0])
             x['open'] = gaps(db,x['city'])
-    return {'items':items,'total':total,'offset':offset}
+    return {'items':items,'total':total,'offset':offset,**extra}
 
 def gaps(db,city):
     result = {}
@@ -449,6 +523,8 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path=='/api/verification':
                 with closing(runs.database()) as control:
                     data=runs.verification.status(control)
+                    if 'selection' in q:
+                        data['reviewUnits']=runs.verification.selection_units(db,json.loads(q['selection']))
                     for job in data['jobs']:
                         if job['status']=='staged':
                             current=L.get(db,'items',job['item'])

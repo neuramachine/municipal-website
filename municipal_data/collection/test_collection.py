@@ -107,6 +107,30 @@ class Workflow(unittest.TestCase):
         self.assertEqual([x[:3] for x in found],[('file','https://example.test/reports/audit.pdf','Annual report')])
         self.assertEqual(list(intake.entries(b'{"items":null}',dict(kind='table',url=URL),URL,[HOST])),[])
 
+    def test_document_breakdown(self):
+        with self.arc:
+            self.arc.execute("INSERT INTO documents(id,sha256,retrieval_status,metadata_json) VALUES(?,?,?,?)",
+                             ('record','1','open',json.dumps({'verified_document_type':{'role':'budget'}})))
+        with self.db:
+            for i in range(30):
+                self.db.execute("""INSERT INTO items(id,city,sha,doc,step,stage,extraction,hints,years)
+                    VALUES(?,?,?,?,?,?,?,?,?)""",(i+1,CITY if i<28 else 'Other',str(i),
+                    'record' if i in (1,2) else None,'initial','processed','{}','["planning"]','["2025"]'))
+        def results(**kw):
+            return dashboard.listing(self.db,dict(view='documents',breakdown='1',**kw))
+        data=results(offset=25)
+        self.assertEqual((data['total'],len(data['items']),len(data['eligible'])),(30,5,28))
+        self.assertEqual({(g['city'],g['role']):len(g['ids']) for g in data['groups']},
+            {(CITY,'budget'):1,(CITY,'Unclassified'):27,('Other','Unclassified'):2})
+        self.assertEqual(results(docType='budget')['items'][0]['id'],2)
+        self.assertEqual(results(city=CITY,year='2025',docType='Unclassified')['total'],27)
+        self.assertEqual(results(family='finance')['total'],0)
+        self.assertEqual(results(cities=json.dumps([CITY,'Other']),docType='Unclassified')['total'],29)
+        self.assertEqual(results(cities=json.dumps(['Other',"Bet She'an"]))['total'],2)
+        self.assertEqual(results(cities='[]')['total'],30)
+        with self.assertRaises(ValueError):
+            results(cities='"Other"')
+
     def test_sources(self):
         i = self.route('json','https://example.test/feed',{'field':'items.*.Attachments.*'})
         result = self.poll(i,b'{"items":[{"Attachments":["/annual.docx","/ignore.png"]}]}','application/json')

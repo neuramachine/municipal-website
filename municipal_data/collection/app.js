@@ -90,8 +90,8 @@ function tableRow(x){
     let url=x.url
     try{url=decodeURIComponent(url.split('/').pop()||url)}catch{}
     cols=[link(x.city)+'<small>#'+id+' · '+(file?esc(x.stage):esc(x.kind))+'</small>',
-      '<div dir="auto">'+esc(x.title||url.slice(0,100))+'</div><small>'+esc([join(x.hints),join(x.years)].filter(Boolean).join(' · ')||'No register clues')+'</small>'+(file?documentLinks(x):''),
-      file?pill(labels[x.step],['recover','repair','inspect','prior_review'].includes(x.step)?'warn':x.step==='done'?'':'blue'):pill(human(x.status),x.status==='ready'?'':'warn'),
+      '<div dir="auto">'+esc(x.title||url.slice(0,100))+'</div><small>'+esc([join(x.hints),join(x.years)].filter(Boolean).join(' · ')||'No register clues')+'</small>'+(file?(x.documentType?'<small class="recordedType">'+esc(human(x.documentType))+'</small>':'')+documentLinks(x):''),
+      file?pill(labels[x.step],['recover','repair','inspect','prior_review'].includes(x.step)?'warn':x.step==='done'?'':'blue')+verifyButton(x):pill(human(x.status),x.status==='ready'?'':'warn'),
       file?(x.receipt?'Verified receipt':x.doc?'Archive match':x.owner&&x.expires>Date.now()/1000?'Claimed':human(x.origin)):(x.last?date(x.last):x.status==='failed'?'Prior failure':'Awaiting check')]
  }else if(v==='issues'){
     entity='issue'
@@ -121,15 +121,87 @@ async function api(path,params={},body){
 }
 function report(e){$('#error').textContent=e.message;$('#error').hidden=false}
 function stamp(){$('#updated').textContent='Local ledger · Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
-async function showList(){
+function documentCities(){
+ const picker=$('#city').closest('.picker')
+ $('#docCities')?.remove()
+ picker.style.display=state.view==='documents'?'none':''
+ if(state.view!=='documents')return
+ const selected=state.cities|| (state.city?[state.city]:[])
+ const menu=document.createElement('details')
+ menu.id='docCities'
+ const caption=!selected.length?'All municipalities':selected.length===data.cities.length?'All '+fmt(selected.length)+' selected':selected.length<=2?selected.join(', '):fmt(selected.length)+' municipalities'
+ menu.innerHTML=`<summary aria-label="Municipalities · ${esc(caption)}">${icon('pin')}<span>${esc(caption)}</span>▾</summary>
+  <div class="panel"><input type="search" aria-label="Find municipalities" placeholder="Search English or Hebrew…">
+   <div class="row"><button class="link" id="matchCities">Select all</button><button class="link" id="resetCities">Clear selection</button></div>
+   <div id="docOptions"></div>
+   <label class="applyDocuments"><input type="checkbox" id="selectCityDocs"> Also select all matching documents</label>
+   <div class="row"><span aria-live="polite"></span><button class="primary" id="applyCities">Apply</button></div></div>`
+ picker.after(menu)
+ const search=menu.querySelector('input'),list=$('#docOptions')
+ const draft=new Set(selected)
+ let matches=[]
+ function count(){
+  menu.querySelector('[aria-live]').textContent=draft.size?fmt(draft.size)+' selected':'No municipality filter'
+ }
+ function draw(){
+  const text=search.value.trim().toLowerCase()
+  matches=data.cities.filter(c=>(c.city+' '+c.he).toLowerCase().includes(text))
+  list.innerHTML=matches.map(c=>`<label><input type="checkbox" value="${esc(c.city)}" ${draft.has(c.city)?'checked':''}>
+   <span>${esc(c.city)} · <bdi>${esc(c.he)}</bdi></span></label>`).join('')||'<p>No matches</p>'
+  $('#matchCities').textContent=(text?'Select matches':'Select all')+' ('+fmt(matches.length)+')'
+  $('#matchCities').disabled=!matches.length
+  count()
+ }
+ menu.ontoggle=()=>{
+  if(!menu.open)return
+  draft.clear()
+  selected.forEach(c=>draft.add(c))
+  $('#selectCityDocs').checked=false
+  search.value=''
+  draw()
+  search.focus()
+ }
+ search.oninput=draw
+ list.onchange=e=>{
+  if(e.target.checked)draft.add(e.target.value)
+  else draft.delete(e.target.value)
+  count()
+ }
+ $('#matchCities').onclick=()=>{matches.forEach(c=>draft.add(c.city));draw()}
+ $('#resetCities').onclick=()=>{draft.clear();search.value='';$('#selectCityDocs').checked=false;draw()}
+ $('#applyCities').onclick=()=>{
+  const selectDocuments=$('#selectCityDocs').checked
+  const names=[...draft].sort()
+  state.city=names.length===1?names[0]:''
+  state.cities=names.length>1?names:undefined
+  state.offset=0
+  $('#city').value=state.city
+  documentCities()
+  $('#docCities summary').focus()
+  showList(selectDocuments)
+ }
+ menu.onkeydown=e=>{
+  if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}
+ }
+}
+document.addEventListener('click',e=>{
+ const menu=$('#docCities[open]')
+ if(menu&&!menu.contains(e.target))menu.open=false
+})
+async function showList(selectDocuments=false){
  const n=++seq
  try{
-  const d=await api('list',state)
+  // Keep explicit checkmarks in the picker. An unrestricted query also includes
+  // shared documents whose publishers aren't in the municipality catalog.
+  const cities=state.cities?.length===data.cities.length?[]:state.cities||[]
+  const d=await api('list',state.view==='documents'?{...state,cities:JSON.stringify(cities),breakdown:1}:state)
   if(n!==seq)return
   $('#results').innerHTML=table(d);stamp()
   if(state.view==='documents'){
    history.replaceState(null,'',location.pathname+(Object.keys(docFilters).find(k=>docFilters[k]===state.filter)||''))
-   setupReview(d.items)
+   state.offset=d.offset
+   setupReview(d,selectDocuments)
+   if(selectDocuments)$('#results').scrollIntoView()
   }
  }catch(e){report(e)}
 }
@@ -142,6 +214,7 @@ async function show(){
   data=d
   const v=state.view, s=d.stats
   $('#city').innerHTML=cityOptions(state.city,'All municipalities')
+  documentCities()
   $('#status').textContent=d.paused?'Collection paused':'Collection enabled'
   $('#status').className='badge '+(d.paused?'warn':'')
   $('#eyebrow').textContent='Municipal archive  /  Checkpoint '+d.checkpoint
@@ -195,7 +268,7 @@ async function details(entity,id){
  }else{
   html+='<h3 dir="auto">'+esc(x.title||'Untitled publisher link')+'</h3><p>'+safeUrl(x.url)+'</p>'
   if(entity==='item'){
-    html+=documentLinks(x)+line('Stage',human(x.stage))+line('Next step',labels[x.step])+line('Media',x.media)+line('File size',fmt(x.size)+' bytes')+'<p>'+esc(x.detail)+'</p>'
+    html+=documentLinks(x)+line('Stage',human(x.stage))+line('Next step',labels[x.step])+verifyButton(x)+line('Media',x.media)+line('File size',fmt(x.size)+' bytes')+'<p>'+esc(x.detail)+'</p>'
     if(x.doc)html+='<h3>Database record</h3><button class="link" data-detail="archive" data-id="'+esc(x.doc)+'">View in archive →</button>'+line('ID',x.doc)+(x.archive?line('Sections with text',x.archive.text_pages+' / '+x.archive.pages)+line('Recorded role',x.archive.role||'Undetermined'):'<p>Archive binding needs rechecking.</p>')
     html+=sub('Original and checksum',x.path+'\n'+x.sha)+sub('Publisher links',x.locations)
     if(x.receipt)html+=sub('Verification receipt',JSON.parse(x.receipt))
@@ -232,11 +305,15 @@ function explain(){
  '<h3>Coverage</h3><p>Minutes, budgets and signed statements use the later 194 municipalities. Planning and work programmes cover all 224. Blank years mean that evidence has not been confirmed.</p>'+
  '<h3>Controls</h3><p>Choose Collect to configure, preview or stop work. Opening the desk never starts collection. Use the review workflow for independent source and text checks. Only verified items can be stored.</p>')
 }
-function go(view,filter='',city=state.city){
+function go(view,filter='',city){
+ const cities=view==='documents'&&state.view==='documents'&&city===undefined?state.cities:undefined
+ city??=state.city
  clearTimeout(queryTimer)
+ documentSelection.clear()
  if(drawer.open)drawer.close()
  history.replaceState(null,'',location.pathname+(view==='runs'?'#collect':view==='registry'?(city?'?city='+encodeURIComponent(city):'')+'#registry':''))
  state={view,city,filter,q:'',year:'',family:'',offset:0}
+ if(cities)state.cities=cities
  window.scrollTo(0,0);show()
 }
 document.addEventListener('click',async e=>{
@@ -252,7 +329,12 @@ document.addEventListener('click',async e=>{
   else if(b.id==='close')drawer.close()
   else if(b.id==='clear')go(state.view,'','')
   else if(b.id==='newNote'||d.note!==undefined)openDialog('Local issue log',noteForm(d.note||state.city,'',d.entity,d.ref))
-  else if(d.page){state.offset+=Number(d.page);await showList();window.scrollTo(0,0)}
+  else if(d.page){
+   state.offset+=Number(d.page)
+   await showList()
+   if(state.view==='documents')$('#results')?.scrollIntoView()
+   else window.scrollTo(0,0)
+  }
  }catch(err){report(err)}
 })
 document.addEventListener('change',e=>{

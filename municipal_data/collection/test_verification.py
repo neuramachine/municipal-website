@@ -1005,6 +1005,12 @@ class AdvancedReview(unittest.TestCase):
         self.assertEqual(old,self.metadata())
 
     def test_new_sections(self):
+        self.check_new_sections(manual=False)
+
+    def test_documents_section_preview_and_start(self):
+        self.check_new_sections(manual=True)
+
+    def check_new_sections(self,manual):
         import pymupdf
         with pymupdf.open(stream=fixture.fixture(),filetype='pdf') as pdf:
             for _ in range(23):
@@ -1028,9 +1034,23 @@ class AdvancedReview(unittest.TestCase):
             usage(50,10)
             return answer,dict(rendered_pages=count,response_id='fixture',model=body['model'],effort='medium')
         with patch.object(review_model,'call',side_effect=send) as api:
-            job=self.sectional_run()
-        self.assertEqual(job['status'],'finished',job)
-        self.assertEqual(api.call_count,9)
+            if manual:
+                entries=[dict(id=item,revision=L.get(self.db,'items',item)['revision'])]
+                units=verification.selection_units(self.db,entries)
+                self.assertEqual(units,[3])
+                self.args.update(items=entries,model='gpt-5.4-mini',effort='medium',reviewUnits=[1],limitCents=72)
+                with self.assertRaisesRegex(ValueError,'Section count changed'):
+                    self.manager.command(self.db,self.args)
+                self.args.update(reviewUnits=units)
+                with self.assertRaisesRegex(ValueError,'reservation changed'):
+                    self.manager.command(self.db,self.args)
+                api.assert_not_called()
+                self.args.update(limitCents=216)
+                self.finish('stored')
+            else:
+                job=self.sectional_run()
+                self.assertEqual(job['status'],'finished',job)
+            self.assertEqual(api.call_count,9)
         self.assertEqual(self.metadata()['source_topics'],['library'])
         proof=review.record(self.db,item)['proof']['body']
         self.assertEqual(set(proof['observations']),{'1','13','25'})

@@ -227,15 +227,29 @@ async function showClassification(button,anchor=null,previous=''){
 }
 let returnToFiles
 function verifyButton(x){
- if(!x.verifiable)return ''
- return '<button type="button" class="link reviewOne" data-verify="'+x.id+'" data-revision="'+x.revision+'">Classify</button>'
+ if(!x.verifiable||['working','queued'].includes(x.classificationJob?.status)||pausedReview(x.classificationJob))return ''
+ const action=x.step==='initial'?'Classify':'Continue classification'
+ return '<button type="button" class="link reviewOne" data-verify="'+x.id+'" data-revision="'+x.revision+'" aria-label="'+action+' document '+x.id+'">'+action+'…</button>'
 }
-function setupReview(items){
+const documentSelection=new Set()
+let documentScope=''
+function setupReview({items,groups,eligible},selectDocuments=false){
+ // Selection belongs to one filter set, independent of the current page.
+ const scope=JSON.stringify([state.city,state.cities,state.filter,state.family,state.year,state.q,state.docType])
+ if(scope!==documentScope)documentSelection.clear()
+ documentScope=scope
+ groups??=items.map(x=>({city:x.city,role:x.documentType||'Unclassified',ids:[x.id]}))
+ eligible??=items.filter(x=>x.verifiable)
+ const ids=new Set(groups.flatMap(g=>g.ids))
+ for(const id of documentSelection)if(!ids.has(id))documentSelection.delete(id)
+ if(selectDocuments)for(const id of ids)documentSelection.add(id)
  clearInterval(verifyTimer)
  const panel=document.createElement('section')
  panel.className='panel reviewPanel'
- panel.innerHTML='<div class="row"><div><b>Document classification</b><small>Review classification and text against original pages. Choose automatic merge or review first.</small></div>'+
-  '<div class="flex"><button class="link" id="openMergeList">Review queue</button><button class="link" id="reviewAll">Select eligible on page</button><button class="secondary" id="reviewSelected" disabled>Classify selected</button></div></div><div id="reviewProgress"></div>'
+ panel.innerHTML='<div class="row"><div><b>Document classification</b><small>Initial judgment means the text is ready for its first classification. Choose Classify to preview the model and merge settings.</small></div>'+
+  '<div class="flex"><button class="link" id="openMergeList">Review queue</button></div></div>'+
+  '<div id="typeScope"></div><details id="docSummary"><summary></summary><p>Counts use the recorded document type. Discovery clues are separate. Choose a row to filter the list.</p>'+
+  '<div class="docTotals"></div></details><div id="reviewProgress"></div>'
  panel.querySelector('#openMergeList').onclick=()=>openMergeList().catch(report)
  if(state.filter!=='advanced'){
   const queue=document.createElement('button')
@@ -253,33 +267,108 @@ function setupReview(items){
  }
  $('#results').before(panel)
  for(const p of document.querySelectorAll('.reviewPanel'))if(p!==panel)p.remove()
- const eligible=items.filter(x=>x.verifiable)
- for(const item of eligible){
-  const cell=panel.nextElementSibling.querySelector('tr[data-id="'+item.id+'"] td')
+ const tools=document.createElement('div')
+ tools.className='flex docTools'
+ tools.innerHTML='<label><input type="checkbox" id="selectPage"> Select page ('+items.length+')</label>'+
+  '<button class="link" id="reviewAll"></button><button class="link" id="clearDocuments">Clear selection</button>'+
+  '<span id="selectionCount" role="status"></span><button class="primary" id="reviewSelected" disabled>Classify selected</button>'
+ $('#results .listHead').after(tools)
+ const pageBox=tools.querySelector('#selectPage')
+ const picked=documentSelection
+ const boxes=[]
+ for(const item of items){
+  const cell=$('#results tr[data-id="'+item.id+'"] td')
   if(!cell)continue
   const box=document.createElement('input')
   box.type='checkbox'
   box.dataset.selectReview=item.id
-  box.setAttribute('aria-label','Select document '+item.id+' for verification')
+  box.setAttribute('aria-label','Select document '+item.id)
+  box.onchange=()=>{
+   if(box.checked)picked.add(item.id)
+   else picked.delete(item.id)
+   update()
+  }
+  boxes.push(box)
   cell.prepend(box)
  }
- const boxes=[...document.querySelectorAll('[data-select-review]')]
- const selected=()=>eligible.filter(x=>boxes.some(b=>b.checked&&Number(b.dataset.selectReview)===x.id))
- function update(){
-  const n=selected().length
-  $('#reviewSelected').disabled=!n
-  $('#reviewSelected').textContent='Classify selected ('+n+')'
-  $('#reviewAll').hidden=$('#reviewSelected').hidden=!boxes.length
-  $('#reviewAll').disabled=!boxes.length
-  $('#reviewAll').textContent=n&&n===boxes.length?'Clear selection':'Select eligible on page'
+ const summary=$('#docSummary')
+ const ready=()=>eligible.filter(x=>picked.has(x.id))
+ function drill(key,value){
+  state[key]=value
+  state.offset=0
+  $('#city').value=state.city
+  if(key==='city'){state.cities=undefined;documentCities()}
+  showList()
  }
- for(const b of boxes)b.onchange=update
- $('#reviewAll').onclick=()=>{
-  const checked=boxes.some(b=>!b.checked)
-  for(const b of boxes)b.checked=checked
+ if(state.docType){
+  const reset=document.createElement('button')
+  reset.className='link'
+  reset.textContent=human(state.docType)+' ×'
+  reset.setAttribute('aria-label','Clear document type filter')
+  reset.onclick=()=>drill('docType','')
+  $('#typeScope').append(reset)
+ }
+ const lists=['city','role'].map((key,i)=>{
+  const title=i?'Document type':'Municipality'
+  const block=document.createElement('section')
+  block.innerHTML='<h3>'+title+'</h3><input type="search" aria-label="Find '+title.toLowerCase()+'" placeholder="Find '+title.toLowerCase()+'…"><div class="docCounts"></div>'
+  summary.querySelector('.docTotals').append(block)
+  const input=block.querySelector('input'),list=block.querySelector('.docCounts')
+  let counts=[]
+  function draw(){
+   const term=input.value.trim().toLowerCase()
+   list.innerHTML=counts.map(([name,n],index)=>human(name).toLowerCase().includes(term)?
+    '<button data-count="'+index+'"><span>'+esc(i?human(name):name)+'</span><b>'+fmt(n)+'</b></button>':'').join('')||'<small>No matches</small>'
+  }
+  input.oninput=draw
+  list.onclick=e=>{
+   const b=e.target.closest('button')
+   if(b)drill(i?'docType':'city',counts[b.dataset.count][0])
+  }
+  return totals=>{
+   counts=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
+   if(summary.open)draw()
+  }
+ })
+ function totals(){
+  const cities=new Map(),types=new Map()
+  for(const g of groups){
+   const n=picked.size?g.ids.reduce((s,id)=>s+Number(picked.has(id)),0):g.ids.length
+   if(!n)continue
+   cities.set(g.city,(cities.get(g.city)||0)+n)
+   types.set(g.role,(types.get(g.role)||0)+n)
+  }
+  summary.querySelector('summary').textContent='Breakdown · '+fmt(cities.size)+' municipalities · '+fmt(types.size)+' document types'+(picked.size?' · Selected only':'')
+  lists[0](cities)
+  lists[1](types)
+ }
+ summary.ontoggle=()=>{if(summary.open)totals()}
+ function update(){
+  for(const box of boxes)box.checked=picked.has(Number(box.dataset.selectReview))
+  const onPage=boxes.filter(b=>b.checked).length
+  pageBox.disabled=!boxes.length
+  pageBox.checked=!!onPage&&onPage===boxes.length
+  pageBox.indeterminate=!!onPage&&onPage<boxes.length
+  const n=ready().length
+  $('#selectionCount').textContent=picked.size?fmt(picked.size)+' selected · '+fmt(n)+' ready for classification':'Select rows or choose Classify on a ready document.'
+  $('#reviewSelected').disabled=!n
+  $('#reviewSelected').textContent=n>25?'Classify first 25 of '+fmt(n):'Classify selected ('+fmt(n)+')'
+  $('#reviewAll').disabled=picked.size===ids.size
+  $('#reviewAll').textContent='Select all matches ('+fmt(ids.size)+')'
+  $('#clearDocuments').hidden=!picked.size
+  totals()
+ }
+ pageBox.onchange=()=>{
+  for(const {id} of items){
+   if(pageBox.checked)picked.add(id)
+   else picked.delete(id)
+  }
   update()
  }
- $('#reviewSelected').onclick=()=>previewVerification(selected()).catch(report)
+ $('#reviewAll').onclick=()=>{for(const id of ids)picked.add(id);update()}
+ $('#clearDocuments').onclick=()=>{picked.clear();update()}
+ // Keep the existing per-request consent, cost preview and revision checks.
+ $('#reviewSelected').onclick=()=>previewVerification(ready().slice(0,25)).catch(report)
  update()
  const active=j=>['queued','working'].includes(j.status)
  let wasBusy=false,busy=false
@@ -324,9 +413,12 @@ function setupReview(items){
  verifyTimer=timer
 }
 async function previewVerification(items,compare=false,run=0,query='',file=null){
- const calls=file?file.units*4:compare?(await postRun({action:'comparisonPreview',items})).calls:items.length*4
+ const manual=!file&&!compare
+ const selection=manual?items.map(({id,revision})=>({id,revision})):null
+ const setup=await api('verification',manual?{selection:JSON.stringify(selection)}:{})
+ const units=manual?setup.reviewUnits.reduce((n,count)=>n+count,0):0
+ const calls=file?file.units*4:compare?(await postRun({action:'comparisonPreview',items})).calls:units*4
  const pref=compare?'desk.second.':'desk.review.'
- const setup=await api('verification')
  if(file&&(!file.button.isConnected||!drawer.open))return
  const count=items.length
  const preferred=localStorage.getItem(pref+'providerModel')
@@ -344,6 +436,8 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
     (file.reclassify?(sourceNotice(file.attribution)||'<p>Municipal source unconfirmed. The file must establish the municipality.</p>')+'<label>Focus for the first reading (optional)<textarea id="reviewFocus" maxlength="600" dir="auto"></textarea></label><small>The independent reader won’t see your note or previous results.</small>':line('Missing',fieldNames(file.fields)))+
     '<p class="destination">Only this file. Passing results wait in Review for your approval. The original collection stays unchanged.</p>':
     '<h2>'+(compare?'Review ':'Classify ')+count+' document'+(count===1?'':'s')+'</h2>')+
+  (manual?'<p id="manualScope">Document IDs · '+items.map(x=>'#'+x.id).join(', ')+
+   (units>count?'<br><b>'+units+' review sections</b> · Long PDFs are checked in sections before merging.':'')+'</p>':'')+
   '<div class="runGrid"><label>'+(compare?'Reviewer':'Classification')+' model<select id="reviewModel">'+classifierOptions(setup.options,model)+'</select></label>'+
   '<label>Reasoning<select id="reviewEffort">'+options(Object.fromEntries(setup.efforts.map(k=>[k,human(k)])),effort)+'</select></label></div>'+
   (file?'':compare?'<p>OpenAI receives the public document and municipality name. The reviewer works independently. You’ll see differences side by side.</p>':
@@ -353,15 +447,16 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   '<div id="reviewRates"><div class="reviewCost">'+(file?'Required budget ':'Reserve ')+'<b id="reviewReserve"></b> · '+(file?'Up to '+calls+' regular calls':'Up to '+calls+' paid call'+(calls===1?'':'s'))+
   '<small>'+(file?'This is a separate limit for one file. ':'Separate from collection spending. ')+'Actual charges depend on tokens used. Purchased credits may be used.</small></div>'+
   '<details class="reviewScope"><summary>API details · <span id="reviewRate"></span></summary>'+
-  '<p>Document IDs · '+items.map(j=>'#'+j.id).join(', ')+'</p><p id="tokenPrices"></p>'+
+  (manual?'':'<p>Document IDs · '+items.map(j=>'#'+j.id).join(', ')+'</p>')+'<p id="tokenPrices"></p>'+
   (file?'<small>Up to four regular calls per section and one replacement for each failed check. Verified public source links accompany the original. No database merge without approval.</small>':compare?'<small>One call per section. The reviewer checks classification without seeing the initial labels. This does not verify every transcribed character.</small>':
-  '<small>Original pages, workbook values and extracted text may go to OpenAI for classification, independent reading, adjudication and text checks. Files over 24 rendered pages or 80 KB of extracted text, missing formula results and unsupported originals need separate review.</small>')+'</details>'+
+  '<small>Original pages, workbook values and extracted text may go to OpenAI for classification, independent reading, adjudication and text checks. Large PDFs are split automatically. Oversized Office files, missing formula results and unsupported originals need separate review.</small>')+'</details>'+
   (compare?'':'<small>Original pages and extracted content go to OpenAI. Each failed check can receive one automatic review within the limit.</small>')+
   '</div><form id="verifyForm"><div id="reviewAccount"><div class="runGrid"><label>Available credit (USD)<input type="number" id="reviewCredit" required step="0.01" min="'+(cents/100).toFixed(2)+'" value="'+esc(amount||'')+'"></label>'+
   '<label>Grant cutoff date<input id="reviewUntil" type="date" required value="'+esc(until||'')+'"></label></div>'+
   '<label>'+(ref?'Saved project key · optional override':'Project API key')+'<input id="reviewKey" type="password" autocomplete="off" '+(ref?'':'required')+'></label>'+
   '</div><label class="choice"><input type="checkbox" id="manualHold" '+(localStorage.getItem('desk.merge.hold')!=='0'?'checked':'')+'> Review before merge</label>'+
-  '<label><input type="checkbox" id="reviewConsent" required> <span id="reviewTerms">I checked the balance and authorize this paid request.</span> <span id="manualMode"></span></label>'+
+  '<small id="manualMode"></small>'+
+  '<label><input type="checkbox" id="reviewConsent" required> <span id="reviewTerms">I checked the balance and authorize this paid request.</span></label>'+
   '<p id="verifyError" role="alert"></p><button class="primary">'+(file?'Start for this file':compare?'Start independent review':'Start classification')+'</button></form>'+
   (file?'<p><button class="secondary" id="cancelFileReview">'+(file.run?'Back to run documents':'Cancel')+'</button></p>':compare?'<button class="link" id="cancelCompare">Back to review queue</button>':''))
  if(file)$('#cancelFileReview').onclick=back
@@ -370,7 +465,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
  if(compare||file){hold.checked=true;hold.closest('label').style.display='none'}
  function mode(){
   $('#reviewConsent').checked=false
-  $('#manualMode').textContent=file?'':compare?'Compare only. No merge.':hold.checked?'Results wait for my approval.':'Passing records will be imported automatically.'
+  $('#manualMode').textContent=file?'':compare?'Compare only. No merge.':hold.checked?'Passing results go to Review. You approve them before they enter the archive.':'Passing results enter the archive automatically.'
  }
  hold.onchange=()=>{localStorage.setItem('desk.merge.hold',hold.checked?'1':'0');mode()}
  mode()
@@ -383,7 +478,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   $('#reviewAgent').hidden=!signed
   $('#reviewAccount').querySelectorAll('input').forEach(el=>{el.disabled=!!signed})
   $('#reviewConsent').checked=false
-  $('#reviewTerms').textContent=signed?'Send public source material to Codex using my account allowance.':'I checked the balance and authorize this paid request.'
+  $('#reviewTerms').textContent=signed?'I authorize sending public document content to Codex and using my account allowance for this request.':'I checked the balance and authorize this paid request.'
   $('#verifyError').textContent=file?.blocked||''
   if(file)$('#verifyForm button').disabled=!!file.blocked
   if(signed){cents=0;return}
@@ -414,7 +509,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
   const args=file?{...access,action:'start',allowStore:false,spec:{
    reviewFile:{id:file.id,run:file.run,revision:file.revision,signature:file.signature,...(file.reclassify?{reclassify:true,focus:$('#reviewFocus').value}:{})},
    classModel:picker.value,classEffort:reasoning.value,budgetCents:cents,grantUntil,reviewBeforeMerge:true}}:
-   {...access,action:'verify',compare,items:compare?items:items.map(x=>({id:x.id,revision:x.revision})),allowStore:!hold.checked,
+   {...access,action:'verify',compare,items:compare?items:selection,...(manual?{reviewUnits:setup.reviewUnits}:{}),allowStore:!hold.checked,
     reviewBeforeMerge:hold.checked,model:picker.value,effort:reasoning.value,limitCents:cents,grantUntil}
   $('#reviewKey').value=''
   picker.disabled=reasoning.disabled=button.disabled=true
@@ -440,7 +535,7 @@ async function previewVerification(items,compare=false,run=0,query='',file=null)
    }
    if(compare){await openMergeList(run,false,query,'Independent review started. Status updates automatically.');return}
    drawer.close()
-   go('documents','advanced',state.view==='documents'?state.city:'')
+   go('documents','advanced',state.view==='documents'?undefined:'')
   }catch(error){
    err.textContent=error.message
    picker.disabled=reasoning.disabled=button.disabled=false
