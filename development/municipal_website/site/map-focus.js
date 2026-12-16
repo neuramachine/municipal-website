@@ -492,7 +492,16 @@
     const clear=document.createElement('button');
     clear.type='button';
     clear.textContent='ניקוי שכבות ארציות';
-    tools.append(clear);box.append(title,note,densityNote,tools,choices);
+    const warning=document.createElement('div'),retry=document.createElement('button');
+    warning.setAttribute('role','status');
+    retry.type='button';retry.dataset.retryLayers='';
+    retry.textContent='ניסיון נוסף לטעינת השכבות';
+    retry.onclick=()=>{
+      // Keep the pin and layer preferences. The renderer reuses known layers.
+      title.focus({preventScroll:true});
+      change();
+    };
+    tools.append(clear);box.append(title,warning,retry,note,densityNote,tools,choices);
     const entries=[];
     const shortcuts=document.createElement('div');
     shortcuts.className='nationalSuggestions';
@@ -631,7 +640,8 @@
         save.textContent=saved?'עדכון ההעדפה':'שמירת הבחירה';
         save.title='שמירת שכבות למפות '+guidance.label+' ברשות זו בדפדפן הזה';
       }
-      let count=0,failed=0,pending=0;
+      let count=0,pending=0;
+      const failed=[];
       for(const entry of entries){
         const {layer,shortcut}=entry;
         const current=layer.checked?(status.get(layer.aliases[0].toLowerCase())||'loading'):'off';
@@ -639,7 +649,7 @@
           nearby:'מבחר קרוב',sparse:'ללא סימון נוסף',zoom:'בהגדלה',hidden:'מוסתרת'}[current];
         if(layer.checked)count++;
         if(current==='loading')pending++;
-        if(current==='unavailable'||current==='unconfirmed')failed++;
+        if(current==='unavailable'||current==='unconfirmed')failed.push(layer.label_he);
         const pressed=String(!!layer.checked);
         for(const {button,badge} of shortcut?[entry,shortcut]:[entry]){
           if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
@@ -649,9 +659,12 @@
           if(badge.textContent!==text)badge.textContent=text;
         }
       }
+      const message=failed.length?'לא ניתן לאשר את הצגת השכבות הבאות ב־GovMap: '+failed.join(', ')+'. המפה חלקית.':'';
+      if(warning.textContent!==message)warning.textContent=message;
+      retry.hidden=!failed.length;
       const summary='שכבות ארציות · GovMap'+(count?' ('+count+')':countSuggested?' · '+countSuggested+' הצעות':'')+
         (mode==='auto'?' · אוטומטי':mode==='saved'?' · שמור':'')+
-        (failed?' · '+failed+' לא אושרו':pending?' · טוען…':'');
+        (failed.length?' · מפה חלקית ('+failed.length+')':pending?' · טוען…':'');
       if(title.textContent!==summary)title.textContent=summary;
       clear.disabled=!count;
     };
