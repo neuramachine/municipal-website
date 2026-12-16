@@ -1334,6 +1334,9 @@
     });
     mapLayout();
     root.readerMap=()=>displayMap(true);
+    // The remaining deferred scripts handle account controls. The parent
+    // can mount the Reader now, without waiting for those requests.
+    if (parent !== window) parent.dispatchEvent(new parent.Event('reader-controls-ready'));
     update();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

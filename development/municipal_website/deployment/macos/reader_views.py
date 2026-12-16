@@ -1,5 +1,6 @@
 """Presentation and archive images for the Reader on the resident origin."""
 
+from collections import OrderedDict
 import csv
 from functools import lru_cache
 import json
@@ -18,9 +19,35 @@ HTML_RENDER_LOCK = Lock()
 IMAGE_TYPES = {'image/jpeg', 'image/png'}
 
 
-def pdf_preview(file, number, longest_side, *, max_scale=float('inf')):
+# Process-local cache of rendered pages only. Never cache the underlying
+# admission decision, a path lookup, or bytes without an approved digest.
+_PAGE_LIMIT = 32 * 1024 * 1024
+_pages = OrderedDict()
+_page_bytes = 0
+
+
+def pdf_preview(file, number, longest_side, *, max_scale=float('inf'), digest=None):
+    global _page_bytes
+    # Serialize misses for the same page as well as PDF library access.
+    with PDF_LOCK:
+        if not digest or not number:
+            return _render(file, number, longest_side, max_scale)
+        key = digest, number, longest_side, max_scale
+        if key in _pages:
+            _pages.move_to_end(key)
+            return _pages[key]
+        image = _render(file, number, longest_side, max_scale)
+        if len(image) <= _PAGE_LIMIT:
+            while _page_bytes + len(image) > _PAGE_LIMIT:
+                _page_bytes -= len(_pages.popitem(last=False)[1])
+            _pages[key] = image
+            _page_bytes += len(image)
+        return image
+
+
+def _render(file, number, longest_side, max_scale):
     # PyMuPDF requires serialized access, including the existing source route.
-    with PDF_LOCK, pymupdf.open(file) as pdf:
+    with pymupdf.open(file) as pdf:
         if not number:
             return len(pdf)
         if not 1 <= number <= len(pdf):
@@ -63,7 +90,7 @@ class ReaderPreviews:
             count = pdf_preview(file, 0, 2400) if preview_kind == 'pdf' else 1
             return json.dumps({'kind': preview_kind, 'pages': count, 'original': original}).encode(), 'application/json', digest
         if preview_kind == 'pdf':
-            return pdf_preview(file, page, 2400), 'image/png', digest
+            return pdf_preview(file, page, 2400, digest=digest), 'image/png', digest
         if page != 1:
             raise IndexError('Unknown page')
         if preview_kind == 'image':

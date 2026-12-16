@@ -244,10 +244,33 @@ def map_behavior(origin):
     circle = lookup('/context-api/map-circle-points', origin, **MAP_POINT, radius=650)
     pending = circle['remaining_layers']
     points = list(circle['points'])
+
+    def live_response(layers):
+        request = {**MAP_POINT, 'layers': ','.join(layers)}
+        return lookup('/context-api/map-circle-points', origin, **request, radius=650, archive=1)
+
+    def live_points(result, layers):
+        # Marker equality alone cannot distinguish a verified empty layer
+        # from a failed fetch, or a truncated response from a complete one.
+        if (result.get('incomplete_layers', []) != []
+                or not isinstance(result.get('complete_layers'), list)
+                or sorted(result['complete_layers'], key=str) != sorted(layers)
+                or not isinstance(result.get('points'), list)
+                or any(not isinstance(row, dict) or str(row.get('layerId')) not in layers for row in result['points'])):
+            raise MapBehaviorMismatch(f'Unverified live map coverage for {layers!r}, '
+                                      f'completed {result.get("complete_layers")!r}')
+        return result['points']
+
+    required = MAP_POINT['layers'].split(',')
+    if not isinstance(pending, list) or any(layer not in required for layer in pending):
+        raise MapBehaviorMismatch('Invalid map continuation')
+    # Exercise both paths even when one reports partial coverage. No
+    # successful layer in either response can fill a gap in the other.
+    followup = live_response(pending) if pending else None
+    full = live_response(required)
     if pending:
-        followup = {**MAP_POINT, 'layers': ','.join(pending)}
-        points.extend(lookup('/context-api/map-circle-points', origin, **followup, radius=650, archive=1)['points'])
-    archive = lookup('/context-api/map-circle-points', origin, **MAP_POINT, radius=650, archive=1)['points']
+        points.extend(live_points(followup, pending))
+    archive = live_points(full, required)
     # Compare the final visible inventory, regardless of which request
     # supplied its points. Round positions to metres to ignore float noise.
     def markers(rows):

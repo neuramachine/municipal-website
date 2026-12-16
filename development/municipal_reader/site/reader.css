@@ -182,7 +182,9 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard .pt-selected-decision .pt-decision-context .r-gap h3{color:#92520f}
 .reader #rag-dashboard#rag-dashboard .pt-selected-decision .pt-decision-context .pt-section p{font-size:16px;line-height:1.46}
 .reader #rag-dashboard#rag-dashboard .pt-selected-decision p.pt-decision-topic{display:block;grid-column:1/-1;order:3;font-size:15px;font-weight:600;color:var(--secondary);line-height:1.4;margin:0}
-.reader #rag-dashboard#rag-dashboard .pt-decision-protocol:has(.pt-section,.pt-decision-more:not([hidden])){border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
+/* WebKit can crash matching a list inside :has() as views change.
+   Use one descendant test with :is() for alternatives, here and on the map. */
+.reader #rag-dashboard#rag-dashboard .pt-decision-protocol:has(:is(.pt-section,.pt-decision-more:not([hidden]))){border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
 .reader #rag-dashboard#rag-dashboard .pt-selected-decision .pt-decision-protocol h3{font-size:16px}
 .reader #rag-dashboard#rag-dashboard .pt-protocol-decisions{padding:0;margin:0;list-style:none;display:block}
 .reader #rag-dashboard#rag-dashboard .pt-selected-decision :is(.pt-protocol-decisions a,.pt-decision-more){font-size:16px;line-height:1.5;color:var(--brand);text-decoration:none;white-space:normal;font-weight:600}
@@ -503,7 +505,7 @@ body.reader #narrative-story-picker .nStoryChoice strong{font-size:14.5px!import
 body.reader #narrative-story-picker .nStoryChoice[aria-pressed=true] strong{font-weight:640!important;color:#4d458b!important}
 body.reader #narrative-story-picker .nStoryChoice small{font-size:12.5px!important;font-weight:470!important;color:var(--secondary)!important;white-space:nowrap}
 body.reader .rm-list-meta{display:flex;align-items:center;gap:8px;line-height:1.3}
-body.reader .rm-list-meta .nDecisionLinkHint{display:flex;align-items:center;gap:4px;margin-inline-start:auto;font-size:12px!important;color:#677796!important}
+body.reader .rm-list-meta .nDecisionLinkHint{display:flex;align-items:center;gap:4px;margin-inline-start:auto;font-size:12px!important;color:#51617e!important}
 body.reader .rm-list-meta .nDecisionLinkHint svg{width:13px!important;height:13px!important}
 body.reader .nStoryChoice .nDecisionLabels:empty{display:none!important}
 body.reader #rag-dashboard .nBadge{font-weight:600!important;font-size:12px!important;line-height:1.36!important;padding:2px 8px!important;border-radius:6px!important;color:#64549e!important;background:#eae7f7!important}
@@ -1110,7 +1112,7 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
   body.reader.map-expanded #rag-dashboard #narrative-map:has(.protocolMapDiscrepancies:not([hidden])){
     --reader-map-note:clamp(60px,9dvh,86px);
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map:is(:has(select,[data-map-context],[data-expand-peer]),[data-mode=progress]){
+  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map:is(:has(:is(select,[data-map-context],[data-expand-peer])),[data-mode=progress]){
     box-sizing:border-box;
     height:calc(var(--reader-map-panel) - var(--reader-map-note,0px))!important;
     max-height:none!important;overflow:auto!important;scrollbar-width:thin;
@@ -1120,10 +1122,10 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
     box-sizing:border-box;flex:none!important;height:var(--reader-map-note)!important;
     margin-block:0!important;overflow:auto;scrollbar-width:thin;
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map:has([data-map-context],[data-expand-peer]) .rm-legend{
+  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map:has(:is([data-map-context],[data-expand-peer])) .rm-legend{
     flex:1 1 auto;min-height:0;max-height:none;
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-actions:has([data-map-context],[data-expand-peer]){
+  body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-actions:has(:is([data-map-context],[data-expand-peer])){
     flex-wrap:wrap!important;order:-1;
   }
 }
@@ -1476,10 +1478,10 @@ body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .rm
 body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .rm-legend>span:not(.rm-hint){
   font-size:13.5px!important;white-space:normal;line-height:1.35
 }
-body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native]:not(:has([data-expand-peer],[data-map-context])){
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native]:not(:has(:is([data-expand-peer],[data-map-context]))){
   height:auto!important;min-height:44px;flex-wrap:nowrap!important;padding:4px 12px!important;gap:8px!important
 }
-body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt-map-actions:not(:has([data-expand-peer],[data-map-context])){
+body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt-map-actions:not(:has(:is([data-expand-peer],[data-map-context]))){
   width:auto!important;flex:none!important
 }
 body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=native] .pt-map-why{font-size:13.5px!important}
@@ -1809,3 +1811,27 @@ body.reader #rag-dashboard#rag-dashboard[data-city-results] #municipal-search-dr
   color:#412c91;text-decoration:underline;overflow-wrap:anywhere;line-height:1.55;border-radius:8px;
 }
 .reader .searchPassage a.reader-action:focus-visible,.reader .pt-question-preview a:focus-visible{outline:3px solid #1264be}
+
+/* At high magnification, give the city and search their own lines.
+   A sticky header would cover much of the remaining reading area. */
+@media (max-width: 300px) {
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .SearchHeader {
+    position:relative!important;display:flex!important;flex-wrap:wrap!important;height:auto!important;
+    gap:5px!important;padding:6px!important;justify-content:space-between!important;
+  }
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .SearchHeader .municipalityBrand strong{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .SearchHeader .nCitySelect,
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .SearchHeader #ask-playground-form {
+    order:10!important;flex:1 0 100%!important;width:100%!important;max-width:none!important;
+    margin:0!important;min-width:0!important;height:48px!important
+  }
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .SearchHeader :is(#narrative-municipality,#ask-question,.layoutMobileSearchSubmit) {
+    height:48px!important;min-height:48px!important;box-sizing:border-box!important
+  }
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .SearchHeader :is(#narrative-municipality,#ask-question) {width:100%!important;max-width:none!important;min-width:0!important}
+  body.reader:not(.map-expanded) #rag-dashboard#rag-dashboard .SearchHeader .layoutMobileSearchSubmit{width:48px!important;top:0!important}
+  body.reader #rag-dashboard#rag-dashboard .layoutSectionNav button{flex-direction:column!important;gap:0!important;min-width:0!important;overflow-wrap:anywhere}
+  body.reader #rag-dashboard#rag-dashboard .layoutSectionNav{padding-inline:2px!important;gap:0!important}
+  body.reader #pt-dialog#pt-dialog.rq-answer[open]{--rq-pad:8px;overflow-wrap:anywhere}
+  body.reader #pt-dialog#pt-dialog.rq-answer[open] .qaContent .pt-section h3{flex-wrap:wrap}
+}

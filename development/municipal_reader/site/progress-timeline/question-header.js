@@ -67,6 +67,8 @@ export function questionHeader(doc,nav,resident,cityPicker) {
   function showMenu(selected) {
     for(const menu of menus.values())menu.open=menu===selected && !menu.hidden;
     if(selected?.open) {
+      const panel = Object.values(panels).find(p=>p.menu===selected);
+      panel?.prepare?.();
       const box=selected.querySelector('.layoutQuestionMenu');
       box.scrollTop=0;
       box.querySelector('.r-audience:not([hidden]) [aria-pressed="true"], .pt-subject-choice')?.focus({preventScroll:true});
@@ -320,8 +322,17 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       return reset;
     },
     fill(rows, makeLink, labels) {
-      for (const audience of Object.keys(panels))
-        fillPanel(audience, rows.filter(q => q.audience === audience), makeLink, labels);
+      // Most record visits never open these menus. Only build the links
+      // for the requested audience, with the latest city and route.
+      for (const [audience,panel] of Object.entries(panels)) {
+        const questions = rows.filter(q => q.audience === audience);
+        panel.menu.hidden = !questions.length;
+        panel.prepare = () => {
+          panel.prepare = null;
+          fillPanel(audience, questions, makeLink, labels);
+        };
+        if (panel.menu.open) panel.prepare();
+      }
       for(const panel of Object.values(panels)) panel.tabs.hidden=resident.hidden||council.hidden;
     },
     restore(kind,id,city) {

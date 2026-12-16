@@ -405,3 +405,19 @@
 }
 
 #reader-home #rh-query:focus-visible{outline:3px solid #5033a5;outline-offset:1px;border-radius:8px}
+
+/* Use the containing block at increased CSS zoom. Viewport units alone
+   can make a zoomed frame taller than the visible browser window. */
+html.reader-magnified,html.reader-magnified body,
+html.reader-magnified #reader-home{height:100%}
+html.reader-magnified #page-content>iframe{
+  zoom:calc(1 / var(--reader-scale));
+  width:calc(100% / var(--reader-scale));height:calc(100% / var(--reader-scale));
+  transform-origin:top right;transform:scale(var(--reader-scale));
+}
+html.reader-narrow{
+  & #reader-home :is(.rh-head,.rh-tabs,#rh-form,.rh-caption){flex-wrap:wrap;gap:5px}
+  & #reader-home .rh-town{display:none}
+  & #reader-home :is(#rh-query,#rh-form button,#rh-city,#rh-saved){flex:1 0 100%;max-width:100%;min-height:44px}
+  & #reader-home .rh-caption h2{overflow-wrap:anywhere}
+}

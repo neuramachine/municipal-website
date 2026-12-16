@@ -838,7 +838,7 @@ class HealthChecks(unittest.TestCase):
         place = result['points'][0]
         self.assertEqual((place['provider'], place['address']), ('Provider', ''))
         self.assertNotIn('obsolete', str(result))
-        self.assertEqual(maps.circle_points(dict(self.query, radius=100)), {'points': []})
+        self.assertEqual(maps.circle_points(dict(self.query, radius=100)), {'points': [], 'complete_layers': ['200555']})
         self.catalog.assert_not_called()
 
     def test_pinned_service_dataset_survives_missing_catalogue(self):
@@ -853,7 +853,7 @@ class HealthChecks(unittest.TestCase):
 
     def test_outage_does_not_become_empty_coverage(self):
         self.snapshot.side_effect = TimeoutError()
-        self.assertEqual(maps.circle_points(self.query), {'points': [], 'incomplete_layers': ['200555']})
+        self.assertEqual(maps.circle_points(self.query), {'points': [], 'complete_layers': [], 'incomplete_layers': ['200555']})
 
 
 class ParcelOutlineChecks(unittest.TestCase):

@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/welcome.css">
+  <link rel="modulepreload" href="./shell.js?v=115">
+  <link rel="modulepreload" href="./timeline.js?v=111">
+  <link rel="modulepreload" href="./question-header.js?v=24">
+  <link rel="modulepreload" href="./menu-search.js?v=5">
   <title>הרשות שלי · החלטות ומקורות</title>
   <link rel="icon" href="/mark.svg">
 </head>
 <body>
   <p id="timeline-launch"><a href="http://127.0.0.1:31982/progress-timeline/">פתיחת אתר הקריאה המקומי</a></p>
-  <a class="skip-link" href="#page-content">דילוג לתוכן העמוד</a>
+  <a class="skip-link" tabindex="0" href="#page-content">דילוג לתוכן העמוד</a>
   <main id="page-content" tabindex="-1">
     <div id="reader-welcome" role="status">
       <img src="/mark.svg" alt="" width="50" height="50"><strong>הרשות שלי</strong>
@@ -38,7 +42,7 @@
       style.rel = 'stylesheet';
       style.href = '/layout.css';
       document.head.append(style);
-      import('./shell.js?v=112');
+      import('./shell.js?v=115');
     })();
   </script>
 </body>

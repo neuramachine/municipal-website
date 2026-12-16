@@ -357,6 +357,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/context-api/map-circle-points':
                 return self.value(state.circle_points(query))
             return self.send_error(404)
+        except map_objects.ArchiveCatalogError as error:
+            cause = getattr(error.__cause__, 'reason', error.__cause__)
+            return self.send_error(504 if isinstance(cause, TimeoutError) else 502)
         except (BrokenPipeError, ConnectionResetError):
             # A navigation can abandon an in-flight map or source response.
             # The socket is gone, so sending a second 404 would itself fail.
@@ -393,7 +396,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(404)
             if image_page < 1:
                 return self.send_error(404)
-            return self.send(pdf_preview(file, image_page, 1800, max_scale=1.3), 'image/png')
+            return self.send(pdf_preview(file, image_page, 1800, max_scale=1.3, digest=digest), 'image/png')
         if kind in ('text/html', 'application/xml', 'application/json'):
             # Keep the registered byte fingerprint. The response type and
             # nosniff header prevent the original HTML from executing.

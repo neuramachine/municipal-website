@@ -77,7 +77,9 @@ READER_VIEWS = READER_ASSETS | {PAGE, '/municipalities/ask'}
 class Gateway(ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
-    request_queue_size = 32
+    # Several browsers can open whole bundles of connections before the
+    # first worker finishes. Bound the backlog separately from active work.
+    request_queue_size = 128
 
     def __init__(self, address, origin_port, settings, citations, resources, evidence=None, *,
                  local_reader=False, snapshot=None, resident=None):
@@ -112,6 +114,11 @@ class Gateway(ThreadingHTTPServer):
         self.evidence = evidence or {}
         self.reader_sources = ReaderSources(resident, citations)
         self.resources = resources
+        # Packaged Reader scripts and styles are immutable for this gateway's
+        # lifetime. Keep one entry per admitted path, never per query or user.
+        # Only a standalone, immutable preview uses this fallback. A gateway
+        # with a release pin serves its own manifest-verified assets instead.
+        self.reader_assets = {} if snapshot and anonymous else None
         # Only the local development launcher supplies a companion archive.
         self.archive_cities = {}
         self.reader_pages = None
@@ -355,6 +362,9 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(404)
         if path == '/question-source-page' and query.get('sha', [''])[0] not in server.citations.values():
             return self.reply(404)
+        if (reader and self.cache_reader_asset() and path in server.reader_assets
+                and self.command in ('GET', 'HEAD') and (not query or self.versioned_asset())):
+            return self.send_asset(*server.reader_assets[path])
         if path in RESIDENT_RESOURCES:
             payload = server.resources.get(path)
             if payload is None:
@@ -450,6 +460,24 @@ class Proxy(BaseHTTPRequestHandler):
                 except sqlite3.Error:
                     pass  # Counter contention must never affect the answer or its quota.
 
+    def cache_reader_asset(self):
+        return self.server.reader_assets is not None and not getattr(self.server, 'release_pin', None)
+
+    def versioned_asset(self):
+        return re.fullmatch(r'v=[0-9]{1,12}', urlsplit(self.path).query) is not None
+
+    def send_asset(self, content, etag, content_type):
+        if not self.versioned_asset():
+            return self.reply(200, content, [('Content-Type', content_type)])
+        # A data snapshot can be shared by different code releases. A
+        # manual version alone must not keep the previous worker's script.
+        self.static_asset = not self.server.snapshot
+        if self.headers.get('If-None-Match') == etag:
+            self.send_response_only(304)
+            self.send_header('ETag', etag)
+            return self.end_headers()
+        return self.reply(200, content, [('ETag', etag), ('Content-Type', content_type)])
+
     def proxy(self, target, body, headers, path, source, preview=None):
         # Defer search replies until the charge or refund has committed.
         def failure(status):
@@ -490,17 +518,16 @@ class Proxy(BaseHTTPRequestHandler):
             if (reader and self.server.authorization_sha256 is None and response.status == 200
                     and self.command in ('GET', 'HEAD') and path in ASSETS | READER_ASSETS
                     and path.endswith(('.js', '.css')) and mime in ('text/javascript', 'application/javascript', 'text/css')
-                    and re.fullmatch(r'v=[0-9]{1,12}', urlsplit(self.path).query)):
+                    and (self.versioned_asset() or
+                         (self.cache_reader_asset() and not urlsplit(self.path).query))):
                 # Versions are manually assigned. Revalidate the actual bytes
                 # after a short lifetime even when a release reuses a version.
                 content = response.read()
                 etag = '"' + sha256(content).hexdigest() + '"'
-                self.static_asset = True
-                if self.headers.get('If-None-Match') == etag:
-                    self.send_response_only(304)
-                    self.send_header('ETag', etag)
-                    return self.end_headers()
-                return self.reply(200, content, [('ETag', etag), ('Content-Type', response.getheader('Content-Type'))])
+                asset = content, etag, response.getheader('Content-Type')
+                if self.cache_reader_asset():
+                    self.server.reader_assets[path] = asset
+                return self.send_asset(*asset)
             # Only full Reader document navigation requests a readable copy.
             # Fetches, hash checks and explicit downloads retain the exact bytes.
             if (reader and source and mime == 'text/plain' and 'text/html' in self.headers.get('Accept','')

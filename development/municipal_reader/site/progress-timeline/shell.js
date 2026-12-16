@@ -1,7 +1,19 @@
-import {questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, coverageDetails,decisionIndex,reviewedDecisions} from './question-header.js?v=23';
+import {questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, coverageDetails,decisionIndex,reviewedDecisions} from './question-header.js?v=24';
 import {normalize} from './menu-search.js?v=5';
 
 const frame = document.querySelector('iframe');
+// A zoomed parent can give the embedded dashboard a layout viewport
+// wider than its visible area. Lay it out at the available CSS size and
+// apply the same magnification once, after layout. Leave pinch zoom native.
+function fitDashboard(){
+  const scale = Number(getComputedStyle(document.documentElement).zoom);
+  document.documentElement.classList.toggle('reader-magnified', scale > 1);
+  document.documentElement.classList.toggle('reader-narrow', document.body.clientWidth <= 300);
+  if(scale > 1) document.documentElement.style.setProperty('--reader-scale', scale);
+  else document.documentElement.style.removeProperty('--reader-scale');
+}
+new ResizeObserver(() => requestAnimationFrame(fitDashboard)).observe(document.documentElement);
+fitDashboard();
 const dashboardPath = '/municipalities/ask';
 const headerMenuAliases = {renters:'resident-questions', neighborhoods:'resident-questions', topics:'council-questions'};
 const defaultCity = 'municipality-katzrin';
@@ -109,9 +121,9 @@ function dashboardReady(){
     // the new fragment as belonging to the previously selected record.
     const changed=key(attached.location.search)!==key(pendingRoute);
     if(changed||dashboard.hasAttribute('data-city-results'))dashboard.applySearchRoute(pendingRoute);
-    if(changed||pendingRoute.has('record'))surface.syncRoute({fromHome:true});
+    if(changed||pendingRoute.has('record'))surface.syncRoute();
     pendingRoute=null;
-    surface.restore();
+    surface.restoreLocation();
     showDashboard();
     syncAddress(attached.location.search);
     document.title=attached.title;
@@ -163,7 +175,19 @@ function params() {
     result.set('event','record-'+defaultRecord);
   }
   result.set('research', '1');
-  return result;
+  return dashboardQuery(result);
+}
+// The embedded dashboard uses record as the owner of a related list and
+// event as its highlight. Public links name the decision the reader sees.
+function dashboardQuery(query) {
+  const detail = readDetail();
+  const current = detail.get('related-view');
+  const scope = query.get('scope');
+  if (current && current === query.get('record') && scope?.startsWith('record:') &&
+      query.get('event') === 'record-'+current) {
+    query.set('record',scope.slice(7));
+  }
+  return query;
 }
 function key(query) {
   const p = new URLSearchParams(query);
@@ -224,7 +248,7 @@ function loadDashboard(p){
     welcome.querySelector('span').textContent='טוענים את ההחלטות והמקורות…';
   }
   geographySettled=styled=false;
-  moduleReady=import('./timeline.js?v=108').catch(()=>null);
+  moduleReady=import('./timeline.js?v=111').catch(()=>null);
   catalogue();
   readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
@@ -303,7 +327,8 @@ function writeDetail(kind, id, replace = false, fromQuestionMenu = false, center
     : backOnClose ? {backOnClose:true} : null;
   if (location.href !== url.href) history[replace ? 'replaceState' : 'pushState'](state, '', url);
   else if (fromQuestionMenu !== previousMenuAnswer) history.replaceState(state,'',url);
-  surface?.restore();
+  if (kind === 'selected-view') surface?.restoreLocation();
+  else surface?.restore();
 }
 function readDetail() {
   if(pendingRoute)return new URLSearchParams();
@@ -353,16 +378,6 @@ async function attach() {
     syncAddress(doc.location.search);
     document.title=active?resultsTitle:doc.title;
   });
-  const [data,components] = await Promise.all([catalogue(),moduleReady]);
-  if (attached !== doc || frame.contentDocument !== doc) return;
-  if (!data||!components) {
-    retry();
-    const note = doc.createElement('p');
-    note.setAttribute('role', 'status');
-    note.textContent = 'נתוני ציר ההתקדמות לא נטענו. הקשרים הקיימים זמינים. אפשר לטעון מחדש כדי לנסות שוב.';
-    doc.querySelector('#timeline-title').after(note);
-    return;
-  }
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
   css.href = '/progress-timeline/timeline.css?v=48';
@@ -377,6 +392,16 @@ async function attach() {
   // another transfer and can remove the layout if that transfer fails.
   const styles=doc.querySelector('link[href^="/reader.css"]');
   doc.head.insertBefore(css,styles||null);
+  const [data,components] = await Promise.all([catalogue(),moduleReady]);
+  if (attached !== doc || frame.contentDocument !== doc) return;
+  if (!data||!components) {
+    retry();
+    const note = doc.createElement('p');
+    note.setAttribute('role', 'status');
+    note.textContent = 'נתוני ציר ההתקדמות לא נטענו. הקשרים הקיימים זמינים. אפשר לטעון מחדש כדי לנסות שוב.';
+    doc.querySelector('#timeline-title').after(note);
+    return;
+  }
   const dashboard = doc.getElementById('rag-dashboard');
   // Keep live answer nodes in this frame only. A history entry carries
   // an opaque key, never the query, passages or a request to submit again.
@@ -388,23 +413,28 @@ async function attach() {
     history.replaceState({...history.state,readerSearch:id},'');
   };
   dashboard.restoreReaderResults=id=>searches.get(id)?.();
-  function navigate(query, hash = '', fromSearch = false) {
+  function navigate(query, hash = '', fromSearch = false, replace = false) {
     if (!dashboard.applySearchRoute || dashboard.dataset.loaded !== 'true') return false;
     const next = new URL(location.href);
     next.search = query.toString();
     next.searchParams.delete('progress_preview');
     next.hash = hash;
-    if (next.href !== location.href) history.pushState(null, '', next);
-    if (fromSearch || key(next.search) !== key(doc.location.search)) {
-      dashboard.applySearchRoute(next.searchParams, {fromSearch});
+    const route = dashboardQuery(new URLSearchParams(next.search));
+    if (replace && next.href === location.href && key(route) === key(doc.location.search)) return false;
+    if (next.href !== location.href) history[replace ? 'replaceState' : 'pushState'](null, '', next);
+    if (fromSearch || key(route) !== key(doc.location.search)) {
+      dashboard.applySearchRoute(route, {fromSearch});
       surface.syncRoute();
-    } else surface.restore();
+    } else surface.restoreLocation();
     return true;
   }
   dashboard.navigateSearchResult = query => navigate(query, '', true);
   dashboard.navigatePreviousItem = query => navigate(query, detailFragment('selected-view', query.get('record')), true);
   surface = components.mountTimeline(doc, data, {
     detail: readDetail,
+    navigateRecord(query, kind, replace = false) {
+      return navigate(query, detailFragment(kind,query.get('record')), false, replace);
+    },
     onGeographySettled(){
       if(attached!==doc)return;
       geographySettled=true;
@@ -455,15 +485,17 @@ async function attach() {
     marker?.close();
     event.preventDefault();
     const record = url.searchParams.get('record');
-    if (record && !url.searchParams.has('answer') && (!url.hash || new URLSearchParams(url.hash.slice(1)).has('selected-view'))) {
-      surface.revealRecord(record);
+    if (record && !url.searchParams.has('answer') &&
+        (!url.hash || detail.get('selected-view') === record || detail.get('progress') === record)) {
+      surface.revealRecord(record, detail.get('progress') === record);
     }
   });
-  surface.restore();
+  surface.restoreLocation();
   // A dashboard with no selected municipality can be ready before its
   // timeline has mounted. Finish the handoff once both are available.
   if(dashboard.dataset.readerReady)dashboardReady();
 }
+window.addEventListener('reader-controls-ready', attach);
 frame.addEventListener('load', attach);
 window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== frame.contentWindow ||
@@ -484,9 +516,15 @@ function syncAddress(search){
   const next = new URL(location.href);
   next.search = search;
   next.searchParams.delete('progress_preview');
-  // A general service bookmark must not promote the dashboard's default
-  // record to a decision-specific public URL or preview.
-  if(new URLSearchParams(next.hash.slice(1)).has('service-question')||
+  const related = readDetail().get('related-view');
+  if (related && next.searchParams.get('event') === 'record-'+related) next.searchParams.set('record',related);
+  // A city-wide question has no selected decision. Don't promote the
+  // dashboard's background record to a public bookmark or history entry.
+  const original = new URLSearchParams(location.search);
+  const [kind] = readDetail().keys();
+  const cityQuestion = kind && (kind === 'question' || kind.endsWith('-question')) &&
+    original.get('view') === 'records' && !original.has('record') && !original.has('scope');
+  if(kind==='service-question'||cityQuestion||
      attached?.getElementById('rag-dashboard')?.hasAttribute('data-city-results')){
     next.search=new URLSearchParams({municipality:next.searchParams.get('municipality')||defaultCity,view:'records'});
   }
@@ -546,7 +584,7 @@ window.addEventListener('popstate', () => {
     } else openDashboard();
     return;
   }
-  surface?.restore(parentView);
+  surface?.restoreLocation(parentView);
 });
 window.addEventListener('hashchange', () => { if(!main.inert && !isHome())surface?.restore(); });
 // Start with the header menus closed, including when the URL was copied

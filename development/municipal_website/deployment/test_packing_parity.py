@@ -304,8 +304,8 @@ class PackingParityTests(unittest.TestCase):
         marker = {'layerId': '43', 'name': 'Council office', 'x': 100, 'y': 200}
         context = {'decision_map': {'office_as_reference': True}, 'preview_auto_layers': [], 'places': []}
         with patch.object(parity, 'lookup', side_effect=[
-            point, {'points': [], 'remaining_layers': ['43']}, {'points': [marker]},
-            {'points': [marker]}, context, context,
+            point, {'points': [], 'remaining_layers': ['43']}, {'points': [marker], 'complete_layers': ['43']},
+            {'points': [marker], 'complete_layers': sorted(parity.MAP_POINT['layers'].split(','))}, context, context,
         ]) as lookup:
             expected = parity.map_behavior('http://127.0.0.1:8769')
         args, kwargs = lookup.call_args_list[2]

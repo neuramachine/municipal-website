@@ -1,0 +1,79 @@
+--- a/switches.py
++++ b/switches.py
+@@ -145,7 +145,12 @@
+                         ok=ok and r.get('email')==email and r.get('remaining')==r['expected_remaining']
+                     else:
+                         ok=ok and r.get('reader') is True
+-                    history.append(dict(r,phase=phase,at=at,ok=ok))
++                    item=dict(r,phase=phase,at=at,ok=ok)
++                    history.append(item)
++                    # Preserve even partial runs outside the disposable service root.
++                    # Registration cookies are never included in these probes.
++                    with (lab.out/'http-live.jsonl').open('a') as stream:
++                        print(json.dumps(dict(item,transition=key),ensure_ascii=False),file=stream)
+                     if stable and body:
+                         # The last post-switch search also needs a receipt.
+                         # A subsequent transition may never be run.
+@@ -182,8 +187,21 @@
+                 try:
+                     marker('start').touch()
+                     manage.switch(roots[target])
+-                except RuntimeError as e:
+-                    if not injected or str(e)!='Readiness rejected':
++                except BaseException as e:
++                    if not injected or not isinstance(e,RuntimeError) or str(e)!='Readiness rejected':
++                        # Let the signed-in observer record the actual recovery even
++                        # when the expected switch failed. Preserve the exception.
++                        done.set()
++                        for t in workers:
++                            t.join()
++                        marker('end').touch()
++                        with (lab.out/'exception.jsonl').open('a') as stream:
++                            print(json.dumps(dict(transition=key,error=type(e).__name__)),file=stream)
++                        try:
++                            wait_file(marker('result'),browser)
++                        finally:
++                            if marker('result').exists():
++                                (lab.out/(key+'-failure.json')).write_bytes(marker('result').read_bytes())
+                         raise
+                     if stable:
+                         require(FAULT in (lab.out/'worker-4.log').read_text(),'No verified injected failure')
+--- a/transition.cjs
++++ b/transition.cjs
+@@ -28,6 +28,9 @@
+     let errors=[],network=[];
+     page.on('pageerror',e=>errors.push(e.name));
+     page.on('requestfailed',r=>{if(new URL(r.url()).origin===base)network.push([new URL(r.url()).pathname,r.failure()?.errorText])});
++    const journal=(transition,stage,observation)=>{
++      fs.appendFileSync(output+'/browser-live.jsonl',JSON.stringify({transition,stage,observation,errors,network})+'\n');
++    };
+     const visit=async(expected,stage)=>{
+       const start=Date.now(),v={stage};
+       try{
+@@ -50,10 +53,12 @@
+       await signal(key+'.plan');
+       const plan=JSON.parse(fs.readFileSync(dir+'/'+key+'.plan'));
+       const prior=await visit([plan.before],'before');
++      journal(key,'prior',prior);
+       fs.writeFileSync(dir+'/'+key+'.ready','');
+       await signal(key+'.start');
+       await sleep(300);
+       const during=await visit([plan.before,plan.after],'during');
++      journal(key,'during',during);
+       if(!during.ok)await page.screenshot({path:output+'/G3.'+key+'.png',timeout:2500}).catch(()=>{});
+       // Keep sampling the visible signed-in account and the serving route
+       // until the controller finishes, including the entire warm-up interval.
+@@ -70,11 +75,12 @@
+             await frame.locator('#logout').isVisible()&&await frame.locator('#account-info').innerText()===email;
+           await r.dispose();
+         }catch(e){v.ok=false;v.reason=e.name}
+-        v.ms=Date.now()-v.at;samples.push(v);
++        v.ms=Date.now()-v.at;samples.push(v);journal(key,'sample',v);
+         await sleep(300);
+       }while(!fs.existsSync(dir+'/'+key+'.end')&&Date.now()-samples[0].at<900000);
+       await signal(key+'.end');
+       const after=await visit([plan.after],'recovery');
++      journal(key,'after',after);
+       const row={prior,during,after,errors,network,samples};
+       fs.writeFileSync(dir+'/'+key+'.tmp',JSON.stringify(row));
+       fs.renameSync(dir+'/'+key+'.tmp',dir+'/'+key+'.result');

@@ -125,7 +125,7 @@
   window.addEventListener('blur',()=>requestAnimationFrame(()=>{
     if(document.activeElement===document.getElementById('layout-govmap'))closeOtherQuestions(document.activeElement);
   }));
-  let guidance,collection,scheduled=false;
+  let guidance,collection,collectionText,scheduled=false;
   function bindingMatches(id){
     const b=guidance?.bindings[id],e=collection.episodes.find(x=>x.id===id);
     if(!b||!e||b.municipality_id!==e.municipality_id||b.date!==e.date)return false;
@@ -280,7 +280,24 @@
   }
   const isExcerptRegion = region => region.some((value,index) => value !== [0,0,1,1][index]);
   const isExcerpt = p => p.regions?.some(isExcerptRegion);
-  function evidenceBlock(view){
+  // The same decision is rendered in several panels, including collapsed
+  // drawers. Only request its PDF pages as their controls approach the
+  // viewport. Explicit question previews and the zoom action stay immediate.
+  const pendingImages=new Map();
+  const nearPage=typeof IntersectionObserver==='function'&&new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting||!target.isConnected)continue;
+      nearPage.unobserve(target);
+      pendingImages.get(target)?.();
+      pendingImages.delete(target);
+    }
+  },{rootMargin:'240px'});
+  function evidenceBlock(view,defer=false){
+    function load(button,request){
+      if(!defer||!nearPage)return request();
+      pendingImages.set(button,request);
+      nearPage.observe(button);
+    }
     const box=el('section',null,'layoutInlineEvidence');box.dataset.viewId=view.id;
     box.append(el('h3','הקטעים התומכים במקור'));
     if(view.uncertainty_he&&!collection.item_source_passages?.presentation_corrections?.[view.id]){
@@ -311,7 +328,7 @@
         image.addEventListener('load',()=>{status.hidden=true;});
         image.addEventListener('error',()=>{image.hidden=true;status.textContent='פתיחת עמוד המקור';});
         snapshot.append(status,image);
-        image.src=sourceURL(passage.evidence_id,passage.page);
+        load(snapshot,()=>{image.src=sourceURL(passage.evidence_id,passage.page);});
         section.append(snapshot);box.append(section);continue;
       }
       const groups=[];
@@ -336,7 +353,8 @@
         const raster=document.createElementNS(ns,'image');
         raster.addEventListener('load',()=>{svg.dataset.loaded='true';snapshot.disabled=false;});
         raster.addEventListener('error',()=>{snapshot.hidden=true;section.append(el('p','קטע המקור לא נטען. אפשר לפתוח אותו בכפתור מקור.','layoutGuidanceNote'));});
-        raster.setAttribute('href',sourceURL(passage.evidence_id,passage.page));raster.setAttribute('width',width);raster.setAttribute('height',height);svg.append(raster);
+        load(snapshot,()=>raster.setAttribute('href',sourceURL(passage.evidence_id,passage.page)));
+        raster.setAttribute('width',width);raster.setAttribute('height',height);svg.append(raster);
         for(const [x0,y0,x1,y1]of fullPage?[]:rectangles){
           const mark=document.createElementNS(ns,'rect');
           for(const [key,value]of Object.entries({x:x0*width,y:y0*height,width:(x1-x0)*width,height:(y1-y0)*height}))mark.setAttribute(key,value);
@@ -378,7 +396,7 @@
     let source=passage.querySelector('.layoutInlineEvidence');
     if(source && source.dataset.viewId!==viewId){source.remove();source=null;}
     if(!source&&view?.episode_id===id&&view.passages?.length){
-      source=evidenceBlock(view);
+      source=evidenceBlock(view,true);
       if(source){
         if(prior)source.prepend(el('p','השלב המוקדם מדווח בפרוטוקול מאוחר; המקור המוקדם אינו מוצג כאן.','layoutGuidanceNote'));
         sourceButton.closest('.nDecisionRow').before(source);
@@ -391,7 +409,11 @@
   }
   function render(){
     scheduled=false;if(root.dataset.loaded!=='true')return;
-    collection=JSON.parse(document.getElementById('decision-collection').textContent);if(!collection)return;
+    // Timeline mutations need the current collection, not another parse
+    // of the whole municipality on every render.
+    const text=document.getElementById('decision-collection').textContent;
+    if(text!==collectionText){collection=JSON.parse(text);collectionText=text;}
+    if(!collection)return;
     observer.disconnect();
     // The original renderer reuses these containers for records, connections
     // and profiles. Styling from a previous story must not hide those views.
@@ -411,6 +433,11 @@
     if(story)storyOverview(story);
     else if(scope.startsWith('record:'))recordEvidence(account,scope.slice(7));
     if(!detail.hidden&&detail.dataset.episodeId)recordEvidence(detail,detail.dataset.episodeId);
+    for(const button of pendingImages.keys()){
+      if(button.isConnected)continue;
+      nearPage.unobserve(button);
+      pendingImages.delete(button);
+    }
     observe();
   }
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(render);}}

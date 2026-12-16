@@ -4,15 +4,21 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from gzip import GzipFile
 from hashlib import sha256
+from http.client import HTTPException
+from io import BytesIO
 import json
+import logging
 from math import isfinite
+import os
 from pathlib import Path
 import re
 import subprocess
-from time import time
+import tempfile
+from time import monotonic, time
 from urllib.error import URLError
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+from zlib import error as ZlibError
 
 from pyproj import Transformer
 from shapely import STRtree, from_wkt, make_valid, transform as project, union_all
@@ -128,18 +134,31 @@ HEALTH_TABLES = {
 }
 
 
-def fetch_json(url, limit):
-    with urlopen(url, timeout=6) as response:
+def fetch_json(url, limit, *, timeout=6):
+    # Ask the archive for compression on cold directory and spatial reads.
+    # Bound both wire and decoded bytes; a damaged stream is an upstream error.
+    archive = url.startswith(f'{ARCHIVE}/api/tables')
+    request = Request(url, headers={'Accept-Encoding': 'gzip'}) if archive else url
+    with urlopen(request, timeout=timeout) as response:
         data = response.read(limit + 1)
+        if archive and response.headers.get('Content-Encoding', '').lower() == 'gzip' and len(data) <= limit:
+            try:
+                with GzipFile(fileobj=BytesIO(data)) as stream:
+                    data = stream.read(limit + 1)
+            except (EOFError, ZlibError) as exc:
+                raise ValueError('Invalid compressed archive response') from exc
     if len(data) > limit:
         raise ValueError('Map archive response exceeded the expected size')
     return json.loads(data)
 
 
-@lru_cache(maxsize=1)
-def catalog(hour):
+class ArchiveCatalogError(OSError):
+    """The archive directory failed before any layer could be queried."""
+
+
+def _map_tables(rows):
     tables = {}
-    for row in fetch_json(f'{ARCHIVE}/api/tables', 16_000_000)['tables']:
+    for row in rows:
         table = row['table']
         source = urlsplit(row.get('source_url') or '')
         if row.get('source_type') != 'govmap' or not row.get('field_flags', {}).get('has_geometry'):
@@ -149,6 +168,66 @@ def catalog(hour):
         match = re.fullmatch(r'govmap_(\d+)_[\da-f]+_[\da-f]+', table)
         if match and parse_qs(source.query).get('lay') == [match[1]]:
             tables[match[1]] = row
+    if not tables:
+        raise ValueError('Empty map archive directory')
+    return tables
+
+
+def _catalog_release():
+    # Derive the identity from the pinned package containing this module,
+    # never from the writable state directory or a value in the cache.
+    site = Path(__file__).resolve().parents[2]
+    if site.name == 'site':
+        try:
+            return sha256((site.parent / 'release.json').read_bytes()).hexdigest()
+        except OSError:
+            pass  # An unpinned development process uses memory only.
+    return None
+
+
+def _saved_catalog(path, hour, release):
+    # Reapply the same origin, geometry and layer checks on every cold read.
+    try:
+        with path.open('rb') as stream:
+            header, data = stream.read(16_000_129).split(b'\n', 1)
+        if len(data) <= 16_000_000 and header == sha256(data).hexdigest().encode():
+            entry = json.loads(data)
+            if entry['hour'] == hour and entry['archive'] == ARCHIVE and entry['release'] == release:
+                return _map_tables(entry['tables'])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass  # Missing, damaged or obsolete metadata must go back to the source.
+    return None
+
+
+@lru_cache(maxsize=1)
+def catalog(hour):
+    # A rollback restarts the same release in a new process. Keep its existing
+    # hourly directory in the release's private state. Features, marker sets
+    # and readiness results never come from this file.
+    state = os.environ.get('MUNICIPAL_SEARCH_STATE')
+    release = _catalog_release() if state else None
+    path = Path(state) / 'map-catalog-v1.cache' if release else None
+    if path and (saved := _saved_catalog(path, hour, release)):
+        logging.info('Reused current map archive directory for this release')
+        return saved
+    try:
+        tables = _map_tables(fetch_json(f'{ARCHIVE}/api/tables', 16_000_000)['tables'])
+    except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        # Log no search coordinates, URLs, keys or remote response bodies.
+        reason = getattr(exc, 'reason', exc)
+        logging.warning('Map archive directory unavailable (%s)', type(reason).__name__)
+        raise ArchiveCatalogError('Map archive directory unavailable') from exc
+    if path:
+        data = json.dumps(dict(hour=hour, archive=ARCHIVE, release=release, tables=list(tables.values())),
+                          ensure_ascii=False, separators=(',', ':')).encode()
+        if len(data) <= 16_000_000:
+            try:
+                with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+                    pending = Path(tmp) / path.name
+                    pending.write_bytes(sha256(data).hexdigest().encode() + b'\n' + data)
+                    pending.replace(path)
+            except OSError as exc:
+                logging.warning('Map directory cache unavailable (%s)', type(exc).__name__)
     return tables
 
 
@@ -376,6 +455,44 @@ def saved_circle_points(x, y, radius, ids):
     return {'points': points, 'remaining_layers': remaining}
 
 
+def _circle_features(layer_id, layer, bbox):
+    if layer_id in SNAPSHOT_POINT_LAYERS or layer_id in HEALTH_TABLES:
+        return fetch_object_features(layer, bbox)
+
+    # Unlike a nearest-object preview, the circle needs every page in the
+    # same extent. Share the existing six seconds and 4 MB across all pages.
+    # Never use the preview cache or retain a partial result across retries.
+    table = layer['table']
+    url = f'{ARCHIVE}/api/tables/{table}/features'
+    bounds = ','.join(map(str, bbox))
+    deadline = monotonic() + 6
+    rows = []
+    for page in range(4):
+        offset = len(rows)
+        query = urlencode(dict(bbox=bounds, limit=256, offset=offset))
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError('Spatial query deadline')
+        if page:
+            data = fetch_json(f'{url}?{query}', 1_000_000, timeout=remaining)
+        else:
+            data = fetch_json(f'{url}?{query}', 1_000_000)
+        batch = data.get('features')
+        more = data.get('exceededTransferLimit')
+        if (monotonic() > deadline or data.get('type') != 'FeatureCollection'
+                or not isinstance(batch, list) or type(more) is not bool
+                or data.get('table', table) != table or data.get('offset', 0) != offset
+                or data.get('numberReturned', len(batch)) != len(batch)
+                or not 0 <= len(batch) <= data.get('limit', 256) <= 256):
+            raise ValueError('Unverified spatial page')
+        rows.extend(batch)
+        if not more:
+            return rows, False
+        if not batch or 'offset' not in data:
+            break
+    return rows, True
+
+
 def archived_circle_points(x, y, radius, ids):
     center = Point(x, y)
     bbox = TO_WGS84.transform_bounds(x-radius, y-radius, x+radius, y+radius)
@@ -384,7 +501,7 @@ def archived_circle_points(x, y, radius, ids):
     points = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         queries = {
-            layer_id: pool.submit(fetch_object_features, tables[layer_id], bbox)
+            layer_id: pool.submit(_circle_features, layer_id, tables[layer_id], bbox)
             for layer_id in ids if layer_id in tables
         }
         for layer_id, future in queries.items():
@@ -393,9 +510,12 @@ def archived_circle_points(x, y, radius, ids):
                 if partial:
                     incomplete.add(layer_id)
                 points.extend(circle_point_features(features, layer_id, center, radius))
-            except (OSError, ValueError, KeyError, ShapelyError):
+            except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError, ShapelyError):
                 incomplete.add(layer_id)
-    return {'points': points, **({'incomplete_layers': sorted(incomplete)} if incomplete else {})}
+    result = {'points': points, 'complete_layers': sorted(set(ids) - incomplete)}
+    if incomplete:
+        result['incomplete_layers'] = sorted(incomplete)
+    return result
 
 
 def circle_points(query):
