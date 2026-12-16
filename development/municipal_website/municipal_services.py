@@ -72,6 +72,10 @@ class Services:
         if not related:
             return None  # No scoped procedure. Keep directory and general search available.
         direct = len(complete)==1
+        # A single related procedure may be a topic match only. Never ask
+        # ranking to settle competing answers, a live status or an identifier.
+        topic_only = (not complete and len(related)==1 and related[0][0]['mode']=='direct'
+                      and not STATUS.intersection(tokens) and not any(c.isdigit() for c in query))
         hits = []
         for row, valid in (complete or related)[:4]:
             if not valid:
@@ -81,5 +85,6 @@ class Services:
             hits.append(dict(ident=doc, title=catalog.rows[doc]['title'], body=quote,
                              page=1, pages=[1], score=1.0,
                              unit='official_service' if direct else 'service_result',
-                             **({'focus':row['focus']} if direct else {})))
+                             **({'focus':row['focus']} if direct else {}),
+                             **({'topic_only':True} if topic_only else {})))
         return hits

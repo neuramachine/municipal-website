@@ -286,11 +286,24 @@ class Directory:
         if not matches and not departments:
             # A contact channel can describe how to obtain a service. Keep
             # procedural questions, durations and street addresses in search.
-            role = any(ROLE.get(w,w) in ROLE_HEADS for t in terms for w in variants(t))
+            roles = {t for t in terms if any(ROLE.get(w,w) in ROLE_HEADS for w in variants(t))}
             channel = requested & {'phone','mobile','email','fax'}
             method = any(t.startswith('ב') and t[1:] in CHANNELS for t in tokens)
-            if (channel and not method) or (role and (contact or who)):
+            if (channel and not method) or (roles and contact):
                 return []
+            if roles and who:
+                # A bare "who" can ask about an action involving an official.
+                # Only defer when there is a separate subject. Keep explicit
+                # identities, title lookups and qualified staff requests closed.
+                subject = {t for t in terms if t not in roles and t not in sp.QUESTION_WORDS
+                           and not AUTHORITY.intersection(variants(t))}
+                if ('מי' not in tokens or terms[0] in roles or len(subject)<2
+                        or any(c.isdigit() for c in query)
+                        or set(tokens) & {'לא','ללא','שם','שמו','שמה','מכהן','מכהנת','משמש','משמשת',
+                                          'תפקיד','התפקיד','תפקידו','תפקידה'}
+                        or any(subject.intersection(words(r['fields'].get('name','')))
+                               for r,_,_ in self.entries)):
+                    return []
             return None
         if not (who or contact or tokens==terms):
             return None

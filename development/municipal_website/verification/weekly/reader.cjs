@@ -2,6 +2,7 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
 const crypto=require('node:crypto');
+const {askWithRetry}=require('./retry.cjs');
 const [folder,port,output]=process.argv.slice(2);
 assert([32143,32153].includes(Number(port)));
 const url='http://127.0.0.1:'+port+'/progress-timeline/';
@@ -28,24 +29,29 @@ async function run(browser) {
    await ctx?.close();
    ctx=await browser.newContext({locale:'he-IL'});
    page=await ctx.newPage();page.setDefaultTimeout(13000);
-   const firstResponse=await page.goto(url,{waitUntil:'domcontentloaded'});
-   assert.equal(firstResponse.headers()['x-municipal-edition'],manifest.snapshot);
    const frame=page.frameLocator('main > iframe');
    input=frame.locator('#ask-question');drop=frame.locator('#municipal-search-dropdown');
   }
   console.log(id,q);
-  if(!first)await page.goto(url,{waitUntil:'domcontentloaded'});
-  await page.locator('.rh-row').first().waitFor();
-  const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/context-api/ask'),{timeout:30000}).catch(()=>null);
-  await page.locator('#rh-query').fill(q);await page.locator('#rh-query').press('Enter');
-  await page.waitForTimeout(450);
-  if(await page.locator('.rh-more:visible').count() && !await input.isVisible())await page.locator('.rh-more:visible').first().click();
-  await input.waitFor();const state=await drop.getAttribute('data-search-state');
-  const res=await response;
-  assert(res,'missing ask, state '+state);
-  console.log('HTTP',res.status());const data=await res.json(),request=res.request(), post=request.postDataJSON();
+  const {res,state}=await askWithRetry(async()=>{
+   // Reload the form in the same guest session. Only a completed check is saved.
+   const visit=await page.goto(url,{waitUntil:'domcontentloaded'});
+   assert.equal(visit.headers()['x-municipal-edition'],manifest.snapshot);
+   await page.locator('.rh-row').first().waitFor();
+   const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/context-api/ask'),{timeout:30000}).catch(()=>null);
+   await page.locator('#rh-query').fill(q);await page.locator('#rh-query').press('Enter');
+   await page.waitForTimeout(450);
+   if(await page.locator('.rh-more:visible').count() && !await input.isVisible())await page.locator('.rh-more:visible').first().click();
+   await input.waitFor();const state=await drop.getAttribute('data-search-state');
+   const res=await response;
+   assert(res,'missing ask, state '+state);
+   assert.equal(res.request().postDataJSON().query,q);
+   console.log('HTTP',res.status());
+   return {res,state};
+  });
+  assert.equal(res.status(),200,'Reader rejected '+id+' with HTTP '+res.status());
+  const data=await res.json(),request=res.request(), post=request.postDataJSON();
   await res.finished();const ms=Math.round(request.timing().responseEnd);
-  assert.equal(post.query,q);assert.equal(res.status(),200);
   await drop.locator('xpath=self::*[@data-search-state="'+data.status+'"]').waitFor({timeout:4000});
   const extra=drop.locator('.searchExcerpts:not([open]) > summary');
   if(await extra.isVisible())await extra.click();

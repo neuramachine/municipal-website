@@ -11,7 +11,8 @@ import build_resident as build
 from manage import web_sources, check_lookups, snapshot_id
 from official_web import digest, encoded
 
-OVERLAY = ['official_web.py','research_index.py'] + ['deployment/macos/'+name+'.py' for name in
+# Preview the router with its directory and service providers from the same checkout.
+OVERLAY = ['official_web.py','research_index.py','municipal_directory.py','municipal_services.py'] + ['deployment/macos/'+name+'.py' for name in
                                  ('build_resident','service','manage','preflight')]
 
 

@@ -1,6 +1,7 @@
 """Edition-bound research retrieval. Only original passages can become evidence."""
 from collections import defaultdict
 from contextlib import closing
+from enum import Enum, auto
 from hashlib import file_digest
 import json
 import math
@@ -17,6 +18,23 @@ import evidence_selection
 import factual_answers
 import retrieval_vectors
 import source_passages as sp
+
+
+class Resolution(Enum):
+    DIRECT = auto()
+    SEARCH = auto()
+    ABSTAIN = auto()
+
+
+def resolution(hits):
+    """Adapt specialist results without treating every empty lookup as a miss."""
+    if hits is None or (len(hits)==1 and hits[0]['unit']=='service_result' and hits[0].get('topic_only')):
+        return Resolution.SEARCH
+    if hits and all(h['unit'] in ('official_pdf','official_contact','official_tender',
+                                  'official_service','official_excerpt') for h in hits):
+        return Resolution.DIRECT
+    # Conflicts ([]) and evidence-only cards must never invite generation.
+    return Resolution.ABSTAIN
 
 
 def signature(root, city):
@@ -158,8 +176,7 @@ class ResearchIndex:
             parts = re.split(r'\?\s*(?:ו)?(?=מה |מי |כמה |איך |מתי )', query.strip().rstrip('?'))
             if len(parts)==2 and all(len(sp.tokens(part))>=3 for part in parts):
                 groups = [self.structured(part,scope_words) for part in parts]
-                direct = ('official_pdf','official_contact','official_tender','official_service','official_excerpt')
-                matched = [row[0] for row in groups if row and len(row)==1 and row[0]['unit'] in direct]
+                matched = [row[0] for row in groups if resolution(row) is Resolution.DIRECT and len(row)==1]
                 if len(matched)==2 and matched[0]['ident']!=matched[1]['ident']:
                     return matched
                 if len(matched)==1:
@@ -168,24 +185,26 @@ class ResearchIndex:
                                  ' לשאלה הנוספת לא נמצא מענה מאומת.')]
                 return []
         result = self.structured(query,scope_words)
-        if web and result and all(h['unit']=='service_result' for h in result):
+        # An absent tender key may already have been resolved to one matching
+        # web passage. It still goes through normal web answer validation.
+        if result and result[0]['unit']=='refreshed_web':
+            return result
+        if resolution(result) is not Resolution.SEARCH:
+            return result
+        if web and result:
             # A topic-only service listing is navigation. A single more
             # specific, reviewed original may answer an ordinary procedure.
-            from municipal_services import STATUS, unscoped
-            if not STATUS.intersection(unscoped(query,self.directory.municipality)):
-                candidates=list(web.candidates(query,scope_words))
-                words=evidence_selection.terms(query,scope_words)
-                if len(candidates)==1 and len(evidence_selection.overlap(
-                        words,candidates[0]['title'].split(' · ')[0]))>=2:
-                    return candidates
-        if result is not None:
-            return result
-        return self.ranked_pages(query, scope_words, select_sources)
+            candidates=list(web.candidates(query,scope_words))
+            words=evidence_selection.terms(query,scope_words)
+            if len(candidates)==1 and len(evidence_selection.overlap(
+                    words,candidates[0]['title'].split(' · ')[0]))>=2:
+                return candidates
+        return self.ranked_pages(query, scope_words, select_sources) or result or []
 
     def structured(self, query, scope_words):
         result=self._structured(query,scope_words)
         if getattr(self,'web',None) and result and any(r['ident'] in self.web.hidden for r in result):
-            return None
+            return [] if resolution(result) is Resolution.ABSTAIN else None
         return result
 
     def _structured(self, query, scope_words):
@@ -195,7 +214,7 @@ class ResearchIndex:
             # Keep the full approved Hebrew name together, even for multi-word towns.
             names = {directory.municipality} if directory and directory.municipality else set()
             verified = lookup(self.enrichment.pointers,query,set(scope_words) | names,self.catalog)
-            if verified is not None:
+            if resolution(verified) is not Resolution.SEARCH:
                 return verified
             tenders = getattr(self, 'tenders', None)
             if tenders:
@@ -209,22 +228,22 @@ class ResearchIndex:
                         candidates=list(self.web.candidates(query,scope_words))
                         if len(candidates)==1 and keys==identifiers(candidates[0]['body']):
                             return candidates
-                if result is not None:
+                if resolution(result) is not Resolution.SEARCH:
                     return result
             pdfs = getattr(self, 'pdfs', None)
             if pdfs:
                 recovered = pdfs.lookup(query,self.catalog)
-                if recovered is not None:
+                if resolution(recovered) is not Resolution.SEARCH:
                     return recovered
             services = getattr(self, 'services', None)
-            if services:
-                result = services.lookup(query,self.catalog)
-                if result is not None:
-                    return result
+            procedure = services.lookup(query,self.catalog) if services else None
+            if resolution(procedure) is not Resolution.SEARCH:
+                return procedure
             if directory:
                 contact = directory.lookup(query,self.catalog)
-                if contact is not None:
+                if resolution(contact) is not Resolution.SEARCH:
                     return contact
+            return procedure
         return None
 
     def ranked_pages(self, query, scope_words, select_sources):
