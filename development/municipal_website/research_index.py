@@ -50,6 +50,7 @@ class ResearchIndex:
     """Immutable side index for full submissions. Suggestions use the regular routes."""
 
     strict_selection = True
+    synthesis = os.getenv('MUNICIPAL_DECISION_SYNTHESIS') == '1'
     render_answer = staticmethod(factual_answers.answer)
 
     def __init__(self, path, root, city, catalog):

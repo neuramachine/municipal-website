@@ -1,0 +1,23 @@
+{
+  "edition": "dae7102baaa51db49a329e19527894c47d91d7f479466d1aae03c8aab65da5e3",
+  "base": "0201d1794e9fc60077c2960682243967499c0317",
+  "models": {
+    "bge-m3:latest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "qwen3-vl:8b-instruct-q4_K_M": "0533d74300e4f9bc367d675d4e64ffd073d50ff16a2b4096cc2e8a1cf8c96319"
+  },
+  "version": "0.40.21",
+  "questions": "e04976a451ed89e30a5e5bcadac68cdbcccc3f534b090de755ddc01a3b38898f",
+  "arm": "repaired",
+  "code": {
+    "reviewed_search.py": "42ef626cea1ef678b02c725ed8d2320fd70f849b825fb0d34195abd7b3b06670",
+    "official_web.py": "544a138e91d1de656e5b88eb60858f199fcf52f0c83e091667c9d318b8fcbf1a",
+    "research_index.py": "047d263f5029ea8626995cdca3f5f11455ea65466d18584297dab355f6151937",
+    "factual_answers.py": "705f260331e83e1a84b552eeda9dc4dcc7651f43c508507c6a53d6cd5eab0169",
+    "search_index.py": "3c963f04c9e76e7f95a7bf4df8aa0672a243b61829814bb9e1b6582e5493edc9",
+    "answer_prompt.py": "86e6bd196dac36479d0949479e08e1e3bbdd33bd11e40c0134cd3e6a1eb7d554",
+    "decision_synthesis.py": "4e6073c5c083de060d921781589ff24fad1a52a55e45facb18c7007f650349da",
+    "research_context.py": "4a634a3e5e989d00cb00d499f9eece386db46c05207372402eceeceb1782e246",
+    "local_answers.py": "eb8813007f7998692522cab691490c938de19b1b621d3211ee4e3f525eff79f1",
+    "evidence_selection.py": "97b92d5eb98048a4fb2073f48a131cde7067f5fe73701293d3fae7c7fc4ecb84"
+  }
+}

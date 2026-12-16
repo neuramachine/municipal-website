@@ -168,7 +168,7 @@ class Context:
         for hit in hits:
             for i in self.by_doc.get(hit['ident'],()):
                 m,doc,pages,_ = self.decisions[i]
-                if hit['unit']=='reviewed_context':
+                if hit['unit'] in ('reviewed_context','synthesis'):
                     if m['id']!=hit['focus'].get('record'):
                         continue
                 elif hit['unit']=='official_pdf' and not set(pages).intersection(hit['pages']):

@@ -139,10 +139,10 @@ def passage_evidence(hits):
     return evidence
 
 
-def quoted_statements(answer, evidence):
+def quoted_statements(answer, evidence, *, limit=2):
     texts = {row['reference']: row['text'] for row in evidence}
     statements = []
-    for statement in [answer, *answer.get('additional', [])[:1]]:
+    for statement in [answer, *answer.get('additional', [])[:limit-1]]:
         ref = statement['reference']
         quote = ' '.join(statement['quote'].split())
         text = statement['text'].strip()
@@ -223,7 +223,8 @@ def ask_from_passages(query, city, city_label, record, selected_title):
             answer_deadline.remaining()
             map_lookup = answer['address_lookup'] is True
             if not map_lookup:
-                statements = quoted_statements(answer, evidence)
+                composed = experimental and hits and all(h['unit']=='synthesis' for h in hits)
+                statements = quoted_statements(answer, evidence, limit=4 if composed else 2)
                 if experimental and not statements:
                     from factual_answers import source_results
                     hits = source_results(query, hits)
@@ -262,6 +263,12 @@ def _ask(query, city, record):
     answer_deadline.remaining()
     if city and city not in cities:
         raise ValueError('Unknown municipality')
+    if os.getenv('MUNICIPAL_DECISION_SYNTHESIS') == '1':
+        # Enforce before routing, including direct and single-page providers.
+        from decision_synthesis import private_outcome
+        if private_outcome(query):
+            return dict(status='insufficient_evidence',model=MODEL,statements=[],results=[],
+                        warnings=[],map_lookup=False)
     selected = records.get(record)
     selected_title = selected[1] if selected and city and selected[0] == city else None
     if city and re.search('[א-ת]',query):

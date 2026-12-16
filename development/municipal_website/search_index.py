@@ -454,7 +454,9 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
         for position, item in enumerate(index.query(query, scope_words, select_sources=select_sources)):
             key = item['ident'], item['page']
             href = original(*key)
-            if getattr(research, 'render_answer', None) and item['unit'] in ('directory','directory_result','tender_result','service_result','pdf_result'):
+            distinct = (item['unit'] in ('directory','directory_result','tender_result','service_result','pdf_result')
+                        or getattr(research,'synthesis',False) and item['unit'] in ('synthesis','reviewed_context'))
+            if getattr(research, 'render_answer', None) and distinct:
                 key += (item['body'],)
             scores[key] += 1 / (12 + position)
             hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],

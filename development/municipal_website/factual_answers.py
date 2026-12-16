@@ -373,6 +373,9 @@ def answer(chat, request, keep, hits, catalog):
     if hits and all(h['unit']=='refreshed_web' for h in hits):
         from official_web import answer
         return answer(chat,request['question'],keep,hits,passages,catalog)
+    if any(h['unit']=='synthesis' for h in hits):
+        from decision_synthesis import compose
+        return compose(chat,request['question'],keep,hits,passages)
     if hits and all(h['unit']=='reviewed_context' for h in hits):
         from research_context import synthesize
         return synthesize(chat,request['question'],keep,hits,passages)

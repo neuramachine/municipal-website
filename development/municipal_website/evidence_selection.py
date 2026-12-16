@@ -10,6 +10,7 @@ import numpy as np
 import pymupdf
 
 import answer_deadline
+import answer_timing
 import source_passages as sp
 
 # The comparison harness can capture one request without sharing traces between users.
@@ -220,7 +221,7 @@ def report_blocks(page, names, body):
         return dict(heading=heading, fields=fields)
 
 
-def dated_pages(index, db, query, years, months, verify):
+def dated_pages(index, db, query, years, months, verify, projects=()):
     # A place can be shared by unrelated issues. Follow only that issue's own
     # signed document links, then require a matching heading on the physical page.
     candidates = {}
@@ -232,7 +233,7 @@ def dated_pages(index, db, query, years, months, verify):
             continue
         place = index.places.get(event.get('issue'),'')
         names = [n.strip() for n in place.split('·') if 2<=len(sp.tokens(n))<=6]
-        if not any(phrase(n,query) for n in names):
+        if event.get('issue') not in projects and not any(phrase(n,query) for n in names):
             continue
         # A page about a neighbourhood cannot identify a particular unit within it.
         if set(NUMBER.findall(normalize(query))) - set(NUMBER.findall(normalize(place+' '+date[:4]))):
@@ -538,6 +539,14 @@ def select(index, db, query, scope, ranked, select_sources):
     ordered = sorted(units.values(),key=lambda u:-u[0]['score'])
     report['units'] = [dict(doc=u['ident'],via=via,unit=u['unit'],score=u['score'],structured=strong)
                        for u,via,strong in ordered]
+    if context and select_sources and getattr(index,'synthesis',False):
+        from decision_synthesis import broad, assemble
+        if broad(query):
+            with answer_timing.span('assembly'):
+                combined = assemble(index,db,query,scores,shortlist,years,months,verify,ordered,report)
+            if combined:
+                report.update(outcome='decision synthesis',final=combined)
+                return combined
     if not ordered:
         report['outcome']='no eligible source unit'
         return []
