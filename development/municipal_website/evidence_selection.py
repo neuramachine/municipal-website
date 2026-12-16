@@ -724,7 +724,15 @@ def select(index, db, query, scope, ranked, select_sources):
         if best['unit']=='directory' and item['unit']!='directory':
             reject(origin,'not a directory row')
             continue
-        if ((item['ident'] in seen and item['unit'] not in ('directory','report','record'))
+        # Two non-overlapping sections of the same original can cover different
+        # parts. Keep overlapping sliding windows and alternate versions out.
+        siblings = [c for c in choices if c['ident']==item['ident']]
+        distinct = (getattr(index,'answers',None) and len(siblings)==1 and
+                    item['unit']==siblings[0]['unit'] and
+                    (not set(item['pages']).intersection(siblings[0]['pages'])
+                     or item['unit']=='refreshed_web' and not set(item['focus']['blocks']).intersection(
+                         siblings[0]['focus']['blocks'])))
+        if ((item['ident'] in seen and not distinct and item['unit'] not in ('directory','report','record'))
                 or item['body'] in {c['body'] for c in choices}):
             reject(origin,'duplicate or less specific unit')
             continue

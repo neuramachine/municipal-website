@@ -297,7 +297,7 @@ class WebIndex:
                        score=score,unit='refreshed_web')
 
 
-def answer(chat,question,keep,hits,passages,catalog):
+def answer(chat,question,keep,hits,passages,catalog,*,answer_records_enabled=False):
     """Select complete original units, never model-written dates, values or URLs."""
     import evidence_selection as es
     abstain=dict(reference=0,text='',quote='',additional=[],address_lookup=False)
@@ -373,7 +373,7 @@ def answer(chat,question,keep,hits,passages,catalog):
         text=' '.join(s['quote'] for s in out if s['reference']==ref)
         if not relevant(question,hits[ref-1]['title'],text,complementary=broad):
             return abstain
-    if result.get('support')=='partial' and not broad:
+    if result.get('support')=='partial' and not broad and not answer_records_enabled:
         out[-1]['text']+=' לשאר חלקי השאלה לא נמצא מענה במקור.'
     if broad and result.get('gap') in ('execution','completion','results','date'):
         note = GAPS[result['gap']]

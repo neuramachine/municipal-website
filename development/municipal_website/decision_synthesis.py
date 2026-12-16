@@ -121,7 +121,7 @@ def aligned(page_text, excerpt):
     return len(key) >= 12 and key in normal(page_text)
 
 
-CONDITION = re.compile(r'בתנאי(?:ם)?\b|בכפוף|מותנ|ובלבד|רק אם|אלא אם')
+CONDITION = re.compile(r'בתנאי(?:ם)?\b|ב?כפוף|מותנ|ובלבד|רק אם|אלא אם')
 ACTION = re.compile(r'^(?:מליאת המועצה |המליאה |המועצה |הוו?עדה |החלטה: )?(?:מאשר|אישר|אושר|מקבל|החליט|דחתה)')
 MONEY = re.compile(r'₪|ש[״"]ח|מלש[״"]ח|שקלים')
 

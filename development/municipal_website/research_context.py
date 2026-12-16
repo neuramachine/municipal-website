@@ -168,7 +168,11 @@ class Context:
         links = {}
         for hit in hits:
             for i in self.by_doc.get(hit['ident'],()):
-                m,doc,pages,_ = self.decisions[i]
+                m,doc,pages,excerpt = self.decisions[i]
+                if hit['unit']=='answer_record' and m['id'] not in hit.get('related',()):
+                    # Two unrelated votes can share one page. A related
+                    # decision card must point at the cited resolution.
+                    continue
                 if hit['unit'] in ('reviewed_context','synthesis'):
                     if m['id']!=hit['focus'].get('record'):
                         continue

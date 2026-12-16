@@ -471,7 +471,7 @@ def record_answer(chat, request, keep, hits):
         out.append(dict(reference=ref,quote=h['body'],text=text))
     if not exact:
         out[0]['text']='רשימה חלקית מהמקורות שנמצאו — '+out[0]['text']
-    if reply['support']=='partial':
+    if reply['support']=='partial' and not request.get('answer_records_enabled'):
         out[-1]['text']+=' לשאר השאלה לא נמצא מענה במקור.'
     return dict(out[0],additional=out[1:],address_lookup=False)
 
@@ -531,7 +531,7 @@ def sections(chat,request,keep,hits):
         if not display or len(display)>700:
             return empty
         out.append(dict(reference=ref,quote=hit['body'],text=display))
-    if reply['support']=='partial':
+    if reply['support']=='partial' and not request.get('answer_records_enabled'):
         out[-1]['text']+=' לשאר חלקי השאלה לא נמצא מענה במקור.'
     return dict(out[0],additional=out[1:],address_lookup=False)
 
@@ -539,6 +539,15 @@ def sections(chat,request,keep,hits):
 def answer(chat, request, keep, hits, catalog):
     """Use one answer-model call. The model cannot emit a structured value."""
     passages = request['passages']
+    if any(h['unit']=='answer_record' for h in hits):
+        # Selection already took place. No rewriting, inferred fields or reassignment.
+        out = []
+        for ref, (hit, p) in enumerate(zip(hits, passages, strict=True), 1):
+            if (hit['unit'] != 'answer_record' or p['reference'] != ref or p['text'] != hit['body']
+                    or not hit['focus'] or hit['pages'] != [hit['page']]):
+                raise ValueError('Incomplete answer record')
+            out.append(dict(reference=ref, quote=p['text'], text=hit['focus']))
+        return dict(out[0], additional=out[1:], address_lookup=False)
     if hits and all(h['unit']=='record' for h in hits):
         return record_answer(chat,request,keep,hits)
     # Raw text and PDF windows stay on the existing direct-claim path.
@@ -551,7 +560,8 @@ def answer(chat, request, keep, hits, catalog):
         return sections(chat,request,keep,hits)
     if hits and all(h['unit']=='refreshed_web' for h in hits):
         from official_web import answer
-        return answer(chat,request['question'],keep,hits,passages,catalog)
+        return answer(chat,request['question'],keep,hits,passages,catalog,
+                      answer_records_enabled=request.get('answer_records_enabled', False))
     if any(h['unit']=='synthesis' for h in hits):
         from decision_synthesis import compose
         return compose(chat,request['question'],keep,hits,passages)
@@ -766,13 +776,25 @@ def answer(chat, request, keep, hits, catalog):
     if 'record' in kinds:
         instruction += ('Select the precise register line that includes the requested field, including its label. '
                         'Different types of registration numbers and dates are not interchangeable. ')
+    # Narrative publisher exports also contain complete prose blocks. Do
+    # not require a generated verbatim copy, or lose a self-contained answer
+    # to one part just because a different requested detail is absent.
+    prose = (request.get('answer_records_enabled') and kinds=={'record'} and not es.identifiers(request['question'])
+             and not any(MONEY.search(h['body']) or es.CONTACT.search(h['body'])
+                         or es.DECISION.search(h['body']) for h in hits))
+    if prose:
+        properties['independent_part'] = dict(type='boolean')
+        instruction += ('For non-register prose only, an exception to the all-fields rule applies. '
+                        'Use independent_part=true with complete=false for a fully supported independent '
+                        'part of a compound request. Include its conditions. No partial identities or guesses. ')
     properties['fields'] = dict(type='array',items=dict(type='integer',enum=[x['id'] for x in fields]),maxItems=2)
     schema = dict(type='object',properties=properties,required=list(properties),additionalProperties=False)
     content = dict(question=request['question'],municipality=request['municipality'],sources=sources,
                    fields=[[x['id'],x['reference'],x['source']] for x in fields])
     result = chat(instruction,content,schema,answer_prompt.MAX_ANSWER_TOKENS,keep,timeout=25)
     ids = result.get('fields')
-    if result.get('address_lookup') or result.get('complete') is not True:
+    partial = prose and result.get('independent_part') is True and result.get('complete') is False
+    if result.get('address_lookup') or result.get('complete') is not True and not partial:
         return refuse('relationship or required fields absent',result.get('address_lookup') is True)
     # bool and float compare equal to integers. Validate every raw ID first
     # so deduplication cannot hide an invalid selection.
@@ -782,6 +804,9 @@ def answer(chat, request, keep, hits, catalog):
     if not 1<=len(ids)<=2:
         return refuse('invalid number of distinct fields')
     chosen = [fields[i-1] for i in ids]
+    if partial and not relevant(request['question'], hits[chosen[0]['reference']-1]['title'],
+                                ' '.join(f['source'] for f in chosen),request['municipality']):
+        return refuse('partial selection lost scope')
     if len({x['reference'] for x in chosen})!=1:
         return refuse('incompatible records')
     if 'contact' in kinds:

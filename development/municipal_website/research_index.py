@@ -123,7 +123,14 @@ class ResearchIndex:
             if not np.isfinite(self.matrix).all() or not self.split or not self.documents:
                 raise ValueError('Incomplete research index')
 
-    def scores(self, db, query, scope_words):
+        self.answers = None
+        if answer_path := os.getenv('MUNICIPAL_ANSWER_INDEX'):
+            from answer_records import AnswerRecords
+            if self.context is None:
+                raise ValueError('Answer records require the reviewed resident edition')
+            self.answers = AnswerRecords(answer_path, os.getenv('MUNICIPAL_ANSWER_SHA256'), self)
+
+    def embed(self, query):
         # Never persist a query. Compare the installed encoder to the one that
         # built the offline matrix before mixing embedding spaces.
         with urlopen(retrieval_vectors.API + 'tags', timeout=answer_deadline.remaining(3)) as response:
@@ -131,7 +138,11 @@ class ResearchIndex:
         if not any(m['name'] == retrieval_vectors.MODEL and m['digest'] == self.settings['encoder']
                    for m in models):
             raise ValueError('Wrong research encoder')
-        vector = retrieval_vectors.Store._embed([query])[0]
+        return retrieval_vectors.Store._embed([query])[0]
+
+    def scores(self, db, query, scope_words, *, vector=None):
+        if vector is None:
+            vector = self.embed(query)
         dense = self.matrix @ vector
         scope = sp.vocabulary(' '.join(scope_words))
         lexical = np.zeros(len(self.rows))
@@ -168,6 +179,8 @@ class ResearchIndex:
                     boosts[j] = max(boosts[j], strength * max(0, affinity-.3))
         if self.enrichment is not None:
             self.enrichment.boost(query, scope_words, boosts)
+        if getattr(self, 'answers', None):
+            self.answers.boost(scores[:self.split], boosts)
         forms=[(sp.forms(t),w) for t,w in terms.items()]
         for doc,vocab in self.headings.items():
             matched=sum(w for variants,w in forms if not variants.isdisjoint(vocab))
@@ -257,6 +270,40 @@ class ResearchIndex:
 
     def ranked_pages(self, query, scope_words, select_sources):
         with closing(sqlite3.connect(self.uri, uri=True)) as db:
-            ranked = self.scores(db, query, scope_words)
+            records = getattr(self, 'answers', None)
+            select = getattr(select_sources, 'answer_selection', None)
+            selection = None
+            if records and select:
+                # One embedding for both indexes. No additional call on a
+                # specialist answer, conflict or protected abstention.
+                vector = self.embed(query)
+                ranked = self.scores(db, query, scope_words, vector=vector)
+                with answer_timing.span('answer_records'):
+                    options = records.lookup(self, query, scope_words, vector, select, ranked)
+                if options:
+                    from answer_records import Selection
+                    selection = select_sources.enriched = Selection(query,options,select)
+                    # Exact, reviewed formulations still require a semantic
+                    # choice. Partial or declined matches continue to retrieval.
+                    from official_pages import canonical
+                    if any(canonical(query)==canonical(q) for q in options[0][0]['questions']):
+                        selection.select()
+                        if selection.direct:
+                            return selection.hits
+                        if selection.state.get('blocked'):
+                            return []
+            else:
+                ranked = self.scores(db, query, scope_words)
             with answer_timing.span('evidence_selection'):
-                return evidence_selection.select(self, db, query, scope_words, ranked, select_sources)
+                hits = evidence_selection.select(self, db, query, scope_words, ranked, select_sources)
+            if selection:
+                # Structured units and decision synthesis bypass the ordinary
+                # selector. Preserve them and keep a checked alternate for a miss.
+                if not selection.state:
+                    selection.select()
+                if selection.state.get('blocked'):
+                    return []
+                if selection.hits and (not hits or selection.direct and
+                        not any(h['unit'] in ('synthesis','reviewed_context','report','record') for h in hits)):
+                    return selection.hits
+            return hits

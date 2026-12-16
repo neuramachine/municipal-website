@@ -167,6 +167,34 @@ def bind_recovery(recovered, city, label):
     return hits,statements
 
 
+def supplement(selection, research, city, label, hits, statements):
+    """Rebind an independently responsive alternate after ordinary validation.
+    Never merge financial or historical inferences. Supplement only jointly
+    selected, disjoint parts of the same service publication.
+    """
+    from answer_records import bind
+    from factual_answers import MONEY
+    if not selection.hits or selection.state.get('blocked'):
+        return hits, statements
+    chosen = {c['id']:c for c,_ in selection.options}
+    cards = [chosen[k] for k in selection.state['selected']]
+    if statements:
+        cited = [hits[s['reference']-1] for s in statements]
+        if (not selection.state['ordinary'] or len(hits)+len(selection.hits)>4
+                or any(c['scope']=='historical' for c in cards)
+                or any(h['unit'] not in ('refreshed_web','html','official_candidate') for h in cited)
+                or len({h['ident'] for h in cited+selection.hits})!=1
+                or any(MONEY.search(h['body']) for h in cited+selection.hits)
+                or any(h['body'] in s['quote'] or s['quote'] in h['body']
+                       for h in selection.hits for s in statements)):
+            return hits, statements
+    extra = [(h,h['body'],h['focus']) for c in cards for h in bind(research,c)]
+    bound, parts = bind_recovery(extra,city,label)
+    if not statements:
+        return bound,parts
+    return hits+bound, statements+[dict(s,reference=s['reference']+len(hits)) for s in parts]
+
+
 def evidence_chat(instruction, content, shape, max_tokens, keep, *, timeout):
     """Only opaque choices cross the model boundary. Internal references stay one-based."""
     props = shape['properties']
@@ -245,6 +273,11 @@ def ask_from_passages(query, city, city_label, record, selected_title):
 
             def select_sources(question, candidates):
                 with answer_timing.span('source_selection'):
+                    selection = getattr(select_sources,'enriched',None)
+                    if selection and not selection.state:
+                        chosen = selection.select(candidates)
+                        if chosen is not None:
+                            return chosen
                     result = passage_chat(
                         'Select passages that directly answer the question or an independent part. For lists include every matching record up to four. '
                         'Each item has a choice label, a source title and actual source text. '
@@ -263,6 +296,10 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                                                                    'maxItems': 4}},
                          'required': ['sources']}, 64, keep, timeout=25)
                 return result.get('sources', [])
+            if os.getenv('MUNICIPAL_ANSWER_INDEX') and not record:
+                def select_answers(instruction, data, schema, maximum):
+                    return passage_chat(instruction, data, schema, maximum, keep, timeout=8)
+                select_sources.answer_selection = select_answers
             recovery = None
             if os.getenv('MUNICIPAL_ANSWER_RECOVERY')=='1' and not record:
                 from answer_recovery import Recovery
@@ -283,6 +320,9 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                                                           else selected_title), passages=evidence)
                     experimental = callable(getattr(type(research), 'render_answer', None))
                     if experimental:
+                        # Only a loaded, verified index can supply complementary parts.
+                        if getattr(research, 'answers', None):
+                            request['answer_records_enabled'] = True
                         answer = research.render_answer(passage_chat, request, keep, hits, research.catalog)
                     else:
                         answer = answer_prompt.answer(passage_chat, request, keep, timeout=25,
@@ -290,10 +330,16 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 answer_deadline.remaining()
                 map_lookup = answer['address_lookup'] is True
                 if not map_lookup:
-                    composed = experimental and hits and all(h['unit'] in ('synthesis','record') for h in hits)
+                    composed = experimental and hits and all(h['unit'] in ('synthesis','record','answer_record') for h in hits)
                     statements = quoted_statements(answer, evidence, limit=4 if composed else 2)
 
-            if strict and recovery and not map_lookup and not warnings:
+            alternate = getattr(select_sources,'enriched',None)
+            if (strict and alternate and not warnings and not map_lookup
+                    and not any(h['unit']=='answer_record' for h in hits)):
+                hits, statements = supplement(alternate,research,city,city_label,hits,statements)
+            if (strict and recovery and not map_lookup and not warnings
+                    and not (alternate and alternate.state.get('blocked'))
+                    and not any(h['unit']=='answer_record' for h in hits)):
                 suspect = recovery.uncertain(hits,statements)
                 if suspect:
                     statements = []
@@ -301,6 +347,10 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                     recovered = recovery.attempt(passage_chat,keep,hits,suspect)
                     if recovered:
                         hits, statements = bind_recovery(recovered,city,city_label)
+            if strict and statements and getattr(research, 'answers', None):
+                from answer_records import UNSAFE
+                if any(UNSAFE.search(s['text']+' '+s['quote']) for s in statements):
+                    statements = []
             if not hits and strict:
                 browse, notices = search_index.retrieve(query, city)
                 return dict(status='insufficient_evidence', model=MODEL, statements=[], results=browse,

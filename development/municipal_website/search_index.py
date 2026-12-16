@@ -458,7 +458,8 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
                 continue
             key = item['ident'], item['page']
             href = original(*key)
-            distinct = (item['unit'] in ('decision','record','report','directory','directory_result','tender_result','service_result','pdf_result')
+            distinct = (item['unit'] in ('decision','record','answer_record','report','directory','directory_result','tender_result','service_result','pdf_result')
+                        or getattr(research,'answers',None) and item['unit']=='refreshed_web'
                         or getattr(research,'synthesis',False) and item['unit'] in ('synthesis','reviewed_context'))
             if getattr(research, 'render_answer', None) and distinct:
                 key += (item['body'],)
@@ -466,6 +467,7 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
             hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],
                 matched='', href=href, source=href, status='page_text', kind='document', page=item['page'],
                 pages=item['pages'], unit=item['unit'], score=item['score'],
+                **({'related':item['related']} if 'related' in item else {}),
                 **({'focus':item['focus']} if 'focus' in item else {})))
             # Expose the physical pages of this selected unit, never a range
             # inferred from prose or adjacent matches in the same document.
