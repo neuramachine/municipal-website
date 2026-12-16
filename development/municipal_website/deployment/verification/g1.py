@@ -244,15 +244,17 @@ def check_pair(pin, fetch):
     pair, proof = qa_record(pin, fetch)
     other = next(value for value in pair.values() if value != pin)
     require(qa_record(other, fetch) == (pair, proof), 'Unmatched rollback qualification')
+    return pair
 
 
 def mandatory_qa(pin):
-    check_pair(pin, lambda name: read(trusted(name)))
+    return check_pair(pin, lambda name: read(trusted(name)))
 
 
 def permit(pin, signature):
-    mandatory_qa(pin)
+    pair = mandatory_qa(pin)
     verify(trusted('igor.pem'), statement(pin), signature)
+    return pair
 
 
 def review(folder, approve=False):
@@ -312,7 +314,14 @@ def installed(name, pin):
     folder = ROOT/'releases'/name
     protected_tree(folder)
     signature = read(folder/'igor.sig', 1024)
-    permit(pin, signature)
+    pair = permit(pin, signature)
+    # A stable switch makes current the next rollback. An otherwise valid
+    # destination tested against a different partner cannot replace it.
+    if (ROOT/'run/switch.sock').is_socket():
+        active = (ROOT/'current').resolve(strict=True)
+        require(active.parent == ROOT/'releases' and
+                digest(read(active/'release.json')) in pair.values(),
+                'Running release is outside the qualified switch pair')
     raw, data, files = check_package(folder)
     require(data['release'] == name and digest(raw) == pin, 'Installed release differs from approval')
     models = model_inventory(ROOT/'models')

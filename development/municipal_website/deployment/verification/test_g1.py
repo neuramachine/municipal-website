@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import pwd
 import socket
+import sqlite3
 import ssl
 import subprocess
 import sys
@@ -20,6 +21,8 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 P0 = HERE.parents[2]/'municipal_reader/verification/p0'
 sys.path[:0] = [str(HERE), str(HERE.parent/'macos'), str(P0)]
+import account_copy
+import accounts
 import g1
 import identity
 import manage
@@ -151,6 +154,37 @@ class MandatoryTests(unittest.TestCase):
             g1.permit(pin,signature)
         with patch.object(manage,'independent_check',inspector),self.assertRaises(FileNotFoundError):
             manage.approved_bytes(self.folder,json.loads(self.raw))
+
+
+class AccountCopyTests(unittest.TestCase):
+    def test_consistent_copy_with_wal_and_no_overwrite(self):
+        directory = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        account = accounts.Accounts(directory/'state', email_only=True)
+        db = account.db()
+        self.addCleanup(db.close)
+        self.assertEqual(db.execute('PRAGMA journal_mode=WAL').fetchone()[0], 'wal')
+        with db:
+            db.execute("INSERT INTO users(identity) VALUES ('fixture')")
+            db.execute("INSERT INTO memberships VALUES (1,'paid')")
+            db.execute("INSERT INTO usage(subject,feature,expires) VALUES ('user:1','ai_search',1)")
+            db.execute('CREATE TABLE saved(id TEXT)')
+            db.execute("INSERT INTO saved VALUES ('fixture')")
+        self.assertTrue(Path(str(account.path)+'-wal').stat().st_size)
+        output = directory/'backup'
+        self.assertEqual(account_copy.checked_copy(account.path,output),g1.digest(output.read_bytes()))
+        self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+        copy = sqlite3.connect(output)
+        self.addCleanup(copy.close)
+        self.assertEqual(list(db.iterdump()),list(copy.iterdump()))
+        with self.assertRaises(FileExistsError):
+            account_copy.checked_copy(account.path,output)
+        put(directory/'restore-wal',b'old')
+        with self.assertRaises(FileExistsError):
+            account_copy.checked_copy(output,directory/'restore')
+        put(directory/'bad',b'corrupt')
+        with self.assertRaises(sqlite3.DatabaseError):
+            account_copy.checked_copy(directory/'bad',directory/'new')
+        self.assertFalse((directory/'new').exists())
 
 
 class ProofTests(unittest.TestCase):
