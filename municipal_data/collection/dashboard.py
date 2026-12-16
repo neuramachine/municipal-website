@@ -12,11 +12,13 @@ import threading
 import ledger as L
 import runs
 import reader
+import source_registry
 import review
 
 PORT = 8817
 TOKEN = secrets.token_urlsafe()
 FILES = {'/runs.js':('runs.js','text/javascript'),'/runs.css':('runs.css','text/css'),'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),'/style.css':('style.css','text/css')}
+FILES['/registry.js']=('registry.js','text/javascript')
 FILES.update({'/verification.js':('verification.js','text/javascript'),'/reader':('reader.html','text/html'),'/reader.js':('reader.js','text/javascript'),
               '/reader.css':('reader.css','text/css')})
 STAGES = {
@@ -417,13 +419,19 @@ class Handler(BaseHTTPRequestHandler):
         with closing(L.ledger('rw' if post else 'ro')) as db:
             if post:
                 n = int(self.headers.get('Content-Length',0))
-                if (url.path not in ('/api/note','/api/runs') or self.headers.get_all('Origin')!=['http://'+host] or
+                if (url.path not in ('/api/note','/api/runs','/api/registry') or self.headers.get_all('Origin')!=['http://'+host] or
                     self.headers.get_content_type()!='application/json' or
                     self.headers.get('X-Desk-Token')!=TOKEN or not 0<n<=(64000 if url.path=='/api/runs' else 12000)):
                     return self.reply(403,{'error':'Local request rejected'})
                 body = json.loads(self.rfile.read(n))
                 if url.path=='/api/note':
                     data=note(db,body)
+                elif url.path=='/api/registry':
+                    with self.server.manager.lock, closing(runs.database()) as control:
+                        busy=control.execute("""SELECT 1 FROM runs WHERE city=? AND status IN
+                            ('running','queued','waiting','pausing','stopping')""",(body.get('city'),)).fetchone()
+                        L.require(not busy,'Pause collection for this municipality before editing its sources.')
+                        data=source_registry.change(db,body)
                 else:
                     data=tab_key(body)
                     if data is None:
@@ -514,6 +522,13 @@ class Handler(BaseHTTPRequestHandler):
                     a = db.execute('SELECT home FROM authorities WHERE city=?',(city,)).fetchone()
                     L.require(a,'Unknown city')
                     data.update(home=a['home'],gaps=gaps(db,city))
+            elif url.path=='/api/registry':
+                if q.get('host'):
+                    data=source_registry.addresses(db,q)
+                elif q.get('city'):
+                    data=source_registry.publishers(db,q['city'])
+                else:
+                    data=source_registry.summary(db)
             elif url.path=='/api/overview':
                 data = overview(db,q.get('city',''))
             elif url.path=='/api/list':

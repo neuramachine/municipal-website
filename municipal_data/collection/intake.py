@@ -181,6 +181,8 @@ def poll(db,row,request=None):
     L.require(row['status']=='ready','Source is on hold')
     L.require(shutil.disk_usage(L.STATE).free>=DOWNLOAD_DISK_RESERVE,'Archive disk reserve reached')
     hosts = json.loads(db.execute('SELECT hosts FROM authorities WHERE city=?',(row['city'],)).fetchone()[0])
+    from source_registry import request_hosts
+    hosts = request_hosts(db,row,hosts)
     archive_page = row['kind'] in ('register','json','table','sitemap')
     interval = (2 if archive_page else 30)*DAY
     response = (request or fetch)(row,hosts)

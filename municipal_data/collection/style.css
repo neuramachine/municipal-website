@@ -117,3 +117,35 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:550}
 .picker{min-width:0}.picker select{min-width:0;width:222px}.num{white-space:nowrap}.legend{text-align:left;font-weight:400}.columns article:first-child{display:flex;flex-direction:column}.coverage{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
 @media(max-width:790px){.picker select{width:0}.cover .muted{display:block}.footnote{padding:14px 17px}nav{min-width:0}.top{grid-template-columns:minmax(0,1fr) auto}.filters select{min-width:110px}.controls{min-width:0}}
 .scope{margin:0 0 12px}.scope h3{font-size:16px}@media(max-width:790px){nav{gap:10px;font-size:12px}.scope .action{font-size:12px}.scope h3{font-size:14px}}@media(max-width:395px){nav{font-size:11.5px;gap:6px}}
+
+/* Source registry */
+.sourceTabs{width:fit-content;margin-bottom:18px}
+.sourceTabs button{white-space:nowrap}
+.registry .panelHead{flex-wrap:wrap}
+.registry .filters{padding:4px 22px}
+.registry .filters label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;flex:none}
+.registry input[type=checkbox],#registryForm input[type=checkbox]{flex:none;width:16px;height:16px;min-width:0;min-height:0;vertical-align:middle;accent-color:var(--main)}
+.registryRow{width:100%;display:grid;align-items:center;text-align:left;grid-template-columns:2fr 1fr 1fr 1.45fr auto;gap:12px;padding:16px 22px;border-top:1px solid var(--line);font-weight:450;overflow-wrap:anywhere}
+.registryRow:hover{background:#f6faf8}
+.registryRow svg{color:var(--main)}
+.registryRow strong{font-weight:610;font-size:15px}
+#registryForm input:not([type=checkbox]){margin:6px 0 14px;width:100%}
+#registryForm label{display:block}
+#registryForm [role=alert],#registryDetail [role=alert]{color:#9d3524}
+#registryDetail summary{cursor:pointer;font-weight:600;color:var(--main)}
+#registryDetail details{padding:14px;background:var(--wash);border-radius:10px;margin:16px 0}
+#registryDetail .example{border-top:1px solid var(--line);padding-top:10px}
+#registryDetail .example a{display:block;max-height:6em;overflow:auto}
+#registryDetail input{min-width:0;flex:1}
+.registryAddress{border-top:1px solid var(--line);padding:0 0 18px;margin-top:18px}
+.registryAddress h3{margin-top:10px}
+.registryAddress small{margin-top:6px}
+@media(max-width:800px){
+ .registryRow{grid-template-columns:minmax(0,1fr) auto;gap:6px;font-size:13px;padding:14px}
+ .registryRow svg{display:none}
+ .registryRow>span:nth-child(2),.registryRow>small{text-align:right}
+ .registryRow>small{max-width:140px}
+ .registry .filters{padding:0 14px}
+ .registry .panelHead{padding:14px}
+ .registryRow .pill{font-size:11px}
+}

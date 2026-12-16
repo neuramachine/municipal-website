@@ -70,8 +70,12 @@ def validate(db, args):
         s['families'] = GAPS[s['gap']]
     L.require(not s['onlySeed'] or s['seed'],'Specify the single starting index')
     if s['seed']:
-        L.require('register' in s['lanes'] and not urlsplit(s['seed']).fragment and
-                  L.allowed(s['seed'],json.loads(a['hosts'])),'Use an approved municipal index URL and enable registers')
+        from source_registry import approved
+        route=db.execute("SELECT * FROM sources WHERE city=? AND kind='register' AND url=?",
+                         (city,s['seed'])).fetchone()
+        allowed=L.allowed(s['seed'],json.loads(a['hosts'])) or (route and approved(route))
+        L.require('register' in s['lanes'] and not urlsplit(s['seed']).fragment and allowed,
+                  'Use an approved index URL from the source registry and enable registers')
         conflict = db.execute("""SELECT 1 FROM sources WHERE city=? AND url=? AND
                                (kind!='register' OR status!='ready')""",(city,s['seed'])).fetchone()
         L.require(not conflict,'Use a ready HTML register. Check other or held routes in Sources.')

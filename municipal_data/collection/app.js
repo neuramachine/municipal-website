@@ -20,7 +20,7 @@ const paths={
 }
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
 const tone=(k,n=0)=>'<span class="icon" style="--tint:'+['#e6f4ee','#e9f2fe','#f1ecfd','#fff3dc','#ffede7'][n]+';--tone:'+['#116750','#3169a7','#7554b1','#ac690e','#ab4832'][n]+'">'+icon(k)+'</span>'
-const name={runs:'Collection runs',archive:'Archive records',overview:'Collection overview',documents:'Documents',sources:'Publisher sources',gaps:'Municipal coverage',missing:'Missing register routes',issues:'Issue log'}
+const name={runs:'Collection runs',archive:'Archive records',overview:'Collection overview',documents:'Documents',registry:'Source registry',sources:'Publisher sources',gaps:'Municipal coverage',missing:'Missing register routes',issues:'Issue log'}
 const kinds={council:'Council minutes',signed_audit:'Signed FY2025 statements',planning:'Planning instructions',programme:'Annual work programmes',budget_book:'Budget proposal or schedule',adoption:'Council budget adoption',ministry:'Ministry budget approval'}
 const labels={merge:'Awaiting review',rejected:'Rejected before merge',process:'Process text',initial:'Initial judgment',independent:'Independent review',adjudicate:'Adjudication',proof:'Check text',store:'Store in DB',done:'Searchable',recover:'Text missing',inspect:'Inspect source',text_check:'Check for scans',repair:'Processing issue',prior_review:'Prior review packet',closed:'Held'}
 const filters={
@@ -31,7 +31,7 @@ const filters={
 }
 let data,seq=0,queryTimer
 const docFilters={'#review':'advanced','#classified':'classified','#extracted':'candidate'}
-let state={view:location.hash==='#collect'?'runs':docFilters[location.hash]?'documents':'overview',city:'',q:'',filter:docFilters[location.hash]||'',year:'',family:'',offset:0}
+let state={view:location.hash==='#registry'?'registry':location.hash==='#collect'?'runs':docFilters[location.hash]?'documents':'overview',city:location.hash==='#registry'?new URLSearchParams(location.search).get('city')||'':'',q:'',filter:docFilters[location.hash]||'',year:'',family:'',offset:0}
 const drawer=$('#drawer')
 const screenEl=$('#screen')
 const action=(view,text,filter='')=>'<button class="action" data-view="'+view+'" data-filter="'+filter+'">'+text+icon('arrow')+'</button>'
@@ -148,14 +148,16 @@ async function show(){
   $('#heading').textContent=name[v]
   $('#subtitle').textContent={runs:'Select municipalities, preview shared settings and control the batch or individual runs.',archive:'All database records, including earlier collections. Search by file name, document ID or hash.',overview:fmt(s.archive)+' archive records  ·  '+(state.city||d.cities.length+' eligible municipalities'),
     documents:'Open Text & tables after extraction. Archive text shows the indexed version. Open Classification for the document type, dates, topics and evidence.',
+    registry:state.city?'Archive links are suggestions. Verify a public address before adding it to collection.':'Choose a municipality to see its publishers and add a source. Municipalities without an active index appear first.',
     sources:'Public registers and document URLs. Review alternate hosts before fetching.',
     gaps:'Open checks show missing evidence. Select a budget stage to see its missing years.',
     missing:'No active register route in this ledger. Earlier archived documents are still available.',
     issues:'Delivery and processing problems, review disagreements and local notes.'}[v]
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===(v==='missing'?'gaps':v)))
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===(v==='missing'?'gaps':v==='registry'?'sources':v)))
   if(v==='runs'){await renderRuns(n);stamp()}
   else if(v==='overview'){screenEl.innerHTML=overview();stamp()}
-  else{screenEl.innerHTML=toolbar();await showList()}
+  else if(v==='registry'){await renderRegistry(n);stamp()}
+  else{screenEl.innerHTML=(v==='sources'?registryTabs(false):'')+toolbar();await showList()}
  }catch(e){report(e)}
 }
 
@@ -233,7 +235,7 @@ function explain(){
 function go(view,filter='',city=state.city){
  clearTimeout(queryTimer)
  if(drawer.open)drawer.close()
- history.replaceState(null,'',location.pathname+(view==='runs'?'#collect':''))
+ history.replaceState(null,'',location.pathname+(view==='runs'?'#collect':view==='registry'?(city?'?city='+encodeURIComponent(city):'')+'#registry':''))
  state={view,city,filter,q:'',year:'',family:'',offset:0}
  window.scrollTo(0,0);show()
 }
@@ -271,6 +273,7 @@ document.addEventListener('submit',async e=>{
 window.addEventListener('hashchange',()=>{
  const filter=docFilters[location.hash]
  if(filter)go('documents',filter,'')
+ else if(location.hash==='#registry')go('registry')
  else if(location.hash==='#collect')go('runs','','')
  else if(!location.hash)go('overview','','')
 })
