@@ -85,6 +85,16 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard :is(.layoutSidePanel,.timelinePanel,#narrative-map,.r-empty){background:var(--paper);border:1px solid var(--rule);box-shadow:0 2px 4px #19244803;border-radius:var(--curve)}
 .reader #rag-dashboard#rag-dashboard .mainCivicWorkspace{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;gap:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;position:relative}
 .reader #rag-dashboard#rag-dashboard .timelinePanel,.reader #rag-dashboard#rag-dashboard .r-empty{order:-2;flex:none;height:auto;min-height:0;max-height:none;display:block;padding:0;overflow:visible;width:100%;max-width:none;margin:0}
+/* Keep the archive discoverable even when a shared decision starts with the rail closed. */
+@media (min-width:901px){
+  body.reader #narrative-toggle-discovery[aria-expanded=false]{
+    flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;
+  }
+  body.reader #narrative-toggle-discovery[aria-expanded=false]>.nEyebrow{
+    display:block;writing-mode:vertical-rl;white-space:nowrap;margin:0;
+    color:var(--brand);font-size:15px;font-weight:660;
+  }
+}
 .reader #rag-dashboard#rag-dashboard .layoutPanelToggle[aria-expanded=true]{height:60px;min-height:60px;padding:0 20px;border:0;border-bottom:1px solid var(--rule);gap:10px;background:#fff;border-radius:0;justify-content:flex-start}
 .reader #rag-dashboard#rag-dashboard .layoutPanelToggle[aria-expanded=true] .nEyebrow{color:var(--ink);font-size:18px;font-weight:800;line-height:1.35}
 .reader #rag-dashboard#rag-dashboard .layoutPanelToggle svg{color:var(--brand);width:20px;height:20px}
@@ -1026,6 +1036,13 @@ body.reader #rag-dashboard#rag-dashboard .pt-progress-panel :is(p,li,a,button,st
   body.reader.map-expanded #rag-dashboard .rm-summary{padding-block:5px!important}
   body.reader.map-expanded #narrative-map .rm-summary strong{-webkit-line-clamp:1}
 }
+/* Preserve map area on short phones with a two-row toolbar and a source
+   note. Keep the full button targets and the complete note accessible. */
+@media(max-width:740px) and (min-height:501px) and (max-height:620px){
+  body.reader.map-expanded #rag-dashboard #narrative-map :is(.protocolMapPrimary,.protocolMapActions):has(.mapDensity){padding-block:0!important}
+  body.reader.map-expanded #narrative-map .protocolMapActions .mapDensity{margin-bottom:0}
+  body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapDiscrepancies:not([hidden]){padding:2px 8px!important;margin-bottom:2px!important;max-height:44px!important;min-height:0!important}
+}
 @media(max-height:500px) and (max-width:1000px){
   body.reader.map-expanded #rag-dashboard .rm-summary{padding-block:0!important}
   body.reader.map-expanded .rm-summary .rm-name{flex-direction:row!important;align-items:center;gap:10px!important}
@@ -1054,7 +1071,10 @@ body.reader #rag-dashboard #narrative-map .pt-decision-map:has(select) .pt-map-c
 body.reader #rag-dashboard #narrative-map .pt-decision-map[data-mode=progress] .pt-map-caption>strong{display:none}
 body.reader #rag-dashboard #narrative-map .pt-decision-map:has(select) .pt-map-caption:has(span:empty){display:none!important}
 body.reader #rag-dashboard #narrative-map .pt-decision-map:has(select) .rm-legend{display:none}
-body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .rm-legend{display:none}
+/* Never hide the orientation warning on an archive-only municipality.
+   A failed map must still hide any swatches for layers it did not draw. */
+body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .pt-decision-map .rm-legend,
+body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .rm-context .rm-legend>span:not(.rm-hint){display:none}
 body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-caption{display:block!important}
 body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-map-render=unavailable]) .pt-map-caption>*{display:none}
 @media(min-width:901px) and (max-width:1070px){
@@ -1698,4 +1718,88 @@ body.reader #pt-dialog .rq-all-places{display:inline-flex;align-items:center;mar
     > summary .layoutGuidanceTitle{display:inline}
     @media(max-width:349px){> summary .r-icon{display:none}}
   }
+}
+
+/* Keep the question's own material in view. A retained selection belongs to Back. */
+body.reader #rag-dashboard#rag-dashboard .r-open-map[hidden],
+body.reader #rag-dashboard#rag-dashboard[data-reading-question] #narrative-story-picker .nStoryChoice[aria-pressed=true]{display:none!important}
+body.reader #rag-dashboard#rag-dashboard .nBadge.r-qualified{
+  background:#fff1d5!important;color:#754306!important;font-weight:700!important;white-space:normal!important
+}
+body.reader #rag-dashboard .pt-decision-summary>small{
+  display:block;margin-block:6px;font-size:15px;line-height:1.5;color:#46536a
+}
+body.reader .r-service-actions,body.reader .r-passage-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+body.reader #rag-dashboard#rag-dashboard .r-passage-links button,body.reader #pt-dialog#pt-dialog .r-service-actions a{
+  font:650 15px/1.4 Assistant,Arial,sans-serif!important;color:#473780!important;padding:6px 12px!important;
+  border:1px solid #c9c8e4!important;border-radius:9px;background:#f6f5ff;min-height:38px;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none
+}
+body.reader #pt-dialog#pt-dialog .r-service-actions a:first-child{color:#fff!important;background:#5139aa;border-color:#5139aa!important}
+body.reader #rag-dashboard#rag-dashboard .r-passage-links button:hover,body.reader #pt-dialog#pt-dialog .r-service-actions a:hover{text-decoration:underline}
+body.reader #source-snapshot-dialog .r-excerpt{
+  padding:8px 16px;font:600 17px/1.5 Assistant,Arial,sans-serif;background:#fff6dd;margin:0;color:#503a0f;max-height:16vh;overflow:auto
+}
+body.reader #source-snapshot-dialog .r-document-page{position:relative;width:var(--zoom,100%);margin-inline:auto}
+body.reader #source-snapshot-dialog .layoutSourcePreviewBody .r-document-page img{width:100%!important;margin:0!important}
+body.reader #source-snapshot-dialog .r-document-page span{position:absolute;background:rgba(255,191,35,.17);box-shadow:inset 0 0 0 2px #bd791b;pointer-events:none}
+body.reader #rag-dashboard#rag-dashboard .rm-list-meta small,body.reader #rag-dashboard#rag-dashboard .layoutInlinePassage small,
+body.reader #rag-dashboard#rag-dashboard .pt-metadata{color:#4b5971!important;font-size:14px!important;line-height:1.45}
+@media(max-width:900px){
+  body.reader #rag-dashboard#rag-dashboard .r-passage-links button,body.reader #pt-dialog#pt-dialog .r-service-actions a{min-height:44px}
+  body.reader #source-snapshot-dialog>header{flex-wrap:wrap;gap:6px;padding:8px}
+  body.reader #source-snapshot-dialog>header h2{font-size:15px;white-space:normal;line-height:1.3;flex:1 1 140px}
+  body.reader #source-snapshot-dialog .layoutSourcePreviewBody{padding:6px}
+}
+
+.r-coverage{font:500 16px/1.55 Assistant,Arial,sans-serif;color:#374661;overflow-wrap:anywhere}
+.r-coverage>summary{color:#50468a;cursor:pointer;font-weight:650;padding-block:9px;min-height:40px}
+.r-coverage>section{border:1px solid #dce0ed;border-radius:13px;padding:10px 18px;background:white;max-height:45vh;overflow:auto}
+.r-coverage p{margin:7px 0}
+.r-coverage ul{padding-inline-start:20px}
+.r-coverage a{font-weight:700;text-decoration:underline!important}
+
+body.reader #source-snapshot-dialog>.r-excerpt{flex:none}
+body.reader #rag-dashboard .layoutCollectionOverview .r-coverage{margin:8px;font-size:15px}
+body.reader #rag-dashboard .r-coverage summary{white-space:normal;line-height:1.4;background:none;display:list-item;font-size:15px;min-height:44px}
+body.reader #rag-dashboard .r-coverage>section{padding:5px 10px}
+body.reader #rag-dashboard .r-coverage p{font-size:15px;line-height:1.45;color:#374661}
+
+
+body.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown.r-focus-answer :is(
+  #municipal-menu-matches,.r-broader~.searchFeedback,.pt-more-search:not(.r-broader)),
+body.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown.r-focus-answer:not(.r-source-results) #municipal-search-links,
+body.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown.r-focus-answer.r-source-results #municipal-search-links a:not([data-source-only]),
+body.reader #rag-dashboard#rag-dashboard :is(.r-resume-search,.r-broader)[hidden],
+body.reader #rag-dashboard#rag-dashboard[data-city-results]>.layoutSectionNav{display:none!important}
+body.reader #rag-dashboard#rag-dashboard[data-city-results]>.dashboardGrid{visibility:hidden!important;pointer-events:none}
+body.reader #rag-dashboard#rag-dashboard .r-resume-search{
+  position:fixed;top:calc(var(--header) + 34px);left:50%;transform:translateX(-50%);
+  padding:14px 22px;min-width:200px;background:white;color:#493391;border:1px solid #ccc5e4;
+  font:650 17px/1.45 Assistant,Arial,sans-serif;border-radius:12px;cursor:pointer;z-index:5
+}
+body.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown .r-broader{color:#483786;font-weight:650;margin:8px 0}
+/* A submitted city-wide question takes the place of the reading workspace. */
+body.reader #rag-dashboard#rag-dashboard[data-city-results] #municipal-search-dropdown{
+  position:fixed!important;inset:calc(var(--header) + clamp(12px,4vh,48px)) 0 auto!important;
+  margin-inline:auto!important;width:min(780px,94vw)!important;min-width:0!important;
+  max-height:calc(100dvh - var(--header) - 70px)!important;padding:clamp(14px,2vw,28px);
+  border-radius:18px;box-shadow:0 5px 28px #2933550b;text-align:start;overflow:auto
+}
+body.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown .r-result-heading{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#5b4798;
+  border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:12px
+}
+body.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown .r-result-heading button{
+  background:none;border:0;color:#514084;cursor:pointer;font-weight:600;text-decoration:underline
+}
+body.reader #rag-dashboard#rag-dashboard #municipal-search-dropdown .r-result-heading h1{
+  font:750 clamp(20px,2vw,26px)/1.4 Assistant,Arial,sans-serif;color:#253353;
+  width:100%;margin:6px 0 0;text-align:start;overflow-wrap:anywhere
+}
+body.reader #rag-dashboard#rag-dashboard[data-city-results] #municipal-search-dropdown>.searchFeedback{
+  color:#404d65;font-size:17px;padding-inline:0
+}
+body.reader #rag-dashboard#rag-dashboard[data-city-results] #municipal-search-dropdown .r-broader{
+  background:#f1eeff;border:1px solid #d6cdfb;cursor:pointer
 }

@@ -152,6 +152,35 @@ async function check(engine,mobile){
     assert.deepEqual(await page.evaluate(()=>window.flashes),[]);
     assert.deepEqual(errors,[]);
     console.log(name,'delayed geography opened the selected answer directly');
+
+    // Expire only the pending selection timer while its default frame is held.
+    // Releasing that frame must never substitute a different decision.
+    await page.unroute('**/context-api/resident-geography?*');
+    let unblock;
+    const slow=new Promise(resolve=>unblock=resolve);
+    await page.route('**/municipalities/ask?*',async route=>{
+      await slow;
+      await route.continue();
+    },{times:1});
+    await start();
+    await page.evaluate(()=>{
+      const later=window.setTimeout;
+      window.setTimeout=(fn,delay,...args)=>later(fn,delay===25000?25:delay,...args);
+    });
+    const url=new URL(await decision.getAttribute('href'));
+    await decision.click();
+    const retry=page.locator('#reader-welcome button');
+    await retry.waitFor();
+    unblock();
+    assert.equal(new URL(page.url()).searchParams.get('record'),url.searchParams.get('record'));
+    assert.equal(await frame.locator('#rag-dashboard').count(),0);
+    await retry.click();
+    await root.waitFor({state:'attached'});
+    await page.locator('#reader-welcome').waitFor({state:'hidden'});
+    assert.equal(await frame.locator('#narrative-timeline-detail').getAttribute('data-episode-id'),url.searchParams.get('record'));
+    assert.equal(asks.length,1);
+    assert.deepEqual(errors,[]);
+    console.log(name,'timed-out background frame discarded and chosen decision recovered');
   }finally{await browser.close();}
 }
 (async()=>{await check(chromium,false);await check(webkit,true);})().catch(e=>{console.error(e);process.exitCode=1;});

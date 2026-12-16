@@ -94,7 +94,7 @@ Omit the last option when there are no replacement citations. `--reuse-corpus` c
 
 ## Verify and publish
 
-For every dual release, including code-only updates, run the Reader regressions from the repository root with the local Reader on port 8890. Use Node with global Playwright. Keep this server private.
+For every dual release, including code-only updates, run the Reader regressions from the repository root with the development Reader on port 31982 and the live archive on port 31981. Use Node with global Playwright. Keep this server private.
 
 ```sh
 node --test development/municipal_reader/verification/test-map-retry.cjs &&

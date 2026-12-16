@@ -14,7 +14,7 @@ from http.server import ThreadingHTTPServer
 
 HERE = Path(__file__).resolve().parent
 HOST = '127.0.0.1'
-PORT = int(os.environ.get('MUNICIPAL_READER_PORT', '8890'))
+PORT = int(os.environ.get('MUNICIPAL_READER_PORT', '31981'))
 BACKEND = 8769
 WEB = Path('development/municipal_website')
 DATABASE = Path('municipal_data/database/corpus.sqlite3')

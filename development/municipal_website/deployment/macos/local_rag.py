@@ -1,5 +1,6 @@
 """Run the Reader against the local edition. Ctrl-C stops this instance."""
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
+from html import escape
 import argparse
 from hashlib import file_digest
 from http.server import ThreadingHTTPServer
@@ -22,8 +23,8 @@ from accounts import Accounts
 host = gateway.LOCAL
 home = Path(__file__).resolve().parents[5]
 verification = Path.home()/'Desktop/projects/DocSegmantation/development/municipal_website/verification'
-index = verification/'research-retrieval/research.sqlite3'
-edition = home/'repair/edition6/site/resident'
+weekly = Path(os.environ.get('WEEKLY_WORKSPACE',home/'weekly-release'))
+reader_port = 31982
 state = home/'local-rag'
 desk = verification.parents[1]/'municipal_intelligence_refresh/decision_pipeline'
 workspace = verification/'offline-enrichment'
@@ -34,6 +35,69 @@ admin_origin = f'http://{host}:{admin_port + 1}'
 def digest(path):
     with path.open('rb') as stream:
         return file_digest(stream, 'sha256').hexdigest()
+
+
+def development_data():
+    """Use the verified resident data, never the code from the retained release."""
+    from manage import source_package
+    config = json.loads((weekly/'config.json').read_bytes())
+    folder, manifest = source_package(Path(config['package']))
+    edition = folder/'site/resident'
+    for name in ('research.sqlite3','reviewed-search.sqlite3'):
+        if 'resident/'+name not in manifest['files']:
+            raise ValueError(f'Unverified development index: {name}')
+    print('Development data:', manifest['release'], manifest['snapshot'], flush=True)
+    return edition
+
+
+@contextmanager
+def archive_reader():
+    """Serve the live multi-city Reader separately. Never proxy archive requests
+    through the single-city gateway or submit them to its search index.
+    """
+    reader = Path(__file__).resolve().parents[3]/'municipal_reader'
+    port = reader_port - 1
+    url = f'http://{host}:{port}'
+    env = dict(os.environ, MUNICIPAL_READER_PORT=str(port))
+    # The shared adapter loads its own checkout and dependencies. Start it
+    # before configuring the resident process's edition-bound search.
+    args = ['python3', '-B', '-u', str(reader/'start.py')]
+    child = None
+    try:
+        try:
+            with socket.create_connection((host,port),timeout=2):
+                pass
+        except ConnectionRefusedError:
+            child = subprocess.Popen(args, env=env, cwd=reader)
+            for _ in range(300):
+                if child.poll() is not None:
+                    raise RuntimeError('Live archive failed to start')
+                try:
+                    with socket.create_connection((host,port),timeout=1):
+                        break
+                except ConnectionRefusedError:
+                    time.sleep(.1)
+        subprocess.run([*args,'--check'], env=env, cwd=reader, check=True)
+        with urlopen(url+'/progress-timeline/shell.js', timeout=5) as response:
+            if response.read() != (reader/'site/progress-timeline/shell.js').read_bytes():
+                raise RuntimeError('Another Reader version is using the archive port')
+        with urlopen(url+'/progress-timeline/reviewed.json', timeout=30) as response:
+            cities = json.load(response)['cities']
+        reviewed = {r['id']:r['label'] for r in cities if r['id'] != gateway.CITY}
+        with urlopen(url+'/api/presentation?research=1&progress_preview=1',timeout=60) as response:
+            available = json.load(response)['municipalities']
+        with urlopen(url+'/municipality-menu.json',timeout=10) as response:
+            menu = json.load(response)['municipalities']
+        # A city with source documents alone must open its archive, never an
+        # empty decision feed. Do not expose unpublished options.
+        documents = {row['id']:menu.get(row['id'],{}).get('name_he') or row['name']
+                     for row in available if row['id'] != gateway.CITY and row['id'] not in reviewed
+                     and (row.get('episode_count') or row.get('source_count'))}
+        yield dict(reviewed=reviewed, documents=documents)
+    finally:
+        if child and child.poll() is None:
+            child.terminate()
+            child.wait(timeout=15)
 
 
 def existing_preview(origin):
@@ -66,32 +130,39 @@ def main(*, admin=False, open_browser=False):
     state.mkdir(exist_ok=True)
     # Both launch modes should open the Reader. Verify its instance before
     # sending an invitation, including when the regular launcher got here first.
-    if open_browser and (reopen() or reopen(f'http://{host}:31982')):
-        return
+    if open_browser:
+        if admin and reopen():
+            return
+        origin = f'http://{host}:{reader_port}'
+        if existing_preview(origin):
+            webbrowser.open(origin+gateway.PAGE)
+            return
     # A pre-existing preview may still be in use. Never restart its workers or share its model port.
-    first = admin_port if admin else 31981
+    first = admin_port if admin else reader_port - 1
+    edition = development_data()
+    index = edition/'research.sqlite3'
+    with ExitStack() as stack:
+        cities = {} if admin else stack.enter_context(archive_reader())
+        run(first, edition, index, cities, admin, open_browser)
+
+
+def run(first, edition, index, cities, admin, open_browser):
     model_port = first + 3
     api = f'http://{host}:{model_port}/api/'
     os.environ.update(MUNICIPAL_SEARCH_STATE=str(state), MUNICIPAL_RESEARCH_INDEX=str(index),
                       MUNICIPAL_OLLAMA_API=api, MUNICIPAL_AI_SHARE_REQUESTS='0', MUNICIPAL_KEEP_ENCODER_LOADED='1')
     # Load the reviewed companion index alongside the base index on every
     # local start. An explicit empty override allows baseline troubleshooting.
-    reviewed = verification/'offline-enrichment/search.sqlite3'
+    reviewed = edition/'reviewed-search.sqlite3'
     selected = os.environ.setdefault('MUNICIPAL_REVIEWED_ENRICHMENT', str(reviewed))
-    if selected == str(reviewed):
-        manifest = json.loads(reviewed.with_name('manifest.json').read_bytes())
-        if not any(row['path'] == str(reviewed.relative_to(verification.parents[2]))
-                   and row['sha256'] == digest(reviewed) for row in manifest['outputs']):
-            raise ValueError('Local search index differs from the reviewed companion file')
     print('Reviewed search:', selected or 'disabled', flush=True)
     os.environ.setdefault("GOVMAP_KEY_FILE", str(verification.parent/".local/govmap-key"))
     import resident_server as resident
     import retrieval_vectors
     resident.DATA = edition
     receipt = json.loads((verification/'answer-repair/checks.json').read_bytes())
-    if digest(index) != receipt['sha256'] or any(
-            digest(edition/Path(k).name) != v for k,v in receipt['edition_hashes'].items()):
-        raise ValueError('Index or resident edition differs from accepted data')
+    # The release manifest covers both indexes and all source bytes. Edition()
+    # additionally checks their signatures against this data and each other.
     with ExitStack() as stack:
         backend = stack.enter_context(ThreadingHTTPServer((host, first+2),resident.Handler))
         backend.edition = app = resident.Edition()
@@ -99,12 +170,24 @@ def main(*, admin=False, open_browser=False):
         citations = {k:v['sha256'] for k,v in app.publications.items()}
         # This opt-in companion is local only. The signed release and research
         # index are still verified above and remain the rollback baseline.
-        if selected and (state/'official-web').is_dir():
+        if selected:
             from official_web import WebIndex
-            web = WebIndex(state/'official-web'/app.catalog.research.city,app.catalog.research,citations)
+            web_root = weekly/'state'/app.catalog.research.city
+            if not (web_root/'current.json').is_file():
+                raise ValueError('Missing reviewed local web edition')
+            web = WebIndex(web_root,app.catalog.research,citations)
+            if web.key is None:
+                raise ValueError('Web evidence does not match the development data')
             app.catalog.web = app.catalog.research.web = web
         # Keep the classic interface off both the gateway and the private backend.
         del app.pages[gateway.PAGE], app.pages['/municipalities/ask']
+        if cities:
+            # Only this local launcher advertises the archive. Keep the
+            # approved presentation, account origins and script policy intact.
+            body, policy = app.pages[gateway.READER_INTERNAL + gateway.PAGE]
+            names = escape(json.dumps(cities,ensure_ascii=False)).encode()
+            marker = b'<meta name="reader-archive" content="'+names+b'">'
+            app.pages[gateway.READER_INTERNAL + gateway.PAGE] = body.replace(b'</head>',marker+b'</head>',1), policy
         ports = [] if admin else [first+1]
         # Keep the Desk link and registered Google callback available when
         # the regular launcher runs alone. Both ports now serve Reader.
@@ -117,11 +200,12 @@ def main(*, admin=False, open_browser=False):
         if selected == str(reviewed):
             from enrichment_desk import EnrichmentDesk
             tools = EnrichmentDesk(app.catalog, index, edition, desk, workspace, reviewed,
-                                   reviewed.with_name('web.json'))
+                                   workspace/'web.json')
             stack.callback(tools.close)
         accounts = Accounts(state/'accounts', tools)
         for site in sites:
             site.accounts = accounts
+            site.archive_cities = {city: group for group, names in cities.items() for city in names}
         # Never connect this instance to another job's model server.
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -167,7 +251,7 @@ def main(*, admin=False, open_browser=False):
                 print(f'http://{host}:{site.server_port}{gateway.PAGE}',flush=True)
             if open_browser:
                 reader = f'http://{host}:{first+1}'
-                webbrowser.open(accounts.setup_link(reader) if tools else reader+gateway.PAGE)
+                webbrowser.open(accounts.setup_link(reader) if admin and tools else reader+gateway.PAGE)
             worker.wait()
         finally:
             if worker.poll() is None:

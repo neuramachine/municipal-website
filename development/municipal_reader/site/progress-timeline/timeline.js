@@ -4,7 +4,7 @@ import '/map-focus.js?v=27';
 import {indexDecisionHistory} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
-import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,followLabel,followNotice,projectUpdates,projectEvidence,laterDocument,dateLabel,namedProject} from './question-header.js?v=19';
+import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,followLabel,followNotice,projectUpdates,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails} from './question-header.js?v=23';
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=2';
 
@@ -290,7 +290,7 @@ export function mountTimeline(doc, data, nav) {
   const pilot = new URL(win.location.origin);
   const localPilot = !data.source_copies && ['localhost','127.0.0.1','[::1]'].includes(pilot.hostname);
   if (localPilot) pilot.port = '8794';
-  let questionSubjects = {}, subjectLabels = new Map(), collection;
+  let questionSubjects = {}, subjectLabels = new Map(), collection, sources;
   let nativeRecords, linksByRecord, searchRowsByCity, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
@@ -427,6 +427,11 @@ export function mountTimeline(doc, data, nav) {
     if (!nativeRecords) {
       collection = JSON.parse(get('decision-collection').textContent);
       if (collection) {
+        sources=bindDecisionSources(doc,collection,id=>events[records.get(id)?.milestone],verifiedCopy);
+        root.readerDecisionStatus=sources.badge;
+        const info=coverageDetails(doc,()=>collection,()=>cityPicker.value,()=>data);
+        cityPicker.addEventListener('change',()=>{info.open=false;});
+        doc.querySelector('.layoutCollectionOverview')?.append(info);
         // Search uses the same published records as this dashboard.
         subjectLabels = new Map(collection.topic_graph.nodes.filter(node => node.kind === 'category')
           .map(node => [node.id, node.label_he]));
@@ -600,7 +605,7 @@ export function mountTimeline(doc, data, nav) {
   }
   function stageRole(e) {
     const record = records.get(e.record);
-    return record?.milestone === e.id && record.decision_type ? record.decision_type.label_he : e.role;
+    return record?.milestone === e.id && record.decision_type ? sources?.badge(e.record)||record.decision_type.label_he : e.role;
   }
   function stageDetails(e) {
     const i = issues.get(e.issue), r = records.get(e.record);
@@ -1116,6 +1121,16 @@ export function mountTimeline(doc, data, nav) {
   // With no argument follow the live selection, including a published story's
   // actual stages. An explicit ID returns that vote's own decision view.
   root.readerGeography=()=>geography.placePack();
+  // Native guidance uses a separate dialog. Only expose the synchronized
+  // map of the current question, including after a late geography load.
+  function nativeMap(){
+    nativeAnswer.toggleAttribute('data-answer-map',
+      nativeAnswer.open&&!!nativeAnswer.dataset.questionKey&&geography.hasAnswerMap());
+  }
+  win.addEventListener('research-guidance-map',event=>{
+    nativeAnswer.dataset.questionKey=event.detail?.id||'';
+    nativeMap();
+  });
   let indexedPack, maps;
   function mapIndex(){
     const pack=geography.placePack();
@@ -1132,6 +1147,7 @@ export function mountTimeline(doc, data, nav) {
     return fold;
   };
   function nationalContext(view,map,markers,selected){
+    if(!suggestNationalLayers||!sourceLayer)return;
     const {city,focus}=view, records=new Set(view.record_ids);
     const sites=[], matches=new Set(), features=new Set();
     const question=Boolean(focus.question_layer_mode);
@@ -1859,7 +1875,9 @@ export function mountTimeline(doc, data, nav) {
     if (!full) {
       const meta = el('div','','r-decision-meta');
       if (decision.type) {
-        const badge=el('span',decision.type.label_he,'nBadge');
+        const status=sources?.badge(decision.recordId);
+        const badge=el('span',status||decision.type.label_he,'nBadge');
+        if(status)badge.classList.add('r-qualified');
         badge.dataset.decisionType=decision.type.code;
         meta.append(badge);
       }
@@ -1876,6 +1894,7 @@ export function mountTimeline(doc, data, nav) {
     }
     const summary = section(heading,el('p',decision.text));
     summary.classList.add('pt-decision-summary');
+    sources?.attach(summary,decision.recordId);
     details.append(summary);
     if (decision.limitation && !decision.text?.includes(decision.limitation)) {
       summary.append(el('p',decision.limitation,'r-limit'));
@@ -1920,7 +1939,7 @@ export function mountTimeline(doc, data, nav) {
     const meta = el('div','','pt-decision-modal-meta');
     if (decision.date) meta.append(el('span',decision.date,'layoutEventDate'));
     if (decision.label) meta.append(el('small',decision.label));
-    if (decision.type) meta.append(el('span',decision.type.label_he,'nDecisionType'));
+    if (decision.type) meta.append(el('span',sources?.badge(decision.recordId)||decision.type.label_he,'nDecisionType'));
     return {title:decision.title,body:[meta,decisionCardBody(decision,true)],decisionCard:true};
   }
   // Location overlap is a way to browse the map, never a step in a
@@ -2207,7 +2226,7 @@ export function mountTimeline(doc, data, nav) {
     if (kind === 'decision') {
       const decision = root.timelineDecisionPreview?.(id);
       if (!decision) return null;
-      const body = [el('p',[decision.date,decision.type?.label_he,decision.label].filter(Boolean).join(' · '),'pt-metadata'),el('p',decision.text)];
+      const body = [el('p',[decision.date,sources?.badge(decision.recordId)||decision.type?.label_he,decision.label].filter(Boolean).join(' · '),'pt-metadata'),el('p',decision.text)];
       if (decision.limitation) body.push(el('p',decision.limitation,'pt-metadata'));
       if (decision.sources.length) {
         const sources = decision.sources.map(source => {
@@ -2224,6 +2243,22 @@ export function mountTimeline(doc, data, nav) {
       const row=lookup(kind,id);
       if(!row)return null;
       const body=[el('p',row.detail.answer,'pt-main-answer')];
+      if(kind==='service-question' && row.detail.sources?.length===1){
+        const [source]=row.detail.sources;
+        const actions=el('div','','r-service-actions');
+        if(/^https:\/\//i.test(source.url||''))actions.append(sourceLink(source.title,source.url));
+        // Offer only complete national telephone numbers already printed
+        // in the reviewed answer. Do not guess numbers from short codes.
+        const numbers=new Set(row.detail.answer.match(/(?<![\d-])0(?:[23489]|5\d|7\d)-\d{7}(?![\d-])/gu));
+        for(const number of numbers){
+          const call=el('a','התקשרות ');
+          const digits=el('bdi',number);
+          digits.dir='ltr';call.append(digits);
+          call.href='tel:'+number.replace('-','');
+          actions.append(call);
+        }
+        if(actions.childElementCount)body.push(actions);
+      }
       const sourceList=el('details');
       sourceList.dataset.questionSources='מקורות התשובה';
       sourceList.append(el('summary','מקורות התשובה ('+(row.detail.sources || []).length+')'));
@@ -2408,6 +2443,7 @@ export function mountTimeline(doc, data, nav) {
       }
     }
     geography.sync();
+    nativeMap();
     header.restore(kind,id,state.city);
     const showGuide = kind === 'questions' && state.issue?.id === id && !progress.disabled;
     if (showGuide && progressPanel.hidden && !progress.hidden) { setMode('progress'); return; }
@@ -2428,7 +2464,7 @@ export function mountTimeline(doc, data, nav) {
     // Search suggestions can open the same linked question without a menu entry.
     const linked = questionKinds.has(kind) && lookup(kind,id)?.records?.includes(state.current);
     answerDetails.hidden = centered || !state.issue || Boolean(lookup(kind,id)?.detail?.cross_topic_story) ||
-      !(menuAnswer || linked);
+      !(menuAnswer || linked) || (kind==='service-question'&&!linked);
     // A late map response can reveal the map action without replacing an
     // already readable question, its expanded sources or keyboard focus.
     const docked=!centered && (kind==='stage' || Boolean(lookup(kind,id)) || ['question','council-question','map-question','renter-question'].includes(kind));
@@ -2444,6 +2480,7 @@ export function mountTimeline(doc, data, nav) {
     answerContent.replaceChildren(...detail.body);
     opened = signature;
     modal.dataset.view = kind;
+    modal.dataset.questionKey = kind+'~'+id;
     const isQuestion = questionKinds.has(kind);
     modal.classList.toggle('rq-answer',isQuestion);
     questionLabel.hidden = !isQuestion && !detail.label;
@@ -2479,7 +2516,9 @@ export function mountTimeline(doc, data, nav) {
     dismissForRoute = false;
     // The dialog close event is queued. A reader may already have moved
     // back to the search box or opened another control in the meantime.
-    if (!doc.activeElement || doc.activeElement===doc.body || modal.contains(doc.activeElement)) {
+    // Once Home has taken over, focus belongs to the parent document.
+    if (!win.frameElement?.closest('[inert]') &&
+        (!doc.activeElement || doc.activeElement===doc.body || modal.contains(doc.activeElement))) {
       if (returnTo?.isConnected) returnTo.focus({preventScroll:true});
       else if (!bar.hidden) (modes.querySelector('button[aria-pressed="true"]:not([hidden]):enabled') || progress).focus({preventScroll:true});
     }

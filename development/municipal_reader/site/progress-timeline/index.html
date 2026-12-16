@@ -8,12 +8,17 @@
   <link rel="icon" href="/mark.svg">
 </head>
 <body>
-  <p id="timeline-launch"><a href="http://127.0.0.1:8890/">פתיחת אתר הקריאה המקומי</a></p>
+  <p id="timeline-launch"><a href="http://127.0.0.1:31982/progress-timeline/">פתיחת אתר הקריאה המקומי</a></p>
   <a class="skip-link" href="#page-content">דילוג לתוכן העמוד</a>
   <main id="page-content" tabindex="-1">
-    <div id="reader-welcome" role="status"><img src="/mark.svg" alt="" width="50" height="50"><strong>הרשות שלי</strong><span>טוענים את ההחלטות והמקורות…</span><progress></progress><a href="/progress-timeline/">לדף הבית</a></div>
+    <div id="reader-welcome" role="status">
+      <img src="/mark.svg" alt="" width="50" height="50"><strong>הרשות שלי</strong>
+      <span>טוענים את ההחלטות והמקורות…</span>
+      <progress></progress>
+      <noscript>להצגת המפה וציר ההתקדמות יש להפעיל JavaScript.</noscript>
+      <a href="/progress-timeline/">לדף הבית</a>
+    </div>
     <iframe aria-label="הרשות שלי · החלטות, מקורות ומפה"></iframe>
-    <noscript>להצגת המפה וציר ההתקדמות יש להפעיל JavaScript.</noscript>
   </main>
   <script>
     (() => {
@@ -33,7 +38,7 @@
       style.rel = 'stylesheet';
       style.href = '/layout.css';
       document.head.append(style);
-      import('./shell.js?v=106');
+      import('./shell.js?v=111');
     })();
   </script>
 </body>

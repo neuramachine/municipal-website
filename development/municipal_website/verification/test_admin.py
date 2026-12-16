@@ -1,5 +1,5 @@
 """Local gateway and enrichment contract tests. Credentials and provider responses are synthetic."""
-from contextlib import closing
+from contextlib import closing, nullcontext
 from http.client import HTTPConnection
 import json
 from pathlib import Path
@@ -59,8 +59,14 @@ class AccountTests(unittest.TestCase):
         with closing(HTTPConnection('127.0.0.1', self.site.server_port, timeout=5)) as conn:
             conn.request('POST' if data is not None else 'GET', route if route.startswith('/') else accounts.ROOT+route,
                          json.dumps(data) if data is not None else None, headers)
-            response = conn.getresponse()
-            raw = response.read()
+            # Finishing an answer records quota and activity after the response
+            # is sent. Wait for the test server to close its end before removing
+            # the temporary SQLite directory or starting another request.
+            with (closing(conn.sock.dup()) if route == '/context-api/ask' else nullcontext()) as socket:
+                response = conn.getresponse()
+                raw = response.read()
+                if socket is not None:
+                    self.assertEqual(socket.recv(1), b'')
             return response.status, response.headers, json.loads(raw) if raw else {}
 
     def session(self, path, payload, **kwargs):

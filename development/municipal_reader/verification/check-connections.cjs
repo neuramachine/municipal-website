@@ -157,6 +157,8 @@ async function check(engine,mobile){
     await tab.click();
     const context=find('.pt-bar summary[aria-label="הקשר בין ההחלטות ומסמכי מקור"]');
     await context.click();
+    // The details toggle event renders this content after the click.
+    await context.locator('..').getByText(direct[0].reason_he,{exact:false}).first().waitFor();
     const text=await context.locator('..').innerText();
     for(const link of direct)assert.ok(text.includes(link.reason_he)&&text.includes(link.limit_he));
     await go(decision(record));

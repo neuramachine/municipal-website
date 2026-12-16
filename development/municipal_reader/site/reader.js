@@ -695,7 +695,10 @@
     const reading=$('.layoutReading'), discovery=$('.layoutDiscovery');
     const prev=$('[data-section="previous"]',nav), source=$('#layout-decision-sources');
     const brand=$('.municipalityBrand');
-    const homeURL=()=>'/progress-timeline/?'+new URLSearchParams({municipality:city.value});
+    const homeURL=()=>{
+      const id=city.value||new URLSearchParams(location.search).get('municipality');
+      return '/progress-timeline/'+(id?'?'+new URLSearchParams({municipality:id}):'');
+    };
     brand.href=homeURL();brand.target='_top';
     brand.addEventListener('click',()=>{brand.href=homeURL();});
     $('.brandMark',brand).textContent='';
@@ -707,7 +710,6 @@
     decorate('.nCitySelect','pin');
     $('#ask-question').placeholder='חיפוש החלטה, שאלה או כתובת';
     $('#ask-playground-form').prepend(icon('search'));
-    $('.nEyebrow',discovery).textContent='החלטות הרשות';
     $('.nEyebrow',reading).textContent='מקורות ותימוכין';
     let mapOpen=false, mapInfo='', lastSelected='', lastTitle='', timer=0;
     let readingScroll=0, returnFocus, mapCity='';
@@ -855,6 +857,12 @@
       const timeline=mode==='progress';
       const relatedList=mode==='native'&&count>0;
       const answerMap=dialog?.hasAttribute('data-answer-map');
+      // The dashboard keeps an underlying record for Back. It is not
+      // evidence about an open question, even if the map finishes late.
+      const detached=!!dialog?.matches('.rq-answer, #question-answer-dialog')&&!answerMap;
+      mapAction.hidden=detached;
+      if(detached&&mapOpen)displayMap(false,false);
+      root.toggleAttribute('data-reading-question',!!dialog?.matches('.rq-answer, #question-answer-dialog'));
       const [destination,description]=dialog?.dataset.view==='stage'?['לשלב','מפת רקע לשלב']:
         dialog?['לתשובה',answerMap?'הצגה במפה של התשובה':'מפת רקע להתמצאות']:
         !empty.hidden?['למסמכים','מפה של הרשות']:timeline?['לציר ההתקדמות','מפה של ציר ההתקדמות']:
@@ -900,6 +908,7 @@
     }
     function displayMap(open,restore=true,trigger){
       if(open===mapOpen || (open&&!city.value))return;
+      if(open && $('dialog.pt-docked-answer[open]:is(.rq-answer,#question-answer-dialog):not([data-answer-map])'))return;
       if(!open&&restore&&root.dataset.homeAddress&&map.dataset.mapScope==='govmap-search'){
         parent.location.assign(homeURL());return;
       }
@@ -1103,6 +1112,13 @@
         $(selector+' svg:not(.r-icon)')?.replaceWith(icon(glyph));
       }
       decorate('#layout-decision-sources','papers');
+      if(root.readerDecisionStatus){
+        for(const card of document.querySelectorAll('#narrative-story-picker [data-item-kind=record] .nBadge:not([data-status-checked])')){
+          const label=root.readerDecisionStatus(card.closest('[data-item-id]')?.dataset.itemId);
+          card.dataset.statusChecked='';
+          if(label){card.textContent=label;card.title=label;card.classList.add('r-qualified');}
+        }
+      }
       for(const card of document.querySelectorAll('#narrative-story-picker .nStoryChoice:not(:has(.rm-list-meta))')){
         const badge=$('.nBadge',card),date=$('small',card),link=$('.nDecisionLinkHint',card);
         if(!date||!badge)continue;
@@ -1127,11 +1143,15 @@
       timer=setTimeout(()=>announce.textContent='',duration);
     };
     root.readerShare=async()=>{
-      const url=window.parent.location.href;
+      const id=$('#narrative-timeline-detail')?.dataset.episodeId;
+      if(!city.value||!id)return;
+      // A public bookmark must not carry a search, address or drawer state.
+      const url=new URL('/progress-timeline/',location.origin);
+      url.search=new URLSearchParams({municipality:city.value,view:'records',record:id,scope:'record:'+id,event:'record-'+id});
       try {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(url.href);
         root.readerNotice('הקישור הועתק',2400);
-      } catch {window.prompt('קישור להעתקה',url);}
+      } catch {window.prompt('קישור להעתקה',url.href);}
     };
     function openSide(which) {
       const evidence=which===reading;
@@ -1150,12 +1170,13 @@
     const empty=el('section','r-empty');
     const emptyHeading=el('h1','');
     const description=el('p','');
-    const archive=action('r-archive','book','לעיון במסמכי הרשות',()=>{
+    root.readerArchive=()=>{
       openSide(discovery);
       const details=$('.layoutCollectionOverview',discovery);
       details.open=true;
       requestAnimationFrame(()=>$('#municipal-document-search',details)?.focus());
-    });
+    };
+    const archive=action('r-archive','book','לעיון במסמכי הרשות',root.readerArchive);
     empty.append(icon('book'),emptyHeading,description,archive);empty.hidden=true;
     workspace.prepend(empty);
     const related=el('section','r-suggestions');
@@ -1205,7 +1226,12 @@
       function scale(to){
         zoom=Math.min(400,Math.max(100,to));value.textContent=zoom+'%';
         holder.style.setProperty('--zoom',zoom+'%');
-        if(zoom===100)holder.scrollTo(0,0);
+        const mark=holder.querySelector('.r-document-page span');
+        if(mark){
+          const region=mark.getBoundingClientRect(),view=holder.getBoundingClientRect();
+          holder.scrollTop+=region.top-view.top-Math.max(12,(view.height-region.height)/2);
+          if(zoom===100)holder.scrollLeft=0;
+        }else if(zoom===100)holder.scrollTo(0,0);
         less.disabled=zoom===100;more.disabled=zoom===400;
       }
       const less=action('','minus','הקטנה',()=>scale(zoom-25),true);
@@ -1225,6 +1251,8 @@
         for(const row of data.episodes){const m=coverage.get(row.municipality_id);if(m)m.count++;}
         city.title='בחירת רשות · הרשויות ממוינות לפי מספר המסמכים הרשומים';
       }
+      // Keep Copy Link and Open in New Tab correct before a click, too.
+      if(brand.getAttribute('href')!==homeURL())brand.href=homeURL();
       const cityName=city.selectedOptions[0]?.textContent||'';
       if(city.dataset.documentOrder)city.title='בחירת רשות · הרשויות ממוינות לפי מספר המסמכים הרשומים';
       if(!city.value) {
@@ -1262,16 +1290,16 @@
       const dialog=$('dialog.pt-docked-answer[open]'), title=$('.r-title');
       relatedQuestions();
       const selected=$('#narrative-timeline-detail')?.dataset.episodeId;
-      const key=[city.value,selected,workspace.dataset.readerView,dialog?.id].join('/');
+      const key=[city.value,selected,workspace.dataset.readerView,dialog?.id,dialog?.dataset.questionKey].join('/');
       const heading=workspace.dataset.readerView==='progress'?$('#pt-title'):title||$('#timeline-title');
       const label=(dialog && $('h1,h2,h3',dialog)?.textContent)||heading?.textContent;
       const nextTitle=[!city.value?'בחירת רשות':isEmpty?'מסמכי הרשות':label,city.value?cityName:'','הרשות שלי'].filter(Boolean).join(' · ');
       if(nextTitle!==lastTitle){
         lastTitle=nextTitle;document.title=nextTitle;
-        if(!window.frameElement?.parentElement.inert)parent.document.title=nextTitle;
+        if(!window.frameElement?.parentElement.inert&&!root.hasAttribute('data-city-results'))parent.document.title=nextTitle;
       }
       if(lastSelected!==key){
-        if(mapOpen && (mapCity!==city.value || dialog && !lastSelected.endsWith('/'+dialog.id)))displayMap(false,false);
+        if(mapOpen && (mapCity!==city.value || dialog))displayMap(false,false);
         lastSelected=key;
         workspace.scrollTop=0;
         $('#narrative-reading').scrollTop=0;
@@ -1297,7 +1325,7 @@
     let scheduled=false;
     function update(){if(!scheduled){scheduled=true;requestAnimationFrame(render);}}
     new MutationObserver(update).observe(root,{childList:true,subtree:true,attributes:true,
-      attributeFilter:['data-loaded','data-municipality-id','data-episode-id','data-reader-view','data-map-focus','data-answer-map','open']});
+      attributeFilter:['data-loaded','data-municipality-id','data-episode-id','data-reader-view','data-map-focus','data-answer-map','data-question-key','open']});
     compact.addEventListener('change',()=>{mapLayout();update();});
     city.addEventListener('change',()=>{displayMap(false,false);update();});
     document.addEventListener('click',e=>{

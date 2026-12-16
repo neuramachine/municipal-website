@@ -36,7 +36,7 @@
   const panelIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
   for (const [name, headingSelector, title] of [
     ['reading', '.nReadingTop', 'מקורות ותימוכין'],
-    ['discovery', ':scope > .nEyebrow', 'עיון בהחלטות הרשות']
+    ['discovery', ':scope > .nEyebrow', 'החלטות ומסמכים']
   ]) {
     const panel = document.getElementById('narrative-' + name);
     const toggle = document.getElementById('narrative-toggle-' + name);
@@ -336,8 +336,11 @@
   function openDiscoveryInitially() {
     if (root.dataset.loaded !== 'true') return;
     discoveryReady.disconnect();
-    const toggle = document.getElementById('narrative-toggle-discovery');
-    if (toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+    // A shared decision starts with its explanation and evidence. The
+    // municipality-wide list remains one click away on the side rail.
+    const direct = !compactLayout.matches && window.frameElement &&
+      new URLSearchParams(parent.location.search).has('record') && !parent.location.hash;
+    if (discoveryToggle.getAttribute('aria-expanded') === (direct ? 'true' : 'false')) discoveryToggle.click();
   }
   discoveryReady.observe(root, {attributes: true, attributeFilter: ['data-loaded']});
   openDiscoveryInitially();
@@ -386,7 +389,14 @@
   const askButton = searchNode('button', 'קבלת תשובה', 'searchAskButton');
   askButton.type = 'submit';
   askButton.hidden = true;
-  dropdown.append(projectBox, feedback, askButton, answerBox, mapResults, resultList);
+  const resultHeading = searchNode('div', '', 'r-result-heading');
+  const resultTitle = searchNode('h1', '');
+  const returnHome = searchNode('button', 'חזרה לדף הבית');
+  returnHome.type = 'button';
+  returnHome.onclick = () => parent.history.back();
+  resultHeading.append(searchNode('strong', 'תוצאות החיפוש'), returnHome, resultTitle);
+  resultHeading.hidden = true;
+  dropdown.append(resultHeading, projectBox, feedback, askButton, answerBox, mapResults, resultList);
   searchForm.append(dropdown);
   searchInput.setAttribute('role', 'combobox');
   searchInput.setAttribute('aria-autocomplete', 'list');
@@ -408,6 +418,35 @@
   const localPageSize = 20;
   let localSearch, localBox, localCount, moreLocal, moreSearch, localHits = [], localDecisionSearch = false;
   let completedQuery = null, fromHome=false;
+  const broader = searchNode('button', '', 'pt-more-search r-broader');
+  broader.type = 'button';
+  broader.hidden = true;
+  answerBox.after(broader);
+  function expandMatches(open) {
+    broader.setAttribute('aria-expanded', String(open));
+    broader.textContent = open ? 'הסתרת תוצאות נוספות' : 'הצגת תוצאות נוספות מהמאגר';
+    dropdown.classList.toggle('r-focus-answer', !open);
+    setActive(-1);
+  }
+  broader.onclick = () => expandMatches(broader.getAttribute('aria-expanded') !== 'true');
+  const resume = searchNode('button', 'חזרה לתוצאות החיפוש', 'r-resume-search');
+  resume.type = 'button';
+  resume.hidden = true;
+  header.after(resume);
+  resume.onclick = () => {
+    if (!queryNow()) return returnHome.click();
+    showSearchDropdown(true);
+    searchInput.focus({preventScroll:true});
+  };
+  function cityResults(active) {
+    const changed = root.hasAttribute('data-city-results') !== active;
+    root.toggleAttribute('data-city-results', active);
+    resultHeading.hidden = !active;
+    resultTitle.textContent = active ? queryNow() : '';
+    resume.textContent = active && !queryNow() ? returnHome.textContent : 'חזרה לתוצאות החיפוש';
+    resume.hidden = !active || !dropdown.hidden;
+    if (changed) document.dispatchEvent(new Event('reader-results'));
+  }
   const questionRouteKeys = ['citizen_question', 'answer', 'search_place', 'search_label'];
   let linkedLabel = new URLSearchParams(location.search).get('search_label');
   // GovMap and pending requests compare the original query even after the
@@ -433,6 +472,7 @@
   }
   function showSearchDropdown(open) {
     dropdown.hidden = !open;
+    resume.hidden = open || !root.hasAttribute('data-city-results');
     searchInput.setAttribute('aria-expanded', String(open));
     if (!open) {
       clearTimeout(previewTimer);
@@ -475,7 +515,8 @@
   }
   function appendLocalPage() {
     const from = localBox.childElementCount;
-    const page = localHits.slice(from, from + localPageSize);
+    const compact = !from && !localHits[0]?.exact && isPilotQuestion(queryNow());
+    const page = localHits.slice(from, from + (compact ? 3 : localPageSize));
     const groups = {decision:'החלטות',record:'רשומות',subject:'תחומים',topic:'נושאים',category:'קטגוריות',question:'שאלות'};
     // Keep the best match first, grouping the remainder within this page.
     const sections = new Map();
@@ -495,7 +536,11 @@
     return localBox.children[from];
   }
   function resetSearch() {
+    // Editing a city-wide query must keep the default decision hidden.
     completedQuery = null;
+    cityResults(fromHome && root.hasAttribute('data-city-results'));
+    broader.hidden = true;
+    dropdown.classList.remove('r-focus-answer', 'r-source-results');
     searchForm.classList.remove('hasSearchMatch');
     matchText.textContent = '';
     clearTimeout(previewTimer);
@@ -589,6 +634,7 @@
   }
   root.layoutSearch = {
     getQuery: queryNow, bindMatchLink,
+    resumeReaderQuery(){ showSearchDropdown(Boolean(queryNow())); },
     openReaderQuery(query,address){
       clearSearch();
       // The dashboard may select a default record during startup. It was
@@ -742,6 +788,7 @@
       // Retain full source passages. Never turn an index field into a quote.
       const fields=['graph_field','catalog'].includes(r.status);
       const excerpt = fields&&(r.status==='graph_field'||/\b[a-z][\w -]*\s*=/i.test(raw))?'':passageText(raw);
+      if (r.source_only) link.dataset.sourceOnly = '';
       if (r.source_only && !fields && excerpt) {
         const quote = searchNode('blockquote', excerpt);
         quote.dir = 'auto';
@@ -779,7 +826,8 @@
         group.append(p);
       }
       const details = searchNode('details', '', 'searchCitation');
-      details.append(searchNode('summary',[row.title,row.page&&'עמוד '+row.page].filter(Boolean).join(' · ')||'פרטי המקור'));
+      const sourceDate = /^\d{4}-\d{2}-\d{2}$/.test(row.date) ? row.date.split('-').reverse().join('.') : '';
+      details.append(searchNode('summary',[row.title,sourceDate,row.page&&'עמוד '+row.page].filter(Boolean).join(' · ')||'פרטי המקור'));
       for(const quote of quotes){
         if(texts.has(quote))continue;
         const block=searchNode('blockquote',quote);
@@ -836,6 +884,7 @@
   async function answer(request) {
     if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
     stage = 'asking';
+    if (fromHome) cityResults(true);
     if (moreSearch) moreSearch.hidden = true;
     setActive(-1);
     dropdown.scrollTop = 0;
@@ -879,6 +928,7 @@
         return;
       }
       if (data.map_lookup) {
+        cityResults(false);
         renderHits([]);
         await showMap(request);
         return;
@@ -892,9 +942,15 @@
       const cited=renderAnswer(data);
       renderHits(data.results.filter(row=>!cited.has(row)));
       const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);
+      // Keep cited answers and source-only evidence visible. The existing
+      // local matches and uncited links remain available without a new query.
       if (sourcesOnly) answerBox.after(resultList);
+      dropdown.classList.toggle('r-source-results', sourcesOnly);
+      broader.hidden = !localHits.length && !(sourcesOnly
+        ? resultList.querySelector('a:not([data-source-only])') : resultList.childElementCount);
+      if (!broader.hidden) expandMatches(false);
       stage = 'done';
-      showMatch(answerLabel(data));
+      showMatch(fromHome ? queryNow() : answerLabel(data));
       searchStatus(data.status, sourcesOnly
         ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
         : cited.size ? (projectBox.childElementCount?'':'קטעים שנבחרו אוטומטית מהמקורות') : 'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.');
@@ -969,10 +1025,10 @@
     } else answer(controller);
   }
   searchInput.addEventListener('input', schedule);
-  searchInput.addEventListener('beforeinput', () => { if (completedQuery !== null) clearSearch(); });
+  searchInput.addEventListener('beforeinput', () => { if (!fromHome && completedQuery !== null) clearSearch(); });
   searchInput.addEventListener('compositionstart', () => {
     composing = true;
-    if (completedQuery !== null) clearSearch();
+    if (!fromHome && completedQuery !== null) clearSearch();
     else { resetSearch(); showSearchDropdown(false); }
   });
   searchInput.addEventListener('compositionend', () => { composing = false; schedule(); });
@@ -984,7 +1040,7 @@
     }
   });
   searchInput.addEventListener('click', () => {
-    if (completedQuery !== null) clearSearch();
+    if (!fromHome && completedQuery !== null) clearSearch();
     else if (queryNow() && dropdown.hidden && stage === 'pending') schedule();
     else if (queryNow()) showSearchDropdown(true);
   });
@@ -1196,6 +1252,7 @@
   }
   window.addEventListener('municipal-search-route', ({detail:{query, fromSearch}}) => {
     const route = new URLSearchParams(location.search);
+    fromHome=false;
     linkedLabel = route.get('search_label');
     searchInput.value = route.get('q') || '';
     resetSearch();

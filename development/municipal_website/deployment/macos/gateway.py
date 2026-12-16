@@ -4,6 +4,7 @@ from collections import deque
 from hashlib import sha256
 from hmac import compare_digest
 from resident_catalog import SOURCE_RESPONSE_TYPES
+from reader_public import ReaderPages
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import gzip
@@ -109,6 +110,14 @@ class Gateway(ThreadingHTTPServer):
         self.citations = citations
         self.evidence = evidence or {}
         self.resources = resources
+        # Only the local development launcher supplies a companion archive.
+        self.archive_cities = {}
+        self.reader_pages = None
+        if anonymous and self.reader_origins and '/api/presentation' in resources:
+            canonical = settings.get('hostname') if settings.get('reader_only') else reader_host
+            pages = ReaderPages(resources, CITY, self.hosts[canonical or local_host], PAGE)
+            if pages.records:
+                self.reader_pages = pages
         # Compress immutable public data once, before it crosses the tunnel.
         # Account, search and personalized responses never enter this table.
         self.compressed = {key: gzip.compress(value, compresslevel=5, mtime=0)
@@ -182,7 +191,7 @@ class Proxy(BaseHTTPRequestHandler):
 
     def end_headers(self):
         # Keep the support address readable without proxy-injected JavaScript.
-        cache = 'private, no-store'
+        cache = 'public, max-age=300, must-revalidate' if getattr(self, 'static_asset', False) else 'private, no-store'
         if getattr(self, 'path', '') in POLICY_FILES:
             cache += ', no-transform'
         self.send_header('Cache-Control', cache)
@@ -212,6 +221,7 @@ class Proxy(BaseHTTPRequestHandler):
     do_POST = do_GET
 
     def forward(self):
+        self.static_asset = False
         server = self.server
         public_origin = self.request_origin()
         if not public_origin:
@@ -245,6 +255,13 @@ class Proxy(BaseHTTPRequestHandler):
                 ('Content-Type', mime + '; charset=utf-8'),
                 ('Content-Security-Policy', "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'")])
         reader = public_origin in server.reader_origins
+        if (reader and server.reader_pages and self.command in ('GET', 'HEAD')
+                and self.path in ('/robots.txt', '/sitemap.xml') and not self.headers.get('Content-Length')):
+            if not server.ready:
+                return self.reply(503)
+            if path == '/robots.txt':
+                return self.reply(200, server.reader_pages.robots, [('Content-Type', 'text/plain; charset=utf-8')])
+            return self.reply(200, server.reader_pages.sitemap, [('Content-Type', 'application/xml; charset=utf-8')])
         # Never mix localhost, staging or release probes with the public sites.
         self.public_activity = server.public_activity if public_origin.startswith('https://') else None
         if self.public_activity and path in ('/_account/activity', '/_account/activity.js'):
@@ -281,7 +298,17 @@ class Proxy(BaseHTTPRequestHandler):
             return self.reply(400)
         if any(k not in QUERY_KEYS or len(values) != 1 for k, values in query.items()):
             return self.reply(400)
-        if query.get('municipality', [CITY]) != [CITY]:
+        city = query.get('municipality', [CITY])[0]
+        if city != CITY:
+            # Only redirect top-level Reader bookmarks for known cities.
+            # API requests and public hosts retain the single-city boundary.
+            if (reader and path == PAGE and self.command in ('GET', 'HEAD')
+                    and public_origin == f'http://{LOCAL}:{server.server_port}'
+                    and city in server.archive_cities):
+                if server.archive_cities[city] == 'documents' and set(query) <= {'municipality', 'research'}:
+                    query['view'] = ['records']
+                destination = f'http://{LOCAL}:31981{PAGE}?' + urlencode(query, doseq=True)
+                return self.reply(302, headers=[('Location', destination)])
             return self.reply(404)
         if narrative or path == '/municipalities/api/source':
             doc = server.evidence.get(narrative or query.get('id', [''])[0])
@@ -401,13 +428,33 @@ class Proxy(BaseHTTPRequestHandler):
                 self.reply(200, json.dumps(result).encode(),
                            [('Content-Type', 'application/json; charset=utf-8')])
                 return 'address' if result.get('map_lookup') else result.get('status')
-            if path == PAGE and self.server.accounts:
+            reader = self.request_origin() in self.server.reader_origins
+            if (reader and self.server.authorization_sha256 is None and response.status == 200
+                    and self.command in ('GET', 'HEAD') and path in ASSETS | READER_ASSETS
+                    and path.endswith(('.js', '.css')) and mime in ('text/javascript', 'application/javascript', 'text/css')
+                    and re.fullmatch(r'v=[0-9]{1,12}', urlsplit(self.path).query)):
+                # Versions are manually assigned. Revalidate the actual bytes
+                # after a short lifetime even when a release reuses a version.
+                content = response.read()
+                etag = '"' + sha256(content).hexdigest() + '"'
+                self.static_asset = True
+                if self.headers.get('If-None-Match') == etag:
+                    self.send_response_only(304)
+                    self.send_header('ETag', etag)
+                    return self.end_headers()
+                return self.reply(200, content, [('ETag', etag), ('Content-Type', response.getheader('Content-Type'))])
+            pages = self.server.reader_pages if reader else None
+            if path == PAGE and (self.server.accounts or pages):
                 # The shell's single flexible grid row leaves room for a natural-height footer.
                 body = response.read()
                 policy = response.getheader('Content-Security-Policy')
                 if mime != 'text/html' or not policy or body.count(b'</body>') != 1:
                     return self.reply(502)
-                return self.reply(200, body.replace(b'</body>', POLICY_FOOTER + b'</body>'), [
+                if pages:
+                    body = pages.render(body, parse_qs(urlsplit(target).query, keep_blank_values=True))
+                if self.server.accounts:
+                    body = body.replace(b'</body>', POLICY_FOOTER + b'</body>')
+                return self.reply(200, body, [
                     ('Content-Type', 'text/html; charset=utf-8'), ('Content-Security-Policy', policy)])
             if path == '/municipalities/ask' and (self.server.accounts or self.public_activity):
                 # Both interfaces share this approved dashboard. Leave its inline script hash intact.

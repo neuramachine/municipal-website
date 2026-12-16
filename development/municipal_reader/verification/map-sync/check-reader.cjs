@@ -19,7 +19,7 @@ with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as db:
 `;
   return JSON.parse(execFileSync('python3',['-B','-c',sql,city],{cwd:reader,encoding:'utf8'}));
 }
-const origin='http://127.0.0.1:8890';
+const origin='http://127.0.0.1:'+Number(process.env.MUNICIPAL_READER_PORT||31981);
 const release='http://127.0.0.1:8769';
 const city='municipality-katzrin';
 const id='intake-kz-clalit-clinic-lease';

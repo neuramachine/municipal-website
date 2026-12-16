@@ -1,4 +1,4 @@
-import {questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone} from './question-header.js?v=19';
+import {questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, coverageDetails,decisionIndex,reviewedDecisions} from './question-header.js?v=23';
 import {normalize} from './menu-search.js?v=5';
 
 const frame = document.querySelector('iframe');
@@ -6,6 +6,42 @@ const dashboardPath = '/municipalities/ask';
 const headerMenuAliases = {renters:'resident-questions', neighborhoods:'resident-questions', topics:'council-questions'};
 const defaultCity = 'municipality-katzrin';
 const defaultRecord = 'intake-kz-daliyot-head-acceptance';
+// Cross-collection links are supplied only by the local development servers.
+// Navigate the entire page so the two collections never share an index or map.
+const archive=document.querySelector('meta[name="reader-archive"]');
+const liveArchive=document.querySelector('meta[name="reader-live-archive"]');
+const {reviewed={},documents={}}=archive?JSON.parse(archive.content):{};
+const initial=new URL(location.href);
+let openDocuments=liveArchive&&initial.searchParams.get('documents')==='live';
+if(openDocuments){
+  // Consume this one-shot instruction before passing the URL to the dashboard.
+  initial.searchParams.delete('documents');
+  history.replaceState(history.state,'',initial);
+}
+function connectCityPicker(select,current){
+  if(!select||(!archive&&!liveArchive)||select.dataset.connectedReader)return;
+  select.dataset.connectedReader='true';
+  if(archive){
+    for(const [name,choices] of [['רשויות נוספות · החלטות',reviewed],['רשויות נוספות · ארכיון',documents]]){
+      const group=select.ownerDocument.createElement('optgroup');
+      group.label=name;
+      for(const [id,label] of Object.entries(choices).sort((a,b)=>a[1].localeCompare(b[1],'he')))
+        group.append(new Option(label,id));
+      select.append(group);
+    }
+  }
+  select.addEventListener('change',event=>{
+    const target=select.value;
+    const openArchive=Object.hasOwn(documents,target);
+    if(!openArchive&&!Object.hasOwn(reviewed,target)&&!(liveArchive&&target===defaultCity))return;
+    event.stopImmediatePropagation();
+    select.value=current(); // Back should restore the city actually on screen.
+    const origin=archive?'http://127.0.0.1:31981':'http://127.0.0.1:31982';
+    const query=new URLSearchParams({municipality:target});
+    if(openArchive)query.set('view','records');
+    location.assign(origin+'/progress-timeline/?'+query);
+  },true);
+}
 let home=document.getElementById('reader-home');
 let requested, moduleReady, pendingSearch, resumeHome, pendingPlace;
 async function readCatalogue(){
@@ -37,12 +73,20 @@ let attached, surface, expected = '';
 const main=frame.parentElement;
 let preparedCity, pendingRoute, readyTimer, geographySettled, styled;
 const welcome=document.getElementById('reader-welcome');
-const dismiss=()=>{ if(welcome) welcome.hidden=true; };
+const dismiss=()=>{
+  if(!welcome)return;
+  welcome.hidden=true;
+  welcome.querySelector('.r-initial')?.remove();
+};
 function retry(){
   if(main.inert){
     preparedCity=null;
     if(!pendingRoute)return; // Background failure must not cover the feed.
-    pendingRoute=null;
+    // The prepared frame was loading the city's default record. If it arrives
+    // late it must not overwrite the chosen URL or dismiss the retry screen.
+    pendingRoute=attached=surface=null;
+    frame.remove();
+    main.append(frame);
     showDashboard();
   }
   welcome.hidden=false;
@@ -56,6 +100,7 @@ function dashboardReady(){
   if(attached!==frame.contentDocument||!surface)return;
   const dashboard=attached.getElementById('rag-dashboard');
   if(!dashboard.dataset.readerReady||!styled)return;
+  connectCityPicker(attached.getElementById('narrative-municipality'),()=>params().get('municipality'));
   if(main.inert&&pendingRoute){
     // These answers live in the city's geography catalogue. Never show
     // the default decision while the requested answer is still arriving.
@@ -63,7 +108,7 @@ function dashboardReady(){
     // Apply the underlying record first. The timeline otherwise interprets
     // the new fragment as belonging to the previously selected record.
     const changed=key(attached.location.search)!==key(pendingRoute);
-    if(changed)dashboard.applySearchRoute(pendingRoute);
+    if(changed||dashboard.hasAttribute('data-city-results'))dashboard.applySearchRoute(pendingRoute);
     if(changed||pendingRoute.has('record'))surface.syncRoute({fromHome:true});
     pendingRoute=null;
     surface.restore();
@@ -75,6 +120,10 @@ function dashboardReady(){
   clearTimeout(readyTimer);
   if(main.inert)return;
   dismiss();
+  if(openDocuments){
+    openDocuments=false;
+    dashboard.readerArchive();
+  }
   if(pendingSearch){
     const {query,address}=pendingSearch;
     pendingSearch=null;
@@ -130,7 +179,7 @@ function prepareDashboard(city){
   // search, map or overlay was left open, or the municipality changed.
   if(surface&&attached===frame.contentDocument&&attached.getElementById('narrative-municipality').value===city&&
       !attached.querySelector('body.map-expanded,dialog[open]:not(#pt-dialog),:popover-open')&&
-      !attached.getElementById('ask-question').value){
+      (!attached.getElementById('ask-question').value||hasCityResults())){
     surface.restore();
     return;
   }
@@ -155,8 +204,13 @@ function openDashboard() {
 }
 function loadDashboard(p){
   clearTimeout(readyTimer);
+  if(welcome.querySelector('button')){
+    welcome.querySelector('button').remove();
+    welcome.querySelector('progress').hidden=false;
+    welcome.querySelector('span').textContent='טוענים את ההחלטות והמקורות…';
+  }
   geographySettled=styled=false;
-  moduleReady=import('./timeline.js?v=102').catch(()=>null);
+  moduleReady=import('./timeline.js?v=107').catch(()=>null);
   catalogue();
   readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
@@ -194,7 +248,14 @@ function closeNestedDetail() {
   if (!parent) {
     // Pop a detail opened inside the Reader. A shared URL has no opener
     // and must close in place, without taking the reader away from the site.
-    if (!history.state?.backOnClose) return false;
+    if (!history.state?.backOnClose) {
+      if(readDetail().has('service-question')&&!history.state?.questionMenuAnswer){
+        const city=new URLSearchParams(location.search).get('municipality')||defaultCity;
+        location.replace(location.pathname+'?'+new URLSearchParams({municipality:city}));
+        return true;
+      }
+      return false;
+    }
     history.back();
     return true;
   }
@@ -207,6 +268,12 @@ function closeNestedDetail() {
 function writeDetail(kind, id, replace = false, fromQuestionMenu = false, centered = false, parentView, place) {
   const url = new URL(location.href);
   url.hash = detailFragment(kind,id,centered,place);
+  if(kind==='service-question'){
+    url.search=new URLSearchParams({municipality:url.searchParams.get('municipality')||defaultCity,view:'records'});
+  }else if(new URLSearchParams(location.hash.slice(1)).has('service-question')&&attached){
+    url.search=attached.location.search;
+    url.searchParams.delete('progress_preview');
+  }
   const previousMenuAnswer = Boolean(history.state?.questionMenuAnswer);
   const fragment = location.hash.slice(1);
   let parents = detailParents();
@@ -217,7 +284,7 @@ function writeDetail(kind, id, replace = false, fromQuestionMenu = false, center
       parents = [...parents,{...parentView,fragment,questionMenuAnswer:previousMenuAnswer}];
     } else if (!replace || !kind || !new URLSearchParams(fragment).has(kind)) parents = [];
   }
-  const backOnClose = !replace && (kind==='tracking' || kind==='web');
+  const backOnClose = !replace && (kind==='tracking' || kind==='web' || kind==='service-question');
   const state = fromQuestionMenu || parents.length ? {questionMenuAnswer:fromQuestionMenu,detailParents:parents}
     : backOnClose ? {backOnClose:true} : null;
   if (location.href !== url.href) history[replace ? 'replaceState' : 'pushState'](state, '', url);
@@ -262,6 +329,16 @@ async function attach() {
     return;
   }
   attached = doc;
+  doc.addEventListener('reader-results',()=>{
+    if(doc!==attached||main.inert)return;
+    // Only mark the history entry. Never persist the question or replay a search.
+    const active=hasCityResults();
+    if(active||history.state?.readerResults){
+      history.replaceState({...history.state,readerResults:active},'');
+    }
+    syncAddress(doc.location.search);
+    document.title=active?resultsTitle:doc.title;
+  });
   const [data,components] = await Promise.all([catalogue(),moduleReady]);
   if (attached !== doc || frame.contentDocument !== doc) return;
   if (!data||!components) {
@@ -383,9 +460,35 @@ function syncAddress(search){
   const next = new URL(location.href);
   next.search = search;
   next.searchParams.delete('progress_preview');
+  // A general service bookmark must not promote the dashboard's default
+  // record to a decision-specific public URL or preview.
+  if(new URLSearchParams(next.hash.slice(1)).has('service-question')||
+     attached?.getElementById('rag-dashboard')?.hasAttribute('data-city-results')){
+    next.search=new URLSearchParams({municipality:next.searchParams.get('municipality')||defaultCity,view:'records'});
+  }
   if (next.href !== location.href) history.replaceState(history.state, '', next);
 }
+const resultsTitle='תוצאות החיפוש · הרשות שלי';
+function hasCityResults(){
+  return attached===frame.contentDocument&&attached?.getElementById('rag-dashboard')?.hasAttribute('data-city-results');
+}
+function resetResultsEntry(){
+  const municipality=new URLSearchParams(location.search).get('municipality')||defaultCity;
+  history.replaceState(null,'','?'+new URLSearchParams({municipality}));
+}
 window.addEventListener('popstate', () => {
+  if(history.state?.readerResults){
+    // Forward can reuse the mounted results. After a record selection or a
+    // reload the in-memory answer is gone, so return to the search form.
+    if(hasCityResults()){
+      showDashboard();
+      dismiss();
+      document.title=resultsTitle;
+      attached.getElementById('rag-dashboard').layoutSearch.resumeReaderQuery();
+      return;
+    }
+    resetResultsEntry();
+  }
   if(isHome()){
     if(!resumeHome){location.reload();return;}
     returningTo=pendingSearch=pendingRoute=pendingPlace=null;
@@ -414,6 +517,7 @@ window.addEventListener('hashchange', () => surface?.restore());
 const [initialDetail] = new URLSearchParams(location.hash.slice(1)).keys();
 if (initialDetail === 'resident-questions' || initialDetail === 'council-questions' ||
     Object.hasOwn(headerMenuAliases,initialDetail)) writeDetail('','',true);
+if(history.state?.readerResults)resetResultsEntry();
 if(isHome())startHome();
 else openDashboard();
 
@@ -462,6 +566,7 @@ async function startHome(){
     </div>
   </section>`);
     home=document.getElementById('reader-home');
+    if(liveArchive)home.querySelector('.rh-brand').href='http://127.0.0.1:31982/progress-timeline/';
   }
   dismiss();
   frame.parentElement.hidden=true;
@@ -476,6 +581,8 @@ async function startHome(){
   let data, collection, rows=[], issues=[], questions=[], index, match, geo, geoCity, maps, evidence;
   let current=new URLSearchParams(location.search).get('municipality')||defaultCity;
   let saved=subscriptions(current);
+  const info=coverageDetails(document,()=>collection,()=>current,catalogue);
+  home.querySelector('.rh-hero').after(info);
   const node=(tag,text,cls)=>{
     const n=document.createElement(tag);
     if(text)n.textContent=text;
@@ -760,7 +867,7 @@ async function startHome(){
       const theme=links[0]?.theme_he;
       const context=theme && links.every(l=>l.theme_he===theme) && !first.title.includes(theme)?theme:'';
       const a=link('',route(first.id),'rh-entry');
-      a.append(node('small',[when,context].filter(Boolean).join(' · ')),node('h3',first.title));
+      a.append(node('small',[when,context,first.reviewedStatus].filter(Boolean).join(' · ')),node('h3',first.title));
       // Use a complete sentence from the published summary. Do not turn a
       // procedural badge into an unconditional statement of approval.
       const text=first.summary?.trim();
@@ -803,9 +910,12 @@ async function startHome(){
       columns.append(section);
       return section;
     }
-    const latest=column('החלטות אחרונות','לכל ההחלטות','recent');
+    const latest=column('החלטות אחרונות במאגר','לכל ההחלטות','recent');
     latest.append(...recentHighlights().map(highlight));
-    if(!rows.length)latest.append(node('p','אין כרגע החלטות להצגה ברשות זו.','rh-empty'));
+    if(!rows.length){
+      latest.append(node('p','אין כרגע החלטות להצגה ברשות זו.','rh-empty'));
+      if(liveArchive)latest.append(link('לעיון במסמכי הרשות',route()));
+    }
     const suggested=suggestedQuestions();
     if(suggested.length){
       const common=column('שאלות לתושבים','לכל השאלות','topics');
@@ -820,13 +930,15 @@ async function startHome(){
   function arrange(){
     const he=collection.hebrew_presentation?.records||{};
     const corrected=collection.item_source_passages?.presentation_corrections||{};
+    const decisions=decisionIndex(collection);
     const topic=new Map((data?.records||[]).map(r=>[r.id,r.issue]));
     if(data)evidence??=projectEvidence(data);
-    rows=collection.episodes.filter(r=>r.municipality_id===current&&r.is_protocol_decision)
+    rows=reviewedDecisions(collection,current,data)
       .map(r=>({id:r.id,kind:'record',title:he[r.id]?.subject||r.subject,issue:topic.get(r.id),
         meeting:r.meeting_id,documentId:r.document_id,subjectCode:r.decision_subject?.code,action:r.decision_type?.code,
         summary:corrected['record:'+r.id]?.final_text_he||he[r.id]?.summary||r.summary,
-        date:r.date||'',type:r.decision_type?.label_he,isDecision:true,year:r.date?.slice(0,4),sortDate:r.date||''}))
+        date:r.date||'',type:decisions.get(r.id)?.status||r.decision_type?.label_he,
+        reviewedStatus:decisions.get(r.id)?.status,isDecision:true,year:r.date?.slice(0,4),sortDate:r.date||''}))
       .sort((a,b)=>b.date.localeCompare(a.date));
     index=questionTopics(collection,current,data);
     questions=index.distinct((data?.menu_questions||[]).filter(q=>q.city===current&&!q.detail?.awaiting_source_review));
@@ -891,13 +1003,29 @@ async function startHome(){
   function prepareMap(){
     if(mapTask)return mapTask;
     const controller=areaController=new AbortController();
-    mapTask=Promise.all([geography(),import('/reader.js'),import('/map-focus.js?v=27')]).then(([pack])=>{
+    // The zone list only needs city data. Keep it usable if the map
+    // bundle is slow, missing or from an older shared backend.
+    mapTask=geography().then(async pack=>{
       if(controller.signal.aborted)return;
-      if(pack)mountPicker(controller);
-      else mapTask=null;
+      if(!pack){mapTask=null;return;}
+      const fallback=zonePicker();
+      areaPanel.append(fallback);
+      try{
+        await Promise.all([import('/reader.js'),import('/map-focus.js?v=27')]);
+        if(controller.signal.aborted)return;
+        mountPicker(controller,fallback);
+      }catch{
+        if(controller.signal.aborted)return;
+        controller.abort();
+        drawArea=null;
+        const heading=label('בסביבה שלי',null,areaPanel);
+        heading.append(node('p','המפה אינה זמינה כרגע. אפשר לבחור אזור מהרשימה.'),
+          button('ניסיון נוסף',()=>{discardMap();choose('area');}));
+        fallback.open=true;
+        areaPanel.replaceChildren(heading,fallback);
+      }
     }).catch(()=>{
-      if(controller.signal.aborted)return;
-      discardMap();
+      if(!controller.signal.aborted)discardMap();
     });
     return mapTask;
   }
@@ -927,11 +1055,8 @@ async function startHome(){
       note.append('המפה לא נטענה. ',button('ניסיון נוסף',()=>choose('area')));
     }
   }
-  function mountPicker(controller){
+  function zonePicker(){
     const options=zones();
-    const region=node('div','','rh-map-region'), tools=node('div','','rh-map-tools');
-    const heading=label('בסביבה שלי',null,tools);
-    const title=heading.querySelector('h2');
     const fallback=node('details','','rh-alternate');
     fallback.append(node('summary','בחירת אזור מרשימה'));
     const places=node('div','','rh-places');
@@ -946,6 +1071,12 @@ async function startHome(){
     }
     if(!places.childElementCount)fallback.hidden=true;
     fallback.append(places);
+    return fallback;
+  }
+  function mountPicker(controller,fallback){
+    const region=node('div','','rh-map-region'), tools=node('div','','rh-map-tools');
+    const heading=label('בסביבה שלי',null,tools);
+    const title=heading.querySelector('h2');
     const status=node('p','טוענים את המפה…');
     status.setAttribute('role','status');
     const radius=node('select');
@@ -1134,7 +1265,8 @@ async function startHome(){
     tools.append(map);
     region.append(tools,details,results);
     if(directory)areaPanel.append(directory);
-    areaPanel.append(nationalMenu,region,fallback);
+    // Keep the zone list mounted while the provider initializes.
+    areaPanel.append(nationalMenu,region);
     const failed=()=>{
       if(controller.signal.aborted)return;
       controller.abort();
@@ -1144,9 +1276,10 @@ async function startHome(){
       if(directory)directory.remove();
       nationalMenu.remove();
       radius.hidden=reset.hidden=true;
-      status.textContent='לא ניתן להציג את המפה כרגע. אפשר לחפש כתובת למעלה או לבחור אזור מהרשימה.';
+      status.textContent='לא ניתן להציג את המפה כרגע. אפשר לבחור אזור מהרשימה.';
       heading.append(button('ניסיון נוסף',()=>{discardMap();choose('area');}));
       fallback.open=true;
+      areaPanel.replaceChildren(heading,fallback);
     };
     const loading=()=>{
       hover(null);closePlace();cards.clear();
@@ -1296,7 +1429,7 @@ async function startHome(){
           places.append(extra);
         }
       }
-      if(!zoomOnly&&!home.hidden&&!areaPanel.inert&&!lookup){
+      if(!zoomOnly&&!home.hidden&&!areaPanel.inert&&!lookup&&!fallback.open&&selection.pin){
         const top=home.scrollTop+region.getBoundingClientRect().top-home.getBoundingClientRect().top;
         home.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       }
@@ -1757,11 +1890,15 @@ async function startHome(){
   areaButton.addEventListener('pointerenter',warmMap);
   areaButton.addEventListener('focus',warmMap);
   city.onchange=()=>{
+    info.open=false; // Do not keep the previous municipality’s figures on screen.
     current=city.value;saved=subscriptions(current);geo=maps=null;geoCity='';
     discardMap();geoTask=null;
     selection={pin:null,radius:500,label:''};nearRecords.clear();
     history.replaceState(null,'','?'+new URLSearchParams({municipality:current}));
-    arrange();choose('home');prepareDashboard(current);
+    arrange();choose('home');
+    // The live archive already has this city's list. Avoid downloading the
+    // whole multi-city dashboard on every change while browsing the selector.
+    if(!liveArchive)prepareDashboard(current);
   };
   note.textContent='טוענים החלטות…';
   try{
@@ -1771,10 +1908,12 @@ async function startHome(){
     prepareDashboard(current);
     const [published,menu]=await feedData;
     collection=published;
-    const cities=collection.municipalities.filter(c=>c.episode_count||collection.episodes.some(r=>r.municipality_id===c.id));
+    if(liveArchive)data=await catalogue();
+    const cities=collection.municipalities.filter(c=>c.episode_count||(liveArchive&&c.source_count)||collection.episodes.some(r=>r.municipality_id===c.id));
     for(const c of cities)city.add(new Option(menu.municipalities?.[c.id]?.name_he||collection.hebrew_presentation?.municipalities?.[c.id]||c.name,c.id));
     if(!cities.some(c=>c.id===current))current=cities[0]?.id||current;
     city.value=current;saved=subscriptions(current);
+    connectCityPicker(city,()=>current);
     arrange();
     search.disabled=get('form').querySelector('button').disabled=false;
     const prior=history.state?.feed;

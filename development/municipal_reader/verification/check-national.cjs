@@ -356,6 +356,11 @@ async function checkParcels(page,mobile){
   const first=await selectParcel(2);
   await first.locator('.protocolMapInfoHeader button').click();
   await menu.locator(':scope > summary').click();
+  // Presets add to the automatic planning layers. Clear those first so this
+  // comparison exercises the four selected layers on their own.
+  await menu.locator('.nationalLayers > summary').click();
+  await menu.locator('.nationalActions button').last().click();
+  await confirmed(map,[]);
   await menu.locator('.rm-filter-input').fill('מגרש וייעוד');
   await menu.locator('[data-preset="11,14,15,21"]').click();
   const active=await confirmed(map,['retzefmigrashim','mehoziot_app_yk','sub_gush_all','parcel_all']);

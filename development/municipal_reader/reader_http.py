@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 from server import Handler, corpus_api
 from source_viewer import serve_preview
+from reader_dashboard import archive_availability
 
 SITE = Path(__file__).resolve().parent / 'site'
 # Only UI owned by this branch may shadow a shared URL. Data files and map
@@ -66,15 +67,21 @@ class Reader(Handler):
             asset = VIEWS[path]
             try:
                 data = asset.read_bytes()
+                if self.server.server_port == 31981 and asset == VIEWS['/progress-timeline/']:
+                    data = data.replace(b'</head>', b'<meta name="reader-live-archive"></head>', 1)
             except OSError:
                 return self.send_error(500, 'Missing reader view')
             self.send_response(200)
             self.send_header('Content-Type', self.guess_type(str(asset)))
             self.send_header('Content-Length', str(len(data)))
             self.send_header('Cache-Control', 'no-store')
-            self.end_headers()
-            if self.command == 'GET':
-                self.wfile.write(data)
+            try:
+                self.end_headers()
+                if self.command == 'GET':
+                    self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError):
+                # The user switched city while its background view was loading.
+                self.close_connection = True
             return
         # The public Reader exposes the compact presentation at this URL.
         # The local website serves the same collection under /municipalities.
@@ -117,7 +124,7 @@ class Reader(Handler):
                 html = response.read()
                 if b'</head>' not in html:
                     return self.send_error(502, 'Shared dashboard layout unavailable')
-                html = html.replace(b'</head>', EXTRAS + b'</head>', 1)
+                html = archive_availability(html).replace(b'</head>', EXTRAS + b'</head>', 1)
             self.send_response(response.status)
             for name, value in response.getheaders():
                 key = name.lower()

@@ -1,6 +1,8 @@
 import gzip
+import json
+from xml.etree import ElementTree
 from base64 import b64encode
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from hashlib import sha256
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
@@ -161,6 +163,104 @@ class GatewaySecurityTests(unittest.TestCase):
             self.assertEqual(get(reader, READER_INTERNAL + PAGE)[0], 404)
             self.assertEqual(get(reader, '/context-api/reader-source/doc-' + '1' * 20)[0], 404)
             self.assertEqual(get(reader, '/api/presentation?municipality=municipality-akko')[0], 404)
+
+    def test_archive_counts_distinguish_companion_web_pages(self):
+        with serving(ThreadingHTTPServer((LOCAL, 0), Handler)) as origin:
+            origin.edition = SimpleNamespace(pages={}, coverage={'inventory': {'documents': 2}},
+                catalog=SimpleNamespace(rows={'a': {}, 'b': {}, 'web': {}}, web=SimpleNamespace(paths={'web': 'page'})))
+            for expected in (1, 0):
+                with closing(HTTPConnection(LOCAL, origin.server_port, timeout=3)) as conn:
+                    conn.request('GET', '/context-api/municipality-document-counts')
+                    result = json.load(conn.getresponse())
+                self.assertEqual(result['total'], 2)
+                self.assertEqual(result['web_pages'], expected)
+                origin.edition.catalog.web = None
+
+    def test_archive_bookmarks_are_local_page_navigation_only(self):
+        settings={'anonymous':True,'hostname':self.public['Host'],'reader_only':True}
+        with serving(Gateway((LOCAL,0),1,settings,{}, {},local_reader=True)) as site:
+            site.ready=True
+            def response(path,headers=None):
+                with closing(HTTPConnection(LOCAL,site.server_port,timeout=3)) as conn:
+                    conn.request('GET',path,headers=headers or {})
+                    reply=conn.getresponse()
+                    return reply.status,reply.getheader('Location')
+            query='?municipality=other&record=r&scope=record%3Ar'
+            self.assertEqual(response(PAGE+query),(404,None))
+            site.archive_cities={'other':'reviewed','files':'documents'}
+            archive=f'http://{LOCAL}:31981{PAGE}'
+            self.assertEqual(response(PAGE+query),(302,archive+query))
+            self.assertEqual(response(PAGE+'?municipality=files'),(302,archive+'?municipality=files&view=records'))
+            self.assertEqual(response(PAGE+query,self.public),(404,None))
+            self.assertEqual(response(PAGE+'?municipality=unknown'),(404,None))
+            self.assertEqual(response('/api/presentation'+query),(404,None))
+            self.assertEqual(response(PAGE+query+'&municipality=another'),(400,None))
+
+    def test_public_reader_metadata_sitemap_and_static_cache(self):
+        page = load_app_page(SITE.parent / 'municipal_reader/site/progress-timeline/index.html', reader=True)
+        origin = ThreadingHTTPServer((LOCAL, 0), Handler)
+        origin.edition = SimpleNamespace(pages={READER_INTERNAL + PAGE: page}, reader_previews=object())
+        record = dict(id='published', municipality_id=CITY, is_protocol_decision=True,
+                      subject='A "title" <script>', summary='outdated', date='2026-01-23')
+        collection = {'episodes': [record, dict(record, id='excluded', is_protocol_decision=False),
+                                   dict(record, id='outside', municipality_id='other')],
+                      'item_source_passages': {'presentation_corrections': {
+                          'record:published': {'final_text_he': 'Reviewed & corrected'}}}}
+        resources = {'/api/presentation': json.dumps(collection).encode()}
+        settings = {'anonymous': True, 'hostname': self.public['Host'], 'reader_only': True,
+                    'reader_hostname': 'new.' + self.public['Host']}
+        with serving(origin), serving(Gateway((LOCAL, 0), origin.server_port, settings, {}, resources)) as gateway:
+            gateway.ready = True
+            def fetch(path, method='GET', **headers):
+                conn = HTTPConnection(LOCAL, gateway.server_port, timeout=5)
+                try:
+                    conn.request(method, path, headers={**self.public, **headers})
+                    response = conn.getresponse()
+                    return response.status, response.headers, response.read()
+                finally:
+                    conn.close()
+
+            status, headers, body = fetch(PAGE + '?record=published', Host=settings['reader_hostname'])
+            self.assertEqual(status, 200)
+            self.assertEqual(headers['Cache-Control'], 'private, no-store')
+            self.assertEqual(headers['Content-Security-Policy'], page[1])
+            self.assertEqual(body.split(b'<script>')[1], page[0].split(b'<script>')[1])
+            self.assertIn(b'<h1>A &quot;title&quot; &lt;script&gt;</h1>', body)
+            self.assertIn(b'Reviewed &amp; corrected', body)
+            self.assertIn(b'property="og:type" content="article"', body)
+            self.assertIn(b'rel="canonical" href="https://residents.example/progress-timeline/?', body)
+            self.assertNotIn(b'outdated', body)
+            for query in ('?record=outside', '?record=excluded', '?record=unknown',
+                          '?record=published&q=private', '?record=published&scope=record:unknown'):
+                landing = fetch(PAGE + query)[2]
+                self.assertIn(b'property="og:type" content="website"', landing)
+                self.assertNotIn(b'private', landing)
+                self.assertNotIn(b'Reviewed &amp; corrected', landing)
+            sitemap = ElementTree.fromstring(fetch('/sitemap.xml')[2])
+            urls = [node.text for node in sitemap.findall('.//{*}loc')]
+            self.assertEqual(len(urls), 2)
+            self.assertEqual(urls[0], 'https://residents.example' + PAGE)
+            self.assertIn('&record=published&', urls[1])
+            self.assertIn(b'Sitemap: https://residents.example/sitemap.xml', fetch('/robots.txt')[2])
+            self.assertEqual(fetch('/sitemap.xml?q=query')[0], 404)
+            self.assertEqual(fetch('/robots.txt', 'POST')[0], 404)
+            path = PAGE + 'question-header.js?v=20'
+            code, headers, script = fetch(path)
+            self.assertEqual(code, 200)
+            self.assertIn(b'decisionSources', script)
+            self.assertIn('public, max-age=300', headers['Cache-Control'])
+            self.assertEqual(headers['ETag'], '"' + sha256(script).hexdigest() + '"')
+            self.assertEqual(fetch(path, 'HEAD')[2], b'')
+            self.assertEqual(fetch(path, **{'If-None-Match': headers['ETag']})[0], 304)
+            for other in (PAGE + 'question-header.js', path + '&q=private', '/api/presentation?v=1', PAGE + '?v=1'):
+                self.assertEqual(fetch(other)[1]['Cache-Control'], 'private, no-store')
+            with serving(Gateway((LOCAL, 0), origin.server_port,
+                                 dict(settings, anonymous=False, authorization_sha256=sha256(b'pass').hexdigest()),
+                                 {}, resources)) as gated:
+                gated.ready = True
+                gateway = gated
+                self.assertEqual(fetch('/sitemap.xml', Authorization='pass')[0], 404)
+                self.assertEqual(fetch(path, Authorization='pass')[1]['Cache-Control'], 'private, no-store')
 
     def test_reader_text_source_declares_utf8_without_changing_registered_bytes(self):
         body = 'מכתב החלטה ודרישות פתוחות'.encode()

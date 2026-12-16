@@ -87,5 +87,8 @@ def serve_preview(handler, corpus, path):
             else:
                 return handler.send_error(415)
         return handler.send_context(image,'image/png')
+    except (BrokenPipeError, ConnectionResetError):
+        # A closed preview aborts its request while the renderer finishes.
+        handler.close_connection = True
     except (KeyError,ValueError,IndexError,OSError,RuntimeError,sqlite3.Error,subprocess.SubprocessError):
         return handler.send_error(422,'Source preview unavailable')

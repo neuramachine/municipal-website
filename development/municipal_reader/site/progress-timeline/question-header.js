@@ -745,3 +745,238 @@ export function featuredProjects(issues,records,questions,index,evidence,events)
   }
   return [...primary,...rest].slice(0,6);
 }
+
+// Keep shared Reader evidence in the same module as the catalogue helpers.
+// Running preview gateways admit only the asset paths known at startup.
+// Bind editorial annotations to the exact published raster, never to wording
+// in a generated summary. Pixel bands and readings: verification/reader-trust.
+const reviewed = new Map([
+  ['2edf7040aad8fbe457baaec9a77859dfa91c0140de84c5eb93c03f0d311ade2e', {
+    request:[724,796,'תוספת אגף משתי קומות'], decision:[1015,1085,'לאשר את הבקשה'],
+    conditions:[1085,1247,'אישור מורשה נגישות']
+  }],
+  ['2125f760875262b0043e61b655136f96382649dd924d8f5cab19a8e0c49ba479', {
+    request:[772,839,'ותוספת ממ״מ למבנה הקיים'], decision:[1018,1085,'לאשר את הבקשה כפוף לדרישות הועדה'],
+    conditions:[1085,1269,'קבלת אישור פיקוד העורף']
+  }],
+  ['7cae71a54634bec4f950b19937c84e79a980e17e94b9941083a3b022eeb35b64', {
+    request:[747,817,'כיתות חוגים'], decision:[996,1063,'לאשר את הבקשה'],
+    conditions:[1063,1288,'קבלת אישור משרד הבריאות']
+  }]
+]);
+const labels={request:'תיאור הבקשה', decision:'ההחלטה', conditions:'תנאי ההיתר'};
+
+// Use the same source and status checks on the feed and the full card.
+export function decisionIndex(collection, eventFor=()=>null, verifiedCopy=()=>null) {
+  const views=collection.item_source_passages?.views||{};
+  const evidence=new Map((collection.evidence||[]).map(row=>[row.id,row]));
+  const byRecord=new Map();
+  const owners=new Map();
+  for(const view of Object.values(views)){
+    if(view.kind!=='record')continue;
+    for(const p of view.passages||[]){
+      if(!reviewed.has(p.image_sha256))continue;
+      const owner=owners.get(p.image_sha256);
+      owners.set(p.image_sha256,owner===undefined||owner===view.episode_id?view.episode_id:null);
+    }
+  }
+  for(const row of collection.episodes){
+    const view=views['record:'+row.id];
+    const event=eventFor(row.id);
+    const links=[];
+    for(const p of view?.passages||[]){
+      const source=evidence.get(p.evidence_id);
+      if(!source||source.document_id!==row.document_id||!row.evidence_ids?.includes(p.evidence_id)||
+        !p.image_height||!p.image_width)continue;
+      const same=event?.source?.sha&&event.source.sha===source.document_sha256;
+      const title=same?event.source_title:row.subject;
+      const date=same?event.display_date:row.date;
+      const href=verifiedCopy(source.document_sha256,p.page);
+      const info={p,href,title:[title,date,'עמוד '+p.page].filter(Boolean).join(' · ')};
+      const sections=owners.get(p.image_sha256)===row.id && p.image_height===1390 && p.image_width===983 &&
+        reviewed.get(p.image_sha256);
+      if(sections){
+        for(const [key,[top,bottom,quote]] of Object.entries(sections)){
+          links.push({...info,key,label:labels[key],quote,regions:[[0,top/1390,1,bottom/1390]]});
+        }
+      }else{
+        const regions=(p.regions||[]).filter(([x,y,r,b])=>x>=0&&y>=0&&r<=1&&b<=1&&x<r&&y<b&&(x||y||r<1||b<1));
+        links.push({...info,label:(regions.length?'קטע במקור':'מקור')+' · עמ׳ '+p.page,
+          regions,quote:p.quote_he||((p.page===source.primary_page&&view.coverage==='supported')?view.text_he:'')});
+      }
+    }
+    // Page-level evidence is useful too. Only a reviewed condition may
+    // change the displayed status, and never the stored action.
+    const approved=row.decision_type?.code==='approved';
+    const status=approved&&links.some(l=>l.key==='conditions')?'אישור בתנאים':
+      approved&&row.decision_subject?.code==='building_permit_request'?'אישור בקשה':'';
+    byRecord.set(row.id,{status,links,permit:approved&&row.decision_subject?.code==='building_permit_request'});
+  }
+
+  return byRecord;
+}
+
+export function decisionSources(doc, collection, eventFor, verifiedCopy) {
+  const root=doc.getElementById('rag-dashboard');
+  const preview=doc.getElementById('source-snapshot-dialog');
+  const byRecord=decisionIndex(collection,eventFor,verifiedCopy);
+  function open(trigger,link){
+    const {p,href,title,quote,regions}=link;
+    root.showSourceSnapshot(trigger,{label:title,sourceHref:href,width:p.image_width,height:p.image_height,
+      imageHref:'/municipalities/api/ui/rag-dashboard/narratives/source/'+encodeURIComponent(p.evidence_id)+'?page='+p.page});
+    const body=preview.querySelector('.layoutSourcePreviewBody');
+    const image=body.querySelector('img');
+    const page=doc.createElement('div');
+    page.className='r-document-page';
+    image.replaceWith(page);
+    page.append(image);
+    if(quote){
+      const note=doc.createElement('p');
+      note.className='r-excerpt';
+      note.textContent=(link.key?link.label:'מתוך המקור')+' · '+quote;
+      body.before(note);
+      preview.addEventListener('close',()=>note.remove(),{once:true});
+    }
+    function show(){
+      if(!image.isConnected||!preview.open||!regions.length)return;
+      for(const [x,y,r,b] of regions){
+        const mark=doc.createElement('span');
+        Object.assign(mark.style,{left:x*100+'%',top:y*100+'%',width:(r-x)*100+'%',height:(b-y)*100+'%'});
+        page.append(mark);
+      }
+      const first=page.querySelector('span');
+      body.scrollTop=page.getBoundingClientRect().top-body.getBoundingClientRect().top+
+        regions[0][1]*page.clientHeight-Math.max(12,(body.clientHeight-first.clientHeight)/2);
+    }
+    image.addEventListener('load',()=>doc.defaultView.requestAnimationFrame(show),{once:true});
+  }
+  // The same passage should open from a card and from its page thumbnail.
+  doc.addEventListener('click',e=>{
+    const button=e.target.closest('.layoutInlinePassage .layoutSnapshotZoom');
+    if(!button)return;
+    const section=button.closest('.layoutInlinePassage');
+    const id=doc.getElementById('narrative-timeline-detail').dataset.episodeId;
+    const links=byRecord.get(id)?.links.filter(l=>l.p.evidence_id===section.dataset.evidenceId&&
+      l.p.page===Number(section.dataset.page))||[];
+    if(!links.length)return;
+    e.preventDefault();e.stopPropagation();
+    const link=links.find(l=>l.key==='decision')||links[0];
+    const rect=button.querySelector('svg rect');
+    if(rect){
+      const top=Number(rect.getAttribute('y'))/link.p.image_height;
+      open(button,{...link,regions:[...link.regions].sort((a,b)=>Math.abs(a[1]-top)-Math.abs(b[1]-top))});
+    }else open(button,link);
+  },true);
+  function attach(summary,id){
+    const entry=byRecord.get(id);
+    if(!entry)return;
+    const bar=doc.createElement('div');
+    bar.className='r-passage-links';
+    if(entry.permit){
+      const note=doc.createElement('small');
+      note.textContent='אישור הבקשה לבדו אינו מעיד שהונפק היתר או שהעבודות בוצעו.';
+      summary.append(note);
+    }
+    const specific=entry.links.filter(l=>l.key);
+    const visible=specific.length?specific:[entry.links.find(l=>l.regions.length)||entry.links[0]].filter(Boolean);
+    for(const link of visible){
+      const button=doc.createElement('button');
+      button.type='button';
+      button.textContent=link.label;
+      button.title=link.title;
+      button.setAttribute('aria-haspopup','dialog');
+      button.onclick=()=>open(button,link);
+      bar.append(button);
+    }
+    if(bar.childElementCount)summary.append(bar);
+  }
+  function badge(id){
+    return byRecord.get(id)?.status;
+  }
+  return {attach,badge};
+}
+
+// Older multi-city presentations omit is_protocol_decision. Require both
+// a visible local episode and its published decision in the same city.
+export function reviewedDecisions(collection,city,timeline){
+  const issues=new Set(timeline?.issues.filter(i=>i.city===city).map(i=>i.id));
+  const published=new Set(timeline?.records.filter(r=>r.original_live&&r.is_decision&&issues.has(r.issue)).map(r=>r.id));
+  return collection.episodes.filter(r=>r.municipality_id===city&&(r.is_protocol_decision??published.has(r.id)));
+}
+
+// The archive total, indexed excerpts and published decisions refer to
+// different things. Report only the counts available for the chosen city.
+export function coverageDetails(doc, getCollection, getCity, getTimeline){
+  const info=doc.createElement('details');
+  info.className='r-coverage';
+  const title=doc.createElement('summary');
+  title.textContent='מיזם עצמאי · מקורות ועדכונים';
+  const content=doc.createElement('section');
+  info.append(title,content);
+  let version=0;
+  info.ontoggle=async()=>{
+    if(!info.open)return;
+    const collection=getCollection(),city=getCity(),ticket=++version;
+    content.replaceChildren();
+    if(!collection||!city)return;
+    const timeline=await getTimeline();
+    if(!info.open||ticket!==version||city!==getCity()||!info.isConnected)return;
+    const rows=reviewedDecisions(collection,city,timeline);
+    const files=new Set(rows.map(r=>r.document_id).filter(Boolean));
+    const dates=rows.map(r=>r.date).filter(d=>/^\d{4}(-\d\d-\d\d)?$/.test(d)).sort();
+    const date=d=>d.split('-').reverse().join('.');
+    const line=text=>{
+      const p=doc.createElement('p');
+      p.textContent=text;content.append(p);return p;
+    };
+    line('הרשות שלי הוא מיזם עצמאי להנגשת מידע ציבורי ואינו מייצג רשות מקומית.');
+    line('במאגר ההחלטות שנבדקו יש '+rows.length.toLocaleString('he-IL')+' החלטות מתוך '+files.size.toLocaleString('he-IL')+' מסמכי מקור.');
+    if(dates.length)line('תאריכי ההחלטות המתועדות נעים בין '+date(dates[0])+' ל־'+date(dates.at(-1))+'. ייתכנו פערים בתקופה זו.');
+    const archive=line('ספירת המסמכים בארכיון כוללת גם מסמכים שאין להם טקסט מלא לחיפוש או סיכום החלטה.');
+    line('בדף הבית מופיעות החלטות נבחרות מהמאגר. ייתכן שהרשות פרסמה החלטות נוספות. מועד החלטה ומועד בדיקת המקור מוצגים בנפרד כשיש תיעוד.');
+    // The development database can contain additional local files. Keep
+    // them separate from the verified edition and its published counts.
+    if(document.querySelector('meta[name="reader-archive"]')){
+      const link=doc.createElement('a');
+      link.href='http://127.0.0.1:31981/progress-timeline/?'+new URLSearchParams({municipality:city,view:'records',documents:'live'});
+      link.target='_top';
+      link.textContent='לעיון בארכיון המסמכים המקומי המעודכן';
+      line('').append(link);
+    }
+    const checks=line('');
+    const correction=doc.createElement('a');
+    correction.href='mailto:neuramachine@gmail.com';
+    correction.textContent='דיווח על טעות';
+    line('לתיקון, צרפו קישור לפריט ואת מספר העמוד במקור. ').append(correction);
+    const params=new URLSearchParams({research:'1',municipality:city});
+    const current=()=>ticket===version&&city===getCity()&&info.isConnected;
+    doc.defaultView.fetch('/context-api/municipality-document-counts?'+params)
+      .then(r=>r.ok?r.json():null).then(data=>{
+        if(!current()||!Number.isSafeInteger(data?.total))return;
+        archive.prepend('בארכיון רשומים '+data.total.toLocaleString('he-IL')+' מסמכים. ');
+        if(Number.isSafeInteger(data.web_pages)&&data.web_pages>0)
+          archive.append(' החיפוש כולל גם '+data.web_pages.toLocaleString('he-IL')+' דפי אינטרנט נוספים.');
+      }).catch(()=>{});
+    if(!current()||!timeline)return;
+    const ids=new Set(timeline.issues.filter(i=>i.city===city).map(i=>i.id));
+    const publishers=new Map();
+    for(const w of timeline.web||[]){
+      if(!ids.has(w.issue)||!w.publisher_he)continue;
+      if(!publishers.has(w.publisher_he))publishers.set(w.publisher_he,new Set());
+      if(w.checked_he)publishers.get(w.publisher_he).add(w.checked_he);
+    }
+    if(publishers.size){
+      const list=doc.createElement('ul');
+      const more=doc.createElement('details');
+      const summary=doc.createElement('summary');
+      summary.textContent='מפרסמים ומועדי בדיקת מקורות מקוונים ('+publishers.size+')';
+      more.append(summary,list);
+      for(const [publisher,checked] of publishers){
+        const li=doc.createElement('li');
+        li.textContent=[publisher,...checked].join(' · ');list.append(li);
+      }
+      checks.replaceWith(more);
+    }else checks.textContent='מועדי בדיקת מקורות מקוונים אינם זמינים כאן.';
+  };
+  return info;
+}

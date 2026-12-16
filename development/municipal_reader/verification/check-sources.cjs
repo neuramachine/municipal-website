@@ -3,7 +3,22 @@ const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
+// This suite also exercises the live, multi-city archive.
+process.env.MUNICIPAL_READER_PORT ||= '31981';
 const {home,example}=require('./reader-url.cjs');
+
+async function openArchive(frame,mobile){
+  if(mobile)await frame.locator('[data-section=discovery]').tap();
+  else {
+    const rail=frame.locator('#narrative-toggle-discovery');
+    if(await rail.getAttribute('aria-expanded')==='false'){
+      await rail.locator('.nEyebrow').waitFor();
+      await rail.click();
+    }
+  }
+  const summary=frame.locator('.layoutCollectionOverview>summary');
+  await (mobile?summary.tap():summary.click());
+}
 
 async function checkPublicPanel(page,mobile){
   // The packaged Reader loads the same script without the local live-catalog opt-in.
@@ -30,8 +45,7 @@ async function checkPublicPanel(page,mobile){
   const frame=page.frameLocator('main > iframe');
   const tap=n=>mobile?n.tap():n.click();
   await frame.locator('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached'});
-  if(mobile)await tap(frame.locator('[data-section=discovery]'));
-  await tap(frame.locator('.layoutCollectionOverview>summary'));
+  await openArchive(frame,mobile);
   const cards=frame.locator('#municipal-document-results a.layoutDocumentLink');
   await cards.nth(2).waitFor();
   assert.deepEqual(await cards.locator('span').allTextContents(),[
@@ -70,8 +84,7 @@ async function check(engine,mobile){
     const find=q=>frame.locator(q);
     const tap=async n=>mobile?n.tap():n.click();
     await find('#rag-dashboard[data-reader-ready=true]').waitFor({state:'attached'});
-    if(mobile)await tap(find('[data-section=discovery]'));
-    await tap(find('.layoutCollectionOverview>summary'));
+    await openArchive(frame,mobile);
     const popup='#archive-viewer:modal';
     const img=find(popup+' img:visible');
     const waitImage=async num=>{

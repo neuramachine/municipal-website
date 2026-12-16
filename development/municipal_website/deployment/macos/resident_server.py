@@ -51,8 +51,12 @@ def data(name):
 def load_app_page(path, *, map_sdk=False, reader=False):
     """Build the script policy once from a verified, immutable release template."""
     body = path.read_bytes()
+    if path.name == 'dashboard.html' and (READER/'reader_dashboard.py').is_file():
+        from municipal_reader.reader_dashboard import archive_availability
+        body = archive_availability(body)
     if reader:
-        body = body.replace(b'href="http://127.0.0.1:8890/"', b'href="/progress-timeline/"', 1)
+        body = re.sub(rb'(<p id="timeline-launch"><a href=")http://127[.]0[.]0[.]1:[0-9]+/[^"]*"',
+                      rb'\1/progress-timeline/"',body,count=1)
     scripts = "'self'"
     if map_sdk:
         scripts += ' https://www.govmap.gov.il'
@@ -321,8 +325,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/context-api/corpus':
                 return self.value(state.catalog.browse(query))
             if path == '/context-api/municipality-document-counts':
-                total = len(state.catalog.rows)
-                return self.value({'total':total,'by_publisher':{'municipal':total}})
+                # The optional web companion registers additional citation IDs
+                # after startup. They are not rows in the browsable document DB.
+                total = state.coverage['inventory']['documents']
+                web = state.catalog.web
+                return self.value({'total':total, 'by_publisher':{'municipal':total},
+                                   'web_pages':len(web.paths) if web else 0})
             if path == '/context-api/map-config':
                 return self.value(map_config.browser_config())
             if path == '/context-api/map-center':
@@ -349,6 +357,10 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/context-api/map-circle-points':
                 return self.value(state.circle_points(query))
             return self.send_error(404)
+        except (BrokenPipeError, ConnectionResetError):
+            # A navigation can abandon an in-flight map or source response.
+            # The socket is gone, so sending a second 404 would itself fail.
+            self.close_connection = True
         except (ValueError, KeyError, OSError, TypeError, IndexError):
             return self.send_error(404)
 

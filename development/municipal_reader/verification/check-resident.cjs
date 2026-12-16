@@ -5,6 +5,7 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path'),fs=require('node:fs');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home,example}=require('./reader-url.cjs');
+const {cancelledCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
 const resident=process.env.MUNICIPAL_RESIDENT_DIR;
 const query='האם שביל האופניים בדליות כבר פתוח?';
 const address='דליות 6';
@@ -62,12 +63,27 @@ async function checkCircle(page,map,pack){
   return {...view,count:badges.length};
 }
 async function check(engine,mobile){
+  const errors=[], cancellations=[];
+  // Each attempt opens a fresh browser. A UI failure cannot trigger a retry.
+  await verifiedWorkflow(engine.name()+' resident',()=>run(engine,mobile,errors,cancellations),
+    errors,cancellations,async()=>{});
+}
+async function run(engine,mobile,errors,cancellations){
   const browser=await engine.launch();
   try{
     const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1390,height:900},
       isMobile:mobile,hasTouch:mobile,locale:'he-IL'});
     p.setDefaultTimeout(20000);
-    const errors=[],requests=[],asked=[];
+    const requests=[],asked=[];
+    await p.exposeBinding('readerCatalogueAbort',({frame})=>{
+      if(new URL(frame.url()).origin==='https://www.govmap.gov.il')cancellations.push(true);
+    });
+    await p.addInitScript({content:`(() => {
+      const cancelled=${cancelledCatalogue.toString()};
+      window.addEventListener('unhandledrejection',event=>{
+        if(cancelled(location.origin,event.reason))window.readerCatalogueAbort();
+      });
+    })();`});
     p.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
     p.on('request',r=>requests.push(new URL(r.url()).pathname));
     await p.route('**/context-api/ask',r=>{
@@ -523,7 +539,8 @@ async function check(engine,mobile){
       await tab('home');
       // Suggestions stay local until the resident actually submits.
       await input.fill('מתי יתחיל האכלוס ברובע 12?');
-      const first=p.locator('.rh-question').first();
+      // Wait for the debounced results, not an unrelated homepage suggestion.
+      const first=p.locator('#rh-content:not(:has(.rh-overview)) .rh-question').first();
       await first.waitFor();
       assert.match(await first.innerText(),/2027.*2028/);
       await search('רובע 12');
@@ -904,7 +921,6 @@ async function check(engine,mobile){
     await result.waitFor();
     assert.ok(!(await result.innerText()).includes('subject label'));
     assert.deepEqual(asked,[query,cityQuery]);
-    assert.deepEqual(errors,[]);
     console.log(engine.name(),'city scope, delayed document fallback and clean snippets passed');
   }finally{await browser.close();}
 }

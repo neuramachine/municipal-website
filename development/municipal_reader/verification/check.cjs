@@ -10,7 +10,7 @@ async function check(browserType,phone,sizes){
   const browser = await browserType.launch({headless:true});
   try {
     const errors=[], cancellations=[];
-    let page,frame;
+    let page,frame,publishedLinks;
     async function freshPage(){
       // Give a replay its own browser context, including an empty HTTP cache.
       if(page)await page.context().close();
@@ -40,8 +40,13 @@ async function check(browserType,phone,sizes){
         if(['localhost','127.0.0.1'].includes(url.hostname) && url.port==='8769')
           errors.push('Unexpected request to existing website');
       });
-      const health = await page.request.get(home+'reader-health');
-      assert.equal((await health.json()).app,'municipal-reader');
+      const health = await page.request.get('http://127.0.0.1:31981/reader-health');
+      const live=await health.json();
+      assert.equal(live.app,'municipal-reader');
+      assert.equal(live.connected,true);
+      const response=await page.request.get(home+'api/presentation?research=1&progress_preview=1');
+      assert.equal(response.status(),200);
+      publishedLinks=(await response.json()).resident_decision_context;
       frame=page.frameLocator('main > iframe');
     }
     await freshPage();
@@ -57,8 +62,7 @@ async function check(browserType,phone,sizes){
     const current=()=>find('#narrative-timeline-detail').getAttribute('data-episode-id');
     // The published links, not the number painted on a button, are the
     // reference for the actual list that opens from either map layout.
-    const linkedIds=id=>find('#decision-collection').evaluate((el,key)=>
-      JSON.parse(el.textContent).resident_decision_context[key].links.map(link=>link.other),id);
+    const linkedIds=id=>publishedLinks[id].links.map(link=>link.other);
     const mapButton=phone?'.r-mobile-map':'.r-open-map';
     const mapReturn=phone?'.rm-open-decision':'.rm-return';
     const rendered=async()=>{
@@ -156,7 +160,12 @@ async function check(browserType,phone,sizes){
         assert.ok(result.primary>0 && result.primary<=52 && result.density>0 && result.density<=52 &&
           result.toolbar<=52*result.rows,JSON.stringify(result));
         assert.ok(result.height>height*.40 && result.width>=width*.50 && result.inView && result.reachable,JSON.stringify(result));
-        if(phone && width>height)assert.ok(result.height>=height-1,JSON.stringify(result));
+        if(phone && width>height){
+          // The signed-in site reserves a row outside the Reader for its two policy links.
+          const footer=page.locator('body > footer:has(a[href="/privacy"]):has(a[href="/terms"])');
+          const reserved=(await footer.count())?(await footer.boundingBox()).height:0;
+          assert.ok(reserved<=30 && result.height+reserved>=height-1,JSON.stringify({result,reserved}));
+        }
         console.log(width+'x'+height,'map',result.width+'x'+result.height,'related button reachable');
       }
       await page.setViewportSize({width:sizes[0][0],height:sizes[0][1]});
@@ -289,6 +298,8 @@ async function check(browserType,phone,sizes){
       const taxId=await current();
       assert.notEqual(taxId,initialId);
       if(phone)await click('[data-section=discovery]');
+      else if(await find('#narrative-toggle-discovery').getAttribute('aria-expanded')==='false')
+        await click('#narrative-toggle-discovery');
       await click('.nStoryChoice[data-item-kind=record]:visible strong');
       await page.waitForTimeout(350);
       assert.notEqual(await current(),taxId);
@@ -300,7 +311,10 @@ async function check(browserType,phone,sizes){
       }
       console.log('Question return, grouped search, selection and search clearing OK');
       await find('#narrative-municipality').selectOption('municipality-afula');
-      await find('[data-progress-view=uncovered] .nTimelineEvent:visible').waitFor();
+      // This crosses to the separate live archive, with its own full page load.
+      await page.waitForURL(url=>url.port==='31981'&&url.searchParams.get('municipality')==='municipality-afula',
+        {waitUntil:'domcontentloaded',timeout:45000});
+      await find('[data-progress-view=uncovered] .nTimelineEvent:visible').waitFor({timeout:45000});
       await find('.timelineHeader .r-open-map:visible').waitFor();
       const ratio=await find('.nTimelineEvent:visible').evaluate(n=>n.clientWidth/n.closest('.timelinePanel').clientWidth);
       assert.ok(ratio>.80,'Fallback decisions should be full-width');

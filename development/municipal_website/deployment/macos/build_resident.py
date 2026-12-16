@@ -503,7 +503,8 @@ def stage_code(checkout, site, commit, *, reader=False):
         if not name or 'verification' in path.parts or path.is_relative_to(WEB/'weekly'):
             continue
         if path.is_relative_to(READER):
-            if reader and (path.is_relative_to(READER / 'site') and path.suffix in {'.js','.css','.html','.svg'}
+            if reader and (path == READER / 'reader_dashboard.py'
+                           or path.is_relative_to(READER / 'site') and path.suffix in {'.js','.css','.html','.svg'}
                            or path.is_relative_to(READER / 'captures') and path.suffix in {'.csv','.png'}):
                 selected.append(name)
             continue
