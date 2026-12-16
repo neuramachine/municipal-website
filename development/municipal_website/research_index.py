@@ -186,6 +186,9 @@ class ResearchIndex:
                                  ' לשאלה הנוספת לא נמצא מענה מאומת.')]
                 return []
         result = self.structured(query,scope_words)
+        recovery = getattr(select_sources,'recovery',None)
+        if recovery is not None:
+            recovery.observe(self,scope_words,result)
         # An absent tender key may already have been resolved to one matching
         # web passage. It still goes through normal web answer validation.
         if result and result[0]['unit']=='refreshed_web':

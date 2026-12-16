@@ -337,7 +337,9 @@ GAPS = {
     'conflict':'המקורות אינם מסכימים. אין בהם די מידע כדי להכריע בין הגרסאות.',
 }
 GAP_FIELD = dict(type='string',enum=list(GAPS))
-GAP_GUIDE = ('Set gap ONLY for an explicitly requested fact missing from the selected passages. '
+GAP_GUIDE = ('בדוק בנפרד כל חלק בשאלה גם אם הראשון נענה. אם נשאלו גם תוצאות והמקור מתאר רק '
+             'יעדים, פעולות מתוכננות או דוח עתידי, חובה לבחור results. '
+             'Set gap ONLY for an explicitly requested fact missing from the selected passages. '
              'For actual money spent versus authorized funds use spending, actual work versus approvals execution, '
              'finished work completion, actual outcomes versus announced plans results, a firm date versus forecast date. '
              'Use conflict only for incompatible versions of the same fact. If the question asks only about votes or '

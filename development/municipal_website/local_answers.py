@@ -151,6 +151,19 @@ def quoted_statements(answer, evidence, *, limit=2):
     return statements
 
 
+def bind_recovery(recovered, city, label):
+    """Bind citations only after selection. No model-provided link, quote or page."""
+    hits, statements = [], []
+    for hit,quote,text in recovered:
+        if not quote or quote not in hit['body'] or not text or len(text)>750 or hit['pages']!=[hit['page']]:
+            raise ValueError('Unbound recovery passage')
+        href=search_index.original(hit['ident'],hit['page'])
+        hits.append(dict(hit,city=city,municipality=label,matched='',source=href,href=href,
+                         status='page_text',kind='document'))
+        statements.append(dict(reference=len(hits),quote=quote,text=text))
+    return hits,statements
+
+
 def ask_from_passages(query, city, city_label, record, selected_title):
     hits, warnings = [], []
     statements, map_lookup = [], False
@@ -198,36 +211,49 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                                                                    'maxItems': 4}},
                          'required': ['sources']}, 64, keep, timeout=25)
                 return result.get('sources', [])
+            recovery = None
+            if os.getenv('MUNICIPAL_ANSWER_RECOVERY')=='1' and not record:
+                from answer_recovery import Recovery
+                recovery = select_sources.recovery = Recovery(query)
             with answer_timing.span('retrieval'):
                 hits, warnings = search_index.retrieve(query, city, full=True, select_sources=select_sources)
             research = None
             if not hits or os.getenv('MUNICIPAL_RESEARCH_INDEX'):
                 research = getattr(search_index.corpus_api.catalog(), 'research', None)
-            # For the opt-in index an empty selection is terminal. Navigation
-            # results remain available, outside the answer model's evidence.
-            if not hits and getattr(research, 'strict_selection', False):
+            strict = getattr(research, 'strict_selection', False)
+            if hits or not strict:
+                evidence = passage_evidence(hits)[:4]
+                with answer_timing.span('final_answer'):
+                    request = dict(question=query, municipality=city_label,
+                                   selected_record_title=(None if getattr(research,'strict_selection',False)
+                                                          else selected_title), passages=evidence)
+                    experimental = callable(getattr(type(research), 'render_answer', None))
+                    if experimental:
+                        answer = research.render_answer(passage_chat, request, keep, hits, research.catalog)
+                    else:
+                        answer = answer_prompt.answer(passage_chat, request, keep, timeout=25,
+                                                      explicit_claim_check=True, source_limit=4)
+                answer_deadline.remaining()
+                map_lookup = answer['address_lookup'] is True
+                if not map_lookup:
+                    composed = experimental and hits and all(h['unit']=='synthesis' for h in hits)
+                    statements = quoted_statements(answer, evidence, limit=4 if composed else 2)
+
+            if strict and recovery and not map_lookup and not warnings:
+                suspect = recovery.uncertain(hits,statements)
+                if suspect:
+                    statements = []
+                if not statements:
+                    recovered = recovery.attempt(passage_chat,keep,hits,suspect)
+                    if recovered:
+                        hits, statements = bind_recovery(recovered,city,city_label)
+            if not hits and strict:
                 browse, notices = search_index.retrieve(query, city)
                 return dict(status='insufficient_evidence', model=MODEL, statements=[], results=browse,
                             warnings=warnings+notices, map_lookup=False)
-            evidence = passage_evidence(hits)[:4]
-            with answer_timing.span('final_answer'):
-                request = dict(question=query, municipality=city_label,
-                               selected_record_title=(None if getattr(research,'strict_selection',False)
-                                                      else selected_title), passages=evidence)
-                experimental = callable(getattr(type(research), 'render_answer', None))
-                if experimental:
-                    answer = research.render_answer(passage_chat, request, keep, hits, research.catalog)
-                else:
-                    answer = answer_prompt.answer(passage_chat, request, keep, timeout=25,
-                                                  explicit_claim_check=True, source_limit=4)
-            answer_deadline.remaining()
-            map_lookup = answer['address_lookup'] is True
-            if not map_lookup:
-                composed = experimental and hits and all(h['unit']=='synthesis' for h in hits)
-                statements = quoted_statements(answer, evidence, limit=4 if composed else 2)
-                if experimental and not statements:
-                    from factual_answers import source_results
-                    hits = source_results(query, hits)
+            if not statements and not map_lookup and callable(getattr(type(research),'render_answer',None)):
+                from factual_answers import source_results
+                hits = source_results(query,hits)
             status = 'address' if map_lookup else 'answered' if statements else 'insufficient_evidence'
             context = getattr(research, 'context', None)
             if context and statements:

@@ -541,7 +541,7 @@ def select(index, db, query, scope, ranked, select_sources):
                        for u,via,strong in ordered]
     if context and select_sources and getattr(index,'synthesis',False):
         from decision_synthesis import broad, assemble
-        if broad(query):
+        if broad(query) or getattr(select_sources,'multiple',False) is True:
             with answer_timing.span('assembly'):
                 combined = assemble(index,db,query,scores,shortlist,years,months,verify,ordered,report)
             if combined:
