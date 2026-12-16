@@ -1,8 +1,4 @@
-"""Independent Mac inspector. Install separately from Reader and its service account.
-
-No imports from the inspected checkout or virtual environment. Only an interactive
-owner can sign an approval. The installation key can sign observations only.
-"""
+"""Independent root-controlled Reader QA, deployment authorization and installed proof."""
 import argparse
 import base64
 import hashlib
@@ -23,7 +19,7 @@ ROOT = Path('/Library/Application Support/Katzrin')
 TRUST = ROOT.with_name('KatzrinQA')
 HOSTS = ('municipalityguide.org', 'new.municipalityguide.org')
 TRUST_UID = 0
-OWNER = 'igor'
+OWNER = 'Mac administrator'
 SERVICE = '_katzrin'
 MODELS = {
     'qwen3-vl:8b-instruct-q4_K_M': '0533d74300e4f9bc367d675d4e64ffd073d50ff16a2b4096cc2e8a1cf8c96319',
@@ -159,12 +155,6 @@ def check_package(folder, *, proposal=False):
     return raw, data, digest(canonical(observed))
 
 
-def statement(pin):
-    require(re.fullmatch(HEX, pin), 'Invalid manifest hash')
-    return canonical(dict(action='approve-reader-resident-release-v1', approver=OWNER,
-                          manifest_sha256=pin, hosts=HOSTS, models=MODELS))
-
-
 def trusted(filename, private=False):
     path = TRUST/filename
     info = regular(path)
@@ -191,7 +181,7 @@ def verify(public, payload, signature):
     require(result.returncode == 0, 'Signature does not match the trusted key and exact release')
 
 
-# Independent QA closes the pre-install checks only. Personal authorization,
+# Independent QA closes the pre-install checks only. Administrator authorization,
 # staged readiness and post-install attestation remain separate.
 QA_POLICY = 'reader-automated-v2'
 REQUIRED_QA = frozenset(('release_qa', 'automated_accessibility', 'mobile_webkit',
@@ -215,7 +205,7 @@ def acceptance(pending, record):
 def qa_record(pin, fetch):
     require(re.fullmatch(HEX, pin), 'Invalid manifest hash')
     # Never follow paths from a build or a QA report as root. Use only the
-    # independently provisioned copies, including the exact pre-signing bytes.
+    # independently provisioned copies, including the exact pending bytes.
     pending = fetch(pin+'.pending.json')
     record = fetch(pin+'.acceptance.json')
     require(acceptance(pending, record) == pin, 'Changes beyond approval metadata')
@@ -247,43 +237,54 @@ def check_pair(pin, fetch):
     return pair
 
 
+def evidence(pin, name):
+    # A later candidate can reuse a prior release as its rollback. In that
+    # case its new partner evidence is kept alongside the original records.
+    require(re.fullmatch(HEX, pin), 'Invalid manifest hash')
+    scoped = pin+'-'+name
+    return read(trusted(scoped if os.path.lexists(TRUST/scoped) else name))
+
+
 def mandatory_qa(pin):
-    return check_pair(pin, lambda name: read(trusted(name)))
+    return check_pair(pin, lambda name: evidence(pin, name))
 
 
-def permit(pin, signature):
+def authorization(pin):
+    # Bind the admin decision to all six immutable records, including the
+    # qualification digest, role order and both pre-publication manifests.
     pair = mandatory_qa(pin)
-    verify(trusted('igor.pem'), statement(pin), signature)
+    records = {name: digest(evidence(pin, name)) for p in pair.values()
+               for name in (p+'.pending.json', p+'.acceptance.json', p+'.checks.json')}
+    raw = canonical(dict(pair=pair, records=records, models=MODELS, hosts=HOSTS, policy=QA_POLICY))
+    return pair, 'deployment-'+pair['candidate']+'.json', raw
+
+
+def authorize(pins, qualification):
+    require(os.geteuid() == TRUST_UID, 'Administrator deployment required')
+    pair, name, raw = authorization(pins['candidate'])
+    require(pair == pins, 'Wrong deployment pair or order')
+    checks = load(read(trusted(pair['candidate']+'.checks.json')))
+    require(checks['qualification_sha256'] == qualification, 'Wrong qualification')
+    if not os.path.lexists(TRUST/name):
+        with (TRUST/name).open('xb') as output:
+            os.fchmod(output.fileno(), 0o600)
+            output.write(raw)
+            output.flush()
+            os.fsync(output.fileno())
+    permit(pair['candidate'])
+
+
+def permit(pin):
+    pair, name, raw = authorization(pin)
+    require(read(trusted(name, private=True)) == raw, 'Deployment authorization differs')
     return pair
 
 
-def review(folder, approve=False):
+def review(folder):
     raw, data, inventory_pin = check_package(folder, proposal=True)
-    pin = digest(raw)
     print(json.dumps(dict(release=data['release'], commit=data['commit'], snapshot=data['snapshot'],
-          manifest_sha256=pin, inventory_sha256=inventory_pin, files=len(data['files']),
-          hosts=HOSTS, approver=OWNER, action='proposed resident publication'), indent=2))
-    if not approve:
-        return
-    mandatory_qa(pin)
-    person = pwd.getpwuid(os.getuid())
-    require(person.pw_name == OWNER and sys.stdin.isatty(), 'Igor must approve in his own Terminal')
-    require(read(folder/'release.json') == read(trusted(pin+'.pending.json')),
-            'Personal approval requires the original reviewed manifest')
-    key = Path(person.pw_dir)/'.municipal-approval/igor.key'
-    require(regular(key).st_uid == os.getuid() and not key.stat().st_mode & 0o077 and
-            b'ENCRYPTED' in read(key, 16384)[:180], 'Expected a private encrypted owner key')
-    require(input('To approve these exact bytes enter APPROVE '+pin[:12]+': ') == 'APPROVE '+pin[:12],
-            'Approval cancelled')
-    signature = sign(key, statement(pin))
-    permit(pin, signature)
-    require(check_package(folder, proposal=True)[0] == raw, 'Package changed during approval')
-    # Never overwrite an existing approval. A partial operation always fails closed.
-    with (folder/'igor.sig').open('xb') as output:
-        output.write(signature)
-    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
-        tmp.write(raw)
-    Path(tmp.name).replace(folder/'release.json')
+          manifest_sha256=digest(raw), inventory_sha256=inventory_pin, files=len(data['files']),
+          hosts=HOSTS, action='proposed resident publication'), indent=2))
 
 
 def protected_tree(folder):
@@ -303,7 +304,7 @@ def protected_tree(folder):
             else:
                 check(path)
 
-    for path in (ROOT, ROOT/'releases', folder, folder/'release.json', folder/'igor.sig', ROOT/'models'):
+    for path in (ROOT, ROOT/'releases', folder, folder/'release.json', ROOT/'models'):
         check(path)
     for path in (folder/'site',ROOT/'models/manifests',ROOT/'models/blobs'):
         tree(path)
@@ -313,21 +314,28 @@ def installed(name, pin):
     require(re.fullmatch('[a-z0-9][a-z0-9-]{0,39}', name), 'Invalid installed name')
     folder = ROOT/'releases'/name
     protected_tree(folder)
-    signature = read(folder/'igor.sig', 1024)
-    pair = permit(pin, signature)
+    authority = pin
+    pair = permit(pin)
     # A stable switch makes current the next rollback. An otherwise valid
     # destination tested against a different partner cannot replace it.
     if (ROOT/'run/switch.sock').is_socket():
         active = (ROOT/'current').resolve(strict=True)
-        require(active.parent == ROOT/'releases' and
-                digest(read(active/'release.json')) in pair.values(),
-                'Running release is outside the qualified switch pair')
+        require(active.parent == ROOT/'releases', 'Invalid active release')
+        current = digest(read(active/'release.json'))
+        if current not in pair.values():
+            # Rolling back to a release that was previously a candidate.
+            require((TRUST/(current+'.checks.json')).is_file(),
+                    'Running release is outside the qualified switch pair')
+            pair = permit(current)
+            require(pair == dict(candidate=current, rollback=pin),
+                    'Running release is outside the qualified switch pair')
+            authority = current
     raw, data, files = check_package(folder)
     require(data['release'] == name and digest(raw) == pin, 'Installed release differs from approval')
     models = model_inventory(ROOT/'models')
     require(read(folder/'release.json') == raw, 'Manifest changed during inspection')
     return dict(commit=data['commit'], snapshot=data['snapshot'], models=models, manifest_sha256=pin,
-                inventory_sha256=files, approval_sha256=digest(signature)), data
+                inventory_sha256=files, authorization_sha256=digest(authorization(authority)[2])), data
 
 
 def observe(host, identity, data):
@@ -378,10 +386,6 @@ def attest(pin):
     message = canonical(dict(identity, receipt=receipt, hosts=hosts, scope_approved=True, preview_only=False,
                              ready=True, receipt_time=int(before.st_mtime), issued=now, approver=OWNER))
     public = trusted('inspector.pem')
-    def public_der(path):
-        return subprocess.check_output([OPENSSL, 'rsa', '-pubin', '-in', str(path),
-                                        '-outform', 'DER', '-pubout'], timeout=10, stderr=subprocess.PIPE)
-    require(public_der(public) != public_der(trusted('igor.pem')), 'Separate signing keys required')
     signature = sign(trusted('inspector.key', private=True), message)
     verify(public, message, signature)
     return dict(payload=base64.b64encode(message).decode(), signature=base64.b64encode(signature).decode())
@@ -391,7 +395,7 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
-    for action in ('review','approve','qa'):
+    for action in ('review','qa'):
         commands.add_parser(action).add_argument('package', type=Path)
     for action in ('permit','installed','attest'):
         sub = commands.add_parser(action)
@@ -399,14 +403,14 @@ def main():
             sub.add_argument('release')
         sub.add_argument('pin')
     args = parser.parse_args()
-    if args.action in ('review','approve'):
-        review(args.package.resolve(strict=True), args.action == 'approve')
+    if args.action == 'review':
+        review(args.package.resolve(strict=True))
     elif args.action == 'qa':
         raw, _, _ = check_package(args.package.resolve(strict=True), proposal=True)
         mandatory_qa(digest(raw))
-        print('Pre-install QA complete for '+digest(raw)+'. No signature or installation checked.')
+        print('Pre-install QA complete for '+digest(raw)+'. No deployment authorization or installation checked.')
     elif args.action == 'permit':
-        permit(args.pin, sys.stdin.buffer.read(1025))
+        permit(args.pin)
     else:
         require(os.geteuid() == 0, 'Run the separately installed inspector as administrator')
         if args.action == 'installed':

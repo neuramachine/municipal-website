@@ -1,4 +1,4 @@
-"""One-time bridge from the Dec 16 Reader to the existing signed switcher."""
+"""Deploy an explicitly authorized qualified pair through the existing switcher."""
 import argparse
 import grp
 import os
@@ -94,28 +94,33 @@ def snapshot(directory, name):
     (directory/(name+'.sha256')).write_text(checksum+'\n')
 
 
-def stage(candidate, rollback, gid):
-    # Check BOTH signatures and their exact roles before installing either.
+def prepare(candidate, rollback):
+    # The source directories stay pending. Only the approved metadata projected
+    # by G1 can enter the installed copy. Check both inventories before authority.
     sources = {}
     pins = {}
     for role, path in (('rollback', rollback), ('candidate', candidate)):
-        folder, data = manage.source_package(path)
-        raw, _ = manage.approved_bytes(folder, data)
-        pins[role] = g1.digest(raw)
-        sources[role] = folder, data
-    require(g1.mandatory_qa(pins['candidate']) == pins, 'Wrong signed pair or order')
-    for name in ('manage.py', 'katzrinctl'):
-        key = str(manage.SUPPORT/name)
-        require(sources['rollback'][1]['files'][key] == sources['candidate'][1]['files'][key],
-                'This bridge requires one shared controller')
-    result = {}
-    for role, (folder, data) in sources.items():
-        dest = manage.install_release(folder, data, gid)
-        manage.stage_reader_route(dest, data, g1.HOSTS[1], gid)
-        require(manage.installed_pin(dest) == pins[role], 'Wrong staged package')
-        manage.verify_candidate(dest, ORIGIN)
-        result[role] = dest
-    return result['rollback'], result['candidate']
+        pending = read(path/'release.json')
+        raw, data, _ = g1.check_package(path, proposal=True)
+        pin = g1.digest(raw)
+        require(raw == g1.projected_manifest(pending) and
+                pending == read(g1.trusted(pin+'.pending.json')), 'Wrong pending package')
+        folder, parsed = manage.source_package(path, manifest=raw)
+        require(parsed == data and data['google_accounts'] is True and data['email_accounts'] is True,
+                'Wrong package or account settings')
+        pins[role] = pin
+        sources[role] = folder, data, raw
+    require(g1.mandatory_qa(pins['candidate']) == pins, 'Wrong deployment pair or order')
+    return sources, pins
+
+
+def stage(source, gid):
+    folder, data, raw = source
+    dest = manage.install_release(folder, data, gid, manifest=raw)
+    manage.stage_reader_route(dest, data, g1.HOSTS[1], gid)
+    require(manage.installed_pin(dest) == g1.digest(raw), 'Wrong staged package')
+    manage.verify_candidate(dest, ORIGIN)
+    return dest
 
 
 def wait_legacy(old):
@@ -144,11 +149,15 @@ def transition(old, baseline, candidate, gid, backup):
         if manage.current() == baseline:
             manage.stop(disable=False)
             manage.set_link('current', old)
-            manage.publish_controller(old, gid)
+            manage.publish_controller(old, gid, legacy=True)
         require(manage.current() == old, 'Ambiguous migration state. Inspect before recovery')
         manage.start()
         wait_legacy(old)
         raise
+    promote(baseline, candidate)
+
+
+def promote(baseline, candidate):
     # Once stable, never fall back to stop/start or overwrite live accounts.
     try:
         manage.switch(candidate)
@@ -165,7 +174,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
     actions.add_parser('inspect')
-    run = actions.add_parser('migrate')
+    run = actions.add_parser('deploy')
+    run.add_argument('--authorize-deployment', required=True, metavar='QUALIFICATION_SHA256')
     run.add_argument('candidate', type=Path)
     run.add_argument('rollback', type=Path)
     args = parser.parse_args()
@@ -178,7 +188,13 @@ def main():
         return
     gid = grp.getgrnam(manage.ACCOUNT).gr_gid
     with manage.lock():
-        old = inspect_legacy()
+        stable = (manage.ROOT/'run/switch.sock').is_socket()
+        old = manage.current() if stable else inspect_legacy()
+        sources, pins = prepare(args.candidate, args.rollback)
+        if stable:
+            configuration(manage.ROOT)
+            require(manage.installed_pin(old) == pins['rollback'], 'Wrong live rollback partner')
+            ready(old, True)
         backup = Path(tempfile.mkdtemp(prefix='recovery-', dir=g1.TRUST))
         print('Private recovery directory:', backup, flush=True)
         (backup/'launch.plist').write_bytes(read(manage.PLIST))
@@ -187,9 +203,15 @@ def main():
         for name in ('manage.py','katzrinctl'):
             (backup/name).write_bytes(read(manage.ROOT/'bin'/name))
         snapshot(backup, 'online')
-        baseline, candidate = stage(args.candidate, args.rollback, gid)
-        require(inspect_legacy() == old, 'Legacy changed while staging')
-        transition(old, baseline, candidate, gid, backup)
+        g1.authorize(pins, args.authorize_deployment)
+        baseline = old if stable else stage(sources['rollback'], gid)
+        candidate = stage(sources['candidate'], gid)
+        if stable:
+            require(manage.current() == old, 'Running release changed')
+            promote(baseline, candidate)
+        else:
+            require(inspect_legacy() == old, 'Legacy changed while staging')
+            transition(old, baseline, candidate, gid, backup)
         print('Both routes verified. Collect independent installed proof immediately.')
 
 

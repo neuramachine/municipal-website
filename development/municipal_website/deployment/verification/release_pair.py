@@ -55,6 +55,13 @@ def verify(out, folders, expected):
 def publish(entries, expected):
     """Run only after independent review. No overwrite, even on an interrupted retry."""
     require(fingerprint(entries) == expected, 'Unreviewed handoff')
+    pair, _ = g1.qa_record(next(iter(entries)).split('.')[0], entries.__getitem__)
+    partner = pair['rollback']
+    if os.path.lexists(g1.TRUST/(partner+'.checks.json')) and g1.mandatory_qa(partner) != pair:
+        require(read(g1.trusted(partner+'.pending.json')) == entries[partner+'.pending.json'],
+                'Changed rollback manifest')
+        entries = {(pair['candidate']+'-'+k if k.startswith(partner+'.') else k):v
+                   for k,v in entries.items()}
     for name, raw in entries.items():
         if os.path.lexists(g1.TRUST/name):
             require(read(g1.trusted(name)) == raw, 'Existing QA pairing differs')

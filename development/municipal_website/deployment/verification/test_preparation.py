@@ -63,8 +63,7 @@ class Preparation(unittest.TestCase):
         dest = self.root/'releases/next'
         put(dest/'release.json', self.raw)
         put(dest/'site'/manage.SUPPORT/'handoff.py', b'fixture')
-        put(dest/'igor.sig', b'fixture')
-        put(self.trust/'igor.pem', b'fixture')
+        g1.authorize(self.pair,'c'*64)
         (self.root/'run').mkdir()
         sock = self.enterContext(socket.socket(socket.AF_UNIX))
         sock.bind(str(self.root/'run/switch.sock'))
@@ -73,7 +72,7 @@ class Preparation(unittest.TestCase):
             g1.installed(name, pin)
         manifest = dict(release='next', reader_only=True, files={str(manage.SUPPORT/'handoff.py'):''})
         with (patch.object(manage,'source_package',return_value=(dest,manifest)),
-              patch.object(g1,'protected_tree'), patch.object(g1,'verify'),
+              patch.object(g1,'protected_tree'),
               patch.object(manage,'independent_check',inspect),
               patch.object(manage,'request_switch') as switch):
             with self.assertRaisesRegex(ValueError,'outside the qualified'):
@@ -87,10 +86,9 @@ class Preparation(unittest.TestCase):
     def test_installer_cannot_copy_on_missing_qa(self):
         source = self.root/'source'
         put(source/'release.json', self.raw)
-        put(source/'igor.sig', b'invalid')
-        def inspect(action, pin, signature):
+        def inspect(action, pin):
             self.assertEqual(action,'permit')
-            g1.permit(pin,signature)
+            g1.permit(pin)
         with (patch.object(manage,'independent_check',inspect),
               patch.object(manage,'verify_candidate') as preflight,
               patch.object(manage,'switch') as switch,
@@ -145,14 +143,73 @@ class Preparation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Google configuration'):
             migrate.configuration(root)
 
-    def test_wrong_role_prevents_staging(self):
-        release_pair.publish(self.entries, self.sha)
-        with (patch.object(manage,'source_package',side_effect=lambda path:(path,{})),
-              patch.object(manage,'approved_bytes',return_value=(self.raw,b'')),
-              patch.object(manage,'install_release') as install,
-              self.assertRaisesRegex(ValueError,'Wrong signed pair')):
-            migrate.stage('fixture','other',0)
-        install.assert_not_called()
+    def test_controller_does_not_revert_to_packaged_signer(self):
+        root = self.root/'Katzrin'
+        admin = self.root/'KatzrinQA/manage.py'
+        release = root/'releases/fixture'
+        put(admin,b'enrolled')
+        put(release/'site'/manage.SUPPORT/'manage.py',b'legacy')
+        put(release/'site'/manage.SUPPORT/'katzrinctl',b'launcher')
+        original = Path.stat
+        def metadata(path, **kwargs):
+            if path in (admin,admin.parent) and not kwargs:
+                return Mock(st_uid=0,st_mode=0o644)
+            return original(path,**kwargs)
+        with (patch.object(manage,'ROOT',root),patch.object(manage,'atomic') as save,
+              patch.object(Path,'stat',metadata)):
+            manage.publish_controller(release,0)
+            self.assertEqual(save.call_args_list[0].args[1],b'enrolled')
+            manage.publish_controller(release,0,legacy=True)
+            self.assertEqual(save.call_args_list[2].args[1],b'legacy')
+
+    def test_pending_pair_to_installer_without_signatures(self):
+        inputs = []
+        for name in ('new','old'):
+            folder = self.root/name
+            for key in ('timeline.json','presentation.json','corpus.sqlite3',
+                        'official-sources.zip','source-text-cache.zip'):
+                put(folder/'site/resident'/key,name.encode())
+            files = g1.inventory(folder/'site')
+            raw = g1.canonical(dict(commit='a'*40, release=name, resident_scope_approved=True,
+                reader_only=True, email_accounts=True, google_accounts=True, files=files,
+                snapshot=manage.snapshot_id(files)))
+            inputs.append((folder,raw))
+        (candidate,new),(rollback,old) = inputs
+        qa_fixture(self.trust,new,old)
+        for folder,raw in inputs:
+            put(folder/'release.json',g1.read(self.trust/(g1.digest(raw)+'.pending.json')))
+        def source(path, *, manifest):
+            return path, g1.load(manifest)
+        with patch.object(manage,'source_package',source):
+            with self.assertRaisesRegex(ValueError,'pair'):
+                migrate.prepare(rollback,candidate)
+            sources, pins = migrate.prepare(candidate,rollback)
+            authority = self.trust/('deployment-'+pins['candidate']+'.json')
+            self.assertFalse(authority.exists())
+            g1.authorize(pins,'c'*64)
+            for role,expected in (('candidate',new),('rollback',old)):
+                folder,data,manifest = sources[role]
+                with patch.object(manage,'independent_check',lambda action,pin:g1.permit(pin)):
+                    self.assertEqual(manage.approved_bytes(folder,data,manifest),expected)
+                self.assertFalse(g1.load(g1.read(folder/'release.json'))['resident_scope_approved'])
+                self.assertFalse((folder/'igor.sig').exists())
+            put(rollback/'site/resident/corpus.sqlite3',b'bad')
+            with self.assertRaisesRegex(ValueError,'inventory'):
+                migrate.prepare(candidate,rollback)
+
+    def test_reuse_current_as_rollback_preserves_both_qualifications(self):
+        release_pair.publish(self.entries,self.sha)
+        g1.authorize(self.pair,'c'*64)
+        new = self.root/'new'
+        qa_fixture(new,self.raw.replace(b'a'*40,b'1'*40),self.raw)
+        entries, pair, proof = release_pair.records(new)
+        release_pair.publish(entries,release_pair.fingerprint(entries))
+        self.assertEqual(g1.permit(self.pin),self.pair)
+        with self.assertRaises(FileNotFoundError):
+            g1.permit(pair['candidate'])
+        g1.authorize(pair,proof)
+        self.assertEqual(g1.permit(pair['candidate']),pair)
+        self.assertEqual(g1.permit(self.pin),self.pair)
 
     def test_switch_and_failure_recovery(self):
         account = accounts.Accounts(self.root/'state/accounts',email_only=True)

@@ -130,10 +130,10 @@ def atomic(path, raw, gid=0, mode=0o640):
         pending.unlink(missing_ok=True)
 
 
-def source_package(folder):
+def source_package(folder, *, manifest=None):
     folder = folder.resolve(strict=True)
     record = folder / 'release.json'
-    data = json.loads(record.read_text())
+    data = json.loads(record.read_text() if manifest is None else manifest)
     if (data.get('resident_scope_approved') is not True or
             not re.fullmatch(r'[0-9a-f]{40}', data.get('commit', '')) or
             not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', data.get('release', ''))):
@@ -280,37 +280,32 @@ def allow_service_link(path, gid):
     run('/bin/chmod', '-h', '750', str(path))
 
 
-def independent_check(*args, signature=None):
+def independent_check(*args):
     # Only the separately provisioned inspector is trusted. A candidate cannot
-    # supply its own approver key, verifier, interpreter or Python modules.
+    # supply its own authorization, verifier, interpreter or Python modules.
     inspector = ROOT.with_name('KatzrinQA') / 'g1.py'
     for path in (inspector.parent, inspector):
         info = path.lstat()
         if (path.resolve(strict=True) != path or info.st_uid != 0 or info.st_mode & 0o022
                 or (path == inspector and not stat.S_ISREG(info.st_mode))):
             raise RuntimeError('Unsafe G1 inspector')
-    run('/usr/bin/python3', '-I', '-B', str(inspector), *args, input=signature,
+    run('/usr/bin/python3', '-I', '-B', str(inspector), *args,
         cwd='/', env={'PATH':'/usr/bin:/bin'}, timeout=300)
 
 
-def approved_bytes(folder, data):
-    raw = (folder/'release.json').read_bytes()
+def approved_bytes(folder, data, manifest=None):
+    raw = (folder/'release.json').read_bytes() if manifest is None else manifest
     if json.loads(raw) != data:
         raise RuntimeError('Release changed since package verification')
-    path = folder/'igor.sig'
-    if not stat.S_ISREG(path.lstat().st_mode) or path.stat().st_size > 1024:
-        raise RuntimeError('Invalid release signature')
-    signature = path.read_bytes()
-    independent_check('permit', hashlib.sha256(raw).hexdigest(), signature=signature)
-    return raw, signature
+    independent_check('permit', hashlib.sha256(raw).hexdigest())
+    return raw
 
 
-def install_release(folder, data, gid):
-    raw, signature = approved_bytes(folder, data)
+def install_release(folder, data, gid, *, manifest=None):
+    raw = approved_bytes(folder, data, manifest)
     dest = ROOT / 'releases' / data['release']
     if dest.exists():
-        if (dest.resolve(strict=True) != dest or (dest/'release.json').read_bytes() != raw
-                or (dest/'igor.sig').read_bytes() != signature):
+        if (dest.resolve(strict=True) != dest or (dest/'release.json').read_bytes() != raw):
             raise RuntimeError('This release name already identifies different content')
         # A resumed installation must be checked before running any staged code.
         installed_pin(dest)
@@ -325,9 +320,8 @@ def install_release(folder, data, gid):
             shutil.copyfile(folder / 'site' / name, target)
             if filehash(target) != digest:
                 raise RuntimeError(f'Release file changed while copying {name}')
-        # QA pins the byte digest. Reformatting JSON here invalidates the signature.
+        # QA pins the byte digest. Reformatting JSON here invalidates authorization.
         (stage/'release.json').write_bytes(raw)
-        (stage/'igor.sig').write_bytes(signature)
         # Keep the installation recipe fixed to binary packages and the
         # versioned requirements shipped in this reviewed release.
         requirements = site / SUPPORT.parents[1] / 'requirements.txt'
@@ -377,9 +371,16 @@ def verify_candidate(release, reviewed_origin):
         reviewed_origin, cwd=ROOT)
 
 
-def publish_controller(release, gid):
+def publish_controller(release, gid, *, legacy=False):
     for filename in ('manage.py', 'katzrinctl'):
         source = release / 'site' / SUPPORT / filename
+        # Qualified sites may embed an older controller. Keep the independently
+        # enrolled admin implementation, except during full legacy recovery.
+        if filename == 'manage.py' and not legacy:
+            source = ROOT.with_name('KatzrinQA') / filename
+            if source.resolve(strict=True) != source or any(
+                    p.stat().st_uid != 0 or p.stat().st_mode & 0o022 for p in (source, source.parent)):
+                raise RuntimeError('Unsafe enrolled controller')
         atomic(ROOT / 'bin' / filename, source.read_bytes(), gid, 0o755 if filename == 'katzrinctl' else 0o640)
 
 

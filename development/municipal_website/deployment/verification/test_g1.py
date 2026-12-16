@@ -37,15 +37,15 @@ def openssl(*args):
     subprocess.run([g1.OPENSSL,*args], check=True, capture_output=True, timeout=15)
 
 
-def qa_fixture(directory, raw):
-    partner = g1.canonical(dict(json.loads(raw), release='rollback-fixture',snapshot='d'*64))
+def qa_fixture(directory, raw, partner=None):
+    partner = partner or g1.canonical(dict(json.loads(raw), release='rollback-fixture',snapshot='d'*64))
     pair = dict(candidate=g1.digest(raw),rollback=g1.digest(partner))
     for data in (raw,partner):
         pin = g1.digest(data)
         pending = data.replace(
             b'"resident_scope_approved":true', b'"resident_scope_approved":false').replace(
             b'"resident_scope_approved": true', b'"resident_scope_approved": false')
-        record = dict(application='GO', production_authorized=False, commit=json.loads(raw)['commit'],
+        record = dict(application='GO', production_authorized=False, commit=json.loads(data)['commit'],
                       manifest_sha256=g1.digest(pending), historical_evidence_sha256={'result':'a'*64})
         checks = dict(decision='GO', errors=[], status=dict.fromkeys(g1.REQUIRED_QA, 'PASS'),
                       policy=g1.QA_POLICY, pair=pair, qualification_sha256='c'*64,
@@ -67,20 +67,29 @@ class MandatoryTests(unittest.TestCase):
         self.pending, self.record, self.checks = [
             self.folder/(self.pin+'.'+name+'.json') for name in ('pending','acceptance','checks')]
 
-    def test_complete_still_requires_signature(self):
-        g1.mandatory_qa(self.pin)
+    def test_qa_alone_never_authorizes(self):
+        pair = g1.mandatory_qa(self.pin)
         with self.assertRaises(FileNotFoundError):
-            g1.permit(self.pin, b'')
-        put(self.folder/'igor.pem', b'invalid fixture')
-        with self.assertRaisesRegex(ValueError,'Signature'):
-            g1.permit(self.pin,b'invalid')
+            g1.permit(self.pin)
+        with patch.object(g1.os,'geteuid',return_value=123456), self.assertRaises(ValueError):
+            g1.authorize(pair,'c'*64)
+        with self.assertRaisesRegex(ValueError,'qualification'):
+            g1.authorize(pair,'e'*64)
+        with self.assertRaisesRegex(ValueError,'pair'):
+            g1.authorize(dict(candidate=pair['rollback'],rollback=self.pin),'c'*64)
+        g1.authorize(pair,'c'*64)
+        for pin in pair.values():
+            self.assertEqual(g1.permit(pin),pair)
+        self.checks.write_bytes(self.checks.read_bytes()+b' ')
+        with self.assertRaisesRegex(ValueError,'authorization differs'):
+            g1.permit(self.pin)
 
     def test_missing_or_untrusted(self):
         for path in (self.record, self.pending, self.checks):
             raw = path.read_bytes()
             path.unlink()
             with self.assertRaises(FileNotFoundError):
-                g1.permit(self.pin, b'')
+                g1.permit(self.pin)
             put(path,raw)
             path.chmod(0o666)
             with self.assertRaisesRegex(ValueError,'Untrusted'):
@@ -98,7 +107,7 @@ class MandatoryTests(unittest.TestCase):
                     checks['status'][name] = status
                 put(self.checks,g1.canonical(checks))
                 with self.subTest(name=name,status=status), self.assertRaisesRegex(ValueError,'incomplete'):
-                    g1.permit(self.pin,b'')
+                    g1.permit(self.pin)
         for update in (dict(errors=['unresolved']), dict(tests={'ignored':'FAIL'}), dict(decision='NO-GO'), dict(manifest_sha256='f'*64),
                        dict(acceptance_sha256='0'*64), dict(status=dict(original['status'],extra='FAIL'))):
             put(self.checks,g1.canonical(dict(original,**update)))
@@ -140,18 +149,12 @@ class MandatoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'beyond approval'):
                 g1.mandatory_qa(foreign)
 
-    def test_blocks_before_key_or_installer(self):
+    def test_missing_record_blocks_before_install(self):
         self.checks.unlink()
-        with (patch.object(g1,'check_package',return_value=(self.raw,dict(
-                 json.loads(self.raw),release='fixture'),'x')), patch.object(g1.pwd,'getpwuid') as user,
-              redirect_stdout(io.StringIO()),self.assertRaises(FileNotFoundError)):
-            g1.review(self.folder,approve=True)
-        user.assert_not_called()
         put(self.folder/'release.json',self.raw)
-        put(self.folder/'igor.sig',b'invalid')
-        def inspector(action, pin, signature):
+        def inspector(action, pin):
             self.assertEqual(action,'permit')
-            g1.permit(pin,signature)
+            g1.permit(pin)
         with patch.object(manage,'independent_check',inspector),self.assertRaises(FileNotFoundError):
             manage.approved_bytes(self.folder,json.loads(self.raw))
 
@@ -193,7 +196,7 @@ class ProofTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         cls.trust = Path(cls.temp.name).resolve()
-        for stem in ('igor','inspector'):
+        for stem in ('untrusted','inspector'):
             key = cls.trust/(stem+'.key')
             openssl('genrsa','-out',key,'2048')
             key.chmod(0o600)
@@ -252,8 +255,9 @@ class ProofTests(unittest.TestCase):
         self.manifest = folder/'release.json'
         self.manifest.write_bytes(g1.canonical(data))
         type(self).pin = qa_fixture(self.trust, self.manifest.read_bytes())
-        self.signature = folder/'igor.sig'
-        self.signature.write_bytes(g1.sign(self.trust/'igor.key',g1.statement(self.pin)))
+        g1.authorize(g1.mandatory_qa(self.pin),'c'*64)
+        self.authority = self.trust/('deployment-'+self.pin+'.json')
+        self.addCleanup(self.authority.unlink,missing_ok=True)
         (root/'current').symlink_to(folder)
         self.ready = root/'run/ready.json'
         self.receipt = dict(ready=True,release=folder.name,reader_only=True,verification_only=False,
@@ -282,24 +286,15 @@ class ProofTests(unittest.TestCase):
         key = self.trust/'inspector.pem'
         self.assertEqual(len(identity.verify_attestation(envelope,key,expected)),64)
         with self.assertRaises(ValueError):
-            identity.verify_attestation(envelope,self.trust/'igor.pem',expected)
+            identity.verify_attestation(envelope,self.trust/'untrusted.pem',expected)
         with self.assertRaises(ValueError):
             identity.verify_attestation(envelope,key,expected,now=time.time()+902)
 
-    def test_owner_signature_required_before_install(self):
-        data = json.loads(self.manifest.read_bytes())
-        def inspector(action, pin, signature):
-            self.assertEqual(action,'permit')
-            g1.permit(pin,signature)
-        with patch.object(manage,'independent_check',inspector):
-            raw, _ = manage.approved_bytes(self.folder,data)
-            self.assertEqual(g1.digest(raw),self.pin)
-            self.signature.write_bytes(g1.sign(self.trust/'inspector.key',g1.statement(self.pin)))
-            with self.assertRaisesRegex(ValueError,'Signature'):
-                manage.install_release(self.folder,data,os.getgid())
-            self.signature.unlink()
-            with self.assertRaises(FileNotFoundError):
-                manage.install_release(self.folder,data,os.getgid())
+    def test_missing_authority_blocks_install(self):
+        self.authority.unlink()
+        with (patch.object(manage,'independent_check',lambda action,pin:g1.permit(pin)),
+              self.assertRaises(FileNotFoundError)):
+            manage.install_release(self.folder,json.loads(self.manifest.read_bytes()),os.getgid())
 
     def test_install_preserves_exact_manifest_and_proof(self):
         data = json.loads(self.manifest.read_bytes())
@@ -309,18 +304,18 @@ class ProofTests(unittest.TestCase):
         raw = json.dumps(data,indent=4).encode()
         pin = qa_fixture(self.trust,raw)
         self.manifest.write_bytes(raw)
-        self.signature.write_bytes(g1.sign(self.trust/'igor.key',g1.statement(pin)))
+        g1.authorize(g1.mandatory_qa(pin),'c'*64)
         target = self.root/'install'
         (target/'releases').mkdir(parents=True)
-        def inspector(action, requested, signature):
+        def inspector(action, requested):
             self.assertEqual(action,'permit')
-            g1.permit(requested, signature)
+            g1.permit(requested)
         with (patch.object(manage,'ROOT',target),patch.object(manage,'independent_check',inspector),
               patch.object(manage,'run') as run,patch.object(manage,'mkdir'),patch.object(os,'chown')):
             dest = manage.install_release(self.folder,data,os.getgid())
             self.assertEqual(run.call_count,3)  # venv/pip are outside this test
         self.assertEqual((dest/'release.json').read_bytes(),raw)
-        self.assertEqual((dest/'igor.sig').read_bytes(),self.signature.read_bytes())
+        self.assertFalse((dest/'igor.sig').exists())
         self.assertEqual(g1.check_package(dest)[0],raw)
 
     def test_no_switch_if_separate_inspector_rejects(self):
@@ -346,28 +341,20 @@ class ProofTests(unittest.TestCase):
         with patch.object(g1,'TRUST_UID',-1),self.assertRaisesRegex(ValueError,'Untrusted'):
             g1.attest(self.pin)
 
-    def test_review_never_signs_on_noninteractive_input(self):
-        self.signature.unlink()
-        with (patch.object(g1,'OWNER',self.user.pw_name),patch.object(sys.stdin,'isatty',return_value=False),
-              redirect_stdout(io.StringIO()),self.assertRaisesRegex(ValueError,'Terminal')):
-            g1.review(self.folder,approve=True)
-        self.assertFalse(self.signature.exists())
-
-    def test_changed_manifest_whitespace_invalidates_signature(self):
+    def test_changed_manifest_whitespace_invalidates_authorization(self):
         self.manifest.write_bytes(self.manifest.read_bytes()+b'\n')
         with self.assertRaises(ValueError):
             g1.attest(self.pin)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(FileNotFoundError):
             g1.attest(g1.digest(self.manifest.read_bytes()))
 
     def test_review_does_not_approve_and_preview_blocked(self):
         data = json.loads(self.manifest.read_bytes())
         data['resident_scope_approved'] = False
-        self.signature.unlink()
         self.manifest.write_bytes(g1.canonical(data))
         with redirect_stdout(io.StringIO()):
             g1.review(self.folder)
-        self.assertFalse(self.signature.exists())
+        self.assertFalse((self.folder/'igor.sig').exists())
         self.assertEqual(json.loads(self.manifest.read_bytes()),data)
         for extra in ({'preview_only':True},{'development_overlay':{}}):
             self.manifest.write_bytes(g1.canonical(dict(data,**extra)))
@@ -407,8 +394,8 @@ class ProofTests(unittest.TestCase):
                 g1.attest(self.pin)
 
     def test_writable_approval_rejected(self):
-        self.signature.chmod(0o660)
-        with self.assertRaisesRegex(ValueError,'Untrusted installed'):
+        self.authority.chmod(0o660)
+        with self.assertRaisesRegex(ValueError,'Untrusted QA'):
             g1.attest(self.pin)
 
     def test_bad_second_route_or_corrupt_data(self):

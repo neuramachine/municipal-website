@@ -105,21 +105,8 @@ The Reader test may replay a workflow once in a fresh browser context when GovMa
 
 The staged service checks both interfaces on desktop and mobile. It requires a successful GovMap layer catalogue response and a rendered map before and after switching to aerial imagery. It also interrupts the first Reader configuration request on an isolated loopback gateway and requires automatic recovery at each width. Confirm the staging receipt contains `govmap_catalogue` for both sites and `interrupted_map_start` for the Reader. Live checks use normal requests.
 
-1. Run the [deployment regression suite](../README.md) for either path. Review the candidate's resident scope and the changes against the previous release. Follow the [G1 approval procedure](../verification/G1.md). Only Igor may sign the exact release. Never set the approval flag by hand. Recheck the signed package and compare it with the running local site again. Use a separately trusted controller and retain a signed rollback target.
-
-   ```sh
-   "$macos/katzrinctl" verify-package "$package"
-   "$release_python" "$macos/preflight.py" "$package" --reviewed-origin "$origin"
-   shasum -a 256 "$package/release.json" "$package/site/resident/packing-parity.json" \
-     "$package/site/resident/corpus.sqlite3"
-   ```
-
-2. If all checks pass, update with that exact package. The controller runs the staged checks under the service account on separate loopback ports before switching traffic. These include question coverage, citations, search timeout handling, GovMap, and the cited warm-up with both pinned Metal models. A staging failure leaves the current site serving. The stable listener retains the existing worker until the new worker passes readiness. If a live check fails after activation, use the verified rollback procedure.
-
-   ```sh
-   sudo '/Library/Application Support/Katzrin/bin/katzrinctl' update "$package" --reviewed-origin "$origin"
-   sudo '/Library/Application Support/Katzrin/bin/katzrinctl' status
-   ```
+1. Run the [deployment regression suite](../README.md) and the [mandatory automated qualification](../verification/AUTOMATIC_REVIEW.md). Require seven passes for the exact candidate and rollback. Preserve pending packages and verified evidence. Never edit the approval flag.
+2. Obtain Igor’s explicit authorization for the exact deployment. Follow the [administrator deployment procedure](../verification/G1.md#deployment) using the enrolled tools and independent report hash. The agent handles backup, staging and switching. There is no personal signing step. Keep both pinned Metal models and require full staged readiness.
 
 3. Confirm the expected commit is Ready. Collect [independent installed-service evidence](../verification/G1.md#collect-the-separate-installed-service-proof) within 15 minutes. Hold acceptance if any check fails. On [municipalityguide.org](https://municipalityguide.org/), check the requested changes by ID or feature, both menus, linked answers, a hosted citation, GovMap, and blocked private routes. If live acceptance fails, [roll back](README.md#operate-and-recover) and verify the restored site.
 
