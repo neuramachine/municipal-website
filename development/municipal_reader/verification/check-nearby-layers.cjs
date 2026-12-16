@@ -8,7 +8,7 @@ const {checkCircle}=require('./check-resident.cjs');
 const {cancelledCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
 const city='municipality-katzrin',start=home+'progress-timeline/?municipality='+city;
 
-async function check(engine,mobile){
+async function check(engine,mobile,observe){
   const browser=await engine.launch(),errors=[],cancellations=[];
   let page,map,menu,pack,circle;
   const log=(...args)=>console.log(engine.name(),...args);
@@ -17,6 +17,7 @@ async function check(engine,mobile){
     page=await browser.newPage({locale:'he-IL',isMobile:mobile,hasTouch:mobile,
       viewport:mobile?{width:390,height:844}:{width:1390,height:930}});
     page.setDefaultTimeout(30000);
+    if(observe)await observe(page);
     page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
     page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)errors.push(r.status()+' '+r.url());});
     await page.exposeBinding('layerAbort',({frame})=>{
@@ -322,6 +323,7 @@ async function check(engine,mobile){
   }finally{await browser.close();}
 }
 
-(async()=>{await check(chromium,false);await check(webkit,true);})().catch(error=>{
+module.exports={check};
+if(require.main===module)(async()=>{await check(chromium,false);await check(webkit,true);})().catch(error=>{
   console.error(error);process.exitCode=1;
 });

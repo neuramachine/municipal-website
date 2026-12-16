@@ -7,7 +7,7 @@ const base='http://127.0.0.1:'+Number(port);
 if(!fs.existsSync(dir+'/clock')||Number(port)<31000||Number(port)>64000)throw Error('Not a private workspace');
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function signal(file){
-  const deadline=Date.now()+320000;
+  const deadline=Date.now()+960000;
   while(!fs.existsSync(dir+'/'+file)){
     if(Date.now()>deadline)throw Error('Transition signal timeout');
     await sleep(50);
@@ -55,9 +55,27 @@ async function run(){
       await sleep(300);
       const during=await visit([plan.before,plan.after],'during');
       if(!during.ok)await page.screenshot({path:output+'/G3.'+key+'.png',timeout:2500}).catch(()=>{});
+      // Keep sampling the visible signed-in account and the serving route
+      // until the controller finishes, including the entire warm-up interval.
+      const samples=[];
+      do{
+        const v={at:Date.now()};
+        try{
+          const r=await ctx.request.get(base+'/_account/session',{timeout:3000});
+          v.pin=r.headers()['x-reader-release'];
+          v.edition=r.headers()['x-municipal-edition'];
+          const session=await r.json();
+          v.ok=r.status()===200&&session.email===email&&session.search.remaining===20&&
+            [plan.before,plan.after].includes(v.edition)&&(!Object.keys(plan.pins).length||plan.pins[v.edition]===v.pin)&&
+            await frame.locator('#logout').isVisible()&&await frame.locator('#account-info').innerText()===email;
+          await r.dispose();
+        }catch(e){v.ok=false;v.reason=e.name}
+        v.ms=Date.now()-v.at;samples.push(v);
+        await sleep(300);
+      }while(!fs.existsSync(dir+'/'+key+'.end')&&Date.now()-samples[0].at<900000);
       await signal(key+'.end');
       const after=await visit([plan.after],'recovery');
-      const row={prior,during,after,errors,network};
+      const row={prior,during,after,errors,network,samples};
       fs.writeFileSync(dir+'/'+key+'.tmp',JSON.stringify(row));
       fs.renameSync(dir+'/'+key+'.tmp',dir+'/'+key+'.result');
       errors=[];network=[];

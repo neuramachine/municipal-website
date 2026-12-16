@@ -224,7 +224,7 @@ def main(args):
             if not any(r['id']==key for r in rows):
                 lab.record(key,'INCOMPLETE','Mandatory observation',reason='No observation returned')
         rows=list(map(json.loads,lab.events.read_text().splitlines()))
-        ports=all(not regression.listening(p) for p in range(lab.first,lab.first+5))
+        ports=all(not regression.listening(p) for p in getattr(lab,'extra_ports',range(lab.first,lab.first+5)))
         absent=all(subprocess.run(['ps','-p',str(pid)],capture_output=True).returncode!=0 for pid in lab.workers)
     cleanup=dict(ports_closed=ports,workers_absent=absent,removed=not Path(scratch).exists())
     status=verdict(rows)
