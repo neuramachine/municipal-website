@@ -6,7 +6,7 @@ const {execFileSync}=require('node:child_process');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home}=require('./reader-url.cjs');
 const {checkCircle}=require('./check-resident.cjs');
-const {cancelledCatalogue,observeCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
+const {monitorMap,verifiedWorkflow}=require('./map-retry.cjs');
 const base=home+'progress-timeline/?municipality=municipality-katzrin';
 const local=base+'&mode=local',out=process.env.MAP_EVIDENCE;
 assert.ok(process.env.MUNICIPAL_READER_PORT&&new URL(home).port!=='31982','Use a separate preview');
@@ -23,15 +23,10 @@ async function run(browser,engine,mobile,errors,cancellations){
     viewport:mobile?{width:390,height:844}:{width:1390,height:930}});
   const attempt=cancellations.length?'replay':'initial';
   const snap=async name=>{if(out)await page.screenshot({path:path.join(out,engine.name()+'-'+name+(attempt==='replay'?'-replay':'')+'.png')});};
-  observeCatalogue(page,errors,out?(...args)=>log(attempt,...args):null);
+  await monitorMap(page,errors,cancellations,out?(...args)=>log(attempt,...args):null);
   page.setDefaultTimeout(10000);
-  page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
-  await page.exposeBinding('catalogueAbort',({frame})=>{
-    if(new URL(frame.url()).origin==='https://www.govmap.gov.il')cancellations.push(true);
-  });
-  await page.addInitScript({content:`window.addEventListener('unhandledrejection',e=>{
-    if((${cancelledCatalogue.toString()})(location.origin,e.reason))window.catalogueAbort();
-  });`});
+  page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
+    errors.push(r.status()+' '+new URL(r.url()).pathname);});
   const pack=await (await page.request.get(home+'context-api/resident-geography?municipality=municipality-katzrin&research=1&progress_preview=1')).json();
   const map=page.locator('.rh-map'),query=page.locator('#rh-query'),choices=page.locator('.rh-addresses');
   const ready=async provider=>{
@@ -81,7 +76,7 @@ async function run(browser,engine,mobile,errors,cancellations){
     try{
       const tests=require('./map-qualification.cjs');
       assert.ok(Object.hasOwn(tests,suite));
-      return await tests[suite]({page,map,mobile,pack,local,base,home,go,ready,snap,log,search,choose,current,state,gov});
+      return await tests[suite]({page,map,mobile,pack,local,base,home,go,ready,snap,log,search,choose,current,state,gov,cancellations});
     }finally{await page.close();}
   }
   await page.route(gov,fault);
@@ -122,10 +117,17 @@ async function run(browser,engine,mobile,errors,cancellations){
     assert.equal((await state()).level,camera.level);
     assert.equal(await menu.locator('[data-national="22"]').getAttribute('aria-pressed'),'true');
     log('local search, groups, failure recovery, preference and history OK');
+    const configs=[];
+    page.on('request',r=>{
+      if(mode==='hang'&&r.url()===home+'context-api/map-config')configs.push(r);
+    });
     mode='hang';
     await go(base);await ready('local');
     log('hung startup to local render',Date.now()-start,'ms');
     assert.ok(Date.now()-start<4000);
+    assert.equal(configs.length,1,'The abandoned SDK must not retry configuration');
+    const config=await configs[0].response();
+    assert.ok(config?.ok() && await config.finished()===null,'Startup configuration did not finish');
     // Do not intercept the SDK's own catalogue or imagery during recovery.
     await page.unroute(gov,fault);
     await page.route('**/api/search-service/autocomplete',fault);

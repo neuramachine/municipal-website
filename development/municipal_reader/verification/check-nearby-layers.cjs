@@ -5,7 +5,7 @@ const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home}=require('./reader-url.cjs');
 const {checkCircle}=require('./check-resident.cjs');
-const {cancelledCatalogue,observeCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
+const {monitorMap,verifiedWorkflow}=require('./map-retry.cjs');
 const local=process.argv.includes('--local'),provider=local?'local':'govmap';
 const city='municipality-katzrin',start=home+'progress-timeline/?municipality='+city+(local?'&mode=local':'');
 
@@ -21,15 +21,9 @@ async function check(engine,mobile){
     if(local)await page.route(/^https:\/\/([\w-]+\.)*govmap\.gov\.il\//,route=>{
       errors.push('Unexpected GovMap request');return route.abort();
     });
-    observeCatalogue(page,errors,log);
-    page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
-    page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)errors.push(r.status()+' '+r.url());});
-    await page.exposeBinding('layerAbort',({frame})=>{
-      if(new URL(frame.url()).origin==='https://www.govmap.gov.il')cancellations.push('Nearby');
-    });
-    await page.addInitScript({content:`window.addEventListener('unhandledrejection',e=>{
-      if((${cancelledCatalogue.toString()})(location.origin,e.reason))window.layerAbort();
-    });`});
+    await monitorMap(page,errors,cancellations,log);
+    page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
+      errors.push(r.status()+' '+new URL(r.url()).pathname);});
     map=page.locator('.rh-map');
     menu=page.locator('#reader-home .nationalLayers');
   }

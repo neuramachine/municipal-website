@@ -5,7 +5,7 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path'),fs=require('node:fs');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home,example}=require('./reader-url.cjs');
-const {cancelledCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
+const {monitorMap,verifiedWorkflow}=require('./map-retry.cjs');
 const resident=process.env.MUNICIPAL_RESIDENT_DIR;
 const query='האם שביל האופניים בדליות כבר פתוח?';
 const address='דליות 6';
@@ -75,16 +75,12 @@ async function run(engine,mobile,errors,cancellations){
       isMobile:mobile,hasTouch:mobile,locale:'he-IL'});
     p.setDefaultTimeout(20000);
     const requests=[],asked=[];
-    await p.exposeBinding('readerCatalogueAbort',({frame})=>{
-      if(new URL(frame.url()).origin==='https://www.govmap.gov.il')cancellations.push(true);
+    await monitorMap(p,errors,cancellations);
+    p.on('response',r=>{
+      // The deliberate ask timeout below exercises the offline explanation.
+      if(r.url().startsWith(home)&&r.status()>=400&&!(r.url()===home+'context-api/ask'&&r.status()===504))
+        errors.push(r.status()+' '+new URL(r.url()).pathname);
     });
-    await p.addInitScript({content:`(() => {
-      const cancelled=${cancelledCatalogue.toString()};
-      window.addEventListener('unhandledrejection',event=>{
-        if(cancelled(location.origin,event.reason))window.readerCatalogueAbort();
-      });
-    })();`});
-    p.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
     p.on('request',r=>requests.push(new URL(r.url()).pathname));
     await p.route('**/context-api/ask',r=>{
       asked.push(r.request().postDataJSON().query);
@@ -472,6 +468,10 @@ async function run(engine,mobile,errors,cancellations){
     await p.locator('#rh-content>.rh-project').nth(2).waitFor();
     assert.equal(await p.locator('.rh-follow[aria-pressed=true]').count(),3);
     const key=await p.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('reader.follows.')));
+    const subscriptions=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+    const initialSaved=await subscriptions();
+    const projectKey=Object.keys(initialSaved).find(k=>k.startsWith('project:'));
+    assert.ok(initialSaved[projectKey]);
     // Simulate a prior read marker, leaving the published records untouched.
     await p.evaluate(k=>{
       const entries=JSON.parse(localStorage.getItem(k));
@@ -482,18 +482,26 @@ async function run(engine,mobile,errors,cancellations){
     await p.locator('#rh-saved.rh-new').waitFor();
     await p.locator('#rh-updates').click();
     await p.locator('#rh-content>.rh-project').first().locator('.rh-changed').waitFor();
+    assert.equal(await p.locator('.rh-changed').count(),1);
     await p.locator('.rh-changed').click();
+    assert.deepEqual(await subscriptions(),initialSaved);
     await p.locator('#rh-saved.rh-new').waitFor({state:'detached'});
     await tab('home');
     await opening.waitFor();
     assert.ok(!await p.locator('#rh-updates').isVisible());
     await tab('saved');
-    await p.locator('.rh-project>.rh-link').first().click();
+    const projectLink=p.locator('.rh-project>.rh-link').first();
+    const recordId=await projectLink.evaluate(a=>new URL(a.href).searchParams.get('record'));
+    assert.ok(recordId);
+    await projectLink.click();
     const topic=find(p,'.pt-selected-decision .rq-topic-link');
     const topicDialog=find(p,'#pt-dialog[open][data-view=tracking]');
     await topic.waitFor();
     assert.equal(await find(p,'#pt-dialog[open]').count(),0);
-    assert.equal(await find(p,'.rq-follow').getAttribute('aria-pressed'),'true');
+    const decisionFollow=find(p,'.pt-selected-decision .rq-follow');
+    const decisionKey='decision:'+recordId;
+    assert.equal(await decisionFollow.getAttribute('aria-pressed'),'false');
+    assert.equal(await decisionFollow.innerText(),'+ מעקב אחר ההחלטה');
     await topic.click();
     await topicDialog.waitFor();
     await find(p,'.rq-ledger summary').click();
@@ -502,9 +510,34 @@ async function run(engine,mobile,errors,cancellations){
     await topicDialog.locator('.qaClose').click();
     await topicDialog.waitFor({state:'hidden'});
     assert.ok(await topic.evaluate(a=>a===document.activeElement));
-    await find(p,'.rq-follow').click();
-    assert.equal(await find(p,'.rq-follow').innerText(),'+ מעקב אחר הנושא');
-    assert.match(await find(p,'.r-toast').innerText(),/הוסר מהמעקב/);
+    // The decision is a bookmark. Only its project has an update marker.
+    await decisionFollow.click();
+    assert.deepEqual(await subscriptions(),{...initialSaved,[decisionKey]:'1'});
+    await p.reload({waitUntil:'domcontentloaded'});
+    await topic.waitFor();
+    assert.equal(await decisionFollow.getAttribute('aria-pressed'),'true');
+    await decisionFollow.click();
+    assert.equal(await decisionFollow.innerText(),'+ מעקב אחר ההחלטה');
+    assert.match(await find(p,'.r-toast').innerText(),/הוסרה מהמעקב/);
+    assert.deepEqual(await subscriptions(),initialSaved);
+    await decisionFollow.click();
+    await start();
+    await tab('saved');
+    const savedDecision=id=>p.locator('#rh-content>.rh-row').filter({has:p.locator('a[href*="record='+id+'&"]')});
+    await savedDecision(recordId).waitFor();
+    assert.equal(await p.locator('#rh-saved.rh-new,.rh-changed').count(),0);
+    const savedProject=p.locator('#rh-content>.rh-project:has(> .rh-link)');
+    await savedProject.locator('.rh-follow').click();
+    await savedProject.waitFor({state:'detached'});
+    const remaining=await subscriptions();
+    assert.ok(!Object.hasOwn(remaining,projectKey));
+    assert.equal(remaining[decisionKey],'1');
+    await savedDecision(recordId).locator('a').click();
+    await topic.waitFor();
+    assert.equal(await decisionFollow.getAttribute('aria-pressed'),'true');
+    await decisionFollow.click();
+    assert.ok(!Object.hasOwn(await subscriptions(),decisionKey));
+    console.log(engine.name(),'independent project and decision follows, reload, notifications and read state passed');
     await find(p,'#ask-question').fill(query);
     await find(p,'#municipal-menu-matches a[data-kind=question]').waitFor();
     const before=await find(p,'#municipal-menu-matches').innerText();
@@ -649,8 +682,17 @@ async function run(engine,mobile,errors,cancellations){
       assert.equal(await find(p,'#municipal-search-links').locator('a').count(),0);
       await p.unroute('**/context-api/ask',mock);
       console.log(engine.name(),'project status, occupancy, numbered scope and grouped source excerpts passed');
+      // Selecting the progress tab and returning to the decision each
+      // pushes a history entry above the original project result.
+      await p.goBack();
+      await webLink.waitFor();
+      assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('progress'),'intake-kz-district12-branding');
+      await p.goBack();
+      await topic.waitFor();
+      assert.equal(new URL(p.url()).hash,'');
       await p.goBack();
       await feed.waitFor();
+      assert.equal(await input.inputValue(),'רובע 12');
       await search('מגרש 513');
       assert.equal(await p.locator('.rh-project').count(),1);
       assert.match(await overview.locator('strong').innerText(),/מגרש 513/);
@@ -714,14 +756,16 @@ async function run(engine,mobile,errors,cancellations){
       await find(p,'.pt-stage-title').click();
       await card.locator('.r-title').filter({hasText:'13 דירות'}).waitFor();
       assert.equal(await cards.count(),0);
-      assert.equal(await follow.getAttribute('aria-pressed'),'true');
+      assert.equal(await follow.getAttribute('aria-pressed'),'false');
+      assert.equal((await subscriptions())['decision:intake-kz-licensing-6151-2-2026'],'1');
       // The logo must open the actual homepage, including from a deep link.
       await find(p,'.municipalityBrand').click();
       await p.locator('#rh-saved').click();
-      const savedPlot=p.locator('.rh-project').filter({hasText:'מגורים במגרש 516'});
+      const savedPlot=savedDecision('intake-kz-licensing-6151-2-2026');
       await savedPlot.waitFor();
       await savedPlot.locator('.rh-follow').click();
       await savedPlot.waitFor({state:'detached'});
+      assert.ok(!Object.hasOwn(await subscriptions(),'decision:intake-kz-licensing-6151-2-2026'));
       await openDecision('intake-kz-noam-wing-nov');
       await checkCards(/תלמידי דרכי נעם/,/היתר חתום לבקשה 4530-7\/2025/);
       await openDecision('intake-kz-licensing-5688-5-2026');

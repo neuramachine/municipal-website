@@ -126,6 +126,71 @@ class MapRegressionTests(unittest.TestCase):
                     self.assertEqual(gate.check_map_start(browser, ORIGIN, True, 390, 844, interrupt=True),
                                      'local_then_govmap')
 
+    def test_cancelled_public_get_needs_same_document_replacement_and_render(self):
+        from macos.dual_readiness import MapAudit, GOVMAP, BASEMAPS, CATALOGUE
+        for defect in ('none', 'wrong-frame', 'navigation', 'missing', 'not-finished', 'public-401',
+                       'failed', 'image-401', 'wrong-background', 'geometry', 'layers', 'primary', 'error'):
+            with self.subTest(defect=defect):
+                page = Mock()
+                audit = MapAudit(page, ORIGIN)
+                owner = Mock(url=ORIGIN+'/govmap-focus.html')
+                frame = Mock(url=GOVMAP+'/', parent_frame=owner)
+
+                def get(url, kind='xhr'):
+                    req = Mock(url=url, resource_type=kind, method='GET', frame=frame)
+                    audit.request(req)
+                    return req
+
+                def finish(req, status, done=True):
+                    audit.response(Mock(request=req, status=status, ok=status == 200,
+                                        headers={'content-type': 'image/png'}))
+                    if done:
+                        audit.complete(req, True)
+
+                public = get(GOVMAP+CATALOGUE+'?language=he')
+                if defect == 'public-401':
+                    finish(public, 401)
+                else:
+                    audit.complete(public, False)
+                audit.event({'frame': frame}, 'cancel')
+                audit.exception(SimpleNamespace(name='CanceledError', message='canceled'))
+                if defect == 'wrong-frame':
+                    frame = Mock(url=GOVMAP+'/', parent_frame=owner)
+                if defect == 'navigation':
+                    dict(c.args for c in page.on.call_args_list)['framenavigated'](frame)
+                owner.child_frames = [frame]
+                if defect != 'missing':
+                    finish(get(GOVMAP+CATALOGUE+'?language=he&apiToken=x'),
+                           502 if defect == 'failed' else 200, defect != 'not-finished')
+                tile = get(BASEMAPS+'/backgroundMaps/streets_and_buildings_9_2026/1/1/1.png', 'image')
+                finish(tile, 401 if defect == 'image-401' else 200)
+                view = dict(background=int(defect == 'wrong-background'), primary=defect != 'primary',
+                            layers=defect != 'layers', geometry=defect != 'geometry', selected=2, drawn=1)
+                audit.event({'frame': owner}, 'render', view)
+                if defect == 'error':
+                    audit.exception(SimpleNamespace(name='TypeError', message='other'))
+                if defect == 'none':
+                    audit.verify()
+                else:
+                    with self.assertRaises(RuntimeError):
+                        audit.verify()
+
+    def test_only_specific_non_imagery_401s_are_diagnostic(self):
+        from macos.dual_readiness import MapAudit, GOVMAP, BASEMAPS
+        url = BASEMAPS+'/tms/orto2025me_update/1/1/1.jpg'
+        for endpoint, owner, headers, blocked in (
+                (url, ORIGIN+'/govmap-focus.html', {}, False),
+                (url, ORIGIN+'/govmap-focus.html', {'authorization': 'x'}, True),
+                (GOVMAP+'/api/users-management/me', GOVMAP+'/', {}, False),
+                (GOVMAP+'/api/layers-catalog/layer/layer_sport', GOVMAP+'/', {}, True),
+                (GOVMAP+'/api/search-service/autocomplete', GOVMAP+'/', {}, True),
+                (GOVMAP+'/api/other', GOVMAP+'/', {}, True),
+                (ORIGIN+'/local-map.js', ORIGIN+'/', {}, True)):
+            audit = MapAudit(Mock(), ORIGIN)
+            req = Mock(method='GET', resource_type='fetch', url=endpoint, frame=Mock(url=owner), headers=headers)
+            audit.response(Mock(request=req, status=401))
+            self.assertEqual(bool(audit.errors), blocked)
+
 
 class MacPreflightTests(unittest.TestCase):
     def setUp(self):

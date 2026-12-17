@@ -159,16 +159,7 @@ exports.recovery=async({page,map,local,go,ready,snap,log,search,choose,current,g
   await page.waitForURL(/record=/);log('directory to decision with neither renderer OK');
 };
 
-// Match the release check. Probes and the passive local streets cannot
-// establish that the embedded provider delivered the selected imagery.
-function nativeImage(response){
-  const request=response.request(),url=new URL(response.url());
-  if(url.hostname!=='basemaps.govmap.gov.il'||request.method()!=='GET'||request.resourceType()!=='image'||
-    !response.ok()||!response.headers()['content-type']?.startsWith('image/')||
-    new URL(request.frame().url()).hostname!=='www.govmap.gov.il')return;
-  if(url.pathname.startsWith('/backgroundMaps/streets_and_buildings_9_2026/'))return 'street';
-  if(url.pathname.startsWith('/tms/orto2025me_update/'))return 'aerial';
-}
+const {nativeImage}=require('./map-retry.cjs');
 
 // Distinguish blocked SDK downloads from blocked reachability checks and
 // require evidence that a working SDK, not a startup timeout, was replaced.
@@ -641,4 +632,48 @@ exports.interruptedJourney=async({page,home,base,mobile,pack,go,log,snap})=>{
   assert.ok(all.some(e=>e.epoch==='2'&&e.status==='camera'));
   assert.ok(all.some(e=>e.epoch==='2'&&e.status==='rendered'&&e.provider==='govmap'));
   log('restoration stable, stale messages rejected, no navigation',images.street.length,images.aerial.length);
+};
+
+// Delay only the redundant public GET. Never supply the authenticated response,
+// the imagery, or the provider's render acknowledgement.
+exports.catalogueDelay=async({page,home,base,mobile,pack,go,log,cancellations})=>{
+  assert.equal(new URL(home).origin,'http://127.0.0.1:31988');
+  const pattern='https://www.govmap.gov.il/api/layers-catalog/baseLayers?*';
+  let delayed=0;
+  const prior=cancellations.length;
+  const delay=async route=>{
+    if(!new URL(route.request().url()).searchParams.has('apiToken')){
+      delayed++;
+      await new Promise(resolve=>setTimeout(resolve,850));
+    }
+    await route.continue();
+  };
+  await page.route(pattern,delay);
+  try{
+    const board=panel(page),frame=board.locator('#layout-govmap');
+    const place=pack.decision_places.records[lot].find(p=>!p.fallback&&!p.orientation_only&&!p.context_for);
+    const geometry=pack.decision_places.objects[place.object].geometry;
+    const check=async()=>{
+      await waitBoard(page,'govmap');
+      const v=await decisionView(frame);
+      assert.equal(v.decision,lot);
+      assert.deepEqual(v.shapes[0].wkts,geometry.wkts);
+      assert.equal(v.drawn,geometry.wkts.length);
+      assert.deepEqual(v.layers,['mehoziot_app_taba','parcel_all']);
+      assert.deepEqual(v.selection,['15','203']);
+      return v.background;
+    };
+    await go(route(base));await open(page,mobile);
+    const initial=await check();
+    await board.locator('.protocolAerial').click();
+    await board.locator('.protocolAerial[aria-pressed="'+(initial===0)+'"]').waitFor();
+    assert.equal(await check(),1-initial);
+    assert.equal(delayed,1);
+    assert.equal(cancellations.length-prior,1,'No verified public cancellation');
+    const map=cancellations[prior];
+    if(map.images.size<2)await page.waitForEvent('requestfinished',()=>map.images.size===2);
+    log('delayed public GET',delayed,'catalogue',map.catalogue.map(r=>[r.auth,r.failed,r.status,r.done]),
+        'native backgrounds',[...map.images],'first render',map.renders[0]);
+    assert.deepEqual(map.images,new Set([0,1]));
+  }finally{await page.unrouteAll({behavior:'wait'});}
 };

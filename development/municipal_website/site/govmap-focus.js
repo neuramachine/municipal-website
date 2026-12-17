@@ -389,6 +389,9 @@
     let config;
     try{config=await configuration();}
     catch(error){
+      // WebKit can reject the pending SDK script during location.replace,
+      // before pagehide. The owner has already selected the next provider.
+      if(latest.supervised && window.frameElement?.dataset.provider!=='govmap')throw error;
       config=await configuration();
     }
     await timeout(new Promise((resolve,reject) => {

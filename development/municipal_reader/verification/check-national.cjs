@@ -4,7 +4,7 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home}=require('./reader-url.cjs');
-const {cancelledCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
+const {monitorMap,verifiedWorkflow}=require('./map-retry.cjs');
 const url=home+'progress-timeline/?municipality=municipality-katzrin';
 const park='intake-kz-antiquities-exemption';
 const planning=['mehoziot_app_taba','sub_gush_all','parcel_all'];
@@ -702,15 +702,9 @@ async function check(browserType,mobile){
     page=await browser.newPage({isMobile:mobile,hasTouch:mobile,locale:'he-IL',
       viewport:mobile?{width:390,height:844}:{width:1376,height:860}});
     page.setDefaultTimeout(28000);
-    page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
+    await monitorMap(page,errors,aborts);
     page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
       errors.push(r.status()+' '+new URL(r.url()).pathname);});
-    await page.exposeBinding('nationalAbort',({frame})=>{
-      if(new URL(frame.url()).origin==='https://www.govmap.gov.il')aborts.push(true);
-    });
-    await page.addInitScript({content:`window.addEventListener('unhandledrejection',event=>{
-      if((${cancelledCatalogue.toString()})(location.origin,event.reason))window.nationalAbort();
-    });`});
   }
   try{
     await reset();
@@ -949,18 +943,12 @@ async function check(browserType,mobile){
     },errors,aborts,reset);
     await reset();
     await verifiedWorkflow(browserType.name()+' parcel comparison',()=>checkParcels(page,mobile),errors,aborts,reset);
-    await reset();
-    await checkOutage(page);
-    assert.deepEqual(errors,[]);
-    await reset();
-    await checkCensusAndServices(page);
-    assert.deepEqual(errors,[]);
-    await reset();
-    await checkAreaAvailability(page);
-    assert.deepEqual(errors,[]);
-    await reset();
-    await checkTransportOutage(page);
-    assert.deepEqual(errors,[]);
+    // These cases have never allowed replay. They still require the same
+    // proof before accepting a cancellation on the first attempt.
+    for(const test of [checkOutage,checkCensusAndServices,checkAreaAvailability,checkTransportOutage]){
+      await reset();
+      await verifiedWorkflow(browserType.name()+' '+test.name,()=>test(page),errors,aborts);
+    }
   }finally{await browser.close();}
 }
 (async()=>{

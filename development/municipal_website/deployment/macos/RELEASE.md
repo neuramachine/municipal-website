@@ -111,7 +111,11 @@ node --test development/municipal_reader/verification/test-map-retry.cjs &&
 node development/municipal_reader/verification/check.cjs
 ```
 
-The Reader test may replay a workflow once in a fresh browser context when GovMap cancels its own layer catalogue request. Investigate any repeated cancellation, browser crash, failed HTTP response or failed interaction before publishing.
+For future checks, record a warning for a cancelled initial public GovMap `baseLayers` GET only when the provider's exact Axios cancellation and browser exception match, the public GET ended without an HTTP response, and its authenticated replacement finished with a 2xx response in the same SDK frame and navigation. The same map must acknowledge the requested geometry and layers and receive matching native imagery. The workflow must pass every interaction. Log only the attempt, status, background and selection counts. Never log tokens, query strings or coordinates.
+
+An isolated provider cancellation without complete evidence can still use the existing single fresh-context workflow replay in the Reader browser suite. Judge the replay independently, including any new cancellation. Missing proof on replay blocks qualification. There is no additional attempt. A failed catalogue HTTP response, native image HTTP error, unrelated exception, browser crash or failed assertion blocks the workflow even if a later response succeeds. Staged readiness adds no replay.
+
+Keep 401 diagnostics for credential-free reachability checks and the embedded provider's account profile, refresh and authentication endpoints. Neither supplies image or catalogue evidence. Reader resources, actual image requests and catalogue GETs remain subject to their own failure checks. To test the public cancellation on the isolated preview, run `MUNICIPAL_READER_PORT=31988 node development/municipal_reader/verification/check-local-map.cjs catalogueDelay`.
 
 The staged service checks both interfaces on desktop and mobile. Healthy startup always requires confirmed GovMap rendering, a successful catalogue, and matching street and aerial image downloads from the embedded provider. A local map or passive street underlay cannot satisfy this check. Live checks use normal requests.
 

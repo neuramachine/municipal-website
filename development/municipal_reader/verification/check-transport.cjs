@@ -5,7 +5,7 @@ const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home}=require('./reader-url.cjs');
 const {checkCircle}=require('./check-resident.cjs');
-const {cancelledCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
+const {monitorMap,verifiedWorkflow}=require('./map-retry.cjs');
 const source=require('../../municipal_intelligence_refresh/resident_geography/local_sources/katzrin/geography.json');
 const park='intake-kz-antiquities-exemption';
 const url=home+'progress-timeline/?municipality='+source.city;
@@ -32,18 +32,9 @@ async function check(engine,mobile){
     page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1376,height:860},
       locale:'he-IL',isMobile:mobile,hasTouch:mobile});
     page.setDefaultTimeout(25000);
-    // Match the Reader's existing retry contract. WebKit's e.name can be
-    // "Unhandled Promise Rejection" even for verified catalogue cancellations.
-    page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
-    page.on('response',r=>{
-      if(r.url().startsWith(home)&&r.status()>=400)errors.push(r.status()+' '+new URL(r.url()).pathname);
-    });
-    await page.exposeBinding('readerCatalogueAbort',({frame})=>{
-      if(new URL(frame.url()).origin==='https://www.govmap.gov.il')cancellations.push(true);
-    });
-    await page.addInitScript({content:`window.addEventListener('unhandledrejection',event=>{
-      if((${cancelledCatalogue.toString()})(location.origin,event.reason))window.readerCatalogueAbort();
-    });`});
+    await monitorMap(page,errors,cancellations);
+    page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
+      errors.push(r.status()+' '+new URL(r.url()).pathname);});
   }
   try{
     await fresh();

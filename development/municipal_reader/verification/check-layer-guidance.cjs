@@ -4,7 +4,7 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home}=require('./reader-url.cjs');
-const {cancelledCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
+const {monitorMap,verifiedWorkflow}=require('./map-retry.cjs');
 
 const city='municipality-katzrin', start=home+'progress-timeline/?municipality='+city;
 const records=start+'&view=records';
@@ -20,20 +20,9 @@ async function check(engine,mobile){
     page=await browser.newPage({locale:'he-IL',isMobile:mobile,hasTouch:mobile,
       viewport:mobile?{width:390,height:844}:{width:1390,height:930}});
     page.setDefaultTimeout(22000);
-    page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
-    page.on('response',r=>{
-      if(r.url().startsWith(home)&&r.status()>=400)errors.push(r.status()+' '+new URL(r.url()).pathname);
-    });
-    await page.exposeBinding('layerAbort',({frame})=>{
-      if(new URL(frame.url()).origin==='https://www.govmap.gov.il'){
-        const url=new URL(page.url());
-        cancellations.push(url.hash||url.searchParams.get('record')||'Nearby');
-        console.warn(engine.name(),'GovMap catalogue request canceled at',cancellations.at(-1));
-      }
-    });
-    await page.addInitScript({content:`window.addEventListener('unhandledrejection',e=>{
-      if((${cancelledCatalogue.toString()})(location.origin,e.reason))window.layerAbort();
-    });`});
+    await monitorMap(page,errors,cancellations);
+    page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
+      errors.push(r.status()+' '+new URL(r.url()).pathname);});
     frame=page.frameLocator('main > iframe');
     find=s=>frame.locator(s).first();
     map=find('#layout-govmap');menu=find('.protocolLayerMenu');national=menu.locator('.nationalLayers');
@@ -55,8 +44,16 @@ async function check(engine,mobile){
   }
   async function question(hash,full=true){
     // Same mounted Reader, so an unrelated topic has to clear state itself.
+    const params=new URLSearchParams(hash),[[kind,id]]=params,place=params.get('place');
+    const key=kind+'~'+id;
+    const previous=await find('#pt-dialog').getAttribute('data-question-key');
     await page.evaluate(h=>{location.hash=h;},hash);
-    await find('#pt-dialog[open][data-view="'+hash.split('=')[0]+'"]').waitFor({state:'attached'});
+    const dialog=find('#pt-dialog[open][data-answer-map][data-question-key="'+key+'"]');
+    await dialog.waitFor({state:'attached'});
+    if(place)await dialog.locator('p.rq-place-focus').filter({hasText:geo.features[place].name_he}).waitFor({state:'attached'});
+    // Reader collapses the previous map on the next layout update when
+    // the question changes. A different place in the same question stays open.
+    if(previous!==key)await find('body:not(.map-expanded)').waitFor({state:'attached'});
     await openMap(full);
   }
   async function catalogue(){
@@ -350,7 +347,7 @@ async function check(engine,mobile){
       store.setItem=function(k,v){if(k===key)throw new Error('Storage blocked');return write.call(this,k,v);};
     },key);
     await save();
-    assert.match(await national.locator('[role=status]').innerText(),/נכשלה/);
+    assert.match(await national.locator('.nationalPreferences [role=status]').innerText(),/נכשלה/);
     await checkMenu([203,15],[203],'manual');
     assert.deepEqual(JSON.parse(await value()),['203','unknown']);
     log('preference reload, context isolation, empty selection, removal, invalid ID and blocked write passed');

@@ -275,6 +275,133 @@ def exercise_local(frame, record, geometry, aerial):
     return zoomed
 
 
+GOVMAP = 'https://www.govmap.gov.il'
+BASEMAPS = 'https://basemaps.govmap.gov.il'
+CATALOGUE = '/api/layers-catalog/baseLayers'
+
+
+def map_request(request, origin):
+    url = urlsplit(request.url)
+    host = f'{url.scheme}://{url.netloc}'
+    if host == origin:
+        return 'Reader'
+    if host not in (GOVMAP, BASEMAPS):
+        return None
+    if host == GOVMAP and url.path == CATALOGUE and request.method == 'GET':
+        return 'authenticated' if 'apiToken' in parse_qs(url.query, keep_blank_values=True) else 'public'
+    frame = urlsplit(request.frame.url)
+    provider = (frame.scheme, frame.netloc) == ('https', 'www.govmap.gov.il')
+    if host == BASEMAPS and request.method == 'GET' and url.path.startswith(
+            ('/backgroundMaps/streets_and_buildings_9_2026/', '/tms/orto2025me_update/')):
+        if provider and request.resource_type == 'image':
+            return 'native image'
+        if (request.resource_type == 'fetch' and frame.path == '/govmap-focus.html' and
+                not url.query and not {'authorization', 'cookie'}.intersection(request.headers)):
+            return 'connectivity probe'
+    if host == GOVMAP and provider and (request.method, url.path) in {
+            ('GET', '/api/users-management/me'), ('GET', '/api/users-management/refresh'),
+            ('POST', '/api/layers-catalog/api/auth')}:
+        return 'provider account'
+    if host == GOVMAP and url.path.startswith('/api/layers-catalog/layer/'):
+        return 'national layer'
+    if host == GOVMAP and url.path == '/api/search-service/autocomplete':
+        return 'address autocomplete'
+    return 'other provider'
+
+
+class MapAudit:
+    """Keep each SDK document's evidence separate, including across Return to GovMap."""
+    def __init__(self, page, origin):
+        self.origin = origin
+        self.frames, self.requests, self.cancelled = {}, {}, []
+        self.errors, self.diagnostics = [], set()
+        page.on('framenavigated', lambda frame: self.frames.pop(frame, None))
+        page.on('framedetached', lambda frame: self.frames.pop(frame, None))
+        page.on('request', self.request)
+        page.on('response', self.response)
+        page.on('requestfinished', lambda req: self.complete(req, True))
+        page.on('requestfailed', lambda req: self.complete(req, False))
+        page.on('pageerror', self.exception)
+        page.expose_binding('mapEvidence', self.event)
+        page.add_init_script(path=Path(__file__).with_name('map-evidence.js'))
+
+    def request(self, req):
+        kind = map_request(req, self.origin)
+        if kind not in ('public', 'authenticated', 'native image'):
+            return
+        frame = req.frame
+        if not (frame.url.startswith(GOVMAP+'/') and frame.parent_frame and
+                frame.parent_frame.url.split('?')[0] == self.origin+'/govmap-focus.html'):
+            return
+        doc = self.frames.setdefault(frame, dict(gets=[], images=set(), view=None))
+        item = {'kind': kind}
+        if kind != 'native image':
+            params = parse_qs(urlsplit(req.url).query, keep_blank_values=True)
+            item.update(language=params.get('language'), valid=(
+                set(params) <= {'language', 'includeAllLayers', 'apiToken'} and
+                (kind == 'public' or bool(params['apiToken'][0]))))
+            doc['gets'].append(item)
+        self.requests[req] = doc, item
+
+    def response(self, response):
+        req = response.request
+        kind = map_request(req, self.origin)
+        if kind and response.status >= 400:
+            if response.status == 401 and kind in ('provider account', 'connectivity probe'):
+                if kind not in self.diagnostics:
+                    print('GovMap HTTP 401', kind, '(no imagery credit)', file=sys.stderr)
+                self.diagnostics.add(kind)
+            else:
+                self.errors.append(f'{kind} HTTP {response.status}')
+        if req in self.requests:
+            _, item = self.requests[req]
+            item['status'] = response.status
+            if kind == 'native image' and response.ok and response.headers.get('content-type', '').startswith('image/'):
+                item['image'] = int(urlsplit(req.url).path.startswith('/tms/'))
+
+    def complete(self, req, success):
+        if req in self.requests:
+            doc, item = self.requests.pop(req)
+            item['done'] = success
+            if success and 'image' in item:
+                doc['images'].add(item['image'])
+
+    def event(self, source, event, view=None):
+        frame = source['frame']
+        if event == 'cancel':
+            self.cancelled.append(self.frames.get(frame))
+        elif event == 'render' and frame.url.split('?')[0] == self.origin+'/govmap-focus.html':
+            children = [f for f in frame.child_frames if f.url.startswith(GOVMAP+'/')]
+            doc = self.frames.get(children[0]) if len(children) == 1 else None
+            if doc and doc['view'] is None:
+                doc['view'] = view
+                doc['replaced'] = len(doc['gets']) == 2 and doc['gets'][1].get('done') is True
+
+    def exception(self, error):
+        paired = (error.name, error.message) in (('CanceledError', 'canceled'),
+                                                  ('Unhandled Promise Rejection', 'CanceledError: canceled'))
+        self.errors.append('cancel' if paired else 'Browser exception '+error.name)
+
+    def verify(self):
+        require(self.errors == ['cancel'] * len(self.cancelled), f'Unexpected map errors {self.errors}')
+        for doc in self.cancelled:
+            require(doc and len(doc['gets']) == 2 and doc.get('replaced') and
+                    sum(other is doc for other in self.cancelled) == 1, 'Unproven catalogue replacement')
+            first, auth = doc['gets']
+            require(first['kind'] == 'public' and first['valid'] and first.get('done') is False and
+                    'status' not in first and auth['kind'] == 'authenticated' and auth['valid'] and
+                    auth['language'] == first['language'] and auth.get('done') and 200 <= auth.get('status', 0) < 300,
+                    'Missing successful replacement of cancelled public catalogue')
+            view = doc['view']
+            require(view['primary'] and view['geometry'] and view['layers'] and
+                    view['background'] in doc['images'], 'Missing same-map render, selection or imagery')
+        for doc in self.cancelled:
+            view = doc['view']
+            print('WARNING verified GovMap catalogue replacement', doc['gets'][1]['status'],
+                  'background', view['background'], 'selected', view['selected'], 'drawn', view['drawn'],
+                  file=sys.stderr, flush=True)
+
+
 def check_map_start(browser, origin, reader, width, height, *, interrupt=False, record=BOUNDARY):
     if interrupt:
         require(reader and urlsplit(origin).hostname == '127.0.0.1' and urlsplit(origin).port not in (31981, 31982),
@@ -302,12 +429,11 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
 
     try:
         page.on('response', observe)
+        audit = MapAudit(page, origin)
         if not interrupt:
             observe_assets(page, origin)
         if interrupt:
             page.add_init_script(TRACE)
-            page.on('pageerror', lambda error: print('Interrupted map page error:', error.name,
-                                                     file=sys.stderr, flush=True))
             page.route(origin + '/context-api/map-config', interrupt_once)
             page.route(origin + '/progress-timeline/reviewed.json', interrupt_once)
         page.set_default_timeout(12_000)
@@ -317,6 +443,7 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
             require(len(timeline) == 2, 'Interrupted timeline must recover with one download retry')
             require(len(attempts) >= 2, 'Interrupted map configuration was not retried')
             require(len(recovered) == 2, 'Missing successful timeline or configuration response')
+        audit.verify()
         print(f'Map {record} width {width}: {outcome}, catalogue {statuses}', file=sys.stderr, flush=True)
         return outcome
     except Exception:
@@ -364,7 +491,7 @@ def map_controls(page, origin, reader, width, record, interrupt, statuses):
     owner = frame.locator('#layout-govmap') if interrupt else None
     provider = map_rendered(page, origin, width, initial, 'initial', images, allow_local=interrupt, owner=owner)
     local = provider == 'local'
-    if interrupt:
+    if reader:
         pack = page.request.get(origin + '/context-api/resident-geography?' + GEO_QUERY).json()
         if record == BOUNDARY:
             geometry = pack['local_map']['municipality_area']['geometry']
@@ -393,8 +520,9 @@ def map_controls(page, origin, reader, width, record, interrupt, statuses):
     require(aerial.get_attribute('aria-pressed') == ('true' if expected else 'false'),
             'The aerial imagery control did not change the selected background')
     map_rendered(page, origin, width, expected, 'selected', images, owner=owner)
-    if interrupt:
+    if reader:
         verify_restored(frame, record, geometry, before, expected)
+    if interrupt:
         require(page.url == start_url, 'Map recovery navigated away from the decision')
         epochs = frame.locator('#layout-govmap').evaluate(
             'n=>[...new Set(n.ownerDocument.defaultView.mapTrace.map(e=>e.epoch))]')

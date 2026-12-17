@@ -5,7 +5,7 @@ const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {chromium, webkit} = require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home,example}=require('./reader-url.cjs');
-const {cancelledCatalogue, verifiedWorkflow}=require('./map-retry.cjs');
+const {monitorMap, verifiedWorkflow}=require('./map-retry.cjs');
 async function check(browserType,phone,sizes){
   const browser = await browserType.launch({headless:true});
   try {
@@ -17,24 +17,9 @@ async function check(browserType,phone,sizes){
       page=await browser.newPage({viewport:{width:sizes[0][0],height:sizes[0][1]},
         locale:'he-IL',timezoneId:'Asia/Jerusalem',isMobile:phone,hasTouch:phone});
       page.setDefaultTimeout(10000);
-      // WebKit omits the frame URL in some stacks. Record the actual origin
-      // and abort signal in that frame. No promise rejection is suppressed.
-      await page.exposeBinding('readerCatalogueAbort',({frame})=>{
-        if(new URL(frame.url()).origin==='https://www.govmap.gov.il')cancellations.push(true);
-      });
-      await page.addInitScript({content:`(() => {
-        const cancelled=${cancelledCatalogue.toString()};
-        window.addEventListener('unhandledrejection',event=>{
-          if(cancelled(location.origin,event.reason))window.readerCatalogueAbort();
-        });
-      })();`});
-      page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
-      page.on('response',resp=>{
-        const url=new URL(resp.url());
-        const catalogue=url.origin==='https://www.govmap.gov.il' && url.pathname==='/api/layers-catalog/baseLayers';
-        if((resp.url().startsWith(home)||catalogue) && resp.status()>=400)
-          errors.push(resp.status()+' '+new URL(resp.url()).pathname);
-      });
+      await monitorMap(page,errors,cancellations);
+      page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
+        errors.push(r.status()+' '+new URL(r.url()).pathname);});
       page.on('request',req=>{
         const url=new URL(req.url());
         if(['localhost','127.0.0.1'].includes(url.hostname) && url.port==='8769')
