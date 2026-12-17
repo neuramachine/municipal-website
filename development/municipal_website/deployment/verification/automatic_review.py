@@ -67,7 +67,26 @@ class LayoutFailure(ValueError):
                 self.mobile['mobile_'+engine]='PASS'
 
 
-def browser(profile_rows, close, zoom, log, pin, snapshot, targets):
+def navigation_contrast(folder, item):
+    rows=lines(folder/'tabs.jsonl')
+    matrix(rows,3,item,'Missing navigation contrast profiles')
+    ratios=[]
+    for r in rows:
+        require(r['id']=='G5.tabs' and r['engine']==PROFILES[r['profile']] and
+                not r.get('error') and not r['network'],'Navigation evidence mismatch')
+        require([t['tab'] for t in r['targets']]==['area','topics','projects'],'Missing navigation action')
+        for t in r['targets']:
+            tab=t['tab']
+            require(t['sel']=='#reader-home .rh-tabs button[data-tab="'+tab+'"]' and
+                    t['file']==r['profile']+'-tab-'+tab and t['text'].strip() and
+                    t['scale']==1 and type(t['duplicate']) is bool,'Invalid navigation sample')
+            ratio=contrast(folder,t)
+            if not t['duplicate']:
+                ratios.append(ratio)
+    return ratios
+
+
+def browser(profile_rows, close, zoom, log, pin, snapshot, targets, *, navigation=()):
     require(len(profile_rows)==3 and {r['profile'] for r,_ in profile_rows}==set(PROFILES),'Missing profile')
     ratios = []
     for r,folder in profile_rows+[close,zoom]:
@@ -96,9 +115,10 @@ def browser(profile_rows, close, zoom, log, pin, snapshot, targets):
     for target in zoom[0]['targets']:
         visible=zoom[0][target['sel']]
         require(visible[0] and visible[1] and visible[2].strip(),'Unreachable enlarged control')
+    ratios.extend(navigation)
     require(len(ratios)>=26,'Contrast sample count')
     layouts(log)
-    print('PASS saved Chromium and WebKit, focus, ARIA, 5 layouts, 26 contrast samples, minimum',round(min(ratios),3))
+    print('PASS saved Chromium and WebKit, focus, ARIA, 5 layouts,',len(ratios),'contrast samples, minimum',round(min(ratios),3))
 
 
 def layouts(log):
@@ -327,7 +347,7 @@ def network(root,out,item):
           'injected interruptions,',unfinished,'background reads unfinished at teardown')
 
 
-def evaluate_browser(out,item):
+def evaluate_browser(out,item,*,current=True):
     base=out/'browser'
     run=load(base/'run.json')
     require(run['cleanup'] and not run['identity']['development'] and
@@ -342,7 +362,8 @@ def evaluate_browser(out,item):
             and all(t['group']=='incomplete' for k in ('home','dialog') for t in r[k]['rows'])
             for r in audit),'Targeted axe follow-up missing or failed')
     browser([(r,base) for r in rows('manual')],(close,base),(zoom,base),out/'run.log',
-            item['pin'],item['snapshot'],{r['profile']:r for r in audit})
+            item['pin'],item['snapshot'],{r['profile']:r for r in audit},
+            navigation=navigation_contrast(base,item) if current else ())
     require(not run['failures'],'Incomplete browser tasks '+str(run['failures']))
 
 
@@ -386,6 +407,17 @@ def nearby_evidence(row, item):
                     'Missing successful response after request failure')
 
 
+def layer_evidence(row,item):
+    require(row['identity']==item['pin'] and row['edition']==item['snapshot'] and
+            row['end']['provider']=='govmap' and row['pin']['center'] and
+            len(row['proofs'])==len(row['exceptions'])==row['publicFailures'],
+            'Missing GovMap layer identity or cancellation evidence')
+    require(all(name in ('CanceledError','Unhandled Promise Rejection') for name in row['exceptions'])
+            and all(proof and proof['public']=='cancelled' and proof['provider']=='govmap'
+                    and proof['background']=='street' and 200<=proof['authenticated']<300
+                    for proof in row['proofs']),'Unproven layer catalogue replacement')
+
+
 def fresh_maps(out,item):
     folder=out/'browser'
     docs=lines(folder/'dashboard.jsonl')
@@ -396,6 +428,7 @@ def fresh_maps(out,item):
     require(len(maps)==6 and {(r['profile'],r['mode']) for r in maps}==
             {(p,k) for p in PROFILES for k in ('normal','recovery')},'Map matrix')
     for r in maps:
+        layer_evidence(r,item)
         require(r['pass'] and r['same'] and r['pin']['center']==r['end']['center']
                 and r['end']['layers']==['michrazim'] and r['selected']=='true','Map restoration')
         require(all('.gov.il' in e[0] or (e[0]=='127.0.0.1' and isinstance(e[2],int)
@@ -488,7 +521,7 @@ def fresh(root,folder,item,out,python,env):
     launch(out/'run.log',cmd+[HERE/'browser_lab.py',*common,'--output',out/'browser','--sha256',
            item['pin'],'--workspace',root,'--reader',READER,'--full'],env)
     network(root,out,item)
-    evaluate_browser(out,item)
+    evaluate_browser(out,item,current=True)
     fresh_maps(out,item)
     legacy=root/'reader-dec16/candidate'
     recovery=load(root.parent/'reader-rc/safeguards/recovery.json')
@@ -531,7 +564,7 @@ def followup(root,items,folders,out,python,evidence):
         print('Checking subsequent scored observations',folder)
         network(root,folder,item)
         try:
-            evaluate_browser(folder,item)
+            evaluate_browser(folder,item,current=False)
         except LayoutFailure as original:
             # Only this immutable probe measured mid-zoom. Never catch a
             # failure from a current run or substitute an earlier passing log.

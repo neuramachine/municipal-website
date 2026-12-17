@@ -250,6 +250,38 @@ class Qualification(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(first,second,second)
 
+    def test_layer_catalogue_evidence(self):
+        item=self.items['candidate']
+        row=dict(identity=item['pin'],edition=item['snapshot'],end=dict(provider='govmap'),
+                 pin=dict(center='camera'),proofs=[],exceptions=[],publicFailures=0)
+        qa.layer_evidence(row,item)
+        proof=dict(public='cancelled',authenticated=200,background='street',provider='govmap')
+        warning=dict(row,proofs=[proof],exceptions=['CanceledError'],publicFailures=1)
+        qa.layer_evidence(warning,item)
+        for change in (dict(publicFailures=0),dict(exceptions=['TypeError']),dict(proofs=[]),
+                       dict(proofs=[dict(proof,authenticated=502)]),dict(identity='wrong'),
+                       dict(end=dict(provider='local')),dict(pin=dict(center=None))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                qa.layer_evidence(dict(warning,**change),item)
+
+    def test_navigation_samples_are_complete_and_distinct(self):
+        item=self.items['candidate']
+        rows=[]
+        for profile,engine in qa.PROFILES.items():
+            targets=[dict(tab=tab,sel='#reader-home .rh-tabs button[data-tab="'+tab+'"]',
+                          file=profile+'-tab-'+tab,text='label',scale=1,duplicate=False)
+                     for tab in ['area','topics','projects']]
+            rows.append(dict(id='G5.tabs',profile=profile,engine=engine,identity=item['pin'],
+                             edition=item['snapshot'],attempt=1,status='PASS',network=[],
+                             errors=[],targets=targets))
+        rows[0]['targets'][0]['duplicate']=True
+        with patch.object(qa,'lines',return_value=rows),patch.object(qa,'contrast',return_value=5) as measure:
+            self.assertEqual(len(qa.navigation_contrast(self.root,item)),8)
+            self.assertEqual(measure.call_count,9)
+            rows[-1]['targets'].pop()
+            with self.assertRaisesRegex(ValueError,'Missing navigation action'):
+                qa.navigation_contrast(self.root,item)
+
     def test_unapproved_archive(self):
         fake=self.root/'old.json'
         fake.write_text('{"decision":"GO"}')

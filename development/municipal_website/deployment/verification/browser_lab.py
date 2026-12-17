@@ -21,6 +21,8 @@ def disclosure_observer():
 
 # The original journeys remain immutable and covered by qa_inputs.json.
 JOURNEY_SHA256 = {
+    'journeys_v2/map.cjs': '66181f953cd2f20d9cff695531ebb366fc739938109e915494f4ac5c8b2279dc',
+    'journeys_v2/tab-contrast.cjs': '0a67e171e0e531d82b91e4069c640799edf39c612d8f100fbb9a4c1a43feabf6',
     'journeys_v2/search-delivery.cjs': '545a4933648040aa6cdee8c032e885f74c27d4511ba36ef79c10d492532c2a41',
     'journeys_v2/nearby.cjs': '4163b68d53198e0656e3b02363d94ce72de1308c77b171d588daeaf0ef07c9ad',
     'journeys_v2/layers.cjs': '4f68d6d344ee234a464dabb4d6d8aad8bddfd2ee5e93099efdaa3cac4b34e4f9',
@@ -68,12 +70,12 @@ def run(args):
             save(config,dict(port=lab.port,root=str(dest/'releases/candidate'),out=str(out),
                              identity=identity,profiles=regression.PROFILES,axe=str(nav/'axe.min.js')))
             tasks=[qa/'p1/access.cjs',b/'reader-recheck/instrument/accessible.cjs',follow/'manual.cjs',
-                   disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
+                   observers/'tab-contrast.cjs',disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
                    nav/'witness.cjs',observers/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
             if args.reflow_only:
                 tasks=[args.reader/'check-reader-reflow.cjs']
             if args.full:
-                tasks.extend([final/'docs.cjs',final/'map.cjs',observers/'nearby.cjs'])
+                tasks.extend([final/'docs.cjs',observers/'map.cjs',observers/'nearby.cjs'])
             for task in tasks:
                 print('Browser', task,flush=True)
                 extra=dict(env,MUNICIPAL_READER_PORT=str(lab.port))
