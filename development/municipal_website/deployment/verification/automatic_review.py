@@ -346,6 +346,46 @@ def evaluate_browser(out,item):
     require(not run['failures'],'Incomplete browser tasks '+str(run['failures']))
 
 
+def nearby_evidence(row, item):
+    attempts=row['attempts']
+    require(row['status']=='PASS' and row['workflow'] and row['injected'] and
+            row['identity']==item['pin'] and row['edition']==item['snapshot'] and
+            1<=len(attempts)<=2 and not row['unresolved'],'SDK recovery or unresolved map failure')
+    for n,a in enumerate(attempts,1):
+        require(a['attempt']==n and a['injected'] and not a['errors'] and not a['unresolved']
+                and 0<a['controls']<=10000 and a['street']>a['streetBeforeReopen']>0
+                and (a['replaced'] or a['cache']),'Incomplete SDK attempt')
+        proofs=a['proofs']
+        require(len(proofs)==len(a['errorsDetail']) and all(e in (
+            ['CanceledError','canceled'],['Unhandled Promise Rejection','CanceledError: canceled'])
+            for e in a['errorsDetail']),'Unexpected map exception')
+        require((None in proofs)==(n<len(attempts)),'Unproven catalogue cancellation or unexpected replay')
+        for i,proof in enumerate(proofs):
+            if proof is None:
+                continue
+            public=[v for v in a['requests'] if v.get('cancellation')==i]
+            require(len(public)==1 and public[0]['kind']=='public' and 'status' not in public[0]
+                    and public[0]['failure'] and proof['public']=='cancelled'
+                    and 200<=proof['authenticated']<300 and proof['provider']=='govmap'
+                    and proof['background']=='street','Missing catalogue replacement evidence')
+        for req in a['requests']:
+            status=req.get('status',0)
+            diagnostic=status==401 and req.get('kind') in ('provider account','connectivity probe')
+            require(status<400 or diagnostic,'Unexpected map HTTP failure')
+            if not req.get('failure'):
+                continue
+            if diagnostic and req['failure'] in ('net::ERR_ABORTED','cancelled'):
+                continue
+            if 'cancellation' in req:
+                require(req.get('kind')=='public' and 'status' not in req and
+                        0<=req['cancellation']<len(proofs),'Unmatched public cancellation')
+                continue
+            require(any(v.get('responseOrder',0)>req['failureOrder'] and v['pathHash']==req['pathHash']
+                        and v.get('kind')==req.get('kind') and 200<=v.get('status',0)<300
+                        and v.get('complete') and not v.get('failure') for v in a['requests']),
+                    'Missing successful response after request failure')
+
+
 def fresh_maps(out,item):
     folder=out/'browser'
     docs=lines(folder/'dashboard.jsonl')
@@ -363,11 +403,7 @@ def fresh_maps(out,item):
     nearby=lines(folder/'nearby.jsonl')
     require(len(nearby)==3 and {r['profile'] for r in nearby}==set(PROFILES),'Missing SDK journey')
     for r in nearby:
-        require(r['workflow'] and r['injected'] and r['identity']==item['pin'] and
-                all(not t['errors'] for t in r['attempts']) and
-                (r['replaced'] or any(r['cache'])) and all(
-                    u.endswith(('/api/auth','/me','/refresh')) for u in r['unresolved']),
-                'SDK recovery or unresolved map failure')
+        nearby_evidence(r,item)
     controls=re.findall(r'map controls ms \w+ (\d+)',(out/'run.log').read_text())
     require(len(controls)>=3 and max(map(int,controls))<=10000,'Map controls budget')
 

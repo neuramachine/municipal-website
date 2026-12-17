@@ -1,0 +1,129 @@
+'use strict';
+const engines=require('playwright'), assert=require('node:assert/strict');
+const {check}=require('./layers.cjs');
+const {profiles,log,home,base,out,manifest}=require(process.env.K+'/common.cjs');
+const {purpose,replacement,nativeImage}=require('../../../../municipal_reader/verification/map-retry.cjs');
+const sdk='/govmap/api/govmap.api.js';
+const isSDK=u=>u.origin==='https://www.govmap.gov.il'&&u.pathname===sdk;
+
+async function run(profile){
+  const [name,,,mobile]=profiles[profile];
+  const expected='One interrupted SDK request, then real drawings, containment, radius, details, zoom and clear after reopening';
+  const start=Date.now(),attempts=[];
+  const row={id:'U1.nearby',profile,expected,attempts,status:'BLOCKED'};
+  try{
+    await check(engines[name],mobile,async (page,lookup)=>{
+      const current={attempt:attempts.length+1,errors:[],requests:[],start:Date.now()-start,
+        sdk:[],errorsDetail:[],injected:false,street:0};
+      attempts.push(current);
+      row.version=page.context().browser().version();
+      const index=new WeakMap(),bodyReads=[],publicFailures=new Map();
+      let event=0;
+      page.on('pageerror',e=>current.errorsDetail.push([e.name,
+        ['canceled','CanceledError: canceled'].includes(e.message)?e.message:'other']));
+      // Bind the status and any subsequent body cancellation to the same
+      // request. A credential-free probe never supplies native imagery.
+      page.on('request',req=>{
+        const u=new URL(req.url());
+        if(u.origin!==base&&!u.hostname.endsWith('.gov.il'))return;
+        const pathHash=require('crypto').createHash('sha256').update(u.origin+u.pathname).digest('hex');
+        const rec={pathHash,kind:purpose(req),at:Date.now()-start};
+        index.set(req,rec);
+        current.requests.push(rec);
+        if(isSDK(u)){
+          rec.urlHash=require('crypto').createHash('sha256').update(req.url()).digest('hex');
+          current.sdk.push(rec);
+        }
+      });
+      page.on('response',res=>{
+        const rec=index.get(res.request());
+        if(!rec)return;
+        rec.responseOrder=++event;
+        rec.status=res.status();
+        rec.image=nativeImage(res);
+        if(!rec.urlHash)return;
+        bodyReads.push((async()=>{
+          try{rec.finished=!(await res.finished());if(rec.status===200)rec.size=(await res.body()).length}
+          catch{rec.readError=true}
+        })());
+      });
+      page.on('requestfinished',req=>{
+        const rec=index.get(req);
+        if(!rec)return;
+        rec.complete=Date.now()-start;
+        if(rec.image==='street')current.street++;
+      });
+      page.on('requestfailed',req=>{
+        const rec=index.get(req);
+        if(!rec)return;
+        rec.failureOrder=++event;
+        rec.failure=req.failure()?.errorText||'failed';
+        if(rec.kind==='public')publicFailures.set(rec,lookup(req));
+      });
+      await page.route(isSDK,route=>{
+        current.injected=true;
+        return route.abort('failed');
+      },{times:1});
+      await page.goto(home,{waitUntil:'domcontentloaded'});
+      const step=Date.now();
+      await page.locator('[data-tab=area]').click();
+      const clock=()=>Math.max(1,10000-(Date.now()-step));
+      await page.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor({timeout:clock()});
+      const supervised=Object.hasOwn(manifest.files,'development/municipal_website/site/local-map.js');
+      await page.waitForFunction(supervised=>{
+        const w=document.querySelector('.rh-map')?.contentWindow;
+        return w?.govmap&&w.municipalMapState?.provider==='govmap'&&w.municipalMapState.status==='rendered'&&
+          (!supervised||w.municipalMapState.backgroundHealth==='reachable');
+      },supervised,{timeout:clock()});
+      current.controls=Date.now()-step;
+      assert(current.injected&&current.controls<=10000);
+      current.visible=(await page.locator('.rh-caption').innerText({timeout:1800})).slice(0,240);
+      await page.screenshot({path:out+'/'+profile+'-'+current.attempt+'-interruption.png',timeout:2500});
+      assert(current.street>0,'Missing native street image before reopening');
+      current.streetBeforeReopen=current.street;
+      current.reopen=Date.now()-start;
+      return async cancellations=>{
+        await Promise.all(bodyReads);
+        current.proofs=cancellations.map(map=>replacement(map)||null);
+        // The shared verifier alone decides warning vs single full replay.
+        // Never transfer replacement credit between requests or attempts.
+        for(const [rec,item] of publicFailures){
+          const i=cancellations.findIndex(map=>item&&map.catalogue[0]===item);
+          if(i>=0&&rec.status===undefined)rec.cancellation=i;
+        }
+        const good=v=>v.status===200&&v.finished&&v.complete&&v.size>0&&!v.readError;
+        current.replaced=current.sdk.some(v=>v.at>=current.reopen&&good(v));
+        current.cache=current.sdk.filter(v=>v.at>=current.reopen&&v.status===304&&v.finished&&v.complete&&
+          current.sdk.some(p=>p.urlHash===v.urlHash&&good(p)&&p.complete<v.at)).length;
+        assert(current.replaced||current.cache,'SDK not delivered on reopen');
+        assert(current.street>current.streetBeforeReopen,'Missing native street image after reopening');
+        current.unresolved=current.requests.filter(r=>{
+          if(r.status===401&&['provider account','connectivity probe'].includes(r.kind)&&
+              (!r.failure||['net::ERR_ABORTED','cancelled'].includes(r.failure)))return false;
+          if(r.status>=400)return true;
+          if(!r.failure||r.cancellation!==undefined)return false;
+          // Starting later is insufficient. The replacement response must
+          // actually follow the observed failure, even within one millisecond.
+          return !current.requests.some(v=>v.responseOrder>r.failureOrder&&
+            v.pathHash===r.pathHash&&v.kind===r.kind&&
+            v.status>=200&&v.status<300&&v.complete&&!v.failure);
+        }).map(r=>r.pathHash);
+        assert.deepEqual(current.unresolved,[]);
+      };
+    });
+    row.workflow=true;
+  }catch(e){
+    row.workflow=false;
+    row.reason=e.name+' '+e.message.split('\n')[0].replace(/https?:\S+/g,'[origin]').slice(0,145);
+    if(attempts.length)attempts.at(-1).errors.push(row.reason);
+  }
+  row.injected=attempts.length>0&&attempts.every(a=>a.injected);
+  row.replaced=attempts.every(a=>a.replaced);
+  row.cache=attempts.map(a=>a.cache||0);
+  row.unresolved=attempts.flatMap(a=>a.unresolved||[]);
+  row.ms=Date.now()-start;
+  row.status=row.workflow?'PASS':'FAIL';
+  log('nearby',row);console.log(profile,row.status,row.workflow,row.injected,row.replaced,row.unresolved.length);
+  if(!row.workflow)process.exitCode=1;
+}
+(async()=>{for(const p of Object.keys(profiles))await run(p)})().catch(e=>{console.error(e.name);process.exitCode=1});

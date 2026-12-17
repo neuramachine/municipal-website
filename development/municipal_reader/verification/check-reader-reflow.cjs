@@ -53,10 +53,17 @@ async function check(engine, width, height, scale) {
       state.previous = ready ? key : null;
       return stable && sample;
     };
-    const details = engine === webkit && scale > 1
-      ? await (await page.waitForFunction(measure, await page.evaluateHandle(scale => ({scale}), scale),
-          {polling:'raf'})).jsonValue()
-      : await page.evaluate(measure);
+    let details;
+    if (engine === webkit && scale > 1) {
+      // Paint the newly revealed frame before sampling WebKit's layout.
+      // Charge painting and both matching samples to the same time limit.
+      const deadline = performance.now()+5500;
+      await page.screenshot({timeout:5500});
+      const state = await page.evaluateHandle(scale => ({scale}), scale);
+      const timeout = Math.floor(deadline-performance.now());
+      assert(timeout > 0, 'WebKit frame did not paint within the layout budget');
+      details = await (await page.waitForFunction(measure, state, {polling:'raf',timeout})).jsonValue();
+    } else details = await page.evaluate(measure);
     console.log(JSON.stringify({engine:engine.name(),width,height,scale,details}));
     assert.deepEqual(details.overflow, []);
     assert(Math.abs(details.inner * scale - details.outer) <= 2);

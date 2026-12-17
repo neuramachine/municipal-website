@@ -19,6 +19,27 @@ def disclosure_observer():
     return path
 
 
+# The original journeys remain immutable and covered by qa_inputs.json.
+JOURNEY_SHA256 = {
+    'journeys_v2/search-delivery.cjs': '545a4933648040aa6cdee8c032e885f74c27d4511ba36ef79c10d492532c2a41',
+    'journeys_v2/nearby.cjs': '4163b68d53198e0656e3b02363d94ce72de1308c77b171d588daeaf0ef07c9ad',
+    'journeys_v2/layers.cjs': '4f68d6d344ee234a464dabb4d6d8aad8bddfd2ee5e93099efdaa3cac4b34e4f9',
+    '../../../municipal_reader/verification/check-reader-reflow.cjs': '2ca201cc30a0534aac0a90c0d7fa13606100e9e378b9b62d97cf6a3697dbf6c0',
+    '../../../municipal_reader/verification/map-retry.cjs': 'e60e859cf7b31086f8f9adef773468692ffdad01dfc48016d25ae3846f580e8c',
+    '../macos/map-evidence.js': 'be8170d085f6416d1cc6dc488583f075024d6e4110a8bd1a0b1bde31cd2ca440',
+}
+
+
+def journey_observers():
+    root = Path(__file__).parent
+    for name, digest in JOURNEY_SHA256.items():
+        path = root/name
+        if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError('Changed independent QA journey '+name)
+    print('Verified browser observers', JOURNEY_SHA256, flush=True)
+    return root/'journeys_v2'
+
+
 def run(args):
     b = args.workspace
     qa = b.parent/'reader-phase3b/municipal-website/development/municipal_reader/verification'
@@ -34,6 +55,7 @@ def run(args):
     env = dict(os.environ, B=str(b), K=str(qa/'p1'), U=str(qa/'p1'), J=str(qa/'p0'),
                X=str(qa/'regression'), C=str(qa), Q=str(b/'reader-phase3b'),
                Y=str(b/'reader-recheck'), LAST=str(out.parent), F2=str(args.candidate))
+    observers=journey_observers()
     failures=[]
     with tempfile.TemporaryDirectory(prefix='reader-qualification-') as tmp:
         lab=Lab(Path(tmp).resolve(),args)
@@ -47,11 +69,11 @@ def run(args):
                              identity=identity,profiles=regression.PROFILES,axe=str(nav/'axe.min.js')))
             tasks=[qa/'p1/access.cjs',b/'reader-recheck/instrument/accessible.cjs',follow/'manual.cjs',
                    disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
-                   nav/'witness.cjs',nav/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
+                   nav/'witness.cjs',observers/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
             if args.reflow_only:
                 tasks=[args.reader/'check-reader-reflow.cjs']
             if args.full:
-                tasks.extend([final/'docs.cjs',final/'map.cjs',final/'nearby.cjs'])
+                tasks.extend([final/'docs.cjs',final/'map.cjs',observers/'nearby.cjs'])
             for task in tasks:
                 print('Browser', task,flush=True)
                 extra=dict(env,MUNICIPAL_READER_PORT=str(lab.port))

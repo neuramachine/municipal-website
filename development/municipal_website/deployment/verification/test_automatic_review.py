@@ -202,6 +202,54 @@ class Qualification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Changed independent QA disclosure'):
                 browser_lab.disclosure_observer()
 
+    def test_journey_sources_are_frozen(self):
+        import browser_lab
+        sources = qa.load(qa.HERE/'qa_inputs.json')['fixtures']['paths']
+        for old in ('reader-navigation/search-delivery.cjs','reader-step3-final/qa/nearby.cjs',
+                    'reader-step3-final/qa/layers.cjs'):
+            self.assertIn(old, sources)
+        self.assertEqual(browser_lab.journey_observers(),qa.HERE/'journeys_v2')
+        for name in browser_lab.JOURNEY_SHA256:
+            with self.subTest(name=name), patch.dict(browser_lab.JOURNEY_SHA256,{name:'0'*64}):
+                with self.assertRaisesRegex(ValueError,'Changed independent QA journey'):
+                    browser_lab.journey_observers()
+
+    def test_nearby_replay_and_diagnostics(self):
+        item=self.items['candidate']
+        proof=dict(public='cancelled',authenticated=200,background='street',provider='govmap',
+                   selected=0,drawn=1)
+        public=dict(kind='public',failure='cancelled',cancellation=0)
+        diagnostic=dict(kind='connectivity probe',status=401)
+        attempt=dict(attempt=1,errors=[],errorsDetail=[['CanceledError','canceled']],
+                     injected=True,controls=9999,replaced=True,cache=0,unresolved=[],
+                     requests=[public,diagnostic],proofs=[proof],streetBeforeReopen=1,street=2)
+        def verify(*attempts):
+            qa.nearby_evidence(dict(identity=item['pin'],edition=item['snapshot'],status='PASS',
+                workflow=True,injected=True,attempts=attempts,unresolved=[]),item)
+        verify(attempt)
+        failed=dict(kind='native image',failure='cancelled',failureOrder=2,pathHash='a')
+        later=dict(kind='native image',status=200,responseOrder=3,complete=12,pathHash='a')
+        verify(dict(attempt,requests=[public,failed,later]))
+        for invalid in (dict(responseOrder=1),dict(status=401),dict(pathHash='b'),
+                        dict(kind='connectivity probe'),dict(complete=None)):
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                verify(dict(attempt,requests=[public,failed,dict(later,**invalid)]))
+        first=dict(attempt,proofs=[None])
+        second=dict(attempt,attempt=2)
+        verify(first,second)
+        for change in (dict(controls=10001),dict(injected=False),dict(street=1),
+                       dict(errorsDetail=[['TypeError','failed']]),dict(proofs=[None]),
+                       dict(proofs=[dict(proof,authenticated=502)]),dict(requests=[]),
+                       dict(requests=[dict(public,status=200)]),
+                       dict(requests=[public,dict(kind='native image',status=401)]),
+                       dict(requests=[public,dict(kind='provider account',status=502)])):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                verify(first,dict(second,**change))
+        with self.assertRaises(ValueError):
+            verify(attempt,second)
+        with self.assertRaises(ValueError):
+            verify(first,second,second)
+
     def test_unapproved_archive(self):
         fake=self.root/'old.json'
         fake.write_text('{"decision":"GO"}')

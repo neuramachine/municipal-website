@@ -14,7 +14,14 @@ function fitDashboard(){
   if(scale > 1) document.documentElement.style.setProperty('--reader-scale', scale);
   else document.documentElement.style.removeProperty('--reader-scale');
 }
-new ResizeObserver(() => requestAnimationFrame(fitDashboard)).observe(document.documentElement);
+// Keep the frame's compensation in the same layout as a change of root
+// zoom. A loaded WebKit frame can retain the intermediate doubled scale.
+new MutationObserver(() => {
+  const root = document.documentElement;
+  if (Number(getComputedStyle(root).zoom) !== Number(root.style.getPropertyValue('--reader-scale') || 1))
+    fitDashboard();
+}).observe(document.documentElement, {attributes:true, attributeFilter:['style']});
+new ResizeObserver(fitDashboard).observe(document.documentElement);
 fitDashboard();
 const dashboardPath = '/municipalities/ask';
 const headerMenuAliases = {renters:'resident-questions', neighborhoods:'resident-questions', topics:'council-questions'};

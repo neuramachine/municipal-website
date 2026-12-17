@@ -313,6 +313,7 @@
   // Stored dashboards put a topic button inside its disclosure. Preserve both
   // native controls and the topic listener when search rebuilds the tree.
   const topicTree = document.getElementById('narrative-tree');
+  topicTree.setAttribute('role', 'group');
   function separateTopicControls() {
     for (const button of topicTree.querySelectorAll('.nTreeBranch > summary > button.nTreeButton')) {
       const summary = button.parentElement;
