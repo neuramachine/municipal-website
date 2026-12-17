@@ -1,8 +1,24 @@
 import {normalize,citySearch} from './menu-search.js?v=5';
 
+export const reviewedLabel='שאלות עם תשובה ומקור';
+export function reviewedMenu(doc){
+  const menu=JSON.parse(doc.querySelector('meta[name="reviewed-questions"]')?.content || 'null');
+  return city=>menu?.city===city ? menu.rows : [];
+}
+
+// Apply the existing menu filter to each wording separately. One row per answer.
+export function reviewedTitle(row,query){
+  const text=normalize(query);
+  if(!text)return query ? null : row.questions[0];
+  const words=text.split(' '), numbers=text.match(/\d+/g)||[];
+  return row.questions.find(q=>normalize(q)===text) ||
+    row.questions.find(q=>hasNumbers(q,numbers)&&words.every(w=>normalize(q).includes(w)));
+}
+
 // Two perspectives for the same reader. Bookmarks retain their original keys.
 export const audienceLabels={resident:'שאלות לתושב',decision:'שאלות על החלטות'};
 export function questionHeader(doc,nav,resident,cityPicker) {
+  const reviewed=reviewedMenu(doc);
   const group=doc.createElement('div');
   group.className='pt-question-header';
   resident.before(group);
@@ -111,7 +127,17 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     list.classList.toggle('pt-impact-order', audience === 'decision' && byImpact);
     for (const q of questions) {
       const row = node('li');
-      const link = makeLink(q);
+      let link;
+      if(q.kind==='reviewed-question'){
+        link=node('button','layoutQuestion',q.title);
+        link.type='button';
+        link.dataset.reviewedId=q.id;
+        link.onclick=()=>{
+          if(q.city!==cityPicker.value)return;
+          closeMenu();
+          doc.getElementById('rag-dashboard').layoutSearch.selectReviewed({id:q.id,question:link.textContent});
+        };
+      }else link=makeLink(q);
       const year = q.relevance_year ?? null;
       if (q.year_basis) link.title = [q.year_basis.role, q.year_basis.date].join(' · ');
       if (audience === 'decision') {
@@ -153,7 +179,9 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       const matches=text=>hasNumbers(text,numbers)&&words.every(word=>text.includes(word));
       if(mapGroup)list.classList.toggle('rq-maps-only',subset===mapGroup);
       for (const {row,item,title,year,heading,map,action} of rows) {
-        const titleMatch=matches(title);
+        const prompt=item.kind==='reviewed-question' && reviewedTitle(item,query);
+        if(prompt)row.firstElementChild.textContent=prompt;
+        const titleMatch=item.kind==='reviewed-question' ? Boolean(prompt) : matches(title);
         // Check each published name separately. Never join numbers from
         // two lots or pick an arbitrary site for an ambiguous search.
         const sites=words.length?map?.locations?.filter(site=>matches(site.text)):[];
@@ -229,6 +257,12 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     const {container, menu} = panel;
     if (panel.city !== cityPicker.value) panel.subject = null;
     panel.city = cityPicker.value;
+    const extra=audience==='resident'?reviewed(panel.city):[];
+    if(extra.length){
+      labels=new Map([['reviewed',reviewedLabel],...labels]);
+      questions=[...extra.map(row=>({...row,city:panel.city,kind:'reviewed-question',subject:'reviewed',
+        title:row.questions[0],context:[row.subject,row.historical&&'מידע היסטורי',row.date].filter(Boolean).join(' · ')})),...questions];
+    }
     menu.hidden = !questions.length;
     const byImpact = questions.some(q => q.priority_order === 'impact');
     if (audience === 'decision' && !byImpact)
@@ -299,9 +333,14 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       if (!query) return;
       const words=query.split(' ');
       const numbers=query.match(/\d+/g)||[];
-      const hits=questions.filter(q=>hasNumbers(q.title,numbers)&&words.every(w=>normalize(q.title).includes(w)));
+      const hits=questions.filter(q=>q.kind==='reviewed-question' ? reviewedTitle(q,query) :
+        hasNumbers(q.title,numbers)&&words.every(w=>normalize(q.title).includes(w)));
       matches.append(node('p','',hits.length ? hits.length+' שאלות' : 'לא נמצאו שאלות מתאימות'));
-      if(hits.length)matches.append(questionList(hits,audience,byImpact,makeLink).list);
+      if(hits.length){
+        const group=questionList(hits,audience,byImpact,makeLink);
+        if(extra.length)group.filter(query);
+        matches.append(group.list);
+      }
     };
     resetFilters.push(()=>{filterAll.value='';matches.replaceChildren();filterAll.hidden=panel.subject!==null;});
     container.replaceChildren(filterAll,matches,index, ...sections.values());
@@ -326,7 +365,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       // for the requested audience, with the latest city and route.
       for (const [audience,panel] of Object.entries(panels)) {
         const questions = rows.filter(q => q.audience === audience);
-        panel.menu.hidden = !questions.length;
+        panel.menu.hidden = !questions.length && !(audience==='resident' && reviewed(cityPicker.value).length);
         panel.prepare = () => {
           panel.prepare = null;
           fillPanel(audience, questions, makeLink, labels);

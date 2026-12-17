@@ -434,7 +434,10 @@ class Proxy(BaseHTTPRequestHandler):
                 return self.reply(415)
             try:
                 data = json.loads(self.rfile.read(int(lengths[0])))
-                if (not isinstance(data, dict) or set(data) - {'query', 'municipality', 'record'} or
+                fields = {'query', 'municipality', 'record'}
+                if reader and path == '/context-api/search-suggestions':
+                    fields.add('reviewed')
+                if (not isinstance(data, dict) or set(data) - fields or
                         data.get('municipality', CITY) != CITY or
                         not all(isinstance(v, str) for v in data.values()) or
                         not 1 <= len(data.get('query', '').strip()) <= 500):
@@ -656,6 +659,9 @@ class Proxy(BaseHTTPRequestHandler):
                 results.append({'kind': 'decision', 'title': row['title'], 'href': link})
         value['results'] = results
         if 'statements' in value:
+            # A reviewed response is indivisible even if only one citation was removed.
+            if value.get('reviewed') and any(c['reference'] not in remapped for c in value['statements']):
+                return dict(status='unavailable',results=[],statements=[],questions=[])
             value['statements'] = [{**claim, 'reference': remapped[claim['reference']]}
                                    for claim in value['statements'] if claim['reference'] in remapped]
             for claim in value['statements']:

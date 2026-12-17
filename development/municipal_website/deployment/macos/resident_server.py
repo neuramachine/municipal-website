@@ -3,6 +3,7 @@
 import argparse
 from base64 import b64encode
 from hashlib import sha256
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
@@ -176,6 +177,11 @@ class Edition:
         if index_path := os.environ.get('MUNICIPAL_RESEARCH_INDEX'):
             from research_index import ResearchIndex
             self.catalog.research = ResearchIndex(Path(index_path), DATA, CITY, self.catalog)
+        self.reviewed = None
+        if catalogue := os.getenv('MUNICIPAL_REVIEWED_QUESTIONS'):
+            from reviewed_questions import ReviewedQuestions
+            self.reviewed = ReviewedQuestions(self.catalog.research, DATA, catalogue,
+                                              os.getenv('MUNICIPAL_REVIEWED_QUESTIONS_SHA256'))
         self.coverage = {'inventory':{'documents':len(self.catalog.rows),
                                       'text_pages':self.catalog.text_pages,
                                       'statuses':{'image_only_needs_text':self.catalog.images_only,
@@ -193,10 +199,17 @@ class Edition:
         if (READER / 'site/progress-timeline/index.html').is_file():
             self.pages[READER_INTERNAL + PAGE] = load_app_page(READER / 'site/progress-timeline/index.html',
                                                              reader=True)
+            menu = b''
+            if self.reviewed:
+                content = escape(json.dumps(self.reviewed.menu(),ensure_ascii=False))
+                menu = f'<meta name="reviewed-questions" content="{content}">'.encode()
+                home, policy = self.pages[READER_INTERNAL + PAGE]
+                self.pages[READER_INTERNAL + PAGE] = home.replace(b'</head>',menu+b'</head>',1), policy
             self.pages[READER_INTERNAL + '/progress-timeline/index.html'] = self.pages[READER_INTERNAL + PAGE]
             body, policy = self.pages['/municipalities/ask']
             extras = (b'<script defer src="/source-viewer.js"></script><link rel="stylesheet" href="/source-viewer.css">'
                       b'<script defer src="/reader.js"></script><link rel="stylesheet" href="/reader.css">')
+            extras += menu
             if b'</head>' not in body:
                 raise ValueError('Reader requires the shared dashboard template')
             self.pages[READER_INTERNAL + '/municipalities/ask'] = body.replace(b'</head>', extras + b'</head>', 1), policy
@@ -419,6 +432,11 @@ class Handler(BaseHTTPRequestHandler):
             if self.path.endswith('/ask'):
                 record = row.get('record','')
                 return self.value(local_answers.ask(query,CITY,record if record in self.server.edition.records else ''))
+            if 'reviewed' in row:
+                reviewed = self.server.edition.reviewed
+                if not reviewed:
+                    return self.send_error(404)
+                return self.value(reviewed.lookup(query,row['reviewed']))
             hits, warnings = search_index.retrieve(query,CITY)
             return self.value({'results':hits,'warnings':warnings})
         except (ValueError, KeyError, TypeError, AttributeError):

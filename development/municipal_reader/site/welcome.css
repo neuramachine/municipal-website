@@ -53,6 +53,7 @@
 }
 #reader-home .rh-list{display:flex;flex-direction:column;margin:14px 0}
 #reader-home :is(.rh-row,.rh-project,.rh-question){display:block;position:relative;min-width:0;overflow-wrap:anywhere}
+#reader-home button.rh-question{width:100%;text-align:start;border:0;border-radius:0}
 #reader-home .rh-list>:is(.rh-row,.rh-project,.rh-question),#reader-home #rh-content>.rh-project{padding:20px 26px}
 #reader-home .rh-list>:first-child{border-start-start-radius:18px;border-start-end-radius:18px}
 #reader-home .rh-list>:last-child{border-end-start-radius:18px;border-end-end-radius:18px}

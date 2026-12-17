@@ -482,7 +482,7 @@
     updatePreviousShortcut();
   }
   function options() {
-    return [...dropdown.querySelectorAll('.protocolPlaceOptions button, #municipal-menu-matches button, a')].filter(n => n.getClientRects().length);
+    return [...dropdown.querySelectorAll('.protocolPlaceOptions button, #municipal-menu-matches button, [data-reviewed-choice], a')].filter(n => n.getClientRects().length);
   }
   function setActive(index) {
     const links = options();
@@ -545,6 +545,8 @@
     searchForm.classList.remove('hasSearchMatch');
     matchText.textContent = '';
     clearTimeout(previewTimer);
+    clearTimeout(reviewedTimer);
+    retryChoice = null;
     controller?.abort();
     controller = new AbortController();
     placeSearch?.clear();
@@ -636,7 +638,16 @@
   root.layoutSearch = {
     getQuery: queryNow, bindMatchLink,
     resumeReaderQuery(){ showSearchDropdown(Boolean(queryNow())); },
-    openReaderQuery(query,address){
+    selectReviewed(row) {
+      if (reviewedMenu?.city !== searchCity()) return;
+      clearSearch();
+      searchInput.focus({preventScroll:true});
+      searchInput.value = row.question;
+      schedule();
+      stage = 'pending';
+      answer(controller,row);
+    },
+    openReaderQuery(query,address,choice){
       clearSearch();
       // The dashboard may select a default record during startup. It was
       // never chosen by the person asking this city-wide question.
@@ -653,7 +664,7 @@
         // The home form already received an explicit submit. Keep its local
         // matches and use the same quota, retry and citation UI as Enter.
         stage='pending';
-        answer(controller);
+        answer(controller,choice);
       }
     },
     showMatch, selectMatch,
@@ -879,7 +890,7 @@
       const pageLabel=pages.length>1?'עמודים '+pages.join(', '):row.page&&'עמוד '+row.page;
       details.append(searchNode('summary',[row.title,sourceDate,pageLabel].filter(Boolean).join(' · ')||'פרטי המקור'));
       for(const quote of quotes){
-        if(texts.has(quote))continue;
+        if(!data.reviewed && texts.has(quote))continue;
         const block=searchNode('blockquote',quote);
         block.dir='auto';
         details.append(block);
@@ -900,7 +911,18 @@
   // One ID per submitted search, retained for a deliberate retry after
   // a timeout. Editing the question replaces its controller and identity.
   const searchIds = new WeakMap();
-  function fetchSearch(endpoint, signal) {
+  const reviewedMenu = JSON.parse(document.querySelector('meta[name="reviewed-questions"]')?.content || 'null');
+  const wording = text => text.trim().replace(/\?$/, '').trim().replace(/\s+/g,' ');
+  function exactReviewed() {
+    if (reviewedMenu?.city !== searchCity()) return;
+    const query = wording(queryNow());
+    for (const row of reviewedMenu.rows) {
+      const question = row.questions.find(q => wording(q) === query);
+      if (question) return {...row,question};
+    }
+  }
+  let reviewedTimer, retryChoice;
+  function fetchSearch(endpoint, signal, reviewed) {
     const params = new URL(location.href).searchParams;
     const headers={'Content-Type':'application/json'};
     if(endpoint==='ask' && crypto.randomUUID){
@@ -909,7 +931,7 @@
     }
     return fetch('/context-api/' + endpoint, {
       method:'POST', headers, signal,
-      body:JSON.stringify({query:queryNow(), municipality:searchCity(),
+      body:JSON.stringify({query:queryNow(), municipality:searchCity(), reviewed,
         record:fromHome?'':params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
     }).then(response => {
       if (endpoint === 'ask' && [401,403,429].includes(response.status)) {
@@ -935,8 +957,40 @@
       // Suggestions are optional. The full search owns the final status.
     }
   }
-  async function answer(request) {
+  async function suggestReviewed(request) {
+    const exact = exactReviewed();
+    let rows;
+    try {
+      rows = exact ? [exact]
+        : (await fetchSearch('search-suggestions',request.signal,'')).questions;
+    } catch { return; } // Optional navigation must never own the search state.
+    if (!current(request) || dropdown.hidden || activeResult >= 0 || !rows?.length ||
+        !['pending','local-results','browse-results'].includes(stage)) return;
+    const list = searchNode('div', '', 'municipalSearchLinks');
+    list.id = 'reviewed-choices';
+    list.append(searchNode('small','שאלות עם תשובה ומקור'));
+    for (const row of rows) {
+      const button = searchNode('button', '', 'nSearchResult');
+      button.type = 'button';
+      button.dataset.reviewedChoice = row.id;
+      const label = [row.subject, row.historical && 'מידע היסטורי', row.date].filter(Boolean).join(' · ');
+      button.append(searchNode('small',label), searchNode('strong',row.question));
+      button.onclick = () => answer(request,row);
+      list.append(button);
+    }
+    answerBox.replaceChildren(list);
+    searchInput.setAttribute('aria-controls',list.id+' '+searchInput.getAttribute('aria-controls'));
+  }
+  async function answer(request, choice = retryChoice) {
     if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
+    clearTimeout(reviewedTimer);
+    retryChoice = null;
+    const exact = exactReviewed();
+    if (choice || exact) clearTimeout(previewTimer);
+    if (answerBox.querySelector('#reviewed-choices')) {
+      answerBox.replaceChildren();
+      searchInput.setAttribute('aria-controls',resultList.id);
+    }
     stage = 'asking';
     if (fromHome) cityResults(true);
     if (moreSearch) moreSearch.hidden = true;
@@ -956,6 +1010,7 @@
       return false;
     }
     function retry(status) {
+      retryChoice = choice;
       stage = 'retry';
       searchStatus(status, retryMessages[status]+(localHits.length?' אפשר להמשיך בתוצאות מהמאגר.':''));
       dropdown.scrollTop = 0;
@@ -969,7 +1024,21 @@
     }
     const timer = setTimeout(expire, answerTimeoutMs);
     try {
-      const data = await fetchSearch('ask', attempt.signal);
+      let data;
+      // Only an explicit choice or a known exact formulation can take this route.
+      // Never wait for, or act on, approximate suggestions during submission.
+      if (choice || exact) {
+        data = await fetchSearch('search-suggestions', attempt.signal, choice?.id || '');
+        if (!stillAsking()) return;
+        const expected = choice || exact;
+        if ((choice || data.reviewed || data.status === 'unavailable') &&
+            (data.reviewed !== expected.id || data.question !== expected.question)) {
+          stage = 'pending';
+          searchStatus('ready','התשובה אינה זמינה עוד. אפשר לחפש במסמכי הרשות.');
+          return;
+        }
+      }
+      if (!data?.reviewed) data = await fetchSearch('ask', attempt.signal);
       clearTimeout(timer);
       if (!stillAsking()) return;
       if (performance.now() >= deadline) return expire();
@@ -992,6 +1061,11 @@
         return retry(data.status);
       }
       if (!['answered','insufficient_evidence'].includes(data.status)) return retry('error');
+      if (data.reviewed) {
+        // A selected question has its own answer, even alongside a project overview.
+        projectBox.replaceChildren();
+        searchInput.setAttribute('aria-controls',resultList.id);
+      }
       const cited=renderAnswer(data);
       renderHits(data.results.filter(row=>!cited.has(row)));
       const sourcesOnly = data.status === 'insufficient_evidence' && data.results.some(r => r.source_only);
@@ -1003,8 +1077,11 @@
         ? resultList.querySelector('a:not([data-source-only])') : resultList.childElementCount);
       if (!broader.hidden) expandMatches(false);
       stage = 'done';
-      showMatch(queryNow());
-      searchStatus(data.status, sourcesOnly
+      showMatch(choice?.question || queryNow());
+      if (choice && fromHome) resultTitle.textContent = choice.question;
+      const reviewedLabel = [data.historical ? 'תשובה היסטורית לפי המקור' : 'תשובה לפי הפרסום השמור',
+        data.date].filter(Boolean).join(' · ');
+      searchStatus(data.status, data.reviewed ? reviewedLabel : sourcesOnly
         ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
         : cited.size ? (projectBox.childElementCount?'':'קטעים שנבחרו אוטומטית מהמקורות') : 'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.');
       if (data.warnings?.includes('pages_unavailable')) feedback.append(' חיפוש בעמודי המסמכים הושלם חלקית.');
@@ -1024,6 +1101,9 @@
     stage = 'pending';
     searchStatus('searching', 'מחפש…', true);
     const request = controller;
+    if (reviewedMenu?.city === searchCity()) {
+      reviewedTimer = setTimeout(() => suggestReviewed(request), 240);
+    }
     const address = numberedAddress(queryNow());
     if (localSearch) {
       const {hits, decisionOnly, browse, overview} = localSearch(queryNow(), searchCity());
@@ -1070,6 +1150,7 @@
     if (key !== currentKey() || !stage || stage === 'selected') schedule();
     showSearchDropdown(true);
     // The search stage already accounts for numbered decision matches.
+    if (exactReviewed() && ['project','address'].includes(stage)) stage = 'pending';
     if (stage === 'project') dropdown.scrollTop=0;
     else if (stage === 'address') submitAddress(controller);
     else if (stage === 'map-results' || stage === 'map-retry') {

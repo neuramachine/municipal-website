@@ -125,3 +125,39 @@ The Reader can select approved units and ordinary passages together. A passage s
 ### Optional local relevance verification
 
 Leave both answer settings and `MUNICIPAL_ANSWER_VERIFIER_API` unset for ordinary Reader search. With the version 2 answer index and checksum configured, setting this third variable to a loopback Ollama API such as `http://127.0.0.1:11434/api/` enables one binary check on the first whole eligible record. Omitting this third setting preserves the earlier experimental selector. Preload `qwen3.8:27b-q4_K_M` with a 4096 token context. The verifier checks the pinned digest and shares the request deadline. A busy, unavailable or negative verifier returns to ordinary retrieval without answer-record boosts or supplements. A positive result establishes only one requested point. The existing 8B model handles complementary passages and sensitive financial or business scope. Never treat search examples as evidence.
+
+### Local reviewed questions
+
+Leave `MUNICIPAL_REVIEWED_QUESTIONS` and `MUNICIPAL_REVIEWED_QUESTIONS_SHA256` unset for ordinary Reader behavior. This local option uses the approved resident package, its research and reviewed search files and the packaged web digest. Leave the experimental answer index, its checksum and verifier unset. Use the website's pinned Python requirements, including Playwright for the archive viewer.
+
+The [offline importer](verification/reviewed-questions/prepare.py) takes the approved resident directory and a new private output path. It reads the two trusted source-review ledgers, checks their previous canonical IDs and edition receipts in the existing immutable inventory and applies the [reviewed question associations](verification/reviewed-questions/reviews.jsonl). Keep independent review and exclusions in the ledger. The reviewer's independent answer is never published. No inference or paid queue access is needed.
+
+To opt in, supply the catalogue path and the SHA-256 printed by the importer in the two settings above before starting the local Reader. The Reader verifies the release, dependencies and original spans before loading a temporary FTS table in memory. An exact match preserves all text except surrounding or repeated whitespace and the final question mark. Specialist decisions take precedence. Browse “שאלות עם תשובה ומקור” from the home page or the resident menu. Its filters search eligible wordings and display one question per answer. While typing in the Reader dropdown, up to three optional questions can appear. Selection checks the query, offered wording and citations again. Submitting a different question continues through ordinary search without waiting for suggestions. The saved assessment predates this integration and includes the failed matches. Removing both settings and restarting disables the feature.
+
+The [local preview](verification/reviewed-questions/preview.py) uses the saved catalogue and pins its checksum. Run it with the approved resident directory, a private runtime directory and a free loopback port. It blocks model calls, including ordinary generation on a catalogue miss. The installed ordinary Reader has no such preview guard. The [assessment](verification/reviewed-questions/results.json) covers one saved question set. Keep the option disabled by default.
+
+#### Running the retained local version
+
+From `development/municipal_website`, use a Python environment with `requirements.txt` installed. Supply the approved Reader release with its original `release.json` and complete `site/resident` directory (snapshot `dae7102baaa51db49a329e19527894c47d91d7f479466d1aae03c8aab65da5e3`). Set `ed` to that absolute resident directory. Runtime uses the checked-in catalogue (SHA-256 `99e1d365e48bbc30526b522d2ec88972896c89c81c598eca257f2ac0dabdb1ac`) and the package, including the research and reviewed search indexes. No experimental database is required.
+
+For a guarded preview and focused checks, make Node Playwright and its Chromium browser available. Port zero selects a free loopback port. Wait for the new runtime directory's `ready.json` and use its URL. Stop only this preview when finished.
+
+```sh
+v=verification/reviewed-questions
+export rt="$(mktemp -d)"
+python -B "$v/preview.py" "$ed" "$rt" 0 >"$rt/server.log" 2>&1 &
+preview_pid=$!
+# After ready.json appears
+python -B "$v/checks.py" "$ed"
+node "$v/browser.cjs"
+kill "$preview_pid"
+```
+
+[Source reviews](verification/reviewed-questions/source-reviews.jsonl) retain the 74 original review rows byte for byte, matched by receipt. The separate wording ledger preserves the inclusion and exclusion decisions. These were independent AI reviews. The browser check embeds one historical failed suggestion as a regression fixture.
+
+Only regeneration needs the external verification directory. Keep its original `answer-enrichment/reviews.jsonl`, `answer-expansion/reviews.jsonl`, `answer-expansion/freeze.json` and `answer-expansion/answers.sqlite3` together. The importer checks their fingerprints and needs the full ledgers to reproduce exclusions. With `inputs` set to that directory and a fresh output path, verify the result with
+
+```sh
+python -B "$v/prepare.py" "$ed" "$rt/rebuilt.json" "$inputs"
+cmp "$rt/rebuilt.json" "$v/catalogue.json"
+```

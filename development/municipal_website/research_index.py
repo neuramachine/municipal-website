@@ -221,15 +221,15 @@ class ResearchIndex:
             return result
         return self.ranked_pages(query, scope_words, select_sources) or result or []
 
-    def structured(self, query, scope_words):
-        result=self._structured(query,scope_words)
+    def structured(self, query, scope_words, *, supplement_tenders=True):
+        result=self._structured(query,scope_words,supplement_tenders=supplement_tenders)
         if result and any('ident' in r and not sp.eligible(self.catalog,r['ident'],r.get('pages',[1])) for r in result):
             return []
         if getattr(self,'web',None) and result and any(r['ident'] in self.web.hidden for r in result):
             return [] if resolution(result) is Resolution.ABSTAIN else None
         return result
 
-    def _structured(self, query, scope_words):
+    def _structured(self, query, scope_words, *, supplement_tenders=True):
         if self.enrichment is not None:
             from official_pages import lookup
             directory = getattr(self, 'directory', None)
@@ -240,7 +240,8 @@ class ResearchIndex:
                 return verified
             tenders = getattr(self, 'tenders', None)
             if tenders:
-                result = tenders.lookup(query,self.catalog,lambda: self.ranked_pages(query,scope_words,None))
+                related = (lambda: self.ranked_pages(query,scope_words,None)) if supplement_tenders else None
+                result = tenders.lookup(query,self.catalog,related)
                 if result==[] and getattr(self,'web',None):
                     # Only fill an absent registry key. Existing version
                     # conflicts and invalid receipts stay terminal.
