@@ -64,7 +64,65 @@ class FactualRegressions(TestCase):
         self.assertFalse(fa.prose_identification(question,[hit]))
         request=dict(question=question,passages=[dict(reference=1,text=text)])
         result=fa.answer(Mock(return_value=dict(support='partial',units=[1])),request,None,[hit],None)
-        self.assertIn('לשאר חלקי השאלה',result['text'])
+        self.assertEqual(result['text'],text+' — ייתכן שהתשובה חלקית.')
+        self.assertEqual(result['quote'],text)
+
+    def test_tender_selection_does_not_establish_absence(self):
+        # N26, doc-0345c01a970c40f3264e, page 1. Supply the saved blocks as ordinary HTML.
+        blocks = ['היקף משרה: 100%',
+                  'מכרז פנימי חיצוני 78-2026 מזכיר.ה ליחידה לפיתוח כלכלי ומיצוי משאבים >>>> '
+                  '(https://katsrin.com/uploads/n/1783438969.3234.pdf)']
+        body = ' '.join(blocks)
+        hit = dict(unit='html', title='מכרז כ"א פנימי חיצוני מס\' 78/2026 מזכיר/ה ליחידה לפיתוח כלכלי ומיצוי משאבים',
+                   body=body, focus=dict(blocks=blocks))
+        question = ('ראיתי מכרז למזכירות ביחידה לפיתוח כלכלי ומיצוי משאבים. '
+                    'מה אחוז המשרה והאם גם מועמד מבחוץ יכול לגשת?')
+        request = dict(question=question, passages=[dict(reference=1, text=body)])
+        for support, units, expected in [
+                ('partial', [1], blocks[0]+' — ייתכן שהתשובה חלקית.'),
+                ('direct', [1,2], blocks[0]+' · '+blocks[1].split(' (')[0]),
+                ('unrelated', [1], ''), ('partial', [], '')]:
+            with self.subTest(support=support, units=units):
+                chat = Mock(return_value=dict(support=support, units=units))
+                result = fa.answer(chat, request, None, [hit], None)
+                chat.assert_called_once()
+                self.assertEqual(result['text'], expected)
+                self.assertEqual(result['quote'], body if expected else '')
+                self.assertEqual(result['reference'], 1 if expected else 0)
+                self.assertEqual(result['additional'], [])
+
+    def test_partial_selection_without_relevant_evidence_abstains(self):
+        text = 'הרישום לסדנת ציור פתוח למבוגרים בלבד.'
+        hit = dict(unit='html', title='פעילויות', body=text)
+        request = dict(question='מתי פתוחה הבריכה וכמה עולה הכניסה?',
+                       passages=[dict(reference=1, text=text)])
+        chat = Mock(return_value=dict(support='partial', units=[1]))
+        result = fa.answer(chat, request, None, [hit], None)
+        chat.assert_called_once()
+        self.assertEqual((result['reference'], result['text'], result['quote'], result['additional']),
+                         (0, '', '', []))
+
+    def test_partial_notice_once_across_qualified_statements(self):
+        texts = ['הרישום לסדנת ציור פתוח למבוגרים בלבד.', 'סדנת ציור מותנית באישור מראש.']
+        hits = [dict(unit='html', title='סדנת ציור', body=text) for text in texts]
+        request = dict(question='למי מיועדת סדנת ציור, מה התנאים וכמה עולה הרישום?',
+                       passages=[dict(reference=i, text=t) for i,t in enumerate(texts,1)])
+        chat = Mock(return_value=dict(support='partial', units=[1,2]))
+        result = fa.answer(chat, request, None, hits, None)
+        chat.assert_called_once()
+        self.assertEqual((result['reference'], result['text'], result['quote']), (1, texts[0], texts[0]))
+        self.assertEqual(result['additional'], [dict(reference=2, quote=texts[1],
+                                                    text=texts[1]+' — ייתכן שהתשובה חלקית.')])
+
+    def test_specialist_verification_limit_is_preserved(self):
+        quote = 'פניות בנושא רישום בטלפון 04-0000000'
+        focus = quote+' לשאלה הנוספת לא נמצא מענה מאומת.'
+        hit = dict(unit='official_partial', body=quote, focus=focus)
+        request = dict(question='מה הטלפון לרישום ומתי פתוח?', passages=[dict(reference=1, text=quote)])
+        chat = Mock()
+        result = fa.answer(chat, request, None, [hit], None)
+        chat.assert_not_called()
+        self.assertEqual((result['reference'], result['text'], result['quote']), (1, focus, quote))
 
     def test_subtle_highlight_and_real_covers(self):
         for opacity,color,repeats,allowed in ((.5,(1,1,0),1,True),(1,(1,1,0),1,False),

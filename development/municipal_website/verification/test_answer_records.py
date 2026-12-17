@@ -150,10 +150,10 @@ class AnswerRecordsTests(TestCase):
         research.catalog = self.index.catalog
         research.strict_selection = True
         env = dict(MUNICIPAL_RESEARCH_INDEX='local', MUNICIPAL_REVIEWED_ENRICHMENT='local')
-        for hit, query, reply, suffix in [
-                (web, 'מה המחיר למבוגרים ולילדים?', dict(blocks=[1], conflict=False),
-                 ' לשאר חלקי השאלה לא נמצא מענה במקור.'),
-                (row, 'address for record 980?', dict(fields=[3]), ' לשאר השאלה לא נמצא מענה במקור.')]:
+        suffix = ' — ייתכן שהתשובה חלקית.'
+        for hit, query, reply in [
+                (web, 'מה המחיר למבוגרים ולילדים?', dict(blocks=[1], conflict=False)),
+                (row, 'address for record 980?', dict(fields=[3]))]:
             hit = dict(hit, ident='one', status='page_text', page=1, pages=[1])
             for enabled in (False, True):
                 research.answers = object() if enabled else None
@@ -161,13 +161,14 @@ class AnswerRecordsTests(TestCase):
                         local_answers.search_index.corpus_api, 'catalog', return_value=SimpleNamespace(research=research)), patch.object(
                         local_answers.search_index, 'retrieve', return_value=([hit], [])) as retrieve, patch.object(
                         local_answers, 'SHARE_REQUESTS', False), patch.object(local_answers, 'lease'), patch.object(
-                        local_answers, 'evidence_chat', return_value=dict(reply, support='partial')):
+                        local_answers, 'evidence_chat', return_value=dict(reply, support='partial')) as chat:
                     if enabled:
                         os.environ['MUNICIPAL_ANSWER_INDEX'] = 'synthetic'
                     result = local_answers.ask_from_passages(query, 'town', 'Town', None, None)
                     selector = retrieve.call_args.kwargs['select_sources']
                     self.assertEqual(hasattr(selector, 'answer_selection'), enabled)
                     self.assertEqual(result['status'], 'answered')
+                    chat.assert_called_once()
                     statement, = result['statements']
                     self.assertEqual(statement['quote'], hit['body'])
                     self.assertEqual(statement['text'].endswith(suffix), not enabled)

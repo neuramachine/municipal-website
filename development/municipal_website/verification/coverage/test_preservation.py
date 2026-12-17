@@ -59,7 +59,7 @@ class Preservation(TestCase):
             self.assertEqual(bool(answer['reference']),ok)
             if ok:
                 self.assertEqual(answer['quote'],unit)
-                self.assertEqual(answer['text'],unit+' לשאר חלקי השאלה לא נמצא מענה במקור.')
+                self.assertEqual(answer['text'],unit+' — ייתכן שהתשובה חלקית.')
                 # An optional supplement can still cover the other part.
                 enriched=fa.sections(Mock(return_value=dict(support=support,units=ids)),
                                      dict(request,answer_records_enabled=True),None,[hit])

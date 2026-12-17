@@ -372,13 +372,13 @@ def answer(chat,question,keep,hits,passages,catalog,*,answer_records_enabled=Fal
         # citation only when both the original quote and dated display agree.
         if not any(row['quote']==text and row['text']==display for row in out):
             out.append(dict(reference=ref,text=display,quote=text))
-    from factual_answers import relevant
+    from factual_answers import PARTIAL_NOTICE, relevant
     for ref in {s['reference'] for s in out}:
         text=' '.join(s['quote'] for s in out if s['reference']==ref)
         if not relevant(question,hits[ref-1]['title'],text,complementary=broad):
             return abstain
     if result.get('support')=='partial' and not broad and not answer_records_enabled:
-        out[-1]['text']+=' לשאר חלקי השאלה לא נמצא מענה במקור.'
+        out[-1]['text'] += PARTIAL_NOTICE
     if broad and result.get('gap') in ('execution','completion','results','date'):
         note = GAPS[result['gap']]
         if len(out[-1]['text'])+len(note)<750:

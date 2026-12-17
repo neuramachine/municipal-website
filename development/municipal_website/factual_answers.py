@@ -12,6 +12,9 @@ import source_html
 import source_passages as sp
 
 
+PARTIAL_NOTICE = ' — ייתכן שהתשובה חלקית.'
+
+
 # Keep offsets in the actual excerpt. Do not transliterate Hebrew quotes or
 # direction marks in the displayed source expression. Some PDF stops precede
 # the currency unit in logical text order.
@@ -472,7 +475,7 @@ def record_answer(chat, request, keep, hits):
     if not exact:
         out[0]['text']='רשימה חלקית מהמקורות שנמצאו — '+out[0]['text']
     if reply['support']=='partial' and not request.get('answer_records_enabled'):
-        out[-1]['text']+=' לשאר השאלה לא נמצא מענה במקור.'
+        out[-1]['text'] += PARTIAL_NOTICE
     return dict(out[0],additional=out[1:],address_lookup=False)
 
 
@@ -532,7 +535,7 @@ def sections(chat,request,keep,hits):
             return empty
         out.append(dict(reference=ref,quote=hit['body'],text=display))
     if reply['support']=='partial' and not request.get('answer_records_enabled'):
-        out[-1]['text']+=' לשאר חלקי השאלה לא נמצא מענה במקור.'
+        out[-1]['text'] += PARTIAL_NOTICE
     return dict(out[0],additional=out[1:],address_lookup=False)
 
 
