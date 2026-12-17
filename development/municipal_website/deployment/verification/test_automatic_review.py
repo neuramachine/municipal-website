@@ -88,7 +88,66 @@ class Qualification(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'inventory differs'):
             qa.package(package,self.items['candidate'])
 
+    def same_edition(self, code=True, different_citations=False):
+        candidate=self.folders['candidate']/'site'
+        for source in (self.folders['rollback']/'site/resident').iterdir():
+            (candidate/'resident'/source.name).write_bytes(source.read_bytes())
+        if code:
+            (candidate/'app.js').write_text('updated')
+        for role,folder in self.folders.items():
+            path=folder/'release.json'
+            data=qa.load(path)
+            data.update(files=g1.inventory(folder/'site'),snapshot=self.items['rollback']['snapshot'],
+                        citations={'doc':('b' if different_citations and role=='candidate' else 'a')*64})
+            path.write_bytes(g1.canonical(data))
+            self.items[role]=qa.package(folder,dict(pin=qa.digest(path),commit=data['commit'],
+                                                   snapshot=data['snapshot']))
+
+    def test_same_edition_requires_real_change(self):
+        self.same_edition(code=False)
+        with self.assertRaisesRegex(ValueError,'distinct releases'):
+            qa.switch_pair(self.items,self.folders)
+        self.same_edition()
+        qa.switch_pair(self.items,self.folders)
+        for key in ('pin','projected','inventory'):
+            same=dict(self.items['candidate'],**{key:self.items['rollback'][key]})
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError,'distinct releases'):
+                qa.switch_pair(dict(self.items,candidate=same),self.folders)
+
+    def test_same_edition_requires_same_citations(self):
+        self.same_edition(different_citations=True)
+        with self.assertRaisesRegex(ValueError,'citation register'):
+            qa.switch_pair(self.items,self.folders)
+
+    def test_fresh_switch_requires_exact_destinations(self):
+        self.same_edition()
+        data={}
+        for step in ('promote','rollback','failed-start'):
+            item=self.items['candidate' if step=='promote' else 'rollback']
+            data[step]=dict(pin=item['pin'],edition=item['snapshot'],same_user=True,status='PASS',
+                            held_previous=step=='failed-start',answered=6,http_errors=0,
+                            destination_mismatches=0,browser_samples=1,phases=dict(before=1,during=1,after=1))
+        qa.transitions(data,self.items)
+        with self.assertRaisesRegex(ValueError,'Ambiguous archive'):
+            qa.transitions(data,self.items,archived=True)
+        for step,row in data.items():
+            wrong=self.items['rollback' if step=='promote' else 'candidate']['pin']
+            no_pin={k:v for k,v in row.items() if k!='pin'}
+            for bad in (no_pin,dict(row,pin=wrong),dict(row,edition='0'*64),dict(row,same_user=False)):
+                with self.subTest(step=step,bad=bad), self.assertRaisesRegex(ValueError,'transition evidence'):
+                    qa.transitions(dict(data,**{step:bad}),self.items)
+        data['failed-start']['held_previous']=False
+        with self.assertRaisesRegex(ValueError,'transition evidence'):
+            qa.transitions(data,self.items)
+
+    def test_code_only_pair_still_requires_full_rehearsal(self):
+        self.same_edition()
+        self.check_new_pair()
+
     def test_changed_pair_routes_and_stops_before_handoff(self):
+        self.check_new_pair()
+
+    def check_new_pair(self):
         # Exercise orchestration with isolated doubles, never live identities.
         receipt=self.root/'build.json'
         qa.save(receipt,dict(candidate=self.items['candidate'],previous=self.items['rollback']))
@@ -110,6 +169,23 @@ class Qualification(unittest.TestCase):
             self.assertEqual([c.args[1] for c in fresh.call_args_list],list(self.folders.values()))
             self.assertEqual(qa.load(args.output/'qualification.json')['decision'],'NO-GO')
             self.assertFalse((args.output/'handoff').exists())
+
+    def test_switch_version_is_locked_separately(self):
+        names={'switches.py','transition.cjs','receipts.py'}
+        self.assertEqual(set(qa.load(qa.HERE/'qa_inputs.json')['switch_v2']['paths']),
+                         {'switch_v2/'+name for name in names})
+        folder=self.root/'switch_v2'
+        folder.mkdir()
+        for name in names:
+            (folder/name).write_bytes((qa.HERE/'switch_v2'/name).read_bytes())
+        qa.locked(self.root,'switch_v2')
+        for name in names:
+            path=folder/name
+            original=path.read_bytes()
+            path.write_bytes(original+b' ')
+            with self.subTest(file=name), self.assertRaisesRegex(ValueError,'Changed independent QA switch_v2'):
+                qa.locked(self.root,'switch_v2')
+            path.write_bytes(original)
 
     def test_unapproved_archive(self):
         fake=self.root/'old.json'

@@ -183,10 +183,27 @@ def account_results(folder):
             require(0<r['observed']['attempts'][0]['display_ms']<=15000,'Search latency')
 
 
-def transitions(data, pair):
+def switch_pair(items, folders):
+    # Code-only builds share an edition. The pinned manifests and actual
+    # inventories must still distinguish the two independently checked releases.
+    candidate, rollback = items['candidate'], items['rollback']
+    require(all(candidate[k] != rollback[k] for k in ('pin','projected','inventory')),
+            'Switch requires two distinct releases')
+    if candidate['snapshot'] == rollback['snapshot']:
+        manifests = [load(folders[role]/'release.json') for role in ROLES]
+        require(manifests[0]['citations'] == manifests[1]['citations'],
+                'Code-only release changed its citation register')
+
+
+def transitions(data, pair, *, archived=False):
+    if archived:
+        # Only the locked historical pair predates the release field.
+        require(pair['candidate']['snapshot']!=pair['rollback']['snapshot'],'Ambiguous archive')
     require(set(data)=={'promote','rollback','failed-start'} and data['failed-start']['held_previous']
             and all(x['status']=='PASS' and x['same_user'] and x['answered']==6 and not x['http_errors']
                     and x['edition']==pair['candidate' if key=='promote' else 'rollback']['snapshot']
+                    and ((archived and 'pin' not in x) or
+                         x.get('pin')==pair['candidate' if key=='promote' else 'rollback']['pin'])
                     and not x['destination_mismatches'] and x['browser_samples']>0
                     and all(x['phases'][phase]>0 for phase in ('before','during','after'))
                     for key,x in data.items()),'Pair transition evidence')
@@ -235,7 +252,7 @@ def history(root, items):
             require(len(menu)==6 and all(r['passage'] and r['status']=='PASS' for r in menu),'Fallback')
         browser([(r,base) for r in lines(base/'manual.jsonl')],close,zoom,log,item['pin'],item['snapshot'],targets)
         records[role]=record.read_bytes()
-    transitions(load(qa/'transitions.json'),items)
+    transitions(load(qa/'transitions.json'),items,archived=True)
     print('PASS prior recovery and pair rehearsal')
     return proof,records
 
@@ -449,15 +466,19 @@ def fresh(root,folder,item,out,python,env):
 
 
 def switch(root,folders,items,out,python,env):
+    locked(root,'fixtures')
+    locked(HERE,'switch_v2')
+    observer=HERE/'switch_v2'
     source=root/'reader-step3/qa'
     dest=out/'qa/monitor'
     dest.mkdir(parents=True)
     for name in ['switches.py','stable.py','transition.cjs','fixture.py']:
-        shutil.copyfile(source/'monitor'/name,dest/name)
+        folder=observer if name in ('switches.py','transition.cjs') else source/'monitor'
+        shutil.copyfile(folder/name,dest/name)
     save(out/'identity.json',dict(candidate=items['candidate'],previous=items['rollback']))
     env=dict(env,Z=str(out),F=str(folders['candidate']),H=str(folders['rollback']))
     launch(out/'rehearsal.log',[python,'-IB',source/'rehearse.py'],env)
-    launch(out/'receipts.log',[python,'-IB',source/'receipts.py'],env)
+    launch(out/'receipts.log',[python,'-IB',observer/'receipts.py'],env)
     transitions(load(out/'receipts.log'),items)
 
 
@@ -517,12 +538,12 @@ def qualify(args):
         for role in ROLES:
             items[role]=package(folders[role],expected['previous' if role=='rollback' else role])
             print(role,items[role]['pin'],'inventory verified',flush=True)
-        require(items['candidate']['snapshot']!=items['rollback']['snapshot'],
-                'Switch harness needs two distinguishable data editions')
+        switch_pair(items,folders)
         python=root.parent/'katzrin-mac-8b/bf21-candidate-venv/bin/python'
         models=Path(load(root/'specialist-preview/config.json')['models']).resolve(strict=True)
         evidence['models']=g1.model_inventory(models)
         evidence['references']=locked(root,'references')
+        evidence['switch_v2']=locked(HERE,'switch_v2')
         baseline=load(root/'reader-rollback-acceptance/identity.json')
         records={}
         for role in ROLES:

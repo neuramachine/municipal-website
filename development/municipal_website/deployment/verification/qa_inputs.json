@@ -1,4 +1,12 @@
 {
+  "switch_v2": {
+    "paths": [
+      "switch_v2/switches.py",
+      "switch_v2/transition.cjs",
+      "switch_v2/receipts.py"
+    ],
+    "sha256": "2de9860b95e88efbf96ef76803edbacebf0e0d83c0635440c535dc5e28f325d4"
+  },
   "archive": {
     "paths": [
       "reader-rollback-acceptance/candidate.checks.json",
