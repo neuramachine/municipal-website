@@ -607,6 +607,60 @@ def fresh(root,folder,item,out,python,env):
             result['verified_restored_models']==g1.MODELS and all(result.values()),'Recovery failure')
 
 
+def verified_rollback(root, item, evidence):
+    """Only reuse a former candidate backed by its enrolled, complete QA pair."""
+    # Later editions have their own independently managed reference files.
+    # The original report records only the locked baseline reference digest.
+    baseline=load(root/'reader-rollback-acceptance/identity.json')
+    if item['snapshot'] not in {baseline[k]['snapshot'] for k in ('candidate','previous')}:
+        return None
+    pin=item['projected']
+    if not (g1.TRUST/(pin+'.checks.json')).is_file():
+        return None
+    if g1.mandatory_qa(pin)['candidate']!=pin:
+        return None
+    record=g1.load(g1.evidence(pin,pin+'.acceptance.json'))
+    proof=g1.load(g1.evidence(pin,pin+'.checks.json'))['qualification_sha256']
+    sources=record['historical_evidence_sha256']
+    # Never import legacy archive results or choose a convenient local run.
+    if len(sources)!=1 or proof not in sources.values():
+        return None
+    path=Path(next(iter(sources)))
+    if path.name!='qualification.json' or root not in path.parents or not path.is_file():
+        return None
+    raw=g1.read(path)
+    require(g1.digest(raw)==proof,'Changed prior qualification')
+    prior=g1.load(raw)
+    if ('archive' in prior or prior['packages']['candidate']!=item or
+            any(prior[k]!=evidence[k] for k in ('policy','models','references'))):
+        return None
+    require(prior['decision']=='GO' and not prior['errors'] and prior['production_authorized'] is False
+            and prior['status']==dict.fromkeys(g1.REQUIRED_QA,'PASS'),'Incomplete prior qualification')
+    # If the test inputs or browser observers changed, exercise them again.
+    if subprocess.run(['git','diff','--quiet',item['commit'],'--',str(READER),'qa_inputs.json',
+                       'browser_lab.py','journeys_v2','disclosure_v2','timing.cjs','fresh_suite.py',
+                       'recovery_lab.py'],cwd=HERE).returncode:
+        return None
+    saved=path.parent/'candidate'
+    expected={k[len('candidate/'):]:v for k,v in prior['files'].items() if k.startswith('candidate/')}
+    if not saved.is_dir() or not expected:
+        return None
+    require(g1.inventory(saved)==expected,'Changed rollback evidence')
+    # Re-score the original observations. Only the slow browser and model
+    # executions are reused. Both packages still run in the live rehearsal.
+    regression(load(saved/'regression/results.json'),load(saved/'facts.json'))
+    account_results(saved/'accounts')
+    network(root,saved,item)
+    evaluate_browser(saved,item)
+    fresh_maps(saved,item)
+    recovery=load(saved/'recovery.json')
+    require(recovery['restored_candidate']['manifest_sha256']==item['pin'] and
+            recovery['verified_restored_models']==evidence['models'] and all(recovery.values()),
+            'Prior recovery incomplete')
+    print('Reused verified rollback checks',item['commit'],proof,flush=True)
+    return proof
+
+
 def switch(root,folders,items,out,python,env):
     locked(root,'fixtures')
     locked(HERE,'switch_v2')
@@ -699,11 +753,14 @@ def qualify(args):
             evidence['archive'],records=history(root,items)
         else:
             env=private_environment(root)
-            # Conservative invalidation. A new pair runs both sides including
-            # the common backend, the old-data recovery and the pair rehearsal.
-            for role in ROLES:
-                fresh(root,folders[role],items[role],out/role,python,env)
+            # Catch a failed switch before spending time on either standalone suite.
             switch(root,folders,items,out,python,env)
+            fresh(root,folders['candidate'],items['candidate'],out/'candidate',python,env)
+            proof=verified_rollback(root,items['rollback'],evidence)
+            if proof:
+                evidence['rollback_qualification_sha256']=proof
+            else:
+                fresh(root,folders['rollback'],items['rollback'],out/'rollback',python,env)
         status.update(release_qa='PASS',recovery='PASS',rollback='PASS')
         if any(item['inventory']==baseline['candidate']['inventory'] for item in items.values()):
             followup(root,items,folders,out,python,evidence)

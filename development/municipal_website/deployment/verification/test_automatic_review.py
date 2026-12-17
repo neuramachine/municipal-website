@@ -141,6 +141,54 @@ class Qualification(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'transition evidence'):
             qa.transitions(data,self.items)
 
+    def test_only_enrolled_candidate_evidence_can_save_a_rollback_run(self):
+        baseline=self.root/'reader-rollback-acceptance/identity.json'
+        baseline.parent.mkdir()
+        qa.save(baseline,dict(candidate=self.items['candidate'],previous=self.items['rollback']))
+        saved=self.root/'prior'/'candidate'
+        saved.mkdir(parents=True)
+        self.report=self.root/'prior'/'qualification.json'
+        for name in ('regression/results.json','facts.json'):
+            (saved/name).parent.mkdir(exist_ok=True)
+            qa.save(saved/name,{})
+        item=self.items['candidate']
+        qa.save(saved/'recovery.json',dict(restored_candidate=dict(manifest_sha256=item['pin']),
+                                             verified_restored_models=g1.MODELS,clean=True))
+        result=qa.load(self.root/'qualification.json')
+        result.update(models=g1.MODELS,references='ref',files=g1.inventory(saved.parent))
+        qa.save(self.report,result)
+        self.issue()
+        with patch.object(g1,'TRUST',self.delivery),patch.object(g1,'TRUST_UID',self.delivery.stat().st_uid), \
+             patch.object(qa.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as diff:
+            for action in ('regression','account_results','network','evaluate_browser','fresh_maps'):
+                stub=patch.object(qa,action)
+                stub.start()
+                self.addCleanup(stub.stop)
+            self.assertIsNone(qa.verified_rollback(self.root,self.items['rollback'],result))
+            for key in ('inventory','pin','snapshot','commit','projected'):
+                self.assertIsNone(qa.verified_rollback(self.root,dict(item,**{key:'0'*64}),result))
+            for key in ('models','references','policy'):
+                self.assertIsNone(qa.verified_rollback(self.root,item,dict(result,**{key:'changed'})))
+            diff.return_value.returncode=1
+            self.assertIsNone(qa.verified_rollback(self.root,item,result))
+            diff.return_value.returncode=0
+            original=baseline.read_bytes()
+            baseline.write_bytes(g1.canonical(dict(candidate=self.items['rollback'],previous=self.items['rollback'])))
+            self.assertIsNone(qa.verified_rollback(self.root,item,result))
+            baseline.write_bytes(original)
+            self.assertEqual(qa.verified_rollback(self.root,item,result),qa.digest(self.report))
+            qa.evaluate_browser.assert_called_once_with(saved,item)
+            qa.fresh_maps.assert_called_once_with(saved,item)
+            (saved/'facts.json').write_text('changed')
+            with self.assertRaisesRegex(ValueError,'Changed rollback evidence'):
+                qa.verified_rollback(self.root,item,result)
+            self.report.write_text('changed')
+            with self.assertRaisesRegex(ValueError,'Changed prior qualification'):
+                qa.verified_rollback(self.root,item,result)
+
+    def test_reuse_still_requires_fresh_candidate_and_complete_rehearsal(self):
+        self.check_new_pair(reuse=True)
+
     def test_code_only_pair_still_requires_full_rehearsal(self):
         self.same_edition()
         self.check_new_pair()
@@ -148,7 +196,10 @@ class Qualification(unittest.TestCase):
     def test_changed_pair_routes_and_stops_before_handoff(self):
         self.check_new_pair()
 
-    def check_new_pair(self):
+    def test_failed_switch_stops_before_both_suites(self):
+        self.check_new_pair(switch_fails=True)
+
+    def check_new_pair(self,reuse=False,switch_fails=False):
         # Exercise orchestration with isolated doubles, never live identities.
         receipt=self.root/'build.json'
         qa.save(receipt,dict(candidate=self.items['candidate'],previous=self.items['rollback']))
@@ -163,11 +214,18 @@ class Qualification(unittest.TestCase):
         with patch.object(qa,'locked',return_value='test'),patch.object(qa,'private_environment'), \
              patch.object(qa.g1,'model_inventory',return_value={}),patch.object(qa,'launch',simulated), \
              patch.object(qa,'fresh') as fresh,patch.object(qa,'history') as history, \
-             patch.object(qa,'switch',side_effect=ValueError('Missing rehearsal')):
-            with self.assertRaisesRegex(ValueError,'Missing rehearsal'):
+             patch.object(qa,'verified_rollback',return_value='f'*64 if reuse else None), \
+             patch.object(qa,'switch') as rehearsal,patch.object(qa,'issue',side_effect=ValueError('No handoff')):
+            if switch_fails:
+                rehearsal.side_effect=ValueError('Missing rehearsal')
+            with self.assertRaisesRegex(ValueError,'Missing rehearsal' if switch_fails else 'No handoff'):
                 qa.qualify(args)
             history.assert_not_called()
-            self.assertEqual([c.args[1] for c in fresh.call_args_list],list(self.folders.values()))
+            rehearsal.assert_called_once()
+            expected=[self.folders['candidate']] if reuse else list(self.folders.values())
+            if switch_fails:
+                expected=[]
+            self.assertEqual([c.args[1] for c in fresh.call_args_list],expected)
             self.assertEqual(qa.load(args.output/'qualification.json')['decision'],'NO-GO')
             self.assertFalse((args.output/'handoff').exists())
 
