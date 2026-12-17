@@ -397,7 +397,7 @@ def _ask(query, city, record):
     answer_deadline.remaining()
     if city and city not in cities:
         raise ValueError('Unknown municipality')
-    if os.getenv('MUNICIPAL_DECISION_SYNTHESIS') == '1':
+    if (city and re.search('[א-ת]',query)) or os.getenv('MUNICIPAL_DECISION_SYNTHESIS') == '1':
         # Enforce before routing, including direct and single-page providers.
         from decision_synthesis import private_outcome
         if private_outcome(query):

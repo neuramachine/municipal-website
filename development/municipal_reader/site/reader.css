@@ -64,6 +64,7 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
   :is(.rq-search-project,.searchPassage) p{margin:6px 0;font-size:16px;line-height:1.6;color:#34415b;font-weight:450}
   .rq-search-project .rq-search-gap{padding-top:8px;border-top:1px solid #dedfeb;margin-bottom:0;font-size:15px}
   .searchPassage{padding:4px 0}
+  .searchPassage p{white-space:pre-line}
   .searchPassage+.searchPassage{border-top:1px solid var(--rule)}
   summary{cursor:pointer;padding-block:8px;font-size:15px;font-weight:650;line-height:1.45;color:#534495}
   blockquote{font-size:15px;font-weight:400;line-height:1.65;margin:4px 0 8px;border-inline-start:3px solid #d3c9ef;padding:6px 12px;background:#f7f8fc;color:#35435b}

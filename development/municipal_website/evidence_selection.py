@@ -339,6 +339,65 @@ def report_blocks(page, names, body):
         return dict(heading=heading, fields=fields)
 
 
+def complete_cell(page, window, words):
+    """A cut-off paragraph may continue in the same cell, never across columns."""
+    text = sp.compact(page.get_text())
+    start = text.find(window)
+    if start < 0 or text.count(window) != 1:
+        return None
+    end = start + len(window)
+    matches = []
+    for table in page.find_tables().tables:
+        answer_deadline.remaining()
+        for row in table.rows:
+            for cell in row.cells:
+                if not cell:
+                    continue
+                value = sp.compact(page.get_text(clip=cell))
+                if not 80 <= len(value) <= 700 or text.count(value) != 1:
+                    continue
+                a = text.index(value)
+                if (start <= a <= end-60 and end < a+len(value)
+                        and len(overlap(words,text[a:end])) >= 2
+                        and not HASH.search(value) and not re.search(r'(?i)(?:^|\s):?(?:החלטה|decision)\b',value)):
+                    matches.append(value)
+    return matches[0] if len(matches)==1 else None
+
+
+def passage_layout(catalog, hit, words):
+    """Preserve original line and column boundaries before composing a raw answer."""
+    focus = hit['focus']
+    path, mime, _ = catalog.source(hit['ident'])
+    text = hit['body']
+    if mime == 'text/plain':
+        # Search only within the selected content. A repeated site title near
+        # the end must not advance the cursor past earlier lines in this window.
+        raw = path.read_text(encoding='utf-8-sig')
+        content = sp.compact(raw)
+        if content.count(text)==1:
+            start = content.index(text)
+            cursor = 0
+            focus['lines'] = []
+            for line in raw.splitlines():
+                value = sp.compact(line)
+                if not value:
+                    continue
+                if start<=cursor and cursor+len(value)<=start+len(text):
+                    focus['lines'].append(value)
+                cursor += len(value)+1
+    elif mime == 'application/pdf' and hit['pages']==[hit['page']] and hit['unit']=='original':
+        with pymupdf.open(path) as pdf:
+            page = pdf[hit['page']-1]
+            if QUARTER.search(text):
+                # Never offer flattened slide text alongside a layout-bound field.
+                focus['metrics'] = report_blocks(page, words, text) or {}
+            elif len(text)>sp.PASSAGE_CHARS-80 and any(len(b)>700 for b in focus['blocks']):
+                cell = complete_cell(page,text,words)
+                if cell:
+                    hit['body'] = cell
+                    focus.update(blocks=[cell],cell=True)
+
+
 def dated_pages(index, db, query, years, months, verify, projects=()):
     # A place can be shared by unrelated issues. Follow only that issue's own
     # signed document links, then require a matching heading on the physical page.
@@ -438,6 +497,7 @@ def select(index, db, query, scope, ranked, select_sources):
     # of the global shortlist. Reference text is never returned as a passage.
     linked = defaultdict(list)
     anchors = []
+    linked_terms = defaultdict(set)
     anchored = set()
     # Include optional decision-to-question routing when selecting citation anchors.
     research_scores = (scores[:index.split] if getattr(index, 'enrichment', None) is not None
@@ -461,6 +521,11 @@ def select(index, db, query, scope, ranked, select_sources):
             if kind in ('decision','event') and pages and (rank<3 or strength>=3 or exact & identifiers(title+' '+body)):
                 anchors.append((doc,pages,date,key))
                 anchored.update((doc,p) for p in pages)
+            if pages and rank<3 and kind in ('question','part'):
+                # Only question words shared by a linked title may help the
+                # selector disambiguate scope. Do not copy any research prose.
+                for page in pages:
+                    linked_terms[doc,page].update(overlap(words,title))
             for j in sorted(ids,key=lambda i:-scores[i])[:24]:
                 linked[j].append((rank,kind,contacts(body),key))
                 pool[j]=None
@@ -720,6 +785,19 @@ def select(index, db, query, scope, ranked, select_sources):
             continue
         if not exact and len(words)>=3:
             distinctive = sorted(words,key=lambda w:(-weights.get(w,7),w))[:2]
+            # A specific question heading and its own numbered instructions
+            # can be stronger evidence than rare words in a resident's preamble.
+            if (web and heading and not years and not exact and not months and
+                    '?' in body.splitlines()[0] and len(overlap(words,body.splitlines()[0]))>=2):
+                section = []
+                for line in body.splitlines()[1:]:
+                    if not re.match(r'^\d+[.)]\s',line):
+                        break
+                    section.append(line)
+                if len(section)>=2 and len(overlap(words,' '.join(section)))>=3:
+                    add(doc,row['pages'],' '.join([body.splitlines()[0],*section]),'html',
+                        scores[i]+.16*coverage+.075*min(3,len(heading)),i+1,
+                        title=title,focus=dict(blocks=[body.splitlines()[0],*section]))
             if not overlap(distinctive,title+' '+body) and coverage < .6:
                 reject(i+1,'distinctive subject absent')
                 continue
@@ -826,5 +904,8 @@ def select(index, db, query, scope, ranked, select_sources):
             h['focus']=dict(blocks=blocks)
             if blocks and len(' '.join(blocks))<=sp.PASSAGE_CHARS:
                 h['body']=' '.join(blocks)
+            passage_layout(index.catalog,h,words)
+            if h['pages']==[h['page']] and h['unit']=='original':
+                h['focus']['routing'] = sorted(linked_terms.get((h['ident'],h['page']),()))
     report['final']=result
     return result

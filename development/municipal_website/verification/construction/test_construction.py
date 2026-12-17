@@ -43,7 +43,7 @@ class BuildingChecks(TestCase):
             print(q,'=> no compatible record')
             return []
         answer=factual_answers.answer(Mock(side_effect=AssertionError('unexpected model')),
-            dict(passages=[dict(text=h['body'],reference=i) for i,h in enumerate(hits,1)]),0,hits,self.catalog)
+            dict(question=q,passages=[dict(text=h['body'],reference=i) for i,h in enumerate(hits,1)]),0,hits,self.catalog)
         rows=[x['text'] for x in [answer,*answer['additional']] if x['text']]
         print(q,'=>',rows or 'source only')
         return rows
