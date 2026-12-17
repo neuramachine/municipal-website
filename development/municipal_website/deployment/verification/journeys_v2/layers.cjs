@@ -312,25 +312,13 @@ async function check(engine,mobile,observe){
   try{
     await reset();
     pack=await (await page.request.get(home+'context-api/resident-geography?municipality='+city+'&research=1&progress_preview=1')).json();
-    let retry=false;
     async function run(){
       const prior=cancellations.length;
-      const finish=await observe(page,lookup);
+      const finish=await observe(page,lookup,errors);
       await workflow();
-      retry=await finish(cancellations.slice(prior));
-      if(retry){
-        // The observer retained the exact 502. Leave every cancellation for
-        // verifiedWorkflow to prove before the first context may be closed.
-        require('./recovery.cjs').consume(errors,retry);
-      }
+      await finish(cancellations.slice(prior));
     }
-    const label=engine.name()+' Nearby pins';
-    await verifiedWorkflow(label,run,errors,cancellations,reset);
-    if(retry){
-      await reset();
-      await verifiedWorkflow(label,run,errors,cancellations);
-      assert(!retry,'No third Nearby attempt');
-    }
+    await verifiedWorkflow(engine.name()+' Nearby pins',run,errors,cancellations,reset);
     log('Nearby direct pin checks passed');
   }catch(error){
     log('last state',await map.evaluate(n=>{

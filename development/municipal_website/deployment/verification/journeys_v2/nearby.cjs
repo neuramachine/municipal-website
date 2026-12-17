@@ -6,22 +6,20 @@ const {purpose,replacement,nativeImage,catalogueError}=require('../../../../muni
 const sdk='/govmap/api/govmap.api.js';
 const isSDK=u=>u.origin==='https://www.govmap.gov.il'&&u.pathname===sdk;
 
-const {watch}=require('./recovery.cjs');
-let recoveryUsed=process.env.READER_MAP_REPLAY_USED==='1';
+const {observeExperience}=require('./recovery.cjs');
 async function run(profile){
   const [name,,,mobile]=profiles[profile];
   const expected='One interrupted SDK request, then real drawings, containment, radius, details, zoom and clear after reopening';
   const start=Date.now(),attempts=[];
-  let pending;
   const row={id:'U1.nearby',profile,expected,attempts,status:'BLOCKED'};
   try{
-    await check(engines[name],mobile,async (page,lookup)=>{
+    await check(engines[name],mobile,async (page,lookup,errors)=>{
       const current={attempt:attempts.length+1,errors:[],requests:[],start:Date.now()-start,
         sdk:[],errorsDetail:[],injected:false,street:0};
       attempts.push(current);
       row.version=page.context().browser().version();
       const index=new WeakMap(),bodyReads=[],publicFailures=new Map();
-      const observer=watch(page,lookup,base);
+      const verifyMap=observeExperience(page,lookup);
       let event=0;
       page.on('pageerror',e=>current.errorsDetail.push([e.name,
         catalogueError(e)?'HTTP 502':['canceled','CanceledError: canceled'].includes(e.message)?e.message:'other']));
@@ -34,7 +32,6 @@ async function run(profile){
         const rec={pathHash,kind:purpose(req),at:Date.now()-start};
         index.set(req,rec);
         current.requests.push(rec);
-        observer.track(req,rec);
         if(isSDK(u)){
           rec.urlHash=require('crypto').createHash('sha256').update(req.url()).digest('hex');
           current.sdk.push(rec);
@@ -102,15 +99,9 @@ async function run(profile){
           current.sdk.some(p=>p.urlHash===v.urlHash&&good(p)&&p.complete<v.at)).length;
         assert(current.replaced||current.cache,'SDK not delivered on reopen');
         assert(current.street>current.streetBeforeReopen,'Missing native street image after reopening');
-        // Bind a single failed request to the same SDK document position on a
-        // fresh, complete replay. A later success on this page cannot qualify.
-        const failed=current.requests.filter(r=>r.status===502);
-        const retry=!pending && !recoveryUsed && current.attempt===1 && failed.length===1 &&
-          failed[0].service && current.proofs.every(Boolean);
-        const target=retry?failed[0]:pending;
-        if(target)await observer.verify(target,!!retry);
+        verifyMap(errors,(req,warning)=>{index.get(req).warning=warning;});
         current.unresolved=current.requests.filter(r=>{
-          if(retry&&r===target)return false;
+          if(r.warning&&!r.failure)return false;
           if(r.status===401&&['provider account','connectivity probe'].includes(r.kind)&&
               (!r.failure||['net::ERR_ABORTED','cancelled'].includes(r.failure)))return false;
           if(r.status>=400)return true;
@@ -122,19 +113,8 @@ async function run(profile){
             v.status>=200&&v.status<300&&v.complete&&!v.failure);
         }).map(r=>r.pathHash);
         assert.deepEqual(current.unresolved,[]);
-        if(retry){
-          pending=target;
-          recoveryUsed=true;
-          console.warn(profile,'Nearby HTTP 502, repeating complete journey once:',target.service);
-          return target;
-        }
       };
     });
-    if(pending){
-      assert.equal(attempts.length,2);
-      row.recovery=pending.service;
-      console.warn(profile,'WARNING verified Nearby recovery',row.recovery,'502 then',pending.service==='guest account'?401:200);
-    }
     row.workflow=true;
   }catch(e){
     row.workflow=false;

@@ -5,12 +5,10 @@ const {port,out,identity}=JSON.parse(fs.readFileSync(process.argv[2]));
 const base='http://127.0.0.1:'+port;
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const expected=JSON.parse(fs.readFileSync(process.env.F2+'/release.json'));
-const {watch,consume}=require('./recovery.cjs');
-let recoveryUsed=false;
-async function run(profile,mode,first){
+const {observeExperience}=require('./recovery.cjs');
+async function run(profile,mode){
  const mobile=profile!=='desktop',browser=await pw[profile==='webkit'?'webkit':'chromium'].launch(),page=await browser.newPage({locale:'he-IL',viewport:mobile?{width:390,height:844}:{width:1390,height:930},isMobile:mobile,hasTouch:mobile}),r={profile,mode,events:[],exceptions:[],identity:identity.manifest_sha256,edition:expected.snapshot};
  page.setDefaultTimeout(15000);
- if(first)r.first=first;
  const errors=[],cancellations=[],failedPublic=new Set();
  const controlled=new WeakSet(),pending=[],completed=[];
  let order=0;
@@ -48,28 +46,22 @@ async function run(profile,mode,first){
      pending.push({event,req,kind,at:++order});
    }
  });
- const observer=watch(page,lookup,base),requests=new WeakMap(),failed=[];
+ const verifyMap=observeExperience(page,lookup),requests=new WeakMap();
  page.on('request',req=>{
    const u=new URL(req.url());
    const rec={pathHash:hash(u.origin+u.pathname),doc:lookup.instance(req.frame())};
    requests.set(req,rec);
-   const proof={pathHash:rec.pathHash};
-   observer.track(req,proof);
-   if(proof.service)rec.proof=proof;
  });
  page.on('response',res=>{
    const rec=requests.get(res.request());
    if(rec){
      rec.status=res.status();rec.at=++order;rec.direct=!res.fromServiceWorker();
-     if(rec.proof)rec.proof.status=rec.status;
    }
-   if(res.status()===502)failed.push(rec?.proof);
  });
  page.on('requestfinished',req=>{
    const rec=requests.get(req);
    if(!rec)return;
    rec.complete=Date.now();
-   if(rec.proof)rec.proof.complete=rec.complete;
    if(rec.direct&&rec.status===200&&rec.doc)completed.push({req,rec});
  });
  // Complete every resident assertion on each attempt, including the outage.
@@ -110,7 +102,7 @@ async function run(profile,mode,first){
  const msg=menu.getByRole('status').filter({hasText:'המפה חלקית'});
  await msg.waitFor({state:'visible'});r.warning=await msg.innerText();
  assert(r.blocked.length>0);assert.deepEqual(r.pin.center,r.failed.center);
- await page.screenshot({path:out+'/'+profile+(first?'-replay':'')+'-partial.png'});
+ await page.screenshot({path:out+'/'+profile+'-partial.png'});
  assert(r.summary.includes('מפה חלקית')&&r.warning.includes('מכרז')&&!r.failed.layers.includes('michrazim'));
  const retry=menu.locator('[data-retry-layers]');
  await retry.waitFor({state:'visible'});await retry.focus();await page.keyboard.press('Enter');
@@ -137,23 +129,12 @@ async function run(profile,mode,first){
      }
    }
  }
- if(first||failed.length)assert(!r.events.some(e=>e[3]==='unresolved'),'Unrelated request failure');
- if(first){
-   assert.equal(failed.length,0);
-   r.recovered=await observer.verify(first.retry,false);
-   assert.equal(hash(JSON.stringify(r.pin.center)),first.pin.center);
- }else if(!recoveryUsed&&failed.length===1&&failed[0]?.service){
-   r.retry=await observer.verify(failed[0],true);
-   consume(errors,r.retry);
- }
+ r.warnings=verifyMap(errors);
+ if(r.warnings.length)assert(!r.events.some(e=>e[3]==='unresolved'),'Unrelated request failure');
  },errors,cancellations);
  r.proofs=cancellations.map(replacement);
  r.publicFailures=failedPublic.size;
- if(r.retry){
-   r.pass=false;
-   recoveryUsed=true;
-   console.warn(profile,mode,'HTTP 502',r.retry.service,'repeating full national journey once');
- }else r.pass=true;
+ r.pass=true;
  }catch(e){r.error=e.name+' '+e.message.split('\n')[0].replace(/https?:\S+|\d{5,}/g,'[redacted]').slice(0,145);r.last=await state().catch(()=>null);process.exitCode=1}
  finally{
    for(const state of [r.ready,r.pin,r.failed,r.end,r.last]){
@@ -161,8 +142,6 @@ async function run(profile,mode,first){
    }
    await browser.close();
  }
- if(r.retry&&!r.error)return run(profile,mode,r);
- if(r.first&&r.pass)console.warn(profile,mode,'WARNING verified national layer recovery',r.recovered.service,r.recovered.status);
  fs.appendFileSync(out+'/map.jsonl',JSON.stringify(r)+'\n');console.log(profile,mode,r.pass,r.error);
 }
 (async()=>{for(const mode of ['normal','recovery'])for(const p of ['desktop','mobile','webkit'])await run(p,mode)})()

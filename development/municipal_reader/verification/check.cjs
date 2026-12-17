@@ -5,38 +5,21 @@ const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {chromium, webkit} = require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home,example}=require('./reader-url.cjs');
-const {monitorMap,verifiedWorkflow,replacement}=require('./map-retry.cjs');
-const {watch,consume}=require('../../municipal_website/deployment/verification/journeys_v2/recovery.cjs');
-let recoveryUsed=false;
+const {monitorMap, verifiedWorkflow,nativeImage}=require('./map-retry.cjs');
+const {observeExperience}=require('../../municipal_website/deployment/verification/journeys_v2/recovery.cjs');
 async function check(browserType,phone,sizes){
   const browser = await browserType.launch({headless:true});
   try {
     const errors=[], cancellations=[];
-    let page,frame,publishedLinks,observer,failures;
+    let page,frame,publishedLinks,verifyMap,lookup,overview;
     async function freshPage(){
       // Give a replay its own browser context, including an empty HTTP cache.
       if(page)await page.context().close();
       page=await browser.newPage({viewport:{width:sizes[0][0],height:sizes[0][1]},
         locale:'he-IL',timezoneId:'Asia/Jerusalem',isMobile:phone,hasTouch:phone});
       page.setDefaultTimeout(10000);
-      const lookup=await monitorMap(page,errors,cancellations);
-      observer=watch(page,lookup,new URL(home).origin);
-      const requests=new WeakMap();
-      failures=[];
-      page.on('request',req=>{
-        const rec={};
-        observer.track(req,rec);
-        requests.set(req,rec);
-      });
-      page.on('response',res=>{
-        const rec=requests.get(res.request());
-        if(rec)rec.status=res.status();
-        if(res.status()===502)failures.push(rec);
-      });
-      page.on('requestfinished',req=>{
-        const rec=requests.get(req);
-        if(rec)rec.complete=Date.now();
-      });
+      lookup=await monitorMap(page,errors,cancellations);
+      verifyMap=observeExperience(page,lookup);
       page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
         errors.push(r.status()+' '+new URL(r.url()).pathname);});
       page.on('request',req=>{
@@ -53,32 +36,12 @@ async function check(browserType,phone,sizes){
       publishedLinks=(await response.json()).resident_decision_context;
       frame=page.frameLocator('main > iframe');
     }
-    // Each workflow starts at its own bookmark. Compare document positions
-    // only within that workflow, in fresh contexts with identical inputs.
-    async function checkFlow(name,run){
-      await freshPage();
-      let pending,attempt=0;
-      const initial=async()=>{
-        const prior=cancellations.length;
-        attempt++;
-        await run();
-        if(!recoveryUsed&&attempt===1&&failures.length===1&&failures[0]?.service&&
-           cancellations.slice(prior).every(replacement)){
-          pending=await observer.verify(failures[0],true);
-          consume(errors,pending);
-        }
-      };
-      await verifiedWorkflow(name,initial,errors,cancellations,freshPage);
-      if(pending){
-        recoveryUsed=true;
-        console.warn(name,'GovMap HTTP 502',pending.service,'repeating full workflow once');
-        await freshPage();
-        await verifiedWorkflow(name,run,errors,cancellations);
-        assert.equal(failures.length,0);
-        const hit=await observer.verify(pending,false);
-        console.warn(name,'WARNING verified GovMap recovery',hit.service,hit.status);
-      }
-    }
+    await freshPage();
+    const checkFlow=(name,run)=>verifiedWorkflow(name,async()=>{
+      overview=null;
+      await run();
+      verifyMap(errors,undefined,overview);
+    },errors,cancellations,freshPage);
     const find=q=>frame.locator(q).first();
     const click=q=>find(q).click();
     const load=async()=>{
@@ -366,8 +329,25 @@ async function check(browserType,phone,sizes){
       await find('#rag-dashboard[data-municipality-id=municipality-akko]').waitFor({state:'attached'});
       await find('.r-archive:visible').waitFor();
       await find('.r-empty .r-open-map:visible').waitFor();
+      // In the archive, a municipality without decision locations opens
+      // the public orientation map. No decision polygon is expected here.
       await click(mapButton);
-      await find('.rm-context:not([hidden]) .rm-hint:visible').waitFor();
+      const hint=find('.rm-context:not([hidden]) .rm-hint:visible');
+      await hint.waitFor();
+      assert.match(await hint.innerText(),/לא נקבע מיקום מדויק/);
+      await find('#narrative-map[data-map-render=fallback][data-map-focus=default][data-map-scope=municipality-overview]').waitFor();
+      const embedded=frame.frameLocator('#layout-govmap').locator('#fallback');
+      await embedded.waitFor({state:'visible'});
+      const provider=await (await embedded.elementHandle()).contentFrame();
+      await provider.waitForURL(url=>url.origin==='https://www.govmap.gov.il',{waitUntil:'commit'});
+      // History can leave an earlier overview finishing in another frame.
+      // Use completed requests from the visible document, including cached tiles.
+      const loaded=map=>map?.images.has(0)&&map.catalogue.some(c=>c.valid&&c.done&&c.status===200);
+      const deadline=Date.now()+10000;
+      while(!loaded(lookup.instance(provider))&&Date.now()<deadline)await page.waitForTimeout(70);
+      overview=lookup.instance(provider);
+      assert(loaded(overview),
+        'Missing street imagery or catalogue in archive overview');
       const archiveMap=await find('#layout-govmap').boundingBox();
       assert.ok(archiveMap.width>sizes[0][0]*.9,'Archive map uses the available width');
       await click('.rm-open-decision');
@@ -449,13 +429,26 @@ async function check(browserType,phone,sizes){
       }
       const aerial=find('.protocolAerial');
       const prior=await aerial.getAttribute('aria-pressed');
-      await aerial.click();
+      const owner=await (await find('#layout-govmap').elementHandle()).contentFrame();
+      const expected=prior==='true'?'street':'aerial';
+      const [image]=await Promise.all([
+        page.waitForResponse(res=>nativeImage(res)===expected&&res.request().frame().parentFrame()===owner),
+        aerial.click()
+      ]);
+      assert.equal(await image.finished(),null);
       assert.notEqual(await aerial.getAttribute('aria-pressed'),prior);
       await rendered();
-      await page.waitForTimeout(450);
+      const verifyBackground=async active=>{
+        assert.deepEqual(await owner.evaluate(()=>{
+          const {provider,status,background}=window.municipalMapState;
+          return [provider,status,background];
+        }),['govmap','rendered',active?1:0]);
+      };
+      await verifyBackground(prior!=='true');
       await aerial.click();
       assert.equal(await aerial.getAttribute('aria-pressed'),prior);
       await rendered();
+      await verifyBackground(prior==='true');
       await click('.protocolMapActions>button.protocolMapIcon');
       await find('#protocol-map-info[open]').waitFor();
       await click('#protocol-map-info .protocolMapInfoHeader button');

@@ -137,7 +137,7 @@ async function monitorMap(page,errors,cancellations,log){
       const providers=frame.childFrames().filter(f=>frameURL(f).origin===gov);
       if(providers.length===1){
         const map=instance(providers[0]);
-        if(map&&map.catalogue.length && !map.renders.length)
+        if(map&&map.catalogue.length)
           map.renders.push({...view,afterReplacement:map.catalogue.length===2&&!!map.catalogue[1].done});
       }
     }

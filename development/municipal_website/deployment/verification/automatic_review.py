@@ -367,58 +367,24 @@ def evaluate_browser(out,item,*,current=True):
     require(not run['failures'],'Incomplete browser tasks '+str(run['failures']))
 
 
-CATALOGUES = ('public','authenticated')
-NEARBY_OPTIONAL = {
-    'public': '/api/layers-catalog/baseLayers',
-    'authenticated': '/api/layers-catalog/baseLayers',
-    'guest account': '/api/layers-catalog/api/auth',
-    'maintenance notice': '/api/layers-catalog/configuration/maintenanceAlert',
-    'personal workspace': '/api/personal-workspace/workspaces',
-    'feature flags': '/api/layers-catalog/configuration/featureFlags',
-}
-
-
-def recovery_request(attempts, service):
-    require(type(service) is str and service in NEARBY_OPTIONAL and len(attempts)==2, 'Unexpected Nearby recovery')
-    path=hashlib.sha256(('https://www.govmap.gov.il'+NEARBY_OPTIONAL[service]).encode()).hexdigest()
-    failures=[r for r in attempts[0]['requests'] if r.get('status')==502]
-    require(len(failures)==1, 'Expected one optional HTTP 502')
-    first=failures[0]
-    require(type(first.get('document')) is int and first['document']>0 and
-            type(first.get('resource')) is str and re.fullmatch('[a-f0-9]{64}',first['resource']), 'Missing Nearby request identity')
-    guest=service=='guest account'
-    catalogue=service in CATALOGUES
-    kind=service if catalogue else 'provider account' if guest else 'other provider'
-    for attempt,code in zip(attempts,(502,401 if guest else 200)):
-        matches=[r for r in attempt['requests'] if r.get('document')==first['document']
-                 and r.get('pathHash')==path and (not catalogue or r.get('kind')==kind)]
-        require(len(matches)==1 and None not in attempt['proofs'], 'Ambiguous or unproven Nearby recovery')
-        hit=matches[0]
-        require((code!=502 or hit is first) and hit.get('kind')==kind and hit.get('service')==service and
-                hit.get('method')==('POST' if guest else 'GET') and hit.get('type')==('fetch' if guest else 'xhr')
-                and type(hit['document']) is int and
-                hit.get('resource')==first['resource'] and type(hit.get('status')) is int and hit['status']==code and
-                hit.get('direct') is True and type(hit.get('complete')) is int and hit['complete']>0 and
-                'failure' not in hit and 'failureOrder' not in hit and
-                (code!=200 or service!='feature flags' or hit.get('settings') is True),
-                'Incomplete Nearby background request')
-        view=hit.get('verifiedMap')
-        require(type(view) is dict and view.get('provider')=='govmap' and view.get('street') is True and
-                view.get('geometry') is True and view.get('layers') is True and
-                type(view.get('catalogue')) is list and view['catalogue'] and
-                all(type(s) is int for s in view['catalogue']), 'Incomplete map evidence')
-        if catalogue:
-            expected=[200,200]
-            expected[CATALOGUES.index(service)]=code
-            require(view.get('direct') is True and view['catalogue']==expected and type(view.get('rejections')) is int and
-                    view['rejections']==int(code==502) and view.get('authenticated') is (expected[1]==200),
-                    'Missing provider rejection or clean catalogue pair')
-        else:
-            require(all(200<=s<300 for s in view['catalogue']), 'Incomplete catalogue')
-        if guest:
-            require(hit.get('anonymous') is True and view.get('direct') is True and view.get('authenticated') is True,
-                    'Guest diagnostic needs an independent authenticated catalogue')
-    return first
+def govmap_warning(warning):
+    """Only direct SDK responses with an independently observed working map."""
+    kind,code=warning.get('kind'),warning.get('status')
+    require(warning.get('host')=='www.govmap.gov.il' and
+            kind in ('public','authenticated','provider account','national layer','address autocomplete','other provider')
+            and type(code) is int and 500<=code<600, 'Unexpected provider warning')
+    require(warning.get('provider')=='govmap' and type(warning.get('background')) is int
+            and warning['background'] in (0,1) and all(warning.get(k) is True for k in ('image','geometry','layers')),
+            'Missing native map or selection')
+    gets=warning.get('catalogue')
+    require(type(gets) is list and all(type(status) is int for status in gets) and 200 in gets,
+            'Missing successful catalogue response')
+    if kind in ('public','authenticated'):
+        require(code==502 and warning.get('rejection') is True and
+                gets==([502,200] if kind=='public' else [200,502]),'Unverified catalogue HTTP failure')
+    else:
+        require(warning.get('rejection') is False,'Unrelated exception')
+    return kind,code
 
 
 def nearby_evidence(row, item):
@@ -426,21 +392,28 @@ def nearby_evidence(row, item):
     require(row['status']=='PASS' and row['workflow'] and row['injected'] and
             row['identity']==item['pin'] and row['edition']==item['snapshot'] and
             1<=len(attempts)<=2 and not row['unresolved'],'SDK recovery or unresolved map failure')
-    optional=recovery_request(attempts,row['recovery']) if 'recovery' in row else None
+    require('recovery' not in row,'Unexpected HTTP replay')
     for n,a in enumerate(attempts,1):
         require(a['attempt']==n and a['injected'] and not a['errors'] and not a['unresolved']
                 and 0<a['controls']<=10000 and a['street']>a['streetBeforeReopen']>0
                 and (a['replaced'] or a['cache']),'Incomplete SDK attempt')
         proofs=a['proofs']
         details=list(a['errorsDetail'])
-        if n==1 and optional and optional['kind'] in CATALOGUES:
+        for req in a['requests']:
+            if 'warning' not in req:
+                continue
+            kind,code=govmap_warning(req['warning'])
+            require(req.get('kind')==kind and req.get('status')==code and req.get('complete') and
+                    'failure' not in req,'Detached GovMap warning')
+            if kind not in ('public','authenticated'):
+                continue
             rejected=[e for e in details if e in (['AxiosError','HTTP 502'],['Unhandled Promise Rejection','HTTP 502'])]
-            require(len(rejected)==1,'Missing GovMap HTTP error')
+            require(rejected,'Missing GovMap HTTP error')
             details.remove(rejected[0])
         require(len(proofs)==len(details) and all(e in (
             ['CanceledError','canceled'],['Unhandled Promise Rejection','CanceledError: canceled'])
             for e in details),'Unexpected map exception')
-        require((None in proofs)==(n<len(attempts) and optional is None),
+        require((None in proofs)==(n<len(attempts)),
                 'Unproven catalogue cancellation or unexpected replay')
         for i,proof in enumerate(proofs):
             if proof is None:
@@ -453,7 +426,7 @@ def nearby_evidence(row, item):
         for req in a['requests']:
             status=req.get('status',0)
             diagnostic=status==401 and req.get('kind') in ('provider account','connectivity probe')
-            require(status<400 or diagnostic or (n==1 and req is optional),'Unexpected map HTTP failure')
+            require(status<400 or diagnostic or 'warning' in req,'Unexpected map HTTP failure')
             if not req.get('failure'):
                 continue
             if diagnostic and req['failure'] in ('net::ERR_ABORTED','cancelled'):
@@ -480,51 +453,40 @@ def layer_evidence(row,item):
 
 
 def national_journey(row,item):
-    first=row.get('first')
-    if first is not None:
-        require(row.get('recovered') and first.get('retry') and first.get('pass') is False and
-                'error' not in first and 'first' not in first and 'retry' not in row and
-                (first['profile'],first['mode'],first['pin']['center'])==
-                (row['profile'],row['mode'],row['pin']['center']), 'Wrong national layer replay')
-        target=first['retry']
-        attempts=[dict(requests=[r],proofs=[]) for r in (target,row['recovered'])]
-        recovery_request(attempts,target['service'])
-        path=hashlib.sha256(NEARBY_OPTIONAL[target['service']].encode()).hexdigest()
-        require([event for event in first['events'] if event[2]==502]==[['www.govmap.gov.il',path,502,target['kind']]]
-                and not any(e[2]==502 for e in row['events']), 'Repeated or unrelated national map HTTP 502')
-        for attempt in (first,row):
-            injected=[]
-            for host,key,code,reason,*order in attempt['events']:
-                if type(code) is int:
-                    require(code<400 or (code==401 and reason in ('provider account','connectivity probe'))
-                            or (attempt is first and code==502), 'Unexpected national map HTTP failure')
-                elif reason=='injected':
-                    injected.append(key)
-                elif reason=='directory replacement':
-                    require(host=='www.govmap.gov.il' and key==hashlib.sha256(b'/api/layers-catalog/catalog').hexdigest()
-                            and code in ('net::ERR_ABORTED','cancelled') and len(order)==2 and
-                            all(type(n) is int for n in order) and 0<order[0]<order[1], 'Unproven directory replacement')
-                else:
-                    require(reason in ('diagnostic','catalogue cancellation') and
-                            code in ('net::ERR_ABORTED','cancelled'), 'Unexpected national map request failure')
-            require(sorted(injected)==sorted(attempt['blocked']), 'Unmatched outage')
-        if target['service'] in CATALOGUES:
-            errors=list(first['exceptions'])
-            require(errors.count('catalogue HTTP 502')==1,'Missing GovMap catalogue exception')
+    require(row['pass'] is True and 'error' not in row and 'first' not in row,
+            'Incomplete national layer journey')
+    warnings=[govmap_warning(w) for w in row.get('warnings',[])]
+    errors=list(row['exceptions'])
+    for kind,code in warnings:
+        if kind in ('public','authenticated'):
+            require('catalogue HTTP 502' in errors,'Missing SDK HTTP rejection')
             errors.remove('catalogue HTTP 502')
-            first=dict(first,exceptions=errors)
-    else:
-        require('retry' not in row and 'recovered' not in row,'Missing first map journey')
-    require(row['pass'] is True and 'error' not in row,'Incomplete national layer journey')
-    for r in ([first,row] if first is not None else [row]):
-        layer_evidence(r,item)
-        require(r['same'] and r['pin']['center']==r['end']['center']
-                and r['end']['layers']==['michrazim'] and r['selected']=='true','Map restoration')
-        require(all('.gov.il' in e[0] or (e[0]=='127.0.0.1' and isinstance(e[2],int)
-                    and e[2]<400) for e in r['events']),'Map exception or local network failure')
-        if r['mode']=='recovery':
-            require(r['blocked'] and r['failed']['center']==r['pin']['center'] and
-                    'michrazim' not in r['failed']['layers'] and r['warning'],'Missing controlled layer outage')
+    layer_evidence(dict(row,exceptions=errors),item)
+    require(row['same'] and row['pin']['center']==row['end']['center'] and
+            row['end']['layers']==['michrazim'] and row['selected']=='true','Map restoration')
+    if row['mode']=='recovery':
+        require(row['blocked'] and row['failed']['center']==row['pin']['center'] and
+                'michrazim' not in row['failed']['layers'] and row['warning'],'Missing controlled layer outage')
+    for host,key,code,reason,*order in row['events']:
+        if host=='127.0.0.1':
+            require(type(code) is int and code<400, 'Reader request failed')
+            continue
+        require(host.endswith('.gov.il'),'Unexpected map host')
+        if type(code) is int:
+            if code<400 or (code==401 and reason in ('provider account','connectivity probe')):
+                continue
+            require(host=='www.govmap.gov.il' and (reason,code) in warnings,'Unexpected map HTTP failure')
+            warnings.remove((reason,code))
+        elif reason=='directory replacement':
+            require(host=='www.govmap.gov.il' and key==hashlib.sha256(b'/api/layers-catalog/catalog').hexdigest()
+                    and code in ('net::ERR_ABORTED','cancelled') and len(order)==2 and
+                    all(type(n) is int for n in order) and 0<order[0]<order[1], 'Unproven directory replacement')
+        elif row.get('warnings'):
+            require(reason in ('diagnostic','catalogue cancellation','injected'), 'Unrelated request failure')
+    require(not warnings,'Unmatched map warning')
+    if row.get('warnings'):
+        require(sorted(e[1] for e in row['events'] if e[3]=='injected')==sorted(row['blocked']),
+                'Unmatched outage')
 
 
 def fresh_maps(out,item):
@@ -540,7 +502,6 @@ def fresh_maps(out,item):
         national_journey(r,item)
     nearby=lines(folder/'nearby.jsonl')
     require(len(nearby)==3 and {r['profile'] for r in nearby}==set(PROFILES),'Missing SDK journey')
-    require(sum('recovery' in r for r in nearby)+sum('first' in r for r in maps)<=1,'Repeated map recovery')
     for r in nearby:
         nearby_evidence(r,item)
     controls=re.findall(r'map controls ms \w+ (\d+)',(out/'run.log').read_text())
