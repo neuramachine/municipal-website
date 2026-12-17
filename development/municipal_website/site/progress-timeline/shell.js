@@ -1,3 +1,4 @@
+import {withDateContext} from './decision-history.js?v=1';
 import {mountTimeline} from './timeline.js?v=94';
 
 const frame = document.querySelector('iframe');
@@ -7,7 +8,7 @@ const defaultCity = 'municipality-katzrin';
 const defaultRecord = 'intake-kz-tender-lighting-disqualification';
 const payload = fetch('./reviewed.json',{cache:'no-cache'}).then(response => {
   if (!response.ok) throw Error('research unavailable');
-  return response.json();
+  return response.json().then(withDateContext);
 }).catch(() => null);
 let attached, surface, expected = '';
 let returningTo;

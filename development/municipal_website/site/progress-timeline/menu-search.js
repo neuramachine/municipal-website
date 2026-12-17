@@ -60,7 +60,7 @@ export function timelineSearchRows(collection, records, issues, events) {
     const issue = issues.get(reviewed?.issue);
     const summary = corrections['record:' + id]?.final_text_he || he.records[id]?.summary || record.summary;
     const timestamp = /^\d{4}-\d{2}-\d{2}$/.test(record.date) && Date.parse(record.date);
-    const date = Number.isFinite(timestamp) ? dateFormat.format(timestamp) : record.date;
+    const date = Number.isFinite(timestamp) ? dateFormat.format(timestamp) : milestone?.undatedLabel || record.date;
     const decisionSubject = record.decision_subject;
     const subjects = [...topicNames, decisionSubject?.label_he].filter(Boolean).join(' ');
     const sourceTitle = milestone?.source_title;

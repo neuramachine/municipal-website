@@ -1,4 +1,4 @@
-import {indexDecisionHistory} from './decision-history.js?v=1';
+import {indexDecisionHistory,bindDecisionDates} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=25';
 import {entityPlaces} from './entity-places.js?v=1';
 import {questionHeader,audienceLabels} from './question-header.js?v=13';
@@ -247,6 +247,7 @@ export function mountTimeline(doc, data, nav) {
   const questions = new Map(data.questions.map(row => [row.id, row]));
   const sourcedCities = new Set(data.questions.filter(q => q.parts.some(p => p.kind === 'source_update')).map(q => q.city));
   const events = data.events;
+  const decisionPreview=bindDecisionDates(root,events);
   const decisionHistory = indexDecisionHistory(data);
   const publishedMilestones = new Set(data.records.filter(r => r.is_decision && r.original_live).map(r => r.milestone));
   const pilot = new URL(win.location.origin);
@@ -851,17 +852,23 @@ export function mountTimeline(doc, data, nav) {
     return entityPlaces(pack,current,anchor,relatedLinks(anchor,state.city),stages);
   };
   function issueSummary(i) {
-    const {view,scoped} = chronology(i);
+    const {view,scoped,stages} = chronology(i);
+    const undated=stages.filter(e=>!e.observed);
     const latest = events[view.latest];
     if (!latest) return [el('p','טרם קושרה החלטה שפורסמה לציר זה.')];
+    const body=undated.map(e=>section(e.heading,el('p',e.display_date),el('p',e.body),stageSource(e)));
+    if(latest.observed){
+      const heading=undated.length?'ההחלטה המתוארכת האחרונה':'ההחלטה האחרונה שתועדה';
+      const summary=section(heading,el('p',latest.display_date+' · '+latest.heading),el('p',latest.body));
+      if(scoped)summary.append(stageSource(latest));
+      body.unshift(summary);
+    }
     if (scoped) {
-      const body = [section('ההחלטה האחרונה שתועדה',el('p',latest.display_date+' · '+latest.heading),el('p',latest.body),stageSource(latest))];
       if (view.gap) body.push(el('p',view.gap));
       return body;
     }
-    const body = [section('ההחלטה האחרונה שתועדה',el('p',latest.display_date+' · '+latest.heading),el('p',latest.body)),
-      section('מה עדיין חסר?',el('p',i.gap)),section('למי זה נוגע?',el('p',i.affected)),
-      section('למה המסמכים נקשרו?',el('p',i.why))];
+    body.push(section('מה עדיין חסר?',el('p',i.gap)),section('למי זה נוגע?',el('p',i.affected)),
+      section('למה המסמכים נקשרו?',el('p',i.why)));
     const sources = data.web.filter(w => w.issue === i.id);
     if (sources.length) body.push(section('מקורות נוספים שנבדקו ברשת',...sources.map(webSource)));
     return body;
@@ -1087,7 +1094,7 @@ export function mountTimeline(doc, data, nav) {
     meta.append(el('span',e.display_date,'pt-date'),el('span',stageRole(e),'pt-role'));
     meta.title = e.date_role;
     const title = publishedMilestones.has(e.id) ? selectedStageLink(e,issue.city) : detailLink(e.heading,'stage',e.id,'pt-stage-title');
-    if (e.id === issue.latest) meta.append(el('span','האחרונה שתועדה','pt-latest'));
+    if (e.observed && e.id === issue.latest) meta.append(el('span','האחרונה שתועדה','pt-latest'));
     item.append(meta,title,el('p',e.body,'pt-excerpt'));
     const details=detailLink('פרטים ומקור','stage',e.id,'pt-evidence');
     const show=geography.stageButton(e.record);
@@ -1184,8 +1191,14 @@ export function mountTimeline(doc, data, nav) {
     if (dated.length) {
       const list = el('ol','','pt-rail');
       list.setAttribute('aria-label','ההחלטות לפי מועד');
-      for (const e of dated) list.append(stageItem(e,view));
+      for (const e of dated) list.append(stageItem(e,dated.length===stages.length?view:{...view,latest:null}));
       body.append(list);
+    }
+    const undated=stages.filter(e=>!e.observed);
+    if(undated.length){
+      const list=el('ul','','pt-rail');
+      for(const e of undated)list.append(stageItem(e,view));
+      body.append(section('החלטות ללא מועד ידוע',list));
     }
     footer.replaceChildren();
     const count = data.web.filter(w => w.issue === i.id).length;
@@ -1255,7 +1268,7 @@ export function mountTimeline(doc, data, nav) {
     previous?.parentElement.removeAttribute('data-compact-decision');
     previous?.remove();
     if (!card) return;
-    const decision = root.timelineDecisionPreview?.(card.dataset.eventId);
+    const decision = decisionPreview(card.dataset.eventId);
     if (!decision) return;
 
     const details = decisionCardBody(decision,false);
@@ -1485,11 +1498,11 @@ export function mountTimeline(doc, data, nav) {
     if (kind === 'selected-decision') {
       const card = native.querySelector('.pt-selected-decision')?.previousElementSibling;
       if (card?.dataset.eventId !== id) return null;
-      const decision = root.timelineDecisionPreview?.(id);
+      const decision = decisionPreview(id);
       return decision && decisionCardDetail(decision);
     }
     if (kind === 'decision') {
-      const decision = root.timelineDecisionPreview?.(id);
+      const decision = decisionPreview(id);
       if (!decision) return null;
       const body = [el('p',[decision.date,decision.type?.label_he,decision.label].filter(Boolean).join(' · '),'pt-metadata'),el('p',decision.text)];
       if (decision.limitation) body.push(el('p',decision.limitation,'pt-metadata'));
@@ -1567,7 +1580,7 @@ export function mountTimeline(doc, data, nav) {
     if (kind === 'stage') {
       const e = events[id];
       if (!e || issues.get(e.issue)?.city !== state.city) return null;
-      const decision = publishedMilestones.has(id) && root.timelineDecisionPreview?.('record-'+e.record);
+      const decision = publishedMilestones.has(id) && decisionPreview('record-'+e.record);
       if (!decision) return {title:e.heading,body:stageDetails(e)};
       const detail = decisionCardDetail(decision);
       const sources = stageSource(e);

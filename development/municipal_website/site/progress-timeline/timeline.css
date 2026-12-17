@@ -798,3 +798,8 @@
   .pt-question-header :is(.pt-subject-choice,.pt-subject-back,.pt-subject-filter) {min-height:44px;}
   .pt-question-header .pt-subject-filter {font-size:max(1rem, 16px);}
 }
+
+#rag-dashboard#rag-dashboard #narrative-story-picker .nStoryChoice small.pt-undated {
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}

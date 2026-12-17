@@ -1,3 +1,4 @@
+import {withDateContext} from './decision-history.js?v=1';
 import {decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions} from './question-header.js?v=24';
 import {normalize} from './menu-search.js?v=5';
 
@@ -62,7 +63,7 @@ async function readCatalogue(){
   for(let attempt=0;attempt<2;attempt++){
     try{
       const response=await fetch('./reviewed.json',{cache:'no-cache',signal:AbortSignal.timeout(22000)});
-      if(response.ok)return await response.json();
+      if(response.ok)return withDateContext(await response.json());
       if(![502,503,504].includes(response.status))return null;
     }catch(error){
       if(!['TypeError','TimeoutError','AbortError'].includes(error.name))throw error;
@@ -739,7 +740,7 @@ async function startHome(){
   function rowView(item){
     const box=node('article','','rh-row');
     const labels=(index.byRecord.get(item.id)||[]).map(k=>index.labels.get(k));
-    box.append(node('small',[item.date?.split('-').reverse().join('.'),...labels,item.type].filter(Boolean).join('  ·  ')),
+    box.append(node('small',[item.undatedLabel||item.date?.split('-').reverse().join('.'),...labels,item.type].filter(Boolean).join('  ·  ')),
       link(item.title,route(item.id)),node('p',item.summary));
     return box;
   }
@@ -835,7 +836,7 @@ async function startHome(){
       extra.append(link([label,source.display_date,source.heading].filter(Boolean).join(' · '),
         route(anchor?.id,'stage',source.id),'rh-source'));
     }
-    if(anchor)extra.append(link(['החלטה קשורה',anchor.date?.split('-').reverse().join('.'),anchor.title]
+    if(anchor)extra.append(link(['החלטה קשורה',anchor.undatedLabel||anchor.date?.split('-').reverse().join('.'),anchor.title]
       .filter(Boolean).join(' · '),route(anchor.id),'rh-link'));
     if(i.gap)extra.append(node('p','עדיין פתוח • '+i.gap,'rh-gap'));
     const sources=questions.filter(q=>index.issueByQuestion.get(q.id)===i.id);
@@ -924,7 +925,7 @@ async function startHome(){
   function highlight({first,items,heading}){
     const row=node('article','','rh-row rh-highlight');
     const date=/^\d{4}-\d{2}-\d{2}$/.test(first.date) && Date.parse(first.date);
-    const when=date?dateFormat.format(date):first.date;
+    const when=date?dateFormat.format(date):first.undatedLabel||first.date;
     if(items.length>1){
       row.append(node('small',when+' · '+items.length+' החלטות מאותה ישיבה'),node('h3',heading));
       const links=node('div','','rh-numbered');
@@ -1006,11 +1007,12 @@ async function startHome(){
     const decisions=decisionIndex(collection);
     const topic=new Map((data?.records||[]).map(r=>[r.id,r.issue]));
     if(data)evidence??=projectEvidence(data);
+    const undated=new Map(Object.values(data?.events||{}).filter(e=>e.undatedLabel).map(e=>[e.record,e.undatedLabel]));
     rows=reviewedDecisions(collection,current,data)
       .map(r=>({id:r.id,kind:'record',title:he[r.id]?.subject||r.subject,issue:topic.get(r.id),
         meeting:r.meeting_id,documentId:r.document_id,subjectCode:r.decision_subject?.code,action:r.decision_type?.code,
         summary:corrected['record:'+r.id]?.final_text_he||he[r.id]?.summary||r.summary,
-        date:r.date||'',type:decisions.get(r.id)?.status||r.decision_type?.label_he,
+        date:r.date||'',undatedLabel:undated.get(r.id),type:decisions.get(r.id)?.status||r.decision_type?.label_he,
         reviewedStatus:decisions.get(r.id)?.status,isDecision:true,year:r.date?.slice(0,4),sortDate:r.date||''}))
       .sort((a,b)=>b.date.localeCompare(a.date));
     index=questionTopics(collection,current,data);
@@ -1975,7 +1977,7 @@ async function startHome(){
     prepareDashboard(current);
     const [published,menu]=await feedData;
     collection=published;
-    if(liveArchive)data=await catalogue();
+    if(liveArchive||collection.episodes.some(r=>!r.date&&r.is_protocol_decision))data=await catalogue();
     const cities=collection.municipalities.filter(c=>c.episode_count||(liveArchive&&c.source_count)||collection.episodes.some(r=>r.municipality_id===c.id));
     for(const c of cities)city.add(new Option(menu.municipalities?.[c.id]?.name_he||collection.hebrew_presentation?.municipalities?.[c.id]||c.name,c.id));
     if(!cities.some(c=>c.id===current))current=cities[0]?.id||current;
