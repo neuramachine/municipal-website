@@ -1727,7 +1727,21 @@ export function mountTimeline(doc, data, nav) {
   // Keep the dashboard's actual buttons and handlers, including linked
   // decisions. Its hidden result count distinguishes browsing from filters.
   const picker=get('narrative-story-picker');
+  const topics=get('narrative-topics-panel');
   const all=el('details','','rm-all-decisions'), summary=el('summary');
+  const backToTopics=button('חזרה לנושאים',()=>{
+    // Remove only the topic filter so the open decision stays in view.
+    const query=new URLSearchParams(state.p);
+    query.delete('topic');
+    all.open=false;
+    topics.open=true;
+    nav.navigateRecord(query);
+    const discovery=get('narrative-discovery');
+    (discovery.closest('.layoutDrawerBody')||discovery).scrollTop=0;
+    const toggle=topics.querySelector('summary');
+    toggle.focus({preventScroll:true});
+    toggle.scrollIntoView({block:'nearest'});
+  },'rm-back-topics');
   const followed=el('section','','rm-followed');
   all.append(summary);
   let orderedCards=[], listCity, previousMatches;
@@ -1737,11 +1751,13 @@ export function mountTimeline(doc, data, nav) {
     const header=browser.querySelector('header');
     if(!all.isConnected){
       browser.append(followed,all);
-      get('narrative-topics-panel').before(browser);
+      topics.before(browser);
+      header.append(backToTopics);
     }
     const city=state.city;
     const browse=header.querySelector('small').hidden && !!picker.querySelector('[data-item-kind="record"]');
     header.hidden=browse;
+    backToTopics.hidden=browse||!state.p.get('topic');
     all.hidden=!browse;
     if(listCity!==city)all.open=false;
     listCity=city;
