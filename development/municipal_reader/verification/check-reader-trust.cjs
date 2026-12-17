@@ -40,10 +40,10 @@ async function check(mobile){
       assert.equal(await card.locator('.nBadge').first().textContent(),'אישור בתנאים');
       if(!mobile){
         const toggle = find('#narrative-toggle-discovery');
-        assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+        assert.equal(await toggle.getAttribute('aria-expanded'),'true');
         await toggle.locator('.nEyebrow').waitFor();
         assert.match(await toggle.innerText(),/מסמכים/);
-        await toggle.click();
+        await find('.rm-all-decisions > summary').click();
         await find('.nStoryChoice[aria-pressed=true] .nBadge.r-qualified').waitFor();
       }
       for(const [i,kind] of ['request','decision','conditions'].entries()){

@@ -337,11 +337,7 @@
   function openDiscoveryInitially() {
     if (root.dataset.loaded !== 'true') return;
     discoveryReady.disconnect();
-    // A shared decision starts with its explanation and evidence. The
-    // municipality-wide list remains one click away on the side rail.
-    const direct = !compactLayout.matches && window.frameElement &&
-      new URLSearchParams(parent.location.search).has('record') && !parent.location.hash;
-    if (discoveryToggle.getAttribute('aria-expanded') === (direct ? 'true' : 'false')) discoveryToggle.click();
+    if (discoveryToggle.getAttribute('aria-expanded') === 'false') discoveryToggle.click();
   }
   discoveryReady.observe(root, {attributes: true, attributeFilter: ['data-loaded']});
   openDiscoveryInitially();

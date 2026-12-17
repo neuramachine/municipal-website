@@ -400,6 +400,14 @@
 #reader-welcome .r-initial p{margin:6px 0}
 #reader-welcome .r-initial a{color:#493391;display:inline-block;padding-block:5px}
 #reader-home .r-coverage section summary{cursor:pointer;font-weight:650;padding-block:9px;color:#50468a}
+/* Keep the static preview for non-scripted visits and show recovery actions on failure. */
+@media (scripting:enabled){
+  #reader-welcome>.r-initial,#reader-welcome>progress,
+  #reader-welcome:not(:has(>button))>a{display:none}
+  #reader-welcome:not(:has(>button))>span{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+  }
+}
 @media (scripting:none){
   #reader-welcome:has(.r-initial)>:is(span,progress),#timeline-launch{display:none}
   #reader-welcome noscript{max-width:90vw;text-align:center}
