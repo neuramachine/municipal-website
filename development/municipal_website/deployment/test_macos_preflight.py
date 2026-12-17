@@ -330,6 +330,64 @@ class MapRegressionTests(unittest.TestCase):
                     self.assertFalse(receipt)
                 self.assertEqual(browser.new_page.call_count,2 if defect in ('none','repeat','wrong-query','no-content','proxied') else 1)
 
+    def test_anonymous_probe_recovery_binds_actual_failure_before_reading_headers(self):
+        from macos import dual_readiness as gate
+        probes = [('guest profile', 'GET', 'xhr', '/api/users-management/me?lang=he'),
+                  ('guest refresh', 'GET', 'xhr', '/api/users-management/refresh'),
+                  ('guest account', 'POST', 'fetch', '/api/layers-catalog/api/auth')]
+
+        def observe(code, failure, defect=None):
+            owner = Mock(url=ORIGIN+'/govmap-focus.html')
+            frame = Mock(url=gate.GOVMAP+'/', parent_frame=owner)
+            owner.child_frames = [frame]
+            audit = gate.MapAudit(Mock(), ORIGIN)
+
+            def send(url, status, method='GET', resource='xhr', probe=False):
+                req = Mock(url=url, frame=frame, method=method, resource_type=resource,
+                           post_data_buffer=b'guest' if method == 'POST' else None, redirected_from=None)
+
+                def respond():
+                    audit.response(Mock(request=req, status=status, ok=status == 200,
+                                        from_service_worker=False, headers={'content-type':'image/png'}))
+                    audit.complete(req, not (probe and defect == 'incomplete'))
+                    return {'cookie':'session'} if defect == 'signed-in' else {}
+
+                req.all_headers.side_effect = respond
+                audit.request(req)
+                if not probe:
+                    respond()
+
+            send(gate.GOVMAP+gate.CATALOGUE+'?apiToken=test', 200)
+            for path in ('/backgroundMaps/streets_and_buildings_9_2026/', '/tms/orto2025me_update/'):
+                send(gate.BASEMAPS+path+'1', 200, resource='image')
+            audit.event({'frame':owner}, 'render', dict(primary=True, geometry=True, layers=True))
+            for name, method, resource, path in probes:
+                if name == failure and defect == 'absent':
+                    continue
+                status = code if name == failure else 401
+                send(gate.GOVMAP+path, status, method, resource, True)
+                if method == 'GET':
+                    suffix = ('&' if '?' in path else '?') + 'other=1'
+                    send(gate.GOVMAP+path+(suffix if defect == 'different' else ''), 401, method, resource, True)
+            return audit
+
+        for kind, *_ in probes:
+            with self.subTest(kind=kind), patch('sys.stderr'):
+                with self.assertRaises(gate.OptionalGovMap502) as raised:
+                    observe(502, kind).verify('direct_govmap')
+                self.assertEqual(raised.exception.kind, kind)
+                fresh = observe(401, kind)
+                self.assertEqual(fresh.optional_resource(kind, 401), raised.exception.resource)
+                fresh.verify('direct_govmap')
+                for defect in ('signed-in', 'incomplete', 'absent'):
+                    with self.assertRaises(RuntimeError):
+                        observe(502, kind, defect).optional_resource(kind, 502)
+                    with self.assertRaises(RuntimeError):
+                        observe(401, kind, defect).optional_resource(kind, 401)
+                if kind in ('guest profile', 'guest refresh'):
+                    with self.assertRaises(RuntimeError):
+                        observe(401, kind, 'different').optional_resource(kind, 401)
+
     def test_optional_recheck_requires_private_staging_and_unused_budget(self):
         from macos import dual_readiness as gate
         for origin, reader, allowed in (('https://example.org', True, True), ('http://127.0.0.1:31982', True, True),

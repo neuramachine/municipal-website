@@ -287,7 +287,8 @@ BASEMAPS = 'https://basemaps.govmap.gov.il'
 CATALOGUE = '/api/layers-catalog/baseLayers'
 # Scoped to the embedded Reader map controls, never authentication or search.
 CATALOGUES = {'public', 'authenticated'}
-RECOVERABLE = CATALOGUES | {'personal workspace', 'maintenance notice', 'feature flags', 'guest account'}
+GUEST_PROBES = {'guest profile', 'guest refresh', 'guest account'}
+RECOVERABLE = CATALOGUES | GUEST_PROBES | {'personal workspace', 'maintenance notice', 'feature flags'}
 
 
 def map_request(request, origin):
@@ -365,8 +366,12 @@ class MapAudit:
 
     def request(self, req):
         kind = map_request(req, self.origin)
-        if kind == 'provider account' and req.method == 'POST' and not urlsplit(req.url).query and req.resource_type == 'fetch':
-            kind = 'guest account'
+        if kind == 'provider account':
+            url = urlsplit(req.url)
+            if req.method == 'POST' and not url.query and req.resource_type == 'fetch':
+                kind = 'guest account'
+            elif req.method == 'GET' and req.resource_type == 'xhr' and not req.post_data_buffer:
+                kind = 'guest profile' if url.path == '/api/users-management/me' else 'guest refresh'
         if kind != 'native image' and kind not in RECOVERABLE:
             return
         frame = req.frame
@@ -378,9 +383,8 @@ class MapAudit:
         if kind in RECOVERABLE:
             # Match the complete URL, including its query, only in memory.
             item.update(resource=sha256(req.url.encode()).digest(), direct=req.redirected_from is None)
-            if kind == 'guest account':
+            if kind in GUEST_PROBES:
                 item['resource'] = sha256(req.url.encode()+b'\0'+(req.post_data_buffer or b'')).digest()
-                item['anonymous'] = not {'cookie','authorization'}.intersection(req.all_headers())
             self.optional.append((doc, item))
         if kind in CATALOGUES:
             item['direct'] = item['direct'] and req.resource_type == 'xhr'
@@ -390,6 +394,10 @@ class MapAudit:
                 (kind == 'public' or bool(params['apiToken'][0]))))
             doc['gets'].append(item)
         self.requests[req] = doc, item
+        if kind in GUEST_PROBES:
+            # Reading full headers can dispatch response and completion events
+            # synchronously. Register the request first so none are lost.
+            item['anonymous'] = not {'cookie', 'authorization'}.intersection(req.all_headers())
 
     def response(self, response):
         req = response.request
@@ -400,6 +408,10 @@ class MapAudit:
                     print('GovMap HTTP 401', kind, '(no imagery credit)', file=sys.stderr)
                 self.diagnostics.add(kind)
             else:
+                # Attribute a 502 to the request that failed, never to a
+                # different account probe that happened to run in this map.
+                if kind == 'provider account' and req in self.requests:
+                    kind = self.requests[req][1]['kind']
                 error = f'{kind} HTTP {response.status}'
                 # Preserve the first cause even when map_controls subsequently times out.
                 if error not in self.errors:
@@ -450,6 +462,16 @@ class MapAudit:
 
     def optional_resource(self, kind, status):
         matches = [(doc, item) for doc, item in self.optional if item['kind'] == kind]
+        if kind in GUEST_PROBES:
+            # The SDK may send either anonymous GET twice. Require
+            # a single failure, then matching completed reads on fresh startup.
+            if status == 502:
+                matches = [(doc, item) for doc, item in matches if item.get('status') == 502]
+            require(matches and all(item.get('status') == status and item['direct'] and item['anonymous'] and item.get('done')
+                    and doc is matches[0][0] and item['resource'] == matches[0][1]['resource']
+                    for doc, item in matches), f'Unverified {kind} HTTP {status}')
+            if kind in ('guest profile', 'guest refresh') and status == 401 and len(matches) == 2:
+                matches = matches[:1]
         require(len(matches) == 1, f'Missing or ambiguous {kind} request')
         doc, item = matches[0]
         view = doc['view']
@@ -459,7 +481,7 @@ class MapAudit:
             require([entry['kind'] for entry in catalogue]==['public','authenticated'] and
                     all(entry['direct'] and entry.get('status')==(status if entry is item else 200)
                         for entry in catalogue) and doc.get('rejections',0)==int(status==502), 'Missing catalogue request or rejection')
-        if kind=='guest account':
+        if kind in GUEST_PROBES:
             require(item['anonymous'] and any(c['kind']=='authenticated' and c['direct'] and c.get('status')==200
                                                for c in catalogue), 'Unproven guest account')
         require(catalogue and all(entry['valid'] and entry.get('done') and
@@ -494,8 +516,6 @@ class MapAudit:
                     view['background'] in doc['images'], 'Missing same-map render, selection or imagery')
         other = [error for error in self.errors if error != 'cancel']
         optional = next((kind for kind in RECOVERABLE-CATALOGUES if other == [f'{kind} HTTP 502']), None)
-        if other == ['provider account HTTP 502']:
-            optional = 'guest account'
         for kind in CATALOGUES:
             if sorted(other)==sorted([f'{kind} HTTP 502','HTTP 502 exception']):
                 optional = kind
@@ -527,7 +547,7 @@ def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_r
         print('Checking fresh GovMap session after', failure, file=sys.stderr, flush=True)
         outcome = journey(confirm=failure)
         require(outcome == failure.outcome, 'Recovery took a different map startup path')
-        expected = 401 if failure.kind=='guest account' else 200
+        expected = 401 if failure.kind in GUEST_PROBES else 200
         print('WARNING verified GovMap recovery:', failure, 'then HTTP', expected, file=sys.stderr, flush=True)
         receipt['govmap_recovery'] = dict(request=failure.kind, initial_status=502, verified_status=expected,
                                           record=record, interrupted=interrupt, outcome=outcome)
@@ -577,7 +597,7 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
         if confirm is not None:
             if confirm.kind in CATALOGUES:
                 require(statuses==[200,200], 'Incomplete recovered catalogue pair')
-            expected = 401 if confirm.kind=='guest account' else 200
+            expected = 401 if confirm.kind in GUEST_PROBES else 200
             require(audit.optional_resource(confirm.kind, expected) == confirm.resource,
                     'GovMap recovery fetched a different resource')
         # Reading the settings body can deliver additional browser events.

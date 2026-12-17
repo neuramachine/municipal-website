@@ -125,7 +125,7 @@ The separate startup check verifies the primary provider, including native stree
 
 * For a base layer catalogue GET require the SDK's matching HTTP 502 rejection, a successful companion request and direct, completed public and authenticated 200 responses on replay.
 * For maintenance, personal workspace or feature settings GETs require a direct, completed 200 for the same request. Feature settings must contain a nonempty object of boolean settings.
-* For the embedded guest account POST require the same anonymous request without cookies or authorization, its ordinary 401 response on replay and a separate successful authenticated catalogue on both attempts.
+* For embedded GovMap guest profile and refresh GETs or the guest account POST, match the exact failing request. Require a completed anonymous request without cookies or authorization, its ordinary 401 response on the one fresh map check and a separate successful authenticated catalogue on both attempts. If the SDK repeats either GET, both reads must agree on the new map. A different account endpoint cannot verify recovery. This does not apply to Reader accounts.
 
 During startup a second failure, another HTTP error, missing proof or a failed interaction blocks release. The startup recovery rule excludes Reader sign-in, native images, map layers, directory and search requests. Public checks remain strict. The local map must work when GovMap cannot render. On an isolated Reader, run `MUNICIPAL_READER_PORT=31988 node development/municipal_reader/verification/check-local-map.cjs catalogueOutage` to verify a complete catalogue outage, local zoom and return with native imagery.
 
