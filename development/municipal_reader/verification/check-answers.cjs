@@ -108,6 +108,7 @@ async function check(mobile) {
     }
     await load(home+'progress-timeline/?research=1&municipality=municipality-katzrin&view=records&scope=record%3A'+decision+'&event=record-'+decision+'&record='+decision);
     await click('#pt-record-guidance summary');
+    assert.equal(await frame.locator('#narrative-reading a').filter({hasText:collection}).count(),0);
     await frame.locator('#pt-record-guidance a.layoutQuestion').filter({hasText:collection}).first().click();
     await find('#pt-dialog:modal').waitFor();
     await wait();

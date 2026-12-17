@@ -1179,37 +1179,6 @@
     const archive=action('r-archive','book','לעיון במסמכי הרשות',root.readerArchive);
     empty.append(icon('book'),emptyHeading,description,archive);empty.hidden=true;
     workspace.prepend(empty);
-    const related=el('section','r-suggestions');
-    related.hidden=true;
-    $('#narrative-reading').append(related);
-    let linksSignature='';
-    function relatedQuestions() {
-      // Follow the same reviewed question route as the record menu. The
-      // original link handles returning to this decision and its sources.
-      const guide=$('#pt-record-guidance:not([hidden])');
-      const links=guide?[...guide.querySelectorAll('.layoutQuestion')]:[];
-      const sig=links.map(link=>link.href+link.textContent).join('|');
-      if(sig===linksSignature)return;
-      linksSignature=sig;
-      related.hidden=!links.length;
-      if(!links.length){related.replaceChildren();return;}
-      const h=el('h3','','שאלות על ההחלטה');h.prepend(icon('questions'));
-      related.replaceChildren(h);
-      const extra=el('details','r-more-questions');
-      extra.append(el('summary','','שאלות נוספות ('+(links.length-4)+')'));
-      for(const [index,link] of links.entries()){
-        const item=el('a','',link.textContent);
-        item.href=link.href;item.target='_top';
-        item.addEventListener('click',event=>{
-          if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-          event.preventDefault(); link.click();
-        });
-        const target=index<4?related:extra;
-        target.append(item);
-        if(link.dataset.context)target.append(el('small','rq-via',link.dataset.context));
-      }
-      if(links.length>4)related.append(extra);
-    }
     const skip=$('.narrativeSkip');
     workspace.setAttribute('aria-label','החלטות, קשרים ומקומות');
     skip?.addEventListener('click',event=>{
@@ -1288,7 +1257,6 @@
         archive.hidden=!entry.docs;
       }
       const dialog=$('dialog.pt-docked-answer[open]'), title=$('.r-title');
-      relatedQuestions();
       const selected=$('#narrative-timeline-detail')?.dataset.episodeId;
       const key=[city.value,selected,workspace.dataset.readerView,dialog?.id,dialog?.dataset.questionKey].join('/');
       const heading=workspace.dataset.readerView==='progress'?$('#pt-title'):title||$('#timeline-title');

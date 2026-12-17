@@ -369,15 +369,7 @@ body.reader.map-expanded #rag-dashboard .r-open-map{display:none!important}
 .reader #rag-dashboard#rag-dashboard .pt-question-sources .pt-source-group h3{font-size:16px;color:var(--ink);margin:12px 0 5px}
 .reader #rag-dashboard#rag-dashboard .pt-question-sources :is(.pt-source-citation,a,p,button,small,summary){font-size:15px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
 .reader #rag-dashboard#rag-dashboard .r-source-toggle{display:none}
-.reader #rag-dashboard#rag-dashboard .r-suggestions{border-top:1px solid var(--rule);padding-top:18px;margin:24px 0 12px}
-.reader #rag-dashboard#rag-dashboard .r-suggestions h3{display:flex;align-items:center;gap:8px;font-size:17px;line-height:1.35;color:var(--ink);margin:0 0 6px}
-.reader #rag-dashboard#rag-dashboard .r-suggestions h3 svg{color:var(--brand)}
-.reader #rag-dashboard#rag-dashboard .r-suggestions a{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;line-height:1.42;color:#473896;font-size:16px;font-weight:600;text-decoration:none}
-.reader #rag-dashboard#rag-dashboard .r-suggestions a+a{border-top:1px solid var(--rule)}
-.reader #rag-dashboard#rag-dashboard .r-suggestions a:after{content:'‹';font-size:22px;direction:ltr;color:#8981ad}
-.reader #rag-dashboard#rag-dashboard .r-suggestions a:hover{text-decoration:underline;color:var(--brand)}
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
- .reader #rag-dashboard#rag-dashboard .r-suggestions{display:none}
  .reader #rag-dashboard#rag-dashboard .pt-docked-answer .pt-question-sources{padding:10px 0 0}
  .reader #rag-dashboard#rag-dashboard .pt-docked-answer .pt-question-sources>h2,.reader #rag-dashboard#rag-dashboard .pt-docked-answer .pt-question-sources:not(.r-unfold) .pt-source-groups{display:none}
  .reader #rag-dashboard#rag-dashboard .pt-docked-answer .r-source-toggle{display:flex;align-items:center;justify-content:space-between;color:var(--brand);border:1px solid #dbd6f1;background:#f6f4ff;border-radius:9px;padding:10px 12px;width:100%;font-size:16px;font-weight:700}
@@ -447,8 +439,6 @@ body.reader #pt-dialog.qaDialog:not(.pt-docked-answer) #pt-dialog-title{flex:1 1
 .reader #rag-dashboard#rag-dashboard .mainCivicWorkspace[data-reader-view=selected] .timelinePanel:has(>dialog.pt-docked-answer[open])>.layoutTimelineStrip.hasTimelineArrows{display:none!important}
 .reader #rag-dashboard#rag-dashboard .mainCivicWorkspace[data-reader-view=selected] .layoutTimelineStrip .layoutTimelineArrow{display:none!important}
 
-.reader #rag-dashboard#rag-dashboard .r-suggestions .r-more-questions summary{color:var(--brand);padding:12px 0;font-weight:700;font-size:15px}
-.reader #rag-dashboard#rag-dashboard .r-suggestions .r-more-questions{border-top:1px solid var(--rule)}
 .reader #rag-dashboard#rag-dashboard .layoutTimelineArrow[data-direction=next]::after{content:'הבאות';font-weight:700}
 .reader #rag-dashboard#rag-dashboard .layoutTimelineArrow[data-direction=previous]::after{content:'הקודמות';font-weight:700}
 .reader #rag-dashboard#rag-dashboard .layoutTimelineArrow[data-direction]{font-size:15px;color:var(--brand);display:flex;align-items:center;justify-content:center;gap:6px}
@@ -572,10 +562,6 @@ body.reader .layoutReading .layoutSourceQuote{font-size:14px!important;line-heig
 body.reader .layoutReading .layoutInlinePassage small{font-size:13px!important;color:var(--secondary)!important}
 body.reader .layoutReading .layoutInlinePassage{margin:12px 0 6px!important}
 body.reader .layoutReading .layoutSnapshotZoom{border-radius:8px!important;box-shadow:none!important;border:1px solid var(--rule)!important;background:#f6f8fb!important}
-body.reader .layoutReading .r-suggestions{margin-top:17px!important;padding-top:14px!important}
-body.reader .layoutReading .r-suggestions h3{font-size:15px!important;font-weight:650!important}
-body.reader .layoutReading .r-suggestions a{font-size:14px!important;font-weight:520!important;line-height:1.45!important;padding:9px 0!important;color:#5b539a!important}
-body.reader .layoutReading .r-suggestions a+a{border-color:var(--rule)!important}
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
   body.reader,body.reader #rag-dashboard{--header:99px;--dock:var(--mobileNav);--gap:9px;--reading-pad:16px;--curve:12px}
   body.reader .SearchHeader{height:99px!important;min-height:0!important;padding:6px 13px 8px!important;gap:4px 10px!important;align-content:center!important}
@@ -800,7 +786,6 @@ body.reader #narrative-map .protocolAerial::before{
 body.reader .layoutReading .layoutSourceQuote{padding:9px 12px!important;border:0!important;border-right:2px solid #a3b0ca!important}
 body.reader .layoutReading #narrative-timeline-detail h1{margin-bottom:8px!important;color:var(--text)!important}
 body.reader .layoutReading .layoutInlinePassage small{font-size:13px!important}
-body.reader .layoutReading .r-suggestions a{font-size:14px!important}
 body.reader #rag-dashboard .layoutPanelToggle[aria-expanded=true]::after{border-color:#7488a1!important}
 body.reader #rag-dashboard .pt-decision-context h3 .r-icon{height:16px!important;width:16px!important}
 body.reader #rag-dashboard .pt-bar .pt-modes a{font-weight:550!important}
