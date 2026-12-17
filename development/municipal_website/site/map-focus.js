@@ -470,6 +470,7 @@
     note.textContent='שכבות רקע לכל נושא. הכיסוי תלוי באזור וברמת הזום. בחירת שכבה אינה מעידה על קשר להחלטה.';
     const tools=document.createElement('div'),choices=document.createElement('div');
     tools.className='nationalActions';choices.className='nationalChoices';
+    let unavailable=new Set();
     const presets=[
       ['קווים כחולים · גוש וחלקה',['203','21','15']],
       ['רשות, מרחב תכנון, ועד מקומי ונפה',jurisdictionLayers],
@@ -483,7 +484,7 @@
       const button=document.createElement('button');
       button.type='button';button.textContent=name;button.dataset.preset=ids.join(',');
       button.onclick=()=>{
-        for(const row of rows)if(ids.includes(row.number))row.checked=true;
+        for(const row of rows)if(ids.includes(row.number)&&!unavailable.has(row.number))row.checked=true;
         edited();
       };
       tools.append(button);
@@ -618,7 +619,10 @@
       return count;
     };
     box.sync=report=>{
+      const local=report.some(r=>r.local);
       const status=new Map(report.map(r=>[r.alias.toLowerCase(),r.status]));
+      unavailable=new Set(rows.filter(r=>local&&status.get(r.aliases[0].toLowerCase())==='unavailable').map(r=>r.number));
+      for(const {button,ids} of presets)button.disabled=ids.every(id=>unavailable.has(id));
       const limited=report.some(r=>['nearby','sparse'].includes(r.status));
       const zoom=report.some(r=>r.status==='zoom');
       const hidden=report.some(r=>r.status==='hidden');
@@ -644,25 +648,27 @@
       const failed=[];
       for(const entry of entries){
         const {layer,shortcut}=entry;
-        const current=layer.checked?(status.get(layer.aliases[0].toLowerCase())||'loading'):'off';
-        const label={off:'',loading:'טוען…',enabled:'פעילה',unavailable:'לא זמינה',unconfirmed:'לא אושרה',
+        const available=status.get(layer.aliases[0].toLowerCase());
+        const current=local&&available==='unavailable'?'unavailable':layer.checked?(available||'loading'):'off';
+        const label={partial:'כיסוי חלקי',off:'',loading:'טוען…',enabled:'פעילה',unavailable:'לא זמינה',unconfirmed:'לא אושרה',
           nearby:'מבחר קרוב',sparse:'ללא סימון נוסף',zoom:'בהגדלה',hidden:'מוסתרת'}[current];
         if(layer.checked)count++;
         if(current==='loading')pending++;
-        if(current==='unavailable'||current==='unconfirmed')failed.push(layer.label_he);
+        if(layer.checked&&(current==='unavailable'||current==='unconfirmed'))failed.push(layer.label_he);
         const pressed=String(!!layer.checked);
         for(const {button,badge} of shortcut?[entry,shortcut]:[entry]){
           if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+          button.disabled=local&&!layer.checked&&current==='unavailable';
           if(button.dataset.status!==current)button.dataset.status=current;
           const text=layer.checked&&!guidance?.reasons?.[layer.number]&&key&&mode!=='auto'?
             (mode==='saved'?'שמורה':'ידנית')+' · '+label:label;
           if(badge.textContent!==text)badge.textContent=text;
         }
       }
-      const message=failed.length?'לא ניתן לאשר את הצגת השכבות הבאות ב־GovMap: '+failed.join(', ')+'. המפה חלקית.':'';
+      const message=failed.length?(local?'שכבות ללא כיסוי מקומי: ':'לא ניתן לאשר את הצגת השכבות הבאות ב־GovMap: ')+failed.join(', ')+'. המפה חלקית.':'';
       if(warning.textContent!==message)warning.textContent=message;
-      retry.hidden=!failed.length;
-      const summary='שכבות ארציות · GovMap'+(count?' ('+count+')':countSuggested?' · '+countSuggested+' הצעות':'')+
+      retry.hidden=local||!failed.length;
+      const summary=(local?'שכבות ארציות · כיסוי מקומי חלקי':'שכבות ארציות · GovMap')+(count?' ('+count+')':countSuggested?' · '+countSuggested+' הצעות':'')+
         (mode==='auto'?' · אוטומטי':mode==='saved'?' · שמור':'')+
         (failed.length?' · מפה חלקית ('+failed.length+')':pending?' · טוען…':'');
       if(title.textContent!==summary)title.textContent=summary;
@@ -1150,6 +1156,10 @@
     }
     box.ontoggle=()=>{
       if(!box.open||output.childElementCount)return;
+      if(localMode()){
+        line('p','הבדיקה המקוונת אינה זמינה במפה המקומית. קישורי המקור נשמרו לעיון.',output);
+        return;
+      }
       if(kind==='authority'){
         for(const id of jurisdictionLayers)lookup(id,jurisdictionName[id],id==='125'?showAuthority:showJurisdiction);
       }
@@ -1791,6 +1801,90 @@
     while (level > 0 && metersPerPixel(level) < requiredResolution) level--;
     return level;
   }
-  globalThis.MunicipalMapFocus = Object.freeze({sourceLayer,suggestNationalLayers,densityControl,densityPlan,
+  // Keep the last intent and confirmed camera in the owning Reader. Each
+  // provider gets a fresh document, without adding an iframe history entry.
+  function localMode(){
+    return top.readerMapProvider==='local';
+  }
+  function mapProvider(frame,button,city,reset,signal){
+    let local=localMode(), epoch='', generation=0, timer, navigation, message, camera;
+    let pending=false, changing=false, rendered=false,startedAt;
+    function update(){
+      frame.dataset.provider=local?'local':'govmap';
+      button.dataset.provider=frame.dataset.provider;
+      button.textContent=local?'חזרה ל־GovMap':'מפה מקומית';
+      button.title=local?'מפה מקומית פעילה · ניסיון חוזר ב־GovMap':'מעבר למפה מקומית ללא GovMap';
+    }
+    function stop(){clearTimeout(timer);clearTimeout(navigation);}
+    function switchTo(next){
+      if(signal?.aborted)return;
+      stop();
+      local=next;top.readerMapProvider=local?'local':'govmap';
+      changing=true;rendered=false;pending=false;
+      epoch=String(++generation);
+      reset?.();
+      update();
+      frame.contentWindow.location.replace('/govmap-focus.html?layout=inline&mode='+(local?'local':'govmap')+'&v='+epoch);
+    }
+    button.addEventListener('click',()=>switchTo(!local),{signal});
+    signal?.addEventListener('abort',stop,{once:true});
+    update();
+    function send(next){
+      if(!next||signal?.aborted)return;
+      if(!pending&&!changing&&!rendered&&!epoch){local=localMode();update();}
+      if(next.focus.camera_key!==message?.focus.camera_key||next.selection_key!==message?.selection_key||
+         (next.recenter&&message?.requestId!==next.requestId))camera=null;
+      message=next;
+      if(changing)return;
+      frame.contentWindow?.postMessage({...next,supervised:true,local,epoch,city:city(),
+        restore:!rendered?camera:null},location.origin);
+    }
+    function accept(data){
+      if((data.epoch||'')!==epoch)return false;
+      if(data.status==='ready'){changing=false;return true;}
+      if(!message||data.requestId!==message.requestId)return false;
+      if(data.status==='camera'){
+        if(rendered||!camera)camera=data.camera;
+        clearTimeout(navigation);
+        return false;
+      }
+      if(data.status==='starting'&&!pending&&!local){
+        pending=true;startedAt=performance.now();
+        // Allow an explicit retry more time on slow links. A cold visit
+        // reserves the remainder of four seconds for the local document.
+        timer=setTimeout(()=>switchTo(true),rendered?3900:epoch?7500:3750);
+      }
+      if(data.status==='frame_loaded'&&pending&&!epoch&&!rendered){
+        // A cold WebKit SDK can take another second after the iframe loads.
+        // Bound the entire first handshake even if progress messages repeat.
+        clearTimeout(timer);
+        timer=setTimeout(()=>switchTo(true),5400-(performance.now()-startedAt));
+        return false;
+      }
+      if(data.status==='layers_loading'&&pending){
+        // The base provider is alive. Bound optional catalogue work separately.
+        clearTimeout(timer);
+        timer=setTimeout(()=>switchTo(true),9500);
+      }
+      if(data.status==='background_failed'&&!local){switchTo(true);return false;}
+      if(data.status==='fallback'&&!local){
+        if(message.focus.shapes?.some(s=>s.style_key==='canopy'))return true;
+        switchTo(true);return false;
+      }
+      if(data.status==='rendered'||data.status==='unavailable'){
+        stop();pending=false;rendered=data.status==='rendered';
+      }
+      return true;
+    }
+    function move(view){
+      if(changing)return;
+      clearTimeout(navigation);
+      if(!local)navigation=setTimeout(()=>{camera=view;switchTo(true);},3200);
+      try{(frame.contentWindow.localRenderer||frame.contentWindow.govmap).zoomToXY(view,'map');}
+      catch{if(!local){camera=view;switchTo(true);}}
+    }
+    return {send,accept,move,retry:()=>switchTo(local),get local(){return local;}};
+  }
+  globalThis.MunicipalMapFocus = Object.freeze({mapProvider,sourceLayer,suggestNationalLayers,densityControl,densityPlan,
     nationalLayers,nationalMenu,healthSource,drainageLayers,tenderLayers,natureLayers,jurisdictionLayers,transportLayers,pointURL,pointCheck,lotLayers,lotComparison,busStops,stopDetails,placeDirectory,comparisonLinks,comparisonDetails,localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
 })();

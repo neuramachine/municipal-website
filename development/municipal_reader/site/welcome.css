@@ -299,7 +299,8 @@
  #reader-home .rh-picked .rh-map{height:clamp(180px,34svh,290px)}
  #reader-home .rh-picked .rh-map-tools{padding:5px 0 7px}
  #reader-home .rh-picked .rh-caption{margin-bottom:5px}
- #reader-home .rh-picked h2{font-size:17px;flex:1;min-width:0}
+ #reader-home .rh-picked h2{font-size:17px;flex:1 1 100%;min-width:0}
+ #reader-home .rh-caption .rh-provider{font-size:14px;padding:5px}
  #reader-home .rh-picked .rh-caption p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #reader-home .rh-picked .rh-nearby :is(a,summary){scroll-margin-block-start:calc(34svh + 98px)}
  #reader-home .rh-caption:has(.rh-reset) p{width:100%;order:1}

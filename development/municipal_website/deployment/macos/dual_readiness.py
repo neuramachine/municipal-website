@@ -139,7 +139,11 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                         check_map_start(browser, origin, is_reader, width, height)
                         readings[label][-1]['govmap_catalogue'] = 'passed'
                         if test_recovery and label == 'reader':
-                            check_map_start(browser, origin, True, width, height, interrupt=True)
+                            readings[label][-1]['interrupted_recovery'] = {
+                                record: check_map_start(browser, origin, True, width, height,
+                                                       interrupt=True, record=record)
+                                for record in (BOUNDARY, PLAN)
+                            }
                             readings[label][-1]['interrupted_map_start'] = 'recovered'
                             readings[label][-1]['interrupted_timeline'] = 'recovered'
                         readings[label][-1]['map_layers_and_aerial'] = 'passed'
@@ -177,14 +181,113 @@ def verify_catalogue(statuses):
             f'GovMap layer catalogue did not load cleanly. HTTP responses {statuses}')
 
 
-def check_map_start(browser, origin, reader, width, height, *, interrupt=False):
+BOUNDARY = 'intake-kz-jubilee-tax-arrears'
+PLAN = 'intake-kz-planning-5744-3-2023'
+
+# Use the same clock in the owning dashboard across provider document changes.
+TRACE = """addEventListener('message', e=>{
+  const m=e.data;
+  if(e.origin!==location.origin || m?.type!=='municipal-map-status' ||
+     e.source!==document.querySelector('#layout-govmap')?.contentWindow)return;
+  (window.mapTrace??=[]).push({ms:performance.now(),epoch:m.epoch||'',id:m.requestId,
+    status:m.status,provider:m.provider,probe:!!m.probe});
+})"""
+
+
+def check_fallback_time(events):
+    start = next(e for e in events if e['status'] == 'starting')
+    render = next(e for e in events if e['status'] == 'rendered')
+    require(not start['epoch'] and render['epoch'] == '1' and render['provider'] == 'local',
+            'Expected automatic local recovery on the first switch')
+    elapsed = render['ms'] - start['ms']
+    limit = 5900 if any(e['status'] == 'frame_loaded' and not e['epoch'] for e in events) else 4000
+    require(0 < elapsed < limit, f'Local render missed startup bound ({elapsed:.0f} ms)')
+    return round(elapsed)
+
+
+def verify_view(view, record, geometry, level, provider):
+    require(view['record'] == record and view['provider'] == provider and view['status'] == 'rendered',
+            f'Wrong decision or provider for {record}, expected {provider}')
+    require(view['orientation'] == (record == BOUNDARY) and view['wkts'] == geometry['wkts']
+            and view['drawn'] >= len(geometry['wkts']) > 0, f'Incorrect geographic representation for {record}')
+    x, y, u, v = geometry['bounds']
+    require(view['level'] == level and (view['x']-(x+u)/2)**2 + (view['y']-(y+v)/2)**2 < 25,
+            f'Incorrect camera for {record} at level {level}')
+    if record == PLAN:
+        require(view['selected'] == ['15', '203'] and
+                view['layers'] == ['mehoziot_app_taba', 'parcel_all'], 'Plan or parcel layer missing')
+
+
+def decision_view(frame):
+    return frame.locator('#layout-govmap').evaluate("""n=>{
+      const w=n.contentWindow,s=w.municipalMapState,f=s.focus,e=s.extent;
+      const panel=n.closest('#narrative-map');
+      return {provider:s.provider,status:s.status,level:s.level,background:s.background,
+        record:n.ownerDocument.querySelector('#narrative-timeline-detail').dataset.episodeId,
+        orientation:!!f.town_only,wkts:f.shapes[0].wkts,drawn:s.geometries.length,
+        x:(e.xmin+e.xmax)/2,y:(e.ymin+e.ymax)/2,
+        fit:w.MunicipalMapFocus.fittedLevel(f,n.clientWidth,n.clientHeight,true),
+        selected:[...panel.querySelectorAll('[data-national][aria-pressed=true]')].map(n=>n.dataset.national).sort(),
+        layers:s.layers.slice().sort()};
+    }""")
+
+
+def reject_stale(frame, provider):
+    # Use the active WindowProxy and request ID but the abandoned generation.
+    host = frame.locator('#layout-govmap')
+    host.content_frame.locator('body').evaluate("""()=>{
+      const id=parent.mapTrace.filter(e=>!e.probe&&e.status==='rendered').at(-1).id;
+      for(const status of ['camera','rendered','background_failed'])
+        parent.postMessage({type:'municipal-map-status',epoch:'',requestId:id,status,provider:'obsolete',
+                            camera:{x:0,y:0,level:1},probe:true},location.origin);
+    }""")
+    host.evaluate("""n=>new Promise(resolve=>setTimeout(resolve,200))""")
+    count = host.evaluate('n=>n.ownerDocument.defaultView.mapTrace.filter(e=>e.probe).length')
+    require(count == (3 if provider == 'local' else 6) and
+            frame.locator('#narrative-map').get_attribute('data-map-provider') == provider,
+            'Stale callback protection failed')
+
+
+def exercise_local(frame, record, geometry, aerial):
+    host = frame.locator('#layout-govmap')
+    elapsed = check_fallback_time(host.evaluate('n=>n.ownerDocument.defaultView.mapTrace'))
+    print(f'{record} automatic local render {elapsed} ms', file=sys.stderr, flush=True)
+    view = decision_view(frame)
+    verify_view(view, record, geometry, view['fit'], 'local')
+    require(aerial.is_disabled() and 'ללא תצלום' in aerial.inner_text() and view['background'] == 0,
+            'Missing local aerial limitation')
+    host.content_frame.locator('.ol-viewport canvas').first.wait_for()
+    frame.locator('.pt-map-why').click()
+    sources = frame.locator('.pt-map-sources[open]')
+    sources.locator('.pt-map-pages a[href]').first.wait_for()
+    sources.locator('header button').click()
+    host.content_frame.locator('.ol-zoom-in').click()
+    host.evaluate("""async (n,level)=>{
+      const end=performance.now()+5000;
+      while(n.contentWindow.municipalMapState.level!==level){
+        if(performance.now()>end)throw Error('Local zoom not confirmed');
+        await new Promise(r=>setTimeout(r,60));
+      }
+    }""", view['level'] + 1)
+    reject_stale(frame, 'local')
+    zoomed = decision_view(frame)
+    verify_view(zoomed, record, geometry, view['level'] + 1, 'local')
+    return zoomed
+
+
+def check_map_start(browser, origin, reader, width, height, *, interrupt=False, record=BOUNDARY):
     if interrupt:
-        require(urlsplit(origin).hostname == '127.0.0.1', 'Map fault injection requires an isolated gateway')
+        require(reader and urlsplit(origin).hostname == '127.0.0.1' and urlsplit(origin).port not in (31981, 31982),
+                'Map fault injection requires an isolated gateway')
     page = browser.new_page(viewport={'width': width, 'height': height})
     statuses, attempts, timeline = [], [], []
+    recovered = set()
 
     def observe(response):
         url = urlsplit(response.url)
+        if interrupt and response.ok and response.url in (origin+'/progress-timeline/reviewed.json',
+                                                         origin+'/context-api/map-config'):
+            recovered.add(url.path)
         if (url.scheme, url.netloc, url.path) == ('https', 'www.govmap.gov.il', '/api/layers-catalog/baseLayers') \
                 and response.request.method == 'GET':
             statuses.append(response.status)
@@ -202,20 +305,46 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False):
         if not interrupt:
             observe_assets(page, origin)
         if interrupt:
+            page.add_init_script(TRACE)
+            page.on('pageerror', lambda error: print('Interrupted map page error:', error.name,
+                                                     file=sys.stderr, flush=True))
             page.route(origin + '/context-api/map-config', interrupt_once)
             page.route(origin + '/progress-timeline/reviewed.json', interrupt_once)
         page.set_default_timeout(12_000)
-        map_controls(page, origin, reader, width)
+        outcome = map_controls(page, origin, reader, width, record, interrupt, statuses)
         verify_catalogue(statuses)
         if interrupt:
             require(len(timeline) == 2, 'Interrupted timeline must recover with one download retry')
             require(len(attempts) >= 2, 'Interrupted map configuration was not retried')
+            require(len(recovered) == 2, 'Missing successful timeline or configuration response')
+        print(f'Map {record} width {width}: {outcome}, catalogue {statuses}', file=sys.stderr, flush=True)
+        return outcome
+    except Exception:
+        print(f'Map {record} width {width} failed, interrupted={interrupt}, catalogue {statuses}', file=sys.stderr)
+        raise
     finally:
         page.close()
 
 
-def map_controls(page, origin, reader, width):
-    record = 'intake-kz-jubilee-tax-arrears'
+def map_controls(page, origin, reader, width, record, interrupt, statuses):
+    # Only actual SDK image downloads qualify. A local render, HEAD check,
+    # toolbar state or an optional GovMap layer cannot pass this gate.
+    images = set()
+
+    def observed(response):
+        req = response.request
+        url = urlsplit(response.url)
+        if (url.hostname != 'basemaps.govmap.gov.il' or req.method != 'GET'
+                or req.resource_type != 'image' or not response.ok
+                or urlsplit(req.frame.url).hostname != 'www.govmap.gov.il'
+                or not response.headers.get('content-type', '').startswith('image/')):
+            return
+        if url.path.startswith('/backgroundMaps/streets_and_buildings_9_2026/'):
+            images.add(0)
+        elif url.path.startswith('/tms/orto2025me_update/'):
+            images.add(1)
+
+    page.on('response', observed)
     query = urlencode({'municipality': CITY, 'view': 'records', 'record': record,
                        'scope': 'record:' + record, 'event': 'record-' + record})
     frame = open_timeline(page, origin, '/progress-timeline/?' + query)
@@ -231,31 +360,88 @@ def map_controls(page, origin, reader, width):
     require(original in ('true', 'false'), 'Missing initial GovMap background selection')
     # Confirm the initial provider frame before testing a background change.
     # A visible toolbar can precede the asynchronous GovMap bootstrap.
-    map_rendered(page, origin, width, int(original == 'true'), 'initial')
+    initial = int(original == 'true')
+    owner = frame.locator('#layout-govmap') if interrupt else None
+    provider = map_rendered(page, origin, width, initial, 'initial', images, allow_local=interrupt, owner=owner)
+    local = provider == 'local'
+    if interrupt:
+        pack = page.request.get(origin + '/context-api/resident-geography?' + GEO_QUERY).json()
+        if record == BOUNDARY:
+            geometry = pack['local_map']['municipality_area']['geometry']
+        else:
+            places = pack['decision_places']
+            site = next(p for p in places['records'][record] if p.get('object') and not
+                        (p.get('fallback') or p.get('orientation_only') or p.get('context_for')))
+            geometry = places['objects'][site['object']]['geometry']
+        start_url = page.url
+        if local:
+            before = exercise_local(frame, record, geometry, aerial)
+            back = frame.locator('.protocolSwitch')
+            require('חזרה ל־GovMap' in back.inner_text(), 'Missing Return to GovMap')
+            images.clear()
+            previous = len(statuses)
+            back.click()
+            map_rendered(page, origin, width, initial, 'restored', images, owner=owner)
+            verify_catalogue(statuses[previous:])
+            reject_stale(frame, 'govmap')
+        else:
+            before = decision_view(frame)
+            verify_view(before, record, geometry, before['fit'], 'govmap')
+        verify_restored(frame, record, geometry, before, initial)
     aerial.click()
     expected = 0 if original == 'true' else 1
     require(aerial.get_attribute('aria-pressed') == ('true' if expected else 'false'),
             'The aerial imagery control did not change the selected background')
-    map_rendered(page, origin, width, expected, 'selected')
+    map_rendered(page, origin, width, expected, 'selected', images, owner=owner)
+    if interrupt:
+        verify_restored(frame, record, geometry, before, expected)
+        require(page.url == start_url, 'Map recovery navigated away from the decision')
+        epochs = frame.locator('#layout-govmap').evaluate(
+            'n=>[...new Set(n.ownerDocument.defaultView.mapTrace.map(e=>e.epoch))]')
+        require(epochs == (['', '1', '2'] if local else ['']), 'Unexpected provider transition')
+    return 'local_then_govmap' if local else 'direct_govmap'
 
 
-def map_rendered(page, origin, width, expected, phase):
+def verify_restored(frame, record, geometry, before, background):
+    view = decision_view(frame)
+    verify_view(view, record, geometry, before['level'], 'govmap')
+    require(view['selected'] == before['selected'] and view['background'] == background and
+            (view['x']-before['x'])**2 + (view['y']-before['y'])**2 < 25,
+            'Provider switch lost selection or camera')
+
+
+def map_rendered(page, origin, width, expected, phase, images, *, allow_local=False, owner=None):
     deadline = monotonic() + 25
     host = urlsplit(origin).netloc
     state = None
     while monotonic() < deadline:
         provider = next((item for item in page.frames if urlsplit(item.url).netloc == host
                          and urlsplit(item.url).path == '/govmap-focus.html'), None)
-        if provider:
+        if owner is not None:
+            # The SDK document is replaced on failover and on Return. Read
+            # through the stable dashboard and wait for its acknowledgement.
+            state = owner.evaluate("""(n,restoring)=>{
+                const map=n.contentWindow?.municipalMapState;
+                if (!map || n.closest('#narrative-map').dataset.mapRender!=='rendered') return null;
+                if (restoring && !n.ownerDocument.defaultView.mapTrace.some(
+                    e=>!e.probe && e.epoch==='2' && e.status==='rendered' && e.provider==='govmap')) return null;
+                return {status:map.status,background:map.background,provider:map.provider};
+            }""", phase == 'restored')
+        elif provider:
             state = provider.evaluate("""() => {
                 const map = window.municipalMapState;
                 return map && {status: map.status, background: map.background, provider: map.provider};
             }""")
-            if state == {'status': 'rendered', 'background': expected, 'provider': 'govmap'}:
-                return
+        if state and state.get('provider') == 'local':
+            if not allow_local:
+                break
+            if state['status'] == 'rendered':
+                return 'local'
+        if expected in images and state == {'status': 'rendered', 'background': expected, 'provider': 'govmap'}:
+            return 'govmap'
         page.wait_for_timeout(350)
     raise RuntimeError(f'GovMap at {host} width {width} did not render {phase} background {expected}. '
-                       f'Last observed state {state!r}')
+                       f'Last observed state {state!r}, SDK imagery {images!r}')
 
 
 def verify(original, reader, manifest, *, browser=True, test_recovery=False):

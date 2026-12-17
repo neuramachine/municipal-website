@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {cancelledCatalogue,verifiedWorkflow} = require('./map-retry.cjs');
+const {EventEmitter}=require('node:events');
+const {cancelledCatalogue,observeCatalogue,verifiedWorkflow} = require('./map-retry.cjs');
 
 const origin = 'https://www.govmap.gov.il';
 const reason = {name:'CanceledError', message:'canceled', code:'ERR_CANCELED',
@@ -44,4 +45,41 @@ test('never retry unrelated errors, unpaired cancellations or failed assertions'
     assert.equal(runs,1);
     assert.equal(resets,0);
   }
+});
+
+test('a public or authenticated catalogue HTTP error fails even with a 200 and a cancellation',async()=>{
+  for(const failed of ['public','authenticated']){
+    const page=new EventEmitter();
+    const errors=[],events=[],log=[];
+    observeCatalogue(page,errors,(...args)=>log.push(args.join(' ')));
+    const request=kind=>({method:()=>'GET',url:()=>origin+reason.config.url+'?language=he'+
+      (kind==='authenticated'?'&apiToken=secret':'')});
+    let runs=0;
+    await assert.rejects(verifiedWorkflow('catalogue',async()=>{
+      runs++;
+      for(const kind of ['public','authenticated'])
+        page.emit('response',{request:()=>request(kind),status:()=>kind===failed?502:200});
+      errors.push(cancellation);events.push(true);
+    },errors,events,()=>assert.fail('HTTP errors cannot replay')),assert.AssertionError);
+    assert.equal(runs,1);
+    assert.deepEqual(errors,['502 '+failed+' /api/layers-catalog/baseLayers',cancellation]);
+    assert.equal(log.length,2);
+    assert.ok(log.every(line=>!line.includes('secret')));
+  }
+});
+
+test('only actual catalogue GET responses are counted, also with logging off',()=>{
+  const page=new EventEmitter(),errors=[];
+  observeCatalogue(page,errors);
+  const url=origin+reason.config.url;
+  const respond=(href,method,status)=>page.emit('response',{
+    request:()=>({method:()=>method,url:()=>href}),status:()=>status
+  });
+  respond(url,'OPTIONS',502);
+  respond('https://example.org'+reason.config.url,'GET',502);
+  respond(origin+'/api/layers-catalog/other','GET',502);
+  respond(url,'GET',200);
+  assert.deepEqual(errors,[]);
+  respond(url,'GET',403);
+  assert.deepEqual(errors,['403 public /api/layers-catalog/baseLayers']);
 });

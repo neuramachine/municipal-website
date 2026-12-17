@@ -44,8 +44,87 @@ class MapRegressionTests(unittest.TestCase):
 
     def test_map_interruption_only_on_private_gateway(self):
         from macos.dual_readiness import check_map_start
-        with self.assertRaisesRegex(RuntimeError, 'isolated gateway'):
-            check_map_start(None, 'https://example.org', True, 390, 844, interrupt=True)
+        for origin in ('https://example.org', 'http://127.0.0.1:31981', 'http://127.0.0.1:31982'):
+            with self.assertRaisesRegex(RuntimeError, 'isolated gateway'):
+                check_map_start(None, origin, True, 390, 844, interrupt=True)
+
+    def test_only_first_interrupted_render_can_be_local(self):
+        from macos import dual_readiness as gate
+        frame = Mock(url=ORIGIN+'/govmap-focus.html')
+        page = Mock(frames=[frame])
+        for phase, provider, state, images, accepted in (
+            ('healthy', 'local', 'rendered', {0}, False),
+            ('healthy', 'govmap', 'rendered', set(), False),  # passive underlay only
+            ('healthy', 'govmap', 'rendered', {1}, False),
+            ('healthy', 'govmap', 'rendered', {0}, True),
+            ('interrupted', 'local', 'unavailable', set(), False),
+            ('interrupted', 'local', 'rendered', set(), True),
+            ('restored', 'local', 'rendered', {0}, False),
+            ('restored', 'govmap', 'rendered', set(), False),
+            ('restored', 'govmap', 'starting', {0}, False),
+        ):
+            frame.evaluate.return_value = dict(status=state, provider=provider, background=0)
+            with self.subTest(phase=phase, provider=provider, state=state, images=images), \
+                    patch.object(gate, 'monotonic', side_effect=[0, 1, 26]):
+                def check():
+                    return gate.map_rendered(page, ORIGIN, 390, 0, phase, images, allow_local=phase == 'interrupted')
+                if accepted:
+                    self.assertEqual(check(), provider)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, 'did not render'):
+                        check()
+
+    def test_wrong_local_geography_or_restoration_is_blocking(self):
+        from macos import dual_readiness as gate
+        geometry = dict(wkts=['POLYGON ((0 0,20 0,20 20,0 0))'], bounds=[0, 0, 20, 20])
+        view = dict(record=gate.PLAN, provider='local', status='rendered', drawn=1,
+                    wkts=geometry['wkts'], orientation=False, x=10, y=10, level=10,
+                    selected=['15','203'], layers=['mehoziot_app_taba','parcel_all'])
+        gate.verify_view(view, gate.PLAN, geometry, 10, 'local')
+        for key, value in dict(record=gate.BOUNDARY, drawn=0, wkts=['other'], orientation=True,
+                               x=30, level=9, selected=[], layers=[]).items():
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                gate.verify_view({**view, key:value}, gate.PLAN, geometry, 10, 'local')
+        with patch.object(gate, 'decision_view', return_value=view), self.assertRaises(RuntimeError):
+            gate.verify_restored(None, gate.PLAN, geometry, view, 0)
+
+    def test_fallback_must_meet_existing_bounds(self):
+        from macos.dual_readiness import check_fallback_time
+        events = [dict(ms=0, epoch='', status='starting'),
+                  dict(ms=5529, epoch='1', status='rendered', provider='local')]
+        with self.assertRaises(RuntimeError):
+            check_fallback_time(events)
+        events.insert(1, dict(ms=100, epoch='', status='frame_loaded'))
+        self.assertEqual(check_fallback_time(events), 5529)
+        events[-1]['ms'] = 5900
+        with self.assertRaises(RuntimeError):
+            check_fallback_time(events)
+
+    def test_interrupted_path_cannot_hide_a_missing_download_or_catalogue_error(self):
+        from macos import dual_readiness as gate
+        for missing, statuses in [(True, [200]), (False, [502, 200]), (False, [200])]:
+            browser = Mock()
+            page = browser.new_page.return_value
+            def controls(*args):
+                response = page.on.call_args_list[0].args[1]
+                for index, (url, handler) in enumerate(item.args for item in page.route.call_args_list):
+                    route = Mock()
+                    route.request.url = url
+                    handler(route)
+                    route.abort.assert_called_once_with('aborted')
+                    handler(route)
+                    route.continue_.assert_called_once()
+                    if not missing or index:
+                        response(Mock(url=url, ok=True))
+                args[-1].extend(statuses)
+                return 'local_then_govmap'
+            with self.subTest(missing=missing, statuses=statuses), patch.object(gate, 'map_controls', controls):
+                if missing or 502 in statuses:
+                    with self.assertRaises(RuntimeError):
+                        gate.check_map_start(browser, ORIGIN, True, 390, 844, interrupt=True)
+                else:
+                    self.assertEqual(gate.check_map_start(browser, ORIGIN, True, 390, 844, interrupt=True),
+                                     'local_then_govmap')
 
 
 class MacPreflightTests(unittest.TestCase):

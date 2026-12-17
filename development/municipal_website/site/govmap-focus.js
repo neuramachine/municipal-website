@@ -4,6 +4,8 @@
   // An inline host can collapse the frame while keeping a decision selected.
   // Its controls occupy their own row outside the provider viewport.
   const inline = new URLSearchParams(location.search).get('layout') === 'inline';
+  const params=new URLSearchParams(location.search);
+  const epoch=params.has('mode')?params.get('v'):'';
   let latest, revision = 0, renderedRevision, starting, ready = false, busy = false;
   let layers = [], viewKey = '', drawKey = '', autoFit = null;
   let nativeExtent=null,nativeLevel=null,cameraLevel=null,recoveryRevision=null;
@@ -27,11 +29,11 @@
   window.municipalMapState = state;
   function report(status, extra = {}) {
     state.status = status;
-    osmCredit.hidden = status !== 'rendered' || !state.focus?.shapes.some(
+    if(!latest?.local&&!streets)osmCredit.hidden = status !== 'rendered' || !state.focus?.shapes.some(
       shape => shape.reference?.links?.some(link => link.href === osmCredit.href)
     );
     syncPointTargets();
-    parent.postMessage({type: 'municipal-map-status', requestId: latest?.requestId, status,
+    parent.postMessage({type: 'municipal-map-status', epoch, requestId: latest?.requestId, status,
       layer_statuses: state.layer_statuses, ...extra}, location.origin);
   }
   function inspectPoint(point, clickedLayerId, reference) {
@@ -45,7 +47,7 @@
     // A base-map address search still supports lookup at street level.
     if (!reference && !layerIds.length && (latest.focus?.local_only || layers.length || nativeLevel < 8)) return;
     const resolution=(nativeExtent.xmax-nativeExtent.xmin)/innerWidth;
-    parent.postMessage({type:'municipal-map-object',requestId:latest.requestId,
+    parent.postMessage({type:'municipal-map-object',epoch,local:latest.local,requestId:latest.requestId,
       point:{x:point.x,y:point.y},level:nativeLevel,resolution,layerIds,reference}, location.origin);
   }
   function shapeReference(point) {
@@ -179,6 +181,10 @@
     return Promise.race([promise, new Promise((_, reject) => {timer = setTimeout(() => reject(Error('Map timeout')), ms);})]).finally(() => clearTimeout(timer));
   }
   function publicFallback() {
+    if(latest.supervised){
+      report(latest.local?'unavailable':'fallback',{provider:latest.local?'local':'govmap'});
+      return;
+    }
     let frame = document.getElementById('fallback');
     document.getElementById('map').hidden=true;
     if (!frame) {
@@ -225,10 +231,103 @@
     return request?.focus.decision_mode&&request.focus.shapes.filter(s=>s.type==='point'&&!s.background).length>1||
       request?.decision_places&&(request.density?.pointLayers?.length||request.density?.detailed?.length);
   }
+  // The SDK lives in a cross-origin frame. Its load/extent events do not
+  // report missing raster images. Sample the active GovMap XYZ service at
+  // the viewport, without reading pixels, persisting images or sending pins.
+  // Keep paths in step with the two SDK backgrounds in the readiness check.
+  function watchBackground(grid){
+    if(!latest.supervised||!grid)return;
+    const [[x,y],origin,east,north]=grid;
+    let timer,version=0,visible=false,background=0;
+    // Use the same HTTP method as imagery. Some networks allow HEAD while
+    // dropping GET. Never pass credentials or consume/cache the response.
+    // An opaque response (including a 401) only indicates transport.
+    async function sample(url){
+      const request=new AbortController();
+      const deadline=setTimeout(()=>request.abort(),1600);
+      try{
+        await fetch(url,{mode:'no-cors',credentials:'omit',cache:'no-store',
+          referrerPolicy:'no-referrer',signal:request.signal});
+        return true;
+      }catch{return false;}
+      finally{clearTimeout(deadline);request.abort();}
+    }
+    function tiles(){
+      const {xmin,xmax,ymin,ymax}=nativeExtent;
+      const z=Math.min(background?20:19,Math.max(7,nativeLevel+7));
+      const n=2**z;
+      const path=background?'tms/orto2025me_update':'backgroundMaps/streets_and_buildings_9_2026';
+      const urls=new Set();
+      for(const [u,v] of [[.5,.5],[.1,.2],[.9,.8],[.1,.8],[.9,.2]]){
+        const dx=xmin+(xmax-xmin)*u-x,dy=ymin+(ymax-ymin)*v-y;
+        const merc=i=>origin[i]+dx*(east[i]-origin[i])+dy*(north[i]-origin[i]);
+        const col=Math.floor(n*(.5+merc(0)/40075016.686));
+        const row=Math.floor(n*(.5-merc(1)/40075016.686));
+        urls.add('https://basemaps.govmap.gov.il/'+path+'/'+z+'/'+col+'/'+row+(background?'.jpg':'.png'));
+        if(urls.size===3)break;
+      }
+      return [...urls];
+    }
+    function schedule(next=background){
+      background=next;
+      const id=++version;
+      clearTimeout(timer);
+      if(!visible||document.hidden||!nativeExtent||!Number.isFinite(nativeLevel))return;
+      state.backgroundHealth='checking';
+      async function check(confirm=false){
+        if(id!==version)return;
+        const urls=tiles();
+        const results=await Promise.all(urls.map(sample));
+        if(id!==version||document.hidden)return;
+        const good=results.filter(Boolean).length;
+        if(good*2<results.length){
+          if(!confirm){timer=setTimeout(()=>check(true),1150);return;}
+          state.backgroundHealth='failed';
+          report('background_failed',{provider:'govmap'});
+          return;
+        }
+        // Success is evidence of availability, never proof of painted pixels.
+        state.backgroundHealth=good===results.length?'reachable':'partial';
+        // Already painted imagery does not need constant polling. Recheck
+        // the centre alone between viewport, foreground or background changes.
+        timer=setTimeout(async()=>{
+          if(id===version&&!await sample(urls[0])&&id===version)check();
+        },8000);
+      }
+      timer=setTimeout(check,260);
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting&&entry.intersectionRatio>0;
+      schedule();
+    });
+    observer.observe(document.documentElement);
+    document.addEventListener('visibilitychange',()=>schedule());
+    // A provider control can also change the background independently.
+    govmap.onEvent(govmap.events.BACKGROUND_CHANGE,'map').progress(event=>{
+      const id=event?.background??event;
+      if(id===0||id===1)schedule(id);
+    });
+    return schedule;
+  }
+  let checkBackground,streets,streetLoad;
+  async function prepareStreets(city){
+    try{
+      const [module]=await Promise.all([import('/local-map.js'),loadScript('/vendor/ol.js')]);
+      streets=await module.streetContext(city);
+      if(nativeExtent)streets(nativeExtent);
+    }catch{ /* An optional local resource must never block GovMap. */ }
+  }
   function extentChanged(event) {
     const oldLevel=nativeLevel;
     nativeExtent=event.extent;nativeLevel=event.lod?.level;
     state.extent = event.extent; state.level = event.lod?.level;
+    if(nativeExtent)streets?.(nativeExtent);
+    checkBackground?.();
+    if(latest?.supervised&&nativeExtent&&Number.isFinite(nativeLevel)){
+      const {xmin,xmax,ymin,ymax}=nativeExtent;
+      parent.postMessage({type:'municipal-map-status',epoch,status:'camera',requestId:latest.requestId,
+        camera:{x:(xmin+xmax)/2,y:(ymin+ymax)/2,level:nativeLevel}},location.origin);
+    }
     syncPointTargets();
     // Deliberate zoom can separate a group. Repaint the points at the new
     // scale without moving the camera or changing any location assignments.
@@ -260,12 +359,24 @@
     });
   }
   async function configuration() {
-    if(!window.govmap)await loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js');
-    const response = await fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)});
-    if (!response.ok || !window.govmap) throw Error('Map unavailable');
-    return response.json();
+    // Both downloads share the cold-start budget. Settle both before a
+    // retry so an interrupted config cannot start a second in-flight SDK.
+    const [script,config] = await Promise.allSettled([
+      window.govmap ? null : loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js'),
+      fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)})
+    ]);
+    if(script.status==='rejected' || config.status==='rejected' || !config.value.ok || !window.govmap)
+      throw Error('Map unavailable');
+    return config.value.json();
   }
   async function start(focus, point) {
+    if(latest.local){
+      const [module]=await Promise.all([import('/local-map.js'),loadScript('/vendor/ol.js')]);
+      window.localRenderer=await module.createMap(latest.city,point,extentChanged,
+        (p,reference)=>inspectPoint(p,null,shapeReference(p)||reference));
+      ready=true;
+      return;
+    }
     if(focus.local_only && !inline)await visibleHost();
     // Retry a failed bootstrap once, before creating any provider frame.
     // The provider can abort its own catalogue requests during normal startup.
@@ -273,16 +384,15 @@
     let config;
     try{config=await configuration();}
     catch(error){
-      await new Promise(resolve=>setTimeout(resolve,350));
       config=await configuration();
     }
-    await timeout(new Promise(resolve => {
+    await timeout(new Promise((resolve,reject) => {
       // Remember the initial layers too: a selection made during startup
       // must be able to turn them off after the provider finishes loading.
       // Start with the base map. Layers are enabled only after their catalogue
       // entries and the provider's selected-layer acknowledgement are checked.
       layers = [];
-      govmap.createMap('map', {
+      const creation=govmap.createMap('map', {
         // The first deliberate zoom emits an extent even if the initial
         // coordinates are unchanged, so short viewports can fit the circle.
         token: config.token, center: {x: point.x, y: point.y}, level: Math.max(1, fittedLevel(focus) - 1),
@@ -291,8 +401,24 @@
         // the website's own layer selector continues to manage visibleLayers.
         identifyOnClick: false, layersMode: 4, isEmbeddedToggle: true, language: 'he', onLoad: resolve
       });
+      // onLoad is the success signal. A rejected creation can arrive without
+      // that callback, so relay it to the same bounded recovery path at once.
+      Promise.resolve(creation).catch(()=>reject(Error('GovMap startup failed')));
+      if(latest.supervised){
+        const frame=document.querySelector('#map iframe');
+        // The SDK creates a same-origin blank document first. Its pagehide
+        // signals navigation before slow scripts or images finish loading.
+        // This only unlocks the existing handshake budget, never a render.
+        const progress=()=>{
+          frame.removeEventListener('load',progress);
+          if(!ready&&frame.isConnected)report('frame_loaded');
+        };
+        frame?.contentWindow?.addEventListener('pagehide',progress,{once:true});
+        frame?.addEventListener('load',progress,{once:true});
+      }
     }), 20000);
     ready = true;
+    checkBackground=watchBackground(config.tile_grid);
     govmap.onEvent(govmap.events.CLICK, 'map').progress(({mapPoint}) => {
       if(mapPoint?.spatialReference?.wkid===2039)inspectPoint(mapPoint,null,shapeReference(mapPoint));
     });
@@ -303,6 +429,11 @@
   }
   async function applyLayers(request, current) {
     const desired = [...new Set(request.layers)];
+    if(request.local){
+      state.layer_statuses=window.localRenderer.layers(desired);
+      state.layers=state.layer_statuses.filter(r=>r.status==='partial').map(r=>r.alias);
+      return;
+    }
     if (request.decision_places && !desired.length && !layers.length && !nativeLayers.size) {
       state.layers=[];state.layer_statuses=[];state.layer_attempts={};
       return;
@@ -455,6 +586,7 @@
     return {url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
   }
   async function drawFocus(focus, current, nextDraw) {
+    const govmap=window.localRenderer||window.govmap;
     if(focus.decision_mode)nextDraw+='|'+nativeLevel;
     if (nextDraw === drawKey) return;
     const newNames = [], ids = [], markers = [];
@@ -586,17 +718,19 @@
     try {
       if(inline)await visibleHost();
       if(current!==revision)return;
+      if(request.supervised)report('starting');
       const point = await itm(request.focus);
       if (current !== revision) return;
       if (!point) {publicFallback(); return;}
       // The SDK measures its host at startup, so unhide it before creating or
       // restoring the map after a temporary provider failure.
-      showProvider('govmap');
+      if(!request.local)showProvider('govmap');
       if (!starting) starting = start(request.focus, point);
       await starting;
       if(inline)await visibleHost();
       if (current !== revision) return;
-      showProvider('govmap');
+      if(request.local)state.provider='local';
+      else showProvider('govmap');
       const focus = {...request.focus, center: {x: point.x, y: point.y}};
       if (focus.point_only) {
         const place_kind=focus.reference_kind||focus.kind;
@@ -612,10 +746,11 @@
       }
       const nextView = JSON.stringify(focus);
       const nextCamera = focus.camera_key || nextView;
-      const background = request.background === 1 ? 1 : 0;
+      const background = !request.local && request.background === 1 ? 1 : 0;
       if (background !== state.background) {
         govmap.setBackground(background, 'map');
         state.background = background;
+        checkBackground?.(background);
       }
       const placesOnly = request.decision_places && !request.layers.length;
       // Remove an explicitly enabled background before navigating to the
@@ -625,13 +760,13 @@
         if (current !== revision) return;
       }
       if (request.recenter || nextCamera !== viewKey) {
-        const level = fittedLevel(focus);
+        const level = request.restore?.level??fittedLevel(focus);
         cameraLevel=level;
         const radius = focus.fit_radius_m || focus.radius_m;
         const inset=Math.min(innerHeight*0.5,focus.toolbar_height||0);
-        const target={x:point.x,y:point.y+inset*MunicipalMapFocus.metersPerPixel(level)/2};
-        autoFit = radius ? {center:target, span:MunicipalMapFocus.requiredSpan(focus), level} : null;
-        govmap.zoomToXY({...target, level, marker: false}, 'map');
+        const target=request.restore||{x:point.x,y:point.y+inset*MunicipalMapFocus.metersPerPixel(level)/2};
+        autoFit = radius&&!request.restore&&!request.local ? {center:target, span:MunicipalMapFocus.requiredSpan(focus), level} : null;
+        (window.localRenderer||window.govmap).zoomToXY({...target, level, marker: false}, 'map');
         // The SDK call itself has no acknowledgement. Confirm the actual
         // provider extent before reporting a completed decision-map update.
         const since=Date.now();
@@ -676,10 +811,17 @@
       state.displayLevel=displayLevel;
       state.contextPoints=display.points;
       state.displayMode=request.density?.mode;
-      state.layer_statuses.push(...display.reports);
+      if(request.local){
+        for(const r of display.reports){
+          const row=state.layer_statuses.find(item=>item.alias===r.alias);
+          if(row&&row.status!=='unavailable')row.status=r.status;
+        }
+      }else state.layer_statuses.push(...display.reports);
       const publicURL = new URL(request.public_url); publicURL.searchParams.set('z', String(nativeLevel));
       state.focus = focus;state.fallback_reason=null;renderedRevision=current;
-      report('rendered', {provider:'govmap',kind: focus.kind, radius_m: focus.radius_m,public_url:publicURL.href});
+      report('rendered', {provider:state.provider,kind: focus.kind, radius_m: focus.radius_m,public_url:publicURL.href});
+      // Keep the optional street extract and renderer off the startup path.
+      if(request.supervised&&!request.local)streetLoad??=prepareStreets(request.city);
     } catch (error) {
       // A provider failure is local to this update, never a permanent latch.
       drawKey='';viewKey='';if(!ready)starting=null;
@@ -689,7 +831,10 @@
         if(ready&&recoveryRevision!==current){
           recoveryRevision=current;
           setTimeout(()=>{if(current===revision)apply();},350);
-        }else {state.fallback_reason=String(error.message || error); publicFallback();}
+        }else {
+          state.fallback_reason=String(error.message || error);
+          publicFallback();
+        }
       }
     } finally {
       busy = false;
@@ -699,21 +844,25 @@
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'municipal-map-focus') return;
     const message = event.data, focus = message.focus;
-    if(latest?.requestId===message.requestId)return;
+    if((message.epoch||'')!==epoch||latest?.requestId===message.requestId)return;
     if (!focus || !Number.isFinite(focus.level) || !Number.isFinite(focus.radius_m) || focus.radius_m < 0 || focus.radius_m > 50000) return;
     if (!Array.isArray(message.layers) || message.layers.some(x => typeof x !== 'string' || !/^[\w-]+$/.test(x))) return;
     try {if (!['https://www.govmap.gov.il'].includes(new URL(message.public_url).origin)) return;} catch (_) {return;}
     latest = message; revision++; pointTargets.replaceChildren(); apply();
   });
-  let resizeTimer;
+  let resizeTimer,previousWidth=innerWidth,previousHeight=innerHeight;
   new ResizeObserver(() => {
+    // ResizeObserver delivers an initial notification in every replacement
+    // frame. A refit here would undo the restored camera on a fast local load.
+    if(innerWidth===previousWidth&&innerHeight===previousHeight)return;
+    previousWidth=innerWidth;previousHeight=innerHeight;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (!ready || !latest || !innerHeight || !innerWidth) return;
       const focus=inline ? latest.focus : state.focus;
       if (!(focus?.fit_radius_m || focus?.radius_m)) return;
       // A real viewport change gets one fresh fit; layer changes do not.
-      latest = {...latest, recenter: true}; revision++; apply();
+      latest = {...latest, restore:null, recenter: true}; revision++; apply();
     }, 200);
   }).observe(document.documentElement);
   report('ready');

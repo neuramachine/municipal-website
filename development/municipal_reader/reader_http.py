@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from server import Handler, corpus_api
 from source_viewer import serve_preview
-from reader_dashboard import archive_availability
+from reader_dashboard import DATE_MODULES, archive_availability
 
 SITE = Path(__file__).resolve().parent / 'site'
 # Only UI owned by this branch may shadow a shared URL. Data files and map
@@ -19,6 +19,7 @@ VIEWS = {
         'progress-timeline/timeline.js', 'progress-timeline/question-header.js',
     )
 }
+VIEWS.update(DATE_MODULES)
 VIEWS['/progress-timeline/'] = VIEWS['/progress-timeline/index.html']
 EXTRAS = (b'<script defer data-live-catalog src="/source-viewer.js"></script><link rel="stylesheet" href="/source-viewer.css">'
           b'<script defer src="/reader.js"></script><link rel="stylesheet" href="/reader.css">')
@@ -27,6 +28,8 @@ SKIP_HEADERS = {'server', 'date', 'connection', 'keep-alive', 'transfer-encoding
 
 
 class Reader(Handler):
+    archive_port = 31981
+
     def log_message(self, fmt, *args):
         if len(args) > 1 and str(args[1]).startswith('5'):
             super().log_message(fmt, *args)
@@ -67,7 +70,7 @@ class Reader(Handler):
             asset = VIEWS[path]
             try:
                 data = asset.read_bytes()
-                if self.server.server_port == 31981 and asset == VIEWS['/progress-timeline/']:
+                if self.server.server_port == self.archive_port and asset == VIEWS['/progress-timeline/']:
                     data = data.replace(b'</head>', b'<meta name="reader-live-archive"></head>', 1)
             except OSError:
                 return self.send_error(500, 'Missing reader view')

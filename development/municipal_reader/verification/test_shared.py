@@ -86,6 +86,18 @@ class SharedRoutes(TestCase):
         self.assertEqual(self.get('/api/presentation' + query)[1], self.backend.edition)
         self.assertEqual(self.backend.last_path, '/municipalities/api/presentation' + query)
 
+    def test_timeline_uses_reader_date_modules_with_an_older_backend(self):
+        self.backend.edition = b'export function indexDecisionHistory() {}'
+        site = Path(__file__).resolve().parents[2] / 'municipal_website/site/progress-timeline'
+        for name in ('decision-history.js', 'timeline-background.js', 'menu-search.js'):
+            status, body, headers = self.get('/progress-timeline/' + name + '?v=1')
+            self.assertEqual(status, 200)
+            self.assertEqual(body, (site / name).read_bytes())
+            self.assertIn('javascript', headers['Content-Type'])
+        history = self.get('/progress-timeline/decision-history.js?v=1')[1]
+        for symbol in (b'withDateContext', b'bindDecisionDates', b'indexDecisionHistory'):
+            self.assertIn(b'export function ' + symbol, history)
+
     def test_dashboard_only_and_original_sources(self):
         self.assertIn(b'reader-welcome', self.get('/progress-timeline/')[1])
         self.assertIn(b'reader.js', self.get('/municipalities/ask?research=1')[1])

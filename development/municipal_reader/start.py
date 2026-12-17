@@ -112,9 +112,20 @@ def main():
             status = json.load(connection.getresponse())
             if status.get('backend') != BACKEND or not status.get('connected'):
                 raise SystemExit('Reader is not connected to the shared backend')
-            print(f'Reader {PORT} connected to {BACKEND} using {source}')
         finally:
             connection.close()
+        # A working database connection cannot detect a stale ES module.
+        from reader_dashboard import DATE_MODULES
+        for path, asset in DATE_MODULES.items():
+            connection = HTTPConnection(HOST, PORT, timeout=5)
+            try:
+                connection.request('GET', path)
+                response = connection.getresponse()
+                if response.status != 200 or response.read() != asset.read_bytes():
+                    raise SystemExit(f'Reader {PORT} has an incompatible timeline module at {path}')
+            finally:
+                connection.close()
+        print(f'Reader {PORT} connected to {BACKEND} using {source}')
         return
     python = source / WEB / '.venv/bin/python'
     if python.is_file() and Path(sys.prefix).resolve() != python.parent.parent.resolve():

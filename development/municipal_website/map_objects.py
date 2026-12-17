@@ -362,10 +362,10 @@ def nearby_features(features, labels, title, archive_url, point, radius):
 
 
 @lru_cache(maxsize=24)
-def layer_snapshots(layer_id):
+def layer_snapshots(layer_id, directory=None):
     """Load the dated GovMap extracts already captured for the site."""
     snapshots = []
-    for path in RESIDENT_GEOGRAPHY.glob(f'*/sources/govmap-{layer_id}.json'):
+    for path in (directory or RESIDENT_GEOGRAPHY).glob(f'*/sources/govmap-{layer_id}.json'):
         try:
             snapshot = json.loads(path.read_text(encoding='utf-8'))
             if snapshot.get('source') != f'{GOVMAP}?lay={layer_id}':
@@ -387,6 +387,40 @@ def layer_snapshots(layer_id):
         except (OSError, ValueError, KeyError, TypeError):
             continue
     return sorted(snapshots, key=lambda snapshot: snapshot[0], reverse=True)
+
+
+def facility_addresses(directory, atlas, town):
+    """Attach published address text only to the same reviewed public facility.
+
+    Coordinates remain those of the institution. Neither a house geocoder nor
+    a source of additional locations. An absent or inconsistent row is skipped.
+    """
+    places = {**atlas.get('directory_points', {}), **atlas.get('objects', {})}
+    addresses = {}
+    for number, layer in [('17', 'schools'), ('18', 'preschools'), ('330', 'facilities')]:
+        for date, _, _, features, _ in layer_snapshots(number, directory):
+            for feature in features:
+                try:
+                    fields = feature['properties']
+                    key = layer + '-' + str(fields['objectId'])
+                    place = places.get(key)
+                    if not place or place.get('date') != date[:10] or fields.get('settlement', fields.get('shem_yishuv')) != town:
+                        continue
+                    street = fields.get('streetname', fields.get('ktovet')) or ''
+                    house = str(fields.get('housenum', fields.get('mispar_bait')) or '').strip()
+                    if not any(c.isalpha() for c in street) or not re.fullmatch(r'[1-9][0-9]{0,3}[א-ת]?', house):
+                        continue
+                    geometry = shape(feature['geometry'])
+                    if geometry.geom_type == 'MultiPoint' and len(geometry.geoms) == 1:
+                        geometry = geometry.geoms[0]
+                    if geometry.geom_type != 'Point' or place['geometry']['type'] != 'point':
+                        continue
+                    point = Point(*TO_ITM.transform(geometry.x, geometry.y))
+                    if point.distance(Point(*place['geometry']['bounds'][:2])) <= .01:
+                        addresses[key] = street.strip() + ' ' + house
+                except (KeyError, ValueError, TypeError, ShapelyError):
+                    continue
+    return addresses
 
 
 def read_saved_layer(layer_id, point, radius, bbox):

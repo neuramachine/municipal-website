@@ -37,7 +37,7 @@ from municipal_intelligence_refresh import corpus_api
 from municipal_intelligence_refresh.progress_expansion.preview import registered_place
 from municipal_intelligence_refresh.resident_geography.local_maps import complete_directory, selected_atlas
 
-MIME = {'.js':'text/javascript', '.css':'text/css', '.html':'text/html',
+MIME = {'.json':'application/json', '.js':'text/javascript', '.css':'text/css', '.html':'text/html',
         '.woff2':'font/woff2', '.svg':'image/svg+xml'}
 CSP = ("default-src 'self'; script-src {scripts}; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.govmap.gov.il; "
@@ -72,7 +72,12 @@ def load_app_page(path, *, map_sdk=False, reader=False):
             script = blocks[0].replace(b'\r\n', b'\n').replace(b'\r', b'\n')
             digest = b64encode(sha256(script).digest()).decode('ascii')
             scripts += f" 'sha256-{digest}'"
-    return body, CSP.format(scripts=scripts)
+    policy = CSP.format(scripts=scripts)
+    if map_sdk:
+        # Only the map host may check the two GovMap background services.
+        policy = policy.replace("connect-src 'self'", "connect-src 'self' https://basemaps.govmap.gov.il/backgroundMaps/ "
+                                "https://basemaps.govmap.gov.il/tms/")
+    return body, policy
 
 
 def seed_text_cache(cache):
@@ -159,6 +164,15 @@ class Edition:
             if inventory := atlas.get('transport_inventory'):
                 local['transport_inventory'] = inventory
                 local['objects'].update({k: atlas['objects'][k] for k in inventory['ids']})
+            # Read only the public facility captures in this verified release,
+            # even when development code runs outside the release directory.
+            directory = DATA.parent / 'development/municipal_intelligence_refresh/resident_geography'
+            local['facility_addresses'] = map_objects.facility_addresses(directory, local, self.geography['name'])
+            areas = (dict(id=key, geometry=item['geometry'], role_links=[item['url']])
+                     for key, item in local['objects'].items()
+                     if item.get('layer') in ('neighborhoods', 'plans', 'cadaster', 'blocks')
+                     and item.get('url', '').startswith('https://'))
+            local['area_pins'] = map_objects.area_pins(areas, pin_area)
         # Use the same verified source versions as the timeline and Reader.
         archive = map_documents(self.publications, data('packing-parity.json').get('approved_citation_versions', {}))
         decision_places = self.geography.get('decision_places', {})
@@ -346,7 +360,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.value({'total':total, 'by_publisher':{'municipal':total},
                                    'web_pages':len(web.paths) if web else 0})
             if path == '/context-api/map-config':
-                return self.value(map_config.browser_config())
+                # Local tangent plane for sampling GovMap's Web Mercator tile
+                # grid, never for feature placement. No resident pin is sent.
+                x, y = state.area.centroid.coords[0]
+                project = map_objects.TO_MERCATOR.transform
+                grid = [(x, y), project(x, y), project(x+1, y), project(x, y+1)]
+                return self.value(dict(map_config.browser_config(), tile_grid=grid))
             if path == '/context-api/map-center':
                 x,y = (float(query[k]) for k in ('x','y'))
                 if not (33 <= x <= 37 and 29 <= y <= 34):

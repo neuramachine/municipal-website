@@ -69,7 +69,7 @@ def pin_gateway(gateway, resident):
     manifest = (site.parent/'release.json').read_bytes()
     gateway.release_pin = sha256(manifest).hexdigest()
     files = json.loads(manifest)['files']
-    types = {'.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml'}
+    types = {'.json':'application/json', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml'}
     for url in ASSETS | READER_ASSETS:
         suffix = Path(url).suffix
         if suffix not in types:

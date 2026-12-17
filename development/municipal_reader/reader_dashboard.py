@@ -1,4 +1,14 @@
 """Compatibility for stored Reader templates, without changing the source catalogue."""
+from pathlib import Path
+
+
+# The shell, timeline and search share the same display-date contract.
+# Read the modules from this checkout even when the data checkout is older.
+_TIMELINE = Path(__file__).resolve().parents[1] / 'municipal_website/site/progress-timeline'
+DATE_MODULES = {
+    '/progress-timeline/' + name: _TIMELINE / name
+    for name in ('decision-history.js', 'timeline-background.js', 'menu-search.js')
+}
 
 
 def archive_availability(body):

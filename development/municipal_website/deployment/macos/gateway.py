@@ -38,7 +38,7 @@ PAGES = {PAGE, '/municipalities/ask', '/govmap-focus.html'}
 ASSETS = frozenset('/' + name for name in '''
 layout.css ask-layout.css ask-layout.js ask-mobile.css ask-typography.css
 research-mode.js municipality-menu.js citizen-guidance.js question-answers.css
-question-answers.js map-focus.js govmap-focus.js
+question-answers.js map-focus.js govmap-focus.js local-map.js local-geography.js local-osm.json vendor/ol.js vendor/ol.css
 progress-timeline/decision-history.js progress-timeline/evidence-map.js
 progress-timeline/decision-map.js progress-timeline/entity-places.js
 progress-timeline/menu-search.js progress-timeline/neighborhoods.js

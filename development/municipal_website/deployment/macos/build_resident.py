@@ -511,6 +511,7 @@ def stage_code(checkout, site, commit, *, reader=False):
             continue
         if not (path.suffix == '.py' and path.parts[0] in ('development','municipal_data')
                 or path in LOOKUPS or path == WEB / 'data/reader-relationships.json' or path.is_relative_to(MACOS)
+                or path == WEB / 'site/local-osm.json'
                 or path.is_relative_to(WEB / 'site') and path.suffix in {'.js','.css','.html','.woff2'}
                 or name in (str(WEB / 'requirements.txt'), str(EVENT_MAP))
                 or name in {'development/municipal_context_map/web/protocol-map.js',

@@ -267,7 +267,9 @@ async function check(browserType,phone,sizes){
       console.log('Source preview, zoom and map layer controls OK');
       if(phone)await click(mapReturn);
       await click(phone?'.r-mobile-questions':'.r-questions');
-      await click('.pt-subject-choice:visible');
+      // The docked answer belongs to ordinary questions. Reviewed questions
+      // use the search dropdown and have a separate citation workflow.
+      await click('.pt-subject-choice:not([data-subject="reviewed"]):visible');
       await click('.layoutQuestions[open] .layoutQuestion:visible');
       await find('.pt-docked-answer[open] .qaContent').waitFor();
       const offset=await find('.pt-docked-answer[open]').evaluate(n=>n.getBoundingClientRect().top-n.parentElement.getBoundingClientRect().top);
@@ -300,6 +302,9 @@ async function check(browserType,phone,sizes){
       if(phone)await click('[data-section=discovery]');
       else if(await find('#narrative-toggle-discovery').getAttribute('aria-expanded')==='false')
         await click('#narrative-toggle-discovery');
+      // The panel can be visible while its All decisions list is collapsed.
+      const allDecisions=find('.rm-all-decisions:not([open]) > summary');
+      if(await allDecisions.isVisible())await allDecisions.click();
       await click('.nStoryChoice[data-item-kind=record]:visible strong');
       await page.waitForTimeout(350);
       assert.notEqual(await current(),taxId);
@@ -318,7 +323,19 @@ async function check(browserType,phone,sizes){
       await find('.timelineHeader .r-open-map:visible').waitFor();
       const ratio=await find('.nTimelineEvent:visible').evaluate(n=>n.clientWidth/n.closest('.timelinePanel').clientWidth);
       assert.ok(ratio>.80,'Fallback decisions should be full-width');
+      const afula=await find('.nTimelineEvent:visible').innerText();
+      await click(mapButton);
+      await find('#narrative-map[data-map-render=rendered][data-map-provider=govmap]').waitFor();
+      await click(mapReturn);
+      assert.equal(await find('.nTimelineEvent:visible').innerText(),afula);
       await find('#narrative-municipality').selectOption('municipality-akko');
+      await find('.r-archive:visible').waitFor();
+      await page.waitForURL(u=>u.searchParams.get('municipality')==='municipality-akko');
+      await page.goBack({waitUntil:'domcontentloaded'});
+      await find('#rag-dashboard[data-municipality-id=municipality-afula]').waitFor({state:'attached'});
+      await find('.nTimelineEvent:visible').waitFor();
+      await page.goForward({waitUntil:'domcontentloaded'});
+      await find('#rag-dashboard[data-municipality-id=municipality-akko]').waitFor({state:'attached'});
       await find('.r-archive:visible').waitFor();
       await find('.r-empty .r-open-map:visible').waitFor();
       await click(mapButton);
@@ -329,7 +346,20 @@ async function check(browserType,phone,sizes){
       await click('.r-archive');
       await find('.layoutCollectionOverview[open] .layoutDocumentLink').waitFor();
       assert.ok(await find('#municipal-document-search').isVisible());
-      console.log('Afula full-width records and Akko archive OK');
+      const search=find('#municipal-document-search'),term='עירייה';
+      const response=page.waitForResponse(r=>{
+        const url=new URL(r.url());
+        return url.pathname==='/context-api/corpus'&&url.searchParams.get('q')===term;
+      });
+      await search.fill(term);await search.press('Enter');
+      const {results}=await (await response).json();
+      const links=frame.locator('#municipal-document-results[data-corpus-state=ready] a.layoutDocumentLink');
+      await links.first().waitFor();
+      assert.deepEqual(await links.evaluateAll(ns=>ns.map(n=>n.dataset.documentId)),results.map(r=>r.id));
+      await find('#narrative-municipality').selectOption('municipality-katzrin');
+      await page.waitForURL(u=>u.port==='31982'&&u.searchParams.get('municipality')==='municipality-katzrin');
+      await page.locator('#reader-home:visible [data-tab=area]').waitFor();
+      console.log('Afula full-width records, archive history, Akko documents and return to Katzrin OK');
     });
     // Exercise a record with a municipal boundary only, then one published
     // in the catalogue without a corresponding stage in the timeline file.

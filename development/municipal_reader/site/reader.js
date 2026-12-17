@@ -286,7 +286,7 @@
   }
   // GovMap's click event can disappear with as little as 2 px of motion.
   // Read gestures in the same-origin host using the provider's live ITM
-  // extent. All drawing, including the radius and pin, stays in GovMap.
+  // extent. The active renderer draws the radius and pin.
   function bindAreaInput(frame,signal,select,navigate,hitTest,hover,zoomGroup){
     const win=frame.contentWindow, state=win.municipalMapState;
     const pad=win.document.createElement('div');
@@ -303,9 +303,12 @@
       clearTimeout(tap);
       tap=null;
     }
-    signal.addEventListener('abort',()=>{
+    function dispose(){
       cancelTap();cancelAnimationFrame(animation);pad.remove();
-    },{once:true});
+      signal.removeEventListener('abort',dispose);
+    }
+    signal.addEventListener('abort',dispose,{once:true});
+    cancelTap.dispose=dispose;
     const position=e=>({x:e.clientX-win.innerWidth/2,y:e.clientY-win.innerHeight/2});
     function fingers(){
       const [a,b]=pointers.values();
@@ -391,7 +394,7 @@
   // Reuse the existing same-origin GovMap host and its geometry renderer.
   // Listen for free clicks only in this picker. Evidence maps retain their
   // normal click-to-inspect behaviour. Nothing puts the pin in a URL.
-  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,onPick,hover,inspect,national,nationalMenu,density}){
+  function openAreaMap(frame,pack,selection,signal,{loading,ready,failed,restarting,onPick,hover,inspect,national,nationalMenu,density,providerButton}){
     const boundary=pack.local_map?.municipality_area?.geometry;
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
@@ -399,20 +402,32 @@
     const [x0,y0,x1,y1]=boundary.bounds;
     let revision=0,delivered=0,cancelTap,pendingView;
     let lastFocus,wireId=0,layerChange=false;
+    const provider=window.MunicipalMapFocus.mapProvider(frame,providerButton,()=>pack.city,()=>{
+      cancelTap?.dispose();cancelTap=null;names=[];
+      wireId++;revision++;
+      clearInterval(zoomTimer);
+      clearTimeout(timer);timer=timeout();
+      restarting();
+      frame.style.visibility='hidden';
+    },signal);
     // Layer changes preserve the chosen radius, current camera, numbered
     // decisions and scroll position. Each SDK message needs its own ID.
     function sendLayers(){
       if(!lastFocus||signal.aborted)return;
       layerChange=false;
       const selected=national.filter(layer=>layer.checked);
-      const url=frame.contentWindow.MunicipalMapFocus.pointURL(lastFocus.center,
+      const url=window.MunicipalMapFocus.pointURL(lastFocus.center,
         selected.map(layer=>layer.number),lastFocus.level);
-      frame.contentWindow.postMessage({type:'municipal-map-focus',requestId:++wireId,focus:lastFocus,
+      provider.send({type:'municipal-map-focus',requestId:++wireId,focus:lastFocus,
         density:window.MunicipalMapFocus.densityPlan(density,national,nationalMenu,pack.local_map,null,marks),
-        layers:selected.flatMap(layer=>layer.aliases),public_url:url},location.origin);
+        layers:selected.flatMap(layer=>layer.aliases),public_url:url});
     }
+    draw.retry=provider.retry;
     draw.layersChanged=()=>{
-      nationalMenu.sync([]);
+      // A density or preset change cannot create coverage. Keep unsupported
+      // local layers disabled while the next drawing is being acknowledged.
+      const prior=frame.contentWindow?.municipalMapState?.layer_statuses;
+      nationalMenu.sync(provider.local&&prior?prior.filter(r=>r.status==='unavailable'):[]);
       if(delivered===revision)sendLayers();
       else layerChange=true;
     };
@@ -439,7 +454,7 @@
       const xs=sites.map(s=>s.x),ys=sites.map(s=>s.y);
       const left=Math.min(...xs),right=Math.max(...xs),bottom=Math.min(...ys),top=Math.max(...ys);
       const span=Math.max(right-left,top-bottom);
-      const {metersPerPixel}=frame.contentWindow.MunicipalMapFocus;
+      const {metersPerPixel}=window.MunicipalMapFocus;
       // At identical coordinates the details still list every separate site.
       if(span<44*metersPerPixel(17))return;
       let level=ringLevel+1;
@@ -462,7 +477,7 @@
     // wait for the old zoom until timeout. Keep only the latest gesture.
     function navigate(view){
       if(revision!==delivered)pendingView=view;
-      else frame.contentWindow.govmap.zoomToXY(view,'map');
+      else provider.move(view);
     }
     const timeout=()=>setTimeout(failed,30000);
     let timer=timeout();
@@ -500,7 +515,8 @@
       // provider's actual zoom level and the location under the pointer.
       while(path.length&&level<path.at(-1).level)path.pop();
       const pin=selection.pin&&{x:selection.pin.x,y:selection.pin.y};
-      const {MunicipalMapFocus:geometry,govmap}=frame.contentWindow;
+      const {MunicipalMapFocus:geometry}=frame.contentWindow;
+      const govmap=frame.contentWindow.localRenderer||frame.contentWindow.govmap;
       if(names.length){govmap.clearGeometriesByName(names,'map');names=[];}
       clearTimeout(timer);timer=timeout();
       // The picked map uses a shorter viewport. Measure after that change.
@@ -634,9 +650,13 @@
     }
     window.addEventListener('message',async event=>{
       if(event.origin!==location.origin||event.source!==frame.contentWindow||
-        event.data?.type!=='municipal-map-status')return;
+        event.data?.type!=='municipal-map-status'||!provider.accept(event.data))return;
       const {status,requestId,layer_statuses}=event.data;
-      if(status==='ready'){draw();return;}
+      if(status==='ready'){
+        if(lastFocus)sendLayers();else draw();
+        return;
+      }
+      if(status==='unavailable'){clearTimeout(timer);failed();return;}
       if(requestId!==wireId)return;
       if(layer_statuses)nationalMenu.sync(layer_statuses);
       if(status==='fallback'&&lastFocus?.shapes.some(s=>s.style_key==='canopy')){
@@ -646,11 +666,11 @@
         return;
       }
       if(status==='rendered'&&lastFocus?.shapes.some(s=>s.style_key==='canopy'))canopyResult?.(true);
-      if(status==='fallback'){failed();return;}
+
       // A resize of the same view (including returning from a decision)
       // must not rebuild the result list, lose focus or scroll again.
       if(status!=='rendered'||delivered===revision)return;
-      const {govmap}=frame.contentWindow;
+      const govmap=frame.contentWindow.localRenderer||frame.contentWindow.govmap;
       if(!cancelTap){
         try{
           // Only the evidence viewer needs the transparent details buttons.

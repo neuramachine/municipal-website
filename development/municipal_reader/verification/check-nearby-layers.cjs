@@ -5,8 +5,9 @@ const path=require('node:path');
 const {chromium,webkit}=require(path.join(execFileSync('npm',['root','-g'],{encoding:'utf8'}).trim(),'playwright'));
 const {home}=require('./reader-url.cjs');
 const {checkCircle}=require('./check-resident.cjs');
-const {cancelledCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
-const city='municipality-katzrin',start=home+'progress-timeline/?municipality='+city;
+const {cancelledCatalogue,observeCatalogue,verifiedWorkflow}=require('./map-retry.cjs');
+const local=process.argv.includes('--local'),provider=local?'local':'govmap';
+const city='municipality-katzrin',start=home+'progress-timeline/?municipality='+city+(local?'&mode=local':'');
 
 async function check(engine,mobile){
   const browser=await engine.launch(),errors=[],cancellations=[];
@@ -17,6 +18,10 @@ async function check(engine,mobile){
     page=await browser.newPage({locale:'he-IL',isMobile:mobile,hasTouch:mobile,
       viewport:mobile?{width:390,height:844}:{width:1390,height:930}});
     page.setDefaultTimeout(30000);
+    if(local)await page.route(/^https:\/\/([\w-]+\.)*govmap\.gov\.il\//,route=>{
+      errors.push('Unexpected GovMap request');return route.abort();
+    });
+    observeCatalogue(page,errors,log);
     page.on('pageerror',e=>errors.push(e.stack?.split('\n').slice(0,3).join('\n')||e.message));
     page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)errors.push(r.status()+' '+r.url());});
     await page.exposeBinding('layerAbort',({frame})=>{
@@ -30,11 +35,13 @@ async function check(engine,mobile){
   }
   async function visit(){
     await page.goto(start,{waitUntil:'domcontentloaded'});
-    await page.locator('[data-tab=area]').click();
+    if(!local)await page.locator('[data-tab=area]').click();
     await page.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor();
-    // Observe the actual numbered GovMap drawings, including removals on a new pin.
+    assert.equal(await map.evaluate(n=>n.contentWindow.municipalMapState.provider),provider,
+      'Nearby must use the requested renderer');
+    // Observe the actual numbered provider drawings, including removals on a new pin.
     await map.evaluate(n=>{
-      const sdk=n.contentWindow.govmap,display=sdk.displayGeometries,clear=sdk.clearGeometriesByName;
+      const sdk=n.contentWindow.localRenderer||n.contentWindow.govmap,display=sdk.displayGeometries,clear=sdk.clearGeometriesByName;
       n.markers=new Map();
       sdk.displayGeometries=function(options,...args){
         for(const [i,name] of options.names.entries()){
@@ -60,7 +67,14 @@ async function check(engine,mobile){
       const state=document.querySelector('.rh-map').contentWindow.municipalMapState;
       return state.status==='rendered'&&JSON.stringify([...state.layers].sort())===JSON.stringify(expected);
     },[...aliases].sort());
+    assert.equal(await map.getAttribute('data-provider'),provider);
     log(mode,ids.join(','),aliases.join(','));
+  }
+  async function resetPin(){
+    await page.locator('.rh-reset').click();
+    // Reset moves the provider camera asynchronously. Wait for its actual
+    // acknowledgement before issuing the next, competing zoomToXY.
+    await page.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor();
   }
   async function drop(id,center=false){
     const [x,y]=Array.isArray(id)?id:pack.area_pins[id]||pack.features[id].geometry.bounds;
@@ -68,7 +82,7 @@ async function check(engine,mobile){
     // handler and compare the pin to the published coordinates.
     await map.scrollIntoViewIfNeeded();
     if(center){
-      await map.evaluate((n,p)=>n.contentWindow.govmap.zoomToXY({...p,level:8,marker:false},'map'),{x,y});
+      await map.evaluate((n,p)=>(n.contentWindow.localRenderer||n.contentWindow.govmap).zoomToXY({...p,level:8,marker:false},'map'),{x,y});
       await page.waitForFunction(({x,y})=>{
         const e=document.querySelector('.rh-map').contentWindow.municipalMapState.extent;
         return Math.hypot((e.xmin+e.xmax)/2-x,(e.ymin+e.ymax)/2-y)<5;
@@ -90,7 +104,15 @@ async function check(engine,mobile){
     },{x,y});
     circle=await checkCircle(page,map,pack);
     // Finish the automatic scroll to the pin before clicking the menu above it.
-    await page.waitForFunction(()=>Math.abs(document.querySelector('.rh-map-region').getBoundingClientRect().top)<2);
+    await page.waitForFunction(mobile=>{
+      const root=document.querySelector('#reader-home'),view=root.getBoundingClientRect();
+      const region=root.querySelector('.rh-map-region').getBoundingClientRect();
+      if(Math.abs(region.top-view.top)<2)return true;
+      const map=root.querySelector('.rh-map').getBoundingClientRect();
+      const first=root.querySelector('.rh-circle-list>article')?.getBoundingClientRect();
+      return mobile&&Math.abs(root.scrollHeight-root.clientHeight-root.scrollTop)<2&&
+        map.top>=view.top&&map.bottom<=view.bottom&&first?.top>=map.bottom&&first.bottom<=view.bottom;
+    },mobile);
   }
   const toggle=()=>menu.locator('summary').click();
   async function view(mode){
@@ -109,7 +131,10 @@ async function check(engine,mobile){
       return {points:s.contextPoints,sites:[...n.markers.values()],layers:s.layer_statuses};
     });
     assert.deepEqual(drawn.points,[]);
-    assert.deepEqual(drawn.layers,[]);
+    if(local){
+      assert.equal(drawn.layers.length,41);
+      assert.ok(drawn.layers.every(r=>r.local&&['off','unavailable'].includes(r.status)));
+    }else assert.deepEqual(drawn.layers,[]);
     const rows=page.locator('.rh-circle-list>article'),card=page.locator('.rh-place-card');
     assert.equal(drawn.sites.length,await rows.count());
     assert.ok(drawn.sites.length<=(page.viewportSize().width<=740?3:5));
@@ -206,7 +231,7 @@ async function check(engine,mobile){
     }));
     await wheelAt(center,-1);
     await wheelAt(center,-1);
-    await page.locator('.rh-reset').click();
+    await resetPin();
     await verify('none',[],[]);
     await drop([264985,765937],true);
     await choose(250);
@@ -217,7 +242,7 @@ async function check(engine,mobile){
     await decisionSites(2);
     await wheelAt(west,-1);
     await choose(500);
-    await page.locator('.rh-reset').click();
+    await resetPin();
     await verify('none',[],[]);
   }
   async function splitAndMerge(){
@@ -276,17 +301,24 @@ async function check(engine,mobile){
     await page.locator('.rh-map-tools select').selectOption('250');
     await page.locator('.rh-picked .rh-nearby:not([aria-busy])').waitFor();
     circle=await checkCircle(page,map,pack);await decisionSites();
-    await page.locator('.rh-reset').click();
+    await resetPin();
     await verify('none',[],[]);
     await drop('yovel-rmi-112-lot-378',true);
     await decisionSites(1);
+    if(local){
+      await toggle();await view('all');
+      assert.ok(await menu.locator('[data-national="362"]').isDisabled());
+      await menu.locator('[data-national="22"]').click();
+      await verify('manual',[22],['neighborhoods_area']);
+      return;
+    }
     await toggle();await view('all');
     await menu.locator('[data-national="362"]').click();
     await verify('manual',[362],['michrazim']);
     await view('focus');await verify('manual',[362],[]);
     await view('context');await verify('manual',[362],['michrazim']);
     await toggle();
-    await page.locator('.rh-reset').click();
+    await resetPin();
     await drop('schools-213389',true);
     await verify('manual',[362],['michrazim']);
     await toggle();await menu.locator('[data-save-national]').click();
@@ -322,6 +354,10 @@ async function check(engine,mobile){
   }finally{await browser.close();}
 }
 
-(async()=>{await check(chromium,false);await check(webkit,true);})().catch(error=>{
-  console.error(error);process.exitCode=1;
-});
+(async()=>{
+  // An error on desktop still fails the gate. Collect the phone evidence too.
+  for(const engine of [chromium,webkit]){
+    try{await check(engine,engine===webkit);}
+    catch(error){console.error(engine.name(),error);process.exitCode=1;}
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});
