@@ -135,7 +135,10 @@ async function monitorMap(page,errors,cancellations,log){
   await page.addInitScript({path:probe});
   // Let the independent network observer match the exact failed request.
   // Never export URLs, tokens or the frame itself.
-  return req=>requests.get(req)?.item;
+  const lookup=req=>requests.get(req)?.item;
+  // Nearby also needs the rendering document for its background GETs.
+  lookup.instance=instance;
+  return lookup;
 }
 
 function replacement(map){

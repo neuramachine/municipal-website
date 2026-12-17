@@ -250,6 +250,57 @@ class Qualification(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(first,second,second)
 
+    def test_nearby_optional_recovery_requires_a_matching_complete_second_journey(self):
+        import hashlib
+        item=self.items['candidate']
+        service='maintenance notice'
+        path=hashlib.sha256(b'https://www.govmap.gov.il/api/layers-catalog/configuration/maintenanceAlert').hexdigest()
+        view=dict(provider='govmap',street=True,layers=True,geometry=True,catalogue=[200])
+        req=dict(kind='other provider',pathHash=path,document=1,service=service,method='GET',type='xhr',
+                 direct=True,resource=path,complete=2300,verifiedMap=view,status=502)
+        ok=dict(req,status=200)
+        first=dict(attempt=1,injected=True,controls=9000,errors=[],errorsDetail=[],replaced=True,
+                   unresolved=[],requests=[req,dict(ok,document=2)],proofs=[],streetBeforeReopen=3,street=7)
+        second=dict(first,attempt=2,requests=[ok])
+        def check(*attempts,**options):
+            row=dict(identity=item['pin'],edition=item['snapshot'],status='PASS',injected=True,
+                     workflow=True,unresolved=[],attempts=attempts,recovery=service)
+            qa.nearby_evidence({**row,**options},item)
+        check(first,second)
+        for change in (dict(pathHash='1'*64),dict(kind='authenticated'),dict(type='fetch'),dict(method='POST'),
+                       dict(status=401),dict(status=502),dict(document=2),dict(resource='b'*64),
+                       dict(direct=False),dict(direct='false'),dict(status=200.0),dict(document=True),
+                       dict(complete=None),dict(complete=-1),dict(complete=True),dict(failure='cancelled'),
+                       dict(verifiedMap=None),dict(verifiedMap=dict(view,catalogue=[200.5])),
+                       dict(verifiedMap=dict(view,street='false')),dict(verifiedMap=dict(view,geometry='false')),
+                       dict(verifiedMap=dict(view,layers='false')),
+                       dict(verifiedMap=dict(view,catalogue=[502,200])),dict(verifiedMap=dict(view,street=False)),
+                       dict(verifiedMap=dict(view,geometry=False)),dict(verifiedMap=dict(view,layers=False))):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                check(first,dict(second,requests=[dict(ok,**change)]))
+        for attempts in ((first,), (first,second,second), (first,dict(second,requests=[])),
+                         (dict(first,requests=[req,req]),second), (dict(first,errors=['other']),second),
+                         (first,dict(second,requests=[ok,dict(kind='native image',status=502)])),
+                         (first,dict(second,errorsDetail=[['CanceledError','canceled']],proofs=[None])),
+                         (dict(first,errorsDetail=[['CanceledError','canceled']],proofs=[None]),second),
+                         (dict(first,requests=[req,dict(kind='Reader',status=404)]),second),
+                         (dict(first,requests=[req,dict(kind='authenticated',status=502)]),second)):
+            with self.assertRaises(ValueError):
+                check(*attempts)
+        with self.assertRaises(ValueError):
+            check(first,second,recovery='provider account')
+
+        flags='feature flags'
+        flag_path=hashlib.sha256(('https://www.govmap.gov.il'+qa.NEARBY_OPTIONAL[flags]).encode()).hexdigest()
+        flagged=dict(req,pathHash=flag_path,resource=flag_path,service=flags)
+        for valid in [False, 'false', True]:
+            pair=(dict(first,requests=[flagged]),dict(second,requests=[dict(flagged,status=200,settings=valid)]))
+            if valid is True:
+                check(*pair,recovery=flags)
+            else:
+                with self.assertRaises(ValueError):
+                    check(*pair,recovery=flags)
+
     def test_layer_catalogue_evidence(self):
         item=self.items['candidate']
         row=dict(identity=item['pin'],edition=item['snapshot'],end=dict(provider='govmap'),

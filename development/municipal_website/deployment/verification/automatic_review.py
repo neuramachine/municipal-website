@@ -367,11 +367,47 @@ def evaluate_browser(out,item,*,current=True):
     require(not run['failures'],'Incomplete browser tasks '+str(run['failures']))
 
 
+NEARBY_OPTIONAL = {
+    'maintenance notice': '/api/layers-catalog/configuration/maintenanceAlert',
+    'personal workspace': '/api/personal-workspace/workspaces',
+    'feature flags': '/api/layers-catalog/configuration/featureFlags',
+}
+
+
+def nearby_recovery(attempts, service):
+    require(type(service) is str and service in NEARBY_OPTIONAL and len(attempts)==2, 'Unexpected Nearby recovery')
+    path=hashlib.sha256(('https://www.govmap.gov.il'+NEARBY_OPTIONAL[service]).encode()).hexdigest()
+    failures=[r for r in attempts[0]['requests'] if r.get('status')==502]
+    require(len(failures)==1, 'Expected one optional HTTP 502')
+    first=failures[0]
+    require(type(first.get('document')) is int and first['document']>0 and
+            type(first.get('resource')) is str and re.fullmatch('[a-f0-9]{64}',first['resource']), 'Missing Nearby request identity')
+    for attempt,code in zip(attempts,(502,200)):
+        matches=[r for r in attempt['requests'] if r.get('document')==first['document']
+                 and r.get('pathHash')==path]
+        require(len(matches)==1 and None not in attempt['proofs'], 'Ambiguous or unproven Nearby recovery')
+        hit=matches[0]
+        require(hit.get('kind')=='other provider' and hit.get('service')==service and
+                hit.get('method')=='GET' and hit.get('type')=='xhr' and type(hit['document']) is int and
+                hit.get('resource')==first['resource'] and type(hit.get('status')) is int and hit['status']==code and
+                hit.get('direct') is True and type(hit.get('complete')) is int and hit['complete']>0 and
+                'failure' not in hit and 'failureOrder' not in hit and
+                (code!=200 or service!='feature flags' or hit.get('settings') is True),
+                'Incomplete Nearby background request')
+        view=hit.get('verifiedMap')
+        require(type(view) is dict and view.get('provider')=='govmap' and view.get('street') is True and
+                view.get('geometry') is True and view.get('layers') is True and
+                type(view.get('catalogue')) is list and view['catalogue'] and
+                all(type(s) is int and 200<=s<300 for s in view['catalogue']), 'Incomplete Nearby map evidence')
+    return first
+
+
 def nearby_evidence(row, item):
     attempts=row['attempts']
     require(row['status']=='PASS' and row['workflow'] and row['injected'] and
             row['identity']==item['pin'] and row['edition']==item['snapshot'] and
             1<=len(attempts)<=2 and not row['unresolved'],'SDK recovery or unresolved map failure')
+    optional=nearby_recovery(attempts,row['recovery']) if 'recovery' in row else None
     for n,a in enumerate(attempts,1):
         require(a['attempt']==n and a['injected'] and not a['errors'] and not a['unresolved']
                 and 0<a['controls']<=10000 and a['street']>a['streetBeforeReopen']>0
@@ -380,7 +416,8 @@ def nearby_evidence(row, item):
         require(len(proofs)==len(a['errorsDetail']) and all(e in (
             ['CanceledError','canceled'],['Unhandled Promise Rejection','CanceledError: canceled'])
             for e in a['errorsDetail']),'Unexpected map exception')
-        require((None in proofs)==(n<len(attempts)),'Unproven catalogue cancellation or unexpected replay')
+        require((None in proofs)==(n<len(attempts) and optional is None),
+                'Unproven catalogue cancellation or unexpected replay')
         for i,proof in enumerate(proofs):
             if proof is None:
                 continue
@@ -392,7 +429,7 @@ def nearby_evidence(row, item):
         for req in a['requests']:
             status=req.get('status',0)
             diagnostic=status==401 and req.get('kind') in ('provider account','connectivity probe')
-            require(status<400 or diagnostic,'Unexpected map HTTP failure')
+            require(status<400 or diagnostic or (n==1 and req is optional),'Unexpected map HTTP failure')
             if not req.get('failure'):
                 continue
             if diagnostic and req['failure'] in ('net::ERR_ABORTED','cancelled'):
@@ -435,6 +472,7 @@ def fresh_maps(out,item):
                     and e[2]<400) for e in r['events']),'Map exception or local network failure')
     nearby=lines(folder/'nearby.jsonl')
     require(len(nearby)==3 and {r['profile'] for r in nearby}==set(PROFILES),'Missing SDK journey')
+    require(sum('recovery' in r for r in nearby)<=1,'Repeated Nearby background recovery')
     for r in nearby:
         nearby_evidence(r,item)
     controls=re.findall(r'map controls ms \w+ (\d+)',(out/'run.log').read_text())

@@ -24,10 +24,10 @@ JOURNEY_SHA256 = {
     'journeys_v2/map.cjs': '66181f953cd2f20d9cff695531ebb366fc739938109e915494f4ac5c8b2279dc',
     'journeys_v2/tab-contrast.cjs': '0a67e171e0e531d82b91e4069c640799edf39c612d8f100fbb9a4c1a43feabf6',
     'journeys_v2/search-delivery.cjs': '545a4933648040aa6cdee8c032e885f74c27d4511ba36ef79c10d492532c2a41',
-    'journeys_v2/nearby.cjs': '4163b68d53198e0656e3b02363d94ce72de1308c77b171d588daeaf0ef07c9ad',
-    'journeys_v2/layers.cjs': '4f68d6d344ee234a464dabb4d6d8aad8bddfd2ee5e93099efdaa3cac4b34e4f9',
+    'journeys_v2/nearby.cjs': 'e6ce3d0922189775866d6620a774b84bae3ac1d125e4cf58fd961535c571de6d',
+    'journeys_v2/layers.cjs': '6a3a3a9d3a936ae60095b7c66e0ae232111e67661cff7e155fc8bac2ade678a7',
     '../../../municipal_reader/verification/check-reader-reflow.cjs': '2ca201cc30a0534aac0a90c0d7fa13606100e9e378b9b62d97cf6a3697dbf6c0',
-    '../../../municipal_reader/verification/map-retry.cjs': 'e60e859cf7b31086f8f9adef773468692ffdad01dfc48016d25ae3846f580e8c',
+    '../../../municipal_reader/verification/map-retry.cjs': 'fc4d08e7bc39e2740902e248a423c47cd75fe79de5bbd77a86c202f4b3234533',
     '../macos/map-evidence.js': 'be8170d085f6416d1cc6dc488583f075024d6e4110a8bd1a0b1bde31cd2ca440',
 }
 

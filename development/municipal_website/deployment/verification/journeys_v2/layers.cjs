@@ -312,12 +312,26 @@ async function check(engine,mobile,observe){
   try{
     await reset();
     pack=await (await page.request.get(home+'context-api/resident-geography?municipality='+city+'&research=1&progress_preview=1')).json();
-    await verifiedWorkflow(engine.name()+' Nearby pins',async()=>{
+    let retry=false;
+    async function run(){
       const prior=cancellations.length;
       const finish=await observe(page,lookup);
       await workflow();
-      await finish(cancellations.slice(prior));
-    },errors,cancellations,reset);
+      retry=await finish(cancellations.slice(prior));
+      if(retry){
+        // The observer retained the exact 502. Leave every cancellation for
+        // verifiedWorkflow to prove before the first context may be closed.
+        assert.deepEqual(errors.filter(e=>e!=='CanceledError: canceled'),['502 other provider']);
+        errors.splice(errors.indexOf('502 other provider'),1);
+      }
+    }
+    const label=engine.name()+' Nearby pins';
+    await verifiedWorkflow(label,run,errors,cancellations,reset);
+    if(retry){
+      await reset();
+      await verifiedWorkflow(label,run,errors,cancellations);
+      assert(!retry,'No third Nearby attempt');
+    }
     log('Nearby direct pin checks passed');
   }catch(error){
     log('last state',await map.evaluate(n=>{
