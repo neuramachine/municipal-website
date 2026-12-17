@@ -309,6 +309,23 @@
   overview.before(discoveryControls);
   discoveryControls.append(overview, document.getElementById('narrative-topics-panel'));
   document.getElementById('narrative-topics-panel').open = true;
+  document.getElementById('narrative-breadcrumbs').setAttribute('role', 'group');
+  // Stored dashboards put a topic button inside its disclosure. Preserve both
+  // native controls and the topic listener when search rebuilds the tree.
+  const topicTree = document.getElementById('narrative-tree');
+  function separateTopicControls() {
+    for (const button of topicTree.querySelectorAll('.nTreeBranch > summary > button.nTreeButton')) {
+      const summary = button.parentElement;
+      const branch = summary.parentElement;
+      const row = document.createElement('div');
+      row.className = 'r-topic-row';
+      summary.setAttribute('aria-label', 'תתי נושאים · ' + button.querySelector('span').textContent);
+      branch.before(row);
+      row.append(button, branch);
+    }
+  }
+  new MutationObserver(separateTopicControls).observe(topicTree, {childList: true});
+  separateTopicControls();
   document.querySelector('#narrative-topics-panel > summary').textContent = 'החלטות לפי נושאים';
   const outcomeFilters = document.createElement('details');
   outcomeFilters.className = 'layoutDocumentOutcomes';

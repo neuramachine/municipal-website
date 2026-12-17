@@ -363,11 +363,16 @@
     // retry so an interrupted config cannot start a second in-flight SDK.
     const [script,config] = await Promise.allSettled([
       window.govmap ? null : loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js'),
-      fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)})
+      // Finish reading the response even if the SDK fails. Switching the
+      // frame to the local map would otherwise abort a successful fetch.
+      fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)}).then(response=>{
+        if(!response.ok)throw Error('Map unavailable');
+        return response.json();
+      })
     ]);
-    if(script.status==='rejected' || config.status==='rejected' || !config.value.ok || !window.govmap)
+    if(script.status==='rejected' || config.status==='rejected' || !window.govmap)
       throw Error('Map unavailable');
-    return config.value.json();
+    return config.value;
   }
   async function start(focus, point) {
     if(latest.local){

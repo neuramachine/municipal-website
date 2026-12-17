@@ -108,6 +108,10 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard :is(#narrative-discovery,#narrative-reading,.pt-question-sources){padding:12px 16px;font:400 16px/1.5 Assistant,Arial,sans-serif;color:var(--ink);background:white}
 .reader #rag-dashboard#rag-dashboard #narrative-discovery{padding-top:5px}
 .reader #rag-dashboard#rag-dashboard .layoutDiscoveryControls{gap:0}
+#narrative-tree .r-topic-row{position:relative}
+#narrative-tree .r-topic-row>.nTreeButton{margin-inline-start:36px;width:calc(100% - 36px);min-height:32px}
+#narrative-tree .r-topic-row>.nTreeBranch>summary{position:absolute;inset-inline-start:0;top:0;width:32px;height:32px;justify-content:center;cursor:pointer}
+#narrative-tree .nTreeButton small,#narrative-tree .nTreeBranch>summary::before{color:#495a72}
 .reader #rag-dashboard#rag-dashboard .layoutDiscoveryControls>.nTopicSection>summary{font-size:15px;font-weight:700;line-height:1.4;color:var(--text);padding:9px 2px;min-height:42px}
 .reader #rag-dashboard#rag-dashboard .layoutDiscoveryControls>.nTopicSection>summary:hover{color:var(--brand)}
 .reader #rag-dashboard#rag-dashboard #municipal-decision-browser>header h3{font-size:15px;color:var(--secondary);margin:12px 3px;font-weight:700}
