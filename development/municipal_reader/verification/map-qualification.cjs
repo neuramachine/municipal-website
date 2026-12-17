@@ -437,6 +437,22 @@ exports.panLoss=async({page,map,base,go,ready,log,state,snap})=>{
   assert.equal(local.level,panned.level);assert.ok(Math.hypot(panned.x-local.x,panned.y-local.y)<5);
 };
 
+// Network failures and a gateway error both fire the script error handler.
+// Abort here so the ordinary HTTP error checks stay active for all responses.
+exports.sdkDownload=async({page,base,home,go,ready,log})=>{
+  let requests=0,configs=0;
+  page.on('request',r=>{if(r.url()===home+'context-api/map-config')configs++;});
+  await page.route('https://www.govmap.gov.il/govmap/api/govmap.api.js',route=>{
+    requests++;
+    return requests===2?route.continue():route.abort('failed');
+  });
+  await go(base);await ready('govmap');
+  assert.deepEqual([requests,configs],[2,1]);
+  await go(base);await ready('local');
+  assert.deepEqual([requests,configs],[4,2]);
+  log('SDK download retry retained configuration, repeated failure opened local map');
+};
+
 // A rejected createMap promise is observable in the Reader host, unlike a
 // catalogue cancellation inside the provider. Do not wait for the watchdog.
 exports.rejectedStartup=async({page,base,go,ready,log,search,choose,current,state})=>{

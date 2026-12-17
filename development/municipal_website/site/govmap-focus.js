@@ -359,20 +359,24 @@
     });
   }
   async function configuration() {
-    // Both downloads share the cold-start budget. Settle both before a
-    // retry so an interrupted config cannot start a second in-flight SDK.
-    const [script,config] = await Promise.allSettled([
-      window.govmap ? null : loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js'),
-      // Finish reading the response even if the SDK fails. Switching the
-      // frame to the local map would otherwise abort a successful fetch.
-      fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)}).then(response=>{
-        if(!response.ok)throw Error('Map unavailable');
-        return response.json();
-      })
-    ]);
-    if(script.status==='rejected' || config.status==='rejected' || !window.govmap)
-      throw Error('Map unavailable');
-    return config.value;
+    // Settle both parallel downloads before the single retry. A transient SDK
+    // failure must not discard a valid configuration or start another fetch.
+    let config;
+    for(let attempt=0;attempt<2;attempt++){
+      // WebKit can reject the pending script while switching to the local
+      // document, before pagehide. Never retry from the abandoned frame.
+      if(attempt && latest.supervised && window.frameElement?.dataset.provider!=='govmap')break;
+      const [script,result]=await Promise.allSettled([
+        window.govmap ? null : loadScript('https://www.govmap.gov.il/govmap/api/govmap.api.js'),
+        config ?? fetch('/context-api/map-config',{signal:AbortSignal.timeout(8000)}).then(response=>{
+          if(!response.ok)throw Error('Map unavailable');
+          return response.json();
+        })
+      ]);
+      if(result.status==='fulfilled')config=result.value;
+      if(script.status==='fulfilled' && window.govmap && config)return config;
+    }
+    throw Error('Map unavailable');
   }
   async function start(focus, point) {
     if(latest.local){
@@ -383,17 +387,7 @@
       return;
     }
     if(focus.local_only && !inline)await visibleHost();
-    // Retry a failed bootstrap once, before creating any provider frame.
-    // The provider can abort its own catalogue requests during normal startup.
-    // Only a failed API call or missing acknowledgement is a map failure.
-    let config;
-    try{config=await configuration();}
-    catch(error){
-      // WebKit can reject the pending SDK script during location.replace,
-      // before pagehide. The owner has already selected the next provider.
-      if(latest.supervised && window.frameElement?.dataset.provider!=='govmap')throw error;
-      config=await configuration();
-    }
+    const config=await configuration();
     await timeout(new Promise((resolve,reject) => {
       // Remember the initial layers too: a selection made during startup
       // must be able to turn them off after the provider finishes loading.

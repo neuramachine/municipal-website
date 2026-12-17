@@ -175,6 +175,114 @@ class MapRegressionTests(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         audit.verify()
 
+    def test_provider_502s_are_identified_without_logging_sensitive_urls(self):
+        from macos.dual_readiness import MapAudit, GOVMAP
+        for method, resource, path, label in (
+                ('GET', 'script', '/govmap/api/govmap.api.js', 'GovMap SDK'),
+                ('GET', 'script', '/assets/private.js', 'provider static script'),
+                ('GET', 'document', '/private', 'provider document'),
+                ('GET', 'xhr', '/api/personal-workspace/workspaces', 'personal workspace'),
+                ('GET', 'xhr', '/api/layers-catalog/configuration/maintenanceAlert', 'maintenance notice'),
+                ('GET', 'xhr', '/api/layers-catalog/configuration/featureFlags', 'feature flags'),
+                ('GET', 'xhr', '/api/layers-catalog/catalog', 'layer directory'),
+                ('POST', 'xhr', '/api/search-service/getTypes', 'search types'),
+                ('POST', 'xhr', '/api/personal-workspace/workspaces', 'other provider'),
+                ('GET', 'xhr', '/api/private', 'other provider')):
+            with self.subTest(path=path), patch('sys.stderr') as log:
+                audit = MapAudit(Mock(), ORIGIN)
+                req = Mock(method=method, resource_type=resource, frame=Mock(url=GOVMAP+'/'),
+                           url=GOVMAP+path+'?apiToken=private&x=123456')
+                audit.response(Mock(request=req, status=502))
+                self.assertEqual(audit.errors, [label+' HTTP 502'])
+                self.assertIn(label+' HTTP 502', str(log.write.call_args_list))
+                self.assertNotIn('private', str(log.write.call_args_list))
+                self.assertNotIn('123456', str(log.write.call_args_list))
+                with self.assertRaises(RuntimeError):
+                    audit.verify()
+
+    def test_optional_502_requires_two_complete_map_journeys_and_identical_request(self):
+        from macos import dual_readiness as gate
+
+        def exercise(defect):
+            browser = Mock()
+            first, second = Mock(), Mock()
+            browser.new_page.side_effect = [first, second]
+
+            def controls(page, origin, reader, width, record, interrupt, statuses):
+                retry = page is second
+                if retry:
+                    first.close.assert_called_once()
+                audit = page.expose_binding.call_args.args[1].__self__
+                owner = Mock(url=origin+'/govmap-focus.html')
+                frame = Mock(url=gate.GOVMAP+'/', parent_frame=owner)
+                owner.child_frames = [frame]
+
+                def request(url, code, resource='xhr', done=True):
+                    req = Mock(method='GET', resource_type=resource, frame=frame, url=url, redirected_from=None)
+                    audit.request(req)
+                    audit.response(Mock(request=req, status=code, ok=code == 200, from_service_worker=False,
+                                        headers={'content-type': 'image/png'}))
+                    if done:
+                        audit.complete(req, True)
+
+                statuses.append(200)
+                request(gate.GOVMAP+gate.CATALOGUE, 200)
+                path = '/api/personal-workspace/workspaces' if defect == 'workspace' else (
+                    '/api/layers-catalog/configuration/maintenanceAlert')
+                if not (retry and defect == 'absent'):
+                    query = '?id=2' if retry and defect == 'different' else '?id=1'
+                    code = 200 if retry and defect != 'repeated' else 502
+                    request(gate.GOVMAP+path+query, code, done=not (retry and defect == 'incomplete'))
+                if defect == 'navigated':
+                    dict(c.args for c in page.on.call_args_list)['framenavigated'](frame)
+                request(gate.BASEMAPS+'/backgroundMaps/streets_and_buildings_9_2026/1', 200, 'image')
+                if defect != 'missing-image':
+                    request(gate.BASEMAPS+'/tms/orto2025me_update/1', 200, 'image')
+                audit.event({'frame': owner}, 'render', dict(primary=True, geometry=True, layers=True, background=0))
+                if defect == 'catalogue':
+                    statuses.insert(0, 502)
+                if defect == 'other':
+                    request(gate.GOVMAP+'/api/unknown', 502)
+                if defect == 'layer':
+                    request(gate.GOVMAP+'/api/layers-catalog/layer/test', 502)
+                if defect == 'reader':
+                    request(origin+'/local-map.js', 502)
+                if defect == 'cancellation':
+                    audit.event({'frame': frame}, 'cancel')
+                    audit.exception(SimpleNamespace(name='CanceledError', message='canceled'))
+                if defect == 'interaction':
+                    raise RuntimeError('Map did not render')
+                return 'direct_govmap'
+
+            with patch.object(gate, 'map_controls', controls), patch('sys.stderr'):
+                if defect in ('notice', 'workspace'):
+                    warning = gate.check_healthy_map(browser, ORIGIN, True, 390, 844, allow_recovery=True)
+                    self.assertEqual(warning, dict(initial_status=502, verified_status=200,
+                        request='maintenance notice' if defect == 'notice' else 'personal workspace'))
+                else:
+                    with self.assertRaises(RuntimeError):
+                        gate.check_healthy_map(browser, ORIGIN, True, 390, 844, allow_recovery=True)
+            repeat = defect in ('notice', 'workspace', 'repeated', 'absent', 'different', 'incomplete')
+            self.assertEqual(browser.new_page.call_count, 2 if repeat else 1)
+            first.close.assert_called_once()
+            if repeat:
+                second.close.assert_called_once()
+
+        for defect in ('notice', 'workspace', 'repeated', 'absent', 'different', 'incomplete', 'navigated',
+                       'catalogue', 'missing-image', 'other', 'layer', 'reader', 'cancellation', 'interaction'):
+            with self.subTest(defect=defect):
+                exercise(defect)
+
+    def test_optional_recheck_requires_private_staging_and_unused_budget(self):
+        from macos import dual_readiness as gate
+        for origin, reader, allowed in (('https://example.org', True, True), ('http://127.0.0.1:31982', True, True),
+                                        (ORIGIN, False, True), (ORIGIN, True, False)):
+            with self.subTest(origin=origin, reader=reader, allowed=allowed), patch.object(
+                    gate, 'check_map_start', side_effect=gate.OptionalGovMap502('maintenance notice', b'x')) as run:
+                with self.assertRaises(gate.OptionalGovMap502):
+                    gate.check_healthy_map(None, origin, reader, 390, 844, allow_recovery=allowed)
+                run.assert_called_once()
+
     def test_only_specific_non_imagery_401s_are_diagnostic(self):
         from macos.dual_readiness import MapAudit, GOVMAP, BASEMAPS
         url = BASEMAPS+'/tms/orto2025me_update/1/1/1.jpg'
