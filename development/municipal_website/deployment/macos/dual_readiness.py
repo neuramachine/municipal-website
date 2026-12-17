@@ -138,21 +138,22 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                         print(f'Checking {label} GovMap at width {width}', file=sys.stderr, flush=True)
                         # Use an isolated context so a cached response from the
                         # previous decision cannot satisfy the catalogue check.
-                        warning = check_healthy_map(browser, origin, is_reader, width, height,
-                                                    allow_recovery=recovery_available)
-                        if warning:
-                            readings[label][-1]['govmap_recovery'] = warning
-                            recovery_available = False
+                        receipt = readings[label][-1]
+                        check_staged_map(browser, origin, is_reader, width, height, receipt,
+                                         allow_recovery=recovery_available)
                         readings[label][-1]['govmap_catalogue'] = 'passed'
                         if test_recovery and label == 'reader':
                             readings[label][-1]['interrupted_recovery'] = {
-                                record: check_map_start(browser, origin, True, width, height,
-                                                       interrupt=True, record=record)
+                                record: check_staged_map(browser, origin, True, width, height, receipt,
+                                                         allow_recovery=recovery_available,
+                                                         interrupt=True, record=record)
                                 for record in (BOUNDARY, PLAN)
                             }
                             readings[label][-1]['interrupted_map_start'] = 'recovered'
                             readings[label][-1]['interrupted_timeline'] = 'recovered'
-                        readings[label][-1]['map_layers_and_aerial'] = 'passed'
+                        if 'govmap_recovery' in receipt:
+                            recovery_available = False
+                        receipt['map_layers_and_aerial'] = 'passed'
                     finally:
                         page.close()
     return readings
@@ -284,7 +285,8 @@ def exercise_local(frame, record, geometry, aerial):
 GOVMAP = 'https://www.govmap.gov.il'
 BASEMAPS = 'https://basemaps.govmap.gov.il'
 CATALOGUE = '/api/layers-catalog/baseLayers'
-OPTIONAL_REQUESTS = {'personal workspace', 'maintenance notice'}
+# Scoped to the embedded Reader map controls, never authentication or search.
+OPTIONAL_REQUESTS = {'personal workspace', 'maintenance notice', 'feature flags'}
 
 
 def map_request(request, origin):
@@ -336,10 +338,11 @@ def map_request(request, origin):
 
 class OptionalGovMap502(RuntimeError):
     """All resident checks passed, but this specific SDK request still needs proof."""
-    def __init__(self, kind, resource):
+    def __init__(self, kind, resource, outcome=None):
         super().__init__(f'{kind} HTTP 502')
         self.kind = kind
         self.resource = resource
+        self.outcome = outcome
 
 
 class MapAudit:
@@ -400,6 +403,8 @@ class MapAudit:
             item['status'] = response.status
             if item['kind'] in OPTIONAL_REQUESTS:
                 item['direct'] = item['direct'] and not response.from_service_worker
+                if kind == 'feature flags' and response.status == 200:
+                    item['response'] = response
             if kind == 'native image' and response.ok and response.headers.get('content-type', '').startswith('image/'):
                 item['image'] = int(urlsplit(req.url).path.startswith('/tms/'))
 
@@ -440,9 +445,16 @@ class MapAudit:
                 view and view['primary'] and view['geometry'] and view['layers'] and
                 doc['images'] == {0, 1},
                 f'Unproven {kind} HTTP {status} or incomplete same-map journey')
+        if kind == 'feature flags' and status == 200:
+            try:
+                flags = item['response'].json()['data']
+            except Exception:
+                raise RuntimeError('Unreadable GovMap feature settings') from None
+            require(isinstance(flags, dict) and flags and all(isinstance(v, bool) for v in flags.values()),
+                    'Invalid GovMap feature settings')
         return item['resource']
 
-    def verify(self):
+    def verify(self, outcome=None):
         require(self.errors.count('cancel') == len(self.cancelled), f'Unexpected map errors {self.errors}')
         for doc in self.cancelled:
             require(doc and len(doc['gets']) == 2 and doc.get('replaced') and
@@ -464,22 +476,31 @@ class MapAudit:
                   'background', view['background'], 'selected', view['selected'], 'drawn', view['drawn'],
                   file=sys.stderr, flush=True)
         if optional:
-            raise OptionalGovMap502(optional, self.optional_resource(optional, 502))
+            raise OptionalGovMap502(optional, self.optional_resource(optional, 502), outcome)
 
 
-def check_healthy_map(browser, origin, reader, width, height, *, allow_recovery):
+def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_recovery,
+                     interrupt=False, record=BOUNDARY):
+    def journey(confirm=None):
+        return check_map_start(browser, origin, reader, width, height, interrupt=interrupt,
+                               record=record, confirm=confirm)
+
     try:
-        check_map_start(browser, origin, reader, width, height)
+        return journey()
     except OptionalGovMap502 as failure:
         url = urlsplit(origin)
-        if not (allow_recovery and reader and url.scheme == 'http' and url.hostname == '127.0.0.1'
+        if not (allow_recovery and 'govmap_recovery' not in receipt and reader and
+                url.scheme == 'http' and url.hostname == '127.0.0.1'
                 and url.port and url.port not in (31981, 31982)):
             raise
         # The first context is closed. No error from this second run is recoverable.
         print('Checking fresh GovMap session after', failure, file=sys.stderr, flush=True)
-        check_map_start(browser, origin, reader, width, height, confirm=failure)
+        outcome = journey(confirm=failure)
+        require(outcome == failure.outcome, 'Recovery took a different map startup path')
         print('WARNING verified GovMap recovery:', failure, 'then HTTP 200', file=sys.stderr, flush=True)
-        return {'request': failure.kind, 'initial_status': 502, 'verified_status': 200}
+        receipt['govmap_recovery'] = dict(request=failure.kind, initial_status=502, verified_status=200,
+                                          record=record, interrupted=interrupt, outcome=outcome)
+        return outcome
 
 
 def check_map_start(browser, origin, reader, width, height, *, interrupt=False, record=BOUNDARY, confirm=None):
@@ -523,10 +544,11 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
             require(len(timeline) == 2, 'Interrupted timeline must recover with one download retry')
             require(len(attempts) >= 2, 'Interrupted map configuration was not retried')
             require(len(recovered) == 2, 'Missing successful timeline or configuration response')
-        audit.verify()
         if confirm is not None:
             require(audit.optional_resource(confirm.kind, 200) == confirm.resource,
                     'GovMap recovery fetched a different resource')
+        # Reading the settings body can deliver additional browser events.
+        audit.verify(outcome)
         print(f'Map {record} width {width}: {outcome}, catalogue {statuses}', file=sys.stderr, flush=True)
         return outcome
     except Exception:

@@ -220,8 +220,10 @@ class MapRegressionTests(unittest.TestCase):
                 def request(url, code, resource='xhr', done=True):
                     req = Mock(method='GET', resource_type=resource, frame=frame, url=url, redirected_from=None)
                     audit.request(req)
-                    audit.response(Mock(request=req, status=code, ok=code == 200, from_service_worker=False,
-                                        headers={'content-type': 'image/png'}))
+                    response = Mock(request=req, status=code, ok=code == 200, from_service_worker=False,
+                                    headers={'content-type': 'image/png'})
+                    response.json.return_value = {'data': {'option': True}} if defect != 'invalid' else {'data': {}}
+                    audit.response(response)
                     if done:
                         audit.complete(req, True)
 
@@ -229,6 +231,8 @@ class MapRegressionTests(unittest.TestCase):
                 request(gate.GOVMAP+gate.CATALOGUE, 200)
                 path = '/api/personal-workspace/workspaces' if defect == 'workspace' else (
                     '/api/layers-catalog/configuration/maintenanceAlert')
+                if defect in ('flags', 'invalid'):
+                    path = '/api/layers-catalog/configuration/featureFlags'
                 if not (retry and defect == 'absent'):
                     query = '?id=2' if retry and defect == 'different' else '?id=1'
                     code = 200 if retry and defect != 'repeated' else 502
@@ -243,6 +247,10 @@ class MapRegressionTests(unittest.TestCase):
                     statuses.insert(0, 502)
                 if defect == 'other':
                     request(gate.GOVMAP+'/api/unknown', 502)
+                if defect == 'directory':
+                    request(gate.GOVMAP+'/api/layers-catalog/catalog', 502)
+                if defect == 'account':
+                    request(gate.GOVMAP+'/api/layers-catalog/api/auth', 502)
                 if defect == 'layer':
                     request(gate.GOVMAP+'/api/layers-catalog/layer/test', 502)
                 if defect == 'reader':
@@ -255,21 +263,25 @@ class MapRegressionTests(unittest.TestCase):
                 return 'direct_govmap'
 
             with patch.object(gate, 'map_controls', controls), patch('sys.stderr'):
-                if defect in ('notice', 'workspace'):
-                    warning = gate.check_healthy_map(browser, ORIGIN, True, 390, 844, allow_recovery=True)
-                    self.assertEqual(warning, dict(initial_status=502, verified_status=200,
-                        request='maintenance notice' if defect == 'notice' else 'personal workspace'))
+                receipt = {}
+                if defect in ('notice', 'workspace', 'flags'):
+                    outcome = gate.check_staged_map(browser, ORIGIN, True, 390, 844, receipt, allow_recovery=True)
+                    self.assertEqual(outcome, 'direct_govmap')
+                    kind = dict(notice='maintenance notice', workspace='personal workspace', flags='feature flags')
+                    self.assertEqual(receipt['govmap_recovery'], dict(initial_status=502, verified_status=200,
+                        request=kind[defect], record=gate.BOUNDARY, interrupted=False, outcome=outcome))
                 else:
                     with self.assertRaises(RuntimeError):
-                        gate.check_healthy_map(browser, ORIGIN, True, 390, 844, allow_recovery=True)
-            repeat = defect in ('notice', 'workspace', 'repeated', 'absent', 'different', 'incomplete')
+                        gate.check_staged_map(browser, ORIGIN, True, 390, 844, receipt, allow_recovery=True)
+            repeat = defect in ('notice', 'workspace', 'flags', 'invalid', 'repeated', 'absent', 'different', 'incomplete')
             self.assertEqual(browser.new_page.call_count, 2 if repeat else 1)
             first.close.assert_called_once()
             if repeat:
                 second.close.assert_called_once()
 
-        for defect in ('notice', 'workspace', 'repeated', 'absent', 'different', 'incomplete', 'navigated',
-                       'catalogue', 'missing-image', 'other', 'layer', 'reader', 'cancellation', 'interaction'):
+        for defect in ('notice', 'workspace', 'flags', 'invalid', 'repeated', 'absent', 'different', 'incomplete', 'navigated',
+                       'catalogue', 'missing-image', 'other', 'layer', 'directory', 'account', 'reader',
+                       'cancellation', 'interaction'):
             with self.subTest(defect=defect):
                 exercise(defect)
 
@@ -280,8 +292,31 @@ class MapRegressionTests(unittest.TestCase):
             with self.subTest(origin=origin, reader=reader, allowed=allowed), patch.object(
                     gate, 'check_map_start', side_effect=gate.OptionalGovMap502('maintenance notice', b'x')) as run:
                 with self.assertRaises(gate.OptionalGovMap502):
-                    gate.check_healthy_map(None, origin, reader, 390, 844, allow_recovery=allowed)
+                    gate.check_staged_map(None, origin, reader, 390, 844, {}, allow_recovery=allowed)
                 run.assert_called_once()
+
+    def test_one_recovery_repeats_the_same_interruption_and_decision(self):
+        from macos import dual_readiness as gate
+        for restored in ('direct_govmap', 'local_then_govmap'):
+            failure = gate.OptionalGovMap502('feature flags', b'x', 'direct_govmap')
+            receipt = {}
+            with patch.object(gate, 'check_map_start', side_effect=[failure, restored, failure]) as start:
+                def run():
+                    return gate.check_staged_map(None, ORIGIN, True, 1280, 900, receipt,
+                                                 allow_recovery=True, interrupt=True, record=gate.PLAN)
+                if restored == 'direct_govmap':
+                    self.assertEqual(run(), restored)
+                    self.assertTrue(receipt['govmap_recovery']['interrupted'])
+                    with self.assertRaises(gate.OptionalGovMap502):
+                        run()
+                    self.assertEqual(start.call_count, 3)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, 'different map startup path'):
+                        run()
+                    self.assertFalse(receipt)
+                for invocation in start.call_args_list:
+                    self.assertTrue(invocation.kwargs['interrupt'])
+                    self.assertEqual(invocation.kwargs['record'], gate.PLAN)
 
     def test_only_specific_non_imagery_401s_are_diagnostic(self):
         from macos.dual_readiness import MapAudit, GOVMAP, BASEMAPS
