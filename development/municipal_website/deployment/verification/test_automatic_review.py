@@ -301,6 +301,62 @@ class Qualification(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check(*pair,recovery=flags)
 
+    def test_map_502_recovery_requires_an_independent_clean_catalogue(self):
+        import hashlib
+        item=self.items['candidate']
+        for service in ['authenticated','public','guest account']:
+            guest=service=='guest account'
+            url='https://www.govmap.gov.il'+qa.NEARBY_OPTIONAL[service]
+            path=hashlib.sha256(url.encode()).hexdigest()
+            pair=[200,200]
+            if not guest:
+                pair[qa.CATALOGUES.index(service)]=502
+            view=dict(provider='govmap',street=True,layers=True,geometry=True,catalogue=pair,
+                      direct=True,authenticated=pair[1]==200,rejections=int(not guest))
+            req=dict(kind='provider account' if guest else service,document=2,service=service,
+                     method='POST' if guest else 'GET',type='fetch' if guest else 'xhr',anonymous=True,
+                     pathHash=path,direct=True,resource='0'*64,complete=500,verifiedMap=view,status=502)
+            clean=dict(view,catalogue=[200,200],authenticated=True,rejections=0)
+            ok=dict(req,status=401 if guest else 200,verifiedMap=clean)
+            first=dict(attempt=1,injected=True,controls=2300,errors=[],errorsDetail=[] if guest else [['AxiosError','HTTP 502']],
+                       replaced=True,unresolved=[],requests=[req],proofs=[],streetBeforeReopen=4,street=8)
+            last=dict(first,attempt=2,requests=[ok],errorsDetail=[])
+            def check(a=first,b=last):
+                qa.nearby_evidence(dict(identity=item['pin'],edition=item['snapshot'],status='PASS',injected=True,
+                                  workflow=True,unresolved=[],attempts=[a,b],recovery=service),item)
+            check()
+            for change in [dict(status=502),dict(status=200 if guest else 401),dict(resource='1'*64),
+                           dict(document=1),dict(verifiedMap=dict(clean,catalogue=[200,502])),
+                           dict(verifiedMap=dict(clean,authenticated=False)),dict(verifiedMap=dict(clean,direct=False)),dict(kind='Reader'),
+                           dict(anonymous=False) if guest else dict(verifiedMap=dict(clean,rejections=1))]:
+                with self.subTest(service=service,change=change), self.assertRaises(ValueError):
+                    check(b=dict(last,requests=[dict(ok,**change)]))
+            with self.assertRaises(ValueError):
+                check(a=dict(first,errorsDetail=[['TypeError','HTTP 502']]))
+            with self.assertRaises(ValueError):
+                check(b=dict(last,errors=['missing imagery']))
+            common=dict(identity=item['pin'],edition=item['snapshot'],profile='webkit',mode='normal',
+                        pin=dict(center='location'),end=dict(center='location',provider='govmap',layers=['michrazim']),
+                        selected='true',same=True,proofs=[],publicFailures=0,exceptions=[],events=[],blocked=[])
+            before=dict(common,retry=req,exceptions=[] if guest else ['catalogue HTTP 502'],
+                        events=[['www.govmap.gov.il',hashlib.sha256(qa.NEARBY_OPTIONAL[service].encode()).hexdigest(),502,req['kind']]],
+                        **{'pass':False})
+            row=dict(common,first=before,recovered=ok,**{'pass':True})
+            qa.national_journey(row,item)
+            directory=['www.govmap.gov.il',hashlib.sha256(b'/api/layers-catalog/catalog').hexdigest(),
+                       'cancelled','directory replacement']
+            qa.national_journey(dict(row,events=[directory+[1,2]]),item)
+            with self.assertRaises(ValueError):
+                qa.national_journey(dict(row,events=[directory+[2,1]]),item)
+            for change in [dict(first=None),dict(first=dict(before,profile='mobile')),dict(events=before['events']),
+                           dict(first=dict(before,same=False)),dict(first=dict(before,error='rendering')),
+                           dict(first=dict(before,exceptions=['Unhandled Promise Rejection'])),
+                           dict(events=[['www.govmap.gov.il',path,503,'other provider']]),
+                           dict(events=[['www.govmap.gov.il',path,'cancelled','unresolved']]),
+                           dict(end=dict(common['end'],center='wrong')),dict(recovered=dict(ok,status=502))]:
+                with self.subTest(change=change),self.assertRaises(ValueError):
+                    qa.national_journey(dict(row,**change),item)
+
     def test_layer_catalogue_evidence(self):
         item=self.items['candidate']
         row=dict(identity=item['pin'],edition=item['snapshot'],end=dict(provider='govmap'),

@@ -1,6 +1,7 @@
 """Run the existing independent QA browser journeys under the private P0 lab."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -21,14 +22,15 @@ def disclosure_observer():
 
 # The original journeys remain immutable and covered by qa_inputs.json.
 JOURNEY_SHA256 = {
-    'journeys_v2/map.cjs': '66181f953cd2f20d9cff695531ebb366fc739938109e915494f4ac5c8b2279dc',
+    'journeys_v2/recovery.cjs': 'f51297895f5ea7481b8fc399d003e4cf5e109017f0601c08ed1749c8f02d3825',
+    'journeys_v2/map.cjs': 'f752475283709c60ad19424f3ba079511f59229414ba2c570433521283c75186',
     'journeys_v2/tab-contrast.cjs': '0a67e171e0e531d82b91e4069c640799edf39c612d8f100fbb9a4c1a43feabf6',
     'journeys_v2/search-delivery.cjs': '545a4933648040aa6cdee8c032e885f74c27d4511ba36ef79c10d492532c2a41',
-    'journeys_v2/nearby.cjs': 'e6ce3d0922189775866d6620a774b84bae3ac1d125e4cf58fd961535c571de6d',
-    'journeys_v2/layers.cjs': '6a3a3a9d3a936ae60095b7c66e0ae232111e67661cff7e155fc8bac2ade678a7',
+    'journeys_v2/nearby.cjs': 'bddc48b241c9cbec9c66af53b8144f122ee58c3414539eda8b1522d3a219d722',
+    'journeys_v2/layers.cjs': '54c720b4e8f14b223b6944de3f123590930ada6b61c150a80eaba73b6843d152',
     '../../../municipal_reader/verification/check-reader-reflow.cjs': '2ca201cc30a0534aac0a90c0d7fa13606100e9e378b9b62d97cf6a3697dbf6c0',
-    '../../../municipal_reader/verification/map-retry.cjs': 'fc4d08e7bc39e2740902e248a423c47cd75fe79de5bbd77a86c202f4b3234533',
-    '../macos/map-evidence.js': 'be8170d085f6416d1cc6dc488583f075024d6e4110a8bd1a0b1bde31cd2ca440',
+    '../../../municipal_reader/verification/map-retry.cjs': 'a8d8eaa4f49b36dd126dc1628bf39cfd0aec9ca25292b4e45bcab26022ed4fb9',
+    '../macos/map-evidence.js': '2c975eb69576c376df08ce73fb4bfd853853b7a744facef9efdfe2060bb7efd9',
 }
 
 
@@ -81,6 +83,11 @@ def run(args):
                 extra=dict(env,MUNICIPAL_READER_PORT=str(lab.port))
                 if task.name not in ('check-reader-reflow.cjs','map.cjs','nearby.cjs'):
                     extra['NODE_OPTIONS']='--require='+str(s/'watch.cjs')
+                if task.name=='nearby.cjs':
+                    # The two map observers share one HTTP recovery per package.
+                    maps=out/'map.jsonl'
+                    used=not maps.exists() or any('first' in json.loads(line) for line in maps.read_text().splitlines())
+                    extra['READER_MAP_REPLAY_USED']='1' if used else '0'
                 result=subprocess.run(['node',task,config],env=extra,timeout=360)
                 if result.returncode:
                     failures.append(task.name)

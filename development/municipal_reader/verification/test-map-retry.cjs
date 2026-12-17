@@ -222,3 +222,21 @@ test('workflows with no existing replay budget never gain a retry',async()=>{
     /lacks same-map replacement evidence/);
   assert.equal(events.length,1);
 });
+
+test('a catalogue 502 must come from the SDK with a matching HTTP exception',()=>{
+  const {catalogue502}=require('../../municipal_website/deployment/macos/map-evidence.js');
+  const {catalogueError}=require('./map-retry.cjs');
+  const message='Request failed with status code 502';
+  const sdk={name:'AxiosError',code:'ERR_BAD_RESPONSE',message,isAxiosError:true,response:{status:502},
+    config:{method:'get',url:'/layers-catalog/baseLayers'}};
+  assert.equal(catalogue502(origin,sdk),true);
+  assert.equal(catalogue502('https://localhost',sdk),false);
+  for(const change of [{code:'ERR_CANCELED'},{isAxiosError:false},{response:{status:401}},
+      {config:{...sdk.config,method:'post'}},{config:{...sdk.config,url:'https://other.invalid/layers-catalog/baseLayers'}},
+      {config:{...sdk.config,url:'/api/layers-catalog/layer/1'}},{message:'other'}]){
+    assert.equal(catalogue502(origin,{...sdk,...change}),false);
+  }
+  assert(catalogueError(sdk));
+  assert(catalogueError({name:'Unhandled Promise Rejection',message:'AxiosError: '+message}));
+  assert(!catalogueError({name:'TypeError',message}));
+});

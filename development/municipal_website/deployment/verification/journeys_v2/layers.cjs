@@ -321,8 +321,7 @@ async function check(engine,mobile,observe){
       if(retry){
         // The observer retained the exact 502. Leave every cancellation for
         // verifiedWorkflow to prove before the first context may be closed.
-        assert.deepEqual(errors.filter(e=>e!=='CanceledError: canceled'),['502 other provider']);
-        errors.splice(errors.indexOf('502 other provider'),1);
+        require('./recovery.cjs').consume(errors,retry);
       }
     }
     const label=engine.name()+' Nearby pins';

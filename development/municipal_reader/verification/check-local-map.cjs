@@ -23,7 +23,7 @@ async function run(browser,engine,mobile,errors,cancellations){
     viewport:mobile?{width:390,height:844}:{width:1390,height:930}});
   const attempt=cancellations.length?'replay':'initial';
   const snap=async name=>{if(out)await page.screenshot({path:path.join(out,engine.name()+'-'+name+(attempt==='replay'?'-replay':'')+'.png')});};
-  await monitorMap(page,errors,cancellations,out?(...args)=>log(attempt,...args):null);
+  const lookup=await monitorMap(page,errors,cancellations,out?(...args)=>log(attempt,...args):null);
   page.setDefaultTimeout(10000);
   page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
     errors.push(r.status()+' '+new URL(r.url()).pathname);});
@@ -76,7 +76,7 @@ async function run(browser,engine,mobile,errors,cancellations){
     try{
       const tests=require('./map-qualification.cjs');
       assert.ok(Object.hasOwn(tests,suite));
-      return await tests[suite]({page,map,mobile,pack,local,base,home,go,ready,snap,log,search,choose,current,state,gov,cancellations});
+      return await tests[suite]({page,map,mobile,pack,local,base,home,go,ready,snap,log,search,choose,current,state,gov,cancellations,errors,lookup});
     }finally{await page.close();}
   }
   await page.route(gov,fault);

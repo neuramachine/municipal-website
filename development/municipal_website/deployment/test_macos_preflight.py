@@ -285,6 +285,51 @@ class MapRegressionTests(unittest.TestCase):
             with self.subTest(defect=defect):
                 exercise(defect)
 
+    def test_staged_catalogue_http_502_is_limited_to_one_verified_recovery(self):
+        from macos import dual_readiness as gate
+        for defect in ('none','repeat','no-sdk-error','wrong-query','screen','unrelated','no-images','no-content','proxied'):
+            browser=Mock()
+            pages=[Mock(),Mock()]
+            browser.new_page.side_effect=pages
+            def controls(page,origin,reader,width,record,interrupt,statuses):
+                initial=page is pages[0]
+                audit=page.expose_binding.call_args.args[1].__self__
+                owner=Mock(url=origin+'/govmap-focus.html')
+                frame=Mock(url=gate.GOVMAP+'/',parent_frame=owner)
+                owner.child_frames=[frame]
+                def done(url,code,resource='xhr'):
+                    request=Mock(url=url,method='GET',frame=frame,resource_type=resource,redirected_from=None)
+                    audit.request(request)
+                    audit.response(Mock(request=request,status=code,ok=code==200,from_service_worker=defect=='proxied' and not initial,
+                                        headers={'content-type':'image/png'}))
+                    audit.complete(request,True)
+                code=502 if initial or defect=='repeat' else 200
+                companion=204 if not initial and defect=='no-content' else 200
+                statuses.extend([companion,code])
+                done(gate.GOVMAP+gate.CATALOGUE,companion)
+                token='different' if not initial and defect=='wrong-query' else 'fixed'
+                done(gate.GOVMAP+gate.CATALOGUE+'?apiToken='+token,code)
+                if code==502 and defect!='no-sdk-error':
+                    audit.event(dict(frame=frame),'catalogue502')
+                    audit.exception(SimpleNamespace(name='AxiosError',message='Request failed with status code 502'))
+                if defect=='unrelated':
+                    audit.exception(SimpleNamespace(name='TypeError',message='other'))
+                if defect!='no-images':
+                    for path in ('/backgroundMaps/streets_and_buildings_9_2026/','/tms/orto2025me_update/'):
+                        done(gate.BASEMAPS+path+'1/2/3.png',200,'image')
+                audit.event(dict(frame=owner),'render',dict(primary=True,geometry=True,layers=defect!='screen'))
+                return 'direct_govmap'
+            with self.subTest(defect=defect),patch.object(gate,'map_controls',controls),patch('sys.stderr'):
+                receipt={}
+                if defect=='none':
+                    gate.check_staged_map(browser,ORIGIN,True,390,844,receipt,allow_recovery=True)
+                    self.assertEqual(receipt['govmap_recovery']['request'],'authenticated')
+                else:
+                    with self.assertRaises(RuntimeError):
+                        gate.check_staged_map(browser,ORIGIN,True,390,844,receipt,allow_recovery=True)
+                    self.assertFalse(receipt)
+                self.assertEqual(browser.new_page.call_count,2 if defect in ('none','repeat','wrong-query','no-content','proxied') else 1)
+
     def test_optional_recheck_requires_private_staging_and_unused_budget(self):
         from macos import dual_readiness as gate
         for origin, reader, allowed in (('https://example.org', True, True), ('http://127.0.0.1:31982', True, True),

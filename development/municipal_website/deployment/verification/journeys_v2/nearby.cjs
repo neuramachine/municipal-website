@@ -2,16 +2,12 @@
 const engines=require('playwright'), assert=require('node:assert/strict');
 const {check}=require('./layers.cjs');
 const {profiles,log,home,base,out,manifest}=require(process.env.K+'/common.cjs');
-const {purpose,replacement,nativeImage}=require('../../../../municipal_reader/verification/map-retry.cjs');
+const {purpose,replacement,nativeImage,catalogueError}=require('../../../../municipal_reader/verification/map-retry.cjs');
 const sdk='/govmap/api/govmap.api.js';
 const isSDK=u=>u.origin==='https://www.govmap.gov.il'&&u.pathname===sdk;
 
-const optional=new Map([
-  ['/api/layers-catalog/configuration/maintenanceAlert','maintenance notice'],
-  ['/api/personal-workspace/workspaces','personal workspace'],
-  ['/api/layers-catalog/configuration/featureFlags','feature flags']
-]);
-let recoveryUsed=false;
+const {watch}=require('./recovery.cjs');
+let recoveryUsed=process.env.READER_MAP_REPLAY_USED==='1';
 async function run(profile){
   const [name,,,mobile]=profiles[profile];
   const expected='One interrupted SDK request, then real drawings, containment, radius, details, zoom and clear after reopening';
@@ -25,16 +21,10 @@ async function run(profile){
       attempts.push(current);
       row.version=page.context().browser().version();
       const index=new WeakMap(),bodyReads=[],publicFailures=new Map();
-      const documents=new Map();
-      // A later visit in the same context cannot fill a missing request.
-      page.on('framenavigated',frame=>{
-        if(frame.parentFrame()?.url().split('?')[0]!==base+'/govmap-focus.html')return;
-        const doc=lookup.instance(frame);
-        if(doc&&!documents.has(doc))documents.set(doc,documents.size+1);
-      });
+      const observer=watch(page,lookup,base);
       let event=0;
       page.on('pageerror',e=>current.errorsDetail.push([e.name,
-        ['canceled','CanceledError: canceled'].includes(e.message)?e.message:'other']));
+        catalogueError(e)?'HTTP 502':['canceled','CanceledError: canceled'].includes(e.message)?e.message:'other']));
       // Bind the status and any subsequent body cancellation to the same
       // request. A credential-free probe never supplies native imagery.
       page.on('request',req=>{
@@ -44,18 +34,7 @@ async function run(profile){
         const rec={pathHash,kind:purpose(req),at:Date.now()-start};
         index.set(req,rec);
         current.requests.push(rec);
-        if(u.origin==='https://www.govmap.gov.il' && optional.has(u.pathname) &&
-           req.method()==='GET' && req.resourceType()==='xhr' && !req.redirectedFrom() &&
-           req.frame().parentFrame()?.url().split('?')[0]===base+'/govmap-focus.html'){
-          const doc=lookup.instance(req.frame());
-          if(documents.has(doc)){
-            rec.document=documents.get(doc);
-            rec.service=optional.get(u.pathname);
-            rec.method=req.method();
-            rec.type=req.resourceType();
-            rec.resource=require('crypto').createHash('sha256').update(req.url()).digest('hex');
-          }
-        }
+        observer.track(req,rec);
         if(isSDK(u)){
           rec.urlHash=require('crypto').createHash('sha256').update(req.url()).digest('hex');
           current.sdk.push(rec);
@@ -67,18 +46,6 @@ async function run(profile){
         rec.responseOrder=++event;
         rec.status=res.status();
         rec.image=nativeImage(res);
-        if(rec.service){
-          rec.direct=!res.fromServiceWorker();
-          if(pending && rec.service==='feature flags' && rec.status===200){
-            bodyReads.push((async()=>{
-              try{
-                const flags=(await res.json()).data;
-                rec.settings=!!flags && typeof flags==='object' && !Array.isArray(flags) &&
-                  Object.keys(flags).length>0 && Object.values(flags).every(v=>typeof v==='boolean');
-              }catch{rec.settings=false;}
-            })());
-          }
-        }
         if(!rec.urlHash)return;
         bodyReads.push((async()=>{
           try{rec.finished=!(await res.finished());if(rec.status===200)rec.size=(await res.body()).length}
@@ -135,26 +102,13 @@ async function run(profile){
           current.sdk.some(p=>p.urlHash===v.urlHash&&good(p)&&p.complete<v.at)).length;
         assert(current.replaced||current.cache,'SDK not delivered on reopen');
         assert(current.street>current.streetBeforeReopen,'Missing native street image after reopening');
-        // Bind a single failed GET to the same SDK document position on a
+        // Bind a single failed request to the same SDK document position on a
         // fresh, complete replay. A later success on this page cannot qualify.
         const failed=current.requests.filter(r=>r.status===502);
         const retry=!pending && !recoveryUsed && current.attempt===1 && failed.length===1 &&
           failed[0].service && current.proofs.every(Boolean);
         const target=retry?failed[0]:pending;
-        if(target){
-          const matches=current.requests.filter(r=>r.document===target.document && r.service===target.service);
-          assert.equal(matches.length,1);
-          const [hit]=matches;
-          assert(hit.direct && hit.resource===target.resource && hit.complete && !hit.failure &&
-            hit.status===(retry?502:200) && (retry||hit.service!=='feature flags'||hit.settings));
-          const doc=[...documents.keys()][hit.document-1],view=doc.renders[0];
-          const catalogue=doc.cancels?doc.catalogue.slice(1):doc.catalogue;
-          assert((!doc.cancels||replacement(doc)) && catalogue.length &&
-            catalogue.every(c=>c.valid&&c.done&&!c.failed&&c.status>=200&&c.status<300));
-          assert(view?.primary && view.geometry && view.layers && view.background===0 && doc.images.has(0));
-          hit.verifiedMap={provider:'govmap',street:true,geometry:view.geometry,layers:view.layers,
-            catalogue:catalogue.map(c=>c.status)};
-        }
+        if(target)await observer.verify(target,!!retry);
         current.unresolved=current.requests.filter(r=>{
           if(retry&&r===target)return false;
           if(r.status===401&&['provider account','connectivity probe'].includes(r.kind)&&
@@ -172,14 +126,14 @@ async function run(profile){
           pending=target;
           recoveryUsed=true;
           console.warn(profile,'Nearby HTTP 502, repeating complete journey once:',target.service);
-          return true;
+          return target;
         }
       };
     });
     if(pending){
       assert.equal(attempts.length,2);
       row.recovery=pending.service;
-      console.warn(profile,'WARNING verified Nearby recovery',row.recovery,'502 then 200');
+      console.warn(profile,'WARNING verified Nearby recovery',row.recovery,'502 then',pending.service==='guest account'?401:200);
     }
     row.workflow=true;
   }catch(e){

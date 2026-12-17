@@ -238,7 +238,7 @@
   function watchBackground(grid){
     if(!latest.supervised||!grid)return;
     const [[x,y],origin,east,north]=grid;
-    let timer,version=0,visible=false,background=0;
+    let timer,version=0,visible=false,background=0,lastTile,lastCheck=0;
     // Use the same HTTP method as imagery. Some networks allow HEAD while
     // dropping GET. Never pass credentials or consume/cache the response.
     // An opaque response (including a 401) only indicates transport.
@@ -274,25 +274,33 @@
       clearTimeout(timer);
       if(!visible||document.hidden||!nativeExtent||!Number.isFinite(nativeLevel))return;
       state.backgroundHealth='checking';
-      async function check(confirm=false){
+      async function check(delayed=false){
         if(id!==version)return;
         const urls=tiles();
-        const results=await Promise.all(urls.map(sample));
+        // Duplicate extent notifications are common when drawing a selection.
+        // One centre sample is enough on the healthy path. Only fan out to
+        // confirm a suspected outage, including a change to aerial imagery.
+        const recent=lastTile===urls[0]&&performance.now()-lastCheck<8000;
+        const reachable=recent||await sample(urls[0]);
         if(id!==version||document.hidden)return;
-        const good=results.filter(Boolean).length;
-        if(good*2<results.length){
-          if(!confirm){timer=setTimeout(()=>check(true),1150);return;}
-          state.backgroundHealth='failed';
-          report('background_failed',{provider:'govmap'});
+        if(!reachable){
+          timer=setTimeout(async()=>{
+            if(id!==version)return;
+            const results=await Promise.all(urls.map(sample));
+            if(id!==version||document.hidden)return;
+            if(results.filter(Boolean).length*2<results.length){
+              state.backgroundHealth='failed';
+              report('background_failed',{provider:'govmap'});
+            }else state.backgroundHealth='partial';
+          },1150);
           return;
         }
-        // Success is evidence of availability, never proof of painted pixels.
-        state.backgroundHealth=good===results.length?'reachable':'partial';
-        // Already painted imagery does not need constant polling. Recheck
-        // the centre alone between viewport, foreground or background changes.
-        timer=setTimeout(async()=>{
-          if(id===version&&!await sample(urls[0])&&id===version)check();
-        },8000);
+        state.backgroundHealth='reachable';
+        if(!recent){
+          lastTile=urls[0];lastCheck=performance.now();
+          // One delayed check catches a connection lost just after startup.
+          if(!delayed)timer=setTimeout(()=>{lastTile=null;check(true);},8000);
+        }
       }
       timer=setTimeout(check,260);
     }
@@ -301,7 +309,7 @@
       schedule();
     });
     observer.observe(document.documentElement);
-    document.addEventListener('visibilitychange',()=>schedule());
+    document.addEventListener('visibilitychange',()=>{lastTile=null;schedule();});
     // A provider control can also change the background independently.
     govmap.onEvent(govmap.events.BACKGROUND_CHANGE,'map').progress(event=>{
       const id=event?.background??event;

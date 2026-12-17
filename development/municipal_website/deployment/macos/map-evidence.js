@@ -13,6 +13,18 @@ function cancelledCatalogue(origin, reason) {
     !Object.hasOwn(c.params||{},'apiToken');
 }
 
+// Match only the SDK's own HTTP rejection. The network observer must also
+// see the completed 502 on the same document, followed by a clean new run.
+function catalogue502(origin, reason) {
+  const c=reason?.config;
+  if(origin!=='https://www.govmap.gov.il'||reason?.name!=='AxiosError'||reason.isAxiosError!==true||
+     reason.code!=='ERR_BAD_RESPONSE'||reason.response?.status!==502||c?.method!=='get'||
+     reason.message!=='Request failed with status code 502'||typeof c.url!=='string')return false;
+  let url;
+  try{url=new URL(c.url,origin);}catch{return false;}
+  return url.origin===origin&&['/api/layers-catalog/baseLayers','/layers-catalog/baseLayers'].includes(url.pathname);
+}
+
 function renderEvidence(request,state) {
   // Archive overviews and single-point references can have a center but no
   // input shape array. The SDK builds their marker from the projected center.
@@ -34,10 +46,11 @@ function renderEvidence(request,state) {
       state.background===(request.background===1?1:0)};
 }
 
-if(typeof window==='undefined')module.exports={cancelledCatalogue,renderEvidence};
+if(typeof window==='undefined')module.exports={cancelledCatalogue,catalogue502,renderEvidence};
 else if(location.origin==='https://www.govmap.gov.il'){
   addEventListener('unhandledrejection',e=>{
     if(cancelledCatalogue(location.origin,e.reason))window.mapEvidence('cancel');
+    else if(catalogue502(location.origin,e.reason))window.mapEvidence('catalogue502');
   });
 }else if(location.pathname==='/govmap-focus.html' && parent!==window){
   let request;

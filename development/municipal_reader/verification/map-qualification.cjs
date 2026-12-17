@@ -693,3 +693,47 @@ exports.catalogueDelay=async({page,home,base,mobile,pack,go,log,cancellations})=
     assert.deepEqual(map.images,new Set([0,1]));
   }finally{await page.unrouteAll({behavior:'wait'});}
 };
+
+// Force a complete SDK catalogue outage on loopback. Keep the resident's
+// chosen place and camera when the real service returns in a new document.
+exports.catalogueOutage=async({page,map,base,go,ready,log,errors,lookup,state})=>{
+  const url=new URL(base);
+  assert.equal(url.hostname,'127.0.0.1');
+  assert(!['31981','31982'].includes(url.port)&&url.port);
+  const isCatalogue=u=>u.origin==='https://www.govmap.gov.il'&&u.pathname==='/api/layers-catalog/baseLayers';
+  const requests=[],documents=new Set();
+  page.on('request',req=>{
+    if(isCatalogue(new URL(req.url())))documents.add(lookup.instance(req.frame()));
+  });
+  const outage=async route=>{
+    const req=route.request();
+    assert.equal(req.method(),'GET');
+    requests.push(new URL(req.url()).searchParams.has('apiToken')?'authenticated':'public');
+    await route.fulfill({status:502,contentType:'application/json',body:'{}'});
+  };
+  await page.route(isCatalogue,outage);
+  await go(base);await ready('local');
+  assert.deepEqual(requests,['public','authenticated']);
+  assert.equal(documents.size,1);
+  assert.equal([...documents][0].rejections,2);
+  assert.deepEqual([...errors].sort(),[
+    '502 public /api/layers-catalog/baseLayers','502 authenticated /api/layers-catalog/baseLayers',
+    'Browser exception: HTTP 502','Browser exception: HTTP 502'].sort());
+  errors.length=0; // Exactly the two injected responses and matching SDK errors above.
+  await map.evaluate(n=>{
+    const w=n.contentWindow,view=w.municipalMapState.focus.center;
+    w.localRenderer.zoomToXY({...view,level:10,marker:false});
+  });
+  await page.waitForFunction(()=>document.querySelector('.rh-map').contentWindow.municipalMapState.level===10);
+  const before=await state();
+  await page.unroute(isCatalogue,outage);
+  await page.locator('.rh-provider').click();await ready('govmap');
+  const after=await state();
+  assert.equal(documents.size,2);
+  const doc=[...documents][1];
+  assert(doc.images.has(0)&&doc.catalogue.some(r=>r.auth&&r.valid&&r.done&&r.status===200));
+  assert.deepEqual(after.shapes,before.shapes);
+  assert.equal(after.level,before.level);
+  assert(Math.hypot(after.x-before.x,after.y-before.y)<5);
+  log('catalogue outage, local zoom, return with matching view and native imagery passed');
+};

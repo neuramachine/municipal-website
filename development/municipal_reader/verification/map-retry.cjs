@@ -54,6 +54,11 @@ function observeCatalogue(page,errors,log){
 
 // The frame object survives navigation. Bind request completion to the document
 // that initiated it, even if the same iframe now contains a different map.
+function catalogueError(e){
+  return e.name==='AxiosError'&&e.message==='Request failed with status code 502'||
+    e.name==='Unhandled Promise Rejection'&&e.message==='AxiosError: Request failed with status code 502';
+}
+
 async function monitorMap(page,errors,cancellations,log){
   observeCatalogue(page,errors,log);
   const frames=new Map(),requests=new WeakMap(),reported=new Set();
@@ -112,13 +117,18 @@ async function monitorMap(page,errors,cancellations,log){
     if(first==='CanceledError: canceled'||(e.name==='CanceledError'&&e.message==='canceled')||
        (e.name==='Unhandled Promise Rejection'&&e.message==='CanceledError: canceled'))
       errors.push('CanceledError: canceled');
+    else if(catalogueError(e))errors.push('Browser exception: HTTP 502');
     else {
       const place=e.stack?.match(/(?:at |@)([\w.]+).*?:(\d+):(\d+)/);
       errors.push('Browser exception: '+e.name+(place?' '+place.slice(1).join(':'):''));
     }
   });
   await page.exposeBinding('mapEvidence',({frame},event,view)=>{
-    if(event==='cancel'){
+    if(event==='catalogue502'){
+      const map=instance(frame);
+      if(!map){errors.push('Unattributed HTTP 502');return;}
+      map.rejections=(map.rejections||0)+1;
+    }else if(event==='cancel'){
       const map=instance(frame);
       if(!map){errors.push('Unattributed cancellation');return;}
       map.cancels++;
@@ -176,4 +186,4 @@ async function verifiedWorkflow(label,run,errors,cancellations,reset){
   }
 }
 
-module.exports={cancelledCatalogue,observeCatalogue,monitorMap,verifiedWorkflow,nativeImage,purpose,replacement};
+module.exports={catalogueError,cancelledCatalogue,observeCatalogue,monitorMap,verifiedWorkflow,nativeImage,purpose,replacement};
