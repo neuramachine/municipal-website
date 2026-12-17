@@ -453,6 +453,7 @@
     let missing = desired.filter(alias => !renderers.has(alias.toLowerCase()));
     const deadline = Date.now() + 5000;
     const pending = [];
+    let missingDirectory = 0;
     state.layer_attempts = {};
     // onLoad can precede the last catalogue/legend entry, especially in WebKit.
     // Retry only missing entries, with one shared deadline and no endless poll.
@@ -469,6 +470,9 @@
         const result = await timeout(Promise.any(pending), attempt ? remaining : Math.min(2300, remaining));
         if (current !== revision) return;
         pending.length = 0;
+        // A missing SDK directory returns no renderer list at all. An
+        // individual unavailable layer returns a list, possibly empty.
+        if (!Array.isArray(result?.data?.renderers)) missingDirectory++;
         for (const item of result?.data?.renderers || []) {
           renderers.set(item.layerName.toLowerCase(), {id: String(item.layerId), caption: item.layerCaption});
         }
@@ -476,6 +480,12 @@
       missing = desired.filter(alias => !renderers.has(alias.toLowerCase()));
     }
     if (current !== revision) return;
+    // A dead directory cannot recover by looking up aliases in the same
+    // viewer. Keep working layers intact and never restart a replacement.
+    if (request.supervised && !epoch && !renderers.size && missingDirectory === 3) {
+      report('directory_failed');
+      return;
+    }
     const available = desired.filter(alias => renderers.has(alias.toLowerCase()));
     const off = layers.filter(alias => !available.includes(alias));
     govmap.setVisibleLayers(available, off, 'map');
@@ -794,7 +804,7 @@
       const native={...request,layers:display.layers};
       const first=!request.decision_places||!native.layers.length;
       if(first&&!placesOnly)await applyLayers(native,current);
-      if(current!==revision)return;
+      if(current!==revision||state.status==='directory_failed')return;
       const key=nextView+'|'+(request.decision_places?'':state.layers.join(','));
       if(display.points.length){
         try{
@@ -810,7 +820,7 @@
       }else await drawFocus(focus,current,key);
       if(current!==revision)return;
       if(!first)await applyLayers(native,current);
-      if (current !== revision) return;
+      if(current!==revision||state.status==='directory_failed')return;
       // Extent events can precede geometry acknowledgements. Catch up to
       // the final zoom without refitting the camera or losing the selection.
       if(displayLevel!==nativeLevel&&scaleDependent(request)){

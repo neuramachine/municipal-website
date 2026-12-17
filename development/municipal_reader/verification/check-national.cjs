@@ -693,20 +693,106 @@ async function checkFringe(page,mobile){
   assert.equal(await panel.locator('.rh-selected-area').count(),0);
   console.log(mobile?'mobile':'desktop','municipal fringe, four boundary layers, plot 513 and parcel 141 passed');
 }
+// Only the embedded viewer's authenticated directory is interrupted. A real
+// catalogue, native street image and the selected layer must still arrive.
+async function directoryFailure(page,lookup,errors,persistent){
+  assert.equal(new URL(url).hostname,'127.0.0.1');
+  const directory=u=>u.origin==='https://www.govmap.gov.il'&&
+    u.pathname==='/api/layers-catalog/catalog'&&u.searchParams.has('apiToken');
+  let injected=0;
+  const documents=[],statuses=[];
+  page.on('requestfinished',req=>{
+    if(directory(new URL(req.url())))documents.push(lookup.instance(req.frame()));
+  });
+  page.on('response',res=>{
+    if(directory(new URL(res.url())))statuses.push(res.status());
+  });
+  // WebKit can skip network interception in the second cross-origin
+  // frame. Reproduce the missing renderer data at the SDK boundary there.
+  const simulate=persistent&&page.context().browser().browserType().name()==='webkit';
+  if(simulate)await page.addInitScript(()=>{
+    if(location.pathname!=='/govmap-focus.html'||!location.search.includes('v=1'))return;
+    document.addEventListener('load',e=>{
+      if(!e.target.src?.endsWith('/govmap.api.js'))return;
+      window.directoryMisses=0;
+      window.govmap.getLayerRenderer=async()=>{window.directoryMisses++;return {data:null};};
+    },true);
+  });
+  await page.context().route(directory,route=>{
+    if((!persistent||simulate)&&injected)return route.continue();
+    injected++;
+    return route.fulfill({status:502,contentType:'application/json',body:'{}'});
+  });
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.locator('[data-tab=area]').click();
+  await page.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor();
+  const map=page.locator('.rh-map'),menu=page.locator('#reader-home .nationalLayers');
+  const dir=page.locator('#reader-home .placeDirectory');
+  await dir.locator('summary').click();
+  await dir.locator('input').fill('112/2025');
+  await dir.locator('[data-area-id="yovel-rmi-112-lot-378"]').click();
+  await page.locator('.rh-selected-area').waitFor();
+  await menu.locator('summary').click();
+  await menu.locator('[data-density=all]').click();
+  const before=await confirmed(map,[]);
+  const view=()=>map.evaluate(n=>{
+    const {level,extent:e}=n.contentWindow.municipalMapState;
+    return [level,(e.xmin+e.xmax)/2,(e.ymin+e.ymax)/2];
+  });
+  const [level,x,y]=await view();
+  const layer=menu.locator('[data-national="362"]');
+  await layer.click();
+  await menu.locator('[data-national="362"][data-status="'+(persistent?'unavailable':'enabled')+'"]').waitFor({timeout:15000}).catch(error=>{
+    console.error('Observed directory responses',statuses,'injected',injected);
+    throw error;
+  });
+  const after=await confirmed(map,persistent?[]:['michrazim']);
+  await page.locator('.rh-picked .rh-nearby:not([aria-busy])').waitFor();
+  const [zoom,u,v]=await view();
+  assert.equal(zoom,level);
+  assert(Math.hypot(u-x,v-y)<5);
+  assert.deepEqual(after.center,before.center);
+  assert.deepEqual(after.ring,before.ring);
+  assert.deepEqual(after.shapes,before.shapes);
+  assert.equal(await layer.getAttribute('aria-pressed'),'true');
+  assert.equal(await menu.locator('[data-retry-layers]').isVisible(),persistent);
+  if(persistent)await menu.getByRole('status').filter({hasText:'המפה חלקית'}).waitFor();
+  assert.deepEqual(statuses,persistent&&!simulate?[502,502]:[502,200]);
+  assert.equal(injected,persistent&&!simulate?2:1);
+  if(simulate)assert.equal(await map.evaluate(n=>n.contentWindow.directoryMisses),3);
+  assert.equal(documents.length,2);
+  const [original,next]=documents;
+  assert(original&&next&&original!==next&&next.images.has(0));
+  assert(next.catalogue.some(c=>c.valid&&c.auth&&c.done&&c.status===200));
+  assert.equal(await page.evaluate(()=>performance.getEntriesByType('navigation').length),1);
+  for(let i=0;i<injected;i++){
+    const index=errors.indexOf('502 other provider');
+    assert(index>=0);errors.splice(index,1);
+  }
+  console.log('Directory',statuses,simulate?'missing SDK data':'HTTP','same pin, shapes, zoom and camera, selected layer',after.layers);
+}
+
 async function check(browserType,mobile){
   const browser=await browserType.launch();
   const errors=[],aborts=[];
-  let page;
+  let page,lookup;
   async function reset(){
     if(page)await page.context().close();
     page=await browser.newPage({isMobile:mobile,hasTouch:mobile,locale:'he-IL',
       viewport:mobile?{width:390,height:844}:{width:1376,height:860}});
     page.setDefaultTimeout(28000);
-    await monitorMap(page,errors,aborts);
+    lookup=await monitorMap(page,errors,aborts);
     page.on('response',r=>{if(r.url().startsWith(home)&&r.status()>=400)
       errors.push(r.status()+' '+new URL(r.url()).pathname);});
   }
   try{
+    if(process.argv.includes('--directory')){
+      for(const persistent of [false,true]){
+        await reset();
+        await verifiedWorkflow(browserType.name()+' directory',()=>directoryFailure(page,lookup,errors,persistent),errors,aborts);
+      }
+      return;
+    }
     await reset();
     await verifiedWorkflow(browserType.name()+' national overlays',async()=>{
       await page.goto(url,{waitUntil:'domcontentloaded'});

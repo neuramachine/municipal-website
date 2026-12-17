@@ -22,7 +22,7 @@ def disclosure_observer():
 # The original journeys remain immutable and covered by qa_inputs.json.
 JOURNEY_SHA256 = {
     'journeys_v2/recovery.cjs': '65dcb41f66d5c405a309ceb564d53f3daa2630b9189bd0ae93d8f0a1e63923b1',
-    'journeys_v2/map.cjs': 'bdbce89a13d959b94e5a97b11843afa794db39d9da5c05bc67e7509a38f87cdc',
+    'journeys_v2/map.cjs': 'e072289b41237698b44f749159886962a220ad09e18931def2fee987376a3f9f',
     'journeys_v2/tab-contrast.cjs': '0a67e171e0e531d82b91e4069c640799edf39c612d8f100fbb9a4c1a43feabf6',
     'journeys_v2/search-delivery.cjs': '545a4933648040aa6cdee8c032e885f74c27d4511ba36ef79c10d492532c2a41',
     'journeys_v2/nearby.cjs': '47bf1bc08628cecc61be22425683245c9a6390d070ea01d1c67aa9207e20c609',

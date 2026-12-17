@@ -276,6 +276,16 @@ class Qualification(unittest.TestCase):
         with self.assertRaises(ValueError):
             qa.national_journey(dict(row,events=[event,directory+[2,1]]),item)
 
+        failure=[*directory[:2],502,'other provider']
+        restored=[*directory[:3],'directory recovery',1,2,3]
+        recovered=dict(row,events=[restored,failure],exceptions=[],warnings=[
+            dict(warning,kind='other provider',rejection=False,catalogue=[200,200])])
+        qa.national_journey(recovered,item)
+        for events in ([restored], [restored,restored,failure], [restored[:-1]+[2],failure],
+                       [restored,[failure[0],'other',502,'other provider']]):
+            with self.assertRaises(ValueError):
+                qa.national_journey(dict(recovered,events=events),item)
+
         hit=dict(kind='authenticated',status=502,complete=123,warning=warning)
         first=dict(attempt=1,injected=True,controls=2000,errors=[],errorsDetail=[['AxiosError','HTTP 502']],
                    replaced=True,unresolved=[],requests=[hit],proofs=[],streetBeforeReopen=4,street=8)

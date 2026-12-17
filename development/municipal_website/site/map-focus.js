@@ -1866,6 +1866,9 @@
         clearTimeout(timer);
         timer=setTimeout(()=>switchTo(true),9500);
       }
+      // Reuse the confirmed camera and current selection on one fresh
+      // GovMap document. A replacement has a nonempty epoch.
+      if(data.status==='directory_failed'&&!local&&!epoch){switchTo(false);return false;}
       if(data.status==='background_failed'&&!local){switchTo(true);return false;}
       if(data.status==='fallback'&&!local){
         if(message.focus.shapes?.some(s=>s.style_key==='canopy'))return true;

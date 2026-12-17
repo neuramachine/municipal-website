@@ -481,6 +481,12 @@ def national_journey(row,item):
             require(host=='www.govmap.gov.il' and key==hashlib.sha256(b'/api/layers-catalog/catalog').hexdigest()
                     and code in ('net::ERR_ABORTED','cancelled') and len(order)==2 and
                     all(type(n) is int for n in order) and 0<order[0]<order[1], 'Unproven directory replacement')
+        elif reason=='directory recovery':
+            require(host=='www.govmap.gov.il' and key==hashlib.sha256(b'/api/layers-catalog/catalog').hexdigest()
+                    and code in ('net::ERR_ABORTED','cancelled') and len(order)==3
+                    and all(type(n) is int for n in order) and 0<order[0]<order[1]<order[2]
+                    and row['events'].count([host,key,502,'other provider'])==1
+                    and sum(e[3]==reason for e in row['events'])==1,'Unproven directory recovery')
         elif row.get('warnings'):
             require(reason in ('diagnostic','catalogue cancellation','injected'), 'Unrelated request failure')
     require(not warnings,'Unmatched map warning')

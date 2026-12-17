@@ -10,7 +10,7 @@ async function run(profile,mode){
  const mobile=profile!=='desktop',browser=await pw[profile==='webkit'?'webkit':'chromium'].launch(),page=await browser.newPage({locale:'he-IL',viewport:mobile?{width:390,height:844}:{width:1390,height:930},isMobile:mobile,hasTouch:mobile}),r={profile,mode,events:[],exceptions:[],identity:identity.manifest_sha256,edition:expected.snapshot};
  page.setDefaultTimeout(15000);
  const errors=[],cancellations=[],failedPublic=new Set();
- const controlled=new WeakSet(),pending=[],completed=[];
+ const controlled=new WeakSet(),pending=[],completed=[],directoryErrors=[];
  let order=0;
  // GovMap replaces its cancelled anonymous directory GET with a tokenized
  // viewer GET. This separate resource never supplies baseLayers evidence.
@@ -33,7 +33,10 @@ async function run(profile,mode){
  page.on('pageerror',e=>r.exceptions.push(catalogueError(e)?'catalogue HTTP 502':e.name));
  const map=page.locator('.rh-map'),menu=page.locator('#reader-home .nationalLayers'),button=menu.locator('[data-national="362"]');
  const state=()=>map.evaluate(n=>{const w=n.contentWindow,s=w.municipalMapState;return {sdk:!!w.govmap,provider:s.provider,status:s.status,center:s.focus?.center,layers:s.layers,report:s.layer_statuses,tries:s.layer_attempts,simulated:w.misses}});
- const wait=async status=>{await page.waitForFunction(status=>document.querySelector('.rh-map').contentWindow.municipalMapState.layer_statuses?.some(x=>x.status===status),status);return state()};
+ const wait=async status=>{await page.waitForFunction(status=>{
+   const s=document.querySelector('.rh-map').contentWindow.municipalMapState;
+   return s?.status==='rendered'&&s.layer_statuses?.some(x=>x.status===status);
+ },status);return state()};
  try{
  const lookup=await monitorMap(page,errors,cancellations);
  page.on('requestfailed',req=>{
@@ -50,6 +53,7 @@ async function run(profile,mode){
  page.on('request',req=>{
    const u=new URL(req.url());
    const rec={pathHash:hash(u.origin+u.pathname),doc:lookup.instance(req.frame())};
+   if(rec.doc&&directory(req,false))rec.owner=req.frame().parentFrame();
    requests.set(req,rec);
  });
  page.on('response',res=>{
@@ -62,7 +66,11 @@ async function run(profile,mode){
    const rec=requests.get(req);
    if(!rec)return;
    rec.complete=Date.now();
-   if(rec.direct&&rec.status===200&&rec.doc)completed.push({req,rec});
+   if(rec.direct&&rec.doc&&directory(req,true)){
+     rec.finished=++order;
+     if(rec.status===200)completed.push({req,rec});
+     if(rec.status===502)directoryErrors.push({req,rec});
+   }
  });
  // Complete every resident assertion on each attempt, including the outage.
  await verifiedWorkflow(profile+' '+mode+' national layer',async()=>{
@@ -126,6 +134,26 @@ async function run(profile,mode){
      if(replacements.length===1){
        event[3]='directory replacement';
        event.push(at,replacements[0].rec.at);
+     }else if(!replacements.length&&directoryErrors.length===1){
+       // The SDK cancelled its public directory request, then got a 502.
+       // A new viewer must finish the same lookup in this map and actually
+       // render the selected layer. The 502 still needs its own warning.
+       const failed=directoryErrors[0],lang=directory(req,false);
+       const owner=await (await map.elementHandle()).contentFrame();
+       const fresh=completed.filter(x=>x.rec.at>failed.rec.finished&&x.rec.doc!==rec.doc&&
+         x.req.frame().parentFrame()===owner&&lookup.instance(x.req.frame())===x.rec.doc&&
+         directory(x.req,true)===lang);
+       if(failed.rec.doc===rec.doc&&failed.rec.at>at&&directory(failed.req,true)===lang&&
+          rec.owner===owner&&fresh.length===1){
+         const doc=fresh[0].rec.doc;
+         const rendered=()=>doc.renders.some(v=>v.primary&&v.geometry&&v.layers&&v.selected===1&&
+           v.background===0&&doc.images.has(0));
+         if(!rendered())await page.waitForFunction(()=>document.querySelector('.rh-map')
+            .contentWindow.municipalMapState.status==='rendered');
+         assert(rendered()&&doc.catalogue.some(c=>c.done&&c.valid&&c.auth&&c.status===200));
+         event[3]='directory recovery';
+         event.push(at,failed.rec.finished,fresh[0].rec.finished);
+       }
      }
    }
  }
