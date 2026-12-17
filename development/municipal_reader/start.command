@@ -5,7 +5,7 @@ root="${0:A:h}"
 # can still be launched independently on an explicit test port.
 port="${MUNICIPAL_READER_PORT:-31982}"
 if [[ "$port" == 31982 ]]; then
-  exec "$root/../municipal_website/deployment/macos/local-rag.command" --open
+  exec "$root/../municipal_website/deployment/macos/local-rag.command" --open "$@"
 fi
 [[ "$port" == <1-65535> ]] || exit 1
 origin="http://127.0.0.1:$port"
