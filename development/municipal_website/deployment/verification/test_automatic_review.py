@@ -187,6 +187,21 @@ class Qualification(unittest.TestCase):
                 qa.locked(self.root,'switch_v2')
             path.write_bytes(original)
 
+    def test_disclosure_observer_is_pinned_separately(self):
+        import browser_lab
+        original = 'reader-rollback-acceptance/qa/keys.cjs'
+        self.assertIn(original, qa.load(qa.HERE/'qa_inputs.json')['fixtures']['paths'])
+        checked = browser_lab.disclosure_observer()
+        self.assertEqual(checked.name, 'keys.cjs')
+        with patch.object(browser_lab, '__file__', str(self.root/'browser_lab.py')):
+            path = self.root/'disclosure_v2/keys.cjs'
+            path.parent.mkdir()
+            with self.assertRaises(FileNotFoundError):
+                browser_lab.disclosure_observer()
+            path.write_bytes(checked.read_bytes() + b' ')
+            with self.assertRaisesRegex(ValueError, 'Changed independent QA disclosure'):
+                browser_lab.disclosure_observer()
+
     def test_unapproved_archive(self):
         fake=self.root/'old.json'
         fake.write_text('{"decision":"GO"}')

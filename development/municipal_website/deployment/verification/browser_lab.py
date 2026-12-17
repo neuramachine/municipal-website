@@ -1,10 +1,23 @@
 """Run the existing independent QA browser journeys under the private P0 lab."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+# The original keys.cjs remains in the mandatory external fixtures lock.
+DISCLOSURE_SHA256 = 'cc20e2029a97985c79202bfbd9a5691704bee31df10c93958140fbfe2f726f8e'
+
+
+def disclosure_observer():
+    path = Path(__file__).with_name('disclosure_v2')/'keys.cjs'
+    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != DISCLOSURE_SHA256:
+        raise ValueError('Changed independent QA disclosure observer')
+    print('WebKit disclosure observer', DISCLOSURE_SHA256, flush=True)
+    return path
+
 
 def run(args):
     b = args.workspace
@@ -33,7 +46,7 @@ def run(args):
             save(config,dict(port=lab.port,root=str(dest/'releases/candidate'),out=str(out),
                              identity=identity,profiles=regression.PROFILES,axe=str(nav/'axe.min.js')))
             tasks=[qa/'p1/access.cjs',b/'reader-recheck/instrument/accessible.cjs',follow/'manual.cjs',
-                   follow/'keys.cjs',args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
+                   disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
                    nav/'witness.cjs',nav/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
             if args.reflow_only:
                 tasks=[args.reader/'check-reader-reflow.cjs']
