@@ -4,7 +4,7 @@ import '/map-focus.js?v=27';
 import {indexDecisionHistory} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
-import {questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,followLabel,followNotice,projectUpdates,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails} from './question-header.js?v=24';
+import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails} from './question-header.js?v=24';
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=3';
 
@@ -1502,6 +1502,12 @@ export function mountTimeline(doc, data, nav) {
     choice = value; choiceRecord = state.current; lastKey = ''; render();
     if (value !== 'progress') win.dispatchEvent(new win.Event('resize'));
   }
+  function endAnswerForSelection(event){
+    if (event.isTrusted) {
+      if ((modal.open && modal.classList.contains('pt-docked-answer')) || nav.detail().has('selected-view')) nav.open('','',true);
+      if (nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer')) nativeAnswer.close();
+    }
+  }
   // An explicit related-decisions hint opens that list. Selecting the
   // decision itself uses the default for its published decision count.
   get('narrative-story-picker').addEventListener('click',event => {
@@ -1509,10 +1515,7 @@ export function mountTimeline(doc, data, nav) {
     if (!card) return;
     // A direct decision selection ends the answer view. A question can also
     // select its linked decision programmatically while opening its answer.
-    if (event.isTrusted) {
-      if ((modal.open && modal.classList.contains('pt-docked-answer')) || nav.detail().has('selected-view')) nav.open('','',true);
-      if (nativeAnswer.open && nativeAnswer.classList.contains('pt-docked-answer')) nativeAnswer.close();
-    }
+    endAnswerForSelection(event);
     const inRelatedDrawer = event.isTrusted && card.closest('.layoutCompactDrawer') &&
       state.scope.startsWith('record:') && related.getAttribute('aria-pressed') === 'true';
     choiceRecord = card.dataset.itemId;
@@ -1692,10 +1695,11 @@ export function mountTimeline(doc, data, nav) {
   }
   function selectedDecisionContent(decision) {
     const record = records.get(decision.recordId);
-    const heading = decision.isDecision || record?.is_decision ? 'מה הוחלט' : 'מה תועד';
+    const isDecision = decision.isDecision || record?.is_decision;
+    const heading = isDecision ? 'מה הוחלט' : 'מה תועד';
     const others = (root.timelineProtocolDecisions?.(decision.eventId) || [])
       .filter(other=>other.isDecision || records.get(other.id)?.is_decision);
-    return {heading, others, project:issues.get(record?.issue)};
+    return {heading, isDecision, others, project:issues.get(record?.issue)};
   }
   function protocolDecisions(rows) {
     const items = el('ul','','pt-protocol-decisions');
@@ -1706,25 +1710,102 @@ export function mountTimeline(doc, data, nav) {
     }
     return section('החלטות נוספות מאותו פרוטוקול',items);
   }
-  function followProject(issue){
-    const id='project:'+issue.id;
+  // Keep the dashboard's actual buttons and handlers, including linked
+  // decisions. Its hidden result count distinguishes browsing from filters.
+  const picker=get('narrative-story-picker');
+  const all=el('details','','rm-all-decisions'), summary=el('summary');
+  const followed=el('section','','rm-followed');
+  all.append(summary);
+  let orderedCards=[], listCity, previousMatches;
+  function renderDecisionPanel(){
+    const browser=picker.closest('.layoutDecisionBrowser');
+    if(!browser||!state||!nativeRecords)return;
+    const header=browser.querySelector('header');
+    if(!all.isConnected){
+      browser.append(followed,all);
+      get('narrative-topics-panel').before(browser);
+    }
+    const city=state.city;
+    const browse=header.querySelector('small').hidden && !!picker.querySelector('[data-item-kind="record"]');
+    header.hidden=browse;
+    all.hidden=!browse;
+    if(listCity!==city)all.open=false;
+    listCity=city;
+    if(!browse){
+      followed.hidden=true;
+      if(picker.parentNode!==browser)browser.append(picker);
+      return;
+    }
+    if(picker.parentNode!==all)all.append(picker);
+    if(orderedCards[0]!==picker.firstElementChild){
+      const date=card=>nativeRecords.get(card.dataset.itemId)?.date||'';
+      orderedCards=[...picker.children].sort((a,b)=>date(b).localeCompare(date(a))||
+        a.dataset.itemId.localeCompare(b.dataset.itemId));
+      picker.replaceChildren(...orderedCards);
+      summary.textContent='כל ההחלטות ('+orderedCards.length+')';
+      previousMatches=null;
+    }
+    const saved=subscriptions(city), entries=saved.entries(), matches=new Map();
+    const pack=geography.placePack();
+    const areas=pack?.city===city && entries.some(([key])=>key.startsWith('area:'))
+      ? [...decisionZones(pack)].filter(([key])=>saved.has('area:'+key)) : [];
+    if(entries.length)for(const card of orderedCards){
+      const id=card.dataset.itemId, row=nativeRecords.get(id);
+      if(id===state.current||row?.municipality_id!==city||matches.has(id))continue;
+      const issue=issues.get(records.get(id)?.issue);
+      const topic=searchTopics.byRecord.get(id)?.find(key=>saved.has('topic:'+key));
+      // Orientation markers locate a city-wide decision without tying it to the area.
+      const area=areas.find(([,zone])=>{
+        const place=zone.records.get(id);
+        return place&&!place.orientation_only;
+      })?.[1];
+      const reason=saved.has('decision:'+id)?'החלטה במעקב':
+        issue?.city===city&&saved.has('project:'+issue.id)?'פרויקט · '+issue.title:
+        topic?'נושא · '+searchTopics.labels.get(topic):area?'אזור · '+area.label:'';
+      if(reason)matches.set(id,{card,reason,row});
+      if(matches.size===3)break;
+    }
+    followed.hidden=!matches.size;
+    const key=JSON.stringify([...matches].map(([id,m])=>[id,m.reason]));
+    if(key===previousMatches)return;
+    previousMatches=key;
+    followed.replaceChildren(el('h3','החלטות מהמעקב שלי'));
+    for(const [id,{card,reason,row}] of matches){
+      const item=button('',event=>{
+        endAnswerForSelection(event);
+        card.click();
+      },'nStoryChoice');
+      item.dataset.itemKind='record';
+      item.dataset.itemId=id;
+      const date=card.querySelector('small').textContent.split(' · ')[0];
+      item.append(el('strong',row.subject),el('small',date+' · '+reason));
+      followed.append(item);
+    }
+  }
+  win.addEventListener('storage',event=>{
+    if(!event.key||event.key==='reader.follows.v1.'+state?.city)refresh();
+  });
+  win.addEventListener('pageshow',refresh);
+  function followDecision(decision){
+    const id='decision:'+decision.recordId, city=state.city;
     const follow=button('',()=>{
       // Another tab may have changed the list since this decision opened.
-      const store=subscriptions(issue.city);
+      const store=subscriptions(city);
       const remove=follow.getAttribute('aria-pressed')==='true';
-      if(!store.save(id,remove?null:projectUpdates(data,issue))){
+      if(!store.save(id,remove?null:'1')){
         root.readerNotice('לא ניתן לשמור את המעקב בדפדפן הזה.');
         return;
       }
       update(store.has(id));
-      root.readerNotice(followNotice(!remove));
+      renderDecisionPanel();
+      root.readerNotice(remove?'ההחלטה הוסרה מהמעקב.':'ההחלטה נשמרה בדפדפן הזה תחת ״המעקב שלי״.');
     },'rq-follow');
     function update(active){
-      follow.textContent=followLabel(active);
+      follow.textContent=active?'במעקב ✓':'+ מעקב אחר ההחלטה';
       follow.setAttribute('aria-pressed',String(active));
-      follow.title=(active?'הסרה מהמעקב · ':'מעקב בדפדפן הזה · ')+issue.title;
+      follow.title=(active?'הסרה מהמעקב · ':'מעקב בדפדפן הזה · ')+decision.title;
     }
-    update(subscriptions(issue.city).has(id));
+    update(subscriptions(city).has(id));
     return follow;
   }
   function projectUpdate(issue){
@@ -1865,7 +1946,7 @@ export function mountTimeline(doc, data, nav) {
     return overview;
   }
   function decisionCardBody(decision, full) {
-    const {heading, others, project} = selectedDecisionContent(decision);
+    const {heading, isDecision, others, project} = selectedDecisionContent(decision);
     const details = el('div','','pt-selected-decision');
     if (!full) {
       const meta = el('div','','r-decision-meta');
@@ -1882,7 +1963,7 @@ export function mountTimeline(doc, data, nav) {
       share.title = 'העתקת קישור להחלטה';
       share.setAttribute('aria-label',share.title);
       const actions=el('div','','rq-decision-actions');
-      if(project)actions.append(followProject(project));
+      if(isDecision)actions.append(followDecision(decision));
       actions.append(share);
       meta.append(actions);
       details.append(meta,el('h1',decision.title,'r-title'));
@@ -2041,6 +2122,7 @@ export function mountTimeline(doc, data, nav) {
       else if (nav.detail().toString() === previousQuestion) dismiss();
     }
     syncCityQuestions();
+    renderDecisionPanel();
     if (!searchRegistered && root.layoutSearch) {
       searchRegistered = true;
       root.layoutSearch.registerLocalResults(localSearchResults);
@@ -2541,6 +2623,7 @@ export function mountTimeline(doc, data, nav) {
     returnTo = null;
   });
   const observer = new win.MutationObserver(refresh);
+  observer.observe(picker,{childList:true});
   observer.observe(native,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','data-scope','class']});
   observer.observe(reader,{attributes:true,attributeFilter:['hidden','data-episode-id']});
   observer.observe(root,{attributes:true,attributeFilter:['data-loaded','data-has-city']});

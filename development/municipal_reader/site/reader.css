@@ -1835,3 +1835,13 @@ body.reader #rag-dashboard#rag-dashboard[data-city-results] #municipal-search-dr
   body.reader #pt-dialog#pt-dialog.rq-answer[open]{--rq-pad:8px;overflow-wrap:anywhere}
   body.reader #pt-dialog#pt-dialog.rq-answer[open] .qaContent .pt-section h3{flex-wrap:wrap}
 }
+
+/* Keep the full list chronological, including the active decision. */
+body.reader .rm-all-decisions #narrative-story-picker .nStoryChoice[aria-pressed=true]{order:0}
+body.reader #rag-dashboard#rag-dashboard[data-reading-question] .rm-all-decisions #narrative-story-picker .nStoryChoice[aria-pressed=true]{display:flex!important}
+body.reader .rm-all-decisions>summary{cursor:pointer;padding:12px 2px;font-size:14px;font-weight:600;color:var(--text)}
+body.reader .rm-followed h3{color:var(--brand);margin:10px 2px 4px}
+body.reader .rm-followed button.nStoryChoice{display:grid;width:100%;gap:4px;text-align:start;padding:9px 4px;border:0;border-bottom:1px solid var(--rule);background:transparent;color:var(--text);cursor:pointer}
+body.reader .rm-followed button:hover{background:var(--light)}
+body.reader .rm-followed strong{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.reader .rm-followed small{color:var(--secondary);font-size:13px;line-height:1.4}

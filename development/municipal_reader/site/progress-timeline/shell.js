@@ -1,4 +1,4 @@
-import {questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, coverageDetails,decisionIndex,reviewedDecisions} from './question-header.js?v=24';
+import {decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions} from './question-header.js?v=24';
 import {normalize} from './menu-search.js?v=5';
 
 const frame = document.querySelector('iframe');
@@ -656,8 +656,6 @@ async function startHome(){
   let data, collection, rows=[], issues=[], questions=[], index, match, geo, geoCity, maps, evidence;
   let current=new URLSearchParams(location.search).get('municipality')||defaultCity;
   let saved=subscriptions(current);
-  const info=coverageDetails(document,()=>collection,()=>current,catalogue);
-  home.querySelector('.rh-hero').after(info);
   const node=(tag,text,cls)=>{
     const n=document.createElement(tag);
     if(text)n.textContent=text;
@@ -1027,23 +1025,6 @@ async function startHome(){
     document.title='הרשות שלי · '+cityName;
     get('saved').textContent='♡ המעקב שלי'+(saved.entries().length?' ('+saved.entries().length+')':'');
   }
-  function zones(){
-    const options=new Map();
-    for(const [id,places] of Object.entries(geo?.decision_places?.records||{})){
-      for(const place of places){
-        if(!place.object||place.fallback||place.context_for||!['street','neighborhood','district','zone'].includes(place.kind))continue;
-        // Use the atlas's explicit shared drawing id. Similar names alone
-        // cannot establish that two map features represent the same place.
-        const key=geo.local_map?.drawing_groups?.[place.site_id]||place.site_id||place.object;
-        const type=geo.decision_places.objects?.[place.object]?.geometry?.type;
-        if(!options.has(key))options.set(key,{label:place.name,type,records:new Map()});
-        const zone=options.get(key);
-        if(place.name.length<zone.label.length)zone.label=place.name;
-        zone.records.set(id,place);
-      }
-    }
-    return options;
-  }
   function zoneRows(zone){
     return rows.filter(r=>zone.records.has(r.id));
   }
@@ -1110,7 +1091,7 @@ async function startHome(){
     prepareMap();
   }
   async function areaView(){
-    const zone=filter&&zones().get(filter);
+    const zone=filter&&decisionZones(geo).get(filter);
     if(zone){
       const items=zoneRows(zone);
       nearRecords=new Set(items.filter(r=>!zone.records.get(r.id).orientation_only).map(r=>r.id));
@@ -1131,7 +1112,7 @@ async function startHome(){
     }
   }
   function zonePicker(){
-    const options=zones();
+    const options=decisionZones(geo);
     const fallback=node('details','','rh-alternate');
     fallback.append(node('summary','בחירת אזור מרשימה'));
     const places=node('div','','rh-places');
@@ -1529,7 +1510,7 @@ async function startHome(){
       }else if(key.startsWith('topic:')&&index.labels.has(id)){
         version=revision(rows.filter(r=>index.byRecord.get(r.id)?.includes(id)));
       }else if(key.startsWith('area:')&&geoCity===current){
-        const zone=zones().get(id);
+        const zone=decisionZones(geo).get(id);
         if(zone)version=revision(zoneRows(zone));
       }
       if(version&&saved.changed(key,version))updated.add(key);
@@ -1592,7 +1573,7 @@ async function startHome(){
     const head=label(heading||'שאלות');
     head.append(button('לכל הנושאים',()=>choose('topics'),'rh-back'));
     const nearby=new Set(nearRecords);
-    for(const [key,zone] of zones()){
+    for(const [key,zone] of decisionZones(geo)){
       if(!saved.has('area:'+key))continue;
       for(const [id,place] of zone.records)if(!place.orientation_only)nearby.add(id);
     }
@@ -1757,12 +1738,24 @@ async function startHome(){
     }else{
       label('המעקב שלי','עדכונים בביקור הבא בדפדפן הזה. נשמרים רק בחירות המעקב וסימוני הקריאה.');
       const items=saved.entries().sort(([a],[b])=>Number(updated.has(b))-Number(updated.has(a)));
-      if(!items.length)feed.append(node('p','בחרו מעקב בפרויקט, בנושא או באזור שמעניין אתכם.','rh-empty'));
+      if(!items.length)feed.append(node('p','בחרו מעקב בהחלטה, בפרויקט, בנושא או באזור שמעניין אתכם.','rh-empty'));
       for(const [key] of items){
         const id=key.slice(key.indexOf(':')+1), isArea=key.startsWith('area:');
+        if(key.startsWith('decision:')){
+          const row=rows.find(r=>r.id===id);
+          const card=row?rowView(row):node('article','ההחלטה אינה זמינה כעת','rh-row');
+          const remove=button('הסרה מהמעקב',()=>{
+            if(saved.save(key,null))render();
+            else notice.textContent='השמירה אינה זמינה בדפדפן הזה.';
+          },'rh-follow');
+          remove.setAttribute('aria-label','הסרה מהמעקב · '+(row?.title||'החלטה'));
+          card.append(remove);
+          feed.append(card);
+          continue;
+        }
         const project=key.startsWith('project:')&&issues.find(i=>i.id===id);
         if(project){feed.append(projectView(project));continue;}
-        const zone=isArea&&zones().get(id);
+        const zone=isArea&&decisionZones(geo).get(id);
         const name=zone?.label||index.labels.get(id);
         const entries=zone?zoneRows(zone):rows.filter(r=>index.byRecord.get(r.id)?.includes(id));
         const card=node('article','','rh-project');
@@ -1965,7 +1958,6 @@ async function startHome(){
   areaButton.addEventListener('pointerenter',warmMap);
   areaButton.addEventListener('focus',warmMap);
   city.onchange=()=>{
-    info.open=false; // Do not keep the previous municipality’s figures on screen.
     current=city.value;saved=subscriptions(current);geo=maps=null;geoCity='';
     discardMap();geoTask=null;
     selection={pin:null,radius:500,label:''};nearRecords.clear();

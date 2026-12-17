@@ -308,6 +308,7 @@
   discoveryControls.className = 'layoutDiscoveryControls';
   overview.before(discoveryControls);
   discoveryControls.append(overview, document.getElementById('narrative-topics-panel'));
+  document.getElementById('narrative-topics-panel').open = true;
   document.querySelector('#narrative-topics-panel > summary').textContent = 'החלטות לפי נושאים';
   const outcomeFilters = document.createElement('details');
   outcomeFilters.className = 'layoutDocumentOutcomes';
@@ -1349,7 +1350,7 @@
       const card = discovery.querySelector(`.nStoryChoice[data-item-kind="record"][data-item-id="${CSS.escape(id)}"][aria-pressed="true"]`);
       if (card && discoveryToggle.getAttribute('aria-expanded') === 'false') return;
       pendingDecisionReveal = null;
-      if (!card) return;
+      if (!card?.getClientRects().length) return;
       if (compactLayout.matches) return;
       // Keep a linked selection visible within the list without moving the page.
       const viewport = discovery.getBoundingClientRect();

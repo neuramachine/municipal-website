@@ -599,13 +599,31 @@ export function readerSearch(rows){
   };
 }
 
-// A project follows the entire topic even when added from a single vote.
+// Project and topic controls on the homepage follow the whole group.
 export function followLabel(active,area=false){
   return active?'במעקב ✓':area?'+ מעקב אחר האזור':'+ מעקב אחר הנושא';
 }
 export function followNotice(active,area=false){
   const name=area?'האזור':'הנושא';
   return active?name+' נשמר בדפדפן הזה. עדכונים יופיעו בדף הבית תחת ״המעקב שלי״.':name+' הוסר מהמעקב.';
+}
+
+export function decisionZones(geo){
+  const options=new Map();
+  for(const [id,places] of Object.entries(geo?.decision_places?.records||{})){
+    for(const place of places){
+      if(!place.object||place.fallback||place.context_for||!['street','neighborhood','district','zone'].includes(place.kind))continue;
+      // Use the atlas's explicit shared drawing id. Similar names alone
+      // cannot establish that two map features represent the same place.
+      const key=geo.local_map?.drawing_groups?.[place.site_id]||place.site_id||place.object;
+      const type=geo.decision_places.objects?.[place.object]?.geometry?.type;
+      if(!options.has(key))options.set(key,{label:place.name,type,records:new Map()});
+      const zone=options.get(key);
+      if(place.name.length<zone.label.length)zone.label=place.name;
+      zone.records.set(id,place);
+    }
+  }
+  return options;
 }
 
 // Store only selected public identifiers and the versions seen on this
