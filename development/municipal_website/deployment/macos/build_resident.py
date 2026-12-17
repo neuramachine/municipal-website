@@ -18,7 +18,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 3)]
 from macos.resident_catalog import SOURCE_EXTENSIONS
-from macos.manage import LOOKUPS, check_lookups, snapshot_id
+from macos.manage import LOOKUPS, REVIEWED, check_lookups, reviewed_environment, snapshot_id
 from municipal_intelligence_refresh.resident_geography.local_maps import read_edition
 from municipal_website import reader_relationships as relationships
 import packing_parity
@@ -788,6 +788,27 @@ def attach_official_web(root, resident, key=None):
                                               pages=pages, hidden=release['hidden']))
 
 
+def attach_questions(site, manifest, path, reference):
+    """Only an unchanged subset of the committed questions and source-bound answers."""
+    catalogue = load(path)
+    originals = {c['id']:c for c in reference['cards']}
+    if set(catalogue)!={'cards','snapshot','inputs'} or catalogue['snapshot']!=manifest['snapshot']:
+        raise ValueError('Refresh questions against the approved target edition first')
+    for card in catalogue['cards']:
+        original = originals.pop(card['id'])
+        questions = card['questions']
+        if (not questions or questions!=[q for q in original['questions'] if q in questions]
+                or card!=dict(original,questions=questions)):
+            raise ValueError('Changed reviewed question or answer')
+        # The runtime has no use for the reviewers’ notes or approximate search aliases.
+        for field in ('reason','limit','aliases'):
+            card.pop(field,None)
+    target = site / REVIEWED
+    dump(target,catalogue)
+    manifest['files'][str(REVIEWED)] = sha(target)
+    reviewed_environment(site,manifest)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('checkout', type=Path)
@@ -811,6 +832,7 @@ def main():
     parser.add_argument('--citation-replacements', type=Path, help='Reviewed replacement citations')
     parser.add_argument('--research-index', type=Path, help='Offline research index for this exact snapshot')
     parser.add_argument('--official-web', type=Path, help='Private reviewed web state for this municipality')
+    parser.add_argument('--reviewed-questions', type=Path, help='Optional catalogue from approved-edition refresh')
     parser.add_argument('--reviewed-web', type=Path, help='Reviewed official website excerpts for this index')
     parser.add_argument('--email-accounts', action='store_true', help='Enable resident email accounts and AI quotas')
     parser.add_argument('--google-accounts', action='store_true',
@@ -822,6 +844,8 @@ def main():
         parser.error('--reader-only requires the shared backend and Reader revisions')
     if args.google_accounts and not (args.email_accounts and args.original_commit and args.reader_commit):
         parser.error('--google-accounts requires --email-accounts and both interface commits')
+    if args.reviewed_questions and not (args.reader_only and args.research_index and args.reviewed_web and args.official_web):
+        parser.error('--reviewed-questions requires --reader-only, --research-index, --reviewed-web and --official-web')
     if args.reviewed_web and not args.research_index:
         parser.error('--reviewed-web requires --research-index')
     interfaces = {'original': args.original_commit, 'reader': args.reader_commit}
@@ -957,6 +981,11 @@ def main():
         manifest['interfaces'] = interfaces
     from macos.manage import web_sources
     web_sources(resident.parent, manifest)
+    if args.reviewed_questions:
+        source = WEB / 'verification/reviewed-questions/catalogue.json'
+        reference = json.loads(subprocess.check_output(
+            ['git','-C',args.checkout,'show',f'{args.commit}:{source}']))
+        attach_questions(resident.parent, manifest, args.reviewed_questions, reference)
     dump(args.package / 'release.json', manifest)
     print('Scoped files prepared', {'documents':len(sources), 'decisions':len(ids), 'stories':len(stories),
                                      'source_types':dict(Counter(row['mime'] for row in sources.values()))})

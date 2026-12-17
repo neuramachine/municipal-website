@@ -667,6 +667,9 @@ async function startHome(){
   function button(text,fn,cls='rh-chip'){
     const b=node('button',text,cls);b.type='button';b.onclick=fn;return b;
   }
+  const browseAnswers=button(reviewedLabel,()=>choose('reviewed'),'rh-reviewed');
+  browseAnswers.hidden=true;
+  get('form').after(browseAnswers);
   function route(record,kind,id,place){
     const url=new URL(location.pathname,location.origin);
     const p=new URLSearchParams({municipality:current,view:'records'});
@@ -992,9 +995,8 @@ async function startHome(){
       if(liveArchive)latest.append(link('לעיון במסמכי הרשות',route()));
     }
     const suggested=suggestedQuestions();
-    if(suggested.length||answerMenu(current).length){
+    if(suggested.length){
       const common=column('שאלות לתושבים','לכל השאלות','topics');
-      if(answerMenu(current).length)common.append(button(reviewedLabel,()=>choose('topics','reviewed')));
       for(const q of suggested){
         const a=questionView(q,true);
         a.prepend(node('small',index.labels.get(q.subject)));
@@ -1569,10 +1571,11 @@ async function startHome(){
       feed.append(more);
     }
   }
-  function reviewedView({id,question,subject,historical,date}){
-    const item=button(question,()=>navigate(route(),{query:question,choice:{id,question}},item),'rh-question');
+  function reviewedView({id,question,subject,historical,date,version}){
+    const item=button(question,()=>navigate(route(),{query:question,choice:{id,question,version}},item),'rh-question');
     item.dataset.reviewedId=id;
-    item.prepend(node('small',[subject,historical&&'מידע היסטורי',date].filter(Boolean).join(' · ')));
+    item.prepend(node('small',[subject,historical&&'מידע היסטורי',
+      date?.split('-').reverse().join('.')||(historical&&'תאריך לא ידוע')].filter(Boolean).join(' · ')));
     return item;
   }
   function topicView(){
@@ -1580,13 +1583,13 @@ async function startHome(){
     if(questions.some(q=>q.detail?.cross_topic_story))opts.push(['stories','בין נושאים']);
     if(!filter){
       topicChooser(opts);
-      if(answerMenu(current).length)feed.append(button(reviewedLabel,()=>choose('topics','reviewed')));
+      if(answerMenu(current).length)feed.append(button(reviewedLabel,()=>choose('reviewed')));
       return;
     }
     const heading=filter==='all'?'כל השאלות':filter==='stories'?'בין נושאים':index.labels.get(filter);
     const head=label(heading||'שאלות');
     head.append(button('לכל הנושאים',()=>choose('topics'),'rh-back'));
-    if(filter==='all'&&answerMenu(current).length)head.append(button(reviewedLabel,()=>choose('topics','reviewed')));
+    if(filter==='all'&&answerMenu(current).length)head.append(button(reviewedLabel,()=>choose('reviewed')));
     const nearby=new Set(nearRecords);
     for(const [key,zone] of decisionZones(geo)){
       if(!saved.has('area:'+key))continue;
@@ -1658,6 +1661,22 @@ async function startHome(){
     for(const b of home.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
     if(!collection)return;
     feed.replaceChildren();note.textContent='';
+    const answers=answerMenu(current);
+    browseAnswers.hidden=tab!=='home'||!answers.length;
+    get('form').querySelector('button').textContent=tab==='reviewed'?'חיפוש במאגר':'חיפוש';
+    if(tab==='reviewed'){
+      search.placeholder='סינון לפי שאלה או נושא';
+      const subject=row=>row.subject.split(' · ')[0];
+      const subjects=[...new Set(answers.map(subject))].sort((a,b)=>a.localeCompare(b,'he'));
+      const matches=answers.filter(row=>!filter||subject(row)===filter)
+        .map(row=>({...row,question:reviewedTitle(row,term)})).filter(row=>row.question);
+      const head=label(reviewedLabel,String(matches.length));
+      topicFilter(head,subjects.map(s=>[s,s]));
+      head.append(button('חזרה לדף הבית',()=>choose('home'),'rh-back'));
+      note.textContent='הקלדה מסננת את השאלות. בחירה מציגה תשובה עם מקור ללא שימוש במכסת החיפושים.';
+      list(matches,reviewedView,'לא נמצאו שאלות מתאימות. אפשר לשנות את הסינון או לחפש במאגר.');
+      return;
+    }
     const watching=saved.entries().map(([key])=>key);
     const needed=!!term&&tab!=='area'||tab==='topics'||tab==='projects'||(tab==='saved'&&watching.some(k=>k.startsWith('project:')));
     // Show the feed immediately even when a followed topic needs a second request.
@@ -1685,14 +1704,7 @@ async function startHome(){
         });
       if(wait){await loading;if(ticket!==sequence)return;}
     }
-    const browsing=tab==='topics'&&filter==='reviewed';
-    const searchAll=tab==='home'||(tab==='topics'&&(!filter||filter==='all'));
-    const prepared=(browsing || term && searchAll)
-      ? answerMenu(current).map(r=>({...r,question:reviewedTitle(r,term)})).filter(r=>r.question) : [];
-    if(browsing){
-      label(reviewedLabel,String(prepared.length)).append(button('לכל הנושאים',()=>choose('topics'),'rh-back'));
-      list(prepared,reviewedView);
-    }else if(tab==='home'&&!term){
+    if(tab==='home'&&!term){
       overview();
     }else if(term&&tab!=='area'&&tab!=='projects'){
       match??=readerSearch([...questions,...rows]);
@@ -1702,7 +1714,7 @@ async function startHome(){
       const results=!scoped?hits:hits.filter(({row})=>tab==='topics'?
         row.kind!=='record'&&inSubject(row):row.kind==='record'&&index.byRecord.get(row.id)?.includes(filter));
       const heading=scoped?(filter==='stories'?'בין נושאים':index.labels.get(filter)||'שאלות'):'תוצאות במאגר';
-      const count=results.length+Number(!!project)+prepared.length;
+      const count=results.length+Number(!!project);
       const caption=label(heading,count===1?'תוצאה אחת':count+' תוצאות');
       if(scoped)caption.append(button('חיפוש בכל המאגר',()=>{
         tab='home';filter='';pageSize=12;render();
@@ -1710,13 +1722,6 @@ async function startHome(){
       else{
         if(numberedAddress(term))caption.append(button('חיפוש כתובת במפה',()=>locate(term),'rh-address'));
         feed.append(button('קבלת תשובה ממסמכי הרשות',()=>openSearch(false),'rh-more'));
-      }
-      if(prepared.length){
-        const section=node('details','','rh-secondary');
-        section.open=true;
-        section.append(node('summary',reviewedLabel+' ('+prepared.length+')'));
-        feed.append(section);
-        list(prepared,reviewedView,undefined,section);
       }
       if(project)feed.append(projectView(project));
       // Geography is optional. Keep text results usable while it loads,
@@ -1742,7 +1747,7 @@ async function startHome(){
           },undefined,section);
         });
       }
-      if(!results.length&&(project||prepared.length))return;
+      if(!results.length&&project)return;
       list(results,h=>{const item=h.row.kind==='record'?rowView(h.row):questionView(h.row);
         if(h.similar)item.prepend(node('small','התאמה חלקית'));return item;});
     }else if(tab==='recent'){
@@ -1933,6 +1938,7 @@ async function startHome(){
     term=search.value.trim();
     if(!term){render();return search.focus();}
     if(!collection)return;
+    if(tab==='reviewed')return openSearch(false);
     if(tab==='area'){
       // An exact stop number is local to the available edition. Do not send
       // it as an address or guess a street from the number alone.
@@ -2016,7 +2022,7 @@ async function startHome(){
     arrange();
     search.disabled=get('form').querySelector('button').disabled=false;
     const prior=history.state?.feed;
-    if(prior&&(prior.tab==='recent'||[...home.querySelectorAll('[data-tab]')].some(b=>b.dataset.tab===prior.tab))){
+    if(prior&&(prior.tab==='recent'||(prior.tab==='reviewed'&&answerMenu(current).length)||[...home.querySelectorAll('[data-tab]')].some(b=>b.dataset.tab===prior.tab))){
       tab=prior.tab;filter=prior.filter;pageSize=prior.pageSize;
       search.placeholder=tab==='area'?'כתובת, רחוב או מקום':tab==='projects'?'חיפוש פרויקט או מקום':search.placeholder;
     }

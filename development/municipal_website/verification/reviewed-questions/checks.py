@@ -8,12 +8,12 @@ import os
 import sys
 
 with TemporaryDirectory() as state:
-    sys.argv[2:] = [state,'0']
+    sys.argv[2:] = [state,'0','--local-suggestions']
     from preview import edition, index, gateway, manifest, here, rs, web_sources
     from answer_records import bind
     from answer_enrichment import reviewed
     from reviewed_questions import ReviewedQuestions
-    from client import lookup, ORIGIN, urlopen
+    from client import lookup, ORIGIN, urlopen, ready
     from hashlib import sha256
     search=edition.reviewed
     ids=lambda query: [x['id'] for x in search.lookup(query)['questions']]
@@ -53,6 +53,21 @@ with TemporaryDirectory() as state:
             blocked(search.lookup(q))
             blocked(search.lookup(q,'S09'))
     checks.append('four authority vetoes')
+    assert lookup(q,'S09','0'*64)['status']=='unavailable'
+    blocked(lookup(q,'S08'))
+    if not ready['approximate']:
+        assert lookup(query)['status']=='ordinary'
+        assert lookup(query,'S09')['status']=='unavailable'
+    checks.append('stale version, forged ID and mode')
+    with patch.dict(search.registered,{search.cards['S09']['spans'][0]['doc']:'0'*64}):
+        blocked(search.lookup(q,'S09'))
+    with patch.dict(search.cards['D01'],date='2000-01-01'):
+        blocked(search.lookup(search.cards['D01']['questions'][0]))
+    with patch.dict(search.cards['D01'],related=['missing']):
+        blocked(search.lookup(search.cards['D01']['questions'][0]))
+    with patch.dict(search.cards['R02'],date='2000-01-01'):
+        blocked(search.lookup(search.cards['R02']['questions'][0],'R02'))
+    checks.append('registry, decision and research dates and relationships')
     q='קאנטרי למפונים'
     s=search.cards['F45']['spans'][0]
     doc=s['doc']
@@ -82,6 +97,16 @@ with TemporaryDirectory() as state:
         with patch.dict(w,changes):
             blocked(search.lookup(q,'F51'))
     checks.extend(['restricted field','inactive','conflicting','expired','future effective'])
+    from refresh import evaluate, verified_cards
+    cards=verified_cards()
+    with patch.dict(w,conflict=True):
+        filtered=ReviewedQuestions(index,rs.DATA,here/'catalogue.json',search.version)
+        assert filtered.db is None and 'F51' in filtered.withheld
+        retained,rows=evaluate(filtered,cards)
+        assert next(row for row in rows if row['id']=='F51')['reason']=='Inactive web record'
+        assert 'F51' not in {c['id'] for c in retained} and filtered.lookup(alternate)['reviewed']=='S09'
+        assert filtered.lookup(query)['status']=='ordinary'
+    checks.append('per-answer withholding on refresh')
     vote=search.cards['D01']
     with patch.dict(vote['spans'][-1],quote='mismatch'):
         blocked(search.lookup(vote['questions'][0]))
@@ -111,6 +136,7 @@ with TemporaryDirectory() as state:
     assert sum(map(len,reachable.values()))==144
     assert all(set(row)=={'id','questions','subject','historical','date'} for row in menu['rows'])
     sources=set()
+    exact_ms, selected_ms, displayed_sources = [], [], set()
     counts=Counter()
     unavailable=[]
     for key,card in search.cards.items():
@@ -129,6 +155,15 @@ with TemporaryDirectory() as state:
             assert (q in reachable.get(key,[]))==(result['status']=='answered')
             if result['status']=='answered':
                 assert result['reviewed']==key
+                exact_ms.append(result['ms'])
+                selected=lookup(q,key)
+                selected_ms.append(selected['ms'])
+                assert selected['statements']==result['statements'] and selected['reviewed']==key
+                for data in (result,selected):
+                    for s,claim in zip(card['spans'],data['statements'],strict=True):
+                        hit=data['results'][claim['reference']-1]
+                        assert hit['source']==f"/context-api/corpus-source/{s['doc']}#page={s['page']}"
+                        displayed_sources.add(s['doc'])
                 assert [(x['text'],x['quote']) for x in result['statements']]==[(h['focus'],h['body']) for h in hits]
                 if card['family']=='decision':
                     assert any(r['kind']=='decision' and any(k in r['href'] for k in card['related']) for r in result['results'])
@@ -136,7 +171,12 @@ with TemporaryDirectory() as state:
             else:
                 blocked(result)
         if not displayed: unavailable.append(key)
+        if displayed: counts['displayed_spans']+=len(hits)
     counts['sources']=len(sources)
+    counts['displayed_sources']=len(displayed_sources)
+    from statistics import median,quantiles
+    for name,values in [('exact',exact_ms),('selection',selected_ms)]:
+        print(name,len(values),'median ms',round(median(values),2),'p95',round(quantiles(values,n=100)[94],2))
     assert search.db.execute('select count(*) from formulations').fetchone()[0]==sum(len(c['questions']) for c in search.cards.values())
     checks.append('menu matches eligible formulations')
     search.db.close()

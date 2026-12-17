@@ -224,7 +224,7 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
             with path.open('rb') as stream:
                 if file_digest(stream, 'sha256').hexdigest() != digest:
                     raise RuntimeError(f'Release fingerprint differs: {name}')
-    from manage import web_sources
+    from manage import reviewed_environment, web_sources
     source_map = {**data['citations'], **web_sources(site, data)}
     if not source_map or not all(re.fullmatch(r'doc-[a-f0-9]{20}', k)
                                  and re.fullmatch(r'[a-f0-9]{64}', v) for k, v in source_map.items()):
@@ -290,6 +290,7 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
             if link.resolve(strict=True) != (root/'models'/name).resolve(strict=True):
                 raise RuntimeError('Unexpected model store')
         env['OLLAMA_MODELS'] = str(models)
+    env.update(reviewed_environment(site, data))
     if 'resident/official-web.json' in data['files']:
         env['MUNICIPAL_WEB_DIGEST'] = data['files']['resident/official-web.json']
     index = 'resident/research.sqlite3'

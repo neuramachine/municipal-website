@@ -3,7 +3,8 @@ import {normalize,citySearch} from './menu-search.js?v=5';
 export const reviewedLabel='שאלות עם תשובה ומקור';
 export function reviewedMenu(doc){
   const menu=JSON.parse(doc.querySelector('meta[name="reviewed-questions"]')?.content || 'null');
-  return city=>menu?.city===city ? menu.rows : [];
+  const rows=menu?.rows.map(row=>({...row,version:menu.version})) || [];
+  return city=>menu?.city===city ? rows : [];
 }
 
 // Apply the existing menu filter to each wording separately. One row per answer.
@@ -11,8 +12,9 @@ export function reviewedTitle(row,query){
   const text=normalize(query);
   if(!text)return query ? null : row.questions[0];
   const words=text.split(' '), numbers=text.match(/\d+/g)||[];
-  return row.questions.find(q=>normalize(q)===text) ||
-    row.questions.find(q=>hasNumbers(q,numbers)&&words.every(w=>normalize(q).includes(w)));
+  const matches=q=>hasNumbers(q,numbers)&&words.every(w=>normalize(q).includes(w));
+  return row.questions.find(q=>normalize(q)===text) || row.questions.find(matches) ||
+    (matches(row.reviewedSubject||row.subject) ? row.questions[0] : null);
 }
 
 // Two perspectives for the same reader. Bookmarks retain their original keys.
@@ -135,7 +137,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
         link.onclick=()=>{
           if(q.city!==cityPicker.value)return;
           closeMenu();
-          doc.getElementById('rag-dashboard').layoutSearch.selectReviewed({id:q.id,question:link.textContent});
+          doc.getElementById('rag-dashboard').layoutSearch.selectReviewed({id:q.id,question:link.textContent,version:q.version});
         };
       }else link=makeLink(q);
       const year = q.relevance_year ?? null;
@@ -260,8 +262,8 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     const extra=audience==='resident'?reviewed(panel.city):[];
     if(extra.length){
       labels=new Map([['reviewed',reviewedLabel],...labels]);
-      questions=[...extra.map(row=>({...row,city:panel.city,kind:'reviewed-question',subject:'reviewed',
-        title:row.questions[0],context:[row.subject,row.historical&&'מידע היסטורי',row.date].filter(Boolean).join(' · ')})),...questions];
+      questions=[...extra.map(row=>({...row,city:panel.city,kind:'reviewed-question',subject:'reviewed',reviewedSubject:row.subject,
+        title:row.questions[0],context:[row.subject,row.historical&&'מידע היסטורי',row.date||(row.historical&&'תאריך לא ידוע')].filter(Boolean).join(' · ')})),...questions];
     }
     menu.hidden = !questions.length;
     const byImpact = questions.some(q => q.priority_order === 'impact');

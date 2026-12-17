@@ -1,5 +1,6 @@
 """Optional Reader lookup. Rank questions only. Bind each answer to the approved originals."""
 from collections import defaultdict
+from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from threading import Lock
 
 from answer_records import bind, dependencies, permitted
 from decision_synthesis import private_outcome
-from enrichment import check
+from enrichment import check, digest
 from municipal_services import NEUTRAL
 from research_index import Resolution, resolution
 from search_index import original, STOP
@@ -36,7 +37,7 @@ def qualifiers(text):
 
 
 class ReviewedQuestions:
-    def __init__(self, index, resident, path, expected):
+    def __init__(self, index, resident, path, expected, *, local_suggestions=False):
         from deployment.macos.manage import source_package, web_sources
         folder, manifest = source_package(resident.parents[1])
         check(manifest['reader_only'] and folder/'site/resident' == resident
@@ -47,36 +48,61 @@ class ReviewedQuestions:
         check(data['snapshot']==manifest['snapshot'] and data['inputs']==dependencies(index),
               'Different reviewed edition')
         registered = {**manifest['citations'], **web_sources(folder/'site',manifest)}
+        self.version = expected
         self.index = index
+        self.registered = registered
+        self.entities = {key:i for i,(_,key,_) in enumerate(index.context.entities)}
         self.scope = set(sp.tokens(index.directory.municipality+' '+index.catalog.city_name))
         self.cards = {}
         self.exact = defaultdict(set)
-        self.lock = Lock()
-        # A TEMP table on the existing immutable research connection. Nothing written to the edition.
-        self.db = sqlite3.connect(index.uri, uri=True, check_same_thread=False)
-        self.db.execute('PRAGMA temp_store=MEMORY')
-        self.db.execute('CREATE VIRTUAL TABLE temp.formulations USING fts5(id UNINDEXED, question, topic, prompt UNINDEXED)')
-        entities = {key:i for i,(_,key,_) in enumerate(index.context.entities)}
+        self.withheld = {}
+        self.db = None
+        if local_suggestions:
+            self.lock = Lock()
+            self.db = sqlite3.connect(index.uri, uri=True, check_same_thread=False)
+            self.db.execute('PRAGMA temp_store=MEMORY')
+            self.db.execute('CREATE VIRTUAL TABLE temp.formulations USING fts5(id UNINDEXED, question, topic, prompt UNINDEXED)')
         for card in data['cards']:
             key = card['id']
-            check(key not in self.cards and card['receipt'] and card['questions']
+            check(key not in self.cards and key not in self.withheld and card['receipt'] and card['questions']
                   and (card['family'] in ('service','web') and card['scope']=='public'
                        or card['family'] in ('research','decision') and card['related']),
                   'Unreviewed or duplicate answer')
-            for s in card['spans']:
-                check(registered.get(s['doc'])==s['sha'], 'Unregistered original')
-                if card['related']:
-                    check(any(self.linked(card,entities[ref],s) for ref in card['related']),
-                          'Missing approved research link')
-            bind(index,card)
+            # Never resolve a shared formulation just because another source disappeared.
+            for q in card['questions']:
+                self.exact[wording(q)].add(key)
+            try:
+                self.validate(card)
+            except (OSError,ValueError,KeyError,IndexError,RuntimeError) as error:
+                self.withheld[key] = str(error)
+                continue
             self.cards[key] = card
+            if self.db is None:
+                continue
             topic = vocabulary(terms(' '.join([card['subject'],*card['aliases']]),self.scope))
             for q in dict.fromkeys(card['questions']):
-                self.exact[wording(q)].add(key)
                 words = vocabulary(terms(q,self.scope))
                 self.db.execute('INSERT INTO formulations VALUES(?,?,?,?)',
                                 (key,' '.join(sorted(words)),' '.join(sorted(topic)),q))
-        self.db.commit()
+        if self.db is not None:
+            self.db.commit()
+
+    def validate(self, card):
+        check(card['city']==self.index.city, 'Different municipality')
+        if card.get('date'):
+            check(date.fromisoformat(card['date'])<=date.today(), 'Future answer date')
+        if card['id'].startswith('section:'):
+            check(any(valid and row['mode']=='direct' and card['id']=='section:'+digest(row)
+                      for row,valid,*_ in self.index.services.sections), 'Changed service review')
+        for span in card['spans']:
+            check(self.registered.get(span['doc'])==span['sha'], 'Changed or unregistered original')
+            if card['related']:
+                check(any(ref in self.entities and self.linked(card,self.entities[ref],span)
+                          for ref in card['related']), 'Missing approved research link or date')
+            if span['format']=='web' and card.get('date'):
+                check(any(w['doc']==span['doc'] and card['date']==w['dates']['published']
+                          for w in self.index.web.pages), 'Changed publication date')
+        return bind(self.index,card)
 
     def eligible(self, prompt, card):
         return (self.exact.get(wording(prompt))=={card['id']}
@@ -90,14 +116,28 @@ class ReviewedQuestions:
             if questions:
                 rows.append(dict(id=card['id'],questions=questions,subject=card['subject'],
                                  historical=card['scope']=='historical',date=card.get('date')))
-        return dict(city=self.index.city,rows=rows)
+        return dict(city=self.index.city,rows=rows,version=self.version,approximate=self.db is not None)
 
     def linked(self, card, i, span):
         if card['family']=='decision':
             if i not in self.index.context.decisions:
                 return False
-        elif self.index.context.entities[i][0]!='part':
-            return False
+            record = self.index.context.decisions[i][0]
+            if record['municipality_id']!=card['city'] or record['date']!=card.get('date'):
+                return False
+        else:
+            kind,_,part = self.index.context.entities[i]
+            if kind!='part':
+                return False
+            if card.get('date'):
+                events = [self.entities[ref] for ref in part.get('refs',[]) if ref in self.entities]
+                if not any(self.index.context.entities[j][0]=='event'
+                           and self.index.context.entities[j][2].get('observed')==card['date']
+                           and self.cites(j,span) for j in events):
+                    return False
+        return self.cites(i,span)
+
+    def cites(self, i, span):
         return any(doc==span['doc'] and (span['page'] in pages or not pages and span['format']=='publisher')
                    for doc,pages in self.index.links[i])
 
@@ -137,6 +177,8 @@ class ReviewedQuestions:
     def lookup(self, query, selected=''):
         empty = dict(results=[],statements=[],questions=[],status='unavailable' if selected else 'ordinary')
         exact = self.exact.get(wording(query))
+        if not exact and self.db is None:
+            return empty
         if private_outcome(query) or ('?' in query.rstrip('?') and not exact):
             return empty
         if self.authority(query)!=Resolution.SEARCH or (exact and len(exact)!=1):
@@ -144,6 +186,8 @@ class ReviewedQuestions:
         options = []
         if exact:
             key, = exact
+            if key not in self.cards or (selected and selected!=key):
+                return empty
             card = self.cards[key]
             prompt = next(q for q in card['questions'] if wording(q)==wording(query))
             if prompt!=query and not self.eligible(prompt,card):
@@ -156,7 +200,7 @@ class ReviewedQuestions:
             if not permitted(query,c):
                 continue
             try:
-                hits = bind(self.index,c)
+                hits = self.validate(c)
             except (OSError,ValueError,KeyError,IndexError,RuntimeError):
                 continue
             if selected==key or exact and not selected:

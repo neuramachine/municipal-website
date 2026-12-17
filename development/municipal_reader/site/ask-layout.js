@@ -440,6 +440,7 @@
     root.toggleAttribute('data-city-results', active);
     resultHeading.hidden = !active;
     resultTitle.textContent = active ? queryNow() : '';
+    returnHome.textContent='חזרה לדף הבית';
     resume.textContent = active && !queryNow() ? returnHome.textContent : 'חזרה לתוצאות החיפוש';
     resume.hidden = !active || !dropdown.hidden;
     if (changed) document.dispatchEvent(new Event('reader-results'));
@@ -918,7 +919,7 @@
     }
   }
   let reviewedTimer, retryChoice;
-  function fetchSearch(endpoint, signal, reviewed) {
+  function fetchSearch(endpoint, signal, reviewed, version = reviewedMenu?.version) {
     const params = new URL(location.href).searchParams;
     const headers={'Content-Type':'application/json'};
     if(endpoint==='ask' && crypto.randomUUID){
@@ -928,6 +929,7 @@
     return fetch('/context-api/' + endpoint, {
       method:'POST', headers, signal,
       body:JSON.stringify({query:queryNow(), municipality:searchCity(), reviewed,
+        catalogue:reviewed===undefined ? undefined : version,
         record:fromHome?'':params.get('record') || (params.get('event') || '').replace(/^record-/,'')})
     }).then(response => {
       if (endpoint === 'ask' && [401,403,429].includes(response.status)) {
@@ -955,6 +957,7 @@
   }
   async function suggestReviewed(request) {
     const exact = exactReviewed();
+    if (!exact && !reviewedMenu.approximate) return;
     let rows;
     try {
       rows = exact ? [exact]
@@ -969,7 +972,7 @@
       const button = searchNode('button', '', 'nSearchResult');
       button.type = 'button';
       button.dataset.reviewedChoice = row.id;
-      const label = [row.subject, row.historical && 'מידע היסטורי', row.date].filter(Boolean).join(' · ');
+      const label = [row.subject, row.historical && 'מידע היסטורי', row.date || (row.historical && 'תאריך לא ידוע')].filter(Boolean).join(' · ');
       button.append(searchNode('small',label), searchNode('strong',row.question));
       button.onclick = () => answer(request,row);
       list.append(button);
@@ -978,11 +981,11 @@
     searchInput.setAttribute('aria-controls',list.id+' '+searchInput.getAttribute('aria-controls'));
   }
   async function answer(request, choice = retryChoice) {
-    if (!current(request) || !['pending','retry','local-results','browse-results'].includes(stage)) return;
+    if (!current(request) || !['pending','retry','local-results','browse-results','unavailable'].includes(stage)) return;
     clearTimeout(reviewedTimer);
     retryChoice = null;
-    const exact = exactReviewed();
-    if (choice || exact) clearTimeout(previewTimer);
+    const expected = choice || (stage !== 'unavailable' && exactReviewed());
+    if (expected) clearTimeout(previewTimer);
     if (answerBox.querySelector('#reviewed-choices')) {
       answerBox.replaceChildren();
       searchInput.setAttribute('aria-controls',resultList.id);
@@ -1023,18 +1026,17 @@
       let data;
       // Only an explicit choice or a known exact formulation can take this route.
       // Never wait for, or act on, approximate suggestions during submission.
-      if (choice || exact) {
-        data = await fetchSearch('search-suggestions', attempt.signal, choice?.id || '');
+      if (expected) {
+        data = await fetchSearch('search-suggestions', attempt.signal, expected.id, expected.version);
         if (!stillAsking()) return;
-        const expected = choice || exact;
-        if ((choice || data.reviewed || data.status === 'unavailable') &&
-            (data.reviewed !== expected.id || data.question !== expected.question)) {
-          stage = 'pending';
-          searchStatus('ready','התשובה אינה זמינה עוד. אפשר לחפש במסמכי הרשות.');
+        if (data.reviewed !== expected.id || data.question !== expected.question) {
+          // Only another deliberate submission may spend an ordinary search.
+          stage = 'unavailable';
+          searchStatus('ready','התשובה אינה זמינה עוד. חיפוש רגיל ייספר במכסת החיפושים.');
+          askButton.textContent = 'חיפוש במסמכי הרשות';
           return;
         }
-      }
-      if (!data?.reviewed) data = await fetchSearch('ask', attempt.signal);
+      } else data = await fetchSearch('ask', attempt.signal);
       clearTimeout(timer);
       if (!stillAsking()) return;
       if (performance.now() >= deadline) return expire();
@@ -1074,9 +1076,13 @@
       if (!broader.hidden) expandMatches(false);
       stage = 'done';
       showMatch(choice?.question || queryNow());
-      if (choice && fromHome) resultTitle.textContent = choice.question;
-      const reviewedLabel = [data.historical ? 'תשובה היסטורית לפי המקור' : 'תשובה לפי הפרסום השמור',
-        data.date].filter(Boolean).join(' · ');
+      if (choice && fromHome) {
+        resultTitle.textContent = choice.question;
+        returnHome.textContent = 'חזרה לשאלות';
+      }
+      const reviewedLabel = [data.historical ? 'מידע היסטורי' : 'לפי הפרסום השמור',
+        data.date?.split('-').reverse().join('.') || (data.historical && 'תאריך לא ידוע'),
+        !data.historical && 'ייתכנו שינויים מאז הפרסום'].filter(Boolean).join(' · ');
       searchStatus(data.status, data.reviewed ? reviewedLabel : sourcesOnly
         ? 'תוצאות חיפוש בלבד. לא נמצאה תשובה מאומתת. להלן קטעים מהמקורות.'
         : cited.size ? (projectBox.childElementCount?'':'קטעים שנבחרו אוטומטית מהמקורות') : 'לא נמצא במקורות שנשלפו מידע מספיק לתשובה.');
@@ -1097,7 +1103,7 @@
     stage = 'pending';
     searchStatus('searching', 'מחפש…', true);
     const request = controller;
-    if (reviewedMenu?.city === searchCity()) {
+    if (reviewedMenu?.city === searchCity() && (reviewedMenu.approximate || exactReviewed())) {
       reviewedTimer = setTimeout(() => suggestReviewed(request), 240);
     }
     const address = numberedAddress(queryNow());

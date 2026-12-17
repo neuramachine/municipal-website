@@ -119,7 +119,7 @@ def resident_place(record, collection, features, archive=None):
 
 
 class Edition:
-    def __init__(self):
+    def __init__(self, *, local_suggestions=False):
         self.collection = data('presentation.json')
         self.records = {row['id']:row for row in self.collection['episodes']}
         self.edition = data('local-map.json')
@@ -181,7 +181,8 @@ class Edition:
         if catalogue := os.getenv('MUNICIPAL_REVIEWED_QUESTIONS'):
             from reviewed_questions import ReviewedQuestions
             self.reviewed = ReviewedQuestions(self.catalog.research, DATA, catalogue,
-                                              os.getenv('MUNICIPAL_REVIEWED_QUESTIONS_SHA256'))
+                                              os.getenv('MUNICIPAL_REVIEWED_QUESTIONS_SHA256'),
+                                              local_suggestions=local_suggestions)
         self.coverage = {'inventory':{'documents':len(self.catalog.rows),
                                       'text_pages':self.catalog.text_pages,
                                       'statuses':{'image_only_needs_text':self.catalog.images_only,
@@ -436,6 +437,8 @@ class Handler(BaseHTTPRequestHandler):
                 reviewed = self.server.edition.reviewed
                 if not reviewed:
                     return self.send_error(404)
+                if row.get('catalogue') != reviewed.version:
+                    return self.value(dict(status='unavailable',results=[],statements=[],questions=[]))
                 return self.value(reviewed.lookup(query,row['reviewed']))
             hits, warnings = search_index.retrieve(query,CITY)
             return self.value({'results':hits,'warnings':warnings})

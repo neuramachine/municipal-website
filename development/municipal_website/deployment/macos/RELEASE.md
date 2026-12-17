@@ -69,6 +69,16 @@ Reuse the previous private snapshot as `preview`, the matching unfiltered export
 
 Omit the last option when there are no replacement citations. `--reuse-corpus` checks and copies the approved database, publisher register, original sources, and search text cache. The builder still reads the saved exports and map inputs. Compare the candidate's resident file hashes and citation register with the previous manifest. Investigate any unexpected change before continuing to [verification](#verify-and-publish).
 
+## Optional reviewed questions
+
+Leave `--reviewed-questions` off for ordinary Reader releases. To disable the feature, build and verify the next release without that option. The service constructs its own environment and reads only a component registered in the release inventory.
+
+For an authorized feature release, [refresh the catalogue](../../ENRICHMENT.md#refresh-against-an-approved-edition) against the complete approved target package first. When municipal data changes, obtain approval for the underlying edition before reusing any questions. Preserve the validation decisions privately. Use the same data, specialist tables and research and web inputs for the Reader-only build. Include `--research-index`, `--reviewed-web`, `--official-web` and add `--reviewed-questions "$private/refresh/catalogue.json"` to the usual pinned builder invocation.
+
+The builder checks the original answers and wording against the chosen Git commit. It omits review notes, ledgers, aliases and evaluation files. The private component under `development/municipal_website/data/` has its own SHA-256 in `release.json` and points to the unchanged resident snapshot. Keep the full file inventory in release verification. The service sets `MUNICIPAL_REVIEWED_QUESTIONS` and `MUNICIPAL_REVIEWED_QUESTIONS_SHA256` only for an approved release containing that component. A pending build does not enable it. Approximate suggestions have no release option.
+
+Require the usual [verification and authorization](#verify-and-publish). On approved staging, check the resident menu, alternative and exact wording, a dated answer, original citations, guest allowance and an ordinary search against the refreshed eligibility list. A different snapshot or failed binding requires investigation before release.
+
 ## Data release
 
 1. Record added, edited, and removed IDs. Capture the reviewed local edition before filtering, including both menus and the questions linked to each decision. Use a new private `work` directory outside Git. Set `dev_checkout` and `dev_data_root` to the absolute paths serving port 8769. The following helper is local to this Mac. If it is unavailable, use an equivalent consistent read-only capture of the same inputs.

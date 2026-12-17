@@ -76,6 +76,8 @@ def filehash(path):
         return digest.hexdigest()
 
 
+# Bound to the data snapshot, but hashed separately in the release inventory.
+REVIEWED = SUPPORT.parents[1] / 'data/reviewed-questions.json'
 # Only public lookup tables whose entries can be bound to an approved source.
 LOOKUPS = tuple(SUPPORT.parents[1] / 'data' / name for name in (
     'municipal-directory.json', 'municipal-services.json', 'municipal-tenders.json',
@@ -128,6 +130,37 @@ def atomic(path, raw, gid=0, mode=0o640):
         pending.replace(path)
     finally:
         pending.unlink(missing_ok=True)
+
+
+def reviewed_environment(site, data):
+    files = data['files']
+    name = str(REVIEWED)
+    if name not in files:
+        return {}
+    component = site / name
+    if (not data.get('reader_only') or data.get('preview_only') or not data.get('snapshot')
+            or data['snapshot'] != snapshot_id(files) or component.is_symlink()
+            or filehash(component) != files[name]):
+        raise RuntimeError('Invalid reviewed Reader component')
+    catalogue = json.loads(component.read_bytes())
+    inputs = catalogue['inputs']
+    signature = inputs['signature']
+    receipts = {p.name:files[str(p)] for p in LOOKUPS if p.name.startswith('municipal-')}
+    if (catalogue['snapshot'] != data['snapshot'] or not catalogue['cards']
+            or str(REVIEWED.parent.parent/'reviewed_questions.py') not in files
+            or inputs['web'] != files['resident/official-web.json']
+            or inputs['research'] != files['resident/research.sqlite3']
+            or inputs['reviewed'] != files['resident/reviewed-search.sqlite3']
+            or inputs['receipts'] != receipts
+            or any(c['city'] != signature['city'] for c in catalogue['cards'])
+            or any(files.get('resident/'+key)!=value for key,value in signature.items()
+                   if key not in ('city','format'))):
+        raise RuntimeError('Mismatched reviewed Reader edition')
+    # Pending release QA cannot authorize serving reviewed answers.
+    if data.get('resident_scope_approved') is not True:
+        return {}
+    return dict(MUNICIPAL_REVIEWED_QUESTIONS=str(component),
+                MUNICIPAL_REVIEWED_QUESTIONS_SHA256=files[name])
 
 
 def source_package(folder, *, manifest=None):
@@ -185,6 +218,7 @@ def source_package(folder, *, manifest=None):
                 or filehash(item) != digest):
             raise RuntimeError(f'Release file check failed for {member}')
     web_sources(site, data)
+    reviewed_environment(site, data)
     return folder, data
 
 

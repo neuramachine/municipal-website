@@ -436,7 +436,7 @@ class Proxy(BaseHTTPRequestHandler):
                 data = json.loads(self.rfile.read(int(lengths[0])))
                 fields = {'query', 'municipality', 'record'}
                 if reader and path == '/context-api/search-suggestions':
-                    fields.add('reviewed')
+                    fields.update(('reviewed','catalogue'))
                 if (not isinstance(data, dict) or set(data) - fields or
                         data.get('municipality', CITY) != CITY or
                         not all(isinstance(v, str) for v in data.values()) or

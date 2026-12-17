@@ -84,6 +84,19 @@ def compile_catalogue(index, manifest, registered, inputs_root):
                 merged={k:v for k,v in ids.items() if k!=v}, counts=dict(stats))
 
 
+def open_index(root, manifest, temp):
+    base = root/'research.sqlite3'
+    os.environ.pop('MUNICIPAL_ANSWER_INDEX',None)
+    os.environ.update(MUNICIPAL_RESEARCH_INDEX=str(base),
+                      MUNICIPAL_REVIEWED_ENRICHMENT=str(root/'reviewed-search.sqlite3'),
+                      MUNICIPAL_WEB_DIGEST=manifest['files']['resident/official-web.json'])
+    with closing(sqlite3.connect((root/'corpus.sqlite3').as_uri()+'?mode=ro',uri=True)) as db:
+        (name,), = db.execute('SELECT DISTINCT municipality FROM documents')
+    with closing(sqlite3.connect(base.as_uri()+'?mode=ro',uri=True)) as db:
+        city = json.loads(db.execute('SELECT data FROM settings').fetchone()[0])['city']
+    return ResearchIndex(base,root,city,ResidentCatalog(root,Path(temp),name))
+
+
 if __name__=='__main__':
     start = perf_counter()
     root = Path(sys.argv[1]).resolve()
@@ -91,17 +104,8 @@ if __name__=='__main__':
     folder, manifest = source_package(root.parents[1])
     check(root==folder/'site/resident' and manifest['reader_only'], 'Approved Reader data required')
     registered = {**manifest['citations'], **web_sources(folder/'site',manifest)}
-    base = root/'research.sqlite3'
-    os.environ.pop('MUNICIPAL_ANSWER_INDEX',None)
-    os.environ.update(MUNICIPAL_RESEARCH_INDEX=str(base),
-                      MUNICIPAL_REVIEWED_ENRICHMENT=str(root/'reviewed-search.sqlite3'),
-                      MUNICIPAL_WEB_DIGEST=manifest['files']['resident/official-web.json'])
     with TemporaryDirectory() as temp:
-        with closing(sqlite3.connect((root/'corpus.sqlite3').as_uri()+'?mode=ro',uri=True)) as db:
-            (name,), = db.execute('SELECT DISTINCT municipality FROM documents')
-        with closing(sqlite3.connect(base.as_uri()+'?mode=ro',uri=True)) as db:
-            city = json.loads(db.execute('SELECT data FROM settings').fetchone()[0])['city']
-        index = ResearchIndex(base,root,city,ResidentCatalog(root,Path(temp),name))
+        index = open_index(root,manifest,temp)
         inputs_root = Path(sys.argv[3]).resolve() if len(sys.argv)>3 else HERE.parent
         result = compile_catalogue(index,manifest,registered,inputs_root)
     with output.open('x') as stream:
