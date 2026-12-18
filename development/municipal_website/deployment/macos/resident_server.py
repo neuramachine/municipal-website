@@ -128,7 +128,7 @@ class Edition:
         self.archive_capture = None
         if DATA == ROOT / 'resident' and (ROOT / 'archive-pages.json').is_file():
             from archive_capture import load
-            self.archive_capture = load(ROOT)
+            self.archive_capture = load(ROOT, os.environ.get('MUNICIPAL_ARCHIVE_PARTNER'))
         self.collection = data('presentation.json')
         self.records = {row['id']:row for row in self.collection['episodes']}
         self.edition = data('local-map.json')

@@ -395,7 +395,8 @@ def govmap_parity(page, origin):
         page.unroute('https://www.govmap.gov.il/**')
 
 
-def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_reference=None):
+def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_reference=None,
+        archive_peer=None):
     origin = origin.rstrip('/')
     parsed = urlsplit(origin)
     require(parsed.scheme == 'http' and parsed.hostname == '127.0.0.1', 'Readiness checks require the loopback origin')
@@ -426,7 +427,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
         capture = None
         if resident_dir is not None and 'archive-pages.json' in manifest['files']:
             from archive_capture import load
-            capture = load(resident_dir.parent)
+            capture = load(resident_dir.parent, archive_peer)
         notices = packing_parity.verify_map_behavior(origin, parity['map_behavior'], capture=capture)
         if resident_dir is not None:
             require(parity['map_behavior'].get('archive_circle_markers'),

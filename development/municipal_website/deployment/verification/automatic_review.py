@@ -672,7 +672,10 @@ def switch(root,folders,items,out,python,env):
         folder=observer if name in ('switches.py','transition.cjs') else source/'monitor'
         shutil.copyfile(folder/name,dest/name)
     save(out/'identity.json',dict(candidate=items['candidate'],previous=items['rollback']))
-    env=dict(env,Z=str(out),F=str(folders['candidate']),H=str(folders['rollback']))
+    # Supply only the independently pinned partner for the two-worker rehearsal.
+    # The rollback checks the raw pages against its own edition and reference.
+    env=dict(env,Z=str(out),F=str(folders['candidate']),H=str(folders['rollback']),
+             MUNICIPAL_ARCHIVE_PARTNER=json.dumps([str(folders['candidate']),items['candidate']['pin']]))
     launch(out/'rehearsal.log',[python,'-IB',source/'rehearse.py'],env)
     launch(out/'receipts.log',[python,'-IB',observer/'receipts.py'],env)
     transitions(load(out/'receipts.log'),items)

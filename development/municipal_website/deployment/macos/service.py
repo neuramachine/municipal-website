@@ -177,6 +177,26 @@ def check_gateway(stack, resources, source_map, aliases, snapshot, *, reader=Fal
     return f'http://{LOCAL}:{gateway.server_port}'
 
 
+def archive_partner(root, release, verification):
+    # Private rehearsals receive the inventory-verified candidate pin from QA.
+    # Installed workers never take a path or pin from the caller's environment.
+    if verification:
+        return os.environ.get('MUNICIPAL_ARCHIVE_PARTNER')
+    other = (root / 'current').resolve(strict=True)
+    if other == release:
+        return None
+    if other.parent != root / 'releases':
+        raise RuntimeError('Invalid active archive partner')
+    raw = (other / 'release.json').read_bytes()
+    pin = sha256(raw).hexdigest()
+    receipt = json.loads((root / 'run/ready.json').read_bytes())
+    if (json.loads(raw).get('resident_scope_approved') is not True
+            or receipt['manifest_sha256'] != pin or receipt['ready'] is not True
+            or receipt.get('verification_only') is not False):
+        raise RuntimeError('Unverified active archive partner')
+    return json.dumps([str(other), pin])
+
+
 def run(root, verification=False, *, candidate=None, slot=None, channel=None):
     if os.geteuid() == 0 or platform.machine() != 'arm64':
         raise RuntimeError('Use an unprivileged native ARM64 process')
@@ -290,6 +310,9 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
             if link.resolve(strict=True) != (root/'models'/name).resolve(strict=True):
                 raise RuntimeError('Unexpected model store')
         env['OLLAMA_MODELS'] = str(models)
+    partner = archive_partner(root, release, verification) if channel else None
+    if partner:
+        env['MUNICIPAL_ARCHIVE_PARTNER'] = partner
     env.update(reviewed_environment(site, data))
     if 'resident/official-web.json' in data['files']:
         env['MUNICIPAL_WEB_DIGEST'] = data['files']['resident/official-web.json']
@@ -373,7 +396,8 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
                 scratch = checks.enter_context(TemporaryDirectory(dir=root / 'run'))
                 test_accounts = Accounts(Path(scratch), email_only=True)
             original = check_gateway(checks, resources, source_map, aliases, snapshot, accounts=test_accounts)
-            release_checks = readiness.run(original, resident_dir=site / 'resident', manifest=data)
+            release_checks = readiness.run(original, resident_dir=site / 'resident', manifest=data,
+                                           archive_peer=partner)
             logging.info('Checking the council-minutes answer and approved citation')
             citation = verify_citation(preview, source_map, answer_model)
             if interfaces:

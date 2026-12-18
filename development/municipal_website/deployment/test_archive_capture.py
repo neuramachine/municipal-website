@@ -112,6 +112,59 @@ class ArchiveTests(unittest.TestCase):
         with patch.object(archive, 'time', return_value=99999), self.assertRaises(ValueError):
             archive.load(self.site)
 
+    def test_expired_rollback_uses_only_fresh_verified_partner(self):
+        import service
+        root = self.site.parent.resolve()
+        (root/'run').mkdir()
+        partner = root/'releases/new'
+        (partner/'site').mkdir(parents=True)
+        (root/'current').symlink_to(partner)
+        data = json.loads(self.path.read_bytes())
+        now = data['captured'] + archive.MAX_AGE
+        data['captured'] = now
+        pages = partner/'site'/archive.FILE
+
+        def publish(snapshot='edition'):
+            pages.write_text(json.dumps(data))
+            manifest = dict(snapshot=snapshot, resident_scope_approved=True,
+                            files={archive.FILE:sha256(pages.read_bytes()).hexdigest()})
+            raw = json.dumps(manifest).encode()
+            (partner/'release.json').write_bytes(raw)
+            pin = sha256(raw).hexdigest()
+            (root/'run/ready.json').write_text(json.dumps(dict(ready=True, verification_only=False, manifest_sha256=pin)))
+            return json.dumps([str(partner), pin])
+
+        self.get.side_effect = TimeoutError()
+        with patch.object(archive, 'time', return_value=now):
+            self.assertIsNone(archive.load(self.site))
+            self.assertIsNone(archive.load(self.site, publish('other')))
+            peer = publish()
+            with patch.dict(maps.os.environ, MUNICIPAL_ARCHIVE_PARTNER='untrusted'):
+                self.assertEqual(service.archive_partner(root, root, False), peer)
+                self.assertIsNone(service.archive_partner(root, partner, False))
+            with patch.dict(maps.os.environ, MUNICIPAL_ARCHIVE_PARTNER=peer):
+                self.assertEqual(service.archive_partner(root, root, True), peer)
+            proof = archive.load(self.site, peer)
+            notes = self.check(proof)
+            self.assertEqual(len(notes), 3)
+            self.assertTrue(all(n['digest']==proof.digest and n['captured']==now for n in notes))
+            self.get.side_effect = self.live
+            self.assertEqual(self.check(proof), [])
+            with patch.object(archive, 'time', return_value=now+archive.MAX_AGE):
+                self.assertIsNone(archive.load(self.site, peer))
+            pages.write_bytes(b'{}')
+            with self.assertRaisesRegex(ValueError, 'fingerprint'):
+                archive.load(self.site, peer)
+            data['query']['radius'] += 1
+            changed = publish()
+            with self.assertRaisesRegex(ValueError, 'manifest changed'):
+                archive.load(self.site, peer)
+            with self.assertRaisesRegex(ValueError, 'Incompatible'):
+                archive.load(self.site, changed)
+            (root/'run/ready.json').write_text('{"ready":true,"manifest_sha256":"bad"}')
+            with self.assertRaisesRegex(RuntimeError, 'Unverified'):
+                service.archive_partner(root, root, False)
+
     def test_changed_pages_and_wrong_request(self):
         raw = self.path.read_bytes()
         for change in ['page','marker','query','layer']:
