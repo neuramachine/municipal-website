@@ -244,7 +244,6 @@
       date: formatDate(event.date), label: prior ? 'שלב קודם המדווח בפרוטוקול מאוחר' : additionalVoteLabel(record),
       type: prior ? undefined : record.decision_type,
       isDecision: !prior && Boolean(record.is_protocol_decision),
-      repeatsSummaryInEvidence: Boolean(view?.text_he && view.text_he.trim() === (prior ? event.text : record.summary)?.trim()),
       limitation: data.item_source_passages?.presentation_corrections?.[viewId]?.source_limitation_he,
       sources: [...pages].map(([id, numbers]) => ({
         href: researchSourceUrl(id), pages: [...numbers].map(page => ({page, href: researchSourceUrl(id, page)}))

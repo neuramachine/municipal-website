@@ -320,8 +320,7 @@
   clip-path: inset(50%);
 }
 .juneLayout #rag-dashboard:has(#narrative-timeline .pt-selected-decision) #narrative-timeline-detail :is(.nEyebrow, .nDate, .nDecisionRow > p),
-.juneLayout #rag-dashboard:has(#narrative-timeline .pt-selected-decision) #narrative-timeline-detail:not(.layoutEvidenceOnly) > h1,
-.juneLayout #rag-dashboard:has(#narrative-timeline .pt-selected-decision[data-repeated-summary]) #narrative-timeline-detail .layoutSourceQuote { display: none; }
+.juneLayout #rag-dashboard:has(#narrative-timeline .pt-selected-decision) #narrative-timeline-detail:not(.layoutEvidenceOnly) > h1 { display: none; }
 
 .pt-progress-panel { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 4px; min-height: 0; min-width: 0; }
 .pt-bar, .pt-modes, .pt-heading, .pt-footer, .pt-links { display: flex; align-items: center; }

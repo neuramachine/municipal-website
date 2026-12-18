@@ -1272,7 +1272,6 @@ export function mountTimeline(doc, data, nav) {
     if (!decision) return;
 
     const details = decisionCardBody(decision,false);
-    details.toggleAttribute('data-repeated-summary',decision.repeatsSummaryInEvidence);
     card.setAttribute('data-selected-decision-card','');
     card.after(details);
     fitSelectedDecision();

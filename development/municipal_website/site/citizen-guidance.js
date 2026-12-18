@@ -292,7 +292,7 @@
       pendingImages.delete(target);
     }
   },{rootMargin:'240px'});
-  function evidenceBlock(view,defer=false){
+  function evidenceBlock(view,defer=false,summary=''){
     function load(button,request){
       if(!defer||!nearPage)return request();
       pendingImages.set(button,request);
@@ -306,15 +306,23 @@
     if(view.missing_fragments_he?.length){
       box.append(el('p','המקור תומך רק בחלק מהניסוח: '+view.missing_fragments_he.join(' '),'layoutGuidanceNote'));
     }
-    const passages = [...view.passages].sort((a,b)=>Number(isExcerpt(b))-Number(isExcerpt(a)));
-    if (!passages.some(isExcerpt) && view.text_he) {
-      box.append(el('blockquote',view.text_he,'layoutSourceQuote'));
+    const passages=view.passages.filter(p=>p.image_width&&p.image_height&&p.regions?.length)
+      .sort((a,b)=>Number(isExcerpt(b))-Number(isExcerpt(a)));
+    // A highlight locates an image. The excerpt can belong to the whole
+    // decision or to individual passages, even when the view repeats its summary.
+    if(view.id&&!passages.some(p=>p.quote_he?.trim())){
+      const text=view.text_he?.trim();
+      if(view.coverage==='supported'&&text&&text!==summary.trim()){
+        box.append(el('blockquote',text,'layoutSourceQuote'));
+      }else{
+        box.append(el('p','אין ציטוט זמין. אפשר להגדיל את עמודי המקור לקריאה.','nMuted'));
+      }
     }
     for(const passage of passages){
-      if(!passage.image_width||!passage.image_height||!passage.regions?.length)continue;
       const fullPage=passage.regions.length===1&&passage.regions[0].every((value,i)=>value===[0,0,1,1][i]);
       const section=el('section',null,'layoutInlinePassage');section.dataset.evidenceId=passage.evidence_id;section.dataset.page=passage.page;
       section.append(el('small','עמוד '+passage.page+(fullPage?' · עמוד מקור תומך':' · סימון הקטע התומך')));
+      if(passage.quote_he?.trim())section.append(el('blockquote',passage.quote_he,'layoutSourceQuote'));
       if (fullPage) {
         const snapshot=el('button',null,'layoutSnapshotZoom');
         snapshot.type='button';
@@ -396,10 +404,11 @@
     let source=passage.querySelector('.layoutInlineEvidence');
     if(source && source.dataset.viewId!==viewId){source.remove();source=null;}
     if(!source&&view?.episode_id===id&&view.passages?.length){
-      source=evidenceBlock(view,true);
+      const row=sourceButton.closest('.nDecisionRow');
+      source=evidenceBlock(view,true,row.querySelector('p')?.textContent);
       if(source){
         if(prior)source.prepend(el('p','השלב המוקדם מדווח בפרוטוקול מאוחר; המקור המוקדם אינו מוצג כאן.','layoutGuidanceNote'));
-        sourceButton.closest('.nDecisionRow').before(source);
+        row.before(source);
         const heading=panel.querySelector(':scope > h1');if(heading)heading.textContent='תימוכין במקור להחלטה';
         const oldHeading=passage.previousElementSibling;
         if(oldHeading?.tagName==='H3')oldHeading.classList.add('layoutRepeatedChronology');

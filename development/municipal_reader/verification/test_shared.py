@@ -86,6 +86,11 @@ class SharedRoutes(TestCase):
         self.assertEqual(self.get('/api/presentation' + query)[1], self.backend.edition)
         self.assertEqual(self.backend.last_path, '/municipalities/api/presentation' + query)
 
+    def test_source_panel_uses_current_renderer_with_an_older_backend(self):
+        script = Path(__file__).resolve().parents[2] / 'municipal_website/site/citizen-guidance.js'
+        status, body, _ = self.get('/citizen-guidance.js?v=20')
+        self.assertEqual((status, body), (200, script.read_bytes()))
+
     def test_timeline_uses_reader_date_modules_with_an_older_backend(self):
         self.backend.edition = b'export function indexDecisionHistory() {}'
         site = Path(__file__).resolve().parents[2] / 'municipal_website/site/progress-timeline'

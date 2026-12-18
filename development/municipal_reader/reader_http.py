@@ -20,6 +20,8 @@ VIEWS = {
     )
 }
 VIEWS.update(DATE_MODULES)
+# Older archive backends omit the text for highlighted passages.
+VIEWS['/citizen-guidance.js'] = SITE.parents[1] / 'municipal_website/site/citizen-guidance.js'
 VIEWS['/progress-timeline/'] = VIEWS['/progress-timeline/index.html']
 EXTRAS = (b'<script defer data-live-catalog src="/source-viewer.js"></script><link rel="stylesheet" href="/source-viewer.css">'
           b'<script defer src="/reader.js"></script><link rel="stylesheet" href="/reader.css">')

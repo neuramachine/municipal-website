@@ -2102,7 +2102,6 @@ export function mountTimeline(doc, data, nav) {
 
     const details = decisionCardBody(decision,false);
     details.toggleAttribute('data-places-ready',Boolean(mapIndex()));
-    details.toggleAttribute('data-repeated-summary',decision.repeatsSummaryInEvidence);
     card.setAttribute('data-selected-decision-card','');
     card.after(details);
   }
