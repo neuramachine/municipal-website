@@ -159,10 +159,13 @@ def transition(old, baseline, candidate, gid, backup):
     promote(baseline, candidate)
 
 
-def promote(baseline, candidate):
+def promote(baseline, candidate, *, before_commit=None):
     # Once stable, never fall back to stop/start or overwrite live accounts.
     try:
-        manage.switch(candidate)
+        if before_commit is None:
+            manage.switch(candidate)
+        else:
+            manage.switch(candidate, before_commit=before_commit)
         ready(candidate, True)
         require(manage.current('previous') == baseline, 'Missing rollback link')
     except BaseException:
@@ -172,34 +175,108 @@ def promote(baseline, candidate):
         raise
 
 
+# Protected evidence saved by the stopped installation. Never take the
+# recovery identity or the previous link from the caller or a pending package.
+STOP_BACKUP = 'recovery-4urzbtt8'
+STOP_PROGRESS = 'progress-release-e0229a5-taILZc'
+STOP_DIGEST = '00426f90a4a609c2a8c5c6d1bd32fc58b037ef9db380cf6f9a251e1e5b11f8de'
+
+
+def check_original_links():
+    links = load(read(g1.trusted(STOP_BACKUP+'/links.json', private=True)))
+    for name in ('current', 'previous'):
+        target = manage.current(name)
+        require(links[name] == str(target) and
+                (target is not None or not os.path.lexists(manage.ROOT/name)),
+                'Release links differ from the stopped deployment')
+
+
+def check_stopped_installation():
+    stopped = g1.stopped_transition()
+    require(g1.digest(read(g1.trusted(STOP_PROGRESS))) == STOP_DIGEST,
+            'Wrong archive stop evidence')
+    folder = g1.TRUST/STOP_BACKUP
+    require(folder.is_dir() and folder.resolve(strict=True) == folder and
+            folder.stat().st_uid == g1.TRUST_UID and not folder.stat().st_mode & 0o077,
+            'Unsafe prior backup')
+    check_original_links()
+    db = g1.trusted(STOP_BACKUP+'/online.sqlite3', private=True)
+    checksum = read(g1.trusted(STOP_BACKUP+'/online.sha256', private=True))
+    require(checksum == (manage.filehash(db)+'\n').encode(), 'Prior backup changed')
+    require(g1.permit(g1.STOPPED_PAIR['candidate']) == g1.STOPPED_PAIR,
+            'Previous authorization differs')
+    releases = manage.ROOT/'releases'
+    for role, pin in g1.STOPPED_PAIR.items():
+        raw = g1.projected_manifest(read(g1.trusted(pin+'.pending.json')))
+        require(g1.digest(raw) == pin, 'Previous package differs')
+        path = releases / load(raw)['release']
+        if role == 'candidate':
+            require(not os.path.lexists(path), 'Previous candidate was installed')
+        else:
+            require(path.parent == releases and path.resolve(strict=True) == path and
+                    g1.check_package(path)[0] == raw, 'Previous staged rollback differs')
+    return stopped
+
+
 def check_baseline(old, pins, bridge):
     active = manage.installed_pin(old)
+    stopped = None
     if bridge:
         require(active == g1.ARCHIVE_ORIGINAL and pins == g1.ARCHIVE_PAIR,
                 'Wrong archive transition packages')
-        require(not os.path.lexists(g1.TRUST/g1.ARCHIVE_STEP), 'Archive transition already attempted')
+        require(not os.path.lexists(g1.TRUST/g1.ARCHIVE_RECOVERY), 'Archive recovery already consumed')
+        require(not os.path.lexists(g1.TRUST/g1.ARCHIVE_PREPARING), 'Inspect interrupted archive preparation')
+        stopped = check_stopped_installation()
     else:
         require(active == pins['rollback'], 'Wrong live rollback partner')
     ready(old, True)
+    return stopped
 
 
-def activate_archive_baseline(old, sources, pins, gid):
-    # Called under the controller lock after the normal backup and authorization.
-    check_baseline(old, pins, True)
+def activate_archive_baseline(old, sources, pins, gid, backup):
+    # Called under the controller lock after a fresh snapshot and authorization.
+    stopped = check_baseline(old, pins, True)
     require(g1.permit(pins['candidate']) == pins, 'Archive transition is not authorized')
-    path = g1.TRUST/g1.ARCHIVE_STEP
+    path = g1.TRUST/g1.ARCHIVE_PREPARING
+    spent = g1.TRUST/g1.ARCHIVE_RECOVERY
+    record = g1.canonical(dict(pid=os.getpid(), original=g1.ARCHIVE_ORIGINAL, pair=pins,
+                               stopped=stopped))
+
+    def consume():
+        # The supervisor has verified the worker and its private routes. It
+        # still serves the original. Keep this callback local and short.
+        check_original_links()
+        require(manage.current() == old and read(path) == record and g1.stopped_transition() == stopped and
+                manage.filehash(old/'release.json') == g1.ARCHIVE_ORIGINAL,
+                'Archive preparation changed')
+        # No overwrite. An interruption between link and unlink fails closed.
+        os.link(path, spent)
+        path.unlink()
+        directory = os.open(g1.TRUST, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+
     with path.open('xb') as stream:
         os.fchmod(stream.fileno(), 0o600)
         fcntl.flock(stream, fcntl.LOCK_EX)
-        stream.write(g1.canonical(dict(pid=os.getpid(), original=g1.ARCHIVE_ORIGINAL, pair=pins)))
+        stream.write(record)
         stream.flush()
         os.fsync(stream.fileno())
-        baseline = stage(sources['rollback'], gid, ARCHIVE_ORIGIN)
-        require(manage.current() == old and manage.installed_pin(old) == g1.ARCHIVE_ORIGINAL,
-                'Running release changed during archive staging')
-        promote(old, baseline)
-    # Retain the attempt even after a rejection. Closing the descriptor
-    # ends permission for this edge, including when the installer crashes.
+        try:
+            baseline = stage(sources['rollback'], gid, ARCHIVE_ORIGIN)
+            require(manage.current() == old and manage.installed_pin(old) == g1.ARCHIVE_ORIGINAL,
+                    'Running release changed during archive staging')
+            promote(old, baseline, before_commit=consume)
+        except BaseException:
+            # Preserve a rejected preparation only after reconfirming both
+            # live routes. Leave an ambiguous interruption blocked for review.
+            if not os.path.lexists(spent):
+                check_original_links()
+                ready(old, True)
+                path.rename(backup/g1.ARCHIVE_PREPARING)
+            raise
     check_baseline(baseline, pins, False)
     return baseline
 
@@ -208,12 +285,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
     actions.add_parser('inspect')
-    run = actions.add_parser('deploy')
+    inspect = actions.add_parser('inspect-recovery',
+                                 help='Check the recorded stop and enrolled pair without staging or switching')
+    run = actions.add_parser('deploy', allow_abbrev=False)
     run.add_argument('--authorize-deployment', required=True, metavar='QUALIFICATION_SHA256')
-    run.add_argument('--archive-transition', action='store_true',
-                     help='One-time activation of the exact qualified archive rollback first')
-    run.add_argument('candidate', type=Path)
-    run.add_argument('rollback', type=Path)
+    run.add_argument('--recover-archive-transition', action='store_true',
+                     help='Recover only the recorded stop with its newly qualified pair')
+    for command in (inspect, run):
+        command.add_argument('candidate', type=Path)
+        command.add_argument('rollback', type=Path)
     args = parser.parse_args()
     require(os.geteuid() == 0 and HERE == g1.TRUST, 'Use only the enrolled administrator copy')
     for name in ('migrate.py','manage.py','g1.py','account_copy.py'):
@@ -222,15 +302,19 @@ def main():
         inspect_legacy()
         print('Legacy identity, models, routing, Google configuration and receipt checked')
         return
+    recovery = args.action == 'inspect-recovery' or args.recover_archive_transition
     gid = grp.getgrnam(manage.ACCOUNT).gr_gid
     with manage.lock():
         stable = (manage.ROOT/'run/switch.sock').is_socket()
-        require(stable or not args.archive_transition, 'Archive transition requires the stable listener')
+        require(stable or not recovery, 'Archive transition requires the stable listener')
         old = manage.current() if stable else inspect_legacy()
         sources, pins = prepare(args.candidate, args.rollback)
         if stable:
             configuration(manage.ROOT)
-            check_baseline(old, pins, args.archive_transition)
+            check_baseline(old, pins, recovery)
+        if args.action == 'inspect-recovery':
+            print('Previous stop, backup, active routes and enrolled replacement pair checked. No switch.')
+            return
         backup = Path(tempfile.mkdtemp(prefix='recovery-', dir=g1.TRUST))
         print('Private recovery directory:', backup, flush=True)
         (backup/'launch.plist').write_bytes(read(manage.PLIST))
@@ -240,11 +324,11 @@ def main():
             (backup/name).write_bytes(read(manage.ROOT/'bin'/name))
         snapshot(backup, 'online')
         g1.authorize(pins, args.authorize_deployment)
-        if args.archive_transition:
-            baseline = activate_archive_baseline(old, sources, pins, gid)
+        if recovery:
+            baseline = activate_archive_baseline(old, sources, pins, gid, backup)
         else:
             baseline = old if stable else stage(sources['rollback'], gid)
-        candidate = stage(sources['candidate'], gid, ARCHIVE_ORIGIN if args.archive_transition else ORIGIN)
+        candidate = stage(sources['candidate'], gid, ARCHIVE_ORIGIN if recovery else ORIGIN)
         if stable:
             require(manage.current() == baseline, 'Running release changed')
             promote(baseline, candidate)

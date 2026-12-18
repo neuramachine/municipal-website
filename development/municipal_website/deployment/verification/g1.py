@@ -314,18 +314,41 @@ def protected_tree(folder):
 # The last live-only Reader, its archive and startup backport, and the new Reader.
 # These are projected manifest pins, not commits or mutable release names.
 ARCHIVE_ORIGINAL = '3b56957801dc9dabc160f0a8dbf0141f5d928ecfdf0b7c5614118f3f4ac5ce52'
-ARCHIVE_PAIR = dict(rollback='8575478780ef57dbe024887429eee05bd396981e4533f882081fb7a33765f971',
+STOPPED_PAIR = dict(rollback='8575478780ef57dbe024887429eee05bd396981e4533f882081fb7a33765f971',
                     candidate='127f2a79b0380489dbc04f5b8ec1d5e94509c7f4921114a033c158e673971214')
 ARCHIVE_STEP = 'archive-transition.json'
+ARCHIVE_PAIR = dict(rollback='53ef788e1482ff0cbf827cd05eba13d65f89a97a857476fc374494ad9c4a5a9d',
+                    candidate='d14b99a7d72b08f49773ae39ae351a3019d884d644cb3d2647f65ecb8d286fa2')
+ARCHIVE_PREPARING = 'archive-preparing.json'
+ARCHIVE_RECOVERY = 'archive-recovery.json'
+
+
+def stopped_transition():
+    # This exception follows only the recorded pre-switch stop. The old
+    # authority stays consumed and is never used to authorize a new edge.
+    path = trusted(ARCHIVE_STEP, private=True)
+    with path.open('rb') as stream:
+        fcntl.flock(stream, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        raw = read(path)
+        item = load(raw)
+        require(isinstance(item, dict) and type(item.get('pid')) is int and item['pid'] > 0
+                and raw == canonical(dict(pid=item['pid'], original=ARCHIVE_ORIGINAL, pair=STOPPED_PAIR)),
+                'Wrong prior archive transition')
+    return digest(raw)
 
 
 def archive_step(current, target):
     # Only a child inspector of the enrolled migration may check this edge.
     # The reverse direction is for failure recovery during that step alone.
-    if ({current, target} != {ARCHIVE_ORIGINAL, ARCHIVE_PAIR['rollback']}
-            or not os.path.lexists(TRUST/ARCHIVE_STEP)):
+    if {current, target} != {ARCHIVE_ORIGINAL, ARCHIVE_PAIR['rollback']}:
         return False
-    path = trusted(ARCHIVE_STEP, private=True)
+    forward = current == ARCHIVE_ORIGINAL
+    name = ARCHIVE_PREPARING if forward else ARCHIVE_RECOVERY
+    if not os.path.lexists(TRUST/name):
+        return False
+    require(not os.path.lexists(TRUST/(ARCHIVE_RECOVERY if forward else ARCHIVE_PREPARING)),
+            'Conflicting archive recovery state')
+    path = trusted(name, private=True)
     record = load(read(path))
     # A crashed installer can leave a record and its PID can be reused.
     # The exclusive lock goes away when the original installer exits.
@@ -336,7 +359,8 @@ def archive_step(current, target):
             pass
         else:
             raise ValueError('Inactive archive transition')
-    require(record == dict(pid=os.getppid(), original=ARCHIVE_ORIGINAL, pair=ARCHIVE_PAIR),
+    require(record == dict(pid=os.getppid(), original=ARCHIVE_ORIGINAL, pair=ARCHIVE_PAIR,
+                           stopped=stopped_transition()),
             'Archive transition is not active for this installer')
     require(permit(ARCHIVE_ORIGINAL)['candidate'] == ARCHIVE_ORIGINAL
             and permit(ARCHIVE_PAIR['rollback']) == ARCHIVE_PAIR

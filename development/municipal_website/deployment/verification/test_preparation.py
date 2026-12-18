@@ -1,5 +1,6 @@
 """Offline administrative boundaries. No real keys, installs or launch jobs."""
 from contextlib import closing
+import fcntl
 import os
 from pathlib import Path
 import plistlib
@@ -211,11 +212,36 @@ class Preparation(unittest.TestCase):
         self.assertEqual(g1.permit(pair['candidate']),pair)
         self.assertEqual(g1.permit(self.pin),self.pair)
 
+    def test_inspect_recovery_cannot_authorize_or_stage(self):
+        listener = self.enterContext(socket.socket(socket.AF_UNIX))
+        (self.root/'run').mkdir()
+        listener.bind(str(self.root/'run/switch.sock'))
+        with (patch.object(sys,'argv',['migrate.py','inspect-recovery','next','rollback']),
+              patch.object(migrate,'HERE',self.trust), patch.object(migrate.os,'geteuid',return_value=0),
+              patch.object(migrate.grp,'getgrnam'), patch.object(g1,'trusted'),
+              patch.object(migrate,'prepare',return_value=({},g1.ARCHIVE_PAIR)),
+              patch.object(migrate,'configuration') as configuration,
+              patch.object(migrate,'check_baseline') as baseline,
+              patch.object(migrate,'snapshot') as snapshot, patch.object(g1,'authorize') as authorize,
+              patch.object(migrate,'stage') as stage, patch.object(manage,'switch') as switch):
+            migrate.main()
+            configuration.assert_called_once_with(self.root)
+            baseline.assert_called_once_with(None,g1.ARCHIVE_PAIR,True)
+            for operation in (snapshot,authorize,stage,switch):
+                operation.assert_not_called()
+            self.assertFalse(list(self.trust.iterdir()))
+
     def test_archive_transition_and_rollback(self):
         self.exercise_archive_transition(None)
 
     def test_archive_transition_rejection_retains_original(self):
         self.exercise_archive_transition('startup')
+
+    def test_archive_preparation_failure_keeps_switch_available(self):
+        self.exercise_archive_transition('staging')
+
+    def test_archive_recovery_requires_exact_stop_and_links(self):
+        self.exercise_archive_transition('evidence')
 
     def test_archive_transition_route_failure_restores_original(self):
         self.exercise_archive_transition('route')
@@ -233,12 +259,35 @@ class Preparation(unittest.TestCase):
             put(dest/'release.json', raw)
             return raw
         original, rollback, candidate = map(package, (old,bridge,new))
+        abandoned = root/'releases/abandoned'
+        stopped_pin = qa_fixture(self.trust, g1.canonical(dict(g1.load(self.raw),
+                                 release='never-installed')), package(abandoned))
+        stopped_pair = g1.mandatory_qa(stopped_pin)
+        g1.authorize(stopped_pair,'c'*64)
+        progress = self.trust/migrate.STOP_PROGRESS
+        put(progress,b'stopped')
+        prior = self.trust/migrate.STOP_BACKUP
+        prior.mkdir(mode=0o700)
+        put(prior/'links.json', g1.canonical(dict(current=str(old),previous='None')))
+        put(prior/'online.sqlite3', b'prior')
+        put(prior/'online.sha256', (g1.digest(b'prior')+'\n').encode())
+        backup = self.trust/'fresh'
+        backup.mkdir(mode=0o700)
+        preparing, spent = (self.trust/key for key in (g1.ARCHIVE_PREPARING,g1.ARCHIVE_RECOVERY))
         first = qa_fixture(self.trust, original)
+        failed_record = self.trust/g1.ARCHIVE_STEP
+        initial = g1.canonical(dict(pid=123,original=first,pair=stopped_pair))
+        put(failed_record,initial)
+        for file in [failed_record, *prior.iterdir()]:
+            file.chmod(0o600)
         final = qa_fixture(self.trust, candidate, rollback)
         pair = g1.mandatory_qa(final)
         g1.authorize(g1.mandatory_qa(first),'c'*64)
         (root/'current').symlink_to(old)
         def start(dest):
+            if dest == bridge and manage.current() == old:
+                self.assertFalse(spent.exists())
+                self.assertTrue(preparing.exists())
             if fault == 'startup' and dest == bridge:
                 raise RuntimeError('Rejected by test')
         box, _ = test_handoff.local_supervisor(self, root, start)
@@ -255,45 +304,100 @@ class Preparation(unittest.TestCase):
                 installed(new)
             with patch.object(g1.os,'getppid',return_value=-1), self.assertRaises(ValueError):
                 installed(bridge)
+            if fault == 'staging':
+                raise RuntimeError('Staging failed')
             return bridge
         def ready(dest, stable):
             self.assertTrue(stable)
             self.assertEqual(dest, manage.current())
             self.assertEqual(box.listener.active.release, dest)
+            if dest == bridge:
+                self.assertTrue(spent.exists())
+                self.assertFalse(preparing.exists())
             if fault == 'route' and dest == bridge:
                 raise RuntimeError('bad route')
         def inspect(dest):
             raw = g1.read(dest/'release.json')
             return raw,g1.load(raw),'mock-inventory'
-        with (patch.multiple(g1, ROOT=root, ARCHIVE_ORIGINAL=first, ARCHIVE_PAIR=pair,
+        with (patch.multiple(g1, ROOT=root, ARCHIVE_ORIGINAL=first, ARCHIVE_PAIR=pair, STOPPED_PAIR=stopped_pair,
                             protected_tree=Mock(), check_package=inspect, model_inventory=Mock()),
               patch.object(g1.os,'getppid',return_value=os.getpid()),
               patch.object(manage,'installed_pin',installed),
-              patch.multiple(migrate,stage=stage,ready=ready)):
+              patch.multiple(migrate,stage=stage,ready=ready,STOP_DIGEST=g1.digest(b'stopped'))):
             with self.assertRaisesRegex(ValueError,'Wrong live'):
                 migrate.check_baseline(old, pair, False)
             with self.assertRaisesRegex(ValueError,'Wrong archive'):
                 migrate.check_baseline(old, dict(pair, candidate='d'*64), True)
+            def activate():
+                return migrate.activate_archive_baseline(old, {'rollback':bridge}, pair, 1, backup)
             with self.assertRaises(FileNotFoundError):
-                migrate.activate_archive_baseline(old, {'rollback':bridge}, pair, 1)
+                activate()
             g1.authorize(pair,'c'*64)
             with self.assertRaises(ValueError):
                 installed(bridge)
-            if fault:
-                with self.assertRaisesRegex(RuntimeError, 'Readiness rejected|bad route'):
-                    migrate.activate_archive_baseline(old, {'rollback':bridge}, pair, 1)
+            if fault == 'evidence':
+                def blocked():
+                    with self.assertRaises((ValueError, OSError)):
+                        activate()
+                    self.assertFalse(spent.exists())
+                    self.assertEqual(manage.current(),old)
+                with failed_record.open('rb') as lock:
+                    fcntl.flock(lock,fcntl.LOCK_EX)
+                    blocked()
+                for file in (failed_record, prior/'online.sha256', prior/'online.sqlite3',
+                             prior/'links.json', progress, abandoned/'release.json'):
+                    raw=file.read_bytes()
+                    file.write_bytes(b'{}' if file.name!='links.json' else
+                                     g1.canonical(dict(current=str(old),previous=str(new))))
+                    blocked()
+                    file.write_bytes(raw)
+                failed_record.unlink()
+                blocked()
+                put(failed_record, initial)
+                failed_record.chmod(0o600)
+                (root/'previous').symlink_to(bridge)
+                blocked()
+                (root/'previous').unlink()
+                (root/'releases/never-installed').mkdir()
+                blocked()
+                (root/'releases/never-installed').rmdir()
+                put(preparing,b'interrupted')
+                blocked()
+                self.assertEqual(preparing.read_bytes(),b'interrupted')
+                return
+            if fault in ('staging','startup'):
+                with self.assertRaisesRegex(RuntimeError,'Readiness rejected|Staging failed'):
+                    activate()
                 ready(old, True)
-                with self.assertRaisesRegex(ValueError,'already attempted'):
+                self.assertFalse(preparing.exists())
+                self.assertFalse(spent.exists())
+                self.assertTrue((backup/g1.ARCHIVE_PREPARING).is_file())
+                with self.assertRaises(ValueError):
+                    installed(bridge)
+                migrate.check_baseline(old, pair, True)
+                if fault == 'staging':
+                    return
+                # A separately authorized invocation with a fresh backup.
+                fault = None
+                backup = self.trust/'fresh-again'
+                backup.mkdir(mode=0o700)
+            if fault == 'route':
+                with self.assertRaisesRegex(RuntimeError, 'bad route'):
+                    activate()
+                ready(old, True)
+                with self.assertRaisesRegex(ValueError,'already consumed'):
                     migrate.check_baseline(old, pair, True)
             else:
-                self.assertEqual(migrate.activate_archive_baseline(old, {'rollback':bridge}, pair, 1),bridge)
+                self.assertEqual(activate(),bridge)
                 self.assertEqual(manage.current('previous'),old)
                 migrate.promote(bridge,new)
                 manage.switch(manage.current('previous'))
                 ready(bridge, True)
-            with self.assertRaises(ValueError):
-                g1.archive_step(first,pair['rollback'])
-            self.assertEqual(g1.load(g1.read(self.trust/g1.ARCHIVE_STEP))['pair'],pair)
+            self.assertFalse(g1.archive_step(first,pair['rollback']))
+            with self.assertRaisesRegex(ValueError,'Inactive'):
+                g1.archive_step(pair['rollback'],first)
+            self.assertEqual(failed_record.read_bytes(), initial)
+            self.assertEqual(g1.load(spent.read_bytes())['stopped'],g1.digest(initial))
 
     def test_switch_and_failure_recovery(self):
         account = accounts.Accounts(self.root/'state/accounts',email_only=True)
