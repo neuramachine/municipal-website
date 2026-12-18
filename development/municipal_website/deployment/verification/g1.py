@@ -315,7 +315,7 @@ def protected_tree(folder):
 # These are projected manifest pins, not commits or mutable release names.
 ARCHIVE_ORIGINAL = '3b56957801dc9dabc160f0a8dbf0141f5d928ecfdf0b7c5614118f3f4ac5ce52'
 ARCHIVE_PAIR = dict(rollback='8575478780ef57dbe024887429eee05bd396981e4533f882081fb7a33765f971',
-                    candidate='4c2151ddf50827028eb8722c47cbd823d59b65fb5ba83492486296051e1824eb')
+                    candidate='127f2a79b0380489dbc04f5b8ec1d5e94509c7f4921114a033c158e673971214')
 ARCHIVE_STEP = 'archive-transition.json'
 
 
