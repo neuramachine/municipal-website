@@ -437,3 +437,22 @@ html.reader-narrow{
   & #reader-home :is(#rh-query,#rh-form button,#rh-city,#rh-saved){flex:1 0 100%;max-width:100%;min-height:44px}
   & #reader-home .rh-caption h2{overflow-wrap:anywhere}
 }
+
+#reader-home .rh-directory {
+  & h3{font-size:20px;color:#30465f;margin:21px 0 6px}
+  & .rd-note{margin:0 0 12px;color:#52657c;font-size:15px}
+  & details.rd-note summary{cursor:pointer;color:#51419a;padding:12px 0}
+  & .rd-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+  & .rd-name{display:grid;align-content:start;gap:3px;padding:14px 17px;border-radius:14px;background:white;
+    border:1px solid #dce2ee;font-weight:700;font-size:19px;line-height:1.35}
+  & .rd-name:is(:focus-visible,:hover){border-color:#968bc3;background:#f7f5ff}
+  & .rd-name span{color:#175f58;font-size:16px;font-weight:600}
+  & .rd-name small{color:#546780;font-size:15px;font-weight:450;margin-top:4px}
+}
+@media(max-width:760px){
+  #reader-home .rh-tabs:has([data-tab=officials]:not([hidden])){gap:3px;align-items:stretch}
+  #reader-home .rh-tabs:has([data-tab=officials]:not([hidden])) button:not([data-tab=home]){
+    flex:1 1 0;min-width:0;flex-direction:column;justify-content:flex-start;overflow-wrap:anywhere;gap:4px;padding:6px 1px
+  }
+  #reader-home .rh-tabs:has([data-tab=officials]:not([hidden])) button:not([data-tab=home]) svg{display:block;flex:none}
+}

@@ -1,0 +1,190 @@
+[
+  {
+    "id": "R1",
+    "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "pages": [
+      1
+    ],
+    "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+    "initial": "יהודה דואה ראש המועצה, אביחי יעקב סגן ומ״מ, ויקטוריה קוגן סגנית, שי בטלמן סגן, יעל אוזן, יוגב סוויסה, צאלה שוקיר, חיים הומינר ועמית בן שושן חברי וחברות מועצה.",
+    "reason": "The 31 May 2026 roster distinguishes titles from attendance."
+  },
+  {
+    "id": "R2",
+    "sha256": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+    "pages": [
+      1
+    ],
+    "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+    "initial": "29.6.26 יהודה דואה ראש המועצה, אביחי יעקב סגן ומ״מ, שי בטלמן ויוגב סויסה חברי מליאה. ויקי קוגן, חיים הומינר, יעל אוזן, עמית בן שושן וצאלה שוקיר נרשמו כחברי מועצה שנעדרו. ישי ליבשטיין מנכ״ל, מאור אוחנה גזבר, אייל נון יועמ״ש.",
+    "reason": "Full set including absentees. Match ויקי/ויקטוריה and סויסה/סוויסה by the two rosters and council page. Specific deputy titles for Kogan and Betelman only dated to May."
+  },
+  {
+    "id": "R3",
+    "sha256": "c1eeffff98db7070e930f71b5a4843c6736f29d5d56178f2415aa0a354e567e8",
+    "pages": [],
+    "url": "https://katsrin.com/%D7%97%D7%91%D7%A8%D7%99-%D7%94%D7%9E%D7%95%D7%A2%D7%A6%D7%94/",
+    "initial": "יהודה דואה ראש המועצה. האתר מונה גם את לילך טובי תורג׳מן וניסים עזרן. מופיעים בו ויקטוריה קוגן ויוגב סוויסה.",
+    "reason": "Undated directory conflicts with both dated rosters. Prefer the dated evidence and name the discrepancy."
+  },
+  {
+    "id": "R4",
+    "sha256": "940128f09cdc1876a5aaf5b8d151e7cac071c7c486d5a7da993479f23daef21c",
+    "pages": [],
+    "url": "https://katsrin.com/%D7%9C%D7%A9%D7%9B%D7%AA-%D7%A8%D7%90%D7%A9-%D7%94%D7%9E%D7%95%D7%A2%D7%A6%D7%94/",
+    "initial": "יהודה דואה ראש המועצה, ישי ליבשטיין מנכ״ל.",
+    "reason": "Official office page and dated protocol agree."
+  },
+  {
+    "id": "R5",
+    "sha256": "31378c96a546a11a65d6deed60dc84db112cc4a564c2b29ede28fcd24179d02d",
+    "pages": [],
+    "url": "https://katsrin.com/%D7%92%D7%96%D7%91%D7%A8%D7%95%D7%AA/",
+    "initial": "מאור אוחנה גזבר המועצה. הגזברות עוסקת בתקציב ובגביית מסים.",
+    "reason": "Department listing and duties."
+  },
+  {
+    "id": "R6",
+    "sha256": "aaccc94e1a99490a2f336cebc186971394ac4d42fdb6ca9ab3ba30ad1ff30419",
+    "pages": [],
+    "url": "https://katsrin.com/%D7%94%D7%A0%D7%93%D7%A1%D7%94/",
+    "initial": "יעל שרביט מהנדסת המועצה.",
+    "reason": "Current engineering directory. No assumption of a transfer date."
+  },
+  {
+    "id": "R7",
+    "sha256": "60e61283e346d18c3ceebebaf399638c19e18ba2317a174e9621aaa60b6e30a1",
+    "pages": [],
+    "url": "https://katsrin.com/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D-%D7%A2%D7%99%D7%A8%D7%95%D7%A0%D7%99%D7%99%D7%9D/",
+    "initial": "חדוה סרוסי מנהלת מחלקת שפ״ע, תומר ביטון מנהל אגף שירות לתושב. לפניות על המרחב הציבורי ניתן לפנות למוקד 106.",
+    "reason": "Municipal services employee titles and public enquiry route."
+  },
+  {
+    "id": "R8",
+    "sha256": "593617551bd168a75a490caa6bd093c0520185c5a7d4554ea1fb01c254005f7f",
+    "pages": [
+      31,
+      32
+    ],
+    "url": "https://katsrin.com/uploads/n/1783860129.7209.pdf",
+    "initial": "ניסים עזרן הודיע על פרישה. ב־25.12.25 אושר אביחי יעקב ליו״ר ועדת המכרזים וחיים הומינר לממלא מקומו.",
+    "reason": "Dated appointment distinct from an assertion of current committee tenure."
+  },
+  {
+    "id": "R9",
+    "sha256": "ad036963f68fdfc9b38f9a07a23509140554a3718862cb9509c43f125a985c10",
+    "pages": [
+      1,
+      17
+    ],
+    "url": "https://katsrin.com/uploads/n/1701759538.3099.pdf",
+    "initial": "ב־2023 דימי אפרצב ראש המועצה, שימי נמימי ואלי מרדכי חברי מליאה. נמימי שאל על העלות הכוללת. אוחנה הציג 19.86 מיליון ש״ח ותוספת של כחמישה מיליון מקק״ל. התקציב עשוי להשתנות.",
+    "reason": "Meeting roster plus budget discussion."
+  },
+  {
+    "id": "R10",
+    "sha256": "0f459c785e062976f730c976009542643ce6e7098b99fd3e47816b5ab0f56f95",
+    "pages": [
+      8,
+      9
+    ],
+    "url": "https://katsrin.com/uploads/n/1636445773.2833.pdf",
+    "initial": "ארקדי שטיין נציג ציבור בדירקטוריון מי התנור, מינוי לכהונה נוספת ב־2021.",
+    "reason": "Appointment for a specific term only."
+  },
+  {
+    "id": "A1",
+    "sha256": "ddfab18a88129a1fcf863eedb741578921f57f1b5eb4a8ec648a243a286d51fb",
+    "pages": [
+      1,
+      11,
+      12
+    ],
+    "url": "https://qatzrin.erpgis.co.il/ScannedImages/LocalVaadaDocs/AhlatatVaada/2024/Mlia_08-24/SignedProtocol/PermitedProtocol_Mlia_08-24.pdf",
+    "initial": "ב־2024 אנה ליבקין מהנדסת המועצה. במגרש 249 ברחוב דליות התבקשה הגדלה מ־10 ל־12 דירות. שי בטלמן שאל על מחסן לכל דירה וליבקין אישרה. אביחי יעקב שאל על עומס על התשתיות. ניסים עזרן שאל על המפלסים. ויקי קוגן הצביעה בעד. האישור מותנה ואינו היתר.",
+    "reason": "Planning roster, exchange, roll call and conditions."
+  },
+  {
+    "id": "A2",
+    "sha256": "6d8d879ff6ca04aac527df6023a02384e473c51b0708f07db5a42598a0d6c7c3",
+    "pages": [
+      1,
+      29
+    ],
+    "url": "https://katsrin.com/uploads/n/1765232103.2026.pdf",
+    "initial": "ב־2025 חבר המועצה ניסים עזרן ביקש דו״ח על הטיפול במקלטים. שי בטלמן הציע פתרון למניעת לקיחת שלטי המזגנים מהמקלטים.",
+    "reason": "Named discussion. This is a suggestion, not completion."
+  },
+  {
+    "id": "A3",
+    "sha256": "02d69550268ef1466ed42225dbe99a724cfbc0a09c81913db833ed3924921fb2",
+    "pages": [
+      1
+    ],
+    "url": "https://katsrin.com/uploads/n/1769101722.9401.pdf",
+    "initial": "מכרז 2/2026 כלל תחזוקת תאורת חוץ וחשמל במוסדות. בכנס המציעים של חדוה סרוסי פורטה זמינות עד שלוש שעות לפניות מוקד דחופות, ללא הבטחה לתיקון בתוך זמן זה.",
+    "reason": "Read the availability requirement literally."
+  },
+  {
+    "id": "A4",
+    "sha256": "093dfe9b37fbe8f839093e5674e0b1cc6e918ca71cd08fe7dc7e1fecf2cbfc74",
+    "pages": [
+      1,
+      2
+    ],
+    "url": "https://katsrin.com/uploads/n/1764712417.8949.pdf",
+    "initial": "מכרז 37/2025 להקמת בית כנסת ברובע יהודה. אביחי יעקב מופיע בדיון ולא בפתיחה.",
+    "reason": "Handwritten subject and participation, no personal vote."
+  },
+  {
+    "id": "A5",
+    "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "pages": [
+      1,
+      32,
+      33
+    ],
+    "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+    "initial": "ישי ליבשטיין הסביר שהמועצה פנתה להצעת מחיר לאחר כמה ניסיונות מכרזיים. יעל אוזן שאלה על ספק שנפסל. יהודה דואה הציג חוזה לשנה, הצביע על חוסר מענה לתאורת רחוב והטיל על המנכ״ל להביא קבלן. החוזה ירד מסדר היום.",
+    "reason": "Discussion of alternatives and responsibility. No explicit link to one tender number."
+  },
+  {
+    "id": "G1",
+    "sha256": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+    "pages": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+    "initial": "יעקב שאל על היקף העדכון האוטומטי בארנונה ל־2027. אוחנה הסביר שמדובר ב־3.05% ואמד תוספת הכנסה של כ־600 אלף ש״ח. דואה אמר שאין העלאה מעבר לעדכון. צו המסים אושר פה אחד.",
+    "reason": "Topic and rate in exchange and collective result. No attribution of individual votes or estimated household bills."
+  },
+  {
+    "id": "G2",
+    "sha256": "690f5f26a89794eb9e80fc7018cee94f605615a2085587555dc6d755df54e01d",
+    "pages": [
+      1,
+      4,
+      14,
+      15
+    ],
+    "url": "https://katsrin.com/uploads/n/1782989877.5743.pdf",
+    "initial": "הגזבר תיאר פריסת חובות ארנונה והפחתת ריבית, עם מחיקת קרן רק במקרים חריגים. ראש המועצה ביקש לעודד פנייה להסדר. מדיניות הסדר היובל אושרה פה אחד בנפרד.",
+    "reason": "Policy and discussion do not establish individual entitlement or implementation."
+  },
+  {
+    "id": "H1",
+    "sha256": "532bb0095ded894973623af971b8e956cb05d076c2abb0f899a26f866216a2a9",
+    "pages": [
+      1,
+      34,
+      35,
+      36
+    ],
+    "url": "https://katsrin.com/uploads/n/1781511017.2905.pdf",
+    "initial": "בדיון על שינוי שמות הרחובות ברובע היובל שאלה יעל אוזן מי יעדכן את הדואר ומשרדי הממשלה. צאלה שוקיר שאלה על לוח הזמנים לפיתוח. ויקטוריה קוגן הבחינה בין עבודות עם ובלי שצ״פים. דואה הזכיר פניות מד״א והמשטרה ואמר שהתושבים יקבלו הודעה מראש, גם במכתב. פרוטוקולי ההתנגדויות ושינוי השמות אושרו פה אחד, אין הוכחה למשלוח ההודעה.",
+    "reason": "Keep questions about construction distinct from the vote on naming."
+  }
+]

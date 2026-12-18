@@ -1,6 +1,8 @@
 import {withDateContext} from './decision-history.js?v=1';
 import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=24';
 import {normalize} from './menu-search.js?v=5';
+import {dutyIndex,renderDirectory} from './public-duties.js?v=2';
+import {names as publicNames,team} from './duty-records.js?v=2';
 
 const answerMenu=reviewedMenu(document);
 const frame = document.querySelector('iframe');
@@ -66,7 +68,7 @@ function connectCityPicker(select,current){
   },true);
 }
 let home=document.getElementById('reader-home');
-let requested, moduleReady, pendingSearch, resumeHome, pendingPlace;
+let requested, moduleReady, pendingSearch, resumeHome, restoreSection, pendingPlace;
 async function readCatalogue(){
   // Retry only this read-only request. A failed attempt must never replay
   // navigation, an account action or an AI submission.
@@ -91,7 +93,17 @@ function catalogue(){
 }
 // Keep the home controls and their handlers in the same versioned module.
 // A running Reader can still have an earlier entry page cached in memory.
-const isHome=(url=location)=>(!url.hash||['#rh-query','#page-content'].includes(url.hash))&&[...new URLSearchParams(url.search).keys()].every(k=>['municipality','research'].includes(k)||(k==='mode'&&new URLSearchParams(url.search).get(k)==='local'));
+function homeSection(url=location){
+  const section=new URLSearchParams(url.search).get('section');
+  if(section==='officials')return {tab:'officials',filter:''};
+  return null;
+}
+function isHome(url=location){
+  const query=new URLSearchParams(url.search);
+  return (!url.hash||['#rh-query','#page-content'].includes(url.hash))&&
+    [...query].every(([k,v])=>['municipality','research'].includes(k)||(k==='mode'&&v==='local')||
+      (k==='section'&&homeSection(url)!==null));
+}
 let attached, surface, expected = '';
 const main=frame.parentElement;
 let preparedCity, pendingRoute, readyTimer, geographySettled, styled;
@@ -260,7 +272,7 @@ function loadDashboard(p){
     welcome.querySelector('span').textContent='טוענים את ההחלטות והמקורות…';
   }
   geographySettled=styled=false;
-  moduleReady=import('./timeline.js?v=111').catch(()=>null);
+  moduleReady=import('./timeline.js?v=115').catch(()=>null);
   catalogue();
   readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
@@ -334,7 +346,7 @@ function writeDetail(kind, id, replace = false, fromQuestionMenu = false, center
       parents = [...parents,{...parentView,fragment,questionMenuAnswer:previousMenuAnswer}];
     } else if (!replace || !kind || !new URLSearchParams(fragment).has(kind)) parents = [];
   }
-  const backOnClose = !replace && (kind==='tracking' || kind==='web' || kind==='service-question');
+  const backOnClose = !replace && ['tracking','web','service-question','duties','official','officials'].includes(kind);
   const state = fromQuestionMenu || parents.length ? {questionMenuAnswer:fromQuestionMenu,detailParents:parents}
     : backOnClose ? {backOnClose:true} : null;
   if (location.href !== url.href) history[replace ? 'replaceState' : 'pushState'](state, '', url);
@@ -582,6 +594,7 @@ window.addEventListener('popstate', () => {
     resetResultsEntry();
   }
   if(isHome()){
+    if(home&&!home.hidden&&!home.inert&&restoreSection?.())return;
     if(!resumeHome){location.reload();return;}
     returningTo=pendingSearch=pendingRoute=pendingPlace=null;
     resumeHome();
@@ -651,6 +664,9 @@ async function startHome(){
         <button data-tab="projects">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V4h10v17m0-12h6v12M8 8h2m-2 4h2m-2 4h2"/></svg>פרויקטים
         </button>
+        <button data-tab="officials" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3.5 3.5 0 0 1 0 7m2 2a5 5 0 0 1 4 5v2"/></svg>מי במועצה
+        </button>
       </nav>
       <button id="rh-updates" hidden></button>
       <div id="rh-feedback" role="status"></div>
@@ -685,6 +701,9 @@ async function startHome(){
   const browseAnswers=button(reviewedLabel,()=>choose('reviewed'),'rh-reviewed');
   browseAnswers.hidden=true;
   get('form').after(browseAnswers);
+  const teamTab=home.querySelector('[data-tab=officials]');
+  let directory;
+  const nameForms=(index,key)=>[publicNames[key],index.roles.get(key)?.alias].filter(Boolean);
   function route(record,kind,id,place){
     const url=new URL(location.pathname,location.origin);
     const p=new URLSearchParams({municipality:current,view:'records'});
@@ -749,14 +768,40 @@ async function startHome(){
     }
     return hits.sort((a,b)=>b.rank-a.rank).map(h=>h.issue);
   }
-  function choose(next,value=''){
+  // Restore the last filter on Back without putting typed text in a URL,
+  // browser history or the follow store.
+  let lastFilter;
+  function choose(next,value='',prior){
+    if(!prior&&(next==='officials'||homeSection())){
+      const query=new URLSearchParams({municipality:current});
+      if(next==='officials')query.set('section',next);
+      const url=location.pathname+'?'+query;
+      if(new URL(url,location.origin).href!==location.href){
+        const filterId=term?sequence:0;
+        if(filterId)lastFilter={filterId,term};
+        history.replaceState({feed:{tab,filter,pageSize,top:home.scrollTop,filterId}},'');
+        history.pushState({feed:{tab:next,filter:value,pageSize:12,top:0}},'',url);
+      }
+    }
     clearTimeout(timer);
     cancelLookup();
-    tab=next;filter=value;pageSize=12;term='';search.value='';
+    tab=next;filter=value;pageSize=prior?.pageSize||12;
+    term=prior?.filterId&&lastFilter?.filterId===prior.filterId?lastFilter.term:'';
+    search.value=term;
     search.placeholder=next==='area'?'כתובת, רחוב או מקום':next==='projects'?'חיפוש פרויקט או מקום':'חיפוש שאלה, כתובת או החלטה';
     home.scrollTop=0;
-    render().then(()=>(areaPanel.inert?feed:areaPanel).querySelector('h2')?.focus({preventScroll:true}));
+    render().then(()=>{
+      if(prior)home.scrollTop=prior.top;
+      (areaPanel.inert?feed:areaPanel).querySelector('h2')?.focus({preventScroll:true});
+    });
   }
+  restoreSection=()=>{
+    const section=homeSection();
+    if((tab!=='officials'&&!section)||!collection)return false;
+    const prior=history.state?.feed||{};
+    choose(section?.tab||prior.tab||'home',section?.filter??prior.filter??'',prior);
+    return true;
+  };
   function rowView(item){
     const box=node('article','','rh-row');
     const labels=(index.byRecord.get(item.id)||[]).map(k=>index.labels.get(k));
@@ -1038,6 +1083,16 @@ async function startHome(){
       .sort((a,b)=>b.date.localeCompare(a.date));
     index=questionTopics(collection,current,data);
     questions=index.distinct((data?.menu_questions||[]).filter(q=>q.city===current&&!q.detail?.awaiting_source_review));
+    directory=data&&dutyIndex(data,collection,current);
+    teamTab.hidden=!directory?.byActor.size;
+    if(!data){
+      const cityId=current;
+      catalogue().then(result=>{
+        if(!result||cityId!==current||directory)return;
+        directory=dutyIndex(result,collection,current);
+        teamTab.hidden=!directory.byActor.size;
+      });
+    }
     issues=(data?.issues||[]).filter(i=>i.city===current);
     const dates=new Map(issues.map(i=>[i.id,projectMilestone(evidence.get(i.id)||[],data.events[i.latest])?.observed||'']));
     issues.sort((a,b)=>dates.get(b.id).localeCompare(dates.get(a.id)));
@@ -1726,6 +1781,7 @@ async function startHome(){
     get('updates').hidden=true;
     for(const b of home.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
     if(!collection)return;
+    search.setAttribute('aria-label',tab==='officials'?'חיפוש לפי שם, תפקיד או נושא':'חיפוש שאלה, כתובת או החלטה');
     feed.replaceChildren();note.textContent='';
     const answers=answerMenu(current);
     browseAnswers.hidden=tab!=='home'||!answers.length;
@@ -1746,7 +1802,7 @@ async function startHome(){
       return;
     }
     const watching=saved.entries().map(([key])=>key);
-    const needed=!!term&&tab!=='area'||tab==='topics'||tab==='projects'||(tab==='saved'&&watching.some(k=>k.startsWith('project:')));
+    const needed=!!term&&tab!=='area'||tab==='topics'||tab==='projects'||tab==='officials'||(tab==='saved'&&watching.some(k=>k.startsWith('project:')));
     // Show the feed immediately even when a followed topic needs a second request.
     if(!needed&&!data&&watching.some(k=>k.startsWith('project:'))){
       catalogue().then(result=>{
@@ -1772,7 +1828,13 @@ async function startHome(){
         });
       if(wait){await loading;if(ticket!==sequence)return;}
     }
-    if(tab==='home'&&!term){
+    if(tab==='officials'){
+      search.placeholder=search.getAttribute('aria-label');
+      label('מי במועצה','בחרו שם כדי לראות מה נאמר, מה הוחלט ואילו משימות הוטלו על בעלי התפקידים.');
+      const results=node('div','','rh-directory');
+      renderDirectory(directory,term,results,node,key=>link(publicNames[key],route(null,'official',key),'rd-name'));
+      feed.append(results);
+    }else if(tab==='home'&&!term){
       overview();
     }else if(term&&tab!=='area'&&tab!=='projects'){
       match??=readerSearch([...questions,...rows]);
@@ -1782,7 +1844,11 @@ async function startHome(){
       const results=!scoped?hits:hits.filter(({row})=>tab==='topics'?
         row.kind!=='record'&&inSubject(row):row.kind==='record'&&index.byRecord.get(row.id)?.includes(filter));
       const heading=scoped?(filter==='stories'?'בין נושאים':index.labels.get(filter)||'שאלות'):'תוצאות במאגר';
-      const count=results.length+Number(!!project);
+      const words=normalize(term).split(' ');
+      const officials=tab==='home'&&words.join('').length>=2 ?
+        [...directory.byActor.keys()].filter(key=>nameForms(directory,key)
+          .some(name=>words.every(word=>normalize(name).includes(word)))) : [];
+      const count=results.length+Number(!!project)+officials.length;
       const caption=label(heading,count===1?'תוצאה אחת':count+' תוצאות');
       if(scoped)caption.append(button('חיפוש בכל המאגר',()=>{
         tab='home';filter='';pageSize=12;render();
@@ -1791,6 +1857,7 @@ async function startHome(){
         if(numberedAddress(term))caption.append(button('חיפוש כתובת במפה',()=>locate(term),'rh-address'));
         feed.append(button('קבלת תשובה ממסמכי הרשות',()=>openSearch(false),'rh-more'));
       }
+      for (const key of officials) feed.append(link(publicNames[key]+' · '+(directory.roles.get(key)?.title||'פעילות ציבורית מתועדת'),route(null,'official',key),'rh-question'));
       if(project)feed.append(projectView(project));
       // Geography is optional. Keep text results usable while it loads,
       // and ignore late responses after the resident changes city or query.
@@ -2035,6 +2102,15 @@ async function startHome(){
     if(tab==='home'){
       const wording=text=>text.trim().replace(/\?$/,'').trim().replace(/\s+/g,' ');
       if(readerQuestion(term)||answerMenu(current).some(r=>r.questions.some(q=>wording(q)===wording(term))))return openSearch(false);
+      // Keep an exact directory lookup in the catalogue, including surname first.
+      const tokens=text=>normalize(text).split(' ').sort().join(' ');
+      const query=term, name=tokens(query), cityId=current;
+      if([...Object.values(publicNames),...team.map(role=>role.alias)].some(value=>value&&tokens(value)===name)){
+        const result=data||await catalogue();
+        if(tab!=='home'||current!==cityId||term!==query||search.value.trim()!==query)return;
+        const list=directory||result&&dutyIndex(result,collection,current);
+        if(list&&[...list.byActor.keys()].some(key=>nameForms(list,key).some(value=>tokens(value)===name)))return render();
+      }
     }
     if((tab==='home'||tab==='recent')&&!filter&&numberedAddress(term)){
       const {hits,decisionOnly}=readerSearch(rows)(term);
@@ -2103,11 +2179,14 @@ async function startHome(){
     arrange();
     search.disabled=get('form').querySelector('button').disabled=false;
     const prior=history.state?.feed;
-    if(prior&&(prior.tab==='recent'||(prior.tab==='reviewed'&&answerMenu(current).length)||[...home.querySelectorAll('[data-tab]')].some(b=>b.dataset.tab===prior.tab))){
+    const section=homeSection();
+    if(section){
+      tab=section.tab;filter=section.filter;
+    }else if(prior&&(prior.tab==='recent'||(prior.tab==='reviewed'&&answerMenu(current).length)||[...home.querySelectorAll('[data-tab]')].some(b=>b.dataset.tab===prior.tab))){
       tab=prior.tab;filter=prior.filter;pageSize=prior.pageSize;
       search.placeholder=tab==='area'?'כתובת, רחוב או מקום':tab==='projects'?'חיפוש פרויקט או מקום':search.placeholder;
     }
-    if(!prior&&localEntry){tab='area';search.placeholder='כתובת, רחוב או מקום';}
+    if(!section&&!prior&&localEntry){tab='area';search.placeholder='כתובת, רחוב או מקום';}
     if(preparedCity!==current)prepareDashboard(current);
     await render();
     if(prior)home.scrollTop=prior.top;

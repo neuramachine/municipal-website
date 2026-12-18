@@ -41,6 +41,7 @@ progress-timeline/decision-map.js progress-timeline/entity-places.js
 progress-timeline/menu-search.js progress-timeline/neighborhoods.js
 progress-timeline/question-header.js progress-timeline/question-previews.js
 progress-timeline/shell.js progress-timeline/timeline-background.js
+progress-timeline/duty-records.js progress-timeline/public-duties.js
 progress-timeline/timeline.css progress-timeline/timeline.js
 context-assets/protocol-map.js context-assets/protocol-map.css
 fonts/assistant-hebrew.woff2 fonts/assistant-latin.woff2

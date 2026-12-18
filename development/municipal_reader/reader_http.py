@@ -16,6 +16,7 @@ VIEWS = {
         'ask-layout.js', 'mark.svg', 'reader.css', 'reader.js',
         'source-viewer.css', 'source-viewer.js', 'welcome.css',
         'progress-timeline/index.html', 'progress-timeline/shell.js',
+        'progress-timeline/duty-records.js', 'progress-timeline/public-duties.js',
         'progress-timeline/timeline.js', 'progress-timeline/question-header.js',
     )
 }

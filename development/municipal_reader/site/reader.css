@@ -1265,8 +1265,8 @@ body.reader #pt-question-details .pt-decision-modal-meta{display:flex;flex-wrap:
 
 /* Keep the same reading frame and close action for questions, web sources
    and topic overviews. Only questions use the docked citation controls. */
-body.reader #pt-dialog:not(.rq-answer,[data-view=web],[data-view=tracking]) .pt-answer-actions .r-icon{display:none}
-body.reader #pt-dialog#pt-dialog.qaDialog:is(.rq-answer,[data-view=web],[data-view=tracking])[open][data-view]{
+body.reader #pt-dialog:not(.rq-answer,[data-view=web],[data-view=tracking],[data-view=officials],[data-view=official],[data-view=duties]) .pt-answer-actions .r-icon{display:none}
+body.reader #pt-dialog#pt-dialog.qaDialog:is(.rq-answer,[data-view=web],[data-view=tracking],[data-view=officials],[data-view=official],[data-view=duties])[open][data-view]{
   --rq-ink:#354d67;--rq-accent:#56459e;--rq-line:#dfe6ef;--rq-pad:23px;
   font-family:Assistant,Arial,sans-serif;color:var(--rq-ink);background:#fbfcfe;border:0;padding:0!important;box-sizing:border-box;
   &:not(.pt-docked-answer){
@@ -1891,3 +1891,69 @@ body.reader .rm-followed button.nStoryChoice{display:grid;width:100%;gap:4px;tex
 body.reader .rm-followed button:hover{background:var(--light)}
 body.reader .rm-followed strong{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 body.reader .rm-followed small{color:var(--secondary);font-size:13px;line-height:1.4}
+
+/* Source-backed responsibility links on decisions and the related public-duty views. */
+body.reader .rd-entry {
+  display:grid;gap:4px;margin:12px 0;padding:9px 13px;border-radius:12px;
+  border:1px solid #d2e6e4;background:#eff8f6;color:#125f59;
+}
+body.reader :is(#pt-dialog,#rag-dashboard) .rd-entry a.rd-open {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:2px 12px;color:#125f59;font-size:16px;font-weight:700;text-decoration:none;min-height:34px;
+}
+body.reader .rd-entry .rd-open span {font-size:14px;font-weight:600}
+body.reader #pt-dialog .rd-entry strong ~ a.rd-open {
+  font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
+}
+body.reader :is(.rd-names,.rd-line,.rd-source,.rd-related,.rd-meta,.rd-filters){
+  display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;
+}
+body.reader :is(#pt-dialog,#rag-dashboard) .rd-entry .rd-name {
+  display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:#155f58;
+  text-decoration:underline;text-underline-offset:3px;min-height:32px;
+}
+body.reader #pt-dialog .rd-view {
+  padding:14px 0 2px;overflow-wrap:anywhere;
+  & .rd-note {font-size:14px;line-height:1.45;color:#52657c;margin:2px 0 14px}
+  & a {color:#51419a;font-weight:600;text-underline-offset:3px}
+  & a:is(:focus-visible,:hover) {text-decoration:underline}
+  & .rd-heading {font-size:17px;margin:17px 0 9px}
+  & .rd-grid {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+  & .rd-grid a {display:grid;align-content:center;padding:10px 13px;background:white;border:1px solid #dce2ee;border-radius:11px;text-decoration:none;font-size:16px}
+  & .rd-grid a:is(:hover,:focus-visible) {border-color:#8e83bc;background:#f5f3ff}
+  & .rd-grid small {font-size:13px;font-weight:450;color:#536981}
+  & .rd-grid a span {font-size:15px;color:#155f58}
+  & details.rd-note summary {cursor:pointer;color:#51419a;padding:12px 0}
+  & .rd-position {padding:12px 15px;background:white;border:1px solid #dbe4ee;border-radius:12px}
+  & .rd-position strong {font-size:18px;color:#155f58}
+  & .rd-position p {font-size:16px;line-height:1.5;margin:3px 0}
+  & .rd-position .rd-source {margin-top:8px}
+  & .rd-result {font-size:15px;line-height:1.5;color:#354f68;background:#eff4fa;border-radius:8px;margin:8px 0;padding:8px 10px}
+  & :is(input,select) {
+    box-sizing:border-box;min-width:0;max-width:100%;border:1px solid #bcc8d7;
+    background:white;color:#30465f;font:inherit;font-size:16px;border-radius:9px;min-height:44px;padding:6px 9px;
+  }
+  & input {width:100%}
+  & select {flex:1 1 134px}
+  & .rd-filters:not(:empty) {margin:0 0 15px}
+  & .rd-all {display:inline-flex;align-items:center;min-height:36px;margin-bottom:4px}
+  & .rd-event {border:1px solid #dbe4ee;border-radius:12px;background:white;padding:14px 16px;margin:0 0 12px}
+  & .rd-meta {justify-content:space-between;color:#4b6379;font-size:14px}
+  & .rd-event h3 {font-size:17px;line-height:1.35;margin:4px 0 9px;color:#2f4765}
+  & .rd-action + .rd-action {border-top:1px solid #edf0f5;padding-top:7px;margin-top:8px}
+  & .rd-action p {font-size:16px;line-height:1.5;margin:3px 0 10px}
+  & .rd-line a {display:inline-flex;align-items:center;min-height:32px;font-size:16px}
+  & .rd-line strong {color:#155f58;background:#e9f5f3;font-weight:650;font-size:14px;border-radius:6px;padding:3px 8px}
+  & .rd-source {border-top:1px solid #e4eaf2;color:#52657c;font-size:14px;padding-top:8px;gap:4px}
+  & .rd-source span {margin-inline-end:6px}
+  & .rd-source a {display:inline-flex;align-items:center;min-height:32px;border-radius:7px;background:#f1effc;padding:0 8px;font-size:14px}
+  & .rd-related {justify-content:space-between;margin-top:6px}
+  & .rd-related a {display:inline-flex;align-items:center;font-size:14px;min-height:32px}
+  @media (max-width:600px) {
+    & .rd-event {padding:11px}
+    & :is(.rd-source,.rd-related,.rd-line) a, & .rd-all {min-height:42px}
+  }
+}
+@media(max-width:600px) {
+  body.reader :is(#pt-dialog,#rag-dashboard) .rd-entry :is(.rd-name,.rd-open) {min-height:42px}
+}

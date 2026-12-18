@@ -5,6 +5,7 @@ import {indexDecisionHistory,bindDecisionDates} from './decision-history.js?v=1'
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
 import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=24';
+import {dutyIndex, dutyViews} from './public-duties.js?v=2';
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=3';
 
@@ -293,6 +294,7 @@ export function mountTimeline(doc, data, nav) {
   const localPilot = !data.source_copies && ['localhost','127.0.0.1','[::1]'].includes(pilot.hostname);
   if (localPilot) pilot.port = '8794';
   let questionSubjects = {}, subjectLabels = new Map(), collection, sources;
+  let duties, dutyCity;
   let nativeRecords, linksByRecord, searchRowsByCity, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
@@ -439,6 +441,10 @@ export function mountTimeline(doc, data, nav) {
       }
     }
     const city = cityPicker.value, p = new URLSearchParams(win.location.search);
+    if (collection && dutyCity!==city) {
+      dutyCity=city;
+      duties=dutyViews({index:dutyIndex(data,collection,city),city,el,detailLink,recordLink,copyLink});
+    }
     const belongs = id => nativeRecords?.get(id)?.municipality_id === city;
     const scope = native.dataset.scope || p.get('scope') || '';
     const anchorId = scope.startsWith('record:') ? scope.slice(7) : p.get('record');
@@ -2006,6 +2012,7 @@ export function mountTimeline(doc, data, nav) {
     if (decision.limitation && !decision.text?.includes(decision.limitation)) {
       summary.append(el('p',decision.limitation,'r-limit'));
     }
+    appendLinks(details,duties?.entry(decision.recordId));
     if(project && !full){
       const update=projectUpdate(project);
       const {cards,broader}=contextCards(project,decision.recordId,update,decision);
@@ -2273,6 +2280,7 @@ export function mountTimeline(doc, data, nav) {
     if (!pending) { pending = true; win.requestAnimationFrame(render); }
   }
   function detailFor(kind,id) {
+    if (['officials','official','duties'].includes(kind)) return duties?.detail(kind,id);
     const spatial=geography.detail(kind,id);
     if(spatial&&kind==='map-question'){
       const index=mapIndex(), selected=index?.byId.get(id);
@@ -2350,6 +2358,8 @@ export function mountTimeline(doc, data, nav) {
       if (!decision) return null;
       const body = [el('p',[decision.date,sources?.badge(decision.recordId)||decision.type?.label_he,decision.label].filter(Boolean).join(' · '),'pt-metadata'),el('p',decision.text)];
       if (decision.limitation) body.push(el('p',decision.limitation,'pt-metadata'));
+      const entry=duties?.entry(decision.recordId);
+      if (entry) body.push(entry);
       if (decision.sources.length) {
         const sources = decision.sources.map(source => {
           const links = el('div','','pt-links');
@@ -2456,6 +2466,8 @@ export function mountTimeline(doc, data, nav) {
       const q = questions.get(id);
       if (q?.city === state.city) {
         const body=answer(q), row=lookup('question',id);
+        const entry=duties?.questionEntry(q.records);
+        if (entry) body.push(entry);
         if(row?.audience==='decision' && q.issue && row.records.length)body.push(topicLink(issues.get(q.issue),row.records[0]));
         return {title:q.title,body};
       }
