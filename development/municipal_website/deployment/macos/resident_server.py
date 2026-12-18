@@ -125,6 +125,10 @@ def resident_place(record, collection, features, archive=None):
 
 class Edition:
     def __init__(self, *, local_suggestions=False):
+        self.archive_capture = None
+        if DATA == ROOT / 'resident' and (ROOT / 'archive-pages.json').is_file():
+            from archive_capture import load
+            self.archive_capture = load(ROOT)
         self.collection = data('presentation.json')
         self.records = {row['id']:row for row in self.collection['episodes']}
         self.edition = data('local-map.json')
@@ -289,13 +293,13 @@ class Edition:
                 return {'parcels': parcels, 'status': 'matched' if parcels else 'unconfirmed'}
             except (ValueError, OSError, KeyError, AttributeError, TypeError, IndexError, map_objects.ShapelyError):
                 return {'parcels': [], 'status': 'unavailable'}
-        return map_objects.lookup(query)
+        return map_objects.lookup(query, capture=self.archive_capture)
 
     def circle_points(self, query):
         archive = (query.get('archive') == '1' and 0 < float(query['radius']) <= 2000
                    and set(query.get('layers', '').split(',')) <= map_objects.HEALTH_TABLES.keys())
         self.map_point(query, national=archive)
-        return map_objects.circle_points(query)
+        return map_objects.circle_points(query, capture=self.archive_capture)
 
 
 class Handler(BaseHTTPRequestHandler):

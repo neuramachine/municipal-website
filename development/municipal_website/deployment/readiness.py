@@ -423,7 +423,11 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
         packing_parity.content_check(reviewed,
                                      packing_parity.served_content(origin, data, resident=resident_dir is not None,
                                                                   source_versions=versions))
-        packing_parity.verify_map_behavior(origin, parity['map_behavior'])
+        capture = None
+        if resident_dir is not None and 'archive-pages.json' in manifest['files']:
+            from archive_capture import load
+            capture = load(resident_dir.parent)
+        notices = packing_parity.verify_map_behavior(origin, parity['map_behavior'], capture=capture)
         if resident_dir is not None:
             require(parity['map_behavior'].get('archive_circle_markers'),
                     'The reviewed GovMap archive circle reference is incomplete')
@@ -444,6 +448,8 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
     required_sources, report = question_data(data)
     if parity is not None:
         report['packing_parity_sha256'] = parity_digest
+        if notices:
+            report['archive_capture'] = notices
     if resident_dir is not None:
         report['resident_parity'] = 'matches_reviewed_edition'
     if reference is not None:

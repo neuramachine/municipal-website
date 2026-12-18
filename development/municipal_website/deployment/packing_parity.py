@@ -238,16 +238,30 @@ def served_content(origin, timeline=None, *, resident=False, source_versions=Non
                     source_versions=source_versions)
 
 
+CLICK_RESOLUTION, CLICK_LEVEL, CIRCLE_RADIUS = 3, 10, 650
+
+
+def archive_request():
+    return dict(MAP_POINT, resolution=CLICK_RESOLUTION, level=CLICK_LEVEL, radius=CIRCLE_RADIUS)
+
+
+def markers(rows):
+    return sorted(map(list, {(str(row['layerId']), row['name'], round(row['x']), round(row['y']))
+                             for row in rows}))
+
+
 def map_behavior(origin):
     """Exercise the same map requests before and after packaging."""
-    point = lookup('/context-api/map-object', origin, **MAP_POINT, resolution=3, level=10)
-    circle = lookup('/context-api/map-circle-points', origin, **MAP_POINT, radius=650)
+    point = lookup('/context-api/map-object', origin, **MAP_POINT, resolution=CLICK_RESOLUTION, level=CLICK_LEVEL)
+    if point.get('limited'):
+        raise MapBehaviorMismatch('Incomplete archive point coverage')
+    circle = lookup('/context-api/map-circle-points', origin, **MAP_POINT, radius=CIRCLE_RADIUS)
     pending = circle['remaining_layers']
     points = list(circle['points'])
 
     def live_response(layers):
         request = {**MAP_POINT, 'layers': ','.join(layers)}
-        return lookup('/context-api/map-circle-points', origin, **request, radius=650, archive=1)
+        return lookup('/context-api/map-circle-points', origin, **request, radius=CIRCLE_RADIUS, archive=1)
 
     def live_points(result, layers):
         # Marker equality alone cannot distinguish a verified empty layer
@@ -273,9 +287,7 @@ def map_behavior(origin):
     archive = live_points(full, required)
     # Compare the final visible inventory, regardless of which request
     # supplied its points. Round positions to metres to ignore float noise.
-    def markers(rows):
-        return sorted(map(list, {(str(row['layerId']), row['name'], round(row['x']), round(row['y']))
-                                 for row in rows}))
+    captures = [r['archive_capture'] for r in [point, followup, full] if r and 'archive_capture' in r]
     contexts = {}
     for record in CONTEXT_DECISIONS:
         context = lookup('/context-api/context', origin, section='municipalities', view='records',
@@ -285,7 +297,8 @@ def map_behavior(origin):
             'layers': context['preview_auto_layers'],
             'places': indexed(context['places'], 'name_he'),
         }
-    return {'point_matches': sorted([row['name'], row['layer']] for row in point['matches']),
+    return {**({'archive_capture': captures} if captures else {}),
+            'point_matches': sorted([row['name'], row['layer']] for row in point['matches']),
             'circle_markers': markers(points), 'archive_circle_markers': markers(archive), 'contexts': contexts}
 
 
@@ -366,13 +379,20 @@ def behavior_check(reference, actual):
         raise MapBehaviorMismatch('Packaged GovMap behavior differs from the reviewed origin:\n' + summarize(changes))
 
 
-def verify_map_behavior(origin, reference):
+def verify_map_behavior(origin, reference, *, capture=None):
     """Allow a transient lookup failure while requiring one complete matching sample."""
     delays = iter(MAP_RETRY_DELAYS)
     while True:
         try:
-            behavior_check(reference, map_behavior(origin))
-            return
+            sample = map_behavior(origin)
+            notices = sample.get('archive_capture', [])
+            for notice in notices:
+                if (not capture or not capture.valid() or notice['captured'] != capture.at
+                        or notice['digest'] != capture.digest or notice['source'] != capture.source or not notice['layers']
+                        or not set(notice['layers']) <= set(capture.ids)):
+                    raise MapBehaviorMismatch('Unverified archive fallback')
+            behavior_check(reference, sample)
+            return notices
         except (MapBehaviorMismatch, TimeoutError, URLError) as error:
             if isinstance(error, HTTPError) and error.code not in MAP_RETRY_STATUSES:
                 raise

@@ -15,7 +15,7 @@ import re
 import subprocess
 import tempfile
 from time import monotonic, time
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 from zlib import error as ZlibError
@@ -156,6 +156,17 @@ class ArchiveCatalogError(OSError):
     """The archive directory failed before any layer could be queried."""
 
 
+def archive_outage(error):
+    """A bad directory, missing layer or invalid page is not a transport outage."""
+    if isinstance(error, ArchiveCatalogError):
+        error = error.__cause__
+    if isinstance(error, HTTPError):
+        return error.code in (429, 502, 503, 504)
+    if isinstance(error, URLError):
+        error = error.reason
+    return isinstance(error, (TimeoutError, ConnectionError))
+
+
 def _map_tables(rows):
     tables = {}
     for row in rows:
@@ -248,18 +259,30 @@ def selected_tables(ids):
     return tables
 
 
-def fetch_layer_features(layer, bbox):
+def point_url(layer, bbox):
     url = f"{ARCHIVE}/api/tables/{layer['table']}/features"
     query = urlencode({'bbox': ','.join(map(str, bbox)), 'limit': 80})
-    return archive_features(f'{url}?{query}', int(time() // 300))
+    return f'{url}?{query}'
+
+
+def fetch_layer_features(layer, bbox):
+    return archive_features(point_url(layer, bbox), int(time() // 300))
 
 
 @lru_cache(maxsize=16)
 def archive_features(url, window):
     # Only valid responses are reusable. A failed layer is fetched again on
     # the next lookup while successful layers survive brief archive outages.
-    result = fetch_json(url, 4_000_000)
-    if result.get('type') != 'FeatureCollection' or not isinstance(result.get('features'), list):
+    return point_page(url, fetch_json(url, 4_000_000))
+
+
+def point_page(url, result):
+    table = Path(urlsplit(url).path).parent.name
+    if (result.get('type') != 'FeatureCollection' or not isinstance(result.get('features'), list)
+            or (url.startswith(ARCHIVE) and type(result.get('exceededTransferLimit')) is not bool)
+            or result.get('offset', 0) != 0 or len(result['features']) > 80
+            or result.get('table', table) != table
+            or result.get('numberReturned', len(result['features'])) != len(result['features'])):
         raise ValueError('Invalid spatial response from the map archive')
     return result['features'], bool(result.get('exceededTransferLimit'))
 
@@ -311,8 +334,8 @@ def fetch_object_features(layer, bbox):
     return matches, False
 
 
-def read_layer(layer, point, radius, bbox):
-    features, limited = fetch_object_features(layer, bbox)
+def read_layer(layer, point, radius, bbox, *, captured=None):
+    features, limited = fetch_object_features(layer, bbox) if captured is None else (captured, False)
     labels = {
         c['name']: c.get('alias') or LABELS.get(c['name'].lower(), c['name'])
         for c in layer['columns']
@@ -489,7 +512,7 @@ def saved_circle_points(x, y, radius, ids):
     return {'points': points, 'remaining_layers': remaining}
 
 
-def _circle_features(layer_id, layer, bbox):
+def _circle_features(layer_id, layer, bbox, *, request=None):
     if layer_id in SNAPSHOT_POINT_LAYERS or layer_id in HEALTH_TABLES:
         return fetch_object_features(layer, bbox)
 
@@ -506,11 +529,13 @@ def _circle_features(layer_id, layer, bbox):
         query = urlencode(dict(bbox=bounds, limit=256, offset=offset))
         remaining = deadline - monotonic()
         if remaining <= 0:
-            raise TimeoutError('Spatial query deadline')
-        if page:
-            data = fetch_json(f'{url}?{query}', 1_000_000, timeout=remaining)
-        else:
-            data = fetch_json(f'{url}?{query}', 1_000_000)
+            raise ValueError('Spatial query deadline')
+        try:
+            data = (request or fetch_json)(f'{url}?{query}', 1_000_000, **({'timeout': remaining} if page else {}))
+        except (HTTPException, OSError) as exc:
+            if page:
+                raise ValueError('Incomplete spatial continuation') from exc
+            raise
         batch = data.get('features')
         more = data.get('exceededTransferLimit')
         if (monotonic() > deadline or data.get('type') != 'FeatureCollection'
@@ -527,16 +552,23 @@ def _circle_features(layer_id, layer, bbox):
     return rows, True
 
 
-def archived_circle_points(x, y, radius, ids):
+def archived_circle_points(x, y, radius, ids, backup=None):
     center = Point(x, y)
     bbox = TO_WGS84.transform_bounds(x-radius, y-radius, x+radius, y+radius)
-    tables = selected_tables(ids)
+    cached = set()
+    try:
+        tables = selected_tables(ids)
+    except ArchiveCatalogError as exc:
+        if not backup or not archive_outage(exc):
+            raise
+        tables = backup.tables
+        cached.update(ids)
     incomplete = set(ids) - tables.keys()
     points = []
     with ThreadPoolExecutor(max_workers=4) as pool:
         queries = {
             layer_id: pool.submit(_circle_features, layer_id, tables[layer_id], bbox)
-            for layer_id in ids if layer_id in tables
+            for layer_id in ids if layer_id in tables and layer_id not in cached
         }
         for layer_id, future in queries.items():
             try:
@@ -544,15 +576,26 @@ def archived_circle_points(x, y, radius, ids):
                 if partial:
                     incomplete.add(layer_id)
                 points.extend(circle_point_features(features, layer_id, center, radius))
-            except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError, ShapelyError):
-                incomplete.add(layer_id)
+            except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError, ShapelyError) as exc:
+                if backup and archive_outage(exc) and tables[layer_id]['table'] == backup.tables[layer_id]['table']:
+                    cached.add(layer_id)
+                else:
+                    logging.warning('Archive circle layer %s incomplete (%s)', layer_id, type(exc).__name__)
+                    incomplete.add(layer_id)
+    if incomplete or not backup or not backup.valid():
+        incomplete.update(cached)
+        cached.clear()
+    for layer_id in sorted(cached):
+        points.extend(circle_point_features(backup.circle[layer_id], layer_id, center, radius))
     result = {'points': points, 'complete_layers': sorted(set(ids) - incomplete)}
+    if cached:
+        result['archive_capture'] = backup.notice(cached)
     if incomplete:
         result['incomplete_layers'] = sorted(incomplete)
     return result
 
 
-def circle_points(query):
+def circle_points(query, *, capture=None):
     x, y, radius = (float(query[key]) for key in ('x', 'y', 'radius'))
     ids = tuple(dict.fromkeys(query.get('layers', '').split(',')))
     if (not (0 <= x <= 400_000 and 0 <= y <= 900_000 and 0 < radius <= 50_000)
@@ -560,7 +603,8 @@ def circle_points(query):
         raise ValueError('Invalid map circle')
     ids = tuple(sorted(layer_id for layer_id in ids if layer_id not in CADASTRAL_LAYERS))
     if query.get('archive') == '1':
-        return archived_circle_points(x, y, radius, ids)
+        backup = capture if capture and capture.covers(x, y, radius, ids) else None
+        return archived_circle_points(x, y, radius, ids, backup)
     return saved_circle_points(x, y, radius, ids)
 
 
@@ -1117,12 +1161,16 @@ def read_cadastre(ids, x, y):
     return []
 
 
-def read_archive_layers(ids, x, y, resolution):
+def click_radius(resolution):
+    return min(32, max(5, 12 * resolution))
+
+
+def read_archive_layers(ids, x, y, resolution, *, backup=None, status=None):
     if not ids:
         return [], False
     # Approximate the clickable icon area with a small radius, then check
     # distance against the real geometry rather than the bounding box.
-    radius = min(32, max(5, 12 * resolution))
+    radius = click_radius(resolution)
     bbox = TO_WGS84.transform_bounds(x-radius, y-radius, x+radius, y+radius)
     point = Point(x, y)
     matches, remote_ids = [], []
@@ -1135,20 +1183,35 @@ def read_archive_layers(ids, x, y, resolution):
     if not remote_ids:
         matches.sort(key=lambda row: row[0])
         return [details for _, details in matches], False
+    cached = set()
     try:
         tables = selected_tables(remote_ids)
-    except (OSError, ValueError, KeyError):
-        return [details for _, details in matches], True
+    except (OSError, ValueError, KeyError) as exc:
+        if not backup or not archive_outage(exc):
+            return [details for _, details in matches], True
+        tables = backup.tables
+        cached.update(remote_ids)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = [pool.submit(read_layer, tables[layer], point, radius, bbox) for layer in remote_ids if layer in tables]
-        limited = len(jobs) < len(remote_ids)
-        for job in jobs:
+        jobs = {layer: pool.submit(read_layer, tables[layer], point, radius, bbox)
+                for layer in remote_ids if layer in tables and layer not in cached}
+        limited = len(jobs) + len(cached) < len(remote_ids)
+        for layer, job in jobs.items():
             try:
                 nearby, incomplete = job.result()
                 matches.extend(nearby)
                 limited |= incomplete
-            except (OSError, ValueError, KeyError, ShapelyError):
-                limited = True
+            except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError, ShapelyError) as exc:
+                if backup and archive_outage(exc) and tables[layer]['table'] == backup.tables[layer]['table']:
+                    cached.add(layer)
+                else:
+                    limited = True
+    if cached and not limited and backup.valid():
+        status['archive_capture'] = backup.notice(cached)
+        for layer in sorted(cached):
+            nearby, _ = read_layer(backup.tables[layer], point, radius, bbox, captured=backup.point[layer])
+            matches.extend(nearby)
+    elif cached:
+        limited = True
     matches.sort(key=lambda row: row[0])
     return [details for _, details in matches], limited
 
@@ -1363,7 +1426,7 @@ def read_plans(x, y):
     return list(plans.values()), incomplete
 
 
-def lookup(query):
+def lookup(query, *, capture=None):
     x, y, resolution = (float(query[k]) for k in ('x', 'y', 'resolution'))
     layers = query.get('layers', '')
     ids = layers.split(',') if layers else BASE_POINT_LAYER_IDS
@@ -1409,8 +1472,10 @@ def lookup(query):
              and layer not in CADASTRAL_LAYERS and layer not in DRAINAGE_AREAS
              and layer not in TENDER_LAYERS and layer not in NATURE_LAYERS
              and layer not in JURISDICTIONS and layer not in ('203', '125', '13', '53')]
-    matches, limited = read_archive_layers(other, x, y, resolution)
-    result = {'govmap_url':source, 'matches':matches[:6], 'limited':limited or len(matches)>6}
+    status = {}
+    backup = capture if capture and capture.covers_point(x, y, resolution, other, int(query['level'])) else None
+    matches, limited = read_archive_layers(other, x, y, resolution, backup=backup, status=status)
+    result = {'govmap_url':source, 'matches':matches[:6], 'limited':limited or len(matches)>6, **status}
     for layer in transport:
         try:
             part = read_transport(layer, x, y, transport_radius)

@@ -12,6 +12,9 @@
   let drawnNames = [], nativeLayers = new Set();
   const renderers = new Map();
   const pointTargets = document.getElementById('map-point-targets');
+  const archiveNote = document.createElement('span');
+  archiveNote.dir='rtl';
+  archiveNote.setAttribute('role','status');
   const osmCredit = document.getElementById('osm-credit');
   // Keep the credit for the backup streets and any OSM-sourced geometry
   // next to the Reader viewport, outside the provider's map and controls.
@@ -21,7 +24,7 @@
     row.dir='ltr';
     osmCredit.removeAttribute('id');
     osmCredit.textContent='© OpenStreetMap';
-    row.append(osmCredit);
+    row.append(archiveNote,osmCredit);
     frameElement.after(row);
     window.addEventListener('pagehide',event=>{if(!event.persisted)row.remove();});
   }
@@ -123,6 +126,10 @@
       if (!archived.ok) return;
       const result = await archived.json();
       if (signal.aborted) return;
+      if(result.archive_capture){
+        const date=new Date(result.archive_capture.captured*1000).toLocaleDateString('he-IL');
+        archiveNote.textContent='פרטים שמורים מ־'+date;
+      }
       circlePoints = [...points, ...result.points];
       syncPointTargets();
     } catch (_) { /* GovMap's own clicks still work if spatial data is unavailable. */ }
@@ -147,6 +154,7 @@
     if (region !== pointRegion) {
       pointRequest?.abort();
       pointRegion = region;
+      archiveNote.textContent='';
       circlePoints = [];
       if (params) {
         pointRequest = new AbortController();

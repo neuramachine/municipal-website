@@ -147,3 +147,11 @@ Confirm the receipt contains `govmap_catalogue` for both sites and `interrupted_
 Save the commit, release name, reviewed origin, package and data checksums, and results of the staged and live checks. Record the changed IDs or the comparisons supporting reuse. Keep the paths to the approved package, private snapshot, raw exports, source inventory, and approval and replacement files in the private release record so the next operator can reuse them. Record the original capture time for reused data and the time of the latest comparison.
 
 When Reader adds transport stops to the archive, pass `--reviewed-reader-origin http://127.0.0.1:31982` to the builder. It verifies every stop against the local Reader and saves only the additional fingerprints. The original archive and served Reader are checked separately.
+
+### Temporary spatial archive outages
+
+Reader-only builds include private, manifest-pinned `archive-pages.json`. The builder reads the external spatial tables serially and verifies the click, combined circle and full circle against the existing approved geography. This includes checking the final page of layers without markers. A transport failure during a code-only build permits reuse from the verified previous package for the identical snapshot. To carry forward a separately verified capture, supply `--archive-capture PATH SHA256` with its original independent digest. Never refresh a timestamp by copying a file.
+
+Each worker tries the archive first. Only transport failures for the exact reviewed requests can use complete captured layers less than 24 hours old. Check `release_checks.archive_capture` for their capture time, digest, source and affected layers. Expired captures require live coverage. Missing layers, invalid data, interrupted pagination and changed inventories still block readiness. New reference captures always require live data.
+
+For the separate private reviewed-origin check, the updated loopback server accepts `--archive-release /absolute/path/to/verified/package`. The staged service accepts a fallback report only from its own matching capture. Older origins and rollback workers still require live archive coverage. Keep previous packages immutable. The independent GovMap SDK and native imagery checks are unchanged.

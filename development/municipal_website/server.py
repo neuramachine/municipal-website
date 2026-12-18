@@ -488,9 +488,9 @@ class Handler(SimpleHTTPRequestHandler):
             elif path == '/context-api/map-center':
                 value = map_config.itm_center(q)
             elif path == '/context-api/map-object':
-                value = map_objects.lookup(q)
+                value = map_objects.lookup(q, capture=getattr(self.server, "archive_capture", None))
             elif path == '/context-api/map-circle-points':
-                value = map_objects.circle_points(q)
+                value = map_objects.circle_points(q, capture=getattr(self.server, "archive_capture", None))
             elif path == '/context-api/geo-search':
                 value = geo_cache.search_plan(q.get('q',''),q.get('municipality',''))
             elif path == '/context-api/geo-status':
@@ -608,6 +608,7 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Serve the local municipal website.')
     parser.add_argument('--port', type=int, default=8769)
+    parser.add_argument('--archive-release', type=Path, help='Verified package for the private reviewed-origin comparison')
     parser.add_argument('--prepare-catalog', type=int, metavar='STARTUP_TIMEOUT')
     parser.add_argument('--frozen-preview', action='store_true',
                         help='Prepare reviewed preview data once for a fixed release')
@@ -628,6 +629,9 @@ if __name__ == '__main__':
             geo_cache.purge_expired()
     threading.Thread(target=expire_geo_coordinates,daemon=True).start()
     server = WebsiteServer(('127.0.0.1', args.port), Handler)
+    if args.archive_release:
+        from deployment.macos import archive_capture
+        server.archive_capture = archive_capture.load(args.archive_release / 'site')
     print(f'Municipal website: http://127.0.0.1:{server.server_port}/', flush=True)
     try:
         server.serve_forever()
