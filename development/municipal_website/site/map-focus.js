@@ -1892,14 +1892,18 @@
         return false;
       }
       if(data.status==='starting'&&!pending&&!local){
-        pending=true;startedAt=performance.now();booting=!rendered&&!epoch;
+        pending=true;startedAt=performance.now();booting=!rendered;
         if(rendered||epoch)deadline(7500);
         else coldDeadline(3750);
       }
       if(data.status==='frame_loaded'&&pending&&booting){
         // Navigation alone may still be a stalled document. Completed
         // downloads get more time for the SDK handshake on slow devices.
-        coldDeadline(data.complete?10000:5400);
+        if(epoch){
+          // Return opens a fresh viewer too. Extend only a completed load,
+          // within the same total handshake budget as the first visit.
+          if(data.complete)deadline(10000-(performance.now()-startedAt));
+        }else coldDeadline(data.complete?10000:5400);
         return false;
       }
       if((data.status==='provider_ready'||data.status==='camera_ready')&&pending){
