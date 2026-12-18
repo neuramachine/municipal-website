@@ -171,12 +171,25 @@ class HandoffTests(unittest.TestCase):
             raise RuntimeError('Rejected by test')
         self.check = reject
         with self.assertRaisesRegex(RuntimeError,'Readiness rejected'):
-            manage.switch(self.b)
+            manage.switch(self.b, before_commit=lambda: self.fail("Spent a rejected transition"))
         self.assertIs(self.box.listener.active,before)
         self.assertEqual(manage.current(),self.a)
         self.assertIsNone(manage.current('previous'))
         self.assertEqual(json.loads(self.box.receipt.read_bytes())['snapshot'],'first')
         self.assertEqual(self.request()[:2],(200,'first'))
+
+    def test_commit_guard_runs_only_after_preparation_and_can_cancel(self):
+        events = []
+        self.check = lambda dest: events.append(('prepared', dest))
+        def guard():
+            events.append(('guard', manage.current()))
+            raise ValueError('Refused commit')
+        with self.assertRaisesRegex(ValueError, 'Refused commit'):
+            manage.switch(self.b, before_commit=guard)
+        self.assertEqual(events, [('prepared', self.b), ('guard', self.a)])
+        self.assertIsNone(manage.current('previous'))
+        self.assertEqual(manage.current(), self.a)
+        self.assertEqual(self.request()[:2], (200, 'first'))
 
     def test_throttle_survives_handoff(self):
         state = self.root/'rate.sqlite3'

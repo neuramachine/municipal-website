@@ -554,7 +554,7 @@ def wait_ready(release):
     raise RuntimeError('Readiness timed out. See the deployment logs.')
 
 
-def switch(dest, *, anonymous_local=False):
+def switch(dest, *, anonymous_local=False, before_commit=None):
     """Commit only after the live supervisor has prepared the exact target."""
     old = current()
     if dest == old:
@@ -565,7 +565,7 @@ def switch(dest, *, anonymous_local=False):
     address = ROOT/'run/switch.sock'
     if not address.is_socket():
         raise RuntimeError('Stable supervisor required. No stop/start fallback.')
-    request_switch(dest, installed_pin(dest))
+    request_switch(dest, installed_pin(dest), before_commit=before_commit)
 
 
 def installed_pin(dest):
@@ -587,7 +587,7 @@ def installed_pin(dest):
     return pin
 
 
-def request_switch(dest, pin):
+def request_switch(dest, pin, *, before_commit=None):
     old = current()
     address = ROOT/'run/switch.sock'
     prior = current('previous')
@@ -600,6 +600,10 @@ def request_switch(dest, pin):
                 raise RuntimeError('Readiness rejected')
             if current() != old or filehash(dest/'release.json') != pin:
                 raise RuntimeError('Release changed during preparation')
+            # A failed worker must never spend a one-time transition.
+            # A failed guard must leave both release links untouched.
+            if before_commit is not None:
+                before_commit()
             # The durable commit point is the current link. A disconnect after
             # this rename also authorizes the supervisor to finish the handoff.
             try:

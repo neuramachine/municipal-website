@@ -1897,9 +1897,9 @@
         coldDeadline(data.complete?10000:5400);
         return false;
       }
-      if(data.status==='provider_ready'&&pending){
-        // The six-second camera confirmation belongs to the current
-        // selection, independent of time spent downloading the provider.
+      if((data.status==='provider_ready'||data.status==='camera_ready')&&pending){
+        // A confirmed camera leaves a separate bounded window for the
+        // first geometry acknowledgement, even after a slow SDK load.
         deadline(7500);
         return false;
       }

@@ -828,6 +828,9 @@
         }
         if(current!==revision)return;
         viewKey = nextCamera;
+        // Only the verified target extent advances initial drawing. An
+        // arbitrary pan or an image download cannot keep a stalled map alive.
+        if(request.supervised&&!request.local&&!renderedRevision)report('camera_ready');
       }
       const displayLevel=nativeLevel;
       const display=displayContext(request,focus);
