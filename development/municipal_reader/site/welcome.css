@@ -409,7 +409,7 @@
 #reader-home .r-coverage section summary{cursor:pointer;font-weight:650;padding-block:9px;color:#50468a}
 /* Keep the static preview for non-scripted visits and show recovery actions on failure. */
 @media (scripting:enabled){
-  #reader-welcome>.r-initial,#reader-welcome>progress,
+  #reader-welcome>.r-initial,
   #reader-welcome:not(:has(>button))>a{display:none}
   #reader-welcome:not(:has(>button))>span{
     position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
