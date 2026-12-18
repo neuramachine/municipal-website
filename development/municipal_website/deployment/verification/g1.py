@@ -314,8 +314,8 @@ def protected_tree(folder):
 # The last live-only Reader, its archive and startup backport, and the new Reader.
 # These are projected manifest pins, not commits or mutable release names.
 ARCHIVE_ORIGINAL = '3b56957801dc9dabc160f0a8dbf0141f5d928ecfdf0b7c5614118f3f4ac5ce52'
-ARCHIVE_PAIR = dict(rollback='61700c1bc108af20d5dd72356299aa96bd527e87db79e973dabcadefbe7555f9',
-                    candidate='a8c35e9e768298adf17dc3a44ca6ba7aa89dc419f0cd7ed0fe4453b6fd9c48c4')
+ARCHIVE_PAIR = dict(rollback='8575478780ef57dbe024887429eee05bd396981e4533f882081fb7a33765f971',
+                    candidate='4c2151ddf50827028eb8722c47cbd823d59b65fb5ba83492486296051e1824eb')
 ARCHIVE_STEP = 'archive-transition.json'
 
 
