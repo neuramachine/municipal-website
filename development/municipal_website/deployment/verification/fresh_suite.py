@@ -1,4 +1,5 @@
 """Private Mac lab adapters. Use one process at a time, no deployment credentials."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -6,6 +7,17 @@ import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
+
+
+def account_journeys(original, current):
+    # Retain the reviewed follow, isolation, restart and unfollow assertions.
+    # Only the two clicks that open the featured projects have moved.
+    old = b"locator('[data-tab=projects]')"
+    new = b"locator('[data-tab=topics]')"
+    if (hashlib.sha256(original).hexdigest() != '5b206ee8ee6536f5775f89dc540a4061419a7244130f90744051b4b287aabc6f'
+            or original.count(old) != 2 or current != original.replace(old, new)):
+        raise ValueError('Unreviewed project follow observer')
+    return current
 
 
 def run():
@@ -49,6 +61,20 @@ def run():
     args=SimpleNamespace(output=out/'accounts',runtime=Path(os.environ['RUNTIME']),sha256=pin,attestation=None)
     args.output.mkdir()
     with tempfile.TemporaryDirectory(prefix='reader-accounts-') as tmp:
+        here=Path(__file__).resolve().parent
+        sys.path.insert(0,str(here))
+        from browser_lab import unified_topics
+        if unified_topics(candidate):
+            # A private copy of the browser entry points only. Never write to J.
+            scripts=Path(tmp)/'topics'
+            scripts.mkdir()
+            for name in ('fixture.py','controls.json','direct.cjs'):
+                (scripts/name).symlink_to(j/name)
+            current=here.parents[2]/'municipal_reader/verification/p0/journeys.cjs'
+            script=account_journeys((j/'journeys.cjs').read_bytes(),current.read_bytes())
+            (scripts/'journeys.cjs').write_bytes(script)
+            print('Topics follow observer',hashlib.sha256(script).hexdigest(),flush=True)
+            p.HERE=scripts
         lab=p.Lab(Path(tmp).resolve(),args)
         try:
             lab.stage('candidate',candidate,pin)

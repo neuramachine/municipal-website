@@ -177,7 +177,7 @@ class Qualification(unittest.TestCase):
             self.assertIsNone(qa.verified_rollback(self.root,item,result))
             baseline.write_bytes(original)
             self.assertEqual(qa.verified_rollback(self.root,item,result),qa.digest(self.report))
-            qa.evaluate_browser.assert_called_once_with(saved,item)
+            qa.evaluate_browser.assert_called_once_with(saved,item,unified=False)
             qa.fresh_maps.assert_called_once_with(saved,item)
             (saved/'facts.json').write_text('changed')
             with self.assertRaisesRegex(ValueError,'Changed rollback evidence'):
@@ -214,7 +214,7 @@ class Qualification(unittest.TestCase):
         with patch.object(qa,'locked',return_value='test'),patch.object(qa,'private_environment'), \
              patch.object(qa.g1,'model_inventory',return_value={}),patch.object(qa,'launch',simulated), \
              patch.object(qa,'fresh') as fresh,patch.object(qa,'history') as history, \
-             patch.object(qa,'verified_rollback',return_value='f'*64 if reuse else None), \
+             patch('browser_lab.unified_topics',return_value=False),patch.object(qa,'verified_rollback',return_value='f'*64 if reuse else None), \
              patch.object(qa,'switch') as rehearsal,patch.object(qa,'issue',side_effect=ValueError('No handoff')):
             if switch_fails:
                 rehearsal.side_effect=ValueError('Missing rehearsal')
@@ -402,6 +402,53 @@ class Qualification(unittest.TestCase):
             rows[-1]['targets'].pop()
             with self.assertRaisesRegex(ValueError,'Missing navigation action'):
                 qa.navigation_contrast(self.root,item)
+
+    def test_follow_observer_changes_only_the_two_directory_clicks(self):
+        from fresh_suite import account_journeys
+        current=(qa.READER/'p0/journeys.cjs').read_bytes()
+        old=b"locator('[data-tab=projects]')"
+        new=b"locator('[data-tab=topics]')"
+        self.assertEqual(current.count(new),2)
+        original=current.replace(new,old)
+        self.assertEqual(account_journeys(original,current),current)
+        for locked,edited in ((original,current.replace(new,old,1)), (original,current+b' '),
+                              (original+b' ',current+b' ')):
+            with self.assertRaises(ValueError):
+                account_journeys(locked,edited)
+
+    def test_navigation_layout_and_directory_contrast(self):
+        from browser_lab import unified_topics
+        shell=self.root/'site/development/municipal_reader/site/progress-timeline/shell.js'
+        shell.parent.mkdir(parents=True)
+        for separate,link in ((True,False),(False,True),(True,True),(False,False)):
+            shell.write_text('<button data-tab="topics">'+separate*'<button data-tab="projects">'+link*'rh-directory-link')
+            if link==separate:
+                with self.assertRaises(ValueError):
+                    unified_topics(self.root)
+            else:
+                self.assertEqual(unified_topics(self.root),link)
+        actions=['area','topics','finance','insights','officials','projects']
+        rows=[]
+        for profile,engine in qa.PROFILES.items():
+            targets=[dict(tab=tab,sel='#reader-home .rh-tabs button[data-tab="'+tab+'"]',
+                          file=profile+'-tab-'+tab,text='label',scale=1,duplicate=False) for tab in actions]
+            targets[-1]['sel']='#reader-home #rh-content button.rh-directory-link'
+            rows.append(dict(id='G5.tabs',profile=profile,engine=engine,identity=self.items['candidate']['pin'],
+                             edition=self.items['candidate']['snapshot'],attempt=1,status='PASS',network=[],
+                             errors=[],targets=targets,quiet=[dict(started=3,ended=3,idle=510,elapsed=525) for _ in range(2)]))
+        with patch.object(qa,'lines',return_value=rows),patch.object(qa,'contrast',return_value=5):
+            def read():
+                return qa.navigation_contrast(self.root,self.items['candidate'],unified=True)
+            self.assertEqual(len(read()),18)
+            for defect in (dict(started=4),dict(idle=499),dict(elapsed=5501),dict(started=0,ended=0)):
+                with patch.dict(rows[1]['quiet'][1],defect), self.assertRaisesRegex(ValueError,'quiet interval'):
+                    read()
+            rows[1]['targets'][-1]['sel']=rows[1]['targets'][1]['sel']
+            with self.assertRaisesRegex(ValueError,'Invalid navigation sample'):
+                read()
+            rows[1]['targets'].pop()
+            with self.assertRaisesRegex(ValueError,'Missing navigation action'):
+                read()
 
     def test_unapproved_archive(self):
         fake=self.root/'old.json'

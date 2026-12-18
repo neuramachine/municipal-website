@@ -21,6 +21,7 @@ def disclosure_observer():
 
 # The original journeys remain immutable and covered by qa_inputs.json.
 JOURNEY_SHA256 = {
+    'journeys_v2/topics-contrast.cjs': '7cffcdb201ca62780d250703f3fbdc69e490e85a7bf7d5d4c0770e6983ba2327',
     'journeys_v2/finish.cjs': 'c1c18c268dbd8c89112d0a90298a4f17aaa110a0de35fbd7447b4ba781c0a994',
     'journeys_v2/recovery.cjs': '65dcb41f66d5c405a309ceb564d53f3daa2630b9189bd0ae93d8f0a1e63923b1',
     'journeys_v2/map.cjs': 'e072289b41237698b44f749159886962a220ad09e18931def2fee987376a3f9f',
@@ -32,6 +33,15 @@ JOURNEY_SHA256 = {
     '../../../municipal_reader/verification/map-retry.cjs': 'c082d93fbdaca2a80116eded188c19f2b26c81729170079688644f0b41bdf045',
     '../macos/map-evidence.js': '2c975eb69576c376df08ce73fb4bfd853853b7a744facef9efdfe2060bb7efd9',
 }
+
+
+def unified_topics(package):
+    shell = (package/'site/development/municipal_reader/site/progress-timeline/shell.js').read_bytes()
+    separate = b'<button data-tab="projects"' in shell
+    directory = b'rh-directory-link' in shell
+    if separate == directory or b'<button data-tab="topics"' not in shell:
+        raise ValueError('Unknown Reader navigation')
+    return directory
 
 
 def journey_observers():
@@ -60,6 +70,7 @@ def run(args):
                X=str(qa/'regression'), C=str(qa), Q=str(b/'reader-phase3b'),
                Y=str(b/'reader-recheck'), LAST=str(out.parent), F2=str(args.candidate))
     observers=journey_observers()
+    tabs='topics-contrast.cjs' if unified_topics(args.candidate) else 'tab-contrast.cjs'
     failures=[]
     with tempfile.TemporaryDirectory(prefix='reader-qualification-') as tmp:
         lab=Lab(Path(tmp).resolve(),args)
@@ -72,7 +83,7 @@ def run(args):
             save(config,dict(port=lab.port,root=str(dest/'releases/candidate'),out=str(out),
                              identity=identity,profiles=regression.PROFILES,axe=str(nav/'axe.min.js')))
             tasks=[qa/'p1/access.cjs',b/'reader-recheck/instrument/accessible.cjs',follow/'manual.cjs',
-                   observers/'tab-contrast.cjs',disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
+                   observers/tabs,disclosure_observer(),args.reader/'check-reader-reflow.cjs',qa/'p1/focused.cjs',
                    nav/'witness.cjs',observers/'search-delivery.cjs',Path(__file__).with_name('timing.cjs')]
             if args.reflow_only:
                 tasks=[args.reader/'check-reader-reflow.cjs']

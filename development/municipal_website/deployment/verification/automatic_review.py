@@ -67,17 +67,25 @@ class LayoutFailure(ValueError):
                 self.mobile['mobile_'+engine]='PASS'
 
 
-def navigation_contrast(folder, item):
+def navigation_contrast(folder, item, *, unified=False):
+    tabs=['area','topics','finance','insights','officials','projects'] if unified else ['area','topics','projects']
     rows=lines(folder/'tabs.jsonl')
     matrix(rows,3,item,'Missing navigation contrast profiles')
     ratios=[]
     for r in rows:
         require(r['id']=='G5.tabs' and r['engine']==PROFILES[r['profile']] and
                 not r.get('error') and not r['network'],'Navigation evidence mismatch')
-        require([t['tab'] for t in r['targets']]==['area','topics','projects'],'Missing navigation action')
+        if unified:
+            quiet=r.get('quiet',[])
+            require(len(quiet)==2 and all(q['started']==q['ended']>0 and 500<=q['idle']<=q['elapsed']<=5500
+                    for q in quiet) and quiet[0]['started']<=quiet[1]['started'],
+                    'Missing navigation network activity or quiet interval')
+        require([t['tab'] for t in r['targets']]==tabs,'Missing navigation action')
         for t in r['targets']:
             tab=t['tab']
-            require(t['sel']=='#reader-home .rh-tabs button[data-tab="'+tab+'"]' and
+            selector=('#reader-home #rh-content button.rh-directory-link' if unified and tab=='projects'
+                      else '#reader-home .rh-tabs button[data-tab="'+tab+'"]')
+            require(t['sel']==selector and
                     t['file']==r['profile']+'-tab-'+tab and t['text'].strip() and
                     t['scale']==1 and type(t['duplicate']) is bool,'Invalid navigation sample')
             ratio=contrast(folder,t)
@@ -347,7 +355,7 @@ def network(root,out,item):
           'injected interruptions,',unfinished,'background reads unfinished at teardown')
 
 
-def evaluate_browser(out,item,*,current=True):
+def evaluate_browser(out,item,*,current=True,unified=False):
     base=out/'browser'
     run=load(base/'run.json')
     require(run['cleanup'] and not run['identity']['development'] and
@@ -363,7 +371,7 @@ def evaluate_browser(out,item,*,current=True):
             for r in audit),'Targeted axe follow-up missing or failed')
     browser([(r,base) for r in rows('manual')],(close,base),(zoom,base),out/'run.log',
             item['pin'],item['snapshot'],{r['profile']:r for r in audit},
-            navigation=navigation_contrast(base,item) if current else ())
+            navigation=navigation_contrast(base,item,unified=unified) if current else ())
     require(not run['failures'],'Incomplete browser tasks '+str(run['failures']))
 
 
@@ -594,7 +602,8 @@ def fresh(root,folder,item,out,python,env):
     launch(out/'run.log',cmd+[HERE/'browser_lab.py',*common,'--output',out/'browser','--sha256',
            item['pin'],'--workspace',root,'--reader',READER,'--full'],env)
     network(root,out,item)
-    evaluate_browser(out,item,current=True)
+    from browser_lab import unified_topics
+    evaluate_browser(out,item,current=True,unified=unified_topics(folder))
     fresh_maps(out,item)
     legacy=root/'reader-dec16/candidate'
     recovery=load(root.parent/'reader-rc/safeguards/recovery.json')
@@ -607,7 +616,7 @@ def fresh(root,folder,item,out,python,env):
             result['verified_restored_models']==g1.MODELS and all(result.values()),'Recovery failure')
 
 
-def verified_rollback(root, item, evidence):
+def verified_rollback(root, item, evidence, *, unified=False):
     """Only reuse a former candidate backed by its enrolled, complete QA pair."""
     # Later editions have their own independently managed reference files.
     # The original report records only the locked baseline reference digest.
@@ -651,7 +660,7 @@ def verified_rollback(root, item, evidence):
     regression(load(saved/'regression/results.json'),load(saved/'facts.json'))
     account_results(saved/'accounts')
     network(root,saved,item)
-    evaluate_browser(saved,item)
+    evaluate_browser(saved,item,unified=unified)
     fresh_maps(saved,item)
     recovery=load(saved/'recovery.json')
     require(recovery['restored_candidate']['manifest_sha256']==item['pin'] and
@@ -759,7 +768,8 @@ def qualify(args):
             # Catch a failed switch before spending time on either standalone suite.
             switch(root,folders,items,out,python,env)
             fresh(root,folders['candidate'],items['candidate'],out/'candidate',python,env)
-            proof=verified_rollback(root,items['rollback'],evidence)
+            from browser_lab import unified_topics
+            proof=verified_rollback(root,items['rollback'],evidence,unified=unified_topics(folders['rollback']))
             if proof:
                 evidence['rollback_qualification_sha256']=proof
             else:
