@@ -1839,14 +1839,13 @@
       activation?.disconnect();activation=null;
     }
     function fallback(){
-      // A hidden decision still preloads GovMap. If that fails, replacing
-      // the iframe during Back/Forward can restore the wrong document.
-      // Keep only the latest intent and switch when the resident opens Map.
-      const panel=frame.closest('#narrative-map[inert]');
+      // Let GovMap preload. Replacing an iframe during navigation can
+      // restore the wrong document on Back and cancel its local reads.
+      const panel=frame.closest('#narrative-map[inert],#reader-home[inert],#reader-home[hidden]');
       if(!panel){switchTo(true);return;}
       stop();
-      activation=new MutationObserver(()=>{if(!panel.inert)switchTo(true);});
-      activation.observe(panel,{attributes:true,attributeFilter:['inert']});
+      activation=new MutationObserver(()=>{if(!panel.inert&&!panel.hidden)switchTo(true);});
+      activation.observe(panel,{attributes:true,attributeFilter:['inert','hidden']});
     }
     function switchTo(next){
       if(signal?.aborted)return;

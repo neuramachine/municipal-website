@@ -399,6 +399,10 @@
     if(boundary?.crs!==2039||!boundary.bounds?.every(Number.isFinite)||boundary.bounds.length!==4){
       failed();return;
     }
+    // Nearby already loaded this edition before mounting the frame. The
+    // same-origin local renderer can reuse it across provider switches.
+    frame.readerGeography=pack;
+    signal.addEventListener('abort',()=>{delete frame.readerGeography;},{once:true});
     const [x0,y0,x1,y1]=boundary.bounds;
     let revision=0,delivered=0,cancelTap,pendingView;
     let lastFocus,wireId=0,layerChange=false;
