@@ -628,6 +628,7 @@ class Proxy(BaseHTTPRequestHandler):
     def approved_results(self, value, path):
         results = []
         remapped = {}
+        sources = getattr(self.server, 'reader_sources', None)
         for index, row in enumerate(value.get('results', []), 1):
             href = row.get('source') or row.get('href') or ''
             url = urlsplit(href)
@@ -636,6 +637,9 @@ class Proxy(BaseHTTPRequestHandler):
                 link = url.path + ('#' + url.fragment if re.fullmatch(r'page=[0-9]+', url.fragment) else '')
                 result = {key: row[key] for key in
                           ('city', 'kind', 'title', 'body', 'matched', 'status', 'page', 'ident') if key in row}
+                # Derive the PDF hint from the approved file's digest.
+                if sources and sources.formats.get(self.server.citations[match[1]]) == 'application/pdf':
+                    result['media_type'] = 'application/pdf'
                 if path == '/context-api/ask' and row.get('source_only') is True:
                     result['source_only'] = True
                 pages = row.get('pages')
@@ -668,7 +672,6 @@ class Proxy(BaseHTTPRequestHandler):
                 claim.pop('actions', None)
                 row = results[claim['reference'] - 1]
                 doc = CORPUS_SOURCE.fullmatch(urlsplit(row['source']).path)[1]
-                sources = getattr(self.server, 'reader_sources', None)
                 if sources and (links := sources.for_quote(self.server.citations[doc],claim.get('quote',''))):
                     claim['actions'] = links
             if value.get('status') == 'answered' and not value['statements']:

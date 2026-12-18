@@ -98,7 +98,7 @@
     if(!liveCatalog)url.searchParams.delete('live');
     url.pathname=url.pathname.replace('/corpus-source/','/reader-source/');
     url.hash='';
-    const title=link.querySelector('strong')?.textContent||'מקור';
+    const title=link.querySelector('strong')?.textContent||link.title||'מקור';
     // showModal dismisses the mobile auto-popover. Keep its list position.
     const drawer=link.closest('#layout-compact-drawer:popover-open');
     const top=drawer?.querySelector('.layoutDrawerBody').scrollTop;
@@ -166,9 +166,12 @@
   get('.av-out').onclick=()=>resize(zoom-25);
   get('.av-fit').onclick=()=>resize(100);
   document.addEventListener('click',e=>{
-    const link=e.target.closest('a[data-document-id],a[data-corpus-document-id]');
+    const link=e.target.closest('a[data-document-id],a[data-corpus-document-id],#municipal-search-dropdown a[type="application/pdf"]');
     if(!link || link.origin!==location.origin || !link.pathname.startsWith('/context-api/corpus-source/') ||
        e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
+    // A direct PDF tab can silently turn into a download on phones.
+    if(link.closest('#municipal-search-dropdown') && navigator.pdfViewerEnabled !== false &&
+       !matchMedia('(max-width: 900px), (pointer: coarse)').matches)return;
     e.preventDefault();
     openSource(link);
   });

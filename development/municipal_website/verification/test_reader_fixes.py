@@ -47,6 +47,20 @@ class SourceContracts(TestCase):
         with self.assertRaises(ValueError):
             reader.document('/original','wrong',body)
 
+    def test_pdf_type_comes_from_the_approved_file(self):
+        doc, digest = 'doc-' + 'a'*20, 'a'*64
+        reader = ReaderSources(None, {})
+        proxy = SimpleNamespace(server=SimpleNamespace(citations={doc:digest}, reader_sources=reader))
+        row = dict(source='/context-api/corpus-source/'+doc+'#page=2', page=2, pages=[2,3])
+        for endpoint in ['/context-api/ask', '/context-api/search-suggestions']:
+            reader.formats[digest] = 'application/pdf'
+            result = Proxy.approved_results(proxy, dict(results=[row]), endpoint)
+            self.assertEqual(result['results'][0]['media_type'], 'application/pdf')
+            reader.formats[digest] = 'text/plain'
+            forged = dict(row, media_type='application/pdf')
+            result = Proxy.approved_results(proxy, dict(results=[forged]), endpoint)
+            self.assertNotIn('media_type', result['results'][0])
+
     def test_gateway_reconstructs_only_admitted_pages(self):
         doc = 'doc-' + 'a'*20
         path = '/context-api/corpus-source/' + doc

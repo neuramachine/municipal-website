@@ -829,6 +829,10 @@
     a.href = source ? row.source : row.href;
     if (!source) bindMatchLink(a, row.title);
     const url = new URL(a.href);
+    if (row.media_type === 'application/pdf') {
+      a.type = row.media_type;
+      if (row.title) a.title = row.title;
+    }
     if (source || url.origin !== location.origin || ![location.pathname,'/progress-timeline/'].includes(url.pathname)) {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
@@ -913,7 +917,8 @@
       if(row.href&&(!row.sources?.length||row.source!==row.href))details.append(linkTo(row, 'פתיחת ' + (kinds[row.kind] || 'הפריט')));
       if (row.sources?.length) {
         for (const source of row.sources) {
-          const link = linkTo({source:source.href}, source.page ? 'עמוד ' + source.page : 'המקור', true);
+          const link = linkTo({source:source.href, media_type:row.media_type, title:row.title},
+            source.page ? 'עמוד ' + source.page : 'המקור', true);
           if (source.title) link.title = source.title;
           details.append(link);
         }
@@ -1232,7 +1237,9 @@
   for (const type of ['pointerdown','focusin']) document.addEventListener(type, event => {
     // WebKit can focus the header when pressing a result, before its click.
     if (type === 'focusin' && event.target === header) return;
-    if (event.target.closest('dialog[open]') && stage==='done')return;
+    // A document can also be opened from suggestions before submission.
+    const dialog = event.target.closest('dialog[open]');
+    if (dialog && (stage==='done' || dialog.id==='archive-viewer')) return;
     if (!searchForm.contains(event.target) && !previousShortcut.contains(event.target)) showSearchDropdown(false);
   });
   function clearSearch() { fromHome=false; forgetLinkedLabel(); searchInput.value = ''; resetSearch(); showSearchDropdown(false); }
