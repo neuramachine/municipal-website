@@ -1138,9 +1138,28 @@
       decorate('#layout-decision-sources','papers');
       if(root.readerDecisionStatus){
         for(const card of document.querySelectorAll('#narrative-story-picker [data-item-kind=record] .nBadge:not([data-status-checked])')){
-          const label=root.readerDecisionStatus(card.closest('[data-item-id]')?.dataset.itemId);
+          const item=card.closest('[data-item-id]'), id=item.dataset.itemId;
+          const label=root.readerDecisionStatus(id);
+          const title=root.readerDecisionInfo?.(id)?.title;
+          if(title && item.querySelector('strong')){
+            item.title=title;
+            item.querySelector('strong').textContent=title;
+          }
           card.dataset.statusChecked='';
           if(label){card.textContent=label;card.title=label;card.classList.add('r-qualified');}
+        }
+      }
+      // The dashboard can build the drawer before the timeline has loaded.
+      // Keep it aligned with the decision button on subsequent rebuilds too.
+      if(root.readerDecisionInfo){
+        for(const block of root.querySelectorAll('.layoutInlineEvidence[data-view-id^="record:"]')){
+          const step=root.readerDecisionInfo(block.dataset.viewId.slice(7));
+          if(!step)continue;
+          const pages=block.querySelectorAll('.layoutInlinePassage');
+          const first=[...pages].find(page=>Number(page.dataset.page)===step.page);
+          if(!first)continue;
+          if(first!==pages[0])pages[0].before(first);
+          if(step.onlyPage)for(const page of pages)if(page!==first)page.remove();
         }
       }
       for(const card of document.querySelectorAll('#narrative-story-picker .nStoryChoice:not(:has(.rm-list-meta))')){

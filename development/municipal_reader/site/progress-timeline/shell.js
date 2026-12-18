@@ -1,6 +1,7 @@
 import {cityQuestions,insightUrl,insightRevision,sourceUrl} from './city-questions.js?v=2';
 import {withDateContext} from './decision-history.js?v=1';
-import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=24';
+import {indexChanges} from './decision-changes.js?v=1';
+import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=25';
 import {normalize} from './menu-search.js?v=5';
 import {dutyIndex,renderDirectory} from './public-duties.js?v=2';
 import {names as publicNames,team} from './duty-records.js?v=2';
@@ -1208,12 +1209,13 @@ async function startHome(){
   function arrange(){
     const he=collection.hebrew_presentation?.records||{};
     const corrected=collection.item_source_passages?.presentation_corrections||{};
-    const decisions=decisionIndex(collection);
+    const changes=indexChanges(collection,data);
+    const decisions=decisionIndex(collection,undefined,undefined,changes);
     const topic=new Map((data?.records||[]).map(r=>[r.id,r.issue]));
     if(data)evidence??=projectEvidence(data);
     const undated=new Map(Object.values(data?.events||{}).filter(e=>e.undatedLabel).map(e=>[e.record,e.undatedLabel]));
     rows=reviewedDecisions(collection,current,data)
-      .map(r=>({id:r.id,kind:'record',title:he[r.id]?.subject||r.subject,issue:topic.get(r.id),
+      .map(r=>({id:r.id,kind:'record',title:changes.get(r.id)?.step.title||he[r.id]?.subject||r.subject,issue:topic.get(r.id),
         meeting:r.meeting_id,documentId:r.document_id,subjectCode:r.decision_subject?.code,action:r.decision_type?.code,
         summary:corrected['record:'+r.id]?.final_text_he||he[r.id]?.summary||r.summary,
         date:r.date||'',undatedLabel:undated.get(r.id),type:decisions.get(r.id)?.status||r.decision_type?.label_he,

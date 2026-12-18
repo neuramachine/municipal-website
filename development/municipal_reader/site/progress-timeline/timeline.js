@@ -3,9 +3,10 @@
 import '/map-focus.js?v=27';
 import {cityQuestions,insightUrl} from './city-questions.js?v=2';
 import {indexDecisionHistory,bindDecisionDates} from './decision-history.js?v=1';
+import {indexChanges,changeViews} from './decision-changes.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
-import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=24';
+import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=25';
 import {dutyIndex, dutyViews} from './public-duties.js?v=2';
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=3';
@@ -285,9 +286,14 @@ export function mountTimeline(doc, data, nav) {
   const records = new Map(data.records.map(row => [row.id, row]));
   const questions = new Map(data.questions.map(row => [row.id, row]));
   const sourcedCities = new Set(data.questions.filter(q => q.parts.some(p => p.kind === 'source_update')).map(q => q.city));
-  const events = data.events;
+  const events = {...data.events};
   const undatedLabel=id=>events[records.get(id)?.milestone]?.undatedLabel;
-  const decisionPreview=bindDecisionDates(root,events);
+  const preview=bindDecisionDates(root,events);
+  let changes=new Map(), changeCards;
+  function decisionPreview(id) {
+    const item=preview(id), title=changes.get(item?.recordId)?.step.title;
+    return title ? {...item,title} : item;
+  }
   const decisionHistory = indexDecisionHistory(data);
   const evidenceByIssue=projectEvidence(data);
   const publishedMilestones = new Set(data.records.filter(r => r.is_decision && r.original_live).map(r => r.milestone));
@@ -420,8 +426,14 @@ export function mountTimeline(doc, data, nav) {
     if (!nativeRecords) {
       collection = JSON.parse(get('decision-collection').textContent);
       if (collection) {
-        sources=bindDecisionSources(doc,collection,id=>events[records.get(id)?.milestone],verifiedCopy);
+        changes=indexChanges(collection,data);
+        changeCards=changeViews({changes,el,recordLink,copyLink,sourceLink});
+        for(const {step,event} of changes.values()){
+          events[event.id]={...event,heading:step.title||event.heading,pages:step.onlyPage?[step.page]:event.pages};
+        }
+        sources=bindDecisionSources(doc,collection,id=>events[records.get(id)?.milestone],verifiedCopy,changes);
         root.readerDecisionStatus=sources.badge;
+        root.readerDecisionInfo=id=>changes.get(id)?.step;
         const info=coverageDetails(doc,()=>collection,()=>cityPicker.value,()=>data);
         cityPicker.addEventListener('change',()=>{info.open=false;});
         doc.querySelector('.layoutCollectionOverview')?.append(info);
@@ -435,7 +447,7 @@ export function mountTimeline(doc, data, nav) {
         menuKey = '';
         const he = collection.hebrew_presentation?.records || {};
         nativeRecords = new Map(collection.episodes.map(r => [r.id,{
-          municipality_id:r.municipality_id, subject:he[r.id]?.subject || r.subject,
+          municipality_id:r.municipality_id, subject:changes.get(r.id)?.step.title || he[r.id]?.subject || r.subject,
           document_id:r.document_id, date:r.date
         }]));
         linksByRecord = new Map(Object.entries(collection.resident_decision_context || {}).map(([id,profile])=>[id,profile.links]));
@@ -481,6 +493,9 @@ export function mountTimeline(doc, data, nav) {
       !state.p.has('record') && !state.single && !state.paired && topicStages.includes(record?.milestone);
     const selected = !story && record?.issue === i.id ? record.milestone : null;
     const history = selected ? decisionHistory(selected) : new Set(topicStages);
+    // Preserve the reviewed topic view. Only a selected decision can extend
+    // its own timeline to an explicitly connected administrative procedure.
+    if(selected)for(const step of changes.get(record.id)?.chain||[])history.add(records.get(step.id).milestone);
     const observed = e => (e.observed || '').replace('-H1','-01').replace('-H2','-07');
     const connected = [...history].map(id => events[id]).sort((a,b) =>
       Number(!a.observed)-Number(!b.observed) || observed(a).localeCompare(observed(b)) || a.seq-b.seq);
@@ -524,7 +539,9 @@ export function mountTimeline(doc, data, nav) {
   }
   function stageSource(e, question=false) {
     const group = el('div', '', 'pt-source');
-    markCitedPages(group,{title:e.source_title,sha:e.source.sha,pages:e.pages,record:e.record});
+    const entry=changes.get(e.record);
+    const pages=entry?.event.id===e.id ? [entry.step.page] : e.pages;
+    markCitedPages(group,{title:e.source_title,sha:e.source.sha,pages,record:e.record});
     if (question) {
       const info = el('p','','rq-issuer');
       if (e.display_date) info.append(el('bdi',e.display_date),' · ');
@@ -809,18 +826,22 @@ export function mountTimeline(doc, data, nav) {
         appendLinks(evidence,sourceLink(source.title,source.url));
       }
       for (const s of part.sources || []) {
+        const relatedSources=citedEvents.filter(event=>event.source.sha===s.sha);
+        const event=relatedSources.length===1 ? relatedSources[0] : null;
+        const entry=changes.get(event?.record);
+        const pin=entry && entry.event.id===event.id && s.pages.includes(entry.step.page) ? entry.step : null;
+        const pages=pin?.onlyPage ? [pin.page] : s.pages;
         const row=el('div','','pt-source-citation');
         const titleLink=s.url&&sourceLink(s.title,s.url);
         const title=titleLink||el('span',s.title);
         title.className='pt-citation-title';
-        const metadata=[s.publisher,s.pages.length?'עמ׳ '+s.pages.join(', '):''].filter(Boolean).join(' · ');
+        const metadata=[s.publisher,pages.length?'עמ׳ '+pages.join(', '):''].filter(Boolean).join(' · ');
         row.append(title);
         if(metadata)row.append(el('p',metadata,'pt-citation-meta'));
         if (part.kind === 'record_request') { group.append(row); continue; }
-        const copy=s.sha && copyLink(s.copy_label||'העותק שנבדק',s.sha,s.pages[0]);
+        const copy=s.sha && copyLink(s.copy_label||'העותק שנבדק',s.sha,pin?.page||pages[0]);
         if(copy){if(copy.tagName==='A')copy.className='pt-citation-copy';row.append(copy);}
-        const relatedSources=citedEvents.filter(event=>event.source.sha===s.sha);
-        markCitedPages(row,{title:s.title,sha:s.sha,pages:s.pages,
+        markCitedPages(row,{title:s.title,sha:s.sha,pages:pin?[pin.page]:pages,
           eventPages:relatedSources.flatMap(event=>event.pages),record:relatedSources.find(event=>event.record)?.record});
         evidence.append(row);
       }
@@ -1706,6 +1727,9 @@ export function mountTimeline(doc, data, nav) {
       for(const e of undated)list.append(stageItem(e,view));
       body.append(section('החלטות ללא מועד ידוע',list));
     }
+    // A permit, public notice or estimate can explain the history without
+    // counting as another committee decision.
+    if(timeline.scoped && !progressPanel.hidden)appendLinks(body,changeCards?.comparison(state.current));
     footer.replaceChildren();
     const count = data.web.filter(w => w.issue === i.id).length;
     if (count) {
@@ -1726,7 +1750,7 @@ export function mountTimeline(doc, data, nav) {
   function protocolDecisions(rows) {
     const items = el('ul','','pt-protocol-decisions');
     for (const other of rows) {
-      const a = link(other.title,nav.href(routeFor(other.id,state.city)));
+      const a = link(changes.get(other.id)?.step.title||other.title,nav.href(routeFor(other.id,state.city)));
       a.target = '_top';
       const row = el('li'); row.append(a); items.append(row);
     }
@@ -2006,14 +2030,16 @@ export function mountTimeline(doc, data, nav) {
       meta.append(actions);
       details.append(meta,el('h1',decision.title,'r-title'));
     }
-    const summary = section(heading,el('p',decision.text));
+    const warning=changeCards?.warning(decision.recordId);
+    if(warning)details.append(warning);
+    const summary = section(warning?'מה נרשם בפרוטוקול':heading,el('p',decision.text));
     summary.classList.add('pt-decision-summary');
     sources?.attach(summary,decision.recordId);
     details.append(summary);
     if (decision.limitation && !decision.text?.includes(decision.limitation)) {
       summary.append(el('p',decision.limitation,'r-limit'));
     }
-    appendLinks(details,duties?.entry(decision.recordId));
+    appendLinks(details,changeCards?.comparison(decision.recordId),duties?.entry(decision.recordId));
     for(const entry of cityQuestions(state.city,data)){
       if(!entry.records.includes(decision.recordId))continue;
       const broader=link('',insightUrl(state.city,entry.id),'rq-topic-link rq-broader');
@@ -2062,7 +2088,7 @@ export function mountTimeline(doc, data, nav) {
   function decisionCardDetail(decision) {
     const meta = el('div','','pt-decision-modal-meta');
     if (decision.date) meta.append(el('span',decision.date,'layoutEventDate'));
-    if (decision.label) meta.append(el('small',decision.label));
+    if (decision.label && decision.label!==decision.type?.label_he) meta.append(el('small',decision.label));
     if (decision.type) meta.append(el('span',sources?.badge(decision.recordId)||decision.type.label_he,'nDecisionType'));
     return {title:decision.title,body:[meta,decisionCardBody(decision,true)],decisionCard:true};
   }
@@ -2233,6 +2259,15 @@ export function mountTimeline(doc, data, nav) {
     renderSelectedDecision(selectedCard);
     for (const card of cards) {
       if (card.tagName !== 'BUTTON') continue;
+      const step=changes.get(card.dataset.episodeId)?.step;
+      if(step && card.dataset.eventId==='record-'+step.id){
+        const badge=card.querySelector('.nDecisionType'), subject=card.querySelector(':scope > span:not(.nDecisionType)');
+        if(badge && badge.textContent!==step.status)badge.textContent=badge.title=step.status;
+        if(subject && step.title && subject.textContent!==step.title)subject.textContent=step.title;
+        const label=[card.querySelector('.layoutEventDate')?.textContent,card.querySelector('small')?.textContent,
+          subject?.textContent,step.status].filter(Boolean).join(' · ');
+        if(card.getAttribute('aria-label')!==label)card.setAttribute('aria-label',label);
+      }
       if (card === selectedCard || card.hasAttribute('data-related-decision')) {
         card.removeAttribute('aria-haspopup');
         card.setAttribute('aria-controls',reader.id);

@@ -67,6 +67,7 @@ READER_INTERNAL = '/__resident_reader'
 READER_ASSETS = frozenset('/' + name for name in '''
 ask-layout.js mark.svg reader.css reader.js source-viewer.css source-viewer.js welcome.css
 progress-timeline/index.html progress-timeline/shell.js progress-timeline/timeline.js
+progress-timeline/decision-changes.js progress-timeline/change-cases.js
 progress-timeline/question-header.js
 progress-timeline/city-questions.js progress-timeline/national-statistics.js
 '''.split())

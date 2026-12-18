@@ -877,7 +877,7 @@ const reviewed = new Map([
 const labels={request:'תיאור הבקשה', decision:'ההחלטה', conditions:'תנאי ההיתר'};
 
 // Use the same source and status checks on the feed and the full card.
-export function decisionIndex(collection, eventFor=()=>null, verifiedCopy=()=>null) {
+export function decisionIndex(collection, eventFor=()=>null, verifiedCopy=()=>null, changes) {
   const views=collection.item_source_passages?.views||{};
   const evidence=new Map((collection.evidence||[]).map(row=>[row.id,row]));
   const byRecord=new Map();
@@ -892,10 +892,12 @@ export function decisionIndex(collection, eventFor=()=>null, verifiedCopy=()=>nu
   }
   for(const row of collection.episodes){
     const view=views['record:'+row.id];
+    const step=changes?.get(row.id)?.step;
     const event=eventFor(row.id);
     const links=[];
     for(const p of view?.passages||[]){
       const source=evidence.get(p.evidence_id);
+      if(step?.onlyPage && p.page!==step.page)continue;
       if(!source||source.document_id!==row.document_id||!row.evidence_ids?.includes(p.evidence_id)||
         !p.image_height||!p.image_width)continue;
       const same=event?.source?.sha&&event.source.sha===source.document_sha256;
@@ -915,21 +917,21 @@ export function decisionIndex(collection, eventFor=()=>null, verifiedCopy=()=>nu
           regions,quote:p.quote_he||((p.page===source.primary_page&&view.coverage==='supported')?view.text_he:'')});
       }
     }
-    // Page-level evidence is useful too. Only a reviewed condition may
-    // change the displayed status, and never the stored action.
+    // A documented qualification changes the display, never the stored action.
     const approved=row.decision_type?.code==='approved';
     const status=approved&&links.some(l=>l.key==='conditions')?'אישור בתנאים':
       approved&&row.decision_subject?.code==='building_permit_request'?'אישור בקשה':'';
-    byRecord.set(row.id,{status,links,permit:approved&&row.decision_subject?.code==='building_permit_request'});
+    byRecord.set(row.id,{status:step?.status||status,links,page:step?.page,
+      permit:!step?.warning&&approved&&row.decision_subject?.code==='building_permit_request'});
   }
 
   return byRecord;
 }
 
-export function decisionSources(doc, collection, eventFor, verifiedCopy) {
+export function decisionSources(doc, collection, eventFor, verifiedCopy, changes) {
   const root=doc.getElementById('rag-dashboard');
   const preview=doc.getElementById('source-snapshot-dialog');
-  const byRecord=decisionIndex(collection,eventFor,verifiedCopy);
+  const byRecord=decisionIndex(collection,eventFor,verifiedCopy,changes);
   function open(trigger,link){
     const {p,href,title,quote,regions}=link;
     root.showSourceSnapshot(trigger,{label:title,sourceHref:href,width:p.image_width,height:p.image_height,
@@ -988,7 +990,8 @@ export function decisionSources(doc, collection, eventFor, verifiedCopy) {
       summary.append(note);
     }
     const specific=entry.links.filter(l=>l.key);
-    const visible=specific.length?specific:[entry.links.find(l=>l.regions.length)||entry.links[0]].filter(Boolean);
+    const visible=specific.length?specific:[entry.links.find(l=>l.p.page===entry.page)||
+      entry.links.find(l=>l.regions.length)||entry.links[0]].filter(Boolean);
     for(const link of visible){
       const button=doc.createElement('button');
       button.type='button';
