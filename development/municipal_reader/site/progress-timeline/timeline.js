@@ -1,6 +1,7 @@
 // The timeline runs in the Reader window, while the dashboard has its own
 // window. Direct links need polygon tests before any address search runs.
 import '/map-focus.js?v=27';
+import {cityQuestions,insightUrl} from './city-questions.js?v=2';
 import {indexDecisionHistory,bindDecisionDates} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
@@ -2013,6 +2014,15 @@ export function mountTimeline(doc, data, nav) {
       summary.append(el('p',decision.limitation,'r-limit'));
     }
     appendLinks(details,duties?.entry(decision.recordId));
+    for(const entry of cityQuestions(state.city,data)){
+      if(!entry.records.includes(decision.recordId))continue;
+      const broader=link('',insightUrl(state.city,entry.id),'rq-topic-link rq-broader');
+      broader.target='_top';
+      const action=el('strong','לתמונה הרחבה');
+      action.append(icon('left'));
+      broader.append(el('span',entry.title),action);
+      details.append(broader);
+    }
     if(project && !full){
       const update=projectUpdate(project);
       const {cards,broader}=contextCards(project,decision.recordId,update,decision);
