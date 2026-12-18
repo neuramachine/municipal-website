@@ -21,11 +21,6 @@ CITY = 'municipality-katzrin'
 LOCAL = '127.0.0.1'
 PAGE = '/progress-timeline/'
 POLICY_FILES = {'/privacy':'privacy.html', '/terms':'terms.html', '/policy.css':'policy.css'}
-POLICY_FOOTER = ('<footer dir="rtl" style="display:flex;justify-content:center;gap:18px;'
-                 'background:white;border-top:1px solid #dde5f1;font:14px/28px Arial,sans-serif">'
-                 '<a style="color:#34527a" href="/privacy" target="_blank" rel="noopener">מדיניות פרטיות</a>'
-                 '<a style="color:#34527a" href="/terms" target="_blank" rel="noopener">תנאי שימוש</a>'
-                 '</footer>').encode()
 MAP_ROUTES = {
     '/context-api/context', '/context-api/places', '/context-api/place',
     '/context-api/resident-geography', '/context-api/map-config',
@@ -579,15 +574,12 @@ class Proxy(BaseHTTPRequestHandler):
                     ('Content-Security-Policy',TEXT_POLICY)])
             pages = self.server.reader_pages if reader else None
             if (path == PAGE or (reader and path == PAGE+'index.html')) and (self.server.accounts or pages):
-                # The shell's single flexible grid row leaves room for a natural-height footer.
                 body = response.read()
                 policy = response.getheader('Content-Security-Policy')
                 if mime != 'text/html' or not policy or body.count(b'</body>') != 1:
                     return self.reply(502)
                 if pages:
                     body = pages.render(body, parse_qs(urlsplit(target).query, keep_blank_values=True))
-                if self.server.accounts:
-                    body = body.replace(b'</body>', POLICY_FOOTER + b'</body>')
                 if self.server.release_pin:
                     from release_assets import page
                     body, policy = page(body, policy, self.server.release_pin)

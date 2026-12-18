@@ -152,10 +152,7 @@ async function check(browserType,phone,sizes){
           result.toolbar<=52*result.rows,JSON.stringify(result));
         assert.ok(result.height>height*.40 && result.width>=width*.50 && result.inView && result.reachable,JSON.stringify(result));
         if(phone && width>height){
-          // The signed-in site reserves a row outside the Reader for its two policy links.
-          const footer=page.locator('body > footer:has(a[href="/privacy"]):has(a[href="/terms"])');
-          const reserved=(await footer.count())?(await footer.boundingBox()).height:0;
-          assert.ok(reserved<=30 && result.height+reserved>=height-1,JSON.stringify({result,reserved}));
+          assert.ok(result.height>=height-1,JSON.stringify(result));
         }
         console.log(width+'x'+height,'map',result.width+'x'+result.height,'related button reachable');
       }
