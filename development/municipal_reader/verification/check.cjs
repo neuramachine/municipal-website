@@ -101,7 +101,8 @@ async function check(browserType,phone,sizes){
               button.width>0 && button.left>=guide.right && button.left-guide.right<=12 &&
               Math.abs(button.y-guide.y)<=2 && trigger.getAttribute('aria-controls')==='narrative-map',
             buttonHeight:button.height,barHeight:rect('.pt-bar').height,
-            mapHidden:q('#narrative-map').inert && rect('#layout-govmap').height===0,
+            mapHidden:q('#narrative-map').inert && rect('#layout-govmap').height>0 &&
+              root.ownerDocument.defaultView.getComputedStyle(q('#layout-govmap')).visibility==='hidden',
             titleY:rect('.r-title').top,headerY:rect('.SearchHeader').bottom,
             nav:rect('.layoutSectionNav').height>0,
             buttons:[...root.querySelectorAll('.layoutSectionNav button')].map(n=>n.getBoundingClientRect().height).filter(Boolean)};

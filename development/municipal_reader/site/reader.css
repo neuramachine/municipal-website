@@ -216,9 +216,20 @@ body.reader #rag-dashboard#rag-dashboard{gap:0;padding:0;max-width:none;width:10
 .reader #rag-dashboard#rag-dashboard .pt-progress-panel :is(p,li,a,button,strong,small){font-size:16px;line-height:1.5;max-height:none;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:unset}
 .reader #rag-dashboard#rag-dashboard .pt-progress-header{height:auto;margin-bottom:14px}
 .reader #rag-dashboard#rag-dashboard .pt-progress-header h2{font-size:23px;color:var(--ink);line-height:1.3;white-space:normal}
-/* The map has its own viewport. Its provider and selection stay mounted
-   while reading, without intercepting the scroll wheel or keyboard focus. */
-body.reader:not(.map-expanded) #rag-dashboard #narrative-map,
+/* Only the surrounding page changes when Map opens. Its toolbar, notes and
+   summary must already occupy their final rows when GovMap fits the view. */
+body.reader:not(.map-expanded) #rag-dashboard #narrative-map{
+  position:fixed!important;inset:var(--header) auto auto 0!important;margin:0!important;
+  visibility:hidden!important;pointer-events:none!important;overflow:clip!important;
+  width:calc(100% - clamp(328px,27.5vw,410px) - 3 * var(--gap))!important;
+  height:calc(100dvh - var(--header) - 2 * var(--gap))!important
+}
+@media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
+  body.reader:not(.map-expanded) #rag-dashboard #narrative-map{
+    inset:54px 0 auto!important;border:none!important;width:100%!important;
+    height:calc(100dvh - 54px - env(safe-area-inset-bottom,0px))!important
+  }
+}
 body.reader.map-expanded #rag-dashboard .r-open-map{display:none!important}
 .reader #rag-dashboard#rag-dashboard .protocolMapActions :is(button,summary,a){min-height:36px}
 .reader #rag-dashboard#rag-dashboard #narrative-map :is(.pt-map-caption,.pt-map-caption strong,.pt-map-actions button,.protocolMapDiscrepancies,.protocolLocalLegend button){font-size:14px;line-height:1.4}
@@ -712,11 +723,12 @@ body.reader.map-expanded #narrative-map{height:100%!important;max-height:none!im
   align-items:stretch!important;justify-content:flex-start!important;margin:0!important;visibility:visible!important;clip-path:none!important;
   position:relative!important;pointer-events:auto!important;overflow:clip!important;min-height:0!important
 }
-body.reader.map-expanded #narrative-map .layoutGovMapFrame{
+body.reader #rag-dashboard #narrative-map .layoutGovMapFrame{
   flex:1 1 0px!important;height:0!important;min-height:0!important;max-height:none!important
 }
 body.reader #narrative-map .rm-loading{display:none}
-body.reader.map-expanded #narrative-map:is([data-map-render=loading],:not([data-map-render])[aria-busy=true]) .rm-loading{
+body.reader #narrative-map:is([data-map-refreshing],[data-map-positioning]) .layoutGovMapFrame{visibility:hidden}
+body.reader.map-expanded #narrative-map:is([data-map-refreshing],[data-map-positioning],[data-map-render=loading],:not([data-map-render])[aria-busy=true]) .rm-loading{
   display:flex;align-items:center;gap:8px;pointer-events:none;position:absolute;
   top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 14px;
   background:var(--paper);color:var(--brand);border:1px solid var(--rule);border-radius:10px;
@@ -742,7 +754,7 @@ body.reader #narrative-map .protocolMapDiscrepancies:not([hidden]){background:#f
  body.reader.map-expanded .pt-selected-decision .pt-decision-context .pt-decision-topic{margin-top:4px!important}
 }
 @media(min-width:901px) and (max-width:1060px){
- body.reader.map-expanded #narrative-map .rm-quick button>.rm-count{display:none!important}
+ body.reader #narrative-map .rm-quick button>.rm-count{display:none!important}
  body.reader #narrative-map .protocolMapActions button.protocolAerial{font-size:0!important;gap:0!important}
  body.reader #narrative-map .protocolMapActions button.protocolAerial:after{display:none!important}
  body.reader .pt-bar .pt-modes{gap:10px!important}
@@ -762,12 +774,12 @@ body.reader #narrative-map .protocolMapDiscrepancies:not([hidden]){background:#f
  body.reader.map-expanded .mainCivicWorkspace{width:100%!important;height:100%!important;flex:1 1 auto!important;margin:0!important;min-height:0!important}
  body.reader.map-expanded .timelinePanel{display:none!important}
  body.reader.map-expanded #rag-dashboard #narrative-map{width:100%!important;height:100%!important;min-height:0!important;display:flex!important;flex:1 1 0px!important;border:none!important;border-radius:0!important}
- body.reader.map-expanded #narrative-map .protocolMapTools{padding:0 12px!important;border-top:0!important;background:var(--surface)!important}
- body.reader.map-expanded #narrative-map .protocolMapActions .rm-quick{display:none!important}
- body.reader.map-expanded #narrative-map .protocolMapActions .rm-point-actions{display:inline-flex!important;gap:1px}
- body.reader.map-expanded #narrative-map .protocolMapActions:has(.rm-point-actions) :is(.rm-layers-text,.protocolLayerCount){display:none!important}
- body.reader.map-expanded #narrative-map .protocolMapActions:has(.rm-point-actions) button.protocolAerial{font-size:0!important;gap:0!important}
- body.reader.map-expanded #narrative-map .protocolMapActions:has(.rm-point-actions) button.protocolAerial:after{display:none!important}
+ body.reader #narrative-map .protocolMapTools{padding:0 12px!important;border-top:0!important;background:var(--surface)!important}
+ body.reader #narrative-map .protocolMapActions .rm-quick{display:none!important}
+ body.reader #narrative-map .protocolMapActions .rm-point-actions{display:inline-flex!important;gap:1px}
+ body.reader #narrative-map .protocolMapActions:has(.rm-point-actions) :is(.rm-layers-text,.protocolLayerCount){display:none!important}
+ body.reader #narrative-map .protocolMapActions:has(.rm-point-actions) button.protocolAerial{font-size:0!important;gap:0!important}
+ body.reader #narrative-map .protocolMapActions:has(.rm-point-actions) button.protocolAerial:after{display:none!important}
  body.reader #narrative-map .protocolMapActions :is(.protocolMapIcon,.protocolAerial){font-size:13.5px!important;gap:5px!important}
  body.reader #narrative-map .protocolMapActions .protocolAerial{padding:0 6px!important}
  body.reader #narrative-map .protocolMapActions .protocolAerial:after{margin-right:4px}
@@ -779,11 +791,11 @@ body.reader #narrative-map .protocolMapDiscrepancies:not([hidden]){background:#f
  body.reader #narrative-map .rm-legend i{width:12px;height:10px}
  body.reader #narrative-map .pt-map-why{font-size:12.5px!important;gap:4px}
  body.reader #narrative-map .pt-map-why svg{width:13px!important;height:13px!important}
- body.reader.map-expanded #narrative-map .rm-summary{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 13px;background:var(--paper);border-top:1px solid var(--rule);gap:12px;flex:none}
- body.reader.map-expanded #narrative-map .rm-summary .rm-name{display:flex;flex-direction:column;gap:2px;line-height:1.32}
- body.reader.map-expanded #narrative-map .rm-summary .rm-foot-date{font-size:12.5px;color:var(--secondary);font-weight:500}
- body.reader.map-expanded #narrative-map .rm-summary strong{font-weight:630;font-size:15px;color:var(--ink)}
- body.reader.map-expanded .rm-open-decision{display:inline-flex;align-items:center;gap:5px;color:var(--brand);background:#eae8f8;border-radius:8px;border:0;height:36px;padding:0 10px;white-space:nowrap;font-size:14px;font-weight:620}
+ body.reader #narrative-map .rm-summary{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 13px;background:var(--paper);border-top:1px solid var(--rule);gap:12px;flex:none}
+ body.reader #narrative-map .rm-summary .rm-name{display:flex;flex-direction:column;gap:2px;line-height:1.32}
+ body.reader #narrative-map .rm-summary .rm-foot-date{font-size:12.5px;color:var(--secondary);font-weight:500}
+ body.reader #narrative-map .rm-summary strong{font-weight:630;font-size:15px;color:var(--ink)}
+ body.reader .rm-open-decision{display:inline-flex;align-items:center;gap:5px;color:var(--brand);background:#eae8f8;border-radius:8px;border:0;height:36px;padding:0 10px;white-space:nowrap;font-size:14px;font-weight:620}
 }
 
 @media(min-width:901px) and (not ((max-width:1000px) and (max-height:500px) and (pointer:coarse))) {
@@ -845,7 +857,7 @@ body.reader #narrative-map .protocolMapActions .protocolMapPopover label[hidden]
 body.reader .rm-clear{padding:8px 4px;font-size:14px;color:var(--text)}
 @media(min-width:901px) and (not ((max-width:1000px) and (max-height:500px) and (pointer:coarse))) {
  body.reader.map-expanded .timelinePanel h1.r-title{font-size:20px!important;font-weight:670!important}
- body.reader.map-expanded #narrative-map .rm-legend .rm-hint{font-size:13px!important}
+ body.reader #narrative-map .rm-legend .rm-hint{font-size:13px!important}
  body.reader.map-expanded .pt-decision-summary p{font-size:15.5px!important}
 }
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse) {
@@ -876,17 +888,17 @@ body.reader .rm-clear{padding:8px 4px;font-size:14px;color:var(--text)}
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolMapPopover>label[data-layer-status]:not([hidden]){min-height:44px!important}
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolMapPopover .rm-filter input{font-size:16px!important;height:40px!important}
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolMapPopover{top:calc(100% + 5px)!important;width:min(330px,calc(100vw - 24px))!important;max-width:none!important;max-height:min(500px,calc(100dvh - 315px))!important}
- body.reader.map-expanded #rag-dashboard .pt-decision-map{height:44px!important}
- body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-why{min-height:44px!important}
- body.reader.map-expanded .rm-open-decision{position:relative;height:44px!important;background:transparent!important;isolation:isolate}
- body.reader.map-expanded .rm-open-decision:before{position:absolute;z-index:-1;inset:4px 0;background:#eae8f8;content:'';border-radius:8px}
+ body.reader #rag-dashboard .pt-decision-map{height:44px!important}
+ body.reader #rag-dashboard #narrative-map .pt-map-why{min-height:44px!important}
+ body.reader .rm-open-decision{position:relative;height:44px!important;background:transparent!important;isolation:isolate}
+ body.reader .rm-open-decision:before{position:absolute;z-index:-1;inset:4px 0;background:#eae8f8;content:'';border-radius:8px}
 }
 @media(max-width:365px) {
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolAerial::before{display:none}
  body.reader #narrative-map .rm-legend .rm-hint{line-height:1.2!important}
  body.reader #narrative-map .rm-legend>span{font-size:12px!important}
  body.reader #narrative-map .rm-legend{gap:4px}
- body.reader.map-expanded #rag-dashboard .pt-decision-map{padding-inline:10px!important;gap:2px!important}
+ body.reader #rag-dashboard .pt-decision-map{padding-inline:10px!important;gap:2px!important}
  body.reader .pt-bar .pt-modes{gap:6px!important}
  body.reader #rag-dashboard .SearchHeader .municipalityBrand strong{font-size:17px!important}
  body.reader #rag-dashboard .SearchHeader .municipalityBrand .brandMark{width:28px!important;height:28px!important}
@@ -916,19 +928,19 @@ body.reader #narrative-map .rm-legend .rm-hint{flex:0 1 auto;min-width:0}
 }
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse) {
  body.reader #rag-dashboard #narrative-map .protocolMapPopover .rm-filter svg{top:23px!important}
- body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapTools{padding-inline:7px 7px!important}
+ body.reader #rag-dashboard #narrative-map .protocolMapTools{padding-inline:7px 7px!important}
  body.reader #rag-dashboard #narrative-map .protocolMapActions>.protocolFullMapLink{margin-inline-end:0!important}
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolLayerMenu{margin-inline-start:5px!important}
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolLayerMenu>summary{min-width:0!important}
  body.reader.map-expanded #rag-dashboard .SearchHeader .nCitySelect{max-width:136px!important}
  body.reader.map-expanded #rag-dashboard .SearchHeader .nCitySelect:after{top:16px!important}
- body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary{padding-inline:16px!important}
+ body.reader #rag-dashboard #narrative-map .rm-summary{padding-inline:16px!important}
  body.reader #rag-dashboard .layoutSectionNav button span{font-size:13px!important}
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolMapPopover>small:not([hidden]){font-size:13.5px!important}
 }
 @media(max-width:360px){
  body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolLayerMenu>summary{gap:4px!important;padding-inline:6px!important}
- body.reader.map-expanded #rag-dashboard #narrative-map .rm-summary{padding-inline:12px!important}
+ body.reader #rag-dashboard #narrative-map .rm-summary{padding-inline:12px!important}
 }
 
 /* Keep the links for the active record visible in either map layout. */
@@ -947,7 +959,7 @@ body.reader .rm-open-decision{flex:none}
 body.reader #narrative-map .rm-summary{order:5}
 body.reader #narrative-map .rm-legend .rm-hint:only-child:before{display:none}
 body.reader #narrative-map .rm-context{display:none}
-body.reader.map-expanded #narrative-map .rm-context:not([hidden]){
+body.reader #narrative-map .rm-context:not([hidden]){
   display:flex;flex:none;align-items:center;min-height:43px;max-height:72px;padding:7px 13px;
   background:var(--paper);border-top:1px solid var(--rule);overflow:auto;grid-area:3/1
 }
@@ -972,15 +984,15 @@ body.reader #narrative-map .protocolMapActions .rm-quick:not(.rm-point-actions){
 /* A medium desktop shares its width with the decision panel. The
    single-column tablet layout has room for all three buttons inline. */
 @media (max-width:740px), (max-width:900px) and (max-height:500px), (min-width:901px) and (max-width:1240px) {
-  body.reader.map-expanded #rag-dashboard #narrative-map :is(.protocolMapPrimary,.protocolMapActions):has(.mapDensity){
+  body.reader #rag-dashboard #narrative-map :is(.protocolMapPrimary,.protocolMapActions):has(.mapDensity){
     flex-wrap:wrap!important;height:auto!important;padding-block:2px!important
   }
-  body.reader.map-expanded #narrative-map .protocolMapActions .mapDensity{
+  body.reader #narrative-map .protocolMapActions .mapDensity{
     order:7;flex-basis:100%;margin-bottom:4px
   }
-  body.reader.map-expanded #narrative-map .mapDensity button[data-density]{padding:5px}
+  body.reader #narrative-map .mapDensity button[data-density]{padding:5px}
   /* Let long shortcut names shrink before they push the map tools onto a third row. */
-  body.reader.map-expanded #narrative-map .protocolMapActions .rm-quick{flex:1 1 0}
+  body.reader #narrative-map .protocolMapActions .rm-quick{flex:1 1 0}
 }
 body.reader #narrative-map .protocolMapActions .protocolAerial[hidden],body.reader #narrative-map .protocolMapActions span.protocolLayerCount[hidden]{display:none!important}
 body.reader #narrative-map .rm-legend{max-height:100%;overflow:auto;scrollbar-width:thin}
@@ -1016,48 +1028,49 @@ body.reader #rag-dashboard#rag-dashboard .pt-progress-panel :is(p,li,a,button,st
   body.reader .rm-tabbar:has(.rm-related:not([hidden])) .rm-source svg{height:18px!important;width:18px!important}
   body.reader .rm-tabbar:has(.rm-related:not([hidden])) .rm-source{min-width:32px;justify-content:center}
   body.reader.map-expanded #rag-dashboard#rag-dashboard.r-no-records .mainCivicWorkspace>#narrative-map{grid-column:1/-1!important}
+  body.reader:not(.map-expanded) #rag-dashboard.r-no-records #narrative-map{width:calc(100% - 2 * var(--gap))!important}
   body.reader.map-expanded #rag-dashboard#rag-dashboard.r-no-records .dashboardGrid>.mainCivicWorkspace{grid-template-columns:1fr!important}
   /* The archive has no decision panel to host a return action. */
-  body.reader.map-expanded #rag-dashboard.r-no-records .rm-summary{
+  body.reader #rag-dashboard.r-no-records .rm-summary{
     display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;
     border-top:1px solid var(--rule);background:var(--paper)
   }
-  body.reader.map-expanded #rag-dashboard.r-no-records .rm-open-decision{display:inline-flex}
+  body.reader #rag-dashboard.r-no-records .rm-open-decision{display:inline-flex}
 }
 @media(max-width:900px), (max-width:1000px) and (max-height:500px) and (pointer:coarse){
   body.reader .rm-details:has(.rm-related:not([hidden])){margin-block:-6px -3px}
   body.reader .rm-details .rm-related{min-height:44px}
-  body.reader.map-expanded .rm-summary .rm-name:has(.rm-related:not([hidden])){flex:1}
-  body.reader.map-expanded .rm-summary .rm-name:has(.rm-related:not([hidden])) .rm-foot-date{white-space:nowrap}
+  body.reader .rm-summary .rm-name:has(.rm-related:not([hidden])){flex:1}
+  body.reader .rm-summary .rm-name:has(.rm-related:not([hidden])) .rm-foot-date{white-space:nowrap}
   body.reader .pt-bar .pt-modes>.r-related{gap:4px!important}
   body.reader .rm-details .rm-foot-date:empty{display:none}
-  body.reader.map-expanded .rm-details:has(.rm-related:not([hidden])){flex-wrap:nowrap}
+  body.reader .rm-details:has(.rm-related:not([hidden])){flex-wrap:nowrap}
   body.reader #rag-dashboard #narrative-map .protocolMapActions .protocolMapPopover{max-height:min(500px,calc(100dvh - 190px))!important}
 }
 @media(max-width:380px){
   body.reader .rm-details:has(.rm-related:not([hidden])) .rm-foot-date{display:none}
-  body.reader.map-expanded #rag-dashboard .rm-details{justify-content:flex-start}
+  body.reader #rag-dashboard .rm-details{justify-content:flex-start}
   body.reader.map-expanded #rag-dashboard .SearchHeader{gap:4px!important;padding-inline:8px!important}
 }
 @media(max-width:900px) and (max-height:700px){
-  body.reader.map-expanded #rag-dashboard .rm-summary{padding-block:5px!important}
-  body.reader.map-expanded #narrative-map .rm-summary strong{-webkit-line-clamp:1}
+  body.reader #rag-dashboard .rm-summary{padding-block:5px!important}
+  body.reader #narrative-map .rm-summary strong{-webkit-line-clamp:1}
 }
 /* Preserve map area on short phones with a two-row toolbar and a source
    note. Keep the full button targets and the complete note accessible. */
 @media(max-width:740px) and (min-height:501px) and (max-height:620px){
-  body.reader.map-expanded #rag-dashboard #narrative-map :is(.protocolMapPrimary,.protocolMapActions):has(.mapDensity){padding-block:0!important}
-  body.reader.map-expanded #narrative-map .protocolMapActions .mapDensity{margin-bottom:0}
-  body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapDiscrepancies:not([hidden]){padding:2px 8px!important;margin-bottom:2px!important;max-height:44px!important;min-height:0!important}
+  body.reader #rag-dashboard #narrative-map :is(.protocolMapPrimary,.protocolMapActions):has(.mapDensity){padding-block:0!important}
+  body.reader #narrative-map .protocolMapActions .mapDensity{margin-bottom:0}
+  body.reader #rag-dashboard #narrative-map .protocolMapDiscrepancies:not([hidden]){padding:2px 8px!important;margin-bottom:2px!important;max-height:44px!important;min-height:0!important}
 }
 @media(max-height:500px) and (max-width:1000px){
-  body.reader.map-expanded #rag-dashboard .rm-summary{padding-block:0!important}
-  body.reader.map-expanded .rm-summary .rm-name{flex-direction:row!important;align-items:center;gap:10px!important}
-  body.reader.map-expanded .rm-summary .rm-foot-date,body.reader.map-expanded .rm-summary strong{-webkit-line-clamp:1}
-  body.reader.map-expanded .rm-summary .rm-foot-date{display:none}
-  body.reader.map-expanded #rag-dashboard .rm-details{margin:0!important}
-  body.reader.map-expanded #rag-dashboard .pt-decision-map{max-height:62px!important}
-  body.reader.map-expanded #rag-dashboard .protocolMapDiscrepancies{max-height:36px}
+  body.reader #rag-dashboard .rm-summary{padding-block:0!important}
+  body.reader .rm-summary .rm-name{flex-direction:row!important;align-items:center;gap:10px!important}
+  body.reader .rm-summary .rm-foot-date,body.reader .rm-summary strong{-webkit-line-clamp:1}
+  body.reader .rm-summary .rm-foot-date{display:none}
+  body.reader #rag-dashboard .rm-details{margin:0!important}
+  body.reader #rag-dashboard .pt-decision-map{max-height:62px!important}
+  body.reader #rag-dashboard .protocolMapDiscrepancies{max-height:36px}
 }
 
 /* Narrow panels must wrap between words rather than inside a Hebrew word. */
@@ -1110,27 +1123,27 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
    layer changes the number of caption lines. Long source notes scroll
    inside their own row. In landscape the map already has its own column. */
 @media(min-height:501px), (min-width:1001px){
-  body.reader.map-expanded #rag-dashboard #narrative-map:has(.pt-decision-map:not([hidden]) :is(select,[data-map-context],[data-expand-peer])),
-  body.reader.map-expanded #rag-dashboard #narrative-map:has(.pt-decision-map[data-mode=progress]:not([hidden])){
+  body.reader #rag-dashboard #narrative-map:has(.pt-decision-map:not([hidden]) :is(select,[data-map-context],[data-expand-peer])),
+  body.reader #rag-dashboard #narrative-map:has(.pt-decision-map[data-mode=progress]:not([hidden])){
     --reader-map-panel:clamp(126px,20dvh,166px);
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map:has(.protocolMapDiscrepancies:not([hidden])){
+  body.reader #rag-dashboard #narrative-map:has(.protocolMapDiscrepancies:not([hidden])){
     --reader-map-note:clamp(60px,9dvh,86px);
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map:is(:has(:is(select,[data-map-context],[data-expand-peer])),[data-mode=progress]){
+  body.reader #rag-dashboard #narrative-map .pt-decision-map:is(:has(:is(select,[data-map-context],[data-expand-peer])),[data-mode=progress]){
     box-sizing:border-box;
     height:calc(var(--reader-map-panel) - var(--reader-map-note,0px))!important;
     max-height:none!important;overflow:auto!important;scrollbar-width:thin;
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map:has(.pt-decision-map:not([hidden]) :is(select,[data-map-context],[data-expand-peer])) .protocolMapDiscrepancies:not([hidden]),
-  body.reader.map-expanded #rag-dashboard #narrative-map:has(.pt-decision-map[data-mode=progress]:not([hidden])) .protocolMapDiscrepancies:not([hidden]){
+  body.reader #rag-dashboard #narrative-map:has(.pt-decision-map:not([hidden]) :is(select,[data-map-context],[data-expand-peer])) .protocolMapDiscrepancies:not([hidden]),
+  body.reader #rag-dashboard #narrative-map:has(.pt-decision-map[data-mode=progress]:not([hidden])) .protocolMapDiscrepancies:not([hidden]){
     box-sizing:border-box;flex:none!important;height:var(--reader-map-note)!important;
     margin-block:0!important;overflow:auto;scrollbar-width:thin;
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-decision-map:has(:is([data-map-context],[data-expand-peer])) .rm-legend{
+  body.reader #rag-dashboard #narrative-map .pt-decision-map:has(:is([data-map-context],[data-expand-peer])) .rm-legend{
     flex:1 1 auto;min-height:0;max-height:none;
   }
-  body.reader.map-expanded #rag-dashboard #narrative-map .pt-map-actions:has(:is([data-map-context],[data-expand-peer])){
+  body.reader #rag-dashboard #narrative-map .pt-map-actions:has(:is([data-map-context],[data-expand-peer])){
     flex-wrap:wrap!important;order:-1;
   }
 }
@@ -1140,15 +1153,22 @@ body.reader #rag-dashboard #narrative-map:is([data-map-render=fallback],[data-ma
   body.reader #rag-dashboard{--header:56px;--mobileNav:50px}
   body.reader #rag-dashboard .SearchHeader{height:var(--header)!important}
   body.reader #rag-dashboard .layoutSectionNav button{height:44px!important}
-  body.reader.map-expanded #rag-dashboard{--tools:min(50vw,clamp(306px,41vw,364px))}
+  body.reader #rag-dashboard{--tools:min(50vw,clamp(306px,41vw,364px))}
+  body.reader:not(.map-expanded) #rag-dashboard #narrative-map{
+    inset:0 auto auto 0!important;width:calc(100% - var(--tools))!important;
+    height:calc(100dvh - env(safe-area-inset-bottom,0px))!important
+  }
+  body.reader:not(.map-expanded) #rag-dashboard #narrative-map>:not(.layoutGovMapFrame){display:none!important}
+  body.reader:not(.map-expanded) #rag-dashboard #narrative-map .layoutGovMapFrame{border-right:1px solid var(--rule)!important}
   body.reader.map-expanded #rag-dashboard#rag-dashboard .SearchHeader{position:absolute!important;inset:0 0 auto auto!important;width:var(--tools)!important;z-index:40;padding-inline:8px!important;gap:4px!important}
   body.reader.map-expanded #rag-dashboard .SearchHeader .municipalityBrand strong{font-size:17px!important}
   body.reader.map-expanded #rag-dashboard #narrative-map{
     display:grid!important;grid-template-columns:var(--tools) minmax(0,1fr)!important;grid-template-rows:var(--header) auto minmax(0,1fr) auto!important;direction:rtl
   }
   body.reader.map-expanded #rag-dashboard #narrative-map .layoutGovMapFrame{
-    grid-area:1/2/5/3;height:100%!important;width:100%!important;border-right:1px solid var(--rule)!important
+    grid-area:1/2/6/3;height:100%!important;width:100%!important;border-right:1px solid var(--rule)!important
   }
+  body.reader.map-expanded #narrative-map .map-attribution{grid-area:5/1}
   body.reader.map-expanded #rag-dashboard #narrative-map .rm-loading{left:calc((100% - var(--tools))/2)}
   body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapTools{grid-area:2/1;padding-inline:6px!important}
   body.reader.map-expanded #rag-dashboard #narrative-map .protocolMapActions .protocolAerial::before,

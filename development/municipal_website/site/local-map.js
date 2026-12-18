@@ -20,24 +20,18 @@ function catalogue(atlas){
   return groups;
 }
 
-function downloadLink(credit,osm,inline=false){
+function showCredit(credit,osm){
+  credit.hidden=false;
   const data=document.createElement('a');
-  data.href='/local-osm.json';data.download='local-osm.json';data.textContent='ODbL · '+osm.date.slice(0,10);
-  data.style.cssText='background:white;color:#33465c;font:11px sans-serif;display:block';
-  if(inline){
-    const row=document.createElement('div');
-    row.style.cssText='position:absolute;z-index:2;display:flex;align-items:center;gap:6px;direction:ltr;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:white;padding:0 4px';
-    credit.style.position='static';
-    credit.before(row);row.append(credit,data);
-  }else{
-    credit.after(data);data.style.position='absolute';data.style.bottom='14px';data.style.right='0';data.style.zIndex='2';
-  }
+  data.href='/local-osm.json';data.download='local-osm.json';data.textContent='ODbL';
+  data.title='הורדת נתוני הרחובות והמבנים · '+osm.date.slice(0,10);
+  credit.after(data);
 }
 
 // Some browsers paint a failed third-party tile white, others leave it
 // transparent. Keep a passive street outline behind both. Only the SDK
 // handles gestures, markers, selections and provider controls.
-export async function streetContext(city){
+export async function streetContext(city,credit){
   const osm=await baseMap(city),format=new ol.format.WKT();
   const lines=new ol.layer.Vector({
     source:new ol.source.Vector({features:osm.roads.map(([,,wkt])=>format.readFeature(wkt))}),
@@ -49,6 +43,7 @@ export async function streetContext(city){
   });
   const host=document.getElementById('map'),frame=host.querySelector('iframe');
   const target=document.createElement('div');
+  target.className='street-context';
   target.setAttribute('aria-hidden','true');
   target.style.cssText='position:absolute;inset:0;pointer-events:none;background:white';
   host.prepend(target);
@@ -56,9 +51,7 @@ export async function streetContext(city){
   const map=new ol.Map({target,view,layers:[buildings,lines],controls:[],interactions:[]});
   host.style.isolation='isolate';
   frame.style.cssText+=';position:relative;mix-blend-mode:darken';
-  const credit=document.getElementById('osm-credit');
-  credit.hidden=false;
-  downloadLink(credit,osm,true);
+  showCredit(credit,osm);
   return ({xmin,ymin,xmax,ymax})=>{
     if(!innerWidth||!innerHeight)return;
     map.updateSize();
@@ -68,7 +61,7 @@ export async function streetContext(city){
   };
 }
 
-export async function createMap(city,point,changed,inspect){
+export async function createMap(city,point,changed,credit,inspect){
   const css=document.createElement('link');
   css.rel='stylesheet';css.href='/vendor/ol.css';document.head.append(css);
   const [osm,pack]=await Promise.all([baseMap(city).catch(()=>null),edition(city).catch(()=>null)]);
@@ -76,14 +69,11 @@ export async function createMap(city,point,changed,inspect){
   const target=document.getElementById('map');
   target.setAttribute('aria-label','מפה מקומית');
   target.style.background='#f1efe8';
-  const credit=document.getElementById('osm-credit');
-  credit.hidden=!osm;
-  credit.style.cssText='top:auto;bottom:0;left:auto;right:0;z-index:2';
   const note=document.createElement('div');
   note.style.cssText='position:absolute;top:6px;right:6px;background:#fffffff2;color:#33465c;font:13px sans-serif;padding:4px 7px;border-radius:5px;pointer-events:none';
   note.textContent='מפה מקומית'+(!osm?' · הרחובות והמבנים לא זמינים':'')+(!pack?' · שכבות הרשות לא זמינות':'');
   document.body.append(note);
-  if(osm)downloadLink(credit,osm);
+  if(osm)showCredit(credit,osm);
   const view=new ol.View({projection:new ol.proj.Projection({code:'EPSG:2039',units:'m'}),
     center:[point.x,point.y],zoom:7,constrainResolution:true,enableRotation:false,
     resolutions:Array.from({length:18},(_,i)=>MunicipalMapFocus.metersPerPixel(i))});

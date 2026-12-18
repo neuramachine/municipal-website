@@ -13,6 +13,18 @@
   const renderers = new Map();
   const pointTargets = document.getElementById('map-point-targets');
   const osmCredit = document.getElementById('osm-credit');
+  // Keep the credit for the backup streets and any OSM-sourced geometry
+  // next to the Reader viewport, outside the provider's map and controls.
+  if(window.frameElement){
+    const row=parent.document.createElement('div');
+    row.className='map-attribution';
+    row.dir='ltr';
+    osmCredit.removeAttribute('id');
+    osmCredit.textContent='© OpenStreetMap';
+    row.append(osmCredit);
+    frameElement.after(row);
+    window.addEventListener('pagehide',event=>{if(!event.persisted)row.remove();});
+  }
   let pointRegion = '', pointRequest, circlePoints = [], referencePoints = [];
   // These are GovMap catalogue geometry types, not inferred decision topics.
   // Several opaque area layers can conceal point symbols and the base map.
@@ -321,15 +333,25 @@
   async function prepareStreets(city){
     try{
       const [module]=await Promise.all([import('/local-map.js'),loadScript('/vendor/ol.js')]);
-      streets=await module.streetContext(city);
+      streets=await module.streetContext(city,osmCredit);
       if(nativeExtent)streets(nativeExtent);
+      // Touch drags don't always activate the iframe's CSS :active state.
+      // A coalesced PAN can arrive after its final EXTENT_CHANGE.
+      govmap.onEvent(govmap.events.PAN,'map').progress(({extent})=>{
+        if(extent&&(extent.xmin!==nativeExtent?.xmin||extent.ymin!==nativeExtent?.ymin)){
+          document.getElementById('map').classList.add('panning');
+        }
+      });
     }catch{ /* An optional local resource must never block GovMap. */ }
   }
   function extentChanged(event) {
     const oldLevel=nativeLevel;
     nativeExtent=event.extent;nativeLevel=event.lod?.level;
     state.extent = event.extent; state.level = event.lod?.level;
-    if(nativeExtent)streets?.(nativeExtent);
+    if(nativeExtent&&streets){
+      streets(nativeExtent);
+      document.getElementById('map').classList.remove('panning');
+    }
     checkBackground?.();
     if(latest?.supervised&&nativeExtent&&Number.isFinite(nativeLevel)){
       const {xmin,xmax,ymin,ymax}=nativeExtent;
@@ -389,7 +411,7 @@
   async function start(focus, point) {
     if(latest.local){
       const [module]=await Promise.all([import('/local-map.js'),loadScript('/vendor/ol.js')]);
-      window.localRenderer=await module.createMap(latest.city,point,extentChanged,
+      window.localRenderer=await module.createMap(latest.city,point,extentChanged,osmCredit,
         (p,reference)=>inspectPoint(p,null,shapeReference(p)||reference));
       ready=true;
       return;
@@ -418,10 +440,9 @@
         const frame=document.querySelector('#map iframe');
         // The SDK creates a same-origin blank document first. Its pagehide
         // signals navigation before slow scripts or images finish loading.
-        // This only unlocks the existing handshake budget, never a render.
-        const progress=()=>{
-          frame.removeEventListener('load',progress);
-          if(!ready&&frame.isConnected)report('frame_loaded');
+        // Completion of the document is further progress, never a render.
+        const progress=event=>{
+          if(!ready&&frame.isConnected)report('frame_loaded',{complete:event.type==='load'});
         };
         frame?.contentWindow?.addEventListener('pagehide',progress,{once:true});
         frame?.addEventListener('load',progress,{once:true});
@@ -749,6 +770,7 @@
       await starting;
       if(inline)await visibleHost();
       if (current !== revision) return;
+      if(request.supervised&&!request.local)report('provider_ready');
       if(request.local)state.provider='local';
       else showProvider('govmap');
       const focus = {...request.focus, center: {x: point.x, y: point.y}};

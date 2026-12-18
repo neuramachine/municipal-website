@@ -7,6 +7,10 @@
   <style>
     html,body,.mapHost{width:100%;height:100%;margin:0;overflow:hidden}
     body{background:#eef0ed}.mapHost>iframe{border:0}.mapHost[hidden]{display:none!important}
+    /* The embedded map moves immediately. Its final extent arrives on
+       release, so keep backup streets out of the drag and repaint first. */
+    .street-context{transition:opacity 100ms 150ms}
+    .mapHost:is(:active,.panning)>.street-context{opacity:0;transition:none}
     #fallback{width:100%;height:100%;border:0}
     #map-point-targets{position:absolute;inset:0;overflow:hidden;pointer-events:none}
     #map-point-targets button{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border:0;border-radius:50%;padding:0;background:transparent;cursor:pointer;pointer-events:auto}

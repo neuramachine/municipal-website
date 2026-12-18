@@ -299,6 +299,7 @@
     ()=>document.getElementById('narrative-municipality').value,()=>{
       objectLookup?.abort();lookupController?.abort();lookupPending=null;lookupQuery='';
       panel.dataset.mapRender='starting';
+      panel.toggleAttribute('data-map-positioning',true);
     });
   // The fallback must be reachable even with a blank but responsive SDK.
   const switchMap=button('',()=>providerButton.click());
@@ -564,6 +565,9 @@
     if(event.data.status==='ready'){sendMap();return;}
     if(event.data.requestId!==mapMessage?.requestId)return;
     panel.dataset.mapRender=event.data.status;
+    if(['rendered','unavailable','fallback','directory_failed'].includes(event.data.status)){
+      panel.removeAttribute('data-map-positioning');
+    }
     panel.setAttribute('aria-busy',String(event.data.status==='layers_loading'));
     if(Array.isArray(event.data.layer_statuses))layerReport=event.data.layer_statuses;
     if(event.data.provider){
@@ -769,6 +773,11 @@
     }
     recenter=mapFocus.camera_key && mapFocus.camera_key===mapMessage?.focus?.camera_key ? false :
       recenter||selection!==mapSelection;
+    // Keep the previous place and the SDK's initial zoom out of sight when
+    // the reader opens Map before the new selection is drawn.
+    if(!mapMessage||recenter||mapFocus.camera_key!==mapMessage.focus.camera_key){
+      panel.toggleAttribute('data-map-positioning',true);
+    }
     mapSelection=selection;
     layerReport=currentLayers.filter(x=>x.checked).flatMap(x=>x.aliases).map(alias=>({alias,status:'loading'}));
     if(contextData?.decision_map)panel.dataset.mapRender='loading';
@@ -1095,6 +1104,7 @@
     const nextMatter=[params.get('municipality'),selectedScope,params.get('citizen_question'),params.get('search_place')].join('|');
     let changed=nextMatter!==matterKey;matterKey=nextMatter;
     const request=++contextRequest;placeRequest++;
+    panel.toggleAttribute('data-map-refreshing',true);
     if(!sharedSearch){searchRequest++;hideOptions();}
     function resetSelection(){if(!sharedSearch)input.value='';layerIntent='question';selectedPlace=null;selectedFeature=null;reviewedFocus=null;navigationTarget=null;mapLookup.hidden=true;mapLookup.replaceChildren();}
     if(changed)resetSelection();
@@ -1180,6 +1190,7 @@
       else if(data.decision_map)showReviewedPlaces([]);
       else {selectedPlace=null;selectedFeature=null;draw();}
     }catch(error){setCaption(error.message);contextKey='';}
+    finally{if(request===contextRequest)panel.removeAttribute('data-map-refreshing');}
     })();
     contextPending=task;
     return task;

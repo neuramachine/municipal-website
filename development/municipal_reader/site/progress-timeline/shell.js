@@ -710,6 +710,7 @@ async function startHome(){
         render();
       }
       prepareDashboard(current);
+      warmMap();
       home.scrollTop=top;
       (trigger.isConnected?trigger:search).focus({preventScroll:true});
     };
@@ -1960,16 +1961,17 @@ async function startHome(){
     }
     const input=localText(query);
     const searchText=input+' '+city.selectedOptions[0].textContent.trim();
+    const localMap=()=>window.MunicipalMapFocus?.activeLocalMap?.()??(window.readerMapProvider==='local');
     try{
       const [online]=await Promise.all([
-        window.readerMapProvider==='local'?null:get('https://www.govmap.gov.il/api/search-service/autocomplete',{
+        localMap()?null:get('https://www.govmap.gov.il/api/search-service/autocomplete',{
           method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({searchText,language:'he',isAccurate:false,maxResults:10})
         }).catch(()=>null),keepMatches?geography():showArea(),import('/map-focus.js?v=27')
       ]);
       if(!valid())return;
       if(!geo)throw Error('Map unavailable');
-      const places=online&&!online.provider_error&&window.readerMapProvider!=='local'?online:
+      const places=online&&!online.provider_error&&!localMap()?online:
         await (await import('/local-geography.js')).localSearch(input,current,geo);
       if(!valid())return;
       const hits=(places.results||[]).map(mapCandidate).filter(Boolean);
@@ -2082,6 +2084,7 @@ async function startHome(){
     // The live archive already has this city's list. Avoid downloading the
     // whole multi-city dashboard on every change while browsing the selector.
     if(!liveArchive)prepareDashboard(current);
+    warmMap();
   };
   note.textContent='טוענים החלטות…';
   try{
@@ -2110,7 +2113,7 @@ async function startHome(){
     if(prior)home.scrollTop=prior.top;
     // After first paint, prepare the local map while someone reads the
     // homepage. Reuse this instance; never save addresses or provider tiles.
-    setTimeout(()=>{if(tab==='home'&&!term&&!search.value)warmMap();},1100);
+    setTimeout(warmMap,1100);
     window.addEventListener('pageshow',e=>{if(e.persisted){saved=subscriptions(current);render();}});
     window.addEventListener('storage',e=>{
       if(e.key==='reader.follows.v1.'+current&&!home.hidden){saved=subscriptions(current);render();}

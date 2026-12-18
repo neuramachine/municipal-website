@@ -15,7 +15,7 @@ async function check(engine,mobile){
     page.setDefaultTimeout(10000);
     const errors=[],asks=[];
     let loads=0;
-    page.on('pageerror',e=>errors.push(e.message));
+    page.on('pageerror',e=>errors.push(e.message.replace(/apiToken=[^&\s]+/gi,'apiToken=[redacted]')));
     page.on('request',req=>{if(new URL(req.url()).pathname==='/municipalities/ask')loads++;});
     await page.route('**/context-api/ask',r=>{
       asks.push(r.request().postDataJSON());
@@ -24,6 +24,15 @@ async function check(engine,mobile){
     const feed=page.locator('.rh-overview'),decision=feed.locator('.rh-highlight a').first();
     const frame=page.frameLocator('main>iframe');
     const root=frame.locator('#rag-dashboard[data-reader-ready=true]');
+    async function checkPreload(){
+      // After measuring the handoff, require the hidden map to finish.
+      // A fresh visit would otherwise cancel the previous provider's requests.
+      await frame.locator('#narrative-map[inert][data-map-render=rendered]').waitFor({state:'attached',timeout:20000});
+      await page.waitForFunction(()=>{
+        const nearby=document.querySelector('.rh-map');
+        return !nearby||nearby.contentWindow?.municipalMapState?.status==='rendered';
+      },null,{timeout:20000});
+    }
     async function start(){
       await page.goto(home,{waitUntil:'domcontentloaded'});
       await decision.waitFor();
@@ -123,6 +132,7 @@ async function check(engine,mobile){
     await page.locator('#rh-query').press('Enter');
     await sent;
     assert.deepEqual(asks,[{query,municipality:'municipality-katzrin',record:''}]);
+    await checkPreload();
     assert.equal(loads,1);
     assert.deepEqual(await page.evaluate(()=>window.flashes),[]);
     assert.deepEqual(errors,[]);
@@ -148,6 +158,7 @@ async function check(engine,mobile){
     await page.waitForFunction(()=>window.handoff);
     assert.equal((await page.evaluate(()=>window.handoff)).dialog,'map-question');
     assert.equal(await frame.locator('#pt-dialog-title').innerText(),title);
+    await checkPreload();
     assert.equal(loads,1);
     assert.deepEqual(await page.evaluate(()=>window.flashes),[]);
     assert.deepEqual(errors,[]);

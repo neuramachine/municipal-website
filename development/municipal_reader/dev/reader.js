@@ -34,9 +34,18 @@
 
   const watched = new WeakSet();
   let quietAfter = 0;
+  // The bottom corner holds the map sources and the phone return button.
+  // Leave an explicitly opened inspector available during map checks.
+  function syncBadge(){
+    const doc=document.querySelector('main:not([inert]) > iframe')?.contentDocument;
+    badge.hidden=!badge.open && !!doc?.body?.classList.contains('map-expanded');
+    badge.style.bottom=8+(doc?.querySelector('.layoutSectionNav')?.offsetHeight||0)+'px';
+  }
+  badge.addEventListener('toggle',syncBadge);
   function protect(doc) {
     if (!doc || watched.has(doc)) return;
     watched.add(doc);
+    doc.addEventListener('reader-map-layout',syncBadge,true);
     for (const kind of ['input','submit','click']) {
       doc.addEventListener(kind, () => {
         quietAfter = Date.now() + (kind === 'submit' ? 5000 : 1500);
@@ -75,6 +84,7 @@
   async function check() {
     try {
       protect(frame());
+      syncBadge();
       const res = await fetch('/_dev/reader', {cache:'no-store', headers:{'X-Reader-Tab':'1'}});
       if (!res.ok) throw Error();
       const {status, loaded, disk, error, port} = await res.json();

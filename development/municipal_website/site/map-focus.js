@@ -1156,7 +1156,7 @@
     }
     box.ontoggle=()=>{
       if(!box.open||output.childElementCount)return;
-      if(localMode()){
+      if(activeLocalMap()){
         line('p','הבדיקה המקוונת אינה זמינה במפה המקומית. קישורי המקור נשמרו לעיון.',output);
         return;
       }
@@ -1803,12 +1803,26 @@
   }
   // Keep the last intent and confirmed camera in the owning Reader. Each
   // provider gets a fresh document, without adding an iframe history entry.
-  function localMode(){
-    return top.readerMapProvider==='local';
+  function activeLocalMap(){
+    const frame=document.querySelector('#layout-govmap, .rh-map');
+    return (frame?.dataset.provider??top.readerMapProvider)==='local';
   }
   function mapProvider(frame,button,city,reset,signal){
-    let local=localMode(), epoch='', generation=0, timer, navigation, message, camera;
+    let local=top.readerMapProvider==='local', epoch='', generation=0, timer, navigation, message, camera;
     let pending=false, changing=false, rendered=false,startedAt;
+    function deadline(ms){
+      clearTimeout(timer);
+      timer=setTimeout(()=>switchTo(true),ms);
+    }
+    function coldDeadline(ms){
+      clearTimeout(timer);
+      timer=setTimeout(()=>{
+        // An unseen preload has no waiting reader. Let a slow download
+        // finish, but keep the short stall limit for an open, blank map.
+        if(ms<10000&&frame.closest('[inert],[hidden]'))deadline(10000-(performance.now()-startedAt));
+        else switchTo(true);
+      },ms-(performance.now()-startedAt));
+    }
     function update(){
       frame.dataset.provider=local?'local':'govmap';
       button.dataset.provider=frame.dataset.provider;
@@ -1819,19 +1833,24 @@
     function switchTo(next){
       if(signal?.aborted)return;
       stop();
-      local=next;top.readerMapProvider=local?'local':'govmap';
+      local=next;
       changing=true;rendered=false;pending=false;
       epoch=String(++generation);
       reset?.();
       update();
       frame.contentWindow.location.replace('/govmap-focus.html?layout=inline&mode='+(local?'local':'govmap')+'&v='+epoch);
     }
-    button.addEventListener('click',()=>switchTo(!local),{signal});
+    // Only a deliberate choice carries over to other maps. A failed
+    // background load in Nearby must not pin the decision map to local.
+    button.addEventListener('click',()=>{
+      top.readerMapProvider=local?'govmap':'local';
+      switchTo(!local);
+    },{signal});
     signal?.addEventListener('abort',stop,{once:true});
     update();
     function send(next){
       if(!next||signal?.aborted)return;
-      if(!pending&&!changing&&!rendered&&!epoch){local=localMode();update();}
+      if(!pending&&!changing&&!rendered&&!epoch){local=top.readerMapProvider==='local';update();}
       if(next.focus.camera_key!==message?.focus.camera_key||next.selection_key!==message?.selection_key||
          (next.recenter&&message?.requestId!==next.requestId))camera=null;
       message=next;
@@ -1850,21 +1869,24 @@
       }
       if(data.status==='starting'&&!pending&&!local){
         pending=true;startedAt=performance.now();
-        // Allow an explicit retry more time on slow links. A cold visit
-        // reserves the remainder of four seconds for the local document.
-        timer=setTimeout(()=>switchTo(true),rendered?3900:epoch?7500:3750);
+        if(rendered||epoch)deadline(7500);
+        else coldDeadline(3750);
       }
       if(data.status==='frame_loaded'&&pending&&!epoch&&!rendered){
-        // A cold WebKit SDK can take another second after the iframe loads.
-        // Bound the entire first handshake even if progress messages repeat.
-        clearTimeout(timer);
-        timer=setTimeout(()=>switchTo(true),5400-(performance.now()-startedAt));
+        // Navigation alone may still be a stalled document. Completed
+        // downloads get more time for the SDK handshake on slow devices.
+        coldDeadline(data.complete?10000:5400);
+        return false;
+      }
+      if(data.status==='provider_ready'&&pending){
+        // The six-second camera confirmation belongs to the current
+        // selection, independent of time spent downloading the provider.
+        deadline(7500);
         return false;
       }
       if(data.status==='layers_loading'&&pending){
         // The base provider is alive. Bound optional catalogue work separately.
-        clearTimeout(timer);
-        timer=setTimeout(()=>switchTo(true),9500);
+        deadline(9500);
       }
       // Reuse the confirmed camera and current selection on one fresh
       // GovMap document. A replacement has a nonempty epoch.
@@ -1888,6 +1910,6 @@
     }
     return {send,accept,move,retry:()=>switchTo(local),get local(){return local;}};
   }
-  globalThis.MunicipalMapFocus = Object.freeze({mapProvider,sourceLayer,suggestNationalLayers,densityControl,densityPlan,
+  globalThis.MunicipalMapFocus = Object.freeze({mapProvider,activeLocalMap,sourceLayer,suggestNationalLayers,densityControl,densityPlan,
     nationalLayers,nationalMenu,healthSource,drainageLayers,tenderLayers,natureLayers,jurisdictionLayers,transportLayers,pointURL,pointCheck,lotLayers,lotComparison,busStops,stopDetails,placeDirectory,comparisonLinks,comparisonDetails,localRing, mapSymbol, placeSymbol, layerSwatch, localLayers, localFocus, insideRings, choose, reviewed, placeLabel, center, circleWKT, tiers, fittedLevel, requiredSpan, fitMargin, metersPerPixel});
 })();
