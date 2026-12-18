@@ -285,6 +285,114 @@ class MapRegressionTests(unittest.TestCase):
             with self.subTest(defect=defect):
                 exercise(defect)
 
+    def test_directory_recovery_needs_ordered_requests_and_a_live_replacement(self):
+        from macos import dual_readiness as gate
+
+        def exercise(defect):
+            page = Mock()
+            audit = gate.MapAudit(page, ORIGIN)
+            owner = Mock(url=ORIGIN+'/govmap-focus.html')
+            first = Mock(url=gate.GOVMAP+'/', parent_frame=owner)
+            fresh = first if defect == 'same-document' else Mock(url=gate.GOVMAP+'/', parent_frame=owner)
+            owner.child_frames = [first, fresh]
+            owner.locator.return_value.element_handle.return_value.content_frame.return_value = (
+                first if defect == 'unmounted' else fresh)
+
+            def get(frame, path, status, *, finish=True, resource='xhr', proxied=False):
+                req = Mock(url=gate.GOVMAP+path, method='GET', frame=frame, resource_type=resource,
+                           redirected_from=None, post_data_buffer=None, failure='net::ERR_ABORTED')
+                audit.request(req)
+                if status:
+                    audit.response(Mock(request=req, status=status, ok=status==200, from_service_worker=proxied))
+                if finish:
+                    audit.complete(req, bool(status))
+                return req
+
+            public = '/api/layers-catalog/catalog?lang=he'
+            auth = public+'&apiToken=private&viewerOnly=true'
+            pending = get(first, public, 200 if defect == 'answered' else None, finish=False)
+            if defect != 'late':
+                if defect == 'timeout':
+                    pending.failure = 'net::ERR_TIMED_OUT'
+                audit.complete(pending, False)
+            failure = get(first, auth, 503 if defect == '503' else 502, finish=defect != 'unfinished')
+            if defect == 'late':
+                audit.complete(pending, False)
+            get(fresh, public, None)
+            if defect == 'language':
+                auth = auth.replace('lang=he', 'lang=en')
+            if defect == 'extra':
+                auth += '&lang=he'
+            if defect == 'anonymous':
+                auth = public
+            get(fresh, auth, 502 if defect == 'persistent' else 200,
+                finish=defect != 'pending', proxied=defect == 'proxy')
+            if defect == 'unfinished':
+                audit.complete(failure, True)
+            if defect == 'duplicate':
+                get(fresh, auth, 200)
+            catalogue = gate.CATALOGUE+'?language=he&apiToken=private'
+            get(first if defect == 'old-catalogue' else fresh, catalogue, 200)
+            for i, tile in enumerate(('/backgroundMaps/streets_and_buildings_9_2026/1', '/tms/orto2025me_update/1')):
+                frame = first if defect == f'old-image-{i}' else fresh
+                req = Mock(url=gate.BASEMAPS+tile, method='GET', frame=frame, resource_type='image')
+                audit.request(req)
+                audit.response(Mock(request=req, status=200, ok=True, headers={'content-type':'image/png'}))
+                audit.complete(req, True)
+            view = dict(primary=True, geometry=True, layers=True, selected=2, drawn=1, background=0)
+            if defect in view:
+                view[defect] = False
+            audit.event(dict(frame=owner), 'render', view)
+            if defect == 'unrelated':
+                get(fresh, '/api/layers-catalog/layer/123', None)
+            if defect == 'stale':
+                dict(c.args for c in page.on.call_args_list)['framenavigated'](fresh)
+            if defect == 'error':
+                audit.exception(SimpleNamespace(name='TypeError', message='unrelated'))
+            audit.verify('direct_govmap' if defect == 'no-transition' else 'directory_recovery',
+                         Mock() if defect == 'wrong-map' else owner)
+
+        with patch('sys.stderr') as log:
+            exercise('valid')
+            for defect in ('answered', 'late', 'timeout', '503', 'unfinished', 'persistent', 'pending',
+                           'language', 'extra', 'anonymous', 'proxy', 'duplicate', 'same-document', 'wrong-map',
+                           'stale', 'unmounted', 'old-catalogue', 'old-image-0', 'old-image-1', 'primary', 'geometry',
+                           'layers', 'selected', 'error', 'unrelated', 'no-transition'):
+                with self.subTest(defect=defect), self.assertRaises(RuntimeError):
+                    exercise(defect)
+            self.assertNotIn('apiToken', str(log.mock_calls))
+
+    def test_directory_transition_keeps_the_original_request_and_layers(self):
+        from macos.dual_readiness import verify_directory_transition
+        layers = ['a', 'b']
+        failed = dict(status='directory_failed', epoch='', id='request', ms=1, aliases=layers)
+        restored = dict(status='rendered', epoch='1', id='request', ms=2, aliases=layers, provider='govmap')
+        verify_directory_transition([failed, restored], layers)
+        for events in ([restored], [failed, failed, restored], [failed, dict(restored, id='changed')],
+                       [dict(failed, aliases=['a']), restored], [failed, dict(restored, aliases=[])],
+                       [failed, dict(restored, provider='local')], [failed, dict(restored, ms=0)]):
+            with self.subTest(events=events), self.assertRaises(RuntimeError):
+                verify_directory_transition(events, layers)
+
+    def test_directory_recovery_spends_one_private_allowance_without_replay(self):
+        from macos import dual_readiness as gate
+        for origin, allowed, interrupt in ((ORIGIN, True, True), (ORIGIN, False, True), (ORIGIN, True, False),
+                                           ('https://example.org', True, True), ('http://127.0.0.1:31982', True, True)):
+            receipt = {}
+            with patch.object(gate, 'check_map_start', return_value='directory_recovery') as start:
+                def run():
+                    return gate.check_staged_map(None, origin, True, 390, 844, receipt,
+                                                 allow_recovery=allowed, interrupt=interrupt, record=gate.PLAN)
+                if origin == ORIGIN and allowed and interrupt:
+                    self.assertEqual(run(), 'directory_recovery')
+                    self.assertEqual(receipt['govmap_recovery'], dict(request='layer directory', initial_status=502,
+                        verified_status=200, record=gate.PLAN, interrupted=True, outcome='directory_recovery'))
+                    start.assert_called_once()
+                    start.reset_mock()
+                with self.assertRaises(RuntimeError):
+                    run()
+                start.assert_called_once()
+
     def test_public_200_cancellation_requires_one_clean_private_replay(self):
         from macos import dual_readiness as gate
 
