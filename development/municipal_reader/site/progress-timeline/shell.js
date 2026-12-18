@@ -1,4 +1,4 @@
-import {cityQuestions,insightUrl,insightRevision,sourceUrl} from './city-questions.js?v=2';
+import {cityQuestions,insightUrl,insightRevision,sourceUrl} from './city-questions.js?v=3';
 import {withDateContext} from './decision-history.js?v=1';
 import {indexChanges} from './decision-changes.js?v=1';
 import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=25';
@@ -275,7 +275,7 @@ function loadDashboard(p){
     welcome.querySelector('span').textContent='טוענים את ההחלטות והמקורות…';
   }
   geographySettled=styled=false;
-  moduleReady=import('./timeline.js?v=116').catch(()=>null);
+  moduleReady=import('./timeline.js?v=117').catch(()=>null);
   catalogue();
   readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
@@ -833,10 +833,10 @@ async function startHome(){
   function saveControl(key,version,title){
     const active=saved.has(key),area=key.startsWith('area:');
     const insight=key.startsWith('insight:');
-    const b=button(insight&&!active?'+ מעקב אחר השאלה':followLabel(active,area),()=>{
+    const b=button(insight&&!active?'+ מעקב':followLabel(active,area),()=>{
       const ok=saved.save(key,active?null:version);
       clearTimeout(noticeTimer);
-      const message=insight?(active?'השאלה הוסרה מהמעקב.':'השאלה נשמרה במעקב שלי בדפדפן הזה.'):followNotice(!active,area);
+      const message=insight?(active?'המעקב הוסר.':'נוסף למעקב שלי בדפדפן הזה.'):followNotice(!active,area);
       notice.textContent=ok?message:'השמירה אינה זמינה בדפדפן הזה.';
       noticeTimer=setTimeout(()=>notice.textContent='',4000);
       if(ok)render();
@@ -859,7 +859,7 @@ async function startHome(){
     const actions=node('div','','rh-insight-actions');
     actions.append(saveControl(key,version,entry.title));
     if(saved.changed(key,version)){
-      actions.append(button('התשובה השתנתה · סימון כנקראה',()=>{
+      actions.append(button('יש עדכון · סימון כנקרא',()=>{
         if(saved.save(key,version))render();
         else notice.textContent='השמירה אינה זמינה בדפדפן הזה.';
       },'rh-changed'));
@@ -871,8 +871,8 @@ async function startHome(){
     const title=node('h3');
     title.append(insightLink(entry.title,entry.id));
     const actions=insightActions(entry);
-    actions.prepend(insightLink('להסבר ולמקורות',entry.id,'rh-insight-more'));
-    card.append(node('small',entry.topic+' · נבדק ב־'+entry.reviewed),title,node('p',entry.answer),actions);
+    actions.prepend(insightLink(entry.eventDate?'לשלבים ולמקורות':'להסבר ולמקורות',entry.id,'rh-insight-more'));
+    card.append(node('small',entry.topic+' · '+(entry.eventDate||'נבדק ב־'+entry.reviewed)),title,node('p',entry.answer),actions);
     return card;
   }
   function insightMatches(){
@@ -880,7 +880,7 @@ async function startHome(){
     const words=normalize(term).split(' ').filter(Boolean);
     if(!words.length)return [];
     return insights.filter(entry=>{
-      const name=normalize([entry.topic,entry.title,entry.answer].join(' '));
+      const name=normalize([entry.topic,entry.title,entry.answer,entry.eventDate,...entry.sections.map(s=>s.title)].join(' '));
       return words.every(w=>name.includes(w));
     });
   }
@@ -919,22 +919,39 @@ async function startHome(){
     section.append(references);
     return section;
   }
+  const trendTitle='מגמות ושינויים',eventTitle='אירועים מרכזיים';
   function showInsights(){
     const entry=filter&&!term&&insights.find(item=>item.id===filter);
     if(!entry){
-      label('התמונה הרחבה','מה השתנה לאורך השנים, מה כבר קרה ומה עדיין לא ידוע');
-      if(filter&&!term)note.textContent='השאלה המבוקשת אינה זמינה במהדורה הזו.';
-      const matches=insightMatches();
-      const grid=node('div','','rh-insight-grid');
-      grid.append(...matches.map(insightCard));
-      if(!matches.length)grid.append(node('p',term?'לא נמצאה שאלה מתאימה. אפשר לנסות מילה אחרת.':'אין שאלות זמינות במהדורה הזו.','rh-empty'));
-      feed.append(grid);
+      const events=filter==='events'||filter.startsWith('event-');
+      const description=events?'מה קרה, אילו החלטות התקבלו ומה כבר בוצע בקצרין':'מה השתנה לאורך השנים ואיך קצרין משתווה לשאר הארץ';
+      label('התמונה הרחבה',term?'תוצאות חיפוש במגמות ובאירועים':description);
+      if(filter&&filter!=='events'&&!term)note.textContent='הסקירה המבוקשת אינה זמינה במהדורה הזו.';
+      const views=node('nav','','rh-insight-views');
+      views.setAttribute('aria-label','תצוגות בתמונה הרחבה');
+      const trendsLink=insightLink(trendTitle,''),eventsLink=insightLink(eventTitle,'events');
+      if(!term)(events?eventsLink:trendsLink).setAttribute('aria-current','page');
+      views.append(trendsLink,eventsLink);
+      feed.append(views);
+      const matches=insightMatches().filter(item=>term||Boolean(item.eventDate)===events);
+      for(const isEvent of term?[events,!events]:[events]){
+        const group=matches.filter(item=>Boolean(item.eventDate)===isEvent);
+        if(!group.length)continue;
+        if(term)feed.append(node('h3',isEvent?eventTitle:trendTitle));
+        const grid=node('div','',isEvent?'rh-insight-grid rh-event-grid':'rh-insight-grid');
+        grid.append(...group.map(insightCard));
+        feed.append(grid);
+      }
+      if(!matches.length){
+        feed.append(node('p',term?'לא נמצאו תוצאות. אפשר לנסות מילה אחרת.':'אין סקירות זמינות כאן במהדורה הזו.','rh-empty'));
+      }
       return;
     }
     document.title=entry.title+' · '+city.selectedOptions[0].textContent;
     const article=node('article','','rh-insight');
     const lead=node('header','','rh-insight-lead');
-    lead.append(insightLink('לכל השאלות בתמונה הרחבה','','rh-insight-return'),node('small',entry.topic+' · נבדק ב־'+entry.reviewed));
+    const back=entry.eventDate?insightLink('לכל האירועים המרכזיים','events','rh-insight-return'):insightLink('לכל המגמות והשינויים','','rh-insight-return');
+    lead.append(back,node('small',[entry.topic,entry.eventDate,'נבדק ב־'+entry.reviewed].filter(Boolean).join(' · ')));
     label(entry.title,'',lead);
     lead.append(node('p',entry.answer));
     if(entry.contact){
@@ -943,7 +960,7 @@ async function startHome(){
       contact.append(evidenceLink(name,url),call);lead.append(contact);
     }
     const actions=insightActions(entry);
-    actions.append(node('small','עדכון יופיע במעקב שלי בדפדפן הזה רק אחרי בדיקה ושינוי בתשובה.'));
+    actions.append(node('small','עדכון יופיע במעקב שלי בדפדפן הזה רק אחרי שינוי שנבדק.'));
     lead.append(actions);
     const story=node('div','','rh-insight-story');
     if(entry.comparison)story.append(insightBlock(entry.comparison));
@@ -952,20 +969,38 @@ async function startHome(){
     gap.append(node('h3',entry.nextTitle||'מה יכול לשנות את התשובה?'),node('p',entry.next));
     story.append(gap);
     const more=node('aside','','rh-insight-related');
-    more.append(node('h3','על מה מבוססת התשובה?'),node('p',entry.coverage),
+    more.append(node('h3','על מה מבוססת הסקירה?'),node('p',entry.coverage),
       node('small','הניתוח נערך בעזרת בינה מלאכותית. אפשר לבדוק את הנתונים במסמכים המקוריים לצד כל הסבר.'));
     const history=node('details');
-    history.append(node('summary','היסטוריית התשובה'));
+    history.append(node('summary','היסטוריית עדכונים'));
     for(const [date,change] of entry.history)history.append(node('p',date+' · '+change));
-    more.append(history,node('h3','שאלות להמשך'));
+    more.append(history);
+    const related=insights.filter(item=>entry.trends?.includes(item.id)||item.trends?.includes(entry.id));
+    if(related.length){
+      more.append(node('h3',entry.eventDate?trendTitle:eventTitle),node('small','להקשר ולהשוואה. אין להסיק מכך שהאירוע גרם לשינוי בנתונים.'));
+      for(const item of related)more.append(insightLink(item.title,item.id,'rh-insight-related-link'));
+    }
+    more.append(node('h3','להמשך הקריאה'));
     for(const id of entry.questions){
       const q=data.questions.find(q=>q.city===current&&q.id===id);
       more.append(questionView({...q,kind:'question'},true));
     }
     const decisions=rows.filter(r=>entry.records.includes(r.id));
     if(decisions.length){
-      more.append(node('h3','החלטות קשורות'));
-      for(const row of decisions)more.append(link([row.undatedLabel||row.date.split('-').reverse().join('.'),row.title].filter(Boolean).join(' · '),route(row.id)));
+      const heading=node('h3','החלטות קשורות');
+      more.append(heading);
+      if(entry.eventDate){
+        heading.tabIndex=-1;
+        actions.prepend(button('להחלטות הקשורות',()=>{
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'start'});
+        },'rh-event-decisions'));
+      }
+      for(const row of decisions){
+        const decision=link([row.undatedLabel||row.date.split('-').reverse().join('.'),row.title].filter(Boolean).join(' · '),route(row.id));
+        if(entry.context?.[row.id])decision.append(node('small',entry.context[row.id]));
+        more.append(decision);
+      }
       const projects=issues.filter(i=>decisions.some(row=>row.issue===i.id));
       if(projects.length)more.append(node('h3','מעקב אחר פרויקטים ונושאים'));
       for(const project of projects){
@@ -1926,7 +1961,7 @@ async function startHome(){
     for(const b of home.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
     if(!collection)return;
     document.title='הרשות שלי · '+city.selectedOptions[0]?.textContent;
-    search.setAttribute('aria-label',tab==='officials'?'חיפוש לפי שם, תפקיד או נושא':tab==='insights'?'סינון השאלות בתמונה הרחבה':'חיפוש שאלה, כתובת או החלטה');
+    search.setAttribute('aria-label',tab==='officials'?'חיפוש לפי שם, תפקיד או נושא':tab==='insights'?'חיפוש במגמות ובאירועים':'חיפוש שאלה, כתובת או החלטה');
     feed.replaceChildren();note.textContent='';
     const answers=answerMenu(current);
     browseAnswers.hidden=tab!=='home'||!answers.length;
@@ -2059,15 +2094,15 @@ async function startHome(){
     }else{
       label('המעקב שלי','עדכונים בביקור הבא בדפדפן הזה. נשמרים רק בחירות המעקב וסימוני הקריאה.');
       const items=saved.entries().sort(([a],[b])=>Number(updated.has(b))-Number(updated.has(a)));
-      if(!items.length)feed.append(node('p',insights.length?'אפשר לעקוב אחרי שאלה מהתמונה הרחבה, החלטה, פרויקט, נושא או אזור.':'בחרו מעקב בהחלטה, בפרויקט, בנושא או באזור שמעניין אתכם.','rh-empty'));
+      if(!items.length)feed.append(node('p',insights.length?'אפשר לעקוב אחרי מגמה, אירוע, החלטה, פרויקט, נושא או אזור.':'בחרו מעקב בהחלטה, בפרויקט, בנושא או באזור שמעניין אתכם.','rh-empty'));
       for(const [key] of items){
         const id=key.slice(key.indexOf(':')+1), isArea=key.startsWith('area:');
         if(key.startsWith('insight:')){
           const entry=insights.find(item=>item.id===id);
           if(entry)feed.append(insightCard(entry));
           else{
-            const card=node('article','השאלה אינה זמינה במהדורה הזו.','rh-project');
-            card.append(saveControl(key,null,'השאלה'));feed.append(card);
+            const card=node('article','הסקירה אינה זמינה במהדורה הזו.','rh-project');
+            card.append(saveControl(key,null,'הסקירה'));feed.append(card);
           }
           continue;
         }

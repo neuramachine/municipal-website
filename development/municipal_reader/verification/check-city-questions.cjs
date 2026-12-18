@@ -34,7 +34,7 @@ async function check(engine,mobile){
     const back=async()=>{await page.goBack();await article.waitFor();};
     const reflow=async()=>{
       await page.evaluate(()=>document.fonts.ready);
-      const overflow=await page.evaluate(()=>[...document.querySelectorAll('#reader-home,.rh-tabs,.rh-insight,.rh-comparison,.rh-insight-card')]
+      const overflow=await page.evaluate(()=>[...document.querySelectorAll('#reader-home,.rh-tabs,.rh-insight-views,.rh-insight,.rh-comparison,.rh-insight-card')]
         .filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className));
       assert.deepEqual(overflow,[]);
     };
@@ -146,6 +146,72 @@ async function check(engine,mobile){
     await cards.locator('.rh-follow').click();
     await page.locator('.rh-empty').waitFor();
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),storage),'{}');
+    await open(list);
+    const views=page.locator('.rh-insight-views');
+    const current=views.locator('[aria-current=page]');
+    await current.waitFor();
+    assert.equal(await current.innerText(),'מגמות ושינויים');
+    await search.fill('4057');
+    await search.press('Enter');
+    await cards.locator('h3 a[href$="-event-4057"]').waitFor();
+    assert.equal(await cards.count(),1);
+    await views.locator('a[href$="-events"]').click();
+    assert.equal(page.url(),list+'-events');
+    assert.equal(await current.innerText(),'אירועים מרכזיים');
+    assert.equal(await cards.count(),3);
+    await reflow();
+    const resolution=list+'-event-4057';
+    for(const [id,terms] of [
+      ['district12',['65 דירות','200 הדירות','5876']],
+      ['rising-lion',['שני מיליון','283 אלף','נווה וגמלא']],
+      ['4057',['27.8','13.91','79/2026','864','50 מיליון']]
+    ]){
+      await cards.locator('h3 a[href$="-event-'+id+'"]').click();
+      await article.waitFor();
+      const content=await article.innerText();
+      for(const value of terms)assert.ok(content.includes(value),id+' missing '+value);
+      assert.equal(await article.locator('.rh-insight-part:not(:has(.rh-insight-sources a[href]))').count(),0);
+      assert.ok(await related.locator('.rh-link').count());
+      await reflow();
+      if(id!=='4057'){
+        await article.locator('.rh-insight-return').click();
+        assert.equal(page.url(),list+'-events');
+      }
+    }
+    assert.equal(await related.locator('.rh-link small').count(),3);
+    assert.equal(await article.locator('.rh-insight-sources a[href$="#page=82"]').count(),2);
+    await related.locator('a[href$="insights-schools"]').click();
+    assert.equal(page.url(),list+'-schools');
+    await related.locator('a[href$="insights-event-4057"]').click();
+    assert.equal(page.url(),resolution);
+    await article.locator('.rh-event-decisions').click();
+    assert.equal(await related.locator('h3:focus').innerText(),'החלטות קשורות');
+    assert.ok(await related.locator('.rh-link').first().evaluate(a=>a.getBoundingClientRect().top<innerHeight));
+    await related.locator('.rh-link').first().click();
+    await frame.locator('.pt-selected-decision a[href$="insights-event-4057"]').first().click();
+    await article.waitFor();
+    assert.equal(page.url(),resolution);
+    await follow.click();
+    await page.locator('#rh-saved').click();
+    await cards.locator('h3 a[href$="-event-4057"]').click();
+    assert.equal(await follow.getAttribute('aria-pressed'),'true');
+    await follow.click();
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),storage),'{}');
+    await page.route('**/progress-timeline/reviewed.json',async route=>{
+      const response=await route.fetch();
+      const data=await response.json();
+      const tender=Object.keys(data.source_copies).find(hash=>hash.startsWith('26b3047e'));
+      assert.ok(tender);
+      delete data.source_copies[tender];
+      await route.fulfill({response,json:data});
+    },{times:1});
+    await open(resolution);
+    await cards.first().waitFor();
+    assert.equal(await cards.count(),2);
+    assert.equal(await article.count(),0);
+    assert.match(await page.locator('#rh-feedback').innerText(),/אינה זמינה/);
+    await views.locator('a[href$="=insights"]').click();
+    assert.equal(await cards.count(),Object.keys(facts).length);
     assert.deepEqual(errors,[]);
     console.log(engine.name(),mobile?'mobile':'desktop','passed');
   }finally{await browser.close();}
