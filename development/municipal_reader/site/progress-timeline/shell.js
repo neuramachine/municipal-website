@@ -1247,7 +1247,7 @@ async function startHome(){
         }
       });
     }
-    const nationalMenu=window.MunicipalMapFocus.nationalMenu(national,changeLayers,nearbyLayers);
+    const nationalMenu=window.MunicipalMapFocus.nationalMenu(national,changeLayers,nearbyLayers,providerButton);
     // Density controls apply only to optional layers the visitor chooses.
     const density=window.MunicipalMapFocus.densityControl('סימון בלבד',changeLayers);
     nationalMenu.querySelector('summary').after(density);

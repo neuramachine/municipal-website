@@ -401,7 +401,7 @@
       if(action==='saved'){syncLayers();return;}
       if(!guidance)layerIntent='custom';
       draw();
-    },guidance);
+    },guidance,providerButton);
     layerBody.append(providerButton,nationalMenu);
     const directory=MunicipalMapFocus.placeDirectory(local?.atlas,entry=>{
       pickedPoint=entry;

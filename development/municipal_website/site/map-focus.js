@@ -446,7 +446,7 @@
     }catch{} // A blocked browser store must not prevent loading the map.
     return null;
   }
-  function nationalMenu(rows,change,guidance){
+  function nationalMenu(rows,change,guidance,providerButton){
     const box=document.createElement('details'),title=document.createElement('summary');
     box.className='nationalLayers';
     const key=guidance?.city&&guidance.profile?'reader.layers.v1.'+guidance.city+'.'+guidance.profile:null;
@@ -496,11 +496,14 @@
     const warning=document.createElement('div'),retry=document.createElement('button');
     warning.setAttribute('role','status');
     retry.type='button';retry.dataset.retryLayers='';
-    retry.textContent='ניסיון נוסף לטעינת השכבות';
+    let retryOnline=false;
     retry.onclick=()=>{
-      // Keep the pin and layer preferences. The renderer reuses known layers.
       title.focus({preventScroll:true});
-      change();
+      // A local redraw cannot restore an online-only layer. Reuse the
+      // provider switch so the map retains the pin, camera and selection.
+      if(retryOnline){
+        if(providerButton.dataset.provider==='local')providerButton.click();
+      }else change();
     };
     tools.append(clear);box.append(title,warning,retry,note,densityNote,tools,choices);
     const entries=[];
@@ -667,7 +670,9 @@
       }
       const message=failed.length?(local?'שכבות ללא כיסוי מקומי: ':'לא ניתן לאשר את הצגת השכבות הבאות ב־GovMap: ')+failed.join(', ')+'. המפה חלקית.':'';
       if(warning.textContent!==message)warning.textContent=message;
-      retry.hidden=local||!failed.length;
+      retryOnline=local&&!!providerButton;
+      retry.hidden=!failed.length||(local&&!retryOnline);
+      retry.textContent=retryOnline?'ניסיון נוסף לטעינת השכבות ב־GovMap':'ניסיון נוסף לטעינת השכבות';
       const summary=(local?'שכבות ארציות · כיסוי מקומי חלקי':'שכבות ארציות · GovMap')+(count?' ('+count+')':countSuggested?' · '+countSuggested+' הצעות':'')+
         (mode==='auto'?' · אוטומטי':mode==='saved'?' · שמור':'')+
         (failed.length?' · מפה חלקית ('+failed.length+')':pending?' · טוען…':'');
