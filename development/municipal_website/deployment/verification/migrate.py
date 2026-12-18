@@ -1,5 +1,6 @@
 """Deploy an explicitly authorized qualified pair through the existing switcher."""
 import argparse
+import fcntl
 import grp
 import os
 from pathlib import Path
@@ -18,6 +19,7 @@ from g1 import read, load, require
 
 LEGACY = '181ac41314ce81bfadaedc151aa7bb0162b5a4cecb3382e13c2aa2852e545a23'
 ORIGIN = 'http://127.0.0.1:8769'
+ARCHIVE_ORIGIN = 'http://127.0.0.1:28768'
 
 
 def configuration(root):
@@ -114,12 +116,12 @@ def prepare(candidate, rollback):
     return sources, pins
 
 
-def stage(source, gid):
+def stage(source, gid, origin=None):
     folder, data, raw = source
     dest = manage.install_release(folder, data, gid, manifest=raw)
     manage.stage_reader_route(dest, data, g1.HOSTS[1], gid)
     require(manage.installed_pin(dest) == g1.digest(raw), 'Wrong staged package')
-    manage.verify_candidate(dest, ORIGIN)
+    manage.verify_candidate(dest, origin or ORIGIN)
     return dest
 
 
@@ -170,12 +172,46 @@ def promote(baseline, candidate):
         raise
 
 
+def check_baseline(old, pins, bridge):
+    active = manage.installed_pin(old)
+    if bridge:
+        require(active == g1.ARCHIVE_ORIGINAL and pins == g1.ARCHIVE_PAIR,
+                'Wrong archive transition packages')
+        require(not os.path.lexists(g1.TRUST/g1.ARCHIVE_STEP), 'Archive transition already attempted')
+    else:
+        require(active == pins['rollback'], 'Wrong live rollback partner')
+    ready(old, True)
+
+
+def activate_archive_baseline(old, sources, pins, gid):
+    # Called under the controller lock after the normal backup and authorization.
+    check_baseline(old, pins, True)
+    require(g1.permit(pins['candidate']) == pins, 'Archive transition is not authorized')
+    path = g1.TRUST/g1.ARCHIVE_STEP
+    with path.open('xb') as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        stream.write(g1.canonical(dict(pid=os.getpid(), original=g1.ARCHIVE_ORIGINAL, pair=pins)))
+        stream.flush()
+        os.fsync(stream.fileno())
+        baseline = stage(sources['rollback'], gid, ARCHIVE_ORIGIN)
+        require(manage.current() == old and manage.installed_pin(old) == g1.ARCHIVE_ORIGINAL,
+                'Running release changed during archive staging')
+        promote(old, baseline)
+    # Retain the attempt even after a rejection. Closing the descriptor
+    # ends permission for this edge, including when the installer crashes.
+    check_baseline(baseline, pins, False)
+    return baseline
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
     actions.add_parser('inspect')
     run = actions.add_parser('deploy')
     run.add_argument('--authorize-deployment', required=True, metavar='QUALIFICATION_SHA256')
+    run.add_argument('--archive-transition', action='store_true',
+                     help='One-time activation of the exact qualified archive rollback first')
     run.add_argument('candidate', type=Path)
     run.add_argument('rollback', type=Path)
     args = parser.parse_args()
@@ -189,12 +225,12 @@ def main():
     gid = grp.getgrnam(manage.ACCOUNT).gr_gid
     with manage.lock():
         stable = (manage.ROOT/'run/switch.sock').is_socket()
+        require(stable or not args.archive_transition, 'Archive transition requires the stable listener')
         old = manage.current() if stable else inspect_legacy()
         sources, pins = prepare(args.candidate, args.rollback)
         if stable:
             configuration(manage.ROOT)
-            require(manage.installed_pin(old) == pins['rollback'], 'Wrong live rollback partner')
-            ready(old, True)
+            check_baseline(old, pins, args.archive_transition)
         backup = Path(tempfile.mkdtemp(prefix='recovery-', dir=g1.TRUST))
         print('Private recovery directory:', backup, flush=True)
         (backup/'launch.plist').write_bytes(read(manage.PLIST))
@@ -204,10 +240,13 @@ def main():
             (backup/name).write_bytes(read(manage.ROOT/'bin'/name))
         snapshot(backup, 'online')
         g1.authorize(pins, args.authorize_deployment)
-        baseline = old if stable else stage(sources['rollback'], gid)
-        candidate = stage(sources['candidate'], gid)
+        if args.archive_transition:
+            baseline = activate_archive_baseline(old, sources, pins, gid)
+        else:
+            baseline = old if stable else stage(sources['rollback'], gid)
+        candidate = stage(sources['candidate'], gid, ARCHIVE_ORIGIN if args.archive_transition else ORIGIN)
         if stable:
-            require(manage.current() == old, 'Running release changed')
+            require(manage.current() == baseline, 'Running release changed')
             promote(baseline, candidate)
         else:
             require(inspect_legacy() == old, 'Legacy changed while staging')

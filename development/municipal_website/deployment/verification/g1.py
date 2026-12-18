@@ -1,6 +1,7 @@
 """Independent root-controlled Reader QA, deployment authorization and installed proof."""
 import argparse
 import base64
+import fcntl
 import hashlib
 import http.client
 from http.client import HTTPSConnection
@@ -310,6 +311,39 @@ def protected_tree(folder):
         tree(path)
 
 
+# The last live-only Reader, its archive and startup backport, and the new Reader.
+# These are projected manifest pins, not commits or mutable release names.
+ARCHIVE_ORIGINAL = '3b56957801dc9dabc160f0a8dbf0141f5d928ecfdf0b7c5614118f3f4ac5ce52'
+ARCHIVE_PAIR = dict(rollback='61700c1bc108af20d5dd72356299aa96bd527e87db79e973dabcadefbe7555f9',
+                    candidate='a8c35e9e768298adf17dc3a44ca6ba7aa89dc419f0cd7ed0fe4453b6fd9c48c4')
+ARCHIVE_STEP = 'archive-transition.json'
+
+
+def archive_step(current, target):
+    # Only a child inspector of the enrolled migration may check this edge.
+    # The reverse direction is for failure recovery during that step alone.
+    if ({current, target} != {ARCHIVE_ORIGINAL, ARCHIVE_PAIR['rollback']}
+            or not os.path.lexists(TRUST/ARCHIVE_STEP)):
+        return False
+    path = trusted(ARCHIVE_STEP, private=True)
+    record = load(read(path))
+    # A crashed installer can leave a record and its PID can be reused.
+    # The exclusive lock goes away when the original installer exits.
+    with path.open('rb') as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            pass
+        else:
+            raise ValueError('Inactive archive transition')
+    require(record == dict(pid=os.getppid(), original=ARCHIVE_ORIGINAL, pair=ARCHIVE_PAIR),
+            'Archive transition is not active for this installer')
+    require(permit(ARCHIVE_ORIGINAL)['candidate'] == ARCHIVE_ORIGINAL
+            and permit(ARCHIVE_PAIR['rollback']) == ARCHIVE_PAIR
+            and permit(ARCHIVE_PAIR['candidate']) == ARCHIVE_PAIR, 'Archive transition authority differs')
+    return True
+
+
 def installed(name, pin):
     require(re.fullmatch('[a-z0-9][a-z0-9-]{0,39}', name), 'Invalid installed name')
     folder = ROOT/'releases'/name
@@ -322,7 +356,7 @@ def installed(name, pin):
         active = (ROOT/'current').resolve(strict=True)
         require(active.parent == ROOT/'releases', 'Invalid active release')
         current = digest(read(active/'release.json'))
-        if current not in pair.values():
+        if current not in pair.values() and not archive_step(current, pin):
             # Rolling back to a release that was previously a candidate.
             require((TRUST/(current+'.checks.json')).is_file(),
                     'Running release is outside the qualified switch pair')

@@ -211,6 +211,90 @@ class Preparation(unittest.TestCase):
         self.assertEqual(g1.permit(pair['candidate']),pair)
         self.assertEqual(g1.permit(self.pin),self.pair)
 
+    def test_archive_transition_and_rollback(self):
+        self.exercise_archive_transition(None)
+
+    def test_archive_transition_rejection_retains_original(self):
+        self.exercise_archive_transition('startup')
+
+    def test_archive_transition_route_failure_restores_original(self):
+        self.exercise_archive_transition('route')
+
+    def exercise_archive_transition(self, fault):
+        # Real QA records, stable listener, controller and release links. Only
+        # private worker startup, administrator ownership and public hosts are local.
+        sys.path.insert(0, str(HERE.parent))
+        import test_handoff
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(dir='/tmp'))).resolve()
+        (root/'run').mkdir()
+        old, bridge, new = [root/'releases'/name for name in ('original','bridge','new')]
+        def package(dest):
+            raw = g1.canonical(dict(g1.load(self.raw),release=dest.name))
+            put(dest/'release.json', raw)
+            return raw
+        original, rollback, candidate = map(package, (old,bridge,new))
+        first = qa_fixture(self.trust, original)
+        final = qa_fixture(self.trust, candidate, rollback)
+        pair = g1.mandatory_qa(final)
+        g1.authorize(g1.mandatory_qa(first),'c'*64)
+        (root/'current').symlink_to(old)
+        def start(dest):
+            if fault == 'startup' and dest == bridge:
+                raise RuntimeError('Rejected by test')
+        box, _ = test_handoff.local_supervisor(self, root, start)
+        box.activate(old, first)
+        def installed(dest):
+            pin = manage.filehash(dest/'release.json')
+            g1.installed(dest.name, pin)
+            return pin
+        def stage(source, gid, origin):
+            self.assertEqual(origin, migrate.ARCHIVE_ORIGIN)
+            self.assertEqual(source, bridge)
+            self.assertEqual(installed(bridge), pair['rollback'])
+            with self.assertRaises(ValueError):
+                installed(new)
+            with patch.object(g1.os,'getppid',return_value=-1), self.assertRaises(ValueError):
+                installed(bridge)
+            return bridge
+        def ready(dest, stable):
+            self.assertTrue(stable)
+            self.assertEqual(dest, manage.current())
+            self.assertEqual(box.listener.active.release, dest)
+            if fault == 'route' and dest == bridge:
+                raise RuntimeError('bad route')
+        def inspect(dest):
+            raw = g1.read(dest/'release.json')
+            return raw,g1.load(raw),'mock-inventory'
+        with (patch.multiple(g1, ROOT=root, ARCHIVE_ORIGINAL=first, ARCHIVE_PAIR=pair,
+                            protected_tree=Mock(), check_package=inspect, model_inventory=Mock()),
+              patch.object(g1.os,'getppid',return_value=os.getpid()),
+              patch.object(manage,'installed_pin',installed),
+              patch.multiple(migrate,stage=stage,ready=ready)):
+            with self.assertRaisesRegex(ValueError,'Wrong live'):
+                migrate.check_baseline(old, pair, False)
+            with self.assertRaisesRegex(ValueError,'Wrong archive'):
+                migrate.check_baseline(old, dict(pair, candidate='d'*64), True)
+            with self.assertRaises(FileNotFoundError):
+                migrate.activate_archive_baseline(old, {'rollback':bridge}, pair, 1)
+            g1.authorize(pair,'c'*64)
+            with self.assertRaises(ValueError):
+                installed(bridge)
+            if fault:
+                with self.assertRaisesRegex(RuntimeError, 'Readiness rejected|bad route'):
+                    migrate.activate_archive_baseline(old, {'rollback':bridge}, pair, 1)
+                ready(old, True)
+                with self.assertRaisesRegex(ValueError,'already attempted'):
+                    migrate.check_baseline(old, pair, True)
+            else:
+                self.assertEqual(migrate.activate_archive_baseline(old, {'rollback':bridge}, pair, 1),bridge)
+                self.assertEqual(manage.current('previous'),old)
+                migrate.promote(bridge,new)
+                manage.switch(manage.current('previous'))
+                ready(bridge, True)
+            with self.assertRaises(ValueError):
+                g1.archive_step(first,pair['rollback'])
+            self.assertEqual(g1.load(g1.read(self.trust/g1.ARCHIVE_STEP))['pair'],pair)
+
     def test_switch_and_failure_recovery(self):
         account = accounts.Accounts(self.root/'state/accounts',email_only=True)
         db = self.enterContext(closing(account.db()))
