@@ -197,7 +197,8 @@ TRACE = """addEventListener('message', e=>{
   if(e.origin!==location.origin || m?.type!=='municipal-map-status' ||
      e.source!==document.querySelector('#layout-govmap')?.contentWindow)return;
   (window.mapTrace??=[]).push({ms:performance.now(),epoch:m.epoch||'',id:m.requestId,
-    status:m.status,provider:m.provider,probe:!!m.probe});
+    status:m.status,provider:m.provider,probe:!!m.probe,
+    aliases:m.layer_statuses?.map(row=>row.alias).sort()});
 })"""
 
 
@@ -363,6 +364,9 @@ class MapAudit:
         self.frames, self.requests, self.cancelled = {}, {}, []
         self.errors, self.diagnostics = [], set()
         self.optional = []
+        self.directory = []
+        self.directory_order = 0
+        self.expected_failures, self.failed = set(), []
         page.on('framenavigated', lambda frame: self.frames.pop(frame, None))
         page.on('framedetached', lambda frame: self.frames.pop(frame, None))
         page.on('request', self.request)
@@ -381,7 +385,7 @@ class MapAudit:
                 kind = 'guest account'
             elif req.method == 'GET' and req.resource_type == 'xhr' and not req.post_data_buffer:
                 kind = 'guest profile' if url.path == '/api/users-management/me' else 'guest refresh'
-        if kind != 'native image' and kind not in RECOVERABLE:
+        if kind not in ('native image', 'layer directory') and kind not in RECOVERABLE:
             return
         frame = req.frame
         if not (frame.url.startswith(GOVMAP+'/') and frame.parent_frame and
@@ -389,6 +393,14 @@ class MapAudit:
             return
         doc = self.frames.setdefault(frame, dict(gets=[], images=set(), view=None))
         item = {'kind': kind}
+        if kind == 'layer directory':
+            params = parse_qs(urlsplit(req.url).query, keep_blank_values=True)
+            auth = 'apiToken' in params
+            keys = {'lang', 'apiToken', 'viewerOnly'} if auth else {'lang'}
+            item.update(doc=doc, frame=frame, owner=frame.parent_frame, auth=auth, lang=params.get('lang'),
+                        direct=req.redirected_from is None and not req.post_data_buffer,
+                        valid=set(params) == keys and all(len(v) == 1 and v[0] for v in params.values()))
+            self.directory.append(item)
         if kind in RECOVERABLE:
             # Match the complete URL, including its query, only in memory.
             item.update(resource=sha256(req.url.encode()).digest(), direct=req.redirected_from is None)
@@ -416,6 +428,7 @@ class MapAudit:
                 if kind not in self.diagnostics:
                     print('GovMap HTTP 401', kind, '(no imagery credit)', file=sys.stderr)
                 self.diagnostics.add(kind)
+                self.expected_failures.add(req)
             else:
                 # Attribute a 502 to the request that failed, never to a
                 # different account probe that happened to run in this map.
@@ -429,7 +442,10 @@ class MapAudit:
         if req in self.requests:
             _, item = self.requests[req]
             item['status'] = response.status
-            if item['kind'] in RECOVERABLE:
+            if item['kind'] == 'layer directory':
+                self.directory_order += 1
+                item['response_order'] = self.directory_order
+            if item['kind'] in RECOVERABLE or item['kind'] == 'layer directory':
                 item['direct'] = item['direct'] and not response.from_service_worker
                 if kind == 'feature flags' and response.status == 200:
                     item['response'] = response
@@ -437,9 +453,18 @@ class MapAudit:
                 item['image'] = int(urlsplit(req.url).path.startswith('/tms/'))
 
     def complete(self, req, success):
+        if not success and req not in self.expected_failures:
+            doc, item = self.requests.get(req, (None, {}))
+            if item.get('kind') != 'layer directory':
+                self.failed.append((doc, item.get('kind') or map_request(req, self.origin)))
         if req in self.requests:
             doc, item = self.requests.pop(req)
             item['done'] = success
+            if item['kind'] == 'layer directory':
+                self.directory_order += 1
+                item['finished'] = self.directory_order
+                if not success:
+                    item['failure'] = req.failure
             if success and 'image' in item:
                 doc['images'].add(item['image'])
 
@@ -455,6 +480,12 @@ class MapAudit:
             self.cancelled.append(self.frames.get(frame))
         elif event == 'render' and frame.url.split('?')[0] == self.origin+'/govmap-focus.html':
             children = [f for f in frame.child_frames if f.url.startswith(GOVMAP+'/')]
+            if len(children) > 1 and 'layer directory HTTP 502' in self.errors:
+                # Chrome can retain the abandoned child after the owner navigates.
+                # Only the successful directory document can claim the render.
+                # verify_directory also checks the iframe mounted in the live DOM.
+                children = [item['frame'] for item in self.directory if item['frame'] in children
+                            and item['auth'] and item.get('done') and item.get('status') == 200]
             doc = self.frames.get(children[0]) if len(children) == 1 else None
             if doc and doc['view'] is None:
                 doc['view'] = view
@@ -532,7 +563,45 @@ class MapAudit:
             require(not self.errors and not self.cancelled, 'Unclean catalogue replay')
         return public['resource'], auth['resource']
 
-    def verify(self, outcome=None):
+    def verify_directory(self, owner, mounted):
+        # A directory lookup is separate from the baseLayers catalogue.
+        # Count events, never retain directory URLs or export credentials.
+        def cancelled(item):
+            return ('status' not in item and item.get('failure') in ('net::ERR_ABORTED', 'cancelled'))
+
+        def completed(item, status):
+            return item.get('done') and item.get('status') == status
+
+        require(all(kind == 'public' and doc is not None and any(doc is c for c in self.cancelled)
+                    for doc, kind in self.failed), 'Unresolved request failure during GovMap directory recovery')
+        require(owner is not None and len(self.directory) in (3, 4) and
+                all(item['valid'] and item['direct'] and item['owner'] is owner
+                    and item['lang'] == self.directory[0]['lang'] for item in self.directory),
+                'Invalid GovMap directory requests')
+        public, failed, *anonymous, fresh = self.directory
+        require(not public['auth'] and cancelled(public) and failed['auth'] and completed(failed, 502)
+                and fresh['auth'] and completed(fresh, 200) and public['doc'] is failed['doc']
+                and public['finished'] < failed['response_order'] < failed['finished'] < fresh['response_order'],
+                'Missing ordered GovMap directory replacement')
+        doc = fresh['doc']
+        require(doc is not failed['doc'] and self.frames.get(mounted) is doc and mounted is fresh['frame']
+                and mounted.parent_frame is owner, 'Stale GovMap directory replacement')
+        for item in anonymous:
+            require(not item['auth'] and item['doc'] is doc and (cancelled(item) or completed(item, 200))
+                    and item['finished'] < fresh['response_order'], 'Unresolved replacement directory request')
+        view = doc['view']
+        require(view and view['primary'] and view['geometry'] and view['layers'] and view['selected'] > 0
+                and view['background'] in doc['images'] and doc['images'] == {0, 1} and any(get['kind'] == 'authenticated' and get['valid']
+                    and get['direct'] and completed(get, 200) for get in doc['gets']),
+                'Missing replacement GovMap selection, imagery or authenticated catalogue')
+        print('GovMap directory event order', public['finished'], failed['finished'], fresh['finished'],
+              'selected', view['selected'], 'drawn', view['drawn'], file=sys.stderr, flush=True)
+
+    def verify(self, outcome=None, owner=None):
+        # Resolving the mounted iframe can dispatch additional browser events.
+        if outcome == 'directory_recovery':
+            require(owner is not None, 'Missing GovMap owner')
+            mounted = owner.locator('#map iframe').element_handle().content_frame()
         require(self.errors.count('cancel') == len(self.cancelled), f'Unexpected map errors {self.errors}')
         for doc in self.cancelled:
             require(doc and len(doc['gets']) == 2 and doc.get('replaced') and
@@ -548,6 +617,10 @@ class MapAudit:
             require(view['primary'] and view['geometry'] and view['layers'] and
                     view['background'] in doc['images'], 'Missing same-map render, selection or imagery')
         other = [error for error in self.errors if error != 'cancel']
+        if outcome == 'directory_recovery':
+            require(other == ['layer directory HTTP 502'], 'Unexpected errors during directory recovery')
+            self.verify_directory(owner, mounted)
+            other = []
         optional = next((kind for kind in RECOVERABLE-CATALOGUES if other == [f'{kind} HTTP 502']), None)
         for kind in CATALOGUES:
             if sorted(other)==sorted([f'{kind} HTTP 502','HTTP 502 exception']):
@@ -568,13 +641,21 @@ def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_r
         return check_map_start(browser, origin, reader, width, height, interrupt=interrupt,
                                record=record, confirm=confirm)
 
+    url = urlsplit(origin)
+    available = (allow_recovery and 'govmap_recovery' not in receipt and reader and
+                 url.scheme == 'http' and url.hostname == '127.0.0.1'
+                 and url.port and url.port not in (31981, 31982))
     try:
-        return journey()
+        outcome = journey()
+        if outcome == 'directory_recovery':
+            require(available and interrupt, 'Directory recovery requires unused private staging recovery')
+            # The Reader has already replaced the viewer. Never replay this journey.
+            receipt['govmap_recovery'] = dict(request='layer directory', initial_status=502, verified_status=200,
+                                              record=record, interrupted=interrupt, outcome=outcome)
+            print('WARNING verified GovMap directory recovery: HTTP 502 then 200', file=sys.stderr, flush=True)
+        return outcome
     except (OptionalGovMap502, CatalogueCancellation) as failure:
-        url = urlsplit(origin)
-        if not (allow_recovery and 'govmap_recovery' not in receipt and reader and
-                url.scheme == 'http' and url.hostname == '127.0.0.1'
-                and url.port and url.port not in (31981, 31982)):
+        if not available:
             raise
         # The first context is closed. No error from this second run is recoverable.
         print('Checking fresh GovMap session after', failure, file=sys.stderr, flush=True)
@@ -609,6 +690,7 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
         calls = timeline if route.request.url.endswith('/reviewed.json') else attempts
         calls.append(True)
         if len(calls) == 1:
+            audit.expected_failures.add(route.request)
             route.abort('aborted')
         else:
             route.continue_()
@@ -639,7 +721,12 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
                     'GovMap recovery fetched a different resource')
         # Reading the settings body can deliver additional browser events.
         try:
-            audit.verify(outcome)
+            owner = None
+            if outcome == 'directory_recovery':
+                require(interrupt and confirm is None, 'Unexpected directory recovery on replay')
+                host = page.frame_locator('main > iframe').locator('#layout-govmap')
+                owner = host.element_handle().content_frame()
+            audit.verify(outcome, owner)
         except CatalogueCancellation:
             require(statuses == [200, 200], 'Missing public and authenticated HTTP 200 pair')
             raise
@@ -732,10 +819,23 @@ def map_controls(page, origin, reader, width, record, interrupt, statuses):
         verify_restored(frame, record, geometry, before, expected)
     if interrupt:
         require(page.url == start_url, 'Map recovery navigated away from the decision')
-        epochs = frame.locator('#layout-govmap').evaluate(
-            'n=>[...new Set(n.ownerDocument.defaultView.mapTrace.map(e=>e.epoch))]')
+        events = owner.evaluate('n=>n.ownerDocument.defaultView.mapTrace')
+        epochs = list(dict.fromkeys(e['epoch'] for e in events))
+        if not local and epochs == ['', '1']:
+            verify_directory_transition(events, before['layers'])
+            return 'directory_recovery'
         require(epochs == (['', '1', '2'] if local else ['']), 'Unexpected provider transition')
     return 'local_then_govmap' if local else 'direct_govmap'
+
+
+def verify_directory_transition(events, layers):
+    failed = [e for e in events if e['status'] == 'directory_failed']
+    require(layers and len(failed) == 1 and failed[0]['epoch'] == '' and failed[0].get('id')
+            and failed[0].get('aliases') == layers, 'Missing original GovMap directory selection')
+    rendered = next((e for e in events if e['status'] == 'rendered'), None)
+    require(rendered and rendered['epoch'] == '1' and rendered.get('provider') == 'govmap'
+            and rendered['ms'] > failed[0]['ms'] and rendered.get('id') == failed[0]['id']
+            and rendered.get('aliases') == layers, 'GovMap replacement changed the requested map')
 
 
 def verify_restored(frame, record, geometry, before, background):
