@@ -1808,14 +1808,26 @@
   }
   function mapProvider(frame,button,city,reset,signal){
     let local=localMode(), epoch='', generation=0, timer, navigation, message, camera;
-    let pending=false, changing=false, rendered=false,startedAt;
+    let pending=false, changing=false, rendered=false,startedAt,activation;
     function update(){
       frame.dataset.provider=local?'local':'govmap';
       button.dataset.provider=frame.dataset.provider;
       button.textContent=local?'חזרה ל־GovMap':'מפה מקומית';
       button.title=local?'מפה מקומית פעילה · ניסיון חוזר ב־GovMap':'מעבר למפה מקומית ללא GovMap';
     }
-    function stop(){clearTimeout(timer);clearTimeout(navigation);}
+    function stop(){
+      clearTimeout(timer);clearTimeout(navigation);
+      activation?.disconnect();activation=null;
+    }
+    function fallback(){
+      // Let GovMap preload. Replacing an iframe during navigation can
+      // restore the wrong document on Back and cancel its local reads.
+      const panel=frame.closest('#reader-home[inert],#reader-home[hidden]');
+      if(!panel){switchTo(true);return;}
+      stop();
+      activation=new MutationObserver(()=>{if(!panel.inert&&!panel.hidden)switchTo(true);});
+      activation.observe(panel,{attributes:true,attributeFilter:['inert','hidden']});
+    }
     function switchTo(next){
       if(signal?.aborted)return;
       stop();
@@ -1831,6 +1843,7 @@
     update();
     function send(next){
       if(!next||signal?.aborted)return;
+      if(activation&&next.requestId!==message?.requestId){stop();pending=false;}
       if(!pending&&!changing&&!rendered&&!epoch){local=localMode();update();}
       if(next.focus.camera_key!==message?.focus.camera_key||next.selection_key!==message?.selection_key||
          (next.recenter&&message?.requestId!==next.requestId))camera=null;
@@ -1852,32 +1865,32 @@
         pending=true;startedAt=performance.now();
         // Allow an explicit retry more time on slow links. A cold visit
         // reserves the remainder of four seconds for the local document.
-        timer=setTimeout(()=>switchTo(true),rendered?3900:epoch?7500:3750);
+        timer=setTimeout(fallback,rendered?3900:epoch?7500:3750);
       }
       if(data.status==='frame_loaded'&&pending&&!epoch&&!rendered){
         // Only a completed frame earns more than the navigation budget.
         clearTimeout(timer);
-        timer=setTimeout(()=>switchTo(true),(data.complete?10000:5400)-(performance.now()-startedAt));
+        timer=setTimeout(fallback,(data.complete?10000:5400)-(performance.now()-startedAt));
         return false;
       }
       if((data.status==='provider_ready'||data.status==='camera_ready')&&pending){
         // Reserve the camera wait for the actual SDK, after loading it.
         clearTimeout(timer);
-        timer=setTimeout(()=>switchTo(true),7500);
+        timer=setTimeout(fallback,7500);
         return false;
       }
       if(data.status==='layers_loading'&&pending){
         // The base provider is alive. Bound optional catalogue work separately.
         clearTimeout(timer);
-        timer=setTimeout(()=>switchTo(true),9500);
+        timer=setTimeout(fallback,9500);
       }
       // Reuse the confirmed camera and current selection on one fresh
       // GovMap document. A replacement has a nonempty epoch.
       if(data.status==='directory_failed'&&!local&&!epoch){switchTo(false);return false;}
-      if(data.status==='background_failed'&&!local){switchTo(true);return false;}
+      if(data.status==='background_failed'&&!local){fallback();return false;}
       if(data.status==='fallback'&&!local){
         if(message.focus.shapes?.some(s=>s.style_key==='canopy'))return true;
-        switchTo(true);return false;
+        fallback();return false;
       }
       if(data.status==='rendered'||data.status==='unavailable'){
         stop();pending=false;rendered=data.status==='rendered';

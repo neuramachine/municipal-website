@@ -12,6 +12,8 @@ export async function baseMap(city){
   return data;
 }
 export async function edition(city){
+  const existing=window.frameElement?.readerGeography;
+  if(city&&existing?.city===city&&existing.local_map)return existing;
   const data=await json('/context-api/resident-geography?'+new URLSearchParams({municipality:city,research:1,progress_preview:1}));
   if(!city||data.city!==city||!data.local_map)throw Error('Missing local edition');
   return data;
