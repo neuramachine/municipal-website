@@ -21,6 +21,7 @@ def disclosure_observer():
 
 # The original journeys remain immutable and covered by qa_inputs.json.
 JOURNEY_SHA256 = {
+    'journeys_v2/finish.cjs': 'c1c18c268dbd8c89112d0a90298a4f17aaa110a0de35fbd7447b4ba781c0a994',
     'journeys_v2/recovery.cjs': '65dcb41f66d5c405a309ceb564d53f3daa2630b9189bd0ae93d8f0a1e63923b1',
     'journeys_v2/map.cjs': 'e072289b41237698b44f749159886962a220ad09e18931def2fee987376a3f9f',
     'journeys_v2/tab-contrast.cjs': '0a67e171e0e531d82b91e4069c640799edf39c612d8f100fbb9a4c1a43feabf6',
@@ -81,7 +82,7 @@ def run(args):
                 print('Browser', task,flush=True)
                 extra=dict(env,MUNICIPAL_READER_PORT=str(lab.port))
                 if task.name not in ('check-reader-reflow.cjs','map.cjs','nearby.cjs'):
-                    extra['NODE_OPTIONS']='--require='+str(s/'watch.cjs')
+                    extra['NODE_OPTIONS']=f"--require={s/'watch.cjs'} --require={observers/'finish.cjs'}"
                 result=subprocess.run(['node',task,config],env=extra,timeout=360)
                 if result.returncode:
                     failures.append(task.name)
