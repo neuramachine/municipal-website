@@ -84,7 +84,12 @@ class PublicActivity(site_activity.Activity):
             if not isinstance(data,dict):
                 return request.reply(400)
             event, item = site_activity.browser_event(data,request.server)
-            self.count('reader' if reader else 'classic',event,item)
+            if event == 'question':
+                if not reader:
+                    return request.reply(400)
+                self.question(request.server,origin,request.headers,item)
+            else:
+                self.count('reader' if reader else 'classic',event,item)
         except (TypeError,ValueError):
             return request.reply(400)
         except sqlite3.Error:

@@ -124,7 +124,8 @@
     const list = node('ol')
     for (const [i,item] of items.entries()) {
       const li = node('li')
-      const label = node(id === 'topics' || $('source').value === 'public' ? 'span' : 'a',item.title)
+      const link = (id === 'records' || id === 'sources') && $('source').value !== 'public'
+      const label = node(link ? 'a' : 'span',item.title)
       label.dir = 'auto'
       if (label.tagName === 'A') {
         label.href = id === 'records' ? '/progress-timeline/?view=records&record='+encodeURIComponent(item.id)
@@ -162,6 +163,8 @@
     for (const b of metricButtons) b.querySelector('strong').textContent = number(data.totals[b.dataset.key] || 0)
     outcomes(data.totals,data.average_ms)
     for (const id of ['records','topics','sources']) ranking(id,data[id])
+    $('question-rankings').hidden = $('site').value === 'classic' || !data.question
+    for (const id of ['question','question_gap']) ranking(id,data[id] || [])
     document.querySelector('.membership').hidden = !data.accounts
     for (const [key,n] of Object.entries(data.accounts || {})) $(key).textContent = number(n)
     $('results').hidden = false

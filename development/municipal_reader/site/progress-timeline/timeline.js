@@ -4,7 +4,7 @@ import '/map-focus.js?v=27';
 import {indexDecisionHistory,bindDecisionDates} from './decision-history.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
-import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails} from './question-header.js?v=24';
+import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=24';
 import {timelineSearchRows} from './menu-search.js?v=5';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=3';
 
@@ -1007,6 +1007,7 @@ export function mountTimeline(doc, data, nav) {
       metadata = ['נושא החלטה'];
     } else {
       a = menuLink(row);
+      trackQuestionChoice(a,row);
       a.dataset.kind = 'question';
       metadata = row.kind==='map-question'?['שאלה על המפה',feature]:[audienceLabels[row.audience], row.subjectLabel];
     }

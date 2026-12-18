@@ -3,6 +3,8 @@
 from collections import deque
 from hashlib import sha256
 from hmac import compare_digest
+from html import escape, unescape
+import site_activity
 from resident_catalog import SOURCE_RESPONSE_TYPES
 from reader_public import ReaderPages
 from reader_sources import ReaderSources, POLICY as TEXT_POLICY
@@ -135,6 +137,7 @@ class Gateway(ThreadingHTTPServer):
         self.snapshot = snapshot
         self.accounts = None
         self.public_activity = None
+        self.questions = site_activity.QuestionCatalog(CITY, resources)
         presentation = json.loads(resources.get('/api/presentation', b'{}'))
         self.records = {row['id'] for row in presentation.get('episodes', [])
                         if row.get('municipality_id') == CITY}
@@ -144,6 +147,29 @@ class Gateway(ThreadingHTTPServer):
         self._attempt_lock = Lock()
         self._attempts = {}
         self.slots = BoundedSemaphore(16)
+
+    def question_menu(self, body, activity):
+        # Optional reviewed cards publish their approved alternate wordings
+        # in the resident page. Only the upstream catalogue can add IDs.
+        if not activity or not self.accounts:
+            return body
+        if b'name="reviewed-questions"' in body and self.questions.version is None:
+            match = re.search(rb'<meta name="reviewed-questions" content="([^"]*)"', body)
+            if match:
+                menu = json.loads(unescape(match[1].decode()))
+                if menu['city'] == CITY:
+                    catalog = site_activity.QuestionCatalog(CITY, self.resources)
+                    catalog.version = menu['version']
+                    for row in menu['rows']:
+                        catalog.add('reviewed-question:'+row['id'], row['questions'])
+                    self.questions = catalog
+        try:
+            levels = activity.question_levels(self.questions)
+        except sqlite3.Error:
+            return body
+        content = escape(json.dumps(dict(city=CITY, levels=levels),separators=(',',':')))
+        tag = f'<meta name="reader-question-interest" content="{content}">'.encode()
+        return body.replace(b'</head>', tag+b'</head>', 1)
 
     def reserve_search(self, headers, origin, body):
         # Retries have the same random request ID. Never share answers across
@@ -336,6 +362,9 @@ class Proxy(BaseHTTPRequestHandler):
             return self.reply(200, server.reader_pages.sitemap, [('Content-Type', 'application/xml; charset=utf-8')])
         # Never mix localhost, staging or release probes with the public sites.
         self.public_activity = server.public_activity if public_origin.startswith('https://') else None
+        self.reader_activity = self.public_activity if reader else None
+        if reader and not public_origin.startswith('https://') and server.accounts:
+            self.reader_activity = getattr(server.accounts, 'activity', None)
         if self.public_activity and path in ('/_account/activity', '/_account/activity.js'):
             if not server.ready:
                 return self.reply(503)
@@ -491,6 +520,10 @@ class Proxy(BaseHTTPRequestHandler):
                 try:
                     activity.count('reader' if reader else 'classic', outcome,
                                    elapsed_ms=round((monotonic()-started)*1000))
+                    if reader and outcome in ('answered','insufficient_evidence') and activity is self.reader_activity:
+                        key = server.questions.exact.get(site_activity.wording(data['query']))
+                        activity.question(server,public_origin,self.headers,key,
+                                          gap=outcome=='insufficient_evidence')
                 except sqlite3.Error:
                     pass  # Counter contention must never affect the answer or its quota.
 
@@ -547,6 +580,15 @@ class Proxy(BaseHTTPRequestHandler):
                     return 200, json.dumps(result).encode(), outcome
                 self.reply(200, json.dumps(result).encode(),
                            [('Content-Type', 'application/json; charset=utf-8')])
+                if (self.reader_activity and result.get('status') == 'answered' and result.get('reviewed')):
+                    submitted = json.loads(body)
+                    if (submitted.get('reviewed') == result['reviewed']
+                            and submitted.get('catalogue') == self.server.questions.version):
+                        key = self.server.questions.by_id.get('reviewed-question:'+result['reviewed'])
+                        try:
+                            self.reader_activity.question(self.server,self.request_origin(),self.headers,key)
+                        except sqlite3.Error:
+                            pass
                 return
             reader = self.request_origin() in self.server.reader_origins
             if (reader and self.server.authorization_sha256 is None and response.status == 200
@@ -580,6 +622,7 @@ class Proxy(BaseHTTPRequestHandler):
                     return self.reply(502)
                 if pages:
                     body = pages.render(body, parse_qs(urlsplit(target).query, keep_blank_values=True))
+                body = self.server.question_menu(body, self.reader_activity)
                 if self.server.release_pin:
                     from release_assets import page
                     body, policy = page(body, policy, self.server.release_pin)

@@ -1,6 +1,46 @@
 import {normalize,citySearch} from './menu-search.js?v=5';
 
 export const reviewedLabel='שאלות עם תשובה ומקור';
+// The gateway supplies coarse levels for this city's published IDs only.
+// The archive and offline previews work unchanged without a reader counter.
+const interest=typeof document==='undefined'?null:
+  JSON.parse(document.querySelector('meta[name="reader-question-interest"]')?.content||'null');
+export function questionInterest(row,city=row.city){
+  if(!interest||interest.city!==city||row.detail?.awaiting_source_review)return 0;
+  return interest.levels[row.kind+':'+row.id]||0;
+}
+export function trackQuestionChoice(link,row){
+  if(!interest||row.city!==interest.city||!row.audience||row.detail?.awaiting_source_review)return;
+  link.addEventListener('click',event=>{
+    if(!event.isTrusted||event.button)return;
+    fetch('/_account/activity',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({event:'question',item:row.kind+':'+row.id}),keepalive:true,
+      referrerPolicy:'no-referrer'}).catch(()=>{});
+  });
+}
+
+// Reorder only contiguous, equally relevant question rows, after matching
+// and cutoffs. Never move an exact hit, a decision, a number or a map.
+function orderQuestions(result,raw){
+  const {hits}=result;
+  if(!interest||result.decisionOnly||/\d/.test(raw)||hits[0]?.exact)return result;
+  for(let start=0;start<hits.length;){
+    const a=hits[start];
+    if(!a.row.audience||a.exact){start++;continue;}
+    let end=start+1;
+    while(end<hits.length){
+      const b=hits[end];
+      if(b.exact||b.row.audience!==a.row.audience||b.similar!==a.similar||
+         b.coverage!==a.coverage||b.score!==a.score)break;
+      end++;
+    }
+    if(end>start+1)hits.splice(start,end-start,...hits.slice(start,end)
+      .sort((x,y)=>questionInterest(y.row)-questionInterest(x.row)));
+    start=end;
+  }
+  return result;
+}
+
 export function reviewedMenu(doc){
   const menu=JSON.parse(doc.querySelector('meta[name="reviewed-questions"]')?.content || 'null');
   const rows=menu?.rows.map(row=>({...row,version:menu.version})) || [];
@@ -615,8 +655,8 @@ export function readerSearch(rows){
     if(numbers.length)result.hits=result.hits.filter(({row,exact})=>exact||hasNumbers(
       [row.title,...(row.aliases||[]),row.terms,row.summary].join(' '),numbers));
     const natural=readerQuestion(raw);
-    if(result.decisionOnly||result.hits[0]?.exact||query.length<2)return result;
-    if(!natural&&(numbers.length||result.hits.length))return result;
+    if(result.decisionOnly||result.hits[0]?.exact||query.length<2)return orderQuestions(result,raw);
+    if(!natural&&(numbers.length||result.hits.length))return orderQuestions(result,raw);
     const titleMatches=tokens=>query.filter(q=>[...tokens].some(t=>same(t,q)));
     const ranked=[];
     const seen=new Set(result.hits.map(h=>h.row));
@@ -636,7 +676,7 @@ export function readerSearch(rows){
       all.sort((a,b)=>Number(!!b.row.audience)-Number(!!a.row.audience)||
         b.coverage-a.coverage||(a.row.audience&&b.row.audience?a.row.rank-b.row.rank:0));
     }
-    return {...result,hits:all};
+    return orderQuestions({...result,hits:all},raw);
   };
 }
 

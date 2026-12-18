@@ -274,6 +274,27 @@ class Accounts:
         ticket = read_cookie(headers, self.session_name(origin)+'_meter')
         return membership.reserve(self.db, feature, ticket, self.local_admin_enabled(origin), previous)
 
+    def question_credential(self, headers, origin):
+        """Validate the existing trial/session without charging a search or issuing cookies."""
+        name = self.session_name(origin)
+        ticket = read_cookie(headers, name+'_meter')
+        if not ticket:  # The meter cookie is restricted to /context-api/.
+            token = read_cookie(headers, name) or read_cookie(headers, name+'_trial')
+            if not token:
+                return None
+            ticket = digest('meter:'+token)
+        with closing(self.db()) as db:
+            key = digest(ticket)
+            access = db.execute('SELECT session FROM search_keys WHERE key=? AND expires>?',
+                                (key,time())).fetchone()
+            if not access:
+                return None
+            if not access['session']:
+                return membership.subject_for(None, key)
+            user = db.execute(membership.USER, (access['session'],time())).fetchone()
+            if user and not (user['admin'] and self.local_admin_enabled(origin)):
+                return membership.subject_for(user, key)
+
     @staticmethod
     def member_action(db, path, data, user, admin, post):
         if path == 'request-upgrade' and post:
@@ -383,7 +404,12 @@ class Accounts:
                     event, item = site_activity.browser_event(data, request.server)
                     if not admin:
                         site = 'reader' if origin in request.server.reader_origins else 'classic'
-                        self.activity.count(site, event, item)
+                        if event == 'question':
+                            if site != 'reader':
+                                raise Rejected('invalid_request')
+                            self.activity.question(request.server, origin, request.headers, item)
+                        else:
+                            self.activity.count(site, event, item)
                     return send(dict(ok=True))
                 if path.startswith('analytics/') and local:
                     if not admin:

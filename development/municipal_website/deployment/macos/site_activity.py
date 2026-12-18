@@ -2,8 +2,12 @@
 from collections import Counter
 from contextlib import closing
 from datetime import datetime, timedelta
+from hashlib import sha256
+from hmac import digest
 import json
+from secrets import token_bytes
 import sqlite3
+from threading import Lock
 
 from membership import LOCAL_TIME
 
@@ -12,6 +16,36 @@ SITES = ('classic', 'reader')
 OUTCOMES = ('answered', 'insufficient_evidence', 'busy', 'timed_out', 'failed',
             'sign_in', 'upgrade', 'daily_limit')
 BROWSING = ('visit', 'reload', 'record', 'source')
+QUESTIONS = ('question', 'question_gap')
+
+
+def wording(text):
+    # Keep numbers, operators and qualifiers. Never infer an intent from shared terms.
+    return ' '.join(text.strip().removesuffix('?').split())
+
+
+class QuestionCatalog:
+    """Map only current, published questions to aggregate counter keys."""
+    def __init__(self, city, resources):
+        self.city = city
+        self.version = None
+        self.titles, self.by_id, self.exact = {}, {}, {}
+        timeline = json.loads(resources.get('/progress-timeline/reviewed.json', b'{}'))
+        for row in timeline.get('menu_questions', []):
+            if (row.get('city') != city or row.get('audience') not in ('resident', 'decision')
+                    or (row.get('detail') or {}).get('awaiting_source_review') or not row.get('title')):
+                continue
+            self.add(row['kind']+':'+row['id'], [row['title'], *(row.get('aliases') or [])])
+
+    def add(self, name, titles):
+        # IDs may survive an editorial change. An edited question starts over.
+        key = sha256(json.dumps([self.city, name, titles]).encode()).hexdigest()
+        self.by_id[name] = key
+        self.titles[key] = titles[0]
+        for title in titles:
+            label = wording(title)
+            if self.exact.setdefault(label, key) != key:
+                self.exact[label] = None
 
 
 def today():
@@ -30,6 +64,8 @@ def browser_event(data, server):
     if event in ('visit', 'reload') and set(data) == {'event'}:
         return event, ''
     if set(data) == {'event', 'item'} and isinstance(item, str) and item:
+        if event == 'question' and item in server.questions.by_id:
+            return event, server.questions.by_id[item]
         if event == 'record' and item in server.records:
             return event, item
         if event == 'source':
@@ -42,6 +78,9 @@ def browser_event(data, server):
 class Activity:
     def __init__(self, directory):
         self.edition = {}
+        self._lock = Lock()
+        self._seen = set()
+        self._day = None
         self.path = directory / 'activity.sqlite3'
         with closing(self.connect()) as db, db:
             db.executescript("""
@@ -61,7 +100,7 @@ class Activity:
         return sqlite3.connect(self.path, timeout=0.5)
 
     def count(self, site, event, item='', elapsed_ms=0):
-        if site not in SITES or event not in BROWSING + OUTCOMES:
+        if site not in SITES or event not in BROWSING + OUTCOMES + QUESTIONS:
             raise ValueError('Unknown counter')
         now = today()
         with closing(self.connect()) as db, db:
@@ -76,6 +115,39 @@ class Activity:
                           ON CONFLICT(day,site,event,item) DO UPDATE SET
                           n=n+1, elapsed_ms=elapsed_ms+excluded.elapsed_ms""",
                        (now.isoformat(), site, event, item, elapsed_ms))
+
+    def question(self, server, origin, headers, key, *, gap=False):
+        if not key or key not in server.questions.titles or not server.accounts:
+            return
+        credential = server.accounts.question_credential(headers, origin)
+        if not credential:
+            return
+        # Dedupe in RAM only. Tags differ across questions and days, including
+        # for the same requester. Never persist a credential or a visitor key.
+        now = today()
+        with self._lock:
+            if self._day != now:
+                self._day, self._salt = now, token_bytes(32)
+                self._seen.clear()
+            event = 'question_gap' if gap else 'question'
+            tag = digest(self._salt, (event+key+credential).encode(), 'sha256')
+            if tag in self._seen or len(self._seen) >= 50000:
+                return
+            self.count('reader', event, key)
+            self._seen.add(tag)
+
+    def question_levels(self, catalog):
+        # Only coarse interest levels leave the server. Require three
+        # qualifying actions in 30 days and give the last week double weight.
+        end = today()
+        with closing(self.connect()) as db:
+            scores = dict(db.execute("""
+                SELECT item, SUM(n * CASE WHEN day >= ? THEN 2 ELSE 1 END)
+                FROM counts WHERE site='reader' AND event='question' AND day BETWEEN ? AND ?
+                GROUP BY item HAVING SUM(n) >= 3""",
+                (str(end-timedelta(days=6)), str(end-timedelta(days=29)), str(end))))
+        return {name: min(4, scores[key].bit_length()-1)
+                for name,key in catalog.by_id.items() if key in scores}
 
     def prune(self, db, now):
         before = first_month(now, MONTHS).isoformat()
@@ -94,6 +166,8 @@ class Activity:
             first = max(cutoff, datetime.fromisoformat(started).date())
             daily = {(first+timedelta(days=i)).isoformat(): Counter() for i in range((end-first).days+1)}
             records, sources = Counter(), Counter()
+            questions = {event: Counter() for event in QUESTIONS}
+            titles = server.questions.titles if hasattr(server, 'questions') else {}
             references, topics = {}, Counter()
             fallback = None
             duration = 0
@@ -102,6 +176,10 @@ class Activity:
                     LEFT JOIN item_details USING(day,event,item)
                     WHERE day BETWEEN ? AND ? AND (?='all' OR site=?) ORDER BY day""",
                     (first.isoformat(), end.isoformat(), site, site)):
+                if event in questions:
+                    if item in titles:
+                        questions[event][item] += n
+                    continue
                 daily[day][event] += n
                 if event in ('visit', 'reload'):
                     daily[day]['loads'] += n
@@ -132,6 +210,8 @@ class Activity:
                     average_ms=round(duration/completed) if completed else None,
                     accounts=dict(free=users[0]-users[1], members=users[1], pending=users[2]) if users else None,
                     **rankings(records, sources, topics, references))
+        for event, items in questions.items():
+            result[event] = [dict(title=titles[key], count=n) for key,n in items.most_common(10)]
         if monthly:
             buckets = {}
             for day, counts in daily.items():

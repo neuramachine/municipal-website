@@ -76,6 +76,7 @@ summary { color: var(--teal) }
 #limits { padding-top: 5px; color: var(--muted) }
 .search .speed { margin-top: 16px; padding: 15px 0 0; border-top: 1px solid var(--line) }
 .rankings { grid-template-columns: repeat(3,1fr); margin: 16px 0 }
+.question-rankings { grid-template-columns: repeat(2,minmax(0,1fr)) }
 .rankings p { margin-top: 3px }
 ol { padding: 0; list-style: none; margin-top: 7px }
 li { display: grid; grid-template-columns: 18px 1fr auto; align-items: baseline; gap: 7px 12px; padding: 13px 0 4px }

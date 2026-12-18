@@ -1,5 +1,5 @@
 import {withDateContext} from './decision-history.js?v=1';
-import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions} from './question-header.js?v=24';
+import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=24';
 import {normalize} from './menu-search.js?v=5';
 
 const answerMenu=reviewedMenu(document);
@@ -979,7 +979,8 @@ async function startHome(){
       const candidates=Object.entries(subjects[kind]||{})
         .map(([id,[title,subject]])=>({id,kind,title,subject}))
         .filter(q=>q.title && index.labels.has(q.subject))
-        .sort((a,b)=>a.title.length-b.title.length || a.title.localeCompare(b.title,'he'));
+        .sort((a,b)=>questionInterest(b,current)-questionInterest(a,current)||
+          a.title.length-b.title.length || a.title.localeCompare(b.title,'he'));
       const next=candidates.find(distinct);
       if(next)choices.push(next);
       alternatives.push(...candidates);
@@ -1692,7 +1693,10 @@ async function startHome(){
       if(!picks.some(x=>x.interest===item.interest))picks.push(item);
       if(picks.length===3)break;
     }
-    const ordered=[...picks,...grouped.filter(item=>!picks.includes(item))];
+    const rest=grouped.filter(item=>!picks.includes(item));
+    rest.sort((a,b)=>b.direct-a.direct||a.position-b.position||b.service-a.service||
+      questionInterest(b.q)-questionInterest(a.q));
+    const ordered=[...picks,...rest];
     if(ordered.length)list(ordered,item=>{
       const a=questionView(item.q,true);
       if(picks.includes(item))a.prepend(node('small',item.personal===3?'מפרויקט במעקב':
@@ -1731,6 +1735,8 @@ async function startHome(){
       const subjects=[...new Set(answers.map(subject))].sort((a,b)=>a.localeCompare(b,'he'));
       const matches=answers.filter(row=>!filter||subject(row)===filter)
         .map(row=>({...row,question:reviewedTitle(row,term)})).filter(row=>row.question);
+      if(!term)matches.sort((a,b)=>questionInterest({...b,kind:'reviewed-question'},current)-
+        questionInterest({...a,kind:'reviewed-question'},current));
       const head=label(reviewedLabel,String(matches.length));
       topicFilter(head,subjects.map(s=>[s,s]));
       head.append(button('חזרה לדף הבית',()=>choose('home'),'rh-back'));
@@ -1810,6 +1816,7 @@ async function startHome(){
       }
       if(!results.length&&project)return;
       list(results,h=>{const item=h.row.kind==='record'?rowView(h.row):questionView(h.row);
+        trackQuestionChoice(item,h.row);
         if(h.similar)item.prepend(node('small','התאמה חלקית'));return item;});
     }else if(tab==='recent'){
       const subjects=[...index.labels].filter(([id])=>rows.some(r=>index.byRecord.get(r.id)?.includes(id)));
