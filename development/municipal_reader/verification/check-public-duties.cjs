@@ -92,8 +92,8 @@ async function check(engine,mobile){
     await list.locator('details summary').click();
     assert.match(await list.locator('details').innerText(),/לילך טובי/);
     assert.ok(await page.locator('.rh-tabs').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    await page.locator('[data-tab=projects]').click();
-    await page.locator('[data-tab=projects][aria-pressed="true"]').waitFor();
+    await page.locator('[data-tab=topics]').click();
+    await page.locator('[data-tab=topics][aria-pressed="true"]').waitFor();
     await list.waitFor({state:'hidden'});
     await page.goBack();
     await list.waitFor();

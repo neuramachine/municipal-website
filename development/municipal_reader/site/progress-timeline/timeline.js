@@ -1,12 +1,12 @@
 // The timeline runs in the Reader window, while the dashboard has its own
 // window. Direct links need polygon tests before any address search runs.
 import '/map-focus.js?v=27';
-import {cityQuestions,insightUrl} from './city-questions.js?v=3';
+import {cityQuestions,insightUrl} from './city-questions.js?v=4';
 import {indexDecisionHistory,bindDecisionDates} from './decision-history.js?v=1';
 import {indexChanges,changeViews} from './decision-changes.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
-import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=26';
+import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,projectUpdates,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=27';
 import {dutyIndex, dutyViews} from './public-duties.js?v=2';
 import {normalize,timelineSearchRows} from './menu-search.js?v=5';
 import {financeIndex,financeMatches,financeViews} from './finance.js?v=1';
@@ -1834,7 +1834,7 @@ export function mountTimeline(doc, data, nav) {
         return place&&!place.orientation_only;
       })?.[1];
       const reason=saved.has('decision:'+id)?'החלטה במעקב':
-        issue?.city===city&&saved.has('project:'+issue.id)?'פרויקט · '+issue.title:
+        issue?.city===city&&saved.has('project:'+issue.id)?'סקירה · '+issue.title:
         topic?'נושא · '+searchTopics.labels.get(topic):area?'אזור · '+area.label:'';
       if(reason)matches.set(id,{card,reason,row});
       if(matches.size===3)break;
@@ -1861,23 +1861,26 @@ export function mountTimeline(doc, data, nav) {
   });
   win.addEventListener('pageshow',refresh);
   function followDecision(decision){
-    const id='decision:'+decision.recordId, city=state.city;
+    return followItem('decision:'+decision.recordId,'1',decision.title,'ההחלטה');
+  }
+  function followItem(id,version,title,what){
+    const city=state.city;
     const follow=button('',()=>{
       // Another tab may have changed the list since this decision opened.
       const store=subscriptions(city);
       const remove=follow.getAttribute('aria-pressed')==='true';
-      if(!store.save(id,remove?null:'1')){
+      if(!store.save(id,remove?null:version)){
         root.readerNotice('לא ניתן לשמור את המעקב בדפדפן הזה.');
         return;
       }
       update(store.has(id));
       renderDecisionPanel();
-      root.readerNotice(remove?'ההחלטה הוסרה מהמעקב.':'ההחלטה נשמרה בדפדפן הזה תחת ״המעקב שלי״.');
+      root.readerNotice(remove?(id.startsWith('decision:')?'ההחלטה הוסרה מהמעקב.':'המעקב הוסר.'):'נוסף למעקב שלי בדפדפן הזה.');
     },'rq-follow');
     function update(active){
-      follow.textContent=active?'במעקב ✓':'+ מעקב אחר ההחלטה';
+      follow.textContent=active?'במעקב ✓':'+ מעקב אחר '+what;
       follow.setAttribute('aria-pressed',String(active));
-      follow.title=(active?'הסרה מהמעקב · ':'מעקב בדפדפן הזה · ')+decision.title;
+      follow.title=(active?'הסרה מהמעקב · ':'מעקב בדפדפן הזה · ')+title;
     }
     update(subscriptions(city).has(id));
     return follow;
@@ -1932,7 +1935,9 @@ export function mountTimeline(doc, data, nav) {
     return {affected,gap,broader:true};
   }
   function contextCards(issue,id,update,decision){
-    const scope=cardScope(issue,id,update);
+    // Only suppress context already read on the decision that opened this
+    // overview. A direct link, topic page or answer has no such preview.
+    const scope=decision||nav.fromDecision()?cardScope(issue,id,update):{affected:false,gap:false};
     const cards=el('div','','pt-decision-context');
     for(const [kind,label,text] of [['affected','למי זה נוגע',issue.affected],['gap','מה עדיין פתוח',issue.gap]]){
       if(scope[kind]!==Boolean(decision) || !text || decision?.text?.includes(text) || text===decision?.limitation)continue;
@@ -1957,8 +1962,38 @@ export function mountTimeline(doc, data, nav) {
   }
   function projectPanel(issue,id){
     const overview=el('div','','rq-project');
-    // Show only the cards that were left off the selected decision.
     if(issue.status)overview.append(el('p',issue.status,'rq-status'));
+    overview.append(followItem('project:'+issue.id,projectUpdates(data,issue),issue.title,'הנושא'));
+    const local=data.questions.filter(q=>{
+      if(q.city!==issue.city||q.issue!==issue.id)return false;
+      const row=lookup('question',q.id);
+      return row?.audience==='resident'&&!row.detail?.awaiting_source_review;
+    });
+    if(local.length){
+      const answers=el('details','','rq-subject-group rq-resident-links');
+      answers.append(el('summary','תשובות לתושבים ('+local.length+')'));
+      for(const q of local)answers.append(detailLink(q.title,'question',q.id,'pt-question'));
+      overview.append(answers);
+    }
+    const own=data.records.filter(r=>r.issue===issue.id&&r.is_decision&&r.original_live&&nativeRecords.has(r.id));
+    if(own.length){
+      const decisions=el('details','','rq-subject-group rq-subject-records');
+      decisions.append(el('summary','החלטות בנושא ('+own.length+')'));
+      for(const r of own)decisions.append(recordLink(r.id));
+      overview.append(decisions);
+    }
+    const wider=cityQuestions(issue.city,data).filter(entry=>own.some(r=>entry.records.includes(r.id))||
+      entry.questions.some(key=>questions.get(key)?.issue===issue.id));
+    if(wider.length){
+      const context=el('details','','rq-subject-group rq-context-links');
+      context.append(el('summary','התמונה הרחבה'));
+      for(const entry of wider){
+        const a=link(entry.title,insightUrl(issue.city,entry.id),'pt-question');
+        a.target='_top';
+        context.append(a);
+      }
+      overview.append(context);
+    }
     appendLinks(overview,finance?.forProject(issue.id));
     // The timeline owns the decision history. Here show the broader
     // status and supplemental material, once per documented event.
@@ -2531,6 +2566,20 @@ export function mountTimeline(doc, data, nav) {
         if(funding)body.splice(1,0,funding);
         const entry=duties?.questionEntry(q.records);
         if (entry) body.push(entry);
+        // A cited decision may belong to another subject. Use only the
+        // answer's published owner for the overview, even without a vote on it.
+        const owner=issues.get(q.issue);
+        if(row?.audience==='resident'&&owner?.city===state.city&&!row.detail?.awaiting_source_review){
+          const own=r=>r?.issue===owner.id&&r.is_decision&&r.original_live&&nativeRecords.has(r.id);
+          const anchor=own(records.get(state.current))?state.current:data.records.find(own)?.id;
+          if(anchor){
+            const title='לסקירת הנושא · '+owner.title;
+            const overview=anchor===state.current?detailLink(title,'tracking',anchor,'pt-topic'):
+              link(title,nav.href(routeFor(anchor,owner.city),'tracking',anchor),'pt-topic');
+            overview.target='_top';
+            body.push(overview);
+          }
+        }
         if(row?.audience==='decision' && q.issue && row.records.length)body.push(topicLink(issues.get(q.issue),row.records[0]));
         return {title:q.title,body};
       }

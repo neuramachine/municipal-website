@@ -121,7 +121,7 @@ async function check(engine,mobile){
     assert.deepEqual(asks,[]);
     assert.equal(loads,1);
     assert.deepEqual(await page.evaluate(()=>window.flashes),[]);
-    await page.locator('[data-tab=projects]').click();
+    await page.locator('[data-tab=topics]').click();
     const project=page.locator('.rh-project-title').first();
     await opened(project);
     await back(project);

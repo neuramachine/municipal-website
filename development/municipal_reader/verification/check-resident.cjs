@@ -143,7 +143,7 @@ async function run(engine,mobile,errors,cancellations){
     await p.locator('[data-topic=education]').waitFor();
     assert.equal(await p.locator('.rh-question').count(),0);
     await p.locator('[data-topic=education]').click();
-    const registration=p.locator('#rh-content>.rh-list .rh-question').first();
+    const registration=p.locator('.rh-quick-links .rh-question').first();
     assert.match(await registration.innerText(),/רושמים ילד לגן/);
     assert.equal(await p.locator('.rh-secondary[open]').count(),0);
     assert.equal(await p.locator('.rh-secondary').count(),2);
@@ -421,7 +421,7 @@ async function run(engine,mobile,errors,cancellations){
     }
     await p.locator('.rh-filter').selectOption({index:1});
     await p.locator('.rh-follow').click();
-    await tab('projects');
+    await tab('topics');
     await p.locator('.rh-feature').first().waitFor();
     assert.ok(await p.locator('.rh-feature').count()<=6);
     const titles=await p.locator('.rh-feature h3').allTextContents();
@@ -444,14 +444,14 @@ async function run(engine,mobile,errors,cancellations){
     await plot.waitFor();
     await district.locator('.rh-follow').click();
     await tab('topics');
-    await p.locator('.rh-caption .rh-all').click();
+    await p.locator('.rh-caption .rh-all:not(.rh-directory-link)').click();
     const personal=p.locator('#rh-content>.rh-list .rh-question small');
     await personal.first().waitFor();
-    assert.match(await personal.first().innerText(),/מפרויקט במעקב/);
+    assert.match(await personal.first().innerText(),/מסקירה במעקב/);
     assert.ok(await personal.count()<=3);
-    await tab('projects');
+    await tab('topics');
     await district.locator('.rh-follow[aria-pressed=true]').click();
-    await p.locator('.rh-caption .rh-all').click();
+    await p.locator('.rh-directory-link').click();
     console.log(engine.name(),'topic priority, location selection, radius, map return, projects and grouped plots passed');
     const extra=p.locator('.rh-project-extra').first();
     await extra.waitFor();
@@ -590,7 +590,8 @@ async function run(engine,mobile,errors,cancellations){
       assert.deepEqual(await pages.evaluateAll(ns=>ns.map(a=>a.href)),
         [19,20].map(n=>home+'context-api/corpus-source/'+documentId+'#page='+n));
       await closeAnswer();
-      await tab('projects');
+      await tab('topics');
+      await p.locator('.rh-directory-link').click();
       await search('רובע 12');
       await overview.locator('summary').click();
       // A question without its own record must not lead to a default decision.

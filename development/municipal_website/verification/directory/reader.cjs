@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
     assert.match(await dialog.innerText(),/אופניים/);
     console.log((await dialog.innerText()).slice(0,320));
     await dialog.locator('.qaClose').click();
-    await page.locator('[data-tab=projects]').click();
+    await page.locator('[data-tab=topics]').click();
     const district=page.locator('.rh-feature').filter({hasText:'רובע 12'}).first();
     await district.waitFor();
     const milestone=await district.locator('.rh-milestone').innerText();

@@ -441,7 +441,7 @@ async function requestMembership(s,o){
 }
 async function saved(s,o,returning){
   await open(s);
-  await s.p.locator('[data-tab=projects]').first().click();
+  await s.p.locator('[data-tab=topics]').first().click();
   const card=s.p.locator('.rh-feature').first();
   await card.waitFor();
   const title=await card.locator('h3').innerText();
@@ -469,7 +469,7 @@ async function saved(s,o,returning){
     const clean=await visitor();
     try{
       await open(clean);
-      await clean.p.locator('[data-tab=projects]').first().click();
+      await clean.p.locator('[data-tab=topics]').first().click();
       const fresh=clean.p.locator('.rh-feature').filter({hasText:title}).first();
       await fresh.waitFor();
       check(await fresh.locator('.rh-follow').getAttribute('aria-pressed')!=='true','Follow leaked across profiles');

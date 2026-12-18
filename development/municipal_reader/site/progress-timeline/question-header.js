@@ -631,7 +631,13 @@ export function namedProject(issues,raw,events,evidence){
       return topic.some(word=>forms(word).some(form=>summary.has(form)));
     });
   });
-  return matches.length===1?matches[0]:undefined;
+  if(matches.length)return matches.length===1?matches[0]:undefined;
+  // A named institution may appear at the start of its overview, while
+  // the place field includes a longer formal name. Keep ambiguous matches
+  // and numbered parcels in their existing search paths.
+  if(terms.length<2||readerQuestion(raw)||/\d/.test(query))return;
+  const starts=issues.filter(i=>normalize(i.title).startsWith(query+' '));
+  if(starts.length===1)return starts[0];
 }
 
 export function readerQuestion(raw){
