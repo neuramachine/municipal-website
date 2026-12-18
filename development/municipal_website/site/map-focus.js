@@ -1814,10 +1814,10 @@
   }
   function mapProvider(frame,button,city,reset,signal){
     let local=top.readerMapProvider==='local', epoch='', generation=0, timer, navigation, message, camera;
-    let pending=false, changing=false, rendered=false,startedAt;
+    let pending=false, changing=false, rendered=false,startedAt,activation;
     function deadline(ms){
       clearTimeout(timer);
-      timer=setTimeout(()=>switchTo(true),ms);
+      timer=setTimeout(fallback,ms);
     }
     function coldDeadline(ms){
       clearTimeout(timer);
@@ -1825,7 +1825,7 @@
         // An unseen preload has no waiting reader. Let a slow download
         // finish, but keep the short stall limit for an open, blank map.
         if(ms<10000&&frame.closest('[inert],[hidden]'))deadline(10000-(performance.now()-startedAt));
-        else switchTo(true);
+        else fallback();
       },ms-(performance.now()-startedAt));
     }
     function update(){
@@ -1834,7 +1834,20 @@
       button.textContent=local?'חזרה ל־GovMap':'מפה מקומית';
       button.title=local?'מפה מקומית פעילה · ניסיון חוזר ב־GovMap':'מעבר למפה מקומית ללא GovMap';
     }
-    function stop(){clearTimeout(timer);clearTimeout(navigation);}
+    function stop(){
+      clearTimeout(timer);clearTimeout(navigation);
+      activation?.disconnect();activation=null;
+    }
+    function fallback(){
+      // A hidden decision still preloads GovMap. If that fails, replacing
+      // the iframe during Back/Forward can restore the wrong document.
+      // Keep only the latest intent and switch when the resident opens Map.
+      const panel=frame.closest('#narrative-map[inert]');
+      if(!panel){switchTo(true);return;}
+      stop();
+      activation=new MutationObserver(()=>{if(!panel.inert)switchTo(true);});
+      activation.observe(panel,{attributes:true,attributeFilter:['inert']});
+    }
     function switchTo(next){
       if(signal?.aborted)return;
       stop();
@@ -1855,6 +1868,7 @@
     update();
     function send(next){
       if(!next||signal?.aborted)return;
+      if(activation&&next.requestId!==message?.requestId){stop();pending=false;}
       if(!pending&&!changing&&!rendered&&!epoch){local=top.readerMapProvider==='local';update();}
       if(next.focus.camera_key!==message?.focus.camera_key||next.selection_key!==message?.selection_key||
          (next.recenter&&message?.requestId!==next.requestId))camera=null;
@@ -1896,10 +1910,10 @@
       // Reuse the confirmed camera and current selection on one fresh
       // GovMap document. A replacement has a nonempty epoch.
       if(data.status==='directory_failed'&&!local&&!epoch){switchTo(false);return false;}
-      if(data.status==='background_failed'&&!local){switchTo(true);return false;}
+      if(data.status==='background_failed'&&!local){fallback();return false;}
       if(data.status==='fallback'&&!local){
         if(message.focus.shapes?.some(s=>s.style_key==='canopy'))return true;
-        switchTo(true);return false;
+        fallback();return false;
       }
       if(data.status==='rendered'||data.status==='unavailable'){
         stop();pending=false;rendered=data.status==='rendered';

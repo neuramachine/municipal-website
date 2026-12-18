@@ -1,7 +1,7 @@
 /* Reserve the line from startup so the optional street download cannot
    resize a restored map and reset its camera. */
-.map-attribution { flex:none; height:20px; background:#f6f7fb; text-align:center; font:12px/20px Arial,sans-serif; }
-.map-attribution a { color:#46546b; text-decoration:underline; margin:0 5px; }
+.map-attribution { flex:none; height:24px; background:#f6f7fb; text-align:center; font:12px/24px Arial,sans-serif; }
+.map-attribution a:not([hidden]) { display:inline-block; min-width:24px; min-height:24px; vertical-align:top; color:#46546b; text-decoration:underline; margin:0 5px; }
 .juneLayout .nMapPanel.hasProtocolMap { grid-template-rows: auto minmax(100px,1fr); }
 .juneLayout .nMapPanel.hasProtocolMap .nMapHeading[hidden] { display:none; }
 .protocolMapTools { position:relative; z-index:4; min-width:0; background:#fff; border-bottom:1px solid #dfe7ef; padding:4px 8px; font-size:11px; line-height:1.3; }
