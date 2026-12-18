@@ -347,6 +347,15 @@ class OptionalGovMap502(RuntimeError):
         self.outcome = outcome
 
 
+class CatalogueCancellation(RuntimeError):
+    """A public 200 was cancelled by the SDK. Only a clean private replay can clear it."""
+    kind = 'public catalogue cancellation'
+    def __init__(self, resource, outcome):
+        super().__init__('public catalogue cancelled after HTTP 200')
+        self.resource = resource
+        self.outcome = outcome
+
+
 class MapAudit:
     """Keep each SDK document's evidence separate, including across Return to GovMap."""
     def __init__(self, page, origin):
@@ -501,12 +510,36 @@ class MapAudit:
                     'Invalid GovMap feature settings')
         return item['resource']
 
+    def catalogue_pair(self, *, cancelled):
+        # Hash both URLs in memory. Never include SDK credentials in diagnostics.
+        gets = [(doc, item) for doc, item in self.optional if item['kind'] in CATALOGUES]
+        require(len(gets) == 2, 'Ambiguous catalogue recovery')
+        (doc, public), (other, auth) = gets
+        view = doc['view']
+        require(other is doc and any(current is doc for current in self.frames.values())
+                and doc.get('replaced') and not doc.get('rejections')
+                and (public['kind'], auth['kind']) == ('public', 'authenticated')
+                and all(row['direct'] and row['valid'] and row.get('status') == 200 for row in (public, auth))
+                and public['language'] == auth['language'] and auth.get('done') is True
+                and type(public.get('done')) is bool and (cancelled or public['done'])
+                and view and view['primary'] and view['geometry'] and view['layers']
+                and view['background'] in doc['images'] and doc['images'] == {0, 1},
+                'Unverified catalogue recovery or native map')
+        if cancelled:
+            require(self.errors == ['cancel'] and len(self.cancelled) == 1 and self.cancelled[0] is doc,
+                    'Ambiguous SDK cancellation')
+        else:
+            require(not self.errors and not self.cancelled, 'Unclean catalogue replay')
+        return public['resource'], auth['resource']
+
     def verify(self, outcome=None):
         require(self.errors.count('cancel') == len(self.cancelled), f'Unexpected map errors {self.errors}')
         for doc in self.cancelled:
             require(doc and len(doc['gets']) == 2 and doc.get('replaced') and
                     sum(other is doc for other in self.cancelled) == 1, 'Unproven catalogue replacement')
             first, auth = doc['gets']
+            if first.get('status') == 200:
+                raise CatalogueCancellation(self.catalogue_pair(cancelled=True), outcome)
             require(first['kind'] == 'public' and first['valid'] and first.get('done') is False and
                     'status' not in first and auth['kind'] == 'authenticated' and auth['valid'] and
                     auth['language'] == first['language'] and auth.get('done') and 200 <= auth.get('status', 0) < 300,
@@ -537,7 +570,7 @@ def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_r
 
     try:
         return journey()
-    except OptionalGovMap502 as failure:
+    except (OptionalGovMap502, CatalogueCancellation) as failure:
         url = urlsplit(origin)
         if not (allow_recovery and 'govmap_recovery' not in receipt and reader and
                 url.scheme == 'http' and url.hostname == '127.0.0.1'
@@ -549,7 +582,8 @@ def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_r
         require(outcome == failure.outcome, 'Recovery took a different map startup path')
         expected = 401 if failure.kind in GUEST_PROBES else 200
         print('WARNING verified GovMap recovery:', failure, 'then HTTP', expected, file=sys.stderr, flush=True)
-        receipt['govmap_recovery'] = dict(request=failure.kind, initial_status=502, verified_status=expected,
+        initial = 200 if isinstance(failure, CatalogueCancellation) else 502
+        receipt['govmap_recovery'] = dict(request=failure.kind, initial_status=initial, verified_status=expected,
                                           record=record, interrupted=interrupt, outcome=outcome)
         return outcome
 
@@ -594,7 +628,10 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
             require(len(timeline) == 2, 'Interrupted timeline must recover with one download retry')
             require(len(attempts) >= 2, 'Interrupted map configuration was not retried')
             require(len(recovered) == 2, 'Missing successful timeline or configuration response')
-        if confirm is not None:
+        if isinstance(confirm, CatalogueCancellation):
+            require(statuses == [200, 200] and audit.catalogue_pair(cancelled=False) == confirm.resource,
+                    'Different or incomplete public catalogue replay')
+        elif confirm is not None:
             if confirm.kind in CATALOGUES:
                 require(statuses==[200,200], 'Incomplete recovered catalogue pair')
             expected = 401 if confirm.kind in GUEST_PROBES else 200
@@ -603,6 +640,9 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
         # Reading the settings body can deliver additional browser events.
         try:
             audit.verify(outcome)
+        except CatalogueCancellation:
+            require(statuses == [200, 200], 'Missing public and authenticated HTTP 200 pair')
+            raise
         except OptionalGovMap502 as failure:
             if failure.kind in CATALOGUES:
                 require(statuses==([502,200] if failure.kind=='public' else [200,502]),

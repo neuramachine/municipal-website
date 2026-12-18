@@ -285,6 +285,82 @@ class MapRegressionTests(unittest.TestCase):
             with self.subTest(defect=defect):
                 exercise(defect)
 
+    def test_public_200_cancellation_requires_one_clean_private_replay(self):
+        from macos import dual_readiness as gate
+
+        def exercise(defect):
+            browser = Mock()
+            pages = [Mock(), Mock()]
+            browser.new_page.side_effect = pages
+            receipt = {'govmap_recovery': {}} if defect == 'spent' else {}
+            origin = 'https://reader.example.invalid' if defect == 'public-site' else ORIGIN
+
+            def controls(page, origin, reader, width, record, interrupt, statuses):
+                first = page is pages[0]
+                if not first:
+                    pages[0].close.assert_called_once()
+                audit = page.expose_binding.call_args.args[1].__self__
+                owner = Mock(url=origin+'/govmap-focus.html')
+                frame = Mock(url=gate.GOVMAP+'/', parent_frame=owner)
+                owner.child_frames = [frame]
+
+                def get(url, resource='xhr', done=True, code=200):
+                    req = Mock(url=url,method='GET',frame=frame,resource_type=resource,redirected_from=None)
+                    audit.request(req)
+                    audit.response(Mock(request=req, status=code, ok=code==200,
+                                        from_service_worker=defect=='proxied',
+                                        headers={'content-type':'image/png'}))
+                    if done is not None:
+                        audit.complete(req,done)
+                    if resource=='xhr':
+                        statuses.append(code)
+
+                url = gate.GOVMAP+gate.CATALOGUE+'?language=he'
+                done = (defect=='finished') if first else defect!='aborted-replay'
+                get(url,done=None if first and defect=='pending' else done,
+                    code=204 if defect=='not-200' else 200)
+                if first or defect=='repeat':
+                    audit.event(dict(frame=frame),'cancel')
+                    if defect!='no-exception':
+                        audit.exception(SimpleNamespace(name='CanceledError',message='canceled'))
+                if defect=='navigation':
+                    dict(c.args for c in page.on.call_args_list)['framenavigated'](frame)
+                get(url+'&apiToken='+('changed' if not first and defect=='different' else 'key'),
+                    done=defect!='failed-auth')
+                get(gate.BASEMAPS+'/backgroundMaps/streets_and_buildings_9_2026/1','image')
+                if defect!='no-aerial' and (first or defect!='replay-no-aerial'):
+                    get(gate.BASEMAPS+'/tms/orto2025me_update/1','image')
+                audit.event(dict(frame=owner),'render',dict(primary=True,background=0,
+                            geometry=defect!='geometry',layers=defect!='layers'))
+                if defect=='other':
+                    audit.exception(SimpleNamespace(name='Error', message='unrelated'))
+                return 'local_then_govmap' if not first and defect=='changed-path' else 'direct_govmap'
+
+            with patch.object(gate,'map_controls',controls), patch('sys.stderr') as log:
+                def run():
+                    return gate.check_staged_map(browser,origin,True,1280,900,receipt,
+                                                 allow_recovery=defect!='disabled')
+                if defect in ('headers','finished'):
+                    self.assertEqual(run(),'direct_govmap')
+                    self.assertEqual(receipt['govmap_recovery']['request'],'public catalogue cancellation')
+                    self.assertEqual(receipt['govmap_recovery']['initial_status'],200)
+                else:
+                    with self.assertRaises(RuntimeError):
+                        run()
+                    self.assertEqual(receipt,{'govmap_recovery': {}} if defect=='spent' else {})
+                self.assertNotIn('apiToken',str(log.write.call_args_list))
+            replay = defect in ('headers','finished','different','repeat','aborted-replay',
+                                'replay-no-aerial','changed-path')
+            self.assertEqual(browser.new_page.call_count,2 if replay else 1)
+            for page in pages[:2 if replay else 1]:
+                page.close.assert_called_once()
+
+        for defect in ('headers','finished','different','repeat','aborted-replay','replay-no-aerial',
+                       'changed-path','spent','disabled','public-site','navigation','proxied','not-200',
+                       'failed-auth','pending','no-exception','no-aerial','geometry','layers','other'):
+            with self.subTest(defect=defect):
+                exercise(defect)
+
     def test_staged_catalogue_http_502_is_limited_to_one_verified_recovery(self):
         from macos import dual_readiness as gate
         for defect in ('none','repeat','no-sdk-error','wrong-query','screen','unrelated','no-images','no-content','proxied'):
