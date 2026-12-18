@@ -727,7 +727,7 @@ body.reader #rag-dashboard #narrative-map .layoutGovMapFrame{
   flex:1 1 0px!important;height:0!important;min-height:0!important;max-height:none!important
 }
 body.reader #narrative-map .rm-loading{display:none}
-body.reader #narrative-map:is([data-map-refreshing],[data-map-positioning]) .layoutGovMapFrame{visibility:hidden}
+body.reader #narrative-map:is([data-map-refreshing],[data-map-positioning]) .layoutGovMapFrame{opacity:0;pointer-events:none}
 body.reader.map-expanded #narrative-map:is([data-map-refreshing],[data-map-positioning],[data-map-render=loading],:not([data-map-render])[aria-busy=true]) .rm-loading{
   display:flex;align-items:center;gap:8px;pointer-events:none;position:absolute;
   top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 14px;
