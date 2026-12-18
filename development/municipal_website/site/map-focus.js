@@ -1855,10 +1855,15 @@
         timer=setTimeout(()=>switchTo(true),rendered?3900:epoch?7500:3750);
       }
       if(data.status==='frame_loaded'&&pending&&!epoch&&!rendered){
-        // A cold WebKit SDK can take another second after the iframe loads.
-        // Bound the entire first handshake even if progress messages repeat.
+        // Only a completed frame earns more than the navigation budget.
         clearTimeout(timer);
-        timer=setTimeout(()=>switchTo(true),5400-(performance.now()-startedAt));
+        timer=setTimeout(()=>switchTo(true),(data.complete?10000:5400)-(performance.now()-startedAt));
+        return false;
+      }
+      if((data.status==='provider_ready'||data.status==='camera_ready')&&pending){
+        // Reserve the camera wait for the actual SDK, after loading it.
+        clearTimeout(timer);
+        timer=setTimeout(()=>switchTo(true),7500);
         return false;
       }
       if(data.status==='layers_loading'&&pending){

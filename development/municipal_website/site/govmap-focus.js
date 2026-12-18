@@ -427,10 +427,9 @@
         const frame=document.querySelector('#map iframe');
         // The SDK creates a same-origin blank document first. Its pagehide
         // signals navigation before slow scripts or images finish loading.
-        // This only unlocks the existing handshake budget, never a render.
-        const progress=()=>{
-          frame.removeEventListener('load',progress);
-          if(!ready&&frame.isConnected)report('frame_loaded');
+        // Completion of the document is further progress, never a render.
+        const progress=event=>{
+          if(!ready&&frame.isConnected)report('frame_loaded',{complete:event.type==='load'});
         };
         frame?.contentWindow?.addEventListener('pagehide',progress,{once:true});
         frame?.addEventListener('load',progress,{once:true});
@@ -758,6 +757,7 @@
       await starting;
       if(inline)await visibleHost();
       if (current !== revision) return;
+      if(request.supervised&&!request.local)report('provider_ready');
       if(request.local)state.provider='local';
       else showProvider('govmap');
       const focus = {...request.focus, center: {x: point.x, y: point.y}};
@@ -807,6 +807,9 @@
         }
         if(current!==revision)return;
         viewKey = nextCamera;
+        // Only the verified target extent advances initial drawing. An
+        // arbitrary pan or an image download cannot keep a stalled map alive.
+        if(request.supervised&&!request.local&&!renderedRevision)report('camera_ready');
       }
       const displayLevel=nativeLevel;
       const display=displayContext(request,focus);
