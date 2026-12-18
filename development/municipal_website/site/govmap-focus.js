@@ -12,6 +12,10 @@
   let drawnNames = [], nativeLayers = new Set();
   const renderers = new Map();
   const pointTargets = document.getElementById('map-point-targets');
+  const archiveNote = document.createElement('span');
+  archiveNote.dir='rtl';
+  archiveNote.setAttribute('role','status');
+  if(window.frameElement)frameElement.after(archiveNote);
   const osmCredit = document.getElementById('osm-credit');
   let pointRegion = '', pointRequest, circlePoints = [], referencePoints = [];
   // These are GovMap catalogue geometry types, not inferred decision topics.
@@ -111,6 +115,10 @@
       if (!archived.ok) return;
       const result = await archived.json();
       if (signal.aborted) return;
+      if(result.archive_capture){
+        const date=new Date(result.archive_capture.captured*1000).toLocaleDateString('he-IL');
+        archiveNote.textContent='פרטים שמורים מ־'+date;
+      }
       circlePoints = [...points, ...result.points];
       syncPointTargets();
     } catch (_) { /* GovMap's own clicks still work if spatial data is unavailable. */ }
@@ -135,6 +143,7 @@
     if (region !== pointRegion) {
       pointRequest?.abort();
       pointRegion = region;
+      archiveNote.textContent='';
       circlePoints = [];
       if (params) {
         pointRequest = new AbortController();

@@ -810,6 +810,15 @@ def attach_questions(site, manifest, path, reference):
     reviewed_environment(site,manifest)
 
 
+def stage_archive(site, files, previous=None, *, verified=None):
+    # Run the staged edition against its own local extracts. Add the raw pages
+    # to the package inventory without changing the approved resident snapshot.
+    script = site / MACOS / 'archive_capture.py'
+    source = verified or ([previous] if previous else [])
+    subprocess.run([sys.executable, '-IB', script, snapshot_id(files), *source], check=True, timeout=90)
+    files['archive-pages.json'] = sha(site / 'archive-pages.json')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('checkout', type=Path)
@@ -823,6 +832,8 @@ def main():
     parser.add_argument('--reader-commit', help='pinned Reader interface revision')
     parser.add_argument('--allow-source', nargs='*', default=[], metavar='DOC-ID:SHA256',
                         help='Publisher-verified additions to the pinned catalog')
+    parser.add_argument('--archive-capture', nargs=2, metavar=('PATH','SHA256'),
+                        help='Use this independently pinned recent capture for an identical edition')
     parser.add_argument('--reuse-corpus', type=Path, help='Previously prepared resident source package')
     parser.add_argument('--rebuild-search', action='store_true',
                         help='Regenerate text from a reused approved archive with the staged code')
@@ -969,6 +980,8 @@ def main():
     check_lookups(resident.parent, citations, CITY)
     files = {str(path.relative_to(resident.parent)):sha(path) for path in sorted(resident.parent.rglob('*'))
              if path.is_file()}
+    if args.reader_only:
+        stage_archive(resident.parent, files, args.reuse_corpus, verified=args.archive_capture)
     manifest = {'release':args.release, 'commit':args.commit, 'snapshot':snapshot_id(files),
          'resident_scope_approved': False, 'files':files,
          'citations': citations}

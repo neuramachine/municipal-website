@@ -66,6 +66,8 @@ def map_reference(origin):
         sleep(delay)
         try:
             sample = packing_parity.map_behavior(origin)
+            if sample.get('archive_capture'):
+                raise packing_parity.MapBehaviorMismatch('A new reference requires a live archive')
             if not sample.get('archive_circle_markers'):
                 raise packing_parity.MapBehaviorMismatch('Empty GovMap archive response during capture')
             return sample

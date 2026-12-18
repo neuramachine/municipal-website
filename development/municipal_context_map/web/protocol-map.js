@@ -262,6 +262,10 @@
         x:query.point.x,y:query.point.y,level:query.level,resolution:query.resolution,layers:rest.join(','),
       },request.signal);
       if(request.signal.aborted || query.requestId!==mapMessage?.requestId || ((marker||checks.length)&&!objectDialog.open))return;
+      if(data.archive_capture){
+        const date=new Date(data.archive_capture.captured*1000).toLocaleString('he-IL');
+        for(const item of data.matches)item.fields.push({label:'הארכיון אינו זמין כעת. פרטים שמורים מתאריך',value:date});
+      }
       if(checks.length){
         if(data.matches.length){
           objectBody.append(el('p','פריטים נוספים בסביבה מתוך ארכיון שכבות GovMap.','protocolMapObjectLayer'),
