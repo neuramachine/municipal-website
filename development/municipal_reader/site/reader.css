@@ -1999,3 +1999,53 @@ body.reader :is(#rag-dashboard,#pt-dialog) :is(.rc-change,.rc-conflict) {
 @media (max-width:600px) {
   body.reader :is(#rag-dashboard,#pt-dialog) :is(.rc-change,.rc-conflict) {padding:11px 11px 5px}
 }
+
+/* One reviewed relationship can be opened from either side of a transfer. */
+body.reader .rf-entry{
+  display:grid;gap:2px;margin:12px 0;padding:9px 13px;border-radius:12px;
+  border:1px solid #cde5df;background:#eff8f6;color:#125f59;text-align:start
+}
+body.reader .rf-entry>strong{font-size:14px;color:#246c66}
+body.reader :is(#rag-dashboard,#pt-dialog) .rf-entry a.rf-open{
+  display:flex;align-items:center;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;
+  min-height:40px;font-weight:700;font-size:16px;line-height:1.4;color:#125f59;text-decoration:none
+}
+body.reader .rf-entry .rf-open span{font-size:14px;font-weight:550}
+body.reader .rf-entry .rf-open+.rf-open{border-top:1px solid #cde5df;padding-top:5px;margin-top:4px}
+body.reader :is(#rag-dashboard,#pt-dialog) .rf-entry a.rf-open:hover{text-decoration:underline}
+body.reader #pt-dialog .rf-view{
+  padding-block:12px;overflow-wrap:anywhere;color:#293f5c;
+  & :is(.rf-head,.rf-watch,.rf-refs){display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+  & .rf-head{color:#125f59;margin-bottom:10px}
+  & .rf-head bdi{font-size:26px;font-weight:700;line-height:1.2}
+  & .rf-head strong{font-size:16px;background:#e5f5ef;border-radius:7px;padding:3px 10px}
+  & .rf-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:12px 16px;background:#eef7f5;border-radius:12px}
+  & .rf-flow div{display:grid;gap:2px}
+  & .rf-flow span{font-size:28px;color:#246c66;direction:ltr;line-height:1}
+  & .rf-flow a{font-size:17px;color:#125f59;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+  & small{font-size:14px;color:#506580;line-height:1.4}
+  & .rf-watch{margin:10px 0 4px}
+  & .rf-watch button{background:white;color:#554297;border:1px solid #cfc7eb;border-radius:10px;font:600 15px Assistant,Arial,sans-serif;padding:6px 12px;cursor:pointer;min-height:40px}
+  & .rf-watch button:is(:hover,[aria-pressed=true]){background:#f2efff}
+  & .rf-guide{font-size:15px;line-height:1.45;border-bottom:1px solid #dbe3ef}
+  & .rf-guide summary{cursor:pointer;color:#51419a;font-weight:650;padding:10px 0;min-height:44px}
+  & .rf-guide dl{margin:0 0 14px}
+  & .rf-guide dt{font-weight:700;color:#155f58}
+  & .rf-guide dd{margin:0 0 8px}
+  & h3{color:#233e5a;font-size:18px;line-height:1.4;margin:0}
+  & p{color:#354f68;font-size:16px;line-height:1.55;margin:4px 0 8px}
+  & .rf-step{padding:16px 0 12px}
+  & .rf-step+.rf-step{border-top:1px solid #dbe3ef}
+  & .rf-refs{gap:6px}
+  & .rf-refs a{display:inline-flex;align-items:center;min-height:34px;font-size:14px;color:#4b398d;background:#f1effc;border-radius:8px;padding:3px 10px}
+  & .rf-gap{margin:6px 0 18px;padding:14px 16px 6px;background:#fff6e6;border-radius:12px}
+  & .rf-gap h3{color:#82501a}
+  & .rf-related{display:grid;margin:4px 0 14px}
+  & .rf-related a{font-size:16px;line-height:1.4;padding:9px 0;border-bottom:1px solid #e2e8ef}
+  @media(max-width:600px){
+    & .rf-flow{grid-template-columns:1fr;gap:3px;text-align:center}
+    & .rf-flow span{transform:rotate(-90deg);justify-self:center}
+    & :is(.rf-watch button,.rf-refs a,.rf-related a){min-height:44px}
+    & .rf-flow a{padding:5px 0}
+  }
+}

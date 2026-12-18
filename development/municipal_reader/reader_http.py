@@ -18,6 +18,7 @@ VIEWS = {
         'progress-timeline/index.html', 'progress-timeline/shell.js',
         'progress-timeline/duty-records.js', 'progress-timeline/public-duties.js',
         'progress-timeline/decision-changes.js', 'progress-timeline/change-cases.js',
+        'progress-timeline/finance.js', 'progress-timeline/finance-cases.js',
         'progress-timeline/timeline.js', 'progress-timeline/question-header.js',
         'progress-timeline/city-questions.js', 'progress-timeline/national-statistics.js',
     )

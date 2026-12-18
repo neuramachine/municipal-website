@@ -294,7 +294,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
     };
   }
 
-  function fillPanel(audience, questions, makeLink, labels) {
+  function fillPanel(audience, questions, makeLink, labels, referenceResults) {
     const panel = panels[audience];
     const {container, menu} = panel;
     if (panel.city !== cityPicker.value) panel.subject = null;
@@ -377,7 +377,9 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       const numbers=query.match(/\d+/g)||[];
       const hits=questions.filter(q=>q.kind==='reviewed-question' ? reviewedTitle(q,query) :
         hasNumbers(q.title,numbers)&&words.every(w=>normalize(q.title).includes(w)));
-      matches.append(node('p','',hits.length ? hits.length+' שאלות' : 'לא נמצאו שאלות מתאימות'));
+      const references=referenceResults?.(query);
+      if(references)matches.append(references);
+      if(hits.length||!references)matches.append(node('p','',hits.length ? hits.length+' שאלות' : 'לא נמצאו שאלות מתאימות'));
       if(hits.length){
         const group=questionList(hits,audience,byImpact,makeLink);
         if(extra.length)group.filter(query);
@@ -402,7 +404,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
       container.append(group.list);
       return reset;
     },
-    fill(rows, makeLink, labels) {
+    fill(rows, makeLink, labels, referenceResults) {
       // Most record visits never open these menus. Only build the links
       // for the requested audience, with the latest city and route.
       for (const [audience,panel] of Object.entries(panels)) {
@@ -410,7 +412,7 @@ export function questionHeader(doc,nav,resident,cityPicker) {
         panel.menu.hidden = !questions.length && !(audience==='resident' && reviewed(cityPicker.value).length);
         panel.prepare = () => {
           panel.prepare = null;
-          fillPanel(audience, questions, makeLink, labels);
+          fillPanel(audience, questions, makeLink, labels, referenceResults);
         };
         if (panel.menu.open) panel.prepare();
       }

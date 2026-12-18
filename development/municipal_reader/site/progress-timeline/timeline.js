@@ -6,9 +6,10 @@ import {indexDecisionHistory,bindDecisionDates} from './decision-history.js?v=1'
 import {indexChanges,changeViews} from './decision-changes.js?v=1';
 import {neighborhoods} from './neighborhoods.js?v=24';
 import {entityPlaces} from './entity-places.js?v=1';
-import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=25';
+import {decisionZones,questionHeader,audienceLabels,questionTopics,readerSearch,readerMaps,subscriptions,projectEvidence,laterDocument,dateLabel,namedProject, decisionSources as bindDecisionSources,coverageDetails,trackQuestionChoice} from './question-header.js?v=26';
 import {dutyIndex, dutyViews} from './public-duties.js?v=2';
-import {timelineSearchRows} from './menu-search.js?v=5';
+import {normalize,timelineSearchRows} from './menu-search.js?v=5';
+import {financeIndex,financeMatches,financeViews} from './finance.js?v=1';
 import {markCitedPages,questionPagePreviews} from './question-previews.js?v=3';
 
 const {sourceLayer,suggestNationalLayers}=window.MunicipalMapFocus;
@@ -301,7 +302,7 @@ export function mountTimeline(doc, data, nav) {
   const localPilot = !data.source_copies && ['localhost','127.0.0.1','[::1]'].includes(pilot.hostname);
   if (localPilot) pilot.port = '8794';
   let questionSubjects = {}, subjectLabels = new Map(), collection, sources;
-  let duties, dutyCity;
+  let duties, finance, dutyCity;
   let nativeRecords, linksByRecord, searchRowsByCity, state, choice, choiceRecord, lastKey;
   let pending = false, opened = '', returnTo, dismissForRoute = false;
 
@@ -457,6 +458,7 @@ export function mountTimeline(doc, data, nav) {
     if (collection && dutyCity!==city) {
       dutyCity=city;
       duties=dutyViews({index:dutyIndex(data,collection,city),city,el,detailLink,recordLink,copyLink});
+      finance=financeViews({items:financeIndex(data,collection,city),city,questions,el,detailLink,recordLink,copyLink,subscriptions});
     }
     const belongs = id => nativeRecords?.get(id)?.municipality_id === city;
     const scope = native.dataset.scope || p.get('scope') || '';
@@ -994,7 +996,8 @@ export function mountTimeline(doc, data, nav) {
       const context=subject==='independent'?topics.context(row):'';
       return {...row,subject,related,subjectLabel,context,terms:[row.terms,context,subjectLabel,...related.map(id=>subjectLabels.get(id))].filter(Boolean).join(' ')};
     });
-    header.fill(classified,row=>menuLink(row,true),topics.labels);
+    header.fill(classified,row=>menuLink(row,true),topics.labels,query=>
+      finance?.entry(financeMatches(finance.items,query,normalize,true)));
     // Opening a bookmark does not require normalizing the entire city
     // search index. Build it synchronously on the first actual search.
     let search;
@@ -1019,7 +1022,14 @@ export function mountTimeline(doc, data, nav) {
   }
   function searchResultLink(row,similar,feature) {
     let a, metadata;
-    if (row.kind === 'record') {
+    if (row.kind === 'finance') {
+      a=detailLink(row.title,'finance',row.id);
+      a.addEventListener('click',e=>{
+        if(e.defaultPrevented)root.layoutSearch?.selectResidentQuestion(row.title);
+      });
+      a.dataset.kind='finance';
+      metadata=['כסף ומימון',row.amount,row.status];
+    } else if (row.kind === 'record') {
       a = browseSearchResult(row);
       a.dataset.kind = row.isDecision ? 'decision' : 'record';
       a.dataset.recordId = row.id;
@@ -1072,7 +1082,9 @@ export function mountTimeline(doc, data, nav) {
         hits.push(...maps);
       }
     }
-    return {overview,hits:hits.map(({row,exact,numberRank,similar,feature})=>({
+    const references=financeMatches(finance?.items||[],query,normalize,true);
+    const results=references.map(item=>({row:{...item,kind:'finance'},exact:true,numberRank:1}));
+    return {overview,hits:results.concat(hits).map(({row,exact,numberRank,similar,feature})=>({
       createLink:()=>searchResultLink(row,similar,feature), exact, numberMatch:numberRank > 0
     })), decisionOnly, browse};
   }
@@ -1947,6 +1959,7 @@ export function mountTimeline(doc, data, nav) {
     const overview=el('div','','rq-project');
     // Show only the cards that were left off the selected decision.
     if(issue.status)overview.append(el('p',issue.status,'rq-status'));
+    appendLinks(overview,finance?.forProject(issue.id));
     // The timeline owns the decision history. Here show the broader
     // status and supplemental material, once per documented event.
     const shown=new Set();
@@ -2039,7 +2052,7 @@ export function mountTimeline(doc, data, nav) {
     if (decision.limitation && !decision.text?.includes(decision.limitation)) {
       summary.append(el('p',decision.limitation,'r-limit'));
     }
-    appendLinks(details,changeCards?.comparison(decision.recordId),duties?.entry(decision.recordId));
+    appendLinks(details,finance?.forRecord(decision.recordId),changeCards?.comparison(decision.recordId),duties?.entry(decision.recordId));
     for(const entry of cityQuestions(state.city,data)){
       if(!entry.records.includes(decision.recordId))continue;
       const broader=link('',insightUrl(state.city,entry.id),'rq-topic-link rq-broader');
@@ -2325,6 +2338,7 @@ export function mountTimeline(doc, data, nav) {
     if (!pending) { pending = true; win.requestAnimationFrame(render); }
   }
   function detailFor(kind,id) {
+    if (kind==='finance') return finance?.detail(id);
     if (['officials','official','duties'].includes(kind)) return duties?.detail(kind,id);
     const spatial=geography.detail(kind,id);
     if(spatial&&kind==='map-question'){
@@ -2403,6 +2417,8 @@ export function mountTimeline(doc, data, nav) {
       if (!decision) return null;
       const body = [el('p',[decision.date,sources?.badge(decision.recordId)||decision.type?.label_he,decision.label].filter(Boolean).join(' · '),'pt-metadata'),el('p',decision.text)];
       if (decision.limitation) body.push(el('p',decision.limitation,'pt-metadata'));
+      const funding=finance?.forRecord(decision.recordId);
+      if (funding) body.push(funding);
       const entry=duties?.entry(decision.recordId);
       if (entry) body.push(entry);
       if (decision.sources.length) {
@@ -2511,6 +2527,8 @@ export function mountTimeline(doc, data, nav) {
       const q = questions.get(id);
       if (q?.city === state.city) {
         const body=answer(q), row=lookup('question',id);
+        const funding=finance?.forQuestion(q.id);
+        if(funding)body.splice(1,0,funding);
         const entry=duties?.questionEntry(q.records);
         if (entry) body.push(entry);
         if(row?.audience==='decision' && q.issue && row.records.length)body.push(topicLink(issues.get(q.issue),row.records[0]));

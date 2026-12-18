@@ -1,7 +1,8 @@
 import {cityQuestions,insightUrl,insightRevision,sourceUrl} from './city-questions.js?v=3';
 import {withDateContext} from './decision-history.js?v=1';
 import {indexChanges} from './decision-changes.js?v=1';
-import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=25';
+import {reviewedMenu,reviewedLabel,reviewedTitle,decisionZones,questionTopics, readerSearch, readerQuestion, readerMaps, subscriptions, followLabel, followNotice, projectUpdates, projectEvidence, projectFilters, hasNumbers, laterDocument, dateLabel, namedProject, featuredProjects, projectMilestone, decisionIndex,reviewedDecisions,questionInterest,trackQuestionChoice} from './question-header.js?v=26';
+import {financeIndex,financeMatches} from './finance.js?v=1';
 import {normalize} from './menu-search.js?v=5';
 import {dutyIndex,renderDirectory} from './public-duties.js?v=2';
 import {names as publicNames,team} from './duty-records.js?v=2';
@@ -97,7 +98,7 @@ function catalogue(){
 // A running Reader can still have an earlier entry page cached in memory.
 function homeSection(url=location){
   const section=new URLSearchParams(url.search).get('section');
-  if(section==='officials')return {tab:'officials',filter:''};
+  if(section==='officials'||section==='finance')return {tab:section,filter:''};
   const match=/^insights(?:-([a-z0-9-]+))?$/.exec(section);
   return match?{tab:'insights',filter:match[1]||''}:null;
 }
@@ -275,7 +276,7 @@ function loadDashboard(p){
     welcome.querySelector('span').textContent='טוענים את ההחלטות והמקורות…';
   }
   geographySettled=styled=false;
-  moduleReady=import('./timeline.js?v=117').catch(()=>null);
+  moduleReady=import('./timeline.js?v=118').catch(()=>null);
   catalogue();
   readyTimer=setTimeout(retry,25000);
   // Preserve the featured landing state across a reload of its resolved URL.
@@ -349,7 +350,7 @@ function writeDetail(kind, id, replace = false, fromQuestionMenu = false, center
       parents = [...parents,{...parentView,fragment,questionMenuAnswer:previousMenuAnswer}];
     } else if (!replace || !kind || !new URLSearchParams(fragment).has(kind)) parents = [];
   }
-  const backOnClose = !replace && ['tracking','web','service-question','duties','official','officials'].includes(kind);
+  const backOnClose = !replace && ['tracking','web','service-question','duties','official','officials','finance'].includes(kind);
   const state = fromQuestionMenu || parents.length ? {questionMenuAnswer:fromQuestionMenu,detailParents:parents}
     : backOnClose ? {backOnClose:true} : null;
   if (location.href !== url.href) history[replace ? 'replaceState' : 'pushState'](state, '', url);
@@ -545,11 +546,11 @@ function syncAddress(search){
   next.searchParams.delete('progress_preview');
   const related = readDetail().get('related-view');
   if (related && next.searchParams.get('event') === 'record-'+related) next.searchParams.set('record',related);
-  // A city-wide question has no selected decision. Don't promote the
+  // A city-wide question or financial source has no selected decision. Don't promote the
   // dashboard's background record to a public bookmark or history entry.
   const original = new URLSearchParams(location.search);
   const [kind] = readDetail().keys();
-  const cityQuestion = kind && (kind === 'question' || kind.endsWith('-question')) &&
+  const cityQuestion = kind && (kind === 'question' || kind.endsWith('-question') || kind === 'finance') &&
     original.get('view') === 'records' && !original.has('record') && !original.has('scope');
   if(kind==='service-question'||cityQuestion||
      attached?.getElementById('rag-dashboard')?.hasAttribute('data-city-results')){
@@ -667,6 +668,9 @@ async function startHome(){
         <button data-tab="projects">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V4h10v17m0-12h6v12M8 8h2m-2 4h2m-2 4h2"/></svg>פרויקטים
         </button>
+        <button data-tab="finance" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="3.3"/><path d="M5 12h.4m13.2 0h.4"/></svg>כסף ומימון
+        </button>
         <button data-tab="insights" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16l4-5 4 2 6-8M16 5h5v5"/></svg>התמונה הרחבה
         </button>
@@ -708,6 +712,12 @@ async function startHome(){
   browseAnswers.hidden=true;
   get('form').after(browseAnswers);
   const teamTab=home.querySelector('[data-tab=officials]');
+  const financeTab=home.querySelector('[data-tab=finance]');
+  let funds=[];
+  function setFinance(catalogueData){
+    funds=financeIndex(catalogueData,collection,current);
+    financeTab.hidden=!funds.length;
+  }
   let directory;
   const nameForms=(index,key)=>[publicNames[key],index.roles.get(key)?.alias].filter(Boolean);
   function route(record,kind,id,place){
@@ -778,9 +788,9 @@ async function startHome(){
   // browser history or the follow store.
   let lastFilter;
   function choose(next,value='',prior){
-    if(!prior&&(next==='insights'||next==='officials'||homeSection())){
+    if(!prior&&(['insights','officials','finance'].includes(next)||homeSection())){
       const query=new URLSearchParams({municipality:current});
-      if(next==='officials')query.set('section',next);
+      if(next==='officials'||next==='finance')query.set('section',next);
       const url=next==='insights'?insightUrl(current,value):location.pathname+'?'+query;
       if(new URL(url,location.origin).href!==location.href){
         const filterId=term?sequence:0;
@@ -803,7 +813,7 @@ async function startHome(){
   }
   restoreSection=()=>{
     const section=homeSection();
-    if((tab!=='insights'&&tab!=='officials'&&!section)||!collection)return false;
+    if((!['insights','officials','finance'].includes(tab)&&!section)||!collection)return false;
     const prior=history.state?.feed||{};
     choose(section?.tab||prior.tab||'home',section?.filter??prior.filter??'',prior);
     return true;
@@ -832,7 +842,7 @@ async function startHome(){
   let noticeTimer;
   function saveControl(key,version,title){
     const active=saved.has(key),area=key.startsWith('area:');
-    const insight=key.startsWith('insight:');
+    const insight=key.startsWith('insight:')||key.startsWith('finance:');
     const b=button(insight&&!active?'+ מעקב':followLabel(active,area),()=>{
       const ok=saved.save(key,active?null:version);
       clearTimeout(noticeTimer);
@@ -855,7 +865,9 @@ async function startHome(){
     return a;
   }
   function insightActions(entry){
-    const key='insight:'+entry.id, version=insightRevision(entry);
+    return followActions(entry,'insight:'+entry.id,insightRevision(entry));
+  }
+  function followActions(entry,key,version){
     const actions=node('div','','rh-insight-actions');
     actions.append(saveControl(key,version,entry.title));
     if(saved.changed(key,version)){
@@ -1049,6 +1061,25 @@ async function startHome(){
     feed.append(cards);
     return true;
   }
+  function financeUrl(item){
+    return route(item.records[0]?.[0],'finance',item.id);
+  }
+  function financeLink(item){
+    return link('כסף ומימון · '+item.title+' · '+item.amount+' · '+item.status,financeUrl(item),'rh-question rh-finance-hit');
+  }
+  function financeCard(item){
+    const card=node('article','','rh-insight-card rh-finance');
+    const meta=node('div','','rh-funding');
+    meta.append(node('bdi',item.amount),node('span',item.status));
+    const title=node('h3');
+    title.append(link(item.title,financeUrl(item)));
+    const actions=followActions(item,'finance:'+item.id,item.version);
+    actions.prepend(link('לפירוט ולמקורות',financeUrl(item),'rh-insight-more'));
+    card.append(meta,title,node('p',item.summary));
+    if(item.refs.length)card.append(node('small',item.refs.join(' · ')));
+    card.append(actions);
+    return card;
+  }
   function projectView(i){
     const box=node('article','','rh-project');
     const latest=data.events[i.latest], key='project:'+i.id, version=projectUpdates(data,i);
@@ -1061,6 +1092,7 @@ async function startHome(){
       box.append(button('יש עדכון • סימון כנקרא',()=>{if(saved.save(key,version))render();},'rh-changed'));
     }
     if(i.status)box.append(node('p',i.status));
+    for(const item of funds)if(item.projects.includes(i.id))box.append(financeLink(item));
     const docs=evidence.get(i.id)||[];
     const sections=new Set(docs.flatMap(item=>item.sections));
     if(sections.size)box.append(node('small',[...sections].map(k=>projectFilters.get(k)).join(' • '),'rh-kinds'));
@@ -1262,12 +1294,14 @@ async function startHome(){
     home.querySelector('[data-tab=insights]').hidden=!insights.length;
     directory=data&&dutyIndex(data,collection,current);
     teamTab.hidden=!directory?.byActor.size;
+    setFinance(data);
     if(!data){
       const cityId=current;
       catalogue().then(result=>{
         if(!result||cityId!==current||directory)return;
         directory=dutyIndex(result,collection,current);
         teamTab.hidden=!directory.byActor.size;
+        setFinance(result);
       });
     }
     issues=(data?.issues||[]).filter(i=>i.city===current);
@@ -1805,7 +1839,9 @@ async function startHome(){
     for(const [key] of entries){
       const id=key.slice(key.indexOf(':')+1);
       let version;
-      if(key.startsWith('insight:')){
+      if(key.startsWith('finance:')){
+        version=funds.find(item=>item.id===id)?.version;
+      }else if(key.startsWith('insight:')){
         version=data&&insightRevision(insights.find(item=>item.id===id));
       }else if(key.startsWith('project:')){
         const issue=issues.find(i=>i.id===id);
@@ -1819,7 +1855,7 @@ async function startHome(){
       if(version&&saved.changed(key,version))updated.add(key);
     }
     const changes=updated.size;
-    const first=insights.find(i=>updated.has('insight:'+i.id))||issues.find(i=>updated.has('project:'+i.id));
+    const first=funds.find(i=>updated.has('finance:'+i.id))||insights.find(i=>updated.has('insight:'+i.id))||issues.find(i=>updated.has('project:'+i.id));
     const notice=get('updates');
     notice.hidden=!first || tab!=='home' || Boolean(term);
     if(!notice.hidden)notice.textContent='חדש במעקב שלי · '+first.title;
@@ -1961,7 +1997,7 @@ async function startHome(){
     for(const b of home.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
     if(!collection)return;
     document.title='הרשות שלי · '+city.selectedOptions[0]?.textContent;
-    search.setAttribute('aria-label',tab==='officials'?'חיפוש לפי שם, תפקיד או נושא':tab==='insights'?'חיפוש במגמות ובאירועים':'חיפוש שאלה, כתובת או החלטה');
+    search.setAttribute('aria-label',tab==='finance'?'חיפוש לפי מיזם, תב״ר, החלטה או מספר הזמנה':tab==='officials'?'חיפוש לפי שם, תפקיד או נושא':tab==='insights'?'חיפוש במגמות ובאירועים':'חיפוש שאלה, כתובת או החלטה');
     feed.replaceChildren();note.textContent='';
     const answers=answerMenu(current);
     browseAnswers.hidden=tab!=='home'||!answers.length;
@@ -1982,8 +2018,8 @@ async function startHome(){
       return;
     }
     const watching=saved.entries().map(([key])=>key);
-    const needsCatalogue=watching.some(k=>k.startsWith('project:')||k.startsWith('insight:'));
-    const needed=!!term&&tab!=='area'||tab==='topics'||tab==='projects'||tab==='insights'||tab==='officials'||(tab==='saved'&&needsCatalogue);
+    const needsCatalogue=watching.some(k=>k.startsWith('project:')||k.startsWith('insight:')||k.startsWith('finance:'));
+    const needed=!!term&&tab!=='area'||['topics','projects','insights','officials','finance'].includes(tab)||(tab==='saved'&&needsCatalogue);
     // Show the feed immediately even when a followed topic needs a second request.
     if(!needed&&!data&&needsCatalogue){
       catalogue().then(result=>{
@@ -2009,7 +2045,15 @@ async function startHome(){
         });
       if(wait){await loading;if(ticket!==sequence)return;}
     }
-    if(tab==='officials'){
+    if(tab==='finance'){
+      search.placeholder=search.getAttribute('aria-label');
+      label('כסף ומימון','מאיפה מגיע הכסף, למה הוא מיועד ומה כבר בוצע?');
+      const items=financeMatches(funds,term,normalize);
+      const grid=node('div','','rh-insight-grid');
+      for(const item of items)grid.append(financeCard(item));
+      if(!items.length)feed.append(node('p',funds.length?'לא נמצאה התאמה. נסו שם מיזם או מספר מלא.':'אין מידע כספי מקושר במהדורה הזאת.','rh-empty'));
+      else feed.append(grid);
+    }else if(tab==='officials'){
       search.placeholder=search.getAttribute('aria-label');
       label('מי במועצה','בחרו שם כדי לראות מה נאמר, מה הוחלט ואילו משימות הוטלו על בעלי התפקידים.');
       const results=node('div','','rh-directory');
@@ -2033,15 +2077,17 @@ async function startHome(){
       const officials=tab==='home'&&words.join('').length>=2 ?
         [...directory.byActor.keys()].filter(key=>nameForms(directory,key)
           .some(name=>words.every(word=>normalize(name).includes(word)))) : [];
-      const count=results.length+Number(!!project)+broader.length+officials.length;
+      const funding=tab==='home'?financeMatches(funds,term,normalize,true):[];
+      const count=results.length+Number(!!project)+broader.length+officials.length+funding.length;
       const caption=label(heading,count===1?'תוצאה אחת':count+' תוצאות');
       if(scoped)caption.append(button('חיפוש בכל המאגר',()=>{
         tab='home';filter='';pageSize=12;render();
       }));
       else{
-        if(numberedAddress(term))caption.append(button('חיפוש כתובת במפה',()=>locate(term),'rh-address'));
+        if(!funding.length&&numberedAddress(term))caption.append(button('חיפוש כתובת במפה',()=>locate(term),'rh-address'));
         feed.append(button('קבלת תשובה ממסמכי הרשות',()=>openSearch(false),'rh-more'));
       }
+      for(const item of funding)feed.append(financeLink(item));
       for (const key of officials) feed.append(link(publicNames[key]+' · '+(directory.roles.get(key)?.title||'פעילות ציבורית מתועדת'),route(null,'official',key),'rh-question'));
       if(project)feed.append(projectView(project));
       for(const entry of broader)feed.append(insightLink('התמונה הרחבה · '+entry.title,entry.id,'rh-question rh-insight-hit'));
@@ -2097,6 +2143,15 @@ async function startHome(){
       if(!items.length)feed.append(node('p',insights.length?'אפשר לעקוב אחרי מגמה, אירוע, החלטה, פרויקט, נושא או אזור.':'בחרו מעקב בהחלטה, בפרויקט, בנושא או באזור שמעניין אתכם.','rh-empty'));
       for(const [key] of items){
         const id=key.slice(key.indexOf(':')+1), isArea=key.startsWith('area:');
+        if(key.startsWith('finance:')){
+          const item=funds.find(i=>i.id===id);
+          if(item)feed.append(financeCard(item));
+          else{
+            const card=node('article','המידע הכספי אינו זמין במהדורה הזו.','rh-project');
+            card.append(saveControl(key,null,'המימון'));feed.append(card);
+          }
+          continue;
+        }
         if(key.startsWith('insight:')){
           const entry=insights.find(item=>item.id===id);
           if(entry)feed.append(insightCard(entry));
@@ -2300,6 +2355,12 @@ async function startHome(){
       // Keep an exact directory lookup in the catalogue, including surname first.
       const tokens=text=>normalize(text).split(' ').sort().join(' ');
       const query=term, name=tokens(query), cityId=current;
+      if(/\d/.test(query)){
+        const result=data||await catalogue();
+        if(tab!=='home'||current!==cityId||term!==query||search.value.trim()!==query)return;
+        const items=data?funds:financeIndex(result,collection,current);
+        if(financeMatches(items,query,normalize,true).length)return render();
+      }
       if([...Object.values(publicNames),...team.map(role=>role.alias)].some(value=>value&&tokens(value)===name)){
         const result=data||await catalogue();
         if(tab!=='home'||current!==cityId||term!==query||search.value.trim()!==query)return;

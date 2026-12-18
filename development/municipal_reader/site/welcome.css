@@ -456,6 +456,14 @@ html.reader-narrow{
 .rh-insight-card{display:flex;flex-direction:column}
 #rh-content>.rh-insight-card{margin-bottom:16px}
 #reader-home .rh-insight-hit{margin:12px 0;padding:14px 20px;background:#ece9fa;color:#433880;border-radius:11px}
+#reader-home .rh-finance-hit{display:block;margin:10px 0;padding:12px 16px;background:#edf7f5;color:#155f58;border-radius:11px}
+.rh-funding{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;color:#145e58;margin-bottom:4px}
+.rh-funding bdi{font-size:23px;font-weight:700;line-height:1.3}
+.rh-funding span{font-size:15px;font-weight:600;background:#e5f5ef;border-radius:7px;padding:2px 9px}
+#reader-home .rh-finance h3 a{color:inherit}
+#reader-home .rh-finance h3 a:hover{text-decoration:underline}
+#reader-home .rh-finance small{color:#53647e;font-weight:500}
+#reader-home .rh-tabs:has([data-tab=finance]:not([hidden])){gap:clamp(4px,1.8vw,26px)}
 .rh-insight-card h3,.rh-insight h3{font-size:21px;line-height:1.32;margin:5px 0;color:#253957}
 .rh-insight-card p,.rh-insight p{margin:6px 0;color:#394a65}
 .rh-insight-card small,.rh-insight small{font-size:15px;color:#565e7a}
@@ -525,6 +533,19 @@ html.reader-narrow{
   }
   #reader-home .rh-tabs:has(:is([data-tab=insights],[data-tab=officials]):not([hidden])) button:not([data-tab=home]) svg{display:block;flex:none}
   #reader-home .rh-tabs:has([data-tab=insights]:not([hidden])) button[data-tab=projects]{min-width:max-content}
+  #reader-home .rh-tabs:has([data-tab=finance]:not([hidden])) {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px
+  }
+  #reader-home .rh-tabs:has([data-tab=finance]:not([hidden])):has([data-tab=home]:not([hidden])){
+    grid-template-columns:44px repeat(3,minmax(0,1fr))
+  }
+  #reader-home .rh-tabs:has([data-tab=finance]:not([hidden])) [data-tab=home]{grid-row:span 2}
+  #reader-home .rh-tabs:has([data-tab=finance]:not([hidden])) button:not([data-tab=home]){
+    flex-direction:row;justify-content:center;min-height:44px;line-height:1.12;min-width:0
+  }
+}
+@media(max-width:500px){
+  #reader-home .rh-tabs:has([data-tab=finance]:not([hidden])) button:not([data-tab=home]) svg{display:none}
 }
 @media(max-width:670px){
   .rh-comparison table{font-size:clamp(14px,3.9vw,16px)}

@@ -1,0 +1,110 @@
+{
+  "method": "Initial AI assessment from visual page checks, archived excerpts and workbook entries. Source keys are unique SHA-256 prefixes in reader-dec16-candidate/site/resident/official-sources.zip. Figures in NIS. No human ground truth.",
+  "items": [
+    {
+      "id": "F1",
+      "source": "7e49d77 p5; 066d239 pp9,12; 6d8d879 pp5,7; 52676b5 pp1-2; 2eab9a4 p1; aede19a p1; ee3a38c",
+      "initial": "Approved transfer, Hen synagogue TBR 613 to Gamla portables NIS 600,000 on 26 Aug 2025. Award and permit, expenditure and delivery unresolved.",
+      "reason": "Named origin and destination in treasurer's explanation plus package vote. 2023 increase 3.6m to 4.4m and 2025 mention 3.14m are snapshots, not a free balance. June 240k and the 885,932.20 selected bid incl. protected spaces have no full reconciliation.",
+      "case": "gamla",
+      "independent": "Approved transfer of 600,000 from 613 to Gamla. The August explanation and package vote identify both endpoints. Tender 59/2025 award and permit 5909 are separate steps.",
+      "adjudication": null,
+      "final": "Approved transfer, Hen synagogue TBR 613 to Gamla portables NIS 600,000 on 26 Aug 2025. Award and permit, expenditure and delivery unresolved.",
+      "finalReason": "Concordant source readings. Named origin and destination in treasurer's explanation plus package vote. 2023 increase 3.6m to 4.4m and 2025 mention 3.14m are snapshots, not a free balance. June 240k and the 885,932.20 selected bid incl. protected spaces have no full reconciliation.",
+      "uncertainty": "No signed construction agreement, payment, or delivery established. Handwritten bid appears to be 885,932.20. Permit refers to one protected unit, tender to two. Parcel fields differ. No complete budget reconciliation.",
+      "result": "confirmed"
+    },
+    {
+      "id": "F2",
+      "source": "7e49d77 pp3-4; 066d239 pp9,12; fd1d39e pp8-10",
+      "initial": "Approved transfer, seniors building TBR 614 to Eitan rehabilitation NIS 800,000 on 26 Aug 2025.",
+      "reason": "614 identified by 2023 vote. Treasurer names source in August package. July Housing request for the square also 800k, no basis to add or merge or conclude delay or cancellation.",
+      "case": "eitan",
+      "independent": "Approved transfer of 800,000 from 614 to Eitan. July 2023 defines the source. August 2025 identifies the destination and approves the update.",
+      "adjudication": null,
+      "final": "Approved transfer, seniors building TBR 614 to Eitan rehabilitation NIS 800,000 on 26 Aug 2025.",
+      "finalReason": "Concordant source readings. 614 identified by 2023 vote. Treasurer names source in August package. July Housing request for the square also 800k, no basis to add or merge or conclude delay or cancellation.",
+      "uncertainty": "The July 2025 discussion does not establish a second transfer, the source of the August addition, or cancellation of services.",
+      "result": "confirmed"
+    },
+    {
+      "id": "F3",
+      "source": "c2888c9 p6; Sheet1 rows a45b20b:6370, 9b058c0:6122, fb83948:5824, 423f8e7:5792",
+      "initial": "District 12 marketing linked to advance street funding, invoice stage. Separate successful-marketing order.",
+      "reason": "4502170162 explicitly names District 12. 11.25m + 3.75m in 2025 Q1 equals 15m invoiced. 4502343952 same budget item 70-10-01-24, 3,663,133 + 1.15m in 2026 Q3 equals 4,813,133 of 7,024,633. No proof of payment, recoupment, sum by street or equivalence to first 15m council phase.",
+      "case": "streets",
+      "independent": "Order 4502170162 explicitly ties the 15m advance to anticipated District 12 marketing. 11.25m plus 3.75m invoiced. Separate 4502343952 for 7,024,633 reaches 4,813,133 after 1.15m more.",
+      "adjudication": null,
+      "final": "District 12 marketing linked to advance street funding, invoice stage. Separate successful-marketing order.",
+      "finalReason": "Concordant source readings. 4502170162 explicitly names District 12. 11.25m + 3.75m in 2025 Q1 equals 15m invoiced. 4502343952 same budget item 70-10-01-24, 3,663,133 + 1.15m in 2026 Q3 equals 4,813,133 of 7,024,633. No proof of payment, recoupment, sum by street or equivalence to first 15m council phase.",
+      "uncertainty": "No proof of payments, completed streets or a direct reconciliation of both orders to the council budget.",
+      "result": "confirmed"
+    },
+    {
+      "id": "F4",
+      "source": "bbad2db pp80,82 §4; 64d7c33 pp1-2,5,9; 548d5df requests 41–43",
+      "initial": "Shared conditional 2026–27 programme for public buildings/infrastructure, sports, market and planning in Katzrin.",
+      "reason": "Approved work plan required. Printed 27.8m vs 4.2m plus 23.62m, 13.91m in 2026 annex. Approval of commitment authority does not establish project shares or payment.",
+      "case": "development",
+      "independent": "4057 section 4 is a shared conditional allocation. Listed totals differ by 20,000. Annex shows 13.91m. Committee approval on July 13 covers a wider package.",
+      "adjudication": null,
+      "final": "Shared conditional 2026–27 programme for public buildings/infrastructure, sports, market and planning in Katzrin.",
+      "finalReason": "Concordant source readings. Approved work plan required. Printed 27.8m vs 4.2m plus 23.62m, 13.91m in 2026 annex. Approval of commitment authority does not establish project shares or payment.",
+      "uncertainty": "No verified local plan, project shares, signed local commitment, cash transfer or construction.",
+      "result": "confirmed"
+    },
+    {
+      "id": "F5",
+      "source": "6d8d879 pp25,31; 4012543 pp7,29",
+      "initial": "25 Jun 2025 emergency loan approved in principle for 2m, draw absent in FY2025 audit.",
+      "reason": "All new principal 283k solar, overall debt service 1.853m principal plus 634k interest. Do not extrapolate to future years.",
+      "case": "emergency",
+      "independent": "Emergency authorization in principle for 2m. 2025 accounts attribute all 283,000 of new loans to solar systems.",
+      "adjudication": null,
+      "final": "25 Jun 2025 emergency loan approved in principle for 2m, draw absent in FY2025 audit.",
+      "finalReason": "Concordant source readings. All new principal 283k solar, overall debt service 1.853m principal plus 634k interest. Do not extrapolate to future years.",
+      "uncertainty": "No emergency draw shown in 2025. Subsequent borrowing unknown.",
+      "result": "confirmed"
+    },
+    {
+      "id": "F6",
+      "source": "bbad2db pp80,84 §16",
+      "initial": "Conditional 2026 scrap and furniture recycling contribution.",
+      "reason": "Ministry 2m subject to plan approval and local match at least 10% of ministry allocation. If full amount, 200k minimum local, not confirmed paid.",
+      "case": "recycling",
+      "independent": "4057 section 16 requires plan approval and at least 10% of the ministry allocation from Katzrin, a minimum of 200,000 if 2m is allocated.",
+      "adjudication": null,
+      "final": "Conditional 2026 scrap and furniture recycling contribution.",
+      "finalReason": "Concordant source readings. Ministry 2m subject to plan approval and local match at least 10% of ministry allocation. If full amount, 200k minimum local, not confirmed paid.",
+      "uncertainty": "Local appropriation, payment and operation unverified.",
+      "result": "confirmed"
+    },
+    {
+      "id": "F7",
+      "source": "5843b47 pp3,4,6",
+      "initial": "Technology building revised financing 13.8m on 6 June 2024.",
+      "reason": "Ministry 12m replaces 1.1m preliminary authorization. Development company 1.8m commitment reported. Package voted, payment unproven.",
+      "case": "technology",
+      "independent": "The 12m Interior authorization replaces the initial 1.1m. Treasurer reports a 1.8m development company commitment, total 13.8m. Package approved.",
+      "adjudication": null,
+      "final": "Technology building revised financing 13.8m on 6 June 2024.",
+      "finalReason": "Concordant source readings. Ministry 12m replaces 1.1m preliminary authorization. Development company 1.8m commitment reported. Package voted, payment unproven.",
+      "uncertainty": "No signed instrument, cash or completion established. Other projects in the vote are separate.",
+      "result": "confirmed"
+    },
+    {
+      "id": "F8",
+      "source": "532bb00 pp20-23,26; 4012543 p29",
+      "initial": "Solar project and NIS 5,367,387 loan approved on 31 May 2026, execution and net proceeds unconfirmed.",
+      "reason": "About 10.8m investment including about 5.4m in government authorizations. Ten years discussed, revenue 1.2–1.3m forecast before debt service. Earlier borrowing cannot be a draw on this decision.",
+      "case": "solar",
+      "independent": "Loan of 5,367,387 and project approved. About 5.4m in authorizations, about 10.8m investment. Ten years discussed and 1.2–1.3m annual revenue forecast. 2025 borrowing predates this decision.",
+      "adjudication": null,
+      "final": "Solar project and NIS 5,367,387 loan approved on 31 May 2026, execution and net proceeds unconfirmed.",
+      "finalReason": "Concordant source readings. About 10.8m investment including about 5.4m in government authorizations. Ten years discussed, revenue 1.2–1.3m forecast before debt service. Earlier borrowing cannot be a draw on this decision.",
+      "uncertainty": "Draw, terms, full connection and actual returns unresolved. Date outside reviewed excerpt. Integrator verified May 31 on PDF page 1.",
+      "result": "confirmed"
+    }
+  ],
+  "review": "A separate AI reviewer saw only assigned source identifiers, original pages, spreadsheet rows, excerpts and assessment rules, without the initial decisions or the Reader answers. Compared after submission. No disagreements on the financial claims. No human review."
+}
