@@ -41,7 +41,6 @@ progress-timeline/decision-map.js progress-timeline/entity-places.js
 progress-timeline/menu-search.js progress-timeline/neighborhoods.js
 progress-timeline/question-header.js progress-timeline/question-previews.js
 progress-timeline/shell.js progress-timeline/timeline-background.js
-progress-timeline/duty-records.js progress-timeline/public-duties.js
 progress-timeline/timeline.css progress-timeline/timeline.js
 context-assets/protocol-map.js context-assets/protocol-map.css
 fonts/assistant-hebrew.woff2 fonts/assistant-latin.woff2
@@ -67,6 +66,7 @@ READER_INTERNAL = '/__resident_reader'
 READER_ASSETS = frozenset('/' + name for name in '''
 ask-layout.js mark.svg reader.css reader.js source-viewer.css source-viewer.js welcome.css
 progress-timeline/index.html progress-timeline/shell.js progress-timeline/timeline.js
+progress-timeline/duty-records.js progress-timeline/public-duties.js
 progress-timeline/decision-changes.js progress-timeline/change-cases.js
 progress-timeline/finance.js progress-timeline/finance-cases.js
 progress-timeline/question-header.js

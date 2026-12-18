@@ -572,6 +572,100 @@ class MapRegressionTests(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         observe(401, kind, 'different').optional_resource(kind, 401)
 
+    def test_cold_delay_requires_the_owner_to_cancel_a_slow_download_at_its_deadline(self):
+        from macos import dual_readiness as gate
+        for defect in ('none', 'partial', 'wrong-owner', 'config', 'fast', 'xhr', 'other-error',
+                       'network-error', 'late', 'manual', 'camera', 'changed-record'):
+            with self.subTest(defect=defect):
+                audit = gate.MapAudit(Mock(), ORIGIN)
+                owner = Mock(url=ORIGIN+'/govmap-focus.html')
+                partial = defect == 'partial'
+                config = Mock(frame=owner, url=ORIGIN+'/context-api/map-config', resource_type='fetch',
+                              method='GET', redirected_from=None)
+                req = Mock(frame=Mock(url=gate.GOVMAP+'/', parent_frame=owner) if partial else owner,
+                           url=gate.GOVMAP+('/assets/main.js' if partial else '/govmap/api/govmap.api.js'),
+                           resource_type='xhr' if defect == 'xhr' else 'script', method='GET',
+                           redirected_from=None, failure='net::ERR_FAILED' if defect == 'network-error'
+                           else 'net::ERR_ABORTED')
+                with patch.object(gate, 'monotonic', side_effect=[0, .02, .05, 1 if defect == 'fast' else 3.8]):
+                    audit.request(config)
+                    audit.response(Mock(request=config, status=403 if defect == 'config' else 200))
+                    audit.complete(config, True)
+                    audit.request(req)
+                    audit.complete(req, False)
+                if defect == 'other-error':
+                    audit.errors.append('another error')
+                limit = 5400 if partial else 3750
+                events = [dict(status='starting', epoch='', ms=0, id=1, complete=False)]
+                if partial or defect == 'camera':
+                    events.append(dict(status='frame_loaded' if partial else 'camera_ready',
+                                       epoch='', id=1, ms=800, complete=False))
+                events.append(dict(status='rendered', provider='local', epoch='1',
+                                   id=2 if defect == 'changed-record' else 1,
+                                   ms=4200 if defect == 'late' else limit+120))
+                if defect in ('none', 'partial'):
+                    self.assertEqual(audit.slow_start(owner, str(limit), events),
+                                     'provider static script' if partial else 'GovMap SDK')
+                else:
+                    with self.assertRaises(RuntimeError):
+                        audit.slow_start(Mock() if defect == 'wrong-owner' else owner,
+                                         None if defect == 'manual' else str(limit), events)
+
+    def test_fresh_map_needs_both_native_backgrounds_on_the_mounted_viewer(self):
+        from macos import dual_readiness as gate
+        for defect in ('none', 'replaced', 'other-frame', 'no-aerial', 'failed-request', 'proxy', 'rejected'):
+            with self.subTest(defect=defect):
+                audit = gate.MapAudit(Mock(), ORIGIN)
+                frame = Mock()
+                public, auth = [dict(kind=kind, language=['he'], direct=defect != 'proxy', valid=True,
+                                     done=True, status=200, resource=kind) for kind in ('public', 'authenticated')]
+                doc = dict(gets=[public, auth], images={0} if defect == 'no-aerial' else {0, 1},
+                           view=dict(primary=True, geometry=True, layers=True, background=0, selected=1, drawn=1),
+                           replaced=True, rejections=int(defect == 'rejected'))
+                audit.frames[frame] = doc
+                audit.optional = [(doc, public), (doc, auth)]
+                if defect == 'replaced':
+                    del public['status']
+                    public['done'] = False
+                    audit.cancelled.append(doc)
+                    audit.errors.append('cancel')
+                    audit.failed.append((doc, 'public'))
+                if defect == 'failed-request':
+                    audit.failed.append((doc, 'native image'))
+                audit.verify()
+                if defect in ('none', 'replaced'):
+                    audit.verify_cold_replay(frame)
+                else:
+                    with self.assertRaises(RuntimeError):
+                        audit.verify_cold_replay(Mock() if defect == 'other-frame' else frame)
+
+    def test_cold_delay_spends_one_private_recovery_and_needs_a_native_result(self):
+        from macos import dual_readiness as gate
+        for case in ('native', 'public', 'development', 'spent', 'unproven', 'interrupted',
+                     'second-delay', 'local', 'new-error'):
+            with self.subTest(case=case):
+                failure = gate.LocalStartup()
+                if case != 'unproven':
+                    failure.verified_delay = 'GovMap SDK'
+                receipt = {'govmap_recovery': {}} if case == 'spent' else {}
+                origin = {'public': 'https://example.org', 'development': 'http://127.0.0.1:31982'}.get(case, ORIGIN)
+                replay = {'second-delay': gate.LocalStartup(), 'local': 'local_then_govmap',
+                          'new-error': RuntimeError('image error')}.get(case, 'direct_govmap')
+                with patch.object(gate, 'check_map_start', side_effect=[failure, replay]) as start:
+                    def run():
+                        return gate.check_staged_map(None, origin, True, 390, 844, receipt,
+                                                     allow_recovery=True, interrupt=case == 'interrupted')
+                    if case == 'native':
+                        self.assertEqual(run(), 'direct_govmap')
+                        self.assertEqual(receipt['govmap_recovery']['initial_status'], 'timeout')
+                        self.assertEqual(start.call_args_list[0].args, start.call_args_list[1].args)
+                        self.assertIs(start.call_args.kwargs['confirm'], failure)
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            run()
+                        self.assertEqual(receipt, {'govmap_recovery': {}} if case == 'spent' else {})
+                    self.assertEqual(start.call_count, 2 if case in ('native','second-delay','local','new-error') else 1)
+
     def test_optional_recheck_requires_private_staging_and_unused_budget(self):
         from macos import dual_readiness as gate
         for origin, reader, allowed in (('https://example.org', True, True), ('http://127.0.0.1:31982', True, True),

@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'macos'))
 from gateway import CITY, Gateway, LOCAL, PAGE, READER_INTERNAL
-from resident_server import Handler, SITE, load_app_page
+from resident_server import Handler, READER, SITE, load_app_page
 
 
 @contextmanager
@@ -112,11 +112,20 @@ class GatewaySecurityTests(unittest.TestCase):
         settings = {'anonymous': True, 'hostname': primary, 'reader_hostname': 'new.' + primary,
                     'reader_only': True}
         origin = ThreadingHTTPServer((LOCAL, 0), Handler)
-        origin.edition = SimpleNamespace(pages={PAGE: (b'old', ''), READER_INTERNAL + PAGE: (b'reader', '')})
+        origin.edition = SimpleNamespace(reader_previews=object(),
+                                         pages={PAGE: (b'old', ''), READER_INTERNAL + PAGE: (b'reader', '')})
         with serving(origin), serving(Gateway((LOCAL, 0), origin.server_port, settings, {}, {})) as gateway:
             gateway.ready = True
+            # Discover public modules from disk, independently of the gateway allowlist.
+            # A missing or misdirected import prevents the entire Reader from loading.
+            root = READER / 'site'
+            assets = {'/' + file.relative_to(root).as_posix(): file.read_bytes()
+                      for file in root.rglob('*.js') if file != root / 'research-corpus.js'}
+            self.assertIn('/progress-timeline/public-duties.js', assets)
+            self.assertIn('/progress-timeline/duty-records.js', assets)
             for host in (primary, 'new.' + primary):
-                for path, status in ((PAGE, 200), (READER_INTERNAL + PAGE, 404), ('/admin', 404)):
+                for path, status in [(PAGE, 200), (READER_INTERNAL + PAGE, 404), ('/admin', 404),
+                                     ('/research-corpus.js', 404), *[(path, 200) for path in assets]]:
                     with self.subTest(host=host, path=path):
                         conn = HTTPConnection(LOCAL, gateway.server_port, timeout=3)
                         try:
@@ -124,7 +133,7 @@ class GatewaySecurityTests(unittest.TestCase):
                             response = conn.getresponse()
                             self.assertEqual(response.status, status)
                             if status == 200:
-                                self.assertEqual(response.read(), b'reader')
+                                self.assertEqual(response.read(), assets.get(path, b'reader'))
                         finally:
                             conn.close()
 

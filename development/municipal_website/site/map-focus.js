@@ -1814,18 +1814,22 @@
   }
   function mapProvider(frame,button,city,reset,signal){
     let local=top.readerMapProvider==='local', epoch='', generation=0, timer, navigation, message, camera;
-    let pending=false, changing=false, rendered=false,startedAt,activation;
-    function deadline(ms){
+    let pending=false, changing=false, rendered=false,startedAt,activation,booting=false;
+    function clearDeadline(){
       clearTimeout(timer);
+      activation?.disconnect();activation=null;
+    }
+    function deadline(ms){
+      clearDeadline();
       timer=setTimeout(fallback,ms);
     }
     function coldDeadline(ms){
-      clearTimeout(timer);
+      clearDeadline();
       timer=setTimeout(()=>{
         // An unseen preload has no waiting reader. Let a slow download
         // finish, but keep the short stall limit for an open, blank map.
         if(ms<10000&&frame.closest('[inert],[hidden]'))deadline(10000-(performance.now()-startedAt));
-        else fallback();
+        else fallback(ms);
       },ms-(performance.now()-startedAt));
     }
     function update(){
@@ -1835,21 +1839,23 @@
       button.title=local?'מפה מקומית פעילה · ניסיון חוזר ב־GovMap':'מעבר למפה מקומית ללא GovMap';
     }
     function stop(){
-      clearTimeout(timer);clearTimeout(navigation);
-      activation?.disconnect();activation=null;
+      clearDeadline();clearTimeout(navigation);
     }
-    function fallback(){
+    function fallback(coldTimeout){
       // Let GovMap preload. Replacing an iframe during navigation can
       // restore the wrong document on Back and cancel its local reads.
       const panel=frame.closest('#narrative-map[inert],#reader-home[inert],#reader-home[hidden]');
-      if(!panel){switchTo(true);return;}
+      if(!panel){switchTo(true,coldTimeout);return;}
       stop();
       activation=new MutationObserver(()=>{if(!panel.inert&&!panel.hidden)switchTo(true);});
       activation.observe(panel,{attributes:true,attributeFilter:['inert','hidden']});
     }
-    function switchTo(next){
+    function switchTo(next,coldTimeout){
       if(signal?.aborted)return;
       stop();
+      // Only an actual visible cold-start deadline carries this diagnostic.
+      if(coldTimeout)frame.dataset.coldTimeout=String(coldTimeout);
+      else delete frame.dataset.coldTimeout;
       local=next;
       changing=true;rendered=false;pending=false;
       epoch=String(++generation);
@@ -1886,23 +1892,27 @@
         return false;
       }
       if(data.status==='starting'&&!pending&&!local){
-        pending=true;startedAt=performance.now();
+        pending=true;startedAt=performance.now();booting=!rendered&&!epoch;
         if(rendered||epoch)deadline(7500);
         else coldDeadline(3750);
       }
-      if(data.status==='frame_loaded'&&pending&&!epoch&&!rendered){
+      if(data.status==='frame_loaded'&&pending&&booting){
         // Navigation alone may still be a stalled document. Completed
         // downloads get more time for the SDK handshake on slow devices.
         coldDeadline(data.complete?10000:5400);
         return false;
       }
       if((data.status==='provider_ready'||data.status==='camera_ready')&&pending){
+        // A delayed iframe load must never rewind a confirmed SDK or camera
+        // to the earlier cold-start deadline, including on a hidden preload.
+        booting=false;
         // A confirmed camera leaves a separate bounded window for the
         // first geometry acknowledgement, even after a slow SDK load.
         deadline(7500);
         return false;
       }
       if(data.status==='layers_loading'&&pending){
+        booting=false;
         // The base provider is alive. Bound optional catalogue work separately.
         deadline(9500);
       }

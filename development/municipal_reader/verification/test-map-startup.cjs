@@ -6,13 +6,19 @@ const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
 const source=readFileSync(require.resolve('../../municipal_website/site/map-focus.js'),'utf8');
 
-function start(){
-  let now=0;
+function start(hidden=false){
+  let now=0,listener;
+  const panel={inert:hidden};
+  class MutationObserver {
+    constructor(fn){this.fn=fn;}
+    observe(){listener=this.fn;}
+    disconnect(){listener=null;}
+  }
   const timers=new Map(),switches=[];
-  const frame={dataset:{},closest:()=>null,contentWindow:{
+  const frame={dataset:{},closest:()=>panel.inert?panel:null,contentWindow:{
     postMessage(){},location:{replace:url=>switches.push(url)}
   }};
-  const ctx=vm.createContext({top:{},location:{origin:'http://127.0.0.1'},performance:{now:()=>now},
+  const ctx=vm.createContext({MutationObserver,top:{},location:{origin:'http://127.0.0.1'},performance:{now:()=>now},
     setTimeout(fn,delay){timers.set(fn,now+delay);return fn;},
     clearTimeout(fn){timers.delete(fn);}
   });
@@ -25,7 +31,7 @@ function start(){
     if(status)owner.accept({requestId:1,status,...extra});
   }
   tick(0,'starting');
-  return {tick,switches};
+  return {tick,switches,data:frame.dataset,show(){panel.inert=false;listener?.();}};
 }
 
 test('a slow SDK, confirmed camera and drawing can finish in the original GovMap document',()=>{
@@ -56,4 +62,40 @@ test('a blank, stalled or abandoned map still falls back once',()=>{
     assert.equal(switches.length,1);
     assert.match(switches[0],/mode=local/);
   }
+});
+
+test('late frame events cannot shorten a confirmed provider or camera deadline',()=>{
+  for(const status of ['provider_ready','camera_ready','layers_loading']){
+    const {tick,switches}=start();
+    tick(1800,status);
+    tick(3200,'frame_loaded');
+    tick(5900,'rendered');
+    tick(15000);
+    assert.deepEqual(switches,[],status);
+  }
+});
+
+test('a hidden preload which resumes must discard its pending switch',()=>{
+  for(const resumed of [true,false]){
+    const {tick,switches,data,show}=start(true);
+    tick(3750);
+    tick(10000);
+    if(resumed)tick(10100,'provider_ready');
+    show();
+    assert.equal(switches.length,resumed?0:1);
+    assert.equal(data.coldTimeout,undefined);
+    tick(18000);
+    assert.equal(switches.length,1);
+  }
+});
+
+test('only a visible cold deadline identifies a timed out download',()=>{
+  const blank=start(),partial=start(),failed=start();
+  blank.tick(3750);
+  partial.tick(950,'frame_loaded');
+  partial.tick(5400);
+  failed.tick(400,'background_failed');
+  assert.equal(blank.data.coldTimeout,'3750');
+  assert.equal(partial.data.coldTimeout,'5400');
+  assert.equal(failed.data.coldTimeout,undefined);
 });
