@@ -5,6 +5,7 @@ from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import platform
+import sys
 from time import monotonic
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
@@ -343,7 +344,7 @@ BROWSER_CASES = (permit_audit_card, unavailable_question_card, decision_guidance
                  cardboard_offer_questions, standalone_resident_answer, rag_timeout_and_retry)
 
 
-def browser_checks(origin, data, resident):
+def browser_checks(origin, data, resident, *, offline=False):
     from playwright.sync_api import sync_playwright
 
     passed = []
@@ -366,8 +367,8 @@ def browser_checks(origin, data, resident):
                     raise RuntimeError(f'Readiness browser check {case.__name__} failed: {error}') from error
                 passed.append(case.__name__)
             if resident:
-                govmap_parity(page, origin)
-                passed.append(govmap_parity.__name__)
+                govmap_parity(page, origin, offline=offline)
+                passed.append('district_local_map' if offline else govmap_parity.__name__)
         finally:
             browser.close()
     return passed
@@ -394,7 +395,7 @@ def district_tile(request, origin):
     return None
 
 
-def govmap_parity(page, origin):
+def govmap_parity(page, origin, *, offline=False):
     origin_parts = urlsplit(origin)
     images = set()
 
@@ -412,14 +413,16 @@ def govmap_parity(page, origin):
                 images.add((request.frame, background))
 
     page.on('requestfinished', finished)
-    page.route(BASEMAPS + '**', route_tile)
-    page.route('https://www.govmap.gov.il/**', lambda route: route.continue_())
+    if not offline:
+        page.route(BASEMAPS + '**', route_tile)
+        page.route('https://www.govmap.gov.il/**', lambda route: route.continue_())
     query = urlencode({'municipality': CITY, 'view': 'records', 'record': DISTRICT_BRANDING,
                        'scope': 'record:' + DISTRICT_BRANDING})
     try:
         page.goto(origin + '/progress-timeline/?' + query, wait_until='domcontentloaded')
         end = monotonic() + 25
         view = None
+        returned = False
         while monotonic() < end:
             for frame in page.frames:
                 url = urlsplit(frame.url)
@@ -429,20 +432,37 @@ def govmap_parity(page, origin):
                         return m && {status: m.status, provider: m.provider, background: m.background,
                                      drawn: !!m.geometries?.length, health: m.backgroundHealth};
                     }""")
-                    if (view and view['status'] == 'rendered' and view['provider'] == 'govmap'
+                    if (view and view['status'] == 'rendered' and view['provider'] == 'local'
+                            and view['drawn'] and not returned):
+                        if offline:
+                            frame.locator('.ol-viewport canvas').first.wait_for()
+                            return
+                        # One explicit Return on this decision. A local canvas
+                        # never earns credit for a native background.
+                        back = page.frame_locator('main > iframe').locator('.protocolSwitch')
+                        require('חזרה ל־GovMap' in str(back.inner_text()), 'Missing District 12 Return')
+                        print('District 12 rendered locally. Checking one Return to GovMap.', file=sys.stderr, flush=True)
+                        images.clear()
+                        back.click()
+                        returned = True
+                        continue
+                    if (not offline and view and view['status'] == 'rendered' and view['provider'] == 'govmap'
                             and view['drawn'] and view.get('health') == 'reachable'
                             and any((child, view['background']) in images for child in frame.child_frames)):
                         return
             page.wait_for_timeout(350)
+        if offline:
+            raise RuntimeError(f'District 12 local map did not render. View {view}')
         raise RuntimeError(f'District 12 did not render in GovMap. View {view}, native backgrounds {len(images)}')
     finally:
         page.remove_listener('requestfinished', finished)
-        page.unroute(BASEMAPS + '**', route_tile)
-        page.unroute('https://www.govmap.gov.il/**')
+        if not offline:
+            page.unroute(BASEMAPS + '**', route_tile)
+            page.unroute('https://www.govmap.gov.il/**')
 
 
 def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_reference=None,
-        archive_peer=None):
+        archive_peer=None, offline=False):
     origin = origin.rstrip('/')
     parsed = urlsplit(origin)
     require(parsed.scheme == 'http' and parsed.hostname == '127.0.0.1', 'Readiness checks require the loopback origin')
@@ -507,7 +527,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
     if resident_dir is not None:
         resident_citation_routes(data, manifest['citations'])
         resident_sources(resident_dir / 'official-sources.zip', manifest['citations'], required_sources)
-    report['browser_checks'] = browser_checks(origin, data, resident_dir is not None)
+    report['browser_checks'] = browser_checks(origin, data, resident_dir is not None, offline=offline)
     report['timeline_sha256'] = digest
     return report
 

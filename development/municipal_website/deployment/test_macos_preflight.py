@@ -48,6 +48,43 @@ class MapRegressionTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'isolated gateway'):
                 check_map_start(None, origin, True, 390, 844, interrupt=True)
 
+    def test_worker_outage_is_private_and_requires_evidence(self):
+        from macos import dual_readiness as gate
+        local = 'http://127.0.0.1:32158'
+        for origin in ('https://example.org', ORIGIN, 'http://127.0.0.1:31982'):
+            with self.assertRaises(RuntimeError):
+                gate.check_map_start(None, origin, True, 390, 844, offline=True, interrupt=True)
+        with self.assertRaises(RuntimeError):
+            gate.check_map_start(None, local, True, 390, 844, offline=True)
+        for fault in ('missing', 'reader', 'catalogue', 'wrong', 'valid'):
+            browser = Mock()
+            page = browser.new_page.return_value
+            audit = Mock(boot={} if fault == 'missing' else {1: dict(kind='GovMap SDK', done=False)},
+                         errors=['Reader HTTP 502'] if fault == 'reader' else [], failed=[])
+
+            def controls(*args, offline):
+                self.assertTrue(offline)
+                response = page.on.call_args_list[0].args[1]
+                for registration in page.route.call_args_list:
+                    url, handler = registration.args
+                    if url.startswith(local + '/'):
+                        for _ in range(2):
+                            handler(Mock(request=Mock(url=url)))
+                        response(Mock(url=url, ok=True))
+                if fault == 'catalogue':
+                    args[-1].append(502)
+                return 'direct_govmap' if fault == 'wrong' else 'offline_local'
+
+            with self.subTest(fault=fault), patch.object(gate, 'MapAudit', return_value=audit), \
+                    patch.object(gate, 'map_controls', controls):
+                def run():
+                    return gate.check_map_start(browser, local, True, 390, 844, offline=True, interrupt=True)
+                if fault == 'valid':
+                    self.assertEqual(run(), 'offline_local')
+                else:
+                    with self.assertRaises(RuntimeError):
+                        run()
+
     def test_only_first_interrupted_render_can_be_local(self):
         from macos import dual_readiness as gate
         frame = Mock(url=ORIGIN+'/govmap-focus.html')
@@ -715,6 +752,40 @@ class MapRegressionTests(unittest.TestCase):
                         audit.verify_scripts(fresh, audit.stalled)
                 else:
                     audit.verify_scripts(fresh, audit.stalled)
+
+    def test_only_tiles_cancelled_at_the_verified_viewer_deadline_can_recover(self):
+        from macos import dual_readiness as gate
+        for fault in ('valid', 'other', 'failed', 'early', 'no detach', 'auth', 'script',
+                      'reader', 'wrong request', 'no tile', 'unconfirmed time'):
+            with self.subTest(fault=fault):
+                audit = gate.MapAudit(Mock(), ORIGIN)
+                owner, viewer, doc = Mock(), Mock(), {}
+                audit.boot = {i: dict(kind=kind, frame=viewer, owner=owner, start=0, end=1,
+                                      status=200, done=fault != 'script' or i != 3)
+                              for i,kind in enumerate(['configuration','GovMap SDK','provider document',
+                                                       'provider static script'])}
+                audit.optional = [(doc, dict(kind=k, status=200, done=True, valid=True, direct=True,
+                                             language='he', frame=viewer)) for k in ('public','authenticated')]
+                if fault == 'auth':
+                    audit.optional[-1][1]['status'] = 502
+                if fault != 'no detach':
+                    audit.detached[viewer] = 5.4
+                if fault != 'no tile':
+                    audit.aborted_images = [(Mock() if fault == 'other' else viewer, doc,
+                                             'net::ERR_FAILED' if fault == 'failed' else 'net::ERR_ABORTED',
+                                             4 if fault == 'early' else 5.41)] * 16
+                audit.failed = [(doc, 'native image')] * 16
+                if fault == 'reader':
+                    audit.errors.append('Reader HTTP 502')
+                events = [dict(status='starting', epoch='', ms=0, id=1, complete=False),
+                          dict(status='frame_loaded', epoch='', id=1, ms=500, complete=False),
+                          dict(status='rendered', provider='local', epoch='1', ms=5570,
+                               id=2 if fault == 'wrong request' else 1)]
+                if fault == 'valid':
+                    self.assertEqual(audit.slow_start(owner, '5400', events), 'viewer exit')
+                else:
+                    with self.assertRaises(RuntimeError):
+                        audit.slow_start(owner, None if fault == 'unconfirmed time' else '5400', events)
 
     def test_cold_delay_requires_the_owner_to_cancel_a_slow_download_at_its_deadline(self):
         from macos import dual_readiness as gate

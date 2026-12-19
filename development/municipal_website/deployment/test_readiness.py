@@ -60,6 +60,30 @@ class DistrictMapTests(unittest.TestCase):
             with self.subTest(field=field), patch.object(request, field, value):
                 self.assertIsNone(district_tile(request, self.origin))
 
+    def test_district_outage_and_one_native_return_are_separate(self):
+        for mode in ('offline', 'return', 'no new image', 'stays local', 'wrong provider'):
+            with self.subTest(mode=mode):
+                page, request = Mock(), self.tile()
+                frame = Mock(url=self.origin + '/govmap-focus.html', child_frames=[request.frame])
+                page.frames = [frame]
+                local = dict(status='rendered', provider='local', drawn=True, background=0, health=None)
+                native = dict(local, provider='govmap', health='reachable')
+                back = page.frame_locator.return_value.locator.return_value
+                back.inner_text.return_value = 'חזרה ל־GovMap'
+                frame.evaluate.side_effect = [native if mode == 'wrong provider' else local,
+                                              local if mode == 'stays local' else native]
+                # No image from the abandoned viewer may count on Return.
+                page.goto.side_effect = lambda *a, **kw: page.on.call_args.args[1](request)
+                if mode == 'return':
+                    back.click.side_effect = lambda: page.on.call_args.args[1](request)
+                with patch('readiness.monotonic', side_effect=[0, 1, 2, 26]):
+                    if mode in ('offline', 'return'):
+                        govmap_parity(page, self.origin, offline=mode == 'offline')
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, 'District 12'):
+                            govmap_parity(page, self.origin, offline=mode == 'wrong provider')
+                self.assertEqual(back.click.call_count, int(mode not in ('offline', 'wrong provider')))
+
     def test_render_needs_matching_download_and_healthy_viewer(self):
         for mode in ('valid', 'offline', 'local', 'old frame', 'aerial', 'undrawn', 'probe', 'html', 'failed'):
             with self.subTest(mode=mode):

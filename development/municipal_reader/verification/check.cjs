@@ -594,6 +594,10 @@ async function check(browserType,phone,sizes){
       await click(answer+' .qaClose');
       await find('.r-title').waitFor();
       assert.equal(await current(),initialId);
+      // The returned decision can still be loading its map. Exercise that
+      // same viewer before assessing any provider response from this journey.
+      await openMap();
+      assert.equal(await current(),initialId);
       console.log('Menu question and prior decision restored at the correct steps');
     });
     console.log(browserType.name(),'all workflow assertions passed');

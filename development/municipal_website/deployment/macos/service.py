@@ -396,8 +396,11 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
                 scratch = checks.enter_context(TemporaryDirectory(dir=root / 'run'))
                 test_accounts = Accounts(Path(scratch), email_only=True)
             original = check_gateway(checks, resources, source_map, aliases, snapshot, accounts=test_accounts)
+            # Standalone preflight proves native imagery before promotion. A
+            # supervised start (including rollback) must also work without the SDK.
+            offline = reader_only and channel is not None
             release_checks = readiness.run(original, resident_dir=site / 'resident', manifest=data,
-                                           archive_peer=partner)
+                                           archive_peer=partner, offline=offline)
             logging.info('Checking the council-minutes answer and approved citation')
             citation = verify_citation(preview, source_map, answer_model)
             if interfaces:
@@ -407,7 +410,8 @@ def run(root, verification=False, *, candidate=None, slot=None, channel=None):
                 # loopback port. Verify the effective public views separately.
                 primary = check_gateway(checks, resources, source_map, aliases, snapshot,
                                         reader=True, accounts=test_accounts, resident=site/'resident') if reader_only else original
-                release_checks['interfaces'] = verify(primary, reader, data, test_recovery=verification or channel is not None)
+                release_checks['interfaces'] = verify(
+                    primary, reader, data, test_recovery=verification or channel is not None, offline=offline)
         logging.info('Checking the reviewed map record')
         places = verify_map(preview, site)
         preview.require_models()
