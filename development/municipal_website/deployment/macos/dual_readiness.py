@@ -574,15 +574,22 @@ class MapAudit:
         end = self.detached.get(viewer)
         require(end and abs(end - config['start'] - 5.4) < .5
                 and all(f is viewer and d is doc and reason == 'net::ERR_ABORTED' and abs(t-end) < .5
-                        for f,d,reason,t in images), 'Unproven viewer cancellation')
+                        for f, d, reason, t in images), 'Unproven viewer cancellation')
         require(any(x['frame'] is viewer and x['kind'] == 'provider document' for x in boot)
                 and any(x['kind'] == 'GovMap SDK' for x in boot)
+                and any(x['frame'] is viewer and x['kind'] == 'provider static script' for x in boot)
                 and all(x.get('status') == 200 and x.get('done') for x in boot),
                 'Incomplete provider startup')
-        gets = [(d, g) for d,g in self.optional if g['kind'] in CATALOGUES]
+        for entry in self.directory:
+            require(entry['frame'] is viewer and entry['direct'] and entry['valid'] and (
+                entry.get('done') and entry.get('status') == 200 or
+                not entry['auth'] and 'status' not in entry and entry.get('done') is False and
+                entry.get('failure') in ('net::ERR_ABORTED', 'cancelled')),
+                'Unresolved directory request at viewer exit')
+        gets = [(d, g) for d, g in self.optional if g['kind'] in CATALOGUES]
         require([g['kind'] for _,g in gets] == ['public','authenticated']
                 and all(d is doc and g['frame'] is viewer and g['valid'] and g['direct']
-                        and g.get('done') and g.get('status') == 200 for d,g in gets)
+                        and g.get('done') and g.get('status') == 200 for d, g in gets)
                 and gets[0][1]['language'] == gets[1][1]['language'], 'Unconfirmed initial catalogue')
 
     def slow_start(self, owner, deadline, events):
@@ -1013,22 +1020,21 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
 def map_controls(page, origin, reader, width, record, interrupt, statuses, offline=False):
     # Only actual SDK image downloads qualify. A local render, HEAD check,
     # toolbar state or an optional GovMap layer cannot pass this gate.
-    images = set()
+    images = {} if reader else set()
 
-    def observed(response):
-        req = response.request
-        url = urlsplit(response.url)
-        if (url.hostname != 'basemaps.govmap.gov.il' or req.method != 'GET'
-                or req.resource_type != 'image' or not response.ok
-                or urlsplit(req.frame.url).hostname != 'www.govmap.gov.il'
-                or not response.headers.get('content-type', '').startswith('image/')):
+    def observed(req):
+        if map_request(req, origin) != 'native image':
             return
-        if url.path.startswith('/backgroundMaps/streets_and_buildings_9_2026/'):
-            images.add(0)
-        elif url.path.startswith('/tms/orto2025me_update/'):
-            images.add(1)
+        response = req.response()
+        if not response or not response.ok or not response.headers.get('content-type', '').startswith('image/'):
+            return
+        target = images.setdefault(req.frame, set()) if reader else images
+        target.add(int(urlsplit(req.url).path.startswith('/tms/orto2025me_update/')))
 
-    page.on('response', observed)
+    if reader:
+        page.on('framenavigated', lambda f: images.pop(f, None))
+        page.on('framedetached', lambda f: images.pop(f, None))
+    page.on('requestfinished', observed)
     query = urlencode({'municipality': CITY, 'view': 'records', 'record': record,
                        'scope': 'record:' + record, 'event': 'record-' + record})
     frame = open_timeline(page, origin, '/progress-timeline/?' + query)
@@ -1115,6 +1121,15 @@ def verify_restored(frame, record, geometry, before, background):
             'Provider switch lost selection or camera')
 
 
+def native_images(images, owner, expected, phase):
+    if owner is None:
+        return expected in images
+    # Only the currently mounted document can prove both backgrounds.
+    mounted = owner.content_frame.locator('#map iframe').element_handle().content_frame()
+    needed = {0, 1} if phase == 'selected' else {expected}
+    return needed <= images.get(mounted, set())
+
+
 def map_rendered(page, origin, width, expected, phase, images, *, allow_local=False, owner=None):
     deadline = monotonic() + 25
     host = urlsplit(origin).netloc
@@ -1147,11 +1162,12 @@ def map_rendered(page, origin, width, expected, phase, images, *, allow_local=Fa
                 break
             if state['status'] == 'rendered':
                 return 'local'
-        if expected in images and state == {'status': 'rendered', 'background': expected, 'provider': 'govmap'}:
+        if (state == {'status': 'rendered', 'background': expected, 'provider': 'govmap'}
+                and native_images(images, owner, expected, phase)):
             return 'govmap'
         page.wait_for_timeout(350)
     raise RuntimeError(f'GovMap at {host} width {width} did not render {phase} background {expected}. '
-                       f'Last observed state {state!r}, SDK imagery {images!r}')
+                       f'Last observed state {state!r}, SDK imagery {list(images.values()) if owner else images!r}')
 
 
 def verify(original, reader, manifest, *, browser=True, test_recovery=False, offline=False):
