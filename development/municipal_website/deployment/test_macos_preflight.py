@@ -285,6 +285,101 @@ class MapRegressionTests(unittest.TestCase):
             with self.subTest(defect=defect):
                 exercise(defect)
 
+    def test_direct_directory_502_requires_exact_clean_replay_and_native_maps(self):
+        from macos import dual_readiness as gate
+
+        def exercise(defect, replay):
+            browser = Mock()
+            pages = [Mock(), Mock()]
+            browser.new_page.side_effect = pages
+            origin = 'https://reader.example.org' if defect == 'public' else 'http://127.0.0.1:31988'
+            receipt = {'govmap_recovery': {}} if defect == 'spent' else {}
+            before = deepcopy(receipt)
+
+            def controls(page, site, reader, width, record, interrupt, statuses):
+                first = page is pages[0]
+                if not first:
+                    pages[0].close.assert_called_once()
+                audit = page.expose_binding.call_args.args[1].__self__
+                owner = Mock(url=site+'/govmap-focus.html')
+                frame = Mock(url=gate.GOVMAP+'/', parent_frame=owner)
+                owner.child_frames = [frame]
+                host = page.frame_locator.return_value.locator.return_value
+                host.element_handle.return_value.content_frame.return_value = owner
+                owner.locator.return_value.element_handle.return_value.content_frame.return_value = frame
+
+                def get(url, status=200, resource='xhr', *, finish=True, proxy=False):
+                    req = Mock(url=url, method='GET', frame=frame, resource_type=resource,
+                               redirected_from=None, post_data_buffer=None, failure='net::ERR_ABORTED')
+                    audit.request(req)
+                    if status:
+                        audit.response(Mock(request=req, status=status, ok=status==200, from_service_worker=proxy,
+                                            headers={'content-type':'image/png'}))
+                    if finish:
+                        audit.complete(req, bool(status))
+
+                public = gate.GOVMAP+'/api/layers-catalog/catalog?lang=he'
+                auth = public+'&apiToken=private&viewerOnly=true'
+                get(public, None)
+                if not first and defect == 'changed-query':
+                    auth = auth.replace('private', 'other')
+                get(auth, 502 if first or defect=='repeat' else 200, finish=defect!='unfinished',
+                    proxy=defect=='proxy')
+                if defect == 'duplicate':
+                    get(auth)
+                base = gate.GOVMAP+gate.CATALOGUE+'?language=he'
+                if not first and defect in ('replaced', 'unproven', 'after-headers'):
+                    get(base, 200 if defect == 'after-headers' else None)
+                    if defect != 'unproven':
+                        audit.event(dict(frame=frame), 'cancel')
+                        audit.exception(SimpleNamespace(name='CanceledError', message='canceled'))
+                    if defect == 'after-headers':
+                        statuses.append(200)
+                else:
+                    get(base)
+                    statuses.append(200)
+                get(base+'&apiToken=private', finish=defect!='incomplete-base')
+                statuses.append(200)
+                if defect == 'unmounted':
+                    owner.locator.return_value.element_handle.return_value.content_frame.return_value = Mock()
+                get(gate.BASEMAPS+'/backgroundMaps/streets_and_buildings_9_2026/1', 200, 'image')
+                if defect != ('missing-first' if first else 'missing-replay'):
+                    get(gate.BASEMAPS+'/tms/orto2025me_update/1', 200, 'image')
+                if defect == 'other':
+                    get(gate.GOVMAP+'/api/layers-catalog/layer/123', 502)
+                view = dict(primary=True, geometry=True, layers=True, selected=0, drawn=1, background=0)
+                if defect in view:
+                    view[defect] = False
+                audit.event(dict(frame=owner), 'render', view)
+                return 'local_then_govmap' if defect=='fallback' else 'direct_govmap'
+
+            with patch.object(gate, 'map_controls', controls), patch('sys.stderr') as log:
+                def run():
+                    return gate.check_staged_map(browser, origin, True, 390, 844, receipt,
+                                                 allow_recovery=defect!='disabled')
+                if defect in ('valid', 'replaced'):
+                    self.assertEqual(run(), 'direct_govmap')
+                    self.assertEqual(receipt['govmap_recovery'], dict(request='layer directory',
+                        initial_status=502, verified_status=200, record=gate.BOUNDARY,
+                        interrupted=False, outcome='direct_govmap'))
+                else:
+                    with self.assertRaises(RuntimeError):
+                        run()
+                    self.assertEqual(receipt, before)
+                for private in ('apiToken', 'private', 'viewerOnly'):
+                    self.assertNotIn(private, str(log.write.call_args_list)+str(receipt))
+            self.assertEqual(browser.new_page.call_count, 2 if replay else 1)
+            for page in pages[:browser.new_page.call_count]:
+                page.close.assert_called_once()
+
+        for defect in ('valid', 'changed-query', 'repeat', 'missing-replay', 'replaced', 'unproven', 'after-headers'):
+            with self.subTest(defect=defect):
+                exercise(defect, True)
+        for defect in ('public', 'disabled', 'spent', 'unfinished', 'proxy', 'duplicate', 'incomplete-base',
+                       'unmounted', 'missing-first', 'other', 'primary', 'geometry', 'layers', 'drawn', 'fallback'):
+            with self.subTest(defect=defect):
+                exercise(defect, False)
+
     def test_directory_recovery_needs_ordered_requests_and_a_live_replacement(self):
         from macos import dual_readiness as gate
 

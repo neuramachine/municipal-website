@@ -416,6 +416,7 @@ class MapAudit:
             item.update(doc=doc, frame=frame, owner=frame.parent_frame, auth=auth, lang=params.get('lang'),
                         direct=req.redirected_from is None and not req.post_data_buffer,
                         valid=set(params) == keys and all(len(v) == 1 and v[0] for v in params.values()))
+            item['resource'] = sha256(req.url.encode()).digest()
             self.directory.append(item)
         if kind in RECOVERABLE:
             # Match the complete URL, including its query, only in memory.
@@ -627,6 +628,45 @@ class MapAudit:
             require(not self.errors and not self.cancelled, 'Unclean catalogue replay')
         return public['resource'], auth['resource']
 
+    def direct_directory(self, page, status, statuses):
+        # Normal visit only. Bind the directory, catalogues and imagery to
+        # the viewer still mounted in the decision, never an abandoned frame.
+        host = page.frame_locator('main > iframe').locator('#layout-govmap')
+        owner = host.element_handle().content_frame()
+        mounted = owner.locator('#map iframe').element_handle().content_frame()
+        doc = self.frames.get(mounted)
+        expected = ['layer directory HTTP 502'] if status == 502 else []
+        replaced = status == 200 and bool(self.cancelled)
+        if replaced:
+            # Only the SDK's documented pre-response cancellation can leave a
+            # single catalogue response. verify() also checks the browser error.
+            self.verify_cold_replay(mounted)
+            expected = ['cancel']
+        require(doc and mounted.parent_frame is owner and len(self.directory) == 2
+                and self.errors == expected and (replaced or not (self.cancelled or self.failed)),
+                'Unverified GovMap directory journey')
+        public, auth = self.directory
+        require(all(item['owner'] is owner and item['frame'] is mounted and item['doc'] is doc
+                    and item['valid'] and item['direct'] for item in self.directory)
+                and not public['auth'] and auth['auth'] and public['lang'] == auth['lang']
+                and 'status' not in public and public.get('failure') in ('net::ERR_ABORTED', 'cancelled')
+                and auth.get('done') and auth.get('status') == status
+                and public['finished'] < auth['response_order'] < auth['finished'],
+                'Missing ordered GovMap directory requests')
+        view = doc['view']
+        gets = doc['gets']
+        require(doc.get('replaced') and not doc.get('rejections')
+                and [g['kind'] for g in gets] == ['public', 'authenticated']
+                and statuses == ([200] if replaced else [200, 200])
+                and all(g['direct'] and g['valid'] for g in gets)
+                and all(g.get('done') and g.get('status') == 200 for g in (gets[1:] if replaced else gets))
+                and gets[0]['language'] == gets[1]['language']
+                and view and view['primary'] and view['geometry'] and view['layers'] and view['drawn'] > 0
+                and view['background'] in doc['images'] and doc['images'] == {0, 1},
+                'Missing same-viewer GovMap catalogue, geometry, layers or native imagery')
+        # Compare exact requests in memory only. Their URLs contain SDK credentials.
+        return tuple(item['resource'] for item in (public, auth, *gets))
+
     def verify_directory(self, owner, mounted):
         # A directory lookup is separate from the baseLayers catalogue.
         # Count events, never retain directory URLs or export credentials.
@@ -709,7 +749,7 @@ def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_r
     def journey(confirm=None):
         return check_map_start(browser, origin, reader, width, height, interrupt=interrupt,
                                record=record, confirm=confirm,
-                               check_delay=bool(available and not interrupt and confirm is None))
+                               allow_start_recovery=bool(available and not interrupt and confirm is None))
 
     try:
         outcome = journey()
@@ -749,7 +789,7 @@ def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_r
 
 
 def check_map_start(browser, origin, reader, width, height, *, interrupt=False, record=BOUNDARY,
-                    confirm=None, check_delay=False):
+                    confirm=None, allow_start_recovery=False):
     if interrupt:
         require(reader and urlsplit(origin).hostname == '127.0.0.1' and urlsplit(origin).port not in (31981, 31982),
                 'Map fault injection requires an isolated gateway')
@@ -789,7 +829,7 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
         try:
             outcome = map_controls(page, origin, reader, width, record, interrupt, statuses)
         except LocalStartup as failure:
-            if not check_delay:
+            if not allow_start_recovery:
                 raise
             frame = page.frame_locator('main > iframe')
             host = frame.locator('#layout-govmap')
@@ -812,6 +852,10 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
         elif isinstance(confirm, CatalogueCancellation):
             require(statuses == [200, 200] and audit.catalogue_pair(cancelled=False) == confirm.resource,
                     'Different or incomplete public catalogue replay')
+        elif confirm is not None and confirm.kind == 'layer directory':
+            require(reader and not interrupt and outcome == 'direct_govmap'
+                    and audit.direct_directory(page, 200, statuses) == confirm.resource,
+                    'Different or incomplete GovMap directory replay')
         elif confirm is not None:
             if confirm.kind in CATALOGUES:
                 require(statuses==[200,200], 'Incomplete recovered catalogue pair')
@@ -825,6 +869,9 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
                 require(interrupt and confirm is None, 'Unexpected directory recovery on replay')
                 host = page.frame_locator('main > iframe').locator('#layout-govmap')
                 owner = host.element_handle().content_frame()
+            if (allow_start_recovery and outcome == 'direct_govmap'
+                    and audit.errors == ['layer directory HTTP 502']):
+                raise OptionalGovMap502('layer directory', audit.direct_directory(page, 502, statuses), outcome)
             audit.verify(outcome, owner)
             if isinstance(confirm, LocalStartup):
                 audit.verify_cold_replay(mounted)
