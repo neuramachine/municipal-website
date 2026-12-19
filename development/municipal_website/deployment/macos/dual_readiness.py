@@ -361,6 +361,7 @@ class CatalogueCancellation(RuntimeError):
 class LocalStartup(RuntimeError):
     """The selected map rendered locally instead of reaching the primary provider."""
     verified_delay = None
+    scripts = frozenset()
 
 
 class MapAudit:
@@ -371,11 +372,13 @@ class MapAudit:
         self.errors, self.diagnostics = [], set()
         self.optional = []
         self.boot = {}
+        self.detached = {}
+        self.stalled = frozenset()
         self.directory = []
         self.directory_order = 0
         self.expected_failures, self.failed = set(), []
         page.on('framenavigated', lambda frame: self.frames.pop(frame, None))
-        page.on('framedetached', lambda frame: self.frames.pop(frame, None))
+        page.on('framedetached', self.detach)
         page.on('request', self.request)
         page.on('response', self.response)
         page.on('requestfinished', lambda req: self.complete(req, True))
@@ -383,6 +386,10 @@ class MapAudit:
         page.on('pageerror', self.exception)
         page.expose_binding('mapEvidence', self.event)
         page.add_init_script(path=Path(__file__).with_name('map-evidence.js'))
+
+    def detach(self, frame):
+        self.frames.pop(frame, None)
+        self.detached[frame] = monotonic()
 
     def request(self, req):
         kind = map_request(req, self.origin)
@@ -394,7 +401,7 @@ class MapAudit:
                     and req.method == 'GET' and req.redirected_from is None
                     and (kind != 'GovMap SDK' or (req.resource_type == 'script'
                          and req.url == GOVMAP + '/govmap/api/govmap.api.js'))):
-                self.boot[req] = dict(owner=owner, kind=kind, start=monotonic())
+                self.boot[req] = dict(owner=owner, frame=req.frame, kind=kind, start=monotonic())
         if kind == 'provider account':
             url = urlsplit(req.url)
             if req.method == 'POST' and not url.query and req.resource_type == 'fetch':
@@ -512,18 +519,43 @@ class MapAudit:
                 doc['view'] = view
                 doc['replaced'] = len(doc['gets']) == 2 and doc['gets'][1].get('done') is True
 
+    def stalled_scripts(self, owner, config):
+        # Chrome can tear down a whole viewer before emitting requestfailed
+        # for its pending modules. Bind the stall to that one document.
+        scripts = [(req, item) for req, item in self.boot.items()
+                   if item['owner'] is owner and item['kind'] == 'provider static script']
+        pending = [(req, item) for req, item in scripts if not item.get('done')]
+        require(pending, 'Missing stalled viewer scripts')
+        viewer = pending[0][1]['frame']
+        end = self.detached.get(viewer)
+        require(end and config['end'] < end and abs(end - config['start'] - 5.4) < .5
+                and all(item['frame'] is viewer for _, item in scripts)
+                and any(item['frame'] is viewer and item['owner'] is owner and item['kind'] == 'provider document'
+                        and item.get('done') and item.get('status') == 200 for item in self.boot.values())
+                and any(item.get('done') and item.get('status') == 200 for _, item in scripts),
+                'Missing progress in detached viewer')
+        require(all(item.get('status') in (None, 200) and end - item['start'] >= 2
+                    and ('done' not in item or (item.get('failure') == 'net::ERR_ABORTED'
+                         and abs(item['end'] - end) < .5)) for _, item in pending),
+                'Unconfirmed viewer script stall')
+        return frozenset(sha256(req.url.encode()).digest() for req, _ in pending)
+
+    def verify_scripts(self, mounted, expected):
+        completed = {sha256(req.url.encode()).digest() for req, item in self.boot.items()
+                     if item['frame'] is mounted and item['kind'] == 'provider static script'
+                     and item.get('status') == 200 and item.get('done')}
+        require(expected <= completed, 'Incomplete GovMap script recovery')
+
     def slow_start(self, owner, deadline, events):
         # No inferred network timeout from a local map alone. The owner must
         # have cancelled a slow SDK download at its *first* visible deadline.
         boot = [x for x in self.boot.values() if x['owner'] is owner]
         config = [x for x in boot if x['kind'] == 'configuration']
         stopped = [x for x in boot if x.get('failure') == 'net::ERR_ABORTED']
-        require(not self.errors and not self.cancelled and len(stopped) == 1
-                and self.failed == [(None, stopped[0]['kind'])]
+        require(not self.errors and not self.cancelled
                 and len(config) == 1 and config[0].get('done') and config[0].get('status') == 200,
                 'Unconfirmed provider delay or another map failure')
-        resource = stopped[0]
-        require(events and not self.optional and not self.directory and resource.get('status') in (None, 200),
+        require(events and not self.optional and not self.directory,
                 'Unexpected activity before the first map loaded')
         initial = [e for e in events if not e['epoch']]
         start = next((e for e in initial if e['status'] == 'starting'), None)
@@ -533,7 +565,20 @@ class MapAudit:
         require(start and local and start.get('id') and start['id'] == local.get('id')
                 and all(e['status'] in ('ready', 'starting', 'frame_loaded') and not e['complete'] for e in initial)
                 and all(e.get('id') == start['id'] for e in initial if e['status'] != 'ready')
-                and deadline == str(limit) and limit - 50 <= check_fallback_time(events)
+                and deadline == str(limit) and limit - 50 <= check_fallback_time(events),
+                'Unproven GovMap cold deadline')
+        unfinished = [item for item in boot if not item.get('done')]
+        if loaded and (self.stalled or len(stopped) != 1 or len(unfinished) != 1):
+            require(all(item['kind'] == 'provider static script' for item in unfinished)
+                    and self.failed == [(None, 'provider static script')] * len(stopped)
+                    and any(item['kind'] == 'GovMap SDK' and item.get('status') == 200 and item.get('done')
+                            for item in boot), 'Other failure during GovMap document teardown')
+            self.stalled = self.stalled_scripts(owner, config[0])
+            return 'provider static script'
+        require(len(stopped) == 1 and self.failed == [(None, stopped[0]['kind'])],
+                'Unconfirmed GovMap download')
+        resource = stopped[0]
+        require(resource.get('status') in (None, 200)
                 and resource['kind'] in (('provider static script',) if loaded else ('GovMap SDK', 'provider document'))
                 and resource['end'] - resource['start'] >= 2
                 and config[0]['end'] < resource['end'], 'Unproven GovMap cold start')
@@ -838,7 +883,13 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
             kind = audit.slow_start(host.element_handle().content_frame(), deadline, events)
             pack = page.request.get(origin + '/context-api/resident-geography?' + GEO_QUERY).json()
             exercise_local(frame, record, map_geometry(pack, record), frame.locator('.protocolAerial:visible').first)
-            require(not audit.errors and len(audit.failed) == 1 and not statuses, 'Local map recovery failed')
+            if audit.stalled:
+                failure.scripts = audit.stalled
+                require(audit.slow_start(host.element_handle().content_frame(), deadline, events) == kind
+                        and audit.stalled == failure.scripts, 'Changed provider failure')
+            else:
+                require(len(audit.failed) == 1, 'Unexpected request failure during local recovery')
+            require(not audit.errors and not statuses, 'Local map recovery failed')
             failure.verified_delay = kind
             raise
         if interrupt:
@@ -875,6 +926,8 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
             audit.verify(outcome, owner)
             if isinstance(confirm, LocalStartup):
                 audit.verify_cold_replay(mounted)
+                if confirm.scripts:
+                    audit.verify_scripts(mounted, confirm.scripts)
         except CatalogueCancellation:
             require(statuses == [200, 200], 'Missing public and authenticated HTTP 200 pair')
             raise
