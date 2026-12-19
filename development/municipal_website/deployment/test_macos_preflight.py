@@ -667,6 +667,55 @@ class MapRegressionTests(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         observe(401, kind, 'different').optional_resource(kind, 401)
 
+    def test_detached_viewer_needs_exact_script_recovery(self):
+        from macos import dual_readiness as gate
+        for defect in ('none', 'aborted', 'mounted', 'early', 'short', 'wrong-viewer', 'http', 'transport',
+                       'other-error', 'late-config', 'no-progress', 'replay-missing', 'replay-wrong-frame'):
+            with self.subTest(defect=defect):
+                audit = gate.MapAudit(Mock(), ORIGIN)
+                owner, viewer = Mock(), Mock()
+                events = [dict(status=status, ms=ms, epoch=epoch, id=1, complete=False, provider=provider)
+                          for status,ms,epoch,provider in [('starting',0,'',None),('frame_loaded',500,'',None),
+                                                          ('rendered',5550,'1','local')]]
+                def part(kind, frame, name, **kw):
+                    req = Mock(url=gate.GOVMAP+'/assets/'+name)
+                    audit.boot[req] = dict(owner=owner, frame=frame, kind=kind, **kw)
+                    return req
+                part('configuration', owner, 'config', start=0, end=6 if defect=='late-config' else .1,
+                     done=True, status=200)
+                part('GovMap SDK', owner, 'sdk', done=True, status=200)
+                part('provider document', viewer, 'viewer', done=True, status=200)
+                script = 'provider static script'
+                if defect != 'no-progress':
+                    part(script, viewer, 'one.js', done=True, status=200)
+                part(script, viewer, 'two.js', start=4 if defect=='short' else .5)
+                req = part(script, Mock() if defect=='wrong-viewer' else viewer, 'three.js', start=.6)
+                if defect in ('aborted', 'transport'):
+                    audit.boot[req].update(done=False, end=5.39,
+                                           failure='net::ERR_ABORTED' if defect=='aborted' else 'net::ERR_FAILED')
+                    audit.failed.append((None, script))
+                if defect == 'http':
+                    audit.boot[req]['status'] = 502
+                if defect == 'other-error':
+                    audit.failed.append((None, 'Reader'))
+                if defect != 'mounted':
+                    audit.detached[viewer] = 4 if defect=='early' else 5.4
+                if defect not in ('none', 'aborted', 'replay-missing', 'replay-wrong-frame'):
+                    with self.assertRaises(RuntimeError):
+                        audit.slow_start(owner, '5400', events)
+                    continue
+                self.assertEqual(audit.slow_start(owner, '5400', events), script)
+                self.assertEqual(len(audit.stalled), 2)
+                fresh = Mock()
+                part(script, fresh, 'two.js', done=True, status=200)
+                part(script, viewer if defect=='replay-wrong-frame' else fresh, 'three.js',
+                     done=defect!='replay-missing', status=200)
+                if defect.startswith('replay'):
+                    with self.assertRaisesRegex(RuntimeError, 'script recovery'):
+                        audit.verify_scripts(fresh, audit.stalled)
+                else:
+                    audit.verify_scripts(fresh, audit.stalled)
+
     def test_cold_delay_requires_the_owner_to_cancel_a_slow_download_at_its_deadline(self):
         from macos import dual_readiness as gate
         for defect in ('none', 'partial', 'wrong-owner', 'config', 'fast', 'xhr', 'other-error',
