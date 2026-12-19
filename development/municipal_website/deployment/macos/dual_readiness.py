@@ -68,9 +68,14 @@ def observe_assets(page, origin):
     page.on('response', lambda result: log(result.request, result.status) if result.status >= 400 else None)
 
 
-def check_reader_browser(original, reader, *, test_recovery=False, reader_only=False):
+def check_reader_browser(original, reader, *, test_recovery=False, reader_only=False, offline=False):
     from playwright.sync_api import sync_playwright
 
+    if offline:
+        require(reader_only and test_recovery and all(
+            urlsplit(o).hostname == '127.0.0.1' and urlsplit(o).scheme == 'http'
+            and urlsplit(o).port and urlsplit(o).port not in (8767,8768,8769,31981,31982)
+            for o in (original, reader)), 'Offline check requires private Reader workers')
     route = '/progress-timeline/?' + urlencode({
         'municipality': CITY, 'view': 'records', 'scope': 'record:' + CLALIT,
         'record': CLALIT, 'event': 'record-' + CLALIT,
@@ -86,6 +91,9 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                 readings[label] = []
                 for width, height in ((1280, 900), (390, 844)):
                     page = browser.new_page(viewport={'width': width, 'height': height})
+                    if offline:
+                        page.route(GOVMAP + '/**', lambda route: route.abort())
+                        page.route(BASEMAPS + '/**', lambda route: route.abort())
                     observe_assets(page, origin)
                     page.set_default_timeout(12_000)
                     try:
@@ -138,6 +146,14 @@ def check_reader_browser(original, reader, *, test_recovery=False, reader_only=F
                     finally:
                         # Stop the search page's map preload before the cold check.
                         page.close()
+                    if offline:
+                        # Separate receipts. Never report a local map as native imagery.
+                        readings[label][-1]['offline_maps'] = {
+                            record: check_map_start(browser, origin, True, width, height, interrupt=True,
+                                                    record=record, offline=True)
+                            for record in ((BOUNDARY, PLAN) if label == 'reader' else (BOUNDARY,))
+                        }
+                        continue
                     print(f'Checking {label} GovMap at width {width}', file=sys.stderr, flush=True)
                     # Use an isolated context so a cached response from the
                     # previous decision cannot satisfy the catalogue check.
@@ -374,6 +390,7 @@ class MapAudit:
         self.boot = {}
         self.detached = {}
         self.stalled = frozenset()
+        self.aborted_images = []
         self.directory = []
         self.directory_order = 0
         self.expected_failures, self.failed = set(), []
@@ -427,7 +444,7 @@ class MapAudit:
             self.directory.append(item)
         if kind in RECOVERABLE:
             # Match the complete URL, including its query, only in memory.
-            item.update(resource=sha256(req.url.encode()).digest(), direct=req.redirected_from is None)
+            item.update(resource=sha256(req.url.encode()).digest(), direct=req.redirected_from is None, frame=frame)
             if kind in GUEST_PROBES:
                 item['resource'] = sha256(req.url.encode()+b'\0'+(req.post_data_buffer or b'')).digest()
             self.optional.append((doc, item))
@@ -483,6 +500,8 @@ class MapAudit:
             self.boot[req].update(done=success, failure=req.failure, end=monotonic())
         if not success and req not in self.expected_failures:
             doc, item = self.requests.get(req, (None, {}))
+            if item.get('kind') == 'native image':
+                self.aborted_images.append((req.frame, doc, req.failure, monotonic()))
             if item.get('kind') != 'layer directory':
                 self.failed.append((doc, item.get('kind') or map_request(req, self.origin)))
         if req in self.requests:
@@ -546,6 +565,26 @@ class MapAudit:
                      and item.get('status') == 200 and item.get('done')}
         require(expected <= completed, 'Incomplete GovMap script recovery')
 
+    def check_viewer_exit(self, boot, config):
+        # The owner can hit its visible deadline after both catalogues
+        # completed but while the discarded document still has tiles in flight.
+        images = self.aborted_images
+        require(images and len(images) == len(self.failed), 'Unrelated failed request at viewer exit')
+        viewer, doc, _, _ = images[0]
+        end = self.detached.get(viewer)
+        require(end and abs(end - config['start'] - 5.4) < .5
+                and all(f is viewer and d is doc and reason == 'net::ERR_ABORTED' and abs(t-end) < .5
+                        for f,d,reason,t in images), 'Unproven viewer cancellation')
+        require(any(x['frame'] is viewer and x['kind'] == 'provider document' for x in boot)
+                and any(x['kind'] == 'GovMap SDK' for x in boot)
+                and all(x.get('status') == 200 and x.get('done') for x in boot),
+                'Incomplete provider startup')
+        gets = [(d, g) for d,g in self.optional if g['kind'] in CATALOGUES]
+        require([g['kind'] for _,g in gets] == ['public','authenticated']
+                and all(d is doc and g['frame'] is viewer and g['valid'] and g['direct']
+                        and g.get('done') and g.get('status') == 200 for d,g in gets)
+                and gets[0][1]['language'] == gets[1][1]['language'], 'Unconfirmed initial catalogue')
+
     def slow_start(self, owner, deadline, events):
         # No inferred network timeout from a local map alone. The owner must
         # have cancelled a slow SDK download at its *first* visible deadline.
@@ -555,8 +594,7 @@ class MapAudit:
         require(not self.errors and not self.cancelled
                 and len(config) == 1 and config[0].get('done') and config[0].get('status') == 200,
                 'Unconfirmed provider delay or another map failure')
-        require(events and not self.optional and not self.directory,
-                'Unexpected activity before the first map loaded')
+        require(events, 'Missing startup trace')
         initial = [e for e in events if not e['epoch']]
         start = next((e for e in initial if e['status'] == 'starting'), None)
         local = next((e for e in events if e['status'] == 'rendered'), None)
@@ -567,6 +605,10 @@ class MapAudit:
                 and all(e.get('id') == start['id'] for e in initial if e['status'] != 'ready')
                 and deadline == str(limit) and limit - 50 <= check_fallback_time(events),
                 'Unproven GovMap cold deadline')
+        if loaded and self.aborted_images:
+            self.check_viewer_exit(boot, config[0])
+            return 'viewer exit'
+        require(not self.optional and not self.directory, 'Unexpected activity before the first map loaded')
         unfinished = [item for item in boot if not item.get('done')]
         if loaded and (self.stalled or len(stopped) != 1 or len(unfinished) != 1):
             require(all(item['kind'] == 'provider static script' for item in unfinished)
@@ -834,7 +876,11 @@ def check_staged_map(browser, origin, reader, width, height, receipt, *, allow_r
 
 
 def check_map_start(browser, origin, reader, width, height, *, interrupt=False, record=BOUNDARY,
-                    confirm=None, allow_start_recovery=False):
+                    confirm=None, allow_start_recovery=False, offline=False):
+    if offline:
+        url = urlsplit(origin)
+        require(interrupt and url.scheme == 'http' and url.port and url.port not in (8767, 8768, 8769),
+                'Offline test requires isolated interruption')
     if interrupt:
         require(reader and urlsplit(origin).hostname == '127.0.0.1' and urlsplit(origin).port not in (31981, 31982),
                 'Map fault injection requires an isolated gateway')
@@ -863,6 +909,13 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
     try:
         page.on('response', observe)
         audit = MapAudit(page, origin)
+        if offline:
+            def disconnect(route):
+                if route.request.url == GOVMAP + '/govmap/api/govmap.api.js':
+                    audit.expected_failures.add(route.request)
+                route.abort('internetdisconnected')
+            page.route(GOVMAP + '/**', disconnect)
+            page.route(BASEMAPS + '/**', disconnect)
         if not interrupt:
             observe_assets(page, origin)
         if reader:
@@ -872,30 +925,38 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
             page.route(origin + '/progress-timeline/reviewed.json', interrupt_once)
         page.set_default_timeout(12_000)
         try:
-            outcome = map_controls(page, origin, reader, width, record, interrupt, statuses)
+            args = page, origin, reader, width, record, interrupt, statuses
+            outcome = map_controls(*args, offline=True) if offline else map_controls(*args)
         except LocalStartup as failure:
             if not allow_start_recovery:
                 raise
             frame = page.frame_locator('main > iframe')
             host = frame.locator('#layout-govmap')
             deadline, events = host.evaluate('(n)=>[n.dataset.coldTimeout,n.ownerDocument.defaultView.mapTrace]')
-            require(not statuses, 'Catalogue started before the cold timeout')
             kind = audit.slow_start(host.element_handle().content_frame(), deadline, events)
             pack = page.request.get(origin + '/context-api/resident-geography?' + GEO_QUERY).json()
             exercise_local(frame, record, map_geometry(pack, record), frame.locator('.protocolAerial:visible').first)
-            if audit.stalled:
+            if kind == 'viewer exit':
+                require(statuses == [200, 200] and audit.slow_start(
+                    host.element_handle().content_frame(), deadline, events) == kind, 'Changed viewer exit')
+            elif audit.stalled:
                 failure.scripts = audit.stalled
                 require(audit.slow_start(host.element_handle().content_frame(), deadline, events) == kind
                         and audit.stalled == failure.scripts, 'Changed provider failure')
             else:
                 require(len(audit.failed) == 1, 'Unexpected request failure during local recovery')
-            require(not audit.errors and not statuses, 'Local map recovery failed')
+            require(not audit.errors and (not statuses or kind == 'viewer exit'), 'Local map recovery failed')
             failure.verified_delay = kind
             raise
         if interrupt:
             require(len(timeline) == 2, 'Interrupted timeline must recover with one download retry')
             require(len(attempts) >= 2, 'Interrupted map configuration was not retried')
             require(len(recovered) == 2, 'Missing successful timeline or configuration response')
+        if offline:
+            require(outcome == 'offline_local' and not statuses and not audit.errors and not audit.failed
+                    and any(r['kind'] == 'GovMap SDK' and r.get('done') is False for r in audit.boot.values()),
+                    'Missing SDK interruption or failed local recovery')
+            return outcome
         if isinstance(confirm, LocalStartup):
             require(statuses in ([200], [200, 200]), 'Unexpected catalogue responses during cold replay')
             host = page.frame_locator('main > iframe').locator('#layout-govmap')
@@ -949,7 +1010,7 @@ def check_map_start(browser, origin, reader, width, height, *, interrupt=False, 
         page.close()
 
 
-def map_controls(page, origin, reader, width, record, interrupt, statuses):
+def map_controls(page, origin, reader, width, record, interrupt, statuses, offline=False):
     # Only actual SDK image downloads qualify. A local render, HEAD check,
     # toolbar state or an optional GovMap layer cannot pass this gate.
     images = set()
@@ -997,6 +1058,9 @@ def map_controls(page, origin, reader, width, record, interrupt, statuses):
             require('חזרה ל־GovMap' in back.inner_text(), 'Missing Return to GovMap')
             images.clear()
             previous = len(statuses)
+            if offline:
+                require(page.url == start_url, 'Offline map changed the decision URL')
+                return 'offline_local'
             back.click()
             map_rendered(page, origin, width, initial, 'restored', images, owner=owner)
             # Check all statuses in the final audit after both backgrounds.
@@ -1090,7 +1154,7 @@ def map_rendered(page, origin, width, expected, phase, images, *, allow_local=Fa
                        f'Last observed state {state!r}, SDK imagery {images!r}')
 
 
-def verify(original, reader, manifest, *, browser=True, test_recovery=False):
+def verify(original, reader, manifest, *, browser=True, test_recovery=False, offline=False):
     expected = manifest['snapshot']
     paths = {path: manifest['files']['resident/' + filename] for path, filename in RESIDENT_RESOURCES.items()}
     paths['/context-api/resident-geography?' + GEO_QUERY] = None
@@ -1181,7 +1245,8 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False):
     report = {'snapshot': expected, 'data_sha256': hashes, 'shared_suggestions': 'passed',
               'approved_citation': 'passed', 'restricted_routes': 'passed', 'reader_preview': 'passed'}
     if browser:
-        report['browser'] = check_reader_browser(original, reader, test_recovery=test_recovery, reader_only=reader_only)
+        report['browser'] = check_reader_browser(original, reader, test_recovery=test_recovery,
+                                                 reader_only=reader_only, offline=offline)
     return report
 
 
