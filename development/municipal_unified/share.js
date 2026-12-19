@@ -262,7 +262,7 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
       add("כיסוי המפה",text(results.querySelector(".check")),"sand");
     }else add("",text($("#near-hint")));
   }else if(!info.row){
-    card.label=t.big?"מפה":"לגלות";
+    card.label=t.big?"מפה":"גילוי";
     card.title=text($("#story #heading"))||title;
     const list=[...document.querySelectorAll("#story .tile:not([hidden]) strong,#story .dir-pick:not([hidden]) span,#story .news .choice span")];
     for(const node of list.slice(0,3))add(text(node.querySelector("small")),node.querySelector("small")?

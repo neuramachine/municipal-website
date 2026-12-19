@@ -760,7 +760,7 @@ async function check(engine,width,height){
     const tabID=await selectedTab();
     await section("topics");await screen(2);
     await click("#top .discover");await get(".discover-head").waitFor();await screen(2);
-    assert.doesNotMatch(await get("#top .tab.selected").innerText(),/לגלות/);
+    assert.doesNotMatch(await get("#top .tab.selected").innerText(),/לגלות|גילוי/);
     await section("topics");await screen(2);
     await click('.dir-pick[data-key="education"]');await screen(2);
     const education=get(".listing .tile").filter({hasText:"קנינו דירה ברובע הנחלים"}).first();

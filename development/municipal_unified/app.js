@@ -90,8 +90,8 @@ const keyButton=(action,id,html,cls="")=>button(action,html,cls,`data-key="${esc
 const bigQuestions=()=>c.insights.length?c.insights:c.questions.filter(q=>q.detail.cross_topic_story);
 const basics=()=>bigQuestions().slice(0,3);
 const isHome=t=>!isArticle(t)&&!t.browse&&!t.topic&&!t.zone;
-const shareButton=button("share",ic("share")+"<span>שתף</span>","soft share",
-  'aria-label="שתף" title="שיתוף תמונת מצב" aria-haspopup="dialog" aria-controls="share"');
+const shareButton=button("share",ic("share")+"<span>שיתוף</span>","soft share",
+  'aria-label="שיתוף" title="שיתוף תמונת מצב" aria-haspopup="dialog" aria-controls="share"');
 function itemActions(info,level) {
   return `<div class="item-actions">
     ${level===3?"":button("map",ic("pin")+"<span>מפה</span>","tiny map-link",'aria-label="הצגה במפה" title="מפה"')}
@@ -526,9 +526,9 @@ function toolbar(t,modal) {
   const updates=followedItems().some(entry=>entry.changed);
   const dot=`<span class="update-dot" role="img" aria-label="יש עדכונים" ${updates?"":"hidden"}></span>`;
   const tools=`<div class="tools">
-    ${button("discover",ic("compass")+"<span>לגלות</span>","soft discover",rowOf(t)?
-      'title="מה קשור לנושא הזה?" aria-label="לגלות" aria-expanded="false" aria-controls="connections"':
-      'title="סקירות, מימון, נושאים ומועצה" aria-label="לגלות"'+(t.browse==="discover"?' aria-current="page"':''))}
+    ${button("discover",ic("compass")+"<span>גילוי</span>","soft discover",rowOf(t)?
+      'title="מה קשור לנושא הזה?" aria-label="גילוי" aria-expanded="false" aria-controls="connections"':
+      'title="סקירות, מימון, נושאים ומועצה" aria-label="גילוי"'+(t.browse==="discover"?' aria-current="page"':''))}
     ${shareButton}
     ${button("saved",ic("bookmark")+"<span>מעקב</span>"+dot,"soft watches",'aria-label="מעקב" title="מעקב"'+(t.browse==="saved"?' aria-current="page"':''))}
     ${canIdentify(t)?identityButton():""}</div>`;
