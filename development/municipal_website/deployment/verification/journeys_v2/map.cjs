@@ -5,8 +5,10 @@ const {port,out,identity}=JSON.parse(fs.readFileSync(process.argv[2]));
 const base='http://127.0.0.1:'+port;
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const expected=JSON.parse(fs.readFileSync(process.env.F2+'/release.json'));
-const {observeExperience}=require('./recovery.cjs');
-async function run(profile,mode){
+const {observeExperience,deliveredPair}=require('./recovery.cjs');
+async function run(profile,mode,previous){
+ const catalogues=new Map(),replay=Symbol();
+ let phase='records',match;
  const mobile=profile!=='desktop',browser=await pw[profile==='webkit'?'webkit':'chromium'].launch(),page=await browser.newPage({locale:'he-IL',viewport:mobile?{width:390,height:844}:{width:1390,height:930},isMobile:mobile,hasTouch:mobile}),r={profile,mode,events:[],exceptions:[],identity:identity.manifest_sha256,edition:expected.snapshot};
  page.setDefaultTimeout(15000);
  const errors=[],cancellations=[],failedPublic=new Set();
@@ -54,6 +56,11 @@ async function run(profile,mode){
    const u=new URL(req.url());
    const rec={pathHash:hash(u.origin+u.pathname),doc:lookup.instance(req.frame())};
    if(rec.doc&&directory(req,false))rec.owner=req.frame().parentFrame();
+   if(rec.doc&&['public','authenticated'].includes(purpose(req))&&req.resourceType()==='xhr'&&
+      !req.redirectedFrom()&&!req.postDataBuffer()){
+     Object.assign(rec,{key:hash(req.url()),phase,issued:++order});
+     catalogues.set(lookup(req),rec);
+   }
    requests.set(req,rec);
  });
  page.on('response',res=>{
@@ -89,6 +96,7 @@ async function run(profile,mode){
  const path=new URL(route.request().url()).pathname;
  if(outage && ['xhr','fetch'].includes(route.request().resourceType())){controlled.add(route.request());r.blocked.push(hash(path));return route.abort('connectionfailed')}
  return route.continue()});
+ phase='area';
  await page.goto(base+'/progress-timeline/?municipality=municipality-katzrin',{waitUntil:'domcontentloaded'});
  await page.locator('[data-tab=area]').click();
  await page.locator('.rh-caption p').filter({hasText:'בחרו נקודה'}).waitFor({timeout:30000});
@@ -102,6 +110,8 @@ async function run(profile,mode){
  r.pin=await state();
  outage=mode==='recovery';
  const doc=await page.evaluateHandle(()=>document);
+ // Require the selected layer in the mounted viewer, after the action.
+ const start=new Map([...catalogues.values()].map(c=>[c.doc,c.doc.renders.length]));
  r.before=await button.innerText();
  await button.click();
  if(mode==='recovery'){
@@ -123,8 +133,6 @@ async function run(profile,mode){
  assert(!r.after.includes('חלקית')&&r.end.layers.includes('michrazim')&&r.end.sdk);
  assert.equal(r.navigation,1);
  assert.equal(r.end.provider,'govmap');
- assert.equal(failedPublic.size,cancellations.length);
- for(const map of cancellations)assert(failedPublic.has(map.catalogue[0]));
  for(const {event,req,kind,at} of pending){
    const rec=requests.get(req);
    if(['provider account','connectivity probe'].includes(kind)&&rec.status===401)event[3]='diagnostic';
@@ -159,16 +167,56 @@ async function run(profile,mode){
  }
  r.warnings=verifyMap(errors);
  if(r.warnings.length)assert(!r.events.some(e=>e[3]==='unresolved'),'Unrelated request failure');
- },errors,cancellations);
+ if(previous||(!failedPublic.size&&cancellations.length===1)){
+   assert(!failedPublic.size&&!r.warnings.length&&!r.events.some(e=>e[3]==='unresolved'));
+   const mounted=await (await map.contentFrame().locator('#map iframe').elementHandle()).contentFrame();
+   const current=lookup.instance(mounted);
+   assert(current,'Missing active national layer viewer');
+   const active={doc:current,start:start.get(current)??0};
+   if(previous){
+     assert.deepEqual(cancellations,[]);
+     assert.deepEqual(r.exceptions,[]);
+     const docs=new Set([...catalogues.values()].map(c=>c.doc));
+     const proofs=[...docs].map(d=>deliveredPair(d,catalogues,false,active))
+       .filter(pair=>pair?.proof.phase===previous.match.proof.phase);
+     assert.equal(proofs.length,1);
+     assert.deepEqual(proofs[0],previous.match);
+     r.rechecked=proofs[0].proof;
+   }else{
+     assert.deepEqual(errors,['CanceledError: canceled']);
+     match=deliveredPair(cancellations[0],catalogues,true,active);
+     assert(match,'Missing same-document delivery proof');
+     r.discarded=match.proof;
+   }
+ }else{
+   assert.equal(failedPublic.size,cancellations.length);
+   for(const map of cancellations)assert(failedPublic.has(map.catalogue[0]));
+ }
+ },errors,cancellations,async()=>{
+   // The shared verifier only calls reset after all interactions and
+   // matching SDK exceptions. Reopen in a new browser, never on this page.
+   assert(match&&!previous);
+   throw replay;
+ });
  r.proofs=cancellations.map(replacement);
  r.publicFailures=failedPublic.size;
  r.pass=true;
- }catch(e){r.error=e.name+' '+e.message.split('\n')[0].replace(/https?:\S+|\d{5,}/g,'[redacted]').slice(0,145);r.last=await state().catch(()=>null);process.exitCode=1}
+ }catch(e){
+   if(e!==replay){
+     r.error=e.name+' '+e.message.split('\n')[0].replace(/https?:\S+|\d{5,}/g,'[redacted]').slice(0,145);
+     r.last=await state().catch(()=>null);process.exitCode=1;
+   }
+ }
  finally{
    for(const state of [r.ready,r.pin,r.failed,r.end,r.last]){
      if(state?.center)state.center=hash(JSON.stringify(state.center));
    }
    await browser.close();
+ }
+ if(previous)r.first=previous.row;
+ if(!previous&&match&&!r.error&&!r.pass){
+   console.warn(profile,mode,'GovMap discarded completed catalogue. Checking once in a fresh browser.');
+   return run(profile,mode,{match,row:r});
  }
  fs.appendFileSync(out+'/map.jsonl',JSON.stringify(r)+'\n');console.log(profile,mode,r.pass,r.error);
 }

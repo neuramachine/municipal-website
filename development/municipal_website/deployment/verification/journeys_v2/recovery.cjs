@@ -56,4 +56,23 @@ function observeExperience(page,lookup){
     return warnings;
   };
 }
-module.exports={observeExperience};
+// Axios can discard a result after both real HTTP transfers succeeded.
+// This is evidence for ONE independent replay, never a successful attempt.
+function deliveredPair(doc, observed, cancelled, active){
+  if(!doc||doc.cancels!==Number(cancelled)||doc.catalogue.length!==2||doc.rejections)return;
+  const [first,auth]=doc.catalogue;
+  if(first.auth||!auth.auth||!first.language||first.language!==auth.language)return;
+  const pair=doc.catalogue.map(c=>observed.get(c));
+  if(!doc.catalogue.every((c,i)=>c.valid&&c.done&&!c.failed&&c.status===200&&
+      pair[i]?.direct&&pair[i].status===200&&pair[i].complete&&pair[i].doc===doc))return;
+  const [a,b]=pair;
+  if(a.phase!==b.phase||a.issued>=b.issued||!a.key||!b.key)return;
+  const area=a.phase==='area';
+  if(area&&doc!==active?.doc)return;
+  if(!doc.images.has(0)||!doc.renders.some((v,i)=>v.afterReplacement&&v.primary&&v.geometry&&
+      v.layers&&v.background===0&&(!area||i>=active.start&&v.selected===1)))return;
+  // Compare the complete requests only in memory.
+  return {keys:[a.key,b.key],proof:{phase:a.phase,completed:[a.status,b.status],background:'street',
+    geometry:true,layers:true,provider:'govmap',activeSelection:area}};
+}
+module.exports={observeExperience,deliveredPair};

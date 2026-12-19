@@ -461,15 +461,41 @@ def layer_evidence(row,item):
 
 
 def national_journey(row,item):
-    require(row['pass'] is True and 'error' not in row and 'first' not in row,
+    require(row.get('pass') is True and 'error' not in row and 'discarded' not in row,
             'Incomplete national layer journey')
+    if 'first' in row or 'rechecked' in row:
+        first=row.get('first')
+        require(isinstance(first,dict) and not {'pass','error','first','rechecked','proofs'} & first.keys()
+                and first.get('discarded')==row.get('rechecked') and row.get('rechecked') in [
+                    dict(phase=phase,completed=[200,200],background='street',geometry=True,layers=True,
+                         provider='govmap',activeSelection=phase=='area')
+                    for phase in ('records','area')]
+                and len(first['exceptions'])==1 and first['exceptions'][0] in ('CanceledError','Unhandled Promise Rejection')
+                and not row['exceptions'] and not row['publicFailures'] and not row['proofs']
+                and all(first[key]==row[key] for key in ('profile','mode','mapSha','identity','edition'))
+                and first['pin']['center']==row['pin']['center'], 'Unverified catalogue replay')
+        for attempt in (first,row):
+            require(not attempt.get('warnings') and attempt['end']['provider']=='govmap'
+                    and attempt['end']['status']=='rendered' and attempt['end']['sdk']
+                    and attempt['navigation']==1 and attempt['events']
+                    and all(type(e[2]) is int or e[3] in ('directory replacement','diagnostic','injected')
+                            for e in attempt['events']), 'Other failure during catalogue replay')
+        check_national_actions(first,item,discarded=True)
+    check_national_actions(row,item)
+
+
+def check_national_actions(row,item,*,discarded=False):
     warnings=[govmap_warning(w) for w in row.get('warnings',[])]
     errors=list(row['exceptions'])
     for kind,code in warnings:
         if kind in ('public','authenticated'):
             require('catalogue HTTP 502' in errors,'Missing SDK HTTP rejection')
             errors.remove('catalogue HTTP 502')
-    layer_evidence(dict(row,exceptions=errors),item)
+    if discarded:
+        require(row['identity']==item['pin'] and row['edition']==item['snapshot'] and row['pin']['center'],
+                'Different discarded map')
+    else:
+        layer_evidence(dict(row,exceptions=errors),item)
     require(row['same'] and row['pin']['center']==row['end']['center'] and
             row['end']['layers']==['michrazim'] and row['selected']=='true','Map restoration')
     if row['mode']=='recovery':

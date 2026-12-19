@@ -23,8 +23,8 @@ def disclosure_observer():
 JOURNEY_SHA256 = {
     'journeys_v2/topics-contrast.cjs': '7cffcdb201ca62780d250703f3fbdc69e490e85a7bf7d5d4c0770e6983ba2327',
     'journeys_v2/finish.cjs': 'c1c18c268dbd8c89112d0a90298a4f17aaa110a0de35fbd7447b4ba781c0a994',
-    'journeys_v2/recovery.cjs': '65dcb41f66d5c405a309ceb564d53f3daa2630b9189bd0ae93d8f0a1e63923b1',
-    'journeys_v2/map.cjs': 'e072289b41237698b44f749159886962a220ad09e18931def2fee987376a3f9f',
+    'journeys_v2/recovery.cjs': 'e16d440dfa7b3f7e8e9dd385656a244e8a00e33c3f7cb7254f6aace6716656b9',
+    'journeys_v2/map.cjs': '7bdbea887b9f94e57d7336a84f8e5a7d112ee40b08b3e7b39ad8edfe8d279b8a',
     'journeys_v2/tab-contrast.cjs': '0a67e171e0e531d82b91e4069c640799edf39c612d8f100fbb9a4c1a43feabf6',
     'journeys_v2/search-delivery.cjs': '545a4933648040aa6cdee8c032e885f74c27d4511ba36ef79c10d492532c2a41',
     'journeys_v2/nearby.cjs': '47bf1bc08628cecc61be22425683245c9a6390d070ea01d1c67aa9207e20c609',

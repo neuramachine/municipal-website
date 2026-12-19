@@ -309,6 +309,25 @@ class Qualification(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(first,second,second)
 
+    def test_discarded_success_requires_one_full_clean_replay(self):
+        item=self.items['candidate']
+        proof=dict(phase='area',completed=[200,200],background='street',geometry=True,layers=True,provider='govmap',activeSelection=True)
+        common=dict(identity=item['pin'],edition=item['snapshot'],mode='normal',profile='desktop',mapSha='app',
+                    pin=dict(center='x'),end=dict(center='x',provider='govmap',layers=['michrazim'],
+                    status='rendered',sdk=True),selected='true',same=True,navigation=1,
+                    events=[['www.govmap.gov.il','path',200,'other provider']])
+        first=dict(common,exceptions=['CanceledError'],discarded=proof)
+        row=dict(common,exceptions=[],rechecked=proof,first=first,publicFailures=0,proofs=[],**{'pass':True})
+        qa.national_journey(row,item)
+        for change in [dict(first={}),dict(rechecked=dict(proof,completed=[200,502])),dict(selected='false'),
+                       dict(exceptions=['CanceledError']),dict(events=[['127.0.0.1','path',502,'Reader']]),
+                       dict(first=dict(first,first=first)),dict(first=dict(first,profile='mobile')),
+                       dict(first=dict(first,exceptions=['Error'])),dict(first=dict(first,identity='different')),
+                       dict(first=dict(first,same=False)),dict(first=dict(first,events=[
+                           ['www.govmap.gov.il','path','net::ERR_ABORTED','unresolved']]))]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                qa.national_journey(dict(row,**change),item)
+
     def test_provider_warning_requires_the_actual_map_and_all_interactions(self):
         item=self.items['candidate']
         warning=dict(host='www.govmap.gov.il',kind='authenticated',status=502,
