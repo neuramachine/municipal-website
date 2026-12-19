@@ -123,6 +123,8 @@ Check the actual map and complete every requested interaction. The development R
 
 ### Independent healthy GovMap check
 
+The loopback District 12 check permits the SDK and the two native tile paths on the separate GovMap basemap host. Require acknowledged geometry and a completed image for the selected background in the current viewer. Connectivity probes, fallback maps and images from a previous viewer cannot pass this check.
+
 The separate startup check verifies the primary provider, including native streets and aerial imagery. Keep one fresh session across a private readiness run if a single eligible cancellation after HTTP 200 or HTTP 502 occurs after all interactions succeed. Verify the same resource, query, width, decision, interruptions, startup path, map geometry and selection. Record the first error and the verified warning in `govmap_recovery`. Public checks remain strict.
 
 * For a base layer catalogue GET require the SDK's matching HTTP 502 rejection, a successful companion request and direct, completed public and authenticated 200 responses on replay.

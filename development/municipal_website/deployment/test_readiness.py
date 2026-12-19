@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
-from readiness import (CITY, coverage_differences, question_coverage, question_data, resident_citation_routes, resident_sources, run,
+from readiness import (BASEMAPS, CITY, district_tile, govmap_parity,
+                       coverage_differences, question_coverage, question_data, resident_citation_routes, resident_sources, run,
                        verify_public_sources)
 
 
@@ -31,6 +32,57 @@ def saved_questions():
                 'sources': [{'sha': DIGEST}], 'parts': [['question', 'supporting-question']]}},
         ],
     }
+
+
+class DistrictMapTests(unittest.TestCase):
+    origin = 'http://127.0.0.1:31988'
+    street = BASEMAPS + 'backgroundMaps/streets_and_buildings_9_2026/12/1/2.png'
+    aerial = BASEMAPS + 'tms/orto2025me_update/12/1/2.jpg'
+
+    def tile(self):
+        request = Mock(url=self.street, method='GET', resource_type='image', headers={})
+        request.frame.url = 'https://www.govmap.gov.il/viewer'
+        request.response.return_value = Mock(ok=True, headers={'content-type': 'image/png'})
+        return request
+
+    def test_only_provider_images_and_credential_free_local_probes_are_allowed(self):
+        request = self.tile()
+        self.assertEqual(district_tile(request, self.origin), 0)
+        request.url = self.aerial
+        self.assertEqual(district_tile(request, self.origin), 1)
+        request.resource_type = 'fetch'
+        self.assertIsNone(district_tile(request, self.origin))
+        request.frame.url = self.origin + '/govmap-focus.html?layout=inline'
+        self.assertEqual(district_tile(request, self.origin), 'probe')
+        for field, value in [('method', 'POST'), ('resource_type', 'script'), ('headers', {'cookie': 'x'}),
+                             ('headers', {'authorization': 'x'}), ('url', self.street + '?secret=x'),
+                             ('url', BASEMAPS + 'api/other'), ('url', self.street.replace('.il/', '.il.test/'))]:
+            with self.subTest(field=field), patch.object(request, field, value):
+                self.assertIsNone(district_tile(request, self.origin))
+
+    def test_render_needs_matching_download_and_healthy_viewer(self):
+        for mode in ('valid', 'offline', 'local', 'old frame', 'aerial', 'undrawn', 'probe', 'html', 'failed'):
+            with self.subTest(mode=mode):
+                page, request = Mock(), self.tile()
+                frame = Mock(url=self.origin + '/govmap-focus.html')
+                frame.child_frames = [Mock() if mode == 'old frame' else request.frame]
+                frame.evaluate.return_value = dict(status='rendered', provider='local' if mode == 'local' else 'govmap',
+                                                   drawn=mode != 'undrawn', background=int(mode == 'aerial'),
+                                                   health='failed' if mode == 'offline' else 'reachable')
+                if mode == 'probe':
+                    request.resource_type, request.frame = 'fetch', frame
+                if mode == 'html':
+                    request.response.return_value.headers = {'content-type': 'text/html'}
+                request.response.return_value.ok = mode != 'failed'
+                page.frames = [frame]
+                page.goto.side_effect = lambda *a, **kw: page.on.call_args.args[1](request)
+                with patch('readiness.monotonic', side_effect=[0, 1, 26]):
+                    if mode == 'valid':
+                        govmap_parity(page, self.origin)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, 'District 12'):
+                            govmap_parity(page, self.origin)
+                page.remove_listener.assert_called_once_with(*page.on.call_args.args)
 
 
 class ReadinessTests(unittest.TestCase):
