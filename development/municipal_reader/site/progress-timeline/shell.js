@@ -1953,16 +1953,17 @@ async function startHome(){
     }
     const input=localText(query);
     const searchText=input+' '+city.selectedOptions[0].textContent.trim();
+    const localMap=()=>window.MunicipalMapFocus?.activeLocalMap?.()??(window.readerMapProvider==='local');
     try{
       const [online]=await Promise.all([
-        window.readerMapProvider==='local'?null:get('https://www.govmap.gov.il/api/search-service/autocomplete',{
+        localMap()?null:get('https://www.govmap.gov.il/api/search-service/autocomplete',{
           method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({searchText,language:'he',isAccurate:false,maxResults:10})
         }).catch(()=>null),keepMatches?geography():showArea(),import('/map-focus.js?v=27')
       ]);
       if(!valid())return;
       if(!geo)throw Error('Map unavailable');
-      const places=online&&!online.provider_error&&window.readerMapProvider!=='local'?online:
+      const places=online&&!online.provider_error&&!localMap()?online:
         await (await import('/local-geography.js')).localSearch(input,current,geo);
       if(!valid())return;
       const hits=(places.results||[]).map(mapCandidate).filter(Boolean);
