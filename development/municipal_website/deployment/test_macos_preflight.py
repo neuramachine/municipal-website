@@ -753,10 +753,25 @@ class MapRegressionTests(unittest.TestCase):
                 else:
                     audit.verify_scripts(fresh, audit.stalled)
 
+    def test_backgrounds_must_finish_in_the_same_mounted_viewer(self):
+        from macos.dual_readiness import native_images
+        host, mounted, stale = Mock(), Mock(), Mock()
+        host.content_frame.locator.return_value.element_handle.return_value.content_frame.return_value = mounted
+        images = {stale: {0, 1}, mounted: set()}
+        self.assertFalse(native_images(images, host, 0, 'initial'))
+        images[mounted].add(0)
+        self.assertTrue(native_images(images, host, 0, 'initial'))
+        self.assertFalse(native_images(images, host, 1, 'selected'))
+        images[mounted] = {1}
+        self.assertFalse(native_images(images, host, 1, 'selected'))
+        images[mounted].add(0)
+        self.assertTrue(native_images(images, host, 1, 'selected'))
+
     def test_only_tiles_cancelled_at_the_verified_viewer_deadline_can_recover(self):
         from macos import dual_readiness as gate
         for fault in ('valid', 'other', 'failed', 'early', 'no detach', 'auth', 'script',
-                      'reader', 'wrong request', 'no tile', 'unconfirmed time'):
+                      'reader', 'wrong request', 'no tile', 'unconfirmed time', 'no script',
+                      'broken directory', 'pending directory', 'public cancelled'):
             with self.subTest(fault=fault):
                 audit = gate.MapAudit(Mock(), ORIGIN)
                 owner, viewer, doc = Mock(), Mock(), {}
@@ -766,6 +781,12 @@ class MapRegressionTests(unittest.TestCase):
                                                        'provider static script'])}
                 audit.optional = [(doc, dict(kind=k, status=200, done=True, valid=True, direct=True,
                                              language='he', frame=viewer)) for k in ('public','authenticated')]
+                if fault == 'no script':
+                    audit.boot.pop(3)
+                if fault in ('broken directory', 'pending directory', 'public cancelled'):
+                    audit.directory.append(dict(frame=viewer, direct=True, valid=True, auth=fault != 'public cancelled',
+                                                done=False if fault != 'pending directory' else None,
+                                                failure='net::ERR_FAILED' if fault == 'broken directory' else 'net::ERR_ABORTED'))
                 if fault == 'auth':
                     audit.optional[-1][1]['status'] = 502
                 if fault != 'no detach':
@@ -781,7 +802,7 @@ class MapRegressionTests(unittest.TestCase):
                           dict(status='frame_loaded', epoch='', id=1, ms=500, complete=False),
                           dict(status='rendered', provider='local', epoch='1', ms=5570,
                                id=2 if fault == 'wrong request' else 1)]
-                if fault == 'valid':
+                if fault in ('valid', 'public cancelled'):
                     self.assertEqual(audit.slow_start(owner, '5400', events), 'viewer exit')
                 else:
                     with self.assertRaises(RuntimeError):
