@@ -41,7 +41,9 @@ async function check(engine,mobile){
         for(const [i,name] of options.names.entries()){
           if(name.startsWith('nearby-')){
             const [x,y]=options.wkts[i].match(/[\d.]+/g).map(Number);
-            n.markers.set(name,{x,y,title:options.data.tooltips[i],number:Number(name.split('-').at(-1))});
+            const svg=decodeURIComponent(options.defaultSymbol.url.split(',').slice(1).join(','));
+            const number=Number(new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('text').textContent);
+            n.markers.set(name,{x,y,title:options.data.tooltips[i],number});
           }
         }
         return display.call(this,options,...args);
@@ -150,6 +152,8 @@ async function check(engine,mobile){
       const [x,y,east,north]=anchor.bounds;
       assert.ok(marker.x>=x&&marker.x<=east&&marker.y>=y&&marker.y<=north);
       const ids=new Set(sites.flatMap(site=>site.ids));
+      const total=sites.reduce((sum,s)=>sum+circle.links.get(s.key).size,0);
+      assert.equal(marker.number,total,'Marker must count each decision once per place');
       if(sites.length>1){
         assert.equal(marker.title,sites.length+' מקומות · '+(ids.size===1?'החלטה אחת':ids.size+' החלטות'));
         assert.ok((await row.locator('small').innerText()).startsWith(marker.title));

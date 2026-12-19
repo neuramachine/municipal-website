@@ -17,6 +17,7 @@ async function checkCircle(page,map,pack){
     const w=n.contentWindow,{level,extent,focus}=w.municipalMapState;
     const {x,y,radius_m:r}=focus.orientation_ring;
     return {level,x,y,r,pixels:r*w.innerWidth/(extent.xmax-extent.xmin),
+      numbers:Array.isArray(n.markers)?n.markers.map(marker=>marker.number):null,
       shapes:focus.shapes.filter(s=>s.type!=='point').map(s=>s.wkts)};
   });
   const {x,y,r}=view;
@@ -31,7 +32,8 @@ async function checkCircle(page,map,pack){
   })));
   assert.ok(badges.length<=(page.viewportSize().width<=740?3:5));
   assert.equal(badges.length,await panel.locator('.rh-circle-list>article').count());
-  assert.deepEqual(badges.map(b=>b.number),badges.map((_,i)=>i+1));
+  assert.ok(badges.every(b=>Number.isInteger(b.number)&&b.number>0));
+  if(view.numbers&&badges.length)assert.deepEqual(badges.map(b=>b.number),view.numbers.slice(-badges.length));
   if(pack){
     const {records,objects}=pack.decision_places;
     const included=new Set(Object.keys(objects).filter(key=>fits(objects[key].geometry)));
@@ -210,7 +212,8 @@ async function run(engine,mobile,errors,cancellations){
           const {url,width,height}=options.defaultSymbol;
           const left=Number(decodeURIComponent(url).match(/viewBox="(-?\d+)/)[1]);
           const offset=width===height?0:left<0?height:-height;
-          n.markers.push({x,y,offset,name:options.data.tooltips[0]});
+          const number=Number(decodeURIComponent(url).match(/<text[^>]*>(\d+)<\/text>/)[1]);
+          n.markers.push({x,y,offset,number,name:options.data.tooltips[0]});
         }
         return display.call(this,options,...args);
       };

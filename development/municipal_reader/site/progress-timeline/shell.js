@@ -1676,9 +1676,9 @@ async function startHome(){
         status.textContent='בחרו נקודה במפה או הקלידו כתובת בשדה החיפוש למעלה.';
         return;
       }
-      status.textContent=groups.some(g=>g.number&&g.view)?
-        'לחצו על מספר לפרטים. התקרבו לקבוצה כדי לראות את המקומות בנפרד.':
-        groups.some(g=>g.number)?'לחצו על מספר לפרטים.':'לחצו על מקום אחר במפה להזזת הסיכה.';
+      status.textContent=groups.some(g=>g.number)?
+        'כל החלטה נספרת בכל מקום שקשור אליה. לחצו על מספר לפרטים.':
+        'לחצו על מקום אחר במפה להזזת הסיכה.';
       const records=new Map();
       for(const item of decisions)if(!records.has(item.id))records.set(item.id,item);
       nearRecords=new Set(records.keys());
@@ -1721,7 +1721,7 @@ async function startHome(){
           const row=node('article');
           if(item.number){
             const badge=node('span',String(item.number),'rh-map-number');
-            badge.setAttribute('aria-label','מספר '+item.number+' במפה');
+            badge.setAttribute('aria-label',item.entryLabel+' בסימון במפה');
             row.append(badge);
           }
           const title=link(item.title,route(item.id));
@@ -1732,7 +1732,7 @@ async function startHome(){
           const info=button('פרטים',()=>selected?.row===row?closePlace(true):inspect(item),'rh-place-info');
           info.setAttribute('aria-controls',details.id);
           info.setAttribute('aria-expanded','false');
-          info.setAttribute('aria-label','פרטים על '+item.label+(item.number?' · מספר '+item.number:''));
+          info.setAttribute('aria-label','פרטים על '+item.label+(grouped?' · '+item.place.name:' · '+item.count));
           cards.set(item,{row,button:info});
           row.append(title,meta,info);
           list.append(row);

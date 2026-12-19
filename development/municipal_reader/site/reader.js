@@ -225,7 +225,7 @@
         if(d>gap){
           best=site;gap=d;
           // At close range give the places around the view centre the
-          // first numbers. At overview scale spread them across the circle.
+          // first markers. At overview scale spread them across the circle.
           if(closeUp)break;
         }
       }
@@ -238,6 +238,10 @@
       const members=groups.get(seed);
       const item={...seed.items[0],sites:members};
       const count=new Set(members.flatMap(site=>site.items.map(d=>d.id))).size;
+      // A decision covering two sites opens two entries. Count each site
+      // once per decision so splitting a group preserves its total.
+      item.entryCount=members.reduce((sum,site)=>sum+site.items.length,0);
+      item.entryLabel=item.entryCount===1?'פריט אחד':item.entryCount+' פריטים';
       item.count=count===1?'החלטה אחת':count+' החלטות';
       item.label=members.length>1?members.length+' מקומות · '+item.count:item.place.name;
       const {type,wkts}=objects[seed.key].geometry;
@@ -257,14 +261,16 @@
     // symbol hold up the results when its acknowledgement is missing.
     for(const [i,{x,y,size,offset,item}] of marks.entries()){
       if(!current())break;
-      const n=i+1, name='nearby-'+version+'-'+n;
+      // Groups can have the same total. Only the drawing ID needs an index.
+      const n=item.entryCount, name='nearby-'+version+'-'+i+'-'+n;
+      const font=n<10?15:n<100?13:Math.min(11,32/String(n).length);
       const width=offset?3*size:size, shift=28*Math.sign(offset);
       const viewBox=offset?(-28-shift)+' 0 84 28':'0 0 28 28';
       const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+size+'" viewBox="'+viewBox+'">'+
         (offset?'<path d="M14 14h'+(-shift)+'" stroke="#006c66" stroke-width="2"/>':'')+
         (item.sites.length>1?'<circle cx="14" cy="14" r="13" fill="white" stroke="#006c66" stroke-width="2"/>':'')+
         '<circle cx="14" cy="14" r="'+(item.sites.length>1?11:12.5)+'" fill="#006c66" stroke="white" stroke-width="2"/>'+
-        '<text x="14" y="19" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="15" fill="white">'+n+'</text></svg>';
+        '<text x="14" y="'+(14+font/3)+'" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="'+font+'" fill="white">'+n+'</text></svg>';
       let timer;
       try{
         const request=govmap.displayGeometries({wkts:['POINT('+x+' '+y+')'],names:[name],
@@ -487,7 +493,7 @@
     let timer=timeout();
     signal.addEventListener('abort',()=>{clearTimeout(timer);clearInterval(zoomTimer);},{once:true});
     // Keep off-screen decisions in the circle list while assigning the
-    // limited numbers to sites the reader can actually see.
+    // limited markers to sites the reader can actually see.
     function inView(sites,e){
       const geometry=frame.contentWindow.MunicipalMapFocus;
       const x=(e.xmin+e.xmax)/2,y=(e.ymin+e.ymax)/2;
@@ -577,7 +583,7 @@
         visibleKeys=anchors(sites);
         marks=highlightSites(focus,sites,objects,geometry,limit,closeUp&&!branch&&sites.length>limit);
         // Clipping a lot can move its label. If the same places still
-        // lead the rows, keep their original numbers through the zoom.
+        // lead the rows, keep their order and recompute group totals.
         const order=previous.map(m=>m.item.place.object);
         if(order.length===marks.length&&marks.every(m=>order.includes(m.item.place.object)))
           marks.sort((a,b)=>order.indexOf(a.item.place.object)-order.indexOf(b.item.place.object));
