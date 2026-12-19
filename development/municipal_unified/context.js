@@ -248,8 +248,10 @@ export function overview(c,refs,info,b,project,chosen){
     const first=row.blocks.find(block=>block.columns);
     if(first)content+=section("list",first.title,comparison(first)+`<p>${displayValue(first.note||first.text)}</p>`);
     const rest=row.blocks.filter(block=>block!==first);
-    content+=section("path","מה עוד ידוע?",rest.map((block,i)=>
+    const questions=section("path","מה עוד ידוע?",rest.map((block,i)=>
       fold(block.title,block.note||block.text,comparison(block),!first&&i===0)).join(""));
+    if(first)side=questions;
+    else content+=questions;
     gap=insight.next;
     if(insight.contact?.[2]){
       const [name,url,phone]=insight.contact;
@@ -307,7 +309,8 @@ export function overview(c,refs,info,b,project,chosen){
   const notes=gap&&gap!==lead&&!alreadyShown(b,gap)?
     note("help",insight?cardQuestion(insight.nextTitle,"מה עוד כדאי לבדוק?"):
       fund||row.kind==="project"?"מה עדיין פתוח?":"מה חשוב לדעת?",gap):"";
-  const takeaways=side&&notes;
+  if(insight)side+=notes;
+  const takeaways=!insight&&side?notes:"";
   if(!side)side=notes;
   if(!content)content=note("book","על מה מבוסס המידע?",info.request?"השאלה עדיין פתוחה. אפשר לעיין בהחלטות שנותנות לה רקע.":"בעיון המעמיק אפשר לבדוק את המקורות שפורסמו בנושא.");
   return `<article class="overview">${hero}<div class="article-body">

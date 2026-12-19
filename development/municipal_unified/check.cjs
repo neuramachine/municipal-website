@@ -13,8 +13,15 @@ async function check(engine,width,height){
   const p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,locale:"he-IL"});
   p.setDefaultTimeout(20000);
   const get=s=>p.locator(s);
-  const click=s=>get(s).first().click();
+  const click=async s=>{
+    const target=typeof s==="string"?get(s).first():s;
+    await target.click();
+  };
   const goto=async query=>{
+    // Start direct-link scenarios with a separate tab set, after the outgoing page saves its views.
+    if(p.url().startsWith(base))await p.evaluate(()=>{
+      window.addEventListener("pagehide",()=>sessionStorage.removeItem("unified.views.1"),{once:true});
+    });
     await p.goto(base+query,{waitUntil:"domcontentloaded"});
     await get("#top input").waitFor();
   };
@@ -29,6 +36,7 @@ async function check(engine,width,height){
     await get(`body[data-layer="${n}"]`).waitFor();
     if(n===3){
       await get("#investigation.ready").waitFor();
+      assert.equal(await d('a[target="_blank"]').filter({hasText:"↗"}).count(),0);
       assert.equal(await d(".SearchHeader:visible").count(),0);
       assert.ok(await d(".mainCivicWorkspace").isVisible());
       assert.deepEqual(await d("html,.u-case,.u-study,.u-switch,.u-observation,.u-sources,.u-sources .toolbar")
@@ -40,14 +48,33 @@ async function check(engine,width,height){
     assert.ok(await get("#top .tools").evaluate(el=>Math.abs(el.getBoundingClientRect().top-
       document.querySelector("#top .logo").getBoundingClientRect().top)<10),"toolbar wrapped");
     assert.deepEqual(await p.evaluate(()=>{
-      const bad=[...document.querySelectorAll("html,#top,#depth,#page,#story,#near-tools,#browse,.tab,.crumbs,.brief,.brief-body,"+
-        ".discover-head,.news-grid,.feature,.chapter,.moment-copy,.item-actions,dialog[open]")]
+      const bad=[...document.querySelectorAll("html,#top,#depth,#page,#story,#near-tools,#browse,.strip,#top .tab,.crumbs,.brief,.brief-body,"+
+        ".listing,.directory-head,.list-filter,.discover-head,.news-grid,.feature,.chapter,.moment-copy,.item-actions,dialog[open],"+
+        "#info-body,.place-notes,.near-item[open],.result-types,.site,.info-heading,.references,.file-links,.search-range")]
         .filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.id||el.className||el.tagName);
       // A long tab title can ellipsize, but both controls must stay clear.
-      for(const tab of document.querySelectorAll(".tab")){
+      for(const tab of document.querySelectorAll("#top .tab")){
+        if(!tab.clientWidth)continue;
         const rect=s=>tab.querySelector(s).getBoundingClientRect();
-        const icon=rect(".tab-icon"),label=rect("span"),close=rect(".tab-close");
-        if(!label.width||close.right>label.left+1||label.right>icon.left+1)bad.push("tab overlap");
+        const icon=rect(".tab-icon"),label=rect("span"),close=tab.querySelector(".tab-close")?.getBoundingClientRect();
+        if(!label.width||close?.right>label.left+1||icon.width&&label.right>icon.left+1)bad.push("tab overlap");
+      }
+      if(document.querySelector(".turn-page,.list-pages"))bad.push("unexpected pagination");
+      const sheet=document.querySelector("#page.explore #story");
+      if(sheet&&sheet.scrollHeight>sheet.clientHeight+1)bad.push("content scroll");
+      const bounds=document.querySelector(".listing")?.getBoundingClientRect();
+      for(const card of document.querySelectorAll(".listing button")){
+        const box=card.getBoundingClientRect();
+        if(box.bottom>bounds.top+1&&box.top<bounds.bottom-1&&(box.top<bounds.top-1||box.bottom>bounds.bottom+1))
+          bad.push("partial row "+card.dataset.key);
+        if(card.scrollHeight>card.clientHeight+1||card.scrollWidth>card.clientWidth+1||
+          [...card.children].some(el=>el.getClientRects().length&&el.getBoundingClientRect().bottom>box.bottom-2))bad.push("content outside "+card.dataset.key);
+      }
+      const add=document.querySelector("#top .strip .add-tab")?.getBoundingClientRect();
+      if(add){
+        const tabs=[...document.querySelectorAll("#top .tab")].filter(t=>t.clientWidth);
+        const left=tabs.at(-1).getBoundingClientRect();
+        if(add.left<0||add.right>left.left||left.left-add.right>8||add.top>=left.bottom)bad.push("misplaced add button");
       }
       const active=document.querySelector(".strip .selected")?.getBoundingClientRect();
       if(active&&(active.left< -1||active.right>innerWidth+1))bad.push("active tab off screen");
@@ -59,7 +86,21 @@ async function check(engine,width,height){
       assert.ok(await get("#modal-top input").isVisible());
       assert.ok(await get("#modal-top .close").isVisible());
     }
-    assert.equal(await get(".tab .tab-icon").count(),await get(".tab .tab-close").count());
+    const city=get("#top .search .city");
+    assert.equal(await city.textContent(),"קצרין");
+    assert.equal(await city.evaluate(el=>el.matches(":enabled,[tabindex]")),false);
+    assert.equal(await get("#top .search select").count(),0);
+    assert.equal(await get('#modal-top .search select,a[target="_blank"]:has-text("↗")').count(),0);
+    assert.equal(await get("#top .bar .add-tab,#browse [data-do=discover],#browse option[value=discover]").count(),0);
+    if(n===3)assert.equal(await get("#top .strip,#top .tab,#top .add-tab").count(),0);
+    else{
+      assert.ok(await get("#top .strip .add-tab").isVisible());
+      assert.equal(await get("#top .add-tab").innerText(),"");
+      assert.ok(await get("#top .strip .pinned:first-child").isVisible());
+      assert.equal(await get("#top .pinned .tab-close").count(),0);
+      assert.ok(await get("#top .tab.selected").isVisible());
+      assert.equal(await get("#top .tab .tab-icon").count(),await get("#top .tab-close").count()+1);
+    }
   };
   async function searchSuggestions(root="#top"){
     const input=get(root+" .search input");
@@ -129,10 +170,28 @@ async function check(engine,width,height){
     return {payload,url};
   };
   const unshare=async()=>{await click("#share .close");await get("#share").waitFor({state:"hidden"});};
+  const mapInExport=async()=>{
+    // Check real map pixels, independent of the PNG caption or file size.
+    const pixels=await get("#share img").evaluate(img=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+      const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0);
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let n=0;
+      for(let i=0;i<data.length;i+=4)if(data[i]===241&&data[i+1]===239&&data[i+2]===232)n++;
+      return n;
+    });
+    assert.ok(pixels>1000,"missing local map in shared image");
+  };
   let step="";
   try{
     step="nearby";
     await goto("");await rendered("#near-map");await screen(1);
+    assert.equal(await get("#top input").getAttribute("placeholder"),"מה תרצו לדעת?");
+    assert.equal(await get("#top .tab").count(),1);
+    assert.equal(await get("#top .pinned").innerText(),"בסביבה שלי");
+    assert.doesNotMatch(await get("#near-tools").innerText(),/בסביבה שלי/);
+    assert.match(await get("#near-hint").innerText(),/בחרו נקודה/);
     assert.equal(await get("#browse").isVisible(),false);
     assert.equal(await get("#depth").isVisible(),false);
     assert.equal(accounts.length,0);
@@ -146,26 +205,39 @@ async function check(engine,width,height){
     if(mobile)await frame.tap();else await frame.click();
     const before=await counts();assert.equal(before.length,3);
     assert.ok(before.every(n=>n>0));
+    const selectedGroup=()=>get(".result-types [aria-pressed=true]").getAttribute("data-id");
+    assert.equal(await selectedGroup(),"records");
+    assert.ok(await get(".near-list [data-marker]").first().isVisible());
+    await click(".near-list [data-marker] summary");await screen(1);
+    assert.ok(await get(".near-list [open] .site a").first().isVisible());
+    await click(".near-list [data-marker][open] summary");
     assert.equal(await get("#near-options:visible,#near-provider:visible").count(),0);
     const near=await share(/ברדיוס של 500/);
+    await mapInExport();
     assert.ok(!near.url&&!near.payload.includes("127.0.0.1"));
     for(const n of before)assert.ok(near.payload.includes(String(n)));
     await unshare();
+    await click('.result-types [data-id="places"]');
+    await click(".near-list [data-feature] summary");await screen(1);
+    await click(".near-list [data-feature][open] summary");
     await get("#radius").selectOption("125");
     const smaller=await counts();
     assert.ok(smaller[0]<before[0]);
+    assert.equal(await selectedGroup(),"places");
     await click("#top .add-tab");await screen(1);await rendered("#near-map");
-    assert.equal(await get(".tab-close").count(),2);
+    assert.equal(await get("#top .tab-close").count(),1);
     assert.ok(await get("#reader-home:not(.picked)").isVisible());
     assert.equal(await get("#radius").inputValue(),"500");
     assert.equal(await get("#near-results").isVisible(),false);
     await click(".tab.selected .tab-close");assert.deepEqual(await counts(),smaller);
     assert.equal(await get("#radius").inputValue(),"125");
     await get("#radius").selectOption("500");assert.deepEqual(await counts(),before);
+    assert.equal(await selectedGroup(),"places");
     await click('.result-types [data-id="questions"]');await click(".near-list .choice");
     await get(".brief .facts").waitFor();await screen(1);
-    assert.equal(await get(".tab-close").count(),2);
-    await click(".tab.selected .tab-close");assert.deepEqual(await counts(),before);
+    assert.equal(await get("#top .tab").count(),1);
+    await p.goBack();assert.deepEqual(await counts(),before);
+    assert.equal(await selectedGroup(),"questions");
     assert.equal(accounts.length,0);
     await click('.result-types [data-id="records"]');
     const totals=async()=>{
@@ -225,10 +297,10 @@ async function check(engine,width,height){
     await get("#modal-top input").press("Escape");await close();
     assert.equal(accounts.length,0);
     step="three depths";
-    const tabs=await get(".tab").count();
+    const tabs=await get("#top .tab").count();
     await click("#top .discover");
     await get("#connections:visible").waitFor();
-    assert.equal(await get(".tab").count(),tabs);
+    assert.equal(await get("#top .tab").count(),tabs);
     assert.match(await get("#connections-title").textContent(),/דרכי נעם/);
     assert.ok(await get("#connections [data-key^='question:']").count());
     assert.equal(await get("#connections [data-do=wider],#connections [data-key^='record:']").count(),0);
@@ -265,6 +337,10 @@ async function check(engine,width,height){
     await pdf("#panel",8);await close();
     await inside('.u-switch [data-index="1"]');
     assert.match(await d(".u-study:visible .u-conclusion").textContent(),/היתר/);
+    const permit=await share(/27 מתוך 32/);
+    assert.ok(permit.payload.includes(await d(".r-title:visible").first().innerText()));
+    assert.doesNotMatch(permit.payload,/נספרו פעמיים/);
+    assert.equal(permit.url.searchParams.get("study"),"2");await unshare();
     assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),school);
     if(mobile){
       await inside('[data-section="discovery"]');await d("#layout-compact-drawer").waitFor();
@@ -272,7 +348,7 @@ async function check(engine,width,height){
       await drawerClose();
       await inside(".r-mobile-questions");await get("#story .tile").first().waitFor();
       assert.equal(new URL(p.url()).searchParams.get("browse"),"questions");
-      await click(".tab.selected .tab-close");await screen(3);
+      await p.goBack();await screen(3);
       assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),school);
     }else{
       for(const id of ["discovery","reading"]){
@@ -294,9 +370,25 @@ async function check(engine,width,height){
       await p.keyboard.press("Escape");await d("#pt-dialog[open]").waitFor({state:"hidden"});
     }
     await inside('.r-open-map:visible');
+    await d("#narrative-map[data-map-render=rendered]").waitFor();
+    assert.equal(await d(".pt-decision-map[data-mode=selected]").isVisible(),false);
+    const deepMap=await share(/עיון מעמיק · מפה/);
+    await mapInExport();
+    assert.equal(deepMap.url.searchParams.get("panel"),"map");await unshare();
     await inside(mobile?".rm-open-decision:visible":".rm-return:visible");
     await inside('.r-progress');await mode("progress");
+    const progress=await share(/ציר התקדמות/);
+    assert.equal(progress.url.searchParams.get("mode"),"progress");await unshare();
+    if(!mobile){
+      await inside(".pt-stage .pt-evidence");await d("#pt-dialog[open]").waitFor();
+      const julyStage=await share(/הרחבת הבקשה גם למיגון בבניין הקיים/);
+      assert.equal(julyStage.url.searchParams.get("record"),"intake-kz-noam-wing-jul");
+      assert.doesNotMatch(julyStage.payload,/27 מתוך 32/);await unshare();
+      await inside("#pt-dialog .qaClose");
+    }
     await inside('.r-related');await mode("native");
+    const related=await share(/החלטות קשורות/);
+    assert.equal(related.url.searchParams.get("mode"),"native");await unshare();
     await inside('.pt-selected-mode');await mode("selected");
     assert.equal(await d(".u-analysis").count(),1);
     assert.equal(await d(".u-switch [aria-pressed=true]").innerText(),"היתר");
@@ -308,9 +400,12 @@ async function check(engine,width,height){
     await inside(".r-progress");await mode("progress");
     await p.goBack();await screen(2);await p.goForward();await screen(3);
     await mode("progress");await inside(".pt-selected-mode");await mode("selected");
-    assert.equal(await get(".tab").count(),tabs);
     step="optional account";
     await click("#top .account");await get("#identity[open] input[type=email]").waitFor();
+    assert.ok(await get("#identity .account-sky").isVisible());
+    assert.equal(await get("#identity .account-policies a").count(),2);
+    await click("#reveal-password");assert.equal(await get("#password").getAttribute("type"),"text");
+    await click("#reveal-password");assert.equal(await get("#password").getAttribute("type"),"password");
     await click("#identity .switch");
     assert.equal(await get("#identity input[type=password]").getAttribute("minlength"),"15");
     await click("#identity .switch");
@@ -319,7 +414,9 @@ async function check(engine,width,height){
     await click("#identity .solid");await get("#identity [role=alert]:not(:empty)").waitFor();
     await get("#identity input[type=password]").fill("a browser fixture only");
     await click("#identity .solid");await get('#top .account[aria-label="החשבון שלי"]').waitFor();
-    await depth(1);await screen(1);await depth(2);
+    await depth(1);await screen(1);
+    assert.equal(await get("#top .tab").count(),tabs);
+    await depth(2);
     await get('#top .account[aria-label="החשבון שלי"]').waitFor();
     await click("#top .account");await click("#identity .logout");
     await get('#top .account[aria-label="כניסה"]').waitFor();
@@ -335,20 +432,24 @@ async function check(engine,width,height){
     assert.equal(asks.length,0);
     // The school-wide project is separate from the wing permit.
     await click('.stage-nav button:first-child');
-    await get(".moment").filter({hasText:"23.07.2023"}).click();
+    await click(get(".moment").filter({hasText:"23.07.2023"}));
     await depth(3);await screen(3);
     assert.match(await d('#evidence .part[open] summary').first().textContent(),/23.07.2023/);
     await pdf("#preview-body",8);
     await depth(1);await p.reload({waitUntil:"domcontentloaded"});
     await get(".brief").waitFor();await screen(1);
-    await click(".tab.selected .tab-close");await screen(3);await mode("selected");
+    await p.goBack();await screen(3);await p.goBack();await screen(2);
+    await p.goBack();await screen(3);await mode("selected");
     step="ask scope and guest limit";
-    await get("#top select.scoped").selectOption("here");
+    await field.click();await click('#top [data-range="here"]');
+    assert.equal(await get('#top [data-range="here"]').getAttribute("aria-pressed"),"true");
     await field.fill("שאלת בדיקה בלי תשובה מתוך ההחלטה");await field.press("Enter");
     await get(".ask-state").filter({hasText:"לא נמצא"}).waitFor();
     assert.equal(asks.at(-1).record,school);
     await click('[data-do="previous"]');await depth(1);
-    await get("#top select.scoped").selectOption("city");
+    await field.click();await click('#top [data-range="city"]');
+    assert.equal(await field.getAttribute("placeholder"),"מה תרצו לדעת?");
+    assert.equal(await get('#top [data-range="city"]').getAttribute("aria-pressed"),"true");
     await field.fill("שאלת בדיקה למכסת אורח");await field.press("Enter");
     await get(".ask-state").filter({hasText:"מכסת"}).waitFor();await screen(1);
     assert.equal(await get("[data-do=account]").count(),0);
@@ -387,7 +488,7 @@ async function check(engine,width,height){
     assert.equal(await get(".link-note").count(),2);
     assert.equal(await get(".connections .jump,.overview .chapter-row").count(),0);
     const key="question:katzrin/noam-wing:area";
-    const originalTabs=await get(".tab").count();
+    const originalTabs=await get("#top .tab").count();
     await click("#top .discover");
     assert.equal(await get("#connections .jump").first().getAttribute("data-key"),"project:katzrin/noam-wing");
     assert.equal(await get("#connections [data-key^='question:']").count(),0);
@@ -414,7 +515,6 @@ async function check(engine,width,height){
     await inside(".u-study:visible [data-doc='doc-f315e4bad4a1d4689097']");
     await pdf(mobile?"#panel":"#preview-body",6);
     if(mobile)await close();
-    assert.equal(await get(".tab").count(),originalTabs);
     await click("#top .discover");
     assert.match(await get("#connections .connection-focus").textContent(),/382/);
     assert.equal(await get("#connections .source-jump").count(),3);
@@ -443,7 +543,10 @@ async function check(engine,width,height){
     await unshare();
     await depth(3);await screen(3);
     assert.equal(await d(".u-switch [aria-pressed=true]").innerText(),"שטח");
-    await click(".tab.selected .tab-close");await screen(3);
+    await depth(2);await screen(2);
+    assert.equal(await get("#top .tab").count(),originalTabs);
+    await p.goBack();await screen(3);await p.goBack();await screen(2);
+    await p.goBack();await screen(1);await p.goBack();await screen(3);
     assert.equal(await d(".u-switch [aria-pressed=true]").innerText(),"שטח");
     assert.equal(new URL(p.url()).searchParams.get("question"),"katzrin/noam-wing:readiness");
     await depth(2);await p.goBack();await screen(3);
@@ -601,7 +704,8 @@ async function check(engine,width,height){
     assert.ok(await get("#map").isVisible());
     await goto("?record=intake-kz-licensing-6153-2-2026");
     if(mobile)await click(".map-link");
-    await rendered("#map");assert.match(await get("#limits").innerText(),/מגרש 514/);
+    await rendered("#map");assert.match(await get("#map").getAttribute("title"),/מגרש 514/);
+    assert.equal(await get("#limits").isVisible(),false);
     assert.equal(await get("#layer-count").textContent(),"3");
     assert.equal(await get("#location:visible,#map-modes:visible").count(),0);
     assert.equal(await get("#map-actions button").count(),3);
@@ -613,6 +717,12 @@ async function check(engine,width,height){
     assert.ok(await get(".discover-head .town").isVisible());
     await share(/מה קורה בקצרין/);await unshare();
     assert.equal(await get(".news-grid .news").count(),2);
+    if(await get(".feed-switch").isVisible()){
+      await click(".feed-switch [data-key=common]");await screen(2);
+      assert.ok(await get(".news+.news").isVisible());
+      await click(".feed-switch [data-key=stories]");await screen(2);
+    }
+    assert.ok(await get(".featured").isVisible());
     assert.match(await get(".featured h2").innerText(),/שאלה אחת, כמה החלטות/);
     assert.deepEqual(await get(".featured .tile small").allTextContents(),["3 החלטות קשורות","3 החלטות קשורות","5 החלטות קשורות"]);
     await click('#story [data-key="insight:seniors"]');await screen(2);
@@ -639,26 +749,88 @@ async function check(engine,width,height){
     await d(".find-text input").fill("סיעוד");await d(".text-source .found").first().waitFor();
     assert.match(await p.title(),/מרכז היום/);
     if(mobile)await drawerClose();
+    await depth(2);await screen(2);
     await click("#top .add-tab");await screen(1);await rendered("#near-map");
     assert.ok(await get("#reader-home:not(.picked)").isVisible());
     assert.equal(await get("#top input").inputValue(),"");
     assert.equal(await get("#browse").isVisible(),false);
     await click("#top .discover");await screen(2);
-    for(const kind of ["finance","officials","projects"]){
-      await section(kind);
-      const tile=get("#story .tile").last();
-      await tile.scrollIntoViewIfNeeded();
-      const y=await get("#story").evaluate(n=>n.scrollTop);
+    step="same-tab Discovery";
+    const selectedTab=()=>get("#top .tab.selected [data-do=pick]").getAttribute("data-key");
+    const tabID=await selectedTab();
+    await section("topics");await screen(2);
+    await click("#top .discover");await get(".discover-head").waitFor();await screen(2);
+    assert.doesNotMatch(await get("#top .tab.selected").innerText(),/לגלות/);
+    await section("topics");await screen(2);
+    await click('.dir-pick[data-key="education"]');await screen(2);
+    const education=get(".listing .tile").filter({hasText:"קנינו דירה ברובע הנחלים"}).first();
+    const listFilter=get(".list-filter input");
+    await listFilter.fill("דירה נחלים");
+    await screen(2);
+    const headline=await education.locator("strong").innerText();
+    await education.click();await screen(2);
+    assert.equal(await selectedTab(),tabID);
+    assert.equal(await get("#top .tab").count(),2);
+    assert.equal(await get("#top .tab.selected span").innerText(),"רובע הנחלים");
+    assert.equal(await get("#top .tab.selected .current").getAttribute("title"),headline);
+    await p.goBack();await education.waitFor();await screen(2);
+    assert.equal(await listFilter.inputValue(),"דירה נחלים");
+    assert.ok(!await p.evaluate(()=>JSON.stringify([history.state,sessionStorage]).includes("דירה נחלים")));
+    await p.goForward();await get(".overview").waitFor();await screen(2);
+    await p.goBack();await education.waitFor();
+    await click('[data-do="show-records"]');await screen(2);
+    step="scrollable directories";
+    for(const kind of ["topics","areas","insights","questions","records","finance","officials","projects"]){
+      await section(kind);await screen(2);
+      const list=get("#story .listing");
+      const total=await list.locator("button").count();
+      if(kind==="records"){
+        await listFilter.fill("מגרש 514");
+        const filtered=await share(/מגרש 514/);
+        assert.doesNotMatch(filtered.payload,/מגרש 513/);
+        assert.ok(!filtered.url);await unshare();
+      }
+      const sample=await list.locator("button").first().locator("strong,:scope > span:not(.tile-top)").first().textContent();
+      await listFilter.fill("zz-no-matches-123456");
+      assert.equal(await list.locator("button:visible").count(),0);
+      assert.ok(await list.locator(".no-matches").isVisible());
+      await listFilter.fill(sample.slice(0,25));
+      assert.ok(await list.locator("button").first().isVisible());
+      assert.ok(await list.locator("button:visible").count()<total||total===1);
+      await listFilter.fill("");
+      assert.equal(await list.locator("button:visible").count(),total);
+      assert.equal(await list.evaluate(el=>el.scrollTop),0);
+      const end=await list.evaluate(el=>el.scrollHeight-el.clientHeight);
+      if(["questions","records","projects"].includes(kind))assert.ok(end>0);
+      if(end>0){
+        await list.evaluate(el=>el.scrollTop=el.scrollHeight);
+        await screen(2);
+        assert.ok(await list.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop)<=1));
+        assert.ok(await list.locator("button").last().evaluate(el=>
+          el.getBoundingClientRect().top>=el.parentElement.getBoundingClientRect().top-1));
+      }
+      if(!["finance","officials","projects"].includes(kind))continue;
+      const tile=list.locator(".tile").last(),id=await tile.getAttribute("data-key");
       await tile.click();await screen(2);
+      assert.equal(await selectedTab(),tabID);
       await depth(3);await screen(3);assert.ok(await d("#evidence .reference").count());
-      await click(".tab.selected .tab-close");
+      await p.goBack();await screen(2);
+      await p.goBack();await list.waitFor();await screen(2);
       assert.equal(new URL(p.url()).searchParams.get("browse"),kind);
-      assert.ok(Math.abs(await get("#story").evaluate(n=>n.scrollTop)-y)<=2);
+      assert.equal(await tile.getAttribute("data-key"),id);
+      assert.ok(Math.abs(await list.evaluate(el=>el.scrollTop)-end)<=1,"restore list position");
     }
     step="following";
     for(const category of ["topics","areas"]){
       await section(category);
-      await click("#story .dir-pick");await click(".directory-tools .save");await screen(2);
+      const pick=category==="areas"?'#story .dir-pick[data-key*=":"]':"#story .dir-pick";
+      await click(pick);
+      assert.ok(await listFilter.isVisible());
+      assert.equal(await get(".directory-head .list-filter ~ *:visible,.directory-tools button:visible").count(),0);
+      await click("#heading [popovertarget]");
+      await click(".directory-tools .save");await screen(2);
+      await p.keyboard.press("Escape");
+      assert.ok(!await get(".directory-tools").isVisible());
     }
     await click("#top .watches");await screen(1);
     assert.equal(await get(".tracked-item").count(),3);
@@ -673,6 +845,37 @@ async function check(engine,width,height){
     await goto("?insight=finance&layer=2");await screen(2);
     assert.ok(await get(".chapter table").first().evaluate(table=>
       [...table.querySelectorAll("tbody bdi")].every(value=>value.getClientRects().length===1)));
+    step="tab limit";
+    await goto("");
+    for(let i=1;i<10;i++)await click("#top .add-tab");
+    await screen(1);
+    await p.reload({waitUntil:"domcontentloaded"});await screen(1);
+    assert.equal(await get("#top .tab").count(),10);
+    await click("#top .add-tab");await get("#open-topics[open]").waitFor();
+    assert.equal(await get("#open-topics .tab").count(),10);
+    assert.equal(await get("#open-topics .tab-close").count(),9);
+    await click("#open-topics .close");
+    const draft="שאלת בדיקה כשכל הלשוניות פתוחות";
+    const sent=asks.length;
+    await field.fill(draft);await field.press("Enter");
+    await get(".ask-state").waitFor();
+    assert.equal(asks.length,sent+1);
+    assert.equal(await get("#top .tab").count(),10);
+    await click('[data-do="previous"]');await get("#reader-home").waitFor();
+    await click("#top .add-tab");
+    await click("#open-topics .tab-close");await screen(1);
+    assert.equal(await get("#top .tab").count(),9);
+    if(mobile){
+      await click("#top .topics-list");
+      const pick=get("#open-topics [data-do=pick]").nth(4);
+      const id=await pick.getAttribute("data-key");
+      await pick.click();
+      assert.equal(await get("#top .tab.selected [data-do=pick]").getAttribute("data-key"),id);
+    }
+    await click("#top .add-tab");await screen(1);
+    assert.equal(await get("#top .tab").count(),10);
+    await click("#top .pinned button");await screen(1);
+    assert.ok(await get("#top .pinned.selected").isVisible());
     assert.deepEqual(errors,[]);
     console.log(engine.name(),width,height,"passed",before);
   }catch(e){

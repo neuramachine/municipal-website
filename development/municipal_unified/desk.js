@@ -1,4 +1,4 @@
-import {$,button,ic} from "./catalog.js";
+import {$,button,ic,watchSourceLinks} from "./catalog.js";
 import {cite} from "./sources.js";
 import {permitNotice} from "./context.js";
 
@@ -20,7 +20,8 @@ export function investigation(c,views,{action,visit,save,current}){
     const content=state.analysis||doc;
     t.desk={...t.desk,study:content.querySelector('.u-switch [aria-pressed=true]')?.dataset.index,
       y:pane.scrollTop||doc.documentElement.scrollTop,
-      mode:pane.dataset.readerView,open:[...sections(state)].flatMap((d,i)=>d.open?[i]:[]),
+      mode:pane.dataset.readerView,map:!!doc.querySelector("#narrative-map:not([inert]) #layout-govmap"),
+      open:[...sections(state)].flatMap((d,i)=>d.open?[i]:[]),
       sides:["reading","discovery"].map(id=>doc.getElementById("narrative-toggle-"+id)?.getAttribute("aria-expanded")!=="false")};
   }
   function stop(){
@@ -59,10 +60,13 @@ export function investigation(c,views,{action,visit,save,current}){
     host.querySelector(".wait")?.remove();
     s.frame.classList.add("ready");
     s.frame.inert=false;
+    $("#top .share").disabled=false;
     s.frame.contentWindow.requestAnimationFrame(()=>{
       if(!s.frame.isConnected)return;
       const pane=doc.querySelector(".mainCivicWorkspace");
       if(saved?.y){pane.scrollTop=saved.y;if(!pane.scrollTop)doc.documentElement.scrollTop=saved.y;}
+      if(saved?.map&&doc.querySelector("#narrative-map[inert]"))
+        [...doc.querySelectorAll(".r-open-map")].find(b=>b.offsetWidth)?.click();
     });
   }
   function openRecord(s,id,mode){
@@ -306,6 +310,7 @@ export function investigation(c,views,{action,visit,save,current}){
     if(!root?.readerIcon||!doc.querySelector(".layoutTimelineStrip"))return;
     s.doc=doc;s.root=root;
     try{
+      watchSourceLinks(doc,s.abort.signal);
       const css=doc.createElement("link");
       css.rel="stylesheet";css.href="/progress-timeline/timeline.css?v=48";
       css.onload=()=>{s.styled=true;reveal(s);};css.onerror=()=>error(s);
@@ -319,6 +324,7 @@ export function investigation(c,views,{action,visit,save,current}){
     }catch(e){console.error(e);error(s);}
   }
   function show(t,info){
+    $("#top .share").disabled=!state?.ready||state.t!==t;
     if(state?.t===t&&state.frame.isConnected)return;
     stop();
     const frame=document.createElement("iframe");
@@ -347,11 +353,12 @@ export function investigation(c,views,{action,visit,save,current}){
   }
   // The Reader can open an answer over a decision without changing the
   // parent tab. Header actions should address that answer while it is open.
-  function inspected(t){
+  function inspected(t,sharing=false){
     if(!state?.ready||state.t!==t)return t;
     snapshot();
     const id=state.doc.querySelector("#pt-dialog[open][data-question-key]")?.dataset.questionKey;
-    const key=id?.replace("~",":");
+    const stage=sharing&&id?.startsWith("stage~")&&c.data.events[id.slice(6)];
+    const key=stage?.record?"record:"+stage.record:id?.replace("~",":");
     if(!c.items.has(key))return t;
     return {...t,key,desk:null,preview:null,moment:undefined,embedded:true};
   }

@@ -45,7 +45,7 @@ export async function viewer(target,doc,info) {
     if(!token.isConnected)return;
     token.querySelector("p").remove();
     token.insertAdjacentHTML("beforeend",`<div class="file-links">
-        <a href="${path}" target="_blank" rel="noopener">פתיחת הקובץ ↗</a>${external(doc.meta.original,"לאתר המפרסם")}</div>
+        <a href="${path}" target="_blank" rel="noopener" aria-description="נפתח בלשונית חדשה">פתיחת הקובץ</a>${external(doc.meta.original,"לאתר המפרסם")}</div>
       <form class="find-text" role="search"><input type="search" placeholder="חיפוש במסמך הזה" aria-label="חיפוש במסמך הזה" maxlength="120">
         <output></output><button type="submit" class="tiny">הבא ${ic("arrow")}</button></form>
       <div tabindex="0" class="text-source" dir="auto"></div>`);

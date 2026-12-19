@@ -9,6 +9,7 @@ const icons={
  person:"M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2",
  path:"M9 4h11M9 12h11M9 20h11M4 6v4m0 4v4M6 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm0 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm0 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
  search:"M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM16 16l6 6",
+ filter:"M3 5h18M6 12h12m-9 7h6",
  share:"M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2",
  download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
  link:"M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2",
@@ -45,6 +46,36 @@ const ic=k=>'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="cur
 const mark='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="var(--brand)" rx="12"/><path d="M8 16 20 9l12 7H8Zm2 12h20M8 31h24M12 19v6m5.3-6v6m5.4-6v6m5.3-6v6" fill="none" stroke="var(--on)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const button=(a,html,cls="",attrs="")=>'<button type="button" class="'+cls+'" data-do="'+a+'" '+attrs+'>'+html+'</button>';
 export {ic, mark, button};
+
+// Shared Reader views also insert links after map and document loads. Adjust
+// only their link labels here, without changing the original site's templates.
+export function watchSourceLinks(doc,signal){
+  const selector='a[target="_blank"]';
+  function clean(link){
+    if(!link.textContent.trimEnd().endsWith("↗"))return;
+    // Archive results nest the action inside a caption beneath the title.
+    const labels=doc.createTreeWalker(link,NodeFilter.SHOW_TEXT);
+    while(labels.nextNode()){
+      const text=labels.currentNode;
+      if(text.data.includes("↗"))text.data=text.data.replace(/\s*↗\s*$/u,"");
+    }
+    if(!link.hasAttribute("aria-description"))link.setAttribute("aria-description","נפתח בלשונית חדשה");
+  }
+  function scan(node){
+    if(node.matches?.(selector))clean(node);
+    else node.querySelectorAll?.(selector).forEach(clean);
+  }
+  scan(doc.body);
+  const observer=new MutationObserver(changes=>{
+    for(const {target,addedNodes} of changes){
+      const link=target.closest?.(selector);
+      if(link)clean(link);
+      else addedNodes.forEach(scan);
+    }
+  });
+  observer.observe(doc.body,{childList:true,subtree:true});
+  signal?.addEventListener("abort",()=>observer.disconnect(),{once:true});
+}
 
 import {broadQuestions,questionCards} from "./broad.js";
 import {readerMaps,readerSearch,questionTopics,subscriptions,decisionIndex,decisionZones,projectUpdates,namedProject,projectEvidence}

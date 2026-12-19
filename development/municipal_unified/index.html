@@ -20,8 +20,7 @@
   <main id="page" tabindex="-1">
     <section id="reader-home" hidden aria-label="בסביבה שלי">
       <div id="near-tools" class="row">
-        <div class="near-title"><h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>בסביבה שלי</h1>
-        <span id="near-hint">בחרו נקודה במפה כדי לגלות מה יש סביבה</span></div>
+        <h1 id="near-hint">בחרו נקודה במפה כדי לגלות מה יש סביבה</h1>
         <label class="radius">רדיוס <select id="radius" aria-label="מרחק מהנקודה שסומנה"></select></label>
         <button id="near-clear" type="button" hidden>ניקוי הסימון</button>
         <button id="near-options" type="button" aria-expanded="false" aria-controls="near-settings">כלי מפה</button>
@@ -66,7 +65,7 @@
         </div>
       </div>
       <div id="mapstatus" role="status"></div>
-      <figcaption id="limits"></figcaption>
+      <figcaption id="limits" hidden></figcaption>
     </figure>
   </main>
   <dialog id="panel" aria-labelledby="panel-title">
@@ -74,7 +73,100 @@
     <section id="info-body" hidden></section>
     <section id="panel-body" hidden></section>
   </dialog>
+  <dialog id="open-topics" aria-labelledby="topics-title"></dialog>
   <dialog id="share" aria-labelledby="share-title"></dialog>
-  <dialog id="identity" aria-labelledby="identity-title"></dialog>
+  <!-- Reader guest sign-in. This preview uses the existing local account gateway. -->
+  <dialog id="identity" dir="rtl" lang="he" aria-labelledby="account-title" aria-describedby="account-info">
+    <div class="account-sky">
+      <svg viewBox="0 0 440 110" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="town-sky" x2="0" y2="1">
+            <stop stop-color="#e4eeff"/><stop offset="1" stop-color="#f6f9ff"/>
+          </linearGradient>
+          <g id="town-tree">
+            <path fill="#7fc4b0" d="M0 0c-18 0-7-34 0-34S18 0 0 0Z"/>
+            <path d="M0-19V6m-4-19 4 4" stroke="#31797a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </g>
+          <g id="town-home">
+            <path d="M0 0v-24l16-11 16 11V0" fill="#fff"/>
+            <path d="m-2-23 18-13 18 13" stroke="#778fc2" stroke-width="4" stroke-linejoin="round" fill="none"/>
+            <path fill="#a9bde1" d="M6-19h6v8H6zm14 0h6v8h-6zM12-8h8V0h-8z"/>
+          </g>
+        </defs>
+        <path fill="url(#town-sky)" d="M0 0h440v110H0z"/>
+        <circle cx="308" cy="43" r="18" fill="#ffcf78"/>
+        <path fill="white" d="M75 36q0-8 11-7 5-18 23-9 6 3 6 10 12-2 13 6zm262 8q1-7 8-6 1-9 11-9 8 0 11 9 9-1 10 6z"/>
+        <path d="M0 78Q54 41 109 62T230 73Q334 45 440 61V110H0Z" fill="#ccdcf8"/>
+        <path d="M0 68Q70 50 157 80T340 70Q411 43 440 53V110H0Z" fill="#b5ceee"/>
+        <path d="M57 89V55h34v34m241 0V56h35v33m-251 6V47h27v48m146 1V60h19v36" fill="#91afe0"/>
+        <path stroke="#e4efff" stroke-width="5" stroke-dasharray="5 5" d="M64 63h23m-23 9h23m37-16h16m-16 10h16m200-2h24m-24 10h24"/>
+        <use href="#town-home" x="80" y="94"/><use href="#town-home" x="137" y="96"/>
+        <use href="#town-home" x="300" y="95"/><use href="#town-home" x="368" y="94"/>
+        <use href="#town-tree" x="46" y="82"/><use href="#town-tree" x="123" y="89"/>
+        <use href="#town-tree" x="169" y="89"/><use href="#town-tree" x="279" y="91"/>
+        <use href="#town-tree" x="349" y="87"/><use href="#town-tree" x="408" y="78"/>
+        <g fill="currentColor">
+          <path d="M219 34V9h2v25zM220 10c7-4 12 3 20-1v10c-8 4-13-3-20 1z"/>
+          <path d="M178 53 220 29l42 24v4h-84z"/>
+          <path fill="white" d="M191 51 220 35l29 16Zm-8 9h74v37h-74z"/>
+          <circle cx="220" cy="45" r="3.6"/>
+          <path d="M187 60h66v31h-66Z" opacity=".26"/>
+          <path d="M213 90V75a7 7 0 0 1 14 0v15Zm-33 0h80v5h-80zm-5 7h90v5h-90z"/>
+          <path d="M191 60v30m12-30v30m34-30v30m12-30v30" stroke="white" stroke-width="6"/>
+        </g>
+        <path fill="#c0e5dc" d="M0 72q70 9 171 27l-5 11H0Zm440 0q-70 9-171 27l5 11h166Z"/>
+        <path fill="white" d="M0 89q220 24 440 0v21H0Z"/>
+      </svg>
+      <button id="account-close" class="close" type="button" aria-label="סגירה" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="account-content">
+      <h2 id="account-title">כניסה לחשבון</h2>
+      <p id="account-info" dir="auto"></p>
+      <p id="account-error" role="alert" hidden></p>
+      <div id="guest" hidden>
+        <div id="account-google" hidden>
+          <button id="google" class="oauth" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.05 5.05 0 0 1-2.2 3.31v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.1a6.57 6.57 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88z"/>
+              <path fill="#EA4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.52 10.52 0 0 0 12 1a11 11 0 0 0-9.82 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37z"/>
+            </svg>
+            <span>המשך עם Google</span>
+          </button>
+          <div class="account-divider">או עם דוא״ל</div>
+        </div>
+        <form id="credentials" method="post" action="/_account/login">
+          <label for="email">כתובת דוא״ל</label>
+          <input id="email" name="email" dir="ltr" type="email" placeholder="name@example.com" autocomplete="username" maxlength="254" required>
+          <label for="password">סיסמה</label>
+          <div class="account-password">
+            <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="256" required>
+            <button id="reveal-password" type="button" aria-label="הצגת סיסמה" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+          </div>
+          <small id="hint" hidden>יש לבחור סיסמה באורך 15 תווים לפחות.</small>
+          <button type="submit" class="account-primary solid" id="submit">כניסה</button>
+        </form>
+        <div class="account-switch"><span id="mode-label"></span> <button id="mode" class="account-text switch" type="button"></button></div>
+      </div>
+      <div id="member" hidden>
+        <div id="account-plan" hidden>
+          <strong id="account-tier"></strong>
+          <span id="account-balance"></span>
+          <progress id="account-meter" aria-label="חיפושי AI שנותרו היום"></progress>
+          <small>המכסה מתחדשת בחצות לפי שעון ישראל.</small>
+        </div>
+        <button id="logout" class="account-text logout" type="button">יציאה מהחשבון</button>
+      </div>
+      <div class="account-policies">
+        <a href="http://127.0.0.1:31982/privacy" target="_blank" rel="noopener">מדיניות פרטיות</a>
+        <a href="http://127.0.0.1:31982/terms" target="_blank" rel="noopener">תנאי שימוש</a>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

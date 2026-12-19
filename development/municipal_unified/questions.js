@@ -5,30 +5,14 @@ import {normalize} from "/progress-timeline/menu-search.js?v=5";
 import {readerQuestion} from "/progress-timeline/question-header.js";
 import {cite,external,resultSource} from "./sources.js";
 
-let archive="";
-export async function loadCities(){
-  try{
-    const menu=await json("/cities.json");
-    archive=[["reviewed","החלטות ברשויות נוספות ↗"],["documents","ארכיון רשויות נוספות ↗"]].map(([key,label])=>{
-      const options=Object.entries(menu[key]||{}).sort((a,b)=>a[1].localeCompare(b[1],"he"));
-      return options.length?`<optgroup label="${label}">${options.map(([id,name])=>
-        `<option value="${esc(id)}" data-documents="${key==="documents"}">${esc(name)}</option>`).join("")}</optgroup>`:"";
-    }).join("");
-    document.querySelector("#top .search select")?.insertAdjacentHTML("beforeend",archive);
-  }catch{} // The local catalogue remains available without the archive.
-}
-
 export function controls(t,city,record,name,modal,home) {
   const wide=!record||(modal&&t.doc?t.doc.wide:t.wide)!==false;
-  const scope=`<select aria-label="${record?"בחירת היקף השאלה":"בחירת רשות"}" title="${esc(name||city)}" class="${record?"scoped":"city"}">
-    ${record?`<option value="here" ${wide?"":"selected"}>ההחלטה הזו</option>`:""}
-    <option value="city" ${wide?"selected":""}>${record?"כל ":""}${esc(city)}</option>
-    ${modal?"":archive}</select>`;
-  const selector=modal&&!record?"":`<span class="search-scope">${ic("pin")}${scope}${ic("down")}</span>`;
-  const hint=modal?"שאלו כאן":!wide?"מה תרצו לדעת?":home?"שאלה, כתובת או מקום":"שאלה, נושא או החלטה";
+  const selector=modal?"":`<span class="city">${esc(city)}</span>`;
+  const hint=!wide?"חיפוש בהחלטה הזו":modal?"שאלו כאן":"מה תרצו לדעת?";
   const field=modal?(t.doc?"sourceDraft":"infoDraft"):"draft";
   const draft=t[field]||"";
-  return `<form class="search" role="search" autocomplete="off" data-field="${field}">
+  return `<form class="search" role="search" autocomplete="off" data-field="${field}"
+    ${record?`data-decision="${esc(name)}"`:""}>
     ${selector}<div class="search-field">${ic("search")}
       <input dir="rtl" type="search" aria-label="שאלה או חיפוש" value="${esc(draft)}"
         maxlength="250" enterkeyhint="search" placeholder="${hint}">
@@ -156,10 +140,12 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     if(dialog)open.style.setProperty("--available",Math.max(100,
       dialog.getBoundingClientRect().bottom-form.getBoundingClientRect().bottom-16)+"px");
     const query=input.value.trim();
-    const city=here()?"":c.name;
-    const modal=form.dataset.field==="sourceDraft";
-    const scope=city?"חיפוש בכל "+city:"חיפוש בהקשר של "+form.querySelector("select").title;
-    const intro=modal?scope+" · החיפוש אינו מוגבל לעמוד המוצג":form.querySelector(".scoped")?scope:"";
+    const localOnly=!!here();
+    const scope=form.hasAttribute("data-decision")?`<div class="search-range" role="group" aria-label="היקף החיפוש">
+      <button type="button" data-range="city" aria-pressed="${!localOnly}">כל ${esc(c.name)}</button>
+      <button type="button" data-range="here" aria-pressed="${localOnly}">ההחלטה הזו</button></div>`:"";
+    const intro=[localOnly&&form.dataset.decision,form.dataset.field==="sourceDraft"&&"החיפוש אינו מוגבל לעמוד המוצג"]
+      .filter(Boolean).join(" · ");
     const items=query?matches(query):related();
     const shortcuts=directory(query).slice(0,2);
     const choices=query?items:items.filter(row=>keyOf(row)!==current().key);
@@ -168,8 +154,8 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
       row.kind==="record"?["החלטה",c.event(row.id)?.display_date].filter(Boolean).join(" · "):
       ({project:"סקירת נושא",official:"מי במועצה",finance:"כסף ומימון","map-question":"במפה"})[row.kind]||"שאלה";
     const symbol=row=>({record:"doc",project:"path",insight:"bulb",official:"person",finance:"wallet","map-question":"pin"})[row.kind]||"talk";
-    if(!query&&!rows.length)return dismiss();
-    open.innerHTML=`<div class="place-hits"></div>${intro?`<p class="note">${esc(intro)}</p>`:""}
+    if(!query&&!rows.length&&!scope)return dismiss();
+    open.innerHTML=`${scope}${intro?`<p class="note">${esc(intro)}</p>`:""}<div class="place-hits"></div>
       ${shortcuts.map(([kind,id,name])=>button(kind,ic(kind==="zone"?"pin":"list")+
         esc(name),"tiny outline",`data-key="${esc(id)}"`)).join("")}
       ${query&&choices.length?`<div class="counter" aria-live="polite" aria-busy="${!c.geo&&!c.mapFailed}">${choices.length} תוצאות במאגר${!c.geo&&!c.mapFailed?" · טוענים גם את המפה…":""}</div>`:""}
@@ -261,28 +247,6 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     current()[e.target.form.dataset.field]=e.target.value;
     suggestions(e.target);
   });
-  document.addEventListener("change",e=>{
-    if(!e.target.matches(".search select"))return;
-    const option=e.target.selectedOptions[0];
-    if(option?.dataset.documents){
-      const url=new URL("http://127.0.0.1:31981/progress-timeline/");
-      url.searchParams.set("municipality",option.value);
-      if(option.dataset.documents==="true")url.searchParams.set("view","records");
-      e.target.value=here()?"here":"city";
-      window.open(url,"_blank","noopener,noreferrer");
-      return;
-    }
-    scopeOwner().wide=e.target.value==="city";
-    const input=e.target.form.querySelector("input");
-    const prompt=scopeOwner().wide?"שאלה, נושא או החלטה":"מה תרצו לדעת?";
-    input.placeholder=e.target.form.dataset.field==="draft"?prompt:"שאלו כאן";
-    if(e.target.form.dataset.field==="infoDraft"){
-      const main=document.querySelector("#top .search");
-      if(main.querySelector("select"))main.querySelector("select").value=e.target.value;
-      main.querySelector("input").placeholder=prompt;
-    }
-    input.focus();suggestions(input);
-  });
   document.addEventListener("submit",e=>{
     if(!e.target.matches(".search"))return;
     e.preventDefault(); send(e.target);
@@ -290,6 +254,17 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
   document.addEventListener("click",e=>{if(!e.target.closest(".search"))dismiss();});
   document.addEventListener("click",e=>{
     const b=e.target.closest("button");
+    if(b?.matches(".search-range button")){
+      const wide=b.dataset.range==="city";
+      scopeOwner().wide=wide;
+      const input=b.form.querySelector("input");
+      const prompt=wide?"מה תרצו לדעת?":"חיפוש בהחלטה הזו";
+      input.placeholder=wide&&b.form.dataset.field!=="draft"?"שאלו כאן":prompt;
+      if(b.form.dataset.field==="infoDraft")document.querySelector("#top .search input").placeholder=prompt;
+      if(input===document.activeElement)suggestions(input);
+      else input.focus();
+      return;
+    }
     if(b?.hasAttribute("data-do"))dismiss();
     if(b?.hasAttribute("data-submit"))send(b.form,true);
     else if(e.target.matches(".search input")&&!open)suggestions(e.target);
@@ -302,7 +277,7 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     if(["ArrowDown","ArrowUp"].includes(e.key)){
       if(!open)suggestions(e.target);
       if(!open)return;
-      const buttons=[...open.querySelectorAll("button")];
+      const buttons=[...open.querySelectorAll("button:not([data-range])")];
       if(!buttons.length)return;
       e.preventDefault();
       selected=selected===-1?(e.key==="ArrowDown"?0:buttons.length-1):
@@ -311,7 +286,7 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
       buttons[selected].scrollIntoView({block:"nearest"});
     }
     if(e.key==="Enter"&&selected>=0&&open){
-      e.preventDefault();open.querySelectorAll("button")[selected].click();
+      e.preventDefault();open.querySelectorAll("button:not([data-range])")[selected].click();
     }
   });
   function mapReady(){
@@ -333,7 +308,7 @@ function passage(value) {
 }
 function actions(links) {
   return (links||[]).filter(a=>a.label&&/^(?:https:\/\/|mailto:|tel:)/i.test(a.href))
-    .map(a=>`<a href="${esc(a.href)}" target="_blank" rel="noopener noreferrer">${esc(a.label)} ↗</a>`).join(" ");
+    .map(a=>`<a href="${esc(a.href)}" target="_blank" rel="noopener noreferrer" aria-description="נפתח בלשונית חדשה">${esc(a.label)}</a>`).join(" ");
 }
 function cited(row) {
   const entries=row.sources?.length?row.sources:[row];

@@ -1,4 +1,4 @@
-import {$,ic,esc,button,json} from "./catalog.js";
+import {$,button,json} from "./catalog.js";
 
 // Browsing doesn't need a session. Use the same Reader account and search
 // allowance for every layer. Never store a password, address or account in tabs.
@@ -6,21 +6,25 @@ let session, pending, googleWindow;
 const dialog=$("#identity");
 const channel=window.BroadcastChannel && new BroadcastChannel("municipal-account");
 const messages={
-  invalid_email:"בדקו את כתובת הדוא״ל.",invalid_login:"כתובת הדוא״ל או הסיסמה שגויות.",
-  short_password:"בחרו סיסמה של 15 תווים לפחות.",registration_failed:"לא ניתן ליצור חשבון. אם כבר נרשמתם, עברו לכניסה.",
-  google_unavailable:"לא ניתן להיכנס עם Google כרגע. אפשר להיכנס עם דוא״ל וסיסמה.",
+  invalid_email:"כתובת הדוא״ל אינה תקינה.",invalid_login:"כתובת הדוא״ל או הסיסמה שגויות.",
+  short_password:"יש לבחור סיסמה באורך 15 תווים לפחות.",registration_failed:"לא ניתן ליצור את החשבון. אם כבר נרשמת, אפשר לעבור לכניסה.",
+  google_unavailable:"הכניסה עם Google אינה מוגדרת כראוי באתר זה. אפשר להיכנס עם דוא״ל וסיסמה.",
   popup_blocked:"אפשרו חלון כניסה חדש בדפדפן או היכנסו עם דוא״ל וסיסמה.",
-  try_later:"נסו שוב בעוד חמש דקות."
+  try_later:"בוצעו ניסיונות רבים. אפשר לנסות שוב בעוד חמש דקות."
 };
 
 export function identityButton(){
-  return button("account",ic("person")+"<span></span>","account",'aria-haspopup="dialog" aria-controls="identity"');
+  return button("account",`<svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="9.5" r="3.1"/>
+    <path d="M5.5 18.7c1.8-5 11.2-5 13 0"/></svg><b aria-hidden="true"></b>`,
+    "account",'aria-haspopup="dialog" aria-controls="identity"');
 }
 function paint(){
   const entry=$("#top .account");
   if(!entry)return;
   const label=session?.email?"החשבון שלי":"כניסה";
-  entry.querySelector("span").textContent=label;
+  entry.querySelector("b").textContent=(session?.email||"").slice(0,1).toUpperCase();
+  entry.classList.toggle("signed-in",!!session?.email);
   entry.setAttribute("aria-label",label);
   entry.title=label;
 }
@@ -44,32 +48,40 @@ function sync(){
 }
 if(channel)channel.onmessage=sync;
 window.addEventListener("focus",sync);
+const password=$("#password"),reveal=$("#reveal-password"),status=$("#account-error");
+function visibility(visible){
+  password.type=visible?"text":"password";
+  reveal.setAttribute("aria-pressed",String(visible));
+}
 function contents(register){
-  const member=!!session?.email;
-  const title=member?"החשבון שלי":register?"יצירת חשבון":"כניסה לחשבון";
-  const left=session?.search?.remaining;
-  dialog.innerHTML=`<header><h2 id="identity-title">${title}</h2>
-    <button class="close" aria-label="סגירה" type="button">${ic("close")}</button></header>
-    ${member?`<p dir="auto">${esc(session.email)}</p>
-      ${Number.isInteger(left)?`<p>נותרו לך ${left} חיפושים במקורות היום.</p>`:""}
-      <p>המעקב והלשוניות נשמרים בדפדפן הזה.</p>
-      <button type="button" class="outline logout">יציאה מהחשבון</button>`:
-    `<p>אפשר לעיין בכל המידע ובמסמכים גם ללא חשבון.</p>
-      <form method="post" action="/_account/${register?"register":"login"}">
-        <label>דוא״ל<input type="email" dir="ltr" name="email" autocomplete="username" maxlength="254" required></label>
-        <label>סיסמה<input type="password" dir="ltr" name="password" minlength="${register?15:1}" maxlength="256"
-          autocomplete="${register?"new":"current"}-password" required></label>
-        ${register?"<small>15 תווים לפחות</small>":""}
-        <button type="submit" class="solid">${register?title:"כניסה"}</button>
-      </form>
-      <button class="switch" type="button">${register?"יש לי חשבון":"יצירת חשבון חדש"}</button>
-      ${session?.google?'<button class="oauth" type="button">כניסה עם Google ↗</button>':""}`}
-    <p role="alert"></p>`;
-  dialog.querySelector(".close").onclick=()=>dialog.close();
+  const member=!!session?.email, left=session?.search?.remaining;
+  const balance=Number.isInteger(left)?`חיפושי AI שנותרו${member?" היום":""}: ${left}`:"";
+  $("#account-title").textContent=member?"החשבון שלי":register?"יצירת חשבון":"כניסה לחשבון";
+  $("#account-info").textContent=member?session.email:balance;
+  $("#guest").hidden=member;
+  $("#member").hidden=!member;
+  $("#account-google").hidden=!session?.google;
+  $("#account-plan").hidden=!member||!balance;
+  if(member&&balance){
+    $("#account-tier").textContent=session.tier==="paid"?"חברות בעמותה":"חשבון רגיל";
+    $("#account-balance").textContent=balance;
+    $("#account-meter").max=session.search.limit||left||1;
+    $("#account-meter").value=left;
+  }
+  password.autocomplete=register?"new-password":"current-password";
+  password.minLength=register?15:1;
+  $("#hint").hidden=!register;
+  $("#submit").textContent=register?"יצירת חשבון":"כניסה";
+  $("#mode-label").textContent=register?"כבר יש לך חשבון?":"עדיין אין לך חשבון?";
+  $("#mode").textContent=register?"כניסה לחשבון":"הרשמה";
+  $("#credentials").action=register?"/_account/register":"/_account/login";
+  status.hidden=true;
+  status.textContent="";
+  dialog.scrollTop=0;
   const run=async (action,data)=>{
     const controls=dialog.querySelectorAll("form button,.logout,.switch,.oauth");
     controls.forEach(el=>el.disabled=true);
-    const status=dialog.querySelector("[role=alert]");
+    status.hidden=true;
     status.textContent="";
     try{
       if(action==="google"){
@@ -94,11 +106,14 @@ function contents(register){
       if(!result.ok)throw Error(result.error);
       session=null;
       channel?.postMessage("refresh");
-      if(status.isConnected)dialog.close();
+      if(dialog.open)dialog.close();
       sync();
     }catch(e){
       if(action==="google")googleWindow?.close();
-      status.textContent=messages[e.message]||"לא הצלחנו להתחבר לשירות. נסו שוב.";}
+      status.textContent=messages[e.message]||"לא ניתן להשלים את הפעולה כעת. יש לנסות שוב.";
+      status.hidden=false;
+      dialog.scrollTop=0;
+    }
     finally{controls.forEach(el=>el.disabled=false);}
   };
   if(member)dialog.querySelector(".logout").onclick=()=>run("logout",{});
@@ -112,7 +127,19 @@ function contents(register){
     };
   }
 }
-dialog.onclose=()=>dialog.replaceChildren();
+$("#account-close").onclick=()=>dialog.close();
+reveal.onclick=()=>visibility(password.type==="password");
+dialog.onclick=e=>{
+  if(e.target!==dialog)return;
+  const box=dialog.getBoundingClientRect();
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
+};
+dialog.onclose=()=>{
+  $("#credentials").reset();
+  visibility(false);
+  $("#account-info").textContent="";
+  status.hidden=true;
+};
 export async function openAccount(){
   if(!$("#top .account")||$("#panel").open)return;
   try{await refresh();}catch{}
