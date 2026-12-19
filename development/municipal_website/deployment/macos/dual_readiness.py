@@ -1077,18 +1077,13 @@ def verify(original, reader, manifest, *, browser=True, test_recovery=False):
                     and session['limits'] == {'guest': 10, 'free': 20, 'paid': 100, 'admin': None},
                     'Incorrect public account options')
             _, homepage = fetch(origin, '/progress-timeline/', expected)
-            _, dashboard = fetch(origin, '/municipalities/ask', expected)
-            dialog = dashboard.partition(b'<dialog id="account-dialog"')[2].partition(b'</dialog>')[0]
             for route in ('/privacy', '/terms'):
                 mime, page = fetch(origin, route, expected)
                 require(mime == 'text/html', 'Wrong disclosure MIME type at ' + origin + route)
                 require(b'<h1>' in page, 'Missing disclosure heading at ' + origin + route)
                 require(b'mailto:neuramachine99@gmail.com' in page,
                         'Missing support link at ' + origin + route)
-                link = f'href="{route}"'.encode()
-                require(link not in homepage, 'Unexpected homepage link to ' + origin + route)
-                require(link in dialog and dashboard.count(link) == 1,
-                        'Expected a single login dialog link to ' + origin + route)
+                require(f'href="{route}"'.encode() in homepage, 'Missing homepage link to ' + origin + route)
             if session['google']:
                 # Check the login request without following it or sending credentials.
                 _, raw = fetch(origin, '/_account/google', expected, payload=b'{}')
