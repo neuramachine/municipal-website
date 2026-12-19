@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f7fc">
+  <title>הרשות שלי</title>
+  <link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/resident.css">
+  <script defer src="/map-focus.js?v=27"></script>
+  <script defer src="/reader.js"></script>
+  <script type="module" src="/resident.js"></script>
+</head>
+<body id="resident">
+  <header id="top"></header>
+  <nav id="browse" aria-label="עיון במידע" hidden></nav>
+  <main id="page" tabindex="-1">
+    <section id="reader-home" hidden aria-label="בסביבה שלי">
+      <div id="near-tools" class="row">
+        <h1>בסביבה שלי</h1>
+        <span id="near-hint">בחרו נקודה במפה כדי לגלות מה יש סביבה</span>
+        <label class="radius">רדיוס <select id="radius" aria-label="מרחק מהנקודה שסומנה"></select></label>
+        <button id="near-clear" type="button" hidden>ניקוי הסימון</button>
+        <button id="near-options" type="button" aria-expanded="false" aria-controls="near-settings">כלי מפה</button>
+      </div>
+      <div id="near-layout">
+        <aside id="near-settings" hidden></aside>
+        <figure id="near-figure">
+          <iframe id="near-map" class="rh-map" title="מפת היישוב לבחירת נקודה" allow="fullscreen"></iframe>
+          <figcaption class="row mapfoot">
+            <span id="near-status" role="status">טוענים את המפה…</span>
+            <button id="near-retry" type="button" hidden>ניסיון נוסף</button>
+            <button type="button" class="tiny" id="near-provider"></button>
+          </figcaption>
+        </figure>
+        <aside id="near-results" aria-label="תוצאות בסביבה" hidden></aside>
+      </div>
+    </section>
+    <section id="story" aria-labelledby="heading">
+      <p role="status">רגע, טוענים את השאלות והמקורות…</p>
+      <noscript>כדי לפתוח את האתר יש לאפשר JavaScript.</noscript>
+    </section>
+    <figure id="geo" hidden>
+      <div id="map-tools" hidden>
+        <div id="location">
+          <details id="layers">
+            <summary><span>שכבות</span><span id="layer-count" hidden></span></summary>
+            <div id="layer-panel"></div>
+          </details>
+          <button type="button" id="provider"></button>
+          <div id="quick-layers"></div>
+        </div>
+        <div id="map-modes"></div>
+        <div id="map-warning" role="note" hidden></div>
+      </div>
+      <div id="map-canvas" hidden>
+        <iframe id="map" title="מפה אינטראקטיבית" allow="fullscreen"></iframe>
+        <div id="map-actions" role="group" aria-label="תצוגת המפה">
+          <button type="button" id="expand" data-do="map"></button>
+          <button type="button" id="imagery"></button>
+          <button type="button" id="map-info" title="מידע על המפה והשכבות" aria-label="מידע על המפה והשכבות" aria-haspopup="dialog" aria-controls="panel"></button>
+        </div>
+      </div>
+      <div id="mapstatus" role="status"></div>
+      <figcaption id="limits"></figcaption>
+    </figure>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <header id="modal-top"></header>
+    <section id="info-body" hidden></section>
+    <section id="panel-body" hidden></section>
+  </dialog>
+</body>
+</html>

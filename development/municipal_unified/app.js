@@ -1,0 +1,1111 @@
+import {directoryContent,directoryLabel,navigation,town} from "./directory.js";
+import {identityButton,syncIdentity,openAccount} from "./account.js";
+import {investigation} from "./desk.js";
+import {openShare} from "./share.js";
+import {alreadyShown,cardQuestion,chronology,comparison,decisionBrief,milestones,permitNotice} from "./context.js";
+import {layers,viewer,mapFormat} from "./layers.js";
+import {$,load,esc,displayValue,ic,mark,button,keyOf,one} from "./catalog.js";
+import {nearby} from "./nearby.js";
+import {geography,makeMap} from "./map.js";
+import {sources,cite,external,documentId} from "./sources.js";
+import {controls,connectQuestions,reply,loadCities} from "./questions.js";
+import {dateLabel} from "/progress-timeline/question-header.js";
+
+let c, refs, views, desk, map, local, tabs=[], active, returnFocus, requests;
+const page=$("#page"), panel=$("#panel"), content=$("#panel-body"), story=$("#story");
+const infoBody=$("#info-body");
+const narrow=matchMedia("(max-width:800px)");
+let popup;
+const storageKey="unified.views.1";
+const depth=$("#depth");
+const layerOf=t=>t.layer===3?3:t.layer===2?2:1;
+const canIdentify=t=>layerOf(t)>1;
+const defaultLevel=row=>["project","finance","official"].includes(row?.kind)?2:1;
+const uid=()=>crypto.randomUUID();
+const rowOf=t=>c.items.get(t.key);
+const infoOf=t=>c.describe(rowOf(t));
+const zoneOf=t=>c.zones.get(t.zone);
+const isArticle=t=>!!rowOf(t)||!!t.ask;
+const context=t=>t.ask?t.ask.record:infoOf(t).insight?"":one(infoOf(t).ids);
+const contextName=id=>[c.issues.get(c.records.get(id)?.issue)?.title,c.event(id)?.display_date]
+  .filter(Boolean).join(" · ");
+const caption=t=>t.ask?.query||infoOf(t).title||zoneOf(t)?.label||c.topics.labels.get(t.topic)||
+  directoryLabel(t.browse)||(t.browse==="saved"?"המעקב שלי":"")||"בסביבה שלי";
+function tabTitle(t) {
+  const info=infoOf(t);
+  if(info.row?.brief)return info.row.brief.title;
+  if(isHome(t)){
+    if(t.near?.label)return t.near.label;
+    const index=tabs.filter(item=>isHome(item)&&!item.near?.label).indexOf(t);
+    return index>0?caption(t)+" · "+(index+1):caption(t);
+  }
+  return info.record && tabs.some(other=>other!==t && caption(other)===caption(t))
+    ? info.entry.display_date+" · "+info.entry.heading:caption(t);
+}
+// Use the published topic so the same subject keeps its symbol in every view.
+const topicIcons={
+  education:"school",transport:"bus",planning:"house",property:"key",environment:"leaf",
+  culture:"music",community:"users",municipal_taxes:"receipt",finance:"wallet",
+  administration:"council",employment:"job",business:"shop",safety:"shield",religion:"book"
+};
+function tabIcon(t) {
+  const info=infoOf(t);
+  const review=info.answer&&!info.topic?one(c.insights.filter(r=>r.entry.questions.includes(info.answer.id))):null;
+  const topic=info.topic||t.topic||review?.entry?.browse?.[0];
+  const fallback=({discover:"compass",projects:"path",finance:"wallet",officials:"users",saved:"bookmark",insights:"bulb",areas:"areas",topics:"layers",questions:"talk",records:"doc"})[t.browse];
+  const icon=topicIcons[topic]||fallback||(isHome(t)?"pin":t.zone?"areas":info.record?"doc":
+    info.insight?"bulb":info.mapped?"areas":t.topic?"layers":"talk");
+  return `<i class="tab-icon" data-icon="${icon}" aria-hidden="true">${ic(icon)}</i>`;
+}
+const hint=text=>text?`<p class="note">${esc(text)}</p>`:"";
+const badge=text=>text?`<span class="tag">${esc(text)}</span>`:"";
+const fact=(kind,label,value,icon,source)=>value?`<div class="${kind}"><dt>${icon?ic(icon):""}${esc(label)}</dt>
+  <dd>${displayValue(value)}${source?cite(source,"tiny fact-source","למקור"):""}</dd></div>`:"";
+
+const back=(a,text)=>button(a,ic("back")+esc(text),"return");
+const title=text=>`<h1 class="headline" id="heading">${displayValue(text)}</h1>`;
+const questionById=(id,kind="question")=>c.items.get(kind+":"+id);
+function choice(row,sub="",icon="talk") {
+  if(!row)return "";
+  const name=row.kind==="record"?recordName(row):row.title;
+  return button("go",ic(icon)+`<span>${esc(name)}${sub?`<small>${esc(sub)}</small>`:""}</span>`+ic("arrow"),
+    "choice",`data-key="${esc(keyOf(row))}"`);
+}
+function recordName(row) {
+  return row.brief?.title||c.event(row.id).heading;
+}
+const keyButton=(action,id,html,cls="")=>button(action,html,cls,`data-key="${esc(id)}"`);
+const bigQuestions=()=>c.insights.length?c.insights:c.questions.filter(q=>q.detail.cross_topic_story);
+const basics=()=>bigQuestions().slice(0,3);
+const isHome=t=>!isArticle(t)&&!t.browse&&!t.topic&&!t.zone;
+const shareButton=button("share",ic("share")+"<span>שתף</span>","soft share",
+  'aria-label="שתף" title="שיתוף תמונת מצב" aria-haspopup="dialog" aria-controls="share"');
+function itemActions(info,level) {
+  return `<div class="item-actions">
+    ${level===3?"":button("map",ic("pin")+"<span>מפה</span>","tiny map-link",'aria-label="הצגה במפה" title="מפה"')}
+    ${followButton(info.row)}</div>`;
+}
+function depthBar(t,info){
+  const level=layerOf(t);
+  const crumbs=["בקצרה","התמונה הרחבה","עיון מעמיק"].slice(0,level).map((label,i)=>
+    level===i+1?`<strong aria-current="page">${label}</strong>`:
+      button("depth",label,"",`data-depth="${i+1}"`)+ic("chevron")).join("");
+  return `<div class="crumbs">${crumbs}</div>${itemActions(info,level)}
+    ${level===2?button("proof",ic("book")+"לעיון מעמיק","go-deep",'data-depth="3"'):""}`;
+}
+const formatDate=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?date.split("-").reverse().join("."):date;
+function dateContext(info,source,focus) {
+  // The year used to sort a question may come from a different section.
+  // Only date the excerpt from the documents cited in that section.
+  const basis=info.row.year_basis;
+  const cited=focus?.sources||[];
+  const named=cited.find(s=>s.sha&&basis?.id&&
+    (basis.id===c.data.source_copies[s.sha]||basis.id.split(":").at(-1)===s.sha.slice(0,20)));
+  if(named&&basis.date)return {when:formatDate(basis.date),whenLabel:"תאריך המסמך"};
+  const events=focus?.refs?.map(id=>c.data.events[id]).filter(e=>!cited.length||
+    cited.some(s=>s.sha&&s.sha===e?.source?.sha))||[];
+  if(events.length&&events.every(e=>e?.observed&&!e.undatedLabel&&e.display_date)){
+    const dates=[...new Set(events.sort((a,b)=>a.observed.localeCompare(b.observed)).map(e=>e.display_date))];
+    if(dates.length===1)return {when:dates[0],whenLabel:dateLabel(events[0].date_role)||"תאריך המקור"};
+    return {when:dates[0]+"–"+dates.at(-1),whenLabel:"מקורות"};
+  }
+  if(!focus&&basis?.date)return {
+    when:formatDate(basis.date),
+    whenLabel:({decision:"מועד ההחלטה",document:"תאריך המסמך",stage:basis.role,source:"תאריך המקור"})[basis.kind]
+  };
+  if(source?.date)return {when:formatDate(source.date),whenLabel:"תאריך המקור"};
+  if(info.mapped)return {when:formatDate(source?.as_of||c.geo.date),whenLabel:"מועד הבדיקה"};
+  // The linked decisions can span several years. They do not date the answer.
+  const dates=info.ids.map(id=>c.event(id));
+  if(dates.length&&dates.every(e=>e?.observed&&!e.undatedLabel)) {
+    const years=[...new Set(dates.map(e=>e.observed.slice(0,4)))].sort();
+    return {when:years.length===1?years[0]:years[0]+"–"+years.at(-1),whenLabel:"החלטות קשורות"};
+  }
+  return {};
+}
+// Cards represent published facts, not two compulsory slots. Only explicit
+// audience and open-issue fields receive those headings.
+function brief(info){
+  const b=summary(info);
+  // An explicit timeline selection wins. Otherwise start on the same
+  // event that supports the answer the resident has just read.
+  b.anchor=info.entry||info.answer?.parts[b.part]?.refs?.map(id=>c.data.events[id])
+    .find(e=>b.primary?.doc&&c.data.source_copies[e?.source?.sha]===b.primary.doc);
+  b.whatLabel??="מה ידוע?";
+  if(b.impact)b.impactLabel=info.row.fund?"באילו מסמכים זה מופיע?":b.actionable?"מה כדאי לעשות?":"למה זה חשוב?";
+  const candidates=b.notes||[
+    {label:b.whoLabel||"למי זה נוגע?",text:b.who,tone:"blue",icon:info.row.fund?"wallet":b.whoIcon||"users"},
+    {label:b.hook||"מה חשוב לדעת?",text:b.why,tone:"sand",icon:b.whyIcon||"help"}
+  ];
+  const seen=[info.title,info.entry?.heading,b.what,b.impact].filter(Boolean);
+  b.notes=candidates.filter(n=>{
+    if(!n.text||!n.label||seen.some(value=>value.includes(n.text)))return false;
+    if(n.source&&b.primary&&(n.source.doc||n.source.url)===(b.primary.doc||b.primary.url)&&
+      (n.source.page||1)===(b.primary.page||1))delete n.source;
+    seen.push(n.text);
+    return true;
+  });
+  return b;
+}
+
+function summary(info) {
+  const {insight,row,record,entry,decision,issue,answer,mapped,request}=info;
+  if(row.kind==="project")return {label:"סקירת נושא",what:issue.status,whatLabel:"איפה הדברים עומדים?",who:issue.affected,
+    where:issue.place,when:c.data.events[issue.latest]?.display_date,why:issue.why,hook:"למה זה חשוב?",whyIcon:"bulb"};
+  if(row.fund)return {label:"כסף ומימון",what:row.fund.summary,who:row.fund.amount,whoLabel:"על איזה סכום מדובר?",
+    where:c.name,when:row.fund.status,whenLabel:"מצב",why:row.fund.gap,hook:"מה עדיין פתוח?",impact:row.fund.refs.join(" · ")};
+  if(row.actions){
+    const recent=[...row.actions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return {label:"מי במועצה",whatLabel:row.role?.title?"מה התפקיד?":"מה עלה לדיון?",
+      what:row.role?.title||recent?.title,where:c.name,when:formatDate(recent?.date),whenLabel:"פעילות מתועדת",
+      who:row.role?.note,whoLabel:"מה ידוע על המינוי?",
+      why:recent?.questions?.[row.id]||recent?.title,hook:recent?.questions?.[row.id]?"מה שאלו בנושא?":"מה עלה לדיון?"};
+  }
+  if(info.card) {
+    const {primary,...card}=info.card;
+    const part=answer.parts[primary.part],url=part.sources[primary.source].url;
+    return {...card,hook:"מה עדיין פתוח?",primary:refs.part(part).find(s=>s.url===url&&s.page===primary.page)};
+  }
+  if(insight)return {
+    label:insight.topic,what:insight.answer,where:c.name,whenLabel:row.card?"מתי?":"מועד הבדיקה",when:insight.reviewed,
+    why:insight.next,hook:row.card?"מה עדיין פתוח?":cardQuestion(insight.nextTitle,"מה עוד כדאי לבדוק?"),contact:insight.contact,...row.card
+  };
+  if(record)return {
+    label:decision?.status||record.decision_type?.label_he||record.role,
+    where:issue.place,when:entry.undatedLabel||entry.display_date,
+    whenLabel:entry.undatedLabel?"מתי?":dateLabel(entry.date_role),
+    ...decisionBrief(c,refs,info)
+  };
+  if(row.detail.awaiting_source_review)return {label:"בבדיקה",what:"התשובה ממתינה לבדיקת המקורות."};
+  const action=answer?.parts.find(part=>part.kind==="record_request");
+  // Use a published service summary only when it links this question, the
+  // same service notice and the same contact. Keep the question's own sources.
+  if(action?.service_link) {
+    const review=c.insights.find(r=>r.card&&r.entry.questions.includes(row.id)&&
+      r.entry.contact?.[2]&&action.text.includes(r.entry.contact[2]));
+    const notice=review&&answer.parts.find(part=>part.kind==="source_update"&&part.service_link&&
+      review.blocks.some(block=>block.links.some(link=>link.href===part.service_link.url)));
+    if(notice){
+      return {label:review.entry.topic,where:review.card.where,when:review.card.when,whenLabel:review.card.whenLabel,
+        what:review.card.what,whatLabel:"מה מציע השירות?",who:review.card.who,whoLabel:"למי מיועד השירות?",
+        why:review.card.impact,hook:"מה אפשר לעשות עכשיו?",whyIcon:"bulb",
+        contact:review.entry.contact,
+        primary:refs.part(notice)[0],part:answer.parts.indexOf(notice)};
+    }
+  }
+  const detail=row.detail;
+  const label=request?"שאלה פתוחה למועצה":row.kind==="service-question"?"שירות לתושבים":
+    detail.cross_topic_story?info.subject||"בין נושאים":mapped?"מידע מקומי":"שאלת תושב";
+  const [focus,extra]=answer&&!detail.summary?c.answerSections(answer):[];
+  const source=focus?.sources?.[0]||focus?.map_sources?.[0]||detail.sources?.[0]||c.geo?.sources[mapped?.sources?.[0]];
+  const what=request?(request.request||"השאלה עדיין פתוחה. טרם פורסמה במאגר תשובה מאומתת."):
+    detail.summary||focus?.text||mapped?.answer||detail.answer||answer?.answer;
+  const impact=detail.action||action?.text||mapped?.next_step;
+  const caveat=mapped?.limit||detail.limitation||detail.record_note;
+  const notes=[];
+  // A publisher isn't the audience. Only a stated limitation gets a caveat.
+  // Use the authored question where it fits, leaving document names in sources.
+  const whatLabel=request?.request?"מה לבקש?":focus?.basis!==extra?.basis&&focus?.basis!==info.title?
+    cardQuestion(focus?.basis,"מה ידוע?"):"מה ידוע?";
+  const primary=focus&&refs.part(focus).find(s=>s.doc||!mapFormat(s));
+  const mapSource=!primary&&focus?.map_question&&c.items.get("map-question:"+focus.map_question.id);
+  if(extra)notes.push({label:cardQuestion(extra.basis,"מה עוד ידוע?"),text:extra.text,icon:"doc",tone:"blue",
+    source:refs.part(extra).find(s=>s.doc||!mapFormat(s))});
+  if(caveat)notes.push({label:"מה חשוב לדעת?",text:caveat,tone:"sand",icon:"help"});
+  // The full investigation already spells out what is missing. Offer a
+  // separate, directly cited fact only if it adds information to the excerpt.
+  if(!notes.length&&primary?.doc){
+    const study=views.primaryStudy(info);
+    const fact=study?.facts.find(([,text,id,page])=>id===primary.doc&&
+      (page||1)===(primary.page||1)&&text.match(/\d+(?:[.,]\d+)*/g)?.some(n=>!what.includes(n)));
+    if(fact)notes.push({label:cardQuestion(fact[0],"מה מופיע במסמך?"),text:fact[1],icon:"doc",tone:"blue"});
+  }
+  // Aggregate questions may cite several publications and map layers.
+  // Never use the first layer as a stand-in for the entire answer.
+  const links=!focus&&!request?refs.all(info):[];
+  const references=!links.some(s=>s.doc)&&(links.length>1||links.some(mapFormat))?links:null;
+  return {label,what,notes,references,partial:!!(focus&&answer.answer!==what),primary,mapSource,
+    part:focus?answer.parts.indexOf(focus):undefined,
+    whatLabel,
+    where:issue?.place||c.name,...dateContext(info,source,focus),
+    why:caveat,hook:"מה חשוב לדעת?",impact:impact&&impact!==what&&impact!==caveat?impact:null,actionable:!!impact};
+}
+
+// Preview only complete, short passages. A missing detail is never inferred from a nearby story.
+function tile(row,changed=false,level,byline) {
+  return row?button("go",tileContent(row,changed,byline),"tile",`data-key="${esc(keyOf(row))}"${level?` data-depth="${level}"`:""}`):"";
+}
+function tileContent(row,changed,byline) {
+  const info=c.describe(row),b=brief(info);
+  const heading=b.headline||info.entry?.heading||row.title;
+  const meta=byline?esc(byline):row.fund?esc(row.fund.amount):[info.insight?b.who:null,b.where,b.when].filter(Boolean).map(displayValue).join(" · ");
+  const short=b.what&&b.what!==heading&&!info.step?.step.warning;
+  const preview=info.insight&&b.impact?b.impact:short?(b.what.length<=145?b.what:b.what.match(/^.{25,140}[.!?](?=\s)/u)?.[0]||b.what):
+    row.detail?.summary;
+  const qualifier=!info.insight&&short&&(b.partial||preview!==b.what)?"מתוך התשובה · ":"";
+  return `<span class="tile-top"><span>${tabIcon({key:keyOf(row)})}${esc(b.label)}</span>
+    ${changed?'<span class="new-info">מידע חדש</span>':ic("arrow")}</span>
+    <strong>${displayValue(heading)}</strong>
+    ${preview?`<span class="teaser">${qualifier}${displayValue(preview)}</span>`:""}
+    ${meta?`<small>${meta}</small>`:""}`;
+}
+
+// Follow named public areas and topics. A pin is never a subscription.
+function watched(key){
+  const row=c.items.get(key);
+  if(row)return row;
+  const [kind,id]=key.split(":");
+  const zone=kind==="area"&&c.zones.get(id);
+  const title=zone?.label||(kind==="topic"&&c.categories.get(id));
+  if(!title)return;
+  const records=c.timeline.filter(r=>zone?zone.records.has(r.id):c.topics.byRecord.get(r.id)?.includes(id));
+  return {kind,id,title,records,group:zone?"zone":"topic"};
+}
+function watchVersion(row){
+  if(!row.group)return c.version(row);
+  return JSON.stringify(row.records.map(item=>[item.id,c.version(item)]));
+}
+function watchTile(row,changed){
+  if(!row.group)return tile(row,changed);
+  return keyButton(row.group,row.id,`<span class="tile-top"><span>${tabIcon({[row.group]:row.id})}
+    ${row.group==="zone"?"אזור":"תחום"}</span>${changed?'<span class="new-info">מידע חדש</span>':ic("arrow")}</span>
+    <strong>${esc(row.title)}</strong><small>${row.records.length} החלטות</small>`,"tile");
+}
+function followButton(row,remove=false) {
+  const key=keyOf(row),saved=c.subscriptions.has(key);
+  const label=saved?"הסרה מהמעקב":"הוספה למעקב";
+  return button("save",ic("bookmark")+`<span>${remove?"הסרה":saved?"במעקב":"+ למעקב"}</span>`,"outline tiny save",
+    `data-key="${esc(key)}" aria-pressed="${saved}" title="${label}" aria-label="${label} · ${esc(row.group?row.title:c.describe(row).title)}"`);
+}
+
+function primarySource(info,b) {
+  if(!info.row||info.row.detail?.awaiting_source_review)return;
+  b??=brief(info);
+  return b.part!==undefined?b.primary:b.primary||views.firstSource(info);
+}
+const externalLabel=s=>/\.pdf(?:$|[?#])/i.test(s.url)?"למסמך PDF":"לעמוד המקור";
+function frontCard(info) {
+  const {row,record,decision}=info,b=brief(info);
+  const permit=decision?.permit&&!b.headline?(b.evidence.some(n=>n.permit)?permitNotice:
+    "אישור הבקשה לבדו אינו מעיד שהונפק היתר או שהעבודות בוצעו."):"";
+  const impact=b.impact;
+  const when=b.when&&b.whenLabel&&b.whenLabel!=="מתי?"&&b.whenLabel!=="תאריך המקור"?
+    b.whenLabel+" · "+b.when:b.when;
+  const source=primarySource(info,b);
+  return `<article class="brief">
+    <div class="row eyebrow">${record?badge(b.label):`<span class="kicker">${esc(b.label)}</span>`}${itemActions(info,1)}</div>
+    <div class="brief-body" tabindex="0" role="region" aria-labelledby="heading">
+    ${record&&!b.headline&&info.title!==info.entry.heading?`<p class="case-name">${displayValue(info.title)}</p>`:""}
+    ${title(b.headline||info.entry?.heading||info.title)}
+    ${warning(info)}
+    <dl class="facts">
+      ${fact("where","איפה?",b.where||c.name,"pin")}
+      ${fact("when","מתי?",when,row.fund?"wallet":"calendar")}
+      ${fact("what",b.whatLabel,b.what||"המידע אינו זמין כרגע.")}
+      ${b.notes.map(n=>fact(n.tone==="blue"?"who":"gap",n.label,n.text,n.icon,n.source)).join("")}
+    </dl>
+    ${permit?`<p class="permit-notice">${ic("info")}${permit}</p>`:""}
+    ${impact?`<div class="meaning"><h2>${ic("bulb")}${esc(b.impactLabel)}</h2><p>${displayValue(impact)}</p></div>`:""}
+    ${b.contact?.[2]?`<a class="contact" href="tel:${esc(b.contact[2])}">${esc(b.contact[0])} · <bdi>${esc(b.contact[2])}</bdi></a>`:""}
+    </div>
+    <div class="row actions">
+      ${b.mapSource?button("related",ic("areas")+"לנתוני המפה","tiny quick-source",
+        `data-key="${esc(keyOf(b.mapSource))}" data-depth="1"`):
+        b.references?button("references",ic("book")+(b.references.every(mapFormat)?"נתוני המפה":"מקורות המידע"),
+          "tiny quick-source",'aria-haspopup="dialog"'):
+        source?cite(source,"tiny quick-source",source.doc?"למקור":externalLabel(source)):""}
+      ${button("proof",ic("book")+"עיון מעמיק","proof-link",'data-depth="3"')}
+      ${button("wider","לתמונה הרחבה"+ic("arrow"),"explain",'data-depth="2"')}
+    </div>
+  </article>`;
+}
+
+function firstQuestions(rows) {
+  // Give each subject a first turn before repeating one in the general list.
+  const subjects=new Set(), featured=[], more=[], others=[];
+  for(const q of c.topics.distinct(rows)) {
+    if(!q.detail.cross_topic_story){others.push(q);continue;}
+    const topic=c.topics.subjects(q)[0];
+    (subjects.has(topic)?more:featured).push(q);
+    subjects.add(topic);
+  }
+  return [...featured,...more,...others];
+}
+function directory(t) {
+  const special=directoryContent(c,t,tile,topicIcons);
+  if(t.browse==="discover")return special;
+  const zone=zoneOf(t), heading=title(caption(t));
+  const group=t.zone?watched("area:"+t.zone):t.topic?watched("topic:"+t.topic):null;
+  const start=navigation(t)+(group?`<div class="section-head directory-tools">
+    ${t.zone?back("areas","כל האזורים"):back("topics","כל התחומים")}
+    <div class="item-actions">${t.zone?button("map",ic("pin")+"מפה","tiny"):""}${followButton(group)}</div></div>${heading}`:heading);
+  if(special!==null)return start+special;
+  let list, type="";
+  if(t.topic) {
+    const decisions=c.timeline.filter(r=>c.topics.byRecord.get(r.id)?.includes(t.topic));
+    const questions=[...c.insights.filter(q=>q.entry.browse?.includes(t.topic)),
+      ...firstQuestions(c.questions.filter(q=>c.topics.subjects(q).includes(t.topic)))];
+    list=t.records||!questions.length?decisions:questions;
+    if(questions.length&&decisions.length)type=`<div class="row filter">
+      ${button("show-questions","שאלות","outline",`aria-pressed="${!t.records}"`)}
+      ${button("show-records","החלטות","outline",`aria-pressed="${!!t.records}"`)}</div>`;
+  } else if(t.zone) {
+    const local=r=>zone?.records.has(r.id);
+    const stories=c.insights.filter(q=>q.records.some(id=>zone?.records.has(id)));
+    list=[...stories,...c.timeline.filter(local)];
+    if(stories.length)type=hint("הסקירות כוללות החלטות מהאזור. הנתונים הכלליים מתייחסים ליישוב כולו.");
+  } else if(t.browse==="insights")list=bigQuestions();
+  else if(t.browse==="questions")list=firstQuestions(c.questions);
+  else list=c.timeline;
+  const rows=list.slice(0,t.limit||8);
+  return start+type+`<div class="tiles">${rows.map(row=>tile(row,false,row.kind==="insight"?2:undefined)).join("")||hint("לא נמצאו פריטים להצגה.")}</div>`+
+    (list.length>rows.length?button("more","להצגת פריטים נוספים","outline more"):"");
+}
+
+function warning(info) {
+  if(!info.step?.step.warning)return "";
+  const message=info.step.register?info.step.step.warning:"עותק המרשם אינו זמין להשוואה. יש לבדוק את ההחלטה שנמסרה למבקש.";
+  return `<div class="check"><strong>יש לבדוק את המקורות</strong><p>${esc(message)}</p>${
+    info.step.register?cite({doc:c.data.source_copies[info.step.step.register],title:"מרשם הבקשות"},"tiny","מרשם הבקשות"):""}</div>`;
+}
+
+function sourceList(list,standalone=false) {
+  // Group the cited pages under their document without inventing a page range.
+  const groups=new Map(),data=new Map();
+  for(const link of list) {
+    const format=mapFormat(link);
+    if(format){data.set(link.url,{...link,format});continue;}
+    const key=link.doc||link.url;
+    if(!key)continue;
+    if(!groups.has(key))groups.set(key,new Map());
+    groups.get(key).set(link.page||0,link);
+  }
+  const reference=(first,pages,icon)=>{
+    const meta=[first.publisher,formatDate(first.date)].filter(v=>v&&v!==first.title);
+    const title=first.title||first.publisher||"מסמך המקור";
+    return `<div class="reference"><div class="reference-title">${ic(icon)}<div><strong>${esc(title)}</strong>
+      ${meta.length?`<small>${esc(meta.join(" · "))}</small>`:""}</div></div>
+      <div class="pages" role="group" aria-label="${esc(title)}">${pages}</div></div>`;
+  };
+  const documents=[...groups.values()].map(group=>{
+    const links=[...group.values()].sort((a,b)=>a.page-b.page);
+    const first=links[0];
+    const pageButton=link=>cite(link,"tiny",link.page?"":link.doc?"לעותק שנבדק":externalLabel(link));
+    const pages=links.length>5?`${pageButton(first)}<details><summary>עוד ${links.length-1} עמודים</summary>
+      <div>${links.slice(1).map(pageButton).join("")}</div></details>`:links.map(pageButton).join("");
+    return reference(first,pages,"doc");
+  });
+  const rows=[...data.values()].map(s=>reference(s,s.doc?cite(s,"tiny","לעותק שנבדק"):
+    external(s.url,s.format==="GovMap"?"במפת GovMap":s.format),"areas")).join("");
+  const datasets=!rows?"":standalone&&!documents.length?`<div class="map-data">${rows}</div>`:
+    `<details class="map-data" ${documents.length?"":"open"}><summary>נתוני המפה (${data.size})</summary>${rows}</details>`;
+  const label=standalone?"":documents.length>1?"המקורות להסבר":documents.length?"המקור להסבר":"";
+  return documents.length||datasets?`<div class="references">${label?`<h4>${label}</h4>`:""}${documents.join("")}${datasets}</div>`:"";
+}
+function detailStory(info,b) {
+  const {row,answer,request,mapped}=info;
+  let text="";
+  if(row.detail.awaiting_source_review)text=hint("התשובה ממתינה לבדיקת המקורות.");
+  else if(request) {
+    text=hint("זו שאלה פתוחה למועצה. ההחלטות הקשורות מספקות רקע בלבד. עדיין אין במאגר תשובה מאומתת לשאלה.");
+    if(request.request)text+=`<h3>מה לבקש?</h3><p>${esc(request.request)}</p>`;
+    if(request.context_question)text+=`<h3>הרקע לבקשה</h3>`+choice(questionById(request.context_question));
+  } else {
+    const parts=answer?.parts||[];
+    const used=new Set(),data=[];
+    const partLinks=parts.map(p=>refs.part(p).concat((p.map_sources||[]).flatMap(s=>refs.fromSource(s))));
+    const primary=b.primary;
+    const selected=b.part??Math.max(0,partLinks.findIndex(list=>primary&&list.some(s=>s.doc===primary.doc&&s.page===primary.page)));
+    const key=s=>[s.doc||s.url,s.page||1].join("/");
+    text=parts.map((part,index)=>{
+      const list=partLinks[index];
+      for(const s of list)used.add(key(s));
+      const section=b.sections?.[index];
+      const label=section?.title||part.basis||"חלק "+(index+1);
+      let body=section?.text||part.text?`<p>${displayValue(section?.text||part.text)}</p>`:"";
+      const points=section?.points;
+      if(points)body=points.map(point=>{
+        const source=part.sources[point.source];
+        const doc=list.find(l=>l.url===source.url&&l.page===point.page);
+        return `<section class="finding"><div><strong>${esc(point.label)}</strong>${cite(doc,"tiny","למסמך")}</div>
+          <p>${displayValue(point.text)}</p></section>`;
+      }).join("");
+      if(!body&&!list.length)return "";
+      const docs=list.filter(s=>!mapFormat(s));
+      data.push(...list.filter(mapFormat));
+      const support=points&&docs.length?`<details class="support"><summary>כל העמודים שנבדקו</summary>${sourceList(docs)}</details>`:sourceList(docs);
+      return `<details class="part" ${index===selected?"open":""}><summary>${esc(label)}</summary>
+        ${body}${support}</details>`;
+    }).join("");
+    const full=mapped?.answer||row.detail.answer||answer?.answer||row.detail.summary;
+    if(full&&!parts.some(p=>p.text===full)&&(!parts.length||mapped))
+      text+=`<p class="lead">${displayValue(full)}</p>`;
+    const limit=mapped?.limit||row.detail.limitation;
+    if(limit&&limit!==full)text+=alreadyShown(b,limit)?
+      `<details class="support"><summary>מגבלות המידע</summary><p>${displayValue(limit)}</p></details>`:
+      `<aside class="check"><h3>מה חשוב לדעת?</h3><p>${displayValue(limit)}</p></aside>`;
+    if(mapped?.table)text+=comparison(mapped.table,false);
+    for(const item of mapped?.choices||[])text+=`<details><summary>${esc(item.name)}</summary><p>${esc(item.text)}</p></details>`;
+    if(row.detail.record_note!==limit)text+=hint(row.detail.record_note);
+    const extra=refs.all(info).filter(s=>!used.has(key(s)));
+    data.push(...extra.filter(mapFormat));
+    const more=extra.filter(s=>!mapFormat(s));
+    if(more.length)text+=parts.length?`<details><summary>מקורות נוספים לשאלה</summary>${sourceList(more)}</details>`:sourceList(more);
+    text+=sourceList(data);
+    for(const [kind,id] of row.detail.parts||[])text+=choice(questionById(id,kind));
+    if(mapped?.story_question&&!answer)text+=choice(questionById(mapped.story_question));
+  }
+  return text;
+}
+
+function followedItems() {
+  return c.subscriptions.entries().flatMap(([key,seen])=>{
+    const row=watched(key);
+    if(!row)return [];
+    const version=watchVersion(row);
+    // Older bookmarks for standalone answers stored only the year. A
+    // format change alone is not a published update.
+    const changed=seen!==version&&!(version.startsWith("item:")&&seen===String(row.relevance_year||""));
+    return [{row,changed}];
+  });
+}
+
+function updateFollows() {
+  const changed=followedItems().some(entry=>entry.changed);
+  for(const dot of document.querySelectorAll(".update-dot"))dot.hidden=!changed;
+  if(active.browse==="saved")story.innerHTML=watchlist();
+  else {
+    const control=document.querySelector(".item-actions .save");
+    const row=control&&watched(control.dataset.key);
+    if(row)control.outerHTML=followButton(row);
+  }
+}
+
+function watchlist() {
+  const list=followedItems().reverse().sort((a,b)=>Number(b.changed)-Number(a.changed));
+  const head=title("המעקב שלי");
+  if(!list.length)return `${head}<div class="empty-saved">${ic("bookmark")}
+    <h2>עדיין אין פריטים במעקב</h2>
+    <p>בחרו <strong>+ למעקב</strong> בפריט, בתחום או באזור כדי לחזור אליה מכאן.</p>
+    ${button("home",ic("pin")+"למפה ולחיפוש","outline")}</div>`;
+  return head+hint("המעקב נשמר בדפדפן הזה בלבד. פריטים שהתעדכנו יופיעו בראש הרשימה.")+
+    `<div class="tracked">${list.map(({row,changed})=>`<div class="tracked-item">
+      ${watchTile(row,changed)}${followButton(row,true)}</div>`).join("")}</div>`;
+}
+
+function toolbar(t,modal) {
+  const city=c.name;
+  const scope=modal&&t.doc?t.doc.record:context(t);
+  const search=controls(t,city,scope,contextName(scope),modal,isHome(t));
+  if(modal) {
+    const label="סגירה";
+    return `<div class="bar">${button("close",ic("close"),"close",`aria-label="${label}" title="${label}"`)}${search}</div>`;
+  }
+  const brand=button("home",mark+"הרשות שלי","logo",'aria-label="לדף הבית"');
+  const updates=followedItems().some(entry=>entry.changed);
+  const dot=`<span class="update-dot" role="img" aria-label="יש עדכונים" ${updates?"":"hidden"}></span>`;
+  const tools=`<div class="tools">
+    ${button("discover",ic("compass")+"<span>לגלות</span>","soft discover",rowOf(t)?
+      'title="מה קשור לנושא הזה?" aria-label="לגלות" aria-expanded="false" aria-controls="connections"':
+      'title="סקירות, מימון, נושאים ומועצה" aria-label="לגלות"'+(t.browse==="discover"?' aria-current="page"':''))}
+    ${shareButton}
+    ${button("saved",ic("bookmark")+"<span>מעקב</span>"+dot,"soft watches",'aria-label="מעקב" title="מעקב"'+(t.browse==="saved"?' aria-current="page"':''))}
+    ${button("new",ic("plus")+"<span>נושא נוסף</span>","soft add-tab",'aria-label="נושא נוסף" title="נושא נוסף"')}
+    ${canIdentify(t)?identityButton():""}</div>`;
+  const strip=tabs.length===1?"":`<nav class="strip" aria-label="נושאים ושאלות פתוחים">
+    ${tabs.map(item=>`<div class="tab${item===active?" selected":""}">
+      ${button("pick",tabIcon(item)+`<span>${esc(tabTitle(item))}</span>`,item===active?"current":"",
+        `data-key="${esc(item.uid)}" title="${esc(tabTitle(item))}"`)}
+      ${button("remove",ic("close"),"tab-close",`data-key="${esc(item.uid)}" aria-label="סגירת ${esc(tabTitle(item))}" title="סגירת הלשונית"`)}
+    </div>`).join("")}</nav>`;
+  return `<div class="bar">${brand}${search}${tools}</div>${strip}`;
+}
+const connections=$("#connections");
+function hideConnections(restore=false){
+  connections.hidden=true;
+  const control=$("#top .discover");
+  if(control?.hasAttribute("aria-controls"))control.setAttribute("aria-expanded","false");
+  if(restore){
+    const nested=$("#investigation")?.contentDocument?.querySelector("#pt-dialog[open] #pt-dialog-title");
+    (nested||control)?.focus({preventScroll:true});
+  }
+}
+function toggleConnections(t){
+  if(!connections.hidden)return hideConnections();
+  requests.dismiss();
+  const btn=$("#top .discover");
+  const rect=btn.getBoundingClientRect();
+  const level=layerOf(t);
+  const selection=desk.inspected(t);
+  const menu=views.connections(infoOf(selection),level,selection);
+  const label=["","לגלות עוד בנושא","לגלות את ההקשר","לבדוק את הראיות"][level];
+  connections.innerHTML=`<div class="popover-title"><strong>${ic("compass")}${label}</strong>
+      ${button("dismiss-connections",ic("close"),"tiny",'aria-label="סגירה"')}</div>
+      <h2 id="connections-title">${esc(menu.title)}</h2>
+      ${menu.focus?`<p class="connection-focus">${esc(menu.focus)}</p>`:""}
+      ${menu.html}
+      ${button("directory",ic("layers")+"לכל הנושאים ב"+esc(c.name)+ic("arrow"),"all-topics")}`;
+  const top=$("#top").getBoundingClientRect().bottom;
+  connections.style.top=top+6+"px";
+  connections.style.maxHeight="calc(100dvh - "+(top+20)+"px)";
+  connections.style.left=Math.max(8,Math.min(innerWidth-438,rect.left-110))+"px";
+  connections.hidden=false;
+  btn.setAttribute("aria-expanded","true");
+  connections.scrollTop=0;
+  connections.querySelector("button")?.focus({preventScroll:true});
+}
+for(const event of ["pointerdown","focusin"])document.addEventListener(event,e=>{
+  if(!connections.hidden&&!e.target.closest("#connections,#top .discover"))hideConnections();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!connections.hidden){e.preventDefault();hideConnections(true);}
+});
+for(const event of ["resize","blur"])window.addEventListener(event,()=>{if(!connections.hidden)hideConnections();});
+function clearPopup() {
+  popup?.onClose?.();
+  popup=null;
+}
+function openInfo(options) {
+  if(panel.open||!options.opener?.getClientRects().length)return;
+  requests.dismiss();
+  popup=options;
+  renderModal();
+  return closeModal;
+}
+function renderModal() {
+  const {doc}=active;
+  const showing=!!(doc||popup);
+  infoBody.replaceChildren();
+  if(!doc)content.replaceChildren();
+  if(!showing) {
+    if(panel.open)panel.close();
+    $("#modal-top").replaceChildren();
+    return;
+  }
+  $("#modal-top").innerHTML=toolbar(active,true);
+  content.hidden=!doc;
+  infoBody.hidden=!!doc;
+  panel.dataset.view=doc?"source":"place";
+  panel.setAttribute("aria-labelledby",doc?"panel-title":"info-title");
+  if(doc)viewer(content,doc,infoOf(active)).then(()=>{
+    if(active.doc===doc&&!content.querySelector(".share"))content.querySelector("#panel-title")?.insertAdjacentHTML("afterbegin",shareButton);
+  });
+  else {
+    infoBody.innerHTML=`<div class="info-heading">${shareButton}
+      <span class="info-kind">${ic(popup.icon||"pin")}${esc(popup.label||"מידע במפה")}</span>
+      <h2 id="info-title">${esc(popup.title||caption(active))}</h2></div>`;
+    infoBody.append(popup.body);
+  }
+  if(!panel.open)panel.showModal();
+  panel.scrollTop=doc?.y||0;
+  panel.querySelector(".close").focus({preventScroll:true});
+}
+function render() {
+  hideConnections();
+  const t=active, info=infoOf(t), big=t.big;
+  document.title=(t.ask?"שאלה":caption(t))+" · הרשות שלי";
+  $("#top").innerHTML=toolbar(t,false);
+  $("#top .current")?.setAttribute("aria-current","page");
+  $("#top .selected")?.scrollIntoView({inline:"nearest",block:"nearest"});
+  const home=isHome(t),tracking=t.browse==="saved"&&!big;
+  const layer=layerOf(t), spread=!!info.row&&layer===2&&!big;
+  const deep=!!info.row&&layer===3&&!big;
+  $("#desk").hidden=!deep;
+  if(!deep)desk.stop();
+  page.className=home?"home":tracking?"tracking":big?"large":t.ask?"answers":
+    deep?"investigate":spread?"background":info.row?"reading":"explore";
+  document.body.dataset.layer=layer;
+  syncIdentity();
+  depth.hidden=!info.row||!!big||layer===1;
+  depth.innerHTML=depth.hidden?"":depthBar(t,info);
+  $("#reader-home").hidden=!home;
+  story.hidden=!!big||home||deep;
+  if(deep){
+    story.replaceChildren();
+    desk.show(t,info);
+  }else if(spread){
+    story.innerHTML=views.layout(info,layer,t.moment).main;
+    const view=t.views?.[layer];
+    if(view)story.querySelectorAll("details").forEach((d,i)=>d.open=view.open.includes(i));
+  }else story.innerHTML=home||big?"":tracking?watchlist():t.ask?reply(t,c,tile):
+    info.row?frontCard(info):directory(t);
+  if(t.ask)page.classList.toggle("pending",!!story.querySelector(".ask-state"));
+  if(home)local.show(t);
+  displayMap();
+  renderModal();
+}
+
+function displayMap() {
+  const t=active;
+  $("#geo").hidden=!t.big&&(!page.classList.contains("reading")||narrow.matches);
+  if(!$("#geo").hidden)map.show(t,infoOf(t),zoneOf(t));
+}
+function readingPane() {
+  return story.querySelector(".brief-body")||story;
+}
+function changeDepth(n) {
+  if(!rowOf(active)||![1,2,3].includes(n))return;
+  if(layerOf(active)===n&&!active.big&&!panel.open)return;
+  remember();
+  Object.assign(active,{layer:n,big:false,doc:null,y:active.views?.[n]?.y||0});
+  display();
+}
+
+// A session records only public routes and source positions. Unsent drafts,
+// user-entered questions, responses, and map coordinates stay in memory.
+function publicState(t) {
+  const {uid,key,browse,topic,zone,big,limit,records,y,mapY,doc}=t;
+  const preview=t.preview;
+  return {uid,key,browse,topic,zone,big,limit,records,y,mapY,from:t.from,layer:layerOf(t),
+    views:t.views,desk:t.desk,moment:t.moment,wide:t.wide,preview:preview&&{id:preview.id,page:preview.page,record:preview.record,zoom:preview.zoom},
+    doc:doc&&!t.ask?{id:doc.id,record:doc.record,page:doc.page,zoom:doc.zoom,y:doc.y,left:doc.left}:null};
+}
+function restored(s) {
+  if(!s||typeof s.uid!=="string")return;
+  const row=c.items.get(s.key);
+  if(s.key&&!row||s.topic&&!c.topics.labels.has(s.topic))return;
+  const t=publicState(s);
+  if(row&&t.preview){
+    const link=views.documents(c.describe(row),t.moment).find(link=>link.doc===t.preview.id);
+    if(link&&documentId(link.doc)&&Number.isSafeInteger(t.preview.page)&&t.preview.page>0)t.preview.title=link.title;
+    else t.preview=null;
+  }
+  if(t.doc) {
+    const source=row&&views.documents(c.describe(row),t.moment).find(link=>link.doc===t.doc.id);
+    if(!source||!documentId(t.doc.id)||!Number.isSafeInteger(t.doc.page)||t.doc.page<1)t.doc=null;
+    else {
+      t.doc.title=source?.title||"מסמך המקור";
+      if(!c.records.has(t.doc.record))t.doc.record="";
+    }
+  }
+  return t;
+}
+function route(t) {
+  const r=rowOf(t), url=new URL("/",location.origin);
+  if(r)url.searchParams.set(r.kind,r.id);
+  else if(t.topic)url.searchParams.set("topic",t.topic);
+  else if(t.zone)url.searchParams.set("area",t.zone);
+  else if(t.browse)url.searchParams.set("browse",t.browse);
+  if(r&&(layerOf(t)>1||defaultLevel(r)!==layerOf(t)))url.searchParams.set("layer",layerOf(t));
+  if(t.big)url.searchParams.set("map","1");
+  return url.pathname+url.search;
+}
+// Shared links identify a public item and selection, never the tab session.
+function shareLink(t,info,level) {
+  const url=new URL(route(t),location.href),q=url.searchParams;
+  if(t.topic&&t.records)q.set("list","records");
+  if(info.row&&level>1&&Number.isInteger(t.moment)){
+    const e=views.currentStage(info,t.moment);
+    if(e)q.set("at",e.id);
+  }
+  if(info.row&&level===3){
+    if(["progress","native"].includes(t.desk?.mode))q.set("mode",t.desk.mode);
+    else if(t.desk?.study!=null)q.set("study",Number(t.desk.study)+1);
+  }
+  const file=t.doc||(level===3&&t.preview);
+  if(file&&info.row){
+    if(!views.documents(info,t.moment).some(d=>d.doc===file.id))return null;
+    q.set(t.doc?"source":"preview",file.id);
+    q.set("page",file.page);
+  }
+  return url.href;
+}
+function fromURL() {
+  const params=new URLSearchParams(location.search), hash=new URLSearchParams(location.hash.slice(1));
+  let key;
+  for(const [kind,id] of [...hash,...params]) {
+    if(c.items.has(kind+":"+id)){key=kind+":"+id;break;}
+  }
+  const section=params.get("section")||"";
+  if(!key&&section.startsWith("insights-")&&c.items.has("insight:"+section.slice(9)))key="insight:"+section.slice(9);
+  const t={uid:uid(),key,big:params.get("map")==="1"};
+  const requested=Number(params.get("layer"));
+  t.layer=[1,2,3].includes(requested)?requested:["records","details"].includes(params.get("view"))?3:section?2:defaultLevel(rowOf(t));
+  if(!key) {
+    if(["insights","finance","officials","topics"].includes(section))t.browse=section;
+    else if(c.topics.labels.has(params.get("topic")))t.topic=params.get("topic");
+    else if(params.get("area"))t.zone=params.get("area");
+    else if(directoryLabel(params.get("browse"))||params.get("browse")==="saved")t.browse=params.get("browse");
+    t.layer=isHome(t)||t.browse==="saved"?1:2;
+    if(isHome(t))t.big=false;
+    if(t.topic&&params.get("list")==="records")t.records=true;
+    return t;
+  }
+  const info=infoOf(t);
+  if(t.layer>1&&params.has("at")){
+    const i=milestones(c,info).findIndex(e=>e.id===params.get("at"));
+    if(i>=0)t.moment=i;
+  }
+  if(t.layer===3){
+    const mode=params.get("mode"),study=Number(params.get("study"))-1;
+    if(info.record&&["progress","native"].includes(mode))t.desk={mode};
+    else if(Number.isInteger(study)&&views.examine(info,t.moment).checks?.[study]?.study)t.desk={study:String(study)};
+  }
+  if(params.has("source")||t.layer===3&&params.has("preview")){
+    const field=params.has("source")?"doc":"preview";
+    t[field]={id:params.get(field==="doc"?"source":"preview"),page:Number(params.get("page")),record:context(t)};
+    return restored(t);
+  }
+  return t;
+}
+function save() {
+  try{sessionStorage.setItem(storageKey,JSON.stringify({active:active.uid,tabs:tabs.filter(t=>!t.ask).map(publicState)}));}catch{}
+}
+function capture() {
+  if(!$("#desk").hidden)desk.snapshot();
+  active.y=readingPane().scrollTop;
+  if(rowOf(active)&&!active.big){
+    active.views??={};
+    active.views[layerOf(active)]={y:active.y,open:[...story.querySelectorAll("details")].flatMap((d,i)=>d.open?[i]:[])};
+  }
+  if(active.doc&&panel.open) {
+    active.doc.y=panel.scrollTop;
+    active.doc.left=panel.querySelector(".page-image")?.scrollLeft||0;
+  }
+}
+function remember() {
+  capture();
+  history.replaceState({...publicState(active),previousTab:history.state?.previousTab,sourceStep:!!active.doc&&history.state?.sourceStep},"",route(active));
+  save();
+}
+function display(push=true) {
+  requests?.dismiss();
+  clearPopup();
+  const snapshot=publicState(active);
+  const previous=history.state;
+  if(push&&previous?.uid!==active.uid)snapshot.previousTab=previous?.uid;
+  if(!push&&previous?.uid===active.uid)snapshot.previousTab=previous.previousTab;
+  if(!push&&active.doc&&history.state?.sourceStep)snapshot.sourceStep=true;
+  history[push?"pushState":"replaceState"](snapshot,"",route(active));
+  render();
+  if(!panel.open)page.focus({preventScroll:true});
+  readingPane().scrollTop=active.y||0;
+  save();
+}
+function navigate(fields,add=false) {
+  remember();
+  const next={uid:add?uid():active.uid,from:add?active.uid:active.from,...fields};
+  if(add)tabs.push(next);
+  else tabs[tabs.indexOf(active)]=next;
+  active=next;
+  display();
+}
+function pick(id) {
+  const found=tabs.find(t=>t.uid===id);
+  if(!found||found===active)return;
+  remember();
+  active=found;
+  display();
+}
+function visit(key,level) {
+  const row=c.items.get(key);
+  if(!row)return;
+  if(c.subscriptions.has(key))c.subscriptions.save(key,c.version(row));
+  const previous=tabs.find(t=>t.key===key);
+  if(previous){
+    if(previous!==active)pick(previous.uid);
+    if(level)return changeDepth(level);
+    if(panel.open)closeModal();
+    return;
+  }
+  navigate({key,layer:level||defaultLevel(row)},true);
+}
+function directoryTab(fields){
+  if(fields.browse==="discover"){
+    const existing=tabs.find(t=>t.browse==="discover");
+    if(existing)return pick(existing.uid);
+  }
+  navigate({...fields,layer:2},!page.classList.contains("explore"));
+}
+function closeModal() {
+  requests.dismiss();
+  if(active.doc) {
+    if(history.state?.sourceStep)return history.back();
+    dismissSource();
+    return remember();
+  }
+  if(popup) {
+    const {opener}=popup;
+    clearPopup();
+    renderModal();
+    opener.focus({preventScroll:true});
+  }
+}
+function dismissSource() {
+  active.doc=null;
+  renderModal();
+  const opener=returnFocus?.isConnected ? returnFocus : panel.open?panel.querySelector(".close"):page;
+  returnFocus=null;
+  opener.focus({preventScroll:true});
+}
+function openDoc(source,opener) {
+  if(!documentId(source.doc))return;
+  remember();
+  const alreadyOpen=!!active.doc;
+  clearPopup();
+  returnFocus=opener||document.activeElement;
+  const record=source.record??context(active);
+  active.doc={id:source.doc,page:Number(source.page)||1,title:source.title,wide:active.wide,
+    record:c.records.has(record)?record:""};
+  if(!alreadyOpen)history.pushState({...publicState(active),sourceStep:true},"",route(active));
+  renderModal();
+  remember();
+}
+function showPage(page) {
+  const doc=active.doc;
+  if(!doc||!Number.isInteger(page)||page<1||page>doc.meta?.pages)return;
+  Object.assign(doc,{page,y:0,left:0});
+  renderModal();
+  remember();
+}
+
+function action(target) {
+  const {do:a,key}=target.dataset, t=active;
+  if(a!=="discover"&&!connections.hidden)hideConnections();
+  switch(a) {
+    case "go":case "related": return visit(key,Number(target.dataset.depth)||undefined);
+    case "depth":return changeDepth(Number(target.dataset.depth));
+    case "moment":{
+      const index=Number(target.dataset.index);
+      if(rowOf(t)?.kind==="project"&&index!==t.moment){t.preview=null;t.desk=null;}
+      t.moment=index;
+      const track=story.querySelector(".chronology");
+      const info=infoOf(t);
+      track.innerHTML=chronology(c,refs,info,t.moment,brief(info));
+      const selected=track.querySelector('.moment[aria-pressed=true]');
+      selected.focus({preventScroll:true});
+      selected.scrollIntoView({block:"nearest",inline:"nearest"});
+      return remember();
+    }
+    case "wider":return changeDepth(2);
+    case "proof":return changeDepth(3);
+    case "retry-desk":desk.stop();return desk.show(t,infoOf(t));
+    case "directory":return directoryTab({browse:"discover"});
+    case "account":return openAccount();
+    case "share":{
+      requests.dismiss();
+      const selection=desk.inspected(t),info=infoOf(selection),level=layerOf(t);
+      return openShare({city:c.name,title:caption(selection),t:selection,info,level,brief,views,popup,
+        source:primarySource(info),link:shareLink(selection,info,level)});
+    }
+    case "expand-doc":if(t.preview)return openDoc({...t.preview,doc:t.preview.id},target);return;
+    case "home": {
+      if(isHome(t))return;
+      const home=tabs.find(isHome);
+      if(home)return pick(home.uid);
+      return navigate({},isArticle(t));
+    }
+    case "new":return navigate({layer:1},true);
+    case "pick": return pick(key);
+    case "remove": {
+      const i=tabs.findIndex(tab=>tab.uid===key);
+      if(i<0)return;
+      capture();
+      const [removed]=tabs.splice(i,1);
+      removed.ask?.controller?.abort();
+      if(!tabs.length)tabs.push({uid:uid()});
+      if(removed===active){
+        const next=tabs.find(item=>item.uid===removed.from)||tabs[Math.min(i,tabs.length-1)];
+        // Closing a fresh child tab should not leave its opener twice in
+        // browser history. The popstate handler restores the previous view.
+        if(history.state?.previousTab===next.uid)return history.back();
+        active=next;
+      }
+      display(false);
+      if(!panel.open)$("#top .current")?.focus({preventScroll:true});
+      return;
+    }
+    case "saved": {
+      const saved=tabs.find(item=>item.browse==="saved");
+      if(saved)return pick(saved.uid);
+      return navigate({browse:"saved"},true);
+    }
+    case "dismiss-connections":return hideConnections(true);
+    case "discover":
+      if(rowOf(t)&&target.classList?.contains("discover"))return toggleConnections(t);
+      return directoryTab({browse:"discover"});
+    case "finance":case "officials":case "projects":
+    case "insights":case "topics":case "records":case "areas":case "questions":
+      return directoryTab({browse:a});
+    case "zone": case "topic":{
+      const id=(a==="zone"?"area":"topic")+":"+key;
+      if(c.subscriptions.has(id)&&watched(id))c.subscriptions.save(id,watchVersion(watched(id)));
+      const previous=tabs.find(tab=>tab[a]===key);
+      if(previous)return pick(previous.uid);
+      return directoryTab({[a]:key});
+    }
+    case "show-questions": case "show-records":
+      t.records=a==="show-records"; t.limit=8; t.y=0;return display(false);
+    case "more": {
+      const y=story.scrollTop;
+      t.limit=(t.limit||(["projects","finance","officials"].includes(t.browse)?12:8))+12;render();story.scrollTop=y;return remember();
+    }
+    case "summary":return changeDepth(1);
+    case "map":
+      remember();
+      if(t.big){t.big=false;t.y=t.mapY;}
+      else {t.mapY=t.y;t.big=true;t.y=0;}
+      display();
+      return;
+    case "retry-map":
+      if(!c.geo)return loadMap();
+      return map.retry();
+    case "references":{
+      const info=infoOf(t),body=document.createElement("div");
+      body.innerHTML=sourceList(brief(info).references,true);
+      return openInfo({opener:target,title:info.title,label:target.textContent,icon:"book",body});
+    }
+    case "source":{
+      return openDoc(target.dataset,target);
+    }
+    case "close":return closeModal();
+    case "prev":return showPage(t.doc.page-1);
+    case "next":return showPage(t.doc.page+1);
+    case "zoom":t.doc.zoom=!t.doc.zoom;return showPage(t.doc.page);
+    case "retry-doc":t.doc.error=false;t.doc.meta=null;return renderModal();
+    case "save":{
+      const row=watched(key);
+      if(!row)return;
+      const result=c.subscriptions.save(key,c.subscriptions.has(key)?null:watchVersion(row));
+      if(!result){target.textContent="השמירה נכשלה";return;}
+      const area=target.closest(".item-actions")||story;
+      const index=[...area.querySelectorAll(".save")].indexOf(target);
+      updateFollows();
+      const buttons=area.querySelectorAll(".save");
+      (buttons[Math.min(index,buttons.length-1)]||story.querySelector("button")).focus({preventScroll:true});
+      return;
+    }
+    case "retry-ask":return requests.retry(t);
+    case "previous":return tabs.some(item=>item.uid===t.from)?pick(t.from):history.back();
+  }
+}
+async function loadMap() {
+  c.mapFailed=false;
+  try{await geography(c);}catch{c.mapFailed=true;}
+  if(!active)return;
+  requests?.mapReady();
+  if(isHome(active))return local.show(active);
+  const info=infoOf(active);
+  if(["map-question","renter-question"].includes(info.row?.kind)||active.browse==="areas"||active.zone) {
+    if(!info.row||layerOf(active)===1)story.innerHTML=info.row?frontCard(info):directory(active);
+  } else if(active.browse==="saved"){
+    if(c.subscriptions.entries().some(([key])=>c.describe(c.items.get(key)).mapped))updateFollows();
+  } else if(!isArticle(active)) {
+    // Keep buttons under the pointer in place while the map finishes loading.
+    for(const card of story.querySelectorAll(".tile[data-key]")) {
+      const row=c.items.get(card.dataset.key);
+      if(!row||!c.describe(row).mapped)continue;
+      card.innerHTML=tileContent(row,false);
+    }
+  }
+  if(!$("#geo").hidden)map.show(active,info,zoneOf(active));
+}
+async function start() {
+  $("#near-tools").insertAdjacentHTML("afterbegin",town);
+  loadCities();
+  c=await load();
+  refs=sources(c);
+  views=layers(c,refs,{sourceList,detailStory,brief});
+  desk=investigation(c,views,{action,visit,save,current:()=>active});
+  map=makeMap(c,openInfo);
+  local=nearby(c,choice,()=>requests?.dismiss(),openInfo);
+  history.scrollRestoration="manual";
+  let saved;
+  try {saved=JSON.parse(sessionStorage.getItem(storageKey));}catch{}
+  // Some public questions only exist in the map catalogue.
+  const mapRoute=/(?:area|(?:map|renter)-question)=/.test(location.href)||saved?.tabs?.some(t=>/^(?:map|renter)-question:/.test(t?.key))||
+    c.subscriptions.entries().some(([key])=>/^(area|(?:map|renter)-question):/.test(key));
+  if(mapRoute)await loadMap();
+  const routeTab=fromURL();
+  try {
+    tabs=(saved?.tabs||[]).map(restored).filter(Boolean);
+    active=tabs.find(t=>t.uid===history.state?.uid&&route(t)===route(routeTab));
+  } catch {}
+  if(!active) {
+    active=routeTab;tabs.push(active);
+  }
+  requests=connectQuestions({
+    c,choice,visit,openDoc,context:()=>active.doc?.record??context(active),
+    current:()=>active,home:()=>isHome(active)&&!panel.open,local,
+    related:()=>{
+      if(active.doc&&active.doc.record!==context(active))
+        return c.related(c.describe(c.items.get("record:"+active.doc.record)));
+      return isArticle(active)?c.related(infoOf(active)):basics();
+    },
+    source:()=>{const info=infoOf(active);return info.row&&primarySource(info,brief(info));},
+    selectPlace:place=>{
+      if(!isHome(active)||panel.open)navigate({},true);
+      local.select(place);
+    },
+    openDirectory:(kind,key)=>directoryTab({[kind]:key}),
+    command:a=>{
+      if(panel.open){active.doc=null;clearPopup();renderModal();}
+      action({dataset:{do:a}});
+    },
+    submit:ask=>navigate({ask,layer:layerOf(active),from:active.uid},true),
+    update:t=>{
+      if(active!==t)return;
+      story.innerHTML=reply(t,c,tile);
+      page.classList.toggle("pending",!!story.querySelector(".ask-state"));
+    }
+  });
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-do]");
+    if(b)action(b);
+  });
+  story.addEventListener("change",e=>{
+    if(e.target.matches(".section-picker select"))directoryTab({browse:e.target.value});
+  });
+  document.addEventListener("click",e=>{
+    const a=e.target.closest("a[href]");
+    if(!a||a.origin!==location.origin||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const id=new URL(a.href).searchParams.get("record");
+    if(a.pathname==="/"&&id&&c.records.has(id)){e.preventDefault();visit("record:"+id,3);}
+  });
+  panel.addEventListener("cancel",e=>{e.preventDefault();closeModal();});
+  panel.addEventListener("change",e=>{if(e.target.matches("[data-pages]"))showPage(Number(e.target.value));});
+  narrow.addEventListener("change",displayMap);
+  window.addEventListener("pagehide",remember);
+  window.addEventListener("storage",e=>{
+    if(e.key===null||e.key==="reader.follows.v1."+c.city){
+      c.reloadFollows();
+      updateFollows();
+    }
+  });
+  window.addEventListener("popstate",e=>{
+    capture();
+    const prior=tabs.find(t=>t.uid===e.state?.uid);
+    const restoredTab=restored(e.state)||fromURL();
+    if(prior===active&&active.doc&&!e.state?.sourceStep&&!restoredTab.doc&&route(active)===route(restoredTab)) {
+      dismissSource();save();return;
+    }
+    if(prior) {
+      const same=active===prior;
+      active=prior;
+      if(!prior.ask && (prior.key!==restoredTab.key || route(prior)!==route(restoredTab))) {
+        if(prior.key&&prior.key===restoredTab.key){
+          restoredTab.views=prior.views;restoredTab.preview=prior.preview;
+          restoredTab.desk=prior.desk;restoredTab.moment=prior.moment;
+          restoredTab.draft=prior.draft;restoredTab.camera=prior.camera;
+          if(!restoredTab.big)restoredTab.y=prior.views?.[layerOf(restoredTab)]?.y||0;
+        }
+        tabs[tabs.indexOf(prior)]=restoredTab;
+        active=restoredTab;
+      } else if(same) {
+        if(!e.state?.sourceStep&&!restoredTab.doc)active.doc=null;
+        else if(restoredTab.doc)active.doc=restoredTab.doc;
+      }
+    } else {
+      if(!isArticle(active))tabs.splice(tabs.indexOf(active),1);
+      active=restoredTab;tabs.push(active);
+    }
+    display(false);
+    if(!panel.open)returnFocus=null;
+  });
+  display(false);
+  if(!mapRoute)loadMap();
+}
+start().catch(error=>{
+  console.error(error);
+  story.innerHTML='<h1>לא ניתן לטעון את המידע כרגע</h1><p>בדקו שאתר הרשות המקומי זמין ונסו שוב.</p><a href="/">טעינה מחדש</a>';
+});
