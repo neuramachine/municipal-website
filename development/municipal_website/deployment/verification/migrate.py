@@ -281,6 +281,55 @@ def activate_archive_baseline(old, sources, pins, gid, backup):
     return baseline
 
 
+def check_refresh_unused():
+    require(not os.path.lexists(g1.TRUST/g1.MAP_SPENT), 'Map refresh already consumed')
+    require(not os.path.lexists(g1.TRUST/g1.MAP_REFRESH), 'Inspect interrupted map refresh')
+
+
+def refresh_baseline(old, original, sources, pins, gid, backup):
+    check_refresh_unused()
+    require(manage.current() == old and manage.installed_pin(old) == original,
+            'Running release changed before map refresh')
+    g1.check_map_refresh(original, pins)
+    require(g1.permit(pins['candidate']) == g1.permit(pins['rollback']) == pins,
+            'Unauthorized map refresh')
+    path = g1.TRUST/g1.MAP_REFRESH
+    spent = g1.TRUST/g1.MAP_SPENT
+    record = g1.canonical(dict(pid=os.getpid(), original=original, pair=pins))
+    with path.open('xb') as stream:
+        os.fchmod(stream.fileno(), 0o600)
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        stream.write(record)
+        stream.flush()
+        os.fsync(stream.fileno())
+        try:
+            baseline = stage(sources['rollback'], gid, ARCHIVE_ORIGIN)
+
+            def guard():
+                require(read(path) == record and manage.current() == old and
+                        manage.filehash(old/'release.json') == original, 'Map refresh changed')
+                # Spend permission only after the private worker answers prepared.
+                # Keep the same lock on the inode for immediate restoration only.
+                os.link(path, spent)
+                path.unlink()
+                directory = os.open(g1.TRUST, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
+
+            promote(old, baseline, before_commit=guard)
+        except BaseException:
+            if not os.path.lexists(spent):
+                ready(old, True)
+                require(read(path) == record, 'Interrupted map preparation')
+                path.rename(backup/g1.MAP_REFRESH)
+            raise
+    check_baseline(baseline, pins, False)
+    print('Qualified map rollback active on both hosts.', flush=True)
+    return baseline
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
@@ -289,7 +338,10 @@ def main():
                                  help='Check the recorded stop and enrolled pair without staging or switching')
     run = actions.add_parser('deploy', allow_abbrev=False)
     run.add_argument('--authorize-deployment', required=True, metavar='QUALIFICATION_SHA256')
-    run.add_argument('--recover-archive-transition', action='store_true',
+    mode = run.add_mutually_exclusive_group()
+    mode.add_argument('--refresh-map-rollback', metavar='ACTIVE_MANIFEST_SHA256',
+                      help='Stage the qualified map-only update of this running release first')
+    mode.add_argument('--recover-archive-transition', action='store_true',
                      help='Recover only the recorded stop with its newly qualified pair')
     for command in (inspect, run):
         command.add_argument('candidate', type=Path)
@@ -303,15 +355,23 @@ def main():
         print('Legacy identity, models, routing, Google configuration and receipt checked')
         return
     recovery = args.action == 'inspect-recovery' or args.recover_archive_transition
+    refresh = getattr(args, 'refresh_map_rollback', None)
     gid = grp.getgrnam(manage.ACCOUNT).gr_gid
     with manage.lock():
         stable = (manage.ROOT/'run/switch.sock').is_socket()
         require(stable or not recovery, 'Archive transition requires the stable listener')
+        require(stable or refresh is None, 'Map refresh requires the stable listener')
         old = manage.current() if stable else inspect_legacy()
         sources, pins = prepare(args.candidate, args.rollback)
         if stable:
             configuration(manage.ROOT)
-            check_baseline(old, pins, recovery)
+            if refresh is None:
+                check_baseline(old, pins, recovery)
+            else:
+                check_refresh_unused()
+                require(manage.installed_pin(old) == refresh, 'Wrong running release for map refresh')
+                g1.check_map_refresh(refresh, pins)
+                ready(old, True)
         if args.action == 'inspect-recovery':
             print('Previous stop, backup, active routes and enrolled replacement pair checked. No switch.')
             return
@@ -324,11 +384,13 @@ def main():
             (backup/name).write_bytes(read(manage.ROOT/'bin'/name))
         snapshot(backup, 'online')
         g1.authorize(pins, args.authorize_deployment)
-        if recovery:
+        if refresh is not None:
+            baseline = refresh_baseline(old, refresh, sources, pins, gid, backup)
+        elif recovery:
             baseline = activate_archive_baseline(old, sources, pins, gid, backup)
         else:
             baseline = old if stable else stage(sources['rollback'], gid)
-        candidate = stage(sources['candidate'], gid, ARCHIVE_ORIGIN if recovery else ORIGIN)
+        candidate = stage(sources['candidate'], gid, ARCHIVE_ORIGIN if recovery or refresh is not None else ORIGIN)
         if stable:
             require(manage.current() == baseline, 'Running release changed')
             promote(baseline, candidate)

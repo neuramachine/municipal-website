@@ -231,6 +231,119 @@ class Preparation(unittest.TestCase):
                 operation.assert_not_called()
             self.assertFalse(list(self.trust.iterdir()))
 
+    def test_map_rollback_upgrade(self):
+        self.exercise_map_refresh(None)
+
+    def test_map_rollback_refuses_failed_startup(self):
+        self.exercise_map_refresh('startup')
+
+    def test_map_rollback_restores_original_on_bad_routes(self):
+        self.exercise_map_refresh('route')
+
+    def test_map_rollback_stays_active_on_failed_promotion(self):
+        self.exercise_map_refresh('candidate')
+
+    def exercise_map_refresh(self, fault):
+        # Use the real supervisor, link changes, QA pairing and inspector policy.
+        sys.path.insert(0, str(HERE.parent))
+        import test_handoff
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(dir='/tmp'))).resolve()
+        (root/'run').mkdir()
+        old, fixed, new = [root/'releases'/name for name in ('old','fixed','new')]
+        for dest in (old, fixed, new):
+            put(dest/'release.json', g1.canonical(dict(g1.load(self.raw), release=dest.name)))
+        (root/'current').symlink_to(old)
+        old_pin = qa_fixture(self.trust, g1.read(old/'release.json'))
+        new_pin = qa_fixture(self.trust, g1.read(new/'release.json'), g1.read(fixed/'release.json'))
+        pair = g1.mandatory_qa(new_pin)
+        g1.authorize(g1.mandatory_qa(old_pin),'c'*64)
+        backup = self.trust/'backup'
+        backup.mkdir(mode=0o700)
+        token = self.trust/g1.MAP_REFRESH
+
+        def startup(dest):
+            if (fault == 'startup' and dest == fixed) or (fault == 'candidate' and dest == new):
+                raise RuntimeError('Rejected by test')
+        box, _ = test_handoff.local_supervisor(self, root, startup)
+        box.activate(old, old_pin)
+
+        def inspect(dest):
+            raw = g1.read(dest/'release.json')
+            return raw, g1.load(raw), 'mock-inventory'
+
+        def installed(dest):
+            pin = manage.filehash(dest/'release.json')
+            g1.installed(dest.name, pin)
+            return pin
+
+        def ready(dest, stable):
+            self.assertTrue(stable)
+            self.assertEqual(dest, manage.current())
+            self.assertEqual(dest, box.listener.active.release)
+            if fault == 'route' and dest == fixed:
+                raise RuntimeError('bad route')
+
+        def stage(source, gid, origin):
+            self.assertEqual(origin, migrate.ARCHIVE_ORIGIN)
+            self.assertEqual(source, fixed)
+            self.assertEqual(installed(fixed), pair['rollback'])
+            with self.assertRaises(ValueError):
+                installed(new)
+            with patch.object(g1.os,'getppid',return_value=-1), self.assertRaises(ValueError):
+                installed(fixed)
+            return fixed
+
+        def refresh():
+            return migrate.refresh_baseline(old, old_pin, {'rollback':fixed}, pair, 1, backup)
+
+        with (patch.multiple(g1, ROOT=root, MAP_ORIGINAL=old_pin, MAP_PAIR=pair,
+                             protected_tree=Mock(), check_package=inspect, model_inventory=Mock()),
+              patch.object(g1.os,'getppid',return_value=os.getpid()),
+              patch.object(manage,'installed_pin',installed),
+              patch.multiple(migrate,stage=stage,ready=ready)):
+            with self.assertRaises(FileNotFoundError):
+                refresh()
+            g1.authorize(pair,'c'*64)
+            with self.assertRaisesRegex(ValueError,'Wrong map'):
+                g1.check_map_refresh(old_pin, dict(pair, candidate='0'*64))
+            with self.assertRaisesRegex(ValueError,'Wrong map'):
+                g1.check_map_refresh(pair['candidate'], pair)
+            with self.assertRaises(ValueError):
+                installed(fixed)
+            if fault in ('startup','route'):
+                with self.assertRaisesRegex(RuntimeError,'Readiness rejected|bad route'):
+                    refresh()
+                ready(old, True)
+                with self.assertRaises(ValueError):
+                    installed(fixed)
+            else:
+                self.assertEqual(refresh(), fixed)
+                with self.assertRaisesRegex(ValueError,'Inactive'):
+                    installed(old)
+                if fault == 'candidate':
+                    with self.assertRaisesRegex(RuntimeError,'Readiness rejected'):
+                        migrate.promote(fixed, new)
+                else:
+                    migrate.promote(fixed, new)
+                    migrate.promote(new, fixed)
+                ready(fixed, True)
+            self.assertFalse(token.exists())
+            spent = self.trust/g1.MAP_SPENT
+            if fault == 'startup':
+                self.assertFalse(spent.exists())
+                token.write_bytes((backup/g1.MAP_REFRESH).read_bytes())
+                token.chmod(0o600)
+                with self.assertRaisesRegex(ValueError,'interrupted'):
+                    refresh()
+                with self.assertRaisesRegex(ValueError,'Inactive'):
+                    g1.map_refresh_step(old_pin, pair['rollback'])
+            else:
+                self.assertEqual(g1.load(spent.read_bytes())['pair'], pair)
+                with self.assertRaisesRegex(ValueError,'already consumed'):
+                    refresh()
+                with self.assertRaisesRegex(ValueError,'Inactive'):
+                    g1.map_refresh_step(pair['rollback'], old_pin)
+
     def test_archive_transition_and_rollback(self):
         self.exercise_archive_transition(None)
 

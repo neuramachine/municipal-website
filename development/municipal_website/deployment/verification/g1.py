@@ -368,6 +368,48 @@ def archive_step(current, target):
     return True
 
 
+# The live Reader predates the verified GovMap startup fixes. Permit only
+# this reviewed upgrade of its rollback, never a general partner override.
+MAP_ORIGINAL = '53ef788e1482ff0cbf827cd05eba13d65f89a97a857476fc374494ad9c4a5a9d'
+MAP_PAIR = dict(rollback='4e42dbc49b438cb0e3960569e6e76f76664e140900e01b75121ddee27fbadf49',
+                candidate='3b39e6d579943a28f2fd96d2fc60c33f290e78b29872b89028666c0c2db8c9f8')
+MAP_REFRESH = 'map-refresh.json'
+MAP_SPENT = 'map-refresh-spent.json'
+
+
+def check_map_refresh(original, pair):
+    require(original == MAP_ORIGINAL and pair == MAP_PAIR, 'Wrong map refresh packages')
+    permit(original)
+    require(mandatory_qa(pair['candidate']) == mandatory_qa(pair['rollback']) == pair,
+            'Different map refresh pair')
+
+
+def map_refresh_step(current, target):
+    # Only direct children of the active, locked administrator operation
+    # can inspect this edge. Reverse is for restoration before promotion.
+    if {current, target} != {MAP_ORIGINAL, MAP_PAIR['rollback']}:
+        return False
+    name, other = (MAP_REFRESH, MAP_SPENT) if current == MAP_ORIGINAL else (MAP_SPENT, MAP_REFRESH)
+    if not os.path.lexists(TRUST/name):
+        return False
+    require(not os.path.lexists(TRUST/other), 'Conflicting map refresh records')
+    path = trusted(name, private=True)
+    with path.open('rb') as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            pass
+        else:
+            raise ValueError('Inactive map refresh')
+        record = load(read(path))
+        require(record == dict(pid=os.getppid(), original=MAP_ORIGINAL, pair=MAP_PAIR),
+                'Outside active map refresh')
+        permit(MAP_ORIGINAL)
+        require(permit(MAP_PAIR['candidate']) == permit(MAP_PAIR['rollback']) == MAP_PAIR,
+                'Unauthorized map refresh')
+    return True
+
+
 def installed(name, pin):
     require(re.fullmatch('[a-z0-9][a-z0-9-]{0,39}', name), 'Invalid installed name')
     folder = ROOT/'releases'/name
@@ -380,7 +422,8 @@ def installed(name, pin):
         active = (ROOT/'current').resolve(strict=True)
         require(active.parent == ROOT/'releases', 'Invalid active release')
         current = digest(read(active/'release.json'))
-        if current not in pair.values() and not archive_step(current, pin):
+        if (current not in pair.values() and not archive_step(current, pin)
+                and not map_refresh_step(current, pin)):
             # Rolling back to a release that was previously a candidate.
             require((TRUST/(current+'.checks.json')).is_file(),
                     'Running release is outside the qualified switch pair')
