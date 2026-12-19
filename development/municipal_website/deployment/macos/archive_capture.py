@@ -87,22 +87,40 @@ def bounds(x, y, radius):
     return maps.TO_WGS84.transform_bounds(x-radius, y-radius, x+radius, y+radius)
 
 
-def load(site):
+def load(site, peer=None):
     path = site / FILE
     if not path.is_file():
         return None
     manifest = json.loads((site.parent / 'release.json').read_bytes())
-    raw = path.read_bytes()
-    if sha256(raw).hexdigest() != manifest['files'].get(FILE):
-        raise ValueError('Archive capture fingerprint mismatch')
     reference = json.loads((site / 'resident' / parity.REFERENCE_FILE).read_bytes())
-    data = json.loads(raw)
-    if type(data['captured']) is int and time() - data['captured'] >= MAX_AGE:
-        logging.info('Archive capture expired, requiring live coverage')
+
+    def checked(path, digest):
+        raw = path.read_bytes()
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError('Archive capture fingerprint mismatch')
+        data = json.loads(raw)
+        if type(data['captured']) is int and time() - data['captured'] >= MAX_AGE:
+            return None
+        # Always replay with the receiving worker's parser and approved reference.
+        capture = Capture(data, manifest['snapshot'], reference['map_behavior'])
+        capture.digest = digest
+        return capture
+
+    own = checked(path, manifest['files'].get(FILE))
+    if own or not peer:
+        return own
+    folder, pin = json.loads(peer)
+    other = Path(folder)
+    raw = (other / 'release.json').read_bytes()
+    if sha256(raw).hexdigest() != pin:
+        raise ValueError('Archive partner manifest changed')
+    partner = json.loads(raw)
+    if partner['snapshot'] != manifest['snapshot'] or FILE not in partner['files']:
         return None
-    capture = Capture(data, manifest['snapshot'], reference['map_behavior'])
-    capture.digest = manifest['files'][FILE]
-    return capture
+    fresh = checked(other / 'site' / FILE, partner['files'][FILE])
+    if fresh:
+        logging.info('Expired local archive, verified matching partner %s capture %s', pin, fresh.digest)
+    return fresh
 
 
 def download(url, limit, **kwargs):

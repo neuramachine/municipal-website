@@ -373,29 +373,76 @@ def browser_checks(origin, data, resident):
     return passed
 
 
+# The SDK and its imagery use separate origins. Keep the rest of the
+# browser check offline, including arbitrary requests to the tile host.
+BASEMAPS = 'https://basemaps.govmap.gov.il/'
+BACKGROUNDS = ('/backgroundMaps/streets_and_buildings_9_2026/', '/tms/orto2025me_update/')
+
+
+def district_tile(request, origin):
+    if request.method != 'GET' or not request.url.startswith(BASEMAPS):
+        return None
+    url = urlsplit(request.url)
+    if not url.path.startswith(BACKGROUNDS):
+        return None
+    if request.resource_type == 'image' and request.frame.url.startswith('https://www.govmap.gov.il/'):
+        return int(url.path.startswith(BACKGROUNDS[1]))
+    if (request.resource_type == 'fetch' and not url.query
+            and request.frame.url.split('?')[0] == origin + '/govmap-focus.html'
+            and not {'authorization', 'cookie'}.intersection(request.headers)):
+        return 'probe'
+    return None
+
+
 def govmap_parity(page, origin):
     origin_parts = urlsplit(origin)
+    images = set()
+
+    def route_tile(route):
+        if district_tile(route.request, origin) is not None:
+            route.continue_()
+        else:
+            route.abort()
+
+    def finished(request):
+        background = district_tile(request, origin)
+        if background in (0, 1):
+            response = request.response()
+            if response and response.ok and response.headers.get('content-type', '').startswith('image/'):
+                images.add((request.frame, background))
+
+    page.on('requestfinished', finished)
+    page.route(BASEMAPS + '**', route_tile)
     page.route('https://www.govmap.gov.il/**', lambda route: route.continue_())
     query = urlencode({'municipality': CITY, 'view': 'records', 'record': DISTRICT_BRANDING,
                        'scope': 'record:' + DISTRICT_BRANDING})
     try:
         page.goto(origin + '/progress-timeline/?' + query, wait_until='domcontentloaded')
         end = monotonic() + 25
+        view = None
         while monotonic() < end:
             for frame in page.frames:
                 url = urlsplit(frame.url)
                 if url.netloc == origin_parts.netloc and url.path == '/govmap-focus.html':
-                    value = frame.evaluate('window.municipalMapState && '
-                                           '({status: window.municipalMapState.status, provider: window.municipalMapState.provider})')
-                    if value == {'status': 'rendered', 'provider': 'govmap'}:
+                    view = frame.evaluate("""() => {
+                        const m = window.municipalMapState;
+                        return m && {status: m.status, provider: m.provider, background: m.background,
+                                     drawn: !!m.geometries?.length, health: m.backgroundHealth};
+                    }""")
+                    if (view and view['status'] == 'rendered' and view['provider'] == 'govmap'
+                            and view['drawn'] and view.get('health') == 'reachable'
+                            and any((child, view['background']) in images for child in frame.child_frames)):
                         return
             page.wait_for_timeout(350)
-        raise RuntimeError('District 12 did not render in GovMap')
+        raise RuntimeError(f'District 12 did not render in GovMap. View {view}, native backgrounds {len(images)}')
     finally:
+        page.remove_listener('requestfinished', finished)
+        page.unroute(BASEMAPS + '**', route_tile)
         page.unroute('https://www.govmap.gov.il/**')
 
 
-def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_reference=None):
+def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_reference=None,
+        archive_peer=None):
     origin = origin.rstrip('/')
     parsed = urlsplit(origin)
     require(parsed.scheme == 'http' and parsed.hostname == '127.0.0.1', 'Readiness checks require the loopback origin')
@@ -426,7 +473,7 @@ def run(origin, *, resident_dir=None, manifest=None, reference=None, packing_ref
         capture = None
         if resident_dir is not None and 'archive-pages.json' in manifest['files']:
             from archive_capture import load
-            capture = load(resident_dir.parent)
+            capture = load(resident_dir.parent, archive_peer)
         notices = packing_parity.verify_map_behavior(origin, parity['map_behavior'], capture=capture)
         if resident_dir is not None:
             require(parity['map_behavior'].get('archive_circle_markers'),
