@@ -463,12 +463,18 @@ class Proxy(BaseHTTPRequestHandler):
             try:
                 data = json.loads(self.rfile.read(int(lengths[0])))
                 fields = {'query', 'municipality', 'record'}
+                if reader and path == '/context-api/ask':
+                    fields.add('scope')
                 if reader and path == '/context-api/search-suggestions':
                     fields.update(('reviewed','catalogue'))
                 if (not isinstance(data, dict) or set(data) - fields or
                         data.get('municipality', CITY) != CITY or
                         not all(isinstance(v, str) for v in data.values()) or
                         not 1 <= len(data.get('query', '').strip()) <= 500):
+                    return self.reply(400)
+                if 'scope' in data and not (
+                        data['scope'] == 'city' and not data.get('record') or
+                        data['scope'] == 'decision' and data.get('record') in server.records):
                     return self.reply(400)
                 data['municipality'] = CITY
                 body = json.dumps(data, sort_keys=True).encode()
@@ -667,6 +673,8 @@ class Proxy(BaseHTTPRequestHandler):
     def approved_results(self, value, path):
         results = []
         remapped = {}
+        indivisible = value.get('reviewed') or any(
+            row.get('unit') == 'reviewed_claim' for row in value.get('results', []))
         sources = getattr(self.server, 'reader_sources', None)
         for index, row in enumerate(value.get('results', []), 1):
             href = row.get('source') or row.get('href') or ''
@@ -681,6 +689,11 @@ class Proxy(BaseHTTPRequestHandler):
                     result['media_type'] = 'application/pdf'
                 if path == '/context-api/ask' and row.get('source_only') is True:
                     result['source_only'] = True
+                if path == '/context-api/ask' and row.get('unit') == 'reviewed_claim':
+                    record = row.get('focus', {}).get('record')
+                    if record not in self.server.records or row.get('ident') != match[1] or not row.get('pages'):
+                        continue
+                    result['record'] = record
                 pages = row.get('pages')
                 if pages:
                     if (not isinstance(pages,list) or not all(type(n) is int and n>0 for n in pages)
@@ -703,7 +716,7 @@ class Proxy(BaseHTTPRequestHandler):
         value['results'] = results
         if 'statements' in value:
             # A reviewed response is indivisible even if only one citation was removed.
-            if value.get('reviewed') and any(c['reference'] not in remapped for c in value['statements']):
+            if indivisible and any(c['reference'] not in remapped for c in value['statements']):
                 return dict(status='unavailable',results=[],statements=[],questions=[])
             value['statements'] = [{**claim, 'reference': remapped[claim['reference']]}
                                    for claim in value['statements'] if claim['reference'] in remapped]

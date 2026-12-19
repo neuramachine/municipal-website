@@ -192,17 +192,38 @@ class ResearchIndex:
         web = getattr(self,'web',None)
         if web:
             web.reload()
+        if getattr(select_sources, 'scope', '') == 'decision':
+            # An explicit decision scope never widens to a specialist answer
+            # or an ordinary city search. Respect specialist vetoes as well.
+            if not self.context or resolution(self.structured(
+                    query, scope_words, supplement_tenders=False)) is not Resolution.SEARCH:
+                return []
+            return select_sources.claims(self, None) or []
         # Split only independent questions with their own interrogative. Shared
         # subjects or identifiers must be resolved as a unit by a single provider.
         if getattr(self,'context',None):
             parts = re.split(r'\?\s*(?:ו)?(?=מה |מי |כמה |איך |מתי )', query.strip().rstrip('?'))
             if len(parts)==2 and all(len(sp.tokens(part))>=3 for part in parts):
                 groups = [self.structured(part,scope_words) for part in parts]
-                matched = [row[0] for row in groups if resolution(row) is Resolution.DIRECT and len(row)==1]
+                matched = []
+                for part, group in zip(parts, groups):
+                    if resolution(group) is Resolution.DIRECT and len(group)==1:
+                        matched.append(group[0])
+                    elif (getattr(select_sources, 'scope', '') == 'city' and group is None
+                          and not getattr(self, 'answers', None)):
+                        # Keep each independent question with its own evidence.
+                        # Never replace a protected refusal or merge a partial history.
+                        claims = select_sources.claims(self, None, part)
+                        if claims and len(claims)==1:
+                            matched.append(claims[0])
                 if len(matched)==2 and matched[0]['ident']!=matched[1]['ident']:
                     return matched
                 if len(matched)==1:
                     hit = matched[0]
+                    if hit['unit']=='reviewed_claim':
+                        focus = dict(hit['focus'])
+                        focus['limit'] = (focus.get('limit','') + ' לשאלה הנוספת לא נמצא מענה מאומת.').strip()
+                        return [dict(hit, focus=focus)]
                     return [dict(hit,unit='official_partial',focus=hit.get('focus',hit['body'])+
                                  ' לשאלה הנוספת לא נמצא מענה מאומת.')]
                 return []
@@ -303,6 +324,13 @@ class ResearchIndex:
             return self._select_pages(db, query, scope_words, ranked, select_sources, None)
 
     def _select_pages(self, db, query, scope_words, ranked, select_sources, selection):
+        if (getattr(select_sources, 'scope', '') == 'city' and self.context
+                and not getattr(self, 'answers', None)):
+            # Use the same hybrid scores and the same local model budget as
+            # ordinary retrieval. Only a miss may continue to raw passages.
+            claims = select_sources.claims(self, ranked[2])
+            if claims is not None:
+                return claims
         if selection:
             from official_pages import canonical
             if any(canonical(query)==canonical(q) for q in selection.options[0][0]['questions']):

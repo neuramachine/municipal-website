@@ -243,7 +243,7 @@ def evidence_chat(instruction, content, shape, max_tokens, keep, *, timeout):
     return {**reply,name:value}
 
 
-def ask_from_passages(query, city, city_label, record, selected_title):
+def ask_from_passages(query, city, city_label, record, selected_title, *, scope=''):
     hits, warnings = [], []
     statements, map_lookup = [], False
     status = 'busy'
@@ -296,6 +296,11 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                                                                    'maxItems': 4}},
                          'required': ['sources']}, 64, keep, timeout=25)
                 return result.get('sources', [])
+            if scope:
+                select_sources.scope = scope
+                def claims(index, scores, question=query):
+                    return index.context.claims.retrieve(index, question, record, scores, passage_chat, keep)
+                select_sources.claims = claims
             if os.getenv('MUNICIPAL_ANSWER_INDEX') and not record:
                 def select_answers(instruction, data, schema, maximum):
                     return passage_chat(instruction, data, schema, maximum, keep, timeout=8)
@@ -313,6 +318,10 @@ def ask_from_passages(query, city, city_label, record, selected_title):
             if not hits or os.getenv('MUNICIPAL_RESEARCH_INDEX'):
                 research = getattr(search_index.corpus_api.catalog(), 'research', None)
             strict = getattr(research, 'strict_selection', False)
+            if scope == 'decision' and (not strict or not hits or any(
+                    h.get('unit') != 'reviewed_claim' or h['focus']['record'] != record for h in hits)):
+                return dict(status='insufficient_evidence', model=MODEL, statements=[], results=[],
+                            warnings=warnings, map_lookup=False)
             if hits or not strict:
                 evidence = passage_evidence(hits)[:4]
                 if strict and len(evidence)!=len(hits):
@@ -333,7 +342,8 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 answer_deadline.remaining()
                 map_lookup = answer['address_lookup'] is True
                 if not map_lookup:
-                    composed = experimental and hits and all(h['unit'] in ('synthesis','record','answer_record') for h in hits)
+                    composed = experimental and hits and all(h['unit'] in (
+                        'synthesis','record','answer_record','reviewed_claim') for h in hits)
                     statements = quoted_statements(answer, evidence, limit=4 if composed else 2)
 
             alternate = getattr(select_sources,'enriched',None)
@@ -342,7 +352,7 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 hits, statements = supplement(alternate,research,city,city_label,hits,statements)
             if (strict and recovery and not map_lookup and not warnings
                     and not (alternate and alternate.state.get('blocked'))
-                    and not any(h['unit']=='answer_record' for h in hits)):
+                    and not any(h['unit'] in ('answer_record','reviewed_claim') for h in hits)):
                 suspect = recovery.uncertain(hits,statements)
                 if suspect:
                     statements = []
@@ -378,10 +388,10 @@ def ask_from_passages(query, city, city_label, record, selected_title):
                 warnings=warnings, map_lookup=map_lookup)
 
 
-def ask(query, city, record):
+def ask(query, city, record, *, scope=''):
     with answer_deadline.budget():
         try:
-            result = _ask(query, city, record)
+            result = _ask(query, city, record, scope=scope)
         except TimeoutError:
             return dict(status='timed_out', model=MODEL, statements=[], results=[], warnings=[], map_lookup=False)
         try:
@@ -391,13 +401,13 @@ def ask(query, city, record):
         return result
 
 
-def _ask(query, city, record):
+def _ask(query, city, record, *, scope=''):
     with answer_timing.span('catalog_lookup'):
         _, cities, _, records = search_index.snapshot()
     answer_deadline.remaining()
     if city and city not in cities:
         raise ValueError('Unknown municipality')
-    if (city and re.search('[א-ת]',query)) or os.getenv('MUNICIPAL_DECISION_SYNTHESIS') == '1':
+    if scope or (city and re.search('[א-ת]',query)) or os.getenv('MUNICIPAL_DECISION_SYNTHESIS') == '1':
         # Enforce before routing, including direct and single-page providers.
         from decision_synthesis import private_outcome
         if private_outcome(query):
@@ -405,8 +415,10 @@ def _ask(query, city, record):
                         warnings=[],map_lookup=False)
     selected = records.get(record)
     selected_title = selected[1] if selected and city and selected[0] == city else None
-    if city and re.search('[א-ת]',query):
-        return ask_from_passages(query, city, cities[city], record, selected_title)
+    if scope and not (city and (scope == 'city' and not record or scope == 'decision' and selected_title)):
+        raise ValueError('Invalid resident search scope')
+    if scope == 'decision' or city and re.search('[א-ת]',query):
+        return ask_from_passages(query, city, cities[city], record, selected_title, scope=scope)
     owned = _slot.acquire()
     status = 'busy'
     expansions, kinds, anchor = [], [], ''

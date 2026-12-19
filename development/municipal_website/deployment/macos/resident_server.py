@@ -455,6 +455,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(400)
             if self.path.endswith('/ask'):
                 record = row.get('record','')
+                if 'scope' in row:
+                    return self.value(local_answers.ask(query, CITY, record, scope=row['scope']))
                 return self.value(local_answers.ask(query,CITY,record if record in self.server.edition.records else ''))
             if 'reviewed' in row:
                 reviewed = self.server.edition.reviewed

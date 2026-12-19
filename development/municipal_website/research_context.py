@@ -153,6 +153,10 @@ class Context:
             self.decisions[i] = m,doc,pages,source['hebrew_text']
             self.by_doc[doc].append(i)
 
+        from decision_claims import DecisionClaims
+        self.claims = DecisionClaims(index, self, evidence, views,
+                                     data['item_source_passages'].get('presentation_corrections', {}))
+
     def expand(self, scores):
         """Bounded traversal from questions/topics to projects, events and decisions."""
         ranked = np.argsort(-scores,kind='stable')
@@ -173,7 +177,7 @@ class Context:
                     # Two unrelated votes can share one page. A related
                     # decision card must point at the cited resolution.
                     continue
-                if hit['unit'] in ('reviewed_context','synthesis'):
+                if hit['unit'] in ('reviewed_context','synthesis','reviewed_claim'):
                     if m['id']!=hit['focus'].get('record'):
                         continue
                 elif hit['unit']=='official_pdf' and not set(pages).intersection(hit['pages']):

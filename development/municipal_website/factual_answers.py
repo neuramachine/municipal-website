@@ -918,6 +918,25 @@ def compose_passages(chat, request, keep, hits, info, refuse):
 def answer(chat, request, keep, hits, catalog):
     """Use one answer-model call. The model cannot emit a structured value."""
     passages = request['passages']
+    if any(h['unit']=='reviewed_claim' for h in hits):
+        out = []
+        for ref, (hit, p) in enumerate(zip(hits, passages, strict=True), 1):
+            if p['reference'] != ref or not hit['body'] or p['text'] != hit['body']:
+                raise ValueError('Incomplete reviewed decision')
+            if len(hits)==2 and hit['unit'] in (
+                    'official_pdf','official_service','official_contact','official_tender','official_excerpt'):
+                text = hit['body'] if hit['unit']=='official_excerpt' else hit['focus']
+                out.append(dict(reference=ref, quote=p['text'], text=text))
+                continue
+            if hit['unit'] != 'reviewed_claim' or not hit['pages'] or hit['page'] != hit['pages'][0]:
+                raise ValueError('Unexpected decision source')
+            focus = hit['focus']
+            when = '.'.join(reversed(focus['date'].split('-')))
+            text = f"{when} · {focus['subject']}\n{focus['text']}"
+            if focus.get('limit'):
+                text += '\n'+focus['limit']
+            out.append(dict(reference=ref, quote=p['text'], text=text))
+        return dict(out[0], additional=out[1:], address_lookup=False)
     if any(h['unit']=='answer_record' for h in hits):
         # Selection already took place. No rewriting, inferred fields or reassignment.
         out = []

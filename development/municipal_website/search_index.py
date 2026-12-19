@@ -462,7 +462,10 @@ def city_page_hits(catalog, name, city, scope_words, queries, select_sources=Non
                         or getattr(research,'answers',None) and item['unit']=='refreshed_web'
                         and not getattr(select_sources,'ordinary_only',False)
                         or getattr(research,'synthesis',False) and item['unit'] in ('synthesis','reviewed_context'))
-            if getattr(research, 'render_answer', None) and distinct:
+            if item['unit']=='reviewed_claim':
+                # Two decisions can share a page and even a short operative quote.
+                key += (item['focus']['record'],)
+            elif getattr(research, 'render_answer', None) and distinct:
                 key += (item['body'],)
             scores[key] += 1 / (12 + position)
             hits.setdefault(key, dict(city=city, ident=item['ident'], title=item['title'], body=item['body'],
