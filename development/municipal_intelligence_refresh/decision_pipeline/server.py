@@ -18,6 +18,8 @@ from urllib.parse import parse_qs, urlsplit
 
 import batches
 import decision_models
+import hebrew_runs
+import hebrew_results
 from pipeline import DISPLAY_STAGE, TASKS, current, leads, overview, prepare, search
 from render import manifest
 from store import (
@@ -62,6 +64,7 @@ preview_lock = Lock()
 watch = {"error": "", "interval": 300}
 COUNT = 25
 manager = batches.Manager()
+candidates = hebrew_runs.Manager()
 
 
 def refresh(force=False):
@@ -275,6 +278,14 @@ def preview(db, q):
 
 def change(db, action, q):
     require(isinstance(q, dict), "Expected an object")
+    if action == "candidate-control":
+        return candidates.control(q)
+    if action in ("batch-preview", "batch-start") and q["spec"]["mode"] in hebrew_runs.MODES:
+        if action == "batch-preview":
+            return hebrew_runs.scope(db, q["spec"])[1]
+        return candidates.start(db, q)
+    if action == "batch-control" and q.get("action") == "pause_all":
+        candidates.pause_all()
     if action.startswith("batch-"):
         return manager.post(db, action, q)
     if action == "sync":
@@ -396,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             with connect() as db:
                 return self.send(change(db, u.path[5:], q))
-        if u.path in ("/", "/app.js", "/style.css", "/mark.svg", "/batches.js", "/batches.css"):
+        if u.path in ("/", "/app.js", "/style.css", "/mark.svg", "/batches.js", "/batches.css", "/hebrew.js", "/hebrew.css"):
             file = HERE / "web" / (u.path[1:] or "index.html")
             return self.send(file.read_bytes(), mimetypes.guess_type(file)[0] + "; charset=utf-8")
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
@@ -414,11 +425,19 @@ class Handler(BaseHTTPRequestHandler):
                             for k, v in decision_models.RATES.items()
                         },
                         "efforts": decision_models.EFFORTS,
-                        "modes": batches.MODES,
+                        "modes": {**batches.MODES, **hebrew_runs.MODES},
+                        "candidateServices": hebrew_runs.SERVICES,
+                        "workspace": str(WORK / "desk.sqlite3"),
+                        "candidateVersion": hebrew_runs.plan.version(),
                     }
                 )
+            if u.path == "/api/candidate":
+                return self.send(hebrew_results.details(candidates, q["id"]))
+            if u.path == "/api/candidate-source":
+                return self.send(*hebrew_results.original(candidates, q))
             if u.path == "/api/batches":
                 state = batches.snapshot(db)
+                state["candidates"] = hebrew_results.summaries(candidates)
                 for b in state["batches"]:
                     b["needsKey"] = b["spec"]["service"] == "responses" and b["id"] not in manager.keys
                 return self.send(state)
@@ -477,6 +496,7 @@ if __name__ == "__main__":
         refresh()
         with connect() as db:
             manager.recover(db)
+        candidates.recover()
         Thread(target=manager.loop, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/"
         print(url, flush=True)

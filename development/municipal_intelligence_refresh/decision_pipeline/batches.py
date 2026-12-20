@@ -84,7 +84,7 @@ def integer(n, low, high):
     return n
 
 
-def validate(db, raw, catalog):
+def validate(db, raw, catalog, *, candidate=None):
     require(isinstance(raw, dict), "Select a configuration.")
     s = {
         k: raw[k]
@@ -110,7 +110,8 @@ def validate(db, raw, catalog):
     )
     s["cities"] = sorted(set(s["cities"]))
     require(
-        s["mode"] in MODES and s["format"] in FORMATS and s["band"] in BANDS, "Unknown stage or scope."
+        s["mode"] in (candidate or MODES) and s["format"] in FORMATS and s["band"] in BANDS,
+        "Unknown stage or scope."
     )
     require(type(s["undated"]) is bool, "Choose whether to include undated records.")
     for k in ("topics", "exclude"):
@@ -142,6 +143,10 @@ def validate(db, raw, catalog):
             "Invalid collection filter.",
         )
         s[key] = value
+    if candidate:
+        require(s["service"] == candidate[s["mode"]], "Incompatible candidate service.")
+        s["budget"] = integer(s["budget"], 10000, MAX_COST) if s["service"] == "responses" else 0
+        return s
     service = s["service"]
     require(
         service in ("local", "codex", "responses") and (s["mode"] == "prepare") == (service == "local"),
@@ -168,10 +173,10 @@ def in_year_range(s, years):
     return any((s["start"] or 1900) <= year <= (s["end"] or 2100) for year in years)
 
 
-def selection(db, s):
+def selection(db, s, *, candidates=False):
     """Select exact source versions. Catalogue phrases only select work, never determine eligibility."""
     cities = s["cities"]
-    stages = TASKS[s["mode"]]
+    stages = list(STAGES) if candidates else TASKS[s["mode"]]
     busy = {
         r[0]
         for r in db.execute(
@@ -188,22 +193,34 @@ def selection(db, s):
         for r in db.execute("""select f.key,f.stage,f.cursor from batch_files f
         join batch_steps s on s.file=f.id where s.state='supervised'""")
     }
+    # Explain otherwise matching exclusions without opening restricted originals.
+    # Direct Hebrew candidates bypass the verified-English gate.
+    direct = """when d.key in (select key from aliases where json_extract(details,'$.archive_access') is not null)
+                 then 'Requires independent English review'""" if candidates else ""
+    gate = f"""case
+        when d.kind='archive_context' then 'Archive only'
+        {direct}
+        when exists(select 1 from jobs j where j.key=d.key and j.state='open') then 'Assigned'
+        when json_extract(a.details,'$.sealed') is not null then 'Sealed'
+        when exists(select 1 from issues i where i.key=d.key and blocking and closed is null)
+            then 'Blocking issue'
+        end"""
     q = (
         """select d.key,d.doc,d.stage,d.cursor,d.city,d.indexed,d.physical,d.title,d.band,d.format,d.url,d.updated,
         coalesce(json_extract(a.details,'$.catalog_year_strings'),json_extract(a.details,'$.catalog_date')) published,
         json_extract(a.details,'$.archive_role') kind, json_extract(a.details,'$.collection_hints') hints,
         json_extract(a.details,'$.source_topics') topics, json_extract(a.details,'$.document_type') raw_type,
-        json_extract(a.details,'$.coverage') coverage
-        from docs d join aliases a on a.doc=d.doc and a.key=d.key
+        json_extract(a.details,'$.coverage') coverage"""
+        + (",d.sha," + gate + " excluded" if candidates else "")
+        + """ from docs d join aliases a on a.doc=d.doc and a.key=d.key
         where d.active and d.city in ("""
         + ",".join("?" * len(cities))
         + ") and d.stage in ("
         + ",".join("?" * len(stages))
-        + """)
-        and not exists(select 1 from jobs j where j.key=d.key and state='open')
-        and json_extract(a.details,'$.sealed') is null
-        and not exists(select 1 from issues i where i.key=d.key and blocking and closed is null)"""
+        + ")"
     )
+    if not candidates:
+        q += " and (" + gate + ") is null"
     args = [*cities, *stages]
     if s.get("gap"):
         q += " and json_extract(a.details,?) is not null"
@@ -221,7 +238,7 @@ def selection(db, s):
     if s["band"] != "all":
         q += " and d.band=?"
         args.append(s["band"])
-    if s["maxPages"]:
+    if s["maxPages"] and not candidates:
         q += " and coalesce(d.physical,d.indexed) between 1 and ?"
         args.append(s["maxPages"])
     fmt = s["format"]
@@ -268,6 +285,9 @@ def selection(db, s):
             ).casefold()
             if (inc and not any(i in t for i in inc)) or any(e in t for e in exc):
                 continue
+        if candidates:
+            groups[c].append(dict(r))
+            continue
         needs_images = s["mode"] != "prepare" and not (s["mode"] == "draft" and r["stage"] == "extract")
         if (r["key"], r["stage"], r["cursor"]) in manual or (
             needs_images
@@ -282,6 +302,8 @@ def selection(db, s):
         counts[c] += 1
         if not s["limit"] or len(groups[c]) < s["limit"]:
             groups[c].append(dict(r))
+    if candidates:
+        return groups, busy
     fingerprint = sha(dump([RULES, s, groups]).encode())
     summary = []
     for city, rows in groups.items():

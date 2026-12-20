@@ -1,0 +1,172 @@
+# Hebrew municipal decision comparison
+
+Run from the repository root with the existing Python environment and PyMuPDF.
+The comparison entry point is [pipeline.run_document](pipeline.py). It takes an open
+[Source](evidence.py), a [Ledger](responses.py) and the document's private output
+folder. The CLI calls `pipeline.run` to open each catalogue ID in order and report
+its result path. It does not start the Decision Desk, import decisions, assign
+evaluation labels or use a Codex login.
+
+## Offline
+
+```sh
+module=development.municipal_intelligence_refresh.decision_hebrew
+.venv/bin/python -m "$module" inspect doc-08f1bdf212b90640f549
+.venv/bin/python -m "$module" status
+.venv/bin/python -m pytest -q -p no:cacheprovider \
+  development/municipal_intelligence_refresh/decision_hebrew \
+  development/municipal_intelligence_refresh/decision_comparison \
+  development/municipal_intelligence_refresh/decision_pipeline
+```
+
+`inspect` checks the original and prints metadata and short local excerpts.
+`status` reports lifetime receipt cost, outstanding reservations in nanodollars
+and unresolved request IDs. Tests use local synthetic provider replies. The
+historical check uses two existing originals when the catalogue is available.
+These tests measure software behavior only.
+
+## Reading and review
+
+Decision Desk and the CLI use [one extraction flow](pipeline.py). The API and
+[signed-in Codex](../decision_comparison/direct.py) adapters use the same
+[Hebrew instructions and response schemas](findings.py), GPT-6.2 Sol Low
+Standard and `municipal-actions-v2`. The API sends `store=false`. Signed-in
+work uses a fresh ephemeral thread per request. Neither needs tools or a
+previous conversation. The credentials, limits and usage ledgers stay separate.
+
+1. Reading document. The host checks the original, renders the pages in order
+   and sends them alongside numbered source text and catalogue metadata.
+   Reader A returns separate lists of meetings, participants, agenda items
+   and decisions. Missing meeting information or an agenda reporting actions
+   without any decisions in a single window triggers a focused source check.
+   A unanimous outcome can be recorded without inventing a numeric tally.
+   Readers identify whether a decision covers a group. They keep the timing
+   and conditions of execution with the action, and distinguish a separate
+   obligation from a request or a referral.
+2. Independent review. Reader B gets the same source task without A's work.
+   Each reader can request context or enlargements. A focused request carries
+   only that reader's affected findings and questions. It includes the full
+   original window again, even if a failed finding has no resolved addresses.
+3. Resolving findings. The adjudicator checks every proposal against the
+   originals, including agreements. It groups equivalent claims, checks for
+   omissions and selects a supported finding or explains a rejection or
+   uncertainty. A new claim missing from both readings remains an open question.
+   When a reader flags uncertainty, the adjudicator checks the precise claim.
+   It can preserve a documented vote without extending it to every speaker's
+   proposal, or verify conflicting entries while leaving attendance unknown.
+   This guidance changes neither the evidence nor the admission checks.
+   An explicit reader uncertainty requires an independent explanation in
+   `scope_note` before acceptance. The reviewer must explain what the source
+   establishes and which limits remain. An unknown meeting date, unresolved
+   outcome or unresolved material field still blocks the affected finding.
+   Each reader's open questions go to the adjudicator for that window.
+   The adjudicator checks the source as a whole and cites the evidence for
+   its coverage judgment. A missing detail outside the recorded decision
+   can yield `complete_with_limits`. Missing actions, material uncertainty
+   or an unverified coverage judgment keep the document under review.
+   The Desk calculates outcome counts from the saved records. It shows the
+   questions, original AI explanation and evidence under source coverage.
+   Coverage never overrides an individual hold or missing decision link.
+4. Saving results. The host assigns stable IDs and resolves agenda and
+   dependency links. A broken link or cycle holds its dependents. Supported
+   siblings survive. The Desk keeps these candidates outside the register.
+
+A window covers up to ten primary pages or about 24,000 indexed characters.
+A page stays intact. Longer sources include the first and neighboring pages
+for context and carry forward IDs and titles within the same role. The host
+checks full coverage and resolves links across windows. Each role gets one
+principal request and at most one focused follow-up per window. Oversized
+requests or reservations stop processing explicitly.
+
+[Evidence addresses](evidence.py) select original spans such as `t3:26-32`,
+page images such as `p3.image` and enlargements such as `p3.region5`.
+The host records text offsets, source hashes and delivered image hashes.
+A visual interpretation needs its own source check and never becomes a text
+quotation. Reviewers judge Hebrew meaning, ownership, written amounts and
+conditions. The host checks signed tokens, arithmetic, counts, scales,
+evidence identities and the adjudicator's material checks. An address alone
+cannot verify a claim. Missing, inapplicable and unresolved facts are distinct.
+
+For financial facts, `at` identifies the printed amount and `basis` identifies
+the source of its attribution, such as a heading. Both are addresses. Record
+the meaning separately in `owner` and `stage`. A visually checked text line
+must match its complete signed token and have an independent image citation.
+When a figure repeats on the same line, the adjudicator receives the image
+address in `verify_images` and checks whether the mentions describe one fact
+or several. The host checks every matching multiplier and prevents double
+counting. Distinct amounts with the same value need separate source locations.
+Keep figures from a discussion in the cited background when the decision
+does not adopt them. Preserve the evidence for all material funding stages.
+All operands and results in `calculations` index the same list of amounts
+from one. Computed totals absent from the source cannot become printed facts.
+The number and its multiplier use separate decimal fields. External approvals
+and conditions belong in `limits`. Only links to other recorded decisions go
+in `depends_on`, where the adjudicator verifies the actual target IDs.
+
+`records` contains admitted decisions. `review`, `blocked` and `issues` preserve
+rulings, holds and questions. A partial result can contain valid records.
+`validation_not_run` and `validation_incomplete` keep unverified work private.
+These are AI judgments. Historical drafts and reports remain readable with
+their original decisions. Paired evaluation uses its own blinded protocol.
+
+## Paid operation, only with separate authorization
+
+Obtain approval for sending the source, counting tokens and both spending
+ceilings. Use the authorized API project and set `OPENAI_API_KEY` in the
+environment. Both USD limits must be positive amounts in whole cents.
+The workspace limit includes previous documents and open reservations.
+
+```sh
+.venv/bin/python -m "$module" run "$DOCUMENT_ID" --send-evidence \
+  --request-usd "$PER_REQUEST_USD" --budget-usd "$WORKSPACE_USD"
+```
+
+Explicit additional IDs can follow the first. The CLI returns nonzero for
+failures or holds and continues with the remaining documents. A second writer
+cannot claim the ledger. The earlier consent flag remains a CLI alias.
+
+## Charges and interruption recovery
+
+All roles request [GPT-6.2 Sol Low](https://developers.openai.com/api/docs/guides/deployment-checklist)
+with `service_tier=default`, foreground processing and no fallback or automatic
+inference retry. Each [input count](https://developers.openai.com/api/docs/guides/token-counting)
+uses the actual multimodal input, instructions, schema and reasoning settings.
+Counting itself sends evidence. Each create reserves the full input
+at the longest write rate and 32,768 output tokens before transmission.
+
+The API marks the shared Hebrew rules and original pages for explicit
+[30-minute prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching).
+Every call supplies the full evidence again. Only the shared prefix can be
+reused. The assigned work, previous titles, enlargements, private drafts,
+questions and rulings follow the last cache marker. The adjudicator selects
+its strict [response format](https://developers.openai.com/api/docs/guides/structured-outputs#change-the-response-format-mid-conversation)
+after the evidence. Signed-in Codex receives the same rules, task, pages
+and effective schema. Each reader generates a new answer. A cache miss
+changes billing without changing the evidence or skipping a review.
+
+[Standard USD per million tokens](https://developers.openai.com/api/docs/pricing.md), checked 2026-12-20.
+
+| Input tokens including cache | Ordinary | Cache read | 30m write | 12h write | Output |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Up to 272,000 | 2 | 0.10 | 2.50 | 5 | 10 |
+| Above 272,000 | 4 | 0.20 | 5 | 10 | 15 |
+
+[Cache reads and writes](https://developers.openai.com/api/docs/guides/prompt-caching)
+replace ordinary input. Reasoning is included in output. The ledger computes
+estimates from individual receipts. Check invoices separately for custom
+pricing, surcharges and changes to rates.
+
+Keep `runs/decision-hebrew/ledger.sqlite3` with its document folders.
+The ledger stores provenance, version, request hashes, raw HTTP replies,
+request IDs, reservations, receipts and failures. The folders hold
+`initial.json`, `independent.json`, `adjudication.json` and `result.json`.
+Protect these as sensitive data. A completed request is replayed locally
+against its saved binding. Changed evidence or workflow stops replay.
+Identical bytes in one municipality cannot be submitted under a second ID.
+
+An uncertain count or submission is never automatically repeated. A lost
+acknowledgement keeps the reservation. The existing authorized `reconcile`
+lookup can bind an independently retrievable provider reply, including an
+older stored response. With `store=false`, a lost response may be
+irretrievable. Keep the hold and the saved stages if the charge or result
+cannot be verified. Never clear the ledger to retry.

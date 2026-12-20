@@ -1,4 +1,4 @@
-"""One optional, read-only Codex planning turn. The collector owns all side effects."""
+"""Private, read-only Codex App Server client. The desk owns all side effects."""
 from contextlib import contextmanager
 import json
 import os
@@ -27,7 +27,7 @@ class Client:
     def __init__(self, proc, check):
         self.proc = proc
         self.check = check
-        self.buf = b''
+        self.buf = bytearray()
         self.seq = 0
         self.pending = []
         self.deadline = time.monotonic()+20
@@ -37,9 +37,17 @@ class Client:
         if request:
             self.seq += 1
             msg['id'] = self.seq
-        self.proc.stdin.write((L.encode(msg)+'\n').encode())
-        self.proc.stdin.flush()
+        self.write(msg)
         return self.seq
+
+    def write(self,msg):
+        # Rendered pages exceed pipe capacity. Unbuffered writes may be short.
+        data=memoryview((L.encode(msg)+'\n').encode())
+        while data:
+            n=self.proc.stdin.write(data)
+            L.require(n,'Codex disconnected while sending source material.')
+            data=data[n:]
+        self.proc.stdin.flush()
 
     def read(self):
         while True:
@@ -49,20 +57,20 @@ class Client:
             if b'\n' in self.buf:
                 s, self.buf = self.buf.split(b'\n',1)
                 msg = json.loads(s)
-                if 'method' in msg and 'id' in msg:
+                if 'method' in msg and 'id' in msg and msg['method']!='item/tool/call':
                     raise ValueError('Unexpected Codex permission request. No permission granted.')
                 return msg
             if select.select([self.proc.stdout],[],[],.2)[0]:
                 block = os.read(self.proc.stdout.fileno(),65536)
                 L.require(block,'Codex disconnected. Check the local installation and sign-in.')
                 self.buf += block
-                L.require(len(self.buf)<8_000_000,'Unexpected Codex message size')
+                L.require(len(self.buf)<48_000_000,'Unexpected Codex message size')
 
     def call(self, method, params):
         ref = self.send(method, params)
         while True:
             msg = self.read()
-            if msg.get('id')==ref:
+            if 'method' not in msg and msg.get('id')==ref:
                 if 'error' in msg:
                     raise ValueError('Codex rejected '+method+'. Check the CLI, model access and sign-in.')
                 return msg['result']
@@ -70,31 +78,49 @@ class Client:
             if method=='turn/start':
                 self.pending.append(msg)
 
-    def turn(self, cwd, spec, packet):
+    def turn(self, cwd, spec, packet, *, rules=RULES, schema=SHAPE, source=None, before_turn=None, raw=False):
         model, effort = spec['model'],spec['effort']
+        review=schema is not SHAPE
+        extra=dict(dynamicTools=[source.tool]) if source else {}
+        config={'web_search':'disabled','project_doc_max_bytes':0}
+        if spec.get('serviceTier')=='default':
+            extra['allowProviderModelFallback']=False
+            extra['serviceTier']=config['service_tier']='default'
         start = self.call('thread/start',dict(ephemeral=True,cwd=cwd,model=model,
-            sandbox='read-only',approvalPolicy='never',baseInstructions=RULES,
-            config={'web_search':'disabled','project_doc_max_bytes':0}))
+            sandbox='read-only',approvalPolicy='never',baseInstructions=rules,**extra,
+            config=config))
         thread = start['thread']['id']
+        L.require(start.get('modelProvider','openai')=='openai','Use the OpenAI provider with signed-in Codex.')
         L.require(start.get('model',model)==model,'Codex selected a different model')
         self.check()
+        if before_turn:
+            before_turn(thread)
+        self.deadline=time.monotonic()+(600 if review else 120)
         reply = self.call('turn/start',dict(threadId=thread,effort=effort,
-                input=[{'type':'text','text':L.encode(packet)}], outputSchema=SHAPE))
+                input=packet if review else [{'type':'text','text':L.encode(packet)}], outputSchema=schema))
         turn = reply['turn']['id']
-        self.deadline = time.monotonic()+120
+        self.review_turn=turn
         answer,usage = '',None
         try:
             while True:
                 self.check()
                 msg = self.pending.pop(0) if self.pending else self.read()
                 p = msg.get('params',{})
+                if msg.get('method')=='item/tool/call':
+                    L.require(source and p.get('threadId')==thread and p.get('turnId')==turn
+                              and p.get('tool')==source.tool['name'] and not p.get('namespace'),
+                              'Unexpected Codex tool request. No access granted.')
+                    self.write(dict(id=msg['id'],result=dict(success=True,contentItems=source.read(p['arguments']))))
+                    continue
                 if p.get('threadId')!=thread or p.get('turnId',turn)!=turn:
                     continue
                 method = msg.get('method')
+                if before_turn and method=='model/rerouted':
+                    raise ValueError('Codex changed the requested model. Check model access.')
                 if method=='item/completed' and p['item']['type']=='agentMessage':
                     answer = p['item']['text']
                 if method=='thread/tokenUsage/updated':
-                    usage = p['tokenUsage']['total']['totalTokens']
+                    usage = p['tokenUsage']['total']
                 if method=='turn/completed' and p['turn']['id']==turn:
                     L.require(p['turn']['status']=='completed','Codex did not finish. Check model access and usage.')
                     break
@@ -111,7 +137,12 @@ class Client:
             except (OSError, ValueError):
                 pass
             raise
-        return validate(json.loads(answer),packet,usage)
+        if review:
+            return (answer if raw else json.loads(answer)),usage
+        result=validate(json.loads(answer),packet,usage and usage['totalTokens'])
+        if usage:
+            result.update(usageModel=model,codexUsage=usage)
+        return result
 
 def validate(value,packet,usage):
     L.require(isinstance(value,dict) and set(value)=={'aliases','routes'},'Invalid Codex plan')
@@ -125,11 +156,12 @@ def validate(value,packet,usage):
     return dict(routes=list(dict.fromkeys(routes)),aliases=aliases if packet['topics'] else [],tokens=usage)
 
 @contextmanager
-def session(check):
+def session(check,*,review=False):
     exe = shutil.which('codex') or BUNDLED
     L.require(Path(exe).is_file(),'Install Codex and sign in on this Mac.')
     # No workspace, shell commands, web tools or plugins are needed for this task.
-    args = [exe,'app-server','--listen','stdio://','-c','web_search="disabled"','-c','mcp_servers={}']
+    args = [exe,'app-server','--listen','stdio://','-c','web_search="disabled"','-c','mcp_servers={}',
+            '-c','model_provider="openai"']
     for flag in ('apps','plugins','multi_agent','shell_tool','unified_exec','in_app_browser'):
         args.extend(['--disable',flag])
     with tempfile.TemporaryDirectory() as cwd:
@@ -137,7 +169,8 @@ def session(check):
                               stderr=subprocess.DEVNULL,bufsize=0,start_new_session=True) as proc:
             try:
                 client = Client(proc,check)
-                client.call('initialize',dict(clientInfo=dict(name='municipal_desk',title='Collection Desk',version='1.0')))
+                client.call('initialize',dict(clientInfo=dict(name='municipal_desk',title='Collection Desk',version='1.0'),
+                                              capabilities=dict(experimentalApi=review)))
                 client.send('initialized',{},False)
                 yield client,cwd
             finally:
@@ -151,15 +184,21 @@ def session(check):
                     except subprocess.TimeoutExpired:
                         proc.kill()
 
+def signed_in(client):
+    account=client.call('account/read',{'refreshToken':False}).get('account') or {}
+    L.require(account.get('type')=='chatgpt','Sign in to Codex with ChatGPT on this Mac. No API key fallback.')
+
 def models():
     # Discovery never opens a thread or submits a model request.
     with session(lambda:None) as (client,_):
-        account = client.call('account/read',{'refreshToken':False})
-        L.require(account.get('account'),'Sign in to Codex on this Mac first.')
-        return [{'name':m['model'],'efforts':[r['reasoningEffort'] for r in m['supportedReasoningEfforts']]}
+        signed_in(client)
+        return [{'name':m['model'],'default':bool(m.get('isDefault')),
+                 'efforts':[r['reasoningEffort'] for r in m['supportedReasoningEfforts']
+                            if r['reasoningEffort'] in ('none','low','medium','high','xhigh','max')]}
                 for m in client.call('model/list',{'includeHidden':False})['data'] if not m.get('hidden')]
 
 def plan(spec,packet):
     L.running()
     with session(L.running) as (client,cwd):
+        signed_in(client)
         return client.turn(cwd,spec,packet)

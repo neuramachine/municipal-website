@@ -26,6 +26,8 @@ window.processDesk = (() => {
     review: 'Independent review',
     adjudication: 'Adjudication',
   }
+  const candidate = (mode) => optionsData.candidateServices?.[mode]
+  const research = () => state?.candidates || []
   const running = ['running', 'queued', 'pausing', 'stopping'],
     open = [...running, 'paused']
   const statuses = {
@@ -213,6 +215,8 @@ window.processDesk = (() => {
       </details>
     </section>
     <section id="resultsDesk" hidden>
+      <section id="candidateHistory" class="bpanel" hidden></section>
+      <section id="candidateDetail" class="bpanel" hidden></section>
       <section id="historyPanel" class="bpanel" hidden>
         <div class="panelHead"><h2>Results by municipality</h2>${button('register', 'Decision register ' + icon('right'))}</div>
         <div class="historySearch">
@@ -242,12 +246,16 @@ window.processDesk = (() => {
   // Keep the form mounted so inspecting work never changes or submits the selection.
   function switchPane(view, scroll = true) {
     pane = view
-    const results = view === 'results' || view === 'detail'
+    const results = view === 'results' || view === 'detail' || view === 'candidate'
     $('#runForm').hidden = view !== 'setup'
     $('#workDesk').hidden = view !== 'work'
     $('#resultsDesk').hidden = !results
     $('#historyPanel').hidden = view !== 'results' || !state.batches.length
-    $('#resultsPanel').hidden = !$('#historyPanel').hidden
+    $('#resultsPanel').hidden = view === 'candidate' || !$('#historyPanel').hidden
+    $('#candidateDetail').hidden = view !== 'candidate'
+    $('#candidateHistory').hidden = view !== 'results' || !research().length
+    if (view === 'results') paint($('#candidateHistory'), hebrewDesk.history(research(), optionsData.modes))
+    if (view !== 'candidate') hebrewDesk.leave()
     $('#showSetup').setAttribute('aria-pressed', String(view === 'setup'))
     $('#showResults').setAttribute('aria-pressed', String(results))
     $('#showWork').setAttribute('aria-pressed', String(view === 'work'))
@@ -326,6 +334,7 @@ window.processDesk = (() => {
     return {
       cities: [...selected].sort(),
       mode: f.mode.value,
+      ...(f.apiFirst?.checked ? { apiFirst: true } : {}),
       service: f.service.value,
       band: f.band.value,
       gap: f.gap.value,
@@ -383,6 +392,10 @@ window.processDesk = (() => {
       fields().limit.disabled ? 'All matches' : quantity(s.limit, 'file') + ' per municipality',
       fields().maxPages.disabled ? 'All page lengths' : quantity(s.maxPages, 'page') + ' per file',
     ].join(' · ')
+    if (candidate(s.mode)) {
+      $('#modelCount').textContent = 'GPT-6.2 Sol · Low' + (s.service === 'responses' ? ' · ' + money(s.budget) : '')
+      return
+    }
     const picks = [
       ...new Set(
         Object.values(s.roles)
@@ -443,6 +456,7 @@ window.processDesk = (() => {
         const busy = p.cities.filter((c) => c.busy).length
         const skipped = [
           busy && cityTotal(busy) + ' busy',
+          p.excluded?.length && quantity(p.excluded.length, 'source') + ' excluded',
           p.supervised && quantity(p.supervised, 'file') + ' need manual review',
         ].filter(Boolean)
         if (!p.total) {
@@ -455,6 +469,7 @@ window.processDesk = (() => {
                   : 'Check the selected stage, limits and filters.'),
             ) +
             '</small>'
+          if (p.excluded?.length) msg.innerHTML += hebrewDesk.exclusions(p.excluded)
           if (
             (!s.gap || optionsData.archive.counts[s.gap]) &&
             busy < s.cities.length &&
@@ -471,7 +486,7 @@ window.processDesk = (() => {
           return
         }
         const cost = Math.max(
-          0,
+          p.minimum || 0,
           ...Object.values(s.roles)
             .filter((r) => r.provider === 'responses')
             .map((r) => optionsData.api[r.model].reserve),
@@ -484,7 +499,9 @@ window.processDesk = (() => {
           return
         }
         preview = { p, s }
-        msg.innerHTML = `<b>${quantity(p.total, 'file')} · ${cityTotal(cities)}</b><small>${quantity(p.pages, 'page')} estimated${skipped.length ? ' · ' + esc(skipped.join(' · ')) : ''}</small>`
+        msg.innerHTML = `<b>${quantity(p.total, 'file')} · ${cityTotal(cities)}</b><small>${quantity(p.pages, 'page')}${candidate(s.mode) ? ' physical' : ' estimated'}${skipped.length ? ' · ' + esc(skipped.join(' · ')) : ''}</small>`
+        if (candidate(s.mode)) msg.innerHTML += '<small>' +
+          (s.service === 'responses' ? 'API scenario ' + hebrewDesk.usd(p.estimateNano) + ' · Limit ' + money(s.budget) : 'Codex allowance only') + '</small>'
         $('#previewRun').disabled = false
       } catch (e) {
         if (id !== serial || !visible) return
@@ -544,22 +561,25 @@ window.processDesk = (() => {
         <small>${s.limit ? 'Up to ' + quantity(s.limit, 'file') + ' per municipality' : 'All matches'} · ${s.maxPages ? 'Up to ' + quantity(s.maxPages, 'page') + ' per file' : 'No page limit'}</small>
         ${filters.length ? `<small>${esc(filters.join(' · '))}</small>` : ''}
       </div>
-      <div class="numbers"><div><strong>${num(p.total)}</strong>Files to process</div><div><strong>${num(p.pages)}</strong>Est. pages</div><div><strong>${num(p.eligible)}</strong>Eligible files</div></div>
+      <div class="numbers"><div><strong>${num(p.total)}</strong>Files to process</div><div><strong>${num(p.pages)}</strong>${candidate(s.mode) ? 'Physical pages' : 'Est. pages'}</div><div><strong>${num(p.eligible)}</strong>${candidate(s.mode) ? 'Scope matches' : 'Eligible files'}</div></div>
+      ${candidate(s.mode) ? hebrewDesk.preview(s, p) : ''}
+      ${p.apiFirst ? '<p>Source reference → Responses API → Direct Codex → Blinded evaluation</p>' :
+        s.mode === 'hebrew_pair' && p.total === 1 ? '<p>Source reference → Direct Codex → Responses API → Blinded evaluation</p>' : ''}
       <details class="previewCities"><summary>Included files by municipality</summary>
-        <small>Up to three examples per municipality.</small>
+        <small>${candidate(s.mode) ? 'All selected originals with physical page counts.' : 'Up to three examples per municipality.'}</small>
         ${p.cities
           .map(
             (
               c,
             ) => `<div><b>${esc(name(c.city))}</b> · ${c.busy ? 'Busy, skipped' : c.selected ? num(c.selected) + ' of ' + num(c.available) : 'No matches'}
-          ${c.sample.map((x) => button('source', esc(x.title), 'data-key="' + esc(x.key) + '" dir="auto"')).join('')}</div>`,
+          ${c.sample.map((x) => button('source', esc(x.title) + (candidate(s.mode) ? ' · ' + x.physical + ' pp · ' + esc(x.doc) : ''), 'data-key="' + esc(x.key) + '" dir="auto"')).join('')}</div>`,
           )
           .join('')}
       </details>
       ${count < s.cities.length ? `<p class="notice">${cityTotal(s.cities.length - count)} excluded. Check the file list for busy municipalities or empty selections.</p>` : ''}
       ${p.supervised ? `<small>Excluded for manual review · ${quantity(p.supervised, 'file')}</small>` : ''}
       ${
-        using
+        candidate(s.mode) ? '' : using
           ? `<div class="modelSummary"><b>${esc(serviceNames[s.service])}</b>
         ${Object.entries(s.roles)
           .map(
@@ -573,7 +593,7 @@ window.processDesk = (() => {
         paid
           ? `<div>${keyField('apiKey')}
         <small>The ${money(s.budget)} limit covers all selected municipalities. Reservations are estimates. A file can require multiple calls.</small></div>
-        <label class="check"><input type="checkbox" id="chargeOK">I authorize API charges for this batch.</label>`
+        <label class="check"><input type="checkbox" id="chargeOK">I authorize API charges${candidate(s.mode) ? ' and token counting (provider storage off)' : ''} for this batch.</label>`
           : ''
       }
       ${using ? '<label class="check"><input type="checkbox" id="modelsOK">I authorize sending these municipal pages and text to the listed services for the selected model steps.</label>' : ''}
@@ -601,6 +621,19 @@ window.processDesk = (() => {
     const f = fields(),
       service = f.service.value,
       mode = f.mode.value
+    f.service.closest('label').hidden = Boolean(candidate(mode))
+    if (candidate(mode)) {
+      f.service.value = candidate(mode)
+      const paid = f.service.value === 'responses'
+      $('#modelSection').hidden = false
+      $('#modelSection').open = true
+      $('#modeHint').textContent = hebrewDesk.hint(mode) + ' Candidate records stay outside the decision register.'
+      $('#modelFields').innerHTML = '<strong>GPT-6.2 Sol · Low · Standard</strong>' +
+        (mode === 'hebrew_pair' ? '<label class="check"><input name="apiFirst" type="checkbox">Run API first for every document</label>' : '') +
+        (paid ? `<label>Batch limit (USD)<input id="budget" type="number" min="0.01" max="100000" step="0.01" required value="${(budget || 10000000) / 1000000}"></label>
+          <small>$1 maximum per request. Access is checked at confirmation.</small>` : '<small>Uses the signed-in Codex allowance. No API key required.</small>')
+      return
+    }
     const needsCodex = service === 'codex' || ['translate', 'full'].includes(mode)
     const local = service === 'local'
     const hints = {
@@ -689,6 +722,7 @@ window.processDesk = (() => {
     $('#cityFilter').value = 'all'
     paintCities()
     renderModelFields(s.roles, s.budget)
+    if (f.apiFirst) f.apiFirst.checked = !!s.apiFirst
     refreshPreview()
   }
 
@@ -755,7 +789,7 @@ window.processDesk = (() => {
     const active = state.batches.filter(ongoing)
     paintRows(
       $('#batchList'),
-      active
+      hebrewDesk.work(research(), optionsData.modes) + active
         .map((b) => {
           const current = b.runs.find((r) => r.current)
           const paused = !b.runs.some((r) => ['queued', 'running'].includes(r.state))
@@ -791,7 +825,7 @@ window.processDesk = (() => {
         `<div class="nothing">No work in progress. ${button('resultsPane', 'View previous results')}</div>`,
     )
     const total = (key) => state.batches.reduce((v, b) => v + (b[key] || 0), 0)
-    $('#workTotals').textContent = 'Across ' + quantity(state.batches.length, 'batch', 'batches')
+    $('#workTotals').textContent = 'Register workflows · ' + quantity(state.batches.length, 'batch', 'batches')
     $('#usageTotals').textContent =
       `${quantity(total('calls'), 'call')} · ${num(total('input'))} input + ${num(total('output'))} output tokens`
     $('#usageCost').textContent =
@@ -883,13 +917,13 @@ window.processDesk = (() => {
   function paintStatus() {
     const runs = state.batches.flatMap((b) => b.runs)
     const status = runCounts(runs)
-    const n = runs.filter((r) => running.includes(r.state)).length
+    const n = [...runs, ...research()].filter((r) => running.includes(r.state)).length
     const pending = info.groups.Review.reduce((sum, k) => sum + (info.stages[k] || 0), 0)
     $('#liveCount').textContent = n ? ' (' + num(n) + ')' : ''
     $('#reviewCount').textContent = pending ? ' (' + num(pending) + ')' : ''
-    $('#queueCounts').textContent = status || 'No active jobs'
+    $('#queueCounts').textContent = status || 'No active register jobs'
     if (!info.watch.error) $('#connection').textContent = status.split(' · ')[0] || 'Local database'
-    $('#pauseAll').hidden = !runs.some((r) => ['queued', 'running'].includes(r.state))
+    $('#pauseAll').hidden = ![...runs, ...research()].some((r) => ['queued', 'running'].includes(r.state))
     if (document.activeElement !== $('#workers')) $('#workers').value = state.workers
     $('#deskUpdated').textContent = 'Local database · Updated ' + ts(state.checked)
   }
@@ -1260,7 +1294,7 @@ window.processDesk = (() => {
     if (first) {
       const prior = sessionStorage.getItem(paneKey)
       switchPane(
-        ['results', 'work', 'setup'].includes(prior) ? prior : s.batches.some(ongoing) ? 'work' : 'setup',
+        ['results', 'work', 'setup'].includes(prior) ? prior : (s.batches.some(ongoing) || research().some(r => open.includes(r.state))) ? 'work' : 'setup',
         false,
       )
     } else if (pane === 'work') paintWork()
@@ -1271,6 +1305,11 @@ window.processDesk = (() => {
     }
     if (busyChanged && $('#cityFilter').value === 'active') paintCities()
     if (busyChanged && !(tab().open && tab().dataset.kind === 'review')) refreshPreview()
+    if (pane === 'results') {
+      $('#candidateHistory').hidden = !research().length
+      paint($('#candidateHistory'), hebrewDesk.history(research(), optionsData.modes))
+    }
+    if (pane === 'candidate') await hebrewDesk.refresh(research())
     const b = s.batches.find((v) => v.id === (focus || target?.id))
     if (focus && b) return selectBatch(b)
     if (!target) return
@@ -1363,6 +1402,36 @@ window.processDesk = (() => {
     const id = Number(el.dataset.id),
       run = Number(el.dataset.run) || null
     const b = state?.batches.find((x) => x.id === id)
+    if (cmd === 'candidate') {
+      switchPane('candidate')
+      return hebrewDesk.open(el.dataset.batch, el.dataset.section, optionsData.modes, dialog)
+    }
+    if (cmd === 'candidateControl') {
+      const item = research().find(x => x.id === el.dataset.batch)
+      const action = el.dataset.action
+      if (!item) throw Error('Refresh the work list.')
+      if (action === 'stop' && !confirm('Permanently stop this candidate batch after the current call?')) return
+      if (action === 'resume') {
+        dialog('Resume candidate batch', `<div class="reviewBody">
+          <b>${esc(optionsData.modes[item.mode])} · GPT-6.2 Sol Low</b>
+          <p>${num(item.done)} of ${num(item.total)} completed · ${esc(item.cities.join(', '))}</p>
+          ${item.budget ? keyField('resumeKey') + '<p>API limit ' + money(item.budget) + ' · Spent ' + hebrewDesk.usd(item.costs.api.receipts) + '</p><label class="check"><input type="checkbox" id="chargeOK">Authorize API charges and token counting within the original limit</label>' : ''}
+          <label class="check"><input type="checkbox" id="modelsOK">Authorize sending the remaining evidence to the selected providers</label>
+          ${button('candidateResume', 'Resume', 'data-batch="' + item.id + '"')}</div>`)
+        if (item.budget) showKeys()
+        return
+      }
+      await api('candidate-control', {id:item.id, action, confirmed:action==='stop'}, true)
+      return refresh()
+    }
+    if (cmd === 'candidateResume') {
+      const paid = Boolean($('#resumeKey'))
+      if (!$('#modelsOK').checked || (paid && !$('#chargeOK').checked)) throw Error('Confirm the remaining work first.')
+      await api('candidate-control', {action:'resume', id:el.dataset.batch, confirmed:true,
+        authorizeModels:true, authorizeAPI:paid, ...(paid ? credential('#resumeKey') : {})}, true)
+      tab().close()
+      return refresh()
+    }
     if (cmd === 'dismiss') {
       tab().close()
       return
@@ -1553,6 +1622,10 @@ window.processDesk = (() => {
       $('#moreScope').open = $('#modelSection').open = false
       refreshPreview()
       tell('Batch #' + out.batch + ' started · ' + quantity(out.documents, 'file'))
+      if (candidate(s.mode)) {
+        switchPane('work')
+        return refresh()
+      }
       await refresh(out.batch)
       return
     }
@@ -1768,6 +1841,7 @@ window.processDesk = (() => {
     clearTimeout(previewTimer)
     $('#processTools').hidden = true
     $('#processTools').replaceChildren()
+    hebrewDesk.leave()
     pane = null
     clearTimeout(registerTimer)
     registerOffset = 0

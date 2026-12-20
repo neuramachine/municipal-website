@@ -26,6 +26,16 @@ Open [Process](http://127.0.0.1:8786/#process) to run batches or [Documents](htt
 
 Finished files count progress through the selected stage. The **Decisions** register includes reviewed referrals and reports as well as votes. The controls do not publish anything.
 
+### Hebrew decision candidates
+
+The [Hebrew workflow](../decision_hebrew/README.md) uses the original document
+directly. **Reading document** and **Independent review** run separately.
+**Resolving findings** checks both readings against the original. **Saving
+results** stores the candidate in its private run folder. Results and Activity
+show completed requests, page coverage and interruptions. Unverified readings
+stay private. API spending and signed-in credits have separate controls.
+This workflow leaves the operational register and translation queue unchanged.
+
 ### Matching Collection Desk
 
 **Coverage target** in New batch and the work queue uses Collection Desk’s seven targets. Choose **All eligible years** to include sources without a recorded target. Totals under a target cover all municipalities and stages. The batch count applies your settings. Files with more than one target can match each one. For example, December minutes can cover the next budget year. Select council minutes to filter by meeting year or council budget adoption to filter by fiscal year.
