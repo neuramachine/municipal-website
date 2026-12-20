@@ -23,7 +23,7 @@ async function check(engine,width,height){
       window.addEventListener("pagehide",()=>sessionStorage.removeItem("unified.views.1"),{once:true});
     });
     await p.goto(base+query,{waitUntil:"domcontentloaded"});
-    await get("#top input").waitFor();
+    await get(".search-field textarea:visible").first().waitFor();
   };
   const section=id=>mobile?get(".section-picker select").selectOption(id):click(`#browse [data-do="${id}"]`);
   const depth=n=>click(`#depth [data-depth="${n}"]:visible,.brief [data-depth="${n}"]:visible`);
@@ -59,7 +59,7 @@ async function check(engine,width,height){
     assert.deepEqual(await p.evaluate(()=>{
       const bad=[...document.querySelectorAll("html,#top,#depth,#page,#story,#near-tools,#browse,.strip,#top .tab,.crumbs,.brief,.brief-body,"+
         ".listing,.directory-head,.list-filter,.discover-head,.news-grid,.feature,.chapter,.moment-copy,.item-actions,dialog[open],"+
-        "#info-body,.place-notes,.near-item[open],.result-types,.site,.info-heading,.references,.file-links,.search-range")]
+        "#info-body,.place-notes,.near-item[open],.result-types,.site,.info-heading,.references,.file-links,.search-field")]
         .filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.id||el.className||el.tagName);
       // A long tab title can ellipsize, but both controls must stay clear.
       for(const tab of document.querySelectorAll("#top .tab")){
@@ -92,10 +92,14 @@ async function check(engine,width,height){
     }),[],p.url());
     if(await get("#panel").isVisible()){
       assert.equal(await get("#panel .tools,#panel .strip,#panel .account,#panel .save").count(),0);
-      assert.ok(await get("#modal-top input").isVisible());
+      assert.ok(await get("#modal-top textarea").isVisible());
       assert.ok(await get("#modal-top .close").isVisible());
     }
-    const city=get("#top .search .city");
+    const root=await get("#panel").isVisible()?"#modal-top":"#top";
+    assert.equal(await get(".search-field:visible").count(),1);
+    assert.equal(await get(root+" textarea").getAttribute("placeholder"),"מה תרצו לדעת?");
+    assert.equal(await get(root+" .search-field button[type=submit]").count(),1);
+    const city=get("#top .site-name .city");
     assert.equal(await city.textContent(),"קצרין");
     assert.equal(await city.evaluate(el=>el.matches(":enabled,[tabindex]")),false);
     assert.equal(await get("#top .search select").count(),0);
@@ -112,14 +116,16 @@ async function check(engine,width,height){
     }
   };
   async function searchSuggestions(root="#top"){
-    const input=get(root+" .search input");
+    const input=get(root+" .search textarea");
     await input.click();
     const results=get(root+" .suggestions");
+    assert.ok(await results.isHidden());
     assert.equal(await results.locator("[data-command],[data-do=command],[data-do=map],[data-do=proof],[data-do=wider]").count(),0);
     await input.fill("דרכי נעם");
     await results.locator(".choice").first().waitFor();
     assert.equal(await results.locator("[data-command]").count(),0);
-    await input.fill("");await input.press("Escape");
+    await input.press("Escape");assert.ok(await results.isHidden());
+    await input.fill("");
   }
   const rendered=selector=>p.waitForFunction(sel=>{
     const frame=document.querySelector(sel);
@@ -196,7 +202,7 @@ async function check(engine,width,height){
   try{
     step="nearby";
     await goto("");await rendered("#near-map");await screen(1);
-    assert.equal(await get("#top input").getAttribute("placeholder"),"מה תרצו לדעת?");
+    assert.equal(await get("#top textarea").getAttribute("placeholder"),"מה תרצו לדעת?");
     assert.equal(await get("#top .tab").count(),1);
     assert.equal(await get("#top .pinned").innerText(),"בסביבה שלי");
     assert.doesNotMatch(await get("#near-tools").innerText(),/בסביבה שלי/);
@@ -285,9 +291,9 @@ async function check(engine,width,height){
     const residentTitle=await get(".brief h1").innerText();
     const councilTitle="צירוף שלוש כיתות חוגים קיימות לבקשת ההרחבה";
     for(const title of [residentTitle,councilTitle]){
-      await get("#top input").fill(title);
+      await get("#top textarea").fill(title);
       assert.equal(await get("#top .suggestions .choice").first().getAttribute("data-key"),"record:"+school);
-      await get("#top input").fill("");await get("#top input").press("Escape");
+      await get("#top textarea").fill("");await get("#top textarea").press("Escape");
     }
     const familyShare=await share(/למי זה נוגע\?/);
     assert.match(familyShare.payload,/כבר משמשות לחוגים/);
@@ -295,15 +301,18 @@ async function check(engine,width,height){
     await unshare();
     await click(".item-actions .save");
     assert.equal(await get(".item-actions .save").getAttribute("aria-pressed"),"true");
+    const bar=await get("#top .search-field").boundingBox();
     await click(".quick-source");await pdf("#panel",14);await screen(1);
+    assert.deepEqual(await get("#modal-top .search-field").boundingBox(),bar);
     const docShare=await share(/עמוד 14/,"#panel .share");
     assert.equal(docShare.url.searchParams.get("page"),"14");
     assert.ok(docShare.url.searchParams.has("source"));
     await unshare();await pdf("#panel",14);
     await searchSuggestions("#modal-top");
-    await get("#modal-top input").fill("דרכי נעם");
+    await get("#modal-top textarea").fill("דרכי נעם");
+    assert.equal(await get("#modal-top [data-range]").count(),0);
     const total=await get('#panel .counter[aria-busy="false"]').textContent();
-    await get("#modal-top input").press("Escape");await close();
+    await get("#modal-top textarea").press("Escape");await close();
     assert.equal(accounts.length,0);
     step="three depths";
     const tabs=await get("#top .tab").count();
@@ -451,7 +460,7 @@ async function check(engine,width,height){
     await depth(3);await screen(3);await mode("selected");
 
     step="catalogue search";
-    const field=get("#top input");
+    const field=get("#top textarea");
     await field.fill("דרכי נעם");
     assert.equal(await get("#top .counter").textContent(),total);
     const n=await get("#top .choice").count();
@@ -472,15 +481,13 @@ async function check(engine,width,height){
     assert.equal(new URL(p.url()).searchParams.get("project"),"katzrin/noam");
     await p.goBack();await screen(3);await mode("selected");
     step="ask scope and guest limit";
-    await field.click();await click('#top [data-range="here"]');
-    assert.equal(await get('#top [data-range="here"]').getAttribute("aria-pressed"),"true");
+    await field.click();
+    assert.ok(await get("#top .suggestions").isHidden());
     await field.fill("שאלת בדיקה בלי תשובה מתוך ההחלטה");await field.press("Enter");
     await get(".ask-state").filter({hasText:"לא נמצא"}).waitFor();
     assert.equal(asks.at(-1).record,school);
     await click('[data-do="previous"]');await depth(1);
-    await field.click();await click('#top [data-range="city"]');
-    assert.equal(await field.getAttribute("placeholder"),"מה תרצו לדעת?");
-    assert.equal(await get('#top [data-range="city"]').getAttribute("aria-pressed"),"true");
+    await goto("");await screen(1);
     await field.fill("שאלת בדיקה למכסת אורח");await field.press("Enter");
     await get(".ask-state").filter({hasText:"מכסת"}).waitFor();await screen(1);
     assert.equal(await get("[data-do=account]").count(),0);
@@ -830,7 +837,7 @@ async function check(engine,width,height){
     await depth(2);await screen(2);
     await click("#top .add-tab");await screen(1);await rendered("#near-map");
     assert.ok(await get("#reader-home:not(.picked)").isVisible());
-    assert.equal(await get("#top input").inputValue(),"");
+    assert.equal(await get("#top textarea").inputValue(),"");
     assert.equal(await get("#browse").isVisible(),false);
     await click("#top .discover");await screen(2);
     step="same-tab Discovery";

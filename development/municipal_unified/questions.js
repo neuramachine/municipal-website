@@ -5,23 +5,27 @@ import {normalize} from "/progress-timeline/menu-search.js?v=5";
 import {readerQuestion} from "/progress-timeline/question-header.js";
 import {cite,external,resultSource} from "./sources.js";
 
-export function controls(t,city,record,name,modal,home) {
-  const wide=!record||(modal&&t.doc?t.doc.wide:t.wide)!==false;
-  const selector=modal?"":`<span class="city">${esc(city)}</span>`;
-  const hint=!wide?"חיפוש בהחלטה הזו":modal?"שאלו כאן":"מה תרצו לדעת?";
+const chatIcon=`<svg viewBox="0 0 38 38" aria-hidden="true">
+     <path fill="#dcd7ff" d="M26 12c5 0 9 4 9 10 0 3-1 5-3 7l1 6-7-3h-4c-4 0-8-3-9-7Z"/>
+     <path fill="#6551bb" d="M13 6h5c7 0 12 5 12 11 0 7-5 12-12 12h-5l-8 4 1.5-7.4C4 24 2 21 2 17.3 2 11 6.5 6 13 6Z"/>
+     <path fill="#9775e0" stroke="white" stroke-width="1.8" d="M29-.3C30.1 5 30.8 6 36.4 7.2 31 8.7 30.3 9 29 15c-1.5-5.4-2-6.2-7.5-7.8C27 6 27.5 5 29-.3Z"/>
+     <g fill="white"><circle cx="10" cy="17.7" r="1.55"/><circle cx="16" cy="17.7" r="1.55"/><circle cx="22" cy="17.7" r="1.55"/></g>
+    </svg>`;
+const sendIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M4.8 11.4 12 4l7.2 7.4"/></svg>';
+
+export function controls(t,selection,modal) {
   const field=modal?(t.doc?"sourceDraft":"infoDraft"):"draft";
-  const draft=t[field]||"";
   return `<form class="search" role="search" autocomplete="off" data-field="${field}"
-    ${record?`data-decision="${esc(name)}"`:""}>
-    ${selector}<div class="search-field">${ic("search")}
-      <input dir="rtl" type="search" aria-label="שאלה או חיפוש" value="${esc(draft)}"
-        maxlength="250" enterkeyhint="search" placeholder="${hint}">
-      <button type="submit" class="solid" aria-label="חיפוש ושליחת שאלה">${ic("search")}<span>חיפוש</span></button>
+    ${selection?`data-decision="${esc(selection.label)}"`:""}>
+    <div class="search-field">${chatIcon}
+      <textarea dir="rtl" rows="1" aria-label="שאלה או חיפוש" maxlength="250"
+        enterkeyhint="send" placeholder="מה תרצו לדעת?">${esc(t[field]||"")}</textarea>
+      <button type="submit" class="solid" aria-label="חיפוש ושליחת שאלה" title="שליחת שאלה">${sendIcon}</button>
     </div>
     <section class="suggestions" hidden></section></form>`;
 }
 
-export function connectQuestions({c,choice,visit,openDoc,context,current,home,local,selectPlace,related,source,command,openDirectory,submit,update}) {
+export function connectQuestions({c,choice,visit,openDoc,context,current,home,local,selectPlace,source,command,openDirectory,submit,update}) {
   let open, selected=-1, timer, lookup, exactPlace;
   function dismiss() {
     clearTimeout(timer);
@@ -33,8 +37,7 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     }
     selected=-1;
   }
-  const scopeOwner=()=>current().doc||current();
-  const here=()=>scopeOwner().wide===false?context():"";
+  const here=context;
   // Keep explicit typed shortcuts. Search suggestions are actual results only.
   function typedAction(form,query) {
     const t=current();
@@ -48,9 +51,8 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
   }
   function matches(query) {
     if(!normalize(query))return [];
-    const id=here();
-    return c.search(query).hits.map(h=>h.row).filter(row=>!row.detail?.awaiting_source_review &&
-      (!id||row.id===id||row.records?.includes(id)));
+    // The catalogue remains available for navigation independently of the question context.
+    return c.search(query).hits.map(h=>h.row).filter(row=>!row.detail?.awaiting_source_review);
   }
   // Navigation uses the visible catalogue labels, without guessing a resident's intent.
   function directory(query) {
@@ -133,34 +135,24 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     const form=input.form;
     if(!form)return;
     dismiss();
+    const query=input.value.trim();
+    if(!query)return;
     open=form.querySelector(".suggestions");
     open.dataset.limit=String(limit);
-    const dialog=form.closest("dialog");
-    if(dialog)open.style.setProperty("--available",Math.max(100,
-      dialog.getBoundingClientRect().bottom-form.getBoundingClientRect().bottom-16)+"px");
-    const query=input.value.trim();
-    const localOnly=!!here();
-    const scope=form.hasAttribute("data-decision")?`<div class="search-range" role="group" aria-label="היקף החיפוש">
-      <button type="button" data-range="city" aria-pressed="${!localOnly}">כל ${esc(c.name)}</button>
-      <button type="button" data-range="here" aria-pressed="${localOnly}">ההחלטה הזו</button></div>`:"";
-    const intro=[localOnly&&form.dataset.decision,form.dataset.field==="sourceDraft"&&"החיפוש אינו מוגבל לעמוד המוצג"]
-      .filter(Boolean).join(" · ");
-    const items=query?matches(query):related();
+    const choices=matches(query);
     const shortcuts=directory(query).slice(0,2);
-    const choices=query?items:items.filter(row=>keyOf(row)!==current().key);
-    const rows=choices.slice(0,query?limit:3);
+    const rows=choices.slice(0,limit);
     const category=row=>row.kind==="insight"?row.card?.who||row.entry.topic:
       row.kind==="record"?["החלטה",c.event(row.id)?.display_date].filter(Boolean).join(" · "):
       ({project:"סקירת נושא",official:"מי במועצה",finance:"כסף ומימון","map-question":"במפה"})[row.kind]||"שאלה";
     const symbol=row=>({record:"doc",project:"path",insight:"bulb",official:"person",finance:"wallet","map-question":"pin"})[row.kind]||"talk";
-    if(!query&&!rows.length&&!scope)return dismiss();
-    open.innerHTML=`${scope}${intro?`<p class="note">${esc(intro)}</p>`:""}<div class="place-hits"></div>
+    open.innerHTML=`<div class="place-hits"></div>
       ${shortcuts.map(([kind,id,name])=>button(kind,ic(kind==="zone"?"pin":"list")+
         esc(name),"tiny outline",`data-key="${esc(id)}"`)).join("")}
-      ${query&&choices.length?`<div class="counter" aria-live="polite" aria-busy="${!c.geo&&!c.mapFailed}">${choices.length} תוצאות במאגר${!c.geo&&!c.mapFailed?" · טוענים גם את המפה…":""}</div>`:""}
+      ${choices.length?`<div class="counter" aria-live="polite" aria-busy="${!c.geo&&!c.mapFailed}">${choices.length} תוצאות במאגר${!c.geo&&!c.mapFailed?" · טוענים גם את המפה…":""}</div>`:""}
       ${rows.map(row=>`<div class="line">${choice(row,category(row),symbol(row))}</div>`).join("")}
-      ${query&&choices.length>rows.length?button("more-hits",`עוד תוצאות · ${rows.length} מתוך ${choices.length}`,"tiny outline"):""}
-      ${query?button("submit",ic("search")+"חיפוש במקורות","tiny","data-submit"):""}`;
+      ${choices.length>rows.length?button("more-hits",`עוד תוצאות · ${rows.length} מתוך ${choices.length}`,"tiny outline"):""}
+      ${choices.length||shortcuts.length||numbered(query)||typedAction(form,query)?button("submit",ic("search")+"חיפוש במקורות","tiny","data-submit"):""}`;
     open.hidden=false;
     const more=open.querySelector("[data-do=more-hits]");
     if(more)more.onclick=e=>{
@@ -176,7 +168,7 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     }
   }
   function send(form,askOnly=false) {
-    const input=form.querySelector("input"), query=input.value.trim();
+    const input=form.querySelector("textarea"), query=input.value.trim();
     if(!query) {input.focus();suggestions(input);return;}
     if(!askOnly&&home()&&/^\d+$/.test(query)&&local.stop(query)){input.value=current().draft="";dismiss();return;}
     if(!askOnly&&!here()&&numbered(query)&&!matches(query).some(r=>normalize(r.title)===normalize(query))){
@@ -237,12 +229,12 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
   }
 
   document.addEventListener("focusin",e=>{
-    if(e.target.matches(".search input"))suggestions(e.target);
+    if(e.target.matches(".search textarea"))suggestions(e.target);
     else if(!e.target.closest(".search")&&e.target.matches(":focus-visible"))dismiss();
   });
   window.addEventListener("blur",dismiss);
   document.addEventListener("input",e=>{
-    if(!e.target.matches(".search input"))return;
+    if(!e.target.matches(".search textarea"))return;
     current()[e.target.form.dataset.field]=e.target.value;
     suggestions(e.target);
   });
@@ -253,30 +245,20 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
   document.addEventListener("click",e=>{if(!e.target.closest(".search"))dismiss();});
   document.addEventListener("click",e=>{
     const b=e.target.closest("button");
-    if(b?.matches(".search-range button")){
-      const wide=b.dataset.range==="city";
-      scopeOwner().wide=wide;
-      const input=b.form.querySelector("input");
-      const prompt=wide?"מה תרצו לדעת?":"חיפוש בהחלטה הזו";
-      input.placeholder=wide&&b.form.dataset.field!=="draft"?"שאלו כאן":prompt;
-      if(b.form.dataset.field==="infoDraft")document.querySelector("#top .search input").placeholder=prompt;
-      if(input===document.activeElement)suggestions(input);
-      else input.focus();
-      return;
-    }
+    // send clears the suggestions. Dismissing first detaches the button from its form.
+    if(b?.hasAttribute("data-submit"))return send(b.form,true);
     if(b?.hasAttribute("data-do"))dismiss();
-    if(b?.hasAttribute("data-submit"))send(b.form,true);
-    else if(e.target.matches(".search input")&&!open)suggestions(e.target);
+    else if(e.target.closest(".search-field")&&!b)e.target.closest(".search-field").querySelector("textarea").focus();
   });
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&open) {
       e.preventDefault();dismiss();return;
     }
-    if(!e.target.matches(".search input")||e.isComposing)return;
+    if(!e.target.matches(".search textarea")||e.isComposing)return;
     if(["ArrowDown","ArrowUp"].includes(e.key)){
       if(!open)suggestions(e.target);
       if(!open)return;
-      const buttons=[...open.querySelectorAll("button:not([data-range])")];
+      const buttons=[...open.querySelectorAll("button")];
       if(!buttons.length)return;
       e.preventDefault();
       selected=selected===-1?(e.key==="ArrowDown"?0:buttons.length-1):
@@ -284,13 +266,15 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
       buttons.forEach((b,i)=>b.classList.toggle("focused",i===selected));
       buttons[selected].scrollIntoView({block:"nearest"});
     }
-    if(e.key==="Enter"&&selected>=0&&open){
-      e.preventDefault();open.querySelectorAll("button:not([data-range])")[selected].click();
+    if(e.key==="Enter"&&!e.shiftKey){
+      e.preventDefault();
+      if(selected>=0&&open)open.querySelectorAll("button")[selected].click();
+      else e.target.form.requestSubmit();
     }
   });
   function mapReady(){
     if(!open?.isConnected||selected>=0)return;
-    const input=open.closest("form")?.querySelector("input");
+    const input=open.closest("form")?.querySelector("textarea");
     if(!input?.value.trim()||document.activeElement!==input)return;
     const y=open.scrollTop;
     suggestions(input,Number(open.dataset.limit));

@@ -88,7 +88,6 @@ function recordName(row) {
 }
 const keyButton=(action,id,html,cls="")=>button(action,html,cls,`data-key="${esc(id)}"`);
 const bigQuestions=()=>c.insights.length?c.insights:c.questions.filter(q=>q.detail.cross_topic_story);
-const basics=()=>bigQuestions().slice(0,3);
 const isHome=t=>!isArticle(t)&&!t.browse&&!t.topic&&!t.zone;
 const shareButton=button("share",ic("share")+"<span>שיתוף</span>","soft share",
   'aria-label="שיתוף" title="שיתוף תמונת מצב" aria-haspopup="dialog" aria-controls="share"');
@@ -522,12 +521,11 @@ function watchlist() {
 }
 
 function toolbar(t,modal) {
-  const city=c.name;
   const scope=modal&&t.doc?t.doc.record:context(t);
-  const search=controls(t,city,scope,contextName(scope),modal,isHome(t));
+  const search=controls(t,scope&&{label:contextName(scope)},modal);
   if(modal) {
     const label="סגירה";
-    return `<div class="bar">${button("close",ic("close"),"close",`aria-label="${label}" title="${label}"`)}${search}</div>`;
+    return `${button("close",ic("close"),"close",`autofocus aria-label="${label}" title="${label}"`)}<div class="bar">${search}</div>`;
   }
   const brand=button("home",mark+"הרשות שלי","logo",'aria-label="לדף הבית"');
   const updates=followedItems().some(entry=>entry.changed);
@@ -544,7 +542,8 @@ function toolbar(t,modal) {
     ${button("new",ic("plus"),"add-tab",'aria-label="פתיחת לשונית חדשה" title="לשונית חדשה"')}
     ${button("topics-list",ic("list")+tabs.length,"topics-list",`aria-label="כל הנושאים הפתוחים (${tabs.length})" aria-haspopup="dialog" aria-controls="open-topics"`)}
   </nav>`;
-  return `<div class="bar">${brand}${search}${tools}</div>${strip}`;
+  return `<div class="bar"><div class="site-name">${brand}<span class="city">${esc(c.name)}</span></div>
+    ${search}${tools}</div>${strip}`;
 }
 const connections=$("#connections");
 function tabButton(item,index,full=false){
@@ -1116,11 +1115,6 @@ async function start() {
   requests=connectQuestions({
     c,choice,visit,openDoc,context:()=>active.doc?.record??context(active),
     current:()=>active,home:()=>isHome(active)&&!panel.open,local,
-    related:()=>{
-      if(active.doc&&active.doc.record!==context(active))
-        return c.related(c.describe(c.items.get("record:"+active.doc.record)));
-      return isArticle(active)?c.related(infoOf(active)):basics();
-    },
     source:()=>{const info=infoOf(active);return info.row&&primarySource(info,brief(info));},
     selectPlace:place=>{
       if(!isHome(active)||panel.open)navigate({layer:1});
