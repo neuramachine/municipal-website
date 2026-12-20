@@ -73,8 +73,9 @@ function tabIcon(t) {
 }
 const hint=text=>text?`<p class="note">${esc(text)}</p>`:"";
 const badge=text=>text?`<span class="tag">${esc(text)}</span>`:"";
-const fact=(kind,label,value,icon,source)=>value?`<div class="${kind}"><dt>${icon?ic(icon):""}${esc(label)}</dt>
-  <dd>${displayValue(value)}${source?cite(source,"tiny fact-source","למקור"):""}</dd></div>`:"";
+const fact=(kind,label,value,icon,source,related)=>value?`<div class="${kind}"><dt>${icon?ic(icon):""}${esc(label)}</dt>
+  <dd>${displayValue(value)}${source?cite(source,"tiny fact-source","למקור"):""}${related?
+    keyButton("related",keyOf(related),"לתשובה"+ic("arrow"),"tiny fact-source"):""}</dd></div>`:"";
 
 const back=(a,text)=>button(a,ic("back")+esc(text),"return");
 const title=text=>`<h1 class="headline" id="heading">${displayValue(text)}</h1>`;
@@ -171,6 +172,33 @@ function brief(info){
   return b;
 }
 
+// Keep the published passage in order, including its final qualifications.
+// Only split at sentence boundaries. Short replies such as a yes/no stay
+// with their explanation. A separate section keeps its own citation.
+function questionFacts(text,detail,limit){
+  const sentences=(text||"").trim().split(/(?<=[.!?])\s+/u);
+  let what=sentences.shift();
+  while(sentences.length&&(what.length<22||sentences.length>2&&what.length+sentences[0].length<190))
+    what+=" "+sentences.shift();
+  const notes=[];
+  // Preserve a short, separately sourced fact. Longer secondary passages
+  // can be read with their own source in the wider view.
+  if(detail&&(!sentences.length||!limit&&detail.text.length<=140)){
+    notes.push(detail);
+    detail=null;
+    if(sentences.length)limit=sentences.join(" ");
+  }else if(sentences.length){
+    if(!limit&&sentences.length>1){
+      limit=sentences.pop();
+      while(sentences.length>1&&sentences.join(" ").length>limit.length+sentences.at(-1).length)
+        limit=sentences.pop()+" "+limit;
+    }
+    notes.push({label:"מה הפרטים?",text:sentences.join(" "),icon:"doc",tone:"blue"});
+  }
+  if(limit)notes.push({label:"מה חשוב לדעת?",text:limit,icon:"bulb",tone:"sand"});
+  return {what,notes,more:detail,passage:text};
+}
+
 function summary(info) {
   const {insight,row,record,entry,decision,issue,answer,mapped,request}=info;
   if(row.kind==="project")return {label:"סקירת נושא",what:issue.status,whatLabel:"איפה הדברים עומדים?",who:issue.affected,
@@ -187,7 +215,8 @@ function summary(info) {
   if(info.card) {
     const {primary,...card}=info.card;
     const part=answer.parts[primary.part],url=part.sources[primary.source].url;
-    return {...card,hook:"מה עדיין פתוח?",primary:refs.part(part).find(s=>s.url===url&&s.page===primary.page)};
+    return {hook:"מה עדיין פתוח?",...card,part:primary.part,
+      primary:refs.part(part).find(s=>s.url===url&&s.page===primary.page)};
   }
   if(insight)return {
     label:insight.topic,what:insight.answer,where:c.name,whenLabel:row.card?"מתי?":"מועד הבדיקה",when:insight.reviewed,
@@ -219,35 +248,45 @@ function summary(info) {
   const detail=row.detail;
   const label=request?"שאלה פתוחה למועצה":row.kind==="service-question"?"שירות לתושבים":
     detail.cross_topic_story?info.subject||"בין נושאים":mapped?"מידע מקומי":"שאלת תושב";
-  const [focus,extra]=answer&&!detail.summary?c.answerSections(answer):[];
+  const [focus,second]=answer&&!detail.summary?c.answerSections(answer):[];
+  // A single-sentence answer can have supporting sections shared with
+  // another question. Use only passages published in this very answer.
+  const extra=second||(focus&&!/[.!?]\s+/u.test(focus.text)&&answer.parts.find(p=>
+    p.text&&p.text!==focus.text&&p.kind!=="record_request"&&(answer.parts.length===2||cardQuestion(p.basis,""))));
   const source=focus?.sources?.[0]||focus?.map_sources?.[0]||detail.sources?.[0]||c.geo?.sources[mapped?.sources?.[0]];
-  const what=request?(request.request||"השאלה עדיין פתוחה. טרם פורסמה במאגר תשובה מאומתת."):
-    detail.summary||focus?.text||mapped?.answer||detail.answer||answer?.answer;
+  if(request){
+    const context=questionById(request.context_question);
+    const notes=[];
+    if(context)notes.push({label:"מה הרקע לשאלה?",text:context.title,icon:"talk",tone:"blue",related:context});
+    if(request.request)notes.push({label:"מה לבקש מהמועצה?",text:request.request,icon:"doc",tone:"sand"});
+    return {label,where:issue?.place||c.name,...dateContext(info),notes,
+      whatLabel:"האם התקבלה תשובה?",what:"השאלה עדיין פתוחה. טרם פורסמה במאגר תשובה מאומתת."};
+  }
+  const what=detail.summary||focus?.text||mapped?.answer||detail.answer||answer?.answer;
   const impact=detail.action||action?.text||mapped?.next_step;
   const caveat=mapped?.limit||detail.limitation||detail.record_note;
-  const notes=[];
   // A publisher isn't the audience. Only a stated limitation gets a caveat.
   // Use the authored question where it fits, leaving document names in sources.
-  const whatLabel=request?.request?"מה לבקש?":focus?.basis!==extra?.basis&&focus?.basis!==info.title?
+  const whatLabel=focus?.basis!==extra?.basis&&focus?.basis!==info.title?
     cardQuestion(focus?.basis,"מה ידוע?"):"מה ידוע?";
   const primary=focus&&refs.part(focus).find(s=>s.doc||!mapFormat(s));
   const mapSource=!primary&&focus?.map_question&&c.items.get("map-question:"+focus.map_question.id);
-  if(extra)notes.push({label:cardQuestion(extra.basis,"מה עוד ידוע?"),text:extra.text,icon:"doc",tone:"blue",
-    source:refs.part(extra).find(s=>s.doc||!mapFormat(s))});
-  if(caveat)notes.push({label:"מה חשוב לדעת?",text:caveat,tone:"sand",icon:"help"});
+  const documents=extra?refs.part(extra).concat((extra.map_sources||[]).flatMap(s=>refs.fromSource(s))):[];
+  let supporting=extra&&{label:cardQuestion(extra.basis,"מה עוד ידוע?"),text:extra.text,icon:"doc",tone:"blue",
+    documents,source:documents.find(s=>s.doc||!mapFormat(s))};
   // The full investigation already spells out what is missing. Offer a
   // separate, directly cited fact only if it adds information to the excerpt.
-  if(!notes.length&&primary?.doc){
+  if(!supporting&&!caveat&&primary?.doc){
     const study=views.primaryStudy(info);
     const fact=study?.facts.find(([,text,id,page])=>id===primary.doc&&
       (page||1)===(primary.page||1)&&text.match(/\d+(?:[.,]\d+)*/g)?.some(n=>!what.includes(n)));
-    if(fact)notes.push({label:cardQuestion(fact[0],"מה מופיע במסמך?"),text:fact[1],icon:"doc",tone:"blue"});
+    if(fact)supporting={label:cardQuestion(fact[0],"מה מופיע במסמך?"),text:fact[1],icon:"doc",tone:"blue"};
   }
   // Aggregate questions may cite several publications and map layers.
   // Never use the first layer as a stand-in for the entire answer.
-  const links=!focus&&!request?refs.all(info):[];
+  const links=!focus?refs.all(info):[];
   const references=!links.some(s=>s.doc)&&(links.length>1||links.some(mapFormat))?links:null;
-  return {label,what,notes,references,partial:!!(focus&&answer.answer!==what),primary,mapSource,
+  return {label,...questionFacts(what,supporting,caveat),references,partial:!!(focus&&answer.answer!==what),primary,mapSource,
     part:focus?answer.parts.indexOf(focus):undefined,
     whatLabel,
     where:issue?.place||c.name,...dateContext(info,source,focus),
@@ -354,8 +393,9 @@ function frontCard(info) {
     <dl class="facts">
       ${fact("where","איפה?",b.where||c.name,"pin")}
       ${fact("when","מתי?",when,row.fund?"wallet":"calendar")}
-      ${fact("what",repeated&&b.what?.includes(update.text)?"מה השתנה?":b.whatLabel,b.what||"המידע אינו זמין כרגע.")}
-      ${b.notes.map(n=>fact(n.tone==="blue"?"who":"gap",repeated&&n.text?.includes(update.text)?"מה השתנה?":n.label,n.text,n.icon,n.source)).join("")}
+      ${fact("what",repeated&&b.what?.includes(update.text)?"מה השתנה?":b.whatLabel,b.what||"המידע אינו זמין כרגע.",
+        !b.notes.length&&row.kind.endsWith("question")?"talk":"")}
+      ${b.notes.map(n=>fact(n.tone==="blue"?"who":"gap",repeated&&n.text?.includes(update.text)?"מה השתנה?":n.label,n.text,n.icon,n.source,n.related)).join("")}
     </dl>
     ${permit?`<p class="permit-notice">${ic("info")}${permit}</p>`:""}
     ${impact?`<div class="meaning"><h2>${ic("bulb")}${esc(b.impactLabel)}</h2><p>${displayValue(impact)}</p></div>`:""}
@@ -602,7 +642,7 @@ function toggleConnections(t){
   const level=layerOf(t);
   const selection=desk.inspected(t);
   const menu=views.connections(infoOf(selection),level,selection);
-  const label=["","לגלות עוד בנושא","לגלות את ההקשר","לבדוק את הראיות"][level];
+  const label=["","לגלות עוד בנושא","לגלות את ההקשר","לגלות עוד ולבדוק מקורות"][level];
   connections.innerHTML=`<div class="popover-title"><strong>${ic("compass")}${label}</strong>
       ${button("dismiss-connections",ic("close"),"tiny",'aria-label="סגירה"')}</div>
       <h2 id="connections-title">${esc(menu.title)}</h2>
@@ -950,7 +990,7 @@ function openDoc(source,opener) {
   if(!documentId(source.doc))return;
   remember();
   const alreadyOpen=!!active.doc;
-  clearPopup();
+  if(!popup?.references)clearPopup();
   returnFocus=opener||document.activeElement;
   const record=source.record??context(active);
   active.doc={id:source.doc,page:Number(source.page)||1,title:source.title,wide:active.wide,
@@ -1062,8 +1102,8 @@ function action(target) {
       return map.retry();
     case "references":{
       const info=infoOf(t),body=document.createElement("div");
-      body.innerHTML=sourceList(brief(info).references,true);
-      return openInfo({opener:target,title:info.title,label:target.textContent,icon:"book",body});
+      body.innerHTML=sourceList(target.dataset.support?brief(info).more.documents:brief(info).references,true);
+      return openInfo({opener:target,title:info.title,label:target.textContent,icon:"book",body,references:!!target.dataset.support});
     }
     case "source":{
       return openDoc(target.dataset,target);

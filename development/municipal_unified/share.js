@@ -286,7 +286,7 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
     if(t.big){
       card.label="מפה";
       add("",text($("#limits .legend strong"))||b.where);
-      add("",b.what);
+      add("",b.passage||b.what);
       add("חשוב לדעת",text($("#map-warning"))||b.why,"sand");
     }else if(level===1){
       if(entry){

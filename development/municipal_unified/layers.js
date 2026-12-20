@@ -93,6 +93,105 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
     if(!checks[0]?.study||info.record&&["progress","native"].includes(t.desk?.mode))return;
     return checks[t.desk?.study]||checks[0];
   }
+  // Keep exploratory links separate from the authored relationships in c.related.
+  // Map variants join the catalogue asynchronously, after the first paint.
+  let pool,geography,frequency,byDocument;
+  const words=text=>distinct(text.toLowerCase().match(/\p{L}{4,}|\b\d{3,}\b/gu)||[]);
+  const questionLinks=(label,rows)=>box(label,rows.slice(0,3).map(r=>
+    plain(keyOf(r),r.title,"","chevron")).join(""),"talk");
+  function furtherReading(info,questions,stage) {
+    if(!pool||geography!==c.geo){
+      geography=c.geo;
+      byDocument=null;
+      frequency=new Map();
+      pool=[];
+      for(const row of c.items.values()){
+        if(!row.kind.endsWith("question")||row.detail?.awaiting_source_review)continue;
+        const terms=new Set(words(row.title));
+        for(const term of terms)frequency.set(term,(frequency.get(term)||0)+1);
+        pool.push({...c.describe(row),terms});
+      }
+    }
+    const {row,answer,issue,mapped,ids}=info;
+    const available=pool.filter(q=>q.row!==row&&q.row.title!==row.title&&(!answer||q.answer!==answer));
+    const terms=words(row.title);
+    // Words order suggestions within a group. They never establish a citation.
+    const overlap=q=>terms.reduce((n,w)=>n+(q.terms.has(w)?1/frequency.get(w):0),0);
+    const links=(label,matches,score=overlap)=>{
+      const seen=new Set();
+      const rows=matches.map(q=>({q,score:score(q)})).sort((a,b)=>b.score-a.score)
+        .map(({q})=>q.row).filter(r=>!seen.has(r.title)&&seen.add(r.title)).slice(0,3);
+      return questionLinks(label,rows);
+    };
+    // A decision may also be cited in another project's questions.
+    const selected=stage||info.entry;
+    if(selected){
+      const cited=available.filter(q=>q.answer?.citations?.includes(selected.id));
+      if(cited.length)return links(stage?"שאלות שמפנות לשלב הזה":"שאלות שמפנות להחלטה הזו",cited);
+    }
+    if(questions.length)return questionLinks("עוד שאלות בנושא",questions);
+    if(mapped){
+      const nearby=available.filter(q=>q.mapped&&(mapped.related?.includes(q.row.id)||
+        q.mapped.related?.includes(row.id)||q.mapped.id===mapped.id));
+      if(nearby.length)return links("שאלות מקושרות במפה",nearby);
+      const places=available.filter(q=>q.mapped?.features?.some(id=>mapped.features?.includes(id)));
+      if(places.length)return links("עוד שאלות על אותם מקומות",places);
+      if(row.kind==="renter-question"){
+        const renters=available.filter(q=>q.row.kind===row.kind&&q.mapped?.group===mapped.group);
+        if(renters.length)return links("עוד שאלות של שוכרים",renters);
+      }
+    }
+    if(row.actions){
+      const actors=c.officials.filter(q=>q!==row&&q.actions.some(a=>row.actions.includes(a)));
+      if(actors.length)return box("מי עוד מופיע באותן החלטות?",actors.slice(0,3).map(q=>
+        plain(keyOf(q),q.title,q.actions.find(a=>row.actions.includes(a)).title,"person")).join(""),"person");
+    }
+    if(ids.length){
+      const shared=q=>q.ids.filter(id=>ids.includes(id)).length;
+      const same=available.filter(shared);
+      if(same.length)return links("שאלות שמסתמכות על אותן החלטות",same,q=>shared(q)/q.ids.length+overlap(q));
+    }
+    if(row.actions){
+      const peers=c.officials.filter(q=>q!==row&&row.role?.group&&q.role?.group===row.role.group);
+      if(peers.length)return box("עוד בעלי תפקידים",peers.slice(0,3).map(q=>
+        plain(keyOf(q),q.title,q.role.title,"person")).join(""),"person");
+    }
+    if(issue){
+      const same=available.filter(q=>q.issue?.id===issue.id);
+      if(same.length)return links("עוד שאלות באותו נושא",same);
+    }
+    // Service entries supply short, explicit search keywords. Require two
+    // matches before offering a lead outside the service's own category.
+    if(row.kind==="service-question"){
+      const keywords=words(row.terms||"");
+      const hits=q=>{
+        const tokens=q.tokens??=words(q.row.terms||q.row.title);
+        return keywords.filter(w=>tokens.some(t=>t===w||/^[ובכלמהש]/.test(t)&&t.slice(1)===w)).length;
+      };
+      const close=available.filter(q=>hits(q)>=2);
+      if(close.length)return links("שאלות עם מילות מפתח דומות",close,q=>hits(q)+overlap(q));
+    }
+    for(const id of info.subjects){
+      if(id==="independent"||id==="overview"||!c.categories.has(id))continue;
+      const same=available.filter(q=>q.subjects.includes(id));
+      if(same.length)return links("עוד בתחום "+c.categories.get(id),same);
+    }
+    // Standalone questions may have a published document but no assigned topic.
+    // Prefer a specific shared document over a citywide register cited in many answers.
+    const documents=q=>distinct(primaryDocuments(q).map(s=>s.doc));
+    if(!byDocument){
+      byDocument=new Map();
+      for(const q of pool)for(const id of documents(q)){
+        if(!byDocument.has(id))byDocument.set(id,[]);
+        byDocument.get(id).push(q);
+      }
+    }
+    const shared=documents(info).map(id=>byDocument.get(id)?.filter(q=>available.includes(q)))
+      .filter(rows=>rows?.length).sort((a,b)=>a.length-b.length);
+    if(shared.length)return links("שאלות שנעזרות באותו מסמך",shared[0]);
+    const similar=available.filter(q=>overlap(q)>0);
+    return links("שאלות דומות",similar)||note("עדיין לא נמצאו פריטים קשורים.");
+  }
   function connections(info,level,t) {
     const {row,entry,issue,insight,answer,mapped}=info;
     const jump=(q,detail,icon="arrow")=>plain(keyOf(q),q.title,detail,icon);
@@ -103,7 +202,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
       const reason=insight?"מתוך הסקירה":entry?"על ההחלטה הזו":mapped?"לפי נתוני המפה":issue?.title;
       sections.push(box("שאלות נוספות",group(questions.map(q=>jump(q,"","chevron")),4),"talk"));
       if(!focus&&questions.length&&reason!==title)focus=reason;
-      if(!questions.length)sections.push(note("אין כרגע שאלות נוספות שמקושרות ישירות לפריט הזה."));
+      if(!questions.length)sections.push(furtherReading(info,questions));
     }else if(level===2){
       // Use the whole displayed timeline, including its other pages. A
       // question may cover only a subset of a project's decisions.
@@ -144,7 +243,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
         button("zone",esc(c.zones.get(k).label)+ic("arrow"),"jump",`data-key="${esc(k)}"`));
       sections.push(box("נושאים וסקירות",group(broader,3)),box("שלבים קשורים",group([...linked.values()],2),"path"),
         box("כסף ומימון",group(funds.map(f=>jump(f,f.fund.amount))),"wallet"),box("אזורים בשאלה",group(zones),"pin"));
-      if(!sections.some(Boolean))sections.push(note(stage?"אין כרגע קישורים נוספים לשלב הזה.":"עוד אין סקירה שמקושרת לפריט הזה."));
+      if(!broader.length&&!linked.size&&!funds.length)sections.unshift(furtherReading(info,questions,stage));
     }else{
       const check=currentCheck(info,t);
       if(check)focus=check.title;
@@ -164,7 +263,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
       const relevant=events.filter(e=>e?.record&&c.items.has("record:"+e.record)&&(!check||
         refs.forEvent(e).some(s=>s.doc&&docs.some(d=>d.doc===s.doc&&d.page===s.page))));
       sections.push(box("החלטות לבדיקה",group(distinct(relevant.map(e=>record(e))),3),"doc"));
-      if(!sections.some(Boolean))sections.push(note("אין כרגע מקורות ישירים נוספים לפריט הזה."));
+      if(!matched.length&&!relevant.length)sections.unshift(furtherReading(info,questions));
     }
     return {title,focus,html:sections.join("")};
   }

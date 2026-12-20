@@ -5,6 +5,22 @@ const january="doc-f315e4bad4a1d4689097", july="doc-5b34c5e7cb80a5465b68";
 const november="doc-65a7eaee1fe1c578c427", register="doc-041cbc893c1517c0db7c";
 const tender="doc-434fe73ee9b9fe12e1b8", award="doc-8091aff202cc2f9c81a8";
 
+// Question copy is checked against the revision of the answer and its sources.
+export const questionBriefs=[
+  {
+    id:"katzrin/north-sport:funds",
+    revision:"19d0da418b541098e60ed29dbbe813f2b596d165724d5876324424dbb8d1675e",
+    title:"כמה מהתקציב לפיתוח קצרין הובטח למתחם הספורט בצפון?",
+    label:"תקציב ופיתוח",where:"צפון קצרין",whenLabel:"החלטת הממשלה",when:"16.04.2026",
+    whatLabel:"מה הוחלט?",
+    what:"ההחלטה לא קובעת סכום נפרד למתחם בצפון. היא מזכירה קריית ספורט אזורית כחלק מתקציב של 27.8 מיליון ש״ח לפיתוח קצרין בשנים 2026–2027, בלי לציין את מיקומה.",
+    who:"לתושבים ולספורטאים שמחכים למתקני ספורט חדשים בצפון קצרין.",
+    hook:"למה זה חשוב?",whyIcon:"bulb",
+    why:"אותו תקציב מיועד גם לשוק העירוני, למבני ציבור ולתשתיות. חלוקת הכסף תלויה באישור תוכנית העבודה של המועצה.",
+    primary:{part:1,source:0,page:82}
+  }
+];
+
 // Short, resident-facing copy. Use it only with the decision's published page.
 // The original titles, conditions and references remain in the timeline.
 const october="doc-5e93f14351145ee33e01", earlyJuly="doc-6673bf962b6895ddd71e";

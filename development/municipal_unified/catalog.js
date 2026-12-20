@@ -1,4 +1,4 @@
-import {decisionBriefs} from "./studies.js";
+import {decisionBriefs,questionBriefs} from "./studies.js";
 
 const icons={
  grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -200,7 +200,7 @@ export async function load() {
   }
   const council=index([...issues.values()].flatMap(i=>i.council_questions||[]));
   const versions=new Map();
-  const cards=await questionCards(answers);
+  const cards=await questionCards(answers,questionBriefs);
   function displayTitle(row,card) {
     if(!card||row.title===card.title)return;
     row.aliases=[...(row.aliases||[]),row.title];
@@ -296,7 +296,7 @@ export async function load() {
       const insight=row.kind==="insight"?row.entry:null;
       const categories=insight?insight.browse||[]:row.kind==="project"?[...new Set(ids.flatMap(k=>topics.byRecord.get(k)||[]))]:row.fund?["finance"]:row.actions?["administration"]:record?topics.byRecord.get(id)||[]:topics.subjects(row);
       return {row,record,answer,request,mapped,issue,ids,insight,card:cards.get(answer?.id),
-        topic:insight?categories[0]:one(categories),subject:topics.labels.get(categories[0]),
+        topic:insight?categories[0]:one(categories),subject:topics.labels.get(categories[0]),subjects:categories,
         step:record?changes.get(id):null, decision:record?decisions.get(id):null,
         entry:record?event(id):null, title:record?issue.title:row.title};
     },

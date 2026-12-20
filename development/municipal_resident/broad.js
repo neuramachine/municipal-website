@@ -137,9 +137,9 @@ const questionCopy = [
   }
 ];
 
-export async function questionCards(answers) {
+export async function questionCards(answers,additional=[]) {
   const cards=new Map();
-  for(const copy of questionCopy) {
+  for(const copy of [...questionCopy,...additional]) {
     const q=answers.get(copy.id);
     if(!q||!crypto.subtle)continue;
     const bytes=new TextEncoder().encode(JSON.stringify([q.title,q.parts]));

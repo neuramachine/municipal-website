@@ -735,15 +735,67 @@ async function check(engine,width,height){
     step="discovery also excludes decisions on other timeline pages";
     await goto("?project=katzrin%2Fdistrict12-lot-513&layer=2");await screen(2);
     assert.match(await get(".stage-nav").innerText(),/5–6 מתוך 6/);
-    await click("#top .discover");await noRepeatedDecisions();
+    await click("#top .discover");
+    assert.ok(await get('#connections [data-key="question:katzrin/district12:full-files"]').isVisible());
+    await noRepeatedDecisions();
     await click(".stage-nav button:first-child");
     assert.match(await get(".moments").innerText(),/14.10.2026/);
     await click(".moment[data-index='2']");
-    await click("#top .discover");await noRepeatedDecisions();
+    await click("#top .discover");
+    assert.ok(await get("#connections [data-do=related]").count());
+    await noRepeatedDecisions();
+
+    step="discovery has contextual destinations even without direct questions";
+    for(const [query,layer,target] of [
+      ["?renter-question=renter-area-02",1,"map-question:quiet"],
+      ["?service-question=katzrin%2Fservice-residence",1,"question:katzrin/tax:certificate"],
+      ["?question=katzrin%2Ftrade%3Adairy-investment",1,"question:katzrin/trade:dairy-results"],
+      ["?project=katzrin%2Fdistrict12-lot-513&layer=2",2,"question:katzrin/district12:full-files"],
+      ["?official=swisa&layer=3",3,"official:yaakov"]
+    ]){
+      await goto(query);await screen(layer);await click("#top .discover");
+      const items=get("#connections [data-do=related]");
+      const keys=await items.evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
+      assert.ok(keys.includes(target),query);
+      assert.equal(keys.length,new Set(keys).size);
+      await click(`#connections [data-do=related][data-key="${target}"]`);await screen(layer);
+      assert.ok(await get("#connections").isHidden());
+      const split=target.indexOf(":");
+      assert.equal(new URL(p.url()).searchParams.get(target.slice(0,split)),target.slice(split+1));
+    }
+
+    step="question cards and their source stay together";
+    await goto("?question=katzrin%2Fnorth-sport%3Afunds");await screen(1);
+    assert.deepEqual(await headings(get(".facts .who dt,.facts .gap dt")),labels);
+    assert.match(await get(".facts .what").innerText(),/לא קובעת סכום נפרד.*27\.8 מיליון/);
+    assert.match(await get(".facts .who").innerText(),/ספורטאים/);
+    assert.match(await get(".facts .gap").innerText(),/תוכנית העבודה/);
+    assert.doesNotMatch(await get(".facts").innerText(),/26\.12|27\.82|20 אלף/);
+    assert.equal(await get(".quick-source").getAttribute("data-doc"),"doc-bbad2db11fcfc25f6ab3");
+    await click(".quick-source");await pdf("#panel",82);await close();
+    const sportsShare=await share(/לא קובעת סכום נפרד/);
+    assert.match(sportsShare.payload,/ספורטאים/);
+    assert.match(sportsShare.payload,/תוכנית העבודה/);
+    await unshare();
+
+    step="service answers keep dates and follow-up instructions on separate cards";
+    await goto("?service-question=katzrin%2Fservice-school-register");await screen(1);
+    assert.match(await get(".facts .what").innerText(),/פורטל הרישום/);
+    assert.match(await get(".facts .who").innerText(),/10\.1\.2027.*30\.1\.2027/);
+    assert.match(await get(".facts .gap").innerText(),/המועדים עודכנו/);
+
+    step="unanswered questions distinguish the request from its background";
+    await goto("?council-question=katzrin%2Fmunicipal-audit");await screen(1);
+    assert.match(await get(".facts .what").innerText(),/טרם פורסמה/);
+    assert.match(await get(".facts .gap").innerText(),/טבלת המעקב/);
+    await click(".facts .who [data-do=related]");await screen(1);
+    assert.equal(new URL(p.url()).searchParams.get("question"),"katzrin/municipal-audit:audit-vote");
 
     step="cards follow the individual question or decision";
     await goto("?question=katzrin%2Fnoam-wing%3Acampus");await screen(1);
     assert.match(await get(".facts .what").innerText(),/חלקה 103.*חלקה 605/);
+    assert.match(await get(".facts .who").innerText(),/תא ציבורי 301/);
+    assert.match(await get(".facts .gap").innerText(),/תכנית ההעמדה/);
     assert.equal(await get('.facts .what bdi[dir="ltr"]').filter({hasText:"301_1"}).count(),1);
     assert.doesNotMatch(await get(".facts").innerText(),/היתר חתום|1,318.12|למי זה נוגע/);
     assert.equal(await get(".quick-source").getAttribute("data-page"),"14");
@@ -760,6 +812,12 @@ async function check(engine,width,height){
     assert.match(await get(".facts .what").innerText(),/לשיפוץ מקלטים/);
     await goto("?question=katzrin%2Fshelter-funding%3Amaintenance");await screen(1);
     assert.match(await get(".facts .what").innerText(),/אחזקת מקלטים/);
+    assert.match(await get(".facts .gap").innerText(),/אינה מלמדת כמה הוציאו בפועל/);
+    await depth(2);await screen(2);
+    await click(".overview [data-support]");
+    assert.deepEqual(await get("#panel .reference [data-page]").evaluateAll(ls=>ls.map(l=>l.dataset.page)),["80","93","3"]);
+    await click('#panel [data-page="93"]');await pdf("#panel",93);
+    await click("#modal-top .close");await close();
     await goto("?record=intake-kz-jubilee-tax-arrears");await screen(1);
     assert.match(await get(".facts .who").innerText(),/חוב ארנונה/);
     assert.doesNotMatch(await get(".facts").innerText(),/רובע היובל|שכונות חדשות/);

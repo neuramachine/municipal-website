@@ -237,7 +237,7 @@ export function overview(c,refs,info,b,project,chosen){
   const label=record&&info.issue.title!==info.entry.heading&&info.issue.title||insight?.topic||fund&&"כסף ומימון"||official&&"פעילות במועצה"||info.topic&&info.subject||b.label;
   const heading=record?info.entry.heading:info.title;
   const stages=milestones(c,info);
-  const lead=insight?.answer||record&&project?.status||b.what;
+  const lead=insight?.answer||record&&project?.status||b.passage||b.what;
   const hero=`<header class="feature">
     <div class="feature-copy"><div class="section-tag">${ic(fund?"wallet":official?"users":"layers")}${esc(label)}
       ${insight?.reviewed?`<span>נבדק ב־${esc(insight.reviewed)}</span>`:""}</div>
@@ -296,6 +296,13 @@ export function overview(c,refs,info,b,project,chosen){
       const context=section("layers",project.title,`<p>${displayValue(project.status)}</p>`);
       if(content)side=context;
       else content=context;
+    }
+    if(b.more&&!alreadyShown(b,b.more.text)){
+      const {label,text,source,documents}=b.more;
+      const support=documents?.length&&(documents.length>1||!source)?
+        button("references",ic("book")+"מקורות להסבר","story-link",'data-support="true" aria-haspopup="dialog"'):
+        cite(source,"story-link","למקור");
+      content+=section("doc",label,`<p>${displayValue(text)}</p>`+support);
     }
     if(!content&&fuller&&fuller!==lead)content+=section("list","מה ידוע?",`<p>${displayValue(fuller)}</p>`);
     if(!content&&answer?.parts.length){
