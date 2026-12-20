@@ -367,16 +367,8 @@ function primarySource(info,b) {
 }
 const externalLabel=s=>/\.pdf(?:$|[?#])/i.test(s.url)?"למסמך PDF":"לעמוד המקור";
 function overviewSources(info,chosen){
-  // Keep the selected stage's supporting document beside the timeline.
-  const side=story.querySelector(".connections");
-  if(side){
-    side.querySelector(".stage-note")?.remove();
-    const detail=story.querySelector(".moment-copy .read-note");
-    if(detail){
-      detail.classList.add("stage-note");
-      side.prepend(detail);
-    }
-  }
+  // Stage-specific evidence stays with its stage. The sidebar is shared by all stops.
+  story.querySelector(".moment-copy .read-note")?.classList.add("stage-note");
   const stage=views.currentStage(info,chosen);
   const row=stage?.record&&c.items.get("record:"+stage.record);
   const selected=row&&c.describe(row);
@@ -1045,9 +1037,12 @@ function action(target) {
       track.innerHTML=chronology(c,refs,info,t.moment,brief(info));
       overviewSources(info,t.moment);
       if(info.record)depth.innerHTML=depthBar(t,info);
+      const turn=target.dataset.turn;
+      track.dataset.turn=turn||"";
       const selected=track.querySelector('.moment[aria-pressed=true]');
-      selected.focus({preventScroll:true});
-      track.querySelector(".moment-caption").scrollIntoView({block:"nearest"});
+      const pager=turn&&track.querySelector(`[data-turn="${turn}"]:enabled`);
+      (pager||selected).focus({preventScroll:true});
+      if(!turn&&narrow.matches)track.querySelector(".moment-caption").scrollIntoView({block:"nearest"});
       return remember();
     }
     case "wider":return changeDepth(2);

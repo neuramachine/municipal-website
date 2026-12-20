@@ -92,17 +92,47 @@ body:has(.background) #depth{width:var(--article)}
 .fund-path>.story-link svg{display:none}
 
 /* Four dated stops at most. Keep every label visible, even in narrow columns. */
-.chronology{container-type:inline-size}
-.timeline-head{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.chronology{container-type:inline-size;display:grid;align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr auto}
+.timeline-head,.stage-window,.moment-copy{grid-column:1/-1}
+.timeline-head{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 16px}
 .chronology .timeline-head h2{margin:0}
-.stage-nav{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:550;color:var(--sub);font-variant-numeric:tabular-nums}
-.stage-nav button{width:34px;min-height:34px;padding:0;border:1px solid var(--edge);border-radius:9px}
-.stage-nav button:disabled{opacity:.55;cursor:default;background:var(--surface)}
+.stage-nav{display:flex;align-items:center;gap:10px}
+.stage-range{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:550;color:var(--sub);font-variant-numeric:tabular-nums}
+.stage-range bdi{font-weight:680;color:var(--brand)}
+.stage-range i{width:72px;height:4px;background:var(--soft);border-radius:4px}
+.stage-range i:after{content:"";display:block;margin-inline-start:var(--start);width:var(--length);height:100%;
+  border-radius:inherit;background:var(--brand)}
+.stage-nav .turn{width:38px;min-height:38px;padding:0;background:var(--tint);border-radius:50%}
+.turn svg{width:19px;height:19px;stroke-width:2.2}
+.turn[data-turn=prev] svg{transform:rotate(180deg)}
+.stage-nav .turn:disabled{color:#abb7ce;cursor:default;background:var(--surface);opacity:1}
+.stage-nav .turn:enabled:is(:hover,:focus-visible){background:var(--brand);color:white}
+.stage-window{overflow:clip}
+@media(prefers-reduced-motion:no-preference){
+  .turn{transition:color .16s,background-color .16s}
+  .turn svg{transition:translate .18s ease-out}
+  @media(hover:hover){
+    .stage-window{transition:translate .18s ease-out}
+    .turn:enabled[data-turn=prev]:hover svg{translate:3px}
+    .turn:enabled[data-turn=next]:hover svg{translate:-3px}
+    .timeline-head:has([data-turn=prev]:enabled:hover)+.stage-window{translate:6px}
+    .timeline-head:has([data-turn=next]:enabled:hover)+.stage-window{translate:-6px}
+  }
+  .chronology[data-turn=prev]{--slide:35%}
+  .chronology[data-turn=next]{--slide:-35%}
+  .chronology:is([data-turn=prev],[data-turn=next]) .moments{animation:slide-stages .32s cubic-bezier(.22,.72,.22,1)}
+  .chronology[data-turn] .moment-copy{animation:show-stage .2s ease-out}
+  @keyframes slide-stages{from{translate:var(--slide);opacity:0}}
+  @keyframes show-stage{from{opacity:.3}}
+}
 .moments{display:flex;padding:0 0 9px}
 .moment,.moment[aria-pressed=true]{display:flex;flex:1;flex-direction:column;align-items:stretch;justify-content:start;
   gap:9px;padding:6px 0;border:0;background:transparent;color:var(--text);text-align:start;font-size:16px;font-weight:550}
 .moment:focus-visible{outline-offset:-2px}
 .moment span{padding-inline:8px;line-height:1.36;text-wrap:balance}
+/* Changing weight on a long label can add a line and move the whole row. */
+.moment span:last-child{font-weight:600}
 .moment i{position:relative;height:2px;background:#cdd6e6;display:flex;align-items:center}
 .moment i:after{content:"";width:10px;height:10px;box-shadow:0 0 0 4px var(--paper);
   background:#96a8c2;border-radius:50%}
@@ -111,7 +141,7 @@ body:has(.background) #depth{width:var(--article)}
 .moment[aria-pressed=true]{color:var(--brand);font-weight:680}
 .moment:hover{background:#edeef9;color:var(--brand)}
 .moment-copy{padding:14px 18px;background:#f6f5fd;border-radius:12px;border:1px solid #e8e5f9}
-.moment-copy .story-link{min-height:32px;margin-bottom:-5px}
+.moment-copy .story-link{min-height:30px;margin:0}
 .moment-caption{font-size:17px;color:var(--ink);justify-content:space-between;flex-wrap:wrap}
 .moment-caption strong{font-weight:660}
 .moment-caption span{font-size:15px;font-weight:580;color:var(--brand)}
@@ -120,17 +150,29 @@ body:has(.background) #depth{width:var(--article)}
 .moment-copy .read-note p{grid-column:1}
 .moment-copy .read-note .story-link{grid-row:1/3;grid-column:2;align-self:center;margin:0}
 .moment-copy .read-note :is(h3,p){font-size:16px}
-@container (width > 565px){
+@container (width > 490px){
+  /* Put the controls at the two ends of the timeline, in Hebrew reading order. */
+  .timeline-head,.stage-nav{display:contents}
+  .timeline-head h2,.stage-range{grid-column:1/-1;grid-row:1;justify-self:start}
+  .stage-range{justify-self:end}
+  .stage-nav .turn{grid-row:2;margin-bottom:22px}
+  .turn[data-turn=prev]{grid-column:1}
+  .turn[data-turn=next]{grid-column:3}
+  .timeline-head:has(.stage-nav)+.stage-window{grid-column:2;grid-row:2}
+
+  .moment,.moment[aria-pressed=true]{gap:clamp(10px,2.5dvh - 6px,20px)}
   .moment span{text-align:center}
+  .moment span:last-child{min-height:2.72em}
+  .moment .pin-date{font-size:clamp(15px,1.9dvh,16px)}
   .moment i{justify-content:center}
   .moment:first-child i{background:linear-gradient(to right,#cdd6e6 50%,transparent 50%)}
   .moment:last-child i{background:linear-gradient(to left,#cdd6e6 50%,transparent 50%)}
   .moment:only-child i{background:none}
 }
-@container (max-width:565px){
+@container (max-width:490px){
   .timeline-head{margin-bottom:8px}
   .stage-nav{flex:auto;justify-content:space-between}
-  .stage-nav button{width:38px;min-height:38px}
+  .stage-nav .turn{width:40px;min-height:40px}
   .moments{display:grid;padding-bottom:8px}
   .moments .moment{display:grid;grid-template-columns:81px 10px 1fr;align-items:center;gap:9px;padding:6px 5px;font-size:16px}
   .moments .moment i{width:2px;height:auto;align-self:stretch;background:#ced8e9;margin:-6px 4px}
@@ -157,8 +199,6 @@ body:has(.background) #depth{width:var(--article)}
 .chapter tbody tr:hover{background:#edf2fa}
 @media(min-width:801px){
   .overview .columns:has(.chapter>.comparison,.more-questions){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-  .connections>.stage-note{order:1}
-  .connections>.stage-note .story-link{min-height:30px}
   .overview .chapter-row summary{padding-block:clamp(4px,calc(4dvh - 26px),15px)}
   .overview .chapter-row[open]{padding-bottom:10px}
 }
@@ -184,7 +224,6 @@ body:has(.background) #depth{width:var(--article)}
   .feature .skyline{width:min(20%,30dvh)}
   .overview{--space:12px;--gutter:20px}
   .link-note{padding-block:8px}
-  .timeline-head{margin-bottom:7px}
   .moment-copy{padding:10px 14px}
   .connections{gap:12px}
   .chapter h2{font-size:19px;margin-bottom:5px}
@@ -198,13 +237,50 @@ body:has(.background) #depth{width:var(--article)}
   /* Give shorter reading lists and timeline stops room on taller screens. */
   .chapters>.chapter:only-child:has(>.chapter-row):not(:has(.chapter-row:nth-of-type(5))) summary{
     padding-block:clamp(7px,calc(5dvh - 23px),24px)}
-  .chronology .moments{padding-block:clamp(3px,calc(4dvh - 22px),16px) clamp(12px,calc(6dvh - 28px),26px)}
+  /* Let the line and supporting notes share the available height. Long stories grow naturally. */
+  .overview:has(.chronology) .feature-copy{padding-block:clamp(6px,8dvh - 44px,42px)}
+  .overview:has(.chronology) .article-body{display:flex;flex-direction:column;padding-block:clamp(10px,7dvh - 36px,32px)}
+  .columns:has(.chronology){flex:auto;align-items:stretch;align-content:stretch;
+    --note-height:clamp(78px,32dvh - 132px,156px)}
+  .chapters:has(.chronology){display:flex;flex-direction:column;align-items:stretch}
+  .columns.single:has(.chronology){display:flex;width:100%}
+  .chapters:has(.chronology),.chronology{flex:auto;min-width:0}
+  .columns:has(.chronology) .connections{display:flex;flex-direction:column;align-items:stretch;
+    gap:clamp(12px,2dvh,24px)}
+  .columns:has(.chronology) .connections .chapter{display:flex;flex-direction:column;flex:auto}
+  .columns:has(.chronology) .link-note{margin-block:auto}
+  .columns:has(.chronology) .connections .chapter+.read-note:last-child{
+    display:grid;align-content:center;min-height:var(--note-height)}
+  /* Size the timeline from its labels, never from the changing text below it. */
+  .chronology{grid-template-rows:auto auto 1fr}
+  .chronology .moments{padding-block:clamp(5px,9dvh - 54px,42px)}
+  @container (max-width:490px){.chronology .moments{padding-block:6px}}
+  @container (490px < width < 640px){
+    .timeline-head:has(.stage-nav)+.stage-window .moment span:last-child{min-height:4.08em}
+  }
+  .chronology .moment-copy{display:flex;flex-direction:column;align-self:stretch;padding-block:clamp(8px,5dvh - 25px,22px)}
+  .chronology .moment-caption{min-height:28px}
+  .moment-copy .story-link{padding-block:0;min-height:26px;font-size:15px}
+  .moment-copy>p:has(+.read-note){margin-bottom:6px}
+  .moment-copy .read-note{display:block;margin-top:auto;min-height:64px;padding:6px 10px;line-height:1.35}
+  .moment-copy .read-note h3{display:inline;margin-inline-end:6px}
+  .moment-copy .read-note h3 svg{display:none}
+  .moment-copy .read-note p{display:inline;line-height:inherit}
+  .moment-copy .read-note .story-link{display:inline-flex;vertical-align:middle;min-height:22px;margin-inline-start:8px}
   .overview:has(.chapters>.overview-lead) .feature-copy{padding-block:clamp(20px,4dvh,44px)}
-  .overview:has(.chronology) .article-body{padding-block:clamp(14px,calc(8dvh - 36px),38px)}
-  .chronology .moment-copy{padding-block:clamp(12px,calc(5dvh - 21px),24px)}
-  .chronology .moment-caption{margin-bottom:8px}
-  .columns:has(.chronology) .connections{gap:clamp(14px,calc(6dvh - 24px),28px)}
   .columns:has(.chronology) .link-note+.link-note{padding-top:clamp(10px,calc(5dvh - 21px),22px)}
+}
+@media(min-width:801px) and (max-height:680px), (min-width:801px) and (max-width:1050px) and (max-height:800px){
+  .overview:has(.chronology) .feature-copy{padding-block:5px}
+  .overview:has(.chronology) .article-body{padding-block:9px}
+  .columns:has(.chronology) .connections{gap:9px}
+  .columns:has(.chronology) .link-note+.link-note{padding-top:6px}
+  .columns:has(.chronology) .connections p{font-size:15px;line-height:1.32}
+  .chronology .moments{padding-block:6px}
+  .chronology .moment-copy{padding-block:6px}
+  .chronology .moment-copy p{line-height:1.34}
+  .chronology .moment span{padding-inline:4px}
+  @container (width > 490px){.chronology .moment{gap:6px;padding-block:2px}}
 }
 @media(min-width:801px) and (max-height:640px){
   #page.background{margin-bottom:6px}

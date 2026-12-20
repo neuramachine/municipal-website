@@ -757,6 +757,53 @@ async function check(engine,width,height){
     assert.equal(new URL(p.url()).searchParams.get("record"),protection);
     await p.goBack();await screen(2);
 
+    if(!mobile){
+      step="stage evidence must not move the timeline, sidebar or source footer";
+      await p.setViewportSize({width:1184,height:664});
+      await goto("?project=katzrin%2Fnoam-wing&layer=2");await screen(2);
+      await p.evaluate(()=>document.fonts.ready);
+      let layout;
+      for(const index of [0,1,2,3,1]){
+        await click(`.moment[data-index="${index}"]`);
+        const positions=await get("#story").evaluate(story=>{
+          const boxes=[".moments",".moment-copy",".connections .chapter",".connections .help",".overview-sources"]
+            .map(s=>story.querySelector(s).getBoundingClientRect());
+          return {scroll:story.scrollHeight-story.clientHeight,top:story.scrollTop,
+            boxes:boxes.map(r=>[r.x,r.y,r.width,r.height])};
+        });
+        assert.equal(positions.scroll,0);
+        assert.equal(positions.top,0);
+        layout??=positions.boxes;
+        assert.deepEqual(positions.boxes,layout);
+      }
+      await p.setViewportSize({width,height});
+    }
+
+    step="school timeline fills the sheet and pages both ways";
+    await goto("?project=katzrin%2Fdistrict12-school&layer=2");await screen(2);
+    const earlier=get(".stage-nav [data-turn=prev]"),later=get(".stage-nav [data-turn=next]");
+    const stops=()=>get(".moment").evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.index)));
+    assert.deepEqual(await stops(),[7,8]);
+    assert.ok(await later.isDisabled());
+    if(!mobile){
+      await earlier.hover();
+      await p.waitForFunction(()=>getComputedStyle(document.querySelector(".turn[data-turn=prev] svg")).translate==="3px");
+      assert.deepEqual(await stops(),[7,8],"hover previews the direction without changing the selection");
+    }
+    await earlier.click();
+    assert.deepEqual(await stops(),[4,5,6]);
+    if(!mobile)assert.ok(await get(".article-body").evaluate(el=>{
+      const bottom=s=>el.querySelector(s).getBoundingClientRect().bottom;
+      const edge=el.getBoundingClientRect().bottom-parseFloat(getComputedStyle(el).paddingBottom);
+      return [".moment-copy",".connections .read-note"].every(s=>Math.abs(edge-bottom(s))<=1);
+    }),"both columns should reach the lower inset above the sources");
+    await earlier.click();
+    assert.deepEqual(await stops(),[0,1,2,3]);
+    assert.ok(await earlier.isDisabled());
+    await later.click();await later.click();
+    assert.deepEqual(await stops(),[7,8]);
+    await screen(2);
+
     step="discovery also excludes decisions on other timeline pages";
     await goto("?project=katzrin%2Fdistrict12-lot-513&layer=2");await screen(2);
     assert.match(await get(".stage-nav").innerText(),/5–6 מתוך 6/);

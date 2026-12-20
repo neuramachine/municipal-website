@@ -198,13 +198,20 @@ export function chronology(c,refs,info,chosen,brief){
   if(!stages.length)return "";
   const index=activeStage(stages,chosen,brief.anchor);
   const stage=stages[index],record=c.items.get("record:"+stage.record);
-  const start=Math.floor(index/4)*4,end=Math.min(start+4,stages.length);
-  const move=(i,icon,label)=>button("moment",ic(icon),"",
-    `aria-label="${label}" title="${label}" `+(i<0||i>=stages.length?"disabled":`data-index="${i}"`));
-  const paging=stages.length<=4?"":`<div class="stage-nav">
-    ${move(start-1,"back","השלבים הקודמים")}
-    <span><bdi>${start+1}–${end}</bdi> מתוך ${stages.length}</span>
-    ${move(end,"arrow","השלבים הבאים")}</div>`;
+  // Split the last five stops 3 + 2 instead of leaving one on a page by itself.
+  const total=stages.length;
+  let start=Math.floor(index/4)*4,end=Math.min(start+4,total);
+  if(total>4&&total%4===1){
+    if(index>=total-2){start=total-2;end=total;}
+    else if(end===total-1)end--;
+  }
+  const move=(i,turn,label)=>button("moment",ic("chevron"),"turn",
+    `aria-label="${label}" title="${label}" data-turn="${turn}" `+(i<0||i>=total?"disabled":`data-index="${i}"`));
+  const paging=total<=4?"":`<div class="stage-nav">
+    ${move(start-1,"prev","השלבים הקודמים")}
+    <span class="stage-range"><span><bdi>${start+1}–${end}</bdi> מתוך ${total}</span>
+      <i aria-hidden="true" style="--start:${100*start/total}%;--length:${100*(end-start)/total}%"></i></span>
+    ${move(end,"next","השלבים הבאים")}</div>`;
   const markers=stages.slice(start,end).map((e,i)=>button("moment",
     `<span class="pin-date">${esc(e.undatedLabel?"ללא תאריך":e.display_date||"מועד לא ידוע")}</span><i aria-hidden="true"></i>
     <span>${displayValue(e.heading)}</span>`,"moment",`data-index="${start+i}" aria-pressed="${start+i===index}"`)).join("");
@@ -218,11 +225,11 @@ export function chronology(c,refs,info,chosen,brief){
   const detail=extra&&!alreadyShown(brief,extra.text)?
     note(extra.icon,extra.label,extra.text,extra.source):"";
   return `<div class="timeline-head"><h2>${ic("path")}מה השתנה לאורך הזמן?</h2>${paging}</div>
-    <div class="moments" role="group" aria-label="בחירת שלב">${markers}</div>
+    <div class="stage-window"><div class="moments" role="group" aria-label="בחירת שלב">${markers}</div></div>
     <div class="moment-copy" aria-live="polite">
       <div class="moment-caption"><strong>${esc(label)}</strong>
-        ${stage.id===info.entry?.id?'<span>ההחלטה שבחרתם</span>':""}</div>
-      <p>${displayValue(stage.body)}</p>${next}${detail}</div>`;
+        ${stage.id===info.entry?.id?'<span>ההחלטה שבחרתם</span>':""}${next}</div>
+      <p>${displayValue(stage.body)}</p>${detail}</div>`;
 }
 
 // Compare content rather than headings. Changing the question above a
