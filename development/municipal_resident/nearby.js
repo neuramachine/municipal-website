@@ -12,6 +12,20 @@ export function nearby(c,choice,dismiss,openInfo) {
   const status=$("#near-status"),retry=$("#near-retry"),provider=$("#near-provider");
   const radius=$("#radius"),clear=$("#near-clear"),options=$("#near-options"),hint=$("#near-hint");
   const selection={pin:null,radius:500,label:""};
+  const aerial=$("#near-imagery");
+  function syncImagery(){
+    if(!aerial)return;
+    aerial.innerHTML=ic(selection.aerial?"areas":"photo");
+    aerial.title=selection.aerial?"מפה רגילה":"תצלום אוויר";
+    aerial.setAttribute("aria-label",aerial.title);
+    aerial.setAttribute("aria-pressed",String(!!selection.aerial));
+  }
+  if(aerial)aerial.onclick=()=>{
+    selection.aerial=!selection.aerial;
+    tab.near={...selection};
+    syncImagery();
+    draw?.layersChanged();
+  };
   const stack=$("#near-layout");
   const compact=matchMedia("(max-width:800px)");
   const M=window.MunicipalMapFocus;
@@ -284,7 +298,8 @@ export function nearby(c,choice,dismiss,openInfo) {
     show(next){
       if(tab===next&&draw)return;
       tab=next;
-      Object.assign(selection,{pin:null,label:"",radius:500,preset:null},tab.near);
+      Object.assign(selection,{pin:null,label:"",radius:500,preset:null,aerial:false},tab.near);
+      syncImagery();
       results.replaceChildren();
       setTools(false);
       if(!c.geo&&!c.mapFailed)return;

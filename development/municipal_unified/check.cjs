@@ -25,7 +25,11 @@ async function check(engine,width,height){
     await p.goto(base+query,{waitUntil:"domcontentloaded"});
     await get(".search-field textarea:visible").first().waitFor();
   };
-  const section=id=>mobile?get(".section-picker select").selectOption(id):click(`#browse [data-do="${id}"]`);
+  const section=async id=>{
+    const shortcut=get(`#browse [data-do="${id}"]`);
+    if(await shortcut.isVisible())await shortcut.click();
+    else await get(".section-picker select").selectOption(id);
+  };
   const depth=n=>click(`#depth [data-depth="${n}"]:visible,.brief [data-depth="${n}"]:visible`);
   const desk=p.frameLocator("#investigation");
   const d=s=>desk.locator(s);
@@ -58,7 +62,7 @@ async function check(engine,width,height){
       document.querySelector("#top .logo").getBoundingClientRect().top)<10),"toolbar wrapped");
     assert.deepEqual(await p.evaluate(()=>{
       const bad=[...document.querySelectorAll("html,#top,#depth,#page,#story,#near-tools,#browse,.strip,#top .tab,.crumbs,.brief,.brief-body,"+
-        ".listing,.directory-head,.list-filter,.discover-head,.news-grid,.feature,.chapter,.moment-copy,.item-actions,dialog[open],"+
+        ".listing,.directory-head,.list-filter,.discover-head,.discovery-body,.featured .tile,.news-grid,.news .choice,.feature,.chapter,.moment-copy,.item-actions,dialog[open],"+
         "#info-body,.follow-center,.watch-signin,.tracked-item,.place-notes,.near-item[open],.result-types,.site,.info-heading,.references,.file-links,.search-field")]
         .filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.id||el.className||el.tagName);
       // A long tab title can ellipsize, but both controls must stay clear.
@@ -218,6 +222,13 @@ async function check(engine,width,height){
     const frame=get("#near-map");
     const map=await frame.boundingBox();
     assert.ok(map.width>=width*.9&&map.height>=height*.47);
+    assert.equal(await get("#near-figure>button").count(),0);
+    assert.ok(await get("#near-actions #near-imagery").isHidden(),"no aerial imagery on the local provider");
+    await click("#near-expand");
+    assert.ok((await frame.boundingBox()).height>map.height);
+    await click("#near-expand");
+    await click("#near-actions #near-info");await get("#info-body a[download]").waitFor();await close();
+    await rendered("#near-map");
     if(mobile)await frame.tap();else await frame.click();
     const before=await counts();assert.equal(before.length,3);
     assert.ok(before.every(n=>n>0));
@@ -397,6 +408,10 @@ async function check(engine,width,height){
     assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),school);
     const allQuestions=get("#depth .item-actions .all-questions");
     await allQuestions.click();
+    const filter=d(".pt-question-header details[open] .pt-subject-filter.rq-all:visible");
+    await filter.fill("דרכי נעם");
+    await d(".rq-matches .layoutQuestion:visible").first().waitFor();
+    await filter.fill("");
     await inside(".pt-question-header details[open] .pt-subject-choice");
     const menuEntry=d(".pt-question-header details[open] .layoutQuestion[data-menu-kind=question]:visible").first();
     const menuTitle=await menuEntry.innerText();
@@ -438,6 +453,17 @@ async function check(engine,width,height){
     await inside('.r-open-map:visible');
     await d("#narrative-map[data-map-render=rendered]").waitFor();
     assert.equal(await d(".pt-decision-map[data-mode=selected]").isVisible(),false);
+    const mapSize=d('.u-map-actions [aria-controls="narrative-map"]');
+    const normal=await d("#layout-govmap").boundingBox();
+    await mapSize.click();
+    const wide=await d("#layout-govmap").boundingBox();
+    assert.ok(mobile?wide.height>normal.height:wide.width>normal.width);
+    assert.ok(await d(".protocolMapTools .protocolLayerMenu").isVisible());
+    await mapSize.click();
+    await inside('.u-map-actions [aria-controls="protocol-map-info"]');
+    await d('#protocol-map-info[open] a[download]').waitFor();
+    await inside("#protocol-map-info .protocolMapInfoHeader button");
+    await d("#narrative-map[data-map-render=rendered]").waitFor();
     const deepMap=await share(/עיון מעמיק · מפה/);
     await mapInExport();
     assert.equal(deepMap.url.searchParams.get("panel"),"map");await unshare();
@@ -836,18 +862,48 @@ async function check(engine,width,height){
     step="discovery, related data and text sources";
     await click("#top .discover");await click("#connections .all-topics");await screen(2);
     assert.ok(await get(".discover-head .town").isVisible());
-    await share(/מה קורה בקצרין/);await unshare();
+    const discovery=get(".discovery-body");
+    assert.ok(await discovery.evaluate(el=>{
+      const nav=document.querySelector("#browse").getBoundingClientRect();
+      const banner=el.querySelector(".discover-head").getBoundingClientRect();
+      const art=el.querySelector(".town").getBoundingClientRect();
+      return nav.bottom<banner.top&&art.top>=banner.top-1&&art.bottom<=banner.bottom+1&&
+        banner.bottom<el.querySelector(".featured").getBoundingClientRect().top;
+    }),"Discovery navigation, illustration and cards must have separate space");
+    const routes=await get("#browse").evaluate(nav=>[
+      ...Array.from(nav.querySelectorAll("button")).filter(b=>b.clientWidth).map(b=>b.dataset.do),
+      ...(nav.querySelector("select").clientWidth?Array.from(nav.querySelectorAll("option:enabled"),o=>o.value):[])
+    ]);
+    assert.deepEqual(routes.sort(),["areas","finance","insights","officials","projects","questions","records","topics"]);
+    assert.equal(await get("#story [data-do=feed],#story .feed-switch").count(),0);
     assert.equal(await get(".news-grid .news").count(),2);
-    if(await get(".feed-switch").isVisible()){
-      await click(".feed-switch [data-key=common]");await screen(2);
-      assert.ok(await get(".news+.news").isVisible());
-      await click(".feed-switch [data-key=stories]");await screen(2);
-    }
-    assert.ok(await get(".featured").isVisible());
-    assert.ok(await get(".featured .tile").last().evaluate(tile=>
-      Math.abs(tile.getBoundingClientRect().bottom-tile.closest("#story").getBoundingClientRect().bottom)<2));
-    assert.match(await get(".featured h2").innerText(),/שאלה אחת, כמה החלטות/);
+    if(!mobile)assert.ok(await discovery.evaluate(el=>
+      Math.abs(el.querySelector(".news-grid").getBoundingClientRect().bottom-el.parentElement.getBoundingClientRect().bottom)<2));
     assert.deepEqual(await get(".featured .tile small").allTextContents(),["3 החלטות קשורות","3 החלטות קשורות","5 החלטות קשורות"]);
+    assert.ok(await get(".featured .tile").first().evaluate(el=>
+      el.getBoundingClientRect().bottom<=el.closest(".discovery-body").getBoundingClientRect().bottom+1));
+    const cards=await discovery.locator("button[data-do=go]").evaluateAll(items=>items.map(b=>({
+      key:b.dataset.key,answer:b.querySelector(".teaser")?.innerText,date:b.querySelector(".story-date,.news-title small")?.innerText
+    })));
+    assert.ok(cards.every(c=>c.answer&&c.date));
+    assert.equal(new Set(cards.map(c=>c.answer)).size,cards.length);
+    assert.match(cards[0].answer,/200 הדירות האחרונות/);
+    assert.match(cards[1].answer,/מועד הפתיחה עדיין לא אומת/);
+    assert.match(cards[1].answer,/04-6969646/);
+    const updates=cards.filter(c=>c.key.startsWith("record:"));
+    assert.equal(updates[0].key,"record:"+school);
+    assert.equal(new Set(updates.map(c=>c.date)).size,2);
+    const digest=await share(/מה קורה בקצרין/);await unshare();
+    assert.match(digest.payload,/200 הדירות האחרונות/);
+    assert.equal(digest.url.searchParams.get("browse"),"discover");
+    const service=get(".news [data-key^='service-question:']").last();
+    const serviceKey=await service.getAttribute("data-key");
+    await discovery.evaluate(el=>el.scrollTop=el.scrollHeight);
+    const scroll=await discovery.evaluate(el=>el.scrollTop);
+    await service.click();await screen(2);
+    assert.equal("service-question:"+new URL(p.url()).searchParams.get("service-question"),serviceKey);
+    await p.goBack();await discovery.waitFor();await screen(2);
+    assert.ok(Math.abs(await discovery.evaluate(el=>el.scrollTop)-scroll)<=1);
     await click('#story [data-key="insight:seniors"]');await screen(2);
     assert.deepEqual(await get("#story .measure>bdi").allTextContents(),["324","362","374","406"]);
     assert.ok(await get(".measure").evaluateAll(rows=>{
@@ -882,7 +938,9 @@ async function check(engine,width,height){
     step="same-tab Discovery";
     const selectedTab=()=>get("#top .tab.selected [data-do=pick]").getAttribute("data-key");
     const tabID=await selectedTab();
+    const browseTop=(await get("#browse").boundingBox()).y;
     await section("topics");await screen(2);
+    assert.equal((await get("#browse").boundingBox()).y,browseTop);
     await click("#top .discover");await get(".discover-head").waitFor();await screen(2);
     assert.doesNotMatch(await get("#top .tab.selected").innerText(),/לגלות|גילוי/);
     await section("topics");await screen(2);

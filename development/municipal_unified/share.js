@@ -264,9 +264,17 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
   }else if(!info.row){
     card.label=t.big?"מפה":"גילוי";
     card.title=text($("#story #heading"))||title;
-    const list=[...document.querySelectorAll("#story .tile:not([hidden]) strong,#story .dir-pick:not([hidden]) span,#story .news .choice span")];
-    for(const node of list.slice(0,3))add(text(node.querySelector("small")),node.querySelector("small")?
-      text(node).slice(text(node.querySelector("small")).length).trim():text(node));
+    if(t.browse==="discover"){
+      const cards=document.querySelectorAll(".discovery-body [data-do=go]");
+      for(const node of [...cards].slice(0,3)){
+        const date=text(node.querySelector(".story-date,.news-title small"));
+        const answer=text(node.querySelector(".teaser"));
+        add(text(node.querySelector("strong")),[answer,date].filter(Boolean).join("\n"));
+      }
+    }else{
+      const list=document.querySelectorAll("#story .tile:not([hidden]) strong,#story .dir-pick:not([hidden]) span");
+      for(const node of [...list].slice(0,3))add("",text(node));
+    }
     if(t.big)add("",text($("#map-warning")));
     if(t.listQuery)card.link=null;
   }else{

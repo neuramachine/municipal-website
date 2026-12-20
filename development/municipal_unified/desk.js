@@ -2,6 +2,54 @@ import {$,button,ic,watchSourceLinks} from "./catalog.js";
 import {cite} from "./sources.js";
 import {permitNotice} from "./context.js";
 
+// Expand in place so the map keeps its camera, layers and selected point.
+export function bindMapSize(container,toggle){
+  const doc=container.ownerDocument;
+  function size(wide){
+    container.classList.toggle("map-wide",wide);
+    if(doc!==document)doc.defaultView.frameElement?.classList.toggle("map-wide",wide);
+    toggle.innerHTML=ic(wide?"back":"open");
+    toggle.title=wide?"חזרה":"הגדלת המפה";
+    toggle.setAttribute("aria-label",toggle.title);
+    toggle.setAttribute("aria-expanded",String(wide));
+  }
+  toggle.onclick=()=>size(!container.classList.contains("map-wide"));
+  doc.defaultView.addEventListener("keydown",event=>{
+    if(event.key!=="Escape"||!container.classList.contains("map-wide")||
+       doc.querySelector("dialog[open],.protocolLayerMenu[open],.layoutQuestions[open]"))return;
+    event.preventDefault();
+    size(false);
+    toggle.focus({preventScroll:true});
+  },true);
+  size(false);
+  return ()=>{if(container.classList.contains("map-wide"))size(false);};
+}
+
+function bindMapTools({doc,root}){
+  const map=doc.querySelector("#narrative-map"),frame=map?.querySelector("#layout-govmap");
+  const aerial=map?.querySelector(".protocolAerial"),info=map?.querySelector('[aria-controls="protocol-map-info"]');
+  if(!frame||!info||!aerial){
+    doc.defaultView.addEventListener("resident-geography-map-ready",()=>bindMapTools({doc,root}),{once:true});
+    return;
+  }
+  // Keep the Reader's own actions and their live provider/layer state. The
+  // external GovMap link belongs with the other map sources, as in layer one.
+  const full=map.querySelector(".protocolFullMapLink");
+  if(full){
+    full.className="u-govmap-link";
+    full.innerHTML=ic("areas")+"פתיחת האזור ב־GovMap";
+    doc.querySelector("#protocol-map-info .protocolMapInfoBody").append(full);
+  }
+  const slot=doc.createElement("div");
+  slot.className="u-map-slot";
+  slot.innerHTML='<div class="u-map-actions" role="group" aria-label="תצוגת המפה"><button type="button" aria-controls="narrative-map"></button></div>';
+  info.innerHTML=ic("info");
+  slot.firstElementChild.append(aerial,info);
+  frame.before(slot);
+  const reset=bindMapSize(map,slot.querySelector("button"));
+  root.addEventListener("reader-map-layout",reset);
+}
+
 // Mount the Reader's actual dashboard and timeline inside the existing tab.
 // Only public identifiers cross the frame boundary. Search and sign-in live here.
 export function investigation(c,views,{action,visit,save,current}){
@@ -270,6 +318,7 @@ export function investigation(c,views,{action,visit,save,current}){
   function bind(s){
     const {doc,info,root}=s;
     bindQuestions(s);
+    bindMapTools(s);
     const run=b=>{
       const a=b.dataset.do, p=s.t.preview;
       if(a==="study"){

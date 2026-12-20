@@ -429,6 +429,7 @@
       const url=window.MunicipalMapFocus.pointURL(lastFocus.center,
         selected.map(layer=>layer.number),lastFocus.level);
       provider.send({type:'municipal-map-focus',requestId:++wireId,focus:lastFocus,
+        background:selection.aerial?1:0,
         density:window.MunicipalMapFocus.densityPlan(density,national,nationalMenu,pack.local_map,null,marks),
         layers:selected.flatMap(layer=>layer.aliases),public_url:url});
     }

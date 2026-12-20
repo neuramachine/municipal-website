@@ -1,4 +1,4 @@
-import {button,esc,ic,displayValue} from "./catalog.js";
+import {button,esc,ic,displayValue,keyOf} from "./catalog.js";
 import {normalize} from "/progress-timeline/menu-search.js?v=5";
 
 // Reuse the Reader welcome illustration on local, non-map surfaces.
@@ -18,53 +18,98 @@ export const directoryLabel=kind=>kind==="discover"?"סקירה כללית":sect
 export const category=t=>t.topic?"topics":t.zone?"areas":t.browse;
 export function navigation(t) {
   const current=category(t);
-  const options=sections.map(([id,label])=>`<option value="${id}" ${id===current?"selected":""}>${esc(label)}</option>`).join("");
-  return `<nav id="browse" aria-label="עיון במידע">
+  // On small screens the four visible shortcuts stay out of the “more” menu.
+  const shortcuts=new Set(["insights","topics","questions","records"]);
+  const options=sections.filter(([id])=>current!=="discover"||!shortcuts.has(id))
+    .map(([id,label])=>`<option value="${id}" ${id===current?"selected":""}>${esc(label)}</option>`).join("");
+  return `<nav id="browse" aria-label="עיון במידע"${current==="discover"?' class="shortcuts"':""}>
     <label class="section-picker">${ic("list")}<span>${current==="discover"?"עוד":"בחירת מדור"}</span>
       <select aria-label="בחירת מדור">${current==="discover"?'<option value="" disabled selected>בחירת מדור</option>':""}${options}</select></label>`+
     sections.map(([id,label,icon])=>button(id,ic(icon)+`<span>${esc(label)}</span>`,"",
-      id===current?'aria-current="page"':"")).join("")+"</nav>";
+      id===current?'aria-current="page"':shortcuts.has(id)?"data-shortcut":"")).join("")+"</nav>";
 }
-export function directoryContent(c,t,tiles,topicIcons) {
-  const more=(a,txt)=>button(a,txt+ic("arrow"),"tiny");
-  const heading=(name,action="")=>`<div class="section-head"><h2>${esc(name)}</h2>${action}</div>`;
-  const grid=(rows,byline)=>`<div class="tiles">${rows.map(q=>tiles(q,false,byline?.(q))).join("")}</div>`;
-  const nav=(kind,id,name,icon)=>button(kind,ic(icon)+`<span>${esc(name)}</span>`+ic("arrow"),"dir-pick",`data-key="${esc(id)}"`);
-  const latest=c.timeline.filter(r=>c.event(r.id)?.observed&&!c.event(r.id).undatedLabel);
-  const groups=(title,rows,action)=>`<section class="news">${heading(title,action)}${rows.join("")}</section>`;
-  if(t.browse==="discover") {
-    function differentSubjects(rows,count){
-      const seen=new Set();
-      return rows.filter(row=>{
-        const subject=c.topics.subjects(row)[0]||row.entry?.topic;
-        if(seen.has(subject))return false;
-        seen.add(subject);return true;
-      }).slice(0,count);
-    }
-    const decisions=row=>new Set(row.records.filter(id=>c.records.has(id))).size;
-    const stories=differentSubjects(c.insights.filter(r=>decisions(r)>1&&r.entry.questions?.length>1),3);
-    const covered=new Set(stories.flatMap(r=>r.entry.questions));
-    const questions=differentSubjects(c.topics.distinct(c.questions.filter(q=>
-      q.audience==="resident"&&!q.detail.awaiting_source_review&&!covered.has(q.id))),4);
-    const entry=(row,meta)=>button("go",
-      `<span><small>${esc(meta)}</small>${displayValue(row.kind==="record"?row.brief?.title||c.event(row.id).heading:row.title)}</span>`+ic("chevron"),
-      "choice",`data-key="${esc(row.kind+":"+row.id)}"`);
-    return `<header class="discover-head">
-      <div><p>החלטות, תקציבים ושירותים לתושבים</p><h1 id="heading">מה קורה ב${esc(c.name)}?</h1>
-      ${button("home",ic("pin")+"בסביבה שלי"+ic("arrow"),"local-link")}</div>${town}</header>
-      ${navigation(t)}
-      <div class="feed-switch" role="group" aria-label="בחירת רשימה">
-        ${[["recent","החלטות"],["common","שאלות"],...(stories.length?[["stories","סקירות"]]:[])].map(([key,name])=>
-          button("feed",name,"",`data-key="${key}" aria-pressed="${(t.feed||"recent")===key}"`)).join("")}
-      </div>
-      <div class="news-grid">
-        ${groups("החלטות אחרונות",latest.slice(0,4).map(r=>entry(r,
-          [r.date||c.event(r.id).display_date,c.decisions.get(r.id)?.status].filter(Boolean).join(" · "))),more("records","לכל ההחלטות"))}
-        ${groups("שאלות של תושבים",questions.map(q=>entry(q,c.describe(q).subject)),more("questions","לכל השאלות"))}
-      </div>
-      ${stories.length?`<section class="featured">${heading("שאלה אחת, כמה החלטות",more("insights","לכל הסקירות"))}
-        ${grid(stories,r=>decisions(r)+" החלטות קשורות")}</section>`:""}`;
+
+// Give residents a complete answer before asking them to choose a section.
+// Keep publication order and use the same reviewed copy as the item itself.
+export function discovery(c,t,brief,tabIcon) {
+  const covered=new Set(),subjects=new Set(),stories=[];
+  for(const row of c.insights){
+    const info=c.describe(row),subject=info.topic||row.entry.topic;
+    const count=new Set(info.ids).size;
+    const related=row.entry.questions||[];
+    if(count<2||related.length<2||subjects.has(subject))continue;
+    const b=brief(info);
+    if(!b.what||b.what===row.title)continue;
+    subjects.add(subject);
+    for(const id of info.ids)covered.add(id);
+    for(const id of related)covered.add(id);
+    const when=[b.whenLabel,b.when].filter(Boolean).join(" · ");
+    stories.push(button("go",
+      `<span class="tile-top"><span>${tabIcon({key:keyOf(row)})}${esc(b.label)}</span><small>${count} החלטות קשורות</small></span>
+       <strong>${displayValue(row.title)}</strong>
+       <span class="teaser">${displayValue(b.what)}${b.contact?.[2]?
+         ` <span class="story-contact">${esc(b.contact[0])} · <bdi dir="ltr">${esc(b.contact[2])}</bdi></span>`:""}</span>
+       <span class="story-date"><span>${displayValue(when)}</span>${ic("arrow")}</span>`,
+      "tile",`data-key="${esc(keyOf(row))}"`));
+    if(stories.length===3)break;
   }
+
+  // One update per source and project, so a batch of similar votes can't
+  // crowd out other news. The full directory keeps every decision.
+  const updates=[],sources=new Set(),projects=new Set();
+  for(const row of c.timeline){
+    const e=c.event(row.id);
+    if(!e?.observed||e.undatedLabel||covered.has(row.id)||projects.has(e.issue))continue;
+    const source=e.source?.sha||e.id;
+    if(sources.has(source))continue;
+    const info=c.describe(row),b=brief(info);
+    sources.add(source);
+    projects.add(e.issue);
+    covered.add(row.id);
+    updates.push(entry(row,b.headline||e.heading,info.step?.step.warning?"":b.what,row.date||e.display_date));
+    if(updates.length===2)break;
+  }
+  function sampleQuestions(kind){
+    const rows=[],topics=new Set();
+    for(const row of c.questions){
+      if(row.kind!==kind||row.audience!=="resident"||row.detail.awaiting_source_review||covered.has(row.id))continue;
+      const info=c.describe(row);
+      if(topics.has(info.subject)||info.ids.some(id=>covered.has(id)))continue;
+      if(!row.detail.sources?.length&&!info.answer?.parts.some(part=>part.sources?.length))continue;
+      const b=brief(info);
+      if(!b.what||b.partial||b.what.length>150||b.what===row.title)continue;
+      topics.add(info.subject);
+      rows.push(entry(row,row.title,b.what,b.when));
+      if(rows.length===2)break;
+    }
+    return rows;
+  }
+  function entry(row,title,answer,date){
+    return button("go",`<span class="news-copy"><span class="news-title"><strong>${displayValue(title)}</strong>
+      ${date?`<small>${displayValue(date)}</small>`:""}</span>
+      ${answer&&answer!==title&&answer.length<=150?`<span class="teaser">${displayValue(answer)}</span>`:""}</span>${ic("chevron")}`,
+      "choice",`data-key="${esc(keyOf(row))}"`);
+  }
+  const group=(icon,title,entries)=>entries.length?
+    `<section class="news"><h2>${ic(icon)}${title}</h2>${entries.join("")}</section>`:"";
+  const services=sampleQuestions("service-question");
+  const news=group("calendar","מה הוחלט לאחרונה?",updates)+(services.length?
+    group("talk","שירותים לתושבים",services):group("talk","שאלות של תושבים",sampleQuestions("question")));
+  return `${navigation(t)}
+    <div class="discovery-body" role="region" aria-labelledby="heading" tabindex="0">
+      <header class="discover-head">
+        <div><p>החלטות, תקציבים ושירותים לתושבים</p><h1 id="heading">מה קורה ב${esc(c.name)}?</h1>
+          ${button("home",ic("pin")+"בסביבה שלי"+ic("arrow"),"local-link")}</div>
+        ${town}
+      </header>
+      ${stories.length?`<section class="featured tiles" aria-label="שאלה אחת, כמה החלטות">${stories.join("")}</section>`:""}
+      ${news?`<div class="news-grid">${news}</div>`:""}
+      ${stories.length||news?"":'<p class="note">אין כרגע פריטים להצגה. אפשר לבחור מדור למעלה.</p>'}
+    </div>`;
+}
+
+export function directoryContent(c,t,tiles,topicIcons) {
+  const nav=(kind,id,name,icon)=>button(kind,ic(icon)+`<span>${esc(name)}</span>`+ic("arrow"),"dir-pick",`data-key="${esc(id)}"`);
   if(t.browse==="topics")return listing([...c.categories],([id,label])=>
     nav("topic",id,label,topicIcons[id]||"layers"),true);
   if(t.browse==="areas"){

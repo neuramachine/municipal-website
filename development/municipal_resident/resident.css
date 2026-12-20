@@ -552,18 +552,18 @@ main.large {width:min(1670px,96%);padding:0}
 }
 #map-canvas {position:relative;flex:1;min-height:215px}
 #map {position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:#edf0f6}
-#map-actions {position:absolute;inset:14px 14px auto auto;display:flex;flex-direction:column;
+:is(#map-actions,#near-actions) {position:absolute;inset:14px 14px auto auto;display:flex;flex-direction:column;
   border-radius:12px;background:white;box-shadow:0 2px 12px #18264130,0 0 0 1px #34446516}
 #map-canvas.local #map-actions {top:44px}
-#map-actions button {color:#35465c;width:42px;min-height:42px;padding:0;border:0;border-radius:0;position:relative}
-#map-actions button:first-child {border-radius:12px 12px 0 0}
-#map-actions button:last-child {border-radius:0 0 12px 12px}
-#map-actions button+button {border-top:1px solid #e0e5ee}
-#map-actions button:is(:hover,[aria-pressed=true]) {color:var(--map-accent);background:#eeebfd}
-#map-actions button:disabled {color:#7b8392;cursor:default}
-#map-actions svg {width:20px;height:20px}
+:is(#map-actions,#near-actions) button {color:#35465c;width:42px;min-height:42px;padding:0;border:0;border-radius:0;position:relative}
+:is(#map-actions,#near-actions) button:first-child {border-radius:12px 12px 0 0}
+:is(#map-actions,#near-actions) button:last-child {border-radius:0 0 12px 12px}
+:is(#map-actions,#near-actions) button+button {border-top:1px solid #e0e5ee}
+:is(#map-actions,#near-actions) button:is(:hover,[aria-pressed=true]) {color:var(--map-accent);background:#eeebfd}
+:is(#map-actions,#near-actions) button:disabled {color:#7b8392;cursor:default}
+:is(#map-actions,#near-actions) svg {width:20px;height:20px}
 @media(hover:hover) {
-  #map-actions button:is(:hover,:focus-visible):after {content:attr(aria-label);position:absolute;right:calc(100% + 9px);
+  :is(#map-actions,#near-actions) button:is(:hover,:focus-visible):after {content:attr(aria-label);position:absolute;right:calc(100% + 9px);
     width:max-content;max-width:48vw;background:#26354d;color:white;border-radius:7px;padding:5px 11px;font-size:14px;pointer-events:none}
 }
 #mapstatus:not(:empty) {padding:12px;text-align:center}
@@ -637,7 +637,7 @@ main.large {width:min(1670px,96%);padding:0}
   #location>button,#layers>summary {min-height:39px}
   #quick-layers {flex-basis:100%}
   #quick-layers button {flex:1 1 0;min-height:37px;font-size:13px;gap:3px;padding-inline:3px}
-  #map-actions {inset:10px 10px auto auto}
+  :is(#map-actions,#near-actions) {inset:10px 10px auto auto}
   #limits {font-size:13px;padding-inline:9px 4px}
   #limits button {font-size:13px;padding-inline:4px}
   #limits .legend .precision {display:none}

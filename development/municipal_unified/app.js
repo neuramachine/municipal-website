@@ -1,7 +1,7 @@
+import {discovery,directoryContent,directoryLabel,navigation,town,listing,fitListing} from "./directory.js";
 import {tracking} from "./tracking.js";
-import {directoryContent,directoryLabel,navigation,town,listing,fitListing} from "./directory.js";
 import {identityButton,syncIdentity,openAccount} from "./account.js";
-import {investigation} from "./desk.js";
+import {investigation,bindMapSize} from "./desk.js";
 import {openShare,trackMapMarkers} from "./share.js";
 import {alreadyShown,cardQuestion,chronology,comparison,decisionBrief,milestones,permitNotice} from "./context.js";
 import {layers,viewer,mapFormat} from "./layers.js";
@@ -16,6 +16,7 @@ let c, refs, views, desk, map, local, tabs=[], active, returnFocus, requests;
 const page=$("#page"), panel=$("#panel"), content=$("#panel-body"), story=$("#story");
 const infoBody=$("#info-body");
 const narrow=matchMedia("(max-width:800px)");
+const resetNearbySize=bindMapSize($("#reader-home"),$("#near-expand"));
 let popup, follows;
 const storageKey="unified.views.1";
 const tabLimit=10;
@@ -254,13 +255,13 @@ function summary(info) {
 }
 
 // Preview only complete, short passages. A missing detail is never inferred from a nearby story.
-function tile(row,changed=false,byline) {
-  return row?button("go",tileContent(row,changed,byline),"tile",`data-key="${esc(keyOf(row))}"`):"";
+function tile(row,changed=false) {
+  return row?button("go",tileContent(row,changed),"tile",`data-key="${esc(keyOf(row))}"`):"";
 }
-function tileContent(row,changed,byline) {
+function tileContent(row,changed) {
   const info=c.describe(row),b=brief(info);
   const heading=b.headline||info.entry?.heading||row.title;
-  const meta=byline?esc(byline):row.fund?esc(row.fund.amount):[info.insight?b.who:null,b.where,b.when].filter(Boolean).map(displayValue).join(" · ");
+  const meta=row.fund?esc(row.fund.amount):[info.insight?b.who:null,b.where,b.when].filter(Boolean).map(displayValue).join(" · ");
   const short=b.what&&b.what!==heading&&!info.step?.step.warning;
   const preview=info.insight&&b.impact?b.impact:short?(b.what.length<=145?b.what:b.what.match(/^.{25,140}[.!?](?=\s)/u)?.[0]||b.what):
     row.detail?.summary;
@@ -363,8 +364,8 @@ function firstQuestions(rows) {
   return [...featured,...more,...others];
 }
 function directory(t) {
+  if(t.browse==="discover")return discovery(c,t,brief,tabIcon);
   const special=directoryContent(c,t,tile,topicIcons);
-  if(t.browse==="discover")return special;
   const zone=zoneOf(t);
   const group=t.zone?watched("area:"+t.zone):t.topic?watched("topic:"+t.topic):null;
   const heading=group?`<div class="directory-group">
@@ -651,10 +652,8 @@ function renderModal() {
 }
 function fitStory(){
   if(!active||!story.clientWidth)return;
-  story.classList.remove("by-feed");
   const grid=story.querySelector(".listing");
   if(grid)fitListing(grid);
-  else if(story.querySelector(".discover-head"))story.classList.toggle("by-feed",story.scrollHeight>story.clientHeight);
 }
 new ResizeObserver(fitStory).observe(story);
 document.fonts.addEventListener("loadingdone",fitStory);
@@ -673,6 +672,7 @@ function showNearby(t){
 }
 function render() {
   hideConnections();
+  resetNearbySize();
   const t=active, info=infoOf(t), big=t.big;
   document.title=(t.ask?"שאלה":caption(t))+" · הרשות שלי";
   $("#top").innerHTML=toolbar(t,false);
@@ -713,7 +713,7 @@ function displayMap() {
   if(!$("#geo").hidden)map.show(t,infoOf(t),zoneOf(t));
 }
 function readingPane() {
-  return story.querySelector(".brief-body,.listing")||story;
+  return story.querySelector(".brief-body,.listing,.discovery-body")||story;
 }
 function changeDepth(n) {
   if(!rowOf(active)||![1,2,3].includes(n))return;
@@ -728,7 +728,7 @@ function changeDepth(n) {
 function publicState(t) {
   const {uid,key,browse,topic,zone,big,records,y,mapY,doc}=t;
   const preview=t.preview;
-  return {uid,slot:t.slot,key,browse,topic,zone,big,records,y,mapY,update:t.update,from:t.from,layer:layerOf(t),feed:t.feed,
+  return {uid,slot:t.slot,key,browse,topic,zone,big,records,y,mapY,update:t.update,from:t.from,layer:layerOf(t),
     views:t.views,desk:t.desk,moment:t.moment,wide:t.wide,preview:preview&&{id:preview.id,page:preview.page,record:preview.record,zoom:preview.zoom},
     doc:doc&&!t.ask?{id:doc.id,record:doc.record,page:doc.page,zoom:doc.zoom,y:doc.y,left:doc.left}:null};
 }
@@ -950,10 +950,6 @@ function action(target) {
   const {do:a,key}=target.dataset, t=active;
   if(a!=="discover"&&!connections.hidden)hideConnections();
   switch(a) {
-    case "feed":
-      t.feed=key;
-      for(const b of story.querySelectorAll(".feed-switch button"))b.setAttribute("aria-pressed",String(b===target));
-      return save();
     case "go":case "related":return visit(key,popup?.tracking?1:layerOf(t));
     case "depth": {
       const level=Number(target.dataset.depth);
@@ -1107,7 +1103,7 @@ async function start() {
     const body=document.createElement("div");
     body.className="place-notes";
     body.textContent=$("#near-status").textContent;
-    openInfo({opener:nearInfo,label:"מידע על המפה",title:"מפת "+c.name,icon:"info",body});
+    openInfo({opener:nearInfo,label:nearInfo.title,title:"מפת "+c.name,icon:"info",body});
   };
   c=await load();
   refs=sources(c);
@@ -1121,7 +1117,7 @@ async function start() {
   desk=investigation(c,views,{action,visit,save,current:()=>active});
   map=makeMap(c,openInfo);
   trackMapMarkers($("#reader-home"));
-  local=nearby(c,choice,()=>requests?.dismiss(),openInfo);
+  local=nearby(c,choice,()=>{requests?.dismiss();resetNearbySize();},openInfo);
   history.scrollRestoration="manual";
   let saved;
   try {saved=JSON.parse(sessionStorage.getItem(storageKey));}catch{}
