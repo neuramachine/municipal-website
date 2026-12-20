@@ -1,5 +1,5 @@
 import {$,button,ic,watchSourceLinks} from "./catalog.js";
-import {cite} from "./sources.js";
+import {cite,resultSource} from "./sources.js";
 import {permitNotice} from "./context.js";
 
 // Expand in place so the map keeps its camera, layers and selected point.
@@ -52,7 +52,7 @@ function bindMapTools({doc,root}){
 
 // Mount the Reader's actual dashboard and timeline inside the existing tab.
 // Only public identifiers cross the frame boundary. Search and sign-in live here.
-export function investigation(c,views,{action,visit,save,current}){
+export function investigation(c,views,{action,visit,save,current,openDoc}){
   const host=$("#desk");
   let state;
   const selected=s=>s===state&&s.t===current()&&!host.hidden;
@@ -369,6 +369,16 @@ export function investigation(c,views,{action,visit,save,current}){
       }
       const b=e.target.closest(".u-case [data-do],.u-analysis [data-do],.u-sources [data-do],.u-note [data-do],.u-read");
       if(b){e.stopImmediatePropagation();e.preventDefault();run(b);return;}
+      // Archive results use native links. Open their checked document in
+      // the same page viewer as the citations in the decision itself.
+      const archive=e.target.closest("a.layoutDocumentLink,a[data-document-id],a[data-corpus-document-id]");
+      if(archive&&!e.defaultPrevented&&!e.button&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+        const title=archive.querySelector("strong")?.textContent||archive.title||archive.textContent.trim();
+        const source=resultSource({href:archive.href,title});
+        if(source?.doc){
+          e.stopImmediatePropagation();e.preventDefault();openDoc(source,archive);return;
+        }
+      }
       const card=e.target.closest('.nStoryChoice[data-item-kind="record"]');
       // Reader also clicks cards internally to preview a question's decision.
       if(card&&e.isTrusted&&c.records.has(card.dataset.itemId)&&card.dataset.itemId!==info.record?.id){

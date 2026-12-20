@@ -51,7 +51,14 @@ async function check(engine,width,height){
       assert.equal(await get(".brief [data-do=proof],.brief [data-depth='3']").count(),0);
       assert.doesNotMatch(await get(".brief .actions").innerText(),/עיון מעמיק/);
     }
+    assert.equal(await get(".saved-text,.text-source,.saved-copy").count(),0);
     if(await get(".overview:visible").count()){
+      assert.ok(await get(".overview").evaluate(el=>{
+        const {height}=el.getBoundingClientRect();
+        const article=el.querySelector(".article-body"),footer=el.querySelector(".overview-sources");
+        return height+1>=el.parentElement.clientHeight&&
+          (!footer.clientHeight||footer.getBoundingClientRect().top>=article.getBoundingClientRect().bottom-1);
+      }),"overview should fill the sheet and keep its footer below the content");
       const next=get("#depth [data-do=proof],.overview [data-do=proof]");
       assert.equal(await next.count(),1);
       assert.equal(await next.innerText(),new URL(p.url()).searchParams.has("record")?"לעיון בהחלטה":"לעיון במקורות");
@@ -143,6 +150,19 @@ async function check(engine,width,height){
       return box?.querySelector(".page-image img")?.naturalWidth>0&&
         Number(box.querySelector("[data-pages]")?.value)===page;
     },{root,page});
+  };
+  const snapshot=async(root,id)=>{
+    const box=(root==="#preview-body"?d:get)(root);
+    const img=box.locator(".page-image img");
+    await img.waitFor();
+    await img.evaluate(el=>el.decode());
+    assert.ok(await img.evaluate(el=>el.naturalWidth>900));
+    const url=new URL(await img.getAttribute("src"),base);
+    assert.match(url.pathname,/^\/context-api\/reader-source\/doc-[0-9a-f]{20}$/);
+    if(id)assert.equal(url.pathname.split("/").pop(),id);
+    assert.equal(await box.locator(".source-caption").count(),1);
+    assert.equal(await box.locator(".text-source,.saved-text,.quotes,iframe,a[download],a[href*='corpus-source']").count(),0);
+    assert.doesNotMatch(await box.innerText(),/לטקסט השמור|[a-f0-9]{64}/);
   };
   const close=async()=>{await click("#modal-top .close");await get("#panel").waitFor({state:"hidden"});};
   const errors=[],asks=[],accounts=[];
@@ -276,6 +296,8 @@ async function check(engine,width,height){
     };
     const grouped=await totals();
     const parent=get("[data-marker]").filter({has:get("[data-near=zoom]")}).first();
+    assert.match(await parent.locator("summary").innerText(),/החלטות ב־/);
+    assert.doesNotMatch(await get("#near-results").innerText(),/פריטים/);
     const original=Number(await parent.locator(".number").textContent());
     await parent.locator("summary").click();
     await click("[data-marker][open] [data-near=zoom]");await get("[data-near=overview]").waitFor();
@@ -370,14 +392,19 @@ async function check(engine,width,height){
     await noRepeatedDecisions();
     step="timeline, sources and decision";
     await freshDetails(schoolCards);
-    assert.match(await get(".moment-copy .read-note").innerText(),/27 מתוך 32/);
-    await click(".moment-copy .read-note [data-do=source]");
-    await get("#panel .text-source").filter({hasText:/נותרו 5 מתוך 32/}).waitFor();
+    assert.match(await get(".overview .stage-note").innerText(),/27 מתוך 32/);
+    const permitURL="https://qatzrin.erpgis.co.il/pub/rtl/VaadaMainPageRishuy?permit=4530-7.2025";
+    const noamDoc="doc-041cbc893c1517c0db7c";
+    assert.equal(await get(".stage-note [data-doc]").getAttribute("data-doc"),noamDoc);
+    await click(".overview .stage-note [data-do=source]");
+    await snapshot("#panel",noamDoc);
+    assert.equal(await get("#panel .file-links a").getAttribute("href"),permitURL);
+    assert.doesNotMatch(await get("#panel .viewer").innerText(),/[a-f0-9]{64}/);
     await close();
     await click('.moment[data-index="1"]');
     assert.match(await selected.textContent(),/27.07.2026/);
-    assert.match(await get(".moment-copy .read-note").innerText(),/אין כאן אגף שני/);
-    await click(".moment-copy .read-note [data-do=source]");await pdf("#panel",6);await close();
+    assert.match(await get(".overview .stage-note").innerText(),/אין כאן אגף שני/);
+    await click(".overview .stage-note [data-do=source]");await pdf("#panel",6);await close();
     const july=await share(/27.07.2026/);
     assert.match(july.payload,/אין כאן אגף שני/);
     assert.doesNotMatch(july.payload,/שלוש כיתות חדשות|תעודת גמר/);
@@ -604,9 +631,12 @@ async function check(engine,width,height){
     assert.deepEqual(await d("#rag-dashboard").evaluate(palette),await get("body").evaluate(palette));
     await inside(".u-study:visible [data-doc='doc-041cbc893c1517c0db7c']");
     if(mobile){
-      await get("#panel .text-source").filter({hasText:/נותרו 5 מתוך 32/}).waitFor();
+      await snapshot("#panel",noamDoc);
       await close();
-    }else await d("#preview-body .text-source").filter({hasText:/נותרו 5 מתוך 32/}).waitFor();
+    }else{
+      await snapshot("#preview-body",noamDoc);
+      assert.equal(await d("#preview-body .file-links a").getAttribute("href"),permitURL);
+    }
     await inside('.u-switch [data-index="2"]');
     assert.match(await d(".u-study:visible").innerText(),/1,318.12/);
     assert.match(await d(".u-study:visible .u-missing").innerText(),/טבלת השטחים/);
@@ -760,10 +790,12 @@ async function check(engine,width,height){
     await searchSuggestions();
     await depth(2);await screen(2);
     await freshDetails(lotCards);
-    assert.deepEqual(await headings(get(".moment-copy .read-note h3")),["מה ידוע על ההיתר?"]);
-    assert.match(await get(".moment-copy .read-note p").innerText(),/6151-2\/2026.*הרצפה הראשונה/);
-    await click(".moment-copy .read-note [data-do=source]");
-    await get("#panel .text-source").filter({hasText:/5977/}).waitFor();await close();
+    assert.deepEqual(await headings(get(".overview .stage-note h3")),["מה ידוע על ההיתר?"]);
+    assert.match(await get(".overview .stage-note p").innerText(),/6151-2\/2026.*הרצפה הראשונה/);
+    await click(".overview .stage-note [data-do=source]");
+    await snapshot("#panel");
+    assert.match(await get("#panel .file-links a").getAttribute("href"),/permit=6151-2\.2026$/);
+    await close();
     await searchSuggestions();
     await depth(3);await screen(3);
     assert.deepEqual(await headings(d(".pt-selected-decision .u-note h3")),["איך אפשר לבדוק?"]);
@@ -781,8 +813,12 @@ async function check(engine,width,height){
     assert.ok(await d(".pt-decision-summary").first().isVisible());
     assert.match(await d(".pt-selected-decision .pt-decision-context").innerText(),/היתר 5979/);
     assert.doesNotMatch(await d(".pt-selected-decision .pt-decision-context").innerText(),/למי זה נוגע/);
+    assert.equal(await d(".pt-decision-summary>p").first().evaluate(el=>getComputedStyle(el).fontSize),"16px");
+    assert.doesNotMatch(await d(".pt-decision-context").innerText(),/לטקסט השמור/);
     await inside(".pt-decision-context .u-cite");
-    await get("#panel .text-source").filter({hasText:/5979/}).waitFor();await close();
+    await snapshot("#panel","doc-ab45c1abf5a0ec79c4b6");
+    assert.match(await get("#panel .file-links a").getAttribute("href"),/permit=6230-2\.2026$/);
+    await close();
 
     step="publications and map layers";
     await goto("?map-question=compare");await screen(1);
@@ -859,7 +895,7 @@ async function check(engine,width,height){
     await click("#map-info");await get("#info-body").waitFor();await screen(1);
     await share(/מידע על המפה/,"#info-body .share");await unshare();await close();
     if(mobile)await click("#expand");
-    step="discovery, related data and text sources";
+    step="discovery, related data and source images";
     await click("#top .discover");await click("#connections .all-topics");await screen(2);
     assert.ok(await get(".discover-head .town").isVisible());
     const discovery=get(".discovery-body");
@@ -905,6 +941,7 @@ async function check(engine,width,height){
     await p.goBack();await discovery.waitFor();await screen(2);
     assert.ok(Math.abs(await discovery.evaluate(el=>el.scrollTop)-scroll)<=1);
     await click('#story [data-key="insight:seniors"]');await screen(2);
+    if(!mobile)assert.ok(await get("#story").evaluate(el=>el.scrollHeight<=el.clientHeight+1));
     assert.deepEqual(await get("#story .measure>bdi").allTextContents(),["324","362","374","406"]);
     assert.ok(await get(".measure").evaluateAll(rows=>{
       const track=el=>el.querySelector("i").getBoundingClientRect();
@@ -926,7 +963,8 @@ async function check(engine,width,height){
       await inside(".u-subject-tools [data-do=evidence]");
       assert.match(await d("#layout-drawer-subject").innerText(),/מרכז היום/);
     }
-    await d(".find-text input").fill("סיעוד");await d(".text-source .found").first().waitFor();
+    await snapshot("#preview-body");
+    await inside("#preview-body [data-do=next]");await pdf("#preview-body",2);
     assert.match(await p.title(),/מרכז היום/);
     if(mobile)await drawerClose();
     await depth(2);await screen(2);

@@ -95,28 +95,33 @@ html body.reader #rag-dashboard#rag-dashboard{
   & :is(.layoutQuestionMenu,.layoutGuidanceQuestionMenu) :is(.pt-subject-choice,.layoutQuestion,.pt-question):hover{color:var(--brand);background:var(--light)}
 
   & #narrative-timeline .pt-selected-decision h1.r-title,& .u-case h1{
-    color:var(--heading)!important;font:680 clamp(22px,1.85vw,26px)/1.32 Assistant,Arial,sans-serif!important;letter-spacing:-.25px}
-  & .pt-selected-decision .pt-section>h3{font-size:17px!important;font-weight:680!important}
-  & .pt-selected-decision .pt-decision-summary>p{font-size:18px!important;line-height:1.58!important;color:var(--text)!important}
-  & .pt-bar :is(.pt-modes>button,.r-open-map,.layoutGuidanceQuestions>summary){font-size:15.5px!important}
-  & .layoutPanelToggle .nEyebrow{font-size:17px!important;font-weight:680!important}
-  & .layoutDiscoveryControls>.nTopicSection>summary,& .layoutReading .layoutInlineEvidence>h3{
-    font-size:15.5px!important;font-weight:620!important;color:var(--ink)}
+    color:var(--heading)!important;font:700 clamp(20px,1.45vw,22px)/1.32 Assistant,Arial,sans-serif!important;letter-spacing:-.25px}
+  & .pt-selected-decision .pt-section>h3,& .layoutPanelToggle .nEyebrow{
+    font:670 16px/1.35 Assistant,Arial,sans-serif!important;color:var(--heading)}
+  & .pt-selected-decision .pt-decision-summary>p{font:430 16px/1.5 Assistant,Arial,sans-serif!important;color:var(--text)!important}
+  & .pt-selected-decision .pt-decision-summary>small{font-size:14px!important;color:var(--sub)!important}
+  & .pt-bar :is(.pt-modes>button,.r-open-map,.layoutGuidanceQuestions>summary){font-size:15px!important}
+  & .layoutDiscoveryControls>.nTopicSection>summary{
+    font-size:15px!important;font-weight:620!important;color:var(--ink)}
   & .layoutDiscovery .nTopicSection>label{font-size:14px!important;color:var(--sub);margin-bottom:4px}
-  & .layoutDiscovery .nTreeButton,& .layoutReading .layoutSourceQuote{font-size:16px!important;line-height:1.5!important}
-  & .layoutReading .layoutEvidenceOnly h1{font-size:16px!important;color:var(--ink)!important}
-}
-html body.reader.map-expanded #rag-dashboard#rag-dashboard .timelinePanel #narrative-timeline .pt-selected-decision{
-  & h1.r-title{font-size:20px!important}
-  & .pt-decision-summary>p{font-size:16px!important}
+  & .layoutDiscovery .nTreeButton{font-size:15px!important;line-height:1.42!important}
+  & .layoutReading .layoutEvidenceOnly h1{font-size:15px!important;color:var(--ink)!important}
+  & .layoutInlineEvidence:has(.layoutSnapshotZoom)>:is(h3,.layoutSourceQuote){display:none!important}
+  & .pt-selected-decision .pt-decision-context .u-note{
+    padding:10px 13px!important;background:#e8edf9!important;border:1px solid #dce5f8!important;border-radius:11px!important}
+  & .pt-selected-decision .u-note h3{color:#4e6193!important}
+  & .pt-selected-decision .u-support .u-cite{
+    display:inline-flex;align-items:center;gap:6px;text-align:start;cursor:pointer;max-width:100%;white-space:normal;
+    font:600 15px/1.4 Assistant,Arial,sans-serif;color:var(--brand);background:transparent;border:none;
+    border-radius:6px;padding:5px 4px;text-decoration:none}
+  & .pt-selected-decision .u-support .u-cite:hover{background:var(--paper)}
 }
 @media(max-width:900px){
-  html body.reader #rag-dashboard#rag-dashboard .pt-selected-decision .pt-decision-summary>p{font-size:17px!important}
   html body.reader #rag-dashboard#rag-dashboard .pt-bar :is(.pt-modes>button,.r-open-map,.layoutGuidanceQuestions>summary){font-size:14.5px!important}
 }
 
 .u-case,.u-sources,.u-investigation{
-  min-width:0;overflow-wrap:anywhere;text-align:start;color:var(--text);font:420 17px/1.56 Assistant,Arial,sans-serif}
+  min-width:0;overflow-wrap:anywhere;text-align:start;color:var(--text);font:420 16px/1.5 Assistant,Arial,sans-serif}
 :is(.u-case,.u-analysis,.u-sources,.u-document) :is(button,a,summary){cursor:pointer}
 :is(.u-case,.u-sources,.u-investigation,.u-document) svg{height:18px;width:18px;flex:none;stroke-width:1.75}
 :is(.u-case,.u-sources,.u-investigation,.u-document) button{
@@ -142,11 +147,9 @@ html body.reader.map-expanded #rag-dashboard#rag-dashboard .timelinePanel #narra
   margin-inline:calc(-1 * var(--reading-pad));color:var(--brand);font-size:16px;font-weight:620}
 .u-subject-tools button{background:transparent;border-color:#d3cfee;min-height:35px}
 .u-subject-tools [data-do=evidence]{display:none}
-body.reader #rag-dashboard#rag-dashboard .u-case h1{
-  font:680 clamp(22px,1.7vw,25px)/1.33 Assistant,Arial,sans-serif!important;color:var(--ink);
-  letter-spacing:-.25px;text-wrap:pretty;margin:17px 0 19px}
-body.reader #rag-dashboard#rag-dashboard .u-case h3{font:660 18px/1.4 Assistant,Arial,sans-serif!important}
-body.reader #rag-dashboard#rag-dashboard .u-case :is(p,summary){font-size:17px!important;line-height:1.57}
+body.reader #rag-dashboard#rag-dashboard .u-case h1{text-wrap:pretty;margin:14px 0}
+body.reader #rag-dashboard#rag-dashboard .u-case h3{font:660 16px/1.4 Assistant,Arial,sans-serif!important}
+body.reader #rag-dashboard#rag-dashboard .u-case :is(p,summary){font-size:16px!important;line-height:1.5}
 .u-case :is(.part,.event,.cluster,.u-index){padding:14px 0;border-top:1px solid var(--rule)}
 .u-case :is(.part,.event):first-child{border-top:none;padding-top:0}
 .u-case .part>summary{color:var(--ink)}
@@ -173,13 +176,12 @@ body.reader #rag-dashboard#rag-dashboard .u-case :is(p,summary){font-size:17px!i
 /* Research directions follow the Reader's underlined mode controls. */
 .u-analysis,.u-studies{min-width:0}
 .pt-decision-context .u-note svg{width:18px;height:18px;flex:none}
-.pt-decision-context .u-support{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:7px}
+.pt-decision-context .u-support{display:flex;flex-wrap:wrap;gap:1px 14px;margin-top:4px}
 .pt-decision-context .u-note:only-child{grid-column:1/-1}
-.pt-decision-context .u-note .u-cite{display:inline-flex;align-items:center;gap:5px;color:var(--brand);background:none;padding:3px 0;border:0;cursor:pointer}
-.u-analysis{margin:20px 0}
-.u-investigation{margin:18px 0 24px;container-type:inline-size}
+.u-analysis{margin:14px 0}
+.u-investigation{margin:14px 0 20px;container-type:inline-size}
 body.reader #rag-dashboard#rag-dashboard .u-investigation h3{
-  font:650 17px/1.4 Assistant,Arial,sans-serif!important;color:var(--brand);margin:0 0 8px}
+  font:660 16px/1.4 Assistant,Arial,sans-serif!important;color:var(--brand);margin:0 0 6px}
 .u-switch{display:flex;align-items:stretch;gap:2px clamp(10px,2.8cqi,22px);flex-wrap:wrap;margin:0 0 17px;border-bottom:1px solid var(--rule)}
 body.reader #rag-dashboard#rag-dashboard .u-switch button{
   border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--secondary);
@@ -188,10 +190,10 @@ body.reader #rag-dashboard#rag-dashboard .u-switch button:hover{color:var(--bran
 body.reader #rag-dashboard#rag-dashboard .u-switch button[aria-pressed=true]{color:var(--brand);font-weight:700!important;border-color:var(--brand)}
 .u-study[hidden]{display:none!important}
 body.reader #rag-dashboard#rag-dashboard .u-study h4{
-  color:var(--ink);font:680 20px/1.34 Assistant,Arial,sans-serif!important;margin:0 0 7px}
-body.reader #rag-dashboard#rag-dashboard .u-proof p{font:430 16px/1.56 Assistant,Arial,sans-serif!important;margin:4px 0;color:var(--text)}
+  color:var(--ink);font:680 18px/1.34 Assistant,Arial,sans-serif!important;margin:0 0 7px}
+body.reader #rag-dashboard#rag-dashboard .u-proof p{font:430 16px/1.5 Assistant,Arial,sans-serif!important;margin:4px 0;color:var(--text)}
 body.reader #rag-dashboard#rag-dashboard .u-proof .u-conclusion{
-  font:460 17px/1.55 Assistant,Arial,sans-serif!important;color:var(--ink);margin:6px 0 12px;max-width:78ch}
+  font:460 16px/1.5 Assistant,Arial,sans-serif!important;color:var(--ink);margin:4px 0 10px;max-width:78ch}
 .u-facts{margin:14px 0 12px}
 .u-observation{position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
   column-gap:14px;border-top:1px solid var(--hair);padding:13px 0 10px}
@@ -208,8 +210,8 @@ body.reader #rag-dashboard#rag-dashboard .u-proof .u-cite:hover{background:var(-
 body.reader #rag-dashboard#rag-dashboard .u-missing p{margin-bottom:0}
 :is(.u-case,.u-analysis) .u-test{border-block-start:1px solid var(--rule)}
 body.reader #rag-dashboard#rag-dashboard :is(.u-test,.u-index)>summary{
-  font:620 17px/1.42 Assistant,Arial,sans-serif!important;color:var(--ink);list-style:none;
-  padding:13px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  font:620 16px/1.4 Assistant,Arial,sans-serif!important;color:var(--ink);list-style:none;
+  padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
 :is(.u-test,.u-index)>summary::-webkit-details-marker{display:none}
 :is(.u-test,.u-index)>summary svg{color:var(--brand)}
 :is(.u-test,.u-index)[open]>summary svg{transform:rotate(180deg)}
@@ -247,6 +249,9 @@ body.reader #rag-dashboard#rag-dashboard .u-proof .u-origin{color:var(--secondar
 .u-sources h3{margin:0;font-size:16px}
 body.reader #rag-dashboard#rag-dashboard .u-sources h2{font:650 17px/1.38 Assistant,Arial,sans-serif!important;color:var(--ink);margin:12px 0}
 .u-sources .file-links{font-size:15px;margin-top:10px;justify-content:space-between}
+.u-sources .file-links a{display:inline-flex;align-items:center;gap:5px}
+.u-sources .file-links svg{width:17px;height:17px}
+.u-sources .source-caption{font-size:14px;line-height:1.4;color:var(--sub)}
 .u-sources .toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:15px;padding:2px 0 10px}
 .u-sources .toolbar .row{gap:4px}
 .u-sources .toolbar label{display:inline-flex;align-items:center;gap:4px;flex-direction:row}
@@ -258,11 +263,6 @@ body.reader #rag-dashboard#rag-dashboard .u-sources [data-pages]{width:auto!impo
 .u-sources .page-image{overflow:auto}
 .u-sources .page-image img{display:block;width:100%;margin:0 auto;border:1px solid var(--rule);border-radius:7px}
 .u-sources .page-image.wide img{width:200%;max-width:none}
-.u-sources .text-source{position:relative;font-size:16px;background:var(--paper);border-radius:9px;padding:10px;white-space:pre-wrap;overflow:auto;max-height:52dvh}
-.u-sources .text-source mark.found{background:#ffdd83}
-.u-sources .find-text{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0}
-.u-sources .find-text input{min-width:100px;width:0;flex:1;padding:7px;border:1px solid var(--rule);border-radius:8px;font-size:16px}
-.u-sources .find-text output{font-size:14px}
 @container (max-width:300px){
   .u-sources .toolbar{gap:3px}
   .u-sources .toolbar button[data-do=zoom]{font-size:0;gap:0}
@@ -282,8 +282,6 @@ body.reader #rag-dashboard#rag-dashboard .u-sources [data-pages]{width:auto!impo
   .u-case .sheet-meta{padding-block:7px}
   .u-subject-tools button{padding-inline:8px}
   .u-investigation{margin-block:15px 21px}
-  body.reader #rag-dashboard#rag-dashboard .u-case h1{font-size:21px!important;margin:13px 0}
-  body.reader #rag-dashboard#rag-dashboard .u-study h4{font-size:18px!important}
   .u-switch{margin-bottom:14px}
   .u-proof button,.u-subject-tools button{min-height:38px}
 }

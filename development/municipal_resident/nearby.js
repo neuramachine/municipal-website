@@ -167,7 +167,7 @@ export function nearby(c,choice,dismiss,openInfo) {
   function ready(decisions,places,markers=[],focused="",zoomOnly=false){
     results.removeAttribute("aria-busy");
     const mapName=frame.dataset.provider==="local"?"מפה מקומית":"GovMap · המרכז למיפוי ישראל";
-    status.textContent=mapName+(markers.some(m=>m.number)?" · המספרים מציינים פריטים לפי מקום":"");
+    status.textContent=mapName+(markers.some(m=>m.number)?" · המספרים מציינים החלטות לפי מקום":"");
     retry.hidden=true;
     renderRadius();
     if(!zoomOnly)updateChecks();
@@ -238,7 +238,7 @@ export function nearby(c,choice,dismiss,openInfo) {
         hit.place.name+" · "+distance(hit),"doc")).join("");
     }else if(tab.group==="places")body=features.map(placeCard).join("");
     else if(tab.group==="questions")body=questions.map(q=>choice(q.row,q.where)).join("");
-    else body="<p>לא מצאנו פריטים בטווח הזה. נסו להגדיל את הרדיוס או להזיז את הסיכה.</p>";
+    else body="<p>לא מצאנו תוצאות בטווח הזה. נסו להגדיל את הרדיוס או להזיז את הסיכה.</p>";
     results.innerHTML=`<h2>${esc(selection.label||"מה יש בסביבה?")}</h2>
       ${warning?`<p class="check">${esc(warning)}</p>`:""}
       ${area?`<details class="area-info"><summary>הסיכה היא נקודת דוגמה בשטח</summary>

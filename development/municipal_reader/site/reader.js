@@ -241,7 +241,7 @@
       // A decision covering two sites opens two entries. Count each site
       // once per decision so splitting a group preserves its total.
       item.entryCount=members.reduce((sum,site)=>sum+site.items.length,0);
-      item.entryLabel=item.entryCount===1?'פריט אחד':item.entryCount+' פריטים';
+      item.entryLabel=item.entryCount===1?'החלטה אחת':item.entryCount+' החלטות';
       item.count=count===1?'החלטה אחת':count+' החלטות';
       item.label=members.length>1?members.length+' מקומות · '+item.count:item.place.name;
       const {type,wkts}=objects[seed.key].geometry;

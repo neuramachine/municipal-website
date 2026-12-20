@@ -249,8 +249,11 @@ export function overview(c,refs,info,b,project,chosen){
     const first=row.blocks.find(block=>block.columns);
     if(first)content+=section("list",first.title,comparison(first)+`<p>${displayValue(first.note||first.text)}</p>`);
     const rest=row.blocks.filter(block=>block!==first);
-    const questions=section("path","מה עוד ידוע?",rest.map((block,i)=>
-      fold(block.title,block.note||block.text,comparison(block),!first&&i===0)).join(""));
+    const rows=rest.map((block,i)=>fold(block.title,block.note||block.text,comparison(block),!first&&i===0));
+    // A long list can continue above the note when there is no chart.
+    // Both columns keep the same reading order when stacked on a phone.
+    if(!first&&rows.length>5)side=`<div class="more-questions">${rows.splice(Math.ceil(rows.length*.6)).join("")}</div>`;
+    const questions=section("path","מה עוד ידוע?",rows.join(""));
     if(first)side=questions;
     else content+=questions;
     gap=insight.next;
@@ -316,5 +319,5 @@ export function overview(c,refs,info,b,project,chosen){
   return `<article class="overview">${hero}<div class="article-body">
     <div class="columns${side?"":" single"}"><div class="chapters">${content}</div>
     ${side?`<aside class="connections" aria-label="הקשר ומשמעות">${side}</aside>`:""}</div>
-    ${takeaways?`<div class="takeaways">${takeaways}</div>`:""}</div></article>`;
+    ${takeaways?`<div class="takeaways">${takeaways}</div>`:""}</div><footer class="overview-sources"></footer></article>`;
 }

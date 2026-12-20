@@ -275,7 +275,6 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
 #depth .go-deep:hover,#page .brief .explain:hover{background:#514396}
 .reference .pages{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 .reference-title>svg{flex:none}
-
 /* Discovery keeps one set of routes above the resident stories. */
 #page.explore #story{padding:19px 4px 18px;scroll-padding-block:12px}
 .discover-head{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--wash);
@@ -367,7 +366,7 @@ button.logo{font-weight:780;font-size:22px;letter-spacing:-.55px;white-space:now
   content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 0 1.7px 1.7px;
   transform:rotate(45deg);margin-inline:auto 4px;color:var(--brand)}
 :is(#panel,#near-results,#connections) details[open]>summary::after{transform:rotate(-45deg)}
-:is(#panel,#near-results) :is(.map-data,.quotes,.stopDirections,.area-info)>summary{
+:is(#panel,#near-results) :is(.map-data,.stopDirections,.area-info)>summary{
   padding:8px 1px;font-size:16px;line-height:1.4;font-weight:620}
 :is(#panel,#near-results) summary:focus-visible{outline-offset:-1px;border-radius:6px}
 
@@ -433,8 +432,8 @@ dialog,#panel[open]{border-radius:15px}
 .viewer .page-image img{border:1px solid var(--edge);border-radius:7px}
 #panel .viewer .file-links{gap:6px 18px;margin-block:10px}
 #panel .viewer .file-links a{font-size:16px}
-#panel .quotes{margin:0 0 12px;padding:0 12px;background:white;border:1px solid var(--edge);border-radius:9px}
-#panel .quotes p{padding:6px 0 12px;font-size:16px}
+#panel .viewer .file-links a>svg{display:none}
+#panel .source-caption{color:var(--sub);margin-bottom:10px;font-size:15px}
 @media(max-width:580px){
   #panel[open][data-view=place]{width:calc(100% - 16px)}
   #panel[open][data-view=source]{width:100%;max-height:calc(100dvh - var(--bar-height))}
@@ -453,13 +452,6 @@ dialog,#panel[open]{border-radius:15px}
   #panel .toolbar button[data-do=zoom]{font-size:0;gap:0}
   #near-results .near-item[open]{padding-inline:10px}
 }
-.find-text{display:flex;gap:8px;align-items:center;margin:8px 0}
-.find-text input{border:1px solid var(--edge);border-radius:9px;min-width:0;flex:1;padding:7px 10px}
-.find-text output{font-size:14px;color:var(--sub)}
-.text-source{background:white;border-radius:10px;position:relative;white-space:pre-wrap;overflow:auto;
-  overflow-wrap:anywhere;max-height:60dvh;padding:14px 17px;line-height:1.7;font-size:16px}
-.text-source mark{background:#ffec94}
-.text-source mark.found{background:#facc56;outline:2px solid #dfab2b}
 /* Reader guest dialog, kept local so the preview uses its existing account endpoints. */
 #identity {
   margin: auto;
@@ -631,6 +623,22 @@ dialog,#panel[open]{border-radius:15px}
   #near-tools{padding-block:7px}
   #near-tools .town{width:140px;margin-block-end:-7px}
 }
+@media(min-width:801px) and (max-height:715px){
+  #page.reading{grid-template-columns:1fr 1.06fr;margin-top:9px}
+  #page .brief{padding:10px 16px}
+  #page .brief h1{font-size:22px;line-height:1.22}
+  .brief .eyebrow{margin-bottom:5px}
+  .brief .facts{gap:7px 10px;margin-top:7px}
+  #page .brief .actions{margin-top:7px;padding-top:6px}
+}
+@media(min-width:801px) and (max-height:715px),(max-width:800px) and (max-height:895px){
+  .brief .facts .what,.brief .meaning{font-size:16px;line-height:1.4}
+  .brief .meaning{margin-top:9px}
+  .brief .contact{margin-top:4px}
+  .brief .facts :is(.who,.gap){padding:8px 11px}
+  .brief .facts :is(.who,.gap) dd{line-height:1.38}
+  .brief .facts dt,.brief .meaning h2{margin-bottom:2px;line-height:1.34}
+}
 @media(max-width:900px){
   #top .logo{font-size:20px}
   #near-tools .town{display:none}
@@ -687,7 +695,7 @@ dialog,#panel[open]{border-radius:15px}
   .brief .eyebrow{margin:0 0 9px}
   #page .brief h1{font-size:22px}
   .brief .facts{gap:12px}
-  .brief .facts .what{font-size:17px}
+  .facts .what{font-size:17px}
   .facts :is(.where,.when){font-size:15px}
   .facts :is(.who,.gap) dd{font-size:16px}
   .eyebrow .item-actions .map-link{display:flex}

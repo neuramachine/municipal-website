@@ -2,11 +2,12 @@
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'macos'))
 import reader_views as views
@@ -57,3 +58,37 @@ class PageCacheTests(unittest.TestCase):
             self.assertEqual(read('d'), b'too big')
             self.assertEqual(views._page_bytes, 6)
             self.assertEqual(read('a'), b'abc')
+
+    def test_copy_header_and_markup_are_not_publisher_html(self):
+        parent = 'd' * 64
+        raw = f'כותרת\nהמפרסם\nתיאור\nמובאה · {parent}\n\n<iframe>בדיקה</iframe>'.encode()
+        digest = sha256(raw).hexdigest()
+        html = views.copy_document(raw, digest).decode()
+        self.assertNotIn(parent, html)
+        self.assertIn('<h1>כותרת</h1>', html)
+        self.assertIn('&lt;iframe&gt;בדיקה&lt;/iframe&gt;', html)
+        with self.assertRaises(ValueError):
+            views.copy_document(raw + b'!', digest)
+
+    def test_copy_pages_are_images_bound_to_the_checked_source(self):
+        catalog = Mock()
+        catalog.source.return_value = self.path, 'text/plain', self.digest
+        publication = dict(sha256=self.digest, urls=[])
+        previews = views.ReaderPreviews(self.path.parent, catalog, {'item': publication})
+        with patch.object(views, 'archive_page', return_value=self.path.read_bytes()) as render:
+            metadata = json.loads(previews.get('item', 0)[0])
+            self.assertTrue(metadata['snapshot'])
+            self.assertEqual(metadata['pages'], 2)
+            image, mime, digest = previews.get('item', 2)
+            self.assertEqual((mime, digest), ('image/png', self.digest))
+            self.assertEqual(image, views.pdf_preview(self.path, 2, 2400))
+            render.assert_called_with(self.path, self.digest, print_copy=True)
+            with self.assertRaises(IndexError):
+                previews.get('item', 3)
+            render.reset_mock()
+            publication['source_version'] = dict(kind='publisher_structured_data')
+            self.assertFalse(json.loads(previews.get('item', 0)[0])['snapshot'])
+            publication['sha256'] = '0' * 64
+            with self.assertRaises(ValueError):
+                previews.get('item', 1)
+            render.assert_not_called()

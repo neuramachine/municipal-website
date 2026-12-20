@@ -21,8 +21,7 @@ const plain=(key,label,more="",icon="arrow")=>button("related",
 const group=(list,n=4)=>list.slice(0,n).join("")+(list.length>n?
   `<details class="rest"><summary>עוד ${list.length-n}</summary>${list.slice(n).join("")}</details>`:"");
 
-// Reuse the page viewer for scanned documents. Render a saved text source
-// as text, so the separate archive site's navigation never enters this page.
+// Show the same page images in the dialog and the evidence pane.
 export async function viewer(target,doc,info) {
   if(!documentId(doc.id))return;
   const token=document.createElement("div");
@@ -33,47 +32,8 @@ export async function viewer(target,doc,info) {
   try{
     doc.meta??=await json("/context-api/reader-source/"+doc.id);
     if(!token.isConnected)return;
-    if(doc.meta.kind!=="text"){
-      pageViewer(target,doc,info);
-      target.querySelector("h2").id=heading;
-      return;
-    }
-    const path="/context-api/corpus-source/"+doc.id;
-    const res=await fetch(path,{headers:{Accept:"text/plain"},signal:AbortSignal.timeout(15000)});
-    if(!res.ok||!res.headers.get("content-type")?.startsWith("text/plain"))throw Error();
-    const raw=await res.text();
-    if(!token.isConnected)return;
-    token.querySelector("p").remove();
-    token.insertAdjacentHTML("beforeend",`<div class="file-links">
-        <a href="${path}" target="_blank" rel="noopener" aria-description="נפתח בלשונית חדשה">פתיחת הקובץ</a>${external(doc.meta.original,"לאתר המפרסם")}</div>
-      <form class="find-text" role="search"><input type="search" placeholder="חיפוש במסמך הזה" aria-label="חיפוש במסמך הזה" maxlength="120">
-        <output></output><button type="submit" class="tiny">הבא ${ic("arrow")}</button></form>
-      <div tabindex="0" class="text-source" dir="auto"></div>`);
-    const box=token.querySelector(".text-source"), find=token.querySelector("form");
-    box.textContent=raw;
-    let index=0;
-    find.oninput=()=>{
-      index=0;
-      const term=find.querySelector("input").value.trim();
-      const parts=term?raw.split(term):[raw];
-      find.querySelector("output").textContent=term?String(parts.length-1)+" תוצאות":"";
-      box.replaceChildren();
-      for(let n=0;n<parts.length;n++){
-        if(n){const match=document.createElement("mark");match.textContent=term;box.append(match);}
-        box.append(parts[n]);
-      }
-      if(parts.length>1)find.requestSubmit();
-      else box.scrollTop=0;
-    };
-    find.onsubmit=e=>{
-      e.preventDefault();
-      const marks=box.querySelectorAll("mark");
-      if(!marks.length)return;
-      box.querySelector(".found")?.classList.remove("found");
-      const hit=marks[index++%marks.length];
-      hit.classList.add("found");
-      box.scrollTop=hit.offsetTop-box.clientHeight/3;
-    };
+    pageViewer(target,doc,info,{imagesOnly:true});
+    target.querySelector("h2").id=heading;
   }catch{
     if(token.isConnected)token.querySelector("p").innerHTML="המקור אינו זמין כעת. "+button("retry-doc","ניסיון נוסף","outline");
   }
@@ -190,7 +150,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
       if(check)focus=check.title;
       const docs=check?.docs||primaryDocuments(info);
       const sources=docs.filter(s=>s.doc||s.url&&!mapFormat(s));
-      const current=s=>s.doc&&t.preview?.id===s.doc&&t.preview.page===(s.page||1);
+      const current=s=>s.doc&&t.preview?.id===s.doc&&(t.preview.meta?.snapshot||t.preview.page===(s.page||1));
       const list=sources.sort((a,b)=>Number(current(b))-Number(current(a)))
         .map(s=>cite(s,"jump source-jump",s.title||s.publisher||"מסמך המקור"));
       sections.push(box(check?"המקורות לבדיקה הזו":"מקורות לפריט",group(distinct(list),3)||
@@ -297,7 +257,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
     }
     const citations=root.ownerDocument.querySelectorAll(".u-observation [data-doc]");
     for(const b of citations){
-      const active=b.dataset.doc===t.preview.id&&Number(b.dataset.page)===t.preview.page;
+      const active=b.dataset.doc===t.preview.id&&(t.preview.meta?.snapshot||Number(b.dataset.page)===t.preview.page);
       if(active)b.setAttribute("aria-current","page");
       else b.removeAttribute("aria-current");
     }

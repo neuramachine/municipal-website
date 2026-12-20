@@ -4,7 +4,7 @@ import {$,ic} from "./catalog.js";
 // coordinates, drafts, account or tracked item names go into a link or text.
 const text=node=>node?.textContent?.replace(/\s+/g," ").trim()||"";
 const join=parts=>parts.filter(Boolean).join(" · ");
-const citation=s=>s&&join([s.title||s.publisher,s.page&&"עמ׳ "+s.page]);
+const citation=s=>s&&join([s.title||s.publisher,s.page&&!s.meta?.snapshot&&"עמ׳ "+s.page]);
 
 // Nearby draws its numbered groups after the base map reports ready. Keep
 // only confirmed marker anchors for the local copy, without regrouping sites.
@@ -214,14 +214,10 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
     card.label="מסמך מקור";
     card.title=t.doc.title||"מסמך מקור";
     const paged=t.doc.meta?.kind==="pdf";
-    card.meta=paged?"עמוד "+t.doc.page:"";
+    card.meta=paged?"עמוד "+t.doc.page:t.doc.meta?.snapshot?"עותק מעומד · עמוד "+t.doc.page:"";
     add("",info.title);
     const image=$("#panel .page-image img");
     if(image?.naturalWidth&&new URL(image.src).origin===location.origin)card.image=image;
-    if(t.doc.meta?.kind==="text"){
-      const excerpt=text($("#panel .text-source")).split(/(?<=[.!?])\s+/u)[0];
-      if(excerpt)add("מתוך המסמך",excerpt.length>380?excerpt.slice(0,375)+"…":excerpt);
-    }
     if(!info.row)card.link=null;
   }else if(popup){
     card.label=popup.label||"מידע במפה";
@@ -307,7 +303,7 @@ function snapshot({t,info,level,city,title,brief,views,popup,source,link},desk){
       add(b.impactLabel,b.impact);
     }else if(stage){
       card.meta=join([stage.undatedLabel||stage.display_date,stage.heading!==card.title&&stage.heading]);
-      const note=$("#story .moment-copy .read-note");
+      const note=$("#story .stage-note, #story .moment-copy .read-note");
       const related=note?.querySelector("[data-do=source]")?.dataset;
       card.source=join([citation({title:stage.source_title,page:stage.pages?.[0]}),related?.title]);
       if(related)card.sourceLabel="מקורות";

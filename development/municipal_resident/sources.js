@@ -85,7 +85,7 @@ export function sources(c) {
   return {all,part,forEvent,fromSource};
 }
 
-export function viewer(target,doc,info) {
+export function viewer(target,doc,info,{imagesOnly=false}={}) {
   const root=file(doc.id);
   target.innerHTML=`<div class="viewer">
     <h2 id="panel-title">${esc(doc.title||"מסמך המקור")}</h2>
@@ -95,10 +95,11 @@ export function viewer(target,doc,info) {
   const links=section.querySelector(".file-links");
   function render() {
     const meta=doc.meta, page=doc.page;
-    const paged=meta?.kind==="pdf";
+    const snapshot=imagesOnly&&meta?.kind==="text";
+    const paged=meta?.kind==="pdf"||(snapshot&&meta.pages>1);
     const href=root+(paged||!meta?"#page="+page:"");
     const original=external(meta?.original,"לאתר המפרסם");
-    links.innerHTML=(["capture","archive"].includes(meta?.kind)?"":`<a href="${esc(href)}" target="_blank" rel="noopener">פתיחת הקובץ ↗</a>`)+original;
+    links.innerHTML=(["capture","archive"].includes(meta?.kind)||snapshot?"":`<a href="${esc(href)}" target="_blank" rel="noopener">פתיחת הקובץ ↗</a>`)+original;
     const unavailable=()=>{
       content.innerHTML='<p role="status">לא ניתן להציג את העמוד כעת. '+button("retry-doc","ניסיון נוסף","outline")+'</p>';
     };
@@ -107,8 +108,12 @@ export function viewer(target,doc,info) {
       content.innerHTML='<p role="status">טוענים את המקור…</p>';
       return;
     }
-    if(meta.kind==="text") {
+    if(meta.kind==="text"&&!imagesOnly) {
       content.innerHTML=`<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" title="טקסט המקור" src="${root}"></iframe>`;
+      return;
+    }
+    if(snapshot&&!meta.snapshot){
+      content.innerHTML='<p role="status">אין תצלום מסמך זמין למקור הזה.</p>';
       return;
     }
     if(meta.kind==="other") {
@@ -124,10 +129,11 @@ export function viewer(target,doc,info) {
       ${button("next",ic("arrow"),"outline",'aria-label="עמוד הבא" '+(page===meta.pages?"disabled":""))}
     </div>`:"";
     toolbar.innerHTML=picker+button("zoom",ic("open")+(doc.zoom?"התאמה":"הגדלה"),"outline",`aria-pressed="${!!doc.zoom}"`);
-    const excerpts=info.decision?.links.filter(l=>l.href===doc.id&&l.p.page===page&&l.quote)||[];
+    const excerpts=!imagesOnly&&info.decision?.links.filter(l=>l.href===doc.id&&l.p.page===page&&l.quote)||[];
     const quote=excerpts.length?`<details class="quotes"><summary>לקריאת הקטעים מהעמוד</summary>
       ${excerpts.map(l=>`<p><strong>${esc(l.label)}</strong> ${esc(l.quote)}</p>`).join("")}</details>`:"";
-    content.innerHTML=quote+`<div class="page-image ${doc.zoom?"wide":""}" tabindex="0"><img alt="${esc(doc.title)} · עמוד ${page}"></div>`;
+    const caption=snapshot?'<p class="source-caption">תצוגה מעומדת של העותק שנבדק · עיצוב המקור אינו זמין</p>':"";
+    content.innerHTML=caption+quote+`<div class="page-image ${doc.zoom?"wide":""}" tabindex="0"><img alt="${esc(doc.title)} · עמוד ${page}"></div>`;
     const image=content.querySelector("img");
     image.onerror=()=>{ if(image.isConnected)unavailable(); };
     image.onload=()=>{

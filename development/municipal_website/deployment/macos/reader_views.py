@@ -3,9 +3,12 @@
 from collections import OrderedDict
 import csv
 from functools import lru_cache
+from hashlib import sha256
+from html import escape
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from threading import Lock
@@ -47,7 +50,7 @@ def pdf_preview(file, number, longest_side, *, max_scale=float('inf'), digest=No
 
 def _render(file, number, longest_side, max_scale):
     # PyMuPDF requires serialized access, including the existing source route.
-    with pymupdf.open(file) as pdf:
+    with (pymupdf.open(stream=file, filetype='pdf') if isinstance(file, bytes) else pymupdf.open(file)) as pdf:
         if not number:
             return len(pdf)
         if not 1 <= number <= len(pdf):
@@ -81,15 +84,24 @@ class ReaderPreviews:
         preview_kind = {
             'application/pdf': 'pdf', 'text/html': 'archive', 'text/plain': 'text',
         }.get(kind, 'image' if kind in IMAGE_TYPES else 'other')
-        if digest in self.captures and preview_kind == 'archive':
+        if digest in self.captures and preview_kind in {'archive', 'text'}:
             preview_kind = 'capture'
+        # Use only the admitted copy. A parent fingerprint does not grant
+        # access to an unredacted web page or a later version of that page.
+        source_kind = (publication.get('source_version') or {}).get('kind')
+        copy = preview_kind == 'text' and source_kind != 'publisher_structured_data'
+        if copy:
+            file = archive_page(file, digest, print_copy=True)
         if page == 0:
             original = next((url for url in publication['urls']
                              if urlsplit(url).scheme == 'https' and urlsplit(url).hostname
                              and not urlsplit(url).username), None)
-            count = pdf_preview(file, 0, 2400) if preview_kind == 'pdf' else 1
-            return json.dumps({'kind': preview_kind, 'pages': count, 'original': original}).encode(), 'application/json', digest
-        if preview_kind == 'pdf':
+            count = pdf_preview(file, 0, 2400) if preview_kind == 'pdf' or copy else 1
+            meta = {'kind': preview_kind, 'pages': count, 'original': original}
+            if preview_kind == 'text':
+                meta['snapshot'] = copy
+            return json.dumps(meta).encode(), 'application/json', digest
+        if preview_kind == 'pdf' or copy:
             return pdf_preview(file, page, 2400, digest=digest), 'image/png', digest
         if page != 1:
             raise IndexError('Unknown page')
@@ -103,7 +115,7 @@ class ReaderPreviews:
 
 
 @lru_cache(maxsize=4)
-def archive_page(file, digest):
+def archive_page(file, digest, *, print_copy=False):
     if file.stat().st_size > 16_000_000:
         raise ValueError('Large HTML file')
     # Use a short-lived offline browser. No publisher markup is returned to
@@ -113,12 +125,40 @@ def archive_page(file, digest):
     try:
         with file.open('rb') as stream:
             env = {key: os.environ[key] for key in ('HOME', 'PATH', 'TMPDIR') if key in os.environ}
-            return subprocess.run([sys.executable, '-I', '-B', __file__], env=env,
+            command = [sys.executable, '-I', '-B', __file__]
+            if print_copy:
+                command.extend(['--copy', digest])
+            return subprocess.run(command, env=env,
                                   stdin=stream, capture_output=True, timeout=25, check=True).stdout
     except subprocess.SubprocessError as error:
         raise ValueError('Archive preview unavailable') from error
     finally:
         HTML_RENDER_LOCK.release()
+
+
+def copy_document(raw, digest):
+    """Typeset a checked copy for printing, without imitating the publisher's layout."""
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError('Changed source copy')
+    text = raw.decode('utf-8-sig').replace('\r\n', '\n')
+    text = re.sub(r'\n\nReviewed source SHA-256: [a-f0-9]{64}\s*\Z', '', text)
+    title = ''
+    header = re.match(r'([^\n]+)\n([^\n]+)\n([^\n]+)\n[^\n]*\b[a-f0-9]{64}\n\n', text)
+    if header:
+        name, publisher, description = map(escape, header.groups())
+        title = f'<header>{publisher}<h1>{name}</h1>{description}</header>'
+        text = text[header.end():]
+    if not text.strip():
+        raise ValueError('Empty source copy')
+    return f"""<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8">
+      <style>
+        @page {{ size:A4; margin:18mm 16mm }}
+        body {{ font:17px/1.52 Arial,sans-serif; margin:0; color:#1c2e44; overflow-wrap:anywhere }}
+        aside {{ color:#525a76; font-size:14px; border-bottom:1px solid #cdd3e0; padding-bottom:8px }}
+        header {{ margin:18px 0; padding-bottom:16px; border-bottom:2px solid #455570 }}
+        h1 {{ font-size:25px; margin:5px 0 }}
+        main {{ white-space:pre-wrap; unicode-bidi:plaintext; text-align:right }}
+      </style><aside>תצוגה מעומדת של העותק שנבדק</aside>{title}<main>{escape(text)}</main></html>""".encode()
 
 
 def render_html():
@@ -127,6 +167,9 @@ def render_html():
     html = sys.stdin.buffer.read(16_000_001)
     if not html or len(html) > 16_000_000:
         raise ValueError('Invalid HTML archive size')
+    printing = sys.argv[1:2] == ['--copy']
+    if printing:
+        html = copy_document(html, sys.argv[2])
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel='chrome', timeout=8000) as browser:
             context = browser.new_context(java_script_enabled=False, service_workers='block', offline=True,
@@ -146,6 +189,10 @@ def render_html():
             context.route('**/*', serve)
             page = context.new_page()
             page.goto(origin, timeout=6000)
+            if printing:
+                # Let the browser paginate Hebrew, numeric runs and long
+                # tables before rasterizing a single requested page.
+                return page.pdf(prefer_css_page_size=True, print_background=True)
             page.evaluate("""css => {
                 const style = document.createElement('style');
                 style.textContent = css;

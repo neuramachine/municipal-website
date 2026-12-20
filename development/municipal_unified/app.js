@@ -314,6 +314,26 @@ function primarySource(info,b) {
   return b.part!==undefined?b.primary:b.primary||views.firstSource(info);
 }
 const externalLabel=s=>/\.pdf(?:$|[?#])/i.test(s.url)?"למסמך PDF":"לעמוד המקור";
+function overviewSources(info,chosen){
+  // Keep the selected stage's supporting document beside the timeline.
+  const side=story.querySelector(".connections");
+  if(side){
+    side.querySelector(".stage-note")?.remove();
+    const detail=story.querySelector(".moment-copy .read-note");
+    if(detail){
+      detail.classList.add("stage-note");
+      side.prepend(detail);
+    }
+  }
+  const stage=views.currentStage(info,chosen);
+  const row=stage?.record&&c.items.get("record:"+stage.record);
+  const selected=row&&c.describe(row);
+  const source=selected&&selected.entry?.id===stage.id?primarySource(selected):
+    stage?refs.forEvent(stage)[0]:primarySource(info);
+  story.querySelector(".overview-sources").innerHTML=!stage&&brief(info).references?
+    button("references",ic("book")+"מקורות המידע","tiny"):cite(source,"tiny",stage?"למקור השלב":"למקור");
+}
+
 function frontCard(info) {
   const {row,record,decision}=info,b=brief(info);
   const permit=decision?.permit&&!b.headline?(b.evidence.some(n=>n.permit)?permitNotice:
@@ -695,6 +715,7 @@ function render() {
     desk.show(t,info);
   }else if(spread){
     story.innerHTML=views.layout(info,layer,t.moment).main;
+    if(layer===2)overviewSources(info,t.moment);
     const view=t.views?.[layer];
     if(view)story.querySelectorAll("details").forEach((d,i)=>d.open=view.open.includes(i));
   }else story.innerHTML=home||big?"":t.ask?reply(t,c,tile):
@@ -963,6 +984,7 @@ function action(target) {
       const track=story.querySelector(".chronology");
       const info=infoOf(t);
       track.innerHTML=chronology(c,refs,info,t.moment,brief(info));
+      overviewSources(info,t.moment);
       if(info.record)depth.innerHTML=depthBar(t,info);
       const selected=track.querySelector('.moment[aria-pressed=true]');
       selected.focus({preventScroll:true});
@@ -1114,7 +1136,7 @@ async function start() {
       else if(!isHome(active))navigate({layer:1});
     }});
   views=layers(c,refs,{sourceList,detailStory,brief});
-  desk=investigation(c,views,{action,visit,save,current:()=>active});
+  desk=investigation(c,views,{action,visit,save,openDoc,current:()=>active});
   map=makeMap(c,openInfo);
   trackMapMarkers($("#reader-home"));
   local=nearby(c,choice,()=>{requests?.dismiss();resetNearbySize();},openInfo);
