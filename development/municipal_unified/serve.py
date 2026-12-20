@@ -6,6 +6,7 @@ from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+import notices
 
 HOST = "127.0.0.1"
 PORT = 31990
@@ -14,11 +15,11 @@ ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent / "municipal_resident"
 ASSETS = {"/": (ROOT / "index.html", "text/html"), "/resident.css": (BASE / "resident.css", "text/css"),
           "/unified.css": (ROOT / "unified.css", "text/css")}
-for module in ("app", "catalog", "questions", "account", "layers", "directory", "desk", "context", "research", "studies", "share"):
+for module in ("app", "catalog", "questions", "account", "layers", "directory", "desk", "context", "research", "studies", "share", "tracking"):
     ASSETS["/" + module + ".js"] = (ROOT / (module + ".js"), "text/javascript")
 for module in ("map", "sources", "broad", "nearby"):
     ASSETS["/" + module + ".js"] = (BASE / (module + ".js"), "text/javascript")
-for sheet in ("desk", "context"):
+for sheet in ("desk", "context", "tracking"):
     ASSETS["/" + sheet + ".css"] = (ROOT / (sheet + ".css"), "text/css")
 
 # Use the managed Reader's resident dashboard and published resources. Its
@@ -42,7 +43,7 @@ READ = re.compile(
     r"|vendor/ol\.(?:js|css)|local-osm\.json|govmap-focus\.html"
     r"|(?:map-focus|govmap-focus|local-map|local-geography)\.js)"
 )
-WRITE = {"/context-api/ask", "/_account/login", "/_account/register", "/_account/logout", "/_account/google"}
+WRITE = {notices.PREFIX + "preferences", "/context-api/ask", "/_account/login", "/_account/register", "/_account/logout", "/_account/google"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -74,6 +75,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.send_error(403)
         path = urlsplit(self.path).path
+        if path in (notices.PREFIX + "state", notices.PREFIX + "preview"):
+            return notices.request(self, self.server.notices, f"http://{HOST}:{PORT}")
         if path == "/cities.json":
             return self.cities()
         if path in ASSETS:
@@ -100,6 +103,12 @@ class Handler(BaseHTTPRequestHandler):
         if not re.fullmatch(r"[0-9]{1,4}", size) or not 1 <= int(size) <= 8192:
             return self.send_error(413)
         body = self.rfile.read(int(size))
+        if self.path == notices.PREFIX + "preferences":
+            try:
+                fields = json.loads(body)
+            except (ValueError, RecursionError):
+                return self.send_error(400)
+            return notices.request(self, self.server.notices, f"http://{HOST}:{PORT}", fields)
         if self.path.startswith("/_account/"):
             try:
                 fields = json.loads(body)
@@ -163,5 +172,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     with ThreadingHTTPServer((HOST, PORT), Handler) as server:
+        server.notices = notices.Notices()
         print(f"Unified municipal site on http://{HOST}:{PORT}/ using Reader {READER}", flush=True)
         server.serve_forever()

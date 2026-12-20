@@ -40,13 +40,20 @@ export function syncIdentity(){
   if(!session)refresh().catch(()=>{});
 }
 function sync(){
-  if(!$("#top .account")){session=null;return;}
+  if(!$("#top .account")&&!dialog.open){session=null;return;}
   refresh().then(()=>{
     if(session.email&&googleWindow&&!googleWindow.closed)googleWindow.close();
-    if(dialog.open&&session.email)contents(false);
+    if(dialog.open&&session.email){
+      if(dialog.dataset.from==="following")dialog.close();
+      else contents(false);
+    }
   }).catch(()=>{});
 }
-if(channel)channel.onmessage=sync;
+function sessionChanged(){
+  sync();
+  window.dispatchEvent(new Event("reader-account-change"));
+}
+if(channel)channel.onmessage=sessionChanged;
 window.addEventListener("focus",sync);
 const password=$("#password"),reveal=$("#reveal-password"),status=$("#account-error");
 function visibility(visible){
@@ -57,7 +64,8 @@ function contents(register){
   const member=!!session?.email, left=session?.search?.remaining;
   const balance=Number.isInteger(left)?`חיפושי AI שנותרו${member?" היום":""}: ${left}`:"";
   $("#account-title").textContent=member?"החשבון שלי":register?"יצירת חשבון":"כניסה לחשבון";
-  $("#account-info").textContent=member?session.email:balance;
+  $("#account-info").textContent=member?session.email:dialog.dataset.from==="following"?
+    "אחרי הכניסה נחזור למעקב כדי לבחור על מה לקבל עדכונים.":balance;
   $("#guest").hidden=member;
   $("#member").hidden=!member;
   $("#account-google").hidden=!session?.google;
@@ -107,7 +115,7 @@ function contents(register){
       session=null;
       channel?.postMessage("refresh");
       if(dialog.open)dialog.close();
-      sync();
+      sessionChanged();
     }catch(e){
       if(action==="google")googleWindow?.close();
       status.textContent=messages[e.message]||"לא ניתן להשלים את הפעולה כעת. יש לנסות שוב.";
@@ -135,15 +143,26 @@ dialog.onclick=e=>{
   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
 };
 dialog.onclose=()=>{
+  delete dialog.dataset.from;
   $("#credentials").reset();
   visibility(false);
   $("#account-info").textContent="";
   status.hidden=true;
 };
-export async function openAccount(){
-  if(!$("#top .account")||$("#panel").open)return;
-  try{await refresh();}catch{}
-  if(!$("#top .account"))return;
+export async function openAccount({following=false}={}){
+  const panel=$("#panel");
+  const valid=()=>following?panel.open&&panel.dataset.view==="following":!!$("#top .account")&&!panel.open;
+  if(dialog.open||!valid())return;
+  try{await refresh();}catch{session=null;}
+  if(dialog.open||!valid()||following&&session?.email)return;
+  if(following){
+    dialog.dataset.from="following";
+    panel.close();
+  }
   contents(false);
   dialog.showModal();
+  if(following){
+    await new Promise(resolve=>dialog.addEventListener("close",resolve,{once:true}));
+    if(!panel.open&&panel.querySelector(".follow-center"))panel.showModal();
+  }
 }

@@ -1,3 +1,4 @@
+import {tracking} from "./tracking.js";
 import {directoryContent,directoryLabel,navigation,town,listing,fitListing} from "./directory.js";
 import {identityButton,syncIdentity,openAccount} from "./account.js";
 import {investigation} from "./desk.js";
@@ -15,7 +16,7 @@ let c, refs, views, desk, map, local, tabs=[], active, returnFocus, requests;
 const page=$("#page"), panel=$("#panel"), content=$("#panel-body"), story=$("#story");
 const infoBody=$("#info-body");
 const narrow=matchMedia("(max-width:800px)");
-let popup;
+let popup, follows;
 const storageKey="unified.views.1";
 const tabLimit=10;
 // A history entry can return to a pin or a private answer in the current window.
@@ -288,6 +289,12 @@ function watchVersion(row){
   return JSON.stringify(row.records.map(item=>[item.id,c.version(item)]));
 }
 function watchTile(row,changed){
+  if(row.kind==="record"){
+    const e=c.event(row.id);
+    return button("go",`<span class="tile-top"><span>${tabIcon({key:keyOf(row)})}${esc(c.issues.get(e.issue)?.title)}</span>
+      ${changed?'<span class="new-info">מידע חדש</span>':""}</span>
+      <strong>${displayValue(e.heading)}</strong>`,"tile",`data-key="${esc(keyOf(row))}"`);
+  }
   if(!row.group)return tile(row,changed);
   return keyButton(row.group,row.id,`<span class="tile-top"><span>${tabIcon({[row.group]:row.id})}
     ${row.group==="zone"?"אזור":"תחום"}</span>${changed?'<span class="new-info">מידע חדש</span>':ic("arrow")}</span>
@@ -314,17 +321,20 @@ function frontCard(info) {
   const when=b.when&&b.whenLabel&&b.whenLabel!=="מתי?"&&b.whenLabel!=="תאריך המקור"?
     b.whenLabel+" · "+b.when:b.when;
   const source=primarySource(info,b);
+  const update=active.update&&follows.notice(active.key,active.update);
+  const repeated=update&&alreadyShown(b,update.text);
   return `<article class="brief">
     <div class="row eyebrow">${record?badge(b.label):`<span class="kicker">${esc(b.label)}</span>`}${itemActions(info,1)}</div>
     <div class="brief-body" tabindex="0" role="region" aria-labelledby="heading">
     ${record&&!b.headline&&info.title!==info.entry.heading?`<p class="case-name">${displayValue(info.title)}</p>`:""}
     ${title(b.headline||info.entry?.heading||info.title)}
+    ${update&&!repeated?`<aside class="notice-summary"><strong>${ic("bookmark")} מה השתנה?</strong><p>${esc(update.text)}</p></aside>`:""}
     ${warning(info)}
     <dl class="facts">
       ${fact("where","איפה?",b.where||c.name,"pin")}
       ${fact("when","מתי?",when,row.fund?"wallet":"calendar")}
-      ${fact("what",b.whatLabel,b.what||"המידע אינו זמין כרגע.")}
-      ${b.notes.map(n=>fact(n.tone==="blue"?"who":"gap",n.label,n.text,n.icon,n.source)).join("")}
+      ${fact("what",repeated&&b.what?.includes(update.text)?"מה השתנה?":b.whatLabel,b.what||"המידע אינו זמין כרגע.")}
+      ${b.notes.map(n=>fact(n.tone==="blue"?"who":"gap",repeated&&n.text?.includes(update.text)?"מה השתנה?":n.label,n.text,n.icon,n.source)).join("")}
     </dl>
     ${permit?`<p class="permit-notice">${ic("info")}${permit}</p>`:""}
     ${impact?`<div class="meaning"><h2>${ic("bulb")}${esc(b.impactLabel)}</h2><p>${displayValue(impact)}</p></div>`:""}
@@ -487,57 +497,45 @@ function detailStory(info,b) {
   return text;
 }
 
-function followedItems() {
-  return c.subscriptions.entries().flatMap(([key,seen])=>{
-    const row=watched(key);
-    if(!row)return [];
-    const version=watchVersion(row);
-    // Older bookmarks for standalone answers stored only the year. A
-    // format change alone is not a published update.
-    const changed=seen!==version&&!(version.startsWith("item:")&&seen===String(row.relevance_year||""));
-    return [{row,changed}];
-  });
+function toggleFollow(key){
+  const row=watched(key),adding=!c.subscriptions.has(key);
+  if(!row||!c.subscriptions.save(key,adding?watchVersion(row):null))return false;
+  follows.baseline(key,adding);
+  updateFollows();
+  return true;
 }
 
-function updateFollows() {
-  const changed=followedItems().some(entry=>entry.changed);
+function updateFollows(){
+  const changed=follows.updates().length>0;
   for(const dot of document.querySelectorAll(".update-dot"))dot.hidden=!changed;
-  if(active.browse==="saved")story.innerHTML=watchlist();
-  else {
-    const control=document.querySelector(".item-actions .save");
-    const row=control&&watched(control.dataset.key);
-    if(row)control.outerHTML=followButton(row);
+  for(const control of document.querySelectorAll("#page .save[data-key],#depth .save[data-key]")){
+    const row=watched(control.dataset.key);
+    if(row&&c.subscriptions.has(control.dataset.key)!==(control.getAttribute("aria-pressed")==="true"))
+      control.outerHTML=followButton(row);
   }
+  follows.sync();
 }
-
-function watchlist() {
-  const list=followedItems().reverse().sort((a,b)=>Number(b.changed)-Number(a.changed));
-  const head=title("המעקב שלי");
-  if(!list.length)return `${head}<div class="empty-saved">${ic("bookmark")}
-    <h2>עדיין אין פריטים במעקב</h2>
-    <p>בחרו <strong>+ למעקב</strong> בפריט, בתחום או באזור כדי לחזור אליה מכאן.</p>
-    ${button("home",ic("pin")+"למפה ולחיפוש","outline")}</div>`;
-  return head+hint("המעקב נשמר בדפדפן הזה בלבד. פריטים שהתעדכנו יופיעו בראש הרשימה.")+
-    `<div class="tracked">${list.map(({row,changed})=>`<div class="tracked-item">
-      ${watchTile(row,changed)}${followButton(row,true)}</div>`).join("")}</div>`;
+function showTracking(token){
+  const opener=$("#top .watches");
+  openInfo({opener,title:"המעקב שלי",tracking:true,body:follows.open(token),onClose:follows.close});
 }
 
 function toolbar(t,modal) {
-  const scope=modal&&t.doc?t.doc.record:context(t);
+  const scope=modal&&popup?.tracking?null:modal&&t.doc?t.doc.record:context(t);
   const search=controls(t,scope&&{label:contextName(scope)},modal);
   if(modal) {
     const label="סגירה";
     return `${button("close",ic("close"),"close",`autofocus aria-label="${label}" title="${label}"`)}<div class="bar">${search}</div>`;
   }
   const brand=button("home",mark+"הרשות שלי","logo",'aria-label="לדף הבית"');
-  const updates=followedItems().some(entry=>entry.changed);
+  const updates=follows.updates().length>0;
   const dot=`<span class="update-dot" role="img" aria-label="יש עדכונים" ${updates?"":"hidden"}></span>`;
   const tools=`<div class="tools">
     ${button("discover",ic("compass")+"<span>גילוי</span>","soft discover",rowOf(t)?
       'title="מה קשור לנושא הזה?" aria-label="גילוי" aria-expanded="false" aria-controls="connections"':
       'title="סקירות, מימון, נושאים ומועצה" aria-label="גילוי"'+(t.browse==="discover"?' aria-current="page"':''))}
     ${shareButton}
-    ${button("saved",ic("bookmark")+"<span>מעקב</span>"+dot,"soft watches",'aria-label="מעקב" title="מעקב"'+(t.browse==="saved"?' aria-current="page"':''))}
+    ${button("saved",ic("bookmark")+"<span>מעקב</span>"+dot,"soft watches",'aria-label="מעקב" title="מעקב" aria-haspopup="dialog" aria-controls="panel"')}
     ${canIdentify(t)?identityButton():""}</div>`;
   const strip=layerOf(t)===3?"":`<nav class="strip" aria-label="נושאים ושאלות פתוחים">
     ${tabs.map(item=>tabButton(item)).join("")}
@@ -633,12 +631,15 @@ function renderModal() {
   $("#modal-top").innerHTML=toolbar(active,true);
   content.hidden=!doc;
   infoBody.hidden=!!doc;
-  panel.dataset.view=doc?"source":"place";
+  panel.dataset.view=doc?"source":popup?.tracking?"following":"place";
   panel.setAttribute("aria-labelledby",doc?"panel-title":"info-title");
   if(doc)viewer(content,doc,infoOf(active)).then(()=>{
     if(active.doc===doc&&!content.querySelector(".share"))content.querySelector("#panel-title")?.insertAdjacentHTML("afterbegin",shareButton);
   });
-  else {
+  else if(popup.tracking){
+    infoBody.innerHTML=`<h2 id="info-title">${ic("bookmark")}המעקב שלי</h2>`;
+    infoBody.append(popup.body);
+  }else {
     infoBody.innerHTML=`<div class="info-heading">${shareButton}
       <span class="info-kind">${ic(popup.icon||"pin")}${esc(popup.label||"מידע במפה")}</span>
       <h2 id="info-title">${esc(popup.title||caption(active))}</h2></div>`;
@@ -676,12 +677,12 @@ function render() {
   document.title=(t.ask?"שאלה":caption(t))+" · הרשות שלי";
   $("#top").innerHTML=toolbar(t,false);
   if(topicList.open)topicList.close();
-  const home=isHome(t),tracking=t.browse==="saved"&&!big;
+  const home=isHome(t);
   const layer=layerOf(t), spread=!!info.row&&layer===2&&!big;
   const deep=!!info.row&&layer===3&&!big;
   $("#desk").hidden=!deep;
   if(!deep)desk.stop();
-  page.className=home?"home":tracking?"tracking":big?"large":t.ask?"answers":
+  page.className=home?"home":big?"large":t.ask?"answers":
     deep?"investigate":spread?"background":info.row?"reading":"explore";
   document.body.dataset.layer=layer;
   syncIdentity();
@@ -696,12 +697,13 @@ function render() {
     story.innerHTML=views.layout(info,layer,t.moment).main;
     const view=t.views?.[layer];
     if(view)story.querySelectorAll("details").forEach((d,i)=>d.open=view.open.includes(i));
-  }else story.innerHTML=home||big?"":tracking?watchlist():t.ask?reply(t,c,tile):
+  }else story.innerHTML=home||big?"":t.ask?reply(t,c,tile):
     info.row?frontCard(info):directory(t);
   if(t.ask)page.classList.toggle("pending",!!story.querySelector(".ask-state"));
   fitStory();
   if(home)showNearby(t);
   displayMap();
+  if(t.update)updateFollows();
   renderModal();
 }
 
@@ -726,7 +728,7 @@ function changeDepth(n) {
 function publicState(t) {
   const {uid,key,browse,topic,zone,big,records,y,mapY,doc}=t;
   const preview=t.preview;
-  return {uid,slot:t.slot,key,browse,topic,zone,big,records,y,mapY,from:t.from,layer:layerOf(t),feed:t.feed,
+  return {uid,slot:t.slot,key,browse,topic,zone,big,records,y,mapY,update:t.update,from:t.from,layer:layerOf(t),feed:t.feed,
     views:t.views,desk:t.desk,moment:t.moment,wide:t.wide,preview:preview&&{id:preview.id,page:preview.page,record:preview.record,zoom:preview.zoom},
     doc:doc&&!t.ask?{id:doc.id,record:doc.record,page:doc.page,zoom:doc.zoom,y:doc.y,left:doc.left}:null};
 }
@@ -757,6 +759,7 @@ function route(t) {
   else if(t.zone)url.searchParams.set("area",t.zone);
   else if(t.browse)url.searchParams.set("browse",t.browse);
   if(r&&(layerOf(t)>1||defaultLevel(r)!==layerOf(t)))url.searchParams.set("layer",layerOf(t));
+  if(r&&t.update&&layerOf(t)===1)url.searchParams.set("update",t.update);
   if(t.big)url.searchParams.set("map","1");
   return url.pathname+url.search;
 }
@@ -790,6 +793,8 @@ function fromURL() {
   const section=params.get("section")||"";
   if(!key&&section.startsWith("insights-")&&c.items.has("insight:"+section.slice(9)))key="insight:"+section.slice(9);
   const t={uid:uid(),key,big:params.get("map")==="1"};
+  const update=Number(params.get("update"));
+  if(key&&Number.isSafeInteger(update)&&update>0)t.update=update;
   const requested=Number(params.get("layer"));
   t.layer=[1,2,3].includes(requested)?requested:["records","details"].includes(params.get("view"))?3:section?2:defaultLevel(rowOf(t));
   if(!key) {
@@ -883,7 +888,10 @@ function pick(id) {
 function visit(key,level=layerOf(active)) {
   const row=c.items.get(key);
   if(!row)return;
-  if(c.subscriptions.has(key))c.subscriptions.save(key,c.version(row));
+  if(c.subscriptions.has(key)){
+    c.subscriptions.save(key,c.version(row));
+    follows.read(key);
+  }
   if(active.key===key){
     if(level!==layerOf(active))return changeDepth(level);
     if(level===2&&row.kind==="record"&&views.currentStage(infoOf(active),active.moment)?.record!==row.id)
@@ -946,7 +954,7 @@ function action(target) {
       t.feed=key;
       for(const b of story.querySelectorAll(".feed-switch button"))b.setAttribute("aria-pressed",String(b===target));
       return save();
-    case "go":case "related":return visit(key);
+    case "go":case "related":return visit(key,popup?.tracking?1:layerOf(t));
     case "depth": {
       const level=Number(target.dataset.depth);
       if(level<layerOf(t))return changeDepth(level);
@@ -1006,7 +1014,7 @@ function action(target) {
       if(!panel.open)$("#top .current")?.focus({preventScroll:true});
       return;
     }
-    case "saved":return navigate({browse:"saved"});
+    case "saved":return showTracking();
     case "dismiss-connections":return hideConnections(true);
     case "discover":
       if(rowOf(t)&&target.classList?.contains("discover"))return toggleConnections(t);
@@ -1016,7 +1024,10 @@ function action(target) {
       return directoryTab({browse:a});
     case "zone": case "topic":{
       const id=(a==="zone"?"area":"topic")+":"+key;
-      if(c.subscriptions.has(id)&&watched(id))c.subscriptions.save(id,watchVersion(watched(id)));
+      if(c.subscriptions.has(id)&&watched(id)){
+        c.subscriptions.save(id,watchVersion(watched(id)));
+        follows.read(id);
+      }
       return directoryTab({[a]:key});
     }
     case "show-questions": case "show-records":
@@ -1047,11 +1058,14 @@ function action(target) {
     case "save":{
       const row=watched(key);
       if(!row)return;
-      const result=c.subscriptions.save(key,c.subscriptions.has(key)?null:watchVersion(row));
-      if(!result){target.textContent="השמירה נכשלה";return;}
       const area=target.closest(".item-actions")||story;
       const index=[...area.querySelectorAll(".save")].indexOf(target);
-      updateFollows();
+      if(follows.subscribed(key)){
+        follows.remove(key).then(()=>area.querySelector(".save")?.focus({preventScroll:true}),
+          ()=>{target.textContent="ההסרה נכשלה";});
+        return;
+      }
+      if(!toggleFollow(key)){target.textContent="השמירה נכשלה";return;}
       const buttons=area.querySelectorAll(".save");
       (buttons[Math.min(index,buttons.length-1)]||story.querySelector("button")).focus({preventScroll:true});
       return;
@@ -1072,8 +1086,6 @@ async function loadMap() {
       story.innerHTML=info.row?frontCard(info):directory(active);
       fitStory();
     }
-  } else if(active.browse==="saved"){
-    if(c.subscriptions.entries().some(([key])=>c.describe(c.items.get(key)).mapped))updateFollows();
   } else if(!isArticle(active)) {
     // Keep buttons under the pointer in place while the map finishes loading.
     for(const card of story.querySelectorAll(".tile[data-key]")) {
@@ -1099,6 +1111,12 @@ async function start() {
   };
   c=await load();
   refs=sources(c);
+  follows=tracking(c,{watched,watchTile,toggle:toggleFollow,changed:updateFollows,
+    openItem:(key,update)=>{
+      closeModal();
+      if(key)navigate({key,layer:1,update});
+      else if(!isHome(active))navigate({layer:1});
+    }});
   views=layers(c,refs,{sourceList,detailStory,brief});
   desk=investigation(c,views,{action,visit,save,current:()=>active});
   map=makeMap(c,openInfo);
@@ -1111,14 +1129,18 @@ async function start() {
   const mapRoute=/(?:area|(?:map|renter)-question)=/.test(location.href)||saved?.tabs?.some(t=>/^(?:map|renter)-question:/.test(t?.key))||
     c.subscriptions.entries().some(([key])=>/^(area|(?:map|renter)-question):/.test(key));
   if(mapRoute)await loadMap();
-  const routeTab=fromURL();
+  const routeTab=fromURL(),openSaved=routeTab.browse==="saved";
+  const stopToken=location.hash.match(/^#unsubscribe=([\w-]{32})$/)?.[1];
+  if(openSaved)delete routeTab.browse;
   try {
     tabs=(saved?.tabs||[]).map(restored).filter(Boolean).slice(0,tabLimit);
   } catch {}
   // Reload an existing tab, or open a direct URL in the current slot.
   const selected=tabs.find(t=>t.uid===history.state?.uid);
   const slot=selected||tabs.find(t=>t.uid===saved?.active)||tabs[0];
-  if(selected&&route(selected)===route(routeTab))active=selected;
+  for(const t of tabs)if(t.browse==="saved")delete t.browse;
+  if(openSaved&&slot&&!slot.doc)active=slot;
+  else if(selected&&route(selected)===route(routeTab))active=selected;
   else if(slot){
     active={...routeTab,uid:slot.uid,from:slot.from,slot:uid()};
     tabs[tabs.indexOf(slot)]=active;
@@ -1127,7 +1149,7 @@ async function start() {
     tabs=[active];
   }
   requests=connectQuestions({
-    c,choice,visit,openDoc,context:()=>active.doc?.record??context(active),
+    c,choice,visit,openDoc,context:()=>popup?.tracking?null:active.doc?.record??context(active),
     current:()=>active,home:()=>isHome(active)&&!panel.open,local,
     source:()=>{const info=infoOf(active);return info.row&&primarySource(info,brief(info));},
     selectPlace:place=>{
@@ -1171,6 +1193,7 @@ async function start() {
   narrow.addEventListener("change",displayMap);
   window.addEventListener("pagehide",remember);
   window.addEventListener("storage",e=>{
+    if(e.key===follows.storageKey)updateFollows();
     if(e.key===null||e.key==="reader.follows.v1."+c.city){
       c.reloadFollows();
       updateFollows();
@@ -1208,7 +1231,14 @@ async function start() {
     display(false);
     if(!panel.open)returnFocus=null;
   });
+  if(active.update)await follows.refresh();
   display(false);
+  if(openSaved)showTracking(stopToken);
+  else if(!active.update&&c.subscriptions.entries().length)follows.refresh();
+  window.addEventListener("reader-account-change",follows.refresh);
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&(panel.open||c.subscriptions.entries().length))follows.refresh();
+  });
   if(!mapRoute)loadMap();
 }
 start().catch(error=>{

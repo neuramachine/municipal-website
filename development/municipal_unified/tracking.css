@@ -1,0 +1,115 @@
+/* Keep the Reader search and close controls visible while the list scrolls. */
+#panel[open][data-view=following]{width:min(680px,95%);height:fit-content;margin:auto;overflow:hidden;
+  background:white;border-radius:20px;border:1px solid var(--edge);box-shadow:0 20px 64px #14284938}
+#panel[data-view=following] #info-body{max-height:calc(100dvh - var(--bar-height) - 38px);
+  display:flex;flex-direction:column;background:white}
+#panel[data-view=following] #info-title{display:flex;align-items:center;gap:10px;min-height:70px;
+  font-size:25px;font-weight:740;line-height:1.3;color:var(--heading);margin:0;
+  padding:15px var(--pad);padding-inline-start:calc(var(--pad) + 46px)}
+#panel[data-view=following] #info-title svg{color:var(--brand);width:25px;height:25px;fill:var(--tint)}
+#panel[data-view=following] #modal-top .close{inset-inline-start:auto;inset-inline-end:var(--pad);
+  top:16px;border-radius:50%;color:var(--sub);background:var(--surface)}
+#panel[data-view=following] #modal-top .close:hover{background:var(--tint);color:var(--brand)}
+#panel[data-view=following] .follow-center{padding:0 var(--pad) 21px;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scroll-padding:10px}
+.follow-center button,.follow-center a{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-weight:640;color:var(--brand);min-height:38px;padding:6px 10px;font-size:16px;line-height:1.35}
+.follow-center button:hover{background:var(--tint)}
+.follow-center svg{width:20px;height:20px;flex:none}
+.follow-center [role=alert]{background:#fcebed;color:#912e42;border-radius:10px;margin:9px 0;padding:8px 12px}
+.follow-center .solid{background:var(--brand);color:white;padding:9px 16px;border-radius:11px;
+  font-weight:670;min-height:44px;box-shadow:0 2px 5px #42379117}
+.follow-center .solid:hover{background:#49369d}
+.follow-center small{display:block;color:var(--sub);font-size:15px;font-weight:500}
+.watch-signin,.email-settings{border:1px solid #e0dcfa;border-radius:16px;background:linear-gradient(112deg,#e9e5fc,#f4f3ff)}
+.watch-signin{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;padding:20px 18px}
+.watch-illustration{display:grid;place-items:center;position:relative;height:51px;width:51px;border-radius:50%;
+  color:#5948aa;background:white;box-shadow:0 3px 8px #695cbe15}
+.watch-illustration svg{width:29px;height:29px;fill:#ded9fd;transform:rotate(-12deg)}
+.watch-illustration:after{content:"";height:11px;width:11px;border-radius:50%;background:#f6af39;
+  border:2px solid white;position:absolute;right:6px;top:5px}
+.watch-signin h3,.saved-label{margin:0;font-size:20px;color:var(--heading);font-weight:710;line-height:1.25}
+.watch-signin p{margin:4px 0 0;line-height:1.4;font-size:16px;color:var(--text);text-wrap:pretty}
+.watch-signin .solid{white-space:nowrap;font-size:17px}
+.watch-signin .solid svg{width:22px;height:22px}
+.watch-loading{padding:28px;text-align:center;color:var(--sub)}
+.email-settings:has(>strong){padding:16px}
+.email-settings .mail-toggle{width:100%;text-align:start;gap:13px;padding:15px 17px;justify-content:start;border-radius:15px}
+.mail-toggle span{flex:1;min-width:0}
+.mail-toggle strong{font-size:19px;color:var(--heading)}
+.mail-toggle svg:first-child{width:42px;height:42px;background:white;border-radius:50%;padding:10px}
+.mail-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.mail-details{margin:0 18px;padding:14px 0 10px;border-top:1px solid #d9d5ef}
+.mail-details p{margin:0 0 5px;font-size:16px}
+.mail-details .simulation{font-size:15px;color:var(--sub)}
+.mail-details form{display:grid;grid-template-columns:1fr auto;gap:5px 8px;margin:10px 0 2px}
+.mail-details label{grid-column:1/-1;font-weight:630}
+.mail-details input{border:1px solid #ccc6ed;background:white;border-radius:9px;min-width:0;
+  padding:8px 10px;font:500 17px Assistant,Arial,sans-serif;color:var(--ink)}
+.mail-details input:focus{outline:2px solid var(--brand)}
+.demo-code{letter-spacing:2px;font-weight:700}
+.settings-actions{display:flex;gap:6px;flex-wrap:wrap;margin-block:10px 3px}
+.mail-details button:not(.solid),.mail-details a{font-size:15px;border-radius:9px}
+.settings-actions button,.settings-actions a{background:white;border:1px solid #dfdbf5;text-decoration:none}
+.settings-actions [data-track=stop]{color:#8a3952}
+.saved-label{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:18px}
+.watch-tabs{display:flex;gap:5px;border-radius:12px;background:#edf1f8;padding:4px;margin:17px 0 12px}
+.watch-tabs button{box-shadow:none;flex:1;color:var(--sub);border-radius:9px;min-height:40px}
+.watch-tabs [aria-pressed=true]{color:var(--brand);background:white;box-shadow:0 1px 4px #25345017}
+.watch-tabs b,.saved-label b{border-radius:7px;background:var(--tint);color:var(--brand);font-size:14px;padding:2px 7px}
+.follow-list{display:grid;gap:9px}
+.follow-list .tracked-item{display:flex;align-items:center;gap:6px;margin:0;border:1px solid var(--edge);
+ padding:6px 10px 6px 8px;background:white;border-radius:13px}
+.follow-list .tracked-item:has(.tile:hover){border-color:#c7c0ef;background:#fbfaff}
+.follow-list .tile,.follow-list .tile:hover{padding:8px 6px;flex:1;min-width:0;text-align:start;color:var(--heading);background:none;box-shadow:none}
+.follow-list .tile strong{font-weight:680;font-size:18px;line-height:1.33}
+.follow-list .tile small{display:none}
+.follow-list .tile-top{font-size:15px;gap:6px;line-height:1.3;min-height:0}
+.follow-list .tile-top>svg{display:none}
+.follow-list .tile-top>span:first-child{display:inline-flex;gap:7px;align-items:center}
+.follow-list .tile-top .new-info{color:#086857;background:#e0f6ef;border-radius:6px;padding:2px 7px}
+.watch-tools{display:flex;gap:5px}
+.watch-tools button{width:40px;min-height:40px;border-radius:11px;color:var(--sub)}
+.watch-tools [data-track=bell]{color:var(--brand);background:#f4f3fc}
+.watch-tools [data-track=bell]:hover{background:#e9e5fc}
+.watch-tools [aria-pressed=true],.watch-tools [aria-pressed=true]:hover{background:var(--brand);color:white}
+.watch-tools [aria-pressed=true] svg{fill:#ffffff42}
+.watch-tools [data-track=remove] svg{width:18px;height:18px}
+.watch-tools [data-track=remove]:hover{color:#a03750;background:#ffedf3}
+.watch-hint{margin-top:14px;text-wrap:pretty}
+.watch-update{border:1px solid var(--edge);padding:16px 19px;border-radius:14px;background:white}
+.notice-summary{border-radius:12px;background:#edeafa;color:var(--ink);padding:12px 15px;margin:10px 0}
+.notice-summary strong{color:var(--brand);display:flex;align-items:center;gap:5px}
+.notice-summary p{margin:4px 0}
+.watch-update h3{margin:0 0 8px;font-size:20px;line-height:1.35}
+.watch-update h3:before{content:"";display:inline-block;width:9px;height:9px;background:var(--brand);margin-inline-end:9px;border-radius:50%}
+.watch-update p{margin:3px 0 9px;color:var(--text);font-size:17px}
+.watch-update strong{color:var(--sub);font-size:15px}
+.watch-update button{padding-inline:0}
+.watch-empty{display:grid;justify-items:center;text-align:center;padding:27px 8px 4px;gap:7px}
+.watch-empty>svg{width:48px;height:48px;padding:11px;border-radius:16px;background:var(--surface);color:var(--brand)}
+.watch-empty strong{font-size:20px;color:var(--heading)}
+.watch-empty p{max-width:330px;margin:0 0 5px;font-size:16px;text-wrap:balance}
+.watch-empty button{background:var(--tint);border-radius:10px;padding:8px 15px}
+@media(max-width:600px){
+  #panel[open][data-view=following]{width:calc(100% - 18px);--pad:15px}
+  #panel[data-view=following] #info-title{font-size:22px;min-height:62px}
+  #panel[data-view=following] #modal-top .close{top:12px}
+  .watch-signin{grid-template-columns:auto 1fr;padding:15px;gap:13px 11px}
+  .watch-illustration{height:43px;width:43px}
+  .watch-illustration svg{height:25px;width:25px}
+  .watch-illustration:after{right:3px;top:3px}
+  .watch-signin h3{font-size:18px}
+  .watch-signin p{font-size:15px}
+  .watch-signin .solid{grid-column:1/-1;min-height:42px}
+  .watch-tabs{gap:4px}
+  .watch-tabs button{font-size:15px;gap:4px;padding-inline:2px}
+  .follow-center small{font-size:14px}
+  .watch-tools{flex-direction:column;gap:2px}
+  .follow-list .tile strong{font-size:17px}
+  .follow-list .tracked-item{padding:6px}
+  .mail-details form{grid-template-columns:1fr}
+  .email-settings .mail-toggle{padding:12px;gap:9px}
+  .mail-details{margin:0 12px}
+  .mail-toggle svg:first-child{width:36px;height:36px;padding:8px}
+}

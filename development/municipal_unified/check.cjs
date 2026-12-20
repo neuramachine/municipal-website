@@ -59,7 +59,7 @@ async function check(engine,width,height){
     assert.deepEqual(await p.evaluate(()=>{
       const bad=[...document.querySelectorAll("html,#top,#depth,#page,#story,#near-tools,#browse,.strip,#top .tab,.crumbs,.brief,.brief-body,"+
         ".listing,.directory-head,.list-filter,.discover-head,.news-grid,.feature,.chapter,.moment-copy,.item-actions,dialog[open],"+
-        "#info-body,.place-notes,.near-item[open],.result-types,.site,.info-heading,.references,.file-links,.search-field")]
+        "#info-body,.follow-center,.watch-signin,.tracked-item,.place-notes,.near-item[open],.result-types,.site,.info-heading,.references,.file-links,.search-field")]
         .filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.id||el.className||el.tagName);
       // A long tab title can ellipsize, but both controls must stay clear.
       for(const tab of document.querySelectorAll("#top .tab")){
@@ -315,6 +315,21 @@ async function check(engine,width,height){
     const total=await get('#panel .counter[aria-busy="false"]').textContent();
     await get("#modal-top textarea").press("Escape");await close();
     assert.equal(accounts.length,0);
+    step="guest follow sign-in";
+    const briefURL=p.url();
+    await click("#top .watches");
+    await get("#panel [data-track=login] svg").waitFor();
+    await screen(1);
+    assert.equal(await get("#notify-email,[data-track=news]").count(),0);
+    await click("#panel [data-track=login]");
+    await get("#identity[open] #email").waitFor();
+    assert.equal(await get("#panel[open]").count(),0);
+    assert.match(await get("#account-info").innerText(),/למעקב/);
+    await click("#account-close");
+    await get("#panel[open] [data-track=bell]").waitFor();
+    assert.equal(await get("#panel .tracked-item").count(),1);
+    await close();await screen(1);
+    assert.equal(p.url(),briefURL);
     step="three depths";
     const tabs=await get("#top .tab").count();
     await click("#top .discover");
@@ -941,11 +956,16 @@ async function check(engine,width,height){
       await p.keyboard.press("Escape");
       assert.ok(!await get(".directory-tools").isVisible());
     }
-    await click("#top .watches");await screen(1);
+    const savedFrom=p.url(),openTabs=await get("#top .tab").count();
+    await click("#top .watches");await screen(2);
+    assert.equal(await get("#panel .tracked-item").count(),3);
+    assert.equal(await get("#panel .share").count(),0);
+    assert.equal(p.url(),savedFrom);
+    await close();await screen(2);
+    assert.equal(await get("#top .tab").count(),openTabs);
+    await p.reload({waitUntil:"domcontentloaded"});await click("#top .watches");
     assert.equal(await get(".tracked-item").count(),3);
-    await p.reload({waitUntil:"domcontentloaded"});await get(".tracked-item").first().waitFor();
-    assert.equal(await get(".tracked-item").count(),3);
-    await click(".tracked-item .save");assert.equal(await get(".tracked-item").count(),2);
+    await click(".tracked-item [data-track=remove]");assert.equal(await get(".tracked-item").count(),2);
     await click(`.tracked-item [data-key="record:${school}"]`);await screen(1);
     await goto("?council-question=katzrin%2Fmunicipal-audit&layer=3");
     assert.match(await d("#evidence").innerText(),/שאלה פתוחה/);
@@ -998,7 +1018,7 @@ async function check(engine,width,height){
   }finally{await browser.close();}
 }
 (async()=>{
-  for(const file of ["index.html","unified.css","app.js","catalog.js","layers.js","directory.js","account.js","questions.js","context.js","context.css","desk.js","desk.css","research.js","studies.js","share.js",
+  for(const file of ["index.html","unified.css","app.js","catalog.js","tracking.js","tracking.css","layers.js","directory.js","account.js","questions.js","context.js","context.css","desk.js","desk.css","research.js","studies.js","share.js",
     "resident.css","nearby.js","map.js","sources.js","broad.js"]){
     const res=await fetch(base+(file==="index.html"?"":file));
     assert.equal(res.status,200);
