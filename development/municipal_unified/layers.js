@@ -15,9 +15,9 @@ const box=(heading,html,icon="layers")=>html?
   `<section class="cluster"><h3>${ic(icon)}${esc(heading)}</h3>${html}</section>`:"";
 const note=value=>value?`<p class="note">${esc(value)}</p>`:"";
 const date=e=>e?.undatedLabel||e?.display_date||"";
-const plain=(key,label,more="",depth=2,icon="arrow")=>button("related",
+const plain=(key,label,more="",icon="arrow")=>button("related",
   `<span>${esc(label)}${more?`<small>${esc(more)}</small>`:""}</span>${ic(icon)}`,
-  "jump",`data-key="${esc(key)}" data-depth="${depth}"`);
+  "jump",`data-key="${esc(key)}"`);
 const group=(list,n=4)=>list.slice(0,n).join("")+(list.length>n?
   `<details class="rest"><summary>עוד ${list.length-n}</summary>${list.slice(n).join("")}</details>`:"");
 
@@ -92,7 +92,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
     return ids.filter(id=>id!==info.record?.id&&c.items.has("record:"+id));
   }
   function byRecord(ids) {
-    return group(ids.map(id=>plain("record:"+id,c.event(id).heading,date(c.event(id)),3,"doc")));
+    return group(ids.map(id=>plain("record:"+id,c.event(id).heading,date(c.event(id)),"doc")));
   }
   function officialSources(row) {
     return [...(row.role?.refs||[]).map(id=>c.roleSources[id]),...row.actions].flatMap(a=>
@@ -123,9 +123,8 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
     const preferred=primary&&docs.find(s=>(primary.doc?s.doc===primary.doc:s.url===primary.url)&&s.page===primary.page);
     return preferred||docs.find(s=>documentId(s.doc))||docs.find(s=>!mapFormat(s));
   }
-  function currentStage(info,chosen){
-    if(info.insight||info.row.fund||info.row.actions)return;
-    const stages=milestones(c,info);
+  function currentStage(info,chosen,stages=milestones(c,info)){
+    if(!stages.length)return;
     return stages[activeStage(stages,chosen,info.entry||brief(info).anchor)];
   }
   function currentCheck(info,t) {
@@ -136,18 +135,21 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
   }
   function connections(info,level,t) {
     const {row,entry,issue,insight,answer,mapped}=info;
-    const jump=(q,detail,depth=2,icon="arrow")=>plain(keyOf(q),q.title,detail,depth,icon);
-    const record=(e,why)=>plain("record:"+e.record,e.heading,[date(e),why].filter(Boolean).join(" · "),3,"doc");
+    const jump=(q,detail,icon="arrow")=>plain(keyOf(q),q.title,detail,icon);
+    const record=(e,why)=>plain("record:"+e.record,e.heading,[date(e),why].filter(Boolean).join(" · "),"doc");
     const questions=c.related(info);
     let title=info.title,focus=entry?.heading,sections=[];
     if(level===1){
       const reason=insight?"מתוך הסקירה":entry?"על ההחלטה הזו":mapped?"לפי נתוני המפה":issue?.title;
-      sections.push(box("שאלות נוספות",group(questions.map(q=>jump(q,"",1,"chevron")),4),"talk"));
+      sections.push(box("שאלות נוספות",group(questions.map(q=>jump(q,"","chevron")),4),"talk"));
       if(!focus&&questions.length&&reason!==title)focus=reason;
-      if(!questions.length)sections.push(note("אין כרגע שאלות נוספות שמקושרות ישירות לפריט הזה.")+
-        button("wider","לתמונה הרחבה"+ic("arrow"),"jump"));
+      if(!questions.length)sections.push(note("אין כרגע שאלות נוספות שמקושרות ישירות לפריט הזה."));
     }else if(level===2){
-      const stage=currentStage(info,t.moment);
+      // Use the whole displayed timeline, including its other pages. A
+      // question may cover only a subset of a project's decisions.
+      const stages=milestones(c,info);
+      const stage=currentStage(info,t.moment,stages);
+      const onTimeline=new Set(stages.map(e=>e.record));
       focus=stage&&[date(stage),stage.heading].filter(Boolean).join(" · ");
       const projects=new Map();
       const add=(id,why)=>{
@@ -165,7 +167,8 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
         const e=c.data.events[l.dst];
         if(!e)continue;
         if(e.issue!==stage.issue)add(e.issue,l.reason);
-        else if(e.record&&c.items.has("record:"+e.record))linked.set(e,record(e,l.reason));
+        else if(e.record&&!onTimeline.has(e.record)&&c.items.has("record:"+e.record))
+          linked.set(e.record,record(e,l.reason));
       }
       const reviews=c.insights.filter(r=>r!==row&&(insight?
         insight.trends?.includes(r.id)||r.entry.trends?.includes(row.id):
@@ -181,15 +184,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
         button("zone",esc(c.zones.get(k).label)+ic("arrow"),"jump",`data-key="${esc(k)}"`));
       sections.push(box("נושאים וסקירות",group(broader,3)),box("שלבים קשורים",group([...linked.values()],2),"path"),
         box("כסף ומימון",group(funds.map(f=>jump(f,f.fund.amount))),"wallet"),box("אזורים בשאלה",group(zones),"pin"));
-      if(stage&&row.kind==="project"){
-        const history=info.ids.map(c.event).filter(e=>e&&e.id!==stage.id&&e.issue===stage.issue);
-        const other=history.filter(e=>!linked.has(e));
-        sections.push(box("החלטות נוספות בנושא",group(other.map(e=>record(e)),3),"path"));
-      }
-      if(!sections.some(Boolean)&&stage?.record&&c.items.has("record:"+stage.record))
-        sections.push(box("ההחלטה בשלב הזה",record(stage),"doc"));
-      if(!sections.some(Boolean))sections.push(note("עוד אין סקירה שמקושרת לפריט הזה.")+
-        button("proof","לעיון במקורות של הפריט"+ic("arrow"),"jump"));
+      if(!sections.some(Boolean))sections.push(note(stage?"אין כרגע קישורים נוספים לשלב הזה.":"עוד אין סקירה שמקושרת לפריט הזה."));
     }else{
       const check=currentCheck(info,t);
       if(check)focus=check.title;
@@ -202,7 +197,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
         sourceList(docs.filter(mapFormat)),"book"));
       // Study identity is editorial. Never join by title, PDF or meeting alone.
       const matched=check?questions.filter(q=>studies[keyOf(q)]?.[0]===check.study):[];
-      if(matched.length)sections.push(box("שאלות על הבדיקה",group(matched.map(q=>jump(q,"",1,"talk")),2),"talk"));
+      if(matched.length)sections.push(box("שאלות על הבדיקה",group(matched.map(q=>jump(q,"","talk")),2),"talk"));
       const events=entry?c.data.links.filter(l=>l.src===entry.id&&l.relation!=="same_sitting"&&l.reason)
         .map(l=>c.data.events[l.dst]).filter(e=>e?.issue===entry.issue):
         info.ids.map(c.event);
@@ -230,7 +225,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
         <h3>${esc(event.questions?.[id]||event.title)}</h3>${items}
         ${outcome&&event.body!==id?note([c.items.get("official:"+event.body)?.title,outcome[2]].filter(Boolean).join(" · ")):""}
         ${sourceList(officialSources({actions:[event]}))}
-        ${plain("record:"+event.record,c.event(event.record).heading,event.primary?"ההחלטה":"החלטה קשורה",3,"doc")}</section>`;
+        ${plain("record:"+event.record,c.event(event.record).heading,event.primary?"ההחלטה":"החלטה קשורה","doc")}</section>`;
     });
     return position+note("התפקידים והפעילות מוצגים לפי מועד התיעוד במסמכים שנבדקו. היעדר תיעוד אינו מעיד על היעדר פעילות.")+
       (list.length?group(list,5):note("עדיין לא מופיע תיעוד נוסף לתפקיד הזה."));
@@ -243,7 +238,7 @@ export function layers(c,refs,{sourceList,detailStory,brief}) {
       return `<details class="part" ${i===selected?"open":""}>
         <summary>${esc([date(e),e.heading].filter(Boolean).join(" · "))}</summary>
         <p>${displayValue(e.body)}</p>
-        ${record?plain(keyOf(record),"לעיון בהחלטה","",3,"doc"):""}
+        ${record?plain(keyOf(record),"לעיון בהחלטה","","doc"):""}
         ${sourceList(record?refs.all(c.describe(record)):refs.forEvent(e))}</details>`;
     };
     if(!stages.length)return "";

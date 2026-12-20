@@ -102,8 +102,16 @@ function depthBar(t,info){
   const crumbs=["בקצרה","התמונה הרחבה","עיון מעמיק"].slice(0,level).map((label,i)=>
     level===i+1?`<strong aria-current="page">${label}</strong>`:
       button("depth",label,"",`data-depth="${i+1}"`)+ic("chevron")).join("");
-  return `<div class="crumbs">${crumbs}</div>${itemActions(info,level)}
-    ${level===2?button("proof",ic("book")+"לעיון מעמיק","go-deep",'data-depth="3"'):""}`;
+  let next="";
+  if(level===2){
+    // Decision timelines follow the highlighted vote. Questions and reviews
+    // have their own evidence, even when they cite several decisions.
+    const stage=info.record&&views.currentStage(info,t.moment);
+    const target=c.items.get("record:"+stage?.record)||info.row;
+    next=button("proof",ic("book")+(info.record?"לעיון בהחלטה":"לעיון במקורות"),"go-deep",
+      `data-depth="3" data-key="${esc(keyOf(target))}"`);
+  }
+  return `<div class="crumbs">${crumbs}</div>${itemActions(info,level)}${next}`;
 }
 const formatDate=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?date.split("-").reverse().join("."):date;
 function dateContext(info,source,focus) {
@@ -244,8 +252,8 @@ function summary(info) {
 }
 
 // Preview only complete, short passages. A missing detail is never inferred from a nearby story.
-function tile(row,changed=false,level,byline) {
-  return row?button("go",tileContent(row,changed,byline),"tile",`data-key="${esc(keyOf(row))}"${level?` data-depth="${level}"`:""}`):"";
+function tile(row,changed=false,byline) {
+  return row?button("go",tileContent(row,changed,byline),"tile",`data-key="${esc(keyOf(row))}"`):"";
 }
 function tileContent(row,changed,byline) {
   const info=c.describe(row),b=brief(info);
@@ -323,11 +331,10 @@ function frontCard(info) {
     </div>
     <div class="row actions">
       ${b.mapSource?button("related",ic("areas")+"לנתוני המפה","tiny quick-source",
-        `data-key="${esc(keyOf(b.mapSource))}" data-depth="1"`):
+        `data-key="${esc(keyOf(b.mapSource))}"`):
         b.references?button("references",ic("book")+(b.references.every(mapFormat)?"נתוני המפה":"מקורות המידע"),
           "tiny quick-source",'aria-haspopup="dialog"'):
         source?cite(source,"tiny quick-source",source.doc?"למקור":externalLabel(source)):""}
-      ${button("proof",ic("book")+"עיון מעמיק","proof-link",'data-depth="3"')}
       ${button("wider","לתמונה הרחבה"+ic("arrow"),"explain",'data-depth="2"')}
     </div>
   </article>`;
@@ -380,7 +387,7 @@ function directory(t) {
   } else if(t.browse==="insights")list=bigQuestions();
   else if(t.browse==="questions")list=firstQuestions(c.questions);
   else list=c.timeline;
-  return start(filter)+note+listing(list,row=>tile(row,false,row.kind==="insight"?2:undefined));
+  return start(filter)+note+listing(list,row=>tile(row));
 }
 
 function warning(info) {
@@ -868,16 +875,19 @@ function pick(id) {
   active=found;
   display();
 }
-function visit(key,level) {
+// Following an item keeps the reading depth. Only the overview action can advance to the desk.
+function visit(key,level=layerOf(active)) {
   const row=c.items.get(key);
   if(!row)return;
   if(c.subscriptions.has(key))c.subscriptions.save(key,c.version(row));
   if(active.key===key){
-    if(level)return changeDepth(level);
+    if(level!==layerOf(active))return changeDepth(level);
+    if(level===2&&row.kind==="record"&&views.currentStage(infoOf(active),active.moment)?.record!==row.id)
+      return navigate({key,layer:level});
     if(panel.open)closeModal();
     return;
   }
-  navigate({key,layer:level||defaultLevel(row)});
+  navigate({key,layer:level});
 }
 function directoryTab(fields){
   navigate({...fields,layer:2});
@@ -932,8 +942,12 @@ function action(target) {
       t.feed=key;
       for(const b of story.querySelectorAll(".feed-switch button"))b.setAttribute("aria-pressed",String(b===target));
       return save();
-    case "go":case "related": return visit(key,Number(target.dataset.depth)||undefined);
-    case "depth":return changeDepth(Number(target.dataset.depth));
+    case "go":case "related":return visit(key);
+    case "depth": {
+      const level=Number(target.dataset.depth);
+      if(level<layerOf(t))return changeDepth(level);
+      return;
+    }
     case "moment":{
       const index=Number(target.dataset.index);
       if(rowOf(t)?.kind==="project"&&index!==t.moment){t.preview=null;t.desk=null;}
@@ -941,13 +955,16 @@ function action(target) {
       const track=story.querySelector(".chronology");
       const info=infoOf(t);
       track.innerHTML=chronology(c,refs,info,t.moment,brief(info));
+      if(info.record)depth.innerHTML=depthBar(t,info);
       const selected=track.querySelector('.moment[aria-pressed=true]');
       selected.focus({preventScroll:true});
       track.querySelector(".moment-caption").scrollIntoView({block:"nearest"});
       return remember();
     }
     case "wider":return changeDepth(2);
-    case "proof":return changeDepth(3);
+    case "proof":
+      if(layerOf(t)===2&&depth.contains(target))return visit(key,3);
+      return;
     case "retry-desk":desk.stop();return desk.show(t,infoOf(t));
     case "directory":return directoryTab({browse:"discover"});
     case "account":return openAccount();
@@ -1139,7 +1156,7 @@ async function start() {
     const a=e.target.closest("a[href]");
     if(!a||a.origin!==location.origin||e.ctrlKey||e.metaKey||e.shiftKey)return;
     const id=new URL(a.href).searchParams.get("record");
-    if(a.pathname==="/"&&id&&c.records.has(id)){e.preventDefault();visit("record:"+id,3);}
+    if(a.pathname==="/"&&id&&c.records.has(id)){e.preventDefault();visit("record:"+id);}
   });
   panel.addEventListener("cancel",e=>{e.preventDefault();closeModal();});
   panel.addEventListener("change",e=>{if(e.target.matches("[data-pages]"))showPage(Number(e.target.value));});
@@ -1162,7 +1179,7 @@ async function start() {
       const same=active===prior;
       active=prior;
       if(prior.slot!==restoredTab.slot||route(prior)!==route(restoredTab)) {
-        if(prior.key&&prior.key===restoredTab.key){
+        if(prior.slot===restoredTab.slot&&prior.key&&prior.key===restoredTab.key){
           restoredTab.views=prior.views;restoredTab.preview=prior.preview;
           restoredTab.desk=prior.desk;restoredTab.moment=prior.moment;
           restoredTab.draft=prior.draft;restoredTab.camera=prior.camera;

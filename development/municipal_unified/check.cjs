@@ -43,6 +43,15 @@ async function check(engine,width,height){
         .evaluateAll(nodes=>nodes.filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2)
           .map(el=>el.className||el.tagName)),[],p.url());
     }
+    if(await get(".brief:visible").count()){
+      assert.equal(await get(".brief [data-do=proof],.brief [data-depth='3']").count(),0);
+      assert.doesNotMatch(await get(".brief .actions").innerText(),/עיון מעמיק/);
+    }
+    if(await get(".overview:visible").count()){
+      const next=get("#depth [data-do=proof],.overview [data-do=proof]");
+      assert.equal(await next.count(),1);
+      assert.equal(await next.innerText(),new URL(p.url()).searchParams.has("record")?"לעיון בהחלטה":"לעיון במקורות");
+    }
     assert.equal(await get(".tools .account").count(),n===1?0:1);
     assert.ok(await get("#top .share").isVisible());
     assert.ok(await get("#top .tools").evaluate(el=>Math.abs(el.getBoundingClientRect().top-
@@ -304,10 +313,26 @@ async function check(engine,width,height){
     assert.match(await get("#connections-title").textContent(),/דרכי נעם/);
     assert.ok(await get("#connections [data-key^='question:']").count());
     assert.equal(await get("#connections [data-do=wider],#connections [data-key^='record:']").count(),0);
-    await click("#connections [data-do=dismiss-connections]");
+    const briefQuestion=get("#connections [data-key^='question:']").first();
+    const questionKey=await briefQuestion.getAttribute("data-key");
+    await briefQuestion.click();await screen(1);
+    assert.equal("question:"+new URL(p.url()).searchParams.get("question"),questionKey);
+    await p.goBack();await screen(1);
     await click(".explain");await screen(2);
     const selected=get('.moment[aria-pressed=true]');
     assert.match(await selected.textContent(),/03.11.2026/);
+    step="discovery excludes decisions already on the timeline";
+    const protection="intake-kz-noam-wing-jul";
+    const noRepeatedDecisions=async()=>{
+      assert.equal(await get("#connections [data-key^='record:']").count(),0);
+      assert.doesNotMatch(await get("#connections").innerText(),/שלבים קשורים|החלטות נוספות בנושא|ההחלטה בשלב הזה/);
+      await click("#connections [data-do=dismiss-connections]");
+    };
+    assert.match(await get(".moments").innerText(),/מיגון בבניין הקיים/);
+    await click("#top .discover");
+    assert.ok(await get('#connections [data-key="project:katzrin/noam-wing"]').isVisible());
+    await noRepeatedDecisions();
+    step="timeline, sources and decision";
     await freshDetails(schoolCards);
     assert.match(await get(".moment-copy .read-note").innerText(),/27 מתוך 32/);
     await click(".moment-copy .read-note [data-do=source]");
@@ -324,9 +349,12 @@ async function check(engine,width,height){
     await unshare();
     await click("#top .discover");
     assert.match(await get(".connection-focus").textContent(),/27.07.2026/);
-    assert.ok(await get('#connections [data-key="record:intake-kz-noam-wing-jan"]').count());
-    await click("#connections [data-do=dismiss-connections]");
-    assert.equal(await get(".moment-copy [data-do=related]").getAttribute("data-key"),"record:intake-kz-noam-wing-jul");
+    await noRepeatedDecisions();
+    assert.equal(await get("#depth .go-deep").getAttribute("data-key"),"record:"+protection);
+    await depth(3);await screen(3);
+    assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),protection);
+    await p.goBack();await screen(2);
+    assert.match(await selected.innerText(),/27.07.2026/);
     await click('.moment[data-index="2"]');
     await click(".go-deep");await screen(3);await mode("selected");
     assert.match(await d(".r-title").first().textContent(),/כיתות חוגים/);
@@ -428,7 +456,8 @@ async function check(engine,width,height){
     assert.equal(await get("#top .counter").textContent(),total);
     const n=await get("#top .choice").count();
     await click('[data-do="more-hits"]');assert.ok(await get("#top .choice").count()>n);
-    await click('#top [data-key="project:katzrin/noam"]');await screen(2);
+    await click('#top [data-key="project:katzrin/noam"]');await screen(3);
+    await depth(2);await screen(2);
     assert.equal(asks.length,0);
     // The school-wide project is separate from the wing permit.
     await click('.stage-nav button:first-child');
@@ -439,6 +468,8 @@ async function check(engine,width,height){
     await depth(1);await p.reload({waitUntil:"domcontentloaded"});
     await get(".brief").waitFor();await screen(1);
     await p.goBack();await screen(3);await p.goBack();await screen(2);
+    await p.goBack();await screen(3);
+    assert.equal(new URL(p.url()).searchParams.get("project"),"katzrin/noam");
     await p.goBack();await screen(3);await mode("selected");
     step="ask scope and guest limit";
     await field.click();await click('#top [data-range="here"]');
@@ -492,9 +523,8 @@ async function check(engine,width,height){
     await click("#top .discover");
     assert.equal(await get("#connections .jump").first().getAttribute("data-key"),"project:katzrin/noam-wing");
     assert.equal(await get("#connections [data-key^='question:']").count(),0);
-    assert.ok(await get('#connections [data-key="record:intake-kz-noam-wing-jul"]').count());
     assert.equal(await get('#connections [data-key="finance:gamla"]').count(),0);
-    await click("#connections [data-do=dismiss-connections]");
+    await noRepeatedDecisions();
     await depth(3);await screen(3);
     assert.equal(await d(".u-switch button").count(),6);
     assert.equal(await d(".u-study:visible").count(),1);
@@ -527,7 +557,9 @@ async function check(engine,width,height){
     assert.match(study.payload,/עיון מעמיק/);
     await unshare();
     await click("#top .discover");
-    await click(`#connections [data-key="${key}"]`);await screen(1);
+    await click(`#connections [data-key="${key}"]`);await screen(3);
+    assert.equal(await d(".u-switch [aria-pressed=true]").innerText(),"שטח");
+    await depth(1);await screen(1);
     assert.equal(new URL(p.url()).searchParams.get("question"),"katzrin/noam-wing:area");
     assert.match(await get(".facts .what").innerText(),/1,318.12/);
     assert.match(await get(".facts .when").innerText(),/12.01.2026/);
@@ -547,6 +579,8 @@ async function check(engine,width,height){
     assert.equal(await get("#top .tab").count(),originalTabs);
     await p.goBack();await screen(3);await p.goBack();await screen(2);
     await p.goBack();await screen(1);await p.goBack();await screen(3);
+    assert.equal(new URL(p.url()).searchParams.get("question"),"katzrin/noam-wing:area");
+    await p.goBack();await screen(3);
     assert.equal(await d(".u-switch [aria-pressed=true]").innerText(),"שטח");
     assert.equal(new URL(p.url()).searchParams.get("question"),"katzrin/noam-wing:readiness");
     await depth(2);await p.goBack();await screen(3);
@@ -566,6 +600,46 @@ async function check(engine,width,height){
     await inside(".u-overlap summary");
     assert.ok(await d(".u-overlap .u-observation").count()>1);
     assert.equal(await d(".u-studies").count(),0);
+
+    step="a related decision outside a shorter timeline still opens in the same layer";
+    const handover="katzrin/noam:school-handover";
+    await goto("?question="+encodeURIComponent(handover)+"&layer=2");await screen(2);
+    const handoverTabs=await get("#top .tab").count();
+    assert.equal(await get(".moment").count(),2);
+    assert.doesNotMatch(await get(".moments").innerText(),/מיגון בבניין הקיים/);
+    const sameTab=()=>get("#top .tab.selected [data-do=pick]").getAttribute("data-key");
+    const schoolTab=await sameTab();
+    await click("#top .discover");
+    const linked=get(`#connections [data-key="record:${protection}"]`);
+    assert.match(await linked.innerText(),/הרחבת הבקשה גם למיגון בבניין הקיים/);
+    assert.equal(await get("#connections [data-do=proof],#connections [data-depth]").count(),0);
+    await linked.click();await screen(2);
+    assert.equal(await sameTab(),schoolTab);
+    assert.equal(await get("#top .tab").count(),handoverTabs);
+    assert.equal(new URL(p.url()).searchParams.get("record"),protection);
+    assert.equal(new URL(p.url()).searchParams.get("layer"),"2");
+    assert.equal(await get("#investigation").count(),0);
+    assert.match(await get(".overview h1").innerText(),/מיגון בבניין הקיים/);
+    assert.match(await selected.innerText(),/27.07.2026/);
+    await p.getByRole("button",{name:"לעיון בהחלטה",exact:true}).click();await screen(3);
+    assert.equal(await d("#narrative-timeline-detail").getAttribute("data-episode-id"),protection);
+    await p.goBack();await screen(2);
+    assert.match(await selected.innerText(),/27.07.2026/);
+    await p.goBack();await screen(2);
+    assert.equal(new URL(p.url()).searchParams.get("question"),handover);
+    assert.match(await selected.innerText(),/03.11.2026/);
+    await p.goForward();await screen(2);
+    assert.equal(new URL(p.url()).searchParams.get("record"),protection);
+    await p.goBack();await screen(2);
+
+    step="discovery also excludes decisions on other timeline pages";
+    await goto("?project=katzrin%2Fdistrict12-lot-513&layer=2");await screen(2);
+    assert.match(await get(".stage-nav").innerText(),/5–6 מתוך 6/);
+    await click("#top .discover");await noRepeatedDecisions();
+    await click(".stage-nav button:first-child");
+    assert.match(await get(".moments").innerText(),/14.10.2026/);
+    await click(".moment[data-index='2']");
+    await click("#top .discover");await noRepeatedDecisions();
 
     step="cards follow the individual question or decision";
     await goto("?question=katzrin%2Fnoam-wing%3Acampus");await screen(1);
@@ -594,6 +668,7 @@ async function check(engine,width,height){
 
     await goto("?question=katzrin%2Fdistrict12-lot-166%3Ahousing-vs-works");await screen(1);
     const limit=await get(".facts .gap dd").innerText();
+    await depth(2);await screen(2);
     await depth(3);await screen(3);
     assert.equal(await d("#evidence .check").count(),0);
     const bounds=d("#evidence .support").filter({hasText:"מגבלות המידע"});
@@ -661,6 +736,7 @@ async function check(engine,width,height){
     const files=await get(publication).evaluateAll(as=>as.map(a=>a.href));
     assert.deepEqual(files,["1706012043.5630","1711544348.8464"].map(id=>"https://katsrin.com/uploads/n/"+id+".pdf"));
     await close();
+    await depth(2);await screen(2);
     await depth(3);await screen(3);
     assert.deepEqual(await d("#evidence .references > .reference a").evaluateAll(as=>as.map(a=>a.href)),files);
     assert.equal(await d('#evidence a[href*="govmap.gov.il"]:not(.map-data a)').count(),0);
@@ -668,6 +744,7 @@ async function check(engine,width,height){
     step="published primary evidence";
     await goto("?map-question=kz-core-education");
     assert.equal(await get(".quick-source").getAttribute("data-page"),"16");
+    await depth(2);await screen(2);
     await depth(3);await pdf("#preview-body",16);await screen(3);
     await inside("#evidence .finding [data-do=source]");
     await pdf(mobile?"#panel":"#preview-body",7);
@@ -741,6 +818,7 @@ async function check(engine,width,height){
       ["למי זה נוגע?","מה עדיין פתוח?","למה זה חשוב?"]);
     const family=await share(/למה זה חשוב\?/);
     assert.match(family.payload,/למי זה נוגע\?/);await unshare();
+    await depth(2);await screen(2);
     await depth(3);await screen(3);
     if(mobile){
       await inside(".u-subject-tools [data-do=evidence]");

@@ -42,7 +42,6 @@ export function connectQuestions({c,choice,visit,openDoc,context,current,home,lo
     const text=normalize(query);
     if(!t.ask&&!t.big&&text===normalize("הראו לי במפה"))return "map";
     if(!t.key)return;
-    if(t.layer!==3&&text===normalize("עיון מעמיק"))return "proof";
     if(t.layer!==2&&text===normalize("התמונה הרחבה"))return "wider";
     if(t.layer>1&&text===normalize("בקצרה"))return "summary";
     if(form.dataset.field!=="sourceDraft"&&text===normalize("פתחו את המקור")&&source()?.doc)return "source";

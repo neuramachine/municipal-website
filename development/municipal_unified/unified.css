@@ -239,7 +239,6 @@ button.logo{font-weight:780;font-size:23px;letter-spacing:-.55px;white-space:now
 .brief .actions{margin-top:15px;padding-top:12px;gap:5px;justify-content:start;flex-wrap:nowrap}
 .brief .actions .explain{margin-inline-start:auto}
 #page .brief .actions .quick-source{color:var(--brand);padding-inline:4px}
-#page .brief .actions .proof-link{color:var(--sub);padding-inline:8px}
 #depth .go-deep,#page .brief .explain{background:var(--brand);color:white;font-weight:620;padding-inline:16px;font-size:16px}
 #depth .go-deep:hover,#page .brief .explain:hover{background:#514396}
 .reference .pages{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
@@ -549,7 +548,6 @@ dialog,#panel[open]{border-radius:15px}
   #page.reading{grid-template-columns:minmax(380px,1fr) minmax(0,1.08fr);gap:12px}
   .brief .facts{gap:12px}
   #page .brief .actions :is(button,a){padding:5px 6px;font-size:15px}
-  #page .brief .actions .proof-link svg{display:none}
   #near-tools .town{width:145px}
 }
 @media(max-width:1060px){

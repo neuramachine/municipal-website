@@ -75,7 +75,7 @@ export function investigation(c,views,{action,visit,save,current}){
       if(mode)s.navigation.open(mode,id);
       return true;
     }
-    visit("record:"+id,3);
+    visit("record:"+id);
     return true;
   }
   function fragment(kind,id,centered,place){
@@ -287,10 +287,10 @@ export function investigation(c,views,{action,visit,save,current}){
       const q=url.searchParams,hash=new URLSearchParams(url.hash.slice(1));
       for(const [kind,id] of [...hash,...q])if(c.items.has(kind+":"+id)){
         if(kind==="record")openRecord(s,id,hash.has("progress")?"progress":"");
-        else visit(kind+":"+id,kind==="insight"?2:1);
+        else visit(kind+":"+id);
         return;
       }
-      if(q.get("section")?.startsWith("insights-"))return visit("insight:"+q.get("section").slice(9),2);
+      if(q.get("section")?.startsWith("insights-"))return visit("insight:"+q.get("section").slice(9));
       action({dataset:{do:"directory"}});
     });
     if(info.record){

@@ -29,8 +29,8 @@ const town=`<svg class="skyline" viewBox="0 0 450 190" aria-hidden="true" fill="
   </g>
 </svg>`;
 const section=(icon,title,body)=>body?`<section class="chapter"><h2>${ic(icon)}<span>${displayValue(title)}</span></h2>${body}</section>`:"";
-const link=(row,text,level=3)=>row?button("related",esc(text)+ic("arrow"),"story-link",
-  `data-key="${esc(keyOf(row))}" data-depth="${level}"`):"";
+const link=(row,text)=>row?button("related",esc(text)+ic("arrow"),"story-link",
+  `data-key="${esc(keyOf(row))}"`):"";
 const fold=(title,text,extra="",open=false)=>`<details class="chapter-row" ${open?"open":""}>
   <summary><span>${displayValue(title)}</span>${ic("down")}</summary>${text?`<p>${displayValue(text)}</p>`:""}${extra}</details>`;
 const note=(icon,title,value,source)=>value?`<div class="read-note ${icon}"><h3>${ic(icon)}${esc(title)}</h3>
@@ -62,6 +62,7 @@ export function activeStage(stages,chosen,entry){
 // A question can connect more than one project. Use its own citations, without
 // inheriting unrelated milestones from a project that happens to be mentioned.
 export function milestones(c,info){
+  if(info.insight||info.row.fund||info.row.actions)return [];
   if(info.record||info.row.kind==="project")return c.stages.get(info.issue?.id)||[];
   if(info.request||info.row.detail.awaiting_source_review)return [];
   const ids=info.answer?.parts?.filter(p=>p.kind!=="record_request").flatMap(p=>p.refs||[]);
@@ -206,7 +207,7 @@ export function chronology(c,refs,info,chosen,brief){
   const markers=stages.slice(start,end).map((e,i)=>button("moment",
     `<span class="pin-date">${esc(e.undatedLabel?"ללא תאריך":e.display_date||"מועד לא ידוע")}</span><i aria-hidden="true"></i>
     <span>${displayValue(e.heading)}</span>`,"moment",`data-index="${start+i}" aria-pressed="${start+i===index}"`)).join("");
-  const next=record?link(record,"לעיון בהחלטה"):cite(refs.forEvent(stage)[0],"story-link","למקור");
+  const next=record?(info.record?"":link(record,"להחלטה הקשורה")):cite(refs.forEvent(stage)[0],"story-link","למקור");
   const label=stage.undatedLabel||dateLabel(stage.date_role)||stage.issuer;
   const selected=stage.id===info.entry?.id;
   const evidence=selected?brief.evidence:decisionEvidence(c,refs,stage);
@@ -235,7 +236,7 @@ export function overview(c,refs,info,b,project,chosen){
   const fund=row.fund,official=row.actions;
   const label=record&&info.issue.title!==info.entry.heading&&info.issue.title||insight?.topic||fund&&"כסף ומימון"||official&&"פעילות במועצה"||info.topic&&info.subject||b.label;
   const heading=record?info.entry.heading:info.title;
-  const stages=!insight&&!fund&&!official?milestones(c,info):[];
+  const stages=milestones(c,info);
   const lead=insight?.answer||record&&project?.status||b.what;
   const hero=`<header class="feature">
     <div class="feature-copy"><div class="section-tag">${ic(fund?"wallet":official?"users":"layers")}${esc(label)}
@@ -260,7 +261,7 @@ export function overview(c,refs,info,b,project,chosen){
   }else if(fund){
     if(fund.transfer?.length)content+=section("wallet","איך עבר התקציב?",`<div class="fund-path">${fund.transfer.map(([title,id])=>{
         const q=c.items.get("question:"+id);
-        return q?link(q,title,1):`<span>${esc(title)}</span>`;
+        return q?link(q,title):`<span>${esc(title)}</span>`;
       }).join(ic("arrow"))}</div>`);
     content+=section("path","מה אושר בדרך?",fund.steps.map(([title,text],i)=>fold(title,text,"",i===0)).join(""));
     gap=fund.gap;
@@ -271,7 +272,7 @@ export function overview(c,refs,info,b,project,chosen){
       const detail=event.actions.filter(([id])=>id===row.id||event.body===row.id)
         .map(([id,label,what])=>[id!==row.id?c.items.get("official:"+id)?.title:"",label,what].filter(Boolean).join(" · ")).join(" ");
       return fold([event.date.split("-").reverse().join("."),event.questions?.[row.id]||event.title].filter(Boolean).join(" · "),
-        detail,link(record,event.primary?"לעיון בהחלטה":"להחלטה הקשורה"),i===0);
+        detail,link(record,"להחלטה הקשורה"),i===0);
     }).join(""));
     content+=`<p class="fine-print">המידע מתייחס למועד התיעוד במסמכים שנבדקו. ייתכן שהיו פעולות נוספות.</p>`;
   }else if(record||row.kind==="project"){
@@ -286,7 +287,7 @@ export function overview(c,refs,info,b,project,chosen){
       const when=item.undatedLabel||item.display_date||"";
       const record=c.items.get("record:"+item.record);
       content+=section("path",item.heading,`<div class="moment-caption">${esc(when)}</div>
-        ${item.body!==lead?`<p>${displayValue(item.body)}</p>`:""}${link(record,"לעיון בהחלטה")}`);
+        ${item.body!==lead?`<p>${displayValue(item.body)}</p>`:""}${link(record,"להחלטה הקשורה")}`);
     }
     if(project?.status&&project.status!==lead&&!side&&!row.detail.cross_topic_story){
       const context=section("layers",project.title,`<p>${displayValue(project.status)}</p>`);
@@ -297,8 +298,7 @@ export function overview(c,refs,info,b,project,chosen){
     if(!content&&answer?.parts.length){
       const bases=[...new Set(answer.parts.map(p=>p.basis||p.title).filter(Boolean))];
       if(bases.length)content+=section("path","מה אפשר לבדוק במקורות?",
-        `<ul>${bases.map(label=>`<li>${esc(label)}</li>`).join("")}</ul>`+
-        button("proof","לבדיקת המקורות"+ic("arrow"),"story-link",'data-depth="3"'));
+        `<ul>${bases.map(label=>`<li>${esc(label)}</li>`).join("")}</ul>`);
     }
     for(const item of mapped?.choices||[])content+=fold(item.name,item.text);
     if(mapped?.table)content+=section("list",mapped.table.title||"השוואה",comparison(mapped.table));

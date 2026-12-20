@@ -28,7 +28,7 @@ export function navigation(t) {
 export function directoryContent(c,t,tiles,topicIcons) {
   const more=(a,txt)=>button(a,txt+ic("arrow"),"tiny");
   const heading=(name,action="")=>`<div class="section-head"><h2>${esc(name)}</h2>${action}</div>`;
-  const grid=(rows,byline)=>`<div class="tiles">${rows.map(q=>tiles(q,false,2,byline?.(q))).join("")}</div>`;
+  const grid=(rows,byline)=>`<div class="tiles">${rows.map(q=>tiles(q,false,byline?.(q))).join("")}</div>`;
   const nav=(kind,id,name,icon)=>button(kind,ic(icon)+`<span>${esc(name)}</span>`+ic("arrow"),"dir-pick",`data-key="${esc(id)}"`);
   const latest=c.timeline.filter(r=>c.event(r.id)?.observed&&!c.event(r.id).undatedLabel);
   const groups=(title,rows,action)=>`<section class="news">${heading(title,action)}${rows.join("")}</section>`;
@@ -75,7 +75,7 @@ export function directoryContent(c,t,tiles,topicIcons) {
   const rows=({finance:c.finance,officials:c.officials,projects:c.projects})[t.browse];
   if(!rows)return null;
   const caveat=t.browse==="officials"?"התפקידים מוצגים לפי המועד המתועד במקורות. הפעילות המוצגת מבוססת על מבחר מסמכים.":"";
-  return (caveat?`<p class="note">${caveat}</p>`:"")+listing(rows,row=>tiles(row,false,2));
+  return (caveat?`<p class="note">${caveat}</p>`:"")+listing(rows,row=>tiles(row));
 }
 
 export function listing(rows,render,picks=false){
